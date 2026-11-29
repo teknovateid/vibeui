@@ -75,8 +75,9 @@ $layoutClasses = match(true) {
                     this.activeTab = candidate;
                 } else if (!this.isValidTab(this.activeTab)) {
                     const first = this.getEnabledTabs()[0];
-                    if (first?.dataset?.tabName) {
-                        this.activeTab = first.dataset.tabName;
+                    const firstName = first?.getAttribute('vibe:tabs:name');
+                    if (firstName) {
+                        this.activeTab = firstName;
                     }
                 }
                 this.updateActiveTabMeta();

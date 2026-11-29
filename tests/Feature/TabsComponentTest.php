@@ -23,6 +23,7 @@ test('renders basic tabs with list, tab buttons, and panels', function () {
     expect($html)
         ->toContain('tabs tabs-variant-pill tabs-layout-rows')
         ->toContain('getRootEl()')
+        ->toContain("getAttribute('vibe:tabs:name')")
         ->toContain("activeTab: 'livewire'")
         ->toContain('vibe:tabs:name="livewire"')
         ->toContain('vibe:tabs:name="api"')

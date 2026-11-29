@@ -109,3 +109,14 @@ test('nav renders complete x-data attribute without premature quote termination'
         ->toContain('[vibe\\\\:nav\\\\:pin-type=group]')
         ->toEndWith('})()');
 });
+
+test('nav history reserves fixed dimensions across hover states without display-toggle jitter', function () {
+    $html = Blade::render('<vibe:nav><vibe:nav.history /></vibe:nav>');
+
+    expect($html)
+        ->toContain('inline-grid items-center justify-items-end')
+        ->toContain('col-start-1 row-start-1 inline-flex items-center justify-center size-5')
+        ->not->toContain('group-hover/nav-label:inline-flex')
+        ->not->toContain('group-hover/nav-label:hidden')
+        ->not->toContain('group-hover/nav-item:inline-flex');
+});

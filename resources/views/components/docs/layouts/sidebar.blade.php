@@ -16,7 +16,7 @@
     'mobileSize' => 280,
     'mainScrollId' => 'docs-main-scroll',
     'sidebarScrollId' => 'sidebar-menu-body',
-    'navVariant' => 'subtle',
+    'navVariant' => null,
     'navDensity' => 'default',
     'navIndicator' => false,
     'navPinnable' => true,
@@ -87,7 +87,7 @@
                     @isset($brandMini)
                         <div class="hidden minified:flex items-center justify-center shrink-0">{{ $brandMini }}</div>
                     @else
-                        <div class="hidden minified:flex items-center justify-center size-8 rounded-md p-1.5 bg-muted text-foreground font-bold text-xl shrink-0">
+                        <div class="hidden minified:flex items-center justify-center size-8 rounded-md p-1.5 bg-card dark:bg-muted border border-border/80 dark:border-transparent shadow-2xs text-foreground font-bold text-xl shrink-0">
                             <img src="{{ asset('vibe/logo/logo.svg') }}" class="aspect-square size-full" alt="VibeUI Logo">
                         </div>
                     @endisset
@@ -140,7 +140,7 @@
                     <div class="w-full px-3 minified:px-0">
                         <vibe:dropdown keyboard class="w-full">
                             <x-slot:trigger>
-                                <div class="w-full minified:w-fit minified:mx-auto minified:rounded-full flex items-center justify-between p-3 rounded-lg bg-muted/50 text-sidebar-foreground border border-sidebar-border hover:bg-muted group cursor-pointer minified:p-0 minified:border-none">
+                                <div class="w-full minified:w-fit minified:mx-auto minified:rounded-full flex items-center justify-between p-3 rounded-lg bg-card dark:bg-muted/50 text-sidebar-foreground border border-border/80 dark:border-sidebar-border shadow-2xs dark:shadow-none hover:bg-card/80 dark:hover:bg-muted group cursor-pointer minified:p-0 minified:border-none">
                                     <div class="flex items-center gap-2 min-w-0">
                                         <div class="relative flex shrink-0">
                                             <vibe:avatar size="sm" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=75&w=64&h=64&auto=format&fit=crop" alt="Masum Parvej" />
@@ -216,7 +216,7 @@
 
                     <div class="pt-2.5 px-3 minified:px-0 flex items-center justify-between minified:justify-center text-[11px] text-muted-foreground border-t border-sidebar-border/40 mt-2">
                         <span class="font-medium text-xs text-muted-foreground/80 minified:hidden">Vibe UI</span>
-                        <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground font-semibold border border-sidebar-border/50">v{{ \Teknovate\VibeUi\Vibe::version() }}</span>
+                        <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-card text-muted-foreground font-semibold border border-border/80 dark:bg-muted dark:border-sidebar-border/50">v{{ \Teknovate\VibeUi\Vibe::version() }}</span>
                     </div>
                 @endisset
             </vibe:sheet.footer>

@@ -229,11 +229,16 @@ class LayoutCommand extends Command implements PromptsForMissingInput
 
         $partialsPath = $destDir.'/partials';
         if (File::isDirectory($partialsPath)) {
+            $keepMenus = ["{$chosenLayout}-menu.blade.php"];
+            if ($chosenLayout === 'topbar') {
+                $keepMenus[] = 'topbar-sheet-menu.blade.php';
+            }
+
             $files = File::files($partialsPath);
             foreach ($files as $file) {
                 $filename = $file->getFilename();
-                // We want to keep the chosen layout's menu
-                if ($filename !== "{$chosenLayout}-menu.blade.php") {
+                // Keep only the chosen layout's menu partial(s)
+                if (! in_array($filename, $keepMenus, true)) {
                     File::delete($file->getPathname());
                 }
             }

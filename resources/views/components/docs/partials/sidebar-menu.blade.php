@@ -1,12 +1,15 @@
 @props([
+    'id' => 'sidebar-menu',
     'variant' => null,
     'density' => null,
     'indicator' => null,
     'pinnable' => true,
 ])
 
-<vibe:nav id="sidebar-menu" :variant="$variant" :density="$density" :indicator="$indicator" :pinnable="$pinnable" {{ $attributes->twMerge(['class' => 'gap-2']) }} maxpin="5">
-    <vibe:nav.pinned persist />
+<vibe:nav :id="$id" :variant="$variant" :density="$density" :indicator="$indicator" :pinnable="$pinnable" {{ $attributes->twMerge(['class' => 'gap-2']) }} maxpin="5">
+    @if ($pinnable)
+        <vibe:nav.pinned persist />
+    @endif
 
     <vibe:nav.label :title="__('docs/sidebar.groups.get_started')" persist>
         <!-- Docs -->

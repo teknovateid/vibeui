@@ -15,10 +15,10 @@
         </vibe:breadcrumb>
 
         <vibe:card class="p-0 overflow-hidden">
-            <vibe:tabs selected="appearance" variant="sidebar" class="min-h-155">
+            <vibe:tabs selected="appearance" variant="sidebar" class="md:min-h-155">
                 @include('docs.settings.tabs', ['active' => 'appearance'])
 
-                <div class="flex-1 min-w-0 p-6 space-y-8" 
+                <div class="flex-1 min-w-0 p-4 sm:p-6 space-y-8" 
                     x-data="Object.assign(appearanceController(), {
                         styleNames: @js(__('vibe/settings.appearance.style_names')),
                         radiiLabels: @js(__('vibe/settings.appearance.radii_labels')),
@@ -109,7 +109,7 @@
                         </div>
 
                         {{-- Global Lock & Updated At Banner --}}
-                        <div x-show="storageMode !== 'local_only' && canManageGlobal" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-border/40 text-xs">
+                        <div x-show="storageMode !== 'local_only' && canManageGlobal" x-cloak class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-border/40 text-xs">
                             <vibe:checkbox
                                 name="is_global_locked"
                                 size="sm"
@@ -124,7 +124,7 @@
                     </div>
 
                     {{-- 0. Theme Storage Method Selector --}}
-                    <div x-show="canManageGlobal" class="grid grid-cols-1 xl:grid-cols-12 items-start w-full gap-6 xl:gap-x-12">
+                    <div x-show="canManageGlobal" x-cloak class="grid grid-cols-1 xl:grid-cols-12 items-start w-full gap-6 xl:gap-x-12">
                         <div class="xl:col-span-4 space-y-1 min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
                                 <h3 class="font-semibold text-foreground text-base">{{ __('vibe/settings.appearance.storage_mode_title') }}</h3>
@@ -137,6 +137,7 @@
                             <vibe:radio.group :label="__('vibe/settings.appearance.storage_mode_group_label')" orientation="grid" :columns="3">
                                 <vibe:radio
                                     variant="card"
+                                    wrapperClass="h-full"
                                     name="theme_storage_mode"
                                     value="hybrid"
                                     x-model="storageMode"
@@ -147,6 +148,7 @@
                                 />
                                 <vibe:radio
                                     variant="card"
+                                    wrapperClass="h-full"
                                     name="theme_storage_mode"
                                     value="local_only"
                                     x-model="storageMode"
@@ -157,6 +159,7 @@
                                 />
                                 <vibe:radio
                                     variant="card"
+                                    wrapperClass="h-full"
                                     name="theme_storage_mode"
                                     value="global_only"
                                     x-model="storageMode"

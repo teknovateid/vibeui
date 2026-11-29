@@ -1920,18 +1920,20 @@ export function appearanceController() {
                         const nav = this.getResolvedNavColors(surfaceLight, surfaceDark, sb);
                         const tbl = this.getResolvedTableColors(surfaceLight, surfaceDark);
 
+                        const radZero = r === '0rem';
                         let css = `
                             :root, html, body, .canvas-theme {
                                 --font-sans: ${this.selectedFontValue} !important;
                                 font-family: ${this.selectedFontValue} !important;
                                 --radius: ${r} !important;
-                                --radius-xs: calc(${r} * 0.3) !important;
-                                --radius-sm: calc(${r} * 0.5) !important;
-                                --radius-md: calc(${r} * 0.75) !important;
+                                --radius-xs: ${radZero ? '0rem' : `calc(${r} * 0.3)`} !important;
+                                --radius-sm: ${radZero ? '0rem' : `calc(${r} * 0.5)`} !important;
+                                --radius-md: ${radZero ? '0rem' : `calc(${r} * 0.75)`} !important;
                                 --radius-lg: ${r} !important;
-                                --radius-xl: calc(${r} * 1.25) !important;
-                                --radius-2xl: calc(${r} * 1.5) !important;
-                                --radius-3xl: calc(${r} * 2) !important;
+                                --radius-xl: ${radZero ? '0rem' : `calc(${r} * 1.25)`} !important;
+                                --radius-2xl: ${radZero ? '0rem' : `calc(${r} * 1.5)`} !important;
+                                --radius-3xl: ${radZero ? '0rem' : `calc(${r} * 2)`} !important;
+                                --radius-4xl: ${radZero ? '0rem' : `calc(${r} * 2.5)`} !important;
 
                                 --success: ${semantic.colors.success} !important;
                                 --warning: ${semantic.colors.warning} !important;
@@ -1943,6 +1945,16 @@ export function appearanceController() {
                                 --chart-3: ${chart.colors[2]} !important;
                                 --chart-4: ${chart.colors[3]} !important;
                                 --chart-5: ${chart.colors[4]} !important;
+                            }
+                            html .layout-sidebar, html body:has(.layout-sidebar) {
+                                --vibe-layout-radius: ${radZero ? '0rem' : `min(2rem, calc(${r} * 3))`} !important;
+                                --vibe-nav-item-radius: ${radZero ? '0rem' : `min(1rem, calc(${r} * 1.5))`} !important;
+                            }
+                            html .layout-sidebar-classic, html body:has(.layout-sidebar-classic) {
+                                --vibe-layout-radius: ${radZero ? '0rem' : `calc(${r} * 0.75)`} !important;
+                            }
+                            html .layout-topbar, html body:has(.layout-topbar) {
+                                --vibe-layout-radius: ${radZero ? '0rem' : `min(1.25rem, calc(${r} * 1.5))`} !important;
                             }
 
                             :root:root, html:root:root, html:not(.dark), html.light, .light, .canvas-theme-light {
@@ -2060,145 +2072,337 @@ export function appearanceController() {
                             }
                         `;
 
-                        // Sidebar custom rules
-                        if (this.transparentSidebarLight) {
-                            css += `
-                                html:not(.dark) aside, html:not(.dark) .sheet-sidebar, html:not(.dark) .sidebar {
-                                    background-color: transparent !important;
-                                    backdrop-filter: blur(10px) !important;
-                                    -webkit-backdrop-filter: blur(10px) !important;
-                                }
-                            `;
-                        }
-                        if (this.transparentSidebarDark) {
-                            css += `
-                                html.dark aside, html.dark .sheet-sidebar, html.dark .sidebar {
-                                    background-color: transparent !important;
-                                    backdrop-filter: blur(10px) !important;
-                                    -webkit-backdrop-filter: blur(10px) !important;
-                                }
-                            `;
-                        }
+                        const modes = [
+                            {
+                                isDark: false,
+                                p: 'html:not(.dark)',
+                                surfaceId: this.selectedSurfaceLight,
+                                sbStyle: this.sidebarStyleLight,
+                                sbColors: sb.light,
+                                sbBorderMode: this.sidebarBorderModeLight,
+                                transparentSb: this.transparentSidebarLight,
+                                hdStyle: this.headerStyleLight,
+                                hdColors: hd.light,
+                                hdBorderMode: this.headerBorderModeLight,
+                                hdGlass: this.headerGlassEffectLight,
+                                navStyle: this.navStyleLight,
+                                navDensity: this.navDensityLight,
+                                navIndicator: this.navIndicatorLight,
+                            },
+                            {
+                                isDark: true,
+                                p: 'html.dark',
+                                surfaceId: this.selectedSurfaceDark,
+                                sbStyle: this.sidebarStyleDark,
+                                sbColors: sb.dark,
+                                sbBorderMode: this.sidebarBorderModeDark,
+                                transparentSb: this.transparentSidebarDark,
+                                hdStyle: this.headerStyleDark,
+                                hdColors: hd.dark,
+                                hdBorderMode: this.headerBorderModeDark,
+                                hdGlass: this.headerGlassEffectDark,
+                                navStyle: this.navStyleDark,
+                                navDensity: this.navDensityDark,
+                                navIndicator: this.navIndicatorDark,
+                            },
+                        ];
 
-                        // Header glassmorphism rules
-                        if (this.headerGlassEffectLight) {
-                            css += `
-                                html:not(.dark) header, html:not(.dark) .layout-header, html:not(.dark) .header {
-                                    backdrop-filter: blur(12px) !important;
-                                    -webkit-backdrop-filter: blur(12px) !important;
-                                }
-                            `;
-                        } else {
-                            css += `
-                                html:not(.dark) header, html:not(.dark) .layout-header, html:not(.dark) .header {
-                                    backdrop-filter: none !important;
-                                    -webkit-backdrop-filter: none !important;
-                                }
-                            `;
-                        }
+                        for (const m of modes) {
+                            const hasCustomSurface = m.surfaceId !== 'zinc';
+                            const hasCustomSb = m.sbStyle !== 'default';
+                            const hasCustomSbBorder = m.sbBorderMode !== 'default';
+                            const contrastingSb = m.isDark ? this.isLight(m.sbColors.bg) : !this.isLight(m.sbColors.bg);
 
-                        if (this.headerGlassEffectDark) {
-                            css += `
-                                html.dark header, html.dark .layout-header, html.dark .header {
-                                    backdrop-filter: blur(12px) !important;
-                                    -webkit-backdrop-filter: blur(12px) !important;
+                            if (m.transparentSb) {
+                                css += `
+                                    ${m.p} aside,
+                                    ${m.p} .sheet-sidebar,
+                                    ${m.p} .sidebar,
+                                    ${m.p} .layout-sidebar.shell-floating .sheet-sidebar,
+                                    ${m.p} .layout-sidebar-classic .sheet-sidebar,
+                                    ${m.p} body:has(.layout-topbar) .sheet-fixed.panel-sheet.topbar-menu-sheet,
+                                    ${m.p} .topbar-menu-sheet {
+                                        background-color: transparent !important;
+                                        backdrop-filter: blur(10px) !important;
+                                        -webkit-backdrop-filter: blur(10px) !important;
+                                    }
+                                    ${m.p} .layout-sidebar.shell-inset {
+                                        --vibe-shell-bg: transparent !important;
+                                        background-color: transparent !important;
+                                    }
+                                `;
+                            } else if (hasCustomSb || hasCustomSurface) {
+                                const insetShellBg = hasCustomSb
+                                    ? 'var(--sidebar)'
+                                    : (m.isDark
+                                        ? 'color-mix(in oklab, var(--sidebar) 72%, var(--background))'
+                                        : 'color-mix(in oklab, var(--sidebar) 90%, var(--border) 10%)');
+                                css += `
+                                    ${m.p} .layout-sidebar.shell-inset,
+                                    ${m.p} .layout-sidebar.shell-floating {
+                                        --vibe-shell-bg: ${insetShellBg} !important;
+                                    }
+                                `;
+                                if (hasCustomSb) {
+                                    css += `
+                                        ${m.p} .layout-sidebar .sheet-sidebar,
+                                        ${m.p} .layout-sidebar-classic .sheet-sidebar,
+                                        ${m.p} body:has(.layout-topbar) .sheet-fixed.panel-sheet.topbar-menu-sheet,
+                                        ${m.p} .topbar-menu-sheet {
+                                            color: var(--sidebar-foreground) !important;
+                                        }
+                                        ${m.p} .layout-sidebar.shell-floating .sheet-sidebar,
+                                        ${m.p} .layout-sidebar-classic .sheet-sidebar,
+                                        ${m.p} body:has(.layout-topbar) .sheet-fixed.panel-sheet.topbar-menu-sheet,
+                                        ${m.p} .topbar-menu-sheet {
+                                            background-color: var(--sidebar) !important;
+                                        }
+                                    `;
                                 }
-                            `;
-                        } else {
-                            css += `
-                                html.dark header, html.dark .layout-header, html.dark .header {
-                                    backdrop-filter: none !important;
-                                    -webkit-backdrop-filter: none !important;
-                                }
-                            `;
-                        }
+                            }
 
-                        // Navigation density rules (mode-aware)
-                        if (this.navDensityLight === 'compact') {
-                            css += `
-                                html:not(.dark) nav .nav-item, html:not(.dark) nav .nav-group .nav-group-trigger {
-                                    min-height: 2rem !important;
-                                    padding-top: 0.35rem !important;
-                                    padding-bottom: 0.35rem !important;
-                                    font-size: 0.75rem !important;
-                                }
-                            `;
-                        } else if (this.navDensityLight === 'relaxed') {
-                            css += `
-                                html:not(.dark) nav .nav-item, html:not(.dark) nav .nav-group .nav-group-trigger {
-                                    min-height: 2.5rem !important;
-                                    padding-top: 0.6rem !important;
-                                    padding-bottom: 0.6rem !important;
-                                    font-size: 0.875rem !important;
-                                }
-                            `;
-                        }
+                            if (contrastingSb) {
+                                css += `
+                                    ${m.p} .sheet-sidebar,
+                                    ${m.p} .topbar-menu-sheet {
+                                        --foreground: var(--sidebar-foreground) !important;
+                                        --muted-foreground: color-mix(in oklab, var(--sidebar-foreground) 72%, transparent) !important;
+                                        --vibe-nav-inset-muted-fg: color-mix(in oklab, var(--sidebar-foreground) 72%, transparent) !important;
+                                    }
+                                    ${m.p} .sheet-sidebar [role="menu"],
+                                    ${m.p} .topbar-menu-sheet [role="menu"] {
+                                        color: var(--popover-foreground) !important;
+                                        --foreground: var(--popover-foreground) !important;
+                                        --muted-foreground: color-mix(in oklab, var(--popover-foreground) 65%, transparent) !important;
+                                    }
+                                `;
+                            }
 
-                        if (this.navDensityDark === 'compact') {
-                            css += `
-                                html.dark nav .nav-item, html.dark nav .nav-group .nav-group-trigger {
-                                    min-height: 2rem !important;
-                                    padding-top: 0.35rem !important;
-                                    padding-bottom: 0.35rem !important;
-                                    font-size: 0.75rem !important;
-                                }
-                            `;
-                        } else if (this.navDensityDark === 'relaxed') {
-                            css += `
-                                html.dark nav .nav-item, html.dark nav .nav-group .nav-group-trigger {
-                                    min-height: 2.5rem !important;
-                                    padding-top: 0.6rem !important;
-                                    padding-bottom: 0.6rem !important;
-                                    font-size: 0.875rem !important;
-                                }
-                            `;
-                        }
+                            if (hasCustomSbBorder || hasCustomSb) {
+                                const sbBorderColor = m.sbBorderMode === 'none' ? 'transparent' : 'var(--sidebar-border)';
+                                css += `
+                                    ${m.p} .layout-sidebar.shell-inset,
+                                    ${m.p} .layout-sidebar.shell-floating {
+                                        --vibe-shell-border: ${sbBorderColor} !important;
+                                    }
+                                    ${m.p} .layout-sidebar.shell-floating .sheet-sidebar,
+                                    ${m.p} .layout-sidebar-classic .sheet-sidebar,
+                                    ${m.p} body:has(.layout-topbar) .sheet-fixed.panel-sheet.topbar-menu-sheet,
+                                    ${m.p} .topbar-menu-sheet {
+                                        border-color: ${sbBorderColor} !important;
+                                    }
+                                `;
+                            }
 
-                        // Navigation indicator line rule
-                        if (this.navIndicatorLight || this.navStyleLight === 'line') {
-                            css += `
-                                html:not(.dark) nav .nav-item.nav-item-active,
-                                html:not(.dark) nav .nav-group .nav-group-trigger.nav-item-active,
-                                html:not(.dark) .nav-item.nav-item-active {
-                                    position: relative !important;
-                                }
-                                html:not(.dark) nav .nav-item.nav-item-active::before,
-                                html:not(.dark) nav .nav-group .nav-group-trigger.nav-item-active::before,
-                                html:not(.dark) .nav-item.nav-item-active::before {
-                                    content: "" !important;
-                                    position: absolute !important;
-                                    left: 0 !important;
-                                    top: 0.375rem !important;
-                                    bottom: 0.375rem !important;
-                                    width: 0.25rem !important;
-                                    border-top-right-radius: 0.25rem !important;
-                                    border-bottom-right-radius: 0.25rem !important;
-                                    background-color: var(--nav-indicator) !important;
-                                }
-                            `;
-                        }
+                            const isEffectiveGlass = (m.hdGlass || m.hdStyle === 'glass') && this.glassEffect;
+                            const hasCustomHd = m.hdStyle !== 'default';
+                            const hasCustomHdBorder = m.hdBorderMode !== 'default';
+                            const contrastingHd = m.isDark ? this.isLight(m.hdColors.bg) : !this.isLight(m.hdColors.bg);
+                            const glassBg = m.hdStyle === 'glass' ? 'var(--header)' : 'color-mix(in oklab, var(--header) 84%, transparent)';
+                            const hdBg = isEffectiveGlass ? glassBg : 'var(--header)';
+                            const hdBorderCss = m.hdBorderMode === 'none' ? '0' : '1px solid var(--header-border)';
 
-                        if (this.navIndicatorDark || this.navStyleDark === 'line') {
                             css += `
-                                html.dark nav .nav-item.nav-item-active,
-                                html.dark nav .nav-group .nav-group-trigger.nav-item-active,
-                                html.dark .nav-item.nav-item-active {
-                                    position: relative !important;
+                                ${m.p} header,
+                                ${m.p} .layout-header,
+                                ${m.p} .header,
+                                ${m.p} .layout-topbar .topbar-header {
+                                    backdrop-filter: ${isEffectiveGlass ? 'blur(12px)' : 'none'} !important;
+                                    -webkit-backdrop-filter: ${isEffectiveGlass ? 'blur(12px)' : 'none'} !important;
                                 }
-                                html.dark nav .nav-item.nav-item-active::before,
-                                html.dark nav .nav-group .nav-group-trigger.nav-item-active::before,
-                                html.dark .nav-item.nav-item-active::before {
-                                    content: "" !important;
-                                    position: absolute !important;
-                                    left: 0 !important;
-                                    top: 0.375rem !important;
-                                    bottom: 0.375rem !important;
-                                    width: 0.25rem !important;
-                                    border-top-right-radius: 0.25rem !important;
-                                    border-bottom-right-radius: 0.25rem !important;
-                                    background-color: var(--nav-indicator) !important;
+                                ${m.p} .layout-topbar .topbar-header {
+                                    --vibe-topbar-header-bg: ${hdBg} !important;
+                                    --vibe-topbar-header-blur: ${isEffectiveGlass ? 'blur(12px)' : 'none'} !important;
+                                    --vibe-topbar-header-border: ${m.hdBorderMode === 'none' ? 'transparent' : 'var(--header-border)'} !important;
+                                    ${hasCustomHdBorder || hasCustomHd ? `border-bottom: ${hdBorderCss} !important;` : ''}
+                                }
+                                ${m.p} .layout-sidebar .sticky-header.is-stuck,
+                                ${m.p} .layout-sidebar .sticky-header.is-scrolled {
+                                    background-color: ${hdBg} !important;
+                                    color: var(--header-foreground) !important;
+                                    ${m.hdBorderMode === 'high' ? 'border-bottom: 1px solid var(--header-border) !important;' : ''}
                                 }
                             `;
+
+                            if (isEffectiveGlass || hasCustomHd || hasCustomHdBorder) {
+                                css += `
+                                    ${m.p} .layout-sidebar-classic .layout-header,
+                                    ${m.p} .layout-sidebar-classic header {
+                                        ${isEffectiveGlass || hasCustomHd ? `background-color: ${hdBg} !important; color: var(--header-foreground) !important;` : ''}
+                                        ${hasCustomHdBorder || hasCustomHd ? `border-bottom: ${hdBorderCss} !important;` : ''}
+                                    }
+                                `;
+                            }
+
+                            if (hasCustomHd || hasCustomHdBorder) {
+                                css += `
+                                    ${m.p} .layout-sidebar .layout-header {
+                                        ${hasCustomHd ? `background-color: ${hdBg} !important; color: var(--header-foreground) !important;` : ''}
+                                        ${hasCustomHdBorder || hasCustomHd ? `border-bottom: ${hdBorderCss} !important;` : ''}
+                                    }
+                                `;
+                            }
+
+                            if (contrastingHd) {
+                                css += `
+                                    ${m.p} .layout-topbar .topbar-header,
+                                    ${m.p} .layout-sidebar .layout-header,
+                                    ${m.p} .layout-sidebar-classic .layout-header {
+                                        color: var(--header-foreground) !important;
+                                        --foreground: var(--header-foreground) !important;
+                                        --muted-foreground: color-mix(in oklab, var(--header-foreground) 72%, transparent) !important;
+                                    }
+                                    ${m.p} .layout-topbar .topbar-header .topbar-submenu,
+                                    ${m.p} .layout-header [role="menu"],
+                                    ${m.p} .topbar-header [role="menu"] {
+                                        color: var(--popover-foreground) !important;
+                                        --foreground: var(--popover-foreground) !important;
+                                        --muted-foreground: color-mix(in oklab, var(--popover-foreground) 65%, transparent) !important;
+                                    }
+                                `;
+                            }
+
+                            const hasCustomNav = m.navStyle !== 'harmony';
+                            if (hasCustomNav || hasCustomSb) {
+                                css += `
+                                    ${m.p} .layout-sidebar.shell-inset {
+                                        --vibe-nav-inset-active-bg: var(--nav-active-bg) !important;
+                                        --vibe-nav-inset-active-fg: var(--nav-active-fg) !important;
+                                        --vibe-nav-inset-hover-bg: var(--nav-hover-bg) !important;
+                                        --vibe-nav-inset-hover-fg: var(--nav-hover-fg) !important;
+                                        ${m.navStyle === 'line' ? '--vibe-nav-inset-active-shadow-color: transparent !important; --vibe-nav-inset-active-border: transparent !important;' : ''}
+                                    }
+                                `;
+                            }
+
+                            if (hasCustomNav) {
+                                css += `
+                                    ${m.p} .layout-sidebar-classic {
+                                        --vibe-classic-nav-active-bg: var(--nav-active-bg) !important;
+                                        --vibe-classic-nav-active-fg: var(--nav-active-fg) !important;
+                                    }
+                                    ${m.p} .layout-sidebar-classic nav.nav .nav-type-item:not(.nav-item-active):hover,
+                                    ${m.p} .layout-sidebar-classic nav.nav .nav-group-trigger:not(.nav-item-active):hover {
+                                        background-color: var(--nav-hover-bg) !important;
+                                        color: var(--nav-hover-fg) !important;
+                                    }
+                                    ${!m.navIndicator && m.navStyle !== 'line' ? `
+                                        ${m.p} .layout-sidebar-classic nav.nav.nav-indicator .nav-type-item.nav-item-active::before,
+                                        ${m.p} .layout-sidebar-classic nav.nav.nav-indicator .nav-group .nav-group-trigger.nav-item-active::before {
+                                            content: none !important;
+                                        }
+                                    ` : ''}
+                                    ${m.navStyle === 'line' ? `
+                                        ${m.p} .layout-topbar .topbar-link[aria-current="page"],
+                                        ${m.p} .layout-topbar .topbar-dropdown.is-active > .topbar-subtrigger {
+                                            background-color: transparent !important;
+                                            box-shadow: none !important;
+                                        }
+                                    ` : (m.navStyle === 'primary' || m.navStyle === 'custom' ? `
+                                        ${m.p} .layout-topbar .topbar-link[aria-current="page"],
+                                        ${m.p} .layout-topbar .topbar-dropdown.is-active > .topbar-subtrigger {
+                                            box-shadow: none !important;
+                                        }
+                                    ` : '')}
+                                `;
+                            } else if (contrastingSb) {
+                                css += `
+                                    ${m.p} .layout-sidebar-classic {
+                                        --vibe-classic-nav-active-fg: var(--nav-active-fg) !important;
+                                    }
+                                `;
+                            }
+
+                            if (m.navDensity === 'compact') {
+                                css += `
+                                    ${m.p} nav .nav-item,
+                                    ${m.p} nav .nav-group .nav-group-trigger,
+                                    ${m.p} .layout-sidebar-classic nav.nav .nav-type-item,
+                                    ${m.p} .layout-sidebar-classic nav.nav .nav-group .nav-group-trigger {
+                                        min-height: 2rem !important;
+                                        padding-top: 0.35rem !important;
+                                        padding-bottom: 0.35rem !important;
+                                        font-size: 0.75rem !important;
+                                    }
+                                    ${m.p} .layout-topbar .topbar-header .topbar-link,
+                                    ${m.p} .layout-topbar .topbar-header .topbar-subtrigger {
+                                        padding-block: 0.3125rem !important;
+                                        padding-inline: 0.625rem !important;
+                                        font-size: 0.75rem !important;
+                                    }
+                                `;
+                            } else if (m.navDensity === 'default') {
+                                css += `
+                                    ${m.p} .layout-sidebar-classic nav.nav .nav-type-item,
+                                    ${m.p} .layout-sidebar-classic nav.nav .nav-group .nav-group-trigger {
+                                        min-height: 2.25rem !important;
+                                        padding-top: 0.5rem !important;
+                                        padding-bottom: 0.5rem !important;
+                                        font-size: 0.875rem !important;
+                                    }
+                                `;
+                            } else if (m.navDensity === 'relaxed') {
+                                css += `
+                                    ${m.p} nav .nav-item,
+                                    ${m.p} nav .nav-group .nav-group-trigger,
+                                    ${m.p} .layout-sidebar-classic nav.nav .nav-type-item,
+                                    ${m.p} .layout-sidebar-classic nav.nav .nav-group .nav-group-trigger {
+                                        min-height: 2.5rem !important;
+                                        padding-top: 0.6rem !important;
+                                        padding-bottom: 0.6rem !important;
+                                        font-size: 0.875rem !important;
+                                    }
+                                    ${m.p} .layout-topbar .topbar-header .topbar-link,
+                                    ${m.p} .layout-topbar .topbar-header .topbar-subtrigger {
+                                        padding-block: 0.5625rem !important;
+                                        padding-inline: 0.9375rem !important;
+                                        font-size: 0.9375rem !important;
+                                    }
+                                `;
+                            }
+
+                            if (m.navIndicator || m.navStyle === 'line') {
+                                css += `
+                                    ${m.p} nav .nav-item.nav-item-active,
+                                    ${m.p} nav .nav-group .nav-group-trigger.nav-item-active,
+                                    ${m.p} .nav-item.nav-item-active,
+                                    ${m.p} .sheet-sidebar .nav-item.nav-item-active,
+                                    ${m.p} .topbar-menu-sheet .nav-item.nav-item-active,
+                                    ${m.p} .layout-topbar .topbar-header.is-wide .topbar-link[aria-current="page"],
+                                    ${m.p} .layout-topbar .topbar-header.is-wide .topbar-dropdown.is-active > .topbar-subtrigger {
+                                        position: relative !important;
+                                    }
+                                    ${m.p} nav .nav-item.nav-item-active::before,
+                                    ${m.p} nav .nav-group .nav-group-trigger.nav-item-active::before,
+                                    ${m.p} .nav-item.nav-item-active::before,
+                                    ${m.p} .sheet-sidebar .nav-item.nav-item-active::before,
+                                    ${m.p} .topbar-menu-sheet .nav-item.nav-item-active::before,
+                                    ${m.p} .layout-topbar .topbar-header.is-wide .topbar-submenu .topbar-link[aria-current="page"]::before {
+                                        content: "" !important;
+                                        position: absolute !important;
+                                        left: 0 !important;
+                                        top: 0.375rem !important;
+                                        bottom: 0.375rem !important;
+                                        width: 0.25rem !important;
+                                        border-top-right-radius: 0.25rem !important;
+                                        border-bottom-right-radius: 0.25rem !important;
+                                        background-color: var(--nav-indicator) !important;
+                                    }
+                                    ${m.p} .layout-topbar .topbar-header.is-wide .topbar-link[aria-current="page"]::after,
+                                    ${m.p} .layout-topbar .topbar-header.is-wide .topbar-dropdown.is-active > .topbar-subtrigger::after {
+                                        content: "" !important;
+                                        position: absolute !important;
+                                        inset-inline: 0.5rem !important;
+                                        inset-block-end: 0.125rem !important;
+                                        block-size: 2px !important;
+                                        border-radius: 9999px !important;
+                                        background-color: var(--nav-indicator) !important;
+                                    }
+                                    ${m.p} .layout-topbar .topbar-header.is-wide .topbar-submenu .topbar-link[aria-current="page"]::after {
+                                        content: none !important;
+                                    }
+                                `;
+                            }
                         }
 
                         // Table compact density
@@ -2225,9 +2429,17 @@ export function appearanceController() {
                         // Global Glassmorphism toggle
                         if (!this.glassEffect) {
                             css += `
-                                [class*="backdrop-blur"] {
+                                [class*="backdrop-blur"],
+                                .topbar-header,
+                                .layout-header,
+                                .sheet-sidebar,
+                                .topbar-menu-sheet {
                                     backdrop-filter: none !important;
                                     -webkit-backdrop-filter: none !important;
+                                }
+                                .layout-topbar .topbar-header {
+                                    --vibe-topbar-header-blur: none !important;
+                                    --vibe-topbar-header-bg: var(--header) !important;
                                 }
                             `;
                         }

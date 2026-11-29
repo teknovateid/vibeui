@@ -249,6 +249,10 @@ test('appearance settings page uses uniform column widths', function () {
         ->assertSee('xl:grid-cols-12', false)
         ->assertSee('xl:col-span-4', false)
         ->assertSee('xl:col-span-8', false)
+        ->assertSee('md:min-h-155', false)
+        ->assertSee('p-4 sm:p-6 space-y-8', false)
+        ->assertSee('w-full md:w-60 shrink-0', false)
+        ->assertSee('relative h-full flex items-start', false)
         ->assertDontSee('gap-x-20', false);
 
     $html = $response->getContent();

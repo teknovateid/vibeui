@@ -1,8 +1,8 @@
 /**
  * Vibe UI - Horizontal Responsive Topbar Layout (topbar)
- * Single-tree responsive navbar with ResizeObserver overflow measurement,
- * declarative native popover="auto" sync (with light class fallback),
- * hover-preview submenus, and anchor positioning fallback.
+ * Single-tree responsive navigation bar with ResizeObserver fit measurement,
+ * native popover="auto" submenus (with class fallback), hover preview,
+ * and anchor positioning fallback while supporting the slide-out Sheet Menu.
  */
 import { registerLayoutHook } from './core';
 
@@ -33,20 +33,13 @@ function positionFallbackSubmenu(trigger, submenu) {
     submenu.style.left = `${Math.round(left)}px`;
 }
 
-function positionFallbackMobileMenu(trigger, menu) {
-    if (!trigger || !menu) return;
-    const rect = trigger.getBoundingClientRect();
-    menu.style.insetBlockStart = `${Math.round(rect.bottom + 8)}px`;
-}
-
 function setupTopbarInstance(header) {
     if (!header || header._vibeTopbarBound) return;
     header._vibeTopbarBound = true;
 
     const inner = header.querySelector('.topbar-inner');
-    const trigger = header.querySelector('.topbar-trigger');
     const menu = header.querySelector('.topbar-menu');
-    if (!inner || !trigger || !menu) return;
+    if (!inner || !menu) return;
 
     const collapseMode = header.classList.contains('collapse-mode-lg')
         ? 'lg'
@@ -58,6 +51,7 @@ function setupTopbarInstance(header) {
     const submenuItems = Array.from(menu.querySelectorAll('.topbar-dropdown'));
 
     const openPopoverSafely = (el, source = null) => {
+        if (!el) return;
         if (nativePopover) {
             try {
                 if (source && typeof el.showPopover === 'function') {
@@ -77,6 +71,7 @@ function setupTopbarInstance(header) {
     };
 
     const closePopoverSafely = (el) => {
+        if (!el) return;
         if (nativePopover) {
             try {
                 if (el.matches(':popover-open')) {
@@ -90,30 +85,6 @@ function setupTopbarInstance(header) {
     };
 
     const isPopoverOpen = (el) => (nativePopover ? el.matches(':popover-open') : el.classList.contains(':popover-open'));
-
-    const syncMainMenuAria = () => {
-        trigger.setAttribute('aria-expanded', isPopoverOpen(menu) ? 'true' : 'false');
-    };
-
-    if (nativePopover) {
-        menu.addEventListener('toggle', (event) => {
-            const isOpen = event.newState === 'open';
-            trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-            if (isOpen && (!supportsPositionArea() || (typeof CSS !== 'undefined' && !CSS.supports('inset-block-start: anchor(bottom)')))) {
-                positionFallbackMobileMenu(trigger, menu);
-            }
-        });
-    } else {
-        trigger.addEventListener('click', (e) => {
-            e.preventDefault();
-            if (isPopoverOpen(menu)) closePopoverSafely(menu);
-            else {
-                openPopoverSafely(menu, trigger);
-                positionFallbackMobileMenu(trigger, menu);
-            }
-            syncMainMenuAria();
-        });
-    }
 
     submenuItems.forEach((item) => {
         const subTrigger = item.querySelector('.topbar-submenu-trigger');
@@ -137,32 +108,26 @@ function setupTopbarInstance(header) {
         };
 
         subTrigger.addEventListener('click', (e) => {
-            if (header.classList.contains('is-wide')) {
-                if (!nativePopover) {
-                    e.preventDefault();
-                    if (isPopoverOpen(submenu)) {
-                        closePopoverSafely(submenu);
-                        subTrigger.setAttribute('aria-expanded', 'false');
-                    } else {
-                        openPopoverSafely(submenu, subTrigger);
-                        subTrigger.setAttribute('aria-expanded', 'true');
-                        if (!supportsPositionArea()) positionFallbackSubmenu(subTrigger, submenu);
-                    }
-                    isHoverPreview = false;
-                    return;
-                }
-                if (isHoverPreview && isPopoverOpen(submenu)) {
-                    e.preventDefault();
-                    isHoverPreview = false;
+            if (!header.classList.contains('is-wide')) return;
+
+            if (!nativePopover) {
+                e.preventDefault();
+                if (isPopoverOpen(submenu)) {
+                    closePopoverSafely(submenu);
+                    subTrigger.setAttribute('aria-expanded', 'false');
+                } else {
+                    openPopoverSafely(submenu, subTrigger);
                     subTrigger.setAttribute('aria-expanded', 'true');
+                    if (!supportsPositionArea()) positionFallbackSubmenu(subTrigger, submenu);
                 }
+                isHoverPreview = false;
                 return;
             }
-
-            e.preventDefault();
-            const willOpen = submenu.hidden;
-            submenu.hidden = !willOpen;
-            subTrigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            if (isHoverPreview && isPopoverOpen(submenu)) {
+                e.preventDefault();
+                isHoverPreview = false;
+                subTrigger.setAttribute('aria-expanded', 'true');
+            }
         });
 
         submenu.addEventListener('toggle', (event) => {
@@ -211,10 +176,6 @@ function setupTopbarInstance(header) {
 
     if (!nativePopover) {
         const onDocClick = (e) => {
-            if (!menu.contains(e.target) && !trigger.contains(e.target)) {
-                closePopoverSafely(menu);
-                syncMainMenuAria();
-            }
             submenuItems.forEach((item) => {
                 const sub = item.querySelector('.topbar-submenu');
                 if (sub && !item.contains(e.target)) closePopoverSafely(sub);
@@ -222,8 +183,6 @@ function setupTopbarInstance(header) {
         };
         const onDocEsc = (e) => {
             if (e.key !== 'Escape') return;
-            closePopoverSafely(menu);
-            syncMainMenuAria();
             submenuItems.forEach((item) => {
                 const sub = item.querySelector('.topbar-submenu');
                 const btn = item.querySelector('.topbar-submenu-trigger');
@@ -243,21 +202,7 @@ function setupTopbarInstance(header) {
     let rafMeasure = null;
 
     const applyMode = (wide) => {
-        const wasOpen = isPopoverOpen(menu);
         header.classList.toggle('is-wide', wide);
-
-        if (wide) {
-            closePopoverSafely(menu);
-            menu.removeAttribute('popover');
-            trigger.setAttribute('aria-expanded', 'false');
-        } else {
-            menu.setAttribute('popover', 'auto');
-            if (wasOpen) {
-                openPopoverSafely(menu, trigger);
-            }
-            syncMainMenuAria();
-        }
-
         submenuControllers.forEach((syncSub) => syncSub(wide));
     };
 
@@ -268,23 +213,11 @@ function setupTopbarInstance(header) {
             return;
         }
 
-        const wasWide = header.classList.contains('is-wide');
-        const wasMenuOpen = isPopoverOpen(menu);
         header.classList.add('is-measuring', 'is-wide');
-        menu.removeAttribute('popover');
         submenuControllers.forEach((syncSub) => syncSub(true));
 
         const fits = inner.scrollWidth <= inner.clientWidth + 1;
-
-        if (fits) {
-            applyMode(true);
-        } else {
-            applyMode(false);
-            if (!wasWide && wasMenuOpen) {
-                openPopoverSafely(menu, trigger);
-                syncMainMenuAria();
-            }
-        }
+        applyMode(fits);
 
         cancelAnimationFrame(rafMeasure);
         rafMeasure = requestAnimationFrame(() => {

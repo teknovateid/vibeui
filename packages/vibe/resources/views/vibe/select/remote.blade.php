@@ -565,7 +565,7 @@
                             {{-- Multi-Select Checkbox Box --}}
                             <template x-if="multiple">
                                 <div
-                                    class="size-4 rounded border flex items-center justify-center transition-colors"
+                                    class="size-4 rounded-sm border flex items-center justify-center transition-colors"
                                     :class="isSelected(item.value) ? 'bg-primary border-primary text-primary-foreground' : 'border-input bg-background'">
                                     <svg x-show="isSelected(item.value)" class="size-3 stroke-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M4 12.611 8.923 17.5 20 6.5" />

@@ -72,7 +72,7 @@
 
 .editor-skeleton-line {
     height: 0.875rem;
-    border-radius: 0.25rem;
+    border-radius: var(--radius-sm, 0.25rem);
     background-color: rgba(148, 163, 184, 0.15);
     animation: vibe-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }

@@ -55,16 +55,24 @@ test('switch renders native html switch attribute alongside accessibility metada
         ->toContain('role="alert"');
 });
 
-test('toast renders manual popover top-layer container and polite live regions', function () {
-    $html = Blade::render('<vibe:toast />');
+test('toast renders manual popover top-layer container, clears ua inset centering, and exposes polite live regions', function () {
+    $html = Blade::render('<vibe:toast position="top-right" />');
 
     expect($html)
         ->toContain('popover="manual"')
+        ->toContain('toast-popover')
+        ->toContain('inset-auto')
+        ->toContain("'top-right': 'top-0 right-0 bottom-auto left-auto'")
         ->toContain('role="region"')
         ->toContain('role="status"')
         ->toContain('aria-live="polite"')
         ->toContain('@focusin="onFocusIn()"')
         ->toContain('@focusout="onFocusOut($event)"');
+
+    expect(file_get_contents(resource_path('css/vibe/vibe.css')))
+        ->toContain('[popover].toast-popover')
+        ->toContain('inset: auto;')
+        ->toContain('margin: 0;');
 });
 
 test('alert renders alertdialog semantics and escape dismissal handler', function () {

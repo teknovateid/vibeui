@@ -499,6 +499,13 @@ html.theme-switching *::after {
         justify-content: flex-start !important;
         text-align: left !important;
     }
+
+    .tabs.tabs-variant-sidebar .tabs.tabs-layout-rows .tabs-tab,
+    .tabs.tabs-layout-cols .tabs.tabs-layout-rows .tabs-tab {
+        width: auto !important;
+        justify-content: center !important;
+        text-align: center !important;
+    }
 }
 
 
@@ -516,6 +523,13 @@ dialog::backdrop {
 
 dialog.modal-dialog:not([open]) {
     display: none;
+}
+
+@layer components {
+    [popover].toast-popover {
+        inset: auto;
+        margin: 0;
+    }
 }
 
 dialog.modal-dialog,
@@ -596,51 +610,51 @@ textarea:user-invalid {
 /* Navigation Component Utilities */
 nav.nav-variant-primary .nav-type-item.nav-item-active,
 nav.nav-variant-primary .nav-type-group .nav-group-trigger.nav-item-active {
-    background-color: var(--primary) !important;
-    color: var(--primary-foreground) !important;
+    background-color: var(--primary);
+    color: var(--primary-foreground);
 }
 
 nav.nav-variant-subtle .nav-type-item.nav-item-active,
 nav.nav-variant-subtle .nav-type-group .nav-group-trigger.nav-item-active {
-    background-color: var(--muted) !important;
-    color: var(--foreground) !important;
+    background-color: var(--muted);
+    color: var(--foreground);
 }
 
 nav.nav-variant-line .nav-type-item.nav-item-active,
 nav.nav-variant-line .nav-type-group .nav-group-trigger.nav-item-active {
-    background-color: transparent !important;
-    color: var(--foreground) !important;
+    background-color: transparent;
+    color: var(--foreground);
 }
 
 nav.nav-variant-line .nav-type-item.nav-item-active::before,
 nav.nav-variant-line .nav-type-group .nav-group-trigger.nav-item-active::before,
 nav.nav-indicator .nav-type-item.nav-item-active::before,
 nav.nav-indicator .nav-type-group .nav-group-trigger.nav-item-active::before {
-    content: "" !important;
-    position: absolute !important;
-    left: 0 !important;
-    top: 0.375rem !important;
-    bottom: 0.375rem !important;
-    width: 0.25rem !important;
-    border-top-right-radius: 0.25rem !important;
-    border-bottom-right-radius: 0.25rem !important;
-    background-color: var(--nav-indicator) !important;
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.375rem;
+    bottom: 0.375rem;
+    width: 0.25rem;
+    border-top-right-radius: 0.25rem;
+    border-bottom-right-radius: 0.25rem;
+    background-color: var(--nav-indicator);
 }
 
 nav.nav-density-compact .nav-type-item,
 nav.nav-density-compact .nav-type-group .nav-group-trigger {
-    min-height: 2rem !important;
-    padding-top: 0.35rem !important;
-    padding-bottom: 0.35rem !important;
-    font-size: 0.75rem !important;
+    min-height: 2rem;
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+    font-size: 0.75rem;
 }
 
 nav.nav-density-relaxed .nav-type-item,
 nav.nav-density-relaxed .nav-type-group .nav-group-trigger {
-    min-height: 2.5rem !important;
-    padding-top: 0.6rem !important;
-    padding-bottom: 0.6rem !important;
-    font-size: 0.875rem !important;
+    min-height: 2.5rem;
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+    font-size: 0.875rem;
 }
 
 /* Touch-screen usability without distorting proportional control scales (form-factor-adaptation, forms) */

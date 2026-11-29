@@ -38,7 +38,7 @@
     $baseClasses = "nav-item nav-type-item flex items-center rounded-lg font-medium w-full relative group/nav-item {$densityClasses} {$minifiedClasses} {$variantHook} {$densityHook} {$indicatorHook} {$collapsedHook}";
 
     $indicatorClasses = ($active && $hasIndicator) 
-        ? 'before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-r before:bg-[var(--nav-indicator)]' 
+        ? 'before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-r-sm before:bg-[var(--nav-indicator)]' 
         : '';
 
     $variantClasses = match ($variant) {
@@ -106,7 +106,7 @@
         <div class="flex items-center gap-2 shrink-0 ml-auto">
             <!-- Badge -->
             @if ($badge)
-                <span class="inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-semibold rounded {{ $badgeClasses }}">
+                <span class="inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-semibold rounded-sm {{ $badgeClasses }}">
                     {{ $badge }}
                 </span>
             @endif
@@ -117,7 +117,7 @@
                 :class="{ 'is-pinned': typeof isPinned !== 'undefined' && isPinned('{{ $itemId }}') }"
                 x-show="(! (typeof isGroupChild !== 'undefined' && isGroupChild)) && ((typeof pinnable !== 'undefined' && pinnable) || {{ $pinnable ? 'true' : 'false' }})" 
                 @click.stop.prevent="if(typeof togglePin !== 'undefined') togglePin('{{ $itemId }}')" 
-                class="nav-pin-btn inline-flex items-center justify-center size-6 rounded hover:bg-muted hover:text-foreground transition-colors cursor-pointer text-muted-foreground opacity-100 lg:opacity-0 lg:group-hover/nav-item:opacity-100 group-hover/nav-item:text-foreground [&.is-pinned]:text-foreground [&.is-pinned]:opacity-100" 
+                class="nav-pin-btn inline-flex items-center justify-center size-6 rounded-sm hover:bg-muted hover:text-foreground transition-colors cursor-pointer text-muted-foreground opacity-100 lg:opacity-0 lg:group-hover/nav-item:opacity-100 group-hover/nav-item:text-foreground [&.is-pinned]:text-foreground [&.is-pinned]:opacity-100" 
                 style="display:none" 
                 :title="typeof isPinned !== 'undefined' && isPinned('{{ $itemId }}') ? '{{ __('vibe/nav.unpin') }}' : '{{ __('vibe/nav.pin') }}'"
                 title="{{ __('vibe/nav.pin') }}"

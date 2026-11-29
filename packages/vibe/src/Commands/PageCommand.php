@@ -127,29 +127,41 @@ class PageCommand extends Command implements PromptsForMissingInput
         }
 
         // Add to menu
-        $menuPath = resource_path("views/components/{$layout}/partials/{$style}-menu.blade.php");
-        if (File::exists($menuPath)) {
-            $menuContent = File::get($menuPath);
-            $stubName = $isResource ? 'group.blade.php' : 'item.blade.php';
-            $stubPath = __DIR__."/../../stubs/resources/views/components/partials/{$style}/{$stubName}";
+        $stubName = $isResource ? 'group.blade.php' : 'item.blade.php';
+        $routePrefixName = "{$layout}.{$name}";
+        $humanTitle = (string) str($name)->headline();
 
-            if (File::exists($stubPath)) {
-                $stub = File::get($stubPath);
+        $menuTargets = [
+            [
+                'path' => resource_path("views/components/{$layout}/partials/{$style}-menu.blade.php"),
+                'stub' => __DIR__."/../../stubs/resources/views/components/partials/{$style}/{$stubName}",
+                'rel' => "resources/views/components/{$layout}/partials/{$style}-menu.blade.php",
+            ],
+        ];
+        if ($style === 'topbar') {
+            $menuTargets[] = [
+                'path' => resource_path("views/components/{$layout}/partials/topbar-sheet-menu.blade.php"),
+                'stub' => __DIR__."/../../stubs/resources/views/components/partials/sidebar/{$stubName}",
+                'rel' => "resources/views/components/{$layout}/partials/topbar-sheet-menu.blade.php",
+            ];
+        }
 
-                $routePrefixName = "{$layout}.{$name}";
-                $humanTitle = (string) str($name)->headline();
-
-                $stub = str_replace(['[route]', '[Title]'], [$routePrefixName, $humanTitle], $stub);
-
-                if (str_contains($menuContent, '</vibe:nav>')) {
-                    // Inject right before </vibe:nav>
-                    $menuContent = preg_replace('/(<\/vibe:nav>\s*)$/', "\n".$stub."\n$1", $menuContent);
-                } else {
-                    $menuContent = rtrim($menuContent)."\n".$stub."\n";
-                }
-                File::put($menuPath, $menuContent);
-                $list[] = "Updated resources/views/components/{$layout}/partials/{$style}-menu.blade.php";
+        foreach ($menuTargets as $target) {
+            if (! File::exists($target['path']) || ! File::exists($target['stub'])) {
+                continue;
             }
+
+            $menuContent = File::get($target['path']);
+            $stub = str_replace(['[route]', '[Title]'], [$routePrefixName, $humanTitle], File::get($target['stub']));
+
+            if (str_contains($menuContent, '</vibe:nav>')) {
+                $menuContent = preg_replace('/(<\/vibe:nav>\s*)$/', "\n".$stub."\n$1", $menuContent);
+            } else {
+                $menuContent = rtrim($menuContent)."\n".$stub."\n";
+            }
+
+            File::put($target['path'], $menuContent);
+            $list[] = "Updated {$target['rel']}";
         }
 
         $this->newLine();

@@ -93,7 +93,8 @@ BLADE);
         ->toContain('layout-topbar')
         ->toContain('shell-horizontal')
         ->toContain('<nav aria-label="Primary"')
-        ->toContain('popovertarget="vibe-topbar-menu"')
+        ->toContain('topbar-sheet-trigger')
+        ->toContain('topbar-menu-sheet')
         ->toContain('Breadcrumb Ribbon')
         ->toContain('Horizontal Workspace')
         ->toContain('Topbar Footer');
@@ -174,17 +175,28 @@ test('vibe:layout supports --style=topbar --with-assets and vibe:page appends it
 
     $layoutPath = resource_path('views/components/tmp-layout-arch/layouts/topbar.blade.php');
     $menuPath = resource_path('views/components/tmp-layout-arch/partials/topbar-menu.blade.php');
+    $sheetMenuPath = resource_path('views/components/tmp-layout-arch/partials/topbar-sheet-menu.blade.php');
     $cssPath = resource_path('css/vibe/layouts/tmp-layout-arch-topbar.css');
     $jsPath = resource_path('js/vibe/layouts/tmp-layout-arch-topbar.js');
 
     expect(File::exists($layoutPath))->toBeTrue();
     expect(File::exists($menuPath))->toBeTrue();
+    expect(File::exists($sheetMenuPath))->toBeTrue();
     expect(File::exists(resource_path('views/components/tmp-layout-arch/partials/optional/search-modal.blade.php')))->toBeTrue();
     expect(File::exists($cssPath))->toBeTrue();
     expect(File::exists($jsPath))->toBeTrue();
 
+    expect(File::get($menuPath))
+        ->toContain('Tmp Layout Arch')
+        ->not->toContain('docs.button.index');
+    expect(File::get($sheetMenuPath))
+        ->toContain('Tmp Layout Arch')
+        ->toContain('<vibe:nav');
+
     expect(File::get($layoutPath))
         ->toContain("'panel' => 'tmp-layout-arch'")
+        ->toContain('topbar-menu-sheet')
+        ->toContain('<x-tmp-layout-arch.partials.topbar-sheet-menu')
         ->toContain('resources/css/vibe/layouts/tmp-layout-arch-topbar.css')
         ->toContain('resources/js/vibe/layouts/tmp-layout-arch-topbar.js');
 
@@ -202,6 +214,7 @@ test('vibe:layout supports --style=topbar --with-assets and vibe:page appends it
     ])->assertSuccessful();
 
     expect(File::get($menuPath))->toContain('Reports');
+    expect(File::get($sheetMenuPath))->toContain('Reports');
 });
 
 test('docs layouts showcase and live demo routes render cleanly in both id and en locales', function () {
@@ -214,10 +227,20 @@ test('docs layouts showcase and live demo routes render cleanly in both id and e
             ->assertSee('topbar');
 
         foreach (['sidebar', 'sidebar-classic', 'topbar'] as $style) {
-            $this->withSession(['locale' => $locale])
+            $response = $this->withSession(['locale' => $locale])
                 ->get("/docs/layouts/demo/{$style}")
                 ->assertStatus(200)
                 ->assertSee("layout-{$style}", false);
+
+            if ($style === 'topbar') {
+                $response
+                    ->assertSee('topbar-menu-sheet', false)
+                    ->assertSee(route('docs.design-system.index'), false)
+                    ->assertSee(route('docs.auth.index'), false)
+                    ->assertSee(route('docs.datatable.index'), false)
+                    ->assertSee(route('docs.chart.index'), false)
+                    ->assertSee(route('docs.settings.index'), false);
+            }
         }
     }
 });
@@ -246,6 +269,8 @@ test('sidebar and sidebar-classic keep rightmost viewport scroller and aligned h
     $sidebarCss = File::get(resource_path('css/vibe/layouts/sidebar.css'));
     expect($sidebarCss)
         ->toContain('--vibe-layout-radius: 1.5rem;')
+        ->toContain('--vibe-main-bg: var(--card);')
+        ->toContain('--vibe-shell-border:')
         ->toContain('.sidebar-header')
         ->toContain('.sheet-header')
         ->toContain('.panel-sheet')
@@ -315,4 +340,87 @@ BLADE);
         ->toContain('card-content')
         ->toContain('card-footer')
         ->not->toContain('data-vibe-');
+});
+
+test('appearance settings support sidebar, sidebar-classic, and topbar layouts without blocking overrides', function () {
+    $sidebarCss = File::get(resource_path('css/vibe/layouts/sidebar.css'));
+    $classicCss = File::get(resource_path('css/vibe/layouts/sidebar-classic.css'));
+    $topbarCss = File::get(resource_path('css/vibe/layouts/topbar.css'));
+    $appearanceJs = File::get(resource_path('js/vibe/appearance.js'));
+    $sidebarBlade = File::get(resource_path('views/components/docs/layouts/sidebar.blade.php'));
+    $topbarBlade = File::get(resource_path('views/components/docs/layouts/topbar.blade.php'));
+    $topbarSheetStub = File::get(base_path('packages/vibe/stubs/resources/views/components/panel/partials/topbar-sheet-menu.blade.php'));
+
+    expect($sidebarBlade)
+        ->toContain("'navVariant' => null");
+
+    expect($topbarBlade)
+        ->toContain('id="topbar-menu-sheet"')
+        ->toContain('variant="sidebar"');
+
+    expect($topbarSheetStub)
+        ->toContain("'variant' => null");
+
+    expect($sidebarCss)
+        ->toContain('background-color: var(--vibe-nav-inset-active-bg, var(--muted));')
+        ->toContain('color: var(--vibe-nav-inset-active-fg, var(--foreground));')
+        ->toContain('--vibe-nav-inset-muted-fg')
+        ->toContain('.nav-group:has(.nav-group-content .nav-item-active) > .nav-group-trigger:not(.nav-variant-primary)');
+
+    expect($sidebarBlade)
+        ->not->toContain('layout-header bg-background!');
+
+    expect($classicCss)
+        ->toContain('--vibe-classic-nav-active-bg')
+        ->toContain('--vibe-classic-nav-active-fg')
+        ->toContain('var(--nav-indicator, var(--primary))')
+        ->not->toContain('var(--primary) !important;');
+
+    expect($topbarCss)
+        ->toContain('--vibe-topbar-header-bg')
+        ->toContain('--vibe-topbar-header-blur')
+        ->toContain('background-color: var(--sidebar);')
+        ->toContain('border: 1px solid var(--sidebar-border);');
+
+    expect($appearanceJs)
+        ->toContain('--vibe-shell-bg')
+        ->toContain('--vibe-nav-inset-active-bg')
+        ->toContain('--vibe-classic-nav-active-bg')
+        ->toContain('--vibe-topbar-header-bg')
+        ->toContain('.layout-topbar .topbar-header')
+        ->toContain('.layout-topbar .topbar-header.is-wide .topbar-link[aria-current="page"]::after')
+        ->toContain('.topbar-menu-sheet');
+});
+
+test('sharp radius token propagation covers layout shells, topbar drawer, and checkboxes without affecting rounded-full', function () {
+    $appCss = file_get_contents(resource_path('css/vibe/app.css'));
+    $topbarCss = file_get_contents(resource_path('css/vibe/layouts/topbar.css'));
+    $classicCss = file_get_contents(resource_path('css/vibe/layouts/sidebar-classic.css'));
+    $checkboxBlade = file_get_contents(resource_path('views/vibe/checkbox/index.blade.php'));
+    $appearanceJs = file_get_contents(resource_path('js/vibe/appearance.js'));
+    $providerPhp = file_get_contents(base_path('packages/vibe/src/VibeServiceProvider.php'));
+
+    expect($appCss)->toContain('--radius-4xl: calc(var(--radius) * 2.5);');
+    expect($topbarCss)
+        ->toContain('border-radius: calc(var(--vibe-layout-radius, 0.75rem) * 1.667);')
+        ->not->toContain('border-radius: 1.25rem;');
+    expect($classicCss)
+        ->toContain('border-radius: 0 min(3px, var(--vibe-layout-radius)) min(3px, var(--vibe-layout-radius)) 0;')
+        ->not->toContain('border-radius: 0 3px 3px 0;');
+    expect($checkboxBlade)
+        ->toContain('rounded-xs')
+        ->toContain('rounded-sm')
+        ->not->toContain('rounded-[3px]')
+        ->not->toContain('rounded-[4px]')
+        ->not->toContain('rounded-[5px]');
+    expect($appearanceJs)
+        ->toContain('--radius-4xl:')
+        ->toContain('html .layout-sidebar, html body:has(.layout-sidebar)')
+        ->toContain('html .layout-sidebar-classic, html body:has(.layout-sidebar-classic)')
+        ->toContain('html .layout-topbar, html body:has(.layout-topbar)')
+        ->toContain('--vibe-nav-item-radius:')
+        ->not->toContain('.rounded-full');
+    expect($providerPhp)
+        ->toContain('--radius-4xl:0rem !important;')
+        ->toContain('--vibe-layout-radius:0rem !important;--vibe-nav-item-radius:0rem !important;');
 });

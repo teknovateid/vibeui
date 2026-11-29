@@ -46,11 +46,11 @@
     }
 
     [$boxSizes, $iconSizes, $labelSizes, $descSizes] = match ($size) {
-        'xs' => ['size-3 rounded-[3px]', 'size-2', 'text-xs', 'text-[10px]'],
-        'sm' => ['size-3.5 rounded-[4px]', 'size-2.5', 'text-xs', 'text-[11px]'],
-        'lg' => ['size-4.5 rounded-[5px]', 'size-3.5', 'text-sm', 'text-xs'],
+        'xs' => ['size-3 rounded-xs', 'size-2', 'text-xs', 'text-[10px]'],
+        'sm' => ['size-3.5 rounded-sm', 'size-2.5', 'text-xs', 'text-[11px]'],
+        'lg' => ['size-4.5 rounded-sm', 'size-3.5', 'text-sm', 'text-xs'],
         'xl' => ['size-5 rounded-md', 'size-4', 'text-base', 'text-sm'],
-        default => ['size-4 rounded-[4px]', 'size-3', 'text-sm', 'text-xs'],
+        default => ['size-4 rounded-sm', 'size-3', 'text-sm', 'text-xs'],
     };
 
     // Box variant color classes

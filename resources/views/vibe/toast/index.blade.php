@@ -93,12 +93,12 @@
         getPositionClasses() {
             let pos = this.getActivePosition();
             const positions = {
-                'top-right': 'top-0 right-0',
-                'top-left': 'top-0 left-0',
-                'bottom-right': 'bottom-0 right-0',
-                'bottom-left': 'bottom-0 left-0',
-                'top-center': 'top-0 left-1/2 -translate-x-1/2',
-                'bottom-center': 'bottom-0 left-1/2 -translate-x-1/2',
+                'top-right': 'top-0 right-0 bottom-auto left-auto',
+                'top-left': 'top-0 left-0 bottom-auto right-auto',
+                'bottom-right': 'bottom-0 right-0 top-auto left-auto',
+                'bottom-left': 'bottom-0 left-0 top-auto right-auto',
+                'top-center': 'top-0 left-1/2 right-auto bottom-auto -translate-x-1/2',
+                'bottom-center': 'bottom-0 left-1/2 right-auto top-auto -translate-x-1/2',
             };
             return positions[pos] || positions['bottom-right'];
         },
@@ -374,7 +374,7 @@
             remove(t);
         }
     "
-    class="fixed z-100 flex flex-col pointer-events-none m-0 border-0 bg-transparent p-0 overflow-visible"
+    class="toast-popover fixed inset-auto z-100 flex flex-col pointer-events-none m-0 border-0 bg-transparent p-0 overflow-visible"
     :class="[getPositionClasses(), getMarginClasses()]"
 >
     <!-- Handle Session Flash Messages -->

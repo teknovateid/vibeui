@@ -10,6 +10,7 @@
     --vibe-header-height: 3.5rem;
     --vibe-layout-content-max-width: 1600px;
     --vibe-layout-content-padding: 1.5rem;
+    --vibe-main-bg: var(--background);
     background-color: var(--background);
 }
 
@@ -43,11 +44,11 @@ body:has(.layout-sidebar) .sheet-fixed.panel-sheet .sheet-header {
     padding-inline-end: 3rem;
     display: flex;
     align-items: center;
-    border-bottom: 1px solid var(--sidebar-border, var(--border)) !important;
+    border-bottom: 1px solid var(--sidebar-border);
 }
 
 .layout-sidebar .layout-header {
-    background-color: var(--background) !important;
+    background-color: var(--vibe-main-bg, var(--background)) !important;
     border-bottom: 0 !important;
 }
 
@@ -55,8 +56,62 @@ body:has(.layout-sidebar) .sheet-fixed.panel-sheet .sheet-header {
 @media (min-width: 768px) {
     .layout-sidebar.shell-inset,
     .layout-sidebar.shell-floating {
-        --vibe-shell-bg: color-mix(in srgb, var(--muted) 45%, var(--background));
+        --vibe-shell-bg: color-mix(in oklab, var(--background) 45%, var(--muted) 55%);
+        --vibe-main-bg: var(--card);
+        --vibe-shell-border: color-mix(in oklab, var(--border) 82%, transparent);
+        --vibe-nav-inset-active-bg: var(--card);
+        --vibe-nav-inset-active-shadow-color: rgb(0 0 0 / 0.04);
+        --vibe-nav-inset-active-border: color-mix(in oklab, var(--border) 80%, transparent);
+        --vibe-nav-inset-hover-bg: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+        --vibe-nav-inset-muted-fg: color-mix(in oklab, var(--foreground) 62%, transparent);
         background-color: var(--vibe-shell-bg);
+    }
+
+    .dark .layout-sidebar.shell-inset,
+    .dark .layout-sidebar.shell-floating,
+    .canvas-theme-dark .layout-sidebar.shell-inset,
+    .canvas-theme-dark .layout-sidebar.shell-floating {
+        --vibe-shell-bg: color-mix(in oklab, var(--muted) 45%, var(--background));
+        --vibe-main-bg: var(--background);
+        --vibe-shell-border: color-mix(in srgb, var(--border) 75%, transparent);
+        --vibe-nav-inset-active-bg: var(--muted);
+        --vibe-nav-inset-active-shadow-color: transparent;
+        --vibe-nav-inset-active-border: transparent;
+        --vibe-nav-inset-hover-bg: color-mix(in oklab, var(--muted) 80%, transparent);
+        --vibe-nav-inset-muted-fg: var(--muted-foreground);
+    }
+
+    @supports (color: light-dark(white, black)) {
+        .layout-sidebar.shell-inset,
+        .layout-sidebar.shell-floating,
+        .dark .layout-sidebar.shell-inset,
+        .dark .layout-sidebar.shell-floating,
+        .canvas-theme-dark .layout-sidebar.shell-inset,
+        .canvas-theme-dark .layout-sidebar.shell-floating {
+            --vibe-shell-bg: light-dark(
+                color-mix(in oklab, var(--background) 45%, var(--muted) 55%),
+                color-mix(in oklab, var(--muted) 45%, var(--background))
+            );
+            --vibe-main-bg: light-dark(var(--card), var(--background));
+            --vibe-shell-border: light-dark(
+                color-mix(in oklab, var(--border) 82%, transparent),
+                color-mix(in srgb, var(--border) 75%, transparent)
+            );
+            --vibe-nav-inset-active-bg: light-dark(var(--card), var(--muted));
+            --vibe-nav-inset-active-shadow-color: light-dark(rgb(0 0 0 / 0.04), transparent);
+            --vibe-nav-inset-active-border: light-dark(
+                color-mix(in oklab, var(--border) 80%, transparent),
+                transparent
+            );
+            --vibe-nav-inset-hover-bg: light-dark(
+                color-mix(in oklab, var(--foreground) 4.5%, transparent),
+                color-mix(in oklab, var(--muted) 80%, transparent)
+            );
+            --vibe-nav-inset-muted-fg: light-dark(
+                color-mix(in oklab, var(--foreground) 62%, transparent),
+                var(--muted-foreground)
+            );
+        }
     }
 
     .layout-sidebar.shell-inset > .shell-frame {
@@ -99,10 +154,10 @@ body:has(.layout-sidebar) .sheet-fixed.panel-sheet .sheet-header {
         flex: 1 0 auto;
         margin-block: 0;
         border-radius: var(--vibe-layout-radius);
-        background-color: var(--background);
+        background-color: var(--vibe-main-bg, var(--background));
         border: 0;
-        border-inline: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
-        box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.04), 0 1px 2px -1px rgb(0 0 0 / 0.03);
+        border-inline: 1px solid var(--vibe-shell-border, color-mix(in srgb, var(--border) 75%, transparent));
+        box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.03);
         overflow: visible;
     }
 
@@ -121,8 +176,8 @@ body:has(.layout-sidebar) .sheet-fixed.panel-sheet .sheet-header {
     .layout-sidebar.shell-floating .layout-header {
         block-size: calc(var(--vibe-header-height, 3.5rem) + 1px);
         min-block-size: calc(var(--vibe-header-height, 3.5rem) + 1px);
-        border-top: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
-        border-inline: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+        border-top: 1px solid var(--vibe-shell-border, color-mix(in srgb, var(--border) 75%, transparent));
+        border-inline: 1px solid var(--vibe-shell-border, color-mix(in srgb, var(--border) 75%, transparent));
         border-top-left-radius: var(--vibe-layout-radius);
         border-top-right-radius: var(--vibe-layout-radius);
     }
@@ -146,8 +201,8 @@ body:has(.layout-sidebar) .sheet-fixed.panel-sheet .sheet-header {
         block-size: 100%;
         border-bottom-left-radius: var(--vibe-layout-radius);
         border-bottom-right-radius: var(--vibe-layout-radius);
-        border-inline: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
-        border-block-end: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+        border-inline: 1px solid var(--vibe-shell-border, color-mix(in srgb, var(--border) 75%, transparent));
+        border-block-end: 1px solid var(--vibe-shell-border, color-mix(in srgb, var(--border) 75%, transparent));
         border-block-start: 0;
         box-shadow: 0 0 0 var(--vibe-layout-radius) var(--vibe-shell-bg);
     }
@@ -187,7 +242,7 @@ body:has(.layout-sidebar) .sheet-fixed.panel-sheet .sheet-header {
         max-block-size: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
         max-height: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
         border-radius: var(--vibe-layout-radius, 1.5rem);
-        border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+        border: 1px solid var(--vibe-shell-border, color-mix(in srgb, var(--border) 80%, transparent));
         overflow: hidden;
     }
 
@@ -197,6 +252,31 @@ body:has(.layout-sidebar) .sheet-fixed.panel-sheet .sheet-header {
     body:has(.layout-sidebar.shell-floating) .sheet-fixed.panel-sheet.is-collapsed {
         inset-inline-end: 0;
         border-width: 0 !important;
+    }
+
+    /* Crisp Nav Contrast inside Inset Sidebar Tray (Light: elevated pill; Dark: muted) */
+    .layout-sidebar.shell-inset .sheet-sidebar .nav-item-active:not(.nav-variant-primary),
+    .layout-sidebar.shell-inset .sheet-sidebar .nav-group-active:not(:has(.nav-group-content .nav-item-active)) > .nav-group-trigger:not(.nav-variant-primary) {
+        background-color: var(--vibe-nav-inset-active-bg, var(--muted));
+        color: var(--vibe-nav-inset-active-fg, var(--foreground));
+        box-shadow: 0 1px 2px 0 var(--vibe-nav-inset-active-shadow-color, transparent), inset 0 0 0 1px var(--vibe-nav-inset-active-border, transparent);
+    }
+
+    .layout-sidebar.shell-inset .sheet-sidebar .nav-group:has(.nav-group-content .nav-item-active) > .nav-group-trigger:not(.nav-variant-primary) {
+        background-color: transparent;
+        color: var(--vibe-nav-inset-active-fg, var(--foreground));
+        box-shadow: none;
+    }
+
+    .layout-sidebar.shell-inset .sheet-sidebar .nav-item:not(.nav-item-active):not(.nav-variant-primary),
+    .layout-sidebar.shell-inset .sheet-sidebar .nav-group-trigger:not(.nav-item-active):not(.nav-variant-primary) {
+        color: var(--vibe-nav-inset-muted-fg, var(--muted-foreground));
+    }
+
+    .layout-sidebar.shell-inset .sheet-sidebar .nav-item:not(.nav-item-active):not(.nav-variant-primary):hover,
+    .layout-sidebar.shell-inset .sheet-sidebar .nav-group-trigger:not(.nav-variant-primary):hover {
+        background-color: var(--vibe-nav-inset-hover-bg, color-mix(in oklab, var(--muted) 80%, transparent));
+        color: var(--vibe-nav-inset-hover-fg, var(--foreground));
     }
 }
 
@@ -222,7 +302,7 @@ body:has(.layout-sidebar) .sheet-fixed.panel-sheet .sheet-header {
         .layout-sidebar .sticky-header {
             background-color: var(--header) !important;
             border-bottom: 0 !important;
-            box-shadow: 0 4px 8px -4px rgb(0 0 0 / 0.06);
+            box-shadow: 0 1px 0 0 color-mix(in oklab, var(--border) 80%, transparent), 0 4px 10px -4px rgb(0 0 0 / 0.06);
         }
     }
 }
@@ -231,7 +311,7 @@ body:has(.layout-sidebar) .sheet-fixed.panel-sheet .sheet-header {
 .layout-sidebar .sticky-header.is-scrolled {
     background-color: var(--header) !important;
     border-bottom: 0 !important;
-    box-shadow: 0 4px 8px -4px rgb(0 0 0 / 0.06);
+    box-shadow: 0 1px 0 0 color-mix(in oklab, var(--border) 80%, transparent), 0 4px 10px -4px rgb(0 0 0 / 0.06);
 }
 
 /* Modern Navigation Polishing (concentric with 1.5rem shell & 0.75rem gap) */

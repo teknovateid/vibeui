@@ -129,15 +129,15 @@
             <span class="whitespace-nowrap truncate">{{ $title }}</span>
         </button>
 
-        <div class="flex items-center justify-end shrink-0 pr-2">
-            <!-- Trash icon (shown on hover) -->
-            <button type="button" @click.stop="clearAllHistory()" title="{{ __('vibe/nav.clear_history') }}" class="hidden group-hover/nav-label:inline-flex items-center justify-center size-6 hover:text-red-500 rounded cursor-pointer">
-                <svg class="size-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <div class="inline-grid items-center justify-items-end shrink-0 mr-2 h-5">
+            <!-- Trash icon (fades in on hover/focus without changing box dimensions) -->
+            <button type="button" @click.stop="clearAllHistory()" title="{{ __('vibe/nav.clear_history') }}" aria-label="{{ __('vibe/nav.clear_history') }}" class="col-start-1 row-start-1 inline-flex items-center justify-center size-5 hover:text-destructive rounded cursor-pointer opacity-0 pointer-events-none group-hover/nav-label:opacity-100 group-hover/nav-label:pointer-events-auto group-focus-within/nav-label:opacity-100 group-focus-within/nav-label:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto focus-visible:outline-2 focus-visible:outline-ring transition-opacity duration-150">
+                <svg class="size-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
                 </svg>
             </button>
-            <!-- Counter (hidden on hover) -->
-            <span vibe:nav:history-counter x-show="maxHistory > 0" x-text="itemCount + ' / ' + maxHistory" class="nav-history-counter group-hover/nav-label:hidden font-normal normal-case tracking-normal text-muted-foreground text-[10px]"></span>
+            <!-- Counter (fades out on hover/focus without collapsing layout space) -->
+            <span vibe:nav:history-counter x-show="maxHistory > 0" x-text="itemCount + ' / ' + maxHistory" class="nav-history-counter col-start-1 row-start-1 inline-flex items-center h-5 font-normal normal-case tracking-normal text-muted-foreground text-[10px] leading-none transition-opacity duration-150 group-hover/nav-label:opacity-0 group-focus-within/nav-label:opacity-0 pointer-events-none"></span>
         </div>
     </div>
 
@@ -219,12 +219,13 @@
                     labelDiv.appendChild(labelSpan);
                     a.appendChild(labelDiv);
 
-                    // Delete single item button (visible on hover)
+                    // Delete single item button (visible on hover/focus/touch without display toggle)
                     var delBtn = document.createElement('button');
                     delBtn.type = 'button';
                     delBtn.setAttribute('vibe:nav:history-delete', 'true');
                     delBtn.title = '{{ __('vibe/nav.remove_from_history') }}';
-                    delBtn.className = 'nav-history-delete opacity-0 group-hover/nav-item:inline-flex items-center justify-center size-6 rounded hover:bg-muted text-muted-foreground hover:text-foreground shrink-0 ml-1 group-[.is-minified]/sheet:hidden cursor-pointer';
+                    delBtn.setAttribute('aria-label', '{{ __('vibe/nav.remove_from_history') }}');
+                    delBtn.className = 'nav-history-delete inline-flex items-center justify-center size-5 rounded hover:bg-muted text-muted-foreground hover:text-foreground shrink-0 ml-1 opacity-0 pointer-events-none group-hover/nav-item:opacity-100 group-hover/nav-item:pointer-events-auto group-focus-within/nav-item:opacity-100 group-focus-within/nav-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto transition-opacity duration-150 group-[.is-minified]/sheet:hidden cursor-pointer [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto';
                     delBtn.replaceChildren(window.VibeHistoryBuilder.createSvgIcon('size-3 pointer-events-none', [
                         ['path', { d: 'M19 5L5 19M19 19L5 5' }],
                     ]));
