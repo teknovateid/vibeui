@@ -205,7 +205,7 @@ class CrudCommand extends Command implements PromptsForMissingInput
             ['[Title]', '[CreateAction]', '[TableHeaders]', '[TableData]', '[ListGridData]', '[EditAction]', '[Modals]'],
             [
                 $title,
-                '<vibe:button variant="primary" wire:click="create">Tambah Data</vibe:button>',
+                '<vibe:button variant="primary" vibe:shortcut:add="true" wire:click="create">Tambah Data</vibe:button>',
                 $blocks['tableHeaders'],
                 $blocks['tableData'],
                 $blocks['listGridData'],
@@ -276,7 +276,7 @@ class CrudCommand extends Command implements PromptsForMissingInput
             ['[Title]', '[CreateAction]', '[TableHeaders]', '[TableData]', '[ListGridData]', '[EditAction]', '[Modals]'],
             [
                 $title,
-                '<vibe:button variant="primary" wire:click="create">Tambah Data</vibe:button>',
+                '<vibe:button variant="primary" vibe:shortcut:add="true" wire:click="create">Tambah Data</vibe:button>',
                 $blocks['tableHeaders'],
                 $blocks['tableData'],
                 $blocks['listGridData'],
@@ -427,7 +427,7 @@ class CrudCommand extends Command implements PromptsForMissingInput
                 $orgStub = __DIR__.'/../../stubs/resources/views/livewire/crud/organisms/lists/'.$listStyle.'.blade.php';
                 $orgContent = File::exists($orgStub) ? File::get($orgStub) : '';
                 $orgContent = str_replace('[Title]', $title, $orgContent);
-                $orgContent = str_replace('[CreateAction]', "<vibe:button variant=\"primary\" href=\"{{ route('{$layout}.{$name}.create') }}\" wire:navigate>Tambah Data</vibe:button>", $orgContent);
+                $orgContent = str_replace('[CreateAction]', "<vibe:button variant=\"primary\" vibe:shortcut:add=\"true\" href=\"{{ route('{$layout}.{$name}.create') }}\" wire:navigate>Tambah Data</vibe:button>", $orgContent);
                 $orgContent = str_replace('[TableHeaders]', $tableHeaders, $orgContent);
                 $orgContent = str_replace('[TableData]', $tableData, $orgContent);
                 $orgContent = str_replace('[ListGridData]', $listGridData, $orgContent);

@@ -798,7 +798,7 @@
         menuItems: {{ Js::from($menuList) }},
         actionItems: {{ Js::from($quickActions) }},
         searchApiUrl: '{{ route('docs.search.query') }}'
-    })" @open-modal.window="if ($event.detail === 'global-search-modal' || (Array.isArray($event.detail) && $event.detail[0] === 'global-search-modal')) { onModalOpen(); }" @open-search-modal.window="onModalOpen();" class="flex flex-col">
+    })" @open-modal.window="if ($event.detail === 'global-search-modal' || (Array.isArray($event.detail) && $event.detail[0] === 'global-search-modal')) { onModalOpen(); }" @open-search-modal.window="const d = document.getElementById('global-search-modal'); if (!d || !d.open) { $dispatch('open-modal', 'global-search-modal'); } else { onModalOpen(); }" class="flex flex-col">
         <vibe:modal.header class="p-0 gap-0 border-b border-border font-normal">
             <div class="relative flex items-center px-4 sm:px-5 py-3 sm:py-3.5 bg-card">
                 <vibe:input variant="ghost" size="lg" x-ref="searchInput" x-model="query" @input="onQueryInput()" @keydown.down.prevent="nextItem()" @keydown.up.prevent="prevItem()" @keydown.enter.prevent="selectActiveItem()" @keydown.tab.prevent="cycleFilter()" @keydown.escape.prevent="$dispatch('close-modal', 'global-search-modal')" placeholder="{{ __('docs/search.placeholder') }}" autocomplete="off" spellcheck="false">
@@ -970,12 +970,14 @@
             onModalOpen() {
                 this.loadLocalData();
                 this.selectedIndex = 0;
-                this.$nextTick(() => {
-                    if (this.$refs.searchInput) {
-                        this.$refs.searchInput.focus();
-                        this.$refs.searchInput.select();
-                    }
-                });
+                setTimeout(() => {
+                    requestAnimationFrame(() => {
+                        if (this.$refs.searchInput) {
+                            this.$refs.searchInput.focus();
+                            this.$refs.searchInput.select();
+                        }
+                    });
+                }, 70);
             },
 
             loadLocalData() {

@@ -67,6 +67,7 @@ export function bindSidebarToggleShortcut() {
     window.__vibeLayoutShortcutBound = true;
 
     document.addEventListener('keydown', (e) => {
+        if (window.VibeShortcut) return;
         if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
         if (String(e.key).toLowerCase() !== 'b') return;
 

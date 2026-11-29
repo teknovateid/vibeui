@@ -1,9 +1,7 @@
 <vibe:modal id="global-search-modal" position="top" maxWidth="2xl" :dismissibleButton="false">
     <div x-data="vibeSearchModal()" 
-         @keydown.window.prevent.cmd.k="onModalOpen()" 
-         @keydown.window.prevent.ctrl.k="onModalOpen()" 
          @open-modal.window="if ($event.detail === 'global-search-modal' || (Array.isArray($event.detail) && $event.detail[0] === 'global-search-modal')) { onModalOpen(); }" 
-         @open-search-modal.window="onModalOpen();" 
+         @open-search-modal.window="const d = document.getElementById('global-search-modal'); if (!d || !d.open) { $dispatch('open-modal', 'global-search-modal'); } else { onModalOpen(); }" 
          class="flex flex-col">
 
         {{-- Search Input Header --}}
@@ -119,14 +117,15 @@
             },
 
             onModalOpen() {
-                this.$dispatch('open-modal', 'global-search-modal');
                 this.query = '';
                 this.selectedIndex = 0;
-                this.$nextTick(() => {
-                    if (this.$refs.searchInput) {
-                        this.$refs.searchInput.focus();
-                    }
-                });
+                setTimeout(() => {
+                    requestAnimationFrame(() => {
+                        if (this.$refs.searchInput) {
+                            this.$refs.searchInput.focus();
+                        }
+                    });
+                }, 70);
             },
 
             onQueryInput() {
