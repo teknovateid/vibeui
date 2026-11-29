@@ -598,7 +598,7 @@
                             {{ __('docs/form.post_submit.sheet_btn') }}
                         </vibe:button>
 
-                        <vibe:sheet id="demo-form-sheet" position="right" layout="fixed" behavior="collapsible" defaultState="collapsed" :closeOnOutsideClick="true" :defaultSize="400">
+                        <vibe:sheet id="demo-form-sheet" data-vibe-panel-sheet position="right" layout="fixed" behavior="collapsible" defaultState="collapsed" :closeOnOutsideClick="true" :defaultSize="400">
                             <vibe:form
                                 action="{{ route('docs.form.store') }}"
                                 method="POST"
@@ -607,7 +607,7 @@
                             >
                                 @csrf
 
-                                <vibe:sheet.header>
+                                <vibe:sheet.header data-vibe-sheet-header>
                                     <h3 class="font-semibold text-foreground">{{ __('docs/form.post_submit.sheet_title') }}</h3>
                                 </vibe:sheet.header>
 
@@ -624,10 +624,10 @@
                     </vibe:preview.code>
                     <div class="p-4 flex justify-center">
                         <vibe:button variant="primary" size="sm" @click="$vibe.sheet('demo-form-sheet').open()">{{ __('docs/form.post_submit.sheet_btn') }}</vibe:button>
-                        <vibe:sheet id="demo-form-sheet" position="right" layout="fixed" behavior="collapsible" defaultState="collapsed" :closeOnOutsideClick="true" :defaultSize="400">
+                        <vibe:sheet id="demo-form-sheet" data-vibe-panel-sheet position="right" layout="fixed" behavior="collapsible" defaultState="collapsed" :closeOnOutsideClick="true" :defaultSize="400">
                             <vibe:form action="{{ route('docs.form.store') }}" method="POST" :status="true" onSuccess="$vibe.sheet('demo-form-sheet').close(); $vibe.toast.success('Data berhasil disimpan!')">
                                 @csrf
-                                <vibe:sheet.header>
+                                <vibe:sheet.header data-vibe-sheet-header>
                                     <h3 class="font-semibold text-foreground">{{ __('docs/form.post_submit.sheet_title') }}</h3>
                                 </vibe:sheet.header>
                                 <vibe:sheet.content class="space-y-3">

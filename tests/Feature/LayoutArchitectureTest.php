@@ -243,11 +243,26 @@ test('sidebar and sidebar-classic keep rightmost viewport scroller and aligned h
         ->toContain('[data-vibe-sidebar-header]')
         ->toContain('[data-vibe-sheet-header]')
         ->toContain('[data-vibe-panel-sheet]')
+        ->toContain('[data-layout="fixed"][data-vibe-panel-sheet]')
         ->toContain('[data-vibe-layout-header]')
         ->toContain('block-size: var(--vibe-header-height)')
         ->toContain('padding-inline-end: var(--vibe-layout-gap);')
         ->toContain('background-color: var(--header) !important;')
+        ->toContain('border-bottom: 1px solid var(--sidebar-border)')
+        ->toContain('border-bottom: 0 !important;')
+        ->not->toContain('1px dashed')
         ->not->toContain('scrollbar-gutter: stable');
+
+    $panelNotifStub = File::get(base_path('packages/vibe/stubs/resources/views/components/panel/partials/optional/notification-sheet.blade.php'));
+    $docsNotif = File::get(resource_path('views/components/docs/partials/optional/notification-sheet.blade.php'));
+    expect($panelNotifStub)
+        ->toContain('data-vibe-panel-sheet')
+        ->toContain('data-vibe-sheet-header')
+        ->not->toContain('border-dashed');
+    expect($docsNotif)
+        ->toContain('data-vibe-panel-sheet')
+        ->toContain('data-vibe-sheet-header')
+        ->not->toContain('border-dashed');
 
     $classicHtml = Blade::render('<x-docs.layouts.sidebar-classic><p>Content</p></x-docs.layouts.sidebar-classic>');
     expect($classicHtml)
