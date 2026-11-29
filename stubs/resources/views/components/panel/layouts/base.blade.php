@@ -52,7 +52,7 @@
         {{ $head }}
     @endisset
 </head>
-<body class="{{ twMerge('font-medium font-sans antialiased bg-background text-foreground scrollbar', $bodyClass) }}"
+<body class="{{ twMerge('font-normal font-sans antialiased bg-background text-foreground scrollbar', $bodyClass) }}"
     @if($currentIdleTimeout && $currentIdleTimeout > 0) vibe:idle:timeout="{{ $currentIdleTimeout }}" @endif>
     @if($currentIdleTimeout && $currentIdleTimeout > 0)
         <div id="vibe-idle-tracker"
