@@ -14,6 +14,7 @@ return [
         'directories' => 'Directories',
         'layouts' => 'Layouts',
         'design_system' => 'Color Design System',
+        'typography' => 'Typography',
         'appearance' => 'Appearance',
         'form' => 'Form',
         'input' => 'Input',
@@ -99,5 +100,17 @@ return [
         'feedback' => 'Feedback',
         'logout' => 'Log Out',
     ],
+    'topbar_sections' => [
+        'forms' => 'Forms & Inputs',
+        'actions' => 'Actions & Overlays',
+        'data' => 'Navigation & Data',
+    ],
+
+    'dashboard_items' => [
+        'products' => 'All Products',
+        'orders' => 'Customer Orders',
+        'customers' => 'Customer Directory',
+    ],
+
     'search' => 'Search...',
 ];

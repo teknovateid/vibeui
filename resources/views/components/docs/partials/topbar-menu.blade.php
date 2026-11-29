@@ -7,6 +7,7 @@
         ['route' => 'docs.directories.index', 'match' => 'docs.directories.*', 'label' => __('docs/sidebar.nav.directories')],
         ['route' => 'docs.layouts.index', 'match' => 'docs.layouts.*', 'label' => __('docs/sidebar.nav.layouts')],
         ['route' => 'docs.design-system.index', 'match' => 'docs.design-system.*', 'label' => __('docs/sidebar.nav.design_system')],
+        ['route' => 'docs.typography.index', 'match' => 'docs.typography.*', 'label' => __('docs/sidebar.nav.typography')],
         ['route' => 'docs.appearance.index', 'match' => 'docs.appearance.*', 'label' => __('docs/sidebar.nav.appearance')],
     ];
 
@@ -21,7 +22,7 @@
     ];
 
     $componentColumns = [
-        'Forms & Inputs' => [
+        __('docs/sidebar.topbar_sections.forms') => [
             ['route' => 'docs.form.index', 'match' => 'docs.form.*', 'label' => __('docs/sidebar.nav.form')],
             ['route' => 'docs.input.index', 'match' => 'docs.input.index', 'label' => __('docs/sidebar.nav.input_group.standard')],
             ['route' => 'docs.input.otp', 'match' => 'docs.input.otp', 'label' => __('docs/sidebar.nav.input_group.otp')],
@@ -43,7 +44,7 @@
             ['route' => 'docs.dynamic-form.index', 'match' => 'docs.dynamic-form.*', 'label' => __('docs/sidebar.nav.dynamic-form')],
             ['route' => 'docs.filepond.index', 'match' => 'docs.filepond.*', 'label' => __('docs/sidebar.nav.filepond')],
         ],
-        'Actions & Overlays' => [
+        __('docs/sidebar.topbar_sections.actions') => [
             ['route' => 'docs.button.index', 'match' => 'docs.button.*', 'label' => __('docs/sidebar.nav.button')],
             ['route' => 'docs.swipe.index', 'match' => 'docs.swipe.*', 'label' => __('docs/sidebar.nav.swipe')],
             ['route' => 'docs.show.index', 'match' => 'docs.show.*', 'label' => __('docs/sidebar.nav.show')],
@@ -60,7 +61,7 @@
             ['route' => 'docs.modal.index', 'match' => 'docs.modal.*', 'label' => __('docs/sidebar.nav.modal')],
             ['route' => 'docs.sheet.index', 'match' => 'docs.sheet.*', 'label' => __('docs/sidebar.nav.sheet')],
         ],
-        'Navigation & Data' => [
+        __('docs/sidebar.topbar_sections.data') => [
             ['route' => 'docs.header.index', 'match' => 'docs.header.*', 'label' => __('docs/sidebar.nav.header')],
             ['route' => 'docs.nav.index', 'match' => 'docs.nav.*', 'label' => __('docs/sidebar.nav.nav')],
             ['route' => 'docs.breadcrumb.index', 'match' => 'docs.breadcrumb.*', 'label' => __('docs/sidebar.nav.breadcrumb')],
@@ -77,7 +78,7 @@
         ],
     ];
 
-    $isGetStartedActive = request()->routeIs('docs.index', 'docs.instalation.*', 'docs.directories.*', 'docs.layouts.*', 'docs.design-system.*', 'docs.appearance.*');
+    $isGetStartedActive = request()->routeIs('docs.index', 'docs.instalation.*', 'docs.directories.*', 'docs.layouts.*', 'docs.design-system.*', 'docs.typography.*', 'docs.appearance.*');
     $isAuthActive = request()->routeIs('docs.auth.*');
     $isPagesActive = request()->routeIs('docs.dashboard.*', 'docs.settings.*');
     $isComponentsActive = ! $isGetStartedActive && ! $isAuthActive && ! $isPagesActive && request()->routeIs('docs.*');

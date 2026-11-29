@@ -1,35 +1,27 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/grid.title')" :description="__('docs/grid.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/grid.title'), 'url' => '/docs/grid']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        {{-- Main Documentation Content --}}
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Component Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/grid.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/grid.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/grid.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/grid.description') }}
-                </p>
-
-                {{-- Quick Subcomponents Strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:grid&gt;</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:grid.toolbar&gt;</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:grid.card&gt;</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:grid.item&gt;</vibe:badge>
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/grid.title')"
+    :description="__('docs/grid.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/grid.title'), 'url' => route('docs.grid.index')],
+    ]"
+    currentRoute="docs.grid.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/grid.badge')"
+        :group="__('docs/grid.group')"
+        :title="__('docs/grid.title')"
+        :description="__('docs/grid.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:grid&gt;</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:grid.toolbar&gt;</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:grid.card&gt;</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:grid.item&gt;</vibe:badge>
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Full Interactive Showcase --}}
             <section id="demo-interaktif" class="space-y-4">
@@ -72,7 +64,7 @@
                                 <div class="space-y-2">
                                     <div class="flex items-baseline justify-between">
                                         <span class="text-2xl sm:text-3xl font-bold text-foreground">8.942</span>
-                                        <vibe:badge variant="outline" size="sm" class="bg-sky-500/10 text-sky-600 border-sky-500/20 font-medium">
+                                        <vibe:badge variant="outline" size="sm" class="bg-info/10 text-info border-info/20 font-medium">
                                             +8.5%
                                         </vibe:badge>
                                     </div>
@@ -85,7 +77,7 @@
                                 <div class="space-y-2">
                                     <div class="flex items-baseline justify-between">
                                         <span class="text-2xl sm:text-3xl font-bold text-foreground">4.82%</span>
-                                        <vibe:badge variant="outline" size="sm" class="bg-indigo-500/10 text-indigo-600 border-indigo-500/20 font-medium">
+                                        <vibe:badge variant="outline" size="sm" class="bg-primary/10 text-primary border-primary/20 font-medium">
                                             Stabil
                                         </vibe:badge>
                                     </div>
@@ -163,7 +155,7 @@
                                 <div class="space-y-2">
                                     <div class="flex items-baseline justify-between">
                                         <span class="text-2xl sm:text-3xl font-bold text-foreground">8.942</span>
-                                        <vibe:badge variant="outline" size="sm" class="bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20 font-medium">
+                                        <vibe:badge variant="outline" size="sm" class="bg-info/10 text-info border-info/20 font-medium">
                                             +8.5%
                                         </vibe:badge>
                                     </div>
@@ -176,7 +168,7 @@
                                 <div class="space-y-2">
                                     <div class="flex items-baseline justify-between">
                                         <span class="text-2xl sm:text-3xl font-bold text-foreground">4.82%</span>
-                                        <vibe:badge variant="outline" size="sm" class="bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20 font-medium">
+                                        <vibe:badge variant="outline" size="sm" class="bg-primary/10 text-primary border-primary/20 font-medium">
                                             Stabil
                                         </vibe:badge>
                                     </div>
@@ -585,13 +577,4 @@
                     </vibe:table>
                 </div>
             </section>
-
-        </div>
-
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-
-    </div>
-</x-docs.layouts.sidebar>
+</x-docs.ui.page>

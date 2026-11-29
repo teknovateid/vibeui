@@ -98,6 +98,8 @@ return [
         'preview_multiple_title' => 'Form Edit Lampiran (Dokumen PDF & Foto dari S3)',
         'preview_avatar_title' => 'Form Edit Foto Profil (Avatar Mode dari S3)',
         'btn_submit' => 'Simpan Perubahan (Test Request)',
+        'eloquent_title' => 'Implementasi Form Edit Laravel & Eloquent Model',
+        'eloquent_desc' => 'Contoh praktik terbaik mengisi prop <code class="font-mono text-primary">:files</code> dari model Eloquent database:',
         'info_keys' => 'Berkas yang telah tersimpan otomatis disinkronkan ke dalam hidden input form, sehingga saat form disubmit data berkas lama tetap terkirim secara aman tanpa perlu diunggah ulang.',
     ],
 
@@ -162,6 +164,7 @@ return [
         ],
         'payload_title' => '1. Struktur Payload Objek',
         'payload_desc' => 'Setiap event membawa detail payload yang seragam dan kaya informasi:',
+        'ways_title' => '2. Empat Cara Mendengarkan Event',
         'cookbook_title' => '3. Contoh Kasus Penggunaan Riil (Cookbook Recipes)',
         'recipe_1_title' => 'Resep 1: Menangani Pembatalan Berkas yang Sudah Diunggah (Revert / Delete from S3)',
         'recipe_1_desc' => 'Ketika pengguna menekan tombol silang / <em>undo</em> pada berkas yang sudah berhasil tersimpan di cloud storage, Anda wajib memanggil endpoint backend untuk menghapus berkas yatim (orphan file) tersebut agar storage tidak bocor atau membengkak tanpa kepemilikan:',
@@ -228,7 +231,8 @@ return [
         'submit_avatar' => 'Simpan Avatar (Test Request)',
     ],
     'custom_header' => [
-        'desc' => 'Anda dapat menyesuaikan judul dropzone (<code class="text-xs font-mono text-primary font-semibold">title</code>), sub-judul (<code class="text-xs font-mono text-primary font-semibold">subtitle</code>), dan label tombol telusuri (<code class="text-xs font-mono text-primary font-semibold">browse-label</code>) sesuai kebutuhan konteks halaman.',
+        'heading' => 'Kustomisasi Tampilan & Konten Dropzone',
+        'desc' => 'Anda dapat menyesuaikan judul dropzone (<code class="text-xs font-mono text-primary font-semibold">title</code>), teks keterangan format (<code class="text-xs font-mono text-primary font-semibold">subtitle</code> / <code class="text-xs font-mono text-primary font-semibold">hint</code>), label tombol (<code class="text-xs font-mono text-primary font-semibold">browse-label</code>), ikon (<code class="text-xs font-mono text-primary font-semibold">icon</code>), maupun varian tampilan (<code class="text-xs font-mono text-primary font-semibold">variant="compact"</code> atau <code class="text-xs font-mono text-primary font-semibold">:dashed="false"</code>).',
         'preview_title' => 'Dropzone dengan Judul & Tombol Kustom',
         'label' => 'Unggah Berkas Lamaran',
         'title' => 'Tarik & Letakkan Berkas Lamaran (CV/Resume)',

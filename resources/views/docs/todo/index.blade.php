@@ -1,51 +1,43 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/todo.title')" :description="__('docs/todo.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/todo.title'), 'url' => '/docs/todo']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        {{-- Main Documentation Content --}}
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Component Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/todo.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/todo.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/todo.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/todo.description') }}
-                </p>
-
-                {{-- Quick Props Strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">mode="livewire / api / form / local"</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">layout="board / list"</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:checkbox="false / true"</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:lock="false / true"</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:lockable="true"</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:editable="true"</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:quick-add="true"</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:searchable="true"</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:max="5" (WIP)</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:collapsible="true"</vibe:badge>
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.group&gt;</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.item&gt;</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.header&gt;</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.title&gt;</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.description&gt;</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.content&gt;</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.subitem&gt;</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.footer&gt;</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.input&gt;</vibe:badge>
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/todo.title')"
+    :description="__('docs/todo.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/todo.title'), 'url' => route('docs.todo.index')],
+    ]"
+    currentRoute="docs.todo.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/todo.badge')"
+        :group="__('docs/todo.group')"
+        :title="__('docs/todo.title')"
+        :description="__('docs/todo.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">mode="livewire / api / form / local"</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">layout="board / list"</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:checkbox="false / true"</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:lock="false / true"</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:lockable="true"</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:editable="true"</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:quick-add="true"</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:searchable="true"</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:max="5" (WIP)</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:collapsible="true"</vibe:badge>
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.group&gt;</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.item&gt;</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.header&gt;</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.title&gt;</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.description&gt;</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.content&gt;</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.subitem&gt;</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.footer&gt;</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.input&gt;</vibe:badge>
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Realtime Livewire 3 Kanban Board --}}
             <section id="livewire-realtime" class="space-y-4">
@@ -1002,7 +994,7 @@ PHP;
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <vibe:card class="p-4 space-y-2 border border-border/80">
-                        <div class="size-8 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-bold text-sm">
+                        <div class="size-8 rounded-lg bg-success/10 text-success flex items-center justify-center font-bold text-sm">
                             1
                         </div>
                         <h4 class="font-semibold text-sm text-foreground">{{ __('docs/todo.anti_fouc.card1_title') }}</h4>
@@ -1022,7 +1014,7 @@ PHP;
                     </vibe:card>
 
                     <vibe:card class="p-4 space-y-2 border border-border/80">
-                        <div class="size-8 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center font-bold text-sm">
+                        <div class="size-8 rounded-lg bg-warning/10 text-warning flex items-center justify-center font-bold text-sm">
                             3
                         </div>
                         <h4 class="font-semibold text-sm text-foreground">{{ __('docs/todo.anti_fouc.card3_title') }}</h4>
@@ -1036,9 +1028,9 @@ PHP;
             {{-- 10. Fitur Kartu Lanjutan (Inline Edit, Subtasks, Multi-Labels & Assignees) --}}
             <section id="fitur-kartu" class="space-y-4">
                 <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">10. Fitur Kartu Lanjutan (Inline Edit, Subtasks, Multi-Labels &amp; Assignees)</h2>
+                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/todo.card_features.title') }}</h2>
                     <p class="text-sm text-muted-foreground">
-                        Tingkatkan produktivitas dengan inline quick editing tanpa modal popup, checklist subtugas (&lt;vibe:todo.subtask&gt;) dengan visual progress bar otomatis, multi-labels warna-warni, kalkulasi urgensi jatuh tempo otomatis (overdue, today, upcoming), dan kolaborator avatar stack.
+                        {!! __('docs/todo.card_features.desc') !!}
                     </p>
                 </div>
 
@@ -1241,9 +1233,9 @@ BLADE;
 
                 {{-- Tags --}}
                 <div class="flex items-center gap-1.5 flex-wrap">
-                    <vibe:badge variant="outline" size="sm" class="rounded-full text-[10px] text-blue-600 border-blue-200 bg-blue-50/50">Design</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="rounded-full text-[10px] text-emerald-600 border-emerald-200 bg-emerald-50/50">Frontend</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="rounded-full text-[10px] text-purple-600 border-purple-200 bg-purple-50/50">UI/UX</vibe:badge>
+                    <vibe:badge variant="outline" size="sm" class="rounded-full text-[10px] text-info border-info/30 bg-info/10">Design</vibe:badge>
+                    <vibe:badge variant="outline" size="sm" class="rounded-full text-[10px] text-success border-success/30 bg-success/10">Frontend</vibe:badge>
+                    <vibe:badge variant="outline" size="sm" class="rounded-full text-[10px] text-primary border-primary/30 bg-primary/10">UI/UX</vibe:badge>
                 </div>
             </vibe:todo.subitem>
 
@@ -1316,9 +1308,9 @@ BLADE;
 
                                         {{-- Tags --}}
                                         <div class="flex items-center gap-1.5 flex-wrap">
-                                            <vibe:badge variant="outline" size="sm" class="rounded-full text-[10px] text-blue-600 border-blue-200 bg-blue-50/50">Design</vibe:badge>
-                                            <vibe:badge variant="outline" size="sm" class="rounded-full text-[10px] text-emerald-600 border-emerald-200 bg-emerald-50/50">Frontend</vibe:badge>
-                                            <vibe:badge variant="outline" size="sm" class="rounded-full text-[10px] text-purple-600 border-purple-200 bg-purple-50/50">UI/UX</vibe:badge>
+                                            <vibe:badge variant="outline" size="sm" class="rounded-full text-[10px] text-info border-info/30 bg-info/10">Design</vibe:badge>
+                                            <vibe:badge variant="outline" size="sm" class="rounded-full text-[10px] text-success border-success/30 bg-success/10">Frontend</vibe:badge>
+                                            <vibe:badge variant="outline" size="sm" class="rounded-full text-[10px] text-primary border-primary/30 bg-primary/10">UI/UX</vibe:badge>
                                         </div>
                                     </vibe:todo.subitem>
 
@@ -1352,9 +1344,9 @@ BLADE;
             {{-- 11. Superpower Kolom Kanban & Live Search --}}
             <section id="kolom-superpower" class="space-y-4">
                 <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">11. Superpower Kolom Kanban &amp; Live Search</h2>
+                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/todo.kanban_superpower.title') }}</h2>
                     <p class="text-sm text-muted-foreground">
-                        Optimalkan alur kerja tim dengan pembatasan jumlah tugas maksimal per kolom (WIP Limit), tombol tambah cepat inline di bawah kolom, kolom collapsible yang dapat dilipat menjadi pita vertikal, serta bilah pencarian instan sisi klien.
+                        {{ __('docs/todo.kanban_superpower.desc') }}
                     </p>
                 </div>
 
@@ -1380,7 +1372,7 @@ BLADE;
 BLADE;
                 @endphp
 
-                <vibe:preview title="Superpower Kolom Kanban & Live Search Interaktif" :code="$snippetKanbanSuperpower" :center="false">
+                <vibe:preview :title="__('docs/todo.kanban_superpower.preview_title')" :code="$snippetKanbanSuperpower" :center="false">
                     <div class="w-full space-y-3">
                         <vibe:todo 
                             id="demo-kanban-superpowers"
@@ -1413,7 +1405,7 @@ BLADE;
             {{-- 12. JavaScript Events API --}}
             <section id="events" class="space-y-4">
                 <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">12. {{ __('docs/todo.events.title') }}</h2>
+                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/todo.events.title') }}</h2>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/todo.events.desc') !!}
                     </p>
@@ -1465,19 +1457,21 @@ BLADE;
                 </vibe:table>
 
                 <div class="rounded-xl border border-border bg-card p-4 space-y-2">
-                    <p class="text-xs font-semibold text-foreground">Contoh JavaScript Event Listener:</p>
-                    <pre class="text-xs font-mono p-3 bg-muted/50 rounded-lg overflow-x-auto text-foreground"><code>document.addEventListener('vibe:todo-reordered', (e) => {
+                    <p class="text-xs font-semibold text-foreground">{{ __('docs/todo.events.listener_example') }}</p>
+                    <vibe:highlight language="javascript">
+document.addEventListener('vibe:todo-reordered', (e) => {
     console.log('Item dipindahkan:', e.detail.changedItemId);
     console.log('Dari kolom:', e.detail.fromGroup, 'ke kolom:', e.detail.toGroup);
     console.log('Urutan ID terbaru:', e.detail.orderIds);
-});</code></pre>
+});
+                    </vibe:highlight>
                 </div>
             </section>
 
             {{-- 13. Complete Props Reference --}}
             <section id="referensi-props" class="space-y-8">
                 <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">13. {{ __('docs/todo.props.title') }}</h2>
+                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/todo.props.title') }}</h2>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/todo.props.desc') !!}
                     </p>
@@ -1900,13 +1894,4 @@ BLADE;
                     </vibe:table>
                 </div>
             </section>
-
-        </div>
-
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-
-    </div>
-</x-docs.layouts.sidebar>
+</x-docs.ui.page>

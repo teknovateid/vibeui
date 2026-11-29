@@ -1,42 +1,34 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/form.title')" :description="__('docs/form.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/form.title'), 'url' => '/docs/form']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        {{-- Main Documentation Content --}}
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Component Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/form.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/form.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/form.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/form.description') }}
-                </p>
-
-                {{-- Quick Props Strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">id</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">save-to-storage</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">storage-type: session</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">storage-type: local</vibe:badge>
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">auto-restore</vibe:badge>
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="secondary" size="sm" class="font-mono text-[11px]">:status="true"</vibe:badge>
-                    <vibe:badge variant="secondary" size="sm" class="font-mono text-[11px]">delay</vibe:badge>
-                    <vibe:badge variant="secondary" size="sm" class="font-mono text-[11px]">onSuccess</vibe:badge>
-                    <vibe:badge variant="secondary" size="sm" class="font-mono text-[11px]">redirect-to</vibe:badge>
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/form.title')"
+    :description="__('docs/form.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/form.title'), 'url' => route('docs.form.index')],
+    ]"
+    currentRoute="docs.form.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/form.badge')"
+        :group="__('docs/form.group')"
+        :title="__('docs/form.title')"
+        :description="__('docs/form.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">id</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">save-to-storage</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">storage-type: session</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">storage-type: local</vibe:badge>
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">auto-restore</vibe:badge>
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="secondary" size="sm" class="font-mono text-[11px]">:status="true"</vibe:badge>
+            <vibe:badge variant="secondary" size="sm" class="font-mono text-[11px]">delay</vibe:badge>
+            <vibe:badge variant="secondary" size="sm" class="font-mono text-[11px]">onSuccess</vibe:badge>
+            <vibe:badge variant="secondary" size="sm" class="font-mono text-[11px]">redirect-to</vibe:badge>
+        </div>
+    </x-docs.ui.hero>
 
             <div x-data="{
                 submittedData: {{ json_encode(session('submitted_data', null)) }},
@@ -873,15 +865,8 @@
                 </vibe:card>
             </section>
 
-        </div>
-
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-
-    </div>
-
-    {{-- Reusable Modal Pengujian $request->all() --}}
-    @include('docs.partials.form-test-modal')
-</x-docs.layouts.sidebar>
+    <x-slot:overlays>
+        {{-- Reusable Modal Pengujian $request->all() --}}
+        @include('docs.partials.form-test-modal')
+    </x-slot:overlays>
+</x-docs.ui.page>

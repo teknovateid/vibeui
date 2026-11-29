@@ -1,41 +1,34 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/alert.title')" :description="__('docs/alert.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Feedback', 'url' => '/docs'],
-        ['name' => __('docs/alert.title'), 'url' => '/docs/alert']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Hero Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/alert.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/alert.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/alert.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/alert.description') }}
-                </p>
-
-                {{-- Quick props badge strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    @foreach (['success', 'error', 'warning', 'info', 'confirm'] as $t)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $t }}</vibe:badge>
-                    @endforeach
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    @foreach (['center', 'top-right', 'top-left', 'bottom-right', 'bottom-left', 'top-center', 'bottom-center'] as $p)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $p }}</vibe:badge>
-                    @endforeach
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    @foreach (['blocking', 'sound', 'timeout', 'buttonLayout'] as $f)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $f }}</vibe:badge>
-                    @endforeach
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/alert.title')"
+    :description="__('docs/alert.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/alert.title'), 'url' => route('docs.alert.index')],
+    ]"
+    currentRoute="docs.alert.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/alert.badge')"
+        :group="__('docs/alert.group')"
+        :title="__('docs/alert.title')"
+        :description="__('docs/alert.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            @foreach (['success', 'error', 'warning', 'info', 'confirm'] as $t)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $t }}</vibe:badge>
+            @endforeach
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            @foreach (['center', 'top-right', 'top-left', 'bottom-right', 'bottom-left', 'top-center', 'bottom-center'] as $p)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $p }}</vibe:badge>
+            @endforeach
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            @foreach (['blocking', 'sound', 'timeout', 'buttonLayout'] as $f)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $f }}</vibe:badge>
+            @endforeach
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Basic Usage --}}
             <section id="penggunaan-dasar" class="space-y-4">
@@ -859,13 +852,4 @@ vibeAlert({
                     </vibe:table>
                 </div>
             </section>
-
-        </div>
-
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-
-    </div>
-</x-docs.layouts.sidebar>
+</x-docs.ui.page>

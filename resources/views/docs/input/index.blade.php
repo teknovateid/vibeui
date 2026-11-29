@@ -1,59 +1,44 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/input.title')" :description="__('docs/input.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/input.title'), 'url' => '/docs/input']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/input.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/input.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/input.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/input.description') }}
-                </p>
-
-                {{-- Quick props badge strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    @foreach (['primary', 'outline', 'filled', 'flush', 'ghost'] as $v)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
-                    @endforeach
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
-                    @endforeach
-                </div>
-
-                {{-- Quick family links --}}
-                <div class="flex flex-wrap items-center gap-2 pt-1">
-                    <span class="text-xs font-semibold text-foreground">Keluarga Input:</span>
-                    <vibe:button href="{{ route('docs.input.otp') }}" variant="outline" size="xs">
-                        &lt;vibe:input.otp&gt; &rarr;
-                    </vibe:button>
-                    <vibe:button href="{{ route('docs.input.currency') }}" variant="outline" size="xs">
-                        &lt;vibe:input.currency&gt; &rarr;
-                    </vibe:button>
-                    <vibe:button href="{{ route('docs.input.number') }}" variant="outline" size="xs">
-                        &lt;vibe:input.number&gt; &rarr;
-                    </vibe:button>
-                    <vibe:button href="{{ route('docs.input.phone') }}" variant="outline" size="xs">
-                        &lt;vibe:input.phone&gt; &rarr;
-                    </vibe:button>
-                    <vibe:button href="{{ route('docs.input.quantity') }}" variant="outline" size="xs">
-                        &lt;vibe:input.quantity&gt; &rarr;
-                    </vibe:button>
-                    <vibe:button href="{{ route('docs.input.generate') }}" variant="outline" size="xs">
-                        &lt;vibe:input.generate&gt; &rarr;
-                    </vibe:button>
-                </div>
+<x-docs.ui.page
+    :title="__('docs/input.title')"
+    :description="__('docs/input.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/input.title'), 'url' => route('docs.input.index')],
+    ]"
+    currentRoute="docs.input.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/input.badge')"
+        :group="__('docs/input.group')"
+        :title="__('docs/input.title')"
+        :description="__('docs/input.description')"
+    >
+        <div class="space-y-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+                @foreach (['primary', 'outline', 'filled', 'flush', 'ghost'] as $v)
+                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
+                @endforeach
+                <span class="text-muted-foreground/40 text-xs">|</span>
+                @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
+                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
+                @endforeach
             </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold text-foreground">{{ __('docs/input.family_label') }}</span>
+                <vibe:button href="{{ route('docs.input.otp') }}" variant="outline" size="xs">&lt;vibe:input.otp&gt; &rarr;</vibe:button>
+                <vibe:button href="{{ route('docs.input.currency') }}" variant="outline" size="xs">&lt;vibe:input.currency&gt; &rarr;</vibe:button>
+                <vibe:button href="{{ route('docs.input.number') }}" variant="outline" size="xs">&lt;vibe:input.number&gt; &rarr;</vibe:button>
+                <vibe:button href="{{ route('docs.input.phone') }}" variant="outline" size="xs">&lt;vibe:input.phone&gt; &rarr;</vibe:button>
+                <vibe:button href="{{ route('docs.input.quantity') }}" variant="outline" size="xs">&lt;vibe:input.quantity&gt; &rarr;</vibe:button>
+                <vibe:button href="{{ route('docs.input.generate') }}" variant="outline" size="xs">&lt;vibe:input.generate&gt; &rarr;</vibe:button>
+                <vibe:button href="{{ route('docs.input.multiple') }}" variant="outline" size="xs">&lt;vibe:input.multiple&gt; &rarr;</vibe:button>
+                <vibe:button href="{{ route('docs.input.file') }}" variant="outline" size="xs">&lt;vibe:input.file&gt; &rarr;</vibe:button>
+            </div>
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Basic Usage --}}
             <section id="penggunaan-dasar" class="space-y-4">
@@ -430,10 +415,11 @@
                                 ['animation', "'shake'|'pop'|'pulse'|'wobble'|'auto'|bool", 'false', __('docs/input.props_items.animation')],
                                 ['prefix', 'string', 'null', __('docs/input.props_items.prefix')],
                                 ['suffix', 'string', 'null', __('docs/input.props_items.suffix')],
-                                ['leadingIcon', 'string', 'null', __('docs/input.props_items.leadingIcon')],
-                                ['trailingIcon', 'string', 'null', __('docs/input.props_items.trailingIcon')],
-                                ['clearable', 'bool', 'false', __('docs/input.props_items.clearable')],
-                                ['copyable', 'bool', 'false', __('docs/input.props_items.copyable')],
+                                ['icon', 'string|slot', 'null', __('docs/input.props_items.icon')],
+                                ['trailingIcon', 'string|slot', 'null', __('docs/input.props_items.trailingIcon')],
+                                ['viewable', 'bool', 'false', __('docs/input.props_items.viewable')],
+                                ['disabled', 'bool', 'false', __('docs/input.props_items.disabled')],
+                                ['readonly', 'bool', 'false', __('docs/input.props_items.readonly')],
                                 ['wrapperClass', 'string', 'null', __('docs/input.props_items.wrapperClass')],
                             ];
                         @endphp
@@ -476,14 +462,8 @@
                 </vibe:table>
             </section>
 
-        </div>
-
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-
-    </div>
-
-    {{-- Reusable Modal Pengujian $request->all() --}}
-    @include('docs.partials.form-test-modal')
-</x-docs.layouts.sidebar>
+    <x-slot:overlays>
+        {{-- Reusable Modal Pengujian $request->all() --}}
+        @include('docs.partials.form-test-modal')
+    </x-slot:overlays>
+</x-docs.ui.page>

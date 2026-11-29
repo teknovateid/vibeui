@@ -98,6 +98,8 @@ return [
         'preview_multiple_title' => 'Edit Form Attachments (PDF & Image from S3)',
         'preview_avatar_title' => 'Edit Profile Photo (Avatar Mode from S3)',
         'btn_submit' => 'Save Changes (Test Request)',
+        'eloquent_title' => 'Laravel Edit Form & Eloquent Integration',
+        'eloquent_desc' => 'Best-practice example populating the <code class="font-mono text-primary">:files</code> prop directly from an Eloquent model:',
         'info_keys' => 'Existing files are automatically synced into hidden form inputs, ensuring previously uploaded keys/URLs are submitted safely without re-uploading.',
     ],
 
@@ -162,6 +164,7 @@ return [
         ],
         'payload_title' => '1. Object Payload Structure',
         'payload_desc' => 'Every event delivers a uniform, information-rich payload:',
+        'ways_title' => '2. Four Ways to Listen to Events',
         'cookbook_title' => '3. Real-World Cookbook Recipes',
         'recipe_1_title' => 'Recipe 1: Handling Reverted Files (Revert / Delete from S3)',
         'recipe_1_desc' => 'When a user clicks undo/remove on a file already stored in cloud storage, call a backend endpoint to purge the orphan file to prevent storage leaks:',
@@ -228,7 +231,8 @@ return [
         'submit_avatar' => 'Save Avatar (Test Request)',
     ],
     'custom_header' => [
-        'desc' => 'You can customize the dropzone title (<code class="text-xs font-mono text-primary font-semibold">title</code>), subtitle hint (<code class="text-xs font-mono text-primary font-semibold">subtitle</code>), and browse button label (<code class="text-xs font-mono text-primary font-semibold">browse-label</code>) to fit your page context.',
+        'heading' => 'Customize Dropzone Copy & Styling',
+        'desc' => 'You can customize the dropzone title (<code class="text-xs font-mono text-primary font-semibold">title</code>), subtitle hint (<code class="text-xs font-mono text-primary font-semibold">subtitle</code>), browse button label (<code class="text-xs font-mono text-primary font-semibold">browse-label</code>), icon (<code class="text-xs font-mono text-primary font-semibold">icon</code>), and appearance variants (<code class="text-xs font-mono text-primary font-semibold">variant="compact"</code> or <code class="text-xs font-mono text-primary font-semibold">:dashed="false"</code>).',
         'preview_title' => 'Dropzone with Custom Title & Buttons',
         'label' => 'Upload Application File',
         'title' => 'Drag & Drop Application File (CV/Resume)',

@@ -71,6 +71,18 @@
             {{ __('docs/sidebar.nav.design_system') }}
         </vibe:nav.item>
 
+        <!-- Typography -->
+        <vibe:nav.item href="{{ route('docs.typography.index') }}" :active="request()->routeIs('docs.typography.*')">
+            <x-slot:icon>
+                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7V4h16v3" />
+                    <path d="M9 20h6" />
+                    <path d="M12 4v16" />
+                </svg>
+            </x-slot:icon>
+            {{ __('docs/sidebar.nav.typography') }}
+        </vibe:nav.item>
+
         <!-- Appearance (Dual Storage) -->
         <vibe:nav.item href="{{ route('docs.appearance.index') }}" :active="request()->routeIs('docs.appearance.*')">
             <x-slot:icon>
@@ -608,9 +620,9 @@
                     <path d="M9 6V5a3 3 0 0 1 6 0v1" />
                 </svg>
             </x-slot:icon>
-            <vibe:nav.item href="{{ route('docs.dashboard.show', 'index') }}" :active="request()->routeIs('docs.dashboard.show','index')">Semua Produk</vibe:nav.item>
-            <vibe:nav.item href="{{ route('docs.dashboard.show', 'index') }}" badge="14" badgeColor="warning">Pesanan Pelanggan</vibe:nav.item>
-            <vibe:nav.item href="{{ route('docs.dashboard.show', 'index') }}">Daftar Pembeli</vibe:nav.item>
+            <vibe:nav.item href="{{ route('docs.dashboard.show', 'index') }}" :active="request()->routeIs('docs.dashboard.*') && request()->route('view') === 'index'">{{ __('docs/sidebar.dashboard_items.products') }}</vibe:nav.item>
+            <vibe:nav.item href="{{ route('docs.dashboard.show', 'index2') }}" :active="request()->routeIs('docs.dashboard.*') && request()->route('view') === 'index2'" badge="14" badgeColor="warning">{{ __('docs/sidebar.dashboard_items.orders') }}</vibe:nav.item>
+            <vibe:nav.item href="{{ route('docs.dashboard.show', 'index') }}">{{ __('docs/sidebar.dashboard_items.customers') }}</vibe:nav.item>
         </vibe:nav.group>
 
         <vibe:nav.item href="{{ route('docs.settings.index') }}" :active="request()->routeIs('docs.settings.*')">

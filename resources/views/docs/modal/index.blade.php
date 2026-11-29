@@ -1,45 +1,38 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/modal.title')" :description="__('docs/modal.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Overlay & Dialog', 'url' => '/docs'],
-        ['name' => __('docs/modal.title'), 'url' => '/docs/modal']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Hero Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/modal.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/modal.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/modal.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/modal.description') }}
-                </p>
-
-                {{-- Quick props badge strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    @foreach (['id', 'maxWidth', 'position', 'variant', 'dismissible', 'dismissibleButton', 'animation', 'show', 'persist', 'teleport'] as $p)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $p }}</vibe:badge>
-                    @endforeach
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    @foreach (['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', 'full'] as $s)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
-                    @endforeach
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    @foreach (['top', 'center', 'bottom'] as $pos)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $pos }}</vibe:badge>
-                    @endforeach
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    @foreach (['open-modal', 'close-modal'] as $ev)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $ev }}</vibe:badge>
-                    @endforeach
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/modal.title')"
+    :description="__('docs/modal.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/modal.title'), 'url' => route('docs.modal.index')],
+    ]"
+    currentRoute="docs.modal.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/modal.badge')"
+        :group="__('docs/modal.group')"
+        :title="__('docs/modal.title')"
+        :description="__('docs/modal.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            @foreach (['id', 'maxWidth', 'position', 'variant', 'dismissible', 'dismissibleButton', 'animation', 'show', 'persist', 'teleport'] as $p)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $p }}</vibe:badge>
+            @endforeach
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            @foreach (['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', 'full'] as $s)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
+            @endforeach
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            @foreach (['top', 'center', 'bottom'] as $pos)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $pos }}</vibe:badge>
+            @endforeach
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            @foreach (['open-modal', 'close-modal'] as $ev)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $ev }}</vibe:badge>
+            @endforeach
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Basic Usage --}}
             <section id="penggunaan-dasar" class="space-y-4">
@@ -692,33 +685,33 @@
                             <span class="inline-flex size-5 items-center justify-center rounded bg-primary/10 text-primary text-[11px] font-mono font-bold">1</span>
                             {{ __('docs/modal.livewire.backend_title') }}
                         </h3>
-                        <vibe:preview.code>
-                            namespace App\Livewire;
+                        <vibe:highlight language="php">
+namespace App\Livewire;
 
-                            use Livewire\Component;
+use Livewire\Component;
 
-                            class UserManagement extends Component
-                            {
-                            public function openCreateModal(): void
-                            {
-                            // Membuka modal dari backend PHP
-                            $this->dispatch('open-modal', 'create-user-modal');
-                            }
+class UserManagement extends Component
+{
+    public function openCreateModal(): void
+    {
+        // Open modal from PHP backend
+        $this->dispatch('open-modal', 'create-user-modal');
+    }
 
-                            public function saveUser(): void
-                            {
-                            // Logika simpan data...
+    public function saveUser(): void
+    {
+        // Persist data...
 
-                            // Menutup modal setelah berhasil
-                            $this->dispatch('close-modal', 'create-user-modal');
-                            }
+        // Close modal after save
+        $this->dispatch('close-modal', 'create-user-modal');
+    }
 
-                            public function render()
-                            {
-                            return view('livewire.user-management');
-                            }
-                            }
-                        </vibe:preview.code>
+    public function render()
+    {
+        return view('livewire.user-management');
+    }
+}
+                        </vibe:highlight>
                     </div>
 
                     <div class="space-y-2">
@@ -726,38 +719,38 @@
                             <span class="inline-flex size-5 items-center justify-center rounded bg-primary/10 text-primary text-[11px] font-mono font-bold">2</span>
                             {{ __('docs/modal.livewire.frontend_title') }}
                         </h3>
-                        <vibe:preview.code>
-                            <div>
-                                {{-- Trigger memanggil method Livewire --}}
-                                <vibe:button wire:click="openCreateModal" variant="primary" size="sm">
-                                    Tambah Pengguna Baru
-                                </vibe:button>
+                        <vibe:highlight language="blade">
+<div>
+    {{-- Trigger calling Livewire action --}}
+    <\vibe:button wire:click="openCreateModal" variant="primary" size="sm">
+        Add New User
+    </\vibe:button>
 
-                                {{-- Modal yang siap menerima event open-modal dari Livewire --}}
-                                <vibe:modal id="create-user-modal">
-                                    <form wire:submit="saveUser">
-                                        <vibe:modal.header>
-                                            <span>Form Pengguna</span>
-                                            <p class="text-sm font-normal text-muted-foreground">Isi data akun pengguna baru.</p>
-                                        </vibe:modal.header>
+    {{-- Modal listening to Livewire open-modal event --}}
+    <\vibe:modal id="create-user-modal">
+        <form wire:submit="saveUser">
+            <\vibe:modal.header>
+                <span>User Form</span>
+                <p class="text-sm font-normal text-muted-foreground">Fill in account details.</p>
+            </\vibe:modal.header>
 
-                                        <vibe:modal.content class="space-y-4">
-                                            <vibe:input wire:model="name" label="Nama" required />
-                                            <vibe:input wire:model="email" type="email" label="Email" required />
-                                        </vibe:modal.content>
+            <\vibe:modal.content class="space-y-4">
+                <\vibe:input wire:model="name" label="Name" required />
+                <\vibe:input wire:model="email" type="email" label="Email" required />
+            </\vibe:modal.content>
 
-                                        <vibe:modal.footer>
-                                            <vibe:button type="button" variant="outline" size="sm" @click="close">
-                                                Batal
-                                            </vibe:button>
-                                            <vibe:button type="submit" variant="primary" size="sm">
-                                                Simpan
-                                            </vibe:button>
-                                        </vibe:modal.footer>
-                                    </form>
-                                </vibe:modal>
-                            </div>
-                        </vibe:preview.code>
+            <\vibe:modal.footer>
+                <\vibe:button type="button" variant="outline" size="sm" @click="close">
+                    Cancel
+                </\vibe:button>
+                <\vibe:button type="submit" variant="primary" size="sm">
+                    Save
+                </\vibe:button>
+            </\vibe:modal.footer>
+        </form>
+    </\vibe:modal>
+</div>
+                        </vibe:highlight>
                     </div>
                 </div>
             </section>
@@ -939,13 +932,4 @@
                     </vibe:table>
                 </div>
             </section>
-
-        </div>
-
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-
-    </div>
-</x-docs.layouts.sidebar>
+</x-docs.ui.page>

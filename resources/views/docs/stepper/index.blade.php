@@ -1,41 +1,33 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/stepper.title')" :description="__('docs/stepper.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/stepper.title'), 'url' => '/docs/stepper']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        {{-- Main Documentation Content --}}
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Component Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/stepper.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/stepper.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/stepper.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/stepper.description') }}
-                </p>
-
-                {{-- Quick Props Strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">default / value</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:linear="true"</vibe:badge>
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">orientation="horizontal / vertical"</vibe:badge>
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">variant="default / cards / dots / progress / pill"</vibe:badge>
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">size="sm / md / lg"</vibe:badge>
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">wire:model</vibe:badge>
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/stepper.title')"
+    :description="__('docs/stepper.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/stepper.title'), 'url' => route('docs.stepper.index')],
+    ]"
+    currentRoute="docs.stepper.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/stepper.badge')"
+        :group="__('docs/stepper.group')"
+        :title="__('docs/stepper.title')"
+        :description="__('docs/stepper.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">default / value</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:linear="true"</vibe:badge>
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">orientation="horizontal / vertical"</vibe:badge>
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">variant="default / cards / dots / progress / pill"</vibe:badge>
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">size="sm / md / lg"</vibe:badge>
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">wire:model</vibe:badge>
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Basic Usage: Multi-step Account Registration --}}
             <section id="penggunaan-dasar" class="space-y-4">
@@ -204,8 +196,8 @@
 
                                 {{-- Step 4: Success Receipt --}}
                                 <vibe:stepper.panel step="4">
-                                    <div class="p-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 text-emerald-900 dark:text-emerald-300 space-y-2">
-                                        <div class="size-10 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">✓</div>
+                                    <div class="p-6 rounded-2xl border border-success/30 bg-success/10 text-success space-y-2">
+                                        <div class="size-10 rounded-full bg-success/20 text-success flex items-center justify-center font-bold">✓</div>
                                         <h4 class="font-semibold text-base">{{ __('docs/stepper.wizard.order_success_title') }}</h4>
                                         <p class="text-xs opacity-90 leading-relaxed">{{ __('docs/stepper.wizard.order_success_desc') }}</p>
                                     </div>
@@ -281,8 +273,8 @@
                                 </vibe:stepper.panel>
 
                                 <vibe:stepper.panel step="4">
-                                    <div class="p-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 text-emerald-900 dark:text-emerald-300 space-y-2">
-                                        <div class="size-10 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">✓</div>
+                                    <div class="p-6 rounded-2xl border border-success/30 bg-success/10 text-success space-y-2">
+                                        <div class="size-10 rounded-full bg-success/20 text-success flex items-center justify-center font-bold">✓</div>
                                         <h4 class="font-semibold text-base">{{ __('docs/stepper.wizard.order_success_title') }}</h4>
                                         <p class="text-xs opacity-90 leading-relaxed">{{ __('docs/stepper.wizard.order_success_desc') }}</p>
                                     </div>
@@ -739,7 +731,7 @@
                                         </div>
                                     </vibe:stepper.panel>
                                     <vibe:stepper.panel step="4">
-                                        <div class="p-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5 text-xs text-emerald-800 dark:text-emerald-300 font-medium">
+                                        <div class="p-4 rounded-xl border border-success/20 bg-success/10 text-xs text-success font-medium">
                                             Sistem berhasil diinstal! Anda dapat langsung masuk ke panel administrasi.
                                         </div>
                                     </vibe:stepper.panel>
@@ -782,7 +774,7 @@
                                         </div>
                                     </vibe:stepper.panel>
                                     <vibe:stepper.panel step="4">
-                                        <div class="p-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5 text-xs text-emerald-800 dark:text-emerald-300 font-medium">
+                                        <div class="p-4 rounded-xl border border-success/20 bg-success/10 text-xs text-success font-medium">
                                             Sistem berhasil diinstal! Anda dapat langsung masuk ke panel administrasi.
                                         </div>
                                     </vibe:stepper.panel>
@@ -1211,12 +1203,4 @@
                     </vibe:table>
                 </div>
             </section>
-
-        </div>
-
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-    </div>
-</x-docs.layouts.sidebar>
+</x-docs.ui.page>

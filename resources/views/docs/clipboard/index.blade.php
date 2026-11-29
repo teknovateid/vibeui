@@ -1,36 +1,30 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/clipboard.title')" :description="__('docs/clipboard.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/clipboard.title'), 'url' => '/docs/clipboard']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Component Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/clipboard.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/clipboard.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/clipboard.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/clipboard.description') }}
-                </p>
-
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    @foreach (['outline', 'ghost', 'primary', 'secondary', 'field', 'code'] as $v)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
-                    @endforeach
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
-                    @endforeach
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/clipboard.title')"
+    :description="__('docs/clipboard.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/clipboard.title'), 'url' => route('docs.clipboard.index')],
+    ]"
+    currentRoute="docs.clipboard.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/clipboard.badge')"
+        :group="__('docs/clipboard.group')"
+        :title="__('docs/clipboard.title')"
+        :description="__('docs/clipboard.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            @foreach (['outline', 'ghost', 'primary', 'secondary', 'field', 'code'] as $v)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
+            @endforeach
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
+            @endforeach
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Basic Usage --}}
             <section id="basic-usage" class="space-y-4">
@@ -201,9 +195,9 @@ VIBE_THEME=system</pre>
 </div>
                     </vibe:preview.code>
                     <div class="vibe-copyable w-full max-w-xl rounded-xl border border-border bg-muted/40 p-4 pr-12 font-mono text-xs sm:text-sm">
-                        <pre id="env-snippet" class="overflow-x-auto focus:outline-none" tabindex="0">VIBE_PREFIX=vibe
+                        <pre id="env-snippet-demo" class="overflow-x-auto focus:outline-none" tabindex="0">VIBE_PREFIX=vibe
 VIBE_THEME=system</pre>
-                        <vibe:clipboard target="env-snippet" size="sm" bubble="left" aria-label="Copy environment variables" />
+                        <vibe:clipboard target="env-snippet-demo" size="sm" bubble="left" aria-label="Copy environment variables" />
                     </div>
                 </vibe:preview>
             </section>
@@ -256,12 +250,4 @@ VIBE_THEME=system</pre>
                     </vibe:table.rows>
                 </vibe:table>
             </section>
-
-        </div>
-
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-
-    </div>
-</x-docs.layouts.sidebar>
+</x-docs.ui.page>

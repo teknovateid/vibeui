@@ -1,45 +1,34 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/switch.title')" :description="__('docs/switch.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/switch.title'), 'url' => '/docs/switch']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Component Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/switch.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/switch.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/switch.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/switch.description') }}
-                </p>
-
-                {{-- Quick Props Strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">xs</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">sm</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">md (default)</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">lg</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">xl</vibe:badge>
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">primary</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">secondary</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">success</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">warning</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">danger</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">info</vibe:badge>
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">labelPlacement</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">disabled</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">error</vibe:badge>
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/switch.title')"
+    :description="__('docs/switch.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/switch.title'), 'url' => route('docs.switch.index')],
+    ]"
+    currentRoute="docs.switch.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/switch.badge')"
+        :group="__('docs/switch.group')"
+        :title="__('docs/switch.title')"
+        :description="__('docs/switch.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            @foreach (['xs', 'sm', 'md (default)', 'lg', 'xl'] as $sz)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $sz }}</vibe:badge>
+            @endforeach
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            @foreach (['primary', 'secondary', 'success', 'warning', 'danger', 'info'] as $v)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
+            @endforeach
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            @foreach (['labelPlacement', 'disabled', 'error'] as $extra)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $extra }}</vibe:badge>
+            @endforeach
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Basic Usage --}}
             <section id="penggunaan-dasar" class="space-y-4">
@@ -230,34 +219,34 @@
             <section id="pengujian-form" class="space-y-4">
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
-                        <h2 class="text-xl font-bold text-foreground">Pengujian Form ($request->all())</h2>
-                        <vibe:badge variant="primary" size="sm">Live Controller Test</vibe:badge>
+                        <h2 class="text-xl font-bold text-foreground">{{ __('docs/switch.test.title') }}</h2>
+                        <vibe:badge variant="primary" size="sm" class="rounded-full">{{ __('docs/switch.test.badge') }}</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
-                        Uji coba pengiriman nilai switch (boolean toggle & pengaturan fitur) langsung ke <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">FormController@store</code>. Saat disubmit, modal otomatis muncul menampilkan payload <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">$request->all()</code>.
+                        {!! __('docs/switch.test.desc') !!}
                     </p>
                 </div>
 
-                <vibe:preview title="Form Testing Sandbox">
+                <vibe:preview :title="__('docs/switch.test.preview_title')">
                     <vibe:preview.code>
                         <vibe:form action="{{ route('docs.form.store') }}" method="POST" class="w-full max-w-lg mx-auto">
                             @csrf
                             <vibe:card>
                                 <vibe:card.header>
-                                    <h3 class="text-sm sm:text-base font-semibold text-foreground">Pengaturan Akun & Notifikasi</h3>
-                                    <p class="text-xs text-muted-foreground mt-0.5">Uji coba pengiriman nilai boolean toggle switch langsung ke backend controller.</p>
+                                    <h3 class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/switch.test.card_title') }}</h3>
+                                    <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/switch.test.card_desc') }}</p>
                                 </vibe:card.header>
 
                                 <vibe:card.content class="space-y-6">
-                                    <vibe:switch name="push_notifications" labelPlacement="justify" label="Notifikasi Push" description="Terima pembaruan penting secara real-time" checked />
-                                    <vibe:switch name="auto_backup" labelPlacement="justify" label="Pencadangan Otomatis" description="Sinkronisasi data ke cloud setiap 24 jam" variant="success" checked />
-                                    <vibe:switch name="security_alerts" labelPlacement="justify" label="Peringatan Keamanan Kritis" description="Kirim SMS darurat saat terdeteksi login baru" variant="danger" checked />
-                                    <vibe:switch name="marketing_emails" labelPlacement="justify" label="Email Promo & Buletin" description="Dapatkan tips mingguan dan info penawaran menarik" />
+                                    <vibe:switch name="push_notifications" labelPlacement="justify" :label="__('docs/switch.test.push_label')" :description="__('docs/switch.test.push_desc')" checked />
+                                    <vibe:switch name="auto_backup" labelPlacement="justify" :label="__('docs/switch.test.backup_label')" :description="__('docs/switch.test.backup_desc')" variant="success" checked />
+                                    <vibe:switch name="security_alerts" labelPlacement="justify" :label="__('docs/switch.test.security_label')" :description="__('docs/switch.test.security_desc')" variant="danger" checked />
+                                    <vibe:switch name="marketing_emails" labelPlacement="justify" :label="__('docs/switch.test.marketing_label')" :description="__('docs/switch.test.marketing_desc')" />
                                 </vibe:card.content>
 
                                 <vibe:card.footer>
                                     <vibe:button class="w-full" type="submit" variant="primary">
-                                        Kirim Form & Uji $request->all()
+                                        {{ __('docs/switch.test.submit_btn') }}
                                     </vibe:button>
                                 </vibe:card.footer>
                             </vibe:card>
@@ -268,20 +257,20 @@
                         @csrf
                         <vibe:card>
                             <vibe:card.header>
-                                <h3 class="text-sm sm:text-base font-semibold text-foreground">Pengaturan Akun & Notifikasi</h3>
-                                <p class="text-xs text-muted-foreground mt-0.5">Uji coba pengiriman nilai boolean toggle switch langsung ke backend controller.</p>
+                                <h3 class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/switch.test.card_title') }}</h3>
+                                <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/switch.test.card_desc') }}</p>
                             </vibe:card.header>
 
                             <vibe:card.content class="space-y-6">
-                                <vibe:switch name="push_notifications" labelPlacement="justify" label="Notifikasi Push" description="Terima pembaruan penting secara real-time" checked />
-                                <vibe:switch name="auto_backup" labelPlacement="justify" label="Pencadangan Otomatis" description="Sinkronisasi data ke cloud setiap 24 jam" variant="success" checked />
-                                <vibe:switch name="security_alerts" labelPlacement="justify" label="Peringatan Keamanan Kritis" description="Kirim SMS darurat saat terdeteksi login baru" variant="danger" checked />
-                                <vibe:switch name="marketing_emails" labelPlacement="justify" label="Email Promo & Buletin" description="Dapatkan tips mingguan dan info penawaran menarik" />
+                                <vibe:switch name="push_notifications" labelPlacement="justify" :label="__('docs/switch.test.push_label')" :description="__('docs/switch.test.push_desc')" checked />
+                                <vibe:switch name="auto_backup" labelPlacement="justify" :label="__('docs/switch.test.backup_label')" :description="__('docs/switch.test.backup_desc')" variant="success" checked />
+                                <vibe:switch name="security_alerts" labelPlacement="justify" :label="__('docs/switch.test.security_label')" :description="__('docs/switch.test.security_desc')" variant="danger" checked />
+                                <vibe:switch name="marketing_emails" labelPlacement="justify" :label="__('docs/switch.test.marketing_label')" :description="__('docs/switch.test.marketing_desc')" />
                             </vibe:card.content>
 
                             <vibe:card.footer>
                                 <vibe:button class="w-full" type="submit" variant="primary">
-                                    Kirim Form & Uji $request->all()
+                                    {{ __('docs/switch.test.submit_btn') }}
                                 </vibe:button>
                             </vibe:card.footer>
                         </vibe:card>
@@ -345,14 +334,8 @@
                 </div>
             </section>
 
-        </div>
-
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-    </div>
-
-    {{-- Reusable Modal Pengujian $request->all() --}}
-    @include('docs.partials.form-test-modal')
-</x-docs.layouts.sidebar>
+    <x-slot:overlays>
+        {{-- Reusable Modal Pengujian $request->all() --}}
+        @include('docs.partials.form-test-modal')
+    </x-slot:overlays>
+</x-docs.ui.page>

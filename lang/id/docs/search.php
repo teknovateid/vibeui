@@ -100,8 +100,12 @@ return [
             'subtitle' => 'Aset CSS/JS per layout, sidebar, topbar, props, dan named slots',
         ],
         'design_system' => [
-            'title' => 'Color Design System',
+            'title' => 'Desain Sistem Warna',
             'subtitle' => 'Aturan semantik varian warna, pedoman UI, dan palet',
+        ],
+        'typography' => [
+            'title' => 'Tipografi',
+            'subtitle' => 'Font stack, hierarki skala teks, .vibe-prose, dan warna teks semantik',
         ],
         'appearance' => [
             'title' => 'Appearance & Tema',

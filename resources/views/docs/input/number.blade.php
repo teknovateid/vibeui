@@ -1,28 +1,22 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/number.title')" :description="__('docs/number.description')" schema="techarticle" :breadcrumbs="[
+<x-docs.ui.page
+    :title="__('docs/number.title')"
+    :description="__('docs/number.description')"
+    :breadcrumbs="[
         ['name' => __('docs/number.breadcrumbs.home'), 'url' => '/'],
-        ['name' => __('docs/number.breadcrumbs.docs'), 'url' => '/docs'],
+        ['name' => __('docs/number.breadcrumbs.docs'), 'url' => route('docs.index')],
         ['name' => __('docs/number.breadcrumbs.input'), 'url' => route('docs.input.index')],
-        ['name' => __('docs/number.breadcrumbs.input_number'), 'url' => route('docs.input.number')]
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        {{-- Main Documentation Content --}}
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="primary" class="rounded-full">{{ __('docs/number.badge') }}</vibe:badge>
-                    <vibe:badge variant="outline" class="rounded-full">vibe:input.number</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/number.sub_badge') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/number.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {!! __('docs/number.description') !!}
-                </p>
-            </div>
+        ['name' => __('docs/number.breadcrumbs.input_number'), 'url' => route('docs.input.number')],
+    ]"
+    currentRoute="docs.input.number"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/number.badge')"
+        badgeVariant="primary"
+        secondaryBadge="vibe:input.number"
+        :group="__('docs/number.sub_badge')"
+        :title="__('docs/number.title')"
+        :description="__('docs/number.description')"
+    />
 
             {{-- 1. Penggunaan Dasar (Format Ribuan Tanpa Prefix) --}}
             <section id="penggunaan-dasar" class="space-y-4">
@@ -361,15 +355,8 @@
                 </div>
             </section>
 
-        </div>
-
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-
-    </div>
-
-    {{-- Reusable Modal Pengujian $request->all() --}}
-    @include('docs.partials.form-test-modal')
-</x-docs.layouts.sidebar>
+    <x-slot:overlays>
+        {{-- Reusable Modal Pengujian $request->all() --}}
+        @include('docs.partials.form-test-modal')
+    </x-slot:overlays>
+</x-docs.ui.page>

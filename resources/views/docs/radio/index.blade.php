@@ -1,42 +1,30 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/radio.title')" :description="__('docs/radio.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/radio.title'), 'url' => '/docs/radio']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Component Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/radio.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/radio.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/radio.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/radio.description') }}
-                </p>
-
-                {{-- Quick Props Strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">xs</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">sm</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">md (default)</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">lg</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">xl</vibe:badge>
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">primary (default)</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">secondary</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">success</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">warning</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">danger</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">info</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">card</vibe:badge>
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/radio.title')"
+    :description="__('docs/radio.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/radio.title'), 'url' => route('docs.radio.index')],
+    ]"
+    currentRoute="docs.radio.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/radio.badge')"
+        :group="__('docs/radio.group')"
+        :title="__('docs/radio.title')"
+        :description="__('docs/radio.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            @foreach (['xs', 'sm', 'md (default)', 'lg', 'xl'] as $sz)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $sz }}</vibe:badge>
+            @endforeach
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            @foreach (['primary (default)', 'secondary', 'success', 'warning', 'danger', 'info', 'card'] as $b)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $b }}</vibe:badge>
+            @endforeach
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Basic Usage --}}
             <section id="penggunaan-dasar" class="space-y-4">
@@ -324,14 +312,8 @@
                 </div>
             </section>
 
-        </div>
-
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-    </div>
-
-    {{-- Reusable Modal Pengujian $request->all() --}}
-    @include('docs.partials.form-test-modal')
-</x-docs.layouts.sidebar>
+    <x-slot:overlays>
+        {{-- Reusable Modal Pengujian $request->all() --}}
+        @include('docs.partials.form-test-modal')
+    </x-slot:overlays>
+</x-docs.ui.page>

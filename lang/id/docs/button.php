@@ -177,6 +177,17 @@ return [
         'alert_account_deleted' => 'Permintaan penghapusan akun telah diproses.',
         'props_title' => 'Props <vibe:button.delete>',
         'props_desc' => 'Daftar atribut dan properti yang didukung oleh komponen <code class="font-mono text-xs text-foreground">&lt;vibe:button.delete&gt;</code>.',
+        'table_user' => 'Pengguna',
+        'table_email' => 'Email',
+        'table_role' => 'Peran',
+        'table_action' => 'Aksi',
+        'table_view_title' => 'Lihat Detail',
+        'table_delete_title' => 'Hapus Pengguna',
+        'deleted_toast_title' => 'Data Dihapus',
+        'deleted_toast_msg' => 'Pengguna Masum Parvej telah dihapus.',
+        'method_livewire_desc' => 'Dialog konfirmasi mencegat lebih dulu. Jika disetujui, aksi Livewire langsung dijalankan:',
+        'method_url_desc' => 'Otomatis mengirim form POST dengan method DELETE dan CSRF token ke rute Laravel standar:',
+        'method_action_desc' => 'Mengeksekusi callback JavaScript atau fungsi kustom setelah pengguna mengonfirmasi dialog:',
     ],
 
     // Section 13: Button Edit
@@ -191,6 +202,11 @@ return [
         'trigger_icon' => 'Edit',
         'props_title' => 'Props <vibe:button.edit>',
         'props_desc' => 'Daftar atribut dan properti yang didukung oleh komponen <code class="font-mono text-xs text-foreground">&lt;vibe:button.edit&gt;</code>.',
+        'scenarios_title' => 'Props <vibe:button.edit> — Skenario Eksekusi',
+        'scenario_1_desc' => 'Mengisi form seketika dari data baris tabel yang ada lalu membuka sheet/modal tanpa request jaringan:',
+        'scenario_2_desc' => 'Menampilkan spinner loading di tombol, mengambil JSON via AJAX, mengisi input form, lalu membuka container:',
+        'scenario_3_desc' => 'Menjalankan method Livewire backend dengan isolasi event (<code class="font-mono text-primary">.stop</code>) agar klik baris datatable tidak terpicu:',
+        'scenario_4_desc' => 'Navigasi langsung ke URL halaman edit lengkap dengan dukungan SPA navigation (<code class="font-mono text-primary">wire:navigate</code>):',
     ],
 
     // Section 13: Props Reference

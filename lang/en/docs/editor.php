@@ -85,6 +85,17 @@ return [
         'error_label' => 'Content with Validation Error Message',
     ],
 
+    'test' => [
+        'title' => 'Form Testing ($request->all())',
+        'badge' => 'Live Controller Test',
+        'desc' => 'Test submitting rich-text HTML payloads from <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:editor&gt;</code> straight to <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">FormController@store</code> and inspect <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">$request->all()</code> in the result modal.',
+        'preview_title' => 'Form Testing Sandbox',
+        'card_title' => 'Article & Email Blast Publisher',
+        'card_desc' => 'Submit WYSIWYG editor content to the backend controller.',
+        'label' => 'Newsletter Content',
+        'submit_btn' => 'Submit Form & Test $request->all()',
+    ],
+
     'props' => [
         'title' => 'Props & Attributes Reference',
         'desc' => 'Comprehensive list of props and attributes available for the <code class="font-mono text-xs text-foreground">&lt;vibe:editor&gt;</code> component.',

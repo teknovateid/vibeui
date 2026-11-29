@@ -62,6 +62,11 @@ Global PHP helpers, attribute bag macros & facade methods:
   - Surfaces & borders: `--background`, `--foreground`, `--card`, `--card-foreground`, `--popover`, `--popover-foreground`, `--container`, `--container-foreground`, `--container-border`, `--border`, `--input`, `--ring`, `--radius`
   - Semantic states: `--primary`, `--secondary`, `--muted`, `--destructive`, `--success`, `--warning`, `--info` (plus `*-foreground`) and `--chart-1`..`--chart-5`
   - Shell & tables: `--sidebar`, `--sidebar-foreground`, `--sidebar-border`, `--nav-active-bg`, `--nav-active-fg`, `--nav-hover-bg`, `--nav-hover-fg`, `--nav-indicator`, `--header`, `--header-foreground`, `--header-border`, `--table-header`, `--table-header-foreground`, `--table-body`, `--table-footer`, `--table-row-hover`, `--table-row-selected`, `--table-border`
+- **Typography & Editorial Helpers** (`resources/css/vibe/vibe.css`, `@layer components`):
+  - `.vibe-prose`: scoped article/markdown typography container (`line-height: 1.65`, balanced headings, styled lists, links, blockquotes, horizontal rules, inline `code` and `kbd`).
+  - `.vibe-lead`: responsive intro lead paragraph (`clamp(1rem, 0.96rem + 0.2vw, 1.125rem)`, `max-width: 65ch`, `text-wrap: pretty`, `var(--muted-foreground)`).
+  - `.vibe-kbd`: physical-keycap inline shortcut chip (`font-mono`, raised bottom border, `--muted` surface).
+  - `.vibe-code-inline`: inline code token pill (`font-mono`, `overflow-wrap: anywhere`, `--muted` background, subtle border).
 - **Custom Tailwind v4 variants** (`resources/css/vibe/custom-variant.css`):
   `minified`, `expanded`, `collapsed`, `sidebar-minified`, `sidebar-collapsed`, `sidebar-expanded`, `select`, and scoped `dark` (matches class state `.is-minified`, `.is-expanded`, `.is-collapsed`, `#sidebar-menu.is-*`, and respects `.light` and `.canvas-theme-light`).
 - **Config (`config/vibe.php` & `config/passkeys.php`)**:

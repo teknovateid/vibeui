@@ -1,33 +1,26 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/filepond.title')" :description="__('docs/filepond.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/filepond.title'), 'url' => '/docs/filepond']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/filepond.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/filepond.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/filepond.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/filepond.description') }}
-                </p>
-
-                {{-- Quick props badge strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    @foreach (['multiple', 'avatar', 'imageCrop', 'imageResize', 'presignUrl', 'wire:model', 'encode'] as $feature)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $feature }}</vibe:badge>
-                    @endforeach
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/filepond.title')"
+    :description="__('docs/filepond.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/filepond.title'), 'url' => route('docs.filepond.index')],
+    ]"
+    currentRoute="docs.filepond.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/filepond.badge')"
+        :group="__('docs/filepond.group')"
+        :title="__('docs/filepond.title')"
+        :description="__('docs/filepond.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            @foreach (['multiple', 'avatar', 'imageCrop', 'imageResize', 'presignUrl', 'wire:model', 'encode'] as $feature)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $feature }}</vibe:badge>
+            @endforeach
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Basic Usage --}}
             <section id="penggunaan-dasar" class="space-y-4">
@@ -217,9 +210,9 @@
             {{-- 6. Kustomisasi Tampilan & Konten --}}
             <section id="kustomisasi-dropzone" class="space-y-4">
                 <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">Kustomisasi Tampilan & Konten Dropzone</h2>
+                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/filepond.custom_header.heading') }}</h2>
                     <p class="text-sm text-muted-foreground">
-                        Anda dapat menyesuaikan judul dropzone (<code class="text-xs font-mono text-primary font-semibold">title</code>), teks keterangan format (<code class="text-xs font-mono text-primary font-semibold">subtitle</code> / <code class="text-xs font-mono text-primary font-semibold">hint</code>), label tombol (<code class="text-xs font-mono text-primary font-semibold">browse-label</code>), ikon (<code class="text-xs font-mono text-primary font-semibold">icon</code>), maupun varian tampilan (<code class="text-xs font-mono text-primary font-semibold">variant="compact"</code> atau <code class="text-xs font-mono text-primary font-semibold">:dashed="false"</code>).
+                        {!! __('docs/filepond.custom_header.desc') !!}
                     </p>
                 </div>
 
@@ -641,9 +634,9 @@
                 {{-- Panduan Penggunaan dalam Model Eloquent / Controller --}}
                 <vibe:card class="p-5 space-y-3 border-border/80">
                     <div class="space-y-1">
-                        <h3 class="text-sm font-bold text-foreground">Implementasi Form Edit Laravel & Eloquent Model</h3>
+                        <h3 class="text-sm font-bold text-foreground">{{ __('docs/filepond.existing_files_section.eloquent_title') }}</h3>
                         <p class="text-xs text-muted-foreground">
-                            Berikut adalah contoh praktik terbaik mengisi prop <code class="font-mono text-primary">:files</code> dari model Eloquent database:
+                            {!! __('docs/filepond.existing_files_section.eloquent_desc') !!}
                         </p>
                     </div>
 
@@ -1604,7 +1597,7 @@ BLADE;
 
                 {{-- 4 Pola Mendengarkan Event --}}
                 <div class="space-y-3 pt-2">
-                    <h3 class="text-base font-semibold text-foreground">2. Empat Cara Mendengarkan Event</h3>
+                    <h3 class="text-base font-semibold text-foreground">{{ __('docs/filepond.events.ways_title') }}</h3>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <vibe:card class="space-y-2 p-4 text-xs">
@@ -1885,15 +1878,8 @@ BLADE;
                 </vibe:table>
             </section>
 
-        </div>
-
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-
-    </div>
-
-    {{-- Reusable Modal Pengujian $request->all() untuk FilePond --}}
-    @include('docs.partials.filepond-test-modal')
-</x-docs.layouts.sidebar>
+    <x-slot:overlays>
+        {{-- Reusable Modal Pengujian $request->all() untuk FilePond --}}
+        @include('docs.partials.filepond-test-modal')
+    </x-slot:overlays>
+</x-docs.ui.page>

@@ -92,9 +92,21 @@ return [
         'card3_desc' => 'Penggunaan wire:key mengunci identitas node DOM saat terjadi background sync, mencegah flicker pada Livewire morphing saat state diperbarui.',
     ],
 
+    'card_features' => [
+        'title' => '10. Fitur Kartu Lanjutan (Inline Edit, Subtasks, Multi-Labels & Assignees)',
+        'desc' => 'Tingkatkan produktivitas dengan inline quick editing tanpa modal popup, checklist subtugas (<code>&lt;vibe:todo.subtask&gt;</code>) dengan visual progress bar otomatis, multi-labels warna-warni, kalkulasi urgensi jatuh tempo otomatis (overdue, today, upcoming), dan kolaborator avatar stack.',
+    ],
+
+    'kanban_superpower' => [
+        'title' => '11. Superpower Kolom Kanban & Live Search',
+        'desc' => 'Optimalkan alur kerja tim dengan pembatasan jumlah tugas maksimal per kolom (WIP Limit), tombol tambah cepat inline di bawah kolom, kolom collapsible yang dapat dilipat menjadi pita vertikal, serta bilah pencarian instan sisi klien.',
+        'preview_title' => 'Superpower Kolom Kanban & Live Search Interaktif',
+    ],
+
     'events' => [
-        'title' => '10. Event JavaScript & Ekosistem Custom Events',
+        'title' => '12. Event JavaScript & Ekosistem Custom Events',
         'desc' => 'Komponen mengekspos event kustom standar DOM yang dapat didengarkan oleh Alpine.js, Vanilla JavaScript, atau framework lain.',
+        'listener_example' => 'Contoh JavaScript Event Listener:',
         'table_event' => 'Nama Event',
         'table_detail' => 'Properti detail ($event.detail)',
         'table_desc' => 'Waktu Pemicuan',
@@ -108,7 +120,7 @@ return [
     ],
 
     'props' => [
-        'title' => '11. Referensi Props & Subkomponen Lengkap',
+        'title' => '13. Referensi Props & Subkomponen Lengkap',
         'desc' => 'Daftar atribut dan konfigurasi yang tersedia pada &lt;vibe:todo&gt; dan seluruh subkomponennya.',
         'table_prop' => 'Prop',
         'table_type' => 'Tipe Data',

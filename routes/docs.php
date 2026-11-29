@@ -29,6 +29,7 @@ Route::prefix('docs')->name('docs.')->group(function () {
     Route::view('/instalation', 'docs.instalation.index')->name('instalation.index');
     Route::view('/appearance', 'docs.appearance.index')->name('appearance.index');
     Route::view('/design-system', 'docs.design-system.index')->name('design-system.index');
+    Route::view('/typography', 'docs.typography.index')->name('typography.index');
     Route::view('/directories', 'docs.directories.index')->name('directories.index');
     Route::view('/layouts', 'docs.layouts.index')->name('layouts.index');
     Route::get('/layouts/demo/{style?}', function (?string $style = 'sidebar') {

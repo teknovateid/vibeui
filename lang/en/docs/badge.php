@@ -118,6 +118,8 @@ return [
         'suffix' => 'Suffix text after main content slot.',
         'dot' => 'Display status indicator dot on the left side.',
         'dotPulse' => 'Add radar ping animation effect to the status dot.',
+        'pulse' => 'Add a periodic glowing ring pulse (.animate-vibe-pulse) around the badge.',
+        'animation' => 'Badge visual animation effect ("pulse", "pop", "bounce", "shake", "wobble", or false). Default: false.',
         'dismissible' => 'Display interactive dismiss button on the right edge.',
         'href' => 'When provided, automatically renders badge as an `<a wire:navigate>` hyperlink.',
         'class' => 'Additional Tailwind classes via `twMerge` (e.g. `rounded-full` for pill style).',

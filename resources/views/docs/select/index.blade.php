@@ -1,41 +1,34 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/select.title')" :description="__('docs/select.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/select.title'), 'url' => '/docs/select']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/select.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/select.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/select.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/select.description') }}
-                </p>
-
-                {{-- Quick props badge strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    @foreach (['primary', 'outline', 'filled', 'flush', 'ghost'] as $v)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
-                    @endforeach
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
-                    @endforeach
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    @foreach (['searchable', 'multiple', 'min', 'max', 'keyboard'] as $f)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $f }}</vibe:badge>
-                    @endforeach
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/select.title')"
+    :description="__('docs/select.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/select.title'), 'url' => route('docs.select.index')],
+    ]"
+    currentRoute="docs.select.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/select.badge')"
+        :group="__('docs/select.group')"
+        :title="__('docs/select.title')"
+        :description="__('docs/select.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            @foreach (['primary', 'outline', 'filled', 'flush', 'ghost'] as $v)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
+            @endforeach
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
+            @endforeach
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            @foreach (['searchable', 'multiple', 'min', 'max', 'keyboard'] as $f)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $f }}</vibe:badge>
+            @endforeach
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Basic Usage --}}
             <section id="penggunaan-dasar" class="space-y-4">
@@ -1212,7 +1205,7 @@ BLADE;
         ['searchable', 'bool', 'false', __('docs/select.props_items.searchable')],
         ['keyboard', 'bool', 'false', __('docs/select.props_items.keyboard')],
         ['multiple', 'bool', 'false', __('docs/select.props_items.multiple')],
-        ['separator', 'string|null', 'null', 'Karakter pemisah nilai saat form dipost (misal "," atau "|") pada mode multiple.'],
+        ['separator', 'string|null', 'null', __('docs/select.props_items.separator')],
         ['disabled', 'bool', 'false', __('docs/select.props_items.disabled')],
         ['clearable', 'bool', 'false', __('docs/select.props_items.clearable')],
         ['max', 'int|null', 'null', __('docs/select.props_items.max')],
@@ -1224,7 +1217,7 @@ BLADE;
         ['errorName', 'string', 'null', __('docs/select.props_items.errorName')],
         ['wrapperClass', 'string', 'null', __('docs/select.props_items.wrapperClass')],
         ['badgeVariant', 'string', "'secondary'", __('docs/select.props_items.badgeVariant')],
-        ['colorCycle', 'array', "['info', 'primary', ...]", 'Daftar palet warna rotasi lencana badge terpilih saat badgeVariant="cycle".'],
+        ['colorCycle', 'array', "['info', 'primary', ...]", __('docs/select.props_items.colorCycle')],
         ['required', 'bool', 'false', __('docs/select.props_items.required')],
     ];
                             @endphp
@@ -1255,7 +1248,7 @@ BLADE;
                                 <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">label</vibe:table.cell>
                                 <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">string</vibe:table.cell>
                                 <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">—</vibe:table.cell>
-                                <vibe:table.cell class="text-muted-foreground">Nama judul grup kategori.</vibe:table.cell>
+                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/select.props_items.group_label') }}</vibe:table.cell>
                             </vibe:table.row>
                         </vibe:table.rows>
                     </vibe:table>
@@ -1302,39 +1295,7 @@ BLADE;
                             <vibe:table.column>{{ __('docs/select.props.col_desc') }}</vibe:table.column>
                         </vibe:table.header>
                         <vibe:table.rows>
-                            @php
-                                $remoteProps = [
-                                    ['api', 'string', 'null', 'URL endpoint API target yang mengembalikan array data JSON.'],
-                                    ['name', 'string', 'null', 'Nama atribut form input.'],
-                                    ['id', 'string', 'null', 'Atribut ID unik elemen select (otomatis dibuat jika kosong).'],
-                                    ['value', 'string|int|array|Collection', 'null', 'Nilai ID atau array opsi yang terpilih. Mendukung ID tunggal, array ID (misal: [13, 24]), maupun array/koleksi objek opsi untuk mode edit.'],
-                                    ['label', 'string', 'null', 'Teks label yang ditampilkan di atas komponen input.'],
-                                    ['description', 'string', 'null', 'Teks deskripsi penjelasan singkat di bawah label.'],
-                                    ['placeholder', 'string', 'Pilih opsi...', 'Teks placeholder pada tombol pemicu dropdown.'],
-                                    ['searchPlaceholder', 'string', 'Cari opsi...', 'Teks placeholder pada input pencarian.'],
-                                    ['size', "'xs'|'sm'|'md'|'lg'|'xl'", "'md'", 'Ukuran tinggi dan teks komponen select.'],
-                                    ['variant', "'primary'|'outline'|'filled'|'flush'|'ghost'", "'primary'", 'Varian gaya visual batas dan latar belakang.'],
-                                    ['keyboard', 'bool', 'false', 'Mengaktifkan kontrol navigasi keyboard penuh (panah atas/bawah, Enter, Escape).'],
-                                    ['multiple', 'bool', 'false', 'Mengaktifkan mode pemilihan banyak item dengan badge/chip.'],
-                                    ['clearable', 'bool', 'false', 'Menampilkan tombol hapus/reset pilihan terpilih.'],
-                                    ['disabled', 'bool', 'false', 'Menonaktifkan select input.'],
-                                    ['min', 'int|null', 'null', 'Jumlah minimum opsi yang wajib dipertahankan (mode multiple).'],
-                                    ['max', 'int|null', 'null', 'Jumlah maksimal opsi yang dapat dipilih (mode multiple).'],
-                                    ['placement', "'auto'|'top'|'bottom'", "'auto'", 'Penempatan posisi popover dropdown.'],
-                                    ['info', 'string', 'null', 'Teks bantuan informasi di bawah komponen select.'],
-                                    ['error', 'string|bool', 'null', 'Pesan error validasi atau flag error.'],
-                                    ['errorName', 'string', 'null', 'Kunci nama error session bag Laravel untuk menampilkan pesan error validasi otomatis.'],
-                                    ['wrapperClass', 'string', 'null', 'Kelas utility Tailwind tambahan pada elemen pembungkus terluar.'],
-                                    ['initialLabel', 'string|array', 'null', 'Teks label yang langsung ditampilkan sebelum API pertama kali dipanggil (string untuk single, array untuk multiple).'],
-                                    ['initialAvatar', 'string|array', 'null', 'URL gambar avatar awal yang ditampilkan sebelum opsi dimuat dari endpoint.'],
-                                    ['initialIcon', 'string|array', 'null', 'Markup SVG atau teks inisial ikon awal.'],
-                                    ['searchParam', 'string', "'q'", 'Nama query parameter yang dikirimkan ke endpoint saat pencarian.'],
-                                    ['minChars', 'int', '0', 'Jumlah karakter minimal sebelum request pencarian dikirimkan (0 = langsung fetch saat dropdown dibuka).'],
-                                    ['debounce', 'int', '300', 'Waktu tunda debounce dalam milidetik saat mengetik kata kunci.'],
-                                    ['headers', 'array', '[]', 'Kustom HTTP Headers tambahan saat memanggil API.'],
-                                ];
-                            @endphp
-                            @foreach ($remoteProps as [$prop, $type, $default, $desc])
+                            @foreach (__('docs/select.remote.remote_props') as [$prop, $type, $default, $desc])
                                 <vibe:table.row>
                                     <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
                                     <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
@@ -1347,17 +1308,8 @@ BLADE;
                 </div>
             </section>
 
-        </div>
-
-        {{-- Aside Table of Contents --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-
-    </div>
-
-    {{-- Reusable Modal Pengujian $request->all() --}}
-    @include('docs.partials.form-test-modal')
-
-
-</x-docs.layouts.sidebar>
+    <x-slot:overlays>
+        {{-- Reusable Modal Pengujian $request->all() --}}
+        @include('docs.partials.form-test-modal')
+    </x-slot:overlays>
+</x-docs.ui.page>

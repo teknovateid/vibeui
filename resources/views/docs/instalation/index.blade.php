@@ -1,110 +1,78 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/instalation.title')" :description="__('docs/instalation.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => __('docs/instalation.title'), 'url' => '/docs/instalation']
-    ]" />
+<x-docs.ui.page
+    :title="__('docs/instalation.title')"
+    :description="__('docs/instalation.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.home'), 'url' => '/'],
+        ['name' => __('docs/common.docs'), 'url' => '/docs'],
+        ['name' => __('docs/instalation.title'), 'url' => '/docs/instalation'],
+    ]"
+    currentRoute="docs.instalation.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/instalation.badge')"
+        :group="__('docs/instalation.subtitle')"
+        :title="__('docs/instalation.title')"
+        :description="__('docs/instalation.description')"
+    />
 
-    <div class="mx-auto w-full max-w-7xl">
-        <!-- Page Header -->
-        <div class="space-y-2">
+    {{-- Step 1: Install Package --}}
+    <x-docs.ui.section
+        id="install-package"
+        :title="'1. ' . __('docs/instalation.steps.step_1.title')"
+        :description="__('docs/instalation.steps.step_1.desc')"
+    >
+        <vibe:highlight language="bash" title="Terminal" code="composer require teknovate/vibeui" />
+    </x-docs.ui.section>
 
-            <div class="flex items-center gap-2">
-                <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/instalation.badge') }}</vibe:badge>
-                <span class="text-xs text-muted-foreground">{{ __('docs/instalation.subtitle') }}</span>
-            </div>
-
-            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
-                {{ __('docs/instalation.title') }}
-            </h1>
-
-            <p class="text-base text-muted-foreground leading-relaxed">
-                {{ __('docs/instalation.description') }}
-            </p>
-        </div>
-
-        <!-- Step 1: Install Package -->
-        <section class="space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-bold shrink-0">
-                    1
-                </div>
-                <h2 class="text-xl font-bold text-foreground">
-                    {{ __('docs/instalation.steps.step_1.title') }}
-                </h2>
-            </div>
-            <p class="text-sm text-muted-foreground">
-                {{ __('docs/instalation.steps.step_1.desc') }}
-            </p>
-            <vibe:highlight language="bash" title="Terminal" code="composer require teknovate/vibeui" />
-        </section>
-
-        <!-- Step 2: Publish Assets & Config -->
-        <section class="space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-bold shrink-0">
-                    2
-                </div>
-                <h2 class="text-xl font-bold text-foreground">
-                    {{ __('docs/instalation.steps.step_2.title') }}
-                </h2>
-            </div>
-            <p class="text-sm text-muted-foreground">
-                {{ __('docs/instalation.steps.step_2.desc') }}
-            </p>
-            <vibe:highlight>
+    {{-- Step 2: Publish Assets & Config --}}
+    <x-docs.ui.section
+        id="publish-assets"
+        :title="'2. ' . __('docs/instalation.steps.step_2.title')"
+        :description="__('docs/instalation.steps.step_2.desc')"
+    >
+        <vibe:highlight language="bash" title="Terminal">
 php artisan vibe:install
-            </vibe:highlight>
-        </section>
+        </vibe:highlight>
+    </x-docs.ui.section>
 
-        <!-- Step 3: Configure Tailwind CSS -->
-        <section class="space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-bold shrink-0">
-                    3
-                </div>
-                <h2 class="text-xl font-bold text-foreground">
-                    {{ __('docs/instalation.steps.step_3.title') }}
-                </h2>
-            </div>
-            <p class="text-sm text-muted-foreground">
-                {{ __('docs/instalation.steps.step_3.desc') }}
-            </p>
-            <vibe:highlight language="css" title="resources/css/app.css" :lineNumbers="true">
+    {{-- Step 3: Configure Tailwind CSS --}}
+    <x-docs.ui.section
+        id="configure-css"
+        :title="'3. ' . __('docs/instalation.steps.step_3.title')"
+        :description="__('docs/instalation.steps.step_3.desc')"
+    >
+        <vibe:highlight language="css" title="resources/css/app.css" :lineNumbers="true">
+@import "./vibe/app.css";
 @import "tailwindcss";
-@import "./vibe/custom-variant.css";
-            </vibe:highlight>
-        </section>
 
-        <!-- Step 4: Setup Base Layout -->
-        <section class="space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-bold shrink-0">
-                    4
-                </div>
-                <h2 class="text-xl font-bold text-foreground">
-                    {{ __('docs/instalation.steps.step_4.title') }}
-                </h2>
-            </div>
-            <p class="text-sm text-muted-foreground">
-                {!! __('docs/instalation.steps.step_4.desc') !!}
-            </p>
-            @php
-                $baseLayoutCode = <<<'HTML'
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+        </vibe:highlight>
+    </x-docs.ui.section>
+
+    {{-- Step 4: Setup Base Layout --}}
+    <x-docs.ui.section
+        id="setup-layout"
+        :title="'4. ' . __('docs/instalation.steps.step_4.title')"
+        :description="__('docs/instalation.steps.step_4.desc')"
+    >
+        @php
+            $baseLayoutCode = <<<'HTML'
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @vibeStyles
     @stack('seo')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @vibeStyles
     @livewireStyles
     @stack('head')
 </head>
 
-<body class="bg-background text-foreground scrollbar font-medium font-sans antialiased">
+<body class="bg-background text-foreground scrollbar font-normal font-sans antialiased">
     {{ $slot }}
 
     <vibe:alert position="top-right" />
@@ -115,27 +83,20 @@ php artisan vibe:install
 
 </html>
 HTML;
-            @endphp
-            <vibe:highlight language="html" title="resources/views/components/layouts/base.blade.php" :lineNumbers="true" :code="$baseLayoutCode" />
-        </section>
+        @endphp
+        <vibe:highlight language="html" title="resources/views/components/layouts/base.blade.php" :lineNumbers="true" :code="$baseLayoutCode" />
+    </x-docs.ui.section>
 
-        <!-- Step 5: Ready to Use Components -->
-        <section class="space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-bold shrink-0">
-                    5
-                </div>
-                <h2 class="text-xl font-bold text-foreground">
-                    {{ __('docs/instalation.steps.step_5.title') }}
-                </h2>
-            </div>
-            <p class="text-sm text-muted-foreground">
-                {!! __('docs/instalation.steps.step_5.desc') !!}
-            </p>
-            @php
-                $saveBtn = __('docs/instalation.steps.step_5.btn_save');
-                $cancelBtn = __('docs/instalation.steps.step_5.btn_cancel');
-                $componentsExampleCode = <<<HTML
+    {{-- Step 5: Ready to Use Components --}}
+    <x-docs.ui.section
+        id="start-using-components"
+        :title="'5. ' . __('docs/instalation.steps.step_5.title')"
+        :description="__('docs/instalation.steps.step_5.desc')"
+    >
+        @php
+            $saveBtn = __('docs/instalation.steps.step_5.btn_save');
+            $cancelBtn = __('docs/instalation.steps.step_5.btn_cancel');
+            $componentsExampleCode = <<<HTML
 <div class="p-6 space-y-4">
     <!-- Primary Button -->
     <vibe:button variant="primary">
@@ -156,8 +117,7 @@ HTML;
     </vibe:highlight>
 </div>
 HTML;
-            @endphp
-            <vibe:highlight language="html" title="resources/views/example.blade.php" :lineNumbers="true" :code="$componentsExampleCode" />
-        </section>
-    </div>
-</x-docs.layouts.sidebar>
+        @endphp
+        <vibe:highlight language="html" title="resources/views/example.blade.php" :lineNumbers="true" :code="$componentsExampleCode" />
+    </x-docs.ui.section>
+</x-docs.ui.page>

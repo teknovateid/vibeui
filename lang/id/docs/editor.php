@@ -85,6 +85,17 @@ return [
         'error_label' => 'Konten dengan Pesan Error Validasi',
     ],
 
+    'test' => [
+        'title' => 'Pengujian Form ($request->all())',
+        'badge' => 'Live Controller Test',
+        'desc' => 'Uji coba pengiriman nilai HTML editor langsung ke <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">FormController@store</code>. Saat disubmit, modal otomatis muncul menampilkan payload <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">$request->all()</code>.',
+        'preview_title' => 'Form Testing Sandbox',
+        'card_title' => 'Publikasi Artikel & Email Blast',
+        'card_desc' => 'Uji coba pengiriman konten WYSIWYG editor ke backend.',
+        'label' => 'Konten Buletin (Newsletter)',
+        'submit_btn' => 'Kirim Form & Uji $request->all()',
+    ],
+
     'props' => [
         'title' => 'Referensi Props & Atribut',
         'desc' => 'Daftar lengkap properti dan atribut yang tersedia pada komponen <code class="font-mono text-xs text-foreground">&lt;vibe:editor&gt;</code>.',

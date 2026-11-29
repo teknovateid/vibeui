@@ -103,6 +103,10 @@ return [
             'title' => 'Color Design System',
             'subtitle' => 'Semantic color variant rules, UI guidelines, and palette',
         ],
+        'typography' => [
+            'title' => 'Typography',
+            'subtitle' => 'Font stacks, type hierarchy, .vibe-prose readability, and semantic text colors',
+        ],
         'appearance' => [
             'title' => 'Appearance',
             'subtitle' => 'Theme settings with dual storage (Local Storage & Global Database + Cache)',

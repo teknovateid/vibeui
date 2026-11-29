@@ -1,39 +1,31 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/highlight.title')" :description="__('docs/highlight.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/highlight.title'), 'url' => '/docs/highlight']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        {{-- Main Documentation Content --}}
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Component Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/highlight.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/highlight.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/highlight.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/highlight.description') }}
-                </p>
-
-                {{-- Quick Props Strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">language</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">title / filename</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">copyable</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">line-numbers</vibe:badge>
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">badge</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">max-height</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">wrap</vibe:badge>
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/highlight.title')"
+    :description="__('docs/highlight.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/highlight.title'), 'url' => route('docs.highlight.index')],
+    ]"
+    currentRoute="docs.highlight.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/highlight.badge')"
+        :group="__('docs/highlight.group')"
+        :title="__('docs/highlight.title')"
+        :description="__('docs/highlight.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">language</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">title / filename</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">copyable</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">line-numbers</vibe:badge>
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">badge</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">max-height</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">wrap</vibe:badge>
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Basic Usage --}}
             <section id="penggunaan-dasar" class="space-y-4">
@@ -384,13 +376,4 @@ return Application::configure(basePath: dirname(__DIR__))
                     </vibe:table.rows>
                 </vibe:table>
             </section>
-
-        </div>
-
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-
-    </div>
-</x-docs.layouts.sidebar>
+</x-docs.ui.page>

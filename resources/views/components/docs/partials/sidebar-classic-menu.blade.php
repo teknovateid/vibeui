@@ -57,6 +57,43 @@
             {{ __('docs/sidebar.nav.layouts') }}
         </vibe:nav.item>
 
+        <!-- Design System (Color Rules) -->
+        <vibe:nav.item href="{{ route('docs.design-system.index') }}" :active="request()->routeIs('docs.design-system.*')">
+            <x-slot:icon>
+                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 6c0-1.4 0-2.1.272-2.635a2.5 2.5 0 0 1 1.093-1.093C3.9 2 4.6 2 6 2s2.1 0 2.635.272a2.5 2.5 0 0 1 1.093 1.093C10 3.9 10 4.6 10 6v12c0 1.4 0 2.1-.272 2.635a2.5 2.5 0 0 1-1.093 1.093C8.1 22 7.4 22 6 22s-2.1 0-2.635-.272a2.5 2.5 0 0 1-1.093-1.093C2 20.1 2 19.4 2 18V6Z" />
+                    <path d="M7 19H5" />
+                    <path d="m13.314 4.929-2.142 2.142c-.578.578-.867.867-1.02 1.235C10 8.673 10 9.082 10 9.9v9.656l8.97-8.97c.99-1 1.485-1.495 1.671-2.066a2.8 2.8 0 0 0 0-1.545c-.186-.57-.68-1.066-1.67-2.056-.99-.99-1.486-1.485-2.056-1.671a2.8 2.8 0 0 0-1.545 0c-.571.186-1.066.68-2.056 1.67Z" />
+                    <path d="M6 22h12c1.4 0 2.1 0 2.635-.272a2.5 2.5 0 0 0 1.093-1.093C22 20.1 22 19.4 22 18c0-1.4 0-2.1-.272-2.635a2.5 2.5 0 0 0-1.093-1.093C20.1 14 19.4 14 18 14h-2.5" />
+                </svg>
+            </x-slot:icon>
+            {{ __('docs/sidebar.nav.design_system') }}
+        </vibe:nav.item>
+
+        <!-- Typography -->
+        <vibe:nav.item href="{{ route('docs.typography.index') }}" :active="request()->routeIs('docs.typography.*')">
+            <x-slot:icon>
+                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7V4h16v3" />
+                    <path d="M9 20h6" />
+                    <path d="M12 4v16" />
+                </svg>
+            </x-slot:icon>
+            {{ __('docs/sidebar.nav.typography') }}
+        </vibe:nav.item>
+
+        <!-- Appearance (Dual Storage) -->
+        <vibe:nav.item href="{{ route('docs.appearance.index') }}" :active="request()->routeIs('docs.appearance.*')">
+            <x-slot:icon>
+                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+                    <path d="M2 12h20" />
+                </svg>
+            </x-slot:icon>
+            {{ __('docs/sidebar.nav.appearance') }}
+        </vibe:nav.item>
+
         <!-- Authentication -->
         <vibe:nav.group :title="__('docs/sidebar.nav.auth.group')" :active="request()->routeIs('docs.auth.*')" persist>
             <x-slot:icon>
@@ -571,6 +608,30 @@
             {{ __('docs/sidebar.nav.chart') }}
         </vibe:nav.item>
 
+    </vibe:nav.label>
+
+    <vibe:nav.label :title="__('docs/sidebar.groups.pages')" persist>
+        <vibe:nav.group :title="__('docs/sidebar.groups.dashboard')" :active="request()->routeIs('docs.dashboard.*')">
+            <x-slot:icon>
+                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3.742 20.555C4.941 22 7.174 22 11.64 22h.72c4.466 0 6.699 0 7.898-1.445 1.2-1.446.789-3.64-.034-8.03l-.823-4.39C18.816 5.03 18.523 3.47 17.412 2.548 16.3 1.626 14.714 1.626 11.538 1.626h-.72c-3.176 0-4.762 0-5.874.922-.977.81-1.27 2.37-1.855 5.49L2.266 12.525c-.823 4.39-1.235 6.584-.034 8.03Z" />
+                    <path d="M9 6V5a3 3 0 0 1 6 0v1" />
+                </svg>
+            </x-slot:icon>
+            <vibe:nav.item href="{{ route('docs.dashboard.show', 'index') }}" :active="request()->routeIs('docs.dashboard.*') && request()->route('view') === 'index'">{{ __('docs/sidebar.dashboard_items.products') }}</vibe:nav.item>
+            <vibe:nav.item href="{{ route('docs.dashboard.show', 'index2') }}" :active="request()->routeIs('docs.dashboard.*') && request()->route('view') === 'index2'" badge="14" badgeColor="warning">{{ __('docs/sidebar.dashboard_items.orders') }}</vibe:nav.item>
+            <vibe:nav.item href="{{ route('docs.dashboard.show', 'index') }}">{{ __('docs/sidebar.dashboard_items.customers') }}</vibe:nav.item>
+        </vibe:nav.group>
+
+        <vibe:nav.item href="{{ route('docs.settings.index') }}" :active="request()->routeIs('docs.settings.*')">
+            <x-slot:icon>
+                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M13.765 2.152C13.398 2 12.932 2 12 2c-.932 0-1.398 0-1.765.152a2.6 2.6 0 0 0-1.083.916 3.6 3.6 0 0 1-.143.864c-.02.557-.306 1.074-.79 1.353-.483.279-1.073.268-1.566.008a3.2 3.2 0 0 0-.82-.308 2.6 2.6 0 0 0-1.478.396 6.3 6.3 0 0 0-1.015 1.453c-.466.807-.7 1.21-.752 1.605a2.6 2.6 0 0 0 .396 1.478c.148.193.355.354.676.556.473.297.777.803.777 1.361s-.304 1.064-.777 1.361c-.321.202-.529.363-.676.556a2.6 2.6 0 0 0-.396 1.478c.052.395.286.798.752 1.605.466.807.7 1.21 1.015 1.453a2.6 2.6 0 0 0 1.478.396 3.2 3.2 0 0 0 .82-.308c.493-.26 1.083-.27 1.566.008.483.279.77.796.79 1.353.014.38.05.64.143.864a2.6 2.6 0 0 0 1.083.916C10.602 22 11.068 22 12 22c.932 0 1.398 0 1.765-.152a2.6 2.6 0 0 0 1.083-.916c.092-.224.129-.484.143-.864.02-.557.306-1.074.79-1.353.483-.279 1.073-.268 1.566-.008.336.177.58.276.82.308a2.6 2.6 0 0 0 1.479-.396c.315-.242.549-.646 1.014-1.453.466-.807.7-1.21.752-1.605a2.6 2.6 0 0 0-.396-1.478c-.148-.193-.355-.354-.676-.556a1.6 1.6 0 0 1-.777-1.361c0-.558.304-1.064.777-1.361.321-.202.528-.363.676-.556a2.6 2.6 0 0 0 .396-1.478c-.052-.395-.286-.798-.752-1.605-.465-.807-.7-1.21-1.014-1.453a2.6 2.6 0 0 0-1.479-.396 3.2 3.2 0 0 0-.82.308c-.493.26-1.083.27-1.566-.008-.483-.279-.77-.796-.79-1.353-.014-.38-.05-.64-.143-.864a2.6 2.6 0 0 0-1.083-.916Z" />
+                </svg>
+            </x-slot:icon>
+            {{ __('docs/page/settings/index.breadcrumb.settings') }}
+        </vibe:nav.item>
     </vibe:nav.label>
 
 </vibe:nav>

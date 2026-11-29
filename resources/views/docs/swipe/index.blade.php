@@ -1,47 +1,37 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo
-        :title="__('docs/swipe.title') . ' - Vibe UI'"
+<x-docs.ui.page
+    :title="__('docs/swipe.title') . ' - Vibe UI'"
+    :description="__('docs/swipe.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/swipe.title'), 'url' => route('docs.swipe.index')],
+    ]"
+    currentRoute="docs.swipe.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/swipe.badge')"
+        badgeVariant="primary"
+        secondaryBadge="vibe:swipe"
+        :group="__('docs/swipe.group')"
+        :title="__('docs/swipe.title')"
         :description="__('docs/swipe.description')"
-        schema="techarticle"
-        :breadcrumbs="[
-            ['name' => 'Home', 'url' => '/'],
-            ['name' => 'Docs', 'url' => '/docs'],
-            ['name' => 'Components', 'url' => '/docs'],
-            ['name' => __('docs/swipe.title'), 'url' => '/docs/swipe']
-        ]"
-    />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Component Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="primary" size="sm" class="rounded-full">{{ __('docs/swipe.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/swipe.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/swipe.title') }} (<span class="font-mono text-primary">&lt;vibe:swipe&gt;</span>)</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/swipe.description') }}
-                </p>
-
-                {{-- Quick Props Strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    @foreach (['primary', 'success', 'destructive', 'warning', 'info', 'secondary'] as $v)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
-                    @endforeach
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
-                    @endforeach
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">@click</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">type="submit"</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">wire:click</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">autoReset</vibe:badge>
-                </div>
-            </div>
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            @foreach (['primary', 'success', 'destructive', 'warning', 'info', 'secondary'] as $v)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
+            @endforeach
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
+            @endforeach
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">@click</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">type="submit"</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">wire:click</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">autoReset</vibe:badge>
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Basic Usage --}}
             <section id="penggunaan-dasar" class="space-y-4">
@@ -159,7 +149,7 @@
                                 <h4 class="text-sm font-semibold text-foreground">{{ __('docs/swipe.form_submit.card_title') }}</h4>
                                 <p class="text-xs text-muted-foreground">{{ __('docs/swipe.form_submit.card_desc') }}</p>
                             </div>
-                            <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">{{ __('docs/swipe.form_submit.card_amount') }}</span>
+                            <span class="text-xs font-semibold text-success bg-success/10 px-2 py-0.5 rounded-full">{{ __('docs/swipe.form_submit.card_amount') }}</span>
                         </div>
                         <form @submit.prevent="alert('{{ addslashes(__('docs/swipe.form_submit.alert')) }}')" class="space-y-4">
                             <vibe:input
@@ -305,19 +295,19 @@
                             <vibe:swipe id="var-primary" variant="primary" :label="__('docs/swipe.variants.slide_continue')" :autoReset="2000" />
                         </div>
                         <div class="space-y-1">
-                            <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400">{{ __('docs/swipe.variants.success_label') }}</span>
+                            <span class="text-xs font-medium text-success">{{ __('docs/swipe.variants.success_label') }}</span>
                             <vibe:swipe id="var-success" variant="success" :label="__('docs/swipe.variants.slide_pay')" :confirmedLabel="__('docs/swipe.variants.done_payment')" :autoReset="2000" />
                         </div>
                         <div class="space-y-1">
-                            <span class="text-xs font-medium text-rose-600 dark:text-rose-400">{{ __('docs/swipe.variants.destructive_label') }}</span>
+                            <span class="text-xs font-medium text-destructive">{{ __('docs/swipe.variants.destructive_label') }}</span>
                             <vibe:swipe id="var-danger" variant="destructive" :label="__('docs/swipe.variants.slide_delete')" :confirmedLabel="__('docs/swipe.variants.done_delete')" :autoReset="2000" />
                         </div>
                         <div class="space-y-1">
-                            <span class="text-xs font-medium text-amber-600 dark:text-amber-400">{{ __('docs/swipe.variants.warning_label') }}</span>
+                            <span class="text-xs font-medium text-warning">{{ __('docs/swipe.variants.warning_label') }}</span>
                             <vibe:swipe id="var-warning" variant="warning" :label="__('docs/swipe.variants.slide_cancel')" :autoReset="2000" />
                         </div>
                         <div class="space-y-1">
-                            <span class="text-xs font-medium text-sky-600 dark:text-sky-400">{{ __('docs/swipe.variants.info_label') }}</span>
+                            <span class="text-xs font-medium text-info">{{ __('docs/swipe.variants.info_label') }}</span>
                             <vibe:swipe id="var-info" variant="info" :label="__('docs/swipe.variants.slide_sync')" :autoReset="2000" />
                         </div>
                         <div class="space-y-1">
@@ -477,92 +467,88 @@
                     <p class="text-sm text-muted-foreground">{!! __('docs/swipe.props_ref.desc') !!}</p>
                 </div>
 
-                <div class="overflow-x-auto rounded-xl border border-border bg-card">
-                    <table class="w-full text-left text-xs border-collapse">
-                        <thead>
-                            <tr class="border-b border-border bg-muted/40 text-muted-foreground font-semibold">
-                                <th class="p-3">{{ __('docs/swipe.props_ref.col_prop') }}</th>
-                                <th class="p-3">{{ __('docs/swipe.props_ref.col_type') }}</th>
-                                <th class="p-3">{{ __('docs/swipe.props_ref.col_default') }}</th>
-                                <th class="p-3">{{ __('docs/swipe.props_ref.col_desc') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-border/60">
-                            <tr>
-                                <td class="p-3 font-mono font-semibold text-foreground">type</td>
-                                <td class="p-3 font-mono">'button'|'submit'</td>
-                                <td class="p-3 font-mono">'button'</td>
-                                <td class="p-3">{!! __('docs/swipe.props_ref.prop_type_desc') !!}</td>
-                            </tr>
-                            <tr>
-                                <td class="p-3 font-mono font-semibold text-foreground">size</td>
-                                <td class="p-3 font-mono">'xs'|'sm'|'md'|'lg'|'xl'</td>
-                                <td class="p-3 font-mono">'md'</td>
-                                <td class="p-3">{{ __('docs/swipe.props_ref.prop_size_desc') }}</td>
-                            </tr>
-                            <tr>
-                                <td class="p-3 font-mono font-semibold text-foreground">variant</td>
-                                <td class="p-3 font-mono">'primary'|'success'|'destructive'|'warning'|'info'|'secondary'</td>
-                                <td class="p-3 font-mono">'primary'</td>
-                                <td class="p-3">{{ __('docs/swipe.props_ref.prop_variant_desc') }}</td>
-                            </tr>
-                            <tr>
-                                <td class="p-3 font-mono font-semibold text-foreground">name</td>
-                                <td class="p-3 font-mono">string|null</td>
-                                <td class="p-3 font-mono">null</td>
-                                <td class="p-3">{{ __('docs/swipe.props_ref.prop_name_desc') }}</td>
-                            </tr>
-                            <tr>
-                                <td class="p-3 font-mono font-semibold text-foreground">value</td>
-                                <td class="p-3 font-mono">string|numeric</td>
-                                <td class="p-3 font-mono">'1'</td>
-                                <td class="p-3">{{ __('docs/swipe.props_ref.prop_value_desc') }}</td>
-                            </tr>
-                            <tr>
-                                <td class="p-3 font-mono font-semibold text-foreground">label</td>
-                                <td class="p-3 font-mono">string</td>
-                                <td class="p-3 font-mono text-muted-foreground italic">vibe/swipe.label</td>
-                                <td class="p-3">{{ __('docs/swipe.props_ref.prop_label_desc') }}</td>
-                            </tr>
-                            <tr>
-                                <td class="p-3 font-mono font-semibold text-foreground">confirmedLabel</td>
-                                <td class="p-3 font-mono">string</td>
-                                <td class="p-3 font-mono text-muted-foreground italic">vibe/swipe.confirmed_label</td>
-                                <td class="p-3">{{ __('docs/swipe.props_ref.prop_confirmed_label_desc') }}</td>
-                            </tr>
-                            <tr>
-                                <td class="p-3 font-mono font-semibold text-foreground">threshold</td>
-                                <td class="p-3 font-mono">float (0.5 - 1.0)</td>
-                                <td class="p-3 font-mono">0.88</td>
-                                <td class="p-3">{{ __('docs/swipe.props_ref.prop_threshold_desc') }}</td>
-                            </tr>
-                            <tr>
-                                <td class="p-3 font-mono font-semibold text-foreground">autoReset</td>
-                                <td class="p-3 font-mono">bool|int</td>
-                                <td class="p-3 font-mono">false</td>
-                                <td class="p-3">{{ __('docs/swipe.props_ref.prop_auto_reset_desc') }}</td>
-                            </tr>
-                            <tr>
-                                <td class="p-3 font-mono font-semibold text-foreground">loading</td>
-                                <td class="p-3 font-mono">bool</td>
-                                <td class="p-3 font-mono">false</td>
-                                <td class="p-3">{{ __('docs/swipe.props_ref.prop_loading_desc') }}</td>
-                            </tr>
-                            <tr>
-                                <td class="p-3 font-mono font-semibold text-foreground">haptic</td>
-                                <td class="p-3 font-mono">bool</td>
-                                <td class="p-3 font-mono">true</td>
-                                <td class="p-3">{{ __('docs/swipe.props_ref.prop_haptic_desc') }}</td>
-                            </tr>
-                            <tr>
-                                <td class="p-3 font-mono font-semibold text-foreground">disabled</td>
-                                <td class="p-3 font-mono">bool</td>
-                                <td class="p-3 font-mono">false</td>
-                                <td class="p-3">{{ __('docs/swipe.props_ref.prop_disabled_desc') }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                <vibe:table dense>
+                    <vibe:table.header>
+                        <vibe:table.column>{{ __('docs/swipe.props_ref.col_prop') }}</vibe:table.column>
+                        <vibe:table.column>{{ __('docs/swipe.props_ref.col_type') }}</vibe:table.column>
+                        <vibe:table.column>{{ __('docs/swipe.props_ref.col_default') }}</vibe:table.column>
+                        <vibe:table.column>{{ __('docs/swipe.props_ref.col_desc') }}</vibe:table.column>
+                    </vibe:table.header>
+                    <vibe:table.rows>
+                        <vibe:table.row>
+                            <vibe:table.cell variant="strong" class="font-mono text-xs">type</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">'button'|'submit'</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">'button'</vibe:table.cell>
+                            <vibe:table.cell class="text-xs">{!! __('docs/swipe.props_ref.prop_type_desc') !!}</vibe:table.cell>
+                        </vibe:table.row>
+                        <vibe:table.row>
+                            <vibe:table.cell variant="strong" class="font-mono text-xs">size</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">'xs'|'sm'|'md'|'lg'|'xl'</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">'md'</vibe:table.cell>
+                            <vibe:table.cell class="text-xs">{{ __('docs/swipe.props_ref.prop_size_desc') }}</vibe:table.cell>
+                        </vibe:table.row>
+                        <vibe:table.row>
+                            <vibe:table.cell variant="strong" class="font-mono text-xs">variant</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">'primary'|'success'|'destructive'|'warning'|'info'|'secondary'</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">'primary'</vibe:table.cell>
+                            <vibe:table.cell class="text-xs">{{ __('docs/swipe.props_ref.prop_variant_desc') }}</vibe:table.cell>
+                        </vibe:table.row>
+                        <vibe:table.row>
+                            <vibe:table.cell variant="strong" class="font-mono text-xs">name</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">string|null</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">null</vibe:table.cell>
+                            <vibe:table.cell class="text-xs">{{ __('docs/swipe.props_ref.prop_name_desc') }}</vibe:table.cell>
+                        </vibe:table.row>
+                        <vibe:table.row>
+                            <vibe:table.cell variant="strong" class="font-mono text-xs">value</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">string|numeric</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">'1'</vibe:table.cell>
+                            <vibe:table.cell class="text-xs">{{ __('docs/swipe.props_ref.prop_value_desc') }}</vibe:table.cell>
+                        </vibe:table.row>
+                        <vibe:table.row>
+                            <vibe:table.cell variant="strong" class="font-mono text-xs">label</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">string</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs text-muted-foreground italic">vibe/swipe.label</vibe:table.cell>
+                            <vibe:table.cell class="text-xs">{{ __('docs/swipe.props_ref.prop_label_desc') }}</vibe:table.cell>
+                        </vibe:table.row>
+                        <vibe:table.row>
+                            <vibe:table.cell variant="strong" class="font-mono text-xs">confirmedLabel</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">string</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs text-muted-foreground italic">vibe/swipe.confirmed_label</vibe:table.cell>
+                            <vibe:table.cell class="text-xs">{{ __('docs/swipe.props_ref.prop_confirmed_label_desc') }}</vibe:table.cell>
+                        </vibe:table.row>
+                        <vibe:table.row>
+                            <vibe:table.cell variant="strong" class="font-mono text-xs">threshold</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">float (0.5 - 1.0)</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">0.88</vibe:table.cell>
+                            <vibe:table.cell class="text-xs">{{ __('docs/swipe.props_ref.prop_threshold_desc') }}</vibe:table.cell>
+                        </vibe:table.row>
+                        <vibe:table.row>
+                            <vibe:table.cell variant="strong" class="font-mono text-xs">autoReset</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">bool|int</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">false</vibe:table.cell>
+                            <vibe:table.cell class="text-xs">{{ __('docs/swipe.props_ref.prop_auto_reset_desc') }}</vibe:table.cell>
+                        </vibe:table.row>
+                        <vibe:table.row>
+                            <vibe:table.cell variant="strong" class="font-mono text-xs">loading</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">bool</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">false</vibe:table.cell>
+                            <vibe:table.cell class="text-xs">{{ __('docs/swipe.props_ref.prop_loading_desc') }}</vibe:table.cell>
+                        </vibe:table.row>
+                        <vibe:table.row>
+                            <vibe:table.cell variant="strong" class="font-mono text-xs">haptic</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">bool</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">true</vibe:table.cell>
+                            <vibe:table.cell class="text-xs">{{ __('docs/swipe.props_ref.prop_haptic_desc') }}</vibe:table.cell>
+                        </vibe:table.row>
+                        <vibe:table.row>
+                            <vibe:table.cell variant="strong" class="font-mono text-xs">disabled</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">bool</vibe:table.cell>
+                            <vibe:table.cell class="font-mono text-xs">false</vibe:table.cell>
+                            <vibe:table.cell class="text-xs">{{ __('docs/swipe.props_ref.prop_disabled_desc') }}</vibe:table.cell>
+                        </vibe:table.row>
+                    </vibe:table.rows>
+                </vibe:table>
 
                 <div class="mt-6 space-y-2">
                     <h3 class="text-sm font-semibold text-foreground">{{ __('docs/swipe.props_ref.events_title') }}</h3>
@@ -576,13 +562,4 @@
                     </ul>
                 </div>
             </section>
-
-        </div>
-
-        {{-- Table of Contents (TOC) --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20 space-y-4">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-
-    </div>
-</x-docs.layouts.sidebar>
+</x-docs.ui.page>

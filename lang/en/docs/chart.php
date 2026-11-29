@@ -80,6 +80,9 @@ return [
             'method3' => 'Method 3 (ID + JS)',
             'method4' => 'Method 4 (Pure JS)',
         ],
+        'options' => [
+            'recommended_badge' => 'Recommended',
+        ],
         'banners' => [
             'method1' => 'Method 1: Blade tag with structured array object <code class="font-mono text-foreground font-semibold">:config</code>',
             'badge_recommended' => 'Recommended',

@@ -1,45 +1,37 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/chart.title')" :description="__('docs/chart.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/chart.title'), 'url' => '/docs/chart']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        {{-- Main Documentation Content --}}
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Component Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/chart.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/chart.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/chart.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/chart.description') }}
-                </p>
-
-                {{-- Quick Props Strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:config</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">type</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:data</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:options</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">height</vibe:badge>
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:sparkline</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">Eloquent / DB</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">VibeChart</vibe:badge>
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/chart.title')"
+    :description="__('docs/chart.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/chart.title'), 'url' => route('docs.chart.index')],
+    ]"
+    currentRoute="docs.chart.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/chart.badge')"
+        :group="__('docs/chart.group')"
+        :title="__('docs/chart.title')"
+        :description="__('docs/chart.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:config</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">type</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:data</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:options</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">height</vibe:badge>
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:sparkline</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">Eloquent / DB</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">VibeChart</vibe:badge>
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Cara Penggunaan (Basic Usage & Workflow) --}}
             <section id="cara-penggunaan" class="space-y-6">
                 <div class="space-y-2">
-                    <h2 class="text-2xl font-bold tracking-tight text-foreground">{{ __('docs/chart.usage.title') }}</h2>
+                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/chart.usage.title') }}</h2>
                     <p class="text-sm text-muted-foreground leading-relaxed max-w-3xl">
                         {!! __('docs/chart.usage.desc') !!}
                     </p>
@@ -307,7 +299,7 @@
             <section id="metode-pemanggilan" class="space-y-6">
                 <div class="space-y-2">
                     <div class="flex items-center gap-2">
-                        <h2 class="text-2xl font-bold tracking-tight text-foreground">{{ __('docs/chart.methods.title') }}</h2>
+                        <h2 class="text-xl font-bold text-foreground">{{ __('docs/chart.methods.title') }}</h2>
                         <vibe:badge size="sm" variant="outline" class="bg-primary/5 text-primary border-primary/20">{{ __('docs/chart.methods.badge') }}</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -1236,7 +1228,7 @@
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/chart.custom_scales.title') }}</h2>
-                        <vibe:badge size="sm" variant="outline" class="bg-violet-500/10 text-violet-600 border-violet-500/20">{{ __('docs/chart.custom_scales.badge') }}</vibe:badge>
+                        <vibe:badge size="sm" variant="info" class="rounded-full">{{ __('docs/chart.custom_scales.badge') }}</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/chart.custom_scales.desc') !!}
@@ -1529,7 +1521,7 @@
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/chart.zoom_pan.title') }}</h2>
-                        <vibe:badge size="sm" variant="outline" class="bg-indigo-500/10 text-indigo-600 border-indigo-500/20">{{ __('docs/chart.zoom_pan.badge') }}</vibe:badge>
+                        <vibe:badge size="sm" variant="primary" class="rounded-full">{{ __('docs/chart.zoom_pan.badge') }}</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/chart.zoom_pan.desc') !!}
@@ -1884,17 +1876,9 @@
                 </div>
             </section>
 
-        </div>
-
-        {{-- Table of Contents Sidebar (Right Side) --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-
-    </div>
-
-    {{-- Script for standalone demos --}}
-    @push('head')
+    <x-slot:overlays>
+        {{-- Script for standalone demos --}}
+        @push('head')
         <script>
             (function() {
                 window.initMethod4Demo = () => {
@@ -2001,5 +1985,6 @@
                 });
             })();
         </script>
-    @endpush
-</x-docs.layouts.sidebar>
+        @endpush
+    </x-slot:overlays>
+</x-docs.ui.page>

@@ -1,43 +1,35 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/accordion.title')" :description="__('docs/accordion.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/accordion.title'), 'url' => '/docs/accordion']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        {{-- Main Documentation Content --}}
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Component Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/accordion.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/accordion.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/accordion.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/accordion.description') }}
-                </p>
-
-                {{-- Quick Props Strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">type="single"</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">type="multiple"</vibe:badge>
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">default</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">separated / card</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">flush</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">filled / muted</vibe:badge>
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">xs / sm / md / lg / xl</vibe:badge>
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:collapsible="false"</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">chevronPosition="left"</vibe:badge>
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/accordion.title')"
+    :description="__('docs/accordion.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/accordion.title'), 'url' => route('docs.accordion.index')],
+    ]"
+    currentRoute="docs.accordion.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/accordion.badge')"
+        :group="__('docs/accordion.group')"
+        :title="__('docs/accordion.title')"
+        :description="__('docs/accordion.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">type="single"</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">type="multiple"</vibe:badge>
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">default</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">separated / card</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">flush</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">filled / muted</vibe:badge>
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">xs / sm / md / lg / xl</vibe:badge>
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:collapsible="false"</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">chevronPosition="left"</vibe:badge>
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Basic Usage --}}
             <section id="penggunaan-dasar" class="space-y-4">
@@ -353,7 +345,7 @@
                                 badgeVariant="outline"
                             >
                                 <x-slot:iconSlot>
-                                    <svg class="size-5 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <svg class="size-5 text-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                                     </svg>
                                 </x-slot:iconSlot>
@@ -368,7 +360,7 @@
                                 badgeVariant="destructive"
                             >
                                 <x-slot:iconSlot>
-                                    <svg class="size-5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <svg class="size-5 text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="m21 2-2 2m-1.5 1.5L10 13m4-4 2 2m-2-2-4 4-2-2m-4 4-2 2m1.5-1.5L2 21m4-4-2-2"/>
                                     </svg>
                                 </x-slot:iconSlot>
@@ -402,7 +394,7 @@
                                 badgeVariant="outline"
                             >
                                 <x-slot:iconSlot>
-                                    <svg class="size-5 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <svg class="size-5 text-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                                     </svg>
                                 </x-slot:iconSlot>
@@ -417,7 +409,7 @@
                                 badgeVariant="destructive"
                             >
                                 <x-slot:iconSlot>
-                                    <svg class="size-5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <svg class="size-5 text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="m21 2-2 2m-1.5 1.5L10 13m4-4 2 2m-2-2-4 4-2-2m-4 4-2 2m1.5-1.5L2 21m4-4-2-2"/>
                                     </svg>
                                 </x-slot:iconSlot>
@@ -666,12 +658,4 @@
                     </vibe:table>
                 </div>
             </section>
-
-        </div>
-
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-    </div>
-</x-docs.layouts.sidebar>
+</x-docs.ui.page>

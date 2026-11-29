@@ -14,6 +14,7 @@ return [
         'directories' => 'Direktori',
         'layouts' => 'Layouts',
         'design_system' => 'Desain Sistem Warna',
+        'typography' => 'Tipografi',
         'appearance' => 'Tampilan & Tema',
         'form' => 'Form',
         'input' => 'Input',
@@ -71,7 +72,7 @@ return [
             'qrcode' => 'QR Code',
         ],
         'chart' => 'Chart',
-        'dashboard' => 'dashboard',
+        'dashboard' => 'Dashboard',
         'auth' => [
             'group' => 'Autentikasi',
             'overview' => 'Ikhtisar',
@@ -99,5 +100,17 @@ return [
         'feedback' => 'Umpan Balik',
         'logout' => 'Keluar',
     ],
+    'topbar_sections' => [
+        'forms' => 'Form & Input',
+        'actions' => 'Aksi & Overlay',
+        'data' => 'Navigasi & Data',
+    ],
+
+    'dashboard_items' => [
+        'products' => 'Semua Produk',
+        'orders' => 'Pesanan Pelanggan',
+        'customers' => 'Daftar Pembeli',
+    ],
+
     'search' => 'Cari...',
 ];

@@ -4,6 +4,7 @@ return [
     'title' => 'Input',
     'badge' => 'Component',
     'group' => 'Form & Input',
+    'family_label' => 'Input Family:',
     'description' => 'Modern and flexible text input component. Supports 5 visual variants, 4 sizes, leading/trailing icons, prefix/suffix text, error & disabled states, and full Livewire wire:model integration.',
 
     // Section 1: Basic Usage
@@ -173,6 +174,11 @@ return [
         'animation' => 'Animation effect ("shake", "pop", "pulse", "wobble", "auto", or boolean true for shake on error). Default: false.',
         'prefix' => 'Text on the left side of the input (e.g. "https://", "$").',
         'suffix' => 'Text on the right side of the input (e.g. ".com", "/month").',
+        'icon' => 'Leading SVG icon markup (or pass via <code class="font-mono text-foreground">&lt;x-slot:icon&gt;</code>).',
+        'trailingIcon' => 'Trailing SVG icon markup (or pass via <code class="font-mono text-foreground">&lt;x-slot:trailingIcon&gt;</code>).',
+        'viewable' => 'Renders an interactive show/hide password toggle button when <code class="font-mono text-foreground">type="password"</code>.',
+        'disabled' => 'Disables interaction and applies muted disabled styling.',
+        'readonly' => 'Prevents user edits while keeping text selectable and submittable.',
         'class' => 'Extra classes for input merged via twMerge (e.g. "rounded-full" for pill style).',
         'wrapperClass' => 'Extra class for the outer wrapper div.',
     ],

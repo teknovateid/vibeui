@@ -1,44 +1,36 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/image.title')" :description="__('docs/image.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/image.title'), 'url' => '/docs/image']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        {{-- Main Documentation Content --}}
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Component Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/image.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/image.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/image.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/image.description') }}
-                </p>
-
-                {{-- Quick Props Strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">src</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">zoom / preview</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">previewSrc</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">group</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:image.gallery&gt;</vibe:badge>
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">initials / name</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">fallback</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">class="aspect-*"</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">lazy: true</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">priority: false</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">skeleton: true</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">caption / slot</vibe:badge>
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/image.title')"
+    :description="__('docs/image.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/image.title'), 'url' => route('docs.image.index')],
+    ]"
+    currentRoute="docs.image.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/image.badge')"
+        :group="__('docs/image.group')"
+        :title="__('docs/image.title')"
+        :description="__('docs/image.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">src</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">zoom / preview</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">previewSrc</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">group</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:image.gallery&gt;</vibe:badge>
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">initials / name</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">fallback</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">class="aspect-*"</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">lazy: true</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">priority: false</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">skeleton: true</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">caption / slot</vibe:badge>
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Basic Usage --}}
             <section id="penggunaan-dasar" class="space-y-4">
@@ -151,14 +143,14 @@
 <vibe:image
     src="https://contoh-domain-tidak-ada.com/avatar-tidak-ada.jpg"
     initials="JD"
-    class="w-full max-w-xs aspect-video rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
+    class="w-full max-w-xs aspect-video rounded-xl bg-info/15 text-info"
 />
 
 {{-- 3. Ekstraksi inisial otomatis dari nama lengkap (prop name) --}}
 <vibe:image
     src="https://contoh-domain-tidak-ada.com/profil-404.jpg"
     name="Alex Rivera"
-    class="w-full max-w-xs aspect-video rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+    class="w-full max-w-xs aspect-video rounded-xl bg-success/15 text-success"
 />
 
 {{-- 4. URL gambar cadangan pengganti jika gambar utama galat --}}
@@ -184,7 +176,7 @@
                             <vibe:image
                                 src="https://contoh-domain-tidak-ada.com/avatar-tidak-ada.jpg"
                                 initials="JD"
-                                class="w-full aspect-video rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
+                                class="w-full aspect-video rounded-xl bg-info/15 text-info"
                             />
                         </div>
 
@@ -193,7 +185,7 @@
                             <vibe:image
                                 src="https://contoh-domain-tidak-ada.com/profil-404.jpg"
                                 name="Alex Rivera"
-                                class="w-full aspect-video rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+                                class="w-full aspect-video rounded-xl bg-success/15 text-success"
                             />
                         </div>
 
@@ -827,13 +819,4 @@
                     </vibe:table.rows>
                 </vibe:table>
             </section>
-
-        </div>
-
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-
-    </div>
-</x-docs.layouts.sidebar>
+</x-docs.ui.page>

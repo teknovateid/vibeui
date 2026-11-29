@@ -1,41 +1,33 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/dropdown.title')" :description="__('docs/dropdown.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/dropdown.title'), 'url' => '/docs/dropdown']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        {{-- Main Documentation Content --}}
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Component Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/dropdown.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/dropdown.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/dropdown.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/dropdown.description') }}
-                </p>
-
-                {{-- Quick Props Strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    @foreach (['right', 'left', 'top', 'bottom-center'] as $a)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">align:{{ $a }}</vibe:badge>
-                    @endforeach
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    @foreach (['48', '56', '64', '80', 'full'] as $w)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">w:{{ $w }}</vibe:badge>
-                    @endforeach
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">keyboard</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:dropdown.sub&gt;</vibe:badge>
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/dropdown.title')"
+    :description="__('docs/dropdown.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/dropdown.title'), 'url' => route('docs.dropdown.index')],
+    ]"
+    currentRoute="docs.dropdown.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/dropdown.badge')"
+        :group="__('docs/dropdown.group')"
+        :title="__('docs/dropdown.title')"
+        :description="__('docs/dropdown.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            @foreach (['right', 'left', 'top', 'bottom-center'] as $a)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">align:{{ $a }}</vibe:badge>
+            @endforeach
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            @foreach (['48', '56', '64', '80', 'full'] as $w)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">w:{{ $w }}</vibe:badge>
+            @endforeach
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">keyboard</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:dropdown.sub&gt;</vibe:badge>
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Basic Usage --}}
             <section id="penggunaan-dasar" class="space-y-4">
@@ -784,13 +776,4 @@
                     </vibe:table>
                 </div>
             </section>
-
-        </div>
-
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-
-    </div>
-</x-docs.layouts.sidebar>
+</x-docs.ui.page>

@@ -1,39 +1,33 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/dynamic-form.title')" :description="__('docs/dynamic-form.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/dynamic-form.title'), 'url' => '/docs/dynamic-form']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Component Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/dynamic-form.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/dynamic-form.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/dynamic-form.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/dynamic-form.description') }}
-                </p>
-
-                {{-- Quick Props Strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">name="experiences"</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">variant="card|table|bordered|ghost"</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">min="1" max="10"</vibe:badge>
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:allow-reorder="true"</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:allow-duplicate="true"</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:collapsible="true"</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;x-slot:template&gt;</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:schema="[...]"</vibe:badge>
-                    <vibe:badge variant="primary" size="sm" class="font-mono text-[11px]">&lt;vibe:select.remote&gt;</vibe:badge>
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/dynamic-form.title')"
+    :description="__('docs/dynamic-form.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/dynamic-form.title'), 'url' => route('docs.dynamic-form.index')],
+    ]"
+    currentRoute="docs.dynamic-form.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/dynamic-form.badge')"
+        :group="__('docs/dynamic-form.group')"
+        :title="__('docs/dynamic-form.title')"
+        :description="__('docs/dynamic-form.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">name="experiences"</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">variant="card|table|bordered|ghost"</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">min="1" max="10"</vibe:badge>
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:allow-reorder="true"</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:allow-duplicate="true"</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:collapsible="true"</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;x-slot:template&gt;</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:schema="[...]"</vibe:badge>
+            <vibe:badge variant="primary" size="sm" class="font-mono text-[11px]">&lt;vibe:select.remote&gt;</vibe:badge>
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Penggunaan Dasar (Card Variant) --}}
             <section id="penggunaan-dasar" class="space-y-4">
@@ -438,14 +432,17 @@
                 </vibe:preview>
             </section>
 
-        </div>
+    <x-docs.ui.section
+        id="props-reference"
+        :title="__('docs/dynamic-form.props.title')"
+        :description="__('docs/dynamic-form.props.desc')"
+        :divider="true"
+    >
+        <x-docs.ui.props-table :items="__('docs/dynamic-form.props.items')" />
+    </x-docs.ui.section>
 
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-    </div>
-
-    {{-- Reusable Modal Pengujian $request->all() --}}
-    @include('docs.partials.form-test-modal')
-</x-docs.layouts.sidebar>
+    <x-slot:overlays>
+        {{-- Reusable Modal Pengujian $request->all() --}}
+        @include('docs.partials.form-test-modal')
+    </x-slot:overlays>
+</x-docs.ui.page>

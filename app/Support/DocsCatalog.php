@@ -1,0 +1,137 @@
+<?php
+
+namespace App\Support;
+
+class DocsCatalog
+{
+    /**
+     * Ordered flat catalog of documentation pages for navigation parity and Prev/Next links.
+     *
+     * @return array<int, array{route: string, params?: array<string, mixed>, label_key: string, desc_key?: string, group: string, tag?: string}>
+     */
+    public static function all(): array
+    {
+        return [
+            // Get Started
+            ['route' => 'docs.index', 'label_key' => 'docs/sidebar.nav.docs', 'desc_key' => 'docs/search.menu_items.docs.subtitle', 'group' => 'get_started', 'tag' => 'Overview'],
+            ['route' => 'docs.instalation.index', 'label_key' => 'docs/sidebar.nav.instalation', 'desc_key' => 'docs/search.menu_items.instalation.subtitle', 'group' => 'get_started', 'tag' => 'Setup'],
+            ['route' => 'docs.directories.index', 'label_key' => 'docs/sidebar.nav.directories', 'desc_key' => 'docs/search.menu_items.directories.subtitle', 'group' => 'get_started', 'tag' => 'Structure'],
+            ['route' => 'docs.layouts.index', 'label_key' => 'docs/sidebar.nav.layouts', 'desc_key' => 'docs/search.menu_items.layouts.subtitle', 'group' => 'get_started', 'tag' => 'Shells'],
+            ['route' => 'docs.design-system.index', 'label_key' => 'docs/sidebar.nav.design_system', 'desc_key' => 'docs/search.menu_items.design_system.subtitle', 'group' => 'get_started', 'tag' => 'Colors'],
+            ['route' => 'docs.typography.index', 'label_key' => 'docs/sidebar.nav.typography', 'desc_key' => 'docs/search.menu_items.typography.subtitle', 'group' => 'get_started', 'tag' => 'Fonts & Prose'],
+            ['route' => 'docs.appearance.index', 'label_key' => 'docs/sidebar.nav.appearance', 'desc_key' => 'docs/search.menu_items.appearance.subtitle', 'group' => 'get_started', 'tag' => 'Theming'],
+
+            // Authentication
+            ['route' => 'docs.auth.index', 'label_key' => 'docs/sidebar.nav.auth.overview', 'desc_key' => 'docs/search.menu_items.auth_overview.subtitle', 'group' => 'auth', 'tag' => 'Auth'],
+            ['route' => 'docs.auth.installation', 'label_key' => 'docs/sidebar.nav.auth.installation', 'desc_key' => 'docs/search.menu_items.auth_installation.subtitle', 'group' => 'auth', 'tag' => 'CLI'],
+            ['route' => 'docs.auth.confirm', 'label_key' => 'docs/sidebar.nav.auth.confirm', 'desc_key' => 'docs/search.menu_items.auth_confirm.subtitle', 'group' => 'auth', 'tag' => 'Sudo'],
+            ['route' => 'docs.auth.idle', 'label_key' => 'docs/sidebar.nav.auth.idle', 'desc_key' => 'docs/search.menu_items.auth_idle.subtitle', 'group' => 'auth', 'tag' => 'Lockout'],
+            ['route' => 'docs.auth.two-factor', 'label_key' => 'docs/sidebar.nav.auth.two_factor', 'desc_key' => 'docs/search.menu_items.auth_two_factor.subtitle', 'group' => 'auth', 'tag' => '2FA'],
+            ['route' => 'docs.auth.passkey', 'label_key' => 'docs/sidebar.nav.auth.passkey', 'desc_key' => 'docs/search.menu_items.auth_passkey.subtitle', 'group' => 'auth', 'tag' => 'WebAuthn'],
+            ['route' => 'docs.auth.qr-login', 'label_key' => 'docs/sidebar.nav.auth.qr_login', 'desc_key' => 'docs/search.menu_items.auth_qr_login.subtitle', 'group' => 'auth', 'tag' => 'QR Auth'],
+
+            // Forms & Inputs
+            ['route' => 'docs.form.index', 'label_key' => 'docs/sidebar.nav.form', 'desc_key' => 'docs/search.menu_items.form.subtitle', 'group' => 'forms', 'tag' => '<vibe:form>'],
+            ['route' => 'docs.input.index', 'label_key' => 'docs/sidebar.nav.input_group.standard', 'desc_key' => 'docs/search.menu_items.input.subtitle', 'group' => 'forms', 'tag' => '<vibe:input>'],
+            ['route' => 'docs.input.otp', 'label_key' => 'docs/sidebar.nav.input_group.otp', 'desc_key' => 'docs/search.menu_items.input_otp.subtitle', 'group' => 'forms', 'tag' => '<vibe:input.otp>'],
+            ['route' => 'docs.input.currency', 'label_key' => 'docs/sidebar.nav.input_group.currency', 'desc_key' => 'docs/search.menu_items.input_currency.subtitle', 'group' => 'forms', 'tag' => '<vibe:input.currency>'],
+            ['route' => 'docs.input.number', 'label_key' => 'docs/sidebar.nav.input_group.number', 'desc_key' => 'docs/search.menu_items.input_number.subtitle', 'group' => 'forms', 'tag' => '<vibe:input.number>'],
+            ['route' => 'docs.input.phone', 'label_key' => 'docs/sidebar.nav.input_group.phone', 'desc_key' => 'docs/search.menu_items.input_phone.subtitle', 'group' => 'forms', 'tag' => '<vibe:input.phone>'],
+            ['route' => 'docs.input.quantity', 'label_key' => 'docs/sidebar.nav.input_group.quantity', 'desc_key' => 'docs/search.menu_items.input_quantity.subtitle', 'group' => 'forms', 'tag' => '<vibe:input.quantity>'],
+            ['route' => 'docs.input.generate', 'label_key' => 'docs/sidebar.nav.input_group.generate', 'desc_key' => 'docs/search.menu_items.input_generate.subtitle', 'group' => 'forms', 'tag' => '<vibe:input.generate>'],
+            ['route' => 'docs.input.multiple', 'label_key' => 'docs/sidebar.nav.input_group.multiple', 'desc_key' => 'docs/search.menu_items.input_multiple.subtitle', 'group' => 'forms', 'tag' => '<vibe:input.multiple>'],
+            ['route' => 'docs.input.file', 'label_key' => 'docs/sidebar.nav.input_group.file', 'desc_key' => 'docs/search.menu_items.input_file.subtitle', 'group' => 'forms', 'tag' => '<vibe:input.file>'],
+            ['route' => 'docs.textarea.index', 'label_key' => 'docs/sidebar.nav.textarea', 'desc_key' => 'docs/search.menu_items.textarea.subtitle', 'group' => 'forms', 'tag' => '<vibe:textarea>'],
+            ['route' => 'docs.editor.index', 'label_key' => 'docs/sidebar.nav.editor', 'desc_key' => 'docs/search.menu_items.editor.subtitle', 'group' => 'forms', 'tag' => '<vibe:editor>'],
+            ['route' => 'docs.select.index', 'label_key' => 'docs/sidebar.nav.select', 'desc_key' => 'docs/search.menu_items.select.subtitle', 'group' => 'forms', 'tag' => '<vibe:select>'],
+            ['route' => 'docs.checkbox.index', 'label_key' => 'docs/sidebar.nav.checkbox', 'desc_key' => 'docs/search.menu_items.checkbox.subtitle', 'group' => 'forms', 'tag' => '<vibe:checkbox>'],
+            ['route' => 'docs.radio.index', 'label_key' => 'docs/sidebar.nav.radio', 'desc_key' => 'docs/search.menu_items.radio.subtitle', 'group' => 'forms', 'tag' => '<vibe:radio>'],
+            ['route' => 'docs.switch.index', 'label_key' => 'docs/sidebar.nav.switch', 'desc_key' => 'docs/search.menu_items.switch.subtitle', 'group' => 'forms', 'tag' => '<vibe:switch>'],
+            ['route' => 'docs.range.index', 'label_key' => 'docs/sidebar.nav.range', 'desc_key' => 'docs/search.menu_items.range.subtitle', 'group' => 'forms', 'tag' => '<vibe:range>'],
+            ['route' => 'docs.date-time.index', 'label_key' => 'docs/sidebar.nav.date-time', 'desc_key' => 'docs/search.menu_items.date_time.subtitle', 'group' => 'forms', 'tag' => '<vibe:date-time>'],
+            ['route' => 'docs.dynamic-form.index', 'label_key' => 'docs/sidebar.nav.dynamic-form', 'desc_key' => 'docs/search.menu_items.dynamic_form.subtitle', 'group' => 'forms', 'tag' => '<vibe:dynamic-form>'],
+            ['route' => 'docs.filepond.index', 'label_key' => 'docs/sidebar.nav.filepond', 'desc_key' => 'docs/search.menu_items.filepond.subtitle', 'group' => 'forms', 'tag' => '<vibe:filepond>'],
+
+            // Actions & UI Primitives
+            ['route' => 'docs.button.index', 'label_key' => 'docs/sidebar.nav.button', 'desc_key' => 'docs/search.menu_items.button.subtitle', 'group' => 'actions', 'tag' => '<vibe:button>'],
+            ['route' => 'docs.swipe.index', 'label_key' => 'docs/sidebar.nav.swipe', 'desc_key' => 'docs/search.menu_items.swipe.subtitle', 'group' => 'actions', 'tag' => '<vibe:swipe>'],
+            ['route' => 'docs.show.index', 'label_key' => 'docs/sidebar.nav.show', 'desc_key' => 'docs/search.menu_items.show.subtitle', 'group' => 'actions', 'tag' => '<vibe:show>'],
+            ['route' => 'docs.dropdown.index', 'label_key' => 'docs/sidebar.nav.dropdown', 'desc_key' => 'docs/search.menu_items.dropdown.subtitle', 'group' => 'actions', 'tag' => '<vibe:dropdown>'],
+            ['route' => 'docs.context.index', 'label_key' => 'docs/sidebar.nav.context', 'desc_key' => 'docs/search.menu_items.context.subtitle', 'group' => 'actions', 'tag' => '<vibe:context>'],
+            ['route' => 'docs.clipboard.index', 'label_key' => 'docs/sidebar.nav.clipboard', 'desc_key' => 'docs/search.menu_items.clipboard.subtitle', 'group' => 'actions', 'tag' => '<vibe:clipboard>'],
+            ['route' => 'docs.badge.index', 'label_key' => 'docs/sidebar.nav.badge', 'desc_key' => 'docs/search.menu_items.badge.subtitle', 'group' => 'actions', 'tag' => '<vibe:badge>'],
+            ['route' => 'docs.avatar.index', 'label_key' => 'docs/sidebar.nav.avatar', 'desc_key' => 'docs/search.menu_items.avatar.subtitle', 'group' => 'actions', 'tag' => '<vibe:avatar>'],
+            ['route' => 'docs.image.index', 'label_key' => 'docs/sidebar.nav.image', 'desc_key' => 'docs/search.menu_items.image.subtitle', 'group' => 'actions', 'tag' => '<vibe:image>'],
+            ['route' => 'docs.card.index', 'label_key' => 'docs/sidebar.nav.card', 'desc_key' => 'docs/search.menu_items.card.subtitle', 'group' => 'actions', 'tag' => '<vibe:card>'],
+            ['route' => 'docs.grid-list.index', 'label_key' => 'docs/sidebar.nav.grid-list', 'desc_key' => 'docs/search.menu_items.grid_list.subtitle', 'group' => 'actions', 'tag' => '<vibe:grid-list>'],
+
+            // Navigation, Data & Overlays
+            ['route' => 'docs.header.index', 'label_key' => 'docs/sidebar.nav.header', 'desc_key' => 'docs/search.menu_items.header.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:header>'],
+            ['route' => 'docs.nav.index', 'label_key' => 'docs/sidebar.nav.nav', 'desc_key' => 'docs/search.menu_items.nav.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:nav>'],
+            ['route' => 'docs.breadcrumb.index', 'label_key' => 'docs/sidebar.nav.breadcrumb', 'desc_key' => 'docs/search.menu_items.breadcrumb.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:breadcrumb>'],
+            ['route' => 'docs.table.index', 'label_key' => 'docs/sidebar.nav.table', 'desc_key' => 'docs/search.menu_items.table.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:table>'],
+            ['route' => 'docs.grid.index', 'label_key' => 'docs/sidebar.nav.grid', 'desc_key' => 'docs/search.menu_items.grid.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:grid>'],
+            ['route' => 'docs.datatable.index', 'label_key' => 'docs/sidebar.nav.datatable', 'desc_key' => 'docs/search.menu_items.datatable.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:datatable>'],
+            ['route' => 'docs.modal.index', 'label_key' => 'docs/sidebar.nav.modal', 'desc_key' => 'docs/search.menu_items.modal.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:modal>'],
+            ['route' => 'docs.sheet.index', 'label_key' => 'docs/sidebar.nav.sheet', 'desc_key' => 'docs/search.menu_items.sheet.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:sheet>'],
+            ['route' => 'docs.tabs.index', 'label_key' => 'docs/sidebar.nav.tabs', 'desc_key' => 'docs/search.menu_items.tabs.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:tabs>'],
+            ['route' => 'docs.accordion.index', 'label_key' => 'docs/sidebar.nav.accordion', 'desc_key' => 'docs/search.menu_items.accordion.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:accordion>'],
+            ['route' => 'docs.stepper.index', 'label_key' => 'docs/sidebar.nav.stepper', 'desc_key' => 'docs/search.menu_items.stepper.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:stepper>'],
+            ['route' => 'docs.alert.index', 'label_key' => 'docs/sidebar.nav.alert', 'desc_key' => 'docs/search.menu_items.alert.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:alert>'],
+            ['route' => 'docs.toast.index', 'label_key' => 'docs/sidebar.nav.toast', 'desc_key' => 'docs/search.menu_items.toast.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:toast>'],
+            ['route' => 'docs.highlight.index', 'label_key' => 'docs/sidebar.nav.highlight', 'desc_key' => 'docs/search.menu_items.highlight.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:highlight>'],
+            ['route' => 'docs.todo.index', 'label_key' => 'docs/sidebar.nav.todo', 'desc_key' => 'docs/search.menu_items.todo.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:todo>'],
+            ['route' => 'docs.display.qrcode', 'label_key' => 'docs/sidebar.nav.display.qrcode', 'desc_key' => 'docs/search.menu_items.qrcode.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:display.qrcode>'],
+            ['route' => 'docs.chart.index', 'label_key' => 'docs/sidebar.nav.chart', 'desc_key' => 'docs/search.menu_items.chart.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:chart>'],
+        ];
+    }
+
+    /**
+     * Resolve previous and next documentation items relative to the current route name.
+     *
+     * @return array{prev: ?array<string, mixed>, next: ?array<string, mixed>}
+     */
+    public static function adjacent(?string $routeName = null): array
+    {
+        $items = self::all();
+        $resolvedRoute = $routeName ?: request()->route()?->getName();
+
+        $aliases = [
+            'docs.highlightjs.index' => 'docs.highlight.index',
+            'docs.display.index' => 'docs.display.qrcode',
+        ];
+        $resolvedRoute = $aliases[$resolvedRoute] ?? $resolvedRoute;
+
+        $index = null;
+        foreach ($items as $i => $item) {
+            if ($item['route'] === $resolvedRoute) {
+                $index = $i;
+                break;
+            }
+        }
+
+        if ($index === null) {
+            return ['prev' => null, 'next' => null];
+        }
+
+        return [
+            'prev' => $index > 0 ? $items[$index - 1] : null,
+            'next' => $index < count($items) - 1 ? $items[$index + 1] : null,
+        ];
+    }
+
+    /**
+     * Group documentation pages by section category for landing & index catalogs.
+     *
+     * @return array<string, array<int, array<string, mixed>>>
+     */
+    public static function grouped(): array
+    {
+        $groups = [];
+        foreach (self::all() as $item) {
+            $groups[$item['group']][] = $item;
+        }
+
+        return $groups;
+    }
+}

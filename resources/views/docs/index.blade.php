@@ -1,44 +1,168 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/index.title')" :description="__('docs/index.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => __('docs/index.breadcrumbs.home'), 'url' => '/'],
-        ['name' => __('docs/index.breadcrumbs.docs'), 'url' => '/docs']
-    ]" />
+@php
+    $catalogItems = collect(\App\Support\DocsCatalog::all())
+        ->reject(fn (array $item): bool => $item['route'] === 'docs.index')
+        ->map(fn (array $item): array => [
+            'route' => $item['route'],
+            'url' => route($item['route'], $item['params'] ?? []),
+            'title' => __($item['label_key']),
+            'desc' => isset($item['desc_key']) ? __($item['desc_key']) : '',
+            'group' => $item['group'],
+            'tag' => $item['tag'] ?? '',
+        ])
+        ->values();
+@endphp
 
-    <div class="mx-auto w-full max-w-7xl">
-        <div class="mb-6 flex justify-end rounded-full">
-            <vibe:button @click="$vibe.modal('test-modal').show()">
-                {{ __('docs/index.demo.open_modal_btn') }}
+<x-docs.ui.page
+    :title="__('docs/index.title')"
+    :description="__('docs/index.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/index.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/index.breadcrumbs.docs'), 'url' => '/docs'],
+    ]"
+    currentRoute="docs.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/index.badge')"
+        badgeVariant="primary"
+        :group="__('docs/index.group')"
+        :title="__('docs/index.hero_title')"
+        :description="__('docs/index.hero_desc')"
+    >
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <vibe:button href="{{ route('docs.instalation.index') }}" variant="primary" size="sm">
+                {{ __('docs/index.actions.start_installing') }}
+            </vibe:button>
+            <vibe:button href="{{ route('docs.typography.index') }}" variant="outline" size="sm">
+                {{ __('docs/index.actions.explore_typography') }}
+            </vibe:button>
+            <vibe:button type="button" variant="ghost" size="sm" @click="$dispatch('open-modal', 'global-search-modal')">
+                <span>{{ __('docs/index.actions.quick_search') }}</span>
+                <kbd class="vibe-kbd ml-1">Ctrl+K</kbd>
             </vibe:button>
         </div>
+    </x-docs.ui.hero>
 
-        <div class="gap-6 grid grid-cols-1 md:grid-cols-3">
-            <vibe:card>
-                <h3 class="font-medium text-muted-foreground text-sm">{{ __('docs/index.demo.stats.total_users') }}</h3>
-                <p class="mt-2 font-bold text-3xl text-foreground">1,204</p>
-            </vibe:card>
-            <vibe:card>
-                <h3 class="font-medium text-muted-foreground text-sm">{{ __('docs/index.demo.stats.revenue') }}</h3>
-                <p class="mt-2 font-bold text-3xl text-foreground">{{ __('docs/index.demo.stats.revenue_val') }}</p>
-            </vibe:card>
-            <vibe:card>
-                <h3 class="font-medium text-muted-foreground text-sm">{{ __('docs/index.demo.stats.server_status') }}</h3>
-                <p class="mt-2 font-bold text-3xl text-foreground">{{ __('docs/index.demo.stats.online') }}</p>
-            </vibe:card>
+    {{-- 1. Quick Start --}}
+    <x-docs.ui.section
+        :id="__('docs/index.quick_start.id')"
+        :title="__('docs/index.quick_start.title')"
+        :description="__('docs/index.quick_start.desc')"
+    >
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            @foreach (__('docs/index.quick_start.steps') as $step)
+                <vibe:card class="p-5 flex flex-col justify-between gap-4">
+                    <div class="space-y-2">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-primary/10 text-primary font-mono text-[11px] font-bold">
+                            {{ $step['step'] }}
+                        </span>
+                        <h3 class="text-sm font-semibold text-foreground">{{ $step['title'] }}</h3>
+                        <p class="text-xs text-muted-foreground leading-relaxed">{{ $step['desc'] }}</p>
+                    </div>
+                    <vibe:highlight language="bash" :copyable="true" :badge="false" :code="$step['code']" />
+                </vibe:card>
+            @endforeach
         </div>
+    </x-docs.ui.section>
 
-        <vibe:modal id="test-modal">
-            <vibe:modal.header>
-                <span>{{ __('docs/index.demo.modal.title') }}</span>
-            </vibe:modal.header>
-            <vibe:modal.content>
-                <p class="text-muted-foreground">
-                    {{ __('docs/index.demo.modal.content') }}
-                </p>
-            </vibe:modal.content>
-            <vibe:modal.footer>
-                <vibe:button variant="ghost" @click="close">{{ __('docs/index.demo.modal.cancel_btn') }}</vibe:button>
-                <vibe:button variant="primary" @click="$vibe.modal('test-modal').close()">{{ __('docs/index.demo.modal.save_btn') }}</vibe:button>
-            </vibe:modal.footer>
-        </vibe:modal>
-    </div>
-</x-docs.layouts.sidebar>
+    {{-- 2. Design & Architecture Foundations --}}
+    <x-docs.ui.section
+        :id="__('docs/index.foundations.id')"
+        :title="__('docs/index.foundations.title')"
+        :description="__('docs/index.foundations.desc')"
+    >
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            @foreach (__('docs/index.foundations.cards') as $card)
+                <a href="{{ route($card['route']) }}" wire:navigate class="group block rounded-xl border border-border bg-card p-5 space-y-2.5 transition-colors hover:border-primary/50 hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-ring">
+                    <div class="flex items-center justify-between gap-2">
+                        <vibe:badge variant="secondary" size="sm" class="rounded-full">{{ $card['badge'] }}</vibe:badge>
+                        <svg class="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m9 18 6-6-6-6" />
+                        </svg>
+                    </div>
+                    <h3 class="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">{{ $card['title'] }}</h3>
+                    <p class="text-xs text-muted-foreground leading-relaxed">{{ $card['desc'] }}</p>
+                </a>
+            @endforeach
+        </div>
+    </x-docs.ui.section>
+
+    {{-- 3. Component Catalog --}}
+    <x-docs.ui.section
+        :id="__('docs/index.catalog.id')"
+        :title="__('docs/index.catalog.title')"
+        :description="__('docs/index.catalog.desc')"
+    >
+        <div
+            class="space-y-6"
+            x-data="{
+                query: '',
+                group: 'all',
+                items: @js($catalogItems),
+                get filtered() {
+                    const q = this.query.trim().toLowerCase();
+                    return this.items.filter(item => {
+                        if (this.group !== 'all' && item.group !== this.group) return false;
+                        if (!q) return true;
+                        return item.title.toLowerCase().includes(q)
+                            || item.desc.toLowerCase().includes(q)
+                            || item.tag.toLowerCase().includes(q);
+                    });
+                }
+            }"
+        >
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <div class="w-full sm:max-w-sm">
+                    <vibe:input
+                        x-model.debounce.120ms="query"
+                        :placeholder="__('docs/index.catalog.filter_placeholder')"
+                        size="sm"
+                    />
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Component Categories">
+                    <vibe:button
+                        size="xs"
+                        variant="outline"
+                        @click="group = 'all'"
+                        x-bind:class="group === 'all' ? 'border-primary bg-primary/10 text-primary' : ''"
+                    >
+                        {{ __('docs/index.catalog.all_label') }} ({{ $catalogItems->count() }})
+                    </vibe:button>
+                    @foreach (__('docs/index.catalog.groups') as $groupKey => $groupLabel)
+                        <vibe:button
+                            size="xs"
+                            variant="outline"
+                            @click="group = '{{ $groupKey }}'"
+                            x-bind:class="group === '{{ $groupKey }}' ? 'border-primary bg-primary/10 text-primary' : ''"
+                        >
+                            {{ $groupLabel }}
+                        </vibe:button>
+                    @endforeach
+                </div>
+            </div>
+
+            <div x-show="filtered.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <template x-for="item in filtered" :key="item.route + '-' + item.title">
+                    <a
+                        :href="item.url"
+                        wire:navigate
+                        class="group flex flex-col justify-between gap-2 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/50 hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-ring"
+                    >
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate" x-text="item.title"></span>
+                                <span class="shrink-0 font-mono text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border/60" x-text="item.tag" x-show="item.tag"></span>
+                            </div>
+                            <p class="text-xs text-muted-foreground leading-relaxed line-clamp-2" x-text="item.desc"></p>
+                        </div>
+                    </a>
+                </template>
+            </div>
+
+            <div x-show="filtered.length === 0" style="display: none;">
+                <x-docs.ui.callout variant="default">
+                    <span x-text="{{ json_encode(__('docs/index.catalog.empty')) }}.replace(':query', query)"></span>
+                </x-docs.ui.callout>
+            </div>
+        </div>
+    </x-docs.ui.section>
+</x-docs.ui.page>

@@ -80,6 +80,9 @@ return [
             'method3' => 'Metode 3 (ID + JS)',
             'method4' => 'Metode 4 (Pure JS)',
         ],
+        'options' => [
+            'recommended_badge' => 'Rekomendasi',
+        ],
         'banners' => [
             'method1' => 'Metode 1: Tag Blade dengan objek array terstruktur <code class="font-mono text-foreground font-semibold">:config</code>',
             'badge_recommended' => 'Rekomendasi',

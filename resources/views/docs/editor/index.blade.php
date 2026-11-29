@@ -1,38 +1,32 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/editor.title')" :description="__('docs/editor.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/editor.title'), 'url' => '/docs/editor']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Component Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/editor.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/editor.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/editor.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/editor.description') }}
-                </p>
-
-                {{-- Quick Props Strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    @foreach (['standard', 'minimal', 'basic', 'full'] as $p)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">preset="{{ $p }}"</vibe:badge>
-                    @endforeach
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:variables="[...]"</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">Vibe::parseTemplate()</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:autoresize="true"</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">upload-url="..."</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">wire:model</vibe:badge>
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/editor.title')"
+    :description="__('docs/editor.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/editor.title'), 'url' => route('docs.editor.index')],
+    ]"
+    currentRoute="docs.editor.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/editor.badge')"
+        :group="__('docs/editor.group')"
+        :title="__('docs/editor.title')"
+        :description="__('docs/editor.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            @foreach (['standard', 'minimal', 'basic', 'full'] as $p)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">preset="{{ $p }}"</vibe:badge>
+            @endforeach
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:variables="[...]"</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">Vibe::parseTemplate()</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:autoresize="true"</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">upload-url="..."</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">wire:model</vibe:badge>
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Basic Usage --}}
             <section id="penggunaan-dasar" class="space-y-4">
@@ -565,28 +559,28 @@ BLADE;
             <section id="pengujian-form" class="space-y-4">
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
-                        <h2 class="text-xl font-bold text-foreground">Pengujian Form ($request->all())</h2>
-                        <vibe:badge variant="primary" size="sm" class="rounded-full">Live Controller Test</vibe:badge>
+                        <h2 class="text-xl font-bold text-foreground">{{ __('docs/editor.test.title') }}</h2>
+                        <vibe:badge variant="primary" size="sm" class="rounded-full">{{ __('docs/editor.test.badge') }}</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
-                        Uji coba pengiriman nilai HTML editor langsung ke <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">FormController@store</code>. Saat disubmit, modal otomatis muncul menampilkan payload <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">$request->all()</code>.
+                        {!! __('docs/editor.test.desc') !!}
                     </p>
                 </div>
 
-                <vibe:preview title="Form Testing Sandbox">
+                <vibe:preview :title="__('docs/editor.test.preview_title')">
                     <vibe:preview.code>
                         <vibe:form action="{{ route('docs.form.store') }}" method="POST" class="w-full max-w-2xl mx-auto">
                             @csrf
                             <vibe:card>
                                 <vibe:card.header>
-                                    <h3 class="text-sm sm:text-base font-semibold text-foreground">Publikasi Artikel & Email Blast</h3>
-                                    <p class="text-xs text-muted-foreground mt-0.5">Uji coba pengiriman konten WYSIWYG editor ke backend.</p>
+                                    <h3 class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/editor.test.card_title') }}</h3>
+                                    <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/editor.test.card_desc') }}</p>
                                 </vibe:card.header>
 
                                 <vibe:card.content class="space-y-4">
                                     <\vibe:editor 
                                         name="newsletter_content" 
-                                        label="Konten Buletin (Newsletter)" 
+                                        label="{{ __('docs/editor.test.label') }}" 
                                         :variables="$variables" 
                                         :height="260" 
                                         required 
@@ -595,7 +589,7 @@ BLADE;
 
                                 <vibe:card.footer>
                                     <vibe:button class="w-full" type="submit" variant="primary">
-                                        Kirim Form & Uji $request->all()
+                                        {{ __('docs/editor.test.submit_btn') }}
                                     </vibe:button>
                                 </vibe:card.footer>
                             </vibe:card>
@@ -606,14 +600,14 @@ BLADE;
                         @csrf
                         <vibe:card>
                             <vibe:card.header>
-                                <h3 class="text-sm sm:text-base font-semibold text-foreground">Publikasi Artikel & Email Blast</h3>
-                                <p class="text-xs text-muted-foreground mt-0.5">Uji coba pengiriman konten WYSIWYG editor ke backend.</p>
+                                <h3 class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/editor.test.card_title') }}</h3>
+                                <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/editor.test.card_desc') }}</p>
                             </vibe:card.header>
 
                             <vibe:card.content class="space-y-4">
                                 <vibe:editor 
                                     name="newsletter_content" 
-                                    label="Konten Buletin (Newsletter)" 
+                                    :label="__('docs/editor.test.label')" 
                                     :variables="$demoVariables" 
                                     :height="260" 
                                     required 
@@ -622,7 +616,7 @@ BLADE;
 
                             <vibe:card.footer>
                                 <vibe:button class="w-full" type="submit" variant="primary">
-                                    Kirim Form & Uji $request->all()
+                                    {{ __('docs/editor.test.submit_btn') }}
                                 </vibe:button>
                             </vibe:card.footer>
                         </vibe:card>
@@ -753,14 +747,8 @@ BLADE;
                 </vibe:table>
             </section>
 
-        </div>
-
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-    </div>
-
-    {{-- Reusable Modal Pengujian $request->all() --}}
-    @include('docs.partials.form-test-modal')
-</x-docs.layouts.sidebar>
+    <x-slot:overlays>
+        {{-- Reusable Modal Pengujian $request->all() --}}
+        @include('docs.partials.form-test-modal')
+    </x-slot:overlays>
+</x-docs.ui.page>

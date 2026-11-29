@@ -1,37 +1,29 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/grid-list.title')" :description="__('docs/grid-list.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/grid-list.title'), 'url' => '/docs/grid-list']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        {{-- Main Documentation Content --}}
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Component Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/grid-list.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/grid-list.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/grid-list.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/grid-list.description') }}
-                </p>
-
-                {{-- Quick Props Strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">id</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">default-layout: list | grid</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">header-slot</vibe:badge>
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">localStorage</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">anti-flicker (zero-FOUC)</vibe:badge>
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/grid-list.title')"
+    :description="__('docs/grid-list.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/grid-list.title'), 'url' => route('docs.grid-list.index')],
+    ]"
+    currentRoute="docs.grid-list.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/grid-list.badge')"
+        :group="__('docs/grid-list.group')"
+        :title="__('docs/grid-list.title')"
+        :description="__('docs/grid-list.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">id</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">default-layout: list | grid</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">header-slot</vibe:badge>
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">localStorage</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">anti-flicker (zero-FOUC)</vibe:badge>
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Basic Usage --}}
             <section id="penggunaan-dasar" class="space-y-4">
@@ -434,7 +426,7 @@
                             <span>Injeksi Skrip Anti-Kedip (Zero-FOUC)</span>
                         </div>
                         <p class="text-xs text-muted-foreground leading-relaxed">
-                            Potongan skrip IIFE (*Immediately Invoked Function Expression*) dieksekusi secara sinkron sebelum render penuh diselesaikan, sehingga kelas kontainer langsung disesuaikan tanpa pergeseran tata letak (*layout jump*).
+                            Potongan skrip IIFE (<em>Immediately Invoked Function Expression</em>) dieksekusi secara sinkron sebelum render penuh diselesaikan, sehingga kelas kontainer langsung disesuaikan tanpa pergeseran tata letak (<em>layout jump</em>).
                         </p>
                     </vibe:card>
                 </div>
@@ -533,18 +525,9 @@
                         <vibe:table.row>
                             <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">List</vibe:table.cell>
                             <vibe:table.cell class="font-mono text-xs text-primary whitespace-nowrap">flex flex-col gap-4</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">Menata item secara vertikal memanjang ke bawah dengan lebar penuh (*full-width*).</vibe:table.cell>
+                            <vibe:table.cell class="text-xs text-muted-foreground">Menata item secara vertikal memanjang ke bawah dengan lebar penuh (<em>full-width</em>).</vibe:table.cell>
                         </vibe:table.row>
                     </vibe:table.rows>
                 </vibe:table>
             </section>
-
-        </div>
-
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-
-    </div>
-</x-docs.layouts.sidebar>
+</x-docs.ui.page>

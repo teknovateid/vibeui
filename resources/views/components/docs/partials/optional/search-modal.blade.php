@@ -71,6 +71,16 @@
             'keywords' => 'design system color semantic warna varian primary secondary danger success warning info rules pedoman palet',
         ],
         [
+            'id' => 'menu-typography',
+            'title' => __('docs/sidebar.nav.typography') ?: __('docs/search.menu_items.typography.title'),
+            'subtitle' => __('docs/search.menu_items.typography.subtitle'),
+            'category' => $catMenu,
+            'section' => $navSections['start'],
+            'url' => route('docs.typography.index'),
+            'icon' => 'book',
+            'keywords' => 'typography tipografi font figtree inter plus jakarta sans outfit mono heading prose readability scale kbd tabular',
+        ],
+        [
             'id' => 'menu-appearance',
             'title' => __('docs/sidebar.nav.appearance') ?: __('docs/search.menu_items.appearance.title'),
             'subtitle' => __('docs/search.menu_items.appearance.subtitle'),

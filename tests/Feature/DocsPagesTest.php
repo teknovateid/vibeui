@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Support\DocsCatalog;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Storage;
 
 test('docs show page renders successfully', function () {
     $response = $this->get('/docs/show');
@@ -35,4 +37,70 @@ test('docs sidebar and classic sidebar layouts use dvh shell and overscroll cont
         ->toContain('flex h-dvh overflow-hidden relative')
         ->toContain('h-full min-h-0 overflow-y-auto overscroll-y-contain')
         ->not->toContain('flex h-screen');
+});
+
+test('docs landing and typography pages render localized content and catalog in en and id', function () {
+    foreach (['en', 'id'] as $locale) {
+        $landing = $this->withSession(['locale' => $locale])->get(route('docs.index'));
+        $landing->assertStatus(200)
+            ->assertSee(route('docs.typography.index'), false)
+            ->assertSee(route('docs.button.index'), false)
+            ->assertSee('x-model.debounce.120ms="query"', false);
+
+        $typography = $this->withSession(['locale' => $locale])->get(route('docs.typography.index'));
+        $typography->assertStatus(200)
+            ->assertSee('.vibe-prose', false)
+            ->assertSee('.vibe-lead', false)
+            ->assertSee('.vibe-kbd', false)
+            ->assertSee('.vibe-code-inline', false)
+            ->assertSee(route('docs.design-system.index'), false)
+            ->assertSee(route('docs.appearance.index'), false);
+    }
+});
+
+test('all docs navigation menus and search modal include typography and catalog parity', function () {
+    $expectedUrl = route('docs.typography.index');
+
+    foreach ([
+        'components.docs.partials.sidebar-menu',
+        'components.docs.partials.sidebar-classic-menu',
+        'components.docs.partials.topbar-menu',
+        'components.docs.partials.topbar-sheet-menu',
+        'components.docs.partials.optional.search-modal',
+    ] as $view) {
+        $normalized = str_replace(['\\\\/', '\\/'], '/', view($view)->render());
+        expect($normalized)->toContain($expectedUrl);
+    }
+});
+
+test('all catalog docs routes render 200 without translation key leaks across en and id', function () {
+    $catalog = DocsCatalog::all();
+
+    expect(count($catalog))->toBeGreaterThanOrEqual(60);
+
+    foreach (['en', 'id'] as $locale) {
+        foreach ($catalog as $entry) {
+            if ($entry['route'] === 'docs.filepond.index') {
+                Storage::fake();
+            }
+
+            $response = $this->withSession(['locale' => $locale])->get(route($entry['route']));
+            $response->assertStatus(200);
+
+            $html = $response->getContent();
+            $visible = preg_replace('#<pre[^>]*>.*?</pre>#is', '', $html);
+            $visible = preg_replace('#<code[^>]*>.*?</code>#is', '', $visible);
+
+            expect($visible)->not->toMatch('/\bdocs\/[a-z0-9_-]+\.[a-z0-9_.-]+/i');
+            expect($visible)->not->toContain('<vibe:preview.code');
+
+            $adjacent = DocsCatalog::adjacent($entry['route']);
+            if ($adjacent['next']) {
+                expect($html)->toContain(route($adjacent['next']['route']));
+            }
+            if ($adjacent['prev']) {
+                expect($html)->toContain(route($adjacent['prev']['route']));
+            }
+        }
+    }
 });

@@ -92,9 +92,21 @@ return [
         'card3_desc' => 'Using wire:key locks the identity of DOM nodes during background sync, preventing flicker during Livewire morphing updates.',
     ],
 
+    'card_features' => [
+        'title' => '10. Rich Card Features (Inline Edit, Subtasks, Labels & Assignees)',
+        'desc' => 'Boost team productivity with modal-free inline editing, nested subtask checklists (<code>&lt;vibe:todo.subtask&gt;</code>) with automatic progress bars, semantic labels, deadline urgency calculation, and assignee avatar stacks.',
+    ],
+
+    'kanban_superpower' => [
+        'title' => '11. Kanban Column Controls & Live Search',
+        'desc' => 'Optimize workflows with column WIP limits, inline quick-add triggers, collapsible vertical lanes, and instant client-side search filtering.',
+        'preview_title' => 'Kanban Column Controls & Interactive Search',
+    ],
+
     'events' => [
-        'title' => '10. JavaScript Events & Custom Events Ecosystem',
+        'title' => '12. JavaScript Events & Custom Events Ecosystem',
         'desc' => 'The component dispatches standard DOM custom events that can be listened to with Alpine.js, Vanilla JavaScript, or other client libraries.',
+        'listener_example' => 'JavaScript Event Listener Example:',
         'table_event' => 'Event Name',
         'table_detail' => 'Detail Properties ($event.detail)',
         'table_desc' => 'Trigger Description',
@@ -108,7 +120,7 @@ return [
     ],
 
     'props' => [
-        'title' => '11. Props & Subcomponents Reference',
+        'title' => '13. Props & Subcomponents Reference',
         'desc' => 'Comprehensive directory of available attributes and options for &lt;vibe:todo&gt; and all companion subcomponents.',
         'table_prop' => 'Prop',
         'table_type' => 'Data Type',

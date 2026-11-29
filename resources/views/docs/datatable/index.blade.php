@@ -1,36 +1,30 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/datatable.title')" :description="__('docs/datatable.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => __('docs/datatable.common.home'), 'url' => '/'],
-        ['name' => __('docs/datatable.common.docs'), 'url' => '/docs'],
-        ['name' => __('docs/datatable.title'), 'url' => '/docs/datatable']
-    ]" />
-
+<x-docs.ui.page
+    :title="__('docs/datatable.title')"
+    :description="__('docs/datatable.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/datatable.title'), 'url' => route('docs.datatable.index')],
+    ]"
+    currentRoute="docs.datatable.index"
+>
     @php
         $c = fn(string $key) => __('docs/datatable.code.' . $key);
     @endphp
 
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Hero Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/datatable.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/datatable.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/datatable.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/datatable.description') }}
-                </p>
-
-                {{-- Feature Badges --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    @foreach (['Livewire 3', 'Rappasoft Engine', 'Debounced Search', 'Multi-Sort', 'Bulk Actions', 'Column Selector', 'Custom Filters', 'Footer Aggregates', 'Bordered Mode'] as $badge)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $badge }}</vibe:badge>
-                    @endforeach
-                </div>
-            </div>
+    <x-docs.ui.hero
+        :badge="__('docs/datatable.badge')"
+        :group="__('docs/datatable.group')"
+        :title="__('docs/datatable.title')"
+        :description="__('docs/datatable.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            @foreach (['Livewire 3', 'Rappasoft Engine', 'Debounced Search', 'Multi-Sort', 'Bulk Actions', 'Column Selector', 'Custom Filters', 'Footer Aggregates', 'Bordered Mode'] as $badge)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $badge }}</vibe:badge>
+            @endforeach
+        </div>
+    </x-docs.ui.hero>
 
             {{-- Cara Memanggil DataTable --}}
             <section id="cara-memanggil-datatable" class="space-y-6">
@@ -550,7 +544,7 @@
                                         title="Ekspor Data (CSV)"
                                         aria-label="Ekspor Data (CSV)"
                                     >
-                                        <svg class="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <svg class="size-3.5 text-success shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M4 7c0-1.886 0-2.828.586-3.414C5.172 3 6.114 3 8 3h6.172a3 3 0 0 1 2.121.879l2.828 2.828A3 3 0 0 1 20 8.828V17c0 1.886 0 2.828-.586 3.414C18.828 21 17.886 21 16 21H8c-1.886 0-2.828 0-3.414-.586C4 19.828 4 18.886 4 17V7z" />
                                             <path d="M8 12h8M8 16h5" />
                                         </svg>
@@ -1406,13 +1400,4 @@
                     </vibe:table>
                 </div>
             </section>
-
-        </div>
-
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-
-    </div>
-</x-docs.layouts.sidebar>
+</x-docs.ui.page>

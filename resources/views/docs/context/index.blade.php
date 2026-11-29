@@ -1,38 +1,29 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/context.title')" :description="__('docs/context.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/context.title'), 'url' => '/docs/context']
-    ]" />
-
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        {{-- Main Documentation Content --}}
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Component Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/context.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/context.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/context.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/context.description') }}
-                </p>
-
-                {{-- Quick Subcomponents Strip --}}
-                @php
-                    $contextTags = ['&lt;vibe:context&gt;', '&lt;vibe:context.menu&gt;', '&lt;vibe:context.item&gt;', '&lt;vibe:context.item.delete&gt;', '&lt;vibe:context.label&gt;', '&lt;vibe:context.divider&gt;', '&lt;vibe:context.sub&gt;'];
-                @endphp
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    @foreach ($contextTags as $tag)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{!! $tag !!}</vibe:badge>
-                    @endforeach
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/context.title')"
+    :description="__('docs/context.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/context.title'), 'url' => route('docs.context.index')],
+    ]"
+    currentRoute="docs.context.index"
+>
+    @php
+        $contextTags = ['&lt;vibe:context&gt;', '&lt;vibe:context.menu&gt;', '&lt;vibe:context.item&gt;', '&lt;vibe:context.item.delete&gt;', '&lt;vibe:context.label&gt;', '&lt;vibe:context.divider&gt;', '&lt;vibe:context.sub&gt;'];
+    @endphp
+    <x-docs.ui.hero
+        :badge="__('docs/context.badge')"
+        :group="__('docs/context.group')"
+        :title="__('docs/context.title')"
+        :description="__('docs/context.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            @foreach ($contextTags as $tag)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{!! $tag !!}</vibe:badge>
+            @endforeach
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Basic Usage --}}
             <section id="penggunaan-dasar" class="space-y-4">
@@ -566,13 +557,4 @@ class UserTable extends VibeDataTableComponent
                     </vibe:table>
                 </div>
             </section>
-
-        </div>
-
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-
-    </div>
-</x-docs.layouts.sidebar>
+</x-docs.ui.page>

@@ -1,42 +1,35 @@
-<x-docs.layouts.sidebar>
-    <vibe:seo :title="__('docs/button.title')" :description="__('docs/button.description')" schema="techarticle" :breadcrumbs="[
-        ['name' => 'Home', 'url' => '/'],
-        ['name' => 'Docs', 'url' => '/docs'],
-        ['name' => 'Components', 'url' => '/docs'],
-        ['name' => __('docs/button.title'), 'url' => '/docs/button']
-    ]" />
-
-    <div class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-6 lg:gap-10 items-start">
-
-        <div id="docs-content" class="col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-14">
-
-            {{-- Component Header --}}
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/button.badge') }}</vibe:badge>
-                    <span class="text-xs text-muted-foreground">{{ __('docs/button.group') }}</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{{ __('docs/button.title') }}</h1>
-                <p class="text-base text-muted-foreground leading-relaxed max-w-3xl">
-                    {{ __('docs/button.description') }}
-                </p>
-
-                {{-- Quick Variants Strip --}}
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                    @foreach (['default', 'primary', 'secondary', 'outline', 'ghost', 'surface', 'destructive', 'success', 'warning', 'info', 'link'] as $v)
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
-                    @endforeach
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:button.group&gt;</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:button.show&gt;</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:button.edit&gt;</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:button.delete&gt;</vibe:badge>
-                    <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">pulse</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">shake</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">pop</vibe:badge>
-                </div>
-            </div>
+<x-docs.ui.page
+    :title="__('docs/button.title')"
+    :description="__('docs/button.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/button.title'), 'url' => route('docs.button.index')],
+    ]"
+    currentRoute="docs.button.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/button.badge')"
+        :group="__('docs/button.group')"
+        :title="__('docs/button.title')"
+        :description="__('docs/button.description')"
+    >
+        <div class="flex flex-wrap items-center gap-1.5">
+            @foreach (['default', 'primary', 'secondary', 'outline', 'ghost', 'surface', 'destructive', 'success', 'warning', 'info', 'link'] as $v)
+                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
+            @endforeach
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:button.group&gt;</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:button.show&gt;</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:button.edit&gt;</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:button.delete&gt;</vibe:badge>
+            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">pulse</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">shake</vibe:badge>
+            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">pop</vibe:badge>
+        </div>
+    </x-docs.ui.hero>
 
             {{-- 1. Basic Usage --}}
             <section id="penggunaan-dasar" class="space-y-4">
@@ -1008,23 +1001,21 @@
                 <vibe:preview :title="__('docs/button.button_delete.preview_table_title')">
                     <vibe:preview.code>
 {{-- Contoh Integrasi Kolom Aksi Tabel (icon-xs / icon-sm) --}}
-<table class="w-full text-sm text-left">
-    <thead class="border-b text-xs text-muted-foreground">
-        <tr>
-            <th class="py-2.5 px-3">Pengguna</th>
-            <th class="py-2.5 px-3">Email</th>
-            <th class="py-2.5 px-3">Peran</th>
-            <th class="py-2.5 px-3 text-right">Aksi</th>
-        </tr>
-    </thead>
-    <tbody class="divide-y divide-border">
-        <tr>
-            <td class="py-2.5 px-3 font-medium text-foreground">Masum Parvej</td>
-            <td class="py-2.5 px-3 text-xs text-muted-foreground font-mono">masum@hugeicons.com</td>
-            <td class="py-2.5 px-3">
+<\vibe:table dense>
+    <\vibe:table.header>
+        <\vibe:table.column>{{ __('docs/button.button_delete.table_user') }}</\vibe:table.column>
+        <\vibe:table.column>{{ __('docs/button.button_delete.table_email') }}</\vibe:table.column>
+        <\vibe:table.column>{{ __('docs/button.button_delete.table_role') }}</\vibe:table.column>
+        <\vibe:table.column align="right">{{ __('docs/button.button_delete.table_action') }}</\vibe:table.column>
+    </\vibe:table.header>
+    <\vibe:table.rows>
+        <\vibe:table.row>
+            <\vibe:table.cell variant="strong">Masum Parvej</\vibe:table.cell>
+            <\vibe:table.cell variant="muted" class="text-xs font-mono">masum@hugeicons.com</\vibe:table.cell>
+            <\vibe:table.cell>
                 <\vibe:badge variant="primary" size="xs">Admin</\vibe:badge>
-            </td>
-            <td class="py-2.5 px-3 text-right">
+            </\vibe:table.cell>
+            <\vibe:table.cell align="right">
                 <div class="flex items-center justify-end gap-1">
                     {{-- Tombol Lihat Detail --}}
                     <\vibe:button.show
@@ -1032,83 +1023,81 @@
                         target="user-detail-modal"
                         size="icon-xs"
                         variant="ghost"
-                        title="Lihat Detail"
+                        title="{{ __('docs/button.button_delete.table_view_title') }}"
                     />
                     {{-- Tombol Hapus Data --}}
                     <\vibe:button.delete
                         size="icon-xs"
                         variant="ghost"
-                        action="vibeAlert({ type: 'success', title: 'Data Dihapus', message: 'Pengguna Masum Parvej telah dihapus.' })"
-                        title="Hapus Pengguna"
+                        action="vibeAlert({ type: 'success', title: '{{ __('docs/button.button_delete.deleted_toast_title') }}', message: '{{ __('docs/button.button_delete.deleted_toast_msg') }}' })"
+                        title="{{ __('docs/button.button_delete.table_delete_title') }}"
                     />
                 </div>
-            </td>
-        </tr>
-    </tbody>
-</table>
+            </\vibe:table.cell>
+        </\vibe:table.row>
+    </\vibe:table.rows>
+</\vibe:table>
                     </vibe:preview.code>
 
-                    <div class="p-4 border rounded-xl bg-card">
-                        <table class="w-full text-sm text-left">
-                            <thead class="border-b text-xs text-muted-foreground">
-                                <tr>
-                                    <th class="py-2.5 px-3">Pengguna</th>
-                                    <th class="py-2.5 px-3">Email</th>
-                                    <th class="py-2.5 px-3">Peran</th>
-                                    <th class="py-2.5 px-3 text-right">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-border">
-                                <tr>
-                                    <td class="py-2.5 px-3 font-medium text-foreground">Masum Parvej</td>
-                                    <td class="py-2.5 px-3 text-xs text-muted-foreground font-mono">masum@hugeicons.com</td>
-                                    <td class="py-2.5 px-3">
+                    <div class="w-full p-2 sm:p-4">
+                        <vibe:table dense>
+                            <vibe:table.header>
+                                <vibe:table.column>{{ __('docs/button.button_delete.table_user') }}</vibe:table.column>
+                                <vibe:table.column>{{ __('docs/button.button_delete.table_email') }}</vibe:table.column>
+                                <vibe:table.column>{{ __('docs/button.button_delete.table_role') }}</vibe:table.column>
+                                <vibe:table.column align="right">{{ __('docs/button.button_delete.table_action') }}</vibe:table.column>
+                            </vibe:table.header>
+                            <vibe:table.rows>
+                                <vibe:table.row>
+                                    <vibe:table.cell variant="strong">Masum Parvej</vibe:table.cell>
+                                    <vibe:table.cell variant="muted" class="text-xs font-mono">masum@hugeicons.com</vibe:table.cell>
+                                    <vibe:table.cell>
                                         <vibe:badge variant="primary" size="xs">Admin</vibe:badge>
-                                    </td>
-                                    <td class="py-2.5 px-3 text-right">
+                                    </vibe:table.cell>
+                                    <vibe:table.cell align="right">
                                         <div class="flex items-center justify-end gap-1">
                                             <vibe:button.show
                                                 :url="route('docs.button.show-demo')"
                                                 target="user-detail-modal"
                                                 size="icon-xs"
                                                 variant="ghost"
-                                                title="Lihat Detail"
+                                                title="{{ __('docs/button.button_delete.table_view_title') }}"
                                             />
                                             <vibe:button.delete
                                                 size="icon-xs"
                                                 variant="ghost"
-                                                action="vibeAlert({ type: 'success', title: 'Data Dihapus', message: 'Pengguna Masum Parvej telah dihapus.' })"
-                                                title="Hapus Pengguna"
+                                                action="vibeAlert({ type: 'success', title: '{{ __('docs/button.button_delete.deleted_toast_title') }}', message: '{{ __('docs/button.button_delete.deleted_toast_msg') }}' })"
+                                                title="{{ __('docs/button.button_delete.table_delete_title') }}"
                                             />
                                         </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="py-2.5 px-3 font-medium text-foreground">Jane Doe</td>
-                                    <td class="py-2.5 px-3 text-xs text-muted-foreground font-mono">jane@example.com</td>
-                                    <td class="py-2.5 px-3">
+                                    </vibe:table.cell>
+                                </vibe:table.row>
+                                <vibe:table.row>
+                                    <vibe:table.cell variant="strong">Jane Doe</vibe:table.cell>
+                                    <vibe:table.cell variant="muted" class="text-xs font-mono">jane@example.com</vibe:table.cell>
+                                    <vibe:table.cell>
                                         <vibe:badge variant="outline" size="xs">Member</vibe:badge>
-                                    </td>
-                                    <td class="py-2.5 px-3 text-right">
+                                    </vibe:table.cell>
+                                    <vibe:table.cell align="right">
                                         <div class="flex items-center justify-end gap-1">
                                             <vibe:button.show
                                                 :url="route('docs.button.show-demo')"
                                                 target="user-detail-modal"
                                                 size="icon-xs"
                                                 variant="ghost"
-                                                title="Lihat Detail"
+                                                title="{{ __('docs/button.button_delete.table_view_title') }}"
                                             />
                                             <vibe:button.delete
                                                 size="icon-xs"
                                                 variant="ghost"
-                                                action="vibeAlert({ type: 'success', title: 'Data Dihapus', message: 'Pengguna Jane Doe telah dihapus.' })"
-                                                title="Hapus Pengguna"
+                                                action="vibeAlert({ type: 'success', title: '{{ __('docs/button.button_delete.deleted_toast_title') }}', message: '{{ __('docs/button.button_delete.deleted_toast_msg') }}' })"
+                                                title="{{ __('docs/button.button_delete.table_delete_title') }}"
                                             />
                                         </div>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                                    </vibe:table.cell>
+                                </vibe:table.row>
+                            </vibe:table.rows>
+                        </vibe:table>
                     </div>
                 </vibe:preview>
 
@@ -1146,18 +1135,24 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                         <div class="p-3.5 rounded-xl border border-border bg-background space-y-2">
                             <span class="font-bold text-foreground font-mono">1. Livewire (wire:click)</span>
-                            <p class="text-muted-foreground">Dialog konfirmasi dicegat terlebih dahulu. Jika disetujui, aksi Livewire otomatis dijalankan:</p>
-                            <pre class="p-2 rounded bg-muted font-mono text-[11px] overflow-x-auto text-foreground">&lt;vibe:button.delete wire:click="deleteRecord({{ '$item->id' }})" /&gt;</pre>
+                            <p class="text-muted-foreground">{{ __('docs/button.button_delete.method_livewire_desc') }}</p>
+                            <vibe:highlight language="blade" :header="false">
+<\vibe:button.delete wire:click="deleteRecord(@{{ $item->id }})" />
+                            </vibe:highlight>
                         </div>
                         <div class="p-3.5 rounded-xl border border-border bg-background space-y-2">
                             <span class="font-bold text-foreground font-mono">2. Form URL (HTTP DELETE)</span>
-                            <p class="text-muted-foreground">Otomatis men-submit form POST dengan method DELETE dan CSRF token ke controller Laravel standar:</p>
-                            <pre class="p-2 rounded bg-muted font-mono text-[11px] overflow-x-auto text-foreground">&lt;vibe:button.delete :url="route('users.destroy', $user)" /&gt;</pre>
+                            <p class="text-muted-foreground">{{ __('docs/button.button_delete.method_url_desc') }}</p>
+                            <vibe:highlight language="blade" :header="false">
+<\vibe:button.delete :url="route('users.destroy', $user)" />
+                            </vibe:highlight>
                         </div>
                         <div class="p-3.5 rounded-xl border border-border bg-background space-y-2">
                             <span class="font-bold text-foreground font-mono">3. Custom JavaScript (action)</span>
-                            <p class="text-muted-foreground">Mengeksekusi kode JavaScript atau fungsi kustom setelah pengguna mengonfirmasi dialog:</p>
-                            <pre class="p-2 rounded bg-muted font-mono text-[11px] overflow-x-auto text-foreground">&lt;vibe:button.delete action="handleDelete(item.id)" /&gt;</pre>
+                            <p class="text-muted-foreground">{{ __('docs/button.button_delete.method_action_desc') }}</p>
+                            <vibe:highlight language="blade" :header="false">
+<\vibe:button.delete action="handleDelete(item.id)" />
+                            </vibe:highlight>
                         </div>
                     </div>
                 </div>
@@ -1274,43 +1269,51 @@
 
                 {{-- Preview 13B: Berbagai Skenario Eksekusi --}}
                 <div class="p-5 rounded-2xl border border-border bg-card space-y-4">
-                    <h3 class="text-base font-bold text-foreground">{{ __('docs/button.button_edit.props_title') }} - Skenario Eksekusi</h3>
+                    <h3 class="text-base font-bold text-foreground">{{ __('docs/button.button_edit.scenarios_title') }}</h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
                         <div class="p-3.5 rounded-xl border border-border bg-background space-y-2">
                             <span class="font-bold text-foreground font-mono">1. Instant Data + Target</span>
-                            <p class="text-muted-foreground">Mengisi form seketika dengan data baris tabel yang ada dan membuka sheet/modal tanpa request jaringan:</p>
-                            <pre class="p-2 rounded bg-muted font-mono text-[11px] overflow-x-auto text-foreground">&lt;vibe:button.edit
+                            <p class="text-muted-foreground">{!! __('docs/button.button_edit.scenario_1_desc') !!}</p>
+                            <vibe:highlight language="blade" :header="false">
+<\vibe:button.edit
     target="user-sheet"
     :data="$user"
     :action="route('users.update', $user)"
-/&gt;</pre>
+/>
+                            </vibe:highlight>
                         </div>
                         <div class="p-3.5 rounded-xl border border-border bg-background space-y-2">
                             <span class="font-bold text-foreground font-mono">2. API Fetch (url) + Target</span>
-                            <p class="text-muted-foreground">Menampilkan loading spinner pada tombol, mengambil JSON via AJAX, mengisi form, lalu membuka container:</p>
-                            <pre class="p-2 rounded bg-muted font-mono text-[11px] overflow-x-auto text-foreground">&lt;vibe:button.edit
+                            <p class="text-muted-foreground">{!! __('docs/button.button_edit.scenario_2_desc') !!}</p>
+                            <vibe:highlight language="blade" :header="false">
+<\vibe:button.edit
     target="user-modal"
     url="/api/users/1"
     action="/users/update/1"
-/&gt;</pre>
+/>
+                            </vibe:highlight>
                         </div>
                         <div class="p-3.5 rounded-xl border border-border bg-background space-y-2">
                             <span class="font-bold text-foreground font-mono">3. Livewire (wire:click)</span>
-                            <p class="text-muted-foreground">Mengeksekusi method Livewire di backend dengan event isolation (<code class="font-mono text-primary">.stop</code>) agar tidak memicu reload datatable:</p>
-                            <pre class="p-2 rounded bg-muted font-mono text-[11px] overflow-x-auto text-foreground">&lt;vibe:button.edit
-    wire:click="edit({{ '$user->id' }})"
+                            <p class="text-muted-foreground">{!! __('docs/button.button_edit.scenario_3_desc') !!}</p>
+                            <vibe:highlight language="blade" :header="false">
+<\vibe:button.edit
+    wire:click="edit(@{{ $user->id }})"
     size="icon-sm"
-/&gt;</pre>
+/>
+                            </vibe:highlight>
                         </div>
                         <div class="p-3.5 rounded-xl border border-border bg-background space-y-2">
                             <span class="font-bold text-foreground font-mono">4. Page Redirect (href)</span>
-                            <p class="text-muted-foreground">Navigasi langsung ke URL halaman edit lengkap dengan SPA navigation (<code class="font-mono text-primary">wire:navigate</code>):</p>
-                            <pre class="p-2 rounded bg-muted font-mono text-[11px] overflow-x-auto text-foreground">&lt;vibe:button.edit
+                            <p class="text-muted-foreground">{!! __('docs/button.button_edit.scenario_4_desc') !!}</p>
+                            <vibe:highlight language="blade" :header="false">
+<\vibe:button.edit
     :href="route('users.edit', $user)"
     variant="outline"
-&gt;
+>
     Edit
-&lt;/vibe:button.edit&gt;</pre>
+</\vibe:button.edit>
+                            </vibe:highlight>
                         </div>
                     </div>
                 </div>
@@ -1508,13 +1511,4 @@
                     </vibe:table.rows>
                 </vibe:table>
             </section>
-
-        </div>
-
-        {{-- Table of Contents Sidebar --}}
-        <aside class="col-span-12 order-1 md:order-2 md:col-span-3 w-full md:sticky md:top-6 group-has-[header.sticky]/docs:md:top-20">
-            <vibe:toc selector="#docs-content" />
-        </aside>
-
-    </div>
-</x-docs.layouts.sidebar>
+</x-docs.ui.page>

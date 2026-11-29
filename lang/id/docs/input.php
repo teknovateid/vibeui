@@ -4,6 +4,7 @@ return [
     'title' => 'Input',
     'badge' => 'Komponen',
     'group' => 'Form & Input',
+    'family_label' => 'Keluarga Input:',
     'description' => 'Komponen input teks yang modern dan fleksibel. Mendukung 5 varian tampilan, 4 ukuran, ikon leading/trailing, prefix/suffix teks, state error & disabled, serta integrasi penuh dengan Livewire wire:model.',
 
     // Section 1: Basic Usage
@@ -173,6 +174,11 @@ return [
         'animation' => 'Efek animasi input ("shake", "pop", "pulse", "wobble", "auto", atau boolean true untuk shake saat error). Default: false.',
         'prefix' => 'Teks di sisi kiri input (misal "https://", "$").',
         'suffix' => 'Teks di sisi kanan input (misal ".com", "/bulan").',
+        'icon' => 'Ikon SVG di sisi kiri input (atau gunakan slot <code class="font-mono text-foreground">&lt;x-slot:icon&gt;</code>).',
+        'trailingIcon' => 'Ikon SVG di sisi kanan input (atau gunakan slot <code class="font-mono text-foreground">&lt;x-slot:trailingIcon&gt;</code>).',
+        'viewable' => 'Menampilkan tombol ikon mata untuk toggle lihat/sembunyikan kata sandi saat <code class="font-mono text-foreground">type="password"</code>.',
+        'disabled' => 'Menonaktifkan input dari interaksi dan menerapkan tampilan nonaktif.',
+        'readonly' => 'Mode hanya-baca: teks tetap bisa disalin dan disubmit tetapi tidak bisa diubah.',
         'class' => 'Kelas tambahan untuk input digabungkan via twMerge (misal "rounded-full" untuk gaya pill).',
         'wrapperClass' => 'Kelas tambahan untuk div pembungkus terluar.',
     ],
