@@ -9,7 +9,7 @@
 (function () {
     'use strict';
 
-    const SHIFTED_SYMBOLS = new Set(['?', '+', '{', '}', '|', ':', '"', '<', '>', '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '~', '_']);
+    const SHIFTED_SYMBOLS = new Set(['/', '?', '+', '{', '}', '|', ':', '"', '<', '>', '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '~', '_']);
     const DEFAULT_CATEGORIES = ['global', 'crud'];
 
     function isMacPlatform() {
@@ -45,7 +45,43 @@
         if (!el) return false;
         if (el.isContentEditable) return true;
         const tag = el.tagName;
-        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        return Boolean(el.closest?.('[contenteditable="true"], [role="textbox"], [role="searchbox"]'));
+    }
+
+    function isInteractiveNavigationTarget(el) {
+        if (!el || typeof el.closest !== 'function') return false;
+        return Boolean(el.closest(
+            '[role="tab"], [role="tablist"], [role="slider"], input[type="range"], [role="spinbutton"], [role="combobox"], [role="listbox"], [role="menu"], [role="menuitem"], [role="option"], [role="radio"], [role="treeitem"], [role="toolbar"], [vibe\\:todo\\:item], [vibe\\:swipe], .image-zoom, [vibe\\:image], video, audio'
+        ));
+    }
+
+    function isDialogElementOpen(el) {
+        if (!el) return false;
+        if (el.tagName === 'DIALOG') {
+            return Boolean(el.open || el.hasAttribute('open'));
+        }
+        return isVisibleElement(el);
+    }
+
+    function escapeSelectorAttr(value) {
+        if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
+            return CSS.escape(String(value));
+        }
+        return String(value).replace(/["\\]/g, '\\$&');
+    }
+
+    function findSidebarId() {
+        const shell = document.querySelector('.layout-root[vibe\\:sidebar\\:id]');
+        const customId = shell?.getAttribute('vibe:sidebar:id');
+        if (customId && document.getElementById(customId)) {
+            return customId;
+        }
+        if (document.getElementById('sidebar-menu')) {
+            return 'sidebar-menu';
+        }
+        const sheetSidebar = document.querySelector('.sheet-sidebar[id]');
+        return sheetSidebar?.id || null;
     }
 
     function findVisibleElement(selector, root = document) {
@@ -60,22 +96,22 @@
     function getVisibleAlerts() {
         const container = document.getElementById('vibe-alert-container');
         if (!container) return [];
-        return Array.from(container.querySelectorAll('.pointer-events-auto')).filter(isVisibleElement);
+        return Array.from(container.querySelectorAll('[role="alertdialog"]')).filter(isVisibleElement);
     }
 
     function getOpenModals(excludeShortcutModal = false) {
-        return Array.from(document.querySelectorAll('.modal-container, dialog.modal-dialog[open]'))
+        return Array.from(document.querySelectorAll('dialog.modal-dialog[open], dialog.modal-container[open], dialog[open]:not(.modal-dialog), .modal-container:not(dialog)'))
             .filter((el) => {
                 if (excludeShortcutModal && el.id === 'shortcut-list-modal') {
                     return false;
                 }
-                return isVisibleElement(el);
+                return isDialogElementOpen(el) && isVisibleElement(el);
             });
     }
 
     function isShortcutModalOpen() {
         const el = document.getElementById('shortcut-list-modal');
-        if (el && isVisibleElement(el)) return true;
+        if (el && isDialogElementOpen(el)) return true;
         return !!(window.VibeModal && typeof window.VibeModal.isOpen === 'function' && window.VibeModal.isOpen('shortcut-list-modal'));
     }
 
@@ -97,8 +133,21 @@
             getVisibleAlerts().length > 0 ||
             getOpenModals(true).length > 0 ||
             getExpandedOverlaySheets().length > 0 ||
-            hasOpenDropdownOrPopover()
+            hasOpenDropdownOrPopover() ||
+            Boolean(window.Alpine?.store?.('vibeLightbox')?.isOpen)
         );
+    }
+
+    function findFormSubmitControl(form) {
+        if (!form) return null;
+        const submitSelector = 'button[type="submit"]:not([disabled]), button:not([type]):not([disabled]), input[type="submit"]:not([disabled])';
+        const insideBtn = findVisibleElement(submitSelector, form);
+        if (insideBtn) return insideBtn;
+        if (form.id) {
+            const fid = escapeSelectorAttr(form.id);
+            return findVisibleElement(`button[form="${fid}"][type="submit"]:not([disabled]), button[form="${fid}"]:not([type]):not([disabled]), input[form="${fid}"][type="submit"]:not([disabled])`);
+        }
+        return null;
     }
 
     function isPrintableForm(form) {
@@ -106,7 +155,7 @@
         if (form.getAttribute('role') === 'search') return false;
         if (!isVisibleElement(form)) return false;
         if (form.closest('#global-search-modal, #shortcut-list-modal')) return false;
-        return !!findVisibleElement('button[type="submit"]:not([disabled]), input[type="submit"]:not([disabled])', form);
+        return !!findFormSubmitControl(form);
     }
 
     function findActiveForm() {
@@ -131,7 +180,7 @@
     }
 
     function getActiveSearchTarget() {
-        const selector = 'input[vibe\\:shortcut\\:search]:not([disabled]), input.search-data:not([disabled]), .vibe-datatable-root input[wire\\:model*="search"]:not([disabled])';
+        const selector = 'input[vibe\\:shortcut\\:search]:not([disabled]), [vibe\\:shortcut\\:search] input:not([disabled]), input.search-data:not([disabled]), .vibe-datatable-root input[wire\\:model*="search"]:not([disabled])';
         const activeModal = getOpenModals(true).slice(-1)[0];
         if (activeModal) {
             return findVisibleElement(selector, activeModal);
@@ -139,8 +188,8 @@
         return findVisibleElement(selector);
     }
 
-    const PREV_PAGE_SELECTOR = '[vibe\\:shortcut\\:prev-page]:not([disabled]), .vibe-datatable-root button[wire\\:click*="previousPage"]:not([disabled]), .vibe-datatable-root button[wire\\:click*="previousCursor"]:not([disabled]), .vibe-datatable-root [rel="prev"]:not([disabled])';
-    const NEXT_PAGE_SELECTOR = '[vibe\\:shortcut\\:next-page]:not([disabled]), .vibe-datatable-root button[wire\\:click*="nextPage"]:not([disabled]), .vibe-datatable-root button[wire\\:click*="nextCursor"]:not([disabled]), .vibe-datatable-root [rel="next"]:not([disabled])';
+    const PREV_PAGE_SELECTOR = '[vibe\\:shortcut\\:prev-page]:not([disabled]):not([aria-disabled="true"]), .vibe-datatable-root button[wire\\:click*="previousPage"]:not([disabled]), .vibe-datatable-root button[wire\\:click*="previousCursor"]:not([disabled]), .vibe-datatable-root [rel="prev"]:not([disabled]):not([aria-disabled="true"])';
+    const NEXT_PAGE_SELECTOR = '[vibe\\:shortcut\\:next-page]:not([disabled]):not([aria-disabled="true"]), .vibe-datatable-root button[wire\\:click*="nextPage"]:not([disabled]), .vibe-datatable-root button[wire\\:click*="nextCursor"]:not([disabled]), .vibe-datatable-root [rel="next"]:not([disabled]):not([aria-disabled="true"])';
 
     function findActivePrintButton() {
         const openModals = getOpenModals(true);
@@ -203,6 +252,18 @@
         return key.toLowerCase();
     }
 
+    function normalizeEventCode(event) {
+        const code = event.code || '';
+        if (!code) return '';
+        if (/^Key[A-Z]$/.test(code)) return code.slice(3).toLowerCase();
+        if (/^Digit[0-9]$/.test(code)) return code.slice(5);
+        if (code === 'Slash') return '/';
+        if (code === 'BracketLeft') return '[';
+        if (code === 'BracketRight') return ']';
+        if (code === 'Space') return 'space';
+        return '';
+    }
+
     function normalizeToken(token) {
         const lower = String(token).toLowerCase();
         if (lower === 'mod') return isMacPlatform() ? 'meta' : 'control';
@@ -244,7 +305,15 @@
         }
 
         const pressedKey = normalizeEventKey(event);
-        return pressedKey === targetKey;
+        if (pressedKey === targetKey) return true;
+
+        // macOS Option+letter and non-Latin layouts produce dead/non-ASCII event.key; fall back to physical key code when modifiers are held
+        if (reqAlt || reqCtrl || reqMeta) {
+            const codeKey = normalizeEventCode(event);
+            if (codeKey && codeKey === targetKey) return true;
+        }
+
+        return false;
     }
 
     function formatKeyToken(token) {
@@ -307,16 +376,17 @@
             id: 'help',
             category: 'global',
             keys: ['F1'],
-            triggerInInputs: true,
+            altKeys: [['?']],
+            triggerInInputs: (event, comboIndex) => comboIndex === 0,
             allowWhenShortcutModalOpen: true,
             allowRepeat: false,
             preventDefault: true,
             canQuickRun: false,
             fallbackTitle: 'Keyboard Shortcuts',
             fallbackDescription: 'Open or close the keyboard shortcuts list modal.',
-            available: () => !!document.getElementById('shortcut-list-modal'),
+            available: () => true,
             action: () => {
-                window.dispatchEvent(new CustomEvent('toggle-modal', { detail: 'shortcut-list-modal' }));
+                toggleShortcutModal();
             },
         },
         {
@@ -325,7 +395,7 @@
             keys: ['Mod', 'k'],
             altKeys: [['Mod', '/']],
             triggerInInputs: true,
-            allowWhenShortcutModalOpen: false,
+            allowWhenShortcutModalOpen: true,
             allowRepeat: false,
             preventDefault: true,
             canQuickRun: true,
@@ -334,14 +404,14 @@
             available: () => !!document.getElementById('global-search-modal'),
             action: () => {
                 if (isShortcutModalOpen()) {
-                    window.dispatchEvent(new CustomEvent('close-modal', { detail: 'shortcut-list-modal' }));
+                    closeShortcutModal();
                 }
                 const searchModalEl = document.getElementById('global-search-modal');
-                if (searchModalEl && isVisibleElement(searchModalEl)) {
+                if (searchModalEl && isDialogElementOpen(searchModalEl)) {
                     window.dispatchEvent(new CustomEvent('close-modal', { detail: 'global-search-modal' }));
                     return;
                 }
-                window.dispatchEvent(new CustomEvent('open-search-modal'));
+                window.dispatchEvent(new CustomEvent('open-modal', { detail: 'global-search-modal' }));
             },
         },
         {
@@ -354,9 +424,15 @@
             canQuickRun: true,
             fallbackTitle: 'Toggle Navigation Sidebar',
             fallbackDescription: 'Show or collapse the main navigation sidebar.',
-            available: () => !!document.getElementById('sidebar-menu'),
+            available: () => !!findSidebarId(),
             action: () => {
-                window.dispatchEvent(new CustomEvent('toggle-sheet', { detail: 'sidebar-menu' }));
+                const sidebarId = findSidebarId();
+                if (!sidebarId) return;
+                if (window.$vibe && typeof window.$vibe.sheet === 'function') {
+                    window.$vibe.sheet(sidebarId).toggle();
+                } else {
+                    window.dispatchEvent(new CustomEvent('toggle-sheet', { detail: sidebarId }));
+                }
             },
         },
         {
@@ -404,7 +480,7 @@
             canQuickRun: false,
             fallbackTitle: 'Previous Page (Back)',
             fallbackDescription: 'Return to the previous page outside text inputs.',
-            available: () => !isBlockingOverlayOpen() && (!!findBackTarget() || canGoHistoryBack()),
+            available: () => !isBlockingOverlayOpen() && !isInteractiveNavigationTarget(document.activeElement) && (!!findBackTarget() || canGoHistoryBack()),
             action: () => {
                 const target = findBackTarget();
                 if (target) {
@@ -427,7 +503,7 @@
             canQuickRun: false,
             fallbackTitle: 'Next Page (Forward)',
             fallbackDescription: 'Step forward in browser page history.',
-            available: () => !isBlockingOverlayOpen() && window.history.length > 1,
+            available: () => !isBlockingOverlayOpen() && !isInteractiveNavigationTarget(document.activeElement) && window.history.length > 1,
             action: () => {
                 window.history.forward();
             },
@@ -457,7 +533,12 @@
                     }
                 }
 
-                if (getOpenModals(false).length > 0 || getExpandedOverlaySheets().length > 0 || hasOpenDropdownOrPopover()) {
+                if (
+                    getOpenModals(false).length > 0 ||
+                    getExpandedOverlaySheets().length > 0 ||
+                    hasOpenDropdownOrPopover() ||
+                    Boolean(window.Alpine?.store?.('vibeLightbox')?.isOpen)
+                ) {
                     return;
                 }
 
@@ -533,7 +614,7 @@
             canQuickRun: false,
             fallbackTitle: 'Previous Table Page',
             fallbackDescription: 'Go to the previous page on data table pagination.',
-            available: () => !isBlockingOverlayOpen() && !!findVisibleElement(PREV_PAGE_SELECTOR),
+            available: () => !isBlockingOverlayOpen() && !isInteractiveNavigationTarget(document.activeElement) && !!findVisibleElement(PREV_PAGE_SELECTOR),
             action: () => {
                 const btn = findVisibleElement(PREV_PAGE_SELECTOR);
                 if (btn) btn.click();
@@ -550,7 +631,7 @@
             canQuickRun: false,
             fallbackTitle: 'Next Table Page',
             fallbackDescription: 'Go to the next page on data table pagination.',
-            available: () => !isBlockingOverlayOpen() && !!findVisibleElement(NEXT_PAGE_SELECTOR),
+            available: () => !isBlockingOverlayOpen() && !isInteractiveNavigationTarget(document.activeElement) && !!findVisibleElement(NEXT_PAGE_SELECTOR),
             action: () => {
                 const btn = findVisibleElement(NEXT_PAGE_SELECTOR);
                 if (btn) btn.click();
@@ -586,7 +667,7 @@
             action: () => {
                 const form = findActiveForm();
                 if (!form) return;
-                const submitBtn = findVisibleElement('button[type="submit"]:not([disabled]), input[type="submit"]:not([disabled])', form);
+                const submitBtn = findFormSubmitControl(form);
                 if (submitBtn) {
                     submitBtn.click();
                 } else if (typeof form.requestSubmit === 'function') {
@@ -619,6 +700,191 @@
             },
         },
     ];
+
+    function renderShortcutListModalContent(dialog) {
+        const body = dialog.querySelector('[vibe\\:shortcut\\:modal-body]');
+        if (!body || !window.VibeShortcut) return;
+
+        body.replaceChildren();
+        const categories = window.VibeShortcut.getCategories();
+        const shortcuts = window.VibeShortcut.getShortcuts();
+
+        categories.forEach((cat) => {
+            const items = shortcuts.filter((s) => s.category === cat.id);
+            if (items.length === 0) return;
+
+            const section = document.createElement('section');
+            section.className = 'space-y-2';
+
+            const heading = document.createElement('h3');
+            heading.className = 'text-xs font-semibold uppercase tracking-wider text-muted-foreground';
+            heading.textContent = cat.label;
+            section.appendChild(heading);
+
+            const list = document.createElement('div');
+            list.className = 'divide-y divide-border/70 rounded-lg border border-border/80 bg-background/50 overflow-hidden';
+
+            items.forEach((item) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm';
+
+                const info = document.createElement('div');
+                info.className = 'min-w-0 flex-1';
+
+                const titleRow = document.createElement('div');
+                titleRow.className = 'flex items-center gap-2';
+
+                const titleEl = document.createElement('span');
+                titleEl.className = 'font-medium text-foreground truncate';
+                titleEl.textContent = item.title;
+                titleRow.appendChild(titleEl);
+
+                if (!item.available) {
+                    const badge = document.createElement('span');
+                    badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground';
+                    badge.textContent = t('labels.unavailable', 'Unavailable');
+                    titleRow.appendChild(badge);
+                }
+
+                info.appendChild(titleRow);
+
+                if (item.description) {
+                    const descEl = document.createElement('p');
+                    descEl.className = 'text-xs text-muted-foreground truncate mt-0.5';
+                    descEl.textContent = item.description;
+                    info.appendChild(descEl);
+                }
+
+                row.appendChild(info);
+
+                const right = document.createElement('div');
+                right.className = 'flex items-center gap-2 shrink-0';
+
+                const buildKbdGroup = (tokens) => {
+                    const wrap = document.createElement('span');
+                    wrap.className = 'inline-flex items-center gap-1';
+                    tokens.forEach((tk) => {
+                        const kbd = document.createElement('kbd');
+                        kbd.className = 'vibe-kbd';
+                        kbd.textContent = tk;
+                        wrap.appendChild(kbd);
+                    });
+                    return wrap;
+                };
+
+                right.appendChild(buildKbdGroup(item.keys));
+                item.altKeys.slice(0, 1).forEach((alt) => {
+                    const sep = document.createElement('span');
+                    sep.className = 'text-xs text-muted-foreground';
+                    sep.textContent = '/';
+                    right.appendChild(sep);
+                    right.appendChild(buildKbdGroup(alt));
+                });
+
+                if (item.canRun) {
+                    const runBtn = document.createElement('button');
+                    runBtn.type = 'button';
+                    runBtn.className = 'ml-1 px-2 py-1 text-xs font-medium rounded-md border border-border bg-card hover:bg-muted text-foreground cursor-pointer transition-colors';
+                    runBtn.textContent = t('labels.run', 'Run');
+                    runBtn.addEventListener('click', () => window.VibeShortcut.run(item.id));
+                    right.appendChild(runBtn);
+                }
+
+                row.appendChild(right);
+                list.appendChild(row);
+            });
+
+            section.appendChild(list);
+            body.appendChild(section);
+        });
+    }
+
+    function ensureBuiltInShortcutModal() {
+        let dialog = document.getElementById('shortcut-list-modal');
+        if (dialog) return { dialog, isCustom: dialog.getAttribute('vibe:shortcut:builtin') !== 'true' };
+
+        dialog = document.createElement('dialog');
+        dialog.id = 'shortcut-list-modal';
+        dialog.setAttribute('vibe:shortcut:builtin', 'true');
+        dialog.setAttribute('closedby', 'any');
+        dialog.setAttribute('aria-labelledby', 'vibe-shortcut-modal-title');
+        dialog.className = 'modal modal-container modal-dialog modal-dismissible bg-card text-card-foreground border border-border rounded-xl shadow-2xl w-[calc(100%-2rem)] sm:max-w-2xl max-h-[85dvh] overflow-hidden m-auto p-0 backdrop:bg-black/60 backdrop:backdrop-blur-xs';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between gap-3 px-5 py-4 border-b border-border bg-card';
+
+        const titleWrap = document.createElement('div');
+        const title = document.createElement('h2');
+        title.id = 'vibe-shortcut-modal-title';
+        title.className = 'text-base font-semibold text-foreground';
+        title.textContent = t('modal.title', 'Keyboard Shortcuts');
+        titleWrap.appendChild(title);
+
+        const subtitle = document.createElement('p');
+        subtitle.className = 'text-xs text-muted-foreground mt-0.5';
+        subtitle.textContent = t('modal.subtitle', 'Quick keyboard navigation & action commands');
+        titleWrap.appendChild(subtitle);
+        header.appendChild(titleWrap);
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'inline-flex items-center justify-center size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer';
+        closeBtn.setAttribute('aria-label', t('modal.close', 'Close shortcuts modal'));
+        closeBtn.textContent = '✕';
+        closeBtn.addEventListener('click', () => closeShortcutModal());
+        header.appendChild(closeBtn);
+
+        const body = document.createElement('div');
+        body.setAttribute('vibe:shortcut:modal-body', 'true');
+        body.className = 'p-5 space-y-5 overflow-y-auto max-h-[calc(85dvh-5rem)] scrollbar';
+
+        dialog.appendChild(header);
+        dialog.appendChild(body);
+        document.body.appendChild(dialog);
+
+        window.VibeCore?.bindDialogLightDismissFallback?.(dialog, () => closeShortcutModal());
+        dialog.addEventListener('cancel', (e) => {
+            e.preventDefault();
+            closeShortcutModal();
+        });
+
+        renderShortcutListModalContent(dialog);
+        return { dialog, isCustom: false };
+    }
+
+    function openShortcutModal() {
+        const { dialog, isCustom } = ensureBuiltInShortcutModal();
+        if (isCustom) {
+            window.dispatchEvent(new CustomEvent('open-modal', { detail: 'shortcut-list-modal' }));
+            return;
+        }
+        renderShortcutListModalContent(dialog);
+        if (!dialog.open) {
+            if (typeof dialog.showModal === 'function') dialog.showModal();
+            else dialog.setAttribute('open', '');
+        }
+    }
+
+    function closeShortcutModal() {
+        const dialog = document.getElementById('shortcut-list-modal');
+        if (!dialog) return;
+        if (dialog.getAttribute('vibe:shortcut:builtin') !== 'true') {
+            window.dispatchEvent(new CustomEvent('close-modal', { detail: 'shortcut-list-modal' }));
+            return;
+        }
+        if (dialog.open || dialog.hasAttribute('open')) {
+            if (typeof dialog.close === 'function') dialog.close();
+            else dialog.removeAttribute('open');
+        }
+    }
+
+    function toggleShortcutModal() {
+        if (isShortcutModalOpen()) {
+            closeShortcutModal();
+        } else {
+            openShortcutModal();
+        }
+    }
 
     function findMatchingShortcut(event) {
         const isInputFocused = isInputElement(document.activeElement);
@@ -674,6 +940,10 @@
     }
 
     function handleNavigated() {
+        const builtin = document.getElementById('shortcut-list-modal');
+        if (builtin && builtin.getAttribute('vibe:shortcut:builtin') === 'true' && isShortcutModalOpen()) {
+            closeShortcutModal();
+        }
         window.dispatchEvent(new CustomEvent('vibe-shortcuts-refresh'));
     }
 
@@ -684,12 +954,22 @@
         if (window.__vibeShortcutNavHandler) {
             document.removeEventListener('livewire:navigated', window.__vibeShortcutNavHandler, false);
         }
+        if (window.__vibeShortcutRefreshModalHandler) {
+            window.removeEventListener('vibe-shortcuts-refresh', window.__vibeShortcutRefreshModalHandler, false);
+        }
 
         window.__vibeShortcutKeydownHandler = handleKeydown;
         window.__vibeShortcutNavHandler = handleNavigated;
+        window.__vibeShortcutRefreshModalHandler = () => {
+            const builtin = document.getElementById('shortcut-list-modal');
+            if (builtin && builtin.getAttribute('vibe:shortcut:builtin') === 'true' && builtin.open) {
+                renderShortcutListModalContent(builtin);
+            }
+        };
 
         document.addEventListener('keydown', handleKeydown, false);
         document.addEventListener('livewire:navigated', handleNavigated, false);
+        window.addEventListener('vibe-shortcuts-refresh', window.__vibeShortcutRefreshModalHandler, false);
 
         window.VibeShortcut = {
             isMac: isMacPlatform,
@@ -747,22 +1027,22 @@
                 if (!def) return false;
                 if (typeof def.available === 'function' && !def.available()) return false;
                 if (isShortcutModalOpen()) {
-                    window.dispatchEvent(new CustomEvent('close-modal', { detail: 'shortcut-list-modal' }));
+                    closeShortcutModal();
                 }
                 def.action(new KeyboardEvent('keydown'));
                 return true;
             },
 
             openModal() {
-                window.dispatchEvent(new CustomEvent('open-modal', { detail: 'shortcut-list-modal' }));
+                openShortcutModal();
             },
 
             closeModal() {
-                window.dispatchEvent(new CustomEvent('close-modal', { detail: 'shortcut-list-modal' }));
+                closeShortcutModal();
             },
 
             toggleModal() {
-                window.dispatchEvent(new CustomEvent('toggle-modal', { detail: 'shortcut-list-modal' }));
+                toggleShortcutModal();
             },
 
             formatKeys: formatComboDisplay,
