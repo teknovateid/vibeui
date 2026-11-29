@@ -272,7 +272,7 @@
             'section' => $navSections['forms'],
             'url' => route('docs.textarea.index'),
             'icon' => 'textarea',
-            'keywords' => 'textarea multi line text input note catatan auto resize textarea',
+            'keywords' => 'textarea multi line text input note catatan auto resize prompt ai clipboard paste file preview attachment',
         ],
         [
             'id' => 'menu-editor',
