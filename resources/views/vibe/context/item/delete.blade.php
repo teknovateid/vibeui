@@ -8,6 +8,15 @@
     'cancelText' => null,
     'action' => null,
     'url' => null,
+    'ajax' => false,
+    'method' => 'DELETE',
+    'headers' => [],
+    'params' => [],
+    'credentials' => null,
+    'beforeRequest' => null,
+    'request' => [],
+    'onSuccess' => null,
+    'onError' => null,
     'label' => null,
     'closeOnClick' => true,
 ])
@@ -21,12 +30,31 @@
 
     $wireClick = $attributes->wire('click')->value();
     $itemAttributes = $attributes->whereDoesntStartWith('wire:click');
-    $formId = !empty($url) ? 'ctx-delete-form-' . uniqid() : null;
+    $encodeAttr = static function ($val): ?string {
+        if ($val instanceof \Illuminate\Contracts\Support\Arrayable) {
+            $val = $val->toArray();
+        }
+        if (empty($val)) {
+            return null;
+        }
+        return is_string($val) ? $val : json_encode($val);
+    };
+
+    $isApiDelete = !empty($url) && (
+        $ajax
+        || !empty($headers)
+        || !empty($params)
+        || !empty($credentials)
+        || !empty($beforeRequest)
+        || !empty($request)
+    );
+    $formId = (!empty($url) && !$isApiDelete) ? 'ctx-delete-form-' . uniqid() : null;
 
     // Build the JS callback matching vibe:button.delete
     $callbackJs = match (true) {
         !empty($wireClick) => str_contains($wireClick, '(') ? "\$wire.{$wireClick}" : "\$wire.{$wireClick}()",
         !empty($action)    => $action,
+        $isApiDelete       => "(window.VibeCore?.submitDeleteRequest || window.vibeSubmitDelete)?.('{$url}', \$el)",
         !empty($url)       => "document.getElementById('{$formId}')?.submit()",
         default            => "\$el.closest('form')?.submit()",
     };
@@ -39,7 +67,7 @@
 
     $itemClasses = "w-full justify-start font-normal px-3 py-1.5 text-sm rounded-md transition-colors {$defaultClasses}";
 
-    $mergedAttributes = $itemAttributes->merge([
+    $mergedData = [
         'type' => 'button',
         'role' => 'menuitem',
         'tabindex' => '-1',
@@ -50,7 +78,25 @@
         'vibe:context:close-on-click' => $closeOnClick ? 'true' : 'false',
         'x-on:click.stop' => "vibeConfirmDelete(\$el, () => { {$callbackJs} })",
         'class' => $itemClasses,
-    ]);
+    ];
+    if (!empty($url)) $mergedData['vibe:url'] = $url;
+    if ($ajax) $mergedData['vibe:ajax'] = 'true';
+    if (!empty($method) && strtoupper((string) $method) !== 'DELETE') $mergedData['vibe:method'] = strtoupper((string) $method);
+    foreach ([
+        'vibe:headers' => $encodeAttr($headers),
+        'vibe:params' => $encodeAttr($params),
+        'vibe:credentials' => $credentials ? (string) $credentials : null,
+        'vibe:before-request' => $beforeRequest ? (string) $beforeRequest : null,
+        'vibe:request' => $encodeAttr($request),
+        'vibe:on-success' => $onSuccess ? (string) $onSuccess : null,
+        'vibe:on-error' => $onError ? (string) $onError : null,
+    ] as $attrKey => $attrVal) {
+        if ($attrVal !== null) {
+            $mergedData[$attrKey] = $attrVal;
+        }
+    }
+
+    $mergedAttributes = $itemAttributes->merge($mergedData);
 @endphp
 
 <vibe:button :variant="$variant" :attributes="$mergedAttributes">
@@ -68,7 +114,7 @@
     @endif
 </vibe:button>
 
-@if ($url)
+@if ($url && !$isApiDelete)
     <form id="{{ $formId }}" action="{{ $url }}" method="POST" class="hidden">
         @csrf
         @method('DELETE')

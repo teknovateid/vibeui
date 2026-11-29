@@ -43,6 +43,11 @@
     'server' => null,
     'presignUrl' => null,
     'presignMethod' => 'PUT',
+    'headers' => [],
+    'params' => [],
+    'credentials' => null,
+    'beforeRequest' => null,
+    'request' => [],
     'chunkUploads' => false,
     'chunkSize' => 2000000,
     'files' => null,
@@ -268,6 +273,8 @@
 
     $size = in_array($size, ['sm', 'md', 'lg']) ? $size : 'md';
 
+    $normalizeMapProp = static fn ($val) => $val instanceof \Illuminate\Contracts\Support\Arrayable ? $val->toArray() : $val;
+
     $config = [
         'id' => $id,
         'name' => $name,
@@ -297,6 +304,11 @@
         'server' => $server,
         'presignUrl' => $presignUrl,
         'presignMethod' => $presignMethod,
+        'headers' => $normalizeMapProp($headers),
+        'params' => $normalizeMapProp($params),
+        'credentials' => $credentials,
+        'beforeRequest' => $beforeRequest,
+        'request' => $normalizeMapProp($request),
         'chunkUploads' => (bool) $chunkUploads,
         'chunkSize' => $chunkSize,
         'existingFiles' => $resolvedExistingFiles,

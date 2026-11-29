@@ -1,4 +1,4 @@
-import { decodeHtml as coreDecodeHtml } from './core';
+import { decodeHtml as coreDecodeHtml, buildApiRequest, normalizeRequestMap } from './core';
 
 /**
  * Vibe UI - Select & Remote Select Components
@@ -519,12 +519,17 @@ export function vibeRemoteSelect(config = {}) {
         min: null,
         max: null,
         api: '',
+        method: 'GET',
         searchParam: 'q',
         minChars: 0,
         debounce: 300,
         placement: 'auto',
         openUp: false,
         headers: {},
+        params: {},
+        credentials: null,
+        beforeRequest: null,
+        request: {},
         abortController: null,
         ...config,
         ...sharedSelectMethods,
@@ -639,21 +644,46 @@ export function vibeRemoteSelect(config = {}) {
             this.hasNetworkError = false;
 
             try {
-                const url = new URL(this.api, window.location.origin);
-                url.searchParams.set(this.searchParam, query);
+                const upperMethod = String(this.method || 'GET').toUpperCase();
+                const baseParams = normalizeRequestMap(this.params);
+                const requestOptions = normalizeRequestMap(this.request);
+                const isBodyMethod = upperMethod !== 'GET' && upperMethod !== 'HEAD';
+                const requestParams = isBodyMethod
+                    ? baseParams
+                    : { ...baseParams, [this.searchParam]: query };
+                const requestBody = isBodyMethod
+                    ? { ...normalizeRequestMap(requestOptions.body), [this.searchParam]: query }
+                    : undefined;
 
-                const res = await fetch(url.toString(), {
-                    signal: this.abortController.signal,
-                    headers: {
-                        'Accept': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest',
-                        ...(this.headers || {})
-                    }
+                const req = await buildApiRequest({
+                    component: 'select.remote',
+                    el: this.$el,
+                    url: this.api,
+                    method: upperMethod,
+                    headers: this.headers,
+                    params: requestParams,
+                    body: requestBody,
+                    credentials: this.credentials,
+                    beforeRequest: this.beforeRequest,
+                    fetchOptions: {
+                        signal: this.abortController.signal,
+                        ...requestOptions,
+                    },
+                    query,
+                    searchParam: this.searchParam,
                 });
 
-                if (!res.ok) throw new Error('Network error');
+                const res = await fetch(req.url, req.fetchOptions);
+
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const json = await res.json();
-                const rawItems = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : []);
+                const rawItems = Array.isArray(json)
+                    ? json
+                    : (Array.isArray(json?.data)
+                        ? json.data
+                        : (Array.isArray(json?.items)
+                            ? json.items
+                            : (Array.isArray(json?.results) ? json.results : [])));
 
                 this.items = rawItems.map(item => ({
                     value: String(item.value ?? item.id ?? ''),

@@ -1,4 +1,4 @@
-import { evalCallback } from './core';
+import { evalCallback, buildApiRequest, normalizeRequestMap, isSameOriginUrl } from './core';
 
 export function vibeForm(config = {}) {
     let formId = null;
@@ -13,6 +13,11 @@ export function vibeForm(config = {}) {
     let onError = null;       // JS expression string or null
     let confirmPassword = true;
     let confirmPasswordUrl = '/confirm-password';
+    let headers = {};
+    let params = {};
+    let credentials = null;
+    let beforeRequest = null;
+    let requestOptions = {};
     let i18n = {};
     let _self = null;         // Captured Alpine proxy (set in init) — ensures correct $el even when submit() is called from alert callbacks
 
@@ -35,6 +40,11 @@ export function vibeForm(config = {}) {
         onError = config.onError || null;
         confirmPassword = config.confirmPassword !== undefined ? Boolean(config.confirmPassword) : true;
         confirmPasswordUrl = config.confirmPasswordUrl || '/confirm-password';
+        headers = config.headers || {};
+        params = config.params || {};
+        credentials = config.credentials || null;
+        beforeRequest = config.beforeRequest || null;
+        requestOptions = config.request || {};
         i18n = config.i18n || {};
     }
 
@@ -281,18 +291,24 @@ export function vibeForm(config = {}) {
                     targetUrl = window.location.pathname;
                 }
 
-                const res = await fetch(confirmPasswordUrl, {
+                const confirmReq = await buildApiRequest({
+                    component: 'form.confirm-password',
+                    el: form,
+                    url: confirmPasswordUrl,
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken || '',
-                        'Accept': 'application/json',
-                    },
-                    body: JSON.stringify({
+                    headers,
+                    extraHeaders: csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {},
+                    params,
+                    credentials,
+                    beforeRequest,
+                    fetchOptions: normalizeRequestMap(requestOptions),
+                    body: {
                         password: this.confirmPasswordInput,
-                        target_url: targetUrl
-                    })
+                        target_url: targetUrl,
+                    },
                 });
+
+                const res = await fetch(confirmReq.url, confirmReq.fetchOptions);
 
                 if (res.ok || res.status === 204) {
                     this.showConfirmPasswordModal = false;
@@ -425,8 +441,10 @@ export function vibeForm(config = {}) {
                 }
             }
 
-            // Ensure CSRF token is restored in input and formData
-            if (csrfToken) {
+            const sameOriginAction = isSameOriginUrl(action);
+
+            // Ensure CSRF token is restored in input and formData for same-origin Laravel forms
+            if (csrfToken && sameOriginAction) {
                 if (csrfInput && !csrfInput.value) {
                     csrfInput.value = csrfToken;
                 }
@@ -438,7 +456,7 @@ export function vibeForm(config = {}) {
             // Extract HTTP method override (supports @method('PUT'|'PATCH'|'DELETE') or form method attribute)
             const methodInput = form.querySelector('input[name="_method"]');
             let spoofedMethod = (methodInput && methodInput.value ? methodInput.value : formData.get('_method') || '').toUpperCase();
-            if (['PUT', 'PATCH', 'DELETE'].includes(method) && !spoofedMethod) {
+            if (sameOriginAction && ['PUT', 'PATCH', 'DELETE'].includes(method) && !spoofedMethod) {
                 spoofedMethod = method;
             }
 
@@ -446,32 +464,46 @@ export function vibeForm(config = {}) {
             this.error = null;
 
             try {
-                const headers = {
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                };
-                if (csrfToken) {
-                    headers['X-CSRF-TOKEN'] = csrfToken;
+                const defaultFormHeaders = {};
+                if (csrfToken && sameOriginAction) {
+                    defaultFormHeaders['X-CSRF-TOKEN'] = csrfToken;
                 }
                 if (spoofedMethod) {
                     formData.set('_method', spoofedMethod);
-                    headers['X-HTTP-Method-Override'] = spoofedMethod;
+                    defaultFormHeaders['X-HTTP-Method-Override'] = spoofedMethod;
                 }
 
-                let fetchOptions = {
-                    method: method === 'GET' ? 'GET' : 'POST',
-                    headers: headers,
-                };
-
                 let targetUrl = action;
-                if (method === 'GET') {
+                let fetchMethod = method === 'GET' ? 'GET' : (sameOriginAction || spoofedMethod ? 'POST' : method);
+                let fetchBody;
+
+                if (fetchMethod === 'GET') {
                     const paramsStr = new URLSearchParams(formData).toString();
                     targetUrl = action + (action.includes('?') ? '&' : '?') + paramsStr;
                 } else {
-                    fetchOptions.body = formData;
+                    fetchBody = formData;
                 }
 
-                const res = await fetch(targetUrl, fetchOptions);
+                const req = await buildApiRequest({
+                    component: 'form',
+                    el: form,
+                    url: targetUrl,
+                    method: fetchMethod,
+                    defaults: {
+                        Accept: 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        ...defaultFormHeaders,
+                    },
+                    csrf: sameOriginAction,
+                    headers,
+                    params,
+                    body: fetchBody,
+                    credentials,
+                    beforeRequest,
+                    fetchOptions: normalizeRequestMap(requestOptions),
+                });
+
+                const res = await fetch(req.url, req.fetchOptions);
                 const contentType = res.headers.get('content-type') || '';
                 let data = null;
 
