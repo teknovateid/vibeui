@@ -30,6 +30,7 @@
     'scripts' => [],
     'includeDefaultAssets' => true,
     'cssVars' => [],
+    'bodyClass' => null,
 ])
 
 @php
@@ -57,6 +58,7 @@
     :styles="$styles"
     :scripts="$scripts"
     :cssVars="$resolvedCssVars"
+    :bodyClass="$bodyClass"
 >
     <div class="shell-frame flex h-dvh overflow-hidden relative">
         <vibe:sheet

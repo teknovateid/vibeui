@@ -267,9 +267,22 @@ class LayoutCommand extends Command implements PromptsForMissingInput
                 : '';
             $cssStub = <<<CSS
 {$baseImport}/* Panel-specific overrides for '{$path}' ({$chosenLayout}) */
+.panel-{$path},
 .layout-{$chosenLayout}.panel-{$path} {
+    /* --background: #ffffff; */
+    /* --foreground: #09090b; */
+    /* --primary: #09090b; */
+    /* --primary-foreground: #ffffff; */
     /* --vibe-layout-radius: 1rem; */
     /* --vibe-layout-content-padding: 1.5rem; */
+}
+
+.dark .panel-{$path},
+.dark .layout-{$chosenLayout}.panel-{$path} {
+    /* --background: #09090b; */
+    /* --foreground: #fafafa; */
+    /* --primary: #fafafa; */
+    /* --primary-foreground: #09090b; */
 }
 CSS;
             File::put($cssPath, $cssStub."\n");
@@ -295,6 +308,11 @@ JS;
         if (File::exists($layoutBladePath)) {
             $content = File::get($layoutBladePath);
             $content = str_replace("'panel' => null,", "'panel' => '{$path}',", $content);
+            $content = str_replace(
+                "@pushOnce('head', 'vibe-layout-{$chosenLayout}')",
+                "@pushOnce('head', 'vibe-layout-{$path}-{$chosenLayout}')",
+                $content
+            );
             $content = str_replace(
                 "@vite(['resources/css/vibe/layouts/{$chosenLayout}.css', 'resources/js/vibe/layouts/{$chosenLayout}.js'])",
                 "@vite(['{$cssRel}', '{$jsRel}'])",

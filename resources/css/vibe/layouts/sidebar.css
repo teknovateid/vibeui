@@ -50,6 +50,7 @@ body:has(.layout-sidebar) .sheet-fixed.panel-sheet .sheet-header {
 .layout-sidebar .layout-header {
     background-color: var(--vibe-main-bg, var(--background)) !important;
     border-bottom: 0 !important;
+    box-shadow: none !important;
 }
 
 /* Inset & Floating Shells on Tablet/Desktop (Permanent rounded panel + right-edge scrollbar + aligned overlay sheets) */
@@ -302,7 +303,7 @@ body:has(.layout-sidebar) .sheet-fixed.panel-sheet .sheet-header {
         .layout-sidebar .sticky-header {
             background-color: var(--header) !important;
             border-bottom: 0 !important;
-            box-shadow: 0 1px 0 0 color-mix(in oklab, var(--border) 80%, transparent), 0 4px 10px -4px rgb(0 0 0 / 0.06);
+            box-shadow: none !important;
         }
     }
 }
@@ -311,7 +312,7 @@ body:has(.layout-sidebar) .sheet-fixed.panel-sheet .sheet-header {
 .layout-sidebar .sticky-header.is-scrolled {
     background-color: var(--header) !important;
     border-bottom: 0 !important;
-    box-shadow: 0 1px 0 0 color-mix(in oklab, var(--border) 80%, transparent), 0 4px 10px -4px rgb(0 0 0 / 0.06);
+    box-shadow: none !important;
 }
 
 /* Modern Navigation Polishing (concentric with 1.5rem shell & 0.75rem gap) */
