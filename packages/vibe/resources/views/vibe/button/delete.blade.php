@@ -9,6 +9,15 @@
     'cancelText' => null,
     'action' => null,
     'url' => null,
+    'ajax' => false,
+    'method' => 'DELETE',
+    'headers' => [],
+    'params' => [],
+    'credentials' => null,
+    'beforeRequest' => null,
+    'request' => [],
+    'onSuccess' => null,
+    'onError' => null,
 ])
 
 @php
@@ -21,6 +30,16 @@
     $isGhost = $variant === 'ghost';
     $isIcon = str_starts_with($size, 'icon-');
 
+    $encodeAttr = static function ($val): ?string {
+        if ($val instanceof \Illuminate\Contracts\Support\Arrayable) {
+            $val = $val->toArray();
+        }
+        if (empty($val)) {
+            return null;
+        }
+        return is_string($val) ? $val : json_encode($val);
+    };
+
     $defaultClasses = match ($variant) {
         'ghost' => 'text-destructive/80 hover:text-destructive hover:bg-destructive/30',
         'outline' => 'border-destructive/30 text-destructive hover:bg-destructive/10',
@@ -28,13 +47,13 @@
     };
 
     $callbackJs = match (true) {
-        !empty($url) => "window.vibeSubmitDelete('{$url}')",
+        !empty($url) => "window.vibeSubmitDelete('{$url}', \$el)",
         !empty($wireClick) => str_contains($wireClick, '(') ? "\$wire.{$wireClick}" : "\$wire.{$wireClick}()",
         !empty($action) => $action,
         default => "\$el.closest('form')?.submit()",
     };
 
-    $mergedAttributes = $buttonAttributes->merge([
+    $mergedData = [
         'class' => $defaultClasses,
         'title' => $title,
         'vibe:url' => $url,
@@ -43,7 +62,24 @@
         'vibe:confirm:text' => $confirmText,
         'vibe:confirm:cancel' => $cancelText,
         'x-on:click.stop' => "vibeConfirmDelete(\$el, () => { {$callbackJs} })",
-    ]);
+    ];
+    if ($ajax) $mergedData['vibe:ajax'] = 'true';
+    if (!empty($method) && strtoupper((string) $method) !== 'DELETE') $mergedData['vibe:method'] = strtoupper((string) $method);
+    foreach ([
+        'vibe:headers' => $encodeAttr($headers),
+        'vibe:params' => $encodeAttr($params),
+        'vibe:credentials' => $credentials ? (string) $credentials : null,
+        'vibe:before-request' => $beforeRequest ? (string) $beforeRequest : null,
+        'vibe:request' => $encodeAttr($request),
+        'vibe:on-success' => $onSuccess ? (string) $onSuccess : null,
+        'vibe:on-error' => $onError ? (string) $onError : null,
+    ] as $attrKey => $attrVal) {
+        if ($attrVal !== null) {
+            $mergedData[$attrKey] = $attrVal;
+        }
+    }
+
+    $mergedAttributes = $buttonAttributes->merge($mergedData);
 @endphp
 
 <vibe:button :variant="$variant" :size="$size" :attributes="$mergedAttributes">
@@ -59,7 +95,10 @@
 @pushOnce('head', 'vibe-confirm-delete-handler')
     <script>
         if (typeof window.vibeSubmitDelete === 'undefined') {
-            window.vibeSubmitDelete = function(url) {
+            window.vibeSubmitDelete = function(url, triggerEl) {
+                if (window.VibeCore && typeof window.VibeCore.submitDeleteRequest === 'function') {
+                    return window.VibeCore.submitDeleteRequest(url, triggerEl);
+                }
                 var form = document.createElement('form');
                 form.method = 'POST';
                 form.action = url;

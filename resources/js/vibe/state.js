@@ -1,5 +1,5 @@
 import persist from '@alpinejs/persist';
-import { VibeStorage } from './core';
+import { VibeStorage, configureApi, buildApiRequest, apiFetch } from './core';
 
 const VIBE_PREFIX = window.VIBE_PREFIX || 'vibe';
 const dispatchVibe = (event, detail) => window.dispatchEvent(new CustomEvent(event, { detail }));
@@ -253,6 +253,14 @@ const vibeManager = {
         clear(id) { window.VibeTodo?.clear(id); },
         get(id) { return window.VibeTodo ? window.VibeTodo.get(id) : null; },
     }),
+
+    // API REQUEST CONFIGURATION
+    configureApi: (configOrFn, opts) => configureApi(configOrFn, opts),
+    api: {
+        configure: (configOrFn, opts) => configureApi(configOrFn, opts),
+        buildRequest: (config) => buildApiRequest(config),
+        fetch: (urlOrConfig, extraConfig) => apiFetch(urlOrConfig, extraConfig),
+    },
 
     // CLIPBOARD
     copy: (text, opts = {}) => window.VibeCore?.copy(text, opts),

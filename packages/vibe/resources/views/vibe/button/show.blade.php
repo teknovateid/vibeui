@@ -6,6 +6,12 @@
     'url' => null,
     'target' => null,
     'method' => 'GET',
+    'headers' => [],
+    'params' => [],
+    'body' => null,
+    'credentials' => null,
+    'beforeRequest' => null,
+    'request' => [],
     'title' => null,
 ])
 
@@ -13,14 +19,37 @@
     $title = $title ?? __('vibe/button.show_title');
     $isIcon = str_starts_with($size, 'icon-');
     $buttonAttributes = $attributes->whereDoesntStartWith(['wire:click', 'x-on:click', '@click']);
+    $encodeAttr = static function ($val): ?string {
+        if ($val instanceof \Illuminate\Contracts\Support\Arrayable) {
+            $val = $val->toArray();
+        }
+        if (empty($val)) {
+            return null;
+        }
+        return is_string($val) ? $val : json_encode($val);
+    };
 
-    $mergedAttributes = $buttonAttributes->merge([
+    $mergedData = [
         'title' => $title,
         'vibe:url' => $url,
         'vibe:target' => $target,
         'vibe:method' => $method,
         'x-on:click.stop' => 'vibeFetchAndShow($el)',
-    ]);
+    ];
+    foreach ([
+        'vibe:headers' => $encodeAttr($headers),
+        'vibe:params' => $encodeAttr($params),
+        'vibe:body' => $encodeAttr($body),
+        'vibe:credentials' => $credentials ? (string) $credentials : null,
+        'vibe:before-request' => $beforeRequest ? (string) $beforeRequest : null,
+        'vibe:request' => $encodeAttr($request),
+    ] as $attrKey => $attrVal) {
+        if ($attrVal !== null) {
+            $mergedData[$attrKey] = $attrVal;
+        }
+    }
+
+    $mergedAttributes = $buttonAttributes->merge($mergedData);
 @endphp
 
 @pushOnce('body', 'vibe-show')

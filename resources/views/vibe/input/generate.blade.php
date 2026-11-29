@@ -31,6 +31,12 @@
     'checkMethod' => 'GET', // GET or POST
     'checkDebounce' => 400, // Debounce time in ms
     'autoCheck' => true, // Automatically check availability on generate/input
+    'headers' => [], // Custom HTTP headers (e.g. Authorization Bearer token)
+    'checkHeaders' => [], // Additional headers specifically for checkUrl
+    'params' => [], // Extra query parameters
+    'credentials' => null, // same-origin | include | omit
+    'beforeRequest' => null, // JS callback hook (ctx) => ...
+    'request' => [], // Extra Fetch RequestInit options
     'copyable' => true, // Show copy button
     'autoGenerate' => false, // Automatically generate on mount if empty
     'wrapperClass' => null,
@@ -100,6 +106,8 @@
     $inputTextColor = $hasError ? 'text-destructive placeholder:text-destructive/50' : 'text-foreground placeholder:text-muted-foreground';
     $inputClasses = trim("w-full flex-1 min-w-0 h-full bg-transparent border-0 py-0 focus:outline-none focus:ring-0 {$inputFontSize} {$inputPadding} {$inputTextColor} disabled:pointer-events-none");
 
+    $normalizeMapProp = static fn ($val) => $val instanceof \Illuminate\Contracts\Support\Arrayable ? $val->toArray() : $val;
+
     $config = [
         'value' => $initialVal,
         'generator' => (string) $generator,
@@ -120,6 +128,12 @@
         'autoCheck' => (bool) $autoCheck,
         'autoGenerate' => (bool) $autoGenerate,
         'disabled' => (bool) $isDisabled,
+        'headers' => $normalizeMapProp($headers),
+        'checkHeaders' => $normalizeMapProp($checkHeaders),
+        'params' => $normalizeMapProp($params),
+        'credentials' => $credentials,
+        'beforeRequest' => $beforeRequest,
+        'request' => $normalizeMapProp($request),
     ];
 @endphp
 
@@ -300,6 +314,12 @@ if (typeof window.vibeInputGenerate === 'undefined') {
             checkDebounce: config.checkDebounce || 400,
             autoCheck: config.autoCheck !== false,
             autoGenerate: config.autoGenerate || false,
+            headers: config.headers || {},
+            checkHeaders: config.checkHeaders || {},
+            params: config.params || {},
+            credentials: config.credentials || null,
+            beforeRequest: config.beforeRequest || null,
+            request: config.request || {},
             isGenerating: false,
             isChecking: false,
             status: 'idle',
@@ -390,6 +410,52 @@ if (typeof window.vibeInputGenerate === 'undefined') {
                 return result;
             },
 
+            async requestEndpoint(targetUrl, targetMethod, options = {}) {
+                var upperMethod = String(targetMethod || 'GET').toUpperCase();
+                var queryParams = options.queryParams || {};
+                var body = options.body;
+                var extraHeaders = options.extraHeaders || {};
+
+                if (window.VibeCore && typeof window.VibeCore.buildApiRequest === 'function') {
+                    var baseParams = window.VibeCore.normalizeRequestMap(this.params);
+                    var req = await window.VibeCore.buildApiRequest({
+                        component: 'input.generate',
+                        el: this.$el,
+                        url: targetUrl,
+                        method: upperMethod,
+                        headers: this.headers,
+                        extraHeaders: extraHeaders,
+                        params: Object.assign({}, baseParams, queryParams),
+                        body: body,
+                        credentials: this.credentials,
+                        beforeRequest: this.beforeRequest,
+                        fetchOptions: this.request,
+                    });
+                    return fetch(req.url, req.fetchOptions);
+                }
+
+                // Fallback when VibeCore is not mounted on a standalone page
+                var headers = { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+                var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+                if (csrfMeta && upperMethod !== 'GET' && upperMethod !== 'HEAD') {
+                    headers['X-CSRF-TOKEN'] = csrfMeta.getAttribute('content');
+                }
+                Object.assign(headers, typeof this.headers === 'object' && this.headers ? this.headers : {}, extraHeaders || {});
+                var fetchUrl = targetUrl;
+                var qEntries = Object.entries(queryParams);
+                if (qEntries.length > 0) {
+                    var sep = fetchUrl.indexOf('?') !== -1 ? '&' : '?';
+                    fetchUrl += sep + qEntries.map(function(p) { return encodeURIComponent(p[0]) + '=' + encodeURIComponent(p[1]); }).join('&');
+                }
+                var fetchOptions = { method: upperMethod, headers: headers };
+                if (this.credentials) fetchOptions.credentials = this.credentials;
+                if (upperMethod !== 'GET' && upperMethod !== 'HEAD' && body !== undefined) {
+                    headers['Content-Type'] = headers['Content-Type'] || 'application/json';
+                    fetchOptions.body = JSON.stringify(body);
+                }
+                return fetch(fetchUrl, fetchOptions);
+            },
+
             async generate() {
                 if (this.isGenerating) return;
 
@@ -399,31 +465,14 @@ if (typeof window.vibeInputGenerate === 'undefined') {
                 if (this.url) {
                     this.isGenerating = true;
                     try {
-                        var csrfMeta = document.querySelector('meta[name="csrf-token"]');
-                        var headers = {
-                            'Accept': 'application/json',
-                            'X-Requested-With': 'XMLHttpRequest'
-                        };
-                        if (csrfMeta) {
-                            headers['X-CSRF-TOKEN'] = csrfMeta.getAttribute('content');
-                        }
+                        var body = this.method === 'POST' ? {
+                            prefix: this.prefix,
+                            suffix: this.suffix,
+                            length: this.length,
+                            pattern: this.pattern
+                        } : undefined;
 
-                        var fetchOptions = {
-                            method: this.method,
-                            headers: headers
-                        };
-
-                        if (this.method === 'POST') {
-                            headers['Content-Type'] = 'application/json';
-                            fetchOptions.body = JSON.stringify({
-                                prefix: this.prefix,
-                                suffix: this.suffix,
-                                length: this.length,
-                                pattern: this.pattern
-                            });
-                        }
-
-                        var response = await fetch(this.url, fetchOptions);
+                        var response = await this.requestEndpoint(this.url, this.method, { body: body });
                         if (!response.ok) {
                             throw new Error('HTTP ' + response.status);
                         }
@@ -525,30 +574,12 @@ if (typeof window.vibeInputGenerate === 'undefined') {
                 this.status = 'checking';
 
                 try {
-                    var csrfMeta = document.querySelector('meta[name="csrf-token"]');
-                    var headers = {
-                        'Accept': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
-                    };
-                    if (csrfMeta) {
-                        headers['X-CSRF-TOKEN'] = csrfMeta.getAttribute('content');
-                    }
-
-                    var response;
-                    if (this.checkMethod === 'POST') {
-                        headers['Content-Type'] = 'application/json';
-                        response = await fetch(this.checkUrl, {
-                            method: 'POST',
-                            headers: headers,
-                            body: JSON.stringify({ code: code.trim() })
-                        });
-                    } else {
-                        var sep = this.checkUrl.indexOf('?') !== -1 ? '&' : '?';
-                        response = await fetch(this.checkUrl + sep + 'code=' + encodeURIComponent(code.trim()), {
-                            method: 'GET',
-                            headers: headers
-                        });
-                    }
+                    var trimmedCode = code.trim();
+                    var response = await this.requestEndpoint(this.checkUrl, this.checkMethod, {
+                        queryParams: this.checkMethod === 'POST' ? {} : { code: trimmedCode },
+                        body: this.checkMethod === 'POST' ? { code: trimmedCode } : undefined,
+                        extraHeaders: this.checkHeaders,
+                    });
 
                     if (!response.ok) {
                         throw new Error('HTTP ' + response.status);

@@ -28,6 +28,7 @@ import 'tinymce/plugins/wordcount';
 import 'tinymce/plugins/accordion';
 
 import '../../css/vibe/editor.css';
+import { buildApiRequest, applyApiRequestToXhr, mergeRequestHeaders, normalizeRequestMap } from './core';
 
 if (typeof window !== 'undefined') {
     window.tinymce = tinymce;
@@ -78,6 +79,13 @@ export function vibeEditor(config = {}) {
         uploadParam: config.uploadParam || 'file',
         uploadDisk: config.uploadDisk || null,
         uploadFolder: config.uploadFolder || null,
+        headers: config.headers || {},
+        uploadHeaders: config.uploadHeaders || {},
+        params: config.params || {},
+        uploadParams: config.uploadParams || {},
+        credentials: config.credentials || null,
+        beforeRequest: config.beforeRequest || null,
+        request: config.request || {},
         variables: Array.isArray(config.variables) ? config.variables : [],
         groupedVariables: typeof config.groupedVariables === 'object' && config.groupedVariables !== null ? config.groupedVariables : {},
         variableStyle: config.variableStyle || 'badge',
@@ -440,49 +448,65 @@ export function vibeEditor(config = {}) {
                             return;
                         }
 
-                        const xhr = new XMLHttpRequest();
-                        xhr.withCredentials = false;
-                        xhr.open('POST', self.uploadUrl);
-
-                        const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-                        if (token) {
-                            xhr.setRequestHeader('X-CSRF-TOKEN', token);
-                        }
-
-                        xhr.upload.onprogress = (e) => {
-                            if (e.lengthComputable) {
-                                progress(Math.round((e.loaded / e.total) * 100));
-                            }
-                        };
-
-                        xhr.onload = () => {
-                            if (xhr.status < 200 || xhr.status >= 300) {
-                                reject('HTTP Error: ' + xhr.status);
-                                return;
-                            }
-                            try {
-                                const json = JSON.parse(xhr.responseText);
-                                const url = json.location || json.url || json.path;
-                                if (!url) {
-                                    reject('Invalid JSON response: missing location/url');
-                                    return;
-                                }
-                                resolve(url);
-                            } catch (err) {
-                                reject('Invalid JSON response: ' + xhr.responseText);
-                            }
-                        };
-
-                        xhr.onerror = () => {
-                            reject('Image upload failed due to a network error.');
-                        };
-
                         const formData = new FormData();
                         formData.append(self.uploadParam, blobInfo.blob(), blobInfo.filename());
                         if (self.uploadDisk) formData.append('disk', self.uploadDisk);
                         if (self.uploadFolder) formData.append('folder', self.uploadFolder);
 
-                        xhr.send(formData);
+                        buildApiRequest({
+                            component: 'editor',
+                            el: self.$el,
+                            url: self.uploadUrl,
+                            method: 'POST',
+                            headers: self.headers,
+                            extraHeaders: self.uploadHeaders,
+                            params: Object.assign(
+                                {},
+                                normalizeRequestMap(self.params),
+                                normalizeRequestMap(self.uploadParams)
+                            ),
+                            body: formData,
+                            credentials: self.credentials,
+                            beforeRequest: self.beforeRequest,
+                            fetchOptions: normalizeRequestMap(self.request),
+                        }).then((req) => {
+                            const xhr = new XMLHttpRequest();
+                            xhr.withCredentials = false;
+                            xhr.open(req.method, req.url);
+                            applyApiRequestToXhr(xhr, req);
+
+                            xhr.upload.onprogress = (e) => {
+                                if (e.lengthComputable) {
+                                    progress(Math.round((e.loaded / e.total) * 100));
+                                }
+                            };
+
+                            xhr.onload = () => {
+                                if (xhr.status < 200 || xhr.status >= 300) {
+                                    reject('HTTP Error: ' + xhr.status);
+                                    return;
+                                }
+                                try {
+                                    const json = JSON.parse(xhr.responseText);
+                                    const url = json.location || json.url || json.path;
+                                    if (!url) {
+                                        reject('Invalid JSON response: missing location/url');
+                                        return;
+                                    }
+                                    resolve(url);
+                                } catch (err) {
+                                    reject('Invalid JSON response: ' + xhr.responseText);
+                                }
+                            };
+
+                            xhr.onerror = () => {
+                                reject('Image upload failed due to a network error.');
+                            };
+
+                            xhr.send(req.body ?? formData);
+                        }).catch((err) => {
+                            reject(err?.message || 'Image upload preparation failed.');
+                        });
                     });
                 }
             };

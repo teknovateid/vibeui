@@ -41,8 +41,17 @@ export function parseCallbackExpression(fn) {
         const parsed = new Function('return (' + trimmed + ')')();
         return typeof parsed === 'function' ? parsed : null;
     }
-    if (typeof window !== 'undefined' && typeof window[trimmed] === 'function') {
-        return window[trimmed];
+    if (typeof window !== 'undefined' && /^[a-zA-Z_$][a-zA-Z0-9_$]*(\.[a-zA-Z_$][a-zA-Z0-9_$]*)*$/.test(trimmed)) {
+        const parts = trimmed.split('.');
+        let parent = window;
+        for (let i = 0; i < parts.length - 1; i++) {
+            parent = parent?.[parts[i]];
+            if (!parent) return null;
+        }
+        const candidate = parent?.[parts[parts.length - 1]];
+        if (typeof candidate === 'function') {
+            return candidate.bind(parent);
+        }
     }
     return null;
 }
@@ -599,11 +608,496 @@ export function initFormA11y() {
     }, true);
 }
 
+const FORBIDDEN_XHR_HEADERS = new Set(['host', 'content-length', 'connection', 'origin', 'referer', 'user-agent']);
+const REQUEST_INIT_KEYS = ['mode', 'cache', 'redirect', 'referrer', 'referrerPolicy', 'integrity', 'keepalive', 'priority'];
+
+function getGlobalApiStore() {
+    if (typeof window !== 'undefined') {
+        if (!window.__vibeApiConfig) {
+            window.__vibeApiConfig = {
+                headers: [],
+                params: [],
+                credentials: null,
+                beforeRequest: [],
+            };
+        }
+        return window.__vibeApiConfig;
+    }
+    return { headers: [], params: [], credentials: null, beforeRequest: [] };
+}
+
+function getCsrfToken() {
+    if (typeof document === 'undefined') return '';
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+}
+
+function isPlainObject(val) {
+    if (!val || typeof val !== 'object' || Array.isArray(val)) return false;
+    const proto = Object.getPrototypeOf(val);
+    return proto === Object.prototype || proto === null;
+}
+
+export function isSameOriginUrl(url) {
+    if (!url || typeof url !== 'string') return false;
+    const trimmed = url.trim();
+    if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return true;
+    if (typeof window === 'undefined' || !window.location?.origin) return false;
+    try {
+        return new URL(trimmed, window.location.origin).origin === window.location.origin;
+    } catch {
+        return false;
+    }
+}
+
+export function normalizeRequestMap(value, args = []) {
+    if (!value) return {};
+    if (typeof value === 'function') {
+        return normalizeRequestMap(value(...args));
+    }
+    if (typeof value === 'string') {
+        const trimmed = value.trim();
+        if (!trimmed) return {};
+        if (trimmed.startsWith('{')) {
+            try {
+                const parsed = JSON.parse(trimmed);
+                return isPlainObject(parsed) ? parsed : {};
+            } catch {
+                // Fall through to callback expression parsing if JSON fails
+            }
+        }
+        const fn = parseCallbackExpression(trimmed);
+        if (typeof fn === 'function') {
+            try {
+                return normalizeRequestMap(fn(...args));
+            } catch {
+                return {};
+            }
+        }
+        return {};
+    }
+    if (isPlainObject(value)) {
+        return { ...value };
+    }
+    return {};
+}
+
+export function mergeRequestHeaders(...sources) {
+    const result = {};
+    const keyMap = {};
+
+    for (const src of sources) {
+        const map = isPlainObject(src) ? src : normalizeRequestMap(src);
+        for (const [rawKey, val] of Object.entries(map)) {
+            const key = String(rawKey).trim();
+            if (!key) continue;
+            const lower = key.toLowerCase();
+            const existingKey = keyMap[lower];
+
+            if (val === null || val === undefined || val === false) {
+                if (existingKey) {
+                    delete result[existingKey];
+                    delete keyMap[lower];
+                }
+                continue;
+            }
+
+            if (existingKey && existingKey !== key) {
+                delete result[existingKey];
+            }
+            result[key] = Array.isArray(val) ? val.join(', ') : String(val);
+            keyMap[lower] = key;
+        }
+    }
+
+    return result;
+}
+
+export function appendUrlParams(rawUrl, params) {
+    const urlStr = String(rawUrl || '');
+    const map = normalizeRequestMap(params);
+    const entries = Object.entries(map);
+    if (!urlStr || entries.length === 0) return urlStr;
+
+    const origin = (typeof window !== 'undefined' && window.location?.origin) ? window.location.origin : 'http://localhost';
+    const isAbsolute = /^[a-z][a-z0-9+.-]*:|^\/\//i.test(urlStr.trim());
+
+    try {
+        const parsed = new URL(urlStr, origin);
+        for (const [key, val] of entries) {
+            if (val === null || val === undefined) continue;
+            if (Array.isArray(val)) {
+                parsed.searchParams.delete(key);
+                for (const item of val) {
+                    if (item !== null && item !== undefined) {
+                        parsed.searchParams.append(key, String(item));
+                    }
+                }
+            } else {
+                parsed.searchParams.set(key, String(val));
+            }
+        }
+        return isAbsolute ? parsed.toString() : `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    } catch {
+        return urlStr;
+    }
+}
+
+export function configureApi(configOrFn = {}, opts = {}) {
+    const store = getGlobalApiStore();
+    if (opts?.reset) {
+        store.headers = [];
+        store.params = [];
+        store.credentials = null;
+        store.beforeRequest = [];
+    }
+
+    if (typeof configOrFn === 'function') {
+        store.beforeRequest.push(configOrFn);
+        return store;
+    }
+
+    if (!isPlainObject(configOrFn)) return store;
+    if (configOrFn.headers !== undefined) store.headers.push(configOrFn.headers);
+    if (configOrFn.params !== undefined) store.params.push(configOrFn.params);
+    if (configOrFn.credentials !== undefined) store.credentials = configOrFn.credentials;
+    if (configOrFn.beforeRequest) {
+        if (Array.isArray(configOrFn.beforeRequest)) {
+            store.beforeRequest.push(...configOrFn.beforeRequest);
+        } else {
+            store.beforeRequest.push(configOrFn.beforeRequest);
+        }
+    }
+    return store;
+}
+
+function invokeRequestHookSync(hook, ctx) {
+    if (!hook) return null;
+    if (typeof hook === 'function') {
+        return hook(ctx);
+    }
+    if (typeof hook === 'string') {
+        const trimmed = hook.trim();
+        if (!trimmed) return null;
+        const fn = parseCallbackExpression(trimmed);
+        if (typeof fn === 'function') {
+            return fn(ctx, typeof window !== 'undefined' ? window.$vibe : undefined, ctx.el);
+        }
+        // Inline callback statement operating on `ctx`
+        // eslint-disable-next-line no-new-func
+        return (new Function('ctx', '$vibe', 'el', trimmed))(ctx, typeof window !== 'undefined' ? window.$vibe : undefined, ctx.el);
+    }
+    return null;
+}
+
+function applyHookResult(ctx, result) {
+    if (!isPlainObject(result)) return;
+    if (result.url !== undefined) ctx.url = result.url;
+    if (result.method !== undefined) ctx.method = String(result.method).toUpperCase();
+    if (result.credentials !== undefined) ctx.credentials = result.credentials;
+    if (result.body !== undefined) ctx.body = result.body;
+    if (result.signal !== undefined) ctx.signal = result.signal;
+    if (result.params !== undefined) {
+        ctx.params = { ...ctx.params, ...normalizeRequestMap(result.params, [ctx]) };
+    }
+    if (result.headers !== undefined) {
+        ctx.headers = mergeRequestHeaders(ctx.headers, normalizeRequestMap(result.headers, [ctx]));
+    }
+    for (const key of REQUEST_INIT_KEYS) {
+        if (result[key] !== undefined) ctx[key] = result[key];
+    }
+}
+
+function createInitialRequestContext(config = {}) {
+    const store = getGlobalApiStore();
+    const useGlobal = config.useGlobal !== false;
+    const rawUrl = String(config.url || '');
+    const method = String(config.method || 'GET').toUpperCase();
+    const csrfToken = typeof document !== 'undefined'
+        ? (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '')
+        : '';
+
+    const defaultHeaders = config.defaults !== undefined
+        ? normalizeRequestMap(config.defaults)
+        : { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+
+    const shouldAttachCsrf = config.csrf !== false
+        && csrfToken
+        && method !== 'GET'
+        && method !== 'HEAD'
+        && (config.csrf === true || isSameOriginUrl(rawUrl));
+
+    const autoCsrf = shouldAttachCsrf ? { 'X-CSRF-TOKEN': csrfToken } : {};
+
+    const globalHeaderSources = useGlobal ? store.headers : [];
+    const globalParamSources = useGlobal ? store.params : [];
+
+    const initialParams = Object.assign(
+        {},
+        ...globalParamSources.map((src) => normalizeRequestMap(src, [config])),
+        normalizeRequestMap(config.params, [config])
+    );
+
+    const extraFetch = normalizeRequestMap(config.fetchOptions || config.request, [config]);
+
+    const ctx = {
+        url: rawUrl,
+        method,
+        headers: mergeRequestHeaders(
+            defaultHeaders,
+            autoCsrf,
+            ...globalHeaderSources.map((src) => normalizeRequestMap(src, [config])),
+            normalizeRequestMap(config.headers, [config]),
+            normalizeRequestMap(config.extraHeaders, [config])
+        ),
+        params: initialParams,
+        credentials: config.credentials ?? (useGlobal ? store.credentials : null) ?? undefined,
+        body: config.body,
+        signal: config.signal,
+        component: config.component || null,
+        el: config.el || null,
+        query: config.query,
+        searchParam: config.searchParam,
+        ...extraFetch,
+    };
+
+    return ctx;
+}
+
+export function buildApiHeadersSync(config = {}, ...callbackArgs) {
+    const ctx = createInitialRequestContext(config);
+    const store = getGlobalApiStore();
+    const hooks = [
+        ...(config.useGlobal !== false ? store.beforeRequest : []),
+        ...(config.beforeRequest ? [config.beforeRequest] : []),
+    ];
+
+    for (const hook of hooks) {
+        try {
+            const res = invokeRequestHookSync(hook, ctx, ...callbackArgs);
+            if (res && typeof res.then !== 'function') {
+                applyHookResult(ctx, res);
+            }
+        } catch (err) {
+            console.warn('[VibeApi] Sync beforeRequest hook error:', err);
+        }
+    }
+
+    return mergeRequestHeaders(ctx.headers);
+}
+
+export async function buildApiRequest(config = {}) {
+    const ctx = createInitialRequestContext(config);
+    const store = getGlobalApiStore();
+    const hooks = [
+        ...(config.useGlobal !== false ? store.beforeRequest : []),
+        ...(config.beforeRequest ? [config.beforeRequest] : []),
+    ];
+
+    for (const hook of hooks) {
+        const res = await invokeRequestHookSync(hook, ctx);
+        applyHookResult(ctx, res);
+    }
+
+    const finalMethod = String(ctx.method || 'GET').toUpperCase();
+    const finalUrl = appendUrlParams(ctx.url, ctx.params);
+    let finalHeaders = mergeRequestHeaders(ctx.headers);
+    let finalBody = ctx.body;
+
+    if (finalMethod !== 'GET' && finalMethod !== 'HEAD' && finalBody !== undefined && finalBody !== null) {
+        const isBinaryOrForm = (typeof FormData !== 'undefined' && finalBody instanceof FormData)
+            || (typeof Blob !== 'undefined' && finalBody instanceof Blob)
+            || (typeof URLSearchParams !== 'undefined' && finalBody instanceof URLSearchParams)
+            || (typeof ArrayBuffer !== 'undefined' && finalBody instanceof ArrayBuffer)
+            || ArrayBuffer.isView(finalBody)
+            || typeof finalBody === 'string';
+
+        if (!isBinaryOrForm && typeof finalBody === 'object') {
+            finalBody = JSON.stringify(finalBody);
+            if (!Object.keys(finalHeaders).some((k) => k.toLowerCase() === 'content-type')) {
+                finalHeaders = mergeRequestHeaders(finalHeaders, { 'Content-Type': 'application/json' });
+            }
+        }
+    } else if (finalMethod === 'GET' || finalMethod === 'HEAD') {
+        finalBody = undefined;
+    }
+
+    const fetchOptions = {
+        method: finalMethod,
+        headers: finalHeaders,
+    };
+
+    if (ctx.credentials) fetchOptions.credentials = ctx.credentials;
+    if (ctx.signal) fetchOptions.signal = ctx.signal;
+    if (finalBody !== undefined) fetchOptions.body = finalBody;
+
+    for (const key of REQUEST_INIT_KEYS) {
+        if (ctx[key] !== undefined) fetchOptions[key] = ctx[key];
+    }
+
+    return {
+        url: finalUrl,
+        method: finalMethod,
+        headers: finalHeaders,
+        credentials: ctx.credentials,
+        body: finalBody,
+        fetchOptions,
+    };
+}
+
+export async function apiFetch(urlOrConfig, extraConfig = {}) {
+    const merged = typeof urlOrConfig === 'string'
+        ? { url: urlOrConfig, ...extraConfig }
+        : { ...(urlOrConfig || {}), ...extraConfig };
+    const req = await buildApiRequest(merged);
+    return fetch(req.url, req.fetchOptions);
+}
+
+export function applyApiRequestToXhr(xhr, req) {
+    if (!xhr || !req) return;
+    if (req.credentials === 'include') {
+        xhr.withCredentials = true;
+    } else if (req.credentials === 'omit' || req.credentials === 'same-origin') {
+        xhr.withCredentials = false;
+    }
+
+    const headers = req.headers || {};
+    for (const [key, val] of Object.entries(headers)) {
+        if (!key || FORBIDDEN_XHR_HEADERS.has(key.toLowerCase())) continue;
+        try {
+            xhr.setRequestHeader(key, String(val));
+        } catch {}
+    }
+}
+
+export async function submitDeleteRequest(url, triggerEl = null, customOpts = {}) {
+    const targetUrl = customOpts.url || url || triggerEl?.getAttribute('vibe:url');
+    if (!targetUrl) return;
+
+    const isAjax = customOpts.ajax !== undefined
+        ? Boolean(customOpts.ajax)
+        : triggerEl?.getAttribute('vibe:ajax') === 'true';
+
+    const attrHeaders = triggerEl?.getAttribute('vibe:headers');
+    const attrParams = triggerEl?.getAttribute('vibe:params');
+    const attrCredentials = triggerEl?.getAttribute('vibe:credentials');
+    const attrBeforeRequest = triggerEl?.getAttribute('vibe:before-request');
+    const attrMethod = triggerEl?.getAttribute('vibe:method');
+    const hasCustomRequest = Boolean(
+        isAjax
+        || attrHeaders
+        || attrParams
+        || attrCredentials
+        || attrBeforeRequest
+        || customOpts.headers
+        || customOpts.params
+        || customOpts.credentials
+        || customOpts.beforeRequest
+    );
+
+    if (!hasCustomRequest && typeof document !== 'undefined') {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = targetUrl;
+        const token = getCsrfToken() || triggerEl?.getAttribute('vibe:csrf-token') || '';
+        const tokenInput = document.createElement('input');
+        tokenInput.type = 'hidden';
+        tokenInput.name = '_token';
+        tokenInput.value = token;
+        const methodInput = document.createElement('input');
+        methodInput.type = 'hidden';
+        methodInput.name = '_method';
+        methodInput.value = String(customOpts.method || attrMethod || 'DELETE').toUpperCase();
+        form.replaceChildren(tokenInput, methodInput);
+        document.body.appendChild(form);
+        form.submit();
+        return;
+    }
+
+    const method = String(customOpts.method || attrMethod || 'DELETE').toUpperCase();
+    const onSuccessStr = customOpts.onSuccess || triggerEl?.getAttribute('vibe:on-success');
+    const onErrorStr = customOpts.onError || triggerEl?.getAttribute('vibe:on-error');
+
+    if (triggerEl instanceof Element) {
+        triggerEl.disabled = true;
+        triggerEl.setAttribute('vibe:loading', 'true');
+        triggerEl.classList.add('is-loading');
+    }
+
+    try {
+        const req = await buildApiRequest({
+            component: 'button.delete',
+            el: triggerEl,
+            url: targetUrl,
+            method,
+            headers: customOpts.headers ?? attrHeaders,
+            params: customOpts.params ?? attrParams,
+            credentials: customOpts.credentials ?? attrCredentials,
+            beforeRequest: customOpts.beforeRequest ?? attrBeforeRequest,
+            fetchOptions: customOpts.request,
+        });
+
+        const res = await fetch(req.url, req.fetchOptions);
+        const contentType = res.headers.get('content-type') || '';
+        const payload = contentType.includes('application/json')
+            ? await res.json().catch(() => null)
+            : await res.text().catch(() => null);
+
+        if (!res.ok) {
+            const msg = (payload && typeof payload === 'object' && payload.message)
+                ? payload.message
+                : `HTTP ${res.status}: ${res.statusText}`;
+            const err = new Error(msg);
+            err.status = res.status;
+            err.data = payload;
+            throw err;
+        }
+
+        triggerEl?.dispatchEvent(new CustomEvent('vibe:delete-success', {
+            bubbles: true,
+            detail: { url: req.url, data: payload, response: res },
+        }));
+
+        if (onSuccessStr) {
+            evalCallback(onSuccessStr, [typeof window !== 'undefined' ? window.$vibe : undefined, payload, res, triggerEl], ['$vibe', 'data', 'response', '$el']);
+        }
+
+        return payload;
+    } catch (err) {
+        console.error('[VibeDelete] Error:', err);
+        if (typeof window !== 'undefined' && window.$vibe?.toast?.error) {
+            window.$vibe.toast.error(err?.message || 'Failed to delete item');
+        }
+        triggerEl?.dispatchEvent(new CustomEvent('vibe:delete-error', {
+            bubbles: true,
+            detail: { url: targetUrl, error: err },
+        }));
+        if (onErrorStr) {
+            evalCallback(onErrorStr, [typeof window !== 'undefined' ? window.$vibe : undefined, err, null, triggerEl], ['$vibe', 'error', 'response', '$el']);
+        }
+    } finally {
+        if (triggerEl instanceof Element) {
+            triggerEl.disabled = false;
+            triggerEl.removeAttribute('vibe:loading');
+            triggerEl.classList.remove('is-loading');
+        }
+    }
+}
+
 export const VibeCore = {
     getPrefix,
     extractEventTarget,
     evalCallback,
     parseCallbackExpression,
+    isSameOriginUrl,
+    normalizeRequestMap,
+    mergeRequestHeaders,
+    appendUrlParams,
+    configureApi,
+    buildApiHeadersSync,
+    buildApiRequest,
+    apiFetch,
+    applyApiRequestToXhr,
+    submitDeleteRequest,
     storage: VibeStorage,
     playAudio: playAudioFeedback,
     decodeHtml,

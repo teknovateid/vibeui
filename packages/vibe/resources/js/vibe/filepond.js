@@ -8,7 +8,25 @@ import FilePondPluginImageTransform from 'filepond-plugin-image-transform';
 import FilePondPluginFileEncode from 'filepond-plugin-file-encode';
 
 import '../../css/vibe/filepond.css';
-import { evalCallback, bindDialogLightDismissFallback, isSafeUrl } from './core';
+import {
+    evalCallback,
+    bindDialogLightDismissFallback,
+    isSafeUrl,
+    isSameOriginUrl,
+    buildApiRequest,
+    buildApiHeadersSync,
+    applyApiRequestToXhr,
+    appendUrlParams,
+} from './core';
+
+function isCloudSignedUrl(url) {
+    return typeof url === 'string' && (
+        url.includes('X-Amz-Signature')
+        || url.includes('AWSAccessKeyId')
+        || url.includes('GoogleAccessId')
+        || url.includes('X-Goog-Signature')
+    );
+}
 
 const FilePond = FilePondModule.create ? FilePondModule : (FilePondModule.default || FilePondModule);
 const resolvePlugin = (p) => (typeof p === 'function' ? p : (p && p.default ? p.default : p));
@@ -351,7 +369,18 @@ function attachCustomFileIcon(item, blobUrlSet, forceUpdate = false, comp = null
             : (typeof item.file === 'string' ? item.file : null);
         if (calculatedSize <= 0 && remoteSource && !item._sizeFetchStarted && isSameOrigin(remoteSource)) {
             item._sizeFetchStarted = true;
-            fetch(remoteSource, { method: 'HEAD' })
+            buildApiRequest({
+                component: 'filepond.head',
+                el: comp?.$el || rootEl || null,
+                url: remoteSource,
+                method: 'HEAD',
+                headers: comp?.config?.headers,
+                params: comp?.config?.params,
+                credentials: comp?.config?.credentials,
+                beforeRequest: comp?.config?.beforeRequest,
+                defaults: {},
+            })
+                .then(req => fetch(req.url, req.fetchOptions))
                 .then(res => {
                     const len = res.headers.get('content-length');
                     if (len && +len > 0) {
@@ -574,7 +603,21 @@ function attachCustomFileIcon(item, blobUrlSet, forceUpdate = false, comp = null
                     // Strategy B: Standard fetch if Strategy A didn't resolve
                     if (!blob) {
                         try {
-                            const res = await fetch(remoteUrl, { mode: 'cors' });
+                            const req = isCloudSignedUrl(remoteUrl)
+                                ? { url: remoteUrl, fetchOptions: { mode: 'cors' } }
+                                : await buildApiRequest({
+                                    component: 'filepond.download',
+                                    el: comp?.$el || rootEl || null,
+                                    url: remoteUrl,
+                                    method: 'GET',
+                                    headers: comp?.config?.headers,
+                                    params: comp?.config?.params,
+                                    credentials: comp?.config?.credentials,
+                                    beforeRequest: comp?.config?.beforeRequest,
+                                    defaults: {},
+                                    fetchOptions: { mode: 'cors' },
+                                });
+                            const res = await fetch(req.url, req.fetchOptions);
                             if (res.ok) blob = await res.blob();
                         } catch (e) {}
                     }
@@ -1716,7 +1759,25 @@ export function vibeFilepond(config = {}) {
 
             const universalFileLoader = (source, load, error, progress, abort, headers) => {
                 const controller = new AbortController();
-                fetch(source, { signal: controller.signal })
+                const fetchPromise = isCloudSignedUrl(source)
+                    ? fetch(source, { signal: controller.signal })
+                    : buildApiRequest({
+                        component: 'filepond.load',
+                        el: self.$el,
+                        url: source,
+                        method: 'GET',
+                        headers: cfg.headers,
+                        params: cfg.params,
+                        credentials: cfg.credentials,
+                        beforeRequest: cfg.beforeRequest,
+                        defaults: {},
+                        fetchOptions: {
+                            signal: controller.signal,
+                            ...(cfg.request || {}),
+                        },
+                    }).then(req => fetch(req.url, req.fetchOptions));
+
+                fetchPromise
                     .then(res => {
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         return res.blob();
@@ -1800,6 +1861,7 @@ export function vibeFilepond(config = {}) {
 
                         const xhrPresign = new XMLHttpRequest();
                         let xhrUpload = null;
+                        let isAborted = false;
 
                         let presignUrl = cfg.presignUrl;
                         if (typeof presignUrl === 'string' && typeof window !== 'undefined' && window.location && window.location.protocol === 'https:' && presignUrl.startsWith('http:')) {
@@ -1810,12 +1872,6 @@ export function vibeFilepond(config = {}) {
                                 }
                             } catch (e) {}
                         }
-
-                        xhrPresign.open('POST', presignUrl, true);
-                        xhrPresign.setRequestHeader('Content-Type', 'application/json');
-                        xhrPresign.setRequestHeader('Accept', 'application/json');
-                        xhrPresign.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
-                        if (csrfToken) xhrPresign.setRequestHeader('X-CSRF-TOKEN', csrfToken);
 
                         xhrPresign.onload = () => {
                             if (xhrPresign.status >= 200 && xhrPresign.status < 300) {
@@ -2071,10 +2127,31 @@ export function vibeFilepond(config = {}) {
                             });
                         };
 
-                        xhrPresign.send(JSON.stringify(requestPayload));
+                        buildApiRequest({
+                            component: 'filepond.presign',
+                            el: self.$el,
+                            url: presignUrl,
+                            method: 'POST',
+                            headers: cfg.headers,
+                            params: cfg.params,
+                            body: requestPayload,
+                            credentials: cfg.credentials,
+                            beforeRequest: cfg.beforeRequest,
+                            fetchOptions: cfg.request,
+                        }).then((req) => {
+                            if (isAborted) return;
+                            xhrPresign.open(req.method, req.url, true);
+                            applyApiRequestToXhr(xhrPresign, req);
+                            xhrPresign.send(req.body ?? JSON.stringify(requestPayload));
+                        }).catch(() => {
+                            if (!isAborted && typeof xhrPresign.onerror === 'function') {
+                                xhrPresign.onerror();
+                            }
+                        });
 
                         return {
                             abort: () => {
+                                isAborted = true;
                                 self.activeUploads.delete(uploadId);
                                 self.updateReactiveState();
                                 if (xhrUpload) {
@@ -2166,17 +2243,52 @@ export function vibeFilepond(config = {}) {
                     ? { url: cfg.server }
                     : { ...cfg.server };
 
+                const resolveHeadersForServer = (extraHeaders, endpointUrl, method = 'POST') => () => {
+                    const resolvedExtra = typeof extraHeaders === 'function' ? extraHeaders() : extraHeaders;
+                    const resolvedUrl = endpointUrl || baseServer.url || (typeof window !== 'undefined' ? window.location.href : '');
+                    return buildApiHeadersSync({
+                        component: 'filepond',
+                        el: self.$el,
+                        url: resolvedUrl,
+                        method,
+                        headers: cfg.headers,
+                        extraHeaders: resolvedExtra,
+                        params: cfg.params,
+                        credentials: cfg.credentials,
+                        beforeRequest: cfg.beforeRequest,
+                        defaults: (csrfToken && isSameOriginUrl(resolvedUrl) && method !== 'GET')
+                            ? { 'X-CSRF-TOKEN': csrfToken }
+                            : {},
+                    });
+                };
+
+                if (baseServer.url && cfg.params) {
+                    baseServer.url = appendUrlParams(baseServer.url, cfg.params);
+                }
+
+                ['process', 'revert', 'restore', 'fetch', 'patch'].forEach((actionKey) => {
+                    const sub = baseServer[actionKey];
+                    if (sub && typeof sub === 'object' && !Array.isArray(sub)) {
+                        const subUrl = sub.url ? appendUrlParams(sub.url, cfg.params) : baseServer.url;
+                        const subMethod = sub.method || (actionKey === 'revert' ? 'DELETE' : (actionKey === 'patch' ? 'PATCH' : (actionKey === 'restore' || actionKey === 'fetch' ? 'GET' : 'POST')));
+                        baseServer[actionKey] = {
+                            ...sub,
+                            ...(sub.url ? { url: subUrl } : {}),
+                            ...(sub.withCredentials === undefined && cfg.credentials === 'include' ? { withCredentials: true } : {}),
+                            headers: resolveHeadersForServer(sub.headers ?? baseServer.headers, subUrl, subMethod),
+                        };
+                    }
+                });
+
                 return {
                     load: universalFileLoader,
                     remove: (source, load, error) => {
                         self.handleUploadRevert(source, cfg);
                         load();
                     },
+                    ...(cfg.credentials === 'include' && baseServer.withCredentials === undefined ? { withCredentials: true } : {}),
                     ...baseServer,
-                    headers: {
-                        ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
-                        ...(baseServer.headers || {})
-                    }
+                    headers: resolveHeadersForServer(baseServer.headers, baseServer.url, 'POST'),
                 };
             }
 

@@ -25,10 +25,15 @@
     'clearable' => false,
     // Remote-specific props:
     'api' => null,
+    'method' => 'GET',
     'searchParam' => 'q',
     'minChars' => 0,
     'debounce' => 300,
     'headers' => [],
+    'params' => [],
+    'credentials' => null,
+    'beforeRequest' => null,
+    'request' => [],
     'initialLabel' => null,
     'initialAvatar' => null,
     'initialIcon' => null,
@@ -182,6 +187,8 @@
         ? (is_array($value) ? array_map('strval', array_values($value)) : ($value !== null && $value !== '' ? [(string) $value] : []))
         : ($value !== null && $value !== '' ? (string) $value : '');
 
+    $normalizeMapProp = static fn ($val) => $val instanceof \Illuminate\Contracts\Support\Arrayable ? $val->toArray() : $val;
+
     $remoteSelectConfigJson = \Illuminate\Support\Js::from([
         'name' => $name,
         'selectedLabel' => $initialLabel ?? '',
@@ -196,12 +203,17 @@
         'min' => $min !== null ? (int) $min : null,
         'max' => $max !== null ? (int) $max : null,
         'api' => $api,
+        'method' => strtoupper((string) ($method ?: 'GET')),
         'searchParam' => $searchParam,
         'minChars' => (int) $minChars,
         'debounce' => (int) $debounce,
         'placement' => $placement,
         'openUp' => $placement === 'top',
-        'headers' => (object) $headers,
+        'headers' => $normalizeMapProp($headers),
+        'params' => $normalizeMapProp($params),
+        'credentials' => $credentials,
+        'beforeRequest' => $beforeRequest,
+        'request' => $normalizeMapProp($request),
     ])->toHtml();
 @endphp
 

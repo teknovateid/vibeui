@@ -30,6 +30,14 @@
     'uploadParam' => 'file',
     'uploadDisk' => null,
     'uploadFolder' => null,
+    'uploadHeaders' => [],
+    'uploadParams' => [],
+    'uploadCredentials' => null,
+    'headers' => [],
+    'params' => [],
+    'credentials' => null,
+    'beforeRequest' => null,
+    'request' => [],
     'baseUrl' => null,
     'description' => null,
     'info' => null,
@@ -101,6 +109,8 @@
         }
     }
 
+    $normalizeMapProp = static fn ($val) => $val instanceof \Illuminate\Contracts\Support\Arrayable ? $val->toArray() : $val;
+
     $config = [
         'id' => $id,
         'name' => $name,
@@ -130,6 +140,13 @@
         'uploadParam' => $uploadParam,
         'uploadDisk' => $uploadDisk,
         'uploadFolder' => $uploadFolder,
+        'headers' => $normalizeMapProp($headers),
+        'uploadHeaders' => $normalizeMapProp($uploadHeaders),
+        'params' => $normalizeMapProp($params),
+        'uploadParams' => $normalizeMapProp($uploadParams),
+        'credentials' => $uploadCredentials ?? $credentials,
+        'beforeRequest' => $beforeRequest,
+        'request' => $normalizeMapProp($request),
         'baseUrl' => $baseUrl,
         'wireModelName' => $wireModel,
         'isWireLive' => $isWireLive,

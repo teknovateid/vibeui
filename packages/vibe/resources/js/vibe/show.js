@@ -1,4 +1,4 @@
-import { isSafeUrl, setSafeHtml } from './core';
+import { isSafeUrl, setSafeHtml, buildApiRequest, normalizeRequestMap } from './core';
 
 /**
  * Vibe UI - Data Show & Binding Engine (VibeShow)
@@ -427,14 +427,34 @@ import { isSafeUrl, setSafeHtml } from './core';
         }
 
         try {
-            const response = await fetch(url, {
+            const attr = (name) => (triggerEl instanceof Element ? triggerEl.getAttribute(name) : null);
+            const rawBody = options.body !== undefined ? options.body : attr('vibe:body');
+            let parsedBody = rawBody;
+            if (typeof rawBody === 'string' && (rawBody.trim().startsWith('{') || rawBody.trim().startsWith('['))) {
+                try { parsedBody = JSON.parse(rawBody); } catch {}
+            }
+
+            const req = await buildApiRequest({
+                component: 'button.show',
+                el: triggerEl instanceof Element ? triggerEl : null,
+                url,
                 method,
-                headers: {
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                    ...(options.headers || {})
-                }
+                headers: attr('vibe:headers'),
+                extraHeaders: options.headers,
+                params: {
+                    ...normalizeRequestMap(attr('vibe:params')),
+                    ...normalizeRequestMap(options.params),
+                },
+                body: parsedBody,
+                credentials: options.credentials ?? attr('vibe:credentials') ?? undefined,
+                beforeRequest: options.beforeRequest ?? attr('vibe:before-request') ?? undefined,
+                fetchOptions: {
+                    ...normalizeRequestMap(attr('vibe:request')),
+                    ...normalizeRequestMap(options.request),
+                },
             });
+
+            const response = await fetch(req.url, req.fetchOptions);
 
             if (!response.ok) {
                 throw new Error(`HTTP error ${response.status}: ${response.statusText}`);

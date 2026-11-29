@@ -4,6 +4,8 @@
  * Anti-FOUC Architecture: Progressively hydratable from Server-Side Rendered Blade HTML.
  */
 
+import { buildApiRequest, normalizeRequestMap } from './core';
+
 if (typeof window !== 'undefined' && !window.VibeTodo) {
     window.VibeTodo = {
         getStorageKey() {
@@ -89,6 +91,11 @@ export function vibeTodo(config = {}) {
         deleteUrl: config.deleteUrl || '',
         addUrl: config.addUrl || '',
         updateUrl: config.updateUrl || '',
+        headers: config.headers || {},
+        params: config.params || {},
+        credentials: config.credentials || null,
+        beforeRequest: config.beforeRequest || null,
+        request: config.request || {},
         wireReorder: config.wireReorder || '',
         wireToggle: config.wireToggle || '',
         wireDelete: config.wireDelete || '',
@@ -1241,23 +1248,30 @@ export function vibeTodo(config = {}) {
             }
         },
 
+        async requestApi(url, method = 'POST', body = undefined) {
+            const req = await buildApiRequest({
+                component: 'todo',
+                el: this.getRootEl(),
+                url,
+                method,
+                headers: this.headers,
+                params: this.params,
+                body,
+                credentials: this.credentials,
+                beforeRequest: this.beforeRequest,
+                fetchOptions: normalizeRequestMap(this.request),
+            });
+
+            return fetch(req.url, req.fetchOptions);
+        },
+
         async syncApiReorder(orderList) {
             const url = this.reorderUrl || (this.endpoint ? `${this.endpoint.replace(/\/$/, '')}/reorder` : null);
             if (!url) return;
 
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-
             try {
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken
-                    },
-                    body: JSON.stringify({
-                        todos: orderList
-                    })
+                const response = await this.requestApi(url, 'POST', {
+                    todos: orderList
                 });
 
                 if (!response.ok) {
@@ -1477,18 +1491,8 @@ export function vibeTodo(config = {}) {
 
             if (!url) return;
 
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-
             try {
-                const response = await fetch(url, {
-                    method: 'PATCH',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken
-                    },
-                    body: JSON.stringify({ completed })
-                });
+                const response = await this.requestApi(url, 'PATCH', { completed });
 
                 if (!response.ok) {
                     throw new Error(`Toggle failed with ${response.status}`);
@@ -1551,16 +1555,11 @@ export function vibeTodo(config = {}) {
 
             if (!url) return;
 
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-
             try {
-                await fetch(url, {
-                    method: 'DELETE',
-                    headers: {
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken
-                    }
-                });
+                const response = await this.requestApi(url, 'DELETE');
+                if (!response.ok) {
+                    throw new Error(`Delete failed with ${response.status}`);
+                }
             } catch (err) {
                 console.error('[Vibe Todo API] Gagal hapus item:', err);
             }
@@ -1606,18 +1605,8 @@ export function vibeTodo(config = {}) {
             const url = this.addUrl || this.endpoint;
             if (!url) return;
 
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-
             try {
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken
-                    },
-                    body: JSON.stringify({ title, group })
-                });
+                const response = await this.requestApi(url, 'POST', { title, group });
 
                 if (response.ok) {
                     const data = await response.json();
@@ -1724,18 +1713,11 @@ export function vibeTodo(config = {}) {
 
             if (!url) return;
 
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-
             try {
-                await fetch(url, {
-                    method: 'PATCH',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken
-                    },
-                    body: JSON.stringify(data)
-                });
+                const response = await this.requestApi(url, 'PATCH', data);
+                if (!response.ok) {
+                    throw new Error(`Update failed with ${response.status}`);
+                }
             } catch (err) {
                 console.error('[Vibe Todo API] Gagal update item:', err);
             }

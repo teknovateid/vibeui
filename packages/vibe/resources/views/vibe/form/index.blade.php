@@ -13,11 +13,17 @@
     'onError' => null,        // JS expression executed on error
     'confirmPassword' => true, // Auto show confirm password modal on HTTP 423
     'confirmPasswordUrl' => null,
+    'headers' => [],          // Custom HTTP headers for AJAX submission (e.g. Authorization Bearer token)
+    'params' => [],           // Extra query parameters appended to AJAX URL
+    'credentials' => null,    // same-origin | include | omit
+    'beforeRequest' => null,  // JS callback hook (ctx) => ...
+    'request' => [],          // Extra Fetch RequestInit options
     'locale' => null,
 ])
 
 @php
     $confirmPasswordPostUrl = $confirmPasswordUrl ?: (Route::has('password.confirm.post') ? route('password.confirm.post') : '/confirm-password');
+    $normalizeMapProp = static fn ($val) => $val instanceof \Illuminate\Contracts\Support\Arrayable ? $val->toArray() : $val;
 
     $resolvedLocale = $locale ?? app()->getLocale();
     $rawTranslations = trans('vibe/form', [], $resolvedLocale);
@@ -54,6 +60,11 @@
         onError: {{ $onError ? "'" . addslashes($onError) . "'" : 'null' }},
         confirmPassword: {{ $confirmPassword ? 'true' : 'false' }},
         confirmPasswordUrl: '{{ $confirmPasswordPostUrl }}',
+        headers: {{ \Illuminate\Support\Js::from($normalizeMapProp($headers)) }},
+        params: {{ \Illuminate\Support\Js::from($normalizeMapProp($params)) }},
+        credentials: {{ \Illuminate\Support\Js::from($credentials) }},
+        beforeRequest: {{ \Illuminate\Support\Js::from($beforeRequest) }},
+        request: {{ \Illuminate\Support\Js::from($normalizeMapProp($request)) }},
         i18n: {{ \Illuminate\Support\Js::from($i18n) }}
     }) : {
         loading: false,

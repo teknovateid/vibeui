@@ -24,9 +24,9 @@ Always write components using `<vibe:name>` (not `<x-vibe::name>`). Compound sub
 | Component | Subcomponents | Key Props |
 | :--- | :--- | :--- |
 | `<vibe:button>` | `.group`, `.edit`, `.delete`, `.show`, `.swipe` | `variant` (`primary`, `secondary`, `outline`, `ghost`, `surface`, `destructive`/`danger`, `success`, `warning`, `info`, `link`, `default`), `size` (`xs`, `sm`, `md`, `lg`, `xl`, `icon-xs`..`icon-2xl`, `icon-10`, `icon-12`, `auto`, `none`), `type`, `href`, `loading`, `disabled`, `pulse`, `animation`, `navigate` (emits `.is-loading` & `vibe:loading`). **Use `class="rounded-full"` instead of `pill`.** |
-| `<vibe:button.delete>` | — | `variant`, `size`, `title`, `message`, `confirmText`, `cancelText`, `action`, `url` (also accepts `wire:click` / `@click`; shows confirmation alert before executing) |
-| `<vibe:button.edit>` | — | `variant`, `size`, `href`, `url`, `target`, `action`, `data`, `onSuccess`, `onError`, `resetErrors`, `title` |
-| `<vibe:button.show>` | — | `variant`, `size`, `url`, `target`, `method`, `title` |
+| `<vibe:button.delete>` | — | `variant`, `size`, `title`, `message`, `confirmText`, `cancelText`, `action`, `url`, `ajax`, `method`, `headers`, `params`, `credentials`, `beforeRequest`, `request`, `onSuccess`, `onError` (also accepts `wire:click` / `@click`; shows confirmation alert before executing) |
+| `<vibe:button.edit>` | — | `variant`, `size`, `href`, `url`, `method`, `headers`, `params`, `credentials`, `beforeRequest`, `request`, `target`, `action`, `data`, `onSuccess`, `onError`, `resetErrors`, `title` |
+| `<vibe:button.show>` | — | `variant`, `size`, `url`, `target`, `method`, `headers`, `params`, `body`, `credentials`, `beforeRequest`, `request`, `title` |
 | `<vibe:swipe>` | — | `name`, `value`, `id`, `type`, `size`, `variant`, `label`, `confirmedLabel`, `loadingLabel`, `threshold`, `autoReset`, `disabled`, `readonly`, `loading`, `haptic` |
 | `<vibe:dropdown>` | `.trigger`, `.content`, `.items`, `.item`, `.label`, `.divider`, `.sub`, `.sub-trigger`, `.sub-items` | `id`, `keyboard`; content: `align`, `width`; item: `href`, `type`, `destructive`, `variant` |
 | `<vibe:context>` | `.menu`, `.label`, `.item`, `.item.delete`, `.divider`, `.sub` | `menu` (matches `<vibe:context.menu id="...">`); menu: `id`, `width`, `closeOnClick` |
@@ -36,17 +36,17 @@ Always write components using `<vibe:name>` (not `<x-vibe::name>`). Compound sub
 
 | Component | Subcomponents | Key Props |
 | :--- | :--- | :--- |
-| `<vibe:form>` | — | `id`, `ajax` (default `true`), `saveToStorage`, `storageType` (`session`, `local`), `expireHours`, `status` (`toast`, `alert`, `true`, `false`), `delay`, `redirectTo`, `onSuccess`, `onError`, `confirmPassword`, `confirmPasswordUrl`, `locale` |
-| `<vibe:input>` | `.currency`, `.number`, `.phone`, `.otp`, `.quantity`, `.generate`, `.multiple`, `.file`, `.tags` | `label`, `id`, `type`, `name`, `description`, `size` (`xs`..`xl`), `variant` (`primary`, `outline`, `filled`, `flush`, `ghost`), `info`, `error`, `errorName`, `wrapperClass`, `icon`, `trailingIcon`, `prefix`, `suffix`, `disabled`, `readonly`, `viewable` (for `type="password"`), `animation`. **Use `class="rounded-full"` instead of `pill`.** |
+| `<vibe:form>` | — | `id`, `ajax` (default `true`), `saveToStorage`, `storageType` (`session`, `local`), `expireHours`, `status` (`toast`, `alert`, `true`, `false`), `delay`, `redirectTo`, `onSuccess`, `onError`, `confirmPassword`, `confirmPasswordUrl`, `headers`, `params`, `credentials`, `beforeRequest`, `request`, `locale` |
+| `<vibe:input>` | `.currency`, `.number`, `.phone`, `.otp`, `.quantity`, `.generate`, `.multiple`, `.file`, `.tags` | `label`, `id`, `type`, `name`, `description`, `size` (`xs`..`xl`), `variant` (`primary`, `outline`, `filled`, `flush`, `ghost`), `info`, `error`, `errorName`, `wrapperClass`, `icon`, `trailingIcon`, `prefix`, `suffix`, `disabled`, `readonly`, `viewable` (for `type="password"`), `animation`; `.generate` also supports `url`, `method`, `checkUrl`, `checkMethod`, `headers`, `checkHeaders`, `params`, `credentials`, `beforeRequest`, `request`. **Use `class="rounded-full"` instead of `pill`.** |
 | `<vibe:textarea>` | `.prompt` | `label`, `id`, `name`, `rows`, `placeholder`, `size`, `variant`, `autoResize`, `showCount`, `maxlength`, `description`, `info`, `error`, `errorName`, `wrapperClass`, `animation`; `.prompt` AI composer adds `filesName`, `filesWireModel`, `accept`, `multiple`, `maxFiles`, `maxSize`, `allowPaste`, `allowDrop`, `preview`, `previewPosition`, `lightbox`, `enterToSubmit`, `showAttachButton`, `showSubmitButton`, `loading`, `clearOnSubmit`, `maxHeight`, plus slots `header`, `toolbarStart`, `toolbarEnd`, `submitButton` |
-| `<vibe:select>` | `.option`, `.group`, `.remote` | `label`, `id`, `name`, `options`, `value`, `placeholder`, `searchable`, `searchPlaceholder`, `multiple`, `clearable`, `min`, `max`, `separator`, `badgeVariant`, `colorCycle`, `placement`, `keyboard`, `size`, `variant`, `error`, `info`; `.remote` adds `api`, `searchParam`, `minChars`, `debounce`, `headers`, `initialLabel`, `initialAvatar`, `initialIcon` |
+| `<vibe:select>` | `.option`, `.group`, `.remote` | `label`, `id`, `name`, `options`, `value`, `placeholder`, `searchable`, `searchPlaceholder`, `multiple`, `clearable`, `min`, `max`, `separator`, `badgeVariant`, `colorCycle`, `placement`, `keyboard`, `size`, `variant`, `error`, `info`; `.remote` adds `api`, `method`, `searchParam`, `minChars`, `debounce`, `headers`, `params`, `credentials`, `beforeRequest`, `request`, `initialLabel`, `initialAvatar`, `initialIcon` |
 | `<vibe:checkbox>` | `.group` | `label`, `id`, `name`, `value`, `checked`, `indeterminate`, `description`, `info`, `error`, `size`, `variant`, `color`, `card`, `indicator`, `hideIndicator`; `.group`: `orientation`, `columns`, `required` |
 | `<vibe:radio>` | `.group` | `label`, `id`, `name`, `value`, `checked`, `description`, `size`, `variant`, `color`, `card`, `error`, `indicator`, `hideIndicator`; `.group`: `orientation`, `columns`, `required` |
 | `<vibe:switch>` | — | `label`, `id`, `name`, `value`, `checked`, `description`, `size`, `variant`, `labelPlacement`, `disabled`, `error` |
 | `<vibe:range>` | — | `label`, `id`, `name`, `min`, `max`, `step`, `value`, `size`, `variant`, `showValue`, `valuePrefix`, `valueSuffix`, `minLabel`, `maxLabel`, `marks`, `checkpoints`, `strict` |
 | `<vibe:date-time>` | `.calendar`, `.header`, `.presets`, `.time` | `id`, `name`, `startName`, `endName`, `label`, `type`, `mode`, `value`, `format`, `displayFormat`, `time24`, `minDate`, `maxDate`, `disabledDates`, `disabledDaysOfWeek`, `inline`, `clearable`, `presets`, `dualMonth`, `size`, `variant`, `error` |
-| `<vibe:editor>` | — | TinyMCE wrapper: `label`, `name`, `value`, `preset`, `height`, `minHeight`, `maxHeight`, `autoresize`, `menubar`, `toolbar`, `plugins`, `variables`, `uploadUrl`, `uploadDisk`, `uploadFolder` |
-| `<vibe:filepond>` | — | `label`, `name`, `multiple`, `maxFiles`, `maxFileSize`, `acceptedFileTypes`, `accept`, `imagePreview`, `imageCrop`, `imageResize`, `avatar`, `server`, `presignUrl`, `chunkUploads`, `files`, `existingFiles`, `instantUpload`, `allowReorder`, `protectUpload` |
+| `<vibe:editor>` | — | TinyMCE wrapper: `label`, `name`, `value`, `preset`, `height`, `minHeight`, `maxHeight`, `autoresize`, `menubar`, `toolbar`, `plugins`, `variables`, `uploadUrl`, `uploadDisk`, `uploadFolder`, `headers`, `uploadHeaders`, `params`, `uploadParams`, `credentials`, `uploadCredentials`, `beforeRequest`, `request` |
+| `<vibe:filepond>` | — | `label`, `name`, `multiple`, `maxFiles`, `maxFileSize`, `acceptedFileTypes`, `accept`, `imagePreview`, `imageCrop`, `imageResize`, `avatar`, `server`, `presignUrl`, `headers`, `params`, `credentials`, `beforeRequest`, `request`, `chunkUploads`, `files`, `existingFiles`, `instantUpload`, `allowReorder`, `protectUpload` |
 | `<vibe:dynamic-form>` | `.item`, `.empty` | Repeater field builder: `id`, `name`, `label`, `min`, `max`, `default`, `value`, `variant`, `allowReorder`, `allowDuplicate`, `collapsible`, `confirmDelete`, `schema`, `addText` |
 
 ## Data Display, Feedback & Utilities
@@ -60,7 +60,7 @@ Always write components using `<vibe:name>` (not `<x-vibe::name>`). Compound sub
 | `<vibe:datatable>` | — | `component` (Livewire DataTable alias/class), `bordered`, `lazy` |
 | `<vibe:grid>` | `.toolbar`, `.item`, `.card` | Resizable/reorderable dashboard grid: `id`, `cols`, `gap`, `responsive`, `persist`, `resizable`, `reorderable`, `storageKey` |
 | `<vibe:grid-list>` | `.item`, `.card`, `.empty` | Switchable grid/list container: `id`, `title`, `description`, `badge`, `defaultLayout`, `gridClasses`, `listClasses`, `showSwitcher` |
-| `<vibe:todo>` | `.header`, `.title`, `.description`, `.input`, `.group`, `.item`, `.content`, `.subitem`, `.subtask`, `.footer`, `.empty` | `id`, `mode`, `name`, `reorderable`, `persist`, `endpoint`, `wireReorder`, `wireToggle`, `wireDelete`, `wireAdd`, `wireUpdate`, `layout`, `editable`, `quickAdd`, `searchable` |
+| `<vibe:todo>` | `.header`, `.title`, `.description`, `.input`, `.group`, `.item`, `.content`, `.subitem`, `.subtask`, `.footer`, `.empty` | `id`, `mode`, `name`, `reorderable`, `persist`, `endpoint`, `reorderUrl`, `toggleUrl`, `deleteUrl`, `addUrl`, `updateUrl`, `headers`, `params`, `credentials`, `beforeRequest`, `request`, `wireReorder`, `wireToggle`, `wireDelete`, `wireAdd`, `wireUpdate`, `layout`, `editable`, `quickAdd`, `searchable` |
 | `<vibe:chart>` | — | Chart.js wrapper: `id`, `config`, `type`, `data`, `options`, `height`, `sparkline`, `zoom` |
 | `<vibe:highlight>` | — | Syntax-highlighted code block: `code`, `language`/`lang`, `title`, `filename`, `theme`, `copyable`, `lineNumbers`, `lines`, `wrap`, `maxHeight` |
 | `<vibe:clipboard>` | — | Accessible copy trigger / read-only field: `value`, `target`, `variant` (`outline`, `ghost`, `primary`, `secondary`, `surface`, `default`, `field`, `code`), `size` (`xs`..`xl`), `label`, `description`, `copyLabel`, `copiedLabel`, `failedLabel`, `bubble` (`top`, `bottom`, `left`, `right`, `false`), `duration`, `toast`, `masked`, `prefix`, `ariaLabel`, `disabled` (powered by `VibeClipboard` / `$vibe.copy`) |
@@ -107,4 +107,10 @@ Always write components using `<vibe:name>` (not `<x-vibe::name>`). Compound sub
 Extend `Teknovate\VibeUi\DataTable\VibeDataTableComponent` (generated by `php artisan vibe:table UsersTable --model=User`) and render in Blade with:
 ```blade
 <vibe:datatable component="users-table" />
+```
+
+### Custom API Requests & Auth Tokens
+API-enabled components (`<vibe:select.remote>`, `<vibe:form>`, `<vibe:input.generate>`, `<vibe:todo mode="api">`, `<vibe:button.show>`, `<vibe:button.edit>`, `<vibe:button.delete ajax>`, `<vibe:context.item.delete ajax>`, `<vibe:editor>`, `<vibe:filepond>`) accept `headers`, `params`, `credentials`, `beforeRequest`, and `request` (pass `null` header values such as `['X-Requested-With' => null]` to omit default headers on strict CORS APIs), and share global config via:
+```js
+window.$vibe?.configureApi({ headers: () => ({ Authorization: `Bearer ${localStorage.getItem('token')}` }) });
 ```

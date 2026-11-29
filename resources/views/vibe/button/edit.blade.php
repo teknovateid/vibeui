@@ -5,6 +5,12 @@
     'size' => 'md',
     'href' => null,
     'url' => null,
+    'method' => 'GET',
+    'headers' => [],
+    'params' => [],
+    'credentials' => null,
+    'beforeRequest' => null,
+    'request' => [],
     'target' => null,
     'action' => null,
     'data' => null,
@@ -48,7 +54,17 @@
         $clickJs = '';
     }
 
-    $mergedAttributes = $buttonAttributes->merge([
+    $encodeAttr = static function ($val): ?string {
+        if ($val instanceof \Illuminate\Contracts\Support\Arrayable) {
+            $val = $val->toArray();
+        }
+        if (empty($val)) {
+            return null;
+        }
+        return is_string($val) ? $val : json_encode($val);
+    };
+
+    $mergedData = [
         'title' => $title,
         'vibe:url' => $url,
         'vibe:target' => $target,
@@ -57,7 +73,24 @@
         'vibe:reset-errors' => $resetErrors ? 'true' : 'false',
         'vibe:on-success' => $onSuccess,
         'vibe:on-error' => $onError,
-    ]);
+    ];
+
+    if (!empty($method) && strtoupper((string) $method) !== 'GET') {
+        $mergedData['vibe:method'] = strtoupper((string) $method);
+    }
+    foreach ([
+        'vibe:headers' => $encodeAttr($headers),
+        'vibe:params' => $encodeAttr($params),
+        'vibe:credentials' => $credentials ? (string) $credentials : null,
+        'vibe:before-request' => $beforeRequest ? (string) $beforeRequest : null,
+        'vibe:request' => $encodeAttr($request),
+    ] as $attrKey => $attrVal) {
+        if ($attrVal !== null) {
+            $mergedData[$attrKey] = $attrVal;
+        }
+    }
+
+    $mergedAttributes = $buttonAttributes->merge($mergedData);
 
     if ($hasData) {
         $mergedAttributes = $mergedAttributes->merge([
@@ -242,11 +275,47 @@
                         triggerEl.classList.add('is-loading');
                     }
 
-                    fetch(url, {
-                        headers: {
-                            'Accept': 'application/json',
-                            'X-Requested-With': 'XMLHttpRequest'
-                        }
+                    var attrHeaders = triggerEl instanceof Element ? triggerEl.getAttribute('vibe:headers') : null;
+                    var attrParams = triggerEl instanceof Element ? triggerEl.getAttribute('vibe:params') : null;
+                    var attrCredentials = triggerEl instanceof Element ? triggerEl.getAttribute('vibe:credentials') : null;
+                    var attrBeforeRequest = triggerEl instanceof Element ? triggerEl.getAttribute('vibe:before-request') : null;
+                    var attrMethod = triggerEl instanceof Element ? triggerEl.getAttribute('vibe:method') : null;
+                    var attrRequest = triggerEl instanceof Element ? triggerEl.getAttribute('vibe:request') : null;
+
+                    var buildRequestPromise = (window.VibeCore && typeof window.VibeCore.buildApiRequest === 'function')
+                        ? window.VibeCore.buildApiRequest({
+                            component: 'button.edit',
+                            el: triggerEl instanceof Element ? triggerEl : null,
+                            url: url,
+                            method: options.method || attrMethod || 'GET',
+                            headers: attrHeaders,
+                            extraHeaders: options.headers,
+                            params: Object.assign(
+                                {},
+                                window.VibeCore.normalizeRequestMap(attrParams),
+                                window.VibeCore.normalizeRequestMap(options.params)
+                            ),
+                            credentials: options.credentials !== undefined ? options.credentials : (attrCredentials || undefined),
+                            beforeRequest: options.beforeRequest || attrBeforeRequest || undefined,
+                            fetchOptions: Object.assign(
+                                {},
+                                window.VibeCore.normalizeRequestMap(attrRequest),
+                                window.VibeCore.normalizeRequestMap(options.request)
+                            )
+                        })
+                        : Promise.resolve({
+                            url: url,
+                            fetchOptions: {
+                                method: options.method || attrMethod || 'GET',
+                                headers: Object.assign({
+                                    'Accept': 'application/json',
+                                    'X-Requested-With': 'XMLHttpRequest'
+                                }, options.headers || {})
+                            }
+                        });
+
+                    buildRequestPromise.then(function(req) {
+                        return fetch(req.url, req.fetchOptions);
                     })
                     .then(function(res) {
                         if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + res.statusText);
