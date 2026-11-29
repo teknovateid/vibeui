@@ -74,7 +74,7 @@
             :mobileSize="$mobileSize"
             :persist="$sidebarPersist"
         >
-            <vibe:sheet.header data-vibe-sidebar-header class="flex items-center justify-between minified:justify-center minified:px-0">
+            <vibe:sheet.header data-vibe-sidebar-header class="flex items-center justify-between minified:justify-center minified:px-0 border-none">
                 @isset($sidebarHeader)
                     {{ $sidebarHeader }}
                 @else
@@ -240,9 +240,9 @@
             ></div>
         @endisset
 
-        <div data-vibe-main-shell class="flex flex-col flex-1 min-w-0 h-full min-h-0 overflow-hidden">
-            <div id="{{ $mainScrollId }}" data-vibe-scroll="main" class="flex flex-col flex-1 min-w-0 h-full min-h-0 overflow-y-auto overscroll-y-contain vibe-scrollbar group/docs {{ $isHeaderSticky ? 'has-sticky-header' : '' }}" style="--docs-toc-top: {{ $isHeaderSticky ? '5rem' : '1.5rem' }};">
-                <div @if($isHeaderSticky) data-vibe-sticky-header-container @endif>
+        <div id="{{ $mainScrollId }}" data-vibe-scroll="main" class="flex flex-col flex-1 min-w-0 h-full min-h-0 overflow-y-auto overscroll-y-contain overflow-x-hidden vibe-scrollbar group/docs {{ $isHeaderSticky ? 'has-sticky-header' : '' }}" style="--docs-toc-top: {{ $isHeaderSticky ? '5rem' : '1.5rem' }};">
+            <div data-vibe-main-shell class="flex flex-col grow shrink-0 min-w-0 w-full">
+                <div @if($isHeaderSticky) data-vibe-sticky-header-container @endif data-vibe-shell-top-cap>
                     <vibe:header variant="header" :sticky="$isHeaderSticky" data-vibe-layout-header :data-vibe-sticky-header="$isHeaderSticky ? 'true' : null" class="shadow-none border-b-0 data-[scrolled=true]:border-transparent" :size="$headerSize">
                     <vibe:header.heading class="gap-2 flex items-center min-w-0">
                         <vibe:button variant="ghost" size="icon-md" class="text-muted-foreground hover:text-foreground transition-colors shrink-0" @click.stop="$dispatch('toggle-sheet', '{{ $sidebarId }}')" aria-label="Toggle sidebar menu">
@@ -294,6 +294,9 @@
                         {{ $slot }}
                     </div>
                 </main>
+                <div data-vibe-shell-bottom-cap class="hidden md:block" aria-hidden="true">
+                    <div data-vibe-shell-bottom-ring></div>
+                </div>
             </div>
         </div>
 

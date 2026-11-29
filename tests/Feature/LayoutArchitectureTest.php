@@ -229,14 +229,16 @@ test('sidebar and sidebar-classic keep rightmost viewport scroller and aligned h
         ->toContain('data-vibe-panel-sheet')
         ->toContain('data-vibe-layout-header')
         ->toContain('data-vibe-scroll="main"')
-        ->toContain('data-vibe-main-shell');
+        ->toContain('data-vibe-main-shell')
+        ->toContain('data-vibe-shell-top-cap')
+        ->toContain('data-vibe-shell-bottom-cap');
 
-    // In sidebar layout, fixed-height rounded data-vibe-main-shell wraps data-vibe-scroll="main" so all 4 corners stay rounded while scrolling
-    $shellPos = strpos($sidebarHtml, '<div data-vibe-main-shell');
+    // In sidebar layout, data-vibe-scroll="main" owns the rightmost viewport scrollbar and wraps inset data-vibe-main-shell with persistent sticky top/bottom rounded caps
     $scrollPos = strpos($sidebarHtml, 'id="docs-main-scroll" data-vibe-scroll="main"');
-    expect($shellPos)->not->toBeFalse()
-        ->and($scrollPos)->not->toBeFalse()
-        ->and($shellPos)->toBeLessThan($scrollPos);
+    $shellPos = strpos($sidebarHtml, '<div data-vibe-main-shell');
+    expect($scrollPos)->not->toBeFalse()
+        ->and($shellPos)->not->toBeFalse()
+        ->and($scrollPos)->toBeLessThan($shellPos);
 
     $sidebarCss = File::get(resource_path('css/vibe/layouts/sidebar.css'));
     expect($sidebarCss)
@@ -245,13 +247,18 @@ test('sidebar and sidebar-classic keep rightmost viewport scroller and aligned h
         ->toContain('[data-vibe-panel-sheet]')
         ->toContain('[data-layout="fixed"][data-vibe-panel-sheet]')
         ->toContain('[data-vibe-layout-header]')
-        ->toContain('block-size: var(--vibe-header-height)')
+        ->toContain('[data-vibe-shell-bottom-cap]')
+        ->toContain('block-size: calc(var(--vibe-header-height, 3.5rem) + 1px)')
         ->toContain('padding-inline-end: var(--vibe-layout-gap);')
         ->toContain('background-color: var(--header) !important;')
         ->toContain('border-bottom: 1px solid var(--sidebar-border)')
         ->toContain('border-bottom: 0 !important;')
+        ->toContain('overflow-x: clip;')
         ->not->toContain('1px dashed')
         ->not->toContain('scrollbar-gutter: stable');
+
+    expect(File::get(resource_path('css/vibe/vibe.css')))
+        ->toContain('dialog[data-vibe-dialog]:not([open])');
 
     $panelNotifStub = File::get(base_path('packages/vibe/stubs/resources/views/components/panel/partials/optional/notification-sheet.blade.php'));
     $docsNotif = File::get(resource_path('views/components/docs/partials/optional/notification-sheet.blade.php'));

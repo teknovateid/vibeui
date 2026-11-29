@@ -5,9 +5,15 @@
     'compactSearch' => false,
 ])
 
+@php
+    $searchLabel = \Illuminate\Support\Facades\Lang::has('docs/sidebar.search')
+        ? __('docs/sidebar.search')
+        : (\Illuminate\Support\Facades\Lang::has('vibe/common.search') ? __('vibe/common.search') : 'Search...');
+@endphp
+
 <div {{ $attributes->twMerge(['class' => 'flex items-center gap-1.5 shrink-0']) }}>
     @if ($showSearch)
-        <vibe:button variant="ghost" size="icon-md" class="{{ $compactSearch ? '' : 'md:hidden' }} text-muted-foreground hover:text-foreground transition-colors" @click="$dispatch('open-modal', 'global-search-modal')" aria-label="{{ __('docs/sidebar.search') }}">
+        <vibe:button variant="ghost" size="icon-md" class="{{ $compactSearch ? '' : 'md:hidden' }} text-muted-foreground hover:text-foreground transition-colors" @click="$dispatch('open-modal', 'global-search-modal')" aria-label="{{ $searchLabel }}">
             <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11.5" cy="11.5" r="9.5" />
                 <path d="M18.5 18.5L22 22" />
@@ -19,7 +25,7 @@
                     <circle cx="11.5" cy="11.5" r="9.5" />
                     <path d="M18.5 18.5L22 22" />
                 </svg>
-                <span class="inline-block font-normal">{{ __('docs/sidebar.search') }}</span>
+                <span class="inline-block font-normal">{{ $searchLabel }}</span>
                 <kbd class="hidden md:inline-flex items-center gap-0.5 text-[10px] font-mono font-medium text-muted-foreground bg-background/80 px-1.5 py-0.5 rounded-full border border-border/80 shadow-2xs">
                     <span class="text-xs">⌘</span>K
                 </kbd>

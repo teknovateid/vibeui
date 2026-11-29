@@ -514,6 +514,10 @@ dialog::backdrop {
     overscroll-behavior: contain;
 }
 
+dialog[data-vibe-dialog]:not([open]) {
+    display: none;
+}
+
 dialog[data-vibe-dialog],
 [popover][data-vibe-popover] {
     opacity: 0;
