@@ -289,7 +289,7 @@
                 </vibe:header>
             </div>
 
-                <main id="vibe-main-content" tabindex="-1" class="main-content-wrap flex-1 min-w-0 w-full outline-none page-enter">
+                <main id="vibe-main-content" tabindex="-1" class="main-content-wrap bg-background flex-1 min-w-0 w-full outline-none page-enter">
                     <div class="main-container mx-auto w-full max-w-[1600px] 2xl:max-w-[1800px]">
                         {{ $slot }}
                     </div>
