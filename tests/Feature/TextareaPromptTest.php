@@ -32,6 +32,8 @@ BLADE);
         ->toContain('textarea-prompt')
         ->toContain('vibe:textarea:prompt="prompt"')
         ->toContain('prompt-composer')
+        ->toContain('overflow-visible')
+        ->not->toContain('prompt-composer relative w-full transition-colors duration-150 overflow-hidden')
         ->toContain('prompt-toolbar')
         ->toContain('role="toolbar"')
         ->toContain('focusgroup="toolbar wrap"')

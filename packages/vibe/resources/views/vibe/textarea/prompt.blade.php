@@ -265,7 +265,7 @@
         @dragleave.prevent="handleDragLeave()"
         @drop.prevent="handleDrop($event)"
         @class([
-            'prompt-composer relative w-full transition-colors duration-150 overflow-hidden',
+            'prompt-composer relative w-full transition-colors duration-150 overflow-visible focus-within:z-20',
             $shellRadius,
             $variantClasses,
             $animationClass,
