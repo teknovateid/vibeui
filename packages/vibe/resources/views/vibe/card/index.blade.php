@@ -14,7 +14,7 @@
         default => 'bg-card border border-border shadow-2xs',
     };
 
-    $classes = "text-card-foreground rounded-xl p-4 {$variantClasses}";
+    $classes = "card text-card-foreground rounded-xl p-4 {$variantClasses}";
 @endphp
 
 <div {{ $attributes->twMerge(['class' => $classes]) }}>

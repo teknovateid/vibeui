@@ -4,7 +4,7 @@ return [
     'badge' => 'Arsitektur Layout',
     'subtitle' => 'Asset Per-Layout & Kustomisasi Lengkap',
     'title' => 'Layouts & Asset Terisolasi',
-    'description' => 'Setiap panel maupun auth layout di Vibe UI memiliki file CSS & JS sendiri yang di-scope pada [data-vibe-layout], lengkap dengan Props, Named Slots, dan variabel CSS tanpa konfigurasi terpusat.',
+    'description' => 'Setiap panel maupun auth layout di Vibe UI memiliki file CSS & JS sendiri yang di-scope pada class .layout-*, lengkap dengan Props, Named Slots, dan variabel CSS tanpa konfigurasi terpusat.',
 
     'sections' => [
         'architecture' => [

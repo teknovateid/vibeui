@@ -8,7 +8,7 @@ test('renders swipe component with default attributes', function () {
     $html = Blade::render('<vibe:swipe name="confirm_order" label="Slide to Pay" />');
 
     expect($html)
-        ->toContain('data-vibe-swipe')
+        ->toContain('vibe:swipe')
         ->toContain('name="confirm_order"')
         ->toContain('x-ref="hiddenInput"')
         ->toContain("value: '1'")

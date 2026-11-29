@@ -28,7 +28,7 @@
             <{{ $titleTag ?? 'h2' }} class="{{ $headingClasses }}">
                 {{ $title === true ? config('app.name') : $title }}
             </{{ $titleTag ?? 'h2' }}>
-            <ol class="vibe-breadcrumb flex items-center {{ $wrap ? 'flex-wrap' : 'flex-nowrap overflow-x-auto hide-scroll' }} gap-2 sm:gap-2.5 min-w-0">
+            <ol class="breadcrumb breadcrumb-list flex items-center {{ $wrap ? 'flex-wrap' : 'flex-nowrap overflow-x-auto hide-scroll' }} gap-2 sm:gap-2.5 min-w-0">
                 {{ $slot }}
             </ol>
         </nav>
@@ -65,7 +65,7 @@
     @endif
 @elseif (!$title && $hasItems)
     <nav aria-label="{{ __('vibe/breadcrumb.breadcrumb') }}" {{ $attributes->twMerge(['class' => 'inline-flex items-center text-sm font-medium text-muted-foreground min-w-0']) }}>
-        <ol class="vibe-breadcrumb flex items-center {{ $wrap ? 'flex-wrap' : 'flex-nowrap overflow-x-auto hide-scroll' }} gap-2 sm:gap-2.5 min-w-0">
+        <ol class="breadcrumb breadcrumb-list flex items-center {{ $wrap ? 'flex-wrap' : 'flex-nowrap overflow-x-auto hide-scroll' }} gap-2 sm:gap-2.5 min-w-0">
             {{ $slot }}
         </ol>
     </nav>

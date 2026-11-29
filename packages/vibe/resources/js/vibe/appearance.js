@@ -1921,7 +1921,7 @@ export function appearanceController() {
                         const tbl = this.getResolvedTableColors(surfaceLight, surfaceDark);
 
                         let css = `
-                            :root, html, body, [data-canvas-theme] {
+                            :root, html, body, .canvas-theme {
                                 --font-sans: ${this.selectedFontValue} !important;
                                 font-family: ${this.selectedFontValue} !important;
                                 --radius: ${r} !important;
@@ -1945,7 +1945,7 @@ export function appearanceController() {
                                 --chart-5: ${chart.colors[4]} !important;
                             }
 
-                            :root:root, html:root:root, html:not(.dark), html.light, .light, [data-canvas-theme="light"] {
+                            :root:root, html:root:root, html:not(.dark), html.light, .light, .canvas-theme-light {
                                 --primary: ${lightPrimary} !important;
                                 --primary-foreground: ${lightFg} !important;
                                 --ring: ${lightPrimary} !important;
@@ -2000,7 +2000,7 @@ export function appearanceController() {
                                 --color-table-row-hover: ${tbl.light.hover} !important;
                             }
 
-                            html.dark:root:root, html.dark, .dark, [data-canvas-theme="dark"] {
+                            html.dark:root:root, html.dark, .dark, .canvas-theme-dark {
                                 --primary: ${darkPrimary} !important;
                                 --primary-foreground: ${darkFg} !important;
                                 --ring: ${darkPrimary} !important;
@@ -2063,7 +2063,7 @@ export function appearanceController() {
                         // Sidebar custom rules
                         if (this.transparentSidebarLight) {
                             css += `
-                                html:not(.dark) aside, html:not(.dark) [data-vibe-sidebar], html:not(.dark) .vibe-sidebar, html:not(.dark) .sidebar {
+                                html:not(.dark) aside, html:not(.dark) .sheet-sidebar, html:not(.dark) .sidebar {
                                     background-color: transparent !important;
                                     backdrop-filter: blur(10px) !important;
                                     -webkit-backdrop-filter: blur(10px) !important;
@@ -2072,7 +2072,7 @@ export function appearanceController() {
                         }
                         if (this.transparentSidebarDark) {
                             css += `
-                                html.dark aside, html.dark [data-vibe-sidebar], html.dark .vibe-sidebar, html.dark .sidebar {
+                                html.dark aside, html.dark .sheet-sidebar, html.dark .sidebar {
                                     background-color: transparent !important;
                                     backdrop-filter: blur(10px) !important;
                                     -webkit-backdrop-filter: blur(10px) !important;
@@ -2083,14 +2083,14 @@ export function appearanceController() {
                         // Header glassmorphism rules
                         if (this.headerGlassEffectLight) {
                             css += `
-                                html:not(.dark) header, html:not(.dark) [data-vibe-header], html:not(.dark) .vibe-header {
+                                html:not(.dark) header, html:not(.dark) .layout-header, html:not(.dark) .header {
                                     backdrop-filter: blur(12px) !important;
                                     -webkit-backdrop-filter: blur(12px) !important;
                                 }
                             `;
                         } else {
                             css += `
-                                html:not(.dark) header, html:not(.dark) [data-vibe-header], html:not(.dark) .vibe-header {
+                                html:not(.dark) header, html:not(.dark) .layout-header, html:not(.dark) .header {
                                     backdrop-filter: none !important;
                                     -webkit-backdrop-filter: none !important;
                                 }
@@ -2099,14 +2099,14 @@ export function appearanceController() {
 
                         if (this.headerGlassEffectDark) {
                             css += `
-                                html.dark header, html.dark [data-vibe-header], html.dark .vibe-header {
+                                html.dark header, html.dark .layout-header, html.dark .header {
                                     backdrop-filter: blur(12px) !important;
                                     -webkit-backdrop-filter: blur(12px) !important;
                                 }
                             `;
                         } else {
                             css += `
-                                html.dark header, html.dark [data-vibe-header], html.dark .vibe-header {
+                                html.dark header, html.dark .layout-header, html.dark .header {
                                     backdrop-filter: none !important;
                                     -webkit-backdrop-filter: none !important;
                                 }
@@ -2116,7 +2116,7 @@ export function appearanceController() {
                         // Navigation density rules (mode-aware)
                         if (this.navDensityLight === 'compact') {
                             css += `
-                                html:not(.dark) nav [data-pin-type="item"], html:not(.dark) nav [data-pin-type="group"] [data-nav-group-trigger] {
+                                html:not(.dark) nav .nav-item, html:not(.dark) nav .nav-group .nav-group-trigger {
                                     min-height: 2rem !important;
                                     padding-top: 0.35rem !important;
                                     padding-bottom: 0.35rem !important;
@@ -2125,7 +2125,7 @@ export function appearanceController() {
                             `;
                         } else if (this.navDensityLight === 'relaxed') {
                             css += `
-                                html:not(.dark) nav [data-pin-type="item"], html:not(.dark) nav [data-pin-type="group"] [data-nav-group-trigger] {
+                                html:not(.dark) nav .nav-item, html:not(.dark) nav .nav-group .nav-group-trigger {
                                     min-height: 2.5rem !important;
                                     padding-top: 0.6rem !important;
                                     padding-bottom: 0.6rem !important;
@@ -2136,7 +2136,7 @@ export function appearanceController() {
 
                         if (this.navDensityDark === 'compact') {
                             css += `
-                                html.dark nav [data-pin-type="item"], html.dark nav [data-pin-type="group"] [data-nav-group-trigger] {
+                                html.dark nav .nav-item, html.dark nav .nav-group .nav-group-trigger {
                                     min-height: 2rem !important;
                                     padding-top: 0.35rem !important;
                                     padding-bottom: 0.35rem !important;
@@ -2145,7 +2145,7 @@ export function appearanceController() {
                             `;
                         } else if (this.navDensityDark === 'relaxed') {
                             css += `
-                                html.dark nav [data-pin-type="item"], html.dark nav [data-pin-type="group"] [data-nav-group-trigger] {
+                                html.dark nav .nav-item, html.dark nav .nav-group .nav-group-trigger {
                                     min-height: 2.5rem !important;
                                     padding-top: 0.6rem !important;
                                     padding-bottom: 0.6rem !important;
@@ -2157,14 +2157,14 @@ export function appearanceController() {
                         // Navigation indicator line rule
                         if (this.navIndicatorLight || this.navStyleLight === 'line') {
                             css += `
-                                html:not(.dark) nav [data-pin-type="item"].nav-item-active,
-                                html:not(.dark) nav [data-pin-type="group"] [data-nav-group-trigger].nav-item-active,
-                                html:not(.dark) [data-pin-type="item"].nav-item-active {
+                                html:not(.dark) nav .nav-item.nav-item-active,
+                                html:not(.dark) nav .nav-group .nav-group-trigger.nav-item-active,
+                                html:not(.dark) .nav-item.nav-item-active {
                                     position: relative !important;
                                 }
-                                html:not(.dark) nav [data-pin-type="item"].nav-item-active::before,
-                                html:not(.dark) nav [data-pin-type="group"] [data-nav-group-trigger].nav-item-active::before,
-                                html:not(.dark) [data-pin-type="item"].nav-item-active::before {
+                                html:not(.dark) nav .nav-item.nav-item-active::before,
+                                html:not(.dark) nav .nav-group .nav-group-trigger.nav-item-active::before,
+                                html:not(.dark) .nav-item.nav-item-active::before {
                                     content: "" !important;
                                     position: absolute !important;
                                     left: 0 !important;
@@ -2180,14 +2180,14 @@ export function appearanceController() {
 
                         if (this.navIndicatorDark || this.navStyleDark === 'line') {
                             css += `
-                                html.dark nav [data-pin-type="item"].nav-item-active,
-                                html.dark nav [data-pin-type="group"] [data-nav-group-trigger].nav-item-active,
-                                html.dark [data-pin-type="item"].nav-item-active {
+                                html.dark nav .nav-item.nav-item-active,
+                                html.dark nav .nav-group .nav-group-trigger.nav-item-active,
+                                html.dark .nav-item.nav-item-active {
                                     position: relative !important;
                                 }
-                                html.dark nav [data-pin-type="item"].nav-item-active::before,
-                                html.dark nav [data-pin-type="group"] [data-nav-group-trigger].nav-item-active::before,
-                                html.dark [data-pin-type="item"].nav-item-active::before {
+                                html.dark nav .nav-item.nav-item-active::before,
+                                html.dark nav .nav-group .nav-group-trigger.nav-item-active::before,
+                                html.dark .nav-item.nav-item-active::before {
                                     content: "" !important;
                                     position: absolute !important;
                                     left: 0 !important;
@@ -3063,7 +3063,7 @@ export function appearanceController() {
 :root:root,
 html:root:root,
 html.light:root,
-html[data-canvas-theme="light"]:root,
+html.canvas-theme-light:root,
 html:not(#__vibe_shield__):root {
     --primary: ${colors.light} !important;
     --primary-foreground: ${colors.lightFg} !important;
@@ -3084,7 +3084,7 @@ ${radiusRules}
 }
 
 html.dark:root:root,
-html.dark[data-canvas-theme="dark"]:root,
+html.dark.canvas-theme-dark:root,
 html.dark:not(#__vibe_shield__):root {
     --primary: ${colors.dark} !important;
     --primary-foreground: ${colors.darkFg} !important;

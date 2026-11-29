@@ -13,8 +13,8 @@
 ])
 
 @php
-    $linkClasses = 'inline-flex items-center gap-1.5 transition-colors hover:text-foreground focus:outline-none focus:underline ' . ($active ? 'text-foreground font-semibold' : '');
-    $spanClasses = 'inline-flex items-center gap-1.5 ' . ($active ? 'text-foreground font-semibold' : 'text-muted-foreground');
+    $linkClasses = 'breadcrumb-link inline-flex items-center gap-1.5 transition-colors hover:text-foreground focus:outline-none focus:underline ' . ($active ? 'text-foreground font-semibold is-active' : '');
+    $spanClasses = 'breadcrumb-link inline-flex items-center gap-1.5 ' . ($active ? 'text-foreground font-semibold is-active' : 'text-muted-foreground');
 
     $isSeparatorSlot = isset($separator) && $separator instanceof \Illuminate\View\ComponentSlot && $separator->isNotEmpty();
     $separatorType = is_string($separator) ? trim($separator) : 'chevron';
@@ -47,7 +47,7 @@
         || $attributes->has('wire:navigate.preserve-scroll');
 @endphp
 
-<li @class(['inline-flex items-center gap-2 sm:gap-2.5 group shrink-0 whitespace-nowrap', $wrapperClass])>
+<li @class(['breadcrumb-item inline-flex items-center gap-2 sm:gap-2.5 group shrink-0 whitespace-nowrap', $wrapperClass])>
     <span class="breadcrumb-separator text-muted-foreground/60 shrink-0 group-first:hidden flex items-center justify-center" aria-hidden="true">
         @if ($isSeparatorSlot)
             {{ $separator }}

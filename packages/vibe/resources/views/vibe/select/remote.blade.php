@@ -205,7 +205,7 @@
     ])->toHtml();
 @endphp
 
-<div data-vibe-select="{{ $name }}" data-multiple="{{ $multiple ? 'true' : 'false' }}" {{ $attributes->only('class')->twMerge(['class' => trim("w-full {$wrapperClass}")]) }}
+<div vibe:select="{{ $name }}" vibe:select:multiple="{{ $multiple ? 'true' : 'false' }}" {{ $attributes->only('class')->twMerge(['class' => trim("select-field w-full {$wrapperClass}")]) }}
     x-data="typeof window.vibeRemoteSelect === 'function' ? window.vibeRemoteSelect(Object.assign({!! $remoteSelectConfigJson !!}, {
         value: @if ($wireModelName) $wire.entangle('{{ $wireModelName }}'){{ $isWireLive ? '.live' : '' }} @else @js($remoteSelectInitialVal) @endif
     })) : Object.assign({!! $remoteSelectConfigJson !!}, {
@@ -273,11 +273,11 @@
     @if ($name)
         @if ($multiple)
             <template x-for="val in (Array.isArray(value) ? value : [])" :key="val">
-                <input type="hidden" name="{{ Str::endsWith($name, '[]') ? $name : $name . '[]' }}" data-vibe-select-input="{{ $name }}" :value="val" />
+                <input type="hidden" name="{{ Str::endsWith($name, '[]') ? $name : $name . '[]' }}" vibe:select:input="{{ $name }}" :value="val" />
             </template>
-            <input type="hidden" id="{{ $id }}" data-vibe-select-input="{{ $name }}" x-ref="hiddenInput" :value="JSON.stringify(value)" />
+            <input type="hidden" id="{{ $id }}" vibe:select:input="{{ $name }}" x-ref="hiddenInput" :value="JSON.stringify(value)" />
         @else
-            <input type="hidden" id="{{ $id }}" data-vibe-select-input="{{ $name }}" x-ref="hiddenInput" name="{{ $name }}" :value="value" />
+            <input type="hidden" id="{{ $id }}" vibe:select:input="{{ $name }}" x-ref="hiddenInput" name="{{ $name }}" :value="value" />
         @endif
     @endif
 
@@ -476,7 +476,7 @@
             @endif
 
             {{-- Dynamic Options List --}}
-            <div x-ref="optionsContainer" role="listbox" class="max-h-52 overflow-y-auto p-1 space-y-0.5 vibe-scrollbar focus:outline-none">
+            <div x-ref="optionsContainer" role="listbox" class="max-h-52 overflow-y-auto p-1 space-y-0.5 scrollbar focus:outline-none">
                 {{-- Loading Skeleton State --}}
                 <div x-cloak x-show="loading && items.length === 0" class="py-8 px-4 text-center text-xs text-muted-foreground flex flex-col items-center justify-center gap-2">
                     <svg class="size-5 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -515,8 +515,8 @@
                     <div
                         role="option"
                         tabindex="-1"
-                        :data-value="item.value"
-                        :data-label="item.label"
+                        x-bind:vibe:select:value="item.value"
+                        x-bind:vibe:select:label="item.label"
                         @click="selectItem(item)"
                         @if ($keyboard)
                             @keydown.enter.prevent="selectItem(item)"

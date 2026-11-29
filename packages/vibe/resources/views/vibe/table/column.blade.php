@@ -14,19 +14,20 @@
         default => 'text-left',
     };
 
-    $baseClasses = 'font-semibold text-foreground select-none transition-colors whitespace-nowrap';
-    $sortableClasses = $sortable ? 'group/col hover:text-foreground/90 cursor-pointer' : '';
+    $baseClasses = 'table-col font-semibold text-foreground select-none transition-colors whitespace-nowrap';
+    $sortableClasses = $sortable ? 'table-col-sortable group/col hover:text-foreground/90 cursor-pointer' : '';
+    $sortedClass = ($sorted && $direction === 'asc') ? 'is-sorted-asc' : (($sorted && $direction === 'desc') ? 'is-sorted-desc' : '');
 
-    $compiledClasses = trim("{$baseClasses} {$alignClasses} {$sortableClasses}");
+    $compiledClasses = trim("{$baseClasses} {$alignClasses} {$sortableClasses} {$sortedClass}");
     $initialState = ($sorted && $direction === 'asc') ? 'asc' : (($sorted && $direction === 'desc') ? 'desc' : 'neutral');
 @endphp
 
 <th 
     @if ($sortable)
-        data-sortable="true"
+        vibe:table:sortable="true"
         @if ($sorted && $direction)
             aria-sort="{{ $direction === 'asc' ? 'ascending' : 'descending' }}"
-            data-sort-direction="{{ $direction }}"
+            vibe:table:sort-direction="{{ $direction }}"
         @endif
     @endif
     {{ $attributes->twMerge(['class' => $compiledClasses]) }}
@@ -40,17 +41,17 @@
             <span>{{ $slot }}</span>
             <span class="inline-flex shrink-0">
                 {{-- Ascending Icon --}}
-                <svg data-sort-icon="asc" @if($initialState !== 'asc') style="display: none;" @endif class="size-3.5 text-primary" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg vibe:table:sort-icon="asc" @if($initialState !== 'asc') style="display: none;" @endif class="size-3.5 text-primary" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M19 15l-7-6-7 6"/>
                 </svg>
 
                 {{-- Descending Icon --}}
-                <svg data-sort-icon="desc" @if($initialState !== 'desc') style="display: none;" @endif class="size-3.5 text-primary" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg vibe:table:sort-icon="desc" @if($initialState !== 'desc') style="display: none;" @endif class="size-3.5 text-primary" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M19 9l-7 6-7-6"/>
                 </svg>
 
                 {{-- Neutral Sortable Icon --}}
-                <svg data-sort-icon="neutral" @if($initialState !== 'neutral') style="display: none;" @endif class="size-3.5 text-muted-foreground/40 group-hover/col:text-muted-foreground transition-colors" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg vibe:table:sort-icon="neutral" @if($initialState !== 'neutral') style="display: none;" @endif class="size-3.5 text-muted-foreground/40 group-hover/col:text-muted-foreground transition-colors" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M16 9.5l-4-4-4 4M8 14.5l4 4 4-4"/>
                 </svg>
             </span>

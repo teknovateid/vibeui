@@ -27,7 +27,7 @@ return [
     'parsing' => [
         'title' => 'Parsing & Interpolasi Variabel di Backend (Laravel)',
         'badge' => 'Backend Integration',
-        'desc' => 'Ketika template disimpan ke database, template berisi token variabel dinamis seperti <code class="font-mono text-xs text-foreground">{{ user.name }}</code> atau tag pembungkus badge <code class="font-mono text-xs text-foreground">&lt;span class="vibe-editor-variable"&gt;</code>. Vibe UI menyediakan class <code class="font-mono text-xs text-foreground">Vibe::parseTemplate()</code> dan helper <code class="font-mono text-xs text-foreground">vibe_parse_template()</code> untuk menginterpolasi template tersebut dengan data Model Eloquent atau Array secara instan dan aman.',
+        'desc' => 'Ketika template disimpan ke database, template berisi token variabel dinamis seperti <code class="font-mono text-xs text-foreground">{{ user.name }}</code> atau tag pembungkus badge <code class="font-mono text-xs text-foreground">&lt;span class="editor-variable"&gt;</code>. Vibe UI menyediakan class <code class="font-mono text-xs text-foreground">Vibe::parseTemplate()</code> dan helper <code class="font-mono text-xs text-foreground">vibe_parse_template()</code> untuk menginterpolasi template tersebut dengan data Model Eloquent atau Array secara instan dan aman.',
         'method_title' => 'Menggunakan Helper Bawaan Vibe UI',
         'method_desc' => 'Method ini otomatis mengekstrak kunci variabel, mencari nilainya dari model Eloquent atau array bertingkat (dot-notation), membersihkan tag badge HTML sehingga menjadi teks biasa yang rapi untuk email/PDF, serta melakukan proteksi XSS secara default.',
         'mailable_title' => 'Contoh Integrasi Mailable / Email Blast',

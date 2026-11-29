@@ -46,19 +46,19 @@ $layoutClasses = match(true) {
         mobileOpen: false,
 
         getRootEl() {
-            return this.$el.closest('.vibe-tabs-root') || this.$root || this.$el;
+            return this.$el.closest('.tabs') || this.$root || this.$el;
         },
 
         getEnabledTabs() {
             const root = this.getRootEl();
             return Array.from(root.querySelectorAll('[role=tab]')).filter(
-                el => el.closest('.vibe-tabs-root') === root && !el.hasAttribute('disabled') && el.getAttribute('aria-disabled') !== 'true'
+                el => el.closest('.tabs') === root && !el.hasAttribute('disabled') && el.getAttribute('aria-disabled') !== 'true'
             );
         },
 
         isValidTab(name) {
             if (!name) return false;
-            return this.getEnabledTabs().some(el => el.dataset.tabName === String(name));
+            return this.getEnabledTabs().some(el => el.getAttribute('vibe:tabs:name') === String(name));
         },
 
         init() {
@@ -105,9 +105,9 @@ $layoutClasses = match(true) {
             this.activeTab = name;
             if (label) this.activeLabel = label;
             if (el) {
-                const icon = el.querySelector('.vibe-tab-icon') || el.querySelector('svg');
+                const icon = el.querySelector('.tab-icon') || el.querySelector('svg');
                 if (icon) this.activeIconHtml = icon.outerHTML;
-                const badge = el.querySelector('.vibe-tab-badge');
+                const badge = el.querySelector('.tab-badge');
                 if (badge) this.activeBadgeHtml = badge.innerHTML;
             }
             this.mobileOpen = false;
@@ -123,18 +123,18 @@ $layoutClasses = match(true) {
         updateActiveTabMeta() {
             const root = this.getRootEl();
             const tabs = Array.from(root.querySelectorAll('[role=tab]')).filter(
-                el => el.closest('.vibe-tabs-root') === root
+                el => el.closest('.tabs') === root
             );
-            const currentTabEl = tabs.find(t => t.dataset.tabName === this.activeTab) 
+            const currentTabEl = tabs.find(t => t.getAttribute('vibe:tabs:name') === this.activeTab) 
                               || tabs.find(t => t.getAttribute('aria-selected') === 'true');
             if (currentTabEl) {
-                const label = currentTabEl.dataset.label || currentTabEl.querySelector('.vibe-tab-label')?.textContent?.trim() || currentTabEl.textContent?.trim();
+                const label = currentTabEl.getAttribute('vibe:tabs:label') || currentTabEl.querySelector('.tab-label')?.textContent?.trim() || currentTabEl.textContent?.trim();
                 if (label) this.activeLabel = label;
 
-                const icon = currentTabEl.querySelector('.vibe-tab-icon') || currentTabEl.querySelector('svg');
+                const icon = currentTabEl.querySelector('.tab-icon') || currentTabEl.querySelector('svg');
                 this.activeIconHtml = icon ? icon.outerHTML : '';
 
-                const badge = currentTabEl.querySelector('.vibe-tab-badge');
+                const badge = currentTabEl.querySelector('.tab-badge');
                 this.activeBadgeHtml = badge ? badge.innerHTML : '';
             }
         },
@@ -176,10 +176,7 @@ $layoutClasses = match(true) {
     }"
     @select-tab.stop="selectTab($event.detail)"
     @change-tab.window="if (($event.detail?.id && $event.detail.id === tabId) || (!$event.detail?.id && isValidTab($event.detail?.tab || $event.detail))) selectTab($event.detail?.tab || $event.detail)"
-    data-variant="{{ $variant }}"
-    data-layout="{{ $normalizedLayout }}"
-    data-selected="{{ $initialTab }}"
-    {{ $attributes->twMerge(['class' => 'vibe-tabs-root ' . $layoutClasses]) }}
+    {{ $attributes->twMerge(['class' => "tabs tabs-variant-{$variant} tabs-layout-{$normalizedLayout} {$layoutClasses}"]) }}
 >
     {{ $slot }}
 </div>

@@ -13,8 +13,8 @@
 @endPushOnce
 
 <div
-    {{ $attributes->twMerge(['class' => 'vibe-image-gallery']) }}
-    data-vibe-gallery="{{ $group }}"
+    {{ $attributes->twMerge(['class' => 'image-gallery']) }}
+    vibe:gallery="{{ $group }}"
 >
     {{ $slot }}
 </div>

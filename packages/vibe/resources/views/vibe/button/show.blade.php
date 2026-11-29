@@ -16,9 +16,9 @@
 
     $mergedAttributes = $buttonAttributes->merge([
         'title' => $title,
-        'data-url' => $url,
-        'data-target' => $target,
-        'data-method' => $method,
+        'vibe:url' => $url,
+        'vibe:target' => $target,
+        'vibe:method' => $method,
         'x-on:click.stop' => 'vibeFetchAndShow($el)',
     ]);
 @endphp

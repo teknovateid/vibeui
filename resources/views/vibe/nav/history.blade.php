@@ -13,7 +13,7 @@
     $itemsId = 'nav-history-items-' . Str::random(6);
 @endphp
 
-<div id="{{ $historyId }}" data-history-container style="display: none;" {{ $attributes->twMerge(['class' => 'w-full flex flex-col gap-1 group-data-[state=minified]/sheet:border-none']) }} x-data="(function() {
+<div id="{{ $historyId }}" vibe:nav:history-container style="display: none;" {{ $attributes->twMerge(['class' => 'nav-history-container w-full flex flex-col gap-1 group-[.is-minified]/sheet:border-none']) }} x-data="(function() {
     var defaultOpen = {{ $open ? 'true' : 'false' }};
     @if ($persist) try {
              var key = (window.VIBE_PREFIX || 'vibe') + '-nav';
@@ -22,7 +22,7 @@
                  var data = JSON.parse(stored);
                  if (Array.isArray(data)) {
                      var navEl = document.getElementById('{{ $gridId }}')?.closest('nav');
-                     var navId = navEl ? (navEl.dataset.navId || navEl.id) : 'sidebar-menu';
+                     var navId = navEl ? (navEl.getAttribute('vibe:nav:id') || navEl.id) : 'sidebar-menu';
                      var navItem = data.find(i => i.id === navId);
                      if (navItem && navItem.labels && navItem.labels['_history'] !== undefined) {
                          defaultOpen = navItem.labels['_history'];
@@ -41,7 +41,7 @@
             } catch(e) {}
 
             var container = document.getElementById('{{ $historyId }}');
-            var foucPopulated = container ? parseInt(container.dataset.foucPopulated ?? '-1') : -1;
+            var foucPopulated = container && typeof container._vibeFoucPopulated === 'number' ? container._vibeFoucPopulated : -1;
 
             if (foucPopulated >= 0) {
                 this.itemCount = foucPopulated;
@@ -58,7 +58,7 @@
                 let data = [];
                 if (stored) { try { let p = JSON.parse(stored); if (Array.isArray(p)) data = p; } catch(e) {} }
                 let navEl = this.$el.closest('nav');
-                let navId = navEl ? (navEl.dataset.navId || navEl.id) : 'sidebar-menu';
+                let navId = navEl ? (navEl.getAttribute('vibe:nav:id') || navEl.id) : 'sidebar-menu';
                 let index = data.findIndex(i => i.id === navId);
                 let existing = index !== -1 ? data[index] : { id: navId, pinned: [], groups: {}, labels: {} };
                 if (!existing.labels) existing.labels = {};
@@ -112,7 +112,7 @@
                 this.itemCount = items.length;
                 if (container) {
                     container.style.display = items.length > 0 ? '' : 'none';
-                    container.dataset.foucPopulated = String(items.length);
+                    container._vibeFoucPopulated = items.length;
                 }
             } catch(e) {
                 this.itemCount = 0;
@@ -137,13 +137,13 @@
                 </svg>
             </button>
             <!-- Counter (hidden on hover) -->
-            <span data-history-counter x-show="maxHistory > 0" x-text="itemCount + ' / ' + maxHistory" class="group-hover/nav-label:hidden font-normal normal-case tracking-normal text-muted-foreground text-[10px]"></span>
+            <span vibe:nav:history-counter x-show="maxHistory > 0" x-text="itemCount + ' / ' + maxHistory" class="nav-history-counter group-hover/nav-label:hidden font-normal normal-case tracking-normal text-muted-foreground text-[10px]"></span>
         </div>
     </div>
 
     {{-- Animated Grid Container --}}
-    <div id="{{ $gridId }}" class="grid group-data-[state=minified]/sheet:grid-rows-[1fr]!" :class="ready ? 'transition-[grid-template-rows] duration-300 ease-in-out' : ''" style="grid-template-rows: {{ $open ? '1fr' : '0fr' }};" x-bind:style="`grid-template-rows: ${open ? '1fr' : '0fr'}`">
-        <div class="overflow-hidden group-data-[state=minified]/sheet:overflow-visible min-h-0">
+    <div id="{{ $gridId }}" class="grid group-[.is-minified]/sheet:grid-rows-[1fr]!" :class="ready ? 'transition-[grid-template-rows] duration-300 ease-in-out' : ''" style="grid-template-rows: {{ $open ? '1fr' : '0fr' }};" x-bind:style="`grid-template-rows: ${open ? '1fr' : '0fr'}`">
+        <div class="overflow-hidden group-[.is-minified]/sheet:overflow-visible min-h-0">
             <div id="{{ $itemsId }}" class="flex flex-col gap-0.5 pb-1"></div>
         </div>
     </div>
@@ -173,20 +173,20 @@
             render: function(wrapper, items, currentUrl, onDeleted) {
                 if (!wrapper) return;
                 wrapper.replaceChildren();
-                var minCls = 'group-data-[state=minified]/sheet:w-11 group-data-[state=minified]/sheet:h-11 group-data-[state=minified]/sheet:rounded-lg group-data-[state=minified]/sheet:px-0 group-data-[state=minified]/sheet:justify-center group-data-[state=minified]/sheet:mx-auto';
+                var minCls = 'group-[.is-minified]/sheet:w-11 group-[.is-minified]/sheet:h-11 group-[.is-minified]/sheet:rounded-lg group-[.is-minified]/sheet:px-0 group-[.is-minified]/sheet:justify-center group-[.is-minified]/sheet:mx-auto';
                 items.forEach(function(item) {
                     var safeHref = (!window.VibeCore || window.VibeCore.isSafeUrl(item.url)) ? item.url : '#';
                     var isActive = currentUrl === item.url;
                     var a = document.createElement('a');
                     a.href = safeHref;
-                    a.dataset.pinTitle = item.title || item.url;
-                    a.dataset.navTooltip = item.title || item.url;
+                    a.setAttribute('vibe:nav:pin-title', item.title || item.url);
+                    a.setAttribute('vibe:nav:tooltip', item.title || item.url);
                     a.className = 'flex items-center px-2.5 py-1.5 rounded-md text-xs font-medium w-full relative group/nav-item cursor-pointer ' + minCls + ' ' +
                         (isActive ? 'bg-muted text-foreground font-semibold'
                                   : 'text-muted-foreground hover:bg-muted hover:text-foreground');
 
                     a.addEventListener('click', function(e) {
-                        if (e.target.closest('[data-history-delete]')) {
+                        if (e.target.closest('.nav-history-delete, [vibe\\:nav\\:history-delete]')) {
                             return;
                         }
                         e.preventDefault();
@@ -212,7 +212,7 @@
                     a.appendChild(iconSpan);
 
                     var labelDiv = document.createElement('div');
-                    labelDiv.className = 'flex flex-1 min-w-0 w-full items-center overflow-hidden max-w-[100vw] opacity-100 ml-2.5 group-data-[state=minified]/sheet:hidden';
+                    labelDiv.className = 'flex flex-1 min-w-0 w-full items-center overflow-hidden max-w-[100vw] opacity-100 ml-2.5 group-[.is-minified]/sheet:hidden';
                     var labelSpan = document.createElement('span');
                     labelSpan.className = 'whitespace-nowrap truncate text-xs';
                     labelSpan.textContent = item.title || item.url;
@@ -222,9 +222,9 @@
                     // Delete single item button (visible on hover)
                     var delBtn = document.createElement('button');
                     delBtn.type = 'button';
-                    delBtn.setAttribute('data-history-delete', 'true');
+                    delBtn.setAttribute('vibe:nav:history-delete', 'true');
                     delBtn.title = '{{ __('vibe/nav.remove_from_history') }}';
-                    delBtn.className = 'opacity-0 group-hover/nav-item:inline-flex items-center justify-center size-6 rounded hover:bg-muted text-muted-foreground hover:text-foreground shrink-0 ml-1 group-data-[state=minified]/sheet:hidden cursor-pointer';
+                    delBtn.className = 'nav-history-delete opacity-0 group-hover/nav-item:inline-flex items-center justify-center size-6 rounded hover:bg-muted text-muted-foreground hover:text-foreground shrink-0 ml-1 group-[.is-minified]/sheet:hidden cursor-pointer';
                     delBtn.replaceChildren(window.VibeHistoryBuilder.createSvgIcon('size-3 pointer-events-none', [
                         ['path', { d: 'M19 5L5 19M19 19L5 5' }],
                     ]));
@@ -292,11 +292,11 @@
             }
 
             // Counter (anti-FOUC untuk teks "X / max")
-            var counter = container.querySelector('[data-history-counter]');
+            var counter = container.querySelector('.nav-history-counter, [vibe\\:nav\\:history-counter]');
             if (counter) counter.textContent = items.length + ' / ' + maxHistory;
 
             // Tampilkan container — items sudah ada, zero flash
-            container.dataset.foucPopulated = String(items.length);
+            container._vibeFoucPopulated = items.length;
             container.style.display = '';
 
             // Restore open/closed state
@@ -308,7 +308,7 @@
                     var navData = JSON.parse(navStored);
                     if (Array.isArray(navData)) {
                         var navEl = document.getElementById('{{ $gridId }}')?.closest('nav');
-                        var navId = navEl ? (navEl.dataset.navId || navEl.id) : 'sidebar-menu';
+                        var navId = navEl ? (navEl.getAttribute('vibe:nav:id') || navEl.id) : 'sidebar-menu';
                         var navItem = navData.find(function(i) { return i.id === navId; });
                         if (navItem && navItem.labels && navItem.labels['_history'] !== undefined) {
                             var saved = navItem.labels['_history'];

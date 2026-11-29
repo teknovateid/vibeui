@@ -41,7 +41,7 @@
                     <p class="text-sm text-muted-foreground">{!! __('docs/context.basic_usage.desc') !!}</p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/context.basic_usage.preview_title')" minHeight="220px">
+                <vibe:preview vibe:toc:ignore :title="__('docs/context.basic_usage.preview_title')" minHeight="220px">
                     <vibe:preview.code>
 <vibe:context menu="basic-card-menu">
     <vibe:card class="cursor-context-menu select-none">
@@ -113,7 +113,7 @@
                     ];
                 @endphp
 
-                <vibe:preview data-toc-ignore :title="__('docs/context.blade_table.preview_title')" minHeight="240px">
+                <vibe:preview vibe:toc:ignore :title="__('docs/context.blade_table.preview_title')" minHeight="240px">
                     <vibe:preview.code>
 {{-- {{ __('docs/context.blade_table.title') }} --}}
 <vibe:context.menu id="table-row-menu" width="52">
@@ -219,7 +219,7 @@
                     <p class="text-sm text-muted-foreground">{!! __('docs/context.datatable.desc') !!}</p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/context.datatable.preview_title')" minHeight="280px">
+                <vibe:preview vibe:toc:ignore :title="__('docs/context.datatable.preview_title')" minHeight="280px">
                     <vibe:preview.code language="php">
 use Rappasoft\LaravelLivewireTables\Views\Column;
 use Teknovate\VibeUi\DataTable\VibeDataTableComponent;
@@ -286,7 +286,7 @@ class UserTable extends VibeDataTableComponent
                     <p class="text-sm text-muted-foreground">{!! __('docs/context.with_submenu.desc') !!}</p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/context.with_submenu.preview_title')" minHeight="240px">
+                <vibe:preview vibe:toc:ignore :title="__('docs/context.with_submenu.preview_title')" minHeight="240px">
                     <vibe:preview.code>
 <vibe:context menu="submenu-demo-menu">
     <div class="p-10 border border-dashed border-border rounded-xl text-center cursor-context-menu select-none">
@@ -359,7 +359,7 @@ class UserTable extends VibeDataTableComponent
                     <p class="text-sm text-muted-foreground">{!! __('docs/context.destructive.desc') !!}</p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/context.destructive.preview_title')" minHeight="200px">
+                <vibe:preview vibe:toc:ignore :title="__('docs/context.destructive.preview_title')" minHeight="200px">
                     <vibe:preview.code>
 <vibe:context menu="destructive-demo-menu">
     <div class="p-8 border border-destructive/30 bg-destructive/5 rounded-xl text-center cursor-context-menu select-none">
@@ -406,7 +406,7 @@ class UserTable extends VibeDataTableComponent
                     <p class="text-sm text-muted-foreground">{!! __('docs/context.programmatic.desc') !!}</p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/context.programmatic.preview_title')" minHeight="200px">
+                <vibe:preview vibe:toc:ignore :title="__('docs/context.programmatic.preview_title')" minHeight="200px">
                     <vibe:preview.code>
 <div class="flex gap-3">
     <vibe:button variant="outline" @click="$vibe.context('prog-menu').show($event.clientX, $event.clientY, { id: 99, name: '{{ __('docs/context.programmatic.sample_item_name') }}' })">

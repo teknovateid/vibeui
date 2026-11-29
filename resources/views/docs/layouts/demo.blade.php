@@ -41,7 +41,7 @@
                 {{ __('docs/layouts.demo.sample_card_desc') }}
             </p>
             <div class="pt-2 flex flex-wrap gap-2 text-xs font-mono">
-                <vibe:badge variant="secondary">data-vibe-layout="{{ $style }}"</vibe:badge>
+                <vibe:badge variant="secondary">.layout-{{ $style }}</vibe:badge>
                 <vibe:badge variant="outline">resources/css/vibe/layouts/{{ $style }}.css</vibe:badge>
                 <vibe:badge variant="outline">resources/js/vibe/layouts/{{ $style }}.js</vibe:badge>
             </div>

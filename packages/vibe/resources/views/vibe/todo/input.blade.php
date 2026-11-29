@@ -20,7 +20,7 @@
             if (typeof add === 'function') {
                 add(val, '{{ $group }}');
             } else {
-                const todoEl = this.$el.closest('[data-vibe-todo]') || document.querySelector('[data-vibe-todo]');
+                const todoEl = this.$el.closest('.todo, [vibe\\:todo]') || document.querySelector('.todo, [vibe\\:todo]');
                 if (todoEl && todoEl._x_dataStack && todoEl._x_dataStack[0] && typeof todoEl._x_dataStack[0].add === 'function') {
                     todoEl._x_dataStack[0].add(val, '{{ $group }}');
                 } else if (todoEl) {

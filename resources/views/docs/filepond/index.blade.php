@@ -283,7 +283,7 @@
                 $demoProgrammaticCode = <<<'BLADE'
                 <div x-data="{
                     pondRef() {
-                        var el = document.getElementById('api-pond-container') || document.getElementById('api-pond')?.closest('[data-vibe-filepond]');
+                        var el = document.getElementById('api-pond-container') || document.getElementById('api-pond')?.closest('.filepond-field, [vibe\\:filepond]');
                         return el?._x_dataStack?.find(s => s && (s.pond || s.browse));
                     }
                 }" class="space-y-3">
@@ -310,7 +310,7 @@
                 <vibe:preview :title="__('docs/filepond.programmatic.preview_title')" :code="$demoProgrammaticCode">
                     <div class="w-full max-w-lg" x-data="{
                         pondRef() {
-                            var el = document.getElementById('api-pond-container') || document.getElementById('api-pond')?.closest('[data-vibe-filepond]');
+                            var el = document.getElementById('api-pond-container') || document.getElementById('api-pond')?.closest('.filepond-field, [vibe\\:filepond]');
                             return el?._x_dataStack?.find(s => s && (s.pond || s.browse));
                         }
                     }">

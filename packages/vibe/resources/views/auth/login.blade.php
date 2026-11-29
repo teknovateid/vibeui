@@ -31,18 +31,20 @@
             },
             statusMessage() {
                 let s = this.status;
-                const el = this.$el?.querySelector('[data-qr-challenge]');
-                if (el && el.dataset.qrChallenge) {
-                    try { s = JSON.parse(el.dataset.qrChallenge).status || s; } catch (e) {}
+                const el = this.$el?.querySelector('.qr-challenge, [vibe\\:qr\\:challenge]');
+                const rawChallenge = el?.getAttribute('vibe:qr:challenge');
+                if (rawChallenge) {
+                    try { s = JSON.parse(rawChallenge).status || s; } catch (e) {}
                 }
                 return s === 'scanned' ? @js(__('auth/qr_login.status_scanned')) : @js(__('auth/qr_login.status_pending'));
             },
             init() {
                 var self = this;
-                const el = this.$el?.querySelector('[data-qr-challenge]');
-                if (el && el.dataset.qrChallenge) {
+                const el = this.$el?.querySelector('.qr-challenge, [vibe\\:qr\\:challenge]');
+                const rawChallenge = el?.getAttribute('vibe:qr:challenge');
+                if (rawChallenge) {
                     try {
-                        const parsed = JSON.parse(el.dataset.qrChallenge);
+                        const parsed = JSON.parse(rawChallenge);
                         if (parsed && parsed.ttl !== undefined) {
                             this.remainingSeconds = Number(parsed.ttl) || 0;
                         }
@@ -111,8 +113,8 @@
             {{-- Passwordless Login Options (Passkey & QR Code) --}}
             <div class="space-y-2.5">
                 @if (config('passkeys.enabled', true))
-                    <vibe:button type="button" variant="outline" class="w-full justify-center shadow-2xs font-medium cursor-pointer" data-vibe-passkey="{{ $this->redirectAfterLoginUrl() }}" onclick="window.vibeLoginWithPasskey(this, '{{ $this->redirectAfterLoginUrl() }}')">
-                        <span class="vibe-passkey-text inline-flex items-center gap-2">
+                    <vibe:button type="button" variant="outline" class="passkey-trigger w-full justify-center shadow-2xs font-medium cursor-pointer" vibe:passkey="{{ $this->redirectAfterLoginUrl() }}" onclick="window.vibeLoginWithPasskey(this, '{{ $this->redirectAfterLoginUrl() }}')">
+                        <span class="passkey-text inline-flex items-center gap-2">
                             <svg class="size-4 text-primary shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
                                 <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
@@ -126,7 +128,7 @@
                             </svg>
                             <span>{{ __('auth/passkey.login_button') }}</span>
                         </span>
-                        <span class="vibe-passkey-loading inline-flex items-center justify-center gap-2" style="display: none;">
+                        <span class="passkey-loading inline-flex items-center justify-center gap-2" style="display: none;">
                             <svg class="animate-spin size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -227,8 +229,8 @@
 
             @if ($qrApproveUrl && $qrStatus !== 'unconfigured')
                 <div
-                    class="flex flex-col items-center gap-3.5"
-                    data-qr-challenge="{{ $initialQrPayload ? json_encode($initialQrPayload) : '' }}"
+                    class="qr-challenge flex flex-col items-center gap-3.5"
+                    vibe:qr:challenge="{{ $initialQrPayload ? json_encode($initialQrPayload) : '' }}"
                 >
                     <div class="relative inline-flex items-center justify-center" wire:key="qr-challenge-{{ $qrToken }}">
                         <div class="transition-all duration-200" :class="{ 'opacity-20 blur-[2px] pointer-events-none scale-[0.98]': ['expired', 'rejected', 'error'].includes(status) }">
@@ -301,12 +303,12 @@
 
                         <div
                             wire:key="qr-code-{{ $qrToken }}"
-                            data-qr-code="{{ $qrCode }}"
+                            vibe:qr:code="{{ $qrCode }}"
                             class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-border/80 bg-muted/35"
                             x-data="{
                                 copied: false,
                                 async copyCode(buttonEl = null) {
-                                    const code = this.$el?.dataset?.qrCode || @js($qrCode);
+                                    const code = this.$el?.getAttribute('vibe:qr:code') || @js($qrCode);
                                     if (!code) return;
                                     let ok = false;
                                     if (window.VibeCore) {

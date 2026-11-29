@@ -2,16 +2,16 @@
 
 use Illuminate\Support\Facades\Blade;
 
-test('nav renders with variant, density, and indicator data attributes', function () {
+test('nav renders with variant, density, and indicator classes', function () {
     $html = Blade::render(
         '<vibe:nav id="test-nav" variant="primary" density="compact" indicator>Nav Content</vibe:nav>'
     );
 
     expect($html)
         ->toContain('id="test-nav"')
-        ->toContain('data-nav-variant="primary"')
-        ->toContain('data-nav-density="compact"')
-        ->toContain('data-nav-indicator="true"');
+        ->toContain('nav-variant-primary')
+        ->toContain('nav-density-compact')
+        ->toContain('nav-indicator');
 });
 
 test('nav item renders with default active tokens and icon currentColor', function () {
@@ -40,7 +40,7 @@ test('nav item renders primary and subtle variants when active', function () {
     expect($primaryHtml)
         ->toContain('bg-primary')
         ->toContain('text-primary-foreground')
-        ->toContain('data-variant="primary"');
+        ->toContain('nav-variant-primary');
 
     $subtleHtml = Blade::render(
         '<vibe:nav.item href="/dashboard" variant="subtle" active>Dashboard</vibe:nav.item>'
@@ -48,7 +48,7 @@ test('nav item renders primary and subtle variants when active', function () {
     expect($subtleHtml)
         ->toContain('bg-muted')
         ->toContain('text-foreground')
-        ->toContain('data-variant="subtle"');
+        ->toContain('nav-variant-subtle');
 });
 
 test('nav item renders line variant with indicator pseudo element', function () {
@@ -59,7 +59,7 @@ test('nav item renders line variant with indicator pseudo element', function () 
     expect($html)
         ->toContain('bg-transparent')
         ->toContain('before:bg-[var(--nav-indicator)]')
-        ->toContain('data-indicator="true"');
+        ->toContain('nav-indicator');
 });
 
 test('nav item supports density options', function () {
@@ -68,14 +68,14 @@ test('nav item supports density options', function () {
     );
     expect($compactHtml)
         ->toContain('min-h-8')
-        ->toContain('data-density="compact"');
+        ->toContain('nav-density-compact');
 
     $relaxedHtml = Blade::render(
         '<vibe:nav.item href="/dashboard" density="relaxed">Dashboard</vibe:nav.item>'
     );
     expect($relaxedHtml)
         ->toContain('min-h-10')
-        ->toContain('data-density="relaxed"');
+        ->toContain('nav-density-relaxed');
 });
 
 test('nav group supports variant and density props', function () {
@@ -88,8 +88,24 @@ test('nav group supports variant and density props', function () {
     );
 
     expect($html)
-        ->toContain('data-variant="primary"')
-        ->toContain('data-density="compact"')
+        ->toContain('nav-variant-primary')
+        ->toContain('nav-density-compact')
         ->toContain('bg-primary')
         ->toContain('text-primary-foreground');
+});
+
+test('nav renders complete x-data attribute without premature quote termination', function () {
+    $html = Blade::render(
+        <<<'BLADE'
+        <vibe:nav id="sidebar-footer-nav">
+            <vibe:nav.item href="/docs">Docs</vibe:nav.item>
+        </vibe:nav>
+        BLADE
+    );
+
+    preg_match('/<nav\b[^>]*\bx-data="([^"]*)"/s', $html, $matches);
+    expect($matches)->toHaveCount(2);
+    expect($matches[1])
+        ->toContain('[vibe\\\\:nav\\\\:pin-type=group]')
+        ->toEndWith('})()');
 });

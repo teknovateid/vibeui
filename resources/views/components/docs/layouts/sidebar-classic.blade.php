@@ -58,13 +58,13 @@
     :scripts="$scripts"
     :cssVars="$resolvedCssVars"
 >
-    <div data-vibe-shell-frame class="flex h-dvh overflow-hidden relative">
+    <div class="shell-frame flex h-dvh overflow-hidden relative">
         <vibe:sheet
             variant="sidebar"
             :id="$sidebarId"
             :position="$sidebarPosition"
             layout="relative"
-            class="absolute md:relative left-0 top-0 bottom-0 z-60 md:z-30 shadow-xl md:shadow-none"
+            class="sidebar absolute md:relative left-0 top-0 bottom-0 z-60 md:z-30 shadow-xl md:shadow-none"
             :resizable="$sidebarResizable"
             :behavior="$sidebarBehavior"
             :minSize="$minSize"
@@ -74,7 +74,7 @@
             :mobileSize="$mobileSize"
             :persist="$sidebarPersist"
         >
-            <vibe:sheet.header data-vibe-sidebar-header class="flex items-center justify-between minified:justify-center minified:px-0 border-b border-sidebar-border">
+            <vibe:sheet.header class="sidebar-header flex items-center justify-between minified:justify-center minified:px-0 border-b border-sidebar-border">
                 @isset($sidebarHeader)
                     {{ $sidebarHeader }}
                 @else
@@ -106,7 +106,7 @@
                 @endisset
             </vibe:sheet.header>
 
-            <vibe:sheet.content id="{{ $sidebarScrollId }}" data-vibe-scroll="sidebar" class="pl-2.5 pr-1.5 minified:px-0 overflow-y-auto overflow-x-hidden vibe-scrollbar">
+            <vibe:sheet.content id="{{ $sidebarScrollId }}" vibe:scroll="sidebar" class="scroll-sidebar vibe-scroll pl-2.5 pr-1.5 minified:px-0 overflow-y-auto overflow-x-hidden scrollbar">
                 @isset($sidebarBeforeMenu)
                     {{ $sidebarBeforeMenu }}
                 @endisset
@@ -130,7 +130,7 @@
             <vibe:sheet.footer class="px-0 py-3 border-t border-sidebar-border">
                 @if ($showHistory)
                     <vibe:nav id="sidebar-footer-nav" {{ $attributes->twMerge(['class' => 'mb-1']) }}>
-                        <vibe:nav.history persist class="max-h-30 pl-2.5 pr-1.5 minified:px-0 overflow-y-auto overflow-x-hidden vibe-scrollbar" />
+                        <vibe:nav.history persist class="max-h-30 pl-2.5 pr-1.5 minified:px-0 overflow-y-auto overflow-x-hidden scrollbar" />
                     </vibe:nav>
                 @endif
 
@@ -154,7 +154,7 @@
                                 </div>
                             </x-slot:trigger>
 
-                            <vibe:dropdown.content align="top" width="64" class="max-h-[calc(100vh-6rem)] overflow-y-auto vibe-scrollbar">
+                            <vibe:dropdown.content align="top" width="64" class="max-h-[calc(100vh-6rem)] overflow-y-auto scrollbar">
                                 <div class="flex flex-col gap-0.5">
                                     <vibe:dropdown.item href="#" class="gap-3">Home</vibe:dropdown.item>
                                     <vibe:dropdown.item href="#" class="gap-3">Pages</vibe:dropdown.item>
@@ -208,8 +208,8 @@
             ></div>
         @endisset
 
-        <div id="{{ $mainScrollId }}" data-vibe-scroll="main" data-vibe-main-shell class="flex flex-col flex-1 min-w-0 h-full min-h-0 overflow-y-auto overscroll-y-contain vibe-scrollbar group/docs {{ $isHeaderSticky ? 'has-sticky-header' : '' }}" style="--docs-toc-top: {{ $isHeaderSticky ? '5rem' : '1.5rem' }};">
-            <vibe:header variant="header" :sticky="$isHeaderSticky" data-vibe-layout-header :data-vibe-sticky-header="$isHeaderSticky ? 'true' : null" :size="$headerSize">
+        <div id="{{ $mainScrollId }}" vibe:scroll="main" class="scroll-main vibe-scroll main-shell flex flex-col flex-1 min-w-0 h-full min-h-0 overflow-y-auto overscroll-y-contain scrollbar group/docs {{ $isHeaderSticky ? 'has-sticky-header' : '' }}" style="--docs-toc-top: {{ $isHeaderSticky ? '5rem' : '1.5rem' }};">
+            <vibe:header variant="header" :sticky="$isHeaderSticky" class="layout-header {{ $isHeaderSticky ? 'sticky-header' : '' }}" :size="$headerSize">
                 <vibe:header.heading class="gap-2 flex items-center min-w-0">
                     <vibe:button variant="ghost" size="icon-md" class="hidden sidebar-minified:inline-flex sidebar-collapsed:inline-flex text-muted-foreground hover:text-foreground transition-colors shrink-0" @click.stop="$dispatch('toggle-sheet', '{{ $sidebarId }}')" aria-label="Toggle sidebar menu">
                         <div class="flex items-center justify-center">
@@ -247,8 +247,8 @@
                 </vibe:header.actions>
             </vibe:header>
 
-            <main id="vibe-main-content" tabindex="-1" data-vibe-main-content-wrap class="flex-1 min-w-0 w-full outline-none vibe-page-enter">
-                <div data-vibe-main-container class="mx-auto w-full max-w-[1600px] 2xl:max-w-[1800px]">
+            <main id="vibe-main-content" tabindex="-1" class="main-content-wrap flex-1 min-w-0 w-full outline-none page-enter">
+                <div class="main-container mx-auto w-full max-w-[1600px] 2xl:max-w-[1800px]">
                     {{ $slot }}
                 </div>
             </main>

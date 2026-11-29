@@ -43,7 +43,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/nav.basic_usage.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/nav.basic_usage.preview_title')">
                     <vibe:preview.code>
                         <vibe:nav id="nav-basic-demo" class="w-full max-w-xs p-2 rounded-xl border border-border bg-card shadow-2xs">
                             <vibe:nav.item href="#" :active="true">
@@ -148,7 +148,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/nav.groups.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/nav.groups.preview_title')">
                     <vibe:preview.code>
                         <vibe:nav id="nav-group-demo" class="w-full max-w-xs p-2 rounded-xl border border-border bg-card shadow-2xs">
                             {{-- Kelompok Menu yang Terbuka Awal (:open="true") --}}
@@ -219,7 +219,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/nav.labels.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/nav.labels.preview_title')">
                     <vibe:preview.code>
                         <vibe:nav id="nav-label-demo" class="w-full max-w-xs p-2 rounded-xl border border-border bg-card shadow-2xs space-y-4">
                             {{-- Label Kategori 1 --}}
@@ -339,7 +339,7 @@
                     <span>{{ __('docs/nav.pinning.hint') }}</span>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/nav.pinning.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/nav.pinning.preview_title')">
                     <vibe:preview.code>
                         {{-- Nav dengan dukungan Pinning diaktifkan (pinnable) dan batas maksimal maxpin="3" --}}
                         <vibe:nav id="nav-pinned-showcase" pinnable :maxpin="3" class="w-full max-w-xs p-2 rounded-xl border border-border bg-card shadow-2xs space-y-3">
@@ -435,7 +435,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/nav.history.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/nav.history.preview_title')">
                     <vibe:preview.code>
                         <vibe:nav id="nav-history-demo" class="w-full max-w-xs p-2 rounded-xl border border-border bg-card shadow-2xs">
                             {{-- Kontainer Riwayat Halaman Terkini --}}

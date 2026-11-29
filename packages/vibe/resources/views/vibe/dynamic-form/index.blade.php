@@ -136,7 +136,7 @@
     <vibe:dynamic-form.empty :title="$emptyTitle" :description="$emptyDescription" :locale="$resolvedLocale" />
 
     {{-- Items Container --}}
-    <div x-ref="container" data-dynamic-form-container class="w-full space-y-3">
+    <div x-ref="container" vibe:dynamic-form:container class="dynamic-form-container w-full space-y-3">
         @if ($isSchemaMode)
             {{-- Mode Skema: Auto-generate dari konfigurasi $schema --}}
             @for ($i = 0; $i < $initialCount; $i++)
@@ -195,7 +195,7 @@
             @if ($resolvedItems && count($resolvedItems) > 0)
                 @foreach ($resolvedItems as $idx => $rowItem)
                     {{-- Render baris untuk data existing --}}
-                    @if (str_contains($slot, 'data-dynamic-form-item'))
+                    @if (str_contains($slot, 'dynamic-form-item') || str_contains($slot, 'vibe:dynamic-form:item'))
                         {!! str_replace('__INDEX__', $idx, $slot) !!}
                     @else
                         <vibe:dynamic-form.item :index="$idx" :variant="$variant" :allow-reorder="$allowReorder" :allow-duplicate="$allowDuplicate" :collapsible="$collapsible" :locale="$resolvedLocale" :drag-handle="$resolvedDragHandle">
@@ -206,7 +206,7 @@
             @else
                 {{-- Render default rows --}}
                 @for ($idx = 0; $idx < $initialCount; $idx++)
-                    @if (str_contains($slot, 'data-dynamic-form-item'))
+                    @if (str_contains($slot, 'dynamic-form-item') || str_contains($slot, 'vibe:dynamic-form:item'))
                         {!! str_replace('__INDEX__', $idx, $slot) !!}
                     @else
                         <vibe:dynamic-form.item :index="$idx" :variant="$variant" :allow-reorder="$allowReorder" :allow-duplicate="$allowDuplicate" :collapsible="$collapsible" :locale="$resolvedLocale" :drag-handle="$resolvedDragHandle">
@@ -219,7 +219,7 @@
     </div>
 
     {{-- Prototype Blueprint Template for JavaScript Cloning --}}
-    <template x-ref="template" data-dynamic-form-template>
+    <template x-ref="template" vibe:dynamic-form:template class="dynamic-form-template">
         @if ($hasCustomTemplate)
             {{ $template }}
         @elseif ($isSchemaMode)
@@ -261,7 +261,7 @@
                 </div>
             </vibe:dynamic-form.item>
         @elseif ($hasSlotContent)
-            @if (str_contains($slot, 'data-dynamic-form-item'))
+            @if (str_contains($slot, 'dynamic-form-item') || str_contains($slot, 'vibe:dynamic-form:item'))
                 {!! $slot !!}
             @else
                 <vibe:dynamic-form.item index="__INDEX__" :variant="$variant" :allow-reorder="$allowReorder" :allow-duplicate="$allowDuplicate" :collapsible="$collapsible" :locale="$resolvedLocale" :drag-handle="$resolvedDragHandle">

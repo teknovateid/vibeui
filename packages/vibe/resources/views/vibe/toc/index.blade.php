@@ -17,13 +17,14 @@
 
 <div 
     id="{{ $tocId }}"
-    data-vibe-toc="{{ $tocId }}"
-    data-toc-selector="{{ $selector }}"
-    data-toc-levels="{{ $levels }}"
-    data-toc-offset="{{ $offset }}"
+    class="toc"
+    vibe:toc="{{ $tocId }}"
+    vibe:toc:selector="{{ $selector }}"
+    vibe:toc:levels="{{ $levels }}"
+    vibe:toc:offset="{{ $offset }}"
     x-data="(function() {
-        let activeEl = document.querySelector('#{{ $tocId }} [data-toc-href].font-semibold');
-        let initialId = activeEl ? activeEl.dataset.tocHref : '';
+        let activeEl = document.querySelector('#{{ $tocId }} [vibe\\:toc\\:href].font-semibold');
+        let initialId = activeEl ? activeEl.getAttribute('vibe:toc:href') : '';
         let isTicking = false;
 
         return {
@@ -79,8 +80,8 @@
                 if (window.VibeCore) return window.VibeCore.getStickyHeaderOffset(this.getScrollContainer(), 40);
                 let scrollContainer = this.getScrollContainer();
                 let stickyHeader = (scrollContainer && scrollContainer !== window)
-                    ? scrollContainer.querySelector('header.sticky, header[data-variant=sticky], .has-sticky-header > header')
-                    : document.querySelector('header.sticky, header[data-variant=sticky]');
+                    ? scrollContainer.querySelector('header.header-variant-sticky, header.sticky, .has-sticky-header > header')
+                    : document.querySelector('header.header-variant-sticky, header.sticky');
                 if (stickyHeader) {
                     return (stickyHeader.offsetHeight || 56) + 24;
                 }
@@ -90,14 +91,14 @@
                 if (this.isClickScrolling) return;
 
                 let scrollContainer = this.getScrollContainer();
-                let links = this.$el.querySelectorAll('[data-toc-href]');
+                let links = this.$el.querySelectorAll('[vibe\\:toc\\:href]');
                 if (!links.length) return;
 
                 // Collect tracked heading elements (use el.id directly, never section.id)
                 let seen = new Set();
                 let items = [];
                 links.forEach(link => {
-                    let id = link.dataset.tocHref;
+                    let id = link.getAttribute('vibe:toc:href');
                     if (id && !seen.has(id)) {
                         seen.add(id);
                         let el = document.getElementById(id);
@@ -173,9 +174,9 @@
                 if (!id) return;
                 this.activeId = id;
 
-                let links = this.$el.querySelectorAll('[data-toc-href]');
+                let links = this.$el.querySelectorAll('[vibe\\:toc\\:href]');
                 links.forEach(link => {
-                    let isCurrent = link.dataset.tocHref === id;
+                    let isCurrent = link.getAttribute('vibe:toc:href') === id;
                     if (isCurrent) {
                         link.classList.add('text-card-foreground', 'font-semibold', 'border-primary', 'bg-muted/60');
                         link.classList.remove('text-muted-foreground', 'border-transparent');
@@ -261,8 +262,8 @@
             x-show="isOpenMobile" 
             x-collapse 
             style="display: none;" 
-            class="mt-3 pt-3 border-t border-border space-y-1"
-            data-toc-mobile-items
+            class="toc-mobile-items mt-3 pt-3 border-t border-border space-y-1"
+            vibe:toc:mobile-items
         >
             @if ($hasSlot)
                 <ul class="space-y-1">
@@ -285,11 +286,11 @@
 
         <div class="relative {{ $bordered ? 'border-l border-border' : '' }}">
             @if ($hasSlot)
-                <ul class="space-y-0.5" data-toc-items>
+                <ul class="toc-items space-y-0.5" vibe:toc:items>
                     {{ $slot }}
                 </ul>
             @else
-                <ul class="space-y-0.5" data-toc-items>
+                <ul class="toc-items space-y-0.5" vibe:toc:items>
                     <!-- Pre-rendered via synchronous anti-FOUC script below -->
                 </ul>
             @endif
@@ -301,12 +302,12 @@
             (function() {
                 try {
                     let scriptEl = document.currentScript;
-                    let root = scriptEl ? scriptEl.closest('[data-vibe-toc]') : document.getElementById('{{ $tocId }}');
+                    let root = scriptEl ? scriptEl.closest('.toc, [vibe\\:toc]') : document.getElementById('{{ $tocId }}');
                     if (!root) return;
 
-                    let selector = root.dataset.tocSelector || '{{ $selector }}';
-                    let levels = root.dataset.tocLevels || '{{ $levels }}';
-                    let offset = parseInt(root.dataset.tocOffset || '{{ $offset }}', 10);
+                    let selector = root.getAttribute('vibe:toc:selector') || '{{ $selector }}';
+                    let levels = root.getAttribute('vibe:toc:levels') || '{{ $levels }}';
+                    let offset = parseInt(root.getAttribute('vibe:toc:offset') || '{{ $offset }}', 10);
 
                     let populate = function() {
                         let container = selector ? document.querySelector(selector) : document.querySelector('main');
@@ -314,14 +315,14 @@
 
                         let selectors = levels.split(',').map(s => s.trim()).filter(Boolean);
                         let headingElements = Array.from(container.querySelectorAll(selectors.join(', '))).filter(el => {
-                            return !el.closest('[data-toc-ignore], [id$="-canvas"], [id$="-wrapper"], [wire\\:offline]');
+                            return !el.closest('.toc-ignore, [vibe\\:toc\\:ignore], [id$="-canvas"], [id$="-wrapper"], [wire\\:offline]');
                         });
                         if (!headingElements.length) return;
 
-                        let ul = root.querySelector('[data-toc-items]');
+                        let ul = root.querySelector('.toc-items, [vibe\\:toc\\:items]');
                         if (ul) ul.replaceChildren();
 
-                        let mobileContainer = root.querySelector('[data-toc-mobile-items]');
+                        let mobileContainer = root.querySelector('.toc-mobile-items, [vibe\\:toc\\:mobile-items]');
                         let mobileUl = null;
                         if (mobileContainer) {
                             mobileUl = mobileContainer.querySelector('ul');
@@ -340,8 +341,8 @@
                         let getScriptOffset = function(sc) {
                             if (offset !== 40) return offset;
                             let sHeader = (sc && sc !== window)
-                                ? sc.querySelector('header.sticky, header[data-variant=sticky], .has-sticky-header > header')
-                                : document.querySelector('header.sticky, header[data-variant=sticky]');
+                                ? sc.querySelector('header.header-variant-sticky, header.sticky, .has-sticky-header > header')
+                                : document.querySelector('header.header-variant-sticky, header.sticky');
                             return sHeader ? ((sHeader.offsetHeight || 56) + 24) : 40;
                         };
                         let effectiveOffset = getScriptOffset(scrollContainer);
@@ -418,8 +419,8 @@
                                 
                                 let a = document.createElement('a');
                                 a.href = '#' + targetId;
-                                a.dataset.tocHref = targetId;
-                                a.className = 'group flex items-center py-1 text-xs transition-all duration-150 border-l-2 -ml-px cursor-pointer select-none rounded-r-md ' + (isCurrent ? activeClasses : inactiveClasses);
+                                a.setAttribute('vibe:toc:href', targetId);
+                                a.className = 'toc-link group flex items-center py-1 text-xs transition-all duration-150 border-l-2 -ml-px cursor-pointer select-none rounded-r-md ' + (isCurrent ? activeClasses : inactiveClasses);
                                 a.style.cssText = depthPadding;
                                 
                                 let span = document.createElement('span');
@@ -457,8 +458,8 @@
                                 let mLi = document.createElement('li');
                                 let mA = document.createElement('a');
                                 mA.href = '#' + targetId;
-                                mA.dataset.tocHref = targetId;
-                                mA.className = 'block py-1.5 px-2 rounded-md transition-colors text-xs cursor-pointer ' + (isCurrent ? 'bg-muted text-foreground font-semibold' : 'text-muted-foreground hover:text-card-foreground hover:bg-muted/60');
+                                mA.setAttribute('vibe:toc:href', targetId);
+                                mA.className = 'toc-link block py-1.5 px-2 rounded-md transition-colors text-xs cursor-pointer ' + (isCurrent ? 'bg-muted text-foreground font-semibold' : 'text-muted-foreground hover:text-card-foreground hover:bg-muted/60');
                                 if (isH3) mA.style.paddingLeft = '1.5rem';
                                 if (isH4) mA.style.paddingLeft = '2.25rem';
                                 mA.textContent = text;

@@ -43,11 +43,11 @@
         'type' => 'button',
         'role' => 'menuitem',
         'tabindex' => '-1',
-        'data-confirm-title' => $title,
-        'data-confirm-message' => $message,
-        'data-confirm-text' => $confirmText,
-        'data-cancel-text' => $cancelText,
-        'data-close-on-click' => $closeOnClick ? 'true' : 'false',
+        'vibe:confirm:title' => $title,
+        'vibe:confirm:message' => $message,
+        'vibe:confirm:text' => $confirmText,
+        'vibe:confirm:cancel' => $cancelText,
+        'vibe:context:close-on-click' => $closeOnClick ? 'true' : 'false',
         'x-on:click.stop' => "vibeConfirmDelete(\$el, () => { {$callbackJs} })",
         'class' => $itemClasses,
     ]);
@@ -84,10 +84,10 @@
 
                 if (target instanceof Element) {
                     options = {
-                        title: target.getAttribute('data-confirm-title'),
-                        message: target.getAttribute('data-confirm-message'),
-                        confirmText: target.getAttribute('data-confirm-text'),
-                        cancelText: target.getAttribute('data-cancel-text')
+                        title: target.getAttribute('vibe:confirm:title'),
+                        message: target.getAttribute('vibe:confirm:message'),
+                        confirmText: target.getAttribute('vibe:confirm:text'),
+                        cancelText: target.getAttribute('vibe:confirm:cancel')
                     };
                 } else if (typeof target === 'object' && target !== null) {
                     options = target;

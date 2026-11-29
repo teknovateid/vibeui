@@ -22,7 +22,7 @@ test('sheet renders sidebar variant with sidebar colors', function () {
         ->toContain('bg-sidebar')
         ->toContain('text-sidebar-foreground')
         ->toContain('border-sidebar-border')
-        ->toContain('data-variant="sidebar"');
+        ->toContain('sheet-variant-sidebar');
 });
 
 test('sheet renders muted variant with respective colors', function () {
@@ -46,7 +46,7 @@ test('sheet header and footer support variant sidebar styling', function () {
     );
 
     expect($html)
-        ->toContain('group-data-[variant=sidebar]/sheet:border-sidebar-border');
+        ->toContain('group-[.sheet-variant-sidebar]/sheet:border-sidebar-border');
 });
 
 test('sheet with position right uses right: 0 in inner styling', function () {
@@ -66,9 +66,9 @@ test('sheet defaults to fixed full height drawer with backdrop and collapsed sta
 
     expect($html)
         ->toContain('fixed right-0 top-0 bottom-0 h-dvh shadow-2xl')
-        ->toContain('data-layout="fixed"')
-        ->toContain('data-state="collapsed"')
-        ->toContain('data-dismissible="true"')
+        ->toContain('sheet-fixed')
+        ->toContain('is-collapsed')
+        ->toContain('sheet-dismissible')
         ->toContain('x-teleport="body"')
         ->toContain('backdrop-blur-xs');
 });
@@ -96,9 +96,9 @@ test('sheet with layout relative defaults to expanded state without backdrop', f
     );
 
     expect($html)
-        ->toContain('data-layout="relative"')
-        ->toContain('data-state="expanded"')
-        ->toContain('data-dismissible="false"')
+        ->toContain('sheet-relative')
+        ->toContain('is-expanded')
+        ->not->toContain('sheet-dismissible')
         ->not->toContain('x-teleport="body"');
 });
 
@@ -175,11 +175,11 @@ test('sheet allows overflow when expanded or minified so dropdowns and popovers 
     );
 
     expect($relativeHtml)
-        ->toContain('overflow-visible group-data-[state=collapsed]/sheet:overflow-hidden')
-        ->not->toContain('group-data-[state=minified]/sheet:overflow-visible');
+        ->toContain('overflow-visible group-[.is-collapsed]/sheet:overflow-hidden')
+        ->not->toContain('group-[.is-minified]/sheet:overflow-visible');
 
     expect($fixedHtml)
-        ->toContain('overflow-visible group-data-[state=collapsed]/sheet:overflow-hidden')
-        ->not->toContain('group-data-[state=minified]/sheet:overflow-visible');
+        ->toContain('overflow-visible group-[.is-collapsed]/sheet:overflow-hidden')
+        ->not->toContain('group-[.is-minified]/sheet:overflow-visible');
 });
 

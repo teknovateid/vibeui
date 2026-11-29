@@ -164,34 +164,33 @@
 
     $rawSlotString = isset($slot) ? trim((string) $slot) : '';
     $hasRawSlot = !empty($rawSlotString);
-    $hasHeaderSubcomponent = str_contains($rawSlotString, 'data-todo-header');
+    $hasHeaderSubcomponent = str_contains($rawSlotString, 'todo-header') || str_contains($rawSlotString, 'vibe:todo:header');
 @endphp
 
 <div
     id="todo-item-{{ $itemId }}"
-    data-todo-item="{{ $itemId }}"
-    data-id="{{ $itemId }}"
-    data-completed="{{ $isCompleted ? 'true' : 'false' }}"
-    data-order="{{ $order ?? '' }}"
-    data-group="{{ $group ?? '' }}"
-    data-locked="{{ $isLocked ? 'true' : 'false' }}"
+    vibe:todo:item="{{ $itemId }}"
+    vibe:todo:completed="{{ $isCompleted ? 'true' : 'false' }}"
+    vibe:todo:order="{{ $order ?? '' }}"
+    vibe:todo:item-group="{{ $group ?? '' }}"
+    vibe:todo:locked="{{ $isLocked ? 'true' : 'false' }}"
     draggable="{{ ($reorderable && ! $isLocked) ? 'true' : 'false' }}"
     @if ($reorderable && ! $isLocked)
-        @dragstart="typeof onDragStart === 'function' ? onDragStart('{{ $itemId }}', $event.currentTarget.closest('[data-todo-group]')?.dataset?.todoGroup || $event.currentTarget.dataset.group, $event) : null"
-        @dragover.prevent.stop="typeof onDragOver === 'function' ? onDragOver('{{ $itemId }}', $event.currentTarget.closest('[data-todo-group]')?.dataset?.todoGroup || $event.currentTarget.dataset.group, $event) : null"
+        @dragstart="typeof onDragStart === 'function' ? onDragStart('{{ $itemId }}', $event.currentTarget.closest('.todo-group, [vibe\\:todo\\:group]')?.getAttribute('vibe:todo:group') || $event.currentTarget.getAttribute('vibe:todo:item-group'), $event) : null"
+        @dragover.prevent.stop="typeof onDragOver === 'function' ? onDragOver('{{ $itemId }}', $event.currentTarget.closest('.todo-group, [vibe\\:todo\\:group]')?.getAttribute('vibe:todo:group') || $event.currentTarget.getAttribute('vibe:todo:item-group'), $event) : null"
         @dragleave="typeof onDragLeave === 'function' ? onDragLeave('{{ $itemId }}', $event) : null"
-        @drop.prevent.stop="typeof onDrop === 'function' ? onDrop('{{ $itemId }}', $event.currentTarget.closest('[data-todo-group]')?.dataset?.todoGroup || $event.currentTarget.dataset.group, $event) : null"
+        @drop.prevent.stop="typeof onDrop === 'function' ? onDrop('{{ $itemId }}', $event.currentTarget.closest('.todo-group, [vibe\\:todo\\:group]')?.getAttribute('vibe:todo:group') || $event.currentTarget.getAttribute('vibe:todo:item-group'), $event) : null"
         @dragend="typeof onDragEnd === 'function' ? onDragEnd() : null"
     @endif
     x-data="{
         subtasksCount: {{ count($resolvedSubtasks) }},
         completedSubtasksCount: {{ count(array_filter($resolvedSubtasks, fn($s) => !empty($s['completed']))) }},
         updateSubtasks() {
-            const subEls = this.$el.querySelectorAll('[data-todo-subtask]');
+            const subEls = this.$el.querySelectorAll('[vibe\\:todo\\:subtask]');
             this.subtasksCount = subEls.length;
             let done = 0;
             subEls.forEach(el => {
-                if (el.dataset.completed === 'true' || el.getAttribute('data-completed') === 'true') {
+                if (el.classList.contains('is-completed') || el.getAttribute('vibe:todo:completed') === 'true') {
                     done++;
                 }
             });
@@ -202,7 +201,7 @@
         }
     }"
     @vibe:todo-subtask-toggle.stop="updateSubtasks(); $dispatch('vibe:todo-subtask-changed', { itemId: '{{ $itemId }}', subtaskId: $event.detail.subtaskId, completed: $event.detail.completed, total: subtasksCount, completedCount: completedSubtasksCount })"
-    {{ $attributes->twMerge(['class' => "group relative flex flex-col justify-center gap-0 p-3 sm:p-3.5 rounded-xl transition-all duration-150 select-none {$cardStyles} {$cursorClass}"]) }}
+    {{ $attributes->twMerge(['class' => "todo-item " . ($isCompleted ? 'is-completed ' : '') . ($isLocked ? 'is-locked ' : '') . "group relative flex flex-col justify-center gap-0 p-3 sm:p-3.5 rounded-xl transition-all duration-150 select-none {$cardStyles} {$cursorClass}"]) }}
     :class="{
         'opacity-40 scale-[0.99] ring-2 ring-primary/40': (typeof draggingId !== 'undefined' && draggingId === '{{ $itemId }}'),
         'border-t-2 border-t-primary': (typeof dragOverId !== 'undefined' && dragOverId === '{{ $itemId }}' && typeof dragOverPosition !== 'undefined' && dragOverPosition === 'before'),
@@ -210,10 +209,10 @@
     }"
 >
     {{-- Form Submit Hidden Inputs (Re-indexed dynamically by JS in form mode) --}}
-    <input type="hidden" data-field="id" value="{{ $itemId }}">
-    <input type="hidden" data-field="order" value="{{ $order ?? 0 }}">
-    <input type="hidden" data-field="completed" value="{{ $isCompleted ? '1' : '0' }}">
-    <input type="hidden" data-field="group" value="{{ $group ?? '' }}">
+    <input type="hidden" vibe:todo:field="id" value="{{ $itemId }}">
+    <input type="hidden" vibe:todo:field="order" value="{{ $order ?? 0 }}">
+    <input type="hidden" vibe:todo:field="completed" value="{{ $isCompleted ? '1' : '0' }}">
+    <input type="hidden" vibe:todo:field="group" value="{{ $group ?? '' }}">
 
     {{-- Card Main Body --}}
     <div class="flex @if($showCheckbox) items-start gap-3 @else flex-col @endif w-full min-w-0">
@@ -225,13 +224,13 @@
                 role="checkbox"
                 aria-checked="{{ $isCompleted ? 'true' : 'false' }}"
                 @click.stop="typeof toggle === 'function' ? toggle('{{ $itemId }}') : null"
-                class="shrink-0 mt-0.5 flex items-center justify-center size-5 rounded-md border transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 cursor-pointer"
-                data-todo-checkbox-box
+                class="todo-checkbox-box shrink-0 mt-0.5 flex items-center justify-center size-5 rounded-md border transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 cursor-pointer"
+                vibe:todo:checkbox-box
                 :class="{{ $isCompleted ? 'true' : 'false' }} ? 'bg-primary border-primary text-primary-foreground' : 'bg-background border-input hover:border-primary/60'"
             >
                 <svg 
-                    data-todo-check-icon
-                    class="size-3.5 stroke-[2.5] transition-all duration-150 {{ $isCompleted ? 'opacity-100 scale-100' : 'opacity-0 scale-50' }}" 
+                    vibe:todo:check-icon
+                    class="todo-check-icon size-3.5 stroke-[2.5] transition-all duration-150 {{ $isCompleted ? 'opacity-100 scale-100' : 'opacity-0 scale-50' }}" 
                     viewBox="0 0 24 24" 
                     fill="none" 
                     stroke="currentColor" 
@@ -266,24 +265,24 @@
                             <button
                                 type="button"
                                 draggable="false"
-                                data-todo-lock-btn
+                                vibe:todo:lock-btn
                                 aria-pressed="{{ $isLocked ? 'true' : 'false' }}"
                                 aria-label="{{ $isLocked ? __('vibe/todo.unlock_card') : __('vibe/todo.lock_card') }}"
                                 title="{{ $isLocked ? __('vibe/todo.unlock_card') : __('vibe/todo.lock_card') }}"
                                 @click.stop="typeof toggleLock === 'function' ? toggleLock('{{ $itemId }}') : null"
-                                class="p-1 rounded-md transition-all cursor-pointer flex items-center justify-center {{ $isLocked ? 'text-amber-500 dark:text-amber-400' : 'text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-foreground hover:bg-muted' }}"
+                                class="todo-lock-btn p-1 rounded-md transition-all cursor-pointer flex items-center justify-center {{ $isLocked ? 'text-amber-500 dark:text-amber-400' : 'text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-foreground hover:bg-muted' }}"
                             >
-                                <svg data-lock-icon-locked class="size-3.5 {{ $isLocked ? '' : 'hidden' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg vibe:todo:lock-icon="locked" class="size-3.5 {{ $isLocked ? '' : 'hidden' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
                                     <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                                 </svg>
-                                <svg data-lock-icon-unlocked class="size-3.5 {{ $isLocked ? 'hidden' : '' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg vibe:todo:lock-icon="unlocked" class="size-3.5 {{ $isLocked ? 'hidden' : '' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
                                     <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
                                 </svg>
                             </button>
                         @elseif ($isLocked)
-                            <div data-todo-lock-indicator class="inline-flex items-center text-muted-foreground/60 p-1" aria-label="{{ __('vibe/todo.locked') }}" title="{{ __('vibe/todo.locked_no_move') }}">
+                            <div vibe:todo:lock-indicator class="todo-lock-indicator inline-flex items-center text-muted-foreground/60 p-1" aria-label="{{ __('vibe/todo.locked') }}" title="{{ __('vibe/todo.locked_no_move') }}">
                                 <svg class="size-3.5 select-none pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
                                     <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
@@ -316,24 +315,24 @@
                         <button
                             type="button"
                             draggable="false"
-                            data-todo-lock-btn
+                            vibe:todo:lock-btn
                             aria-pressed="{{ $isLocked ? 'true' : 'false' }}"
                             aria-label="{{ $isLocked ? __('vibe/todo.unlock_card') : __('vibe/todo.lock_card') }}"
                             title="{{ $isLocked ? __('vibe/todo.unlock_card') : __('vibe/todo.lock_card') }}"
                             @click.stop="typeof toggleLock === 'function' ? toggleLock('{{ $itemId }}') : null"
-                            class="p-1 rounded-md transition-all cursor-pointer flex items-center justify-center {{ $isLocked ? 'text-amber-500 dark:text-amber-400' : 'text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-foreground hover:bg-muted' }}"
+                            class="todo-lock-btn p-1 rounded-md transition-all cursor-pointer flex items-center justify-center {{ $isLocked ? 'text-amber-500 dark:text-amber-400' : 'text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-foreground hover:bg-muted' }}"
                         >
-                            <svg data-lock-icon-locked class="size-3.5 {{ $isLocked ? '' : 'hidden' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg vibe:todo:lock-icon="locked" class="size-3.5 {{ $isLocked ? '' : 'hidden' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                 <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
                                 <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                             </svg>
-                            <svg data-lock-icon-unlocked class="size-3.5 {{ $isLocked ? 'hidden' : '' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg vibe:todo:lock-icon="unlocked" class="size-3.5 {{ $isLocked ? 'hidden' : '' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                 <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
                                 <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
                             </svg>
                         </button>
                     @elseif ($isLocked)
-                        <div data-todo-lock-indicator class="inline-flex items-center text-muted-foreground/60 p-1" aria-label="{{ __('vibe/todo.locked') }}" title="{{ __('vibe/todo.locked_no_move') }}">
+                        <div vibe:todo:lock-indicator class="todo-lock-indicator inline-flex items-center text-muted-foreground/60 p-1" aria-label="{{ __('vibe/todo.locked') }}" title="{{ __('vibe/todo.locked_no_move') }}">
                             <svg class="size-3.5 select-none pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                 <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
                                 <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
@@ -448,14 +447,14 @@
 
             {{-- Explicit content slot --}}
             @if ($hasContentSlot)
-                <div data-todo-custom-content class="w-full">
+                <div vibe:todo:custom-content class="todo-custom-content w-full">
                     {{ $content }}
                 </div>
             @endif
 
             {{-- Default slot (when no content slot was passed) --}}
             @if ($hasRawSlot)
-                <div data-todo-custom-content class="w-full space-y-2">
+                <div vibe:todo:custom-content class="todo-custom-content w-full space-y-2">
                     {{ $slot }}
                 </div>
             @endif
@@ -464,7 +463,7 @@
 
     {{-- Actions Slot --}}
     @if ($hasActionsSlot)
-        <div data-todo-actions class="w-full mt-2.5 pt-2 border-t border-border/40 flex items-center justify-end gap-2">
+        <div vibe:todo:actions class="todo-actions w-full mt-2.5 pt-2 border-t border-border/40 flex items-center justify-end gap-2">
             {{ $actions }}
         </div>
     @endif

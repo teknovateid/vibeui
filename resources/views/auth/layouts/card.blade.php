@@ -54,16 +54,12 @@
     @endisset
 </head>
 
-<body class="font-medium font-sans antialiased bg-background text-foreground selection:bg-primary selection:text-primary-foreground vibe-scrollbar">
+<body class="font-medium font-sans antialiased bg-background text-foreground selection:bg-primary selection:text-primary-foreground scrollbar">
     <div
-        data-vibe-layout="auth-card"
-        data-vibe-layout-group="auth"
-        data-surface="{{ $surface }}"
-        data-backdrop-pattern="{{ $backdropPattern }}"
         @if ($cssVarsStyle !== '') style="{{ $cssVarsStyle }}" @endif
-        class="min-h-dvh flex flex-col justify-center items-center px-4 py-12 sm:px-6 lg:px-8 selection:bg-primary selection:text-primary-foreground"
+        class="layout-root layout-auth-card layout-group-auth surface-{{ $surface }} backdrop-pattern-{{ $backdropPattern }} min-h-dvh flex flex-col justify-center items-center px-4 py-12 sm:px-6 lg:px-8 selection:bg-primary selection:text-primary-foreground"
     >
-        <div data-vibe-auth-container class="w-full space-y-6">
+        <div class="auth-container w-full space-y-6">
             {{-- Brand Header --}}
             <div class="text-center">
                 @isset($brand)
@@ -79,7 +75,7 @@
             </div>
 
             {{-- Elevated Card Container --}}
-            <vibe:card data-vibe-auth-card :variant="$surface" class="p-6 sm:p-8 rounded-2xl border border-border/80 shadow-sm bg-card space-y-6">
+            <vibe:card :variant="$surface" class="auth-card p-6 sm:p-8 rounded-2xl border border-border/80 shadow-sm bg-card space-y-6">
                 @isset($header)
                     {{ $header }}
                 @elseif (!($hideHeader ?? false) && ($title || $description))

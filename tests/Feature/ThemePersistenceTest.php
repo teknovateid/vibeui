@@ -121,7 +121,7 @@ test('appearance settings page renders vibe:radio controls for selecting storage
         ->assertSee('value="global_only"', false)
         ->assertSee('changeStorageMode(', false)
         ->assertSee('name="is_global_locked"', false)
-        ->assertSee('vibe-check-icon', false)
+        ->assertSee('check-icon', false)
         ->assertSee(__('vibe/settings.appearance.storage_mode_title'))
         ->assertDontSee('switchScope(', false)
         ->assertDontSee(__('vibe/settings.appearance.local_pref_tab'))

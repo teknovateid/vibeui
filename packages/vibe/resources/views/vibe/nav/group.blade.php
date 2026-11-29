@@ -17,7 +17,7 @@
     $gridId = 'nav-group-grid-' . Str::random(6);
     $chevronId = 'nav-group-chevron-' . Str::random(6);
     $defaultOpenState = ($active || $open) ? true : false;
-    $minifiedClasses = 'data-[collapsed=true]:w-11 data-[collapsed=true]:h-11 data-[collapsed=true]:mx-auto data-[collapsed=true]:justify-center data-[collapsed=true]:px-0 group-data-[state=minified]/sheet:w-11 group-data-[state=minified]/sheet:h-11 group-data-[state=minified]/sheet:px-0 group-data-[state=minified]/sheet:justify-center group-data-[state=minified]/sheet:mx-auto group-data-[state=minified]/sheet:overflow-visible';
+    $minifiedClasses = '[&.is-collapsed]:w-11 [&.is-collapsed]:h-11 [&.is-collapsed]:mx-auto [&.is-collapsed]:justify-center [&.is-collapsed]:px-0 group-[.is-minified]/sheet:w-11 group-[.is-minified]/sheet:h-11 group-[.is-minified]/sheet:px-0 group-[.is-minified]/sheet:justify-center group-[.is-minified]/sheet:mx-auto group-[.is-minified]/sheet:overflow-visible';
     
     $itemDensity = match($density) {
         'compact', 'sm' => 'compact',
@@ -30,9 +30,13 @@
         default => 'min-h-10 sm:min-h-9 px-3.5 sm:px-3 py-2 text-sm',
     };
 
-    $baseClasses = "flex items-center rounded-lg font-medium w-full relative overflow-hidden group/nav-item cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-ring $densityClasses $minifiedClasses";
-
     $hasIndicator = $indicator || $variant === 'line';
+    $variantHook = $variant ? "nav-variant-{$variant}" : '';
+    $densityHook = $itemDensity ? "nav-density-{$itemDensity}" : '';
+    $indicatorHook = $hasIndicator ? 'nav-indicator' : '';
+
+    $baseClasses = "nav-group-trigger flex items-center rounded-lg font-medium w-full relative overflow-hidden group/nav-item cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-ring {$densityClasses} {$minifiedClasses} {$variantHook} {$densityHook} {$indicatorHook}";
+
     $indicatorClasses = ($active && $hasIndicator) 
         ? 'before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-r before:bg-[var(--nav-indicator)]' 
         : '';
@@ -45,16 +49,16 @@
     };
 
     $activeMarker = $active ? 'nav-item-active' : '';
-    $compiledClasses = "$baseClasses $variantClasses $indicatorClasses $activeMarker";
+    $compiledClasses = trim(preg_replace('/\s+/', ' ', "$baseClasses $variantClasses $indicatorClasses $activeMarker"));
 @endphp
 
 <div 
     x-data="{
-        open: $el.dataset.pinnedShortcutFor ? false : {{ $defaultOpenState ? 'true' : 'false' }},
+        open: ($el.classList.contains('nav-pinned-shortcut') || $el.hasAttribute('vibe:nav:pinned-shortcut-for')) ? false : {{ $defaultOpenState ? 'true' : 'false' }},
         ready: false,
         isGroupChild: true,
         init() {
-            if (this.$el.dataset.pinnedShortcutFor) {
+            if (this.$el.classList.contains('nav-pinned-shortcut') || this.$el.hasAttribute('vibe:nav:pinned-shortcut-for')) {
                 this.open = false;
                 this.$nextTick(() => { this.ready = true; });
                 return;
@@ -62,7 +66,7 @@
             @if ($persist)
                 let key = (window.VIBE_PREFIX || 'vibe') + '-nav';
                 let navEl = this.$el.closest('nav');
-                let navId = navEl ? (navEl.dataset.navId || navEl.id) : 'sidebar-menu';
+                let navId = navEl ? (navEl.getAttribute('vibe:nav:id') || navEl.id) : 'sidebar-menu';
                 
                 try {
                     let stored = localStorage.getItem(key);
@@ -107,31 +111,27 @@
             this.$nextTick(() => { this.ready = true; });
         }
     }" 
-    data-nav-pin-id="{{ $groupId }}" 
-    data-pin-type="group" 
-    data-pin-title="{{ $title }}" 
-    class="w-full flex flex-col gap-1 relative group/group-wrapper"
+    vibe:nav:pin-id="{{ $groupId }}" 
+    vibe:nav:pin-type="group" 
+    vibe:nav:pin-title="{{ $title }}" 
+    class="nav-group nav-type-group w-full flex flex-col gap-1 relative group/group-wrapper"
 >
     <button 
         @click="open = !open" 
-        data-nav-group-trigger
-        data-pin-title="{{ $title }}" 
-        x-bind:data-collapsed="typeof state !== 'undefined' && state === 'minified'" 
+        vibe:nav:group-trigger
+        vibe:nav:pin-title="{{ $title }}" 
         type="button" 
-        @if ($variant) data-variant="{{ $variant }}" @endif 
-        @if ($itemDensity) data-density="{{ $itemDensity }}" @endif 
-        @if ($hasIndicator) data-indicator="true" @endif 
-        :class="(typeof isInitialized !== 'undefined' && !isInitialized) ? '' : 'transition-[width,height,padding,margin] duration-300'" 
+        :class="{ 'is-collapsed': typeof state !== 'undefined' && state === 'minified', 'transition-[width,height,padding,margin] duration-300': typeof isInitialized === 'undefined' || isInitialized }" 
         {{ $attributes->twMerge(['class' => $compiledClasses]) }}
     >
         <!-- Icon -->
         @if (isset($icon))
-            <span data-pin-icon class="shrink-0 flex items-center justify-center w-5 h-5 {{ $active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground' }}">
+            <span vibe:nav:pin-icon class="nav-pin-icon shrink-0 flex items-center justify-center w-5 h-5 {{ $active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground' }}">
                 {{ $icon }}
             </span>
         @endif
 
-        <div :class="(typeof isInitialized !== 'undefined' && !isInitialized) ? '' : 'transition-[max-width,opacity,margin] duration-300 ease-in-out'" class="flex flex-1 min-w-0 gap-2 w-full items-center justify-between overflow-hidden max-w-[100vw] opacity-100 ml-3 group-data-[collapsed=true]/nav-item:hidden group-data-[state=minified]/sheet:hidden">
+        <div :class="(typeof isInitialized !== 'undefined' && !isInitialized) ? '' : 'transition-[max-width,opacity,margin] duration-300 ease-in-out'" class="flex flex-1 min-w-0 gap-2 w-full items-center justify-between overflow-hidden max-w-[100vw] opacity-100 ml-3 group-[.is-collapsed]/nav-item:hidden group-[.is-minified]/sheet:hidden">
             <span class="whitespace-nowrap">
                 {{ $title }}
             </span>
@@ -139,12 +139,11 @@
             <div class="flex items-center gap-1 shrink-0 ml-auto">
                 {{-- Pin button: visible when parent nav has pinnable OR this group has pinnable prop --}}
                 <div 
-                    data-nav-pin-btn
-                    data-pinned="false"
-                    :data-pinned="typeof isPinned !== 'undefined' && isPinned('{{ $groupId }}') ? 'true' : 'false'"
+                    vibe:nav:pin-btn
+                    :class="{ 'is-pinned': typeof isPinned !== 'undefined' && isPinned('{{ $groupId }}') }"
                     x-show="(typeof pinnable !== 'undefined' && pinnable) || {{ $pinnable ? 'true' : 'false' }}" 
                     @click.stop.prevent="if(typeof togglePin !== 'undefined') togglePin('{{ $groupId }}')" 
-                    class="inline-flex items-center justify-center size-6 rounded hover:bg-muted hover:text-foreground transition-colors cursor-pointer text-muted-foreground opacity-100 lg:opacity-0 lg:group-hover/nav-item:opacity-100 group-hover/nav-item:text-foreground data-[pinned=true]:text-foreground data-[pinned=true]:opacity-100" 
+                    class="nav-pin-btn inline-flex items-center justify-center size-6 rounded hover:bg-muted hover:text-foreground transition-colors cursor-pointer text-muted-foreground opacity-100 lg:opacity-0 lg:group-hover/nav-item:opacity-100 group-hover/nav-item:text-foreground [&.is-pinned]:text-foreground [&.is-pinned]:opacity-100" 
                     style="display:none" 
                     title="{{ __('vibe/nav.pin') }}"
                 >
@@ -182,9 +181,8 @@
 
     <div 
         id="{{ $gridId }}" 
-        class="grid data-[collapsed=true]:hidden! group-data-[state=minified]/sheet:hidden!" 
-        :class="ready ? 'transition-[grid-template-rows] duration-300 ease-in-out' : ''" 
-        x-bind:data-collapsed="typeof state !== 'undefined' && state === 'minified'" 
+        class="grid [&.is-collapsed]:hidden! group-[.is-minified]/sheet:hidden!" 
+        :class="{ 'is-collapsed': typeof state !== 'undefined' && state === 'minified', 'transition-[grid-template-rows] duration-300 ease-in-out': ready }" 
         :style="{ gridTemplateRows: open ? '1fr' : '0fr' }"
         style="{{ $defaultOpenState ? 'grid-template-rows: 1fr;' : 'grid-template-rows: 0fr;' }}"
     >
@@ -196,7 +194,7 @@
     </div>
 
     <!-- Hidden Template for Flyout Dropdown Panel when Minified on Hover -->
-    <div data-nav-group-flyout-content class="hidden">
+    <div vibe:nav:group-flyout-content class="nav-group-flyout-content hidden">
         <div class="flex flex-col gap-0.5">
             {{ $slot }}
         </div>
@@ -213,7 +211,7 @@
                 var data = JSON.parse(stored);
                 if (Array.isArray(data)) {
                     var navEl = document.getElementById('{{ $gridId }}')?.closest('nav');
-                    var navId = navEl ? (navEl.dataset.navId || navEl.id) : 'sidebar-menu';
+                    var navId = navEl ? (navEl.getAttribute('vibe:nav:id') || navEl.id) : 'sidebar-menu';
                     var navItem = data.find(i => i.id === navId);
                     if (navItem && navItem.groups && navItem.groups['{{ $groupId }}'] !== undefined) {
                         var saved = navItem.groups['{{ $groupId }}'];

@@ -69,8 +69,8 @@
                             let sizeStyle = typeof currentSize === 'string' ? currentSize : currentSize + 'px';
                             el.style[isHorizontal ? 'width' : 'height'] = sizeStyle;
                             if (currentSize === 0) el.style.borderWidth = '0px';
-                            el.setAttribute('data-state', state);
-                            el.classList.add('group/sheet');
+                            el.classList.remove('is-expanded', 'is-collapsed', 'is-minified');
+                            el.classList.add('is-' + state, 'group/sheet');
                         }
                     }
                 }
@@ -80,8 +80,8 @@
 @endif
 
 @if ($layout === 'relative')
-    <div data-sheet-content :style="isExpanding ? 'overflow: hidden' : null" class="flex-1 flex flex-col w-full h-full min-w-0 max-h-full min-h-0 overflow-visible group-data-[state=collapsed]/sheet:overflow-hidden">
-        <div class="flex-1 flex flex-col h-full min-h-0 w-full overflow-visible group-data-[state=collapsed]/sheet:overflow-hidden transition-opacity duration-300 ease-in-out [&>form]:flex [&>form]:flex-col [&>form]:flex-1 [&>form]:h-full [&>form]:min-h-0"
+    <div :style="isExpanding ? 'overflow: hidden' : null" class="sheet-body flex-1 flex flex-col w-full h-full min-w-0 max-h-full min-h-0 overflow-visible group-[.is-collapsed]/sheet:overflow-hidden">
+        <div class="flex-1 flex flex-col h-full min-h-0 w-full overflow-visible group-[.is-collapsed]/sheet:overflow-hidden transition-opacity duration-300 ease-in-out [&>form]:flex [&>form]:flex-col [&>form]:flex-1 [&>form]:h-full [&>form]:min-h-0"
              :class="state === 'collapsed' ? 'opacity-0 pointer-events-none' : 'opacity-100'"
              style="{{ $innerStyle }}"
              :style="behavior !== 'minify'
@@ -93,8 +93,8 @@
         </div>
     </div>
 @else
-    <div data-sheet-content :style="isExpanding ? 'overflow: hidden' : null" class="absolute inset-0 pointer-events-none flex flex-col overflow-visible group-data-[state=collapsed]/sheet:overflow-hidden">
-        <div class="absolute flex flex-col pointer-events-auto h-full w-full overflow-visible group-data-[state=collapsed]/sheet:overflow-hidden transition-opacity duration-300 ease-in-out [&>form]:flex [&>form]:flex-col [&>form]:flex-1 [&>form]:h-full [&>form]:min-h-0"
+    <div :style="isExpanding ? 'overflow: hidden' : null" class="sheet-body absolute inset-0 pointer-events-none flex flex-col overflow-visible group-[.is-collapsed]/sheet:overflow-hidden">
+        <div class="absolute flex flex-col pointer-events-auto h-full w-full overflow-visible group-[.is-collapsed]/sheet:overflow-hidden transition-opacity duration-300 ease-in-out [&>form]:flex [&>form]:flex-col [&>form]:flex-1 [&>form]:h-full [&>form]:min-h-0"
              :class="state === 'collapsed' ? 'opacity-0 pointer-events-none' : 'opacity-100'"
              style="{{ $innerStyle }}"
              :style="behavior !== 'minify'
@@ -112,7 +112,7 @@
 @endif
 
 @if ($dismissibleButton)
-    <div class="absolute top-3 right-3 z-30 pointer-events-auto transition-opacity duration-200 group-data-[state=collapsed]/sheet:hidden group-data-[state=collapsed]/sheet:opacity-0 group-data-[state=minified]/sheet:hidden">
+    <div class="absolute top-3 right-3 z-30 pointer-events-auto transition-opacity duration-200 group-[.is-collapsed]/sheet:hidden group-[.is-collapsed]/sheet:opacity-0 group-[.is-minified]/sheet:hidden">
         <vibe:sheet.close />
     </div>
 @endif

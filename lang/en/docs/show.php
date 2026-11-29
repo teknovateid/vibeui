@@ -8,13 +8,13 @@ return [
 
     'basic_usage' => [
         'title' => 'Basic Usage & Key Binding',
-        'desc' => 'Use the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:show key="..."&gt;</code> tag or <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">vibe-show="..."</code> attribute on any HTML element to bind data based on server response keys. Supports nested dot-notation (e.g. <code class="font-mono text-xs">user.profile.name</code>) and array brackets (<code class="font-mono text-xs">items[0].title</code>).',
+        'desc' => 'Use the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:show key="..."&gt;</code> tag or <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">vibe:show="..."</code> attribute on any HTML element to bind data based on server response keys. Supports nested dot-notation (e.g. <code class="font-mono text-xs">user.profile.name</code>) and array brackets (<code class="font-mono text-xs">items[0].title</code>).',
         'preview_title' => 'Single Data Binding',
     ],
 
     'advanced_binding' => [
         'title' => 'Attribute & HTML Binding',
-        'desc' => 'Bind values to element attributes using <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:show attr="attrName"&gt;</code> or <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">vibe-show-attr="attrName"</code> (e.g. <code class="font-mono text-xs">src</code>, <code class="font-mono text-xs">href</code>, <code class="font-mono text-xs">alt</code>). Render raw HTML safely with <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">html</code> or <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">vibe-show-html</code>.',
+        'desc' => 'Bind values to element attributes using <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:show attr="attrName"&gt;</code> or <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">vibe:show:attr="attrName"</code> (e.g. <code class="font-mono text-xs">src</code>, <code class="font-mono text-xs">href</code>, <code class="font-mono text-xs">alt</code>). Render raw HTML safely with <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">html</code> or <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">vibe:show:html</code>.',
         'preview_title' => 'Dynamic Attributes & HTML Content',
     ],
 
@@ -31,7 +31,7 @@ return [
 
     'looping' => [
         'title' => 'Array / List Looping (<vibe:show.each>)',
-        'desc' => 'For array/list collections like <code class="font-mono text-xs">user.products</code>, use <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:show.each&gt;</code> or <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">vibe-show-each="..."</code>. Works seamlessly with tables (<code class="font-mono text-xs">as="tbody"</code>) or card grids (<code class="font-mono text-xs">as="div"</code>). Use <code class="font-mono text-xs">$iteration</code> (1-based) or <code class="font-mono text-xs">$index</code> (0-based) for counters, and <code class="font-mono text-xs">vibe-show="."</code> for primitive arrays.',
+        'desc' => 'For array/list collections like <code class="font-mono text-xs">user.products</code>, use <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:show.each&gt;</code> or <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">vibe:show:each="..."</code>. Works seamlessly with tables (<code class="font-mono text-xs">as="tbody"</code>) or card grids (<code class="font-mono text-xs">as="div"</code>). Use <code class="font-mono text-xs">$iteration</code> (1-based) or <code class="font-mono text-xs">$index</code> (0-based) for counters, and <code class="font-mono text-xs">vibe:show="."</code> for primitive arrays.',
         'preview_title' => 'Table Row Looping',
         'grid_preview_title' => 'Grid & Card Looping with Badges',
     ],

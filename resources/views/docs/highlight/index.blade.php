@@ -44,7 +44,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/highlight.basic_usage.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/highlight.basic_usage.preview_title')">
                     <vibe:preview.code>
 <vibe:highlight language="php">
 namespace App\Http\Controllers;
@@ -103,7 +103,7 @@ const calculateTotal = (items, taxRate = 0.11) => {
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/highlight.titles_terminal.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/highlight.titles_terminal.preview_title')">
                     <vibe:preview.code>
 {{-- Header dengan Judul Path File --}}
 <vibe:highlight
@@ -154,7 +154,7 @@ npm install && npm run dev
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/highlight.line_numbers.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/highlight.line_numbers.preview_title')">
                     <vibe:preview.code>
 <vibe:highlight
     language="php"
@@ -213,7 +213,7 @@ class PaymentService
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/highlight.copy_and_badges.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/highlight.copy_and_badges.preview_title')">
                     <vibe:preview.code>
 {{-- Tanpa header: Tombol salin tampil melayang (floating) di pojok kanan atas --}}
 <vibe:highlight
@@ -264,7 +264,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/highlight.height_wrap.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/highlight.height_wrap.preview_title')">
                     <vibe:preview.code>
 {{-- Batasan tinggi vertikal dengan scrollbar: max-height="180" --}}
 <vibe:highlight

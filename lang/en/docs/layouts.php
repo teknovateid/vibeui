@@ -4,7 +4,7 @@ return [
     'badge' => 'Layout Architecture',
     'subtitle' => 'Per-Layout Assets & Complete Customization',
     'title' => 'Layouts & Scoped Assets',
-    'description' => 'Every panel and auth layout in Vibe UI owns its own scoped CSS & JS bundle via [data-vibe-layout], customizable Props, Named Slots, and CSS variables without global configuration bloat.',
+    'description' => 'Every panel and auth layout in Vibe UI owns its own scoped CSS & JS bundle via .layout-* classes, customizable Props, Named Slots, and CSS variables without global configuration bloat.',
 
     'sections' => [
         'architecture' => [

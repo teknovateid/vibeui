@@ -40,20 +40,22 @@ function positionFallbackMobileMenu(trigger, menu) {
 }
 
 function setupTopbarInstance(header) {
-    if (!header || header.dataset.vibeTopbarBound === 'true') return;
-    header.dataset.vibeTopbarBound = 'true';
+    if (!header || header._vibeTopbarBound) return;
+    header._vibeTopbarBound = true;
 
-    const inner = header.querySelector('[data-vibe-topbar-inner]');
-    const trigger = header.querySelector('[data-vibe-topbar-trigger]');
-    const menu = header.querySelector('[data-vibe-topbar-menu]');
+    const inner = header.querySelector('.topbar-inner');
+    const trigger = header.querySelector('.topbar-trigger');
+    const menu = header.querySelector('.topbar-menu');
     if (!inner || !trigger || !menu) return;
 
-    const collapseMode = header.dataset.collapseMode || 'auto';
-    const hoverPreviewEnabled = header.dataset.hoverPreview !== 'false';
+    const collapseMode = header.classList.contains('collapse-mode-lg')
+        ? 'lg'
+        : (header.classList.contains('collapse-mode-md') ? 'md' : 'auto');
+    const hoverPreviewEnabled = header.classList.contains('has-hover-preview');
     const nativePopover = supportsNativePopover();
 
     const submenuControllers = [];
-    const submenuItems = Array.from(menu.querySelectorAll('[data-vibe-topbar-dropdown]'));
+    const submenuItems = Array.from(menu.querySelectorAll('.topbar-dropdown'));
 
     const openPopoverSafely = (el, source = null) => {
         if (nativePopover) {
@@ -114,8 +116,8 @@ function setupTopbarInstance(header) {
     }
 
     submenuItems.forEach((item) => {
-        const subTrigger = item.querySelector('[data-vibe-topbar-submenu-trigger]');
-        const submenu = item.querySelector('[data-vibe-topbar-submenu]');
+        const subTrigger = item.querySelector('.topbar-submenu-trigger');
+        const submenu = item.querySelector('.topbar-submenu');
         if (!subTrigger || !submenu) return;
 
         let isHoverPreview = false;
@@ -214,7 +216,7 @@ function setupTopbarInstance(header) {
                 syncMainMenuAria();
             }
             submenuItems.forEach((item) => {
-                const sub = item.querySelector('[data-vibe-topbar-submenu]');
+                const sub = item.querySelector('.topbar-submenu');
                 if (sub && !item.contains(e.target)) closePopoverSafely(sub);
             });
         };
@@ -223,8 +225,8 @@ function setupTopbarInstance(header) {
             closePopoverSafely(menu);
             syncMainMenuAria();
             submenuItems.forEach((item) => {
-                const sub = item.querySelector('[data-vibe-topbar-submenu]');
-                const btn = item.querySelector('[data-vibe-topbar-submenu-trigger]');
+                const sub = item.querySelector('.topbar-submenu');
+                const btn = item.querySelector('.topbar-submenu-trigger');
                 if (sub) closePopoverSafely(sub);
                 btn?.setAttribute('aria-expanded', 'false');
             });
@@ -309,13 +311,13 @@ function setupTopbarInstance(header) {
             ro.disconnect();
             cancelAnimationFrame(rafMeasure);
             header._vibeTopbarDocCleanup?.();
-            delete header.dataset.vibeTopbarBound;
+            delete header._vibeTopbarBound;
         };
     }
 }
 
 function initTopbarLayout() {
-    document.querySelectorAll('[data-vibe-layout="topbar"] [data-vibe-topbar-header]').forEach(setupTopbarInstance);
+    document.querySelectorAll('.layout-topbar .topbar-header').forEach(setupTopbarInstance);
 }
 
 registerLayoutHook('__vibeTopbarHook', initTopbarLayout);
@@ -323,7 +325,7 @@ registerLayoutHook('__vibeTopbarHook', initTopbarLayout);
 if (typeof document !== 'undefined' && !window.__vibeTopbarNavCleanup) {
     window.__vibeTopbarNavCleanup = true;
     document.addEventListener('livewire:navigating', () => {
-        document.querySelectorAll('[data-vibe-topbar-header]').forEach((header) => {
+        document.querySelectorAll('.topbar-header').forEach((header) => {
             header._vibeTopbarCleanup?.();
         });
     });

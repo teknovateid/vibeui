@@ -8,7 +8,7 @@ test('renders date-time component with default props', function () {
     $html = Blade::render('<vibe:date-time name="birth_date" />');
 
     expect($html)
-        ->toContain('data-vibe-date-time')
+        ->toContain('vibe:date-time')
         ->toContain('name="birth_date"')
         ->toContain('x-ref="hiddenInput"')
         ->toContain('window.vibeDateTime');

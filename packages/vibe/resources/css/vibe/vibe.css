@@ -1,40 +1,40 @@
 @layer components {
     [x-cloak] { display: none !important; }
 
-    .vibe-alert-start {
+    .alert-start {
         opacity: 0;
         transform: scale(0.95);
     }
-    .vibe-alert-start.pos-top-left {
+    .alert-start.pos-top-left {
         transform: translate(-1.5rem, -1.5rem) scale(0.95);
     }
-    .vibe-alert-start.pos-top-center {
+    .alert-start.pos-top-center {
         transform: translateY(-1.5rem) scale(0.95);
     }
-    .vibe-alert-start.pos-top-right {
+    .alert-start.pos-top-right {
         transform: translate(1.5rem, -1.5rem) scale(0.95);
     }
-    .vibe-alert-start.pos-center {
+    .alert-start.pos-center {
         transform: scale(0.92);
     }
-    .vibe-alert-start.pos-bottom-left {
+    .alert-start.pos-bottom-left {
         transform: translate(-1.5rem, 1.5rem) scale(0.95);
     }
-    .vibe-alert-start.pos-bottom-center {
+    .alert-start.pos-bottom-center {
         transform: translateY(1.5rem) scale(0.95);
     }
-    .vibe-alert-start.pos-bottom-right {
+    .alert-start.pos-bottom-right {
         transform: translate(1.5rem, 1.5rem) scale(0.95);
     }
 
-    .vibe-avatar-group>[data-avatar] {
+    .avatar-group>.avatar {
         width: var(--avatar-dim) !important;
         height: var(--avatar-dim) !important;
         font-size: var(--avatar-font) !important;
     }
 
 
-    .vibe-breadcrumb>li:first-child>.breadcrumb-separator {
+    .breadcrumb-list>li:first-child>.breadcrumb-separator {
         display: none !important;
     }
 
@@ -54,95 +54,95 @@
     }
 
     /* Vibe UI Custom Scrollbar (WCAG 1.4.11 >= 3:1 thumb contrast, high-contrast support, gated legacy WebKit fallback) */
-    .vibe-scrollbar,
-    .vibe-scrollbar-always {
+    .scrollbar,
+    .scrollbar-always {
         --vibe-scrollbar-thumb: #71717a;
         --vibe-scrollbar-track: transparent;
         scrollbar-width: thin;
         -webkit-overflow-scrolling: touch;
     }
 
-    .dark .vibe-scrollbar,
-    .dark .vibe-scrollbar-always,
-    :where(.dark, .dark *) .vibe-scrollbar,
-    :where(.dark, .dark *) .vibe-scrollbar-always {
+    .dark .scrollbar,
+    .dark .scrollbar-always,
+    :where(.dark, .dark *) .scrollbar,
+    :where(.dark, .dark *) .scrollbar-always {
         --vibe-scrollbar-thumb: #8e8e93;
     }
 
     @media (prefers-contrast: more) {
-        .vibe-scrollbar,
-        .vibe-scrollbar-always {
+        .scrollbar,
+        .scrollbar-always {
             --vibe-scrollbar-thumb: #09090b;
             --vibe-scrollbar-track: #f4f4f5;
         }
 
-        .dark .vibe-scrollbar,
-        .dark .vibe-scrollbar-always,
-        :where(.dark, .dark *) .vibe-scrollbar,
-        :where(.dark, .dark *) .vibe-scrollbar-always {
+        .dark .scrollbar,
+        .dark .scrollbar-always,
+        :where(.dark, .dark *) .scrollbar,
+        :where(.dark, .dark *) .scrollbar-always {
             --vibe-scrollbar-thumb: #fafafa;
             --vibe-scrollbar-track: #09090b;
         }
     }
 
-    .vibe-scrollbar {
+    .scrollbar {
         scrollbar-color: transparent transparent;
     }
 
-    .vibe-scrollbar:hover,
-    .vibe-scrollbar:focus-within {
+    .scrollbar:hover,
+    .scrollbar:focus-within {
         scrollbar-color: var(--vibe-scrollbar-thumb) var(--vibe-scrollbar-track);
     }
 
-    .vibe-scrollbar-always {
+    .scrollbar-always {
         scrollbar-color: var(--vibe-scrollbar-thumb) var(--vibe-scrollbar-track);
     }
 
     /* Auto hide scrollbar in minified sheet state to prevent off-center layout shifting */
-    :where([data-state="minified"], [data-state="minified"] *) .vibe-scrollbar,
-    :where([data-state="minified"], [data-state="minified"] *).vibe-scrollbar {
+    :where(.is-minified, .is-minified *) .scrollbar,
+    :where(.is-minified, .is-minified *).scrollbar {
         scrollbar-width: none !important;
         -ms-overflow-style: none !important;
     }
 
     @supports not (scrollbar-color: auto) {
-        .vibe-scrollbar,
-        .vibe-scrollbar-always {
+        .scrollbar,
+        .scrollbar-always {
             scrollbar-width: auto;
         }
 
-        .vibe-scrollbar::-webkit-scrollbar,
-        .vibe-scrollbar-always::-webkit-scrollbar {
+        .scrollbar::-webkit-scrollbar,
+        .scrollbar-always::-webkit-scrollbar {
             width: 6px;
             height: 6px;
         }
 
-        :where([data-state="minified"], [data-state="minified"] *) .vibe-scrollbar::-webkit-scrollbar,
-        :where([data-state="minified"], [data-state="minified"] *).vibe-scrollbar::-webkit-scrollbar {
+        :where(.is-minified, .is-minified *) .scrollbar::-webkit-scrollbar,
+        :where(.is-minified, .is-minified *).scrollbar::-webkit-scrollbar {
             display: none !important;
             width: 0 !important;
             height: 0 !important;
         }
 
-        .vibe-scrollbar::-webkit-scrollbar-track,
-        .vibe-scrollbar-always::-webkit-scrollbar-track {
+        .scrollbar::-webkit-scrollbar-track,
+        .scrollbar-always::-webkit-scrollbar-track {
             background: var(--vibe-scrollbar-track);
         }
 
-        .vibe-scrollbar::-webkit-scrollbar-thumb {
+        .scrollbar::-webkit-scrollbar-thumb {
             background-color: transparent;
             border-radius: 9999px;
         }
 
-        .vibe-scrollbar:hover::-webkit-scrollbar-thumb,
-        .vibe-scrollbar:focus-within::-webkit-scrollbar-thumb,
-        .vibe-scrollbar-always::-webkit-scrollbar-thumb {
+        .scrollbar:hover::-webkit-scrollbar-thumb,
+        .scrollbar:focus-within::-webkit-scrollbar-thumb,
+        .scrollbar-always::-webkit-scrollbar-thumb {
             background-color: var(--vibe-scrollbar-thumb);
             border-radius: 9999px;
         }
 
-        .vibe-scrollbar:hover::-webkit-scrollbar-thumb:hover,
-        .vibe-scrollbar-always::-webkit-scrollbar-thumb:hover {
+        .scrollbar:hover::-webkit-scrollbar-thumb:hover,
+        .scrollbar-always::-webkit-scrollbar-thumb:hover {
             background-color: var(--foreground, #09090b);
         }
     }
@@ -188,7 +188,7 @@
 }
 
 /* Smooth Page & Content Entrance for wire:navigate */
-.vibe-page-enter {
+.page-enter {
     animation: vibePageFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -281,10 +281,10 @@
    ========================================================================== */
 
 /* Disable all element transitions during theme switch so everything updates synchronously at duration 0 */
-html.vibe-theme-switching,
-html.vibe-theme-switching *,
-html.vibe-theme-switching *::before,
-html.vibe-theme-switching *::after {
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
     transition-duration: 0s !important;
     transition-delay: 0s !important;
     transition: none !important;
@@ -309,7 +309,7 @@ html.vibe-theme-switching *::after {
 @media (prefers-reduced-motion: reduce) {
     ::view-transition-old(root),
     ::view-transition-new(root),
-    .vibe-page-enter {
+    .page-enter {
         animation: none !important;
         transition: none !important;
     }
@@ -318,7 +318,7 @@ html.vibe-theme-switching *::after {
 /* ==========================================================================
    Vibe UI Range Slider Component (Ultra-responsive 0ms input drag)
    ========================================================================== */
-.vibe-range {
+.range-slider {
     --range-direction: to right;
     -webkit-appearance: none;
     appearance: none;
@@ -327,16 +327,16 @@ html.vibe-theme-switching *::after {
     cursor: pointer;
 }
 
-.vibe-range:dir(rtl) {
+.range-slider:dir(rtl) {
     --range-direction: to left;
 }
 
-.vibe-range:focus {
+.range-slider:focus {
     outline: none;
 }
 
 /* WebKit Track */
-.vibe-range::-webkit-slider-runnable-track {
+.range-slider::-webkit-slider-runnable-track {
     width: 100%;
     height: var(--range-track-height, 6px);
     border-radius: 9999px;
@@ -348,7 +348,7 @@ html.vibe-theme-switching *::after {
 }
 
 /* WebKit Thumb */
-.vibe-range::-webkit-slider-thumb {
+.range-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
     height: var(--range-thumb-size, 16px);
@@ -362,35 +362,35 @@ html.vibe-theme-switching *::after {
     transition: transform 0.1s ease, box-shadow 0.1s ease;
 }
 
-.vibe-range:hover::-webkit-slider-thumb {
+.range-slider:hover::-webkit-slider-thumb {
     transform: scale(1.1);
 }
 
-.vibe-range:active::-webkit-slider-thumb {
+.range-slider:active::-webkit-slider-thumb {
     transform: scale(1.18);
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--range-active-color, var(--primary)) 25%, transparent);
 }
 
-.vibe-range:focus-visible::-webkit-slider-thumb {
+.range-slider:focus-visible::-webkit-slider-thumb {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 35%, transparent);
 }
 
 /* Firefox Track */
-.vibe-range::-moz-range-track {
+.range-slider::-moz-range-track {
     width: 100%;
     height: var(--range-track-height, 6px);
     border-radius: 9999px;
     background: var(--range-track-color, var(--input));
 }
 
-.vibe-range::-moz-range-progress {
+.range-slider::-moz-range-progress {
     height: var(--range-track-height, 6px);
     border-radius: 9999px;
     background: var(--range-active-color, var(--primary));
 }
 
 /* Firefox Thumb */
-.vibe-range::-moz-range-thumb {
+.range-slider::-moz-range-thumb {
     height: var(--range-thumb-size, 16px);
     width: var(--range-thumb-size, 16px);
     border-radius: 9999px;
@@ -401,21 +401,21 @@ html.vibe-theme-switching *::after {
     transition: transform 0.1s ease, box-shadow 0.1s ease;
 }
 
-.vibe-range:hover::-moz-range-thumb {
+.range-slider:hover::-moz-range-thumb {
     transform: scale(1.1);
 }
 
-.vibe-range:active::-moz-range-thumb {
+.range-slider:active::-moz-range-thumb {
     transform: scale(1.18);
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--range-active-color, var(--primary)) 25%, transparent);
 }
 
-.vibe-range:focus-visible::-moz-range-thumb {
+.range-slider:focus-visible::-moz-range-thumb {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 35%, transparent);
 }
 
 /* Disabled */
-.vibe-range:disabled {
+.range-slider:disabled {
     opacity: 0.5;
     cursor: not-allowed;
     pointer-events: none;
@@ -427,49 +427,49 @@ html.vibe-theme-switching *::after {
 
 /* Mobile view (< 640px): Stacks into a clean 1-column layout */
 @media (max-width: 639px) {
-    [data-vibe-grid].vibe-grid-responsive {
+    .grid-board.grid-responsive {
         grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
     }
-    [data-vibe-grid].vibe-grid-responsive > [data-grid-item] {
+    .grid-board.grid-responsive > .grid-item {
         grid-column: span 1 / span 1 !important;
         grid-row: auto !important;
     }
-    [data-vibe-grid].vibe-grid-responsive [data-resize-handle] {
+    .grid-board.grid-responsive .grid-resize-handle {
         display: none !important;
     }
 }
 
 /* Tablet view (640px to 1023px): 2-column layout */
 @media (min-width: 640px) and (max-width: 1023px) {
-    [data-vibe-grid].vibe-grid-responsive {
+    .grid-board.grid-responsive {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
     /* Default items take 1 column (half-width) */
-    [data-vibe-grid].vibe-grid-responsive > [data-grid-item] {
+    .grid-board.grid-responsive > .grid-item {
         grid-column: span 1 / span 1 !important;
     }
     /* Large cards (desktop colSpan >= 5) take full-width (2 columns) */
-    [data-vibe-grid].vibe-grid-responsive > [data-grid-item][data-col-span="5"],
-    [data-vibe-grid].vibe-grid-responsive > [data-grid-item][data-col-span="6"],
-    [data-vibe-grid].vibe-grid-responsive > [data-grid-item][data-col-span="7"],
-    [data-vibe-grid].vibe-grid-responsive > [data-grid-item][data-col-span="8"],
-    [data-vibe-grid].vibe-grid-responsive > [data-grid-item][data-col-span="9"],
-    [data-vibe-grid].vibe-grid-responsive > [data-grid-item][data-col-span="10"],
-    [data-vibe-grid].vibe-grid-responsive > [data-grid-item][data-col-span="11"],
-    [data-vibe-grid].vibe-grid-responsive > [data-grid-item][data-col-span="12"] {
+    .grid-board.grid-responsive > .grid-item.grid-col-span-5,
+    .grid-board.grid-responsive > .grid-item.grid-col-span-6,
+    .grid-board.grid-responsive > .grid-item.grid-col-span-7,
+    .grid-board.grid-responsive > .grid-item.grid-col-span-8,
+    .grid-board.grid-responsive > .grid-item.grid-col-span-9,
+    .grid-board.grid-responsive > .grid-item.grid-col-span-10,
+    .grid-board.grid-responsive > .grid-item.grid-col-span-11,
+    .grid-board.grid-responsive > .grid-item.grid-col-span-12 {
         grid-column: span 2 / span 2 !important;
     }
-    [data-vibe-grid].vibe-grid-responsive [data-resize-handle] {
+    .grid-board.grid-responsive .grid-resize-handle {
         display: none !important;
     }
 }
 
 /* Desktop view (>= 1024px): Full multi-column grid with dynamic resize/drag */
 @media (min-width: 1024px) {
-    [data-vibe-grid].vibe-grid-responsive {
+    .grid-board.grid-responsive {
         grid-template-columns: repeat(var(--grid-cols, 12), minmax(0, 1fr));
     }
-    [data-vibe-grid].vibe-grid-responsive > [data-grid-item] {
+    .grid-board.grid-responsive > .grid-item {
         grid-column: span var(--vibe-col-span, 4) / span var(--vibe-col-span, 4);
         grid-row: span var(--vibe-row-span, 1) / span var(--vibe-row-span, 1);
     }
@@ -480,21 +480,21 @@ html.vibe-theme-switching *::after {
    ========================================================================= */
 
 /* Prevent morphing and layout jumping: tabs only transition colors/background */
-.vibe-tabs-tab {
+.tabs-tab {
     transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, box-shadow !important;
 }
 
 /* Vertical & Sidebar Tabs: ensure immediate full-width and left-alignment on SSR */
-.vibe-tabs-list.flex-col .vibe-tabs-tab,
-[role="tablist"].flex-col .vibe-tabs-tab {
+.tabs-list.flex-col .tabs-tab,
+[role="tablist"].flex-col .tabs-tab {
     width: 100% !important;
     justify-content: flex-start !important;
     text-align: left !important;
 }
 
 @media (min-width: 768px) {
-    .vibe-tabs-root[data-variant="sidebar"] .vibe-tabs-tab,
-    .vibe-tabs-root[data-layout="cols"] .vibe-tabs-tab {
+    .tabs.tabs-variant-sidebar .tabs-tab,
+    .tabs.tabs-layout-cols .tabs-tab {
         width: 100% !important;
         justify-content: flex-start !important;
         text-align: left !important;
@@ -514,12 +514,12 @@ dialog::backdrop {
     overscroll-behavior: contain;
 }
 
-dialog[data-vibe-dialog]:not([open]) {
+dialog.modal-dialog:not([open]) {
     display: none;
 }
 
-dialog[data-vibe-dialog],
-[popover][data-vibe-popover] {
+dialog.modal-dialog,
+[popover].toast-popover {
     opacity: 0;
     transition-property: opacity, transform, display, overlay;
     transition-duration: 0.2s;
@@ -527,7 +527,7 @@ dialog[data-vibe-dialog],
     transition-behavior: allow-discrete;
 }
 
-dialog[data-vibe-dialog]::backdrop {
+dialog.modal-dialog::backdrop {
     background-color: transparent;
     transition-property: background-color, backdrop-filter, display, overlay;
     transition-duration: 0.2s;
@@ -535,8 +535,8 @@ dialog[data-vibe-dialog]::backdrop {
     transition-behavior: allow-discrete;
 }
 
-dialog[data-vibe-dialog][open],
-[popover][data-vibe-popover]:is(:popover-open, .\:popover-open) {
+dialog.modal-dialog[open],
+[popover].toast-popover:is(:popover-open, .\:popover-open) {
     opacity: 1;
 
     @starting-style {
@@ -544,7 +544,7 @@ dialog[data-vibe-dialog][open],
     }
 }
 
-dialog[data-vibe-dialog][open]::backdrop {
+dialog.modal-dialog[open]::backdrop {
     background-color: rgba(0, 0, 0, 0.45);
     backdrop-filter: blur(4px);
 
@@ -554,11 +554,11 @@ dialog[data-vibe-dialog][open]::backdrop {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    dialog[data-vibe-dialog] {
+    dialog.modal-dialog {
         transform: scale(0.96) translateY(4px);
     }
 
-    dialog[data-vibe-dialog][open] {
+    dialog.modal-dialog[open] {
         transform: scale(1) translateY(0);
 
         @starting-style {
@@ -568,9 +568,9 @@ dialog[data-vibe-dialog][open]::backdrop {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    dialog[data-vibe-dialog],
-    dialog[data-vibe-dialog]::backdrop,
-    [popover][data-vibe-popover] {
+    dialog.modal-dialog,
+    dialog.modal-dialog::backdrop,
+    [popover].toast-popover {
         transition-duration: 0.1s;
     }
 }
@@ -594,28 +594,28 @@ textarea:user-invalid {
 
 
 /* Navigation Component Utilities */
-nav[data-nav-variant="primary"] [data-pin-type="item"].nav-item-active,
-nav[data-nav-variant="primary"] [data-pin-type="group"] [data-nav-group-trigger].nav-item-active {
+nav.nav-variant-primary .nav-type-item.nav-item-active,
+nav.nav-variant-primary .nav-type-group .nav-group-trigger.nav-item-active {
     background-color: var(--primary) !important;
     color: var(--primary-foreground) !important;
 }
 
-nav[data-nav-variant="subtle"] [data-pin-type="item"].nav-item-active,
-nav[data-nav-variant="subtle"] [data-pin-type="group"] [data-nav-group-trigger].nav-item-active {
+nav.nav-variant-subtle .nav-type-item.nav-item-active,
+nav.nav-variant-subtle .nav-type-group .nav-group-trigger.nav-item-active {
     background-color: var(--muted) !important;
     color: var(--foreground) !important;
 }
 
-nav[data-nav-variant="line"] [data-pin-type="item"].nav-item-active,
-nav[data-nav-variant="line"] [data-pin-type="group"] [data-nav-group-trigger].nav-item-active {
+nav.nav-variant-line .nav-type-item.nav-item-active,
+nav.nav-variant-line .nav-type-group .nav-group-trigger.nav-item-active {
     background-color: transparent !important;
     color: var(--foreground) !important;
 }
 
-nav[data-nav-variant="line"] [data-pin-type="item"].nav-item-active::before,
-nav[data-nav-variant="line"] [data-pin-type="group"] [data-nav-group-trigger].nav-item-active::before,
-nav[data-nav-indicator="true"] [data-pin-type="item"].nav-item-active::before,
-nav[data-nav-indicator="true"] [data-pin-type="group"] [data-nav-group-trigger].nav-item-active::before {
+nav.nav-variant-line .nav-type-item.nav-item-active::before,
+nav.nav-variant-line .nav-type-group .nav-group-trigger.nav-item-active::before,
+nav.nav-indicator .nav-type-item.nav-item-active::before,
+nav.nav-indicator .nav-type-group .nav-group-trigger.nav-item-active::before {
     content: "" !important;
     position: absolute !important;
     left: 0 !important;
@@ -627,16 +627,16 @@ nav[data-nav-indicator="true"] [data-pin-type="group"] [data-nav-group-trigger].
     background-color: var(--nav-indicator) !important;
 }
 
-nav[data-nav-density="compact"] [data-pin-type="item"],
-nav[data-nav-density="compact"] [data-pin-type="group"] [data-nav-group-trigger] {
+nav.nav-density-compact .nav-type-item,
+nav.nav-density-compact .nav-type-group .nav-group-trigger {
     min-height: 2rem !important;
     padding-top: 0.35rem !important;
     padding-bottom: 0.35rem !important;
     font-size: 0.75rem !important;
 }
 
-nav[data-nav-density="relaxed"] [data-pin-type="item"],
-nav[data-nav-density="relaxed"] [data-pin-type="group"] [data-nav-group-trigger] {
+nav.nav-density-relaxed .nav-type-item,
+nav.nav-density-relaxed .nav-type-group .nav-group-trigger {
     min-height: 2.5rem !important;
     padding-top: 0.6rem !important;
     padding-bottom: 0.6rem !important;
@@ -663,84 +663,84 @@ nav[data-nav-density="relaxed"] [data-pin-type="group"] [data-nav-group-trigger]
 }
 
 /* Vibe Clipboard: state icon swaps, accessible live-region bubble, and keyboard/touch-safe reveal (copy-button) */
-[data-vibe-clipboard-trigger] [data-vibe-clipboard-state="copied"],
-[data-vibe-clipboard-trigger] [data-vibe-clipboard-state="failed"] {
+.clipboard-trigger .clipboard-state-copied,
+.clipboard-trigger .clipboard-state-failed {
     display: none;
 }
 
-[data-vibe-clipboard-trigger][data-copied] [data-vibe-clipboard-state="idle"],
-[data-vibe-clipboard-trigger][data-failed] [data-vibe-clipboard-state="idle"] {
+.clipboard-trigger.is-copied .clipboard-state-idle,
+.clipboard-trigger.is-failed .clipboard-state-idle {
     display: none;
 }
 
-[data-vibe-clipboard-trigger][data-copied] [data-vibe-clipboard-state="copied"] {
+.clipboard-trigger.is-copied .clipboard-state-copied {
     display: inline-flex;
     color: var(--success, #10b981);
 }
 
-[data-vibe-clipboard-trigger][data-failed] [data-vibe-clipboard-state="failed"] {
+.clipboard-trigger.is-failed .clipboard-state-failed {
     display: inline-flex;
     color: var(--destructive, #ef4444);
 }
 
-.vibe-clipboard-tip {
+.clipboard-tip {
     opacity: 0;
     pointer-events: none;
     transition: opacity 150ms ease, transform 150ms ease;
 }
 
-[data-vibe-clipboard]:has([data-vibe-clipboard-trigger][data-copied]) .vibe-clipboard-tip,
-[data-vibe-clipboard]:has([data-vibe-clipboard-trigger][data-failed]) .vibe-clipboard-tip {
+.clipboard:has(.clipboard-trigger.is-copied) .clipboard-tip,
+.clipboard:has(.clipboard-trigger.is-failed) .clipboard-tip {
     opacity: 1;
 }
 
-[data-vibe-clipboard]:has([data-vibe-clipboard-trigger][data-failed]) .vibe-clipboard-tip {
+.clipboard:has(.clipboard-trigger.is-failed) .clipboard-tip {
     background-color: var(--destructive, #ef4444);
     color: var(--destructive-foreground, #ffffff);
     border-color: transparent;
 }
 
-.vibe-copyable {
+.copyable {
     display: flex;
     align-items: flex-start;
     gap: 0.5rem;
 }
 
-.vibe-copyable [data-vibe-clipboard] {
+.copyable .clipboard {
     flex: none;
     order: 1;
 }
 
 @media (hover: hover) {
-    .vibe-copyable {
+    .copyable {
         display: block;
         position: relative;
     }
 
-    .vibe-copyable [data-vibe-clipboard] {
+    .copyable .clipboard {
         position: absolute;
         inset-block-start: 0.5rem;
         inset-inline-end: 0.5rem;
         z-index: 10;
     }
 
-    .vibe-copyable [data-vibe-clipboard-trigger] {
+    .copyable .clipboard-trigger {
         opacity: 0;
         transition: opacity 150ms ease;
     }
 
-    .vibe-copyable:hover [data-vibe-clipboard-trigger],
-    .vibe-copyable:focus-within [data-vibe-clipboard-trigger],
-    .vibe-copyable [data-vibe-clipboard-trigger]:focus-visible,
-    .vibe-copyable [data-vibe-clipboard-trigger][data-copied],
-    .vibe-copyable [data-vibe-clipboard-trigger][data-failed] {
+    .copyable:hover .clipboard-trigger,
+    .copyable:focus-within .clipboard-trigger,
+    .copyable .clipboard-trigger:focus-visible,
+    .copyable .clipboard-trigger.is-copied,
+    .copyable .clipboard-trigger.is-failed {
         opacity: 1;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .vibe-clipboard-tip,
-    .vibe-copyable [data-vibe-clipboard-trigger] {
+    .clipboard-tip,
+    .copyable .clipboard-trigger {
         transition: opacity 100ms linear;
         transform: none !important;
     }

@@ -10,8 +10,8 @@ test('vibe:clipboard button renders accessible invoker command markup with exter
     expect($html)
         ->toContain('type="button"')
         ->toContain('command="--copy"')
-        ->toContain('data-vibe-clipboard-trigger')
-        ->toContain('data-clipboard-value="vibe_secret_123"')
+        ->toContain('vibe:clipboard:trigger')
+        ->toContain('vibe:clipboard:value="vibe_secret_123"')
         ->toContain('aria-label="Copy secret token"')
         ->toContain('size-9')
         ->toContain('role="status"')
@@ -19,7 +19,7 @@ test('vibe:clipboard button renders accessible invoker command markup with exter
         ->not->toMatch('/\sdisabled(?:\s|=|>)/');
 
     $buttonClosePos = strpos($html, '</button>');
-    $statusPos = strpos($html, 'data-vibe-clipboard-status');
+    $statusPos = strpos($html, 'vibe:clipboard:status');
     expect($buttonClosePos)->not->toBeFalse()
         ->and($statusPos)->not->toBeFalse()
         ->and($statusPos)->toBeGreaterThan($buttonClosePos);
@@ -31,9 +31,9 @@ test('vibe:clipboard supports visible labels, custom feedback strings, target co
         ->toContain('h-9 px-3.5 text-sm')
         ->toContain('Salin Link')
         ->toContain('Tersalin!')
-        ->toContain('data-copied-text="Tersalin!"')
-        ->toContain('data-failed-text="Gagal!"')
-        ->toContain('data-copy-toast="true"');
+        ->toContain('vibe:clipboard:copied-text="Tersalin!"')
+        ->toContain('vibe:clipboard:failed-text="Gagal!"')
+        ->toContain('vibe:clipboard:toast="true"');
 
     $targeted = Blade::render('<vibe:clipboard target="api-snippet" :bubble="false" />');
     expect($targeted)
@@ -72,7 +72,7 @@ test('vibe:clipboard field masked mode keeps plain copy value and renders access
         ->toContain(':type="revealed ? \'text\' : \'password\'"')
         ->toContain(':aria-pressed="revealed"')
         ->toContain('commandfor="api-key-box-source"')
-        ->toContain('data-clipboard-value="sk_live_999"')
+        ->toContain('vibe:clipboard:value="sk_live_999"')
         ->toContain('Keep secret');
 });
 
@@ -94,9 +94,9 @@ test('vibe clipboard JS engine, CSS rules, and $vibe helper are wired correctly'
         ->toContain('clipboard:');
 
     expect($vibeCss)
-        ->toContain('[data-vibe-clipboard-trigger][data-copied]')
-        ->toContain('.vibe-clipboard-tip')
-        ->toContain('.vibe-copyable')
+        ->toContain('.clipboard-trigger.is-copied')
+        ->toContain('.clipboard-tip')
+        ->toContain('.copyable')
         ->toContain('prefers-reduced-motion: reduce');
 });
 
@@ -104,7 +104,7 @@ test('docs clipboard page renders successfully in English and Indonesian locales
     $this->get('/docs/clipboard')
         ->assertStatus(200)
         ->assertSee('vibe:clipboard', false)
-        ->assertSee('data-vibe-clipboard-trigger', false)
+        ->assertSee('vibe:clipboard:trigger', false)
         ->assertSee('window.VibeClipboard.copy', false);
 
     $this->withSession(['locale' => 'en'])

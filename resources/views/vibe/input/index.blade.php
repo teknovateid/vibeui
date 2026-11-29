@@ -125,7 +125,7 @@
             </div>
         @endif
 
-        <input @if($isViewable) :type="showPassword ? 'text' : 'password'" @else type="{{ $type }}" @endif id="{{ $id }}" name="{{ $name }}" data-error="{{ $id }}-error" @if ($hasError) aria-invalid="true" data-vibe-server-invalid="true" @else aria-invalid="false" @endif @if ($describedByString) aria-describedby="{{ $describedByString }}" @endif @if ($isDisabled) disabled @endif @if ($isReadonly) readonly @endif {{ $attributes->except(['class', 'disabled', 'readonly'])->twMerge(['class' => $inputClasses]) }}>
+        <input @if($isViewable) :type="showPassword ? 'text' : 'password'" @else type="{{ $type }}" @endif id="{{ $id }}" name="{{ $name }}" vibe:error="{{ $id }}-error" @if ($hasError) aria-invalid="true" @else aria-invalid="false" @endif @if ($describedByString) aria-describedby="{{ $describedByString }}" @endif @if ($isDisabled) disabled @endif @if ($isReadonly) readonly @endif {{ $attributes->except(['class', 'disabled', 'readonly'])->twMerge(['class' => $inputClasses]) }}>
 
         @if ($hasTrailing)
             <div class="flex items-center {{ $trailingPadding }} gap-1.5 shrink-0 text-muted-foreground select-none pointer-events-none [&>button]:pointer-events-auto [&>a]:pointer-events-auto">

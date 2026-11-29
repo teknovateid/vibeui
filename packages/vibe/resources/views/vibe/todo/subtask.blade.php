@@ -13,25 +13,26 @@
 @endphp
 
 <div
-    data-todo-subtask="{{ $subtaskId }}"
-    data-subtask-id="{{ $subtaskId }}"
-    data-completed="{{ $isCompleted ? 'true' : 'false' }}"
+    vibe:todo:subtask="{{ $subtaskId }}"
+    vibe:todo:completed="{{ $isCompleted ? 'true' : 'false' }}"
     x-data="{
         subtaskId: '{{ $subtaskId }}',
         completed: {{ $isCompleted ? 'true' : 'false' }},
         toggle() {
             if ({{ $disabled ? 'true' : 'false' }}) return;
             this.completed = !this.completed;
-            this.$el.dataset.completed = this.completed ? 'true' : 'false';
+            this.$el.classList.toggle('is-completed', this.completed);
+            this.$el.setAttribute('vibe:todo:completed', this.completed ? 'true' : 'false');
             this.$dispatch('vibe:todo-subtask-toggle', {
                 subtaskId: this.subtaskId,
                 completed: this.completed
             });
         }
     }"
-    :data-completed="completed ? 'true' : 'false'"
+    :vibe:todo:completed="completed ? 'true' : 'false'"
+    :class="{ 'is-completed': completed }"
     @click.stop="toggle()"
-    class="group/subtask flex items-center gap-2 py-1 px-1.5 rounded-lg hover:bg-muted/40 transition-colors cursor-pointer select-none text-xs"
+    class="todo-subtask {{ $isCompleted ? 'is-completed' : '' }} group/subtask flex items-center gap-2 py-1 px-1.5 rounded-lg hover:bg-muted/40 transition-colors cursor-pointer select-none text-xs"
 >
     {{-- Checkbox button --}}
     <button

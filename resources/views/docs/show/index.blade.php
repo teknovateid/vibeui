@@ -27,10 +27,10 @@
                     <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:show&gt;</vibe:badge>
                     <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:show.each&gt;</vibe:badge>
                     <span class="text-muted-foreground/40 text-xs">|</span>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">vibe-show</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">vibe-show-attr</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">vibe-show-html</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">vibe-show-each</vibe:badge>
+                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">vibe:show</vibe:badge>
+                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">vibe:show:attr</vibe:badge>
+                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">vibe:show:html</vibe:badge>
+                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">vibe:show:each</vibe:badge>
                     <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">$iteration</vibe:badge>
                     <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">$index</vibe:badge>
                     <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">.</vibe:badge>
@@ -69,10 +69,10 @@
 
     <\vibe:separator />
 
-    {{-- Menggunakan atribut vibe-show langsung pada elemen HTML standar --}}
+    {{-- Menggunakan atribut vibe:show langsung pada elemen HTML standar --}}
     <div class="space-y-1">
         <span class="text-xs text-muted-foreground">Biografi:</span>
-        <p class="text-sm text-muted-foreground leading-relaxed" vibe-show="user.bio">
+        <p class="text-sm text-muted-foreground leading-relaxed" vibe:show="user.bio">
             Biografi pengguna akan tampil di sini
         </p>
     </div>
@@ -93,8 +93,8 @@
                         </div>
                         <vibe:separator />
                         <div class="space-y-1">
-                            <span class="text-xs text-muted-foreground font-mono">vibe-show="user.bio":</span>
-                            <p class="text-sm text-muted-foreground leading-relaxed" vibe-show="user.bio">
+                            <span class="text-xs text-muted-foreground font-mono">vibe:show="user.bio":</span>
+                            <p class="text-sm text-muted-foreground leading-relaxed" vibe:show="user.bio">
                                 Senior Product Designer &amp; Frontend Developer. Building high-quality design systems.
                             </p>
                         </div>
@@ -120,7 +120,7 @@
 
         <div class="space-y-2 min-w-0">
             <div class="flex items-center gap-2">
-                <h4 class="font-bold text-foreground" vibe-show="user.name">Masum Parvej</h4>
+                <h4 class="font-bold text-foreground" vibe:show="user.name">Masum Parvej</h4>
                 <\vibe:badge variant="success" size="sm">Verified Member</\vibe:badge>
             </div>
 
@@ -129,7 +129,7 @@
 
             {{-- 3. Binding Atribut Link (href) --}}
             <div>
-                <a href="#" vibe-show="user.website" vibe-show-attr="href" target="_blank" class="text-xs text-primary hover:underline font-mono">
+                <a href="#" vibe:show="user.website" vibe:show:attr="href" target="_blank" class="text-xs text-primary hover:underline font-mono">
                     <\vibe:show key="user.website">https://hugeicons.com</\vibe:show> &rarr;
                 </a>
             </div>
@@ -181,13 +181,13 @@
 <\vibe:modal id="user-show-modal" max-width="2xl">
     <div class="p-6 space-y-6">
         <div class="flex items-center gap-4">
-            <\vibe:avatar vibe-show="avatar" size="xl" />
+            <\vibe:avatar vibe:show="avatar" size="xl" />
             <div>
                 <div class="flex items-center gap-2">
-                    <h3 class="text-lg font-bold text-foreground" vibe-show="name"></h3>
-                    <\vibe:badge variant="success" size="sm" vibe-show="status"></\vibe:badge>
+                    <h3 class="text-lg font-bold text-foreground" vibe:show="name"></h3>
+                    <\vibe:badge variant="success" size="sm" vibe:show="status"></\vibe:badge>
                 </div>
-                <p class="text-xs text-muted-foreground" vibe-show="email"></p>
+                <p class="text-xs text-muted-foreground" vibe:show="email"></p>
             </div>
         </div>
 
@@ -212,15 +212,15 @@
                     <\vibe:table.column>Nama Produk</\vibe:table.column>
                     <\vibe:table.column class="text-right">Harga</\vibe:table.column>
                 </\vibe:table.header>
-                <tbody vibe-show-each="products" class="divide-y divide-border/60">
+                <tbody vibe:show:each="products" class="divide-y divide-border/60">
                     <template>
                         <tr class="hover:bg-muted/30 transition-colors">
-                            <td class="py-2.5 px-3 text-center text-xs text-muted-foreground" vibe-show="$iteration"></td>
-                            <td class="py-2.5 px-3 font-medium text-foreground" vibe-show="name"></td>
-                            <td class="py-2.5 px-3 text-right font-semibold text-primary" vibe-show="price"></td>
+                            <td class="py-2.5 px-3 text-center text-xs text-muted-foreground" vibe:show="$iteration"></td>
+                            <td class="py-2.5 px-3 font-medium text-foreground" vibe:show="name"></td>
+                            <td class="py-2.5 px-3 text-right font-semibold text-primary" vibe:show="price"></td>
                         </tr>
                     </template>
-                    <tr data-vibe-empty class="hidden">
+                    <tr vibe:show:empty class="show-empty hidden">
                         <td colspan="3" class="py-4 text-center text-xs text-muted-foreground">
                             Tidak ada produk.
                         </td>
@@ -244,13 +244,13 @@
                         <vibe:modal id="user-show-modal" max-width="2xl">
                             <div class="p-6 space-y-6">
                                 <div class="flex items-center gap-4">
-                                    <vibe:avatar vibe-show="avatar" size="xl" />
+                                    <vibe:avatar vibe:show="avatar" size="xl" />
                                     <div>
                                         <div class="flex items-center gap-2">
-                                            <h3 class="text-lg font-bold text-foreground" vibe-show="name"></h3>
-                                            <vibe:badge variant="success" size="sm" vibe-show="status"></vibe:badge>
+                                            <h3 class="text-lg font-bold text-foreground" vibe:show="name"></h3>
+                                            <vibe:badge variant="success" size="sm" vibe:show="status"></vibe:badge>
                                         </div>
-                                        <p class="text-xs text-muted-foreground" vibe-show="email"></p>
+                                        <p class="text-xs text-muted-foreground" vibe:show="email"></p>
                                     </div>
                                 </div>
 
@@ -273,15 +273,15 @@
                                             <vibe:table.column>Nama Produk</vibe:table.column>
                                             <vibe:table.column class="text-right">Harga</vibe:table.column>
                                         </vibe:table.header>
-                                        <tbody vibe-show-each="products" class="divide-y divide-border/60">
+                                        <tbody vibe:show:each="products" class="divide-y divide-border/60">
                                             <template>
                                                 <tr class="hover:bg-muted/30 transition-colors">
-                                                    <td class="py-2.5 px-3 text-center text-xs text-muted-foreground" vibe-show="$iteration"></td>
-                                                    <td class="py-2.5 px-3 font-medium text-foreground" vibe-show="name"></td>
-                                                    <td class="py-2.5 px-3 text-right font-semibold text-primary" vibe-show="price"></td>
+                                                    <td class="py-2.5 px-3 text-center text-xs text-muted-foreground" vibe:show="$iteration"></td>
+                                                    <td class="py-2.5 px-3 font-medium text-foreground" vibe:show="name"></td>
+                                                    <td class="py-2.5 px-3 text-right font-semibold text-primary" vibe:show="price"></td>
                                                 </tr>
                                             </template>
-                                            <tr data-vibe-empty class="hidden">
+                                            <tr vibe:show:empty class="show-empty hidden">
                                                 <td colspan="3" class="py-4 text-center text-xs text-muted-foreground">
                                                     Tidak ada produk.
                                                 </td>
@@ -308,24 +308,24 @@
 
 <\vibe:sheet id="user-show-sheet" position="right" size="md">
     <\vibe:sheet.header>
-        <h3 class="font-bold text-lg" vibe-show="name">Detail User</h3>
-        <p class="text-xs text-muted-foreground" vibe-show="email"></p>
+        <h3 class="font-bold text-lg" vibe:show="name">Detail User</h3>
+        <p class="text-xs text-muted-foreground" vibe:show="email"></p>
     </\vibe:sheet.header>
     <\vibe:sheet.content class="p-6 space-y-4">
         <div class="flex items-center gap-3">
-            <\vibe:avatar vibe-show="avatar" size="lg" />
+            <\vibe:avatar vibe:show="avatar" size="lg" />
             <div>
-                <h4 class="font-bold text-sm text-foreground" vibe-show="name"></h4>
-                <\vibe:badge variant="outline" size="sm" vibe-show="role"></\vibe:badge>
+                <h4 class="font-bold text-sm text-foreground" vibe:show="name"></h4>
+                <\vibe:badge variant="outline" size="sm" vibe:show="role"></\vibe:badge>
             </div>
         </div>
-        <p class="text-xs text-muted-foreground leading-relaxed" vibe-show="bio"></p>
+        <p class="text-xs text-muted-foreground leading-relaxed" vibe:show="bio"></p>
 
         {{-- Daftar Keahlian via Primitive Array Looping --}}
         <div class="space-y-1.5 pt-2">
             <span class="text-xs font-semibold text-foreground uppercase tracking-wider">Skills:</span>
             <\vibe:show.each key="skills" as="div" class="flex flex-wrap gap-1.5">
-                <\vibe:badge variant="surface" size="sm" vibe-show="."></\vibe:badge>
+                <\vibe:badge variant="surface" size="sm" vibe:show="."></\vibe:badge>
             </\vibe:show.each>
         </div>
     </\vibe:sheet.content>
@@ -342,10 +342,10 @@
 
 <\vibe:card id="user-inline-card" class="max-w-md border-dashed">
     <div class="flex items-center gap-3">
-        <\vibe:avatar vibe-show="avatar" size="md" />
+        <\vibe:avatar vibe:show="avatar" size="md" />
         <div>
-            <h4 class="font-bold text-sm text-foreground" vibe-show="name">Menunggu data...</h4>
-            <p class="text-xs text-muted-foreground" vibe-show="email">Klik tombol di atas untuk memuat</p>
+            <h4 class="font-bold text-sm text-foreground" vibe:show="name">Menunggu data...</h4>
+            <p class="text-xs text-muted-foreground" vibe:show="email">Klik tombol di atas untuk memuat</p>
         </div>
     </div>
 </\vibe:card>
@@ -373,23 +373,23 @@
                         {{-- Side Sheet Target --}}
                         <vibe:sheet id="user-show-sheet" position="right" class="z-0" size="md">
                             <vibe:sheet.header>
-                                <h3 class="font-bold text-lg" vibe-show="name">Detail User</h3>
-                                <p class="text-xs text-muted-foreground" vibe-show="email"></p>
+                                <h3 class="font-bold text-lg" vibe:show="name">Detail User</h3>
+                                <p class="text-xs text-muted-foreground" vibe:show="email"></p>
                             </vibe:sheet.header>
                             <vibe:sheet.content class="p-6 space-y-4">
                                 <div class="flex items-center gap-3">
-                                    <vibe:avatar vibe-show="avatar" size="lg" />
+                                    <vibe:avatar vibe:show="avatar" size="lg" />
                                     <div>
-                                        <h4 class="font-bold text-sm text-foreground" vibe-show="name"></h4>
-                                        <vibe:badge variant="outline" size="sm" vibe-show="role"></vibe:badge>
+                                        <h4 class="font-bold text-sm text-foreground" vibe:show="name"></h4>
+                                        <vibe:badge variant="outline" size="sm" vibe:show="role"></vibe:badge>
                                     </div>
                                 </div>
-                                <p class="text-xs text-muted-foreground leading-relaxed" vibe-show="bio"></p>
+                                <p class="text-xs text-muted-foreground leading-relaxed" vibe:show="bio"></p>
 
                                 <div class="space-y-1.5 pt-2">
                                     <span class="text-xs font-semibold text-foreground uppercase tracking-wider">Skills:</span>
                                     <vibe:show.each key="skills" as="div" class="flex flex-wrap gap-1.5">
-                                        <vibe:badge variant="surface" size="sm" vibe-show="."></vibe:badge>
+                                        <vibe:badge variant="surface" size="sm" vibe:show="."></vibe:badge>
                                     </vibe:show.each>
                                 </div>
                             </vibe:sheet.content>
@@ -398,10 +398,10 @@
                         {{-- Inline Target Card --}}
                         <vibe:card id="user-inline-card" class="w-full max-w-md border-dashed bg-card/60">
                             <div class="flex items-center gap-3">
-                                <vibe:avatar vibe-show="avatar" size="md" />
+                                <vibe:avatar vibe:show="avatar" size="md" />
                                 <div>
-                                    <h4 class="font-bold text-sm text-foreground" vibe-show="name">Menunggu data...</h4>
-                                    <p class="text-xs text-muted-foreground" vibe-show="email">Klik tombol 'Muat ke Kartu' di atas untuk mempopulasikan area ini.</p>
+                                    <h4 class="font-bold text-sm text-foreground" vibe:show="name">Menunggu data...</h4>
+                                    <p class="text-xs text-muted-foreground" vibe:show="email">Klik tombol 'Muat ke Kartu' di atas untuk mempopulasikan area ini.</p>
                                 </div>
                             </div>
                         </vibe:card>
@@ -430,9 +430,9 @@
     </\vibe:table.header>
     <\vibe:show.each key="products" as="tbody" empty="Belum ada produk terdaftar." empty-colspan="3" class="divide-y divide-border/60">
         <tr class="hover:bg-muted/30 transition-colors">
-            <td class="py-3 px-4 text-center font-mono text-xs text-muted-foreground" vibe-show="$iteration"></td>
-            <td class="py-3 px-4 font-medium text-foreground" vibe-show="name"></td>
-            <td class="py-3 px-4 text-right font-semibold text-primary" vibe-show="price"></td>
+            <td class="py-3 px-4 text-center font-mono text-xs text-muted-foreground" vibe:show="$iteration"></td>
+            <td class="py-3 px-4 font-medium text-foreground" vibe:show="name"></td>
+            <td class="py-3 px-4 text-right font-semibold text-primary" vibe:show="price"></td>
         </tr>
     </\vibe:show.each>
 </\vibe:table>
@@ -471,18 +471,18 @@
 <\vibe:show.each key="products" as="div" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
     <\vibe:card class="space-y-2">
         <div class="flex items-center justify-between">
-            <span class="text-xs font-mono text-muted-foreground">#<span vibe-show="$iteration"></span></span>
+            <span class="text-xs font-mono text-muted-foreground">#<span vibe:show="$iteration"></span></span>
             <\vibe:badge variant="primary" size="xs">Ready</\vibe:badge>
         </div>
-        <h4 class="font-bold text-sm text-foreground truncate" vibe-show="name"></h4>
-        <p class="text-xs font-semibold text-primary" vibe-show="price"></p>
+        <h4 class="font-bold text-sm text-foreground truncate" vibe:show="name"></h4>
+        <p class="text-xs font-semibold text-primary" vibe:show="price"></p>
     </\vibe:card>
 </\vibe:show.each>
 
-{{-- 2. Looping Primitive Array (vibe-show=".") --}}
+{{-- 2. Looping Primitive Array (vibe:show=".") --}}
 <div class="flex flex-wrap gap-1.5 pt-2">
     <\vibe:show.each key="skills" as="div" class="contents">
-        <\vibe:badge variant="outline" size="sm" vibe-show="."></\vibe:badge>
+        <\vibe:badge variant="outline" size="sm" vibe:show="."></\vibe:badge>
     </\vibe:show.each>
 </div>
                     </vibe:preview.code>
@@ -552,8 +552,8 @@
         </div>
         <\vibe:range name="skill_level" label="Tingkat Kemahiran" :min="0" :max="100" class="sm:col-span-2" />
         <div class="flex items-center gap-3 pt-2 sm:col-span-2">
-            <\vibe:avatar vibe-show="avatar" size="lg" />
-            <\vibe:badge vibe-show="status" variant="success"></\vibe:badge>
+            <\vibe:avatar vibe:show="avatar" size="lg" />
+            <\vibe:badge vibe:show="status" variant="success"></\vibe:badge>
         </div>
     </div>
 </\vibe:card>
@@ -610,8 +610,8 @@
     @vibe:show:success="lastUpdated = new Date().toLocaleTimeString()"
     class="max-w-md space-y-2"
 >
-    <h3 class="font-bold text-foreground" vibe-show="title">Judul Default</h3>
-    <p class="text-xs text-muted-foreground" vibe-show="description">Deskripsi</p>
+    <h3 class="font-bold text-foreground" vibe:show="title">Judul Default</h3>
+    <p class="text-xs text-muted-foreground" vibe:show="description">Deskripsi</p>
     <span class="text-[10px] text-muted-foreground" x-show="lastUpdated" x-text="'Diperbarui pada: ' + lastUpdated"></span>
 </\vibe:card>
                     </vibe:preview.code>
@@ -638,8 +638,8 @@
                             </vibe:button>
                         </div>
                         <vibe:card variant="outline" class="space-y-1 bg-muted/20">
-                            <h4 class="font-bold text-sm text-foreground" vibe-show="title">Judul Awal (Placeholder)</h4>
-                            <p class="text-xs text-muted-foreground" vibe-show="description">Klik tombol di atas untuk menjalankan VibeShow.populate() secara dinamis.</p>
+                            <h4 class="font-bold text-sm text-foreground" vibe:show="title">Judul Awal (Placeholder)</h4>
+                            <p class="text-xs text-muted-foreground" vibe:show="description">Klik tombol di atas untuk menjalankan VibeShow.populate() secara dinamis.</p>
                         </vibe:card>
                     </vibe:card>
                 </vibe:preview>
@@ -673,12 +673,12 @@ public function showDetail($id)
 <\vibe:sheet id="livewire-detail-sheet" position="right" size="md">
     <div class="p-6 space-y-4">
         <div class="flex items-center gap-3">
-            <\vibe:avatar vibe-show="avatar" size="lg" />
+            <\vibe:avatar vibe:show="avatar" size="lg" />
             <div>
-                <h4 class="font-bold text-foreground" vibe-show="name"></h4>
-                <p class="text-xs text-muted-foreground" vibe-show="email"></p>
+                <h4 class="font-bold text-foreground" vibe:show="name"></h4>
+                <p class="text-xs text-muted-foreground" vibe:show="email"></p>
             </div>
-            <\vibe:badge vibe-show="role" variant="success" class="ml-auto" />
+            <\vibe:badge vibe:show="role" variant="success" class="ml-auto" />
         </div>
         <\vibe:separator />
         <div class="space-y-2 text-xs">
@@ -822,11 +822,11 @@ public function showDetail($id)
                         <vibe:table.rows>
                             @php
                                 $specials = [
-                                    ['vibe-show="path"', 'HTML Attribute', 'Mengikat elemen HTML apa pun ke properti data respon server (alternatif dari tag &lt;vibe:show&gt;).'],
-                                    ['vibe-show-attr="name"', 'HTML Attribute', 'Menentukan nama atribut HTML yang nilainya akan diisi oleh path vibe-show (misal: src, href, title).'],
-                                    ['vibe-show-html', 'HTML Attribute', 'Menginstruksikan engine agar mengisi nilai ke innerHTML elemen alih-alih textContent.'],
-                                    ['vibe-show-each="path"', 'HTML Attribute', 'Menandai kontainer pembungkus perulangan array (alternatif dari tag &lt;vibe:show.each&gt;).'],
-                                    ['data-vibe-empty', 'HTML Attribute', 'Menandai elemen baris atau div yang otomatis ditampilkan ketika data array respon kosong.'],
+                                    ['vibe:show="path"', 'HTML Attribute', 'Mengikat elemen HTML apa pun ke properti data respon server (alternatif dari tag &lt;vibe:show&gt;).'],
+                                    ['vibe:show:attr="name"', 'HTML Attribute', 'Menentukan nama atribut HTML yang nilainya akan diisi oleh path vibe:show (misal: src, href, title).'],
+                                    ['vibe:show:html', 'HTML Attribute', 'Menginstruksikan engine agar mengisi nilai ke innerHTML elemen alih-alih textContent.'],
+                                    ['vibe:show:each="path"', 'HTML Attribute', 'Menandai kontainer pembungkus perulangan array (alternatif dari tag &lt;vibe:show.each&gt;).'],
+                                    ['vibe:show:empty', 'HTML Attribute', 'Menandai elemen baris atau div (bersama class show-empty) yang otomatis ditampilkan ketika data array respon kosong.'],
                                     ['$iteration', 'Template Variable', 'Nomor urut perulangan berbasis 1 (1, 2, 3, ...) di dalam template perulangan.'],
                                     ['$index', 'Template Variable', 'Indeks perulangan array berbasis 0 (0, 1, 2, ...) di dalam template perulangan.'],
                                     ['.', 'Template Variable', 'Merujuk pada nilai item itu sendiri (berguna untuk array data bertipe primitif seperti string atau number).'],

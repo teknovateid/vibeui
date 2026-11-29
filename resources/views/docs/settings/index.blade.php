@@ -1070,7 +1070,7 @@
 
                                             {{-- Action --}}
                                             @if (!$session['current'])
-                                                <button type="button" data-device="{{ $session['device'] }}" class="shrink-0 text-xs text-muted-foreground hover:text-destructive font-medium transition-colors cursor-pointer mt-0.5" @click="window.vibeToast ? vibeToast(@js(__('vibe/settings.login_history.terminated_single_toast')).replace(':device', $el.dataset.device), { type: 'success', title: @js(__('vibe/settings.login_history.terminated_single_title')) }) : null">
+                                                <button type="button" vibe:device="{{ $session['device'] }}" class="shrink-0 text-xs text-muted-foreground hover:text-destructive font-medium transition-colors cursor-pointer mt-0.5" @click="window.vibeToast ? vibeToast(@js(__('vibe/settings.login_history.terminated_single_toast')).replace(':device', $el.getAttribute('vibe:device')), { type: 'success', title: @js(__('vibe/settings.login_history.terminated_single_title')) }) : null">
                                                     {{ __('vibe/settings.login_history.terminate_btn') }}
                                                 </button>
                                             @endif
@@ -1151,7 +1151,7 @@
 
                                     try {
                                         // 1. Verifikasi kata sandi terlebih dahulu
-                                        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
+                                        const csrfToken = document.querySelector('meta[name=csrf-token]')?.getAttribute('content') || '{{ csrf_token() }}';
                                         const verifyRes = await fetch('/confirm-password', {
                                              method: 'POST',
                                              headers: {

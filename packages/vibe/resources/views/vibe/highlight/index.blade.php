@@ -126,7 +126,7 @@
     }
     
     // Resolve Theme
-    $themeClass = 'vibe-theme-' . $theme;
+    $themeClass = 'highlight-theme-' . $theme;
     
     // Resolve Icon
     $resolvedIcon = $icon;
@@ -162,10 +162,12 @@
             let codeEl = this.$refs.codeBlock;
             let text = '';
             if (codeEl) {
-                if (codeEl.dataset.rawCode) {
-                    text = codeEl.dataset.rawCode;
-                } else if (codeEl.dataset.rawCodeBase64 && window.VibeHighlight && window.VibeHighlight.decodeBase64) {
-                    text = window.VibeHighlight.decodeBase64(codeEl.dataset.rawCodeBase64);
+                const rawCode = codeEl.getAttribute('vibe:highlight:raw-code');
+                const rawCodeBase64 = codeEl.getAttribute('vibe:highlight:raw-code-base64');
+                if (rawCode) {
+                    text = rawCode;
+                } else if (rawCodeBase64 && window.VibeHighlight && window.VibeHighlight.decodeBase64) {
+                    text = window.VibeHighlight.decodeBase64(rawCodeBase64);
                 } else {
                     text = codeEl.innerText || codeEl.textContent || '';
                 }
@@ -216,7 +218,7 @@
     {{ $attributes->twMerge(['class' => "group/highlight relative isolate flex flex-col rounded-xl bg-card text-card-foreground border border-border overflow-hidden shadow-xs {$themeClass}"]) }}
 >
     @if ($showHeader)
-        <div data-vibe-header class="flex items-center justify-between px-4 py-2.5 bg-muted/60 border-b border-border text-xs text-muted-foreground">
+        <div class="highlight-header flex items-center justify-between px-4 py-2.5 bg-muted/60 border-b border-border text-xs text-muted-foreground">
             <div class="flex items-center gap-2 min-w-0">
                 @if ($resolvedTitle)
                     <div class="flex items-center gap-1.5 font-mono text-xs font-semibold text-foreground truncate">
@@ -299,15 +301,15 @@
         </div>
     @endif
 
-    <div class="relative flex min-w-0 overflow-x-auto vibe-scrollbar @if($maxHeight) overflow-y-auto @endif" @if($maxHeightStyle) style="{{ $maxHeightStyle }}" @endif>
+    <div class="relative flex min-w-0 overflow-x-auto scrollbar @if($maxHeight) overflow-y-auto @endif" @if($maxHeightStyle) style="{{ $maxHeightStyle }}" @endif>
         @if ($showLines)
-            <div data-vibe-gutter class="select-none text-right py-4 pr-3 pl-3.5 font-mono text-xs sm:text-sm text-muted-foreground/70 border-r border-border shrink-0 leading-relaxed">
+            <div class="highlight-gutter select-none text-right py-4 pr-3 pl-3.5 font-mono text-xs sm:text-sm text-muted-foreground/70 border-r border-border shrink-0 leading-relaxed">
                 @for ($i = 1; $i <= $lineCount; $i++)
                     <div>{{ $i }}</div>
                 @endfor
             </div>
         @endif
 
-        <pre class="flex-1 p-4 font-mono text-xs sm:text-sm leading-relaxed {{ $wrapClass }} focus:outline-none"><code x-ref="codeBlock" data-vibe-highlight data-raw-code-base64="{{ base64_encode($rawCode) }}" class="hljs @if($resolvedLang) language-{{ $resolvedLang }} @endif">{!! htmlspecialchars($rawCode, ENT_QUOTES, 'UTF-8') !!}</code></pre>
+        <pre class="flex-1 p-4 font-mono text-xs sm:text-sm leading-relaxed {{ $wrapClass }} focus:outline-none"><code x-ref="codeBlock" vibe:highlight vibe:highlight:raw-code-base64="{{ base64_encode($rawCode) }}" class="highlight-code hljs @if($resolvedLang) language-{{ $resolvedLang }} @endif">{!! htmlspecialchars($rawCode, ENT_QUOTES, 'UTF-8') !!}</code></pre>
     </div>
 </div>

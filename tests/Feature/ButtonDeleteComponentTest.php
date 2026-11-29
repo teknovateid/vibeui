@@ -11,10 +11,10 @@ test('button.delete renders with default trash icon and destructive styling', fu
         ->toContain('vibeConfirmDelete')
         ->toContain('<svg')
         ->toContain('text-destructive/80')
-        ->toContain('data-confirm-title')
-        ->toContain('data-confirm-message')
-        ->toContain('data-confirm-text')
-        ->toContain('data-cancel-text');
+        ->toContain('vibe:confirm:title')
+        ->toContain('vibe:confirm:message')
+        ->toContain('vibe:confirm:text')
+        ->toContain('vibe:confirm:cancel');
 });
 
 test('button.delete supports wire:click action callback', function () {
@@ -47,7 +47,7 @@ test('button.delete supports url delete submission', function () {
     expect($html)
         ->toContain('window.vibeSubmitDelete')
         ->toContain('/users/5')
-        ->toContain('data-url="/users/5"');
+        ->toContain('vibe:url="/users/5"');
 });
 
 test('button.delete supports custom action expression', function () {
@@ -63,10 +63,10 @@ test('button.delete supports custom title, message, and button texts', function 
     );
 
     expect($html)
-        ->toContain('data-confirm-title="Hapus Akun?"')
-        ->toContain('data-confirm-message="Semua data Anda akan hilang selamanya."')
-        ->toContain('data-confirm-text="Hapus Sekarang"')
-        ->toContain('data-cancel-text="Batalkan"');
+        ->toContain('vibe:confirm:title="Hapus Akun?"')
+        ->toContain('vibe:confirm:message="Semua data Anda akan hilang selamanya."')
+        ->toContain('vibe:confirm:text="Hapus Sekarang"')
+        ->toContain('vibe:confirm:cancel="Batalkan"');
 });
 
 test('button.delete supports custom slot content and variants', function () {

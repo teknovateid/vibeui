@@ -165,7 +165,7 @@
         shouldSuppressToast(item) {
             if (item.fromBell) {
                 const sheet = document.getElementById('notification-sheet');
-                if (sheet && sheet.getAttribute('data-state') === 'expanded') {
+                if (sheet && sheet.classList.contains('is-expanded')) {
                     return true;
                 }
             }
@@ -356,7 +356,6 @@
     }"
     x-init="$watch('toasts.length', () => syncPopover()); syncPopover();"
     popover="manual"
-    data-vibe-popover
     role="region"
     aria-label="Notifications"
     x-on:toast.window="

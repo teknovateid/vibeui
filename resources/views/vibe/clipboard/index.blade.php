@@ -92,8 +92,8 @@
         />
 
         <div
-            data-vibe-clipboard
-            class="relative flex items-center gap-2 w-full border transition-colors duration-150 {{ $boxHeight }} {{ $boxText }} {{ $boxRadius }} {{ $boxPadding }} {{ $boxSurfaceClasses }} {{ $isDisabled ? 'opacity-50 pointer-events-none bg-muted/40' : '' }}"
+            vibe:clipboard
+            class="clipboard relative flex items-center gap-2 w-full border transition-colors duration-150 {{ $boxHeight }} {{ $boxText }} {{ $boxRadius }} {{ $boxPadding }} {{ $boxSurfaceClasses }} {{ $isDisabled ? 'opacity-50 pointer-events-none bg-muted/40' : '' }}"
         >
             @if (isset($icon) || ! empty($prefix))
                 <span class="inline-flex items-center gap-1.5 shrink-0 text-muted-foreground select-none {{ $affixClass }}">
@@ -148,8 +148,8 @@
 @else
     <span
         id="{{ $instanceId }}"
-        data-vibe-clipboard
-        {{ $attributes->only('class')->twMerge(['class' => trim("relative inline-flex items-center {$wrapperClass}")]) }}
+        vibe:clipboard
+        {{ $attributes->only('class')->twMerge(['class' => trim("clipboard relative inline-flex items-center {$wrapperClass}")]) }}
     >
 @endif
 
@@ -159,21 +159,22 @@
             :size="$isBoxMode ? 'icon-xs' : ($hasButtonText ? $baseSize : ('icon-' . $baseSize))"
             command="--copy"
             :commandfor="$resolvedTarget"
-            data-vibe-clipboard-trigger
-            :data-clipboard-value="$rawValue !== '' ? $rawValue : null"
-            :data-copied-text="$resolvedCopiedText"
-            :data-failed-text="$resolvedFailedText"
-            :data-copy-duration="$resolvedDuration"
-            :data-copy-toast="$toastValue"
-            :data-copied-toast="$toastValue ? $copiedToastText : null"
-            :data-failed-toast="$toastValue ? $failedToastText : null"
+            vibe:clipboard:trigger
+            vibe:clipboard:copied-text="{{ $resolvedCopiedText }}"
+            vibe:clipboard:failed-text="{{ $resolvedFailedText }}"
+            vibe:clipboard:duration="{{ $resolvedDuration }}"
             :disabled="$isDisabled"
             :aria-label="!$hasButtonText ? $resolvedAriaLabel : null"
             :title="$tooltip ?? (!$hasButtonText ? ($copyLabel ?? $resolvedAriaLabel) : null)"
-            :class="$isBoxMode ? trim($triggerBtnSize . ' p-0 rounded-md text-muted-foreground hover:text-foreground') : null"
-            :attributes="$buttonForwardedAttributes"
+            :class="trim('clipboard-trigger ' . ($isBoxMode ? ($triggerBtnSize . ' p-0 rounded-md text-muted-foreground hover:text-foreground') : ''))"
+            :attributes="$buttonForwardedAttributes->merge(array_filter([
+                'vibe:clipboard:value' => $rawValue !== '' ? $rawValue : null,
+                'vibe:clipboard:toast' => $toastValue,
+                'vibe:clipboard:copied-toast' => $toastValue ? $copiedToastText : null,
+                'vibe:clipboard:failed-toast' => $toastValue ? $failedToastText : null,
+            ], static fn ($v) => $v !== null))"
         >
-            <span data-vibe-clipboard-state="idle" class="inline-flex items-center gap-1.5">
+            <span class="clipboard-state-idle inline-flex items-center gap-1.5">
                 <svg aria-hidden="true" class="{{ $iconDim }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <rect width="13" height="13" x="9" y="9" rx="2" />
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
@@ -183,7 +184,7 @@
                 @endif
             </span>
 
-            <span data-vibe-clipboard-state="copied" class="items-center gap-1.5">
+            <span class="clipboard-state-copied items-center gap-1.5">
                 <svg aria-hidden="true" class="{{ $iconDim }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 12l5 5L20 7" />
                 </svg>
@@ -192,7 +193,7 @@
                 @endif
             </span>
 
-            <span data-vibe-clipboard-state="failed" class="items-center gap-1.5">
+            <span class="clipboard-state-failed items-center gap-1.5">
                 <svg aria-hidden="true" class="{{ $iconDim }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10" />
                     <path d="M12 8v4m0 4h.01" />
@@ -205,10 +206,10 @@
 
         {{-- Live region stays outside <button> so assistive technology reliably announces state updates --}}
         <span
-            data-vibe-clipboard-status
+            vibe:clipboard:status
             role="status"
             aria-live="polite"
-            class="{{ $showBubble ? "vibe-clipboard-tip absolute {$bubblePositionClasses} px-2 py-0.5 rounded-md text-[11px] font-medium bg-foreground text-background shadow-sm whitespace-nowrap z-20 select-none" : 'sr-only' }}"
+            class="clipboard-status {{ $showBubble ? "clipboard-tip absolute {$bubblePositionClasses} px-2 py-0.5 rounded-md text-[11px] font-medium bg-foreground text-background shadow-sm whitespace-nowrap z-20 select-none" : 'sr-only' }}"
         ></span>
 
 @if ($isBoxMode)

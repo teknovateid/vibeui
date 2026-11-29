@@ -268,14 +268,14 @@ function getStore() {
 // Global Delegated Click Listener — Handles any number of images with 0 overhead
 document.addEventListener('click', (e) => {
     // 1. Direct <vibe:image zoom> trigger
-    let trigger = e.target.closest('[data-vibe-image]');
+    let trigger = e.target.closest('.image-zoom, [vibe\\:image]');
     let isGallery = false;
     let galleryWrapper = null;
 
     // 2. Regular <img> inside <vibe:image.gallery> wrapper
     if (!trigger) {
-        if (e.target.tagName === 'IMG' && !e.target.hasAttribute('data-vibe-ignore')) {
-            galleryWrapper = e.target.closest('[data-vibe-gallery]');
+        if (e.target.tagName === 'IMG' && !e.target.hasAttribute('vibe:image:ignore')) {
+            galleryWrapper = e.target.closest('.image-gallery, [vibe\\:gallery]');
             if (galleryWrapper) {
                 trigger = e.target;
                 isGallery = true;
@@ -286,8 +286,8 @@ document.addEventListener('click', (e) => {
     if (!trigger) return;
 
     // Don't open lightbox if thumbnail is in an error/fallback state
-    const fallbackEl = trigger.querySelector ? trigger.querySelector('[data-image-fallback]') : null;
-    if (fallbackEl && fallbackEl.style.display !== 'none' && !trigger.querySelector('img:not([data-image-fallback])')) {
+    const fallbackEl = trigger.querySelector ? trigger.querySelector('.image-fallback, [vibe\\:image\\:fallback]') : null;
+    if (fallbackEl && fallbackEl.style.display !== 'none' && !trigger.querySelector('img:not(.image-fallback):not([vibe\\:image\\:fallback])')) {
         return;
     }
 
@@ -297,37 +297,37 @@ document.addEventListener('click', (e) => {
 
     if (isGallery && galleryWrapper) {
         // Collect all images within gallery wrapper
-        const allItems = Array.from(galleryWrapper.querySelectorAll('[data-vibe-image], img:not([data-vibe-ignore])'));
-        // Filter out duplicate inner imgs from [data-vibe-image]
+        const allItems = Array.from(galleryWrapper.querySelectorAll('.image-zoom, [vibe\\:image], img:not([vibe\\:image\\:ignore])'));
+        // Filter out duplicate inner imgs from <vibe:image>
         const uniqueItems = allItems.filter(el => {
-            if (el.tagName === 'IMG' && el.closest('[data-vibe-image]')) return false;
+            if (el.tagName === 'IMG' && el.closest('.image-zoom, [vibe\\:image]')) return false;
             return true;
         });
 
         const items = uniqueItems.map(el => ({
-            src: el.dataset.src || el.getAttribute('src') || '',
-            alt: el.dataset.alt || el.getAttribute('alt') || '',
-            caption: el.dataset.caption || el.getAttribute('title') || el.getAttribute('alt') || ''
+            src: el.getAttribute('vibe:image:src') || el.getAttribute('src') || '',
+            alt: el.getAttribute('vibe:image:alt') || el.getAttribute('alt') || '',
+            caption: el.getAttribute('vibe:image:caption') || el.getAttribute('title') || el.getAttribute('alt') || ''
         })).filter(item => item.src && !item.src.includes('not-found'));
 
         const curIndex = uniqueItems.indexOf(trigger);
         store.openWithItems(items, curIndex >= 0 ? curIndex : 0);
     } else {
-        const src = trigger.dataset.src || trigger.getAttribute('src') || '';
-        const alt = trigger.dataset.alt || trigger.getAttribute('alt') || '';
-        const caption = trigger.dataset.caption || '';
-        const group = trigger.dataset.group || '';
-        const isStandalone = trigger.hasAttribute('data-standalone') || !group;
+        const src = trigger.getAttribute('vibe:image:src') || trigger.getAttribute('src') || '';
+        const alt = trigger.getAttribute('vibe:image:alt') || trigger.getAttribute('alt') || '';
+        const caption = trigger.getAttribute('vibe:image:caption') || '';
+        const group = trigger.getAttribute('vibe:image:group') || '';
+        const isStandalone = trigger.hasAttribute('vibe:image:standalone') || !group;
 
         if (isStandalone) {
             store.openStandalone({ src, alt, caption });
         } else {
             // Collect all visible images sharing the same group across the document
-            const groupElements = Array.from(document.querySelectorAll(`[data-vibe-image][data-group="${group}"]`));
+            const groupElements = Array.from(document.querySelectorAll(`[vibe\\:image\\:group="${group}"]`));
             const items = groupElements.map(el => ({
-                src: el.dataset.src || el.getAttribute('src') || '',
-                alt: el.dataset.alt || el.getAttribute('alt') || '',
-                caption: el.dataset.caption || ''
+                src: el.getAttribute('vibe:image:src') || el.getAttribute('src') || '',
+                alt: el.getAttribute('vibe:image:alt') || el.getAttribute('alt') || '',
+                caption: el.getAttribute('vibe:image:caption') || ''
             })).filter(item => item.src);
             const curIndex = groupElements.indexOf(trigger);
             store.openWithItems(items, curIndex >= 0 ? curIndex : 0);
@@ -357,7 +357,7 @@ document.addEventListener('keydown', (e) => {
 
     // Enter / Space to open focused thumbnail
     if (e.key === 'Enter' || e.key === ' ') {
-        const trigger = document.activeElement?.closest('[data-vibe-image]');
+        const trigger = document.activeElement?.closest('.image-zoom, [vibe\\:image]');
         if (trigger) {
             e.preventDefault();
             trigger.click();

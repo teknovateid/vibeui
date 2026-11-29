@@ -50,18 +50,18 @@
 
     $mergedAttributes = $buttonAttributes->merge([
         'title' => $title,
-        'data-url' => $url,
-        'data-target' => $target,
-        'data-action' => $action,
-        'data-href' => $href,
-        'data-reset-errors' => $resetErrors ? 'true' : 'false',
-        'data-on-success' => $onSuccess,
-        'data-on-error' => $onError,
+        'vibe:url' => $url,
+        'vibe:target' => $target,
+        'vibe:action' => $action,
+        'vibe:href' => $href,
+        'vibe:reset-errors' => $resetErrors ? 'true' : 'false',
+        'vibe:on-success' => $onSuccess,
+        'vibe:on-error' => $onError,
     ]);
 
     if ($hasData) {
         $mergedAttributes = $mergedAttributes->merge([
-            'data-row-data' => is_string($data) ? $data : json_encode($data),
+            'vibe:row-data' => is_string($data) ? $data : json_encode($data),
         ]);
     }
 
@@ -91,17 +91,17 @@
                 if (!triggerEl) return;
 
                 var options = customOpts || {};
-                var target = options.target || triggerEl.getAttribute('data-target');
-                var url = options.url || triggerEl.getAttribute('data-url');
-                var action = options.action || triggerEl.getAttribute('data-action');
-                var href = options.href || triggerEl.getAttribute('data-href');
-                var resetErrors = options.resetErrors !== undefined ? options.resetErrors : triggerEl.getAttribute('data-reset-errors') !== 'false';
-                var onSuccessStr = options.onSuccess || triggerEl.getAttribute('data-on-success');
-                var onErrorStr = options.onError || triggerEl.getAttribute('data-on-error');
+                var target = options.target || triggerEl.getAttribute('vibe:target');
+                var url = options.url || triggerEl.getAttribute('vibe:url');
+                var action = options.action || triggerEl.getAttribute('vibe:action');
+                var href = options.href || triggerEl.getAttribute('vibe:href');
+                var resetErrors = options.resetErrors !== undefined ? options.resetErrors : triggerEl.getAttribute('vibe:reset-errors') !== 'false';
+                var onSuccessStr = options.onSuccess || triggerEl.getAttribute('vibe:on-success');
+                var onErrorStr = options.onError || triggerEl.getAttribute('vibe:on-error');
 
                 var rowData = options.data || null;
                 if (!rowData) {
-                    var rawDataAttr = triggerEl.getAttribute('data-row-data') || triggerEl.getAttribute(':data-row-data');
+                    var rawDataAttr = triggerEl.getAttribute('vibe:row-data') || triggerEl.getAttribute(':vibe:row-data');
                     if (rawDataAttr) {
                         try {
                             if (rawDataAttr.indexOf("JSON.parse('") === 0 && rawDataAttr.slice(-2) === "')") {
@@ -111,7 +111,7 @@
                                 rowData = JSON.parse(rawDataAttr);
                             }
                         } catch (e) {
-                            console.warn('[VibeButtonEdit] Invalid JSON in data-row-data:', e);
+                            console.warn('[VibeButtonEdit] Invalid JSON in vibe:row-data:', e);
                         }
                     }
                 }
@@ -163,7 +163,7 @@
                         el.classList.remove('border-destructive');
                         el.removeAttribute('aria-invalid');
                     });
-                    targetEl.querySelectorAll('[data-field-error], [data-error]').forEach(function(el) {
+                    targetEl.querySelectorAll('[vibe\\:field-error], [vibe\\:error], .field-error').forEach(function(el) {
                         el.replaceChildren();
                     });
                 }
@@ -238,7 +238,7 @@
                 if (url) {
                     if (triggerEl instanceof Element) {
                         triggerEl.disabled = true;
-                        triggerEl.setAttribute('data-loading', 'true');
+                        triggerEl.setAttribute('vibe:loading', 'true');
                         triggerEl.classList.add('is-loading');
                     }
 
@@ -269,7 +269,7 @@
                     .finally(function() {
                         if (triggerEl instanceof Element) {
                             triggerEl.disabled = false;
-                            triggerEl.removeAttribute('data-loading');
+                            triggerEl.removeAttribute('vibe:loading');
                             triggerEl.classList.remove('is-loading');
                         }
                     });

@@ -7,14 +7,14 @@
    ========================================================================= */
 
 /* Main Container Wrapper */
-[data-vibe-filepond] {
+.filepond-field {
     position: relative;
     display: block;
     width: 100%;
 }
 
 /* Hide native input completely before and during FilePond lifecycle (Zero FOUC) */
-[data-vibe-filepond] input[type='file']:not(.filepond--browser) {
+.filepond-field input[type='file']:not(.filepond--browser) {
     position: absolute !important;
     width: 1px !important;
     height: 1px !important;
@@ -65,8 +65,8 @@
 }
 
 /* Once FilePond JS mounts, immediately hide the fallback */
-[data-vibe-filepond]:has(.filepond--root) .filepond--fallback-dropzone,
-[data-vibe-filepond] .filepond--root ~ .filepond--fallback-dropzone {
+.filepond-field:has(.filepond--root) .filepond--fallback-dropzone,
+.filepond-field .filepond--root ~ .filepond--fallback-dropzone {
     display: none !important;
 }
 
@@ -1355,8 +1355,8 @@ dialog.filepond--lightbox-backdrop.active {
 /* =========================================================================
    Vibe UI Disabled State
    ========================================================================= */
-[data-vibe-filepond]:has(input:disabled) .filepond--root,
-[data-vibe-filepond]:has(input:disabled) .filepond--fallback-dropzone,
+.filepond-field:has(input:disabled) .filepond--root,
+.filepond-field:has(input:disabled) .filepond--fallback-dropzone,
 .filepond--root[data-disabled="true"] .filepond--drop-label {
     opacity: 0.55 !important;
     pointer-events: none !important;
@@ -1379,7 +1379,7 @@ dialog.filepond--lightbox-backdrop.active {
 }
 
 /* Transition for opacity/scale when dragging (matches dynamic-form.js) */
-.filepond--root[data-allow-reorder="true"] .filepond--item {
+.filepond--root.allow-reorder .filepond--item {
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
@@ -1387,18 +1387,18 @@ dialog.filepond--lightbox-backdrop.active {
 }
 
 /* Grab cursor on entire card when reorder is active */
-.filepond--root[data-allow-reorder="true"] .filepond--file-wrapper {
+.filepond--root.allow-reorder .filepond--file-wrapper {
     cursor: grab;
 }
 
-.filepond--root[data-allow-reorder="true"] .filepond--file-wrapper:active {
+.filepond--root.allow-reorder .filepond--file-wrapper:active {
     cursor: grabbing;
 }
 
 /* Interactive elements inside card keep their own cursor */
-.filepond--root[data-allow-reorder="true"] .filepond--file-wrapper button,
-.filepond--root[data-allow-reorder="true"] .filepond--file-wrapper a,
-.filepond--root[data-allow-reorder="true"] .filepond--thumbnail-overlay {
+.filepond--root.allow-reorder .filepond--file-wrapper button,
+.filepond--root.allow-reorder .filepond--file-wrapper a,
+.filepond--root.allow-reorder .filepond--thumbnail-overlay {
     cursor: pointer;
 }
 
@@ -1433,24 +1433,24 @@ dialog.filepond--lightbox-backdrop.active {
 }
 
 /* Drag handle hover & hidden display modes */
-[data-drag-handle="hover"] .filepond--reorder-handle {
+.drag-handle-hover .filepond--reorder-handle {
     opacity: 0;
 }
-[data-drag-handle="hover"] .filepond--file-wrapper:hover .filepond--reorder-handle,
-[data-drag-handle="hover"] .filepond--item:hover .filepond--reorder-handle {
+.drag-handle-hover .filepond--file-wrapper:hover .filepond--reorder-handle,
+.drag-handle-hover .filepond--item:hover .filepond--reorder-handle {
     opacity: 0.45;
 }
-[data-drag-handle="hover"] .filepond--reorder-handle:hover {
+.drag-handle-hover .filepond--reorder-handle:hover {
     opacity: 1;
 }
 
 @media (max-width: 768px), (hover: none) {
-    [data-drag-handle="hover"] .filepond--reorder-handle {
+    .drag-handle-hover .filepond--reorder-handle {
         opacity: 0.45;
     }
 }
 
-[data-drag-handle="hidden"] .filepond--reorder-handle {
+.drag-handle-hidden .filepond--reorder-handle {
     display: none !important;
 }
 
@@ -1502,9 +1502,9 @@ dialog.filepond--lightbox-backdrop.active {
    ========================================================================= */
 
 /* Prevent accidental native text/image drag on card children */
-.filepond--root[data-allow-reorder="true"] .filepond--item img,
-.filepond--root[data-allow-reorder="true"] .filepond--item svg,
-.filepond--root[data-allow-reorder="true"] .filepond--item * {
+.filepond--root.allow-reorder .filepond--item img,
+.filepond--root.allow-reorder .filepond--item svg,
+.filepond--root.allow-reorder .filepond--item * {
     -webkit-user-drag: none;
 }
 

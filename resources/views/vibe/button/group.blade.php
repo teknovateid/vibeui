@@ -49,7 +49,7 @@
             : '[&.rounded-full]:rounded-full [&.rounded-full>*]:rounded-full!',
     };
 
-    $stackClasses = $isAttached ? '[&>*]:relative [&>*:hover]:z-10 [&>*:focus-visible]:z-20 [&>*:active]:z-20 [&>*[aria-current=page]]:z-10 [&>*[data-active=true]]:z-10' : '';
+    $stackClasses = $isAttached ? '[&>*]:relative [&>*:hover]:z-10 [&>*:focus-visible]:z-20 [&>*:active]:z-20 [&>*[aria-current=page]]:z-10 [&>*.is-active]:z-10' : '';
 
     $compiledClasses = trim("{$baseClasses} {$layoutClasses} {$spacingClasses} {$variantClasses} {$cornerClasses} {$pillClasses} {$stackClasses}");
 @endphp

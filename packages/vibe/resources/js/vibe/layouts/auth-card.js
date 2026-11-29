@@ -4,9 +4,9 @@
 import { registerLayoutHook } from './core';
 
 function initAuthCardLayout() {
-    const shell = document.querySelector('[data-vibe-layout="auth-card"]');
+    const shell = document.querySelector('.layout-auth-card');
     if (!shell) return;
-    shell.dataset.vibeReady = 'true';
+    shell.classList.add('is-ready');
 }
 
 registerLayoutHook('__vibeAuthCardHook', initAuthCardLayout);

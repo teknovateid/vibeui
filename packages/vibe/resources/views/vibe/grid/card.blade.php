@@ -83,13 +83,13 @@
 @endphp
 
 <div
-    data-grid-item="{{ $cardId }}"
-    data-col-span="{{ $colSpan }}"
-    data-row-span="{{ $rowSpan }}"
-    data-min-col-span="{{ $minColSpan }}"
-    data-max-col-span="{{ $maxColSpan }}"
-    data-reorderable="{{ $reorderable ? 'true' : 'false' }}"
-    data-resizable="{{ $resizable ? 'true' : 'false' }}"
+    vibe:grid:item="{{ $cardId }}"
+    vibe:grid:col-span="{{ $colSpan }}"
+    vibe:grid:row-span="{{ $rowSpan }}"
+    vibe:grid:min-col-span="{{ $minColSpan }}"
+    vibe:grid:max-col-span="{{ $maxColSpan }}"
+    vibe:grid:reorderable="{{ $reorderable ? 'true' : 'false' }}"
+    vibe:grid:resizable="{{ $resizable ? 'true' : 'false' }}"
     :class="{
         'opacity-25 scale-[0.97] saturate-0': draggingId === '{{ $cardId }}',
         'opacity-55 scale-[0.99]': draggingId && draggingId !== '{{ $cardId }}' && dragOverId !== '{{ $cardId }}',
@@ -104,7 +104,7 @@
         @dragleave="onDragLeave('{{ $cardId }}', $event)"
         @drop.prevent="onDrop('{{ $cardId }}', $event)"
     @endif
-    {{ $attributes->twMerge(['class' => "group relative flex flex-col rounded-xl text-card-foreground {$variantClasses} overflow-hidden min-h-[120px] select-text"]) }}
+    {{ $attributes->twMerge(['class' => "grid-item grid-col-span-{$colSpan} group relative flex flex-col rounded-xl text-card-foreground {$variantClasses} overflow-hidden min-h-[120px] select-text"]) }}
     style="--vibe-col-span: {{ $colSpan }}; --vibe-row-span: {{ $rowSpan }}; grid-column: span var(--vibe-col-span, {{ $colSpan }}); grid-row: span var(--vibe-row-span, {{ $rowSpan }});"
 >
     {{-- Live Resize Floating Pill Indicator --}}
@@ -190,7 +190,7 @@
             {{-- Title & Description (Flush Left) --}}
             <div class="min-w-0 flex-1 pointer-events-none">
                 @if ($title)
-                    <{{ $tag }} data-toc-ignore class="text-sm font-semibold text-foreground tracking-tight truncate">{{ $title }}</{{ $tag }}>
+                    <{{ $tag }} vibe:toc:ignore class="toc-ignore text-sm font-semibold text-foreground tracking-tight truncate">{{ $title }}</{{ $tag }}>
                 @endif
                 @if ($description)
                     <p class="text-xs text-muted-foreground truncate">{{ $description }}</p>
@@ -245,9 +245,9 @@
                             };
                         @endphp
                         <div
-                            data-action-drag-handle
+                            vibe:drag-handle
                             title="{{ __('vibe/grid.drag_header') }}"
-                            class="{{ $gripClass }} size-7 rounded-md text-muted-foreground/60 hover:text-foreground hover:bg-muted/50 items-center justify-center shrink-0 transition-all duration-150 pointer-events-none"
+                            class="drag-handle {{ $gripClass }} size-7 rounded-md text-muted-foreground/60 hover:text-foreground hover:bg-muted/50 items-center justify-center shrink-0 transition-all duration-150 pointer-events-none"
                         >
                             <svg class="size-4 pointer-events-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                                 <circle cx="9" cy="6" r="1.2" fill="currentColor"/>
@@ -279,11 +279,11 @@
     {{-- Resize Grabber Handle — icon visible on hover only on desktop --}}
     @if ($resizable)
         <div
-            data-resize-handle
-            @mousedown.stop.prevent="startResize('{{ $cardId }}', $event, $el.closest('[data-grid-item]'))"
-            @touchstart.stop.prevent="startResize('{{ $cardId }}', $event, $el.closest('[data-grid-item]'))"
+            vibe:grid:resize-handle
+            @mousedown.stop.prevent="startResize('{{ $cardId }}', $event, $el.closest('.grid-item, [vibe\\:grid\\:item]'))"
+            @touchstart.stop.prevent="startResize('{{ $cardId }}', $event, $el.closest('.grid-item, [vibe\\:grid\\:item]'))"
             title="{{ __('vibe/grid.resize_corner') }}"
-            class="hidden lg:flex absolute bottom-0 right-0 size-10 cursor-se-resize items-end justify-end p-2.5 text-muted-foreground/0 group-hover:text-muted-foreground/35 hover:text-primary! hover:bg-primary/10 rounded-tl-xl transition-all select-none z-20 group/resize touch-none"
+            class="grid-resize-handle hidden lg:flex absolute bottom-0 right-0 size-10 cursor-se-resize items-end justify-end p-2.5 text-muted-foreground/0 group-hover:text-muted-foreground/35 hover:text-primary! hover:bg-primary/10 rounded-tl-xl transition-all select-none z-20 group/resize touch-none"
         >
             <svg class="size-3.5 pointer-events-none group-hover/resize:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15l-6 6M21 9l-12 12"/>

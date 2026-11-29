@@ -10,10 +10,10 @@ test('renders editor component with wrapper, skeleton loader and hidden textarea
     expect($html)
         ->toContain('id="test-editor"')
         ->toContain('name="content"')
-        ->toContain('data-vibe-editor="content"')
-        ->toContain('vibe-editor-skeleton')
+        ->toContain('vibe:editor="content"')
+        ->toContain('editor-skeleton')
         ->toContain('min-height: 400px;')
-        ->toContain('vibe-editor-wrapper')
+        ->toContain('editor-wrapper')
         ->toContain('<textarea')
         ->toContain('Artikel');
 });
@@ -89,7 +89,7 @@ test('renders required indicator and disabled state', function () {
 });
 
 test('parses variable badges and raw tokens in template HTML using Vibe::parseTemplate', function () {
-    $template = '<p>Halo <span class="vibe-editor-variable mceNonEditable" contenteditable="false" data-variable="user.name">&#123;&#123; user.name &#125;&#125;</span>,</p>'
+    $template = '<p>Halo <span class="editor-variable mceNonEditable" contenteditable="false" vibe:editor:variable="user.name">&#123;&#123; user.name &#125;&#125;</span>,</p>'
         . '<p>Pesanan nomor {{ order.number }} senilai Rp {{ order.total }} telah berhasil.</p>'
         . '<p>Toko: {{ company.name }}</p>';
 
@@ -108,7 +108,7 @@ test('parses variable badges and raw tokens in template HTML using Vibe::parseTe
         ->toContain('<p>Halo Ahmad Fahril,</p>')
         ->toContain('Pesanan nomor ORD-2026-001 senilai Rp 150.000 telah berhasil.')
         ->toContain('Toko: Teknovate Solusindo')
-        ->not->toContain('vibe-editor-variable');
+        ->not->toContain('editor-variable');
 
     // Test helper function as well
     $helperParsed = vibe_parse_template($template, $data);
@@ -145,7 +145,7 @@ test('renders wire:ignore on wrapper, root marker, and safe fallback lifecycle a
     $html = Blade::render('<vibe:editor name="content" id="nav-editor" />');
 
     expect($html)
-        ->toContain('data-vibe-editor-root="nav-editor"')
+        ->toContain('vibe:editor:root="nav-editor"')
         ->toContain('wire:ignore')
         ->toContain('_isVibeEditorFallback: true')
         ->toContain('rebind()')

@@ -120,7 +120,7 @@ export function vibeTodo(config = {}) {
             }
             if (this.$el) {
                 const closestRoot = typeof this.$el.closest === 'function' 
-                    ? (this.$el.closest('[data-vibe-todo]') || this.$el.closest(`[id="${this.id}"]`)) 
+                    ? (this.$el.closest('.todo, [vibe\\:todo]') || this.$el.closest(`[id="${this.id}"]`)) 
                     : null;
                 if (closestRoot) {
                     this.rootEl = closestRoot;
@@ -128,7 +128,7 @@ export function vibeTodo(config = {}) {
                 }
             }
             if (this.id) {
-                const elById = document.getElementById(this.id) || document.querySelector(`[data-vibe-todo][id="${this.id}"]`);
+                const elById = document.getElementById(this.id) || document.querySelector(`.todo[id="${this.id}"], [vibe\\:todo][id="${this.id}"]`);
                 if (elById) {
                     this.rootEl = elById;
                     return elById;
@@ -144,9 +144,9 @@ export function vibeTodo(config = {}) {
             const item = this.items.find(i => i.id === sId);
             if (item && item.locked) return true;
             const el = this.getItemEl(sId);
-            if (el && (el.dataset.locked === 'true' || el.getAttribute('data-locked') === 'true')) return true;
-            const groupEl = el ? el.closest('[data-todo-group]') : null;
-            if (groupEl && (groupEl.dataset.locked === 'true' || groupEl.getAttribute('data-locked') === 'true')) return true;
+            if (el && (el.classList.contains('is-locked') || el.getAttribute('vibe:todo:locked') === 'true')) return true;
+            const groupEl = el ? el.closest('[vibe\\:todo\\:group]') : null;
+            if (groupEl && (groupEl.classList.contains('is-locked') || groupEl.getAttribute('vibe:todo:locked') === 'true')) return true;
             return false;
         },
 
@@ -198,49 +198,50 @@ export function vibeTodo(config = {}) {
 
             // Notify ready state
             if (root && root.classList) {
-                root.classList.add('vibe-todo-ready');
+                root.classList.add('todo-ready');
             }
         },
 
         discoverItemsFromDom() {
             const root = this.getRootEl();
             if (!root) return;
-            const itemEls = root.querySelectorAll('[data-todo-item]');
+            const itemEls = root.querySelectorAll('[vibe\\:todo\\:item]');
             const discovered = [];
 
             itemEls.forEach((el, index) => {
-                const id = el.dataset.id || el.getAttribute('data-todo-item');
-                const completed = el.dataset.completed === 'true' || el.getAttribute('data-completed') === 'true';
+                const id = el.getAttribute('vibe:todo:item');
+                const completed = el.classList.contains('is-completed') || el.getAttribute('vibe:todo:completed') === 'true';
                 
                 // Inherit group from closest group wrapper if not set directly on element
-                let group = el.dataset.group || null;
+                let group = el.getAttribute('vibe:todo:item-group') || null;
                 if (!group) {
-                    const parentGroup = el.closest('[data-todo-group]');
+                    const parentGroup = el.closest('[vibe\\:todo\\:group]');
                     if (parentGroup) {
-                        group = parentGroup.dataset.todoGroup || parentGroup.getAttribute('data-todo-group') || null;
+                        group = parentGroup.getAttribute('vibe:todo:group') || null;
                         if (group) {
-                            el.dataset.group = group;
+                            el.setAttribute('vibe:todo:item-group', group);
                         }
                     }
                 }
 
-                const order = el.dataset.order !== undefined && el.dataset.order !== '' 
-                    ? parseInt(el.dataset.order, 10) 
+                const rawOrder = el.getAttribute('vibe:todo:order');
+                const order = rawOrder !== null && rawOrder !== '' 
+                    ? parseInt(rawOrder, 10) 
                     : index;
 
-                const locked = el.dataset.locked === 'true' || el.getAttribute('data-locked') === 'true';
+                const locked = el.classList.contains('is-locked') || el.getAttribute('vibe:todo:locked') === 'true';
 
-                const titleEl = el.querySelector('[data-todo-title]');
+                const titleEl = el.querySelector('[vibe\\:todo\\:title], .todo-title');
                 const title = titleEl ? titleEl.textContent.trim() : '';
-                const descEl = el.querySelector('[data-todo-description]');
+                const descEl = el.querySelector('[vibe\\:todo\\:description], .todo-description');
                 const description = descEl ? descEl.textContent.trim() : null;
 
-                const subtaskEls = el.querySelectorAll('[data-todo-subtask]');
+                const subtaskEls = el.querySelectorAll('[vibe\\:todo\\:subtask]');
                 const subtasks = [];
                 subtaskEls.forEach(subEl => {
                     subtasks.push({
-                        id: subEl.dataset.todoSubtask || subEl.dataset.subtaskId,
-                        completed: subEl.dataset.completed === 'true' || subEl.getAttribute('data-completed') === 'true'
+                        id: subEl.getAttribute('vibe:todo:subtask'),
+                        completed: subEl.classList.contains('is-completed') || subEl.getAttribute('vibe:todo:completed') === 'true'
                     });
                 });
 
@@ -336,7 +337,7 @@ export function vibeTodo(config = {}) {
                             }
                             if (stored.title) {
                                 item.title = stored.title;
-                                const titleEl = this.getItemEl(item.id)?.querySelector('[data-todo-title]');
+                                const titleEl = this.getItemEl(item.id)?.querySelector('[vibe\\:todo\\:title], .todo-title');
                                 if (titleEl) {
                                     titleEl.textContent = stored.title;
                                     const titleAlpine = titleEl.closest('[x-data]')?._x_dataStack?.[0];
@@ -348,7 +349,7 @@ export function vibeTodo(config = {}) {
                             }
                             if (typeof stored.description !== 'undefined' && stored.description !== null) {
                                 item.description = stored.description;
-                                const descEl = this.getItemEl(item.id)?.querySelector('[data-todo-description]');
+                                const descEl = this.getItemEl(item.id)?.querySelector('[vibe\\:todo\\:description], .todo-description');
                                 if (descEl) {
                                     descEl.textContent = stored.description;
                                     const descAlpine = descEl.closest('[x-data]')?._x_dataStack?.[0];
@@ -365,10 +366,10 @@ export function vibeTodo(config = {}) {
                                 const itemEl = this.getItemEl(item.id);
                                 if (itemEl) {
                                     stored.subtasks.forEach(sub => {
-                                        const subEl = itemEl.querySelector(`[data-todo-subtask="${sub.id}"]`);
+                                        const subEl = itemEl.querySelector(`[vibe\\:todo\\:subtask="${sub.id}"]`);
                                         if (subEl) {
-                                            subEl.dataset.completed = sub.completed ? 'true' : 'false';
-                                            subEl.setAttribute('data-completed', sub.completed ? 'true' : 'false');
+                                            subEl.classList.toggle('is-completed', Boolean(sub.completed));
+                                            subEl.setAttribute('vibe:todo:completed', sub.completed ? 'true' : 'false');
                                             if (subEl._x_dataStack && subEl._x_dataStack[0]) {
                                                 subEl._x_dataStack[0].completed = Boolean(sub.completed);
                                             }
@@ -430,7 +431,7 @@ export function vibeTodo(config = {}) {
 
                 const titleText = (item.title || '').toLowerCase();
                 const descText = (item.description || '').toLowerCase();
-                const badges = Array.from(el.querySelectorAll('[data-todo-badge], .vibe-badge, span')).map(b => b.textContent.toLowerCase()).join(' ');
+                const badges = Array.from(el.querySelectorAll('[vibe\\:todo\\:badge], .badge, span')).map(b => b.textContent.toLowerCase()).join(' ');
                 const matches = titleText.includes(this.searchQuery) || descText.includes(this.searchQuery) || badges.includes(this.searchQuery);
 
                 el.style.display = matches ? '' : 'none';
@@ -443,7 +444,7 @@ export function vibeTodo(config = {}) {
             if (!root) return;
 
             const makeFocusable = () => {
-                const itemEls = root.querySelectorAll('[data-todo-item]');
+                const itemEls = root.querySelectorAll('[vibe\\:todo\\:item]');
                 itemEls.forEach(el => {
                     if (!el.hasAttribute('tabindex')) {
                         el.setAttribute('tabindex', '0');
@@ -462,10 +463,10 @@ export function vibeTodo(config = {}) {
                     return;
                 }
 
-                const cardEl = activeEl.closest('[data-todo-item]');
+                const cardEl = activeEl.closest('[vibe\\:todo\\:item]');
                 if (!cardEl) return;
 
-                const itemId = cardEl.dataset.id || cardEl.getAttribute('data-todo-item');
+                const itemId = cardEl.getAttribute('vibe:todo:item');
                 if (!itemId) return;
 
                 if (e.code === 'Space') {
@@ -587,7 +588,7 @@ export function vibeTodo(config = {}) {
             this.draggingId = sId;
 
             const el = this.getItemEl(sId);
-            const resolvedGroup = group || (el ? el.dataset.group : null) || this.items.find(i => i.id === sId)?.group || null;
+            const resolvedGroup = group || (el ? el.getAttribute('vibe:todo:item-group') : null) || this.items.find(i => i.id === sId)?.group || null;
             this.draggingGroup = resolvedGroup ? String(resolvedGroup) : null;
             this.isDragging = true;
             this.wasDragging = true;
@@ -628,10 +629,9 @@ export function vibeTodo(config = {}) {
 
             let resolvedGroup = targetGroup || null;
             if (!resolvedGroup && targetEl) {
-                const parentGroup = targetEl.closest('[data-todo-group]');
-                resolvedGroup = (parentGroup ? (parentGroup.dataset.todoGroup || parentGroup.getAttribute('data-todo-group')) : null)
-                    || targetEl.dataset.group
-                    || targetEl.getAttribute('data-group')
+                const parentGroup = targetEl.closest('[vibe\\:todo\\:group]');
+                resolvedGroup = (parentGroup ? parentGroup.getAttribute('vibe:todo:group') : null)
+                    || targetEl.getAttribute('vibe:todo:item-group')
                     || null;
             }
 
@@ -688,11 +688,10 @@ export function vibeTodo(config = {}) {
             // Resolve target group accurately from DOM hierarchy
             let resolvedGroup = targetGroup || null;
             if (!resolvedGroup && targetEl) {
-                const parentGroup = targetEl.closest('[data-todo-group]');
-                resolvedGroup = (parentGroup ? (parentGroup.dataset.todoGroup || parentGroup.getAttribute('data-todo-group')) : null) 
-                    || targetEl.dataset.group 
-                    || targetEl.getAttribute('data-group')
-                    || this.dragOverGroup 
+                const parentGroup = targetEl.closest('[vibe\\:todo\\:group]');
+                resolvedGroup = (parentGroup ? parentGroup.getAttribute('vibe:todo:group') : null)
+                    || targetEl.getAttribute('vibe:todo:item-group')
+                    || this.dragOverGroup
                     || null;
             } else if (!resolvedGroup) {
                 resolvedGroup = this.dragOverGroup || null;
@@ -802,7 +801,7 @@ export function vibeTodo(config = {}) {
 
                 document.body.appendChild(ghostEl);
 
-                const group = activeItem.dataset.group || (activeItem.closest('[data-todo-group]')?.dataset?.todoGroup) || null;
+                const group = activeItem.getAttribute('vibe:todo:item-group') || (activeItem.closest('[vibe\\:todo\\:group]')?.getAttribute('vibe:todo:group')) || null;
                 this.onDragStart(activeItemId, group, null);
 
                 if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
@@ -817,16 +816,16 @@ export function vibeTodo(config = {}) {
                 const target = e.target;
 
                 // Skip interactive controls unless touching a designated drag handle
-                const interactive = target.closest('button, a, input, textarea, select, [role="checkbox"], [data-action], [contenteditable="true"]');
-                const handle = target.closest('[data-todo-handle], [aria-label="Drag to reorder"], [data-action-drag-handle]');
+                const interactive = target.closest('button, a, input, textarea, select, [role="checkbox"], [vibe\\:action], [vibe\\:todo\\:action], [contenteditable="true"]');
+                const handle = target.closest('.drag-handle, [vibe\\:drag-handle], [vibe\\:todo\\:handle], [aria-label="Drag to reorder"]');
 
                 if (interactive && !handle) return;
 
-                const itemEl = target.closest('[data-todo-item]');
+                const itemEl = target.closest('[vibe\\:todo\\:item]');
                 if (!itemEl || !root.contains(itemEl)) return;
 
                 activeItem = itemEl;
-                activeItemId = itemEl.dataset.todoItem || itemEl.dataset.id;
+                activeItemId = itemEl.getAttribute('vibe:todo:item');
                 if (this.isItemLocked(activeItemId)) return;
 
                 startX = touch.clientX;
@@ -852,7 +851,7 @@ export function vibeTodo(config = {}) {
                 const dist = Math.hypot(touch.clientX - startX, touch.clientY - startY);
 
                 if (!isTouchDragging) {
-                    const handle = e.target.closest('[data-todo-handle], [aria-label="Drag to reorder"], [data-action-drag-handle]');
+                    const handle = e.target.closest('.drag-handle, [vibe\\:drag-handle], [vibe\\:todo\\:handle], [aria-label="Drag to reorder"]');
                     if (handle && dist >= 3) {
                         if (holdTimer) clearTimeout(holdTimer);
                         startDragAction(touch.clientX, touch.clientY);
@@ -903,13 +902,13 @@ export function vibeTodo(config = {}) {
                 for (const el of elements) {
                     if (ghostEl && ghostEl.contains(el)) continue;
                     if (!targetItem) {
-                        const item = el.closest('[data-todo-item]');
+                        const item = el.closest('[vibe\\:todo\\:item]');
                         if (item && root.contains(item) && item !== activeItem) {
                             targetItem = item;
                         }
                     }
                     if (!targetGroupEl) {
-                        const grp = el.closest('[data-todo-group]');
+                        const grp = el.closest('[vibe\\:todo\\:group]');
                         if (grp && root.contains(grp)) {
                             targetGroupEl = grp;
                         }
@@ -920,17 +919,18 @@ export function vibeTodo(config = {}) {
                     const rect = targetItem.getBoundingClientRect();
                     const relY = touch.clientY - rect.top;
                     const position = relY < rect.height / 2 ? 'before' : 'after';
-                    const targetId = targetItem.dataset.todoItem || targetItem.dataset.id;
-                    const parentGrp = targetItem.closest('[data-todo-group]');
-                    const resolvedGroup = (parentGrp ? parentGrp.dataset.todoGroup : null) || targetItem.dataset.group || null;
+                    const targetId = targetItem.getAttribute('vibe:todo:item');
+                    const parentGrp = targetItem.closest('[vibe\\:todo\\:group]');
+                    const resolvedGroup = (parentGrp ? parentGrp.getAttribute('vibe:todo:group') : null) || targetItem.getAttribute('vibe:todo:item-group') || null;
 
                     this.dragOverId = String(targetId);
                     this.dragOverPosition = position;
                     this.dragOverGroup = resolvedGroup ? String(resolvedGroup) : null;
                 } else if (targetGroupEl) {
+                    const grpName = targetGroupEl.getAttribute('vibe:todo:group');
                     this.dragOverId = null;
                     this.dragOverPosition = null;
-                    this.dragOverGroup = targetGroupEl.dataset.todoGroup ? String(targetGroupEl.dataset.todoGroup) : null;
+                    this.dragOverGroup = grpName ? String(grpName) : null;
                 } else {
                     this.dragOverId = null;
                     this.dragOverPosition = null;
@@ -962,25 +962,23 @@ export function vibeTodo(config = {}) {
             const root = this.getRootEl();
             if (!root) return null;
             try {
-                return root.querySelector(`[data-todo-item="${CSS.escape(sId)}"]`)
-                    || root.querySelector(`[data-id="${CSS.escape(sId)}"]`);
+                return root.querySelector(`[vibe\\:todo\\:item="${CSS.escape(sId)}"]`);
             } catch (e) {
-                return root.querySelector(`[data-todo-item="${sId}"]`)
-                    || root.querySelector(`[data-id="${sId}"]`);
+                return root.querySelector(`[vibe\\:todo\\:item="${sId}"]`);
             }
         },
 
         getGroupEl(groupName) {
             const root = this.getRootEl();
-            return root ? root.querySelector(`[data-todo-group="${groupName}"]`) : null;
+            return root ? root.querySelector(`[vibe\\:todo\\:group="${groupName}"]`) : null;
         },
 
         getGroupContainerEl(groupName) {
             const root = this.getRootEl();
             if (!groupName) return root;
             if (!root) return null;
-            return root.querySelector(`[data-todo-group-items="${groupName}"]`)
-                || root.querySelector(`[data-todo-group="${groupName}"]`)
+            return root.querySelector(`[vibe\\:todo\\:group-items="${groupName}"]`)
+                || root.querySelector(`[vibe\\:todo\\:group="${groupName}"]`)
                 || root;
         },
 
@@ -1016,7 +1014,7 @@ export function vibeTodo(config = {}) {
             this.items.forEach((item, idx) => {
                 item.order = idx;
                 const el = this.getItemEl(item.id);
-                if (el) el.dataset.order = String(idx);
+                if (el) el.setAttribute('vibe:todo:order', String(idx));
             });
 
             // Perform DOM node move
@@ -1031,7 +1029,7 @@ export function vibeTodo(config = {}) {
                 }
 
                 if (newGroup !== null && newGroup !== undefined) {
-                    fromEl.dataset.group = String(newGroup);
+                    fromEl.setAttribute('vibe:todo:item-group', String(newGroup));
                 }
             }
 
@@ -1052,8 +1050,8 @@ export function vibeTodo(config = {}) {
             const groupContainer = this.getGroupContainerEl(newGroup);
 
             if (fromEl && groupContainer) {
-                fromEl.dataset.group = String(newGroup);
-                const emptyPlaceholder = groupContainer.querySelector('[data-todo-empty-placeholder]');
+                fromEl.setAttribute('vibe:todo:item-group', String(newGroup));
+                const emptyPlaceholder = groupContainer.querySelector('[vibe\\:todo\\:empty-placeholder], .todo-empty');
                 if (emptyPlaceholder) {
                     groupContainer.insertBefore(fromEl, emptyPlaceholder);
                 } else {
@@ -1071,7 +1069,7 @@ export function vibeTodo(config = {}) {
             this.items.forEach((it, i) => {
                 it.order = i;
                 const el = this.getItemEl(it.id);
-                if (el) el.dataset.order = String(i);
+                if (el) el.setAttribute('vibe:todo:order', String(i));
             });
 
             this.items = [...this.items];
@@ -1082,10 +1080,10 @@ export function vibeTodo(config = {}) {
         getGroups() {
             const root = this.getRootEl();
             if (!root) return [];
-            const groupEls = root.querySelectorAll('[data-todo-group]');
+            const groupEls = root.querySelectorAll('[vibe\\:todo\\:group]');
             const groups = [];
             groupEls.forEach(el => {
-                const name = el.dataset.todoGroup || el.getAttribute('data-todo-group');
+                const name = el.getAttribute('vibe:todo:group');
                 if (name && !groups.includes(String(name))) {
                     groups.push(String(name));
                 }
@@ -1100,7 +1098,7 @@ export function vibeTodo(config = {}) {
             let currentGroup = item?.group;
             if (!currentGroup) {
                 const el = this.getItemEl(sId);
-                currentGroup = el ? (el.closest('[data-todo-group]')?.dataset?.todoGroup || el.dataset.group) : null;
+                currentGroup = el ? (el.closest('[vibe\\:todo\\:group]')?.getAttribute('vibe:todo:group') || el.getAttribute('vibe:todo:item-group')) : null;
             }
             if (!currentGroup) return false;
             const groups = this.getGroups();
@@ -1115,7 +1113,7 @@ export function vibeTodo(config = {}) {
             let currentGroup = item?.group;
             if (!currentGroup) {
                 const el = this.getItemEl(sId);
-                currentGroup = el ? (el.closest('[data-todo-group]')?.dataset?.todoGroup || el.dataset.group) : null;
+                currentGroup = el ? (el.closest('[vibe\\:todo\\:group]')?.getAttribute('vibe:todo:group') || el.getAttribute('vibe:todo:item-group')) : null;
             }
             if (!currentGroup) return false;
             const groups = this.getGroups();
@@ -1130,7 +1128,7 @@ export function vibeTodo(config = {}) {
             let currentGroup = item?.group;
             if (!currentGroup) {
                 const el = this.getItemEl(sId);
-                currentGroup = el ? (el.closest('[data-todo-group]')?.dataset?.todoGroup || el.dataset.group) : null;
+                currentGroup = el ? (el.closest('[vibe\\:todo\\:group]')?.getAttribute('vibe:todo:group') || el.getAttribute('vibe:todo:item-group')) : null;
             }
             if (!currentGroup) return;
 
@@ -1149,7 +1147,7 @@ export function vibeTodo(config = {}) {
             let currentGroup = item?.group;
             if (!currentGroup) {
                 const el = this.getItemEl(sId);
-                currentGroup = el ? (el.closest('[data-todo-group]')?.dataset?.todoGroup || el.dataset.group) : null;
+                currentGroup = el ? (el.closest('[vibe\\:todo\\:group]')?.getAttribute('vibe:todo:group') || el.getAttribute('vibe:todo:item-group')) : null;
             }
             if (!currentGroup) return;
 
@@ -1173,9 +1171,9 @@ export function vibeTodo(config = {}) {
                 const parent = item.group ? this.getGroupContainerEl(item.group) : root;
                 if (parent) {
                     if (item.group) {
-                        el.dataset.group = String(item.group);
+                        el.setAttribute('vibe:todo:item-group', String(item.group));
                     }
-                    const emptyPlaceholder = parent.querySelector('[data-todo-empty-placeholder]');
+                    const emptyPlaceholder = parent.querySelector('[vibe\\:todo\\:empty-placeholder], .todo-empty');
                     if (emptyPlaceholder) {
                         parent.insertBefore(el, emptyPlaceholder);
                     } else {
@@ -1279,7 +1277,7 @@ export function vibeTodo(config = {}) {
 
         syncFormInputs() {
             const root = this.getRootEl();
-            const formContainer = root ? (root.querySelector('[data-todo-form-inputs]') || root) : null;
+            const formContainer = root ? (root.querySelector('[vibe\\:todo\\:form-inputs]') || root) : null;
             if (!formContainer) return;
             const prefix = this.name || 'todos';
 
@@ -1287,25 +1285,25 @@ export function vibeTodo(config = {}) {
                 const el = this.getItemEl(item.id);
                 if (!el) return;
 
-                let idInput = el.querySelector(`input[data-field="id"]`);
+                let idInput = el.querySelector(`input[vibe\\:todo\\:field="id"]`);
                 if (idInput) {
                     idInput.name = `${prefix}[${index}][id]`;
                     idInput.value = item.id;
                 }
 
-                let orderInput = el.querySelector(`input[data-field="order"]`);
+                let orderInput = el.querySelector(`input[vibe\\:todo\\:field="order"]`);
                 if (orderInput) {
                     orderInput.name = `${prefix}[${index}][order]`;
                     orderInput.value = index;
                 }
 
-                let completedInput = el.querySelector(`input[data-field="completed"]`);
+                let completedInput = el.querySelector(`input[vibe\\:todo\\:field="completed"]`);
                 if (completedInput) {
                     completedInput.name = `${prefix}[${index}][completed]`;
                     completedInput.value = item.completed ? '1' : '0';
                 }
 
-                let groupInput = el.querySelector(`input[data-field="group"]`);
+                let groupInput = el.querySelector(`input[vibe\\:todo\\:field="group"]`);
                 if (groupInput) {
                     groupInput.name = `${prefix}[${index}][group]`;
                     groupInput.value = item.group || '';
@@ -1323,7 +1321,7 @@ export function vibeTodo(config = {}) {
             if (!item && el) {
                 item = {
                     id: sId,
-                    locked: el.dataset.locked === 'true' || el.getAttribute('data-locked') === 'true'
+                    locked: el.classList.contains('is-locked') || el.getAttribute('vibe:todo:locked') === 'true'
                 };
                 this.items.push(item);
             }
@@ -1356,7 +1354,8 @@ export function vibeTodo(config = {}) {
             const el = this.getItemEl(id);
             if (!el) return;
 
-            el.dataset.locked = isLocked ? 'true' : 'false';
+            el.classList.toggle('is-locked', Boolean(isLocked));
+            el.setAttribute('vibe:todo:locked', isLocked ? 'true' : 'false');
             el.setAttribute('draggable', (!isLocked && this.reorderable) ? 'true' : 'false');
 
             if (isLocked) {
@@ -1366,13 +1365,13 @@ export function vibeTodo(config = {}) {
             }
 
             // Update lock toggle buttons inside this card
-            const lockBtns = el.querySelectorAll('[data-todo-lock-btn]');
+            const lockBtns = el.querySelectorAll('[vibe\\:todo\\:lock-btn]');
             lockBtns.forEach(btn => {
                 btn.setAttribute('aria-pressed', isLocked ? 'true' : 'false');
                 btn.setAttribute('title', isLocked ? 'Buka kunci kartu' : 'Kunci kartu');
                 btn.setAttribute('aria-label', isLocked ? 'Buka kunci kartu' : 'Kunci kartu');
-                const lockedIcon = btn.querySelector('[data-lock-icon-locked]');
-                const unlockedIcon = btn.querySelector('[data-lock-icon-unlocked]');
+                const lockedIcon = btn.querySelector('[vibe\\:todo\\:lock-icon="locked"]');
+                const unlockedIcon = btn.querySelector('[vibe\\:todo\\:lock-icon="unlocked"]');
                 if (lockedIcon && unlockedIcon) {
                     if (isLocked) {
                         lockedIcon.classList.remove('hidden');
@@ -1389,7 +1388,7 @@ export function vibeTodo(config = {}) {
             });
 
             // Update static lock indicator if present
-            const staticIndicator = el.querySelector('[data-todo-lock-indicator]');
+            const staticIndicator = el.querySelector('[vibe\\:todo\\:lock-indicator]');
             if (staticIndicator) {
                 if (isLocked) {
                     staticIndicator.classList.remove('hidden');
@@ -1434,9 +1433,10 @@ export function vibeTodo(config = {}) {
             const el = this.getItemEl(id);
             if (!el) return;
 
-            el.dataset.completed = completed ? 'true' : 'false';
+            el.classList.toggle('is-completed', Boolean(completed));
+            el.setAttribute('vibe:todo:completed', completed ? 'true' : 'false');
 
-            const titleEl = el.querySelector('[data-todo-title]');
+            const titleEl = el.querySelector('[vibe\\:todo\\:title], .todo-title');
             if (titleEl) {
                 if (completed) {
                     titleEl.classList.add('line-through', 'text-muted-foreground/80');
@@ -1447,7 +1447,7 @@ export function vibeTodo(config = {}) {
                 }
             }
 
-            const checkIcon = el.querySelector('[data-todo-check-icon]');
+            const checkIcon = el.querySelector('[vibe\\:todo\\:check-icon], .todo-check-icon');
             if (checkIcon) {
                 if (completed) {
                     checkIcon.classList.remove('opacity-0', 'scale-50');
@@ -1458,7 +1458,7 @@ export function vibeTodo(config = {}) {
                 }
             }
 
-            const checkboxBox = el.querySelector('[data-todo-checkbox-box]');
+            const checkboxBox = el.querySelector('[vibe\\:todo\\:checkbox-box], .todo-checkbox-box');
             if (checkboxBox) {
                 if (completed) {
                     checkboxBox.classList.add('bg-primary', 'border-primary', 'text-primary-foreground');
@@ -1643,11 +1643,11 @@ export function vibeTodo(config = {}) {
                 if (el) {
                     item = {
                         id: sId,
-                        title: el.querySelector('[data-todo-title]')?.textContent?.trim() || '',
-                        description: el.querySelector('[data-todo-description]')?.textContent?.trim() || null,
-                        completed: el.dataset.completed === 'true',
-                        group: el.dataset.group || el.closest('[data-todo-group]')?.dataset?.todoGroup || null,
-                        order: parseInt(el.dataset.order || '0', 10)
+                        title: el.querySelector('[vibe\\:todo\\:title], .todo-title')?.textContent?.trim() || '',
+                        description: el.querySelector('[vibe\\:todo\\:description], .todo-description')?.textContent?.trim() || null,
+                        completed: el.classList.contains('is-completed') || el.getAttribute('vibe:todo:completed') === 'true',
+                        group: el.getAttribute('vibe:todo:item-group') || el.closest('[vibe\\:todo\\:group]')?.getAttribute('vibe:todo:group') || null,
+                        order: parseInt(el.getAttribute('vibe:todo:order') || '0', 10)
                     };
                     this.items.push(item);
                 }
@@ -1663,7 +1663,7 @@ export function vibeTodo(config = {}) {
 
             const el = this.getItemEl(sId);
             if (el) {
-                const titleEl = el.querySelector('[data-todo-title]');
+                const titleEl = el.querySelector('[vibe\\:todo\\:title], .todo-title');
                 if (titleEl && typeof updates.title === 'string') {
                     titleEl.textContent = item.title;
                     const titleAlpine = titleEl.closest('[x-data]')?._x_dataStack?.[0];
@@ -1671,7 +1671,7 @@ export function vibeTodo(config = {}) {
                         titleAlpine.value = item.title;
                     }
                 }
-                const descEl = el.querySelector('[data-todo-description]');
+                const descEl = el.querySelector('[vibe\\:todo\\:description], .todo-description');
                 if (descEl && typeof updates.description !== 'undefined') {
                     if (item.description) {
                         descEl.textContent = item.description;

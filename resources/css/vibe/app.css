@@ -82,7 +82,7 @@
 :root,
 .light,
 .dark .light,
-[data-canvas-theme="light"] {
+.canvas-theme-light {
     --background: #fafafa !important;
     --foreground: #09090b !important;
     --card: #ffffff !important;
@@ -163,13 +163,13 @@
 
 .light,
 .dark .light,
-[data-canvas-theme="light"] {
+.canvas-theme-light {
     color-scheme: light;
 }
 
 .dark,
 .light .dark,
-[data-canvas-theme="dark"] {
+.canvas-theme-dark {
     --background: #09090b !important;
     --foreground: #fafafa !important;
     --card: #121215 !important;

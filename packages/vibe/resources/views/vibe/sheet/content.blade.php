@@ -6,7 +6,7 @@
 
 <div
     @if($id) id="{{ $id }}" @endif
-    {{ $attributes->twMerge(['class' => 'flex-1 overflow-y-auto min-h-0 p-4']) }}
+    {{ $attributes->twMerge(['class' => 'sheet-content flex-1 overflow-y-auto min-h-0 p-4']) }}
 >
     {{ $slot }}
 </div>

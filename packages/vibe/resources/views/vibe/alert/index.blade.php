@@ -454,7 +454,7 @@
 
     <div class="w-full max-w-88 sm:max-w-md flex flex-col gap-4 pointer-events-none">
         <template x-for="alert in alerts" :key="alert.id">
-            <div :id="'vibe-alert-' + alert.id" role="alertdialog" aria-modal="true" :aria-labelledby="'vibe-alert-title-' + alert.id" :aria-describedby="'vibe-alert-desc-' + alert.id" x-init="$nextTick(() => { const focusTarget = $el.querySelector('[data-vibe-alert-cancel]:not([style*=\'display: none\']), [data-vibe-alert-confirm]:not([style*=\'display: none\'])'); if (alert.type === 'confirm' && focusTarget) focusTarget.focus(); })" :class="['pos-' + (alert.position || globalPosition), getAnimationClass(alert)]" @mouseenter="pauseTimer(alert)" @mouseleave="resumeTimer(alert)" @click.outside="if (alert.ready) { if (canCloseOutside(alert)) { remove(alert.id); } else { shakeAlert(alert); } }" x-transition:enter="transition-all ease-out duration-300" x-transition:enter-start="vibe-alert-start" x-transition:enter-end="opacity-100 transform-none" x-transition:leave="transition-all ease-in duration-200" x-transition:leave-start="opacity-100 transform-none" x-transition:leave-end="vibe-alert-start" class="relative w-full bg-card text-card-foreground select-none rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-border pointer-events-auto">
+            <div :id="'vibe-alert-' + alert.id" role="alertdialog" aria-modal="true" :aria-labelledby="'vibe-alert-title-' + alert.id" :aria-describedby="'vibe-alert-desc-' + alert.id" x-init="$nextTick(() => { const focusTarget = $el.querySelector('[vibe\\:alert\\:cancel]:not([style*=\'display: none\']), [vibe\\:alert\\:confirm]:not([style*=\'display: none\'])'); if (alert.type === 'confirm' && focusTarget) focusTarget.focus(); })" :class="['pos-' + (alert.position || globalPosition), getAnimationClass(alert)]" @mouseenter="pauseTimer(alert)" @mouseleave="resumeTimer(alert)" @click.outside="if (alert.ready) { if (canCloseOutside(alert)) { remove(alert.id); } else { shakeAlert(alert); } }" x-transition:enter="transition-all ease-out duration-300" x-transition:enter-start="alert-start" x-transition:enter-end="opacity-100 transform-none" x-transition:leave="transition-all ease-in duration-200" x-transition:leave-start="opacity-100 transform-none" x-transition:leave-end="alert-start" class="relative w-full bg-card text-card-foreground select-none rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-border pointer-events-auto">
                 <div class="p-5 sm:p-6 flex flex-col" :class="getAlignClasses(alert)">
                     <div class="flex size-16 items-center justify-center rounded-full mb-4" :class="typeClasses[alert.type] || typeClasses.info" x-html="alert.icon || icons[alert.type] || icons.info"></div>
                     <h3 :id="'vibe-alert-title-' + alert.id" class="text-lg font-bold text-foreground tracking-tight" x-text="alert.title || (alert.type === 'error' ? '{{ __('vibe/alert.error') }}' : (alert.type === 'success' ? '{{ __('vibe/alert.success') }}' : '{{ __('vibe/alert.notice') }}'))"></h3>
@@ -468,7 +468,7 @@
                     'justify-end gap-2.5 sm:gap-3': !alert.buttonLayout && (alert.align || globalAlign) !== 'center',
                 }">
 
-                    <vibe:button variant="secondary" size="md" data-vibe-alert-cancel="true" x-show="alert.closeButton" @click="handleClose(alert)" x-bind:class="[
+                    <vibe:button variant="secondary" size="md" vibe:alert:cancel="true" class="alert-cancel" x-show="alert.closeButton" @click="handleClose(alert)" x-bind:class="[
                         (alert.closeButton && alert.closeButton.class) ? alert.closeButton.class : '',
                         (alert.closeButton && alert.closeButton.class && alert.closeButton.class.includes('bg-transparent')) ? 'bg-transparent! border-transparent! shadow-none!' : '',
                         (alert.buttonLayout === 'col' && alert.closeButton && alert.closeButton.class && alert.closeButton.class.includes('bg-transparent')) ?
@@ -479,7 +479,7 @@
                         <span x-text="alert.closeButton ? alert.closeButton.text : ''"></span>
                     </vibe:button>
 
-                    <vibe:button variant="primary" size="md" data-vibe-alert-confirm="true" x-show="alert.confirmButton" @click="handleConfirm(alert)" x-bind:class="[
+                    <vibe:button variant="primary" size="md" vibe:alert:confirm="true" class="alert-confirm" x-show="alert.confirmButton" @click="handleConfirm(alert)" x-bind:class="[
                         (alert.confirmButton && alert.confirmButton.class) ? alert.confirmButton.class : '',
                         alert.buttonLayout === 'col' ? 'w-full h-12! text-sm sm:text-base font-semibold' : 'h-9 px-4 text-sm font-medium',
                         (alert.buttonLayout === 'col' || alert.buttonLayout === 'row' || (!alert.buttonLayout && (alert.align || globalAlign) === 'center')) ? 'flex-1' : ''
@@ -556,10 +556,10 @@
 
             if (target instanceof Element) {
                 options = {
-                    title: target.getAttribute('data-confirm-title'),
-                    message: target.getAttribute('data-confirm-message'),
-                    confirmText: target.getAttribute('data-confirm-text'),
-                    cancelText: target.getAttribute('data-cancel-text')
+                    title: target.getAttribute('vibe:confirm:title'),
+                    message: target.getAttribute('vibe:confirm:message'),
+                    confirmText: target.getAttribute('vibe:confirm:text'),
+                    cancelText: target.getAttribute('vibe:confirm:cancel')
                 };
             } else if (typeof target === 'object' && target !== null) {
                 options = target;

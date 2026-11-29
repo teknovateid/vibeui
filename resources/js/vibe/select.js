@@ -165,11 +165,11 @@ export function vibeSelect(config = {}) {
             if (!this.search) return true;
             const q = this.search.toLowerCase().trim();
             if (!q) return true;
-            return (el.innerText || '').toLowerCase().includes(q) || (el.dataset.value || '').toLowerCase().includes(q);
+            return (el.innerText || '').toLowerCase().includes(q) || (el.getAttribute('vibe:select:value') || '').toLowerCase().includes(q);
         },
 
         getOptionClasses(el, isDisabled = false) {
-            const val = el?.dataset?.value;
+            const val = el?.getAttribute?.('vibe:select:value');
             const sel = this.isSelected(val);
             const dis = this.isOptionDisabled(val, isDisabled);
             return {
@@ -183,16 +183,16 @@ export function vibeSelect(config = {}) {
 
         getOptionLabel(el) {
             if (!el) return '';
-            const lbl = el.getAttribute('data-label') || el.innerText.trim();
+            const lbl = el.getAttribute('vibe:select:label') || el.innerText.trim();
             return this.decodeHtml(lbl);
         },
 
         findOptionByValue(val) {
             if (!this.$refs.optionsContainer) return null;
             const target = String(val);
-            const options = this.$refs.optionsContainer.querySelectorAll('[data-value]');
+            const options = this.$refs.optionsContainer.querySelectorAll('[vibe\\:select\\:value]');
             for (let i = 0; i < options.length; i++) {
-                if (options[i].getAttribute('data-value') === target) {
+                if (options[i].getAttribute('vibe:select:value') === target) {
                     return options[i];
                 }
             }
@@ -228,12 +228,12 @@ export function vibeSelect(config = {}) {
                     }
                 }
                 if (isEmptyValue && this.$refs.optionsContainer) {
-                    const preselected = Array.from(this.$refs.optionsContainer.querySelectorAll("[data-selected='true']"));
+                    const preselected = Array.from(this.$refs.optionsContainer.querySelectorAll("[vibe\\:select\\:selected='true']"));
                     if (preselected.length > 0) {
                         if (this.multiple) {
-                            this.value = preselected.map(el => el.getAttribute('data-value'));
+                            this.value = preselected.map(el => el.getAttribute('vibe:select:value'));
                         } else {
-                            this.value = preselected[0].getAttribute('data-value');
+                            this.value = preselected[0].getAttribute('vibe:select:value');
                         }
                     }
                 }
@@ -262,11 +262,11 @@ export function vibeSelect(config = {}) {
 
         selectOption(el) {
             if (!el) return;
-            const val = el.getAttribute('data-value');
+            const val = el.getAttribute('vibe:select:value');
             const lbl = this.getOptionLabel(el);
-            const av = el.getAttribute('data-avatar') || '';
-            const ic = el.getAttribute('data-icon') || '';
-            const desc = el.getAttribute('data-description') || '';
+            const av = el.getAttribute('vibe:select:avatar') || '';
+            const ic = el.getAttribute('vibe:select:icon') || '';
+            const desc = el.getAttribute('vibe:select:description') || '';
             this.select(val, lbl, av, ic, desc);
         },
 
@@ -374,9 +374,9 @@ export function vibeSelect(config = {}) {
                         items.push({
                             value: val,
                             label: this.getOptionLabel(el),
-                            avatar: el.getAttribute('data-avatar') || '',
-                            icon: el.getAttribute('data-icon') || '',
-                            description: el.getAttribute('data-description') || ''
+                            avatar: el.getAttribute('vibe:select:avatar') || '',
+                            icon: el.getAttribute('vibe:select:icon') || '',
+                            description: el.getAttribute('vibe:select:description') || ''
                         });
                     } else {
                         items.push({
@@ -402,9 +402,9 @@ export function vibeSelect(config = {}) {
             const el = this.findOptionByValue(this.value);
             if (el) {
                 this.selectedLabel = this.getOptionLabel(el);
-                this.selectedAvatar = el.getAttribute('data-avatar') || '';
-                this.selectedIcon = el.getAttribute('data-icon') || '';
-                this.selectedDescription = el.getAttribute('data-description') || '';
+                this.selectedAvatar = el.getAttribute('vibe:select:avatar') || '';
+                this.selectedIcon = el.getAttribute('vibe:select:icon') || '';
+                this.selectedDescription = el.getAttribute('vibe:select:description') || '';
             }
         },
 
@@ -452,7 +452,7 @@ export function vibeSelect(config = {}) {
 
         checkVisibility() {
             if (!this.$refs.optionsContainer) return;
-            const options = Array.from(this.$refs.optionsContainer.querySelectorAll('[data-select-option]'));
+            const options = Array.from(this.$refs.optionsContainer.querySelectorAll('[vibe\\:select\\:option]'));
             if (options.length === 0) {
                 this.hasVisibleOptions = false;
                 return;
@@ -464,7 +464,7 @@ export function vibeSelect(config = {}) {
             }
             const anyVisible = options.some(el => {
                 if (el.style.display === 'none') return false;
-                const val = (el.getAttribute('data-value') || '').toLowerCase();
+                const val = (el.getAttribute('vibe:select:value') || '').toLowerCase();
                 const lbl = (this.getOptionLabel(el) || '').toLowerCase();
                 return val.includes(q) || lbl.includes(q);
             });

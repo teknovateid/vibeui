@@ -817,7 +817,7 @@
             </div>
 
             {{-- Filter Category Pills --}}
-            <div class="flex items-center gap-1.5 px-4 sm:px-5 py-2 border-t border-border/60 overflow-x-auto vibe-scrollbar bg-muted/40 text-xs select-none">
+            <div class="flex items-center gap-1.5 px-4 sm:px-5 py-2 border-t border-border/60 overflow-x-auto scrollbar bg-muted/40 text-xs select-none">
                 <template x-for="filter in filterOptions" :key="filter.id">
                     <button type="button" @click="setFilter(filter.id)" class="px-2.5 py-1 rounded-full text-xs font-medium transition-all duration-150 shrink-0 cursor-pointer flex items-center gap-1.5" :class="activeFilter === filter.id ?
                         'bg-primary text-primary-foreground shadow-2xs font-semibold' :
@@ -830,12 +830,12 @@
         </vibe:modal.header>
 
         {{-- Modal Content: Results List Container --}}
-        <vibe:modal.content x-ref="resultsContainer" class="p-2 sm:p-2.5 max-h-96 sm:max-h-104 space-y-1 vibe-scrollbar">
+        <vibe:modal.content x-ref="resultsContainer" class="p-2 sm:p-2.5 max-h-96 sm:max-h-104 space-y-1 scrollbar">
             {{-- When there are items --}}
             <template x-if="filteredItems.length > 0">
                 <div class="flex flex-col gap-1">
                     <template x-for="(item, index) in filteredItems" :key="item.id || index">
-                        <div :data-index="index" @click="selectItem(item)" @mouseenter="selectedIndex = index" class="flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-150 group/search-item" :class="selectedIndex === index ?
+                        <div :vibe:search:index="index" @click="selectItem(item)" @mouseenter="selectedIndex = index" class="flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-150 group/search-item" :class="selectedIndex === index ?
                             'bg-accent text-accent-foreground shadow-2xs ring-1 ring-border/80' :
                             'text-foreground/80 hover:bg-accent hover:text-foreground'">
                             {{-- Icon container --}}
@@ -1026,9 +1026,9 @@
                     // Extract items from DOM or match with allMenuItems
                     const pins = [];
                     pinnedIds.forEach((pinId, idx) => {
-                        const el = document.querySelector(`[data-nav-pin-id="${pinId}"]`);
+                        const el = document.querySelector(`[vibe\\:nav\\:pin-id="${pinId}"]`);
                         if (el) {
-                            const title = el.getAttribute('data-pin-title') || el.innerText.trim();
+                            const title = el.getAttribute('vibe:nav:pin-title') || el.innerText.trim();
                             const href = el.getAttribute('href') || '#';
                             pins.push({
                                 id: 'pinned-' + idx,
@@ -1242,7 +1242,7 @@
             scrollToSelected() {
                 this.$nextTick(() => {
                     if (!this.$refs.resultsContainer) return;
-                    const activeEl = this.$refs.resultsContainer.querySelector(`[data-index="${this.selectedIndex}"]`);
+                    const activeEl = this.$refs.resultsContainer.querySelector(`[vibe\\:search\\:index="${this.selectedIndex}"]`);
                     if (activeEl) {
                         activeEl.scrollIntoView({
                             block: 'nearest',

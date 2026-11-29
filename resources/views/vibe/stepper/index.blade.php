@@ -20,7 +20,7 @@
     $initialStep = (string) ($step ?? $value ?? $default ?? 1);
     $storageKey = 'vibe-stepper-' . $stepperId;
 
-    $baseClasses = 'vibe-stepper w-full';
+    $baseClasses = 'stepper w-full';
     $orientationClasses = match ($orientation) {
         'vertical' => 'flex flex-col gap-6',
         default => 'flex flex-col gap-4',
@@ -29,7 +29,7 @@
 
 <div
     id="{{ $stepperId }}"
-    data-vibe-stepper
+    vibe:stepper
     x-data="{
         stepperId: @js($stepperId),
         currentStep: {{ $isWireModel ? '$wire.entangle(\''.$wireModel.'\')' : ($persist ? 'sessionStorage.getItem(\''.$storageKey.'\') || ' . \Illuminate\Support\Js::from($initialStep) : \Illuminate\Support\Js::from($initialStep)) }},

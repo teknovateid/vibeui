@@ -188,9 +188,9 @@
 @endPushOnce
 
 @if ($teleport)
-<div class="vibe-sheet-root contents" x-data="{!! $sheetXDataExpr !!}" @mouseup.window="stopResize()" @touchend.window="stopResize()" @touchcancel.window="stopResize()" @mousemove.window="doResize($event)" @touchmove.window="doResize($event)" @open-sheet.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{{ $id }}') { lastTriggerTime = Date.now(); state = 'expanded'; saveToStorage(); }" @close-sheet.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{{ $id }}' || t === '*' || !t) { state = 'collapsed'; saveToStorage(); }" @toggle-sheet.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{{ $id }}') { lastTriggerTime = Date.now(); toggle(); }" @keydown.escape.window="if (state !== 'collapsed' && {{ $closeOnOutsideClick ? 'true' : 'false' }}) { close(); }">
+<div class="sheet-root contents" x-data="{!! $sheetXDataExpr !!}" @mouseup.window="stopResize()" @touchend.window="stopResize()" @touchcancel.window="stopResize()" @mousemove.window="doResize($event)" @touchmove.window="doResize($event)" @open-sheet.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{{ $id }}') { lastTriggerTime = Date.now(); state = 'expanded'; saveToStorage(); }" @close-sheet.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{{ $id }}' || t === '*' || !t) { state = 'collapsed'; saveToStorage(); }" @toggle-sheet.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{{ $id }}') { lastTriggerTime = Date.now(); toggle(); }" @keydown.escape.window="if (state !== 'collapsed' && {{ $closeOnOutsideClick ? 'true' : 'false' }}) { close(); }">
     <template x-teleport="body">
-        <div class="vibe-sheet-overlay-container fixed inset-0 z-60 pointer-events-none" :class="{ 'pointer-events-none': state === 'collapsed' }">
+        <div class="sheet-overlay-container fixed inset-0 z-60 pointer-events-none" :class="{ 'pointer-events-none': state === 'collapsed' }">
             @if ($backdrop)
                 <div
                     x-show="state !== 'collapsed'"
@@ -220,16 +220,14 @@
                     currentSize === 0 ? 'border-width: 0' : '',
                     isExpanding ? 'overflow: hidden' : ''
                 ].filter(Boolean).join('; ')"
-                data-state="{{ $defaultState }}"
-                :data-state="state"
-                data-variant="{{ $variant }}"
-                data-layout="{{ $layout }}"
-                data-dismissible="{{ $closeOnOutsideClick ? 'true' : 'false' }}"
                 :class="{
+                    'is-expanded': state === 'expanded',
+                    'is-collapsed': state === 'collapsed',
+                    'is-minified': state === 'minified',
                     'transition-[width,height,transform] duration-300 ease-in-out': !isResizing && isInitialized
                 }"
                 @click.outside="handleOutsideClick($event)"
-                {{ $attributes->twMerge(['class' => "$variantClasses flex flex-col shrink-0 z-20 pointer-events-auto $positionClasses $layoutClasses group/sheet $dimensionLimitClasses overflow-visible group-data-[state=collapsed]/sheet:overflow-hidden group-data-[state=collapsed]/sheet:pointer-events-none group-data-[state=collapsed]/sheet:shadow-none"]) }}
+                {{ $attributes->twMerge(['class' => trim("sheet sheet-variant-{$variant}" . ($variant === 'sidebar' ? ' sheet-sidebar' : '') . " sheet-{$layout} is-{$defaultState}" . ($closeOnOutsideClick ? ' sheet-dismissible' : '') . " {$variantClasses} flex flex-col shrink-0 z-20 pointer-events-auto {$positionClasses} {$layoutClasses} group/sheet {$dimensionLimitClasses} overflow-visible group-[.is-collapsed]/sheet:overflow-hidden group-[.is-collapsed]/sheet:pointer-events-none group-[.is-collapsed]/sheet:shadow-none")]) }}
             >
                 <vibe:partials.sheet-body
                     :id="$id"
@@ -259,9 +257,12 @@
         : (typeof currentSize === 'string' ? `height: ${currentSize}` : `height: ${currentSize}px`),
     currentSize === 0 ? 'border-width: 0' : '',
     isExpanding ? 'overflow: hidden' : ''
-].filter(Boolean).join('; ')" data-state="{{ $defaultState }}" :data-state="state" data-variant="{{ $variant }}" data-layout="{{ $layout }}" data-dismissible="{{ $closeOnOutsideClick ? 'true' : 'false' }}" :class="{
+].filter(Boolean).join('; ')" :class="{
+    'is-expanded': state === 'expanded',
+    'is-collapsed': state === 'collapsed',
+    'is-minified': state === 'minified',
     'transition-[width,height,transform] duration-300 ease-in-out': !isResizing && isInitialized
-}" {{ $attributes->twMerge(['class' => "$variantClasses flex flex-col shrink-0 $zIndexClasses $positionClasses $layoutClasses group/sheet $dimensionLimitClasses overflow-visible group-data-[state=collapsed]/sheet:overflow-hidden group-data-[state=collapsed]/sheet:pointer-events-none group-data-[state=collapsed]/sheet:shadow-none"]) }}>
+}" {{ $attributes->twMerge(['class' => trim("sheet sheet-variant-{$variant}" . ($variant === 'sidebar' ? ' sheet-sidebar' : '') . " sheet-{$layout} is-{$defaultState}" . ($closeOnOutsideClick ? ' sheet-dismissible' : '') . " {$variantClasses} flex flex-col shrink-0 {$zIndexClasses} {$positionClasses} {$layoutClasses} group/sheet {$dimensionLimitClasses} overflow-visible group-[.is-collapsed]/sheet:overflow-hidden group-[.is-collapsed]/sheet:pointer-events-none group-[.is-collapsed]/sheet:shadow-none")]) }}>
     <vibe:partials.sheet-body
         :id="$id"
         :layout="$layout"

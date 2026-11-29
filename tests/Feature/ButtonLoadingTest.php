@@ -8,7 +8,8 @@ test('button renders with static loading when loading is true', function () {
     $html = Blade::render('<vibe:button :loading="true">Save</vibe:button>');
 
     expect($html)
-        ->toContain('data-loading="true"')
+        ->toContain('vibe:loading="true"')
+        ->toContain('is-loading')
         ->toContain('aria-busy="true"')
         ->toContain('animate-spin')
         ->toContain('Save')
@@ -19,9 +20,9 @@ test('button renders normal state when loading is false', function () {
     $html = Blade::render('<vibe:button>Save</vibe:button>');
 
     expect($html)
-        ->toContain('data-loading="false"')
+        ->toContain('vibe:loading="false"')
         ->toContain('animate-spin')
-        ->toContain('group-data-[loading=true]/vbtn:inline-flex')
+        ->toContain('group-[.is-loading]/vbtn:inline-flex')
         ->toContain('Save')
         ->not->toContain('aria-busy="true"')
         ->not->toMatch('/<button[^>]*\sdisabled[\s=>]/');
@@ -53,7 +54,7 @@ test('button supports alpine.js loading bindings', function () {
     $html = Blade::render('<vibe:button ::loading="isSubmitting">Kirim</vibe:button>');
 
     expect($html)
-        ->toContain(':data-loading="Boolean(isSubmitting) ? \'true\' : \'false\'"')
+        ->toContain(':vibe:loading="Boolean(isSubmitting) ? \'true\' : \'false\'"')
         ->toContain(':disabled="Boolean(isSubmitting)"')
         ->toContain(':aria-busy="Boolean(isSubmitting)"')
         ->toContain('Kirim')
@@ -64,7 +65,7 @@ test('button supports x-loading directive as alpine binding without extra js', f
     $html = Blade::render('<vibe:button x-loading="isSubmitting">Kirim</vibe:button>');
 
     expect($html)
-        ->toContain(':data-loading="Boolean(isSubmitting) ? \'true\' : \'false\'"')
+        ->toContain(':vibe:loading="Boolean(isSubmitting) ? \'true\' : \'false\'"')
         ->toContain(':disabled="Boolean(isSubmitting)"')
         ->toContain(':aria-busy="Boolean(isSubmitting)"')
         ->toContain('Kirim')
@@ -76,7 +77,8 @@ test('button as link (href) supports loading state', function () {
 
     expect($html)
         ->toContain('<a')
-        ->toContain('data-loading="true"')
+        ->toContain('vibe:loading="true"')
+        ->toContain('is-loading')
         ->toContain('aria-disabled="true"')
         ->toContain('animate-spin')
         ->toContain('Beranda');

@@ -232,8 +232,8 @@ test('pairing code shown below QR allows cross-device login via code entry and b
     // valid pairing codes approve immediately in 1 step without a second confirmation screen.
     $page = $this->actingAs($user)->get('/qr-login/approve');
     $page->assertStatus(200)
-        ->assertSee('data-otp-index="0"', false)
-        ->assertSee('data-otp-index="7"', false)
+        ->assertSee('vibe:otp:index="0"', false)
+        ->assertSee('vibe:otp:index="7"', false)
         ->assertSee('inputmode="text"', false)
         ->assertSee('autoSubmit: true', false)
         ->assertSee('alphanumeric: true', false)
@@ -617,7 +617,7 @@ test('QR login root x-data stays invariant across refreshes while returning chal
     $qrPage = $this->get('/login?method=qrcode');
     $qrPage->assertStatus(200);
     $qrHtml = $qrPage->getContent();
-    $qrPage->assertSee('data-qr-challenge', false);
+    $qrPage->assertSee('vibe:qr:challenge', false);
     $qrPage->assertSee('wire:ignore', false);
     $qrPage->assertDontSee("initial: {", false);
 

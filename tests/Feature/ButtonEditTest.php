@@ -18,15 +18,15 @@ test('vibe:button.edit in href mode renders as link with click.stop isolation fo
     expect($rendered)->toContain('Edit User');
 });
 
-test('vibe:button.edit in target mode with url and action renders data attributes without forcing PUT', function () {
+test('vibe:button.edit in target mode with url and action renders vibe:* attributes without forcing PUT', function () {
     $rendered = Blade::render(
         '<vibe:button.edit target="edit-user-sheet" url="/api/users/42" action="/users/42" onSuccess="console.log(data)" />'
     );
 
-    expect($rendered)->toContain('data-target="edit-user-sheet"');
-    expect($rendered)->toContain('data-url="/api/users/42"');
-    expect($rendered)->toContain('data-action="/users/42"');
-    expect($rendered)->toContain('data-on-success="console.log(data)"');
+    expect($rendered)->toContain('vibe:target="edit-user-sheet"');
+    expect($rendered)->toContain('vibe:url="/api/users/42"');
+    expect($rendered)->toContain('vibe:action="/users/42"');
+    expect($rendered)->toContain('vibe:on-success="console.log(data)"');
     expect($rendered)->toContain('window.vibeTriggerEdit($el)');
     expect($rendered)->toContain('x-on:click.stop');
     // Must NOT force @method('PUT')
@@ -40,8 +40,8 @@ test('vibe:button.edit in instant data mode renders row data json attribute', fu
         ['user' => $user]
     );
 
-    expect($rendered)->toContain('data-target="edit-modal"');
-    expect($rendered)->toContain('data-row-data="');
+    expect($rendered)->toContain('vibe:target="edit-modal"');
+    expect($rendered)->toContain('vibe:row-data="');
     expect($rendered)->toContain('&quot;id&quot;:99');
     expect($rendered)->toContain('&quot;name&quot;:&quot;John Doe&quot;');
     expect($rendered)->toContain('window.vibeTriggerEdit($el)');

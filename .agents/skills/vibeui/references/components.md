@@ -23,7 +23,7 @@ Always write components using `<vibe:name>` (not `<x-vibe::name>`). Compound sub
 
 | Component | Subcomponents | Key Props |
 | :--- | :--- | :--- |
-| `<vibe:button>` | `.group`, `.edit`, `.delete`, `.show`, `.swipe` | `variant` (`primary`, `secondary`, `outline`, `ghost`, `surface`, `destructive`/`danger`, `success`, `warning`, `info`, `link`, `default`), `size` (`xs`, `sm`, `md`, `lg`, `xl`, `icon-xs`..`icon-2xl`, `icon-10`, `icon-12`, `auto`, `none`), `type`, `href`, `loading`, `disabled`, `pulse`, `animation`, `navigate`. **Use `class="rounded-full"` instead of `pill`.** |
+| `<vibe:button>` | `.group`, `.edit`, `.delete`, `.show`, `.swipe` | `variant` (`primary`, `secondary`, `outline`, `ghost`, `surface`, `destructive`/`danger`, `success`, `warning`, `info`, `link`, `default`), `size` (`xs`, `sm`, `md`, `lg`, `xl`, `icon-xs`..`icon-2xl`, `icon-10`, `icon-12`, `auto`, `none`), `type`, `href`, `loading`, `disabled`, `pulse`, `animation`, `navigate` (emits `.is-loading` & `vibe:loading`). **Use `class="rounded-full"` instead of `pill`.** |
 | `<vibe:button.delete>` | — | `variant`, `size`, `title`, `message`, `confirmText`, `cancelText`, `action`, `url` (also accepts `wire:click` / `@click`; shows confirmation alert before executing) |
 | `<vibe:button.edit>` | — | `variant`, `size`, `href`, `url`, `target`, `action`, `data`, `onSuccess`, `onError`, `resetErrors`, `title` |
 | `<vibe:button.show>` | — | `variant`, `size`, `url`, `target`, `method`, `title` |
@@ -53,7 +53,7 @@ Always write components using `<vibe:name>` (not `<x-vibe::name>`). Compound sub
 
 | Component | Subcomponents | Key Props |
 | :--- | :--- | :--- |
-| `<vibe:card>` | `.header`, `.title`, `.description`, `.content`, `.footer`, `.alert` | `variant` (`default`, `outline`, `ghost`, `flat`, `muted`, `elevated`, `container`); `.alert`: `variant`, `appearance`, `size`, `title`, `description`, `icon`, `dismissible`, `rounded`, `animation` |
+| `<vibe:card>` | `.header`, `.title`, `.description`, `.content`, `.footer`, `.alert` | Anatomy classes `.card`, `.card-header`, `.card-title`, `.card-description`, `.card-content`, `.card-footer`, `.card-alert`; `variant` (`default`, `outline`, `ghost`, `flat`, `muted`, `elevated`, `container`); `.alert`: `variant`, `appearance`, `size`, `title`, `description`, `icon`, `dismissible`, `rounded`, `animation` |
 | `<vibe:badge>` | — | `variant`, `size`, `icon`, `trailingIcon`, `prefix`, `suffix`, `dot`, `dotPulse`, `pulse`, `animation`, `dismissible`, `href`, `navigate` |
 | `<vibe:avatar>` | `.group` | `src`, `alt`, `name`, `initials`, `size`, `shape`, `indicator`, `color`; `.group`: `limit`, `total`, `size`, `overlap` |
 | `<vibe:table>` | `.header`, `.column`, `.rows`, `.row`, `.cell`, `.footer`, `.empty` | `variant`, `dense`, `hoverable`, `caption`, `containerClass` |
@@ -69,7 +69,7 @@ Always write components using `<vibe:name>` (not `<x-vibe::name>`). Compound sub
 | `<vibe:accordion>` | `.item`, `.heading`, `.trigger`, `.content`, `.panel` | `type` (`single`, `multiple`), `collapsible`, `selected`/`value`/`default`, `variant`, `size`, `chevron`, `chevronPosition`, `disabled` |
 | `<vibe:alert>` | — | Global alert host: `position` (`center`, `top-right`, `top-left`, `bottom-right`, `bottom-left`, `top-center`, `bottom-center`), `align`, `timeout`, `sound`, `blur`, `closeOnOutside`, `persist`, `animation` |
 | `<vibe:toast>` | — | Global toast host: `position`, `timeout`, `sound`, `animation`, `max`, `dedupMs`, `compact` |
-| `<vibe:show>` | `.each` | Client-side reactive display for modals/drawers: `key`, `as`, `html`, `attr` |
+| `<vibe:show>` | `.each` | Client-side reactive display for modals/drawers (`vibe:show`, `vibe:show:each`, `vibe:show:attr`, `vibe:show:html`, `vibe:show:empty`): `key`, `as`, `html`, `attr` |
 | `<vibe:preview>` | `.content`, `.code` | Interactive component showcase with code preview and theme/viewport switcher |
 | `<vibe:seo>` | `.favicon` | `title`, `titleTemplate`, `siteName`, `description`, `keywords`, `image`, `canonical`, `robots`, `schema`, `breadcrumbs`, `faq`, `socials` |
 

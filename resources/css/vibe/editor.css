@@ -6,7 +6,7 @@
 /* =========================================================================
    Skeleton Loader (Anti-FOUC prior to TinyMCE mount)
    ========================================================================= */
-.vibe-editor-skeleton {
+.editor-skeleton {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -17,13 +17,13 @@
     transition: opacity 0.2s ease;
 }
 
-.dark .vibe-editor-skeleton,
-[data-canvas-theme="dark"] .vibe-editor-skeleton {
+.dark .editor-skeleton,
+.canvas-theme-dark .editor-skeleton {
     border-color: var(--border, #27272a);
     background-color: var(--card, #121215);
 }
 
-.vibe-editor-skeleton-toolbar {
+.editor-skeleton-toolbar {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -32,13 +32,13 @@
     background-color: var(--muted, #f4f4f5);
 }
 
-.dark .vibe-editor-skeleton-toolbar,
-[data-canvas-theme="dark"] .vibe-editor-skeleton-toolbar {
+.dark .editor-skeleton-toolbar,
+.canvas-theme-dark .editor-skeleton-toolbar {
     border-bottom-color: var(--border, #27272a);
     background-color: var(--muted, #18181b);
 }
 
-.vibe-editor-skeleton-btn {
+.editor-skeleton-btn {
     height: 1.5rem;
     width: 1.75rem;
     border-radius: calc(var(--radius, 0.5rem) * 0.75);
@@ -46,23 +46,23 @@
     animation: vibe-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-.vibe-editor-skeleton-btn-wide {
+.editor-skeleton-btn-wide {
     width: 3.5rem;
 }
 
-.vibe-editor-skeleton-divider {
+.editor-skeleton-divider {
     height: 1.25rem;
     width: 1px;
     background-color: var(--border, #e4e4e7);
     margin: 0 0.25rem;
 }
 
-.dark .vibe-editor-skeleton-divider,
-[data-canvas-theme="dark"] .vibe-editor-skeleton-divider {
+.dark .editor-skeleton-divider,
+.canvas-theme-dark .editor-skeleton-divider {
     background-color: var(--border, #27272a);
 }
 
-.vibe-editor-skeleton-body {
+.editor-skeleton-body {
     padding: 1rem;
     display: flex;
     flex-direction: column;
@@ -70,7 +70,7 @@
     min-height: 180px;
 }
 
-.vibe-editor-skeleton-line {
+.editor-skeleton-line {
     height: 0.875rem;
     border-radius: 0.25rem;
     background-color: rgba(148, 163, 184, 0.15);
@@ -80,12 +80,12 @@
 /* =========================================================================
    TinyMCE Vibe UI Container & Border Harmonization
    ========================================================================= */
-.vibe-editor-wrapper {
+.editor-wrapper {
     position: relative;
     width: 100%;
 }
 
-.vibe-editor-wrapper .tox-tinymce {
+.editor-wrapper .tox-tinymce {
     border: 1px solid var(--border, #e4e4e7) !important;
     border-radius: var(--radius, 0.5rem) !important;
     background-color: var(--card, #ffffff) !important;
@@ -94,37 +94,37 @@
     overflow: hidden !important;
 }
 
-.dark .vibe-editor-wrapper .tox-tinymce,
-[data-canvas-theme="dark"] .vibe-editor-wrapper .tox-tinymce {
+.dark .editor-wrapper .tox-tinymce,
+.canvas-theme-dark .editor-wrapper .tox-tinymce {
     border-color: var(--border, #27272a) !important;
     background-color: var(--card, #121215) !important;
 }
 
 /* Focus State - Removed focus ring/border as requested */
-.vibe-editor-wrapper.is-focused .tox-tinymce,
-.vibe-editor-wrapper .tox-tinymce.tox-tinymce--focused {
+.editor-wrapper.is-focused .tox-tinymce,
+.editor-wrapper .tox-tinymce.tox-tinymce--focused {
     border-color: var(--border, #e4e4e7) !important;
     box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
     outline: none !important;
 }
 
-.dark .vibe-editor-wrapper.is-focused .tox-tinymce,
-.dark .vibe-editor-wrapper .tox-tinymce.tox-tinymce--focused,
-[data-canvas-theme="dark"] .vibe-editor-wrapper.is-focused .tox-tinymce,
-[data-canvas-theme="dark"] .vibe-editor-wrapper .tox-tinymce.tox-tinymce--focused {
+.dark .editor-wrapper.is-focused .tox-tinymce,
+.dark .editor-wrapper .tox-tinymce.tox-tinymce--focused,
+.canvas-theme-dark .editor-wrapper.is-focused .tox-tinymce,
+.canvas-theme-dark .editor-wrapper .tox-tinymce.tox-tinymce--focused {
     border-color: var(--border, #27272a) !important;
     box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
     outline: none !important;
 }
 
 /* Error State */
-.vibe-editor-wrapper.has-error .tox-tinymce {
+.editor-wrapper.has-error .tox-tinymce {
     border-color: var(--destructive, #ef4444) !important;
     box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2) !important;
 }
 
 /* Disabled State */
-.vibe-editor-wrapper.is-disabled .tox-tinymce {
+.editor-wrapper.is-disabled .tox-tinymce {
     opacity: 0.6 !important;
     pointer-events: none !important;
     cursor: not-allowed !important;
@@ -145,7 +145,7 @@
 }
 
 .dark .tox .tox-editor-header,
-[data-canvas-theme="dark"] .tox .tox-editor-header {
+.canvas-theme-dark .tox .tox-editor-header {
     background-color: var(--muted, #18181b) !important;
     border-bottom-color: var(--border, #27272a) !important;
 }
@@ -163,8 +163,8 @@
 
 .dark .tox.tox-tinymce--toolbar-sticky-on .tox-editor-header,
 .dark .tox:not(.tox-tinymce-inline).tox-tinymce--toolbar-sticky-on .tox-editor-header,
-[data-canvas-theme="dark"] .tox.tox-tinymce--toolbar-sticky-on .tox-editor-header,
-[data-canvas-theme="dark"] .tox:not(.tox-tinymce-inline).tox-tinymce--toolbar-sticky-on .tox-editor-header {
+.canvas-theme-dark .tox.tox-tinymce--toolbar-sticky-on .tox-editor-header,
+.canvas-theme-dark .tox:not(.tox-tinymce-inline).tox-tinymce--toolbar-sticky-on .tox-editor-header {
     background-color: var(--muted, #18181b) !important;
     border-bottom-color: var(--border, #27272a) !important;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.2) !important;
@@ -190,7 +190,7 @@
 }
 
 .dark .tox .tox-toolbar__overflow,
-[data-canvas-theme="dark"] .tox .tox-toolbar__overflow {
+.canvas-theme-dark .tox .tox-toolbar__overflow {
     background-color: var(--muted, #18181b) !important;
     border-top-color: var(--border, #27272a) !important;
 }
@@ -208,8 +208,8 @@
 
 .dark .tox.tox-tinymce-aux .tox-toolbar__overflow,
 .dark .tox-pop .tox-pop__dialog .tox-toolbar,
-[data-canvas-theme="dark"] .tox.tox-tinymce-aux .tox-toolbar__overflow,
-[data-canvas-theme="dark"] .tox-pop .tox-pop__dialog .tox-toolbar {
+.canvas-theme-dark .tox.tox-tinymce-aux .tox-toolbar__overflow,
+.canvas-theme-dark .tox-pop .tox-pop__dialog .tox-toolbar {
     background-color: var(--popover, #121215) !important;
     border-color: var(--border, #27272a) !important;
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -4px rgba(0, 0, 0, 0.2) !important;
@@ -249,7 +249,7 @@
 }
 
 .dark .tox .tox-tbtn,
-[data-canvas-theme="dark"] .tox .tox-tbtn {
+.canvas-theme-dark .tox .tox-tbtn {
     background: transparent !important;
     background-color: transparent !important;
     color: var(--muted-foreground, #a1a1aa) !important;
@@ -266,7 +266,7 @@
 }
 
 .dark .tox .tox-tbtn:hover,
-[data-canvas-theme="dark"] .tox .tox-tbtn:hover {
+.canvas-theme-dark .tox .tox-tbtn:hover {
     background-color: rgba(255, 255, 255, 0.1) !important;
     color: var(--foreground, #fafafa) !important;
     border-color: transparent !important;
@@ -285,9 +285,9 @@
 .dark .tox .tox-tbtn--enabled,
 .dark .tox .tox-tbtn--active,
 .dark .tox .tox-tbtn:active,
-[data-canvas-theme="dark"] .tox .tox-tbtn--enabled,
-[data-canvas-theme="dark"] .tox .tox-tbtn--active,
-[data-canvas-theme="dark"] .tox .tox-tbtn:active {
+.canvas-theme-dark .tox .tox-tbtn--enabled,
+.canvas-theme-dark .tox .tox-tbtn--active,
+.canvas-theme-dark .tox .tox-tbtn:active {
     background-color: var(--secondary, #27272a) !important;
     color: var(--secondary-foreground, #fafafa) !important;
     border: 1px solid var(--border, #3f3f46) !important;
@@ -320,9 +320,9 @@
 .dark .tox .tox-tbtn--disabled,
 .dark .tox .tox-tbtn:disabled,
 .dark .tox .tox-tbtn--disabled:hover,
-[data-canvas-theme="dark"] .tox .tox-tbtn--disabled,
-[data-canvas-theme="dark"] .tox .tox-tbtn:disabled,
-[data-canvas-theme="dark"] .tox .tox-tbtn--disabled:hover {
+.canvas-theme-dark .tox .tox-tbtn--disabled,
+.canvas-theme-dark .tox .tox-tbtn:disabled,
+.canvas-theme-dark .tox .tox-tbtn--disabled:hover {
     color: var(--muted-foreground, #a1a1aa) !important;
 }
 
@@ -340,8 +340,8 @@
 
 .dark .tox .tox-tbtn--select,
 .dark .tox .tox-tbtn--bespoke,
-[data-canvas-theme="dark"] .tox .tox-tbtn--select,
-[data-canvas-theme="dark"] .tox .tox-tbtn--bespoke {
+.canvas-theme-dark .tox .tox-tbtn--select,
+.canvas-theme-dark .tox .tox-tbtn--bespoke {
     background-color: var(--card, #121215) !important;
     border-color: var(--border, #27272a) !important;
     box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.2) !important;
@@ -355,8 +355,8 @@
 
 .dark .tox .tox-tbtn--select:hover,
 .dark .tox .tox-tbtn--bespoke:hover,
-[data-canvas-theme="dark"] .tox .tox-tbtn--select:hover,
-[data-canvas-theme="dark"] .tox .tox-tbtn--bespoke:hover {
+.canvas-theme-dark .tox .tox-tbtn--select:hover,
+.canvas-theme-dark .tox .tox-tbtn--bespoke:hover {
     background-color: var(--muted, #18181b) !important;
     border-color: var(--border, #3f3f46) !important;
 }
@@ -368,7 +368,7 @@
 }
 
 .dark .tox .tox-tbtn--select .tox-tbtn__select-label,
-[data-canvas-theme="dark"] .tox .tox-tbtn--select .tox-tbtn__select-label {
+.canvas-theme-dark .tox .tox-tbtn--select .tox-tbtn__select-label {
     color: var(--foreground, #fafafa) !important;
 }
 
@@ -377,7 +377,7 @@
 }
 
 .dark .tox .tox-tbtn--select .tox-tbtn__select-chevron svg,
-[data-canvas-theme="dark"] .tox .tox-tbtn--select .tox-tbtn__select-chevron svg {
+.canvas-theme-dark .tox .tox-tbtn--select .tox-tbtn__select-chevron svg {
     fill: var(--muted-foreground, #a1a1aa) !important;
 }
 
@@ -399,7 +399,7 @@
 }
 
 .dark .tox .tox-split-button:hover,
-[data-canvas-theme="dark"] .tox .tox-split-button:hover {
+.canvas-theme-dark .tox .tox-split-button:hover {
     background-color: rgba(255, 255, 255, 0.1) !important;
     border-color: transparent !important;
 }
@@ -431,7 +431,7 @@
 }
 
 .dark .tox .tox-split-button__chevron,
-[data-canvas-theme="dark"] .tox .tox-split-button__chevron {
+.canvas-theme-dark .tox .tox-split-button__chevron {
     color: var(--muted-foreground, #a1a1aa) !important;
 }
 
@@ -445,7 +445,7 @@
 }
 
 .dark .tox .tox-separator,
-[data-canvas-theme="dark"] .tox .tox-separator {
+.canvas-theme-dark .tox .tox-separator {
     background-color: var(--border, #27272a) !important;
 }
 
@@ -457,7 +457,7 @@
 }
 
 .dark .tox .tox-menubar,
-[data-canvas-theme="dark"] .tox .tox-menubar {
+.canvas-theme-dark .tox .tox-menubar {
     background-color: var(--muted, #18181b) !important;
     border-bottom-color: var(--border, #27272a) !important;
 }
@@ -474,7 +474,7 @@
 }
 
 .dark .tox .tox-mbtn,
-[data-canvas-theme="dark"] .tox .tox-mbtn {
+.canvas-theme-dark .tox .tox-mbtn {
     color: var(--foreground, #fafafa) !important;
 }
 
@@ -485,8 +485,8 @@
 
 .dark .tox .tox-mbtn:hover,
 .dark .tox .tox-mbtn--active,
-[data-canvas-theme="dark"] .tox .tox-mbtn:hover,
-[data-canvas-theme="dark"] .tox .tox-mbtn--active {
+.canvas-theme-dark .tox .tox-mbtn:hover,
+.canvas-theme-dark .tox .tox-mbtn--active {
     background-color: rgba(255, 255, 255, 0.1) !important;
 }
 
@@ -509,7 +509,7 @@
 }
 
 .dark .tox .tox-edit-area,
-[data-canvas-theme="dark"] .tox .tox-edit-area {
+.canvas-theme-dark .tox .tox-edit-area {
     background-color: var(--card, #121215) !important;
 }
 
@@ -526,7 +526,7 @@
 }
 
 .dark .tox .tox-statusbar,
-[data-canvas-theme="dark"] .tox .tox-statusbar {
+.canvas-theme-dark .tox .tox-statusbar {
     background-color: var(--muted, #18181b) !important;
     border-top-color: var(--border, #27272a) !important;
     color: var(--muted-foreground, #a1a1aa) !important;
@@ -545,7 +545,7 @@
 }
 
 .dark .tox .tox-statusbar a:hover,
-[data-canvas-theme="dark"] .tox .tox-statusbar a:hover {
+.canvas-theme-dark .tox .tox-statusbar a:hover {
     color: var(--foreground, #fafafa) !important;
 }
 
@@ -570,9 +570,9 @@
 .dark .tox .tox-menu,
 .dark .tox .tox-pop,
 .dark .tox .tox-dialog,
-[data-canvas-theme="dark"] .tox .tox-menu,
-[data-canvas-theme="dark"] .tox .tox-pop,
-[data-canvas-theme="dark"] .tox .tox-dialog {
+.canvas-theme-dark .tox .tox-menu,
+.canvas-theme-dark .tox .tox-pop,
+.canvas-theme-dark .tox .tox-dialog {
     background-color: var(--popover, #121215) !important;
     border-color: var(--border, #27272a) !important;
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.2) !important;
@@ -606,8 +606,8 @@
 
 .dark .tox .tox-tooltip__body,
 .dark .tox-tooltip__body,
-[data-canvas-theme="dark"] .tox .tox-tooltip__body,
-[data-canvas-theme="dark"] .tox-tooltip__body {
+.canvas-theme-dark .tox .tox-tooltip__body,
+.canvas-theme-dark .tox-tooltip__body {
     background-color: var(--popover, #121215) !important;
     color: var(--popover-foreground, #fafafa) !important;
     border-color: var(--border, #27272a) !important;
@@ -622,8 +622,8 @@
 
 .dark .tox .tox-tooltip--down .tox-tooltip__arrow,
 .dark .tox-tooltip--down .tox-tooltip__arrow,
-[data-canvas-theme="dark"] .tox .tox-tooltip--down .tox-tooltip__arrow,
-[data-canvas-theme="dark"] .tox-tooltip--down .tox-tooltip__arrow {
+.canvas-theme-dark .tox .tox-tooltip--down .tox-tooltip__arrow,
+.canvas-theme-dark .tox-tooltip--down .tox-tooltip__arrow {
     border-top-color: var(--popover, #121215) !important;
 }
 
@@ -634,8 +634,8 @@
 
 .dark .tox .tox-tooltip--up .tox-tooltip__arrow,
 .dark .tox-tooltip--up .tox-tooltip__arrow,
-[data-canvas-theme="dark"] .tox .tox-tooltip--up .tox-tooltip__arrow,
-[data-canvas-theme="dark"] .tox-tooltip--up .tox-tooltip__arrow {
+.canvas-theme-dark .tox .tox-tooltip--up .tox-tooltip__arrow,
+.canvas-theme-dark .tox-tooltip--up .tox-tooltip__arrow {
     border-bottom-color: var(--popover, #121215) !important;
 }
 
@@ -646,8 +646,8 @@
 
 .dark .tox .tox-tooltip--right .tox-tooltip__arrow,
 .dark .tox-tooltip--right .tox-tooltip__arrow,
-[data-canvas-theme="dark"] .tox .tox-tooltip--right .tox-tooltip__arrow,
-[data-canvas-theme="dark"] .tox-tooltip--right .tox-tooltip__arrow {
+.canvas-theme-dark .tox .tox-tooltip--right .tox-tooltip__arrow,
+.canvas-theme-dark .tox-tooltip--right .tox-tooltip__arrow {
     border-left-color: var(--popover, #121215) !important;
 }
 
@@ -658,8 +658,8 @@
 
 .dark .tox .tox-tooltip--left .tox-tooltip__arrow,
 .dark .tox-tooltip--left .tox-tooltip__arrow,
-[data-canvas-theme="dark"] .tox .tox-tooltip--left .tox-tooltip__arrow,
-[data-canvas-theme="dark"] .tox-tooltip--left .tox-tooltip__arrow {
+.canvas-theme-dark .tox .tox-tooltip--left .tox-tooltip__arrow,
+.canvas-theme-dark .tox-tooltip--left .tox-tooltip__arrow {
     border-right-color: var(--popover, #121215) !important;
 }
 
@@ -678,8 +678,8 @@
 
 .dark .tox .tox-collection__item:hover,
 .dark .tox .tox-collection__item--active,
-[data-canvas-theme="dark"] .tox .tox-collection__item:hover,
-[data-canvas-theme="dark"] .tox .tox-collection__item--active {
+.canvas-theme-dark .tox .tox-collection__item:hover,
+.canvas-theme-dark .tox .tox-collection__item--active {
     background-color: var(--muted, #18181b) !important;
     color: var(--foreground, #fafafa) !important;
 }
@@ -700,7 +700,7 @@
 }
 
 .dark .tox .tox-dialog__header,
-[data-canvas-theme="dark"] .tox .tox-dialog__header {
+.canvas-theme-dark .tox .tox-dialog__header {
     background-color: var(--muted, #18181b) !important;
     border-bottom-color: var(--border, #27272a) !important;
     color: var(--foreground, #fafafa) !important;
@@ -717,7 +717,7 @@
 }
 
 .dark .tox .tox-dialog__body,
-[data-canvas-theme="dark"] .tox .tox-dialog__body {
+.canvas-theme-dark .tox .tox-dialog__body {
     background-color: var(--card, #121215) !important;
     color: var(--card-foreground, #fafafa) !important;
 }
@@ -729,7 +729,7 @@
 }
 
 .dark .tox .tox-dialog__footer,
-[data-canvas-theme="dark"] .tox .tox-dialog__footer {
+.canvas-theme-dark .tox .tox-dialog__footer {
     background-color: var(--muted, #18181b) !important;
     border-top-color: var(--border, #27272a) !important;
 }
@@ -749,7 +749,7 @@
 }
 
 .dark .tox .tox-button,
-[data-canvas-theme="dark"] .tox .tox-button {
+.canvas-theme-dark .tox .tox-button {
     background-color: var(--primary, #fafafa) !important;
     border-color: transparent !important;
     color: var(--primary-foreground, #09090b) !important;
@@ -766,7 +766,7 @@
 }
 
 .dark .tox .tox-button--secondary,
-[data-canvas-theme="dark"] .tox .tox-button--secondary {
+.canvas-theme-dark .tox .tox-button--secondary {
     background-color: var(--secondary, #27272a) !important;
     border: 1px solid var(--border, #3f3f46) !important;
     color: var(--secondary-foreground, #fafafa) !important;
@@ -777,14 +777,14 @@
 }
 
 .dark .tox .tox-button--secondary:hover,
-[data-canvas-theme="dark"] .tox .tox-button--secondary:hover {
+.canvas-theme-dark .tox .tox-button--secondary:hover {
     background-color: rgba(255, 255, 255, 0.15) !important;
 }
 
 /* =========================================================================
    Variable Badges / Pills (Styling for inside & outside TinyMCE)
    ========================================================================= */
-.vibe-editor-variable {
+.editor-variable {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -806,8 +806,8 @@
     transition: all 0.15s ease;
 }
 
-.dark .vibe-editor-variable,
-[data-canvas-theme="dark"] .vibe-editor-variable {
+.dark .editor-variable,
+.canvas-theme-dark .editor-variable {
     color: var(--secondary-foreground, #fafafa);
     background-color: var(--secondary, #27272a);
     border-color: var(--border, #3f3f46);

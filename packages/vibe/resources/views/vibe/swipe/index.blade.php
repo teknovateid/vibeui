@@ -197,7 +197,8 @@
 
 <div
     id="{{ $id }}"
-    data-vibe-swipe
+    vibe:swipe
+    class="swipe-field"
     x-data="{
         id: @js($id),
         type: @js($type),

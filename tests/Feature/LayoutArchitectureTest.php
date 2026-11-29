@@ -56,26 +56,27 @@ test('sidebar, sidebar-classic, and topbar panel layouts render isolated scopes,
 BLADE);
 
     expect($modern)
-        ->toContain('data-vibe-layout="sidebar"')
-        ->toContain('data-vibe-layout-group="panel"')
-        ->toContain('data-vibe-panel="docs"')
-        ->toContain('data-vibe-shell="floating"')
+        ->toContain('layout-sidebar')
+        ->toContain('layout-group-panel')
+        ->toContain('panel-docs')
+        ->toContain('shell-floating')
         ->toContain('--vibe-layout-radius: 1.25rem')
         ->toContain('/css/extra-sidebar.css')
         ->toContain('/js/extra-sidebar.js')
         ->toContain('Center Pill')
-        ->toContain('data-vibe-scroll="main"')
+        ->toContain('vibe:scroll="main"')
+        ->toContain('scroll-main')
         ->toContain('flex h-dvh overflow-hidden relative')
         ->not->toContain('@if=')
         ->not->toContain('@endif');
 
     $classic = Blade::render('<x-docs.layouts.sidebar-classic><div>Classic Workspace</div></x-docs.layouts.sidebar-classic>');
     expect($classic)
-        ->toContain('data-vibe-layout="sidebar-classic"')
-        ->toContain('data-vibe-shell="flush"')
-        ->toContain('data-nav-variant="line"')
-        ->toContain('data-nav-density="compact"')
-        ->toContain('data-nav-indicator="true"')
+        ->toContain('layout-sidebar-classic')
+        ->toContain('shell-flush')
+        ->toContain('nav-variant-line')
+        ->toContain('nav-density-compact')
+        ->toContain('nav-indicator')
         ->toContain('Classic Workspace')
         ->not->toContain('@if=')
         ->not->toContain('@endif');
@@ -89,8 +90,8 @@ BLADE);
 BLADE);
 
     expect($topbar)
-        ->toContain('data-vibe-layout="topbar"')
-        ->toContain('data-vibe-shell="horizontal"')
+        ->toContain('layout-topbar')
+        ->toContain('shell-horizontal')
         ->toContain('<nav aria-label="Primary"')
         ->toContain('popovertarget="vibe-topbar-menu"')
         ->toContain('Breadcrumb Ribbon')
@@ -98,7 +99,7 @@ BLADE);
         ->toContain('Topbar Footer');
 });
 
-test('auth layouts support isolated data attributes, custom styling props, and named slots', function () {
+test('auth layouts support isolated semantic classes, custom styling props, and named slots', function () {
     $cardHtml = view('auth.layouts.card', [
         'title' => 'Sign In',
         'surface' => 'glass',
@@ -109,10 +110,10 @@ test('auth layouts support isolated data attributes, custom styling props, and n
     ])->render();
 
     expect($cardHtml)
-        ->toContain('data-vibe-layout="auth-card"')
-        ->toContain('data-vibe-layout-group="auth"')
-        ->toContain('data-surface="glass"')
-        ->toContain('data-backdrop-pattern="grid"')
+        ->toContain('layout-auth-card')
+        ->toContain('layout-group-auth')
+        ->toContain('surface-glass')
+        ->toContain('backdrop-pattern-grid')
         ->toContain('--vibe-auth-max-width: 30rem')
         ->toContain('/css/auth-extra.css');
 
@@ -122,7 +123,7 @@ test('auth layouts support isolated data attributes, custom styling props, and n
     ])->render();
 
     expect($simpleHtml)
-        ->toContain('data-vibe-layout="auth-simple"')
+        ->toContain('layout-auth-simple')
         ->toContain('Simple Body');
 
     $splitHtml = view('auth.layouts.split', [
@@ -132,9 +133,9 @@ test('auth layouts support isolated data attributes, custom styling props, and n
     ])->render();
 
     expect($splitHtml)
-        ->toContain('data-vibe-layout="auth-split"')
-        ->toContain('data-media-position="right"')
-        ->toContain('data-vibe-split-showcase');
+        ->toContain('layout-auth-split')
+        ->toContain('media-position-right')
+        ->toContain('split-showcase');
 });
 
 test('InstallCommand auto-discovers per-layout CSS/JS assets and @vibeStyles supports generic scroll attributes', function () {
@@ -157,8 +158,9 @@ test('InstallCommand auto-discovers per-layout CSS/JS assets and @vibeStyles sup
 
     $vibeStyles = Blade::render('@vibeStyles');
     expect($vibeStyles)
-        ->toContain('[data-vibe-scroll="main"]')
-        ->toContain('[data-vibe-scroll="sidebar"]');
+        ->toContain('.scroll-main')
+        ->toContain('.scroll-sidebar')
+        ->toContain('vibe:scroll');
 });
 
 test('vibe:layout supports --style=topbar --with-assets and vibe:page appends items to topbar menu', function () {
@@ -188,7 +190,7 @@ test('vibe:layout supports --style=topbar --with-assets and vibe:page appends it
 
     expect(File::get($cssPath))
         ->toContain("@import './topbar.css';")
-        ->toContain('[data-vibe-layout="topbar"][data-vibe-panel="tmp-layout-arch"]');
+        ->toContain('.layout-topbar.panel-tmp-layout-arch');
 
     // Create stub route so vibe:page detects the panel group
     File::put(base_path('routes/tmp-layout-arch.php'), "<?php\n// test\n");
@@ -215,7 +217,7 @@ test('docs layouts showcase and live demo routes render cleanly in both id and e
             $this->withSession(['locale' => $locale])
                 ->get("/docs/layouts/demo/{$style}")
                 ->assertStatus(200)
-                ->assertSee("data-vibe-layout=\"{$style}\"", false);
+                ->assertSee("layout-{$style}", false);
         }
     }
 });
@@ -224,30 +226,32 @@ test('sidebar and sidebar-classic keep rightmost viewport scroller and aligned h
     $sidebarHtml = Blade::render('<x-docs.layouts.sidebar><p>Content</p></x-docs.layouts.sidebar>');
 
     expect($sidebarHtml)
-        ->toContain('data-vibe-sidebar-header')
-        ->toContain('data-vibe-sheet-header')
-        ->toContain('data-vibe-panel-sheet')
-        ->toContain('data-vibe-layout-header')
-        ->toContain('data-vibe-scroll="main"')
-        ->toContain('data-vibe-main-shell')
-        ->toContain('data-vibe-shell-top-cap')
-        ->toContain('data-vibe-shell-bottom-cap');
+        ->toContain('sidebar-header')
+        ->toContain('sheet-header')
+        ->toContain('panel-sheet')
+        ->toContain('layout-header')
+        ->toContain('vibe:scroll="main"')
+        ->toContain('scroll-main')
+        ->toContain('main-shell')
+        ->toContain('shell-top-cap')
+        ->toContain('shell-bottom-cap');
 
-    // In sidebar layout, data-vibe-scroll="main" owns the rightmost viewport scrollbar and wraps inset data-vibe-main-shell with persistent sticky top/bottom rounded caps
-    $scrollPos = strpos($sidebarHtml, 'id="docs-main-scroll" data-vibe-scroll="main"');
-    $shellPos = strpos($sidebarHtml, '<div data-vibe-main-shell');
+    // In sidebar layout, vibe:scroll="main" (.scroll-main) owns the rightmost viewport scrollbar and wraps inset .main-shell with persistent sticky top/bottom rounded caps
+    $scrollPos = strpos($sidebarHtml, 'id="docs-main-scroll" vibe:scroll="main"');
+    $shellPos = strpos($sidebarHtml, '<div class="main-shell');
     expect($scrollPos)->not->toBeFalse()
         ->and($shellPos)->not->toBeFalse()
         ->and($scrollPos)->toBeLessThan($shellPos);
 
     $sidebarCss = File::get(resource_path('css/vibe/layouts/sidebar.css'));
     expect($sidebarCss)
-        ->toContain('[data-vibe-sidebar-header]')
-        ->toContain('[data-vibe-sheet-header]')
-        ->toContain('[data-vibe-panel-sheet]')
-        ->toContain('[data-layout="fixed"][data-vibe-panel-sheet]')
-        ->toContain('[data-vibe-layout-header]')
-        ->toContain('[data-vibe-shell-bottom-cap]')
+        ->toContain('--vibe-layout-radius: 1.5rem;')
+        ->toContain('.sidebar-header')
+        ->toContain('.sheet-header')
+        ->toContain('.panel-sheet')
+        ->toContain('.sheet-fixed.panel-sheet')
+        ->toContain('.layout-header')
+        ->toContain('.shell-bottom-cap')
         ->toContain('block-size: calc(var(--vibe-header-height, 3.5rem) + 1px)')
         ->toContain('padding-inline-end: var(--vibe-layout-gap);')
         ->toContain('background-color: var(--header) !important;')
@@ -255,30 +259,60 @@ test('sidebar and sidebar-classic keep rightmost viewport scroller and aligned h
         ->toContain('border-bottom: 0 !important;')
         ->toContain('overflow-x: clip;')
         ->not->toContain('1px dashed')
-        ->not->toContain('scrollbar-gutter: stable');
+        ->not->toContain('scrollbar-gutter: stable')
+        ->not->toContain('[data-')
+        ->not->toContain('[vibe:');
 
     expect(File::get(resource_path('css/vibe/vibe.css')))
-        ->toContain('dialog[data-vibe-dialog]:not([open])');
+        ->toContain('dialog.modal-dialog:not([open])')
+        ->not->toContain('[data-')
+        ->not->toContain('[vibe:');
 
     $panelNotifStub = File::get(base_path('packages/vibe/stubs/resources/views/components/panel/partials/optional/notification-sheet.blade.php'));
     $docsNotif = File::get(resource_path('views/components/docs/partials/optional/notification-sheet.blade.php'));
     expect($panelNotifStub)
-        ->toContain('data-vibe-panel-sheet')
-        ->toContain('data-vibe-sheet-header')
+        ->toContain('panel-sheet')
+        ->toContain('<vibe:sheet.header')
+        ->not->toContain('data-vibe-')
         ->not->toContain('border-dashed');
     expect($docsNotif)
-        ->toContain('data-vibe-panel-sheet')
-        ->toContain('data-vibe-sheet-header')
+        ->toContain('panel-sheet')
+        ->toContain('<vibe:sheet.header')
+        ->not->toContain('data-vibe-')
         ->not->toContain('border-dashed');
 
     $classicHtml = Blade::render('<x-docs.layouts.sidebar-classic><p>Content</p></x-docs.layouts.sidebar-classic>');
     expect($classicHtml)
-        ->toContain('data-vibe-sidebar-header')
-        ->toContain('data-vibe-layout-header');
+        ->toContain('sidebar-header')
+        ->toContain('layout-header');
 
     $classicCss = File::get(resource_path('css/vibe/layouts/sidebar-classic.css'));
     expect($classicCss)
-        ->toContain('[data-vibe-sidebar-header]')
-        ->toContain('[data-vibe-layout-header]')
-        ->toContain('block-size: var(--vibe-header-height)');
+        ->toContain('.sidebar-header')
+        ->toContain('.layout-header')
+        ->toContain('block-size: var(--vibe-header-height)')
+        ->not->toContain('[data-')
+        ->not->toContain('[vibe:');
+});
+
+test('card components and views use unprefixed semantic anatomy classes without attribute styling', function () {
+    $cardHtml = Blade::render(<<<'BLADE'
+<vibe:card>
+    <vibe:card.header>
+        <vibe:card.title>Title</vibe:card.title>
+        <vibe:card.description>Desc</vibe:card.description>
+    </vibe:card.header>
+    <vibe:card.content>Body</vibe:card.content>
+    <vibe:card.footer>Footer</vibe:card.footer>
+</vibe:card>
+BLADE);
+
+    expect($cardHtml)
+        ->toContain('card')
+        ->toContain('card-header')
+        ->toContain('card-title')
+        ->toContain('card-description')
+        ->toContain('card-content')
+        ->toContain('card-footer')
+        ->not->toContain('data-vibe-');
 });

@@ -19,7 +19,6 @@
 
 <div
     id="{{ $itemId }}"
-    data-vibe-accordion-item
     x-data="{
         itemValue: '{{ $itemValue }}',
         itemDisabled: {{ $disabled ? 'true' : 'false' }},
@@ -40,7 +39,7 @@
         'border-primary/40 ring-1 ring-primary/20 shadow-xs': (variant === 'separated' || variant === 'card') && isOpen(itemValue),
         'opacity-60 pointer-events-none select-none': accordionDisabled || itemDisabled
     }"
-    {{ $attributes->twMerge(['class' => 'group/item w-full relative transition-colors']) }}
+    {{ $attributes->twMerge(['class' => 'accordion-item group/item w-full relative transition-colors']) }}
 >
     @if ($title)
         <vibe:accordion.heading

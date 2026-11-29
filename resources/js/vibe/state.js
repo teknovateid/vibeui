@@ -637,7 +637,7 @@ const initScrollRestoration = () => {
         }
         if (target && target.nodeType === 1) {
             const id = target.id;
-            const vibeScroll = target.dataset ? target.dataset.vibeScroll : target.getAttribute('data-vibe-scroll');
+            const vibeScroll = target.getAttribute ? target.getAttribute('vibe:scroll') : null;
 
             // Explicit main scroll container (page specific)
             if (id === 'docs-main-scroll' || id === 'main-scroll') {
@@ -706,7 +706,7 @@ const initScrollRestoration = () => {
         }
 
         // 2. Restore dedicated containers
-        const containers = document.querySelectorAll('#docs-main-scroll, #main-scroll, #sidebar-menu-body, [data-vibe-scroll]');
+        const containers = document.querySelectorAll('#docs-main-scroll, #main-scroll, #sidebar-menu-body, .vibe-scroll, [vibe\\:scroll]');
         containers.forEach(el => {
             const key = getStorageKey(el);
             if (!key) return;
@@ -796,7 +796,7 @@ const initScrollRestoration = () => {
             sessionStorage.removeItem(windowKey);
         }
 
-        const containers = document.querySelectorAll('#docs-main-scroll, #main-scroll, #sidebar-menu-body, [data-vibe-scroll]');
+        const containers = document.querySelectorAll('#docs-main-scroll, #main-scroll, #sidebar-menu-body, .vibe-scroll, [vibe\\:scroll]');
         containers.forEach(el => {
             const key = getStorageKey(el);
             if (key) {

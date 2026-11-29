@@ -283,7 +283,7 @@ export function vibeSheet(config = {}) {
             if (!this.closeOnOutsideClick) return;
             if (this.state === 'collapsed') return;
             if (Date.now() - this.lastTriggerTime <= 150) return;
-            if (event && event.target && event.target.closest('dialog, [role=dialog], [role=alertdialog], [data-vibe-sheet-ignore], [data-vibe-portal], .vibe-modal, .vibe-dropdown-menu, .vibe-select-dropdown, #vibe-alert-container, .flatpickr-calendar')) return;
+            if (event && event.target && event.target.closest('dialog, [role=dialog], [role=alertdialog], [vibe\\:sheet\\:ignore], [vibe\\:portal], .sheet-ignore, .modal, .dropdown-menu, .select-dropdown, #vibe-alert-container, .flatpickr-calendar')) return;
             this.close();
         }
     };

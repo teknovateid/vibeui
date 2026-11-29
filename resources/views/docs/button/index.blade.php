@@ -782,13 +782,13 @@
 <\vibe:modal id="user-detail-modal" max-width="2xl">
     <div class="p-6 space-y-6">
         <div class="flex items-center gap-4">
-            <\vibe:avatar vibe-show="avatar" size="xl" />
+            <\vibe:avatar vibe:show="avatar" size="xl" />
             <div>
                 <div class="flex items-center gap-2">
-                    <h3 class="text-lg font-bold text-foreground" vibe-show="name"></h3>
-                    <\vibe:badge variant="success" size="sm" vibe-show="status"></\vibe:badge>
+                    <h3 class="text-lg font-bold text-foreground" vibe:show="name"></h3>
+                    <\vibe:badge variant="success" size="sm" vibe:show="status"></\vibe:badge>
                 </div>
-                <p class="text-xs text-muted-foreground" vibe-show="email"></p>
+                <p class="text-xs text-muted-foreground" vibe:show="email"></p>
             </div>
         </div>
 
@@ -812,15 +812,15 @@
                     <\vibe:table.column>Nama Produk</\vibe:table.column>
                     <\vibe:table.column class="text-right">Harga</\vibe:table.column>
                 </\vibe:table.header>
-                <tbody vibe-show-each="products" class="divide-y divide-border/60">
+                <tbody vibe:show:each="products" class="divide-y divide-border/60">
                     <template>
                         <tr class="hover:bg-muted/30 transition-colors">
-                            <td class="py-2.5 px-3 text-center text-xs text-muted-foreground" vibe-show="$iteration"></td>
-                            <td class="py-2.5 px-3 font-medium text-foreground" vibe-show="name"></td>
-                            <td class="py-2.5 px-3 text-right font-semibold text-primary" vibe-show="price"></td>
+                            <td class="py-2.5 px-3 text-center text-xs text-muted-foreground" vibe:show="$iteration"></td>
+                            <td class="py-2.5 px-3 font-medium text-foreground" vibe:show="name"></td>
+                            <td class="py-2.5 px-3 text-right font-semibold text-primary" vibe:show="price"></td>
                         </tr>
                     </template>
-                    <tr data-vibe-empty class="hidden">
+                    <tr vibe:show:empty class="show-empty hidden">
                         <td colspan="3" class="py-4 text-center text-xs text-muted-foreground">
                             Tidak ada produk.
                         </td>
@@ -845,13 +845,13 @@
                         <vibe:modal id="user-detail-modal" max-width="2xl">
                             <div class="p-6 space-y-6">
                                 <div class="flex items-center gap-4">
-                                    <vibe:avatar vibe-show="avatar" size="xl" />
+                                    <vibe:avatar vibe:show="avatar" size="xl" />
                                     <div>
                                         <div class="flex items-center gap-2">
-                                            <h3 class="text-lg font-bold text-foreground" vibe-show="name"></h3>
-                                            <vibe:badge variant="success" size="sm" vibe-show="status"></vibe:badge>
+                                            <h3 class="text-lg font-bold text-foreground" vibe:show="name"></h3>
+                                            <vibe:badge variant="success" size="sm" vibe:show="status"></vibe:badge>
                                         </div>
-                                        <p class="text-xs text-muted-foreground" vibe-show="email"></p>
+                                        <p class="text-xs text-muted-foreground" vibe:show="email"></p>
                                     </div>
                                 </div>
 
@@ -875,15 +875,15 @@
                                             <vibe:table.column>Nama Produk</vibe:table.column>
                                             <vibe:table.column class="text-right">Harga</vibe:table.column>
                                         </vibe:table.header>
-                                        <tbody vibe-show-each="products" class="divide-y divide-border/60">
+                                        <tbody vibe:show:each="products" class="divide-y divide-border/60">
                                             <template>
                                                 <tr class="hover:bg-muted/30 transition-colors">
-                                                    <td class="py-2.5 px-3 text-center text-xs text-muted-foreground" vibe-show="$iteration"></td>
-                                                    <td class="py-2.5 px-3 font-medium text-foreground" vibe-show="name"></td>
-                                                    <td class="py-2.5 px-3 text-right font-semibold text-primary" vibe-show="price"></td>
+                                                    <td class="py-2.5 px-3 text-center text-xs text-muted-foreground" vibe:show="$iteration"></td>
+                                                    <td class="py-2.5 px-3 font-medium text-foreground" vibe:show="name"></td>
+                                                    <td class="py-2.5 px-3 text-right font-semibold text-primary" vibe:show="price"></td>
                                                 </tr>
                                             </template>
-                                            <tr data-vibe-empty class="hidden">
+                                            <tr vibe:show:empty class="show-empty hidden">
                                                 <td colspan="3" class="py-4 text-center text-xs text-muted-foreground">
                                                     Tidak ada produk.
                                                 </td>

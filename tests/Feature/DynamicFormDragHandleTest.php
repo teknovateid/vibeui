@@ -8,7 +8,8 @@ test('vibe:dynamic-form supports drag-handle="hover", "visible", and "hidden"', 
         '<vibe:dynamic-form.item :allow-reorder="true" index="0" variant="card" />'
     );
     expect($htmlDefault)
-        ->toContain('data-action-drag-handle')
+        ->toContain('vibe:drag-handle')
+        ->toContain('drag-handle')
         ->toContain('flex md:hidden md:group-hover/header:flex');
 
     // 2. Visible mode
@@ -16,7 +17,8 @@ test('vibe:dynamic-form supports drag-handle="hover", "visible", and "hidden"', 
         '<vibe:dynamic-form.item :allow-reorder="true" index="0" variant="card" drag-handle="visible" />'
     );
     expect($htmlVisible)
-        ->toContain('data-action-drag-handle')
+        ->toContain('vibe:drag-handle')
+        ->toContain('drag-handle')
         ->toContain('cursor-grab flex duration-400');
 
     // 3. Hidden mode via prop
@@ -24,21 +26,21 @@ test('vibe:dynamic-form supports drag-handle="hover", "visible", and "hidden"', 
         '<vibe:dynamic-form.item :allow-reorder="true" index="0" variant="card" drag-handle="hidden" />'
     );
     expect($htmlHidden)
-        ->not->toContain('data-action-drag-handle');
+        ->not->toContain('vibe:drag-handle');
 
     // 4. Hidden mode via boolean :drag-handle="false"
     $htmlFalse = Blade::render(
         '<vibe:dynamic-form.item :allow-reorder="true" index="0" variant="card" :drag-handle="false" />'
     );
     expect($htmlFalse)
-        ->not->toContain('data-action-drag-handle');
+        ->not->toContain('vibe:drag-handle');
 
     // 5. Table variant with hover (and default)
     $htmlTableHover = Blade::render(
         '<vibe:dynamic-form.item :allow-reorder="true" index="0" variant="table" drag-handle="hover" />'
     );
     expect($htmlTableHover)
-        ->toContain('data-action-drag-handle')
+        ->toContain('vibe:drag-handle')
         ->toContain('flex md:hidden md:group-hover/item:flex md:group-hover:flex');
 
     // 6. Table variant with visible
@@ -46,8 +48,8 @@ test('vibe:dynamic-form supports drag-handle="hover", "visible", and "hidden"', 
         '<vibe:dynamic-form.item :allow-reorder="true" index="0" variant="table" drag-handle="visible" />'
     );
     expect($htmlTableVisible)
-        ->toContain('data-action-drag-handle')
-        ->toContain('cursor-grab active:cursor-grabbing text-muted-foreground/60 hover:text-foreground hover:bg-muted p-1 rounded transition-colors flex items-center');
+        ->toContain('vibe:drag-handle')
+        ->toContain('drag-handle cursor-grab active:cursor-grabbing text-muted-foreground/60 hover:text-foreground hover:bg-muted p-1 rounded transition-colors flex items-center');
 });
 
 test('vibe:dynamic-form container passes drag-handle to children and templates', function () {
@@ -58,6 +60,6 @@ test('vibe:dynamic-form container passes drag-handle to children and templates',
     );
 
     expect($html)
-        ->not->toContain('data-action-drag-handle');
+        ->not->toContain('vibe:drag-handle');
 });
 

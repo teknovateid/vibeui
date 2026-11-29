@@ -87,31 +87,31 @@ export function vibeDynamicForm(config = {}) {
         getContainer() {
             const root = this.getRoot();
             if (root) {
-                const container = root.querySelector('[data-dynamic-form-container]');
+                const container = root.querySelector('.dynamic-form-container, [vibe\\:dynamic-form\\:container]');
                 if (container) return container;
             }
             if (this.$refs && this.$refs.container && this.$refs.container.isConnected) {
                 return this.$refs.container;
             }
-            return document.querySelector(`[id="${this.id}"] [data-dynamic-form-container]`);
+            return document.querySelector(`[id="${this.id}"] .dynamic-form-container, [id="${this.id}"] [vibe\\:dynamic-form\\:container]`);
         },
 
         getTemplate() {
             const root = this.getRoot();
             if (root) {
-                const template = root.querySelector('[data-dynamic-form-template]');
+                const template = root.querySelector('template.dynamic-form-template, [vibe\\:dynamic-form\\:template]');
                 if (template) return template;
             }
             if (this.$refs && this.$refs.template && this.$refs.template.isConnected) {
                 return this.$refs.template;
             }
-            return document.querySelector(`[id="${this.id}"] [data-dynamic-form-template]`);
+            return document.querySelector(`[id="${this.id}"] template.dynamic-form-template, [id="${this.id}"] [vibe\\:dynamic-form\\:template]`);
         },
 
         getRows() {
             const container = this.getContainer();
             if (!container) return [];
-            return Array.from(container.children).filter(el => el.hasAttribute('data-dynamic-form-item'));
+            return Array.from(container.children).filter(el => el.classList.contains('dynamic-form-item') || el.hasAttribute('vibe:dynamic-form:item'));
         },
 
         generateUid() {
@@ -172,9 +172,10 @@ export function vibeDynamicForm(config = {}) {
 
             if (!newRow) return;
 
-            // Ensure proper attributes on the row
-            newRow.setAttribute('data-dynamic-form-item', '');
-            newRow.setAttribute('data-index', newIndex);
+            // Ensure proper attributes & class on the row
+            newRow.classList.add('dynamic-form-item');
+            newRow.setAttribute('vibe:dynamic-form:item', '');
+            newRow.setAttribute('vibe:dynamic-form:index', newIndex);
 
             // Auto-namespace any input without bracket name (e.g. name="company" -> name="experiences[0][company]")
             this.autoNamespaceInputs(newRow, newIndex, uid);
@@ -207,7 +208,7 @@ export function vibeDynamicForm(config = {}) {
             // This fixes the race condition where FilePond initializes before autoNamespaceInputs runs.
             requestAnimationFrame(() => {
                 // Re-sync FilePond input names after Alpine has fully initialized the components
-                newRow.querySelectorAll('[data-vibe-filepond]').forEach(fp => {
+                newRow.querySelectorAll('.filepond-field, [vibe\\:filepond]').forEach(fp => {
                     const fallback = fp.querySelector('.filepond--fallback-dropzone');
                     if (fallback && fp.querySelector('.filepond--root')) {
                         fallback.remove();
@@ -252,7 +253,7 @@ export function vibeDynamicForm(config = {}) {
             const row = this.resolveRow(target);
             if (!row) return;
 
-            const index = parseInt(row.getAttribute('data-index') || '-1', 10);
+            const index = parseInt(row.getAttribute('vibe:dynamic-form:index') || '-1', 10);
 
             // Animate removal
             const root = this.getRoot();
@@ -293,7 +294,7 @@ export function vibeDynamicForm(config = {}) {
             if (!row) return;
 
             const prevRow = row.previousElementSibling;
-            if (prevRow && prevRow.hasAttribute('data-dynamic-form-item')) {
+            if (prevRow && (prevRow.classList.contains('dynamic-form-item') || prevRow.hasAttribute('vibe:dynamic-form:item'))) {
                 const container = this.getContainer();
                 container.insertBefore(row, prevRow);
                 this.reindex();
@@ -307,7 +308,7 @@ export function vibeDynamicForm(config = {}) {
             if (!row) return;
 
             const nextRow = row.nextElementSibling;
-            if (nextRow && nextRow.hasAttribute('data-dynamic-form-item')) {
+            if (nextRow && (nextRow.classList.contains('dynamic-form-item') || nextRow.hasAttribute('vibe:dynamic-form:item'))) {
                 const container = this.getContainer();
                 container.insertBefore(nextRow, row);
                 this.reindex();
@@ -322,7 +323,7 @@ export function vibeDynamicForm(config = {}) {
             const row = this.resolveRow(target);
             if (!row) return;
 
-            const index = parseInt(row.getAttribute('data-index') || '-1', 10);
+            const index = parseInt(row.getAttribute('vibe:dynamic-form:index') || '-1', 10);
             if (index === -1) return;
 
             this.draggingEl = row;
@@ -352,7 +353,7 @@ export function vibeDynamicForm(config = {}) {
             const row = this.resolveRow(target);
             if (!row) return;
 
-            const targetIndex = parseInt(row.getAttribute('data-index') || '-1', 10);
+            const targetIndex = parseInt(row.getAttribute('vibe:dynamic-form:index') || '-1', 10);
             if (targetIndex === -1 || row === this.draggingEl) return;
 
             e.preventDefault();
@@ -401,8 +402,8 @@ export function vibeDynamicForm(config = {}) {
                 return;
             }
 
-            const fromIndex = parseInt(sourceRow.getAttribute('data-index') || '-1', 10);
-            const toIndex = parseInt(targetRow.getAttribute('data-index') || '-1', 10);
+            const fromIndex = parseInt(sourceRow.getAttribute('vibe:dynamic-form:index') || '-1', 10);
+            const toIndex = parseInt(targetRow.getAttribute('vibe:dynamic-form:index') || '-1', 10);
 
             if (fromIndex !== -1 && toIndex !== -1 && fromIndex !== toIndex) {
                 const container = this.getContainer();
@@ -523,11 +524,11 @@ export function vibeDynamicForm(config = {}) {
 
                 // Skip interactive controls unless touching a designated drag handle
                 const interactive = target.closest('button, a, input, textarea, select');
-                const handle = target.closest('[data-action-drag-handle], .group\\/header');
+                const handle = target.closest('.drag-handle, [vibe\\:drag-handle], .group\\/header');
 
                 if (interactive && !handle) return;
 
-                const row = target.closest('[data-dynamic-form-item]');
+                const row = target.closest('.dynamic-form-item, [vibe\\:dynamic-form\\:item]');
                 const container = this.getContainer();
                 if (!row || !container || !container.contains(row)) return;
 
@@ -535,7 +536,7 @@ export function vibeDynamicForm(config = {}) {
                 if (rows.length <= 1) return;
 
                 activeRow = row;
-                activeIndex = parseInt(row.getAttribute('data-index') || '-1', 10);
+                activeIndex = parseInt(row.getAttribute('vibe:dynamic-form:index') || '-1', 10);
                 if (activeIndex === -1) return;
 
                 startX = touch.clientX;
@@ -561,7 +562,7 @@ export function vibeDynamicForm(config = {}) {
                 const dist = Math.hypot(touch.clientX - startX, touch.clientY - startY);
 
                 if (!isTouchDragging) {
-                    const handle = e.target.closest('[data-action-drag-handle], .group\\/header');
+                    const handle = e.target.closest('.drag-handle, [vibe\\:drag-handle], .group\\/header');
                     if (handle && dist >= 3) {
                         if (holdTimer) clearTimeout(holdTimer);
                         startDragAction(touch.clientX, touch.clientY);
@@ -600,7 +601,7 @@ export function vibeDynamicForm(config = {}) {
 
                 for (const el of elements) {
                     if (ghostEl && ghostEl.contains(el)) continue;
-                    const r = el.closest('[data-dynamic-form-item]');
+                    const r = el.closest('.dynamic-form-item, [vibe\\:dynamic-form\\:item]');
                     if (r && container && container.contains(r) && r !== activeRow) {
                         targetRow = r;
                         break;
@@ -620,8 +621,8 @@ export function vibeDynamicForm(config = {}) {
 
             const onTouchEnd = () => {
                 if (isTouchDragging && currentTargetRow && activeRow && currentTargetRow !== activeRow) {
-                    const fromIndex = parseInt(activeRow.getAttribute('data-index') || '-1', 10);
-                    const toIndex = parseInt(currentTargetRow.getAttribute('data-index') || '-1', 10);
+                    const fromIndex = parseInt(activeRow.getAttribute('vibe:dynamic-form:index') || '-1', 10);
+                    const toIndex = parseInt(currentTargetRow.getAttribute('vibe:dynamic-form:index') || '-1', 10);
 
                     if (fromIndex !== -1 && toIndex !== -1 && fromIndex !== toIndex) {
                         const container = this.getContainer();
@@ -652,9 +653,9 @@ export function vibeDynamicForm(config = {}) {
             const row = this.resolveRow(target);
             if (!row) return;
 
-            const body = row.querySelector('[data-dynamic-form-body]');
-            const chevron = row.querySelector('[data-dynamic-form-chevron]');
-            const btn = row.querySelector('[data-action-collapse]');
+            const body = row.querySelector('.dynamic-form-body, [vibe\\:dynamic-form\\:body]');
+            const chevron = row.querySelector('.dynamic-form-chevron, [vibe\\:dynamic-form\\:chevron]');
+            const btn = row.querySelector('.dynamic-form-collapse, [vibe\\:dynamic-form\\:collapse]');
             if (!body) return;
 
             const isCollapsed = body.classList.contains('hidden');
@@ -671,14 +672,14 @@ export function vibeDynamicForm(config = {}) {
 
         resolveRow(target) {
             if (!target) return null;
-            if (target.nodeType && target.hasAttribute('data-dynamic-form-item')) {
+            if (target.nodeType && (target.classList?.contains('dynamic-form-item') || target.hasAttribute('vibe:dynamic-form:item'))) {
                 return target;
             }
             if (target.target) {
                 target = target.target;
             }
             if (typeof target.closest === 'function') {
-                return target.closest('[data-dynamic-form-item]');
+                return target.closest('.dynamic-form-item, [vibe\\:dynamic-form\\:item]');
             }
             return null;
         },
@@ -722,7 +723,7 @@ export function vibeDynamicForm(config = {}) {
             });
 
             // Synchronize any nested FilePond component instances with the updated row index
-            const fileponds = row.querySelectorAll('[data-vibe-filepond]');
+            const fileponds = row.querySelectorAll('.filepond-field, [vibe\\:filepond]');
             fileponds.forEach(fp => {
                 const fpInput = fp.querySelector('input[type="file"]') || fp.querySelector('input');
                 const fpName = fpInput ? fpInput.getAttribute('name') : null;
@@ -806,7 +807,7 @@ export function vibeDynamicForm(config = {}) {
                 if (input.type === 'file') {
                     // Reset file inputs on cloned/duplicated row
                     try { input.value = ''; } catch (e) {}
-                    const fpRoot = input.closest('[data-vibe-filepond]');
+                    const fpRoot = input.closest('.filepond-field, [vibe\\:filepond]');
                     if (fpRoot) {
                         const fpAlpine = fpRoot._x_dataStack ? fpRoot._x_dataStack[0] : (window.Alpine?.$data ? window.Alpine.$data(fpRoot) : null);
                         if (fpAlpine && typeof fpAlpine.clear === 'function') {
@@ -875,18 +876,19 @@ export function vibeDynamicForm(config = {}) {
             this.itemCount = rows.length;
 
             rows.forEach((row, i) => {
-                row.setAttribute('data-index', i);
+                row.setAttribute('vibe:dynamic-form:index', i);
 
                 // Update badge (#1, #2, ...)
-                const badge = row.querySelector('[data-dynamic-form-badge]');
+                const badge = row.querySelector('.dynamic-form-badge, [vibe\\:dynamic-form\\:badge]');
                 if (badge) {
                     badge.textContent = `#${i + 1}`;
                 }
 
                 // Update row title fallback if needed
-                const titleEl = row.querySelector('[data-dynamic-form-title]');
-                if (titleEl && titleEl.dataset.defaultTitle) {
-                    titleEl.textContent = titleEl.dataset.defaultTitle.replace(':index', i + 1);
+                const titleEl = row.querySelector('.dynamic-form-title, [vibe\\:dynamic-form\\:title]');
+                const defaultTitle = titleEl?.getAttribute('vibe:dynamic-form:default-title');
+                if (titleEl && defaultTitle) {
+                    titleEl.textContent = defaultTitle.replace(':index', i + 1);
                 } else if (titleEl) {
                     const templateTitle = this.i18n?.item_prefix || 'Item #:index';
                     titleEl.textContent = templateTitle.replace(':index', i + 1);
@@ -896,8 +898,8 @@ export function vibeDynamicForm(config = {}) {
                 this.autoNamespaceInputs(row, i);
 
                 // Update move-up/down button states
-                const btnUp = row.querySelector('[data-action-move-up]');
-                const btnDown = row.querySelector('[data-action-move-down]');
+                const btnUp = row.querySelector('.dynamic-form-move-up, [vibe\\:dynamic-form\\:move-up]');
+                const btnDown = row.querySelector('.dynamic-form-move-down, [vibe\\:dynamic-form\\:move-down]');
                 if (btnUp) {
                     if (i === 0) {
                         btnUp.setAttribute('disabled', 'disabled');

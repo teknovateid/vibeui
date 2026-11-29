@@ -53,16 +53,13 @@
     @endisset
 </head>
 
-<body class="font-medium font-sans antialiased bg-background text-foreground selection:bg-primary selection:text-primary-foreground vibe-scrollbar">
+<body class="font-medium font-sans antialiased bg-background text-foreground selection:bg-primary selection:text-primary-foreground scrollbar">
     {{-- Simple Minimalist Layout Variant --}}
     <div
-        data-vibe-layout="auth-simple"
-        data-vibe-layout-group="auth"
-        data-backdrop-pattern="{{ $backdropPattern }}"
         @if ($cssVarsStyle !== '') style="{{ $cssVarsStyle }}" @endif
-        class="min-h-dvh flex flex-col justify-center items-center px-4 py-12 sm:px-6 lg:px-8 selection:bg-primary selection:text-primary-foreground"
+        class="layout-root layout-auth-simple layout-group-auth backdrop-pattern-{{ $backdropPattern }} min-h-dvh flex flex-col justify-center items-center px-4 py-12 sm:px-6 lg:px-8 selection:bg-primary selection:text-primary-foreground"
     >
-        <div data-vibe-auth-container class="w-full space-y-6">
+        <div class="auth-container w-full space-y-6">
             {{-- Logo Header --}}
             <div class="text-center">
                 @isset($brand)

@@ -13,11 +13,11 @@ test('vibe:todo root container renders properly with anti-fouc SSR structure', f
 
     expect($html)
         ->toContain('id="test-todo"')
-        ->toContain('data-vibe-todo')
-        ->toContain('data-mode="livewire"')
-        ->toContain('data-todo-item="1"')
+        ->toContain('vibe:todo')
+        ->toContain('vibe:todo:mode="livewire"')
+        ->toContain('vibe:todo:item="1"')
         ->toContain('Tugas Pertama')
-        ->toContain('data-completed="false"');
+        ->toContain('vibe:todo:completed="false"');
 });
 
 test('vibe:todo.item renders title, checkbox, and handles correctly', function () {
@@ -33,8 +33,9 @@ test('vibe:todo.item renders title, checkbox, and handles correctly', function (
     );
 
     expect($html)
-        ->toContain('data-todo-item="item-42"')
-        ->toContain('data-completed="true"')
+        ->toContain('vibe:todo:item="item-42"')
+        ->toContain('vibe:todo:completed="true"')
+        ->toContain('is-completed')
         ->toContain('Selesaikan Dokumentasi')
         ->toContain('Lengkapi panduan API dan Livewire')
         ->toContain('line-through')
@@ -51,9 +52,9 @@ test('vibe:todo.item includes form hidden inputs for batch submit mode', functio
     );
 
     expect($html)
-        ->toContain('data-field="id"')
-        ->toContain('data-field="order"')
-        ->toContain('data-field="completed"')
+        ->toContain('vibe:todo:field="id"')
+        ->toContain('vibe:todo:field="order"')
+        ->toContain('vibe:todo:field="completed"')
         ->toContain('value="task-99"');
 });
 
@@ -80,8 +81,8 @@ test('vibe:todo.group renders Kanban column structure', function () {
     );
 
     expect($html)
-        ->toContain('data-todo-group="in_progress"')
-        ->toContain('data-todo-group-items="in_progress"')
+        ->toContain('vibe:todo:group="in_progress"')
+        ->toContain('vibe:todo:group-items="in_progress"')
         ->toContain('Sedang Dikerjakan')
         ->toContain('3')
         ->toContain('Tugas Kanban');
@@ -140,7 +141,7 @@ test('vibe:todo.item hides checkbox when :checkbox="false"', function () {
 
     expect($html)
         ->toContain('Kartu Tanpa Checkbox')
-        ->not->toContain('data-todo-checkbox-box');
+        ->not->toContain('vibe:todo:checkbox-box');
 });
 
 test('vibe:todo layout="board" automatically hides checkbox on items by default', function () {
@@ -152,7 +153,7 @@ test('vibe:todo layout="board" automatically hides checkbox on items by default'
 
     expect($html)
         ->toContain('Kartu Kanban')
-        ->not->toContain('data-todo-checkbox-box');
+        ->not->toContain('vibe:todo:checkbox-box');
 });
 
 test('vibe:todo container with :checkbox="false" cascades to child items', function () {
@@ -164,7 +165,7 @@ test('vibe:todo container with :checkbox="false" cascades to child items', funct
 
     expect($html)
         ->toContain('Item 1')
-        ->not->toContain('data-todo-checkbox-box');
+        ->not->toContain('vibe:todo:checkbox-box');
 
     $htmlWithOverride = Blade::render(
         '<vibe:todo :checkbox="false">
@@ -174,7 +175,7 @@ test('vibe:todo container with :checkbox="false" cascades to child items', funct
 
     expect($htmlWithOverride)
         ->toContain('Item 2')
-        ->toContain('data-todo-checkbox-box');
+        ->toContain('vibe:todo:checkbox-box');
 });
 
 test('vibe:todo layout="board" hides column navigation buttons by default', function () {
@@ -233,7 +234,7 @@ test('vibe:todo.item is directly draggable by default without requiring separate
     );
 
     expect($htmlDefault)
-        ->toContain('data-todo-item="default-item-1"')
+        ->toContain('vibe:todo:item="default-item-1"')
         ->toContain('draggable="true"')
         ->toContain('cursor-grab')
         ->not->toContain('aria-label="Drag to reorder"')
@@ -248,9 +249,10 @@ test('vibe:todo supports lock option to disable dragging and lock item', functio
     );
 
     expect($htmlLocked)
-        ->toContain('data-todo-item="locked-item-1"')
+        ->toContain('vibe:todo:item="locked-item-1"')
         ->toContain('draggable="false"')
-        ->toContain('data-locked="true"')
+        ->toContain('vibe:todo:locked="true"')
+        ->toContain('is-locked')
         ->toContain('title="' . __('vibe/todo.locked_no_move') . '"');
 });
 
@@ -263,7 +265,7 @@ test('vibe:todo defaults to having NO checkbox on items in list layout', functio
 
     expect($html)
         ->toContain('Tugas Default List')
-        ->not->toContain('data-todo-checkbox-box');
+        ->not->toContain('vibe:todo:checkbox-box');
 });
 
 test('vibe:todo supports explicit checkbox prop on container and item', function () {
@@ -274,7 +276,7 @@ test('vibe:todo supports explicit checkbox prop on container and item', function
     );
 
     expect($htmlWithTodoCheckbox)
-        ->toContain('data-todo-checkbox-box');
+        ->toContain('vibe:todo:checkbox-box');
 
     $htmlWithItemCheckbox = Blade::render(
         '<vibe:todo>
@@ -284,8 +286,8 @@ test('vibe:todo supports explicit checkbox prop on container and item', function
     );
 
     expect($htmlWithItemCheckbox)
-        ->toContain('data-todo-item="check-item-2"')
-        ->toContain('data-todo-checkbox-box');
+        ->toContain('vibe:todo:item="check-item-2"')
+        ->toContain('vibe:todo:checkbox-box');
 });
 
 test('vibe:todo supports lock option to prevent items from being moved', function () {
@@ -298,9 +300,9 @@ test('vibe:todo supports lock option to prevent items from being moved', functio
     );
 
     expect($htmlItemLock)
-        ->toContain('data-todo-item="free-item"')
-        ->toContain('data-todo-item="locked-item"')
-        ->toContain('data-locked="true"')
+        ->toContain('vibe:todo:item="free-item"')
+        ->toContain('vibe:todo:item="locked-item"')
+        ->toContain('vibe:todo:locked="true"')
         ->toContain('title="' . __('vibe/todo.locked_no_move') . '"');
 
     // 2. Lock on container locks all items
@@ -311,7 +313,7 @@ test('vibe:todo supports lock option to prevent items from being moved', functio
     );
 
     expect($htmlTodoLock)
-        ->toContain('data-locked="true"')
+        ->toContain('vibe:todo:locked="true"')
         ->toContain('draggable="false"')
         ->toContain('title="' . __('vibe/todo.locked_no_move') . '"')
         ->not->toContain('aria-label="' . __('vibe/todo.drag_to_reorder') . '"');
@@ -402,8 +404,8 @@ test('vibe:todo.item supports assignee avatars and avatar stack', function () {
     );
 
     expect($html)
-        ->toContain('vibe-avatar-group')
-        ->toContain('data-avatar')
+        ->toContain('avatar-group')
+        ->toContain('avatar')
         ->toContain('AJ')
         ->toContain('MG');
 });
@@ -414,8 +416,9 @@ test('vibe:todo.subtask renders correctly with checkbox and title', function () 
     );
 
     expect($html)
-        ->toContain('data-todo-subtask="sub-1"')
-        ->toContain('data-completed="true"')
+        ->toContain('vibe:todo:subtask="sub-1"')
+        ->toContain('vibe:todo:completed="true"')
+        ->toContain('is-completed')
         ->toContain('Subtask Test Title')
         ->toContain('line-through');
 });
@@ -457,9 +460,9 @@ test('vibe:todo supports full compound subcomponents (header, content, subitem, 
         ->toContain('custom-header')
         ->toContain('title="' . __('vibe/todo.locked_no_move') . '"')
         ->toContain('custom-content')
-        ->toContain('data-todo-title')
+        ->toContain('vibe:todo:title')
         ->toContain('Design System')
-        ->toContain('data-todo-description')
+        ->toContain('vibe:todo:description')
         ->toContain('Create UI components')
         ->toContain('custom-subitem')
         ->toContain('75% Progress')
@@ -481,8 +484,8 @@ test('vibe:todo.item supports subtasks via array prop', function () {
         ->toContain('Array Prop Task')
         ->toContain('Subtask A')
         ->toContain('Subtask B')
-        ->toContain('data-todo-subtask="sub-a"')
-        ->toContain('data-todo-subtask="sub-b"');
+        ->toContain('vibe:todo:subtask="sub-a"')
+        ->toContain('vibe:todo:subtask="sub-b"');
 });
 
 test('vibe:todo.group supports quick add per column', function () {
@@ -510,7 +513,7 @@ test('vibe:todo.group supports wip limit and warning calculation', function () {
     );
 
     expect($html)
-        ->toContain('data-wip-max="3"')
+        ->toContain('vibe:todo:wip-max="3"')
         ->toContain('isOverWip()')
         ->toContain('/3');
 });
@@ -539,7 +542,7 @@ test('vibe:todo supports live client-side search bar', function () {
     );
 
     expect($html)
-        ->toContain('data-todo-search-container')
+        ->toContain('todo-search')
         ->toContain('Filter seluruh tugas...')
         ->toContain('searchQuery')
         ->toContain('filterItems');
@@ -562,7 +565,7 @@ test('vibe:todo.item can be filled with custom HTML in default slot for develope
     );
 
     expect($html)
-        ->toContain('data-todo-custom-content')
+        ->toContain('vibe:todo:custom-content')
         ->toContain('Catatan Pesanan: Pedas manis')
         ->toContain('Lihat Rincian (2 item)')
         ->toContain('Meja 4')
@@ -588,9 +591,9 @@ test('vibe:todo.item supports custom content and actions slots simultaneously', 
     expect($html)
         ->toContain('Pesanan #101')
         ->toContain('Dine-In')
-        ->toContain('data-todo-custom-content')
+        ->toContain('vibe:todo:custom-content')
         ->toContain('Catatan Pesanan: Tanpa Es')
-        ->toContain('data-todo-actions')
+        ->toContain('vibe:todo:actions')
         ->toContain('Mulai Masak');
 });
 
@@ -604,9 +607,9 @@ test('vibe:todo supports dedicated title and description subcomponents inside it
     );
 
     expect($html)
-        ->toContain('data-todo-title')
+        ->toContain('vibe:todo:title')
         ->toContain('Antrian #05')
-        ->toContain('data-todo-description')
+        ->toContain('vibe:todo:description')
         ->toContain('Pelanggan: Budi')
         ->toContain('note-box')
         ->toContain('Catatan Tambahan');
@@ -648,7 +651,7 @@ test('vibe:todo.item does not render auto delete button when custom header subco
     );
 
     expect($html)
-        ->toContain('data-todo-header')
+        ->toContain('vibe:todo:header')
         ->toContain('three-dots-menu')
         ->not->toContain('aria-label="' . __('vibe/todo.delete_task') . '"');
 });
@@ -662,11 +665,11 @@ test('vibe:todo.item supports :lockable="true" to render interactive lock toggle
     );
 
     expect($html)
-        ->toContain('data-todo-lock-btn')
+        ->toContain('vibe:todo:lock-btn')
         ->toContain('toggleLock(\'lockable-item\')')
-        ->toContain('data-lock-icon-locked')
-        ->toContain('data-lock-icon-unlocked')
-        ->toContain('data-todo-lock-indicator');
+        ->toContain('vibe:todo:lock-icon="locked"')
+        ->toContain('vibe:todo:lock-icon="unlocked"')
+        ->toContain('vibe:todo:lock-indicator');
 });
 
 test('vibe:todo.header supports :lockable="true" to render interactive lock toggle button in header', function () {
@@ -682,8 +685,8 @@ test('vibe:todo.header supports :lockable="true" to render interactive lock togg
     );
 
     expect($html)
-        ->toContain('data-todo-lock-btn')
-        ->toContain('toggleLock($el.closest(\'[data-todo-item]\')');
+        ->toContain('vibe:todo:lock-btn')
+        ->toContain('toggleLock($el.closest(\'.todo-item, [vibe\\\\:todo\\\\:item]\')');
 });
 
 test('vibe:todo with :lockable="true" propagates lockable state to all child items', function () {
@@ -694,7 +697,7 @@ test('vibe:todo with :lockable="true" propagates lockable state to all child ite
     );
 
     expect($html)
-        ->toContain('data-todo-lock-btn')
+        ->toContain('vibe:todo:lock-btn')
         ->toContain('toggleLock(\'inherited-lockable-item\')');
 });
 

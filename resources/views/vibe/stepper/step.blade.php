@@ -18,8 +18,8 @@
 <li
     x-init="registerStep(@js($stepVal), @js((bool) $disabled), @js((bool) $error), @js($clickable))"
     x-effect="registerStep(@js($stepVal), @js((bool) $disabled), @js((bool) $error), @js($clickable))"
-    x-bind:data-step="@js($stepVal)"
-    class="vibe-stepper-item relative group"
+    x-bind:vibe:stepper:step="@js($stepVal)"
+    class="stepper-item relative group"
     :class="stepItemClasses(@js($stepVal))"
 >
     {{-- Vertical Connector Line (Rail) --}}

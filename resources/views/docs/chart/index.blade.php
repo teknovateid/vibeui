@@ -83,7 +83,7 @@
                         {!! __('docs/chart.usage.steps.step1_desc') !!}
                     </p>
 
-                    <vibe:preview data-toc-ignore :title="__('docs/chart.usage.preview_title')">
+                    <vibe:preview vibe:toc:ignore :title="__('docs/chart.usage.preview_title')">
                         <vibe:preview.code>
                             <vibe:chart :config="[
                                 'type' => 'bar',
@@ -356,7 +356,7 @@
                 </div>
 
                 {{-- 1 Komponen Preview Tunggal untuk 4 Metode --}}
-                <vibe:preview data-toc-ignore :title="__('docs/chart.methods.title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/chart.methods.title')">
                     <vibe:preview.code>
                         <!-- ========================================================================= -->
                         <!-- METODE 1: Tag Blade dengan Konfigurasi Tunggal (:config) - DIREKOMENDASIKAN -->
@@ -629,7 +629,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/chart.database.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/chart.database.preview_title')">
                     <vibe:preview.code>
                         <!-- Controller / Route -->
                         $monthlyMetrics = SalesMetric::where('category', 'Semua Kategori')->orderBy('id')->get();
@@ -731,7 +731,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/chart.bar.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/chart.bar.preview_title')">
                     <vibe:preview.code>
                         <vibe:card>
                             <vibe:card.header>
@@ -812,7 +812,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/chart.line.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/chart.line.preview_title')">
                     <vibe:preview.code>
                         <vibe:card>
                             <vibe:card.header>
@@ -879,7 +879,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/chart.donut.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/chart.donut.preview_title')">
                     <vibe:preview.code>
                         @php
                             $dbCategories = $categoryMetrics ?? \App\Models\SalesMetric::where('month', 'Total')->orderByDesc('revenue')->get();
@@ -1001,7 +1001,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/chart.mixed.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/chart.mixed.preview_title')">
                     <vibe:preview.code>
                         <vibe:card>
                             <vibe:card.header>
@@ -1084,7 +1084,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/chart.sparkline.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/chart.sparkline.preview_title')">
                     <vibe:preview.code>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             {{-- Kartu Metrik 1 --}}
@@ -1243,7 +1243,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/chart.custom_scales.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/chart.custom_scales.preview_title')">
                     <vibe:preview.code>
                         <vibe:card>
                             <vibe:card.header>
@@ -1394,7 +1394,7 @@
                     </vibe:card>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/chart.custom_tooltip.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/chart.custom_tooltip.preview_title')">
                     <vibe:preview.code>
                         <vibe:card>
                             <vibe:card.header>
@@ -1576,7 +1576,7 @@
                     </vibe:card>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/chart.zoom_pan.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/chart.zoom_pan.preview_title')">
                     <vibe:preview.code>
                         <!-- Opsi 1: Menggunakan prop shorthand :zoom="true" -->
                         <vibe:chart :zoom="true" :config="$chartConfig" :height="280" />
@@ -1799,7 +1799,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/chart.direct_js.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/chart.direct_js.preview_title')">
                     <vibe:preview.code>
                         {{-- Canvas Element --}}
                         <div class="w-full h-72">

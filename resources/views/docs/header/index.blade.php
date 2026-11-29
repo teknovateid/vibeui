@@ -42,7 +42,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/header.basic_usage.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/header.basic_usage.preview_title')">
                     <vibe:preview.code>
 <vibe:header>
     <div>
@@ -84,7 +84,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/header.sizes.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/header.sizes.preview_title')">
                     <vibe:preview.code>
 {{-- Ukuran Kecil (sm): py-2.5 px-4 --}}
 <vibe:header size="sm">
@@ -174,7 +174,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore title="Varian Header: Header vs Card (Default)">
+                <vibe:preview vibe:toc:ignore title="Varian Header: Header vs Card (Default)">
                     <vibe:preview.code>
 {{-- 1. Variant Header (menggunakan variabel warna header: bg-header, text-header-foreground, border-header-border) --}}
 <vibe:header variant="header">
@@ -242,7 +242,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/header.sticky.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/header.sticky.preview_title')">
                     <vibe:preview.code>
 {{-- 1. Sticky Header standar (otomatis transparan saat di atas, semi-transparan blur saat di-scroll) --}}
 <vibe:header variant="sticky">
@@ -342,7 +342,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/header.rich_composition.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/header.rich_composition.preview_title')">
                     <vibe:preview.code>
 <vibe:card class="overflow-hidden p-0">
     {{-- Breadcrumb navigasi di atas header --}}

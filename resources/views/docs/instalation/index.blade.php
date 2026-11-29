@@ -104,7 +104,7 @@ php artisan vibe:install
     @stack('head')
 </head>
 
-<body class="bg-background text-foreground vibe-scrollbar font-medium font-sans antialiased">
+<body class="bg-background text-foreground scrollbar font-medium font-sans antialiased">
     {{ $slot }}
 
     <vibe:alert position="top-right" />

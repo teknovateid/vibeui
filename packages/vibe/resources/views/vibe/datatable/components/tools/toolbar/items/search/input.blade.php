@@ -3,7 +3,7 @@
     wire:model{{ $this->getSearchOptions() }}="search"
     placeholder="{{ $this->getSearchPlaceholder() }}"
     type="text"
-    data-shortcut-search="true"
+    vibe:shortcut:search="true"
     {{ 
         $attributes->merge($this->getSearchFieldAttributes())
             ->class([

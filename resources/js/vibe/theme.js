@@ -354,10 +354,10 @@ const ThemeManager = {
             && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         if (!isAppearanceTransition) {
-            document.documentElement.classList.add('vibe-theme-switching');
+            document.documentElement.classList.add('theme-switching');
             callback();
             requestAnimationFrame(() => {
-                document.documentElement.classList.remove('vibe-theme-switching');
+                document.documentElement.classList.remove('theme-switching');
             });
             return;
         }
@@ -387,7 +387,7 @@ const ThemeManager = {
                 : ['inset(100% 0 0 0)', 'inset(0 0 0 0)'];
         }
 
-        document.documentElement.classList.add('vibe-theme-switching');
+        document.documentElement.classList.add('theme-switching');
 
         let transition;
         try {
@@ -395,12 +395,12 @@ const ThemeManager = {
                 callback();
             });
         } catch (e) {
-            document.documentElement.classList.remove('vibe-theme-switching');
+            document.documentElement.classList.remove('theme-switching');
             return;
         }
 
         transition.ready.then(() => {
-            document.documentElement.classList.remove('vibe-theme-switching');
+            document.documentElement.classList.remove('theme-switching');
 
             try {
                 document.documentElement.animate(
@@ -415,14 +415,14 @@ const ThemeManager = {
                 );
             } catch (e) {}
         }).catch(() => {
-            document.documentElement.classList.remove('vibe-theme-switching');
+            document.documentElement.classList.remove('theme-switching');
         });
 
         if (transition.finished) {
             transition.finished
                 .catch(() => {})
                 .finally(() => {
-                    document.documentElement.classList.remove('vibe-theme-switching');
+                    document.documentElement.classList.remove('theme-switching');
                 });
         }
 
@@ -463,13 +463,14 @@ const ThemeManager = {
     applyComponentThemes(config) {
         const root = document.documentElement;
         
-        // Menyuntikkan attribute data-* ke tag <html> agar CSS bisa mendeteksi tema per-komponen
-        // Contoh CSS: html[data-sidebar="blue"] .vibe-sidebar { @apply bg-blue-500; }
+        // Menyuntikkan class tema per-komponen ke tag <html> (e.g. .theme-sidebar-blue)
         ['sidebar', 'form', 'badge'].forEach(component => {
+            const prefix = `theme-${component}-`;
+            Array.from(root.classList).forEach(cls => {
+                if (cls.startsWith(prefix)) root.classList.remove(cls);
+            });
             if (config[component]) {
-                root.setAttribute(`data-${component}`, config[component]);
-            } else {
-                root.removeAttribute(`data-${component}`);
+                root.classList.add(`${prefix}${config[component]}`);
             }
         });
 
@@ -579,11 +580,11 @@ document.addEventListener('livewire:navigated', () => {
 
     const mainEl = document.querySelector('main');
     if (mainEl) {
-        mainEl.classList.remove('vibe-page-enter');
+        mainEl.classList.remove('page-enter');
         void mainEl.offsetWidth;
-        mainEl.classList.add('vibe-page-enter');
+        mainEl.classList.add('page-enter');
         mainEl.addEventListener('animationend', () => {
-            mainEl.classList.remove('vibe-page-enter');
+            mainEl.classList.remove('page-enter');
         }, { once: true });
     }
 

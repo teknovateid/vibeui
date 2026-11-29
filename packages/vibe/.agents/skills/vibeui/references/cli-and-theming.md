@@ -17,7 +17,7 @@
 
 ## Base HTML Layout Contract
 
-Layouts wrapping Vibe UI pages must include `color-scheme` metadata, a `csrf-token` meta tag, and `@vibeStyles` in `<head>` (emits `<meta name="color-scheme">`, loads fonts, anti-FOUC theme override, dark class restoration, `data-vibe-scroll` anti-FOUC restoration, and `window.VIBE_*` globals) along with `@vite` and Livewire hooks. Every built-in panel/auth layout (`sidebar`, `sidebar-classic`, `topbar`, `auth-card`, `auth-simple`, `auth-split`) loads its own scoped CSS & JS from `resources/{css,js}/vibe/layouts/` via `@vite(...)` directly inside the layout view, scopes CSS under `[data-vibe-layout="<style>"]`, and exposes props (`shell`, `styles`, `scripts`, `cssVars`, `includeDefaultAssets`, `panel`) plus named slots (`brand`, `sidebarMenu`, `topbarMenu`, `headerStart`, `headerCenter`, `headerActions`, `sidebarFooter`, `modals`). Custom `:styles`/`:scripts` and `--vibe-layout-*` variables can also be rendered via `Vibe::renderAssetTags()` and `Vibe::cssVarsStyle()`.
+Layouts wrapping Vibe UI pages must include `color-scheme` metadata, a `csrf-token` meta tag, and `@vibeStyles` in `<head>` (emits `<meta name="color-scheme">`, loads fonts, anti-FOUC theme override, dark class restoration, `vibe:scroll` anti-FOUC restoration, and `window.VIBE_*` globals) along with `@vite` and Livewire hooks. Every built-in panel/auth layout (`sidebar`, `sidebar-classic`, `topbar`, `auth-card`, `auth-simple`, `auth-split`) loads its own scoped CSS & JS from `resources/{css,js}/vibe/layouts/` via `@vite(...)` directly inside the layout view, scopes CSS under `.layout-<style>` (e.g., `.layout-sidebar`), and exposes props (`shell`, `styles`, `scripts`, `cssVars`, `includeDefaultAssets`, `panel`) plus named slots (`brand`, `sidebarMenu`, `topbarMenu`, `headerStart`, `headerCenter`, `headerActions`, `sidebarFooter`, `modals`). Custom `:styles`/`:scripts` and `--vibe-layout-*` variables (including `--vibe-layout-radius: 1.5rem` on `sidebar`) can also be rendered via `Vibe::renderAssetTags()` and `Vibe::cssVarsStyle()`.
 
 ```blade
 <head>
@@ -31,7 +31,7 @@ Layouts wrapping Vibe UI pages must include `color-scheme` metadata, a `csrf-tok
     @livewireStyles
     @stack('head')
 </head>
-<body class="font-medium font-sans antialiased bg-background text-foreground vibe-scrollbar">
+<body class="font-medium font-sans antialiased bg-background text-foreground scrollbar">
     {{ $slot }}
     <vibe:alert position="top-right" />
     <vibe:toast position="top-right" />
@@ -63,7 +63,7 @@ Global PHP helpers, attribute bag macros & facade methods:
   - Semantic states: `--primary`, `--secondary`, `--muted`, `--destructive`, `--success`, `--warning`, `--info` (plus `*-foreground`) and `--chart-1`..`--chart-5`
   - Shell & tables: `--sidebar`, `--sidebar-foreground`, `--sidebar-border`, `--nav-active-bg`, `--nav-active-fg`, `--nav-hover-bg`, `--nav-hover-fg`, `--nav-indicator`, `--header`, `--header-foreground`, `--header-border`, `--table-header`, `--table-header-foreground`, `--table-body`, `--table-footer`, `--table-row-hover`, `--table-row-selected`, `--table-border`
 - **Custom Tailwind v4 variants** (`resources/css/vibe/custom-variant.css`):
-  `minified`, `expanded`, `collapsed`, `sidebar-minified`, `sidebar-collapsed`, `sidebar-expanded`, `select`, and scoped `dark` (respects `.light` and `[data-canvas-theme="light"]`).
+  `minified`, `expanded`, `collapsed`, `sidebar-minified`, `sidebar-collapsed`, `sidebar-expanded`, `select`, and scoped `dark` (matches class state `.is-minified`, `.is-expanded`, `.is-collapsed`, `#sidebar-menu.is-*`, and respects `.light` and `.canvas-theme-light`).
 - **Config (`config/vibe.php` & `config/passkeys.php`)**:
   - `prefix`: localStorage/cookie prefix (default `'vibe'`)
   - `theme.storage_mode`: `'hybrid'`, `'local_only'`, or `'global_only'` (`VIBE_THEME_STORAGE_MODE`)

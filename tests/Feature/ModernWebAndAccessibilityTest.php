@@ -9,7 +9,8 @@ test('modal uses native top-layer dialog with closedby and removes body scroll l
     $locked = Blade::render('<vibe:modal id="m2" :dismissible="false">Locked</vibe:modal>');
 
     expect($dismissible)
-        ->toContain('<dialog id="m1" closedby="any" data-vibe-dialog')
+        ->toContain('<dialog id="m1" closedby="any"')
+        ->toContain('modal-dialog')
         ->toContain('@cancel.prevent=')
         ->not->toContain('role="dialog"')
         ->not->toContain("document.body.classList.add('overflow-hidden')")
@@ -84,7 +85,7 @@ test('table renders keyboard-accessible scroll region and sortable buttons witho
         ->toContain('role="region"')
         ->toContain('tabindex="0"')
         ->toContain('aria-label="Users"')
-        ->toContain('data-vibe-table-status')
+        ->toContain('vibe:table:status')
         ->toContain('aria-sort="ascending"')
         ->not->toContain('aria-sort="none"')
         ->not->toContain('tabindex="-1"')
@@ -96,7 +97,7 @@ test('input components expose accessible error linking and remove password toggl
     $textareaHtml = Blade::render('<vibe:textarea name="bio" label="Bio" :auto-resize="true" error="Required" />');
 
     expect($inputHtml)
-        ->toContain('data-error="secret-error"')
+        ->toContain('vibe:error="secret-error"')
         ->toContain('aria-invalid="true"')
         ->toContain('aria-describedby="secret-error"')
         ->toContain('id="secret-error"')
@@ -105,7 +106,7 @@ test('input components expose accessible error linking and remove password toggl
     expect($textareaHtml)
         ->toContain('field-sizing: content;')
         ->toContain('aria-invalid="true"')
-        ->toContain('data-error="bio-error"');
+        ->toContain('vibe:error="bio-error"');
 });
 
 test('dropdown exposes aria-haspopup, expanded state, and unique ids across instances', function () {

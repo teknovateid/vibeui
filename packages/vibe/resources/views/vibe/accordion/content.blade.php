@@ -11,7 +11,7 @@
     :aria-labelledby="'accordion-trigger-' + itemValue"
     role="region"
     {{ $attributes->twMerge([
-        'class' => 'overflow-hidden transition-all duration-200'
+        'class' => 'accordion-content overflow-hidden transition-all duration-200'
     ]) }}
 >
     <div

@@ -90,12 +90,13 @@ export function vibeQrLogin(options = {}) {
         },
 
         readChallengeFromDom() {
-            const el = this.$el?.querySelector('[data-qr-challenge]');
-            if (!el || !el.dataset.qrChallenge) {
+            const el = this.$el?.querySelector('[vibe\\:qr\\:challenge]');
+            const raw = el?.getAttribute('vibe:qr:challenge');
+            if (!raw) {
                 return null;
             }
             try {
-                return JSON.parse(el.dataset.qrChallenge);
+                return JSON.parse(raw);
             } catch (e) {
                 return null;
             }

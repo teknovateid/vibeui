@@ -7,11 +7,10 @@
         }
     }"
     closedby="any"
-    data-vibe-dialog
     x-init="window.VibeCore?.bindDialogLightDismissFallback($el, () => store?.close())"
     x-effect="if (store && store.isOpen) { if (!$el.open) { if (typeof $el.showModal === 'function') $el.showModal(); else $el.setAttribute('open', ''); } } else if ($el.open || $el.hasAttribute('open')) { if (typeof $el.close === 'function') $el.close(); else $el.removeAttribute('open'); }"
     @close="if (store && store.isOpen) store.close()"
-    class="open:flex m-0 max-w-none max-h-none w-full h-full flex-col justify-between bg-black/95 backdrop-blur-md select-none touch-none text-white overflow-hidden border-0 p-0 backdrop:bg-black/90"
+    class="modal-dialog image-lightbox open:flex m-0 max-w-none max-h-none w-full h-full flex-col justify-between bg-black/95 backdrop-blur-md select-none touch-none text-white overflow-hidden border-0 p-0 backdrop:bg-black/90"
     aria-label="{{ __('vibe/image.lightbox_title') }}"
 >
     {{-- Top Bar (Header Controls) --}}

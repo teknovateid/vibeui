@@ -163,7 +163,7 @@ Route::middleware(['auth', 'idle:600'])->group(function () {
                 <div class="p-4 rounded-xl bg-muted/40 border border-border space-y-2 text-xs text-muted-foreground">
                     <p class="font-semibold text-foreground">Apa yang Terjadi di Balik Layar?</p>
                     <ol class="list-decimal list-inside space-y-1 pl-1 text-[11px] leading-relaxed">
-                        <li>Middleware menyuntikkan atribut <code>data-idle-timeout</code> dan meta tag ke dalam layout <code>base.blade.php</code>.</li>
+                        <li>Middleware menyuntikkan atribut <code>vibe:idle:timeout</code> dan meta tag ke dalam layout <code>base.blade.php</code>.</li>
                         <li>Skrip <code>idle.js</code> secara otomatis membaca durasi tersebut dan memasang listener pada window browser.</li>
                         <li>Jika pengguna aktif, skrip secara berkala mengirimkan ping ke <code>/keep-alive</code> untuk memperpanjang sesi Laravel.</li>
                         <li>Jika timer habis, pengguna diarahkan ke <code>/confirm-password/idle-lock</code> dan sesi ditandai terkunci.</li>

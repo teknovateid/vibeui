@@ -10,7 +10,7 @@ test('docs show page renders successfully', function () {
     $response->assertStatus(200);
     $response->assertSee('vibe:button.show', false);
     $response->assertSee('vibe:show.each', false);
-    $response->assertSee('vibe-show-attr', false);
+    $response->assertSee('vibe:show:attr', false);
     $response->assertSee('VibeShow.populate', false);
 });
 

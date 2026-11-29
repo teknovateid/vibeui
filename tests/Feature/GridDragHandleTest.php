@@ -16,7 +16,7 @@ test('vibe:grid supports drag-handle="hover", "visible", and "hidden"', function
         '<vibe:grid.card title="Card 1" :reorderable="true" drag-handle="visible" />'
     );
     expect($htmlVisible)
-        ->toContain('class="flex size-7')
+        ->toContain('class="drag-handle flex size-7')
         ->toContain('circle cx="9" cy="6"');
 
     // 3. Hidden mode
@@ -51,7 +51,7 @@ test('vibe:grid passes drag-handle to nested cards via @aware', function () {
     );
 
     expect($htmlVisible)
-        ->toContain('class="flex size-7')
+        ->toContain('class="drag-handle flex size-7')
         ->toContain('circle cx="9" cy="6"');
 });
 

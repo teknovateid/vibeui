@@ -2,7 +2,7 @@
 
 <div
     {{ $attributes->twMerge([
-        'class' => 'vibe-stepper-panels w-full mt-6 transition-all duration-200'
+        'class' => 'stepper-panels w-full mt-6 transition-all duration-200'
     ]) }}
 >
     {{ $slot }}

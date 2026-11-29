@@ -12,7 +12,7 @@
         hasVisibleChildren: true,
         checkGroupVisibility() {
             this.$nextTick(() => {
-                let options = Array.from($el.querySelectorAll('[data-select-option]'));
+                let options = Array.from($el.querySelectorAll('[vibe\\:select\\:option]'));
                 this.hasVisibleChildren = options.some(el => el.style.display !== 'none');
             });
         }

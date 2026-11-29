@@ -16,7 +16,7 @@
 
 @php
     $itemId = $id ?? Str::slug(strip_tags($slot));
-    $minifiedClasses = 'data-[collapsed=true]:w-11 data-[collapsed=true]:h-11 data-[collapsed=true]:px-0 data-[collapsed=true]:justify-center data-[collapsed=true]:mx-auto group-data-[state=minified]/sheet:w-11 group-data-[state=minified]/sheet:h-11 group-data-[state=minified]/sheet:px-0 group-data-[state=minified]/sheet:justify-center group-data-[state=minified]/sheet:mx-auto group-data-[state=minified]/sheet:overflow-visible';
+    $minifiedClasses = '[&.is-collapsed]:w-11 [&.is-collapsed]:h-11 [&.is-collapsed]:px-0 [&.is-collapsed]:justify-center [&.is-collapsed]:mx-auto group-[.is-minified]/sheet:w-11 group-[.is-minified]/sheet:h-11 group-[.is-minified]/sheet:px-0 group-[.is-minified]/sheet:justify-center group-[.is-minified]/sheet:mx-auto group-[.is-minified]/sheet:overflow-visible';
     
     $itemDensity = match($density) {
         'compact', 'sm' => 'compact',
@@ -29,9 +29,14 @@
         default => 'min-h-10 sm:min-h-9 px-3.5 sm:px-3 py-2 text-sm',
     };
 
-    $baseClasses = "flex items-center rounded-lg font-medium w-full relative group/nav-item $densityClasses $minifiedClasses";
-
     $hasIndicator = $indicator || $variant === 'line';
+    $variantHook = $variant ? "nav-variant-{$variant}" : '';
+    $densityHook = $itemDensity ? "nav-density-{$itemDensity}" : '';
+    $indicatorHook = $hasIndicator ? 'nav-indicator' : '';
+    $collapsedHook = $collapsed ? 'is-collapsed' : '';
+
+    $baseClasses = "nav-item nav-type-item flex items-center rounded-lg font-medium w-full relative group/nav-item {$densityClasses} {$minifiedClasses} {$variantHook} {$densityHook} {$indicatorHook} {$collapsedHook}";
+
     $indicatorClasses = ($active && $hasIndicator) 
         ? 'before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-r before:bg-[var(--nav-indicator)]' 
         : '';
@@ -44,7 +49,7 @@
     };
 
     $activeMarker = $active ? 'nav-item-active' : '';
-    $compiledClasses = "$baseClasses $variantClasses $indicatorClasses $activeMarker";
+    $compiledClasses = trim(preg_replace('/\s+/', ' ', "$baseClasses $variantClasses $indicatorClasses $activeMarker"));
 
     $badgeClasses = match ($badgeColor) {
         'green', 'success' => 'bg-success/15 text-success border border-success/20',
@@ -82,17 +87,17 @@
         || $attributes->has('wire:navigate.preserve-scroll');
 @endphp
 
-<a @if($shouldNavigate && ! $hasCustomNavigateAttr) wire:navigate @endif href="{{ $href }}" @click="if ($event.target.closest('[data-nav-pin-btn]')) { $event.preventDefault(); $event.stopPropagation(); return false; }" @if ($collapsed) data-collapsed="true" @endif data-nav-pin-id="{{ $itemId }}" data-pin-type="item" data-pin-title="{{ html_entity_decode(strip_tags($slot), ENT_QUOTES, 'UTF-8') }}" data-pin-href="{{ $href }}" @if ($variant) data-variant="{{ $variant }}" @endif @if ($itemDensity) data-density="{{ $itemDensity }}" @endif @if ($hasIndicator) data-indicator="true" @endif x-bind:data-collapsed="typeof state !== 'undefined' && state === 'minified'" :class="(typeof isInitialized !== 'undefined' && !isInitialized) ? '' : 'transition-[width,height,padding,margin] duration-300'" {{ $attributes->twMerge(['class' => $compiledClasses]) }}>
+<a @if($shouldNavigate && ! $hasCustomNavigateAttr) wire:navigate @endif href="{{ $href }}" @click="if ($event.target.closest('.nav-pin-btn, [vibe\\:nav\\:pin-btn]')) { $event.preventDefault(); $event.stopPropagation(); return false; }" vibe:nav:pin-id="{{ $itemId }}" vibe:nav:pin-type="item" vibe:nav:pin-title="{{ html_entity_decode(strip_tags($slot), ENT_QUOTES, 'UTF-8') }}" vibe:nav:pin-href="{{ $href }}" :class="{ 'is-collapsed': typeof state !== 'undefined' && state === 'minified', 'transition-[width,height,padding,margin] duration-300': typeof isInitialized === 'undefined' || isInitialized }" {{ $attributes->twMerge(['class' => $compiledClasses]) }}>
 
     <!-- Icon -->
     @if (isset($icon))
-        <span data-pin-icon class="shrink-0 flex items-center justify-center w-5 h-5 {{ $active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground' }}">
+        <span vibe:nav:pin-icon class="nav-pin-icon shrink-0 flex items-center justify-center w-5 h-5 {{ $active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground' }}">
             {{ $icon }}
         </span>
     @endif
 
     <!-- Animated Wrapper for Label & Badge -->
-    <div :class="(typeof isInitialized !== 'undefined' && !isInitialized) ? '' : 'transition-[max-width,opacity,margin] duration-300 ease-in-out'" class="flex flex-1 min-w-0 w-full items-center justify-between overflow-hidden {{ $collapsed ? 'max-w-0 opacity-0 ml-0 hidden' : 'max-w-[100vw] opacity-100 ml-3' }} group-data-[collapsed=true]/nav-item:hidden group-data-[state=minified]/sheet:hidden">
+    <div :class="(typeof isInitialized !== 'undefined' && !isInitialized) ? '' : 'transition-[max-width,opacity,margin] duration-300 ease-in-out'" class="flex flex-1 min-w-0 w-full items-center justify-between overflow-hidden {{ $collapsed ? 'max-w-0 opacity-0 ml-0 hidden' : 'max-w-[100vw] opacity-100 ml-3' }} group-[.is-collapsed]/nav-item:hidden group-[.is-minified]/sheet:hidden">
         <!-- Label -->
         <span class="whitespace-nowrap truncate">
             {{ $slot }}
@@ -108,12 +113,11 @@
 
             {{-- Pin button: visible when parent nav has pinnable OR this item has pinnable prop, but NEVER when inside a group --}}
             <div 
-                data-nav-pin-btn
-                data-pinned="false"
-                :data-pinned="typeof isPinned !== 'undefined' && isPinned('{{ $itemId }}') ? 'true' : 'false'"
+                vibe:nav:pin-btn
+                :class="{ 'is-pinned': typeof isPinned !== 'undefined' && isPinned('{{ $itemId }}') }"
                 x-show="(! (typeof isGroupChild !== 'undefined' && isGroupChild)) && ((typeof pinnable !== 'undefined' && pinnable) || {{ $pinnable ? 'true' : 'false' }})" 
                 @click.stop.prevent="if(typeof togglePin !== 'undefined') togglePin('{{ $itemId }}')" 
-                class="inline-flex items-center justify-center size-6 rounded hover:bg-muted hover:text-foreground transition-colors cursor-pointer text-muted-foreground opacity-100 lg:opacity-0 lg:group-hover/nav-item:opacity-100 group-hover/nav-item:text-foreground data-[pinned=true]:text-foreground data-[pinned=true]:opacity-100" 
+                class="nav-pin-btn inline-flex items-center justify-center size-6 rounded hover:bg-muted hover:text-foreground transition-colors cursor-pointer text-muted-foreground opacity-100 lg:opacity-0 lg:group-hover/nav-item:opacity-100 group-hover/nav-item:text-foreground [&.is-pinned]:text-foreground [&.is-pinned]:opacity-100" 
                 style="display:none" 
                 :title="typeof isPinned !== 'undefined' && isPinned('{{ $itemId }}') ? '{{ __('vibe/nav.unpin') }}' : '{{ __('vibe/nav.pin') }}'"
                 title="{{ __('vibe/nav.pin') }}"

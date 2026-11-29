@@ -303,7 +303,7 @@
                 pattern="{{ $isAlphanumeric ? '[A-Za-z0-9]*' : '[0-9]*' }}"
                 maxlength="2"
                 id="{{ $id }}-{{ $i }}"
-                data-otp-index="{{ $i }}"
+                vibe:otp:index="{{ $i }}"
                 x-model="digits[{{ $i }}]"
                 @input="handleInput({{ $i }}, $event)"
                 @keydown="handleKeyDown({{ $i }}, $event)"

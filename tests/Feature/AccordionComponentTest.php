@@ -19,12 +19,12 @@ test('renders basic accordion with shorthand item title', function () {
     $html = Blade::render($template);
 
     expect($html)
-        ->toContain('data-vibe-accordion')
+        ->toContain('accordion')
         ->toContain('Pertanyaan 1')
         ->toContain('Jawaban 1')
         ->toContain('Pertanyaan 2')
         ->toContain('Jawaban 2')
-        ->toContain('data-vibe-accordion-item')
+        ->toContain('accordion-item')
         ->toContain('aria-expanded')
         ->toContain('aria-controls');
 });

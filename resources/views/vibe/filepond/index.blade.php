@@ -341,11 +341,10 @@
 <div 
     id="{{ $id }}-container"
     wire:key="{{ $attributes->get('wire:key') ?? ($id . '-container') }}"
-    data-vibe-filepond="{{ $name }}"
-    data-drag-handle="{{ $dragHandleMode }}"
-    data-has-error="{{ $hasError ? '1' : '0' }}"
-    data-error-message="{{ $errorMessage ?? '' }}"
-    {{ $attributes->only('class')->twMerge(['class' => trim("w-full {$wrapperClass} " . ($isAvatar ? 'filepond-avatar-mode ' : '') . ($isCompact ? 'filepond-compact-mode ' : '') . ($dashed ? 'filepond-dashed ' : 'filepond-solid ') . "filepond-size-{$size} " . ($hasError ? 'filepond-has-error' : ''))]) }}
+    vibe:filepond="{{ $name }}"
+    vibe:has-error="{{ $hasError ? '1' : '0' }}"
+    vibe:error-message="{{ $errorMessage ?? '' }}"
+    {{ $attributes->only('class')->twMerge(['class' => trim("filepond-field drag-handle-{$dragHandleMode} w-full {$wrapperClass} " . ($isAvatar ? 'filepond-avatar-mode ' : '') . ($isCompact ? 'filepond-compact-mode ' : '') . ($dashed ? 'filepond-dashed ' : 'filepond-solid ') . "filepond-size-{$size} " . ($hasError ? 'filepond-has-error' : ''))]) }}
     :class="{ 'filepond-has-error': hasError || Boolean(serverError) }"
     x-data="typeof window.vibeFilepond === 'function' ? window.vibeFilepond(@js($config)) : {
         pond: null,

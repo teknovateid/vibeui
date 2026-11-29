@@ -5,14 +5,14 @@
 import { registerLayoutHook } from './core';
 
 function initAuthSplitLayout() {
-    const showcase = document.querySelector('[data-vibe-layout="auth-split"] [data-vibe-split-showcase]');
-    if (!showcase || showcase.dataset.spotlightBound === 'true') return;
+    const showcase = document.querySelector('.layout-auth-split .split-showcase');
+    if (!showcase || showcase._vibeSpotlightBound) return;
 
     const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const canHover = window.matchMedia?.('(hover: hover)').matches;
     if (prefersReduced || !canHover) return;
 
-    showcase.dataset.spotlightBound = 'true';
+    showcase._vibeSpotlightBound = true;
     const onPointerMove = (e) => {
         const rect = showcase.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
@@ -25,7 +25,7 @@ function initAuthSplitLayout() {
     showcase.addEventListener('pointermove', onPointerMove, { passive: true });
     showcase._vibeSplitCleanup = () => {
         showcase.removeEventListener('pointermove', onPointerMove);
-        delete showcase.dataset.spotlightBound;
+        delete showcase._vibeSpotlightBound;
     };
 }
 
@@ -34,6 +34,6 @@ registerLayoutHook('__vibeAuthSplitHook', initAuthSplitLayout);
 if (typeof document !== 'undefined' && !window.__vibeAuthSplitCleanup) {
     window.__vibeAuthSplitCleanup = true;
     document.addEventListener('livewire:navigating', () => {
-        document.querySelectorAll('[data-vibe-split-showcase]').forEach((el) => el._vibeSplitCleanup?.());
+        document.querySelectorAll('.split-showcase').forEach((el) => el._vibeSplitCleanup?.());
     });
 }

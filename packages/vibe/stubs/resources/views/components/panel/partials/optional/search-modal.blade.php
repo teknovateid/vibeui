@@ -30,11 +30,11 @@
         </vibe:modal.header>
 
         {{-- Results List --}}
-        <vibe:modal.content x-ref="resultsContainer" class="p-2 sm:p-2.5 max-h-80 space-y-1 vibe-scrollbar">
+        <vibe:modal.content x-ref="resultsContainer" class="p-2 sm:p-2.5 max-h-80 space-y-1 scrollbar">
             <template x-if="filteredItems.length > 0">
                 <div class="flex flex-col gap-1">
                     <template x-for="(item, index) in filteredItems" :key="item.id || index">
-                        <div :data-index="index" @click="selectItem(item)" @mouseenter="selectedIndex = index" class="flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-150 group/search-item" :class="selectedIndex === index ? 'bg-accent/80 text-accent-foreground shadow-2xs ring-1 ring-border/80' : 'text-foreground/80 hover:bg-accent/40 hover:text-foreground'">
+                        <div :vibe:search:index="index" @click="selectItem(item)" @mouseenter="selectedIndex = index" class="flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-150 group/search-item" :class="selectedIndex === index ? 'bg-accent/80 text-accent-foreground shadow-2xs ring-1 ring-border/80' : 'text-foreground/80 hover:bg-accent/40 hover:text-foreground'">
                             <div class="shrink-0 size-8 rounded-lg flex items-center justify-center transition-colors border" :class="selectedIndex === index ? 'bg-primary/15 text-primary border-primary/25' : 'bg-muted/60 text-muted-foreground border-border/40'">
                                 <span x-html="renderIcon(item.icon)"></span>
                             </div>

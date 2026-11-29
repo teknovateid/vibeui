@@ -43,8 +43,8 @@ export function vibeGrid(config = {}) {
         },
 
         getItemEl(id) {
-            return this.$el.querySelector(':scope > [data-grid-item="' + id + '"]')
-                || this.$el.querySelector('[data-grid-item="' + id + '"]');
+            return this.$el.querySelector(':scope > [vibe\\:grid\\:item="' + id + '"]')
+                || this.$el.querySelector('[vibe\\:grid\\:item="' + id + '"]');
         },
 
         isItemReorderable(id) {
@@ -52,7 +52,7 @@ export function vibeGrid(config = {}) {
             let item = this.spans[id];
             if (item && item.reorderable === false) return false;
             let el = this.getItemEl(id);
-            if (el && el.dataset.reorderable === 'false') return false;
+            if (el && el.getAttribute('vibe:grid:reorderable') === 'false') return false;
             return true;
         },
 
@@ -61,27 +61,27 @@ export function vibeGrid(config = {}) {
             let item = this.spans[id];
             if (item && item.resizable === false) return false;
             let el = this.getItemEl(id);
-            if (el && el.dataset.resizable === 'false') return false;
+            if (el && el.getAttribute('vibe:grid:resizable') === 'false') return false;
             return true;
         },
 
         discoverItems() {
-            let itemEls = Array.from(this.$el.querySelectorAll('[data-grid-item]')).filter(
-                (el) => el.closest('[data-vibe-grid]') === this.$el
+            let itemEls = Array.from(this.$el.querySelectorAll('[vibe\\:grid\\:item]')).filter(
+                (el) => el.closest('.grid-board, [vibe\\:grid]') === this.$el
             );
             let order = [];
             let spans = {};
 
             itemEls.forEach((el) => {
-                let id = el.dataset.gridItem;
+                let id = el.getAttribute('vibe:grid:item');
                 if (!id) return;
 
-                let colSpan = parseInt(el.dataset.colSpan || 4, 10);
-                let rowSpan = parseInt(el.dataset.rowSpan || 1, 10);
-                let minCol = parseInt(el.dataset.minColSpan || 2, 10);
-                let maxCol = parseInt(el.dataset.maxColSpan || this.cols, 10);
-                let reorderable = el.dataset.reorderable !== 'false';
-                let resizable = el.dataset.resizable !== 'false';
+                let colSpan = parseInt(el.getAttribute('vibe:grid:col-span') || 4, 10);
+                let rowSpan = parseInt(el.getAttribute('vibe:grid:row-span') || 1, 10);
+                let minCol = parseInt(el.getAttribute('vibe:grid:min-col-span') || 2, 10);
+                let maxCol = parseInt(el.getAttribute('vibe:grid:max-col-span') || this.cols, 10);
+                let reorderable = el.getAttribute('vibe:grid:reorderable') !== 'false';
+                let resizable = el.getAttribute('vibe:grid:resizable') !== 'false';
 
                 order.push(id);
                 spans[id] = {
@@ -370,15 +370,15 @@ export function vibeGrid(config = {}) {
                 const target = e.target;
 
                 // Skip interactive controls unless touching a designated drag handle/header
-                const interactive = target.closest('button, a, input, select, textarea, [data-resize-handle]');
-                const handle = target.closest('.group\\/header, [data-action-drag-handle]');
+                const interactive = target.closest('button, a, input, select, textarea, .grid-resize-handle, [vibe\\:grid\\:resize-handle]');
+                const handle = target.closest('.group\\/header, .drag-handle, [vibe\\:drag-handle]');
 
                 if (interactive && !handle) return;
 
-                const cardEl = target.closest('[data-grid-item]');
+                const cardEl = target.closest('[vibe\\:grid\\:item]');
                 if (!cardEl || !root.contains(cardEl)) return;
 
-                const cardId = cardEl.dataset.gridItem;
+                const cardId = cardEl.getAttribute('vibe:grid:item');
                 if (!cardId || !this.isItemReorderable(cardId)) return;
 
                 activeCard = cardEl;
@@ -406,7 +406,7 @@ export function vibeGrid(config = {}) {
                 const dist = Math.hypot(touch.clientX - startX, touch.clientY - startY);
 
                 if (!isTouchDragging) {
-                    const handle = e.target.closest('.group\\/header, [data-action-drag-handle]');
+                    const handle = e.target.closest('.group\\/header, .drag-handle, [vibe\\:drag-handle]');
                     if (handle && dist >= 3) {
                         if (holdTimer) clearTimeout(holdTimer);
                         startDragAction(touch.clientX, touch.clientY);
@@ -444,7 +444,7 @@ export function vibeGrid(config = {}) {
 
                 for (const el of elements) {
                     if (ghostEl && ghostEl.contains(el)) continue;
-                    const c = el.closest('[data-grid-item]');
+                    const c = el.closest('[vibe\\:grid\\:item]');
                     if (c && root.contains(c) && c !== activeCard) {
                         targetCard = c;
                         break;
@@ -452,7 +452,7 @@ export function vibeGrid(config = {}) {
                 }
 
                 if (targetCard) {
-                    const targetId = targetCard.dataset.gridItem;
+                    const targetId = targetCard.getAttribute('vibe:grid:item');
                     if (targetId && this.isItemReorderable(targetId)) {
                         this.dragOverId = targetId;
                     } else {

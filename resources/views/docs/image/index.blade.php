@@ -49,7 +49,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/image.basic_usage.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/image.basic_usage.preview_title')">
                     <vibe:preview.code>
 <vibe:image
     src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80"
@@ -76,7 +76,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/image.skeleton.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/image.skeleton.preview_title')">
                     <vibe:preview.code>
 {{-- Skeleton aktif secara default (mencegah Cumulative Layout Shift) --}}
 <vibe:image
@@ -106,7 +106,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/image.priority.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/image.priority.preview_title')">
                     <vibe:preview.code>
 {{-- Hero Banner: priority="true" otomatis menyuntikkan <link rel="preload"> ke <head> --}}
 <vibe:image
@@ -138,7 +138,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/image.fallback.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/image.fallback.preview_title')">
                     <vibe:preview.code>
 {{-- 1. Gambar rusak otomatis menampilkan placeholder SVG bawaan --}}
 <vibe:image
@@ -219,7 +219,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/image.lightbox.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/image.lightbox.preview_title')">
                     <vibe:preview.code>
 {{-- 1. Gambar dengan fitur zoom aktif (klik untuk membuka modal detail) --}}
 <vibe:image
@@ -298,7 +298,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/image.gallery.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/image.gallery.preview_title')">
                     <vibe:preview.code>
 {{-- Membungkus gambar dalam kontainer <vibe:image.gallery> --}}
 <vibe:image.gallery group="room-tour" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -382,7 +382,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/image.aspect_ratios.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/image.aspect_ratios.preview_title')">
                     <vibe:preview.code>
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-start">
     {{-- 16:9 Landscape (class="aspect-video") --}}
@@ -469,7 +469,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/image.caption.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/image.caption.preview_title')">
                     <vibe:preview.code>
 {{-- 1. Menggunakan prop caption="..." teks ringkas --}}
 <vibe:image
@@ -532,7 +532,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/image.styling.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/image.styling.preview_title')">
                     <vibe:preview.code>
 {{-- 1. Hover Zoom Effect --}}
 <vibe:image
@@ -601,7 +601,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/image.compositions.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/image.compositions.preview_title')">
                     <vibe:preview.code>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
     {{-- Komposisi 1: Kartu Artikel / Blog Card --}}

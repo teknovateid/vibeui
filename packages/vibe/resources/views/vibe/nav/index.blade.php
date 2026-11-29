@@ -13,9 +13,16 @@
 @php
     $navId = $id ?? $attributes->get('id') ?? 'sidebar-menu';
     $pinnedContainerId = 'vibe-nav-pinned-' . Str::random(6);
+    $navBaseClasses = trim(
+        'nav flex flex-col gap-1 w-full'
+        . ($variant ? " nav-variant-{$variant}" : '')
+        . ($density ? " nav-density-{$density}" : '')
+        . ($indicator ? ' nav-indicator' : '')
+        . ($collapsed ? ' is-collapsed' : '')
+    );
 @endphp
 
-<nav id="{{ $navId }}" data-nav-id="{{ $navId }}" @if ($variant) data-nav-variant="{{ $variant }}" @endif @if ($density) data-nav-density="{{ $density }}" @endif @if ($indicator) data-nav-indicator="true" @endif x-data="(function() {
+<nav id="{{ $navId }}" vibe:nav:id="{{ $navId }}" x-data="(function() {
     var key = (window.VIBE_PREFIX || 'vibe') + '-nav';
     var navId = '{{ $navId }}';
     var pinned = [];
@@ -37,20 +44,21 @@
         init() {
             // Intercept pin clicks in CAPTURE phase so wire:navigate / anchor navigation NEVER triggers
             this.$el.addEventListener('click', (e) => {
-                let pinBtn = e.target.closest('[data-nav-pin-btn]');
+                let pinBtn = e.target.closest('.nav-pin-btn, [vibe\\:nav\\:pin-btn]');
                 if (pinBtn) {
                     e.preventDefault();
                     e.stopPropagation();
                     e.stopImmediatePropagation();
-                    let target = pinBtn.closest('[data-nav-pin-id]');
-                    if (target && target.dataset.navPinId) {
-                        this.togglePin(target.dataset.navPinId);
+                    let target = pinBtn.closest('[vibe\\:nav\\:pin-id]');
+                    let pinId = target?.getAttribute('vibe:nav:pin-id');
+                    if (pinId) {
+                        this.togglePin(pinId);
                     }
                 }
             }, true);
 
             this.$nextTick(() => {
-                let container = this.$el.querySelector('[data-pinned-container]');
+                let container = this.$el.querySelector('.nav-pinned-container, [vibe\\:nav\\:pinned-container]');
                 if (!container && !this.pinnable) return;
 
                 // syncValidPinned may prune stale IDs — run it first
@@ -60,7 +68,7 @@
 
                 // If anti-FOUC script already populated items correctly AND no IDs were pruned,
                 // skip _movePinnedItems() to avoid the remove+re-add FOUC flash.
-                let foucCount = container ? parseInt(container.dataset.foucPopulated ?? '-1') : -1;
+                let foucCount = container && typeof container._vibeFoucPopulated === 'number' ? container._vibeFoucPopulated : -1;
                 let alreadyCorrect = !wasPruned && foucCount === this.pinned.length;
 
                 if (alreadyCorrect) {
@@ -72,8 +80,10 @@
         },
 
         syncValidPinned() {
-            let allPinnable = Array.from(this.$el.querySelectorAll('[data-nav-pin-id]:not([data-pinned-shortcut-for]):not([data-nav-group-flyout-content] *)'));
-            let validIds = allPinnable.filter(e => !(e.closest('[data-pin-type=group]') && e.dataset.pinType !== 'group')).map(e => e.dataset.navPinId);
+            let allPinnable = Array.from(this.$el.querySelectorAll('[vibe\\:nav\\:pin-id]:not(.nav-pinned-shortcut):not([vibe\\:nav\\:pinned-shortcut-for]):not(.nav-group-flyout-content *):not([vibe\\:nav\\:group-flyout-content] *)'));
+            let validIds = allPinnable
+                .filter(e => !(e.closest('.nav-type-group, [vibe\\:nav\\:pin-type=group]') && e.getAttribute('vibe:nav:pin-type') !== 'group'))
+                .map(e => e.getAttribute('vibe:nav:pin-id'));
             let filtered = this.pinned.filter(id => validIds.includes(id));
             if (filtered.length !== this.pinned.length) {
                 this.pinned = filtered;
@@ -119,30 +129,30 @@
             return this.pinned.includes(id);
         },
         _movePinnedItems() {
-            let container = this.$el.querySelector('[data-pinned-container]');
+            let container = this.$el.querySelector('.nav-pinned-container, [vibe\\:nav\\:pinned-container]');
             if (!container) return;
 
-            let pinnedWrapper = container.querySelector('[data-pinned-items]');
+            let pinnedWrapper = container.querySelector('.nav-pinned-items, [vibe\\:nav\\:pinned-items]');
             if (!pinnedWrapper) return;
 
             // Remove all existing shortcuts
-            pinnedWrapper.querySelectorAll('[data-pinned-shortcut-for]').forEach(el => el.remove());
+            pinnedWrapper.querySelectorAll('.nav-pinned-shortcut, [vibe\\:nav\\:pinned-shortcut-for]').forEach(el => el.remove());
 
-            // Update data-pinned attribute on all source pinnable items immediately
-            let allPinnable = this.$el.querySelectorAll('[data-nav-pin-id]:not([data-pinned-shortcut-for]):not([data-nav-group-flyout-content] *)');
+            // Update .is-pinned class on all source pinnable items immediately
+            let allPinnable = this.$el.querySelectorAll('[vibe\\:nav\\:pin-id]:not(.nav-pinned-shortcut):not([vibe\\:nav\\:pinned-shortcut-for]):not(.nav-group-flyout-content *):not([vibe\\:nav\\:group-flyout-content] *)');
             allPinnable.forEach(el => {
-                if (el.closest('[data-pin-type=group]') && el.dataset.pinType !== 'group') return;
-                let btn = el.querySelector('[data-nav-pin-btn]');
+                if (el.closest('.nav-type-group, [vibe\\:nav\\:pin-type=group]') && el.getAttribute('vibe:nav:pin-type') !== 'group') return;
+                let btn = el.querySelector('.nav-pin-btn, [vibe\\:nav\\:pin-btn]');
                 if (btn) {
-                    let isPinned = this.pinned.includes(el.dataset.navPinId);
-                    btn.setAttribute('data-pinned', isPinned ? 'true' : 'false');
+                    let isPinned = this.pinned.includes(el.getAttribute('vibe:nav:pin-id'));
+                    btn.classList.toggle('is-pinned', isPinned);
                 }
             });
 
             // Build shortcuts for currently pinned items that exist in DOM
             let actualCount = 0;
             this.pinned.forEach(id => {
-                let el = Array.from(allPinnable).find(e => e.dataset.navPinId === id);
+                let el = Array.from(allPinnable).find(e => e.getAttribute('vibe:nav:pin-id') === id);
                 if (el && window.VibeNavBuilder) {
                     pinnedWrapper.appendChild(window.VibeNavBuilder.buildShortcut(el));
                     actualCount++;
@@ -152,9 +162,7 @@
             container.style.display = actualCount > 0 ? '' : 'none';
         }
     };
-})()" {{ $attributes->twMerge(['class' => 'flex flex-col gap-1 w-full']) }} @if ($collapsed)
-    data-collapsed="true"
-    @endif>
+})()" {{ $attributes->twMerge(['class' => $navBaseClasses]) }}>
 
     {{ $slot }}
 
@@ -164,7 +172,9 @@
             window.VibeNavBuilder = {
                 buildShortcut: function(el) {
                     let clone = el.cloneNode(true);
-                    clone.dataset.pinnedShortcutFor = el.dataset.navPinId;
+                    let pinId = el.getAttribute('vibe:nav:pin-id');
+                    clone.classList.add('nav-pinned-shortcut');
+                    if (pinId) clone.setAttribute('vibe:nav:pinned-shortcut-for', pinId);
 
                     // Reset active state on shortcut clones
                     let targets = [clone, ...clone.querySelectorAll('a, button')];
@@ -173,14 +183,14 @@
                         t.classList.add('text-muted-foreground');
                     });
 
-                    let icons = clone.querySelectorAll('[data-pin-icon]');
+                    let icons = clone.querySelectorAll('.nav-pin-icon, [vibe\\:nav\\:pin-icon]');
                     icons.forEach(icon => {
                         icon.classList.remove('text-foreground');
                         icon.classList.add('text-muted-foreground', 'group-hover/nav-item:text-foreground');
                     });
 
                     // If cloned item is a group, ensure it starts collapsed
-                    if (clone.dataset.pinType === 'group') {
+                    if (clone.getAttribute('vibe:nav:pin-type') === 'group' || clone.classList.contains('nav-type-group')) {
                         let grid = clone.querySelector('[id^="nav-group-grid"]');
                         let chevron = clone.querySelector('[id^="nav-group-chevron"]');
                         if (grid) grid.style.gridTemplateRows = '0fr';
@@ -188,17 +198,17 @@
                     }
 
                     // Pre-set pin button state on clone — item in pinned section is ALWAYS pinned.
-                    // Uses data-pinned attribute for 100% pure CSS icon and opacity management.
-                    let pinBtn = clone.querySelector('[data-nav-pin-btn]');
+                    // Uses .is-pinned class for pure CSS icon and opacity management.
+                    let pinBtn = clone.querySelector('.nav-pin-btn, [vibe\\:nav\\:pin-btn]');
                     if (pinBtn) {
-                        pinBtn.setAttribute('data-pinned', 'true');
+                        pinBtn.classList.add('is-pinned');
                         pinBtn.style.display = '';
                         pinBtn.addEventListener('click', function(e) {
                             e.preventDefault();
                             e.stopPropagation();
                             let nav = clone.closest('nav');
                             if (nav && nav._x_dataStack && nav._x_dataStack[0]) {
-                                nav._x_dataStack[0].togglePin(el.dataset.navPinId);
+                                nav._x_dataStack[0].togglePin(pinId);
                             }
                         }, true);
                     }
@@ -217,14 +227,14 @@
                 let nav = scriptEl ? scriptEl.closest('nav') : document.getElementById('{{ $navId }}');
                 if (!nav) return;
 
-                let container = nav.querySelector('[data-pinned-container]');
+                let container = nav.querySelector('.nav-pinned-container, [vibe\\:nav\\:pinned-container]');
                 let pinnableNav = {{ $pinnable ? 'true' : 'false' }};
                 if (!container && !pinnableNav) return;
 
                 let key = (window.VIBE_PREFIX || 'vibe') + '-nav';
                 let stored = localStorage.getItem(key);
                 let pinned = [];
-                let navId = nav.dataset.navId || nav.id || '{{ $navId }}';
+                let navId = nav.getAttribute('vibe:nav:id') || nav.id || '{{ $navId }}';
                 if (stored) {
                     let data = JSON.parse(stored);
                     if (Array.isArray(data)) {
@@ -233,9 +243,9 @@
                     }
                 }
                 
-                let allPinnables = nav.querySelectorAll('[data-nav-pin-id]:not([data-pinned-shortcut-for]):not([data-nav-group-flyout-content] *)');
-                let validPinnables = Array.from(allPinnables).filter(e => !(e.closest('[data-pin-type=group]') && e.dataset.pinType !== 'group'));
-                let validIds = validPinnables.map(e => e.dataset.navPinId);
+                let allPinnables = nav.querySelectorAll('[vibe\\:nav\\:pin-id]:not(.nav-pinned-shortcut):not([vibe\\:nav\\:pinned-shortcut-for]):not(.nav-group-flyout-content *):not([vibe\\:nav\\:group-flyout-content] *)');
+                let validPinnables = Array.from(allPinnables).filter(e => !(e.closest('.nav-type-group, [vibe\\:nav\\:pin-type="group"]') && e.getAttribute('vibe:nav:pin-type') !== 'group'));
+                let validIds = validPinnables.map(e => e.getAttribute('vibe:nav:pin-id'));
                 let validPinned = pinned.filter(id => validIds.includes(id));
                 
                 // 1. Fix FOUC for pinned count
@@ -247,12 +257,12 @@
                     }
                 }
 
-                // 2. Pre-set pin button state using data-pinned attribute
+                // 2. Pre-set pin button state using .is-pinned class
                 validPinnables.forEach(el => {
-                    let btn = el.querySelector('[data-nav-pin-btn]');
+                    let btn = el.querySelector('.nav-pin-btn, [vibe\\:nav\\:pin-btn]');
                     if (btn) {
-                        let isPinned = validPinned.includes(el.dataset.navPinId);
-                        btn.setAttribute('data-pinned', isPinned ? 'true' : 'false');
+                        let isPinned = validPinned.includes(el.getAttribute('vibe:nav:pin-id'));
+                        btn.classList.toggle('is-pinned', isPinned);
                         if (pinnableNav) {
                             btn.style.display = '';
                         }
@@ -262,19 +272,19 @@
                 if (!container) return;
 
                 // Mark with count=0 so Alpine init() knows script ran with 0 items
-                container.dataset.foucPopulated = '0';
+                container._vibeFoucPopulated = 0;
 
                 if (!validPinned.length) return;
 
-                let pinnedWrapper = container.querySelector('[data-pinned-items]');
+                let pinnedWrapper = container.querySelector('.nav-pinned-items, [vibe\\:nav\\:pinned-items]');
                 if (!pinnedWrapper) return;
 
                 // Clear any existing shortcuts first to guarantee no duplicate
-                pinnedWrapper.querySelectorAll('[data-pinned-shortcut-for]').forEach(el => el.remove());
+                pinnedWrapper.querySelectorAll('.nav-pinned-shortcut, [vibe\\:nav\\:pinned-shortcut-for]').forEach(el => el.remove());
 
                 let insertedCount = 0;
                 validPinned.forEach(id => {
-                    let el = Array.from(allPinnables).find(e => e.dataset.navPinId === id);
+                    let el = Array.from(allPinnables).find(e => e.getAttribute('vibe:nav:pin-id') === id);
                     if (el && window.VibeNavBuilder) {
                         pinnedWrapper.appendChild(window.VibeNavBuilder.buildShortcut(el));
                         insertedCount++;
@@ -282,7 +292,7 @@
                 });
 
                 // Tell Alpine how many items were inserted — used to skip _movePinnedItems() on init
-                container.dataset.foucPopulated = String(insertedCount);
+                container._vibeFoucPopulated = insertedCount;
                 container.style.display = insertedCount > 0 ? '' : 'none';
 
             } catch (e) {}
@@ -360,7 +370,7 @@
                     return;
                 }
 
-                let sheet = e.target.closest('[data-state="minified"]');
+                let sheet = e.target.closest('.is-minified');
                 if (!sheet) {
                     hideTooltip();
                     hideFlyout();
@@ -368,11 +378,11 @@
                 }
 
                 // 1. Check if hovering a group trigger in minified mode
-                let groupWrapper = e.target.closest('.group\\/group-wrapper, [data-pin-type="group"]');
-                let groupTrigger = e.target.closest('[data-nav-group-trigger]');
+                let groupWrapper = e.target.closest('.group\\/group-wrapper, .nav-type-group, [vibe\\:nav\\:pin-type="group"]');
+                let groupTrigger = e.target.closest('.nav-group-trigger, [vibe\\:nav\\:group-trigger]');
 
                 if (groupWrapper && (groupTrigger || groupWrapper.contains(e.target))) {
-                    let groupContent = groupWrapper.querySelector('[data-nav-group-flyout-content]');
+                    let groupContent = groupWrapper.querySelector('.nav-group-flyout-content, [vibe\\:nav\\:group-flyout-content]');
                     if (groupContent) {
                         hideTooltip();
                         clearTimeout(flyoutHideTimeout);
@@ -402,17 +412,17 @@
                 }
 
                 // 2. Normal Item Tooltip
-                let target = e.target.closest('[data-pin-title], [data-nav-tooltip]');
-                if (!target || target.closest('[data-nav-group-trigger]') || target.closest('[data-pin-type="group"]')) {
+                let target = e.target.closest('[vibe\\:nav\\:pin-title], [vibe\\:nav\\:tooltip]');
+                if (!target || target.closest('.nav-group-trigger, [vibe\\:nav\\:group-trigger]') || target.closest('.nav-type-group, [vibe\\:nav\\:pin-type="group"]')) {
                     return;
                 }
 
-                if (target.closest('[data-nav-pin-btn]')) {
+                if (target.closest('.nav-pin-btn, [vibe\\:nav\\:pin-btn]')) {
                     hideTooltip();
                     return;
                 }
 
-                let title = target.dataset.navTooltip || target.dataset.pinTitle;
+                let title = target.getAttribute('vibe:nav:tooltip') || target.getAttribute('vibe:nav:pin-title');
                 if (!title || !title.trim()) return;
 
                 hideFlyout();
@@ -433,12 +443,12 @@
             });
 
             document.addEventListener('mouseout', function(e) {
-                let target = e.target.closest('[data-pin-title], [data-nav-tooltip]');
+                let target = e.target.closest('[vibe\\:nav\\:pin-title], [vibe\\:nav\\:tooltip]');
                 if (target && target === currentHovered) {
                     hideTooltip();
                 }
 
-                let groupTrigger = e.target.closest('[data-nav-group-trigger], .group\\/group-wrapper');
+                let groupTrigger = e.target.closest('.nav-group-trigger, [vibe\\:nav\\:group-trigger], .group\\/group-wrapper');
                 if (groupTrigger && groupTrigger.contains(currentFlyoutTarget)) {
                     hideFlyout();
                 }

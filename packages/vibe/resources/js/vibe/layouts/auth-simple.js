@@ -4,9 +4,9 @@
 import { registerLayoutHook } from './core';
 
 function initAuthSimpleLayout() {
-    const shell = document.querySelector('[data-vibe-layout="auth-simple"]');
+    const shell = document.querySelector('.layout-auth-simple');
     if (!shell) return;
-    shell.dataset.vibeReady = 'true';
+    shell.classList.add('is-ready');
 }
 
 registerLayoutHook('__vibeAuthSimpleHook', initAuthSimpleLayout);

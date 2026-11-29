@@ -49,7 +49,7 @@
                     <span>{{ __('docs/grid.showcase.hint') }}</span>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/grid.showcase.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/grid.showcase.preview_title')">
                     <vibe:preview.code>
                         <vibe:grid id="dashboard-showcase" :persist="true" :resizable="true" :reorderable="true">
                             <vibe:grid.toolbar title="{{ __('docs/grid.showcase.toolbar_title') }}" description="{{ __('docs/grid.showcase.toolbar_desc') }}" />
@@ -243,7 +243,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/grid.resize.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/grid.resize.preview_title')">
                     <vibe:preview.code>
                         <vibe:grid id="grid-resize-demo" :resizable="true" :persist="false">
                             {{-- Kartu dengan lebar awal 6 kolom (50%), minimal 3, maksimal 12 --}}
@@ -280,7 +280,7 @@
                     </p>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/grid.reorder.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/grid.reorder.preview_title')">
                     <vibe:preview.code>
                         <vibe:grid id="grid-reorder-demo" :reorderable="true" :persist="false">
                             <vibe:grid.card id="item-a" title="Kartu A (Bisa Digeser)" :colSpan="4">
@@ -364,7 +364,7 @@
                     <span>{{ __('docs/grid.lock.hint') }}</span>
                 </div>
 
-                <vibe:preview data-toc-ignore :title="__('docs/grid.lock.preview_title')">
+                <vibe:preview vibe:toc:ignore :title="__('docs/grid.lock.preview_title')">
                     <vibe:preview.code>
                         <vibe:grid id="grid-lock-demo" :persist="false">
                             {{-- Kunci Posisi: bisa resize, tidak bisa dipindah --}}

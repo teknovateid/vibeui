@@ -192,9 +192,9 @@ PHP;
                     $manualRegexSnippet = <<<'PHP'
 function customTemplateParser(string $html, array $data): string 
 {
-    // 1. Parsing tag badge <span class="vibe-editor-variable" data-variable="key">
+    // 1. Parsing tag badge <span class="editor-variable" vibe:editor:variable="key">
     $html = preg_replace_callback(
-        '/<span[^>]*class="[^"]*vibe-editor-variable[^"]*"[^>]*data-variable="([^"]+)"[^>]*>.*?<\/span>/is',
+        '/<span[^>]*class="[^"]*editor-variable[^"]*"[^>]*vibe:editor:variable="([^"]+)"[^>]*>.*?<\/span>/is',
         function ($matches) use ($data) {
             $key = trim($matches[1]);
             $val = array_key_exists($key, $data) ? $data[$key] : data_get($data, $key, '');
@@ -289,8 +289,8 @@ BLADE;
                             :variables="$variables"
                             :height="300"
                         >
-                            <p>Halo <span class="vibe-editor-variable mceNonEditable" contenteditable="false" data-variable="user.name">&#123;&#123; user.name &#125;&#125;</span>,</p>
-                            <p>Terima kasih telah berbelanja di <strong><span class="vibe-editor-variable mceNonEditable" contenteditable="false" data-variable="company.name">&#123;&#123; company.name &#125;&#125;</span></strong>. Pesanan Anda dengan nomor <strong><span class="vibe-editor-variable mceNonEditable" contenteditable="false" data-variable="order.number">&#123;&#123; order.number &#125;&#125;</span></strong> sebesar <strong><span class="vibe-editor-variable mceNonEditable" contenteditable="false" data-variable="order.amount">&#123;&#123; order.amount &#125;&#125;</span></strong> saat ini berstatus <strong><span class="vibe-editor-variable mceNonEditable" contenteditable="false" data-variable="order.status">&#123;&#123; order.status &#125;&#125;</span></strong>.</p>
+                            <p>Halo <span class="editor-variable mceNonEditable" contenteditable="false" vibe:editor:variable="user.name">&#123;&#123; user.name &#125;&#125;</span>,</p>
+                            <p>Terima kasih telah berbelanja di <strong><span class="editor-variable mceNonEditable" contenteditable="false" vibe:editor:variable="company.name">&#123;&#123; company.name &#125;&#125;</span></strong>. Pesanan Anda dengan nomor <strong><span class="editor-variable mceNonEditable" contenteditable="false" vibe:editor:variable="order.number">&#123;&#123; order.number &#125;&#125;</span></strong> sebesar <strong><span class="editor-variable mceNonEditable" contenteditable="false" vibe:editor:variable="order.amount">&#123;&#123; order.amount &#125;&#125;</span></strong> saat ini berstatus <strong><span class="editor-variable mceNonEditable" contenteditable="false" vibe:editor:variable="order.status">&#123;&#123; order.status &#125;&#125;</span></strong>.</p>
                             <p>Ketik tanda <code>&#123;&#123;</code> untuk mencoba menyisipkan variabel baru lainnya!</p>
                         </\vibe:editor>
                     </vibe:preview.code>
@@ -302,8 +302,8 @@ BLADE;
                             :variables="$demoVariables"
                             :height="300"
                         >
-                            <p>Halo <span class="vibe-editor-variable mceNonEditable" contenteditable="false" data-variable="user.name">@{{ user.name }}</span>,</p>
-                            <p>Terima kasih telah berbelanja di <strong><span class="vibe-editor-variable mceNonEditable" contenteditable="false" data-variable="company.name">@{{ company.name }}</span></strong>. Pesanan Anda dengan nomor <strong><span class="vibe-editor-variable mceNonEditable" contenteditable="false" data-variable="order.number">@{{ order.number }}</span></strong> sebesar <strong><span class="vibe-editor-variable mceNonEditable" contenteditable="false" data-variable="order.amount">@{{ order.amount }}</span></strong> saat ini berstatus <strong><span class="vibe-editor-variable mceNonEditable" contenteditable="false" data-variable="order.status">@{{ order.status }}</span></strong>.</p>
+                            <p>Halo <span class="editor-variable mceNonEditable" contenteditable="false" vibe:editor:variable="user.name">@{{ user.name }}</span>,</p>
+                            <p>Terima kasih telah berbelanja di <strong><span class="editor-variable mceNonEditable" contenteditable="false" vibe:editor:variable="company.name">@{{ company.name }}</span></strong>. Pesanan Anda dengan nomor <strong><span class="editor-variable mceNonEditable" contenteditable="false" vibe:editor:variable="order.number">@{{ order.number }}</span></strong> sebesar <strong><span class="editor-variable mceNonEditable" contenteditable="false" vibe:editor:variable="order.amount">@{{ order.amount }}</span></strong> saat ini berstatus <strong><span class="editor-variable mceNonEditable" contenteditable="false" vibe:editor:variable="order.status">@{{ order.status }}</span></strong>.</p>
                             <p>Ketik tanda <code>@{{</code> untuk mencoba menyisipkan variabel baru lainnya!</p>
                         </vibe:editor>
                     </div>

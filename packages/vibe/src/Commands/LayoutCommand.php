@@ -262,7 +262,7 @@ class LayoutCommand extends Command implements PromptsForMissingInput
                 : '';
             $cssStub = <<<CSS
 {$baseImport}/* Panel-specific overrides for '{$path}' ({$chosenLayout}) */
-[data-vibe-layout="{$chosenLayout}"][data-vibe-panel="{$path}"] {
+.layout-{$chosenLayout}.panel-{$path} {
     /* --vibe-layout-radius: 1rem; */
     /* --vibe-layout-content-padding: 1.5rem; */
 }
@@ -278,7 +278,7 @@ CSS;
             $jsStub = <<<JS
 {$baseImport}// Panel-specific scripts for '{$path}' ({$chosenLayout})
 document.addEventListener('livewire:navigated', () => {
-    const shell = document.querySelector('[data-vibe-layout="{$chosenLayout}"][data-vibe-panel="{$path}"]');
+    const shell = document.querySelector('.layout-{$chosenLayout}.panel-{$path}');
     if (!shell) return;
 });
 JS;

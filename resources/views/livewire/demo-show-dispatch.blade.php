@@ -52,7 +52,7 @@
                 </div>
                 <div>
                     <span class="text-muted-foreground block">Status:</span>
-                    <vibe:badge vibe-show="status" variant="success" size="sm" />
+                    <vibe:badge vibe:show="status" variant="success" size="sm" />
                 </div>
                 <div class="col-span-2">
                     <span class="text-muted-foreground block">Departemen:</span>
@@ -74,40 +74,40 @@
 
         <vibe:sheet.content class="p-6 space-y-6">
             <div class="flex items-center gap-3 border-b border-border pb-4">
-                <vibe:avatar vibe-show="avatar" size="xl" />
+                <vibe:avatar vibe:show="avatar" size="xl" />
                 <div class="min-w-0">
-                    <h4 class="text-base font-bold text-foreground truncate" vibe-show="name"></h4>
-                    <p class="text-xs text-muted-foreground truncate" vibe-show="email"></p>
+                    <h4 class="text-base font-bold text-foreground truncate" vibe:show="name"></h4>
+                    <p class="text-xs text-muted-foreground truncate" vibe:show="email"></p>
                 </div>
-                <vibe:badge vibe-show="status" variant="success" size="sm" class="ml-auto" />
+                <vibe:badge vibe:show="status" variant="success" size="sm" class="ml-auto" />
             </div>
 
             <div class="space-y-3 text-xs"> 
                 <div>
                     <span class="text-muted-foreground block">Peran &amp; Departemen:</span>
                     <div class="flex items-center gap-1.5 mt-0.5">
-                        <span class="font-medium" vibe-show="role"></span>
+                        <span class="font-medium" vibe:show="role"></span>
                         <span class="text-muted-foreground/50">&bull;</span>
-                        <span class="text-muted-foreground" vibe-show="department"></span>
+                        <span class="text-muted-foreground" vibe:show="department"></span>
                     </div>
                 </div>
                 <div>
                     <span class="text-muted-foreground block">Nomor Telepon:</span>
-                    <span class="font-mono font-medium" vibe-show="phone"></span>
+                    <span class="font-mono font-medium" vibe:show="phone"></span>
                 </div>
                 <div>
                     <span class="text-muted-foreground block">Biografi:</span>
-                    <p class="text-muted-foreground mt-0.5 leading-relaxed" vibe-show="bio"></p>
+                    <p class="text-muted-foreground mt-0.5 leading-relaxed" vibe:show="bio"></p>
                 </div>
 
                 <div class="pt-2">
                     <span class="text-muted-foreground block mb-2 font-medium">Aktivitas Terakhir (&lt;vibe:show.each&gt;):</span>
-                    <div vibe-show-each="activities" class="space-y-2">
+                    <div vibe:show:each="activities" class="space-y-2">
                         <template>
                             <div class="p-2.5 rounded-lg border bg-muted/40 text-xs">
                                 <div class="flex justify-between font-medium">
-                                    <span vibe-show="action"></span>
-                                    <span vibe-show="time" class="text-muted-foreground text-[10px]"></span>
+                                    <span vibe:show="action"></span>
+                                    <span vibe:show="time" class="text-muted-foreground text-[10px]"></span>
                                 </div>
                             </div>
                         </template>

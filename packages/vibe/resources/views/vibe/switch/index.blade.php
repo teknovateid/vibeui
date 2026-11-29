@@ -85,10 +85,10 @@
                 switch
                 role="switch"
                 id="{{ $id }}"
-                data-error="{{ $id }}-error"
+                vibe:error="{{ $id }}-error"
                 @if($name) name="{{ $name }}" @endif
                 @if($value !== null) value="{{ $value }}" @elseif($name) value="1" @endif
-                @if($hasError) aria-invalid="true" data-vibe-server-invalid="true" @else aria-invalid="false" @endif
+                @if($hasError) aria-invalid="true" @else aria-invalid="false" @endif
                 @if($describedByString) aria-describedby="{{ $describedByString }}" @endif
                 @checked($checked)
                 @disabled($isDisabled)

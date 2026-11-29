@@ -130,8 +130,8 @@ test('vibe:select.option safely handles double quotes in value without attribute
     );
 
     expect($html)
-        ->toContain(':aria-selected="isSelected($el.dataset.value)"')
-        ->toContain('data-value="27&quot; 4K Monitor"')
+        ->toContain(':aria-selected="isSelected($el.getAttribute(\'vibe:select:value\'))"')
+        ->toContain('vibe:select:value="27&quot; 4K Monitor"')
         ->toContain("isSelected('27\u0022 4K Monitor')")
         ->not->toContain("isSelected('27\\\"")
         ->not->toContain("isSelected('27\\&quot;");
@@ -144,18 +144,18 @@ test('vibe:select.option safely handles single quotes in value', function () {
     );
 
     expect($html)
-        ->toContain(':aria-selected="isSelected($el.dataset.value)"')
+        ->toContain(':aria-selected="isSelected($el.getAttribute(\'vibe:select:value\'))"')
         ->toContain("isSelected('Men\u0027s Shoes')")
         ->not->toContain("isSelected('Men\\'");
 });
 
-test('vibe:select.option decodes html entities in label without double-encoding in data-label', function () {
+test('vibe:select.option decodes html entities in label without double-encoding in vibe:select:label', function () {
     $htmlFromSlot = Blade::render(
         '<vibe:select.option value="cemilan">Cemilan &amp; Finger Food</vibe:select.option>'
     );
 
     expect($htmlFromSlot)
-        ->toContain('data-label="Cemilan &amp; Finger Food"')
+        ->toContain('vibe:select:label="Cemilan &amp; Finger Food"')
         ->not->toContain('&amp;amp;');
 
     $htmlFromLabel = Blade::render(
@@ -163,7 +163,7 @@ test('vibe:select.option decodes html entities in label without double-encoding 
     );
 
     expect($htmlFromLabel)
-        ->toContain('data-label="Cemilan &amp; Finger Food"')
+        ->toContain('vibe:select:label="Cemilan &amp; Finger Food"')
         ->not->toContain('&amp;amp;');
 });
 
@@ -176,7 +176,7 @@ test('vibe:select decodes html entities in options and delegates logic to vibeSe
     expect($html)
         ->toContain('window.vibeSelect(')
         ->not->toContain('decodeHtml(str)')
-        ->toContain('data-label="Cemilan &amp; Finger Food"')
+        ->toContain('vibe:select:label="Cemilan &amp; Finger Food"')
         ->not->toContain('&amp;amp;');
 
     $selectJs = file_get_contents(resource_path('js/vibe/select.js'));

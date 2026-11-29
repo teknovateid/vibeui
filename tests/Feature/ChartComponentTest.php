@@ -9,8 +9,9 @@ test('renders chart component with canvas and skeleton', function () {
 
     expect($html)
         ->toContain('id="test-chart"')
-        ->toContain('data-vibe-chart')
-        ->toContain('vibe-chart-skeleton')
+        ->toContain('vibe:chart')
+        ->toContain('chart-wrapper')
+        ->toContain('chart-skeleton')
         ->toContain('x-ref="canvas"')
         ->toContain('<canvas')
         ->toContain('min-height: 250px; height: 250px;')

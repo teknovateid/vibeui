@@ -4,35 +4,49 @@
  * mobile backdrop tracking, keyboard shortcuts, and sticky scroll-state observers.
  */
 
-const getRootShell = () => document.querySelector('[data-vibe-layout]');
+const ROOT_STATE_CLASS_PREFIXES = ['layout-', 'layout-group-', 'panel-', 'shell-', 'sidebar-state-'];
+
+const getRootShell = () => document.querySelector('.layout-root, .layout-sidebar, .layout-sidebar-classic, .layout-topbar, .layout-auth-card, .layout-auth-simple, .layout-auth-split');
+
+const extractLayoutClass = (el) => Array.from(el?.classList || []).find((cls) => cls.startsWith('layout-') && !cls.startsWith('layout-group-') && cls !== 'layout-root' && cls !== 'layout-header') || '';
+
+const getSheetStateFromClasses = (el) => {
+    if (!el) return 'expanded';
+    if (el.classList.contains('is-minified')) return 'minified';
+    if (el.classList.contains('is-collapsed')) return 'collapsed';
+    return 'expanded';
+};
+
+const applySidebarStateClass = (target, state) => {
+    if (!target) return;
+    target.classList.remove('sidebar-state-expanded', 'sidebar-state-minified', 'sidebar-state-collapsed');
+    target.classList.add(`sidebar-state-${state}`);
+};
 
 export function syncRootAttributes() {
     if (typeof document === 'undefined') return null;
 
     const root = document.documentElement;
     const shellEl = getRootShell();
-    const prevLayout = root.getAttribute('data-vibe-layout') || '';
+    const prevLayout = extractLayoutClass(root);
+
+    Array.from(root.classList).forEach((cls) => {
+        if (ROOT_STATE_CLASS_PREFIXES.some((prefix) => cls.startsWith(prefix))) {
+            root.classList.remove(cls);
+        }
+    });
 
     if (!shellEl) {
-        root.removeAttribute('data-vibe-layout');
-        root.removeAttribute('data-vibe-layout-group');
-        root.removeAttribute('data-vibe-panel');
-        root.removeAttribute('data-vibe-shell');
-        root.removeAttribute('data-vibe-sidebar-state');
         return null;
     }
 
-    const attrs = ['data-vibe-layout', 'data-vibe-layout-group', 'data-vibe-panel', 'data-vibe-shell', 'data-vibe-sidebar-state'];
-    for (const attr of attrs) {
-        const val = shellEl.getAttribute(attr);
-        if (val) {
-            root.setAttribute(attr, val);
-        } else {
-            root.removeAttribute(attr);
+    Array.from(shellEl.classList).forEach((cls) => {
+        if (ROOT_STATE_CLASS_PREFIXES.some((prefix) => cls.startsWith(prefix))) {
+            root.classList.add(cls);
         }
-    }
+    });
 
-    const nextLayout = root.getAttribute('data-vibe-layout') || '';
+    const nextLayout = extractLayoutClass(root);
     if (prevLayout !== nextLayout) {
         window.dispatchEvent(new CustomEvent('vibe:layout-changed', {
             detail: { previous: prevLayout || null, current: nextLayout || null },
@@ -62,7 +76,7 @@ export function bindSidebarToggleShortcut() {
         }
 
         const shell = getRootShell();
-        const sidebarId = shell?.dataset?.vibeSidebarId;
+        const sidebarId = shell?.getAttribute('vibe:sidebar:id') || (document.getElementById('sidebar-menu') ? 'sidebar-menu' : null);
         if (!sidebarId) return;
 
         const sidebarEl = document.getElementById(sidebarId);
@@ -83,12 +97,12 @@ export function initStickyHeaders(scope = document) {
         return;
     }
 
-    const headers = scope.querySelectorAll('[data-vibe-sticky-header]');
+    const headers = scope.querySelectorAll('.sticky-header');
     headers.forEach((header) => {
-        if (header.dataset.vibeStickyObserved === 'true') return;
-        header.dataset.vibeStickyObserved = 'true';
+        if (header._vibeStickyObserved) return;
+        header._vibeStickyObserved = true;
 
-        const scrollRoot = header.closest('[data-vibe-scroll]') || header.closest('#docs-main-scroll');
+        const scrollRoot = header.closest('.vibe-scroll, [vibe\\:scroll]') || header.closest('#docs-main-scroll');
         const sentinel = document.createElement('div');
         sentinel.setAttribute('aria-hidden', 'true');
         sentinel.style.cssText = 'position:relative;block-size:1px;margin-block-end:-1px;pointer-events:none;visibility:hidden;';
@@ -101,7 +115,6 @@ export function initStickyHeaders(scope = document) {
                 const topEdge = entry.rootBounds?.top ?? 0;
                 const stuck = !entry.isIntersecting && entry.boundingClientRect.top <= topEdge + 1;
                 header.classList.toggle('is-stuck', stuck);
-                header.setAttribute('data-stuck', stuck ? 'true' : 'false');
             },
             {
                 root: scrollRoot || null,
@@ -113,7 +126,7 @@ export function initStickyHeaders(scope = document) {
         header._vibeStickyCleanup = () => {
             obs.disconnect();
             sentinel.remove();
-            delete header.dataset.vibeStickyObserved;
+            delete header._vibeStickyObserved;
         };
     });
 }
@@ -140,7 +153,7 @@ export function vibeLayoutShell(config = {}) {
             const el = document.getElementById(this.sidebarId);
             if (el && typeof MutationObserver !== 'undefined') {
                 this._obs = new MutationObserver(() => this.checkSidebarState());
-                this._obs.observe(el, { attributes: true, attributeFilter: ['data-state'] });
+                this._obs.observe(el, { attributes: true, attributeFilter: ['class'] });
             }
 
             this._onThemeChanged = () => this.syncThemeState();
@@ -194,14 +207,14 @@ export function vibeLayoutShell(config = {}) {
                 this.isMobileBackdropOpen = false;
                 return;
             }
-            const state = el.getAttribute('data-state') || 'expanded';
+            const state = getSheetStateFromClasses(el);
             this.sidebarState = state;
             this.isMobileBackdropOpen = state === 'expanded' && window.innerWidth < 768;
 
-            const shell = this.$el?.closest('[data-vibe-layout]') || getRootShell();
+            const shell = this.$el?.closest('.layout-root') || getRootShell();
             if (shell) {
-                shell.setAttribute('data-vibe-sidebar-state', state);
-                document.documentElement.setAttribute('data-vibe-sidebar-state', state);
+                applySidebarStateClass(shell, state);
+                applySidebarStateClass(document.documentElement, state);
             }
         },
 
@@ -221,6 +234,19 @@ export function vibeLayoutShell(config = {}) {
             }
         },
     };
+}
+
+export function syncSidebarLayoutState(layoutSelector) {
+    const shell = document.querySelector(layoutSelector);
+    if (!shell) return;
+
+    const sidebarId = shell.getAttribute('vibe:sidebar:id') || 'sidebar-menu';
+    const sidebarEl = document.getElementById(sidebarId);
+    if (sidebarEl) {
+        const state = getSheetStateFromClasses(sidebarEl);
+        applySidebarStateClass(shell, state);
+        applySidebarStateClass(document.documentElement, state);
+    }
 }
 
 export function registerLayoutRuntime(onReady = null) {

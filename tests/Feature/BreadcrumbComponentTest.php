@@ -65,7 +65,7 @@ test('breadcrumb.item supports wrapperClass on the li container', function () {
     );
 
     expect($html)
-        ->toContain('<li class="inline-flex items-center gap-2 sm:gap-2.5 group shrink-0 whitespace-nowrap opacity-75 cursor-pointer"')
+        ->toContain('<li class="breadcrumb-item inline-flex items-center gap-2 sm:gap-2.5 group shrink-0 whitespace-nowrap opacity-75 cursor-pointer"')
         ->toContain('text-2xl');
 });
 

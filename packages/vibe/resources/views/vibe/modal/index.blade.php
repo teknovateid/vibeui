@@ -51,7 +51,7 @@
         default => 'bg-card border border-border shadow-2xs',
     };
 
-    $dialogClasses = trim("vibe-modal-container relative overflow-hidden text-left shadow-2xl w-[calc(100%-2rem)] {$maxWidthClasses} max-h-[calc(100dvh-2rem)] overflow-y-auto text-card-foreground rounded-xl {$variantClasses} {$positionClasses} backdrop:bg-black/60 backdrop:backdrop-blur-xs {$containerClass} {$backdropClass}");
+    $dialogClasses = trim("modal modal-container modal-dialog relative overflow-hidden text-left shadow-2xl w-[calc(100%-2rem)] {$maxWidthClasses} max-h-[calc(100dvh-2rem)] overflow-y-auto text-card-foreground rounded-xl {$variantClasses} {$positionClasses} backdrop:bg-black/60 backdrop:backdrop-blur-xs {$containerClass} {$backdropClass}" . ($dismissible ? ' modal-dismissible' : ''));
 @endphp
 
 <div x-data="{
@@ -130,12 +130,12 @@
             }
         }
     }
-}" @open-modal.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === modalId) open = true" @close-modal.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === modalId || t === '*' || !t) close()" @toggle-modal.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === modalId) { open ? close() : open = true; }" class="vibe-modal-root">
+}" @open-modal.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === modalId) open = true" @close-modal.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === modalId || t === '*' || !t) close()" @toggle-modal.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === modalId) { open ? close() : open = true; }" class="modal-root">
     @if ($teleport)
         <template x-teleport="body">
     @endif
 
-    <dialog id="{{ $modalId }}" closedby="{{ $dismissible ? 'any' : 'none' }}" data-vibe-dialog data-dismissible="{{ $dismissible ? 'true' : 'false' }}" aria-labelledby="modal-title" @cancel.prevent="if ('{{ $dismissible ? 'true' : 'false' }}' === 'true') { close(); } else { triggerShake(); }" @close="if (open) close()" :class="{ 'animate-vibe-shake': isShaking, 'animate-vibe-pop': animation === 'pop' || animation === 'bounce', 'animate-vibe-pulse': animation === 'pulse', 'animate-vibe-wobble': animation === 'wobble' }" {{ $attributes->twMerge(['class' => $dialogClasses]) }}>
+    <dialog id="{{ $modalId }}" closedby="{{ $dismissible ? 'any' : 'none' }}" aria-labelledby="modal-title" @cancel.prevent="if ('{{ $dismissible ? 'true' : 'false' }}' === 'true') { close(); } else { triggerShake(); }" @close="if (open) close()" :class="{ 'animate-vibe-shake': isShaking, 'animate-vibe-pop': animation === 'pop' || animation === 'bounce', 'animate-vibe-pulse': animation === 'pulse', 'animate-vibe-wobble': animation === 'wobble' }" {{ $attributes->twMerge(['class' => $dialogClasses]) }}>
         @if ($dismissibleButton)
             <div class="absolute top-4 right-4 z-10">
                 <vibe:modal.close />

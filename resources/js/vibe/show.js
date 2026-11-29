@@ -5,8 +5,8 @@ import { isSafeUrl, setSafeHtml } from './core';
  *
  * Supports:
  * - <vibe:button.show> trigger fetching data via AJAX
- * - <vibe:show key="..."> and [vibe-show="..."] single data binding
- * - <vibe:show.each key="..."> and [vibe-show-each="..."] array looping (table rows, cards)
+ * - <vibe:show key="..."> and [vibe:show="..."] single data binding
+ * - <vibe:show.each key="..."> and [vibe:show:each="..."] array looping (table rows, cards)
  * - Automatic binding with all Vibe UI components:
  *   - <vibe:input>, <vibe:textarea>
  *   - <vibe:select> (single & multiple)
@@ -46,9 +46,9 @@ import { isSafeUrl, setSafeHtml } from './core';
     function setElementValue(el, val) {
         if (!el) return;
 
-        // 1. Explicit attribute binding: vibe-show-attr="src|href|title|..."
-        if (el.hasAttribute('vibe-show-attr')) {
-            const attr = el.getAttribute('vibe-show-attr');
+        // 1. Explicit attribute binding: vibe:show:attr="src|href|title|..."
+        if (el.hasAttribute('vibe:show:attr')) {
+            const attr = el.getAttribute('vibe:show:attr');
             if (val !== null && val !== undefined) {
                 el.setAttribute(attr, String(val));
             } else {
@@ -58,8 +58,8 @@ import { isSafeUrl, setSafeHtml } from './core';
             return;
         }
 
-        // 2. HTML injection: vibe-show-html
-        if (el.hasAttribute('vibe-show-html')) {
+        // 2. HTML injection: vibe:show:html
+        if (el.hasAttribute('vibe:show:html')) {
             setSafeHtml(el, val);
             el.dispatchEvent(new CustomEvent('vibe:show:updated', { detail: { value: val }, bubbles: true }));
             return;
@@ -145,8 +145,10 @@ import { isSafeUrl, setSafeHtml } from './core';
             return;
         }
 
-        // 7. Avatar (<vibe:avatar> or element with [data-avatar])
-        const avatarContainer = el.hasAttribute('data-avatar') ? el : el.closest('[data-avatar]');
+        // 7. Avatar (<vibe:avatar> with .avatar class or [vibe:avatar])
+        const avatarContainer = (el.classList?.contains('avatar') || el.hasAttribute('vibe:avatar'))
+            ? el
+            : el.closest('.avatar, [vibe\\:avatar]');
         if (avatarContainer) {
             const str = String(val ?? '').trim();
             const isUrl = str.startsWith('http://') || str.startsWith('https://') || str.startsWith('/') || str.startsWith('data:image');
@@ -187,7 +189,7 @@ import { isSafeUrl, setSafeHtml } from './core';
 
         // 9. Anchor element (<a>)
         if (tag === 'a') {
-            if (el.getAttribute('vibe-show-as') === 'href') {
+            if (el.getAttribute('vibe:show:as') === 'href') {
                 el.href = val !== null && val !== undefined ? String(val) : '#';
             } else {
                 el.textContent = val !== null && val !== undefined ? String(val) : '';
@@ -203,17 +205,17 @@ import { isSafeUrl, setSafeHtml } from './core';
 
     /**
      * Populate array/list container with looped rows cloned from <template>.
-     * e.g. <tbody vibe-show-each="products"><template><tr>...</tr></template></tbody>
+     * e.g. <tbody vibe:show:each="products"><template><tr>...</tr></template></tbody>
      */
     function populateEach(container, items) {
         if (!container) return;
         const template = container.querySelector('template');
         if (!template) return;
 
-        const emptyEl = container.querySelector('[data-vibe-empty]') || container.querySelector('.vibe-show-empty');
+        const emptyEl = container.querySelector('[vibe\\:show\\:empty], .show-empty');
 
         // Remove previously rendered rows/cards
-        const oldRendered = container.querySelectorAll('[data-vibe-rendered="true"]');
+        const oldRendered = container.querySelectorAll('[vibe\\:show\\:rendered="true"]');
         oldRendered.forEach(el => el.remove());
 
         const isArray = Array.isArray(items);
@@ -237,15 +239,15 @@ import { isSafeUrl, setSafeHtml } from './core';
         items.forEach((item, index) => {
             const clone = template.content.cloneNode(true);
 
-            // Populate all [vibe-show] elements inside the cloned item (descendants & direct children)
-            const showElements = Array.from(clone.querySelectorAll('[vibe-show]'));
+            // Populate all [vibe:show] elements inside the cloned item (descendants & direct children)
+            const showElements = Array.from(clone.querySelectorAll('[vibe\\:show]'));
             Array.from(clone.children).forEach(child => {
-                if (child.hasAttribute('vibe-show') && !showElements.includes(child)) {
+                if (child.hasAttribute('vibe:show') && !showElements.includes(child)) {
                     showElements.unshift(child);
                 }
             });
             showElements.forEach(el => {
-                const key = el.getAttribute('vibe-show');
+                const key = el.getAttribute('vibe:show');
                 let val;
                 if (key === '$iteration') {
                     val = index + 1;
@@ -263,7 +265,7 @@ import { isSafeUrl, setSafeHtml } from './core';
             if (typeof item === 'object' && item !== null) {
                 const formElements = Array.from(clone.querySelectorAll('input[name], textarea[name], select[name]'));
                 formElements.forEach(el => {
-                    if (el.hasAttribute('vibe-show')) return;
+                    if (el.hasAttribute('vibe:show')) return;
                     const rawName = el.getAttribute('name') || '';
                     const cleanName = rawName.replace(/\[\w*\]/g, '').trim();
                     if (cleanName in item) {
@@ -273,16 +275,16 @@ import { isSafeUrl, setSafeHtml } from './core';
             }
 
             // Nested each loops inside this item if any
-            const nestedEach = Array.from(clone.querySelectorAll('[vibe-show-each]'));
+            const nestedEach = Array.from(clone.querySelectorAll('[vibe\\:show\\:each]'));
             nestedEach.forEach(childContainer => {
-                const childKey = childContainer.getAttribute('vibe-show-each');
+                const childKey = childContainer.getAttribute('vibe:show:each');
                 const childItems = get(item, childKey, []);
                 populateEach(childContainer, childItems);
             });
 
             // Mark top-level elements of clone for future removal on re-population
             Array.from(clone.children).forEach(child => {
-                child.setAttribute('data-vibe-rendered', 'true');
+                child.setAttribute('vibe:show:rendered', 'true');
             });
 
             fragment.appendChild(clone);
@@ -317,45 +319,45 @@ import { isSafeUrl, setSafeHtml } from './core';
 
         if (!rootEl) return;
 
-        // 1. Process Array Looping [vibe-show-each]
-        const eachContainers = Array.from(rootEl.querySelectorAll('[vibe-show-each]'));
-        if (rootEl.hasAttribute('vibe-show-each')) {
+        // 1. Process Array Looping [vibe:show:each]
+        const eachContainers = Array.from(rootEl.querySelectorAll('[vibe\\:show\\:each]'));
+        if (rootEl.hasAttribute('vibe:show:each')) {
             eachContainers.unshift(rootEl);
         }
         eachContainers.forEach(container => {
             // Skip if inside a template (nested loop will be handled when parent template is cloned)
             if (container.closest('template')) return;
-            const key = container.getAttribute('vibe-show-each');
+            const key = container.getAttribute('vibe:show:each');
             const items = get(data, key, []);
             populateEach(container, items);
         });
 
-        // 2. Process Single Data Elements [vibe-show]
-        const showElements = Array.from(rootEl.querySelectorAll('[vibe-show]'));
-        if (rootEl.hasAttribute('vibe-show')) {
+        // 2. Process Single Data Elements [vibe:show]
+        const showElements = Array.from(rootEl.querySelectorAll('[vibe\\:show]'));
+        if (rootEl.hasAttribute('vibe:show')) {
             showElements.unshift(rootEl);
         }
         showElements.forEach(el => {
             // Skip elements inside <template>
             if (el.closest('template')) return;
             // Skip elements that are inside an each-container or rendered by populateEach
-            if (el.hasAttribute('data-vibe-rendered') || el.closest('[data-vibe-rendered="true"]')) return;
-            const eachParent = el.closest('[vibe-show-each]');
+            if (el.hasAttribute('vibe:show:rendered') || el.closest('[vibe\\:show\\:rendered="true"]')) return;
+            const eachParent = el.closest('[vibe\\:show\\:each]');
             if (eachParent && eachParent !== el) return;
 
-            const key = el.getAttribute('vibe-show');
+            const key = el.getAttribute('vibe:show');
             const val = get(data, key, '');
             setElementValue(el, val);
         });
 
-        // 3. Auto form-matching for Vibe form elements with [name] attribute (fallback when no vibe-show)
+        // 3. Auto form-matching for Vibe form elements with [name] attribute (fallback when no vibe:show)
         const formControls = Array.from(rootEl.querySelectorAll('input[name], textarea[name], select[name]'));
         formControls.forEach(el => {
             if (el.closest('template')) return;
-            if (el.hasAttribute('data-vibe-rendered') || el.closest('[data-vibe-rendered="true"]')) return;
-            const eachParent = el.closest('[vibe-show-each]');
+            if (el.hasAttribute('vibe:show:rendered') || el.closest('[vibe\\:show\\:rendered="true"]')) return;
+            const eachParent = el.closest('[vibe\\:show\\:each]');
             if (eachParent && eachParent !== el) return;
-            if (el.hasAttribute('vibe-show')) return;
+            if (el.hasAttribute('vibe:show')) return;
 
             const rawName = el.getAttribute('name') || '';
             // Skip Laravel/framework internal inputs starting with '_' (e.g. _token, _method)
@@ -386,9 +388,9 @@ import { isSafeUrl, setSafeHtml } from './core';
         let method = options.method;
 
         if (triggerEl instanceof Element) {
-            url = url || triggerEl.getAttribute('data-url') || triggerEl.getAttribute('href');
-            target = target || triggerEl.getAttribute('data-target');
-            method = method || triggerEl.getAttribute('data-method');
+            url = url || triggerEl.getAttribute('vibe:url') || triggerEl.getAttribute('href');
+            target = target || triggerEl.getAttribute('vibe:target');
+            method = method || triggerEl.getAttribute('vibe:method');
         }
 
         method = method || 'GET';
@@ -420,7 +422,7 @@ import { isSafeUrl, setSafeHtml } from './core';
         // Set Loading state on trigger button
         if (triggerEl instanceof Element) {
             triggerEl.disabled = true;
-            triggerEl.setAttribute('data-loading', 'true');
+            triggerEl.setAttribute('vibe:loading', 'true');
             triggerEl.classList.add('is-loading');
         }
 
@@ -475,7 +477,7 @@ import { isSafeUrl, setSafeHtml } from './core';
         } finally {
             if (triggerEl instanceof Element) {
                 triggerEl.disabled = false;
-                triggerEl.removeAttribute('data-loading');
+                triggerEl.removeAttribute('vibe:loading');
                 triggerEl.classList.remove('is-loading');
             }
         }
@@ -558,9 +560,9 @@ import { isSafeUrl, setSafeHtml } from './core';
                 if (el) return el;
             } catch (e) {}
 
-            // 3. Fallback to [id="..."], [name="..."], [data-id="..."]
+            // 3. Fallback to [id="..."], [name="..."], [vibe:id="..."]
             try {
-                el = document.querySelector(`[id="${plainId}"], [name="${plainId}"], [data-id="${plainId}"], [data-sheet="${plainId}"], [data-modal="${plainId}"]`);
+                el = document.querySelector(`[id="${plainId}"], [name="${plainId}"], [vibe\\:id="${plainId}"], [vibe\\:sheet="${plainId}"], [vibe\\:modal="${plainId}"]`);
                 if (el) return el;
             } catch (e) {}
 

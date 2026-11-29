@@ -9,7 +9,7 @@
 
 @php
     $tag = $as ?: 'span';
-    $showKey = $key ?? $attributes->get('vibe-show');
+    $showKey = $key ?? $attributes->get('vibe:show');
 @endphp
 
 @pushOnce('body', 'vibe-show')
@@ -17,8 +17,8 @@
 @endPushOnce
 
 <{{ $tag }}
-    @if ($showKey) vibe-show="{{ $showKey }}" @endif
-    @if ($html) vibe-show-html @endif
-    @if ($attr) vibe-show-attr="{{ $attr }}" @endif
-    {{ $attributes->except(['vibe-show', 'vibe-show-html', 'vibe-show-attr']) }}
+    @if ($showKey) vibe:show="{{ $showKey }}" @endif
+    @if ($html) vibe:show:html @endif
+    @if ($attr) vibe:show:attr="{{ $attr }}" @endif
+    {{ $attributes->except(['vibe:show', 'vibe:show:html', 'vibe:show:attr']) }}
 >{{ $slot }}</{{ $tag }}>

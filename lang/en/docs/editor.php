@@ -27,7 +27,7 @@ return [
     'parsing' => [
         'title' => 'Variable Parsing & Interpolation in Backend (Laravel)',
         'badge' => 'Backend Integration',
-        'desc' => 'When templates are saved to the database, they contain dynamic tokens like <code class="font-mono text-xs text-foreground">{{ user.name }}</code> or badge wrapper tags <code class="font-mono text-xs text-foreground">&lt;span class="vibe-editor-variable"&gt;</code>. Vibe UI provides the <code class="font-mono text-xs text-foreground">Vibe::parseTemplate()</code> method and <code class="font-mono text-xs text-foreground">vibe_parse_template()</code> helper to effortlessly interpolate templates with Eloquent Models or Arrays.',
+        'desc' => 'When templates are saved to the database, they contain dynamic tokens like <code class="font-mono text-xs text-foreground">{{ user.name }}</code> or badge wrapper tags <code class="font-mono text-xs text-foreground">&lt;span class="editor-variable"&gt;</code>. Vibe UI provides the <code class="font-mono text-xs text-foreground">Vibe::parseTemplate()</code> method and <code class="font-mono text-xs text-foreground">vibe_parse_template()</code> helper to effortlessly interpolate templates with Eloquent Models or Arrays.',
         'method_title' => 'Using Vibe UI Built-in Helper',
         'method_desc' => 'This method automatically resolves variable keys against Eloquent models or nested arrays (dot-notation), strips badge HTML wrappers to produce clean semantic output suitable for email/PDF, and applies XSS protection by default.',
         'mailable_title' => 'Mailable / Email Blast Integration Example',

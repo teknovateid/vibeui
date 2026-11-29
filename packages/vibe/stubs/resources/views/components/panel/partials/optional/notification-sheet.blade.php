@@ -1,5 +1,5 @@
-<vibe:sheet id="notification-sheet" data-vibe-panel-sheet position="right" layout="absolute" behavior="collapsible" defaultState="collapsed" :closeOnOutsideClick="true" :dismissibleButton="false" class="w-full sm:max-w-md shadow-2xl" mobileSize="full" :defaultSize="400" persist>
-    <vibe:sheet.header data-vibe-sheet-header class="flex items-center justify-between">
+<vibe:sheet id="notification-sheet" position="right" layout="absolute" behavior="collapsible" defaultState="collapsed" :closeOnOutsideClick="true" :dismissibleButton="false" class="panel-sheet w-full sm:max-w-md shadow-2xl" mobileSize="full" :defaultSize="400" persist>
+    <vibe:sheet.header class="flex items-center justify-between">
         <div class="flex items-center gap-2">
             <span class="font-semibold text-sm text-foreground">Notifications</span>
             <span class="text-[10px] font-medium bg-muted text-muted-foreground px-2 py-0.5 rounded-full">3 new</span>

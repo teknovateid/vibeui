@@ -47,7 +47,7 @@
                     }
                 },
                 resetFilepond() {
-                    const el = $el.querySelector('[data-vibe-filepond]');
+                    const el = $el.querySelector('.filepond-field, [vibe\\:filepond]');
                     if (el && window.Alpine && typeof window.Alpine.$data === 'function') {
                         const data = window.Alpine.$data(el);
                         if (data && typeof data.clear === 'function') {
