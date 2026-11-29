@@ -110,8 +110,8 @@ window.vibeLoginWithPasskey = async function(btn, redirectUrl) {
 
     if (btn) {
         btn.setAttribute('disabled', 'true');
-        textSpan = btn.querySelector('.vibe-passkey-text');
-        loadingSpan = btn.querySelector('.vibe-passkey-loading');
+        textSpan = btn.querySelector('.passkey-text');
+        loadingSpan = btn.querySelector('.passkey-loading');
         if (textSpan) textSpan.style.display = 'none';
         if (loadingSpan) loadingSpan.style.display = 'inline-flex';
     }
@@ -149,8 +149,8 @@ window.vibeConfirmWithPasskey = async function(btn, redirectUrl) {
 
     if (btn) {
         btn.setAttribute('disabled', 'true');
-        textSpan = btn.querySelector('.vibe-passkey-text');
-        loadingSpan = btn.querySelector('.vibe-passkey-loading');
+        textSpan = btn.querySelector('.passkey-text');
+        loadingSpan = btn.querySelector('.passkey-loading');
         if (textSpan) textSpan.style.display = 'none';
         if (loadingSpan) loadingSpan.style.display = 'inline-flex';
     }
@@ -207,7 +207,7 @@ function initPasskeyAutofill() {
     // Prevent duplicate concurrent autofill triggers
     if (isAutofillActive) return;
 
-    const el = document.querySelector('[data-vibe-passkey]');
+    const el = document.querySelector('[vibe\\:passkey]');
     if (!el) return;
 
     // Do not call autofill on IP addresses (127.0.0.1 or ::1) to avoid wasting rate limits
@@ -215,7 +215,7 @@ function initPasskeyAutofill() {
         return;
     }
 
-    const redirectUrl = el.getAttribute('data-vibe-passkey') || '/';
+    const redirectUrl = el.getAttribute('vibe:passkey') || '/';
 
     if (window.PublicKeyCredential && VibePasskeyService.isSupported()) {
         isAutofillActive = true;

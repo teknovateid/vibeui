@@ -46,7 +46,7 @@ function insertVariableToken(editor, key, style = 'badge', prefix = '{{ ', suffi
     } else {
         const escapedKey = editor.dom.encode(key);
         const escapedText = editor.dom.encode(rawText);
-        const html = `<span class="vibe-editor-variable mceNonEditable" contenteditable="false" data-variable="${escapedKey}" title="Variabel: ${escapedKey}">${escapedText}</span>&nbsp;`;
+        const html = `<span class="editor-variable mceNonEditable" contenteditable="false" vibe:editor:variable="${escapedKey}" title="Variabel: ${escapedKey}">${escapedText}</span>&nbsp;`;
         editor.insertContent(html);
     }
 }
@@ -199,7 +199,7 @@ export function vibeEditor(config = {}) {
             }
 
             // Strip any stale .tox-tinymce containers left over from cached DOM snapshots
-            const wrapper = targetEl.closest('.vibe-editor-wrapper');
+            const wrapper = targetEl.closest('.editor-wrapper');
             if (wrapper) {
                 wrapper.querySelectorAll(':scope > .tox-tinymce').forEach((node) => node.remove());
             }
@@ -243,6 +243,7 @@ export function vibeEditor(config = {}) {
                 relative_urls: false,
                 noneditable_class: 'mceNonEditable',
                 noneditable_regexp: [/\{\{\s*[a-zA-Z0-9_\-\.]+\s*\}\}/g],
+                extended_valid_elements: 'span[class|contenteditable|vibe:editor:variable|title]',
 
                 // Content CSS Styles inside Iframe
                 content_style: `
@@ -284,6 +285,7 @@ export function vibeEditor(config = {}) {
                     a {
                         color: ${this.isDark ? '#60a5fa' : '#2563eb'};
                     }
+                    .editor-variable,
                     .vibe-editor-variable {
                         display: inline-flex;
                         align-items: center;
@@ -660,7 +662,7 @@ function rebindFallbackVibeEditors() {
         return;
     }
 
-    document.querySelectorAll('[data-vibe-editor-root]').forEach((el) => {
+    document.querySelectorAll('.editor-root, [vibe\\:editor\\:root]').forEach((el) => {
         const stack = el._x_dataStack;
         if (Array.isArray(stack) && stack[0] && stack[0]._isVibeEditorFallback && typeof stack[0].rebind === 'function') {
             stack[0].rebind();

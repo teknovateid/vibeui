@@ -169,8 +169,8 @@
 @endPushOnce
 
 <div
-    data-vibe-date-time
-    class="w-full space-y-1.5 text-left {{ $attributes->get('class') }}"
+    vibe:date-time
+    class="date-time w-full space-y-1.5 text-left {{ $attributes->get('class') }}"
     :class="{ 'relative z-50': isOpen }"
     x-data="typeof window.vibeDateTime === 'function' ? window.vibeDateTime(Object.assign({{ $configJson }}, {
         value: @if ($wireModelName) (typeof $wire !== 'undefined' ? $wire.entangle('{{ $wireModelName }}'){{ $isWireLive ? '.live' : '' }} : @js($resolvedValue)) @else @js($resolvedValue) @endif

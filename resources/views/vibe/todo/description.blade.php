@@ -17,7 +17,7 @@
 @endphp
 
 @if (! $isEditable)
-    <{{ $as }} data-todo-description {{ $attributes->twMerge(['class' => 'text-xs text-muted-foreground leading-normal']) }}>
+    <{{ $as }} vibe:todo:description {{ $attributes->twMerge(['class' => 'todo-description text-xs text-muted-foreground leading-normal']) }}>
         {{ $slot }}
     </{{ $as }}>
 @else
@@ -40,11 +40,11 @@
                 const clean = (this.value || '').trim();
                 this.value = clean;
                 this.$dispatch('vibe:todo-description-changed', { value: clean });
-                const itemEl = this.$el.closest('[data-todo-item]');
-                const itemId = itemEl?.dataset?.todoItem || itemEl?.dataset?.id;
+                const itemEl = this.$el.closest('.todo-item, [vibe\\:todo\\:item]');
+                const itemId = itemEl?.getAttribute('vibe:todo:item');
                 if (itemId) {
                     this.$dispatch('vibe:todo-item-update', { id: itemId, itemId: itemId, description: clean });
-                    const rootEl = this.$el.closest('[data-vibe-todo]');
+                    const rootEl = this.$el.closest('.todo, [vibe\\:todo]');
                     if (rootEl && rootEl._x_dataStack) {
                         for (let i = rootEl._x_dataStack.length - 1; i >= 0; i--) {
                             if (typeof rootEl._x_dataStack[i].updateItem === 'function') {
@@ -69,9 +69,9 @@
             class="flex items-center gap-1.5 min-w-0"
         >
             <{{ $as }} 
-                data-todo-description 
+                vibe:todo:description 
                 x-text="value"
-                {{ $attributes->twMerge(['class' => 'text-xs text-muted-foreground leading-normal cursor-text']) }}
+                {{ $attributes->twMerge(['class' => 'todo-description text-xs text-muted-foreground leading-normal cursor-text']) }}
             >
                 {{ $slot }}
             </{{ $as }}>

@@ -64,7 +64,7 @@
     }
 
     function getOpenModals(excludeShortcutModal = false) {
-        return Array.from(document.querySelectorAll('.vibe-modal-container'))
+        return Array.from(document.querySelectorAll('.modal-container, dialog.modal-dialog[open]'))
             .filter((el) => {
                 if (excludeShortcutModal && el.id === 'shortcut-list-modal') {
                     return false;
@@ -81,7 +81,7 @@
 
     function getExpandedOverlaySheets() {
         return Array.from(
-            document.querySelectorAll('[data-state="expanded"][data-layout="fixed"], [data-state="expanded"][data-layout="absolute"]')
+            document.querySelectorAll('.sheet.is-expanded.sheet-fixed, .sheet.is-expanded.sheet-absolute')
         ).filter(isVisibleElement);
     }
 
@@ -102,7 +102,7 @@
     }
 
     function isPrintableForm(form) {
-        if (!form || form.hasAttribute('data-shortcut-ignore')) return false;
+        if (!form || form.hasAttribute('vibe:shortcut:ignore')) return false;
         if (form.getAttribute('role') === 'search') return false;
         if (!isVisibleElement(form)) return false;
         if (form.closest('#global-search-modal, #shortcut-list-modal')) return false;
@@ -131,7 +131,7 @@
     }
 
     function getActiveSearchTarget() {
-        const selector = 'input[data-shortcut-search]:not([disabled]), input.search-data:not([disabled]), .vibe-datatable-root input[wire\\:model*="search"]:not([disabled])';
+        const selector = 'input[vibe\\:shortcut\\:search]:not([disabled]), input.search-data:not([disabled]), .vibe-datatable-root input[wire\\:model*="search"]:not([disabled])';
         const activeModal = getOpenModals(true).slice(-1)[0];
         if (activeModal) {
             return findVisibleElement(selector, activeModal);
@@ -139,16 +139,16 @@
         return findVisibleElement(selector);
     }
 
-    const PREV_PAGE_SELECTOR = '[data-shortcut-prev-page]:not([disabled]), .vibe-datatable-root button[wire\\:click*="previousPage"]:not([disabled]), .vibe-datatable-root button[wire\\:click*="previousCursor"]:not([disabled]), .vibe-datatable-root [rel="prev"]:not([disabled])';
-    const NEXT_PAGE_SELECTOR = '[data-shortcut-next-page]:not([disabled]), .vibe-datatable-root button[wire\\:click*="nextPage"]:not([disabled]), .vibe-datatable-root button[wire\\:click*="nextCursor"]:not([disabled]), .vibe-datatable-root [rel="next"]:not([disabled])';
+    const PREV_PAGE_SELECTOR = '[vibe\\:shortcut\\:prev-page]:not([disabled]), .vibe-datatable-root button[wire\\:click*="previousPage"]:not([disabled]), .vibe-datatable-root button[wire\\:click*="previousCursor"]:not([disabled]), .vibe-datatable-root [rel="prev"]:not([disabled])';
+    const NEXT_PAGE_SELECTOR = '[vibe\\:shortcut\\:next-page]:not([disabled]), .vibe-datatable-root button[wire\\:click*="nextPage"]:not([disabled]), .vibe-datatable-root button[wire\\:click*="nextCursor"]:not([disabled]), .vibe-datatable-root [rel="next"]:not([disabled])';
 
     function findActivePrintButton() {
         const openModals = getOpenModals(true);
         for (let i = openModals.length - 1; i >= 0; i--) {
-            const modalPrint = findVisibleElement('[data-shortcut-print]:not([disabled]), #print-button:not([disabled])', openModals[i]);
+            const modalPrint = findVisibleElement('[vibe\\:shortcut\\:print]:not([disabled]), #print-button:not([disabled])', openModals[i]);
             if (modalPrint) return modalPrint;
         }
-        return findVisibleElement('[data-shortcut-print]:not([disabled]), #print-button:not([disabled])');
+        return findVisibleElement('[vibe\\:shortcut\\:print]:not([disabled]), #print-button:not([disabled])');
     }
 
     function navigateBackWithTarget(el) {
@@ -170,9 +170,9 @@
     }
 
     function findBackTarget() {
-        const visibleBtn = findVisibleElement('[data-shortcut-back]:not([disabled])');
+        const visibleBtn = findVisibleElement('[vibe\\:shortcut\\:back]:not([disabled])');
         if (visibleBtn) return visibleBtn;
-        return document.querySelector('[data-shortcut-back][href]');
+        return document.querySelector('[vibe\\:shortcut\\:back][href]');
     }
 
     function canGoHistoryBack() {
@@ -448,7 +448,7 @@
                 const alerts = getVisibleAlerts();
                 if (alerts.length > 0) {
                     const topAlert = alerts[alerts.length - 1];
-                    const cancelBtn = topAlert.querySelector('[data-vibe-alert-cancel]');
+                    const cancelBtn = topAlert.querySelector('[vibe\\:alert\\:cancel], .alert-cancel');
                     if (cancelBtn && isVisibleElement(cancelBtn)) {
                         event.preventDefault();
                         event.stopPropagation();
@@ -488,7 +488,7 @@
                 }
 
                 const topAlert = alerts[alerts.length - 1];
-                const confirmBtn = topAlert.querySelector('[data-vibe-alert-confirm]');
+                const confirmBtn = topAlert.querySelector('[vibe\\:alert\\:confirm], .alert-confirm');
                 if (confirmBtn && isVisibleElement(confirmBtn)) {
                     event.preventDefault();
                     event.stopPropagation();
@@ -566,9 +566,9 @@
             canQuickRun: true,
             fallbackTitle: 'Add New Record',
             fallbackDescription: 'Open the create modal, sheet, or page.',
-            available: () => !isBlockingOverlayOpen() && !!findVisibleElement('[data-shortcut-add]:not([disabled]), .btn-add:not([disabled])'),
+            available: () => !isBlockingOverlayOpen() && !!findVisibleElement('[vibe\\:shortcut\\:add]:not([disabled]), .btn-add:not([disabled])'),
             action: () => {
-                const btn = findVisibleElement('[data-shortcut-add]:not([disabled]), .btn-add:not([disabled])');
+                const btn = findVisibleElement('[vibe\\:shortcut\\:add]:not([disabled]), .btn-add:not([disabled])');
                 if (btn) btn.click();
             },
         },

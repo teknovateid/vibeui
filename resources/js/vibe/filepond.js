@@ -257,7 +257,7 @@ function attachCustomFileIcon(item, blobUrlSet, forceUpdate = false, comp = null
             const i18n = comp?.config?.i18n || {};
 
             // Check if avatar mode
-            const wrapper = itemEl.closest('.filepond-avatar-mode') || itemEl.closest('[data-vibe-filepond].filepond-avatar-mode');
+            const wrapper = itemEl.closest('.filepond-avatar-mode') || itemEl.closest('.filepond-field.filepond-avatar-mode');
             const rootEl = itemEl.closest('.filepond--root');
             const isAvatar = Boolean(wrapper || (rootEl && (rootEl.classList.contains('filepond-avatar-mode') || rootEl.dataset.stylePanelLayout?.includes('circle'))));
 
@@ -372,7 +372,7 @@ function attachCustomFileIcon(item, blobUrlSet, forceUpdate = false, comp = null
         // Inject / Update Reorder Controls (Handle + Up/Down arrows)
         const isReorderEnabled = Boolean(
             (comp && (comp.config?.reorder || comp.config?.allowReorder)) ||
-            rootEl?.getAttribute('data-allow-reorder') === 'true' ||
+            rootEl?.classList.contains('allow-reorder') ||
             rootEl?.classList.contains('filepond--allow-reorder')
         );
 
@@ -852,7 +852,12 @@ export function vibeFilepond(config = {}) {
             }
 
             if (config.dragHandle && this.pond.element) {
-                this.pond.element.setAttribute('data-drag-handle', config.dragHandle);
+                this.pond.element.classList.remove('drag-handle-always', 'drag-handle-hover', 'drag-handle-hidden');
+                this.pond.element.classList.add('drag-handle-' + config.dragHandle);
+            }
+
+            if ((config.reorder || config.allowReorder) && this.pond.element) {
+                this.pond.element.classList.add('allow-reorder');
             }
 
             // Remove server-side fallback dropzone now that FilePond is mounted
@@ -872,21 +877,21 @@ export function vibeFilepond(config = {}) {
             if (this.$el) {
                 const syncErrorStateFromDom = () => {
                     if (!this.$el) return;
-                    this.hasError = this.$el.getAttribute('data-has-error') === '1';
-                    this.serverError = this.$el.getAttribute('data-error-message') || null;
+                    this.hasError = this.$el.getAttribute('vibe:has-error') === '1';
+                    this.serverError = this.$el.getAttribute('vibe:error-message') || null;
                 };
 
                 if (typeof MutationObserver === 'function') {
                     const errorObserver = new MutationObserver((mutations) => {
                         const hasErrorMutation = mutations.some(
-                            (m) => m.type === 'attributes' && (m.attributeName === 'data-has-error' || m.attributeName === 'data-error-message')
+                            (m) => m.type === 'attributes' && (m.attributeName === 'vibe:has-error' || m.attributeName === 'vibe:error-message')
                         );
                         if (!hasErrorMutation) return;
                         syncErrorStateFromDom();
                     });
                     errorObserver.observe(this.$el, {
                         attributes: true,
-                        attributeFilter: ['data-has-error', 'data-error-message'],
+                        attributeFilter: ['vibe:has-error', 'vibe:error-message'],
                     });
                     this._cleanupListeners.push(() => errorObserver.disconnect());
                 }
@@ -2554,8 +2559,7 @@ export function vibeFilepond(config = {}) {
             if (!this.pond || !this.pond.element) return;
             const root = this.pond.element;
 
-            root.setAttribute('data-allow-reorder', 'true');
-            root.classList.add('filepond--allow-reorder');
+            root.classList.add('allow-reorder', 'filepond--allow-reorder');
 
             this.bindPondReorderDrag();
 
@@ -2650,7 +2654,7 @@ export function vibeFilepond(config = {}) {
             const isReorderAllowed = () => Boolean(
                 self.config?.reorder ||
                 self.config?.allowReorder ||
-                root.getAttribute('data-allow-reorder') === 'true' ||
+                root.classList.contains('allow-reorder') ||
                 root.classList.contains('filepond--allow-reorder')
             );
 
@@ -2715,8 +2719,7 @@ export function vibeFilepond(config = {}) {
 
                         const portal = document.createElement('div');
                         portal.className = root.className;
-                        portal.classList.add('filepond--drag-mirror-portal');
-                        portal.setAttribute('data-allow-reorder', 'true');
+                        portal.classList.add('filepond--drag-mirror-portal', 'allow-reorder');
                         portal.style.width = `${exactWidth}px`;
                         portal.style.maxWidth = `${exactWidth}px`;
                         portal.style.minWidth = `${exactWidth}px`;
@@ -3026,7 +3029,7 @@ export function vibeFilepond(config = {}) {
             const isReorderEnabled = Boolean(
                 this.config?.reorder ||
                 this.config?.allowReorder ||
-                (this.pond.element && this.pond.element.getAttribute('data-allow-reorder') === 'true')
+                (this.pond.element && (this.pond.element.classList.contains('allow-reorder') || this.pond.element.classList.contains('filepond--allow-reorder')))
             );
             if (!isReorderEnabled) return;
 

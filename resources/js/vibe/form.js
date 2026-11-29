@@ -355,10 +355,10 @@ export function vibeForm(config = {}) {
 
                 // If form has an explicit submit button or button calling submit()/alert, click it to trigger click handler & validation
                 let submitBtn = form.querySelector('button[type="submit"], input[type="submit"]')
-                    || form.querySelector('button[data-submit], button[data-action="submit"], [data-vibe-submit]');
+                    || form.querySelector('button[vibe\\:submit], [vibe\\:form\\:submit]');
 
                 if (!submitBtn) {
-                    const buttons = Array.from(form.querySelectorAll('button:not([data-dismiss]):not([data-sheet-close]):not([data-modal-close])'));
+                    const buttons = Array.from(form.querySelectorAll('button:not([vibe\\:dismiss]):not([vibe\\:sheet\\:close]):not([vibe\\:modal\\:close]):not(.sheet-close):not(.modal-close)'));
                     submitBtn = buttons.find(btn => {
                         const clickAttr = btn.getAttribute('@click') || btn.getAttribute('x-on:click') || '';
                         return clickAttr.includes('submit()') || clickAttr.includes('submit(') || clickAttr.includes('$vibe.alert.confirm');
@@ -655,9 +655,9 @@ export function vibeForm(config = {}) {
             });
 
             // Sync vibe:select components state directly
-            const selectEls = targetForm.querySelectorAll('[data-vibe-select]');
+            const selectEls = targetForm.querySelectorAll('[vibe\\:select]');
             selectEls.forEach(sel => {
-                const name = sel.getAttribute('data-vibe-select');
+                const name = sel.getAttribute('vibe:select');
                 if (!name) return;
                 const comp = sel._x_dataStack ? sel._x_dataStack[0] : null;
                 if (comp && comp.value !== undefined && comp.value !== null && comp.value !== '') {
@@ -666,9 +666,9 @@ export function vibeForm(config = {}) {
             });
 
             // Sync vibe:filepond components state directly
-            const pondEls = targetForm.querySelectorAll('[data-vibe-filepond]');
+            const pondEls = targetForm.querySelectorAll('[vibe\\:filepond]');
             pondEls.forEach(fp => {
-                let name = fp.getAttribute('data-vibe-filepond');
+                let name = fp.getAttribute('vibe:filepond');
                 const comp = fp._x_dataStack ? fp._x_dataStack[0] : null;
                 if (!name && comp && comp.config && comp.config.name) {
                     name = comp.config.name;
@@ -687,7 +687,7 @@ export function vibeForm(config = {}) {
                 }
 
                 if (keys.length > 0) {
-                    const isMultiple = (comp && comp.config && comp.config.multiple) || fp.getAttribute('data-multiple') === 'true';
+                    const isMultiple = (comp && comp.config && comp.config.multiple) || fp.getAttribute('vibe:filepond:multiple') === 'true';
                     dataObj[name] = isMultiple ? keys : keys[0];
                 }
             });
@@ -734,7 +734,7 @@ export function vibeForm(config = {}) {
 
                     Object.entries(myData.data).forEach(([key, value]) => {
                         // 1. Check for vibe:select component
-                        const selectEl = targetForm.querySelector(`[data-vibe-select="${key}"]`);
+                        const selectEl = targetForm.querySelector(`[vibe\\:select="${key}"]`);
                         if (selectEl) {
                             const selectComp = selectEl._x_dataStack ? selectEl._x_dataStack[0] : null;
                             if (selectComp) {
@@ -760,8 +760,8 @@ export function vibeForm(config = {}) {
                         }
 
                         // 2. Check for vibe:filepond component
-                        const filepondEl = targetForm.querySelector(`[data-vibe-filepond="${key}"]`) 
-                            || targetForm.querySelector(`[data-vibe-filepond][id*="${key}"]`);
+                        const filepondEl = targetForm.querySelector(`[vibe\\:filepond="${key}"]`) 
+                            || targetForm.querySelector(`[vibe\\:filepond][id*="${key}"]`);
                         if (filepondEl) {
                             const fpComp = filepondEl._x_dataStack ? filepondEl._x_dataStack[0] : null;
                             if (fpComp && typeof fpComp.loadExistingFiles === 'function') {

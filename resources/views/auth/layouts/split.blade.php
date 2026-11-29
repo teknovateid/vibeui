@@ -54,17 +54,14 @@
     @endisset
 </head>
 
-<body class="font-medium font-sans antialiased bg-background text-foreground selection:bg-primary selection:text-primary-foreground vibe-scrollbar">
+<body class="font-medium font-sans antialiased bg-background text-foreground selection:bg-primary selection:text-primary-foreground scrollbar">
     {{-- Split Screen Layout Variant --}}
     <div
-        data-vibe-layout="auth-split"
-        data-vibe-layout-group="auth"
-        data-media-position="{{ $mediaPosition }}"
         @if ($cssVarsStyle !== '') style="{{ $cssVarsStyle }}" @endif
-        class="min-h-dvh w-full grid lg:grid-cols-2"
+        class="layout-root layout-auth-split layout-group-auth media-position-{{ $mediaPosition }} min-h-dvh w-full grid lg:grid-cols-2"
     >
         {{-- Showcase / Branding Column --}}
-        <div data-vibe-split-showcase class="relative hidden lg:flex flex-col justify-between p-12 xl:p-16 bg-background text-foreground border-r border-border/80 overflow-hidden select-none">
+        <div class="split-showcase relative hidden lg:flex flex-col justify-between p-12 xl:p-16 bg-background text-foreground border-r border-border/80 overflow-hidden select-none">
             @if ($ambientGlow)
                 <div class="pointer-events-none absolute -top-32 -left-32 size-96 rounded-full bg-primary/25 blur-[120px]"></div>
                 <div class="pointer-events-none absolute -bottom-32 -right-32 size-96 rounded-full bg-primary/15 blur-[120px]"></div>
@@ -116,8 +113,8 @@
         </div>
 
         {{-- Form Column --}}
-        <main id="vibe-main-content" data-vibe-split-form-pane class="flex flex-col justify-center items-center px-4 py-12 sm:px-8 lg:px-12 xl:px-16 min-h-dvh">
-            <div data-vibe-auth-container class="w-full space-y-6">
+        <main id="vibe-main-content" class="split-form-pane flex flex-col justify-center items-center px-4 py-12 sm:px-8 lg:px-12 xl:px-16 min-h-dvh">
+            <div class="auth-container w-full space-y-6">
                 {{-- Mobile Brand Logo --}}
                 <div class="lg:hidden flex items-center justify-center mb-6">
                     <a href="/" wire:navigate class="flex items-center gap-2">

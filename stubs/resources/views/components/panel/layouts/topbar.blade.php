@@ -41,15 +41,11 @@
     :scripts="$scripts"
     :cssVars="$resolvedCssVars"
 >
-    <div data-vibe-shell-frame class="min-h-dvh flex flex-col">
+    <div class="shell-frame min-h-dvh flex flex-col">
         <header
-            data-vibe-topbar-header
-            @if ($isHeaderSticky) data-vibe-sticky-header @endif
-            data-collapse-mode="{{ $collapseMode }}"
-            data-hover-preview="{{ $hoverPreview ? 'true' : 'false' }}"
-            class="{{ $isHeaderSticky ? 'sticky top-0 z-45' : 'relative z-30' }}"
+            class="topbar-header {{ $isHeaderSticky ? 'sticky-header sticky top-0 z-45' : 'relative z-30' }} collapse-mode-{{ $collapseMode }} {{ $hoverPreview ? 'has-hover-preview' : '' }}"
         >
-            <div data-vibe-topbar-inner class="vibe-topbar-inner">
+            <div class="topbar-inner">
                 <div class="flex items-center gap-3 shrink-0">
                     @isset($brand)
                         {{ $brand }}
@@ -63,12 +59,12 @@
                     @endisset
                 </div>
 
-                <nav aria-label="Primary" data-vibe-topbar-nav class="min-w-0">
+                <nav aria-label="Primary" class="topbar-nav min-w-0">
                     <vibe:button
                         type="button"
                         variant="outline"
                         size="sm"
-                        data-vibe-topbar-trigger
+                        class="topbar-trigger"
                         popovertarget="vibe-topbar-menu"
                         popovertargetaction="toggle"
                         aria-controls="vibe-topbar-menu"
@@ -81,7 +77,7 @@
                         <span>Menu</span>
                     </vibe:button>
 
-                    <ul id="vibe-topbar-menu" data-vibe-topbar-menu popover="auto">
+                    <ul id="vibe-topbar-menu" class="topbar-menu" popover="auto">
                         @isset($topbarMenu)
                             {{ $topbarMenu }}
                         @else
@@ -125,16 +121,16 @@
 
             @isset($subHeader)
                 <div class="border-t border-border/60 bg-background/80">
-                    <div data-vibe-main-container class="mx-auto w-full max-w-[1600px] px-4 sm:px-6 py-2">
+                    <div class="main-container mx-auto w-full max-w-[1600px] px-4 sm:px-6 py-2">
                         {{ $subHeader }}
                     </div>
                 </div>
             @endisset
         </header>
 
-        <div id="docs-main-scroll" data-vibe-scroll="main" data-vibe-main-shell class="flex-1 min-w-0 w-full {{ $isHeaderSticky ? 'has-sticky-header' : '' }}">
-            <main id="vibe-main-content" tabindex="-1" data-vibe-main-content-wrap class="w-full min-w-0 outline-none vibe-page-enter">
-                <div data-vibe-main-container class="mx-auto w-full max-w-[1600px] 2xl:max-w-[1800px]">
+        <div id="docs-main-scroll" vibe:scroll="main" class="scroll-main vibe-scroll main-shell flex-1 min-w-0 w-full {{ $isHeaderSticky ? 'has-sticky-header' : '' }}">
+            <main id="vibe-main-content" tabindex="-1" class="main-content-wrap w-full min-w-0 outline-none page-enter">
+                <div class="main-container mx-auto w-full max-w-[1600px] 2xl:max-w-[1800px]">
                     {{ $slot }}
                 </div>
             </main>
@@ -142,7 +138,7 @@
 
         @isset($footer)
             <footer class="border-t border-border bg-card/40 mt-auto">
-                <div data-vibe-main-container class="mx-auto w-full max-w-[1600px] px-4 sm:px-6 py-4 text-xs text-muted-foreground">
+                <div class="main-container mx-auto w-full max-w-[1600px] px-4 sm:px-6 py-4 text-xs text-muted-foreground">
                     {{ $footer }}
                 </div>
             </footer>

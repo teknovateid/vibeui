@@ -17,14 +17,14 @@
 {{--
     Komponen dedicated untuk pinned container.
     Anti-FOUC dilakukan oleh script di index.blade.php (nav parent) yang me-clone
-    DOM item yang sudah ada dan memasukkannya ke [data-pinned-items].
+    DOM item yang sudah ada dan memasukkannya ke .nav-pinned-items.
     Komponen ini hanya mendeklarasikan struktur container + persist open/closed state.
 --}}
 <div
     id="{{ $pinnedContainerId }}"
-    data-pinned-container
+    vibe:nav:pinned-container
     style="display: none;"
-    {{ $attributes->twMerge(['class' => 'w-full flex flex-col gap-1 group-data-[state=minified]/sheet:border-none']) }}
+    {{ $attributes->twMerge(['class' => 'nav-pinned-container w-full flex flex-col gap-1 group-[.is-minified]/sheet:border-none']) }}
     x-data="(function() {
         var defaultOpen = {{ $open ? 'true' : 'false' }};
         @if ($persist) try {
@@ -34,7 +34,7 @@
                      var data = JSON.parse(stored);
                      if (Array.isArray(data)) {
                          var navEl = document.getElementById('{{ $gridId }}')?.closest('nav');
-                         var navId = navEl ? (navEl.dataset.navId || navEl.id) : 'sidebar-menu';
+                         var navId = navEl ? (navEl.getAttribute('vibe:nav:id') || navEl.id) : 'sidebar-menu';
                          var navItem = data.find(i => i.id === navId);
                          if (navItem && navItem.labels && navItem.labels['{{ $labelId }}'] !== undefined) {
                              defaultOpen = navItem.labels['{{ $labelId }}'];
@@ -58,7 +58,7 @@
                         } catch(e) {}
                     }
                     let navEl = this.$el.closest('nav');
-                    let navId = navEl ? (navEl.dataset.navId || navEl.id) : 'sidebar-menu';
+                    let navId = navEl ? (navEl.getAttribute('vibe:nav:id') || navEl.id) : 'sidebar-menu';
                     let index = data.findIndex(i => i.id === navId);
                     let existing = index !== -1 ? data[index] : { id: navId, pinned: [], groups: {}, labels: {} };
                     if (!existing.labels) existing.labels = {};
@@ -115,15 +115,15 @@
     {{-- Animated Container --}}
     <div
         id="{{ $gridId }}"
-        class="grid group-data-[state=minified]/sheet:grid-rows-[1fr]!"
+        class="grid group-[.is-minified]/sheet:grid-rows-[1fr]!"
         :class="ready ? 'transition-[grid-template-rows] duration-300 ease-in-out' : ''"
         style="grid-template-rows: {{ $open ? '1fr' : '0fr' }};"
         x-bind:style="`grid-template-rows: ${open ? '1fr' : '0fr'}`"
     >
-        <div class="overflow-hidden group-data-[state=minified]/sheet:overflow-visible min-h-0">
-            {{-- data-pinned-items: digunakan oleh index.blade.php anti-FOUC script
+        <div class="overflow-hidden group-[.is-minified]/sheet:overflow-visible min-h-0">
+            {{-- vibe:nav:pinned-items: digunakan oleh index.blade.php anti-FOUC script
                  untuk meng-inject clone pinned item sebelum Alpine aktif --}}
-            <div data-pinned-items class="flex flex-col gap-1 pb-1"></div>
+            <div vibe:nav:pinned-items class="nav-pinned-items flex flex-col gap-1 pb-1"></div>
         </div>
     </div>
 </div>
@@ -141,7 +141,7 @@
                 var data = JSON.parse(stored);
                 if (Array.isArray(data)) {
                     var navEl = document.getElementById('{{ $gridId }}')?.closest('nav');
-                    var navId = navEl ? (navEl.dataset.navId || navEl.id) : 'sidebar-menu';
+                    var navId = navEl ? (navEl.getAttribute('vibe:nav:id') || navEl.id) : 'sidebar-menu';
                     var navItem = data.find(i => i.id === navId);
                     if (navItem && navItem.labels && navItem.labels['{{ $labelId }}'] !== undefined) {
                         savedOpen = navItem.labels['{{ $labelId }}'];

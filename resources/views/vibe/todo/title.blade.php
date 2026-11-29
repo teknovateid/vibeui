@@ -23,7 +23,7 @@
 @endphp
 
 @if (! $isEditable)
-    <{{ $as }} data-todo-title {{ $attributes->twMerge(['class' => "font-semibold text-sm sm:text-base leading-snug tracking-tight {$completedClass}"]) }}>
+    <{{ $as }} vibe:todo:title {{ $attributes->twMerge(['class' => "todo-title font-semibold text-sm sm:text-base leading-snug tracking-tight {$completedClass}"]) }}>
         {{ $slot }}
     </{{ $as }}>
 @else
@@ -47,11 +47,11 @@
                 if (clean) {
                     this.value = clean;
                     this.$dispatch('vibe:todo-title-changed', { value: clean });
-                    const itemEl = this.$el.closest('[data-todo-item]');
-                    const itemId = itemEl?.dataset?.todoItem || itemEl?.dataset?.id;
+                    const itemEl = this.$el.closest('.todo-item, [vibe\\:todo\\:item]');
+                    const itemId = itemEl?.getAttribute('vibe:todo:item');
                     if (itemId) {
                         this.$dispatch('vibe:todo-item-update', { id: itemId, itemId: itemId, title: clean });
-                        const rootEl = this.$el.closest('[data-vibe-todo]');
+                        const rootEl = this.$el.closest('.todo, [vibe\\:todo]');
                         if (rootEl && rootEl._x_dataStack) {
                             for (let i = rootEl._x_dataStack.length - 1; i >= 0; i--) {
                                 if (typeof rootEl._x_dataStack[i].updateItem === 'function') {
@@ -79,9 +79,9 @@
             class="flex items-center gap-1.5 min-w-0"
         >
             <{{ $as }} 
-                data-todo-title 
+                vibe:todo:title 
                 x-text="value"
-                {{ $attributes->twMerge(['class' => "font-semibold text-sm sm:text-base leading-snug tracking-tight {$completedClass} cursor-text"]) }}
+                {{ $attributes->twMerge(['class' => "todo-title font-semibold text-sm sm:text-base leading-snug tracking-tight {$completedClass} cursor-text"]) }}
             >
                 {{ $slot }}
             </{{ $as }}>

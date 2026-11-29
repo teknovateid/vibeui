@@ -406,9 +406,10 @@ class VibeServiceProvider extends ServiceProvider
                                 document.documentElement.classList.remove(\'vibe-restoring-side\');
                             };
 
+                            var scrollSel = (typeof CSS !== \'undefined\' && CSS.escape) ? CSS.escape(\'vibe:scroll\') : null;
                             var enforceScroll = function() {
                                 if (ms > 0) {
-                                    var main = document.getElementById(\'docs-main-scroll\') || document.querySelector(\'[data-vibe-scroll=\"main\"]\');
+                                    var main = document.getElementById(\'docs-main-scroll\') || document.querySelector(\'.scroll-main\' + (scrollSel ? \', [\' + scrollSel + \'=\"main\"]\' : \'\'));
                                     if (main) {
                                         main.scrollTop = ms;
                                         if (main.scrollTop >= ms - 15) {
@@ -417,7 +418,7 @@ class VibeServiceProvider extends ServiceProvider
                                     }
                                 }
                                 if (ss > 0) {
-                                    var side = document.getElementById(\'sidebar-menu-body\') || document.querySelector(\'[data-vibe-scroll=\"sidebar\"]\');
+                                    var side = document.getElementById(\'sidebar-menu-body\') || document.querySelector(\'.scroll-sidebar\' + (scrollSel ? \', [\' + scrollSel + \'=\"sidebar\"]\' : \'\'));
                                     if (side) {
                                         side.scrollTop = ss;
                                         if (side.scrollTop >= ss - 15) {
@@ -425,9 +426,9 @@ class VibeServiceProvider extends ServiceProvider
                                         }
                                     }
                                 }
-                                var others = document.querySelectorAll(\'[data-vibe-scroll]\');
+                                var others = document.querySelectorAll(\'.vibe-scroll\' + (scrollSel ? \', [\' + scrollSel + \']\' : \'\'));
                                 for (var i = 0; i < others.length; i++) {
-                                    var id = others[i].getAttribute(\'data-vibe-scroll\');
+                                    var id = others[i].getAttribute(\'vibe:scroll\');
                                     if (id) {
                                         var val = parseInt(sessionStorage.getItem(p + \'-scroll-\' + id) || \'0\', 10);
                                         if (val > 0 && others[i].scrollTop < val) others[i].scrollTop = val;

@@ -122,9 +122,9 @@
     ])->toHtml();
 @endphp
 
-<div {{ $attributes->only('class')->twMerge(['class' => trim("w-full {$wrapperClass}")]) }}
-    data-vibe-select="{{ $name }}"
-    data-multiple="{{ $multiple ? 'true' : 'false' }}"
+<div {{ $attributes->only('class')->twMerge(['class' => trim("select-field w-full {$wrapperClass}")]) }}
+    vibe:select="{{ $name }}"
+    vibe:select:multiple="{{ $multiple ? 'true' : 'false' }}"
     x-data="typeof window.vibeSelect === 'function' ? window.vibeSelect(Object.assign({!! $selectConfigJson !!}, {
         value: @if ($wireModelName) $wire.entangle('{{ $wireModelName }}'){{ $isWireLive ? '.live' : '' }} @else @js($initialSelectVal) @endif
     })) : Object.assign({!! $selectConfigJson !!}, {
@@ -188,15 +188,15 @@
     {{-- Hidden input(s) for native form compatibility --}}
     @if ($multiple)
         @if ($separator)
-            <input type="hidden" id="{{ $id }}" name="{{ $name }}" data-vibe-select-input="{{ $name }}" :value="Array.isArray(value) ? value.join('{{ $separator }}') : (value || '')" x-ref="hiddenInput" @input="handleHiddenInput($el)" @change="handleHiddenInput($el)" />
+            <input type="hidden" id="{{ $id }}" name="{{ $name }}" vibe:select:input="{{ $name }}" :value="Array.isArray(value) ? value.join('{{ $separator }}') : (value || '')" x-ref="hiddenInput" @input="handleHiddenInput($el)" @change="handleHiddenInput($el)" />
         @else
             <template x-for="val in value" :key="val">
-                <input type="hidden" name="{{ $name }}[]" data-vibe-select-input="{{ $name }}" :value="val" />
+                <input type="hidden" name="{{ $name }}[]" vibe:select:input="{{ $name }}" :value="val" />
             </template>
-            <input type="hidden" id="{{ $id }}" data-vibe-select-input="{{ $name }}" x-ref="hiddenInput" :value="JSON.stringify(value)" @input="handleHiddenInput($el)" @change="handleHiddenInput($el)" />
+            <input type="hidden" id="{{ $id }}" vibe:select:input="{{ $name }}" x-ref="hiddenInput" :value="JSON.stringify(value)" @input="handleHiddenInput($el)" @change="handleHiddenInput($el)" />
         @endif
     @else
-        <input type="hidden" id="{{ $id }}" name="{{ $name }}" data-vibe-select-input="{{ $name }}" :value="value" x-ref="hiddenInput" @input="handleHiddenInput($el)" @change="handleHiddenInput($el)" />
+        <input type="hidden" id="{{ $id }}" name="{{ $name }}" vibe:select:input="{{ $name }}" :value="value" x-ref="hiddenInput" @input="handleHiddenInput($el)" @change="handleHiddenInput($el)" />
     @endif
 
     {{-- Trigger & Popover Wrapper --}}
@@ -342,7 +342,7 @@
             @endif
 
             {{-- Options List Container --}}
-            <div x-ref="optionsContainer" role="listbox" class="max-h-52 overflow-y-auto p-1 space-y-0.5 vibe-scrollbar focus:outline-none">
+            <div x-ref="optionsContainer" role="listbox" class="max-h-52 overflow-y-auto p-1 space-y-0.5 scrollbar focus:outline-none">
                 {{-- Render options passed via prop array --}}
                 @if (!empty($options))
                     @foreach ($options as $optKey => $optVal)

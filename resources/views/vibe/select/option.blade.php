@@ -23,20 +23,20 @@
 <div
     role="option"
     tabindex="-1"
-    data-select-option="true"
-    data-value="{{ $value }}"
-    data-label="{{ $effectiveLabel }}"
-    data-avatar="{{ $avatar ?? '' }}"
-    data-icon="{{ $icon ?? '' }}"
-    data-description="{{ $description ?? '' }}"
-    data-selected="{{ $isSelectedDefault ? 'true' : 'false' }}"
+    vibe:select:option="true"
+    vibe:select:value="{{ $value }}"
+    vibe:select:label="{{ $effectiveLabel }}"
+    vibe:select:avatar="{{ $avatar ?? '' }}"
+    vibe:select:icon="{{ $icon ?? '' }}"
+    vibe:select:description="{{ $description ?? '' }}"
+    vibe:select:selected="{{ $isSelectedDefault ? 'true' : 'false' }}"
     x-show="isOptionVisible($el)"
     @if(!$disabled)
         @click="selectOption($el)"
         @keydown.enter.prevent="selectOption($el)"
         @keydown.space.prevent="selectOption($el)"
     @endif
-    :aria-selected="isSelected($el.dataset.value)"
+    :aria-selected="isSelected($el.getAttribute('vibe:select:value'))"
     @class([
         'relative flex items-center gap-2.5 w-full px-3 sm:px-2.5 py-2.5 sm:py-1.5 text-sm sm:text-xs rounded-lg select-none transition-colors group focus:outline-none',
         'opacity-40 cursor-not-allowed pointer-events-none' => $disabled,

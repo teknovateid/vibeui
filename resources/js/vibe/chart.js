@@ -203,7 +203,7 @@ function getCssVariable(name, fallback = '') {
 function isDarkMode() {
     if (typeof document === 'undefined') return false;
     return document.documentElement.classList.contains('dark') ||
-           document.documentElement.getAttribute('data-canvas-theme') === 'dark';
+           document.documentElement.classList.contains('canvas-theme-dark');
 }
 
 /**
@@ -589,7 +589,7 @@ export function vibeChart(initialConfig = {}) {
             let config = this.rawConfig;
             if (!config || Object.keys(config).length === 0) {
                 try {
-                    const attr = this.$el.getAttribute('x-chart') || this.$el.getAttribute('data-chart');
+                    const attr = this.$el.getAttribute('x-chart') || this.$el.getAttribute('vibe:chart');
                     if (attr) {
                         config = JSON.parse(attr);
                         this.rawConfig = config;
@@ -692,7 +692,7 @@ export function vibeChart(initialConfig = {}) {
         setupThemeListener() {
             this.themeObserver = new MutationObserver((mutations) => {
                 for (const mutation of mutations) {
-                    if (mutation.type === 'attributes' && (mutation.attributeName === 'class' || mutation.attributeName === 'data-canvas-theme')) {
+                    if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
                         this.updateTheme();
                     }
                 }
@@ -700,7 +700,7 @@ export function vibeChart(initialConfig = {}) {
 
             this.themeObserver.observe(document.documentElement, {
                 attributes: true,
-                attributeFilter: ['class', 'data-canvas-theme']
+                attributeFilter: ['class']
             });
 
             this._themeHandler = () => this.updateTheme();
@@ -848,7 +848,7 @@ export const VibeChart = {
 
         observer.observe(document.documentElement, {
             attributes: true,
-            attributeFilter: ['class', 'data-canvas-theme']
+            attributeFilter: ['class']
         });
 
         chartInstance._themeObserver = observer;

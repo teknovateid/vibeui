@@ -105,7 +105,7 @@
         default => 'text-muted-foreground hover:text-foreground hover:bg-muted/60 font-medium',
     };
 
-    $baseClasses = "vibe-tabs-tab relative inline-flex items-center select-none font-medium !transition-colors duration-150 gap-2 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 {$baseSizeClasses} {$alignmentClasses}";
+    $baseClasses = "tabs-tab relative inline-flex items-center select-none font-medium !transition-colors duration-150 gap-2 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 {$baseSizeClasses} {$alignmentClasses}";
 
     $shouldNavigate = $href && (! $attributes->has('target') || $attributes->get('target') === '_self');
     $hasCustomNavigateAttr = $attributes->has('wire:navigate')
@@ -120,13 +120,13 @@
         role="tab"
         x-bind:id="tabId + '-tab-' + {{ $nameJs }}"
         x-bind:aria-controls="tabId + '-panel-' + {{ $nameJs }}"
-        data-tab-name="{{ $name }}"
-        data-label="{{ $displayLabel }}"
+        vibe:tabs:name="{{ $name }}"
+        vibe:tabs:label="{{ $displayLabel }}"
         aria-selected="{{ $isSsrActive ? 'true' : 'false' }}"
         tabindex="{{ $isSsrActive ? '0' : '-1' }}"
         x-bind:aria-selected="activeTab === {{ $nameJs }} ? 'true' : 'false'"
         x-bind:tabindex="activeTab === {{ $nameJs }} ? '0' : '-1'"
-        x-init="if ((activeTab === {{ $nameJs }} || {{ $isSsrActive ? 'true' : 'false' }}) && !activeLabel) activeLabel = $el.dataset.label || {{ $nameJs }}"
+        x-init="if ((activeTab === {{ $nameJs }} || {{ $isSsrActive ? 'true' : 'false' }}) && !activeLabel) activeLabel = $el.getAttribute('vibe:tabs:label') || {{ $nameJs }}"
         {{ $attributes->twMerge(['class' => $baseClasses]) }}
         x-bind:class="[
             activeTab === {{ $nameJs }} ? @js($activeClasses) : @js($inactiveClasses),
@@ -134,19 +134,19 @@
         ]"
     >
         @if (isset($icon))
-            <span class="vibe-tab-icon inline-flex shrink-0 items-center justify-center [&>svg]:size-4 text-current">
+            <span class="tab-icon inline-flex shrink-0 items-center justify-center [&>svg]:size-4 text-current">
                 {{ $icon }}
             </span>
         @endif
 
-        <span class="vibe-tab-label truncate">{{ $slot }}</span>
+        <span class="tab-label truncate">{{ $slot }}</span>
 
         @if (isset($right))
-            <span class="vibe-tab-right ml-auto inline-flex items-center shrink-0">
+            <span class="tab-right ml-auto inline-flex items-center shrink-0">
                 {{ $right }}
             </span>
         @elseif ($badge !== null && $badge !== '')
-            <span class="vibe-tab-badge ml-auto inline-flex items-center shrink-0">
+            <span class="tab-badge ml-auto inline-flex items-center shrink-0">
                 <vibe:badge :variant="$badgeVariant" size="xs" class="rounded-full px-1.5 py-0 text-[10px] font-mono leading-tight">
                     {{ $badge }}
                 </vibe:badge>
@@ -160,14 +160,14 @@
         role="tab"
         x-bind:id="tabId + '-tab-' + {{ $nameJs }}"
         x-bind:aria-controls="tabId + '-panel-' + {{ $nameJs }}"
-        data-tab-name="{{ $name }}"
-        data-label="{{ $displayLabel }}"
+        vibe:tabs:name="{{ $name }}"
+        vibe:tabs:label="{{ $displayLabel }}"
         aria-selected="{{ $isSsrActive ? 'true' : 'false' }}"
         tabindex="{{ $isSsrActive ? '0' : '-1' }}"
         x-bind:aria-selected="activeTab === {{ $nameJs }} ? 'true' : 'false'"
         x-bind:tabindex="activeTab === {{ $nameJs }} ? '0' : '-1'"
-        x-init="if ((activeTab === {{ $nameJs }} || {{ $isSsrActive ? 'true' : 'false' }}) && !activeLabel) activeLabel = $el.dataset.label || {{ $nameJs }}"
-        @click="activeTab = {{ $nameJs }}; selectTab({{ $nameJs }}, $el.dataset.label, $el)"
+        x-init="if ((activeTab === {{ $nameJs }} || {{ $isSsrActive ? 'true' : 'false' }}) && !activeLabel) activeLabel = $el.getAttribute('vibe:tabs:label') || {{ $nameJs }}"
+        @click="activeTab = {{ $nameJs }}; selectTab({{ $nameJs }}, $el.getAttribute('vibe:tabs:label'), $el)"
         {{ $attributes->twMerge([
             'class' => "{$baseClasses} disabled:pointer-events-none disabled:opacity-50"
         ]) }}
@@ -177,19 +177,19 @@
         ]"
     >
         @if (isset($icon))
-            <span class="vibe-tab-icon inline-flex shrink-0 items-center justify-center [&>svg]:size-4 text-current">
+            <span class="tab-icon inline-flex shrink-0 items-center justify-center [&>svg]:size-4 text-current">
                 {{ $icon }}
             </span>
         @endif
 
-        <span class="vibe-tab-label truncate">{{ $slot }}</span>
+        <span class="tab-label truncate">{{ $slot }}</span>
 
         @if (isset($right))
-            <span class="vibe-tab-right ml-auto inline-flex items-center shrink-0">
+            <span class="tab-right ml-auto inline-flex items-center shrink-0">
                 {{ $right }}
             </span>
         @elseif ($badge !== null && $badge !== '')
-            <span class="vibe-tab-badge ml-auto inline-flex items-center shrink-0">
+            <span class="tab-badge ml-auto inline-flex items-center shrink-0">
                 <vibe:badge :variant="$badgeVariant" size="xs" class="rounded-full px-1.5 py-0 text-[10px] font-mono leading-tight">
                     {{ $badge }}
                 </vibe:badge>

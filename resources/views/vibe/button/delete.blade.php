@@ -37,11 +37,11 @@
     $mergedAttributes = $buttonAttributes->merge([
         'class' => $defaultClasses,
         'title' => $title,
-        'data-url' => $url,
-        'data-confirm-title' => $title,
-        'data-confirm-message' => $message,
-        'data-confirm-text' => $confirmText,
-        'data-cancel-text' => $cancelText,
+        'vibe:url' => $url,
+        'vibe:confirm:title' => $title,
+        'vibe:confirm:message' => $message,
+        'vibe:confirm:text' => $confirmText,
+        'vibe:confirm:cancel' => $cancelText,
         'x-on:click.stop' => "vibeConfirmDelete(\$el, () => { {$callbackJs} })",
     ]);
 @endphp
@@ -85,11 +85,11 @@
 
                 if (target instanceof Element) {
                     options = {
-                        title: target.getAttribute('data-confirm-title'),
-                        message: target.getAttribute('data-confirm-message'),
-                        confirmText: target.getAttribute('data-confirm-text'),
-                        cancelText: target.getAttribute('data-cancel-text'),
-                        url: target.getAttribute('data-url')
+                        title: target.getAttribute('vibe:confirm:title'),
+                        message: target.getAttribute('vibe:confirm:message'),
+                        confirmText: target.getAttribute('vibe:confirm:text'),
+                        cancelText: target.getAttribute('vibe:confirm:cancel'),
+                        url: target.getAttribute('vibe:url')
                     };
                 } else if (typeof target === 'object' && target !== null) {
                     options = target;

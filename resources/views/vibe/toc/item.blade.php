@@ -18,12 +18,12 @@
 <li class="relative">
     <a 
         href="{{ $href }}" 
-        data-toc-href="{{ $targetId }}"
+        vibe:toc:href="{{ $targetId }}"
         @click="scrollTo('{{ $targetId }}', $event)"
         :class="activeId === '{{ $targetId }}' 
             ? 'text-card-foreground font-semibold border-primary' 
             : 'text-muted-foreground hover:text-card-foreground hover:border-border border-transparent'"
-        {{ $attributes->twMerge(['class' => 'group flex items-center py-1 transition-all duration-150 border-l-2 -ml-px ' . $depthClasses . ($active ? ' text-card-foreground font-semibold border-primary' : ' text-muted-foreground border-transparent')]) }}
+        {{ $attributes->twMerge(['class' => 'toc-link group flex items-center py-1 transition-all duration-150 border-l-2 -ml-px ' . $depthClasses . ($active ? ' text-card-foreground font-semibold border-primary' : ' text-muted-foreground border-transparent')]) }}
     >
         <span class="truncate leading-relaxed">{{ $slot }}</span>
     </a>

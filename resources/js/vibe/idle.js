@@ -25,10 +25,10 @@
         }
 
         // 1. Check all tracker elements in the DOM (inside <main>, sidebar, or layout)
-        var trackers = document.querySelectorAll('#vibe-idle-tracker, #vibe-idle-tracker-base, [data-vibe-idle-timeout]');
+        var trackers = document.querySelectorAll('#vibe-idle-tracker, #vibe-idle-tracker-base, .idle-tracker, [vibe\\:idle\\:timeout]');
         for (var i = 0; i < trackers.length; i++) {
             var el = trackers[i];
-            var val = parseInt(el.dataset.timeout || el.getAttribute('data-timeout') || el.getAttribute('data-vibe-idle-timeout'), 10);
+            var val = parseInt(el.getAttribute('vibe:idle:timeout'), 10);
             if (!isNaN(val) && val > 0) return val;
         }
 
@@ -39,9 +39,9 @@
             if (!isNaN(val2) && val2 > 0) return val2;
         }
 
-        // 3. Check body data attribute
-        if (document.body && document.body.dataset && document.body.dataset.idleTimeout) {
-            var val3 = parseInt(document.body.dataset.idleTimeout, 10);
+        // 3. Check body idle timeout attribute
+        if (document.body && document.body.getAttribute('vibe:idle:timeout')) {
+            var val3 = parseInt(document.body.getAttribute('vibe:idle:timeout'), 10);
             if (!isNaN(val3) && val3 > 0) return val3;
         }
 
@@ -72,9 +72,9 @@
         var meta = document.querySelector('meta[name="vibe-confirm-url"]');
         if (meta && meta.content) return meta.content;
 
-        var tracker = document.querySelector('#vibe-idle-tracker, #vibe-idle-tracker-base, [data-confirm-url]');
-        if (tracker && tracker.getAttribute('data-confirm-url')) {
-            return tracker.getAttribute('data-confirm-url');
+        var tracker = document.querySelector('#vibe-idle-tracker, #vibe-idle-tracker-base, .idle-tracker, [vibe\\:idle\\:confirm-url]');
+        if (tracker && tracker.getAttribute('vibe:idle:confirm-url')) {
+            return tracker.getAttribute('vibe:idle:confirm-url');
         }
 
         return '/confirm-password';
@@ -91,9 +91,9 @@
         var meta = document.querySelector('meta[name="vibe-idle-lock-url"]');
         if (meta && meta.content) return meta.content;
 
-        var tracker = document.querySelector('#vibe-idle-tracker, #vibe-idle-tracker-base, [data-lock-url]');
-        if (tracker && tracker.getAttribute('data-lock-url')) {
-            return tracker.getAttribute('data-lock-url');
+        var tracker = document.querySelector('#vibe-idle-tracker, #vibe-idle-tracker-base, .idle-tracker, [vibe\\:idle\\:lock-url]');
+        if (tracker && tracker.getAttribute('vibe:idle:lock-url')) {
+            return tracker.getAttribute('vibe:idle:lock-url');
         }
 
         var confirmUrl = getConfirmUrl();
@@ -111,9 +111,9 @@
         var meta = document.querySelector('meta[name="vibe-keep-alive-url"]');
         if (meta && meta.content) return meta.content;
 
-        var tracker = document.querySelector('#vibe-idle-tracker, #vibe-idle-tracker-base, [data-keep-alive-url]');
-        if (tracker && tracker.getAttribute('data-keep-alive-url')) {
-            return tracker.getAttribute('data-keep-alive-url');
+        var tracker = document.querySelector('#vibe-idle-tracker, #vibe-idle-tracker-base, .idle-tracker, [vibe\\:idle\\:keep-alive-url]');
+        if (tracker && tracker.getAttribute('vibe:idle:keep-alive-url')) {
+            return tracker.getAttribute('vibe:idle:keep-alive-url');
         }
 
         return '/keep-alive';

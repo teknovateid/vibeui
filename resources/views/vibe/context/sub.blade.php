@@ -51,9 +51,9 @@
 >
     <vibe:button
         variant="ghost"
-        class="w-full justify-between font-normal px-3 py-1.5 text-sm text-foreground hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground"
+        class="context-sub-trigger w-full justify-between font-normal px-3 py-1.5 text-sm text-foreground hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground"
         role="menuitem"
-        data-vibe-context-sub-trigger
+        vibe:context:sub-trigger
         @click.stop="toggleSub()"
     >
         <span class="flex items-center gap-2">

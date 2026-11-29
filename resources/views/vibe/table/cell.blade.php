@@ -21,7 +21,7 @@
 
     $nowrapClasses = $nowrap ? 'whitespace-nowrap' : '';
 
-    $compiledClasses = trim("align-middle {$alignClasses} {$variantClasses} {$nowrapClasses}");
+    $compiledClasses = trim("table-td align-middle {$alignClasses} {$variantClasses} {$nowrapClasses}");
 @endphp
 
 <td {{ $attributes->twMerge(['class' => $compiledClasses]) }}>

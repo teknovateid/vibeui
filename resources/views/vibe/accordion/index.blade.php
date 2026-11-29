@@ -34,7 +34,7 @@
 
 <div
     id="{{ $accId }}"
-    data-vibe-accordion
+    {{ $attributes->twMerge(['class' => 'accordion w-full ' . $variantClasses]) }}
     x-data="{
         type: '{{ $type }}',
         collapsible: {{ $collapsible ? 'true' : 'false' }},
@@ -82,7 +82,6 @@
             });
         }
     }"
-    {{ $attributes->twMerge(['class' => 'w-full ' . $variantClasses]) }}
 >
     {{ $slot }}
 </div>

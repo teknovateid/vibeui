@@ -260,8 +260,8 @@ export function getScrollContainer(el) {
 
 export function getStickyHeaderOffset(scrollContainer, defaultOffset = 40) {
     const stickyHeader = (scrollContainer && scrollContainer !== window)
-        ? scrollContainer.querySelector('header.sticky, header[data-variant="sticky"], .has-sticky-header > header')
-        : document.querySelector('header.sticky, header[data-variant="sticky"]');
+        ? scrollContainer.querySelector('header.sticky, header.header-variant-sticky, .has-sticky-header > header')
+        : document.querySelector('header.sticky, header.header-variant-sticky');
     return stickyHeader ? ((stickyHeader.offsetHeight || 56) + 24) : defaultOffset;
 }
 
@@ -284,7 +284,7 @@ function legacyCopyText(text) {
 }
 
 function resolveCopyPayload(button, target = null) {
-    const inlineValue = button?.dataset?.clipboardValue ?? button?.getAttribute?.('value');
+    const inlineValue = button?.getAttribute?.('vibe:clipboard:value') ?? button?.getAttribute?.('value');
     if (inlineValue !== undefined && inlineValue !== null && inlineValue !== '') {
         return String(inlineValue);
     }
@@ -293,8 +293,9 @@ function resolveCopyPayload(button, target = null) {
         if (target.matches?.('input, textarea, select')) {
             return String(target.value ?? '');
         }
-        if (target.dataset?.clipboardValue !== undefined && target.dataset.clipboardValue !== '') {
-            return String(target.dataset.clipboardValue);
+        const targetCopyVal = target.getAttribute?.('vibe:clipboard:value');
+        if (targetCopyVal !== undefined && targetCopyVal !== null && targetCopyVal !== '') {
+            return String(targetCopyVal);
         }
         return String(target.innerText ?? target.textContent ?? '').trim();
     }
@@ -335,10 +336,9 @@ export async function copyToClipboard(text, options = {}) {
 
     if (button) {
         clearTimeout(copyTimers.get(button));
-        button.removeAttribute('data-copied');
-        button.removeAttribute('data-failed');
+        button.classList.remove('is-copied', 'is-failed');
         void button.offsetWidth;
-        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        button.classList.add(ok ? 'is-copied' : 'is-failed');
     }
 
     if (statusEl) {
@@ -372,8 +372,7 @@ export async function copyToClipboard(text, options = {}) {
         const keyTarget = button || statusEl;
         clearTimeout(copyTimers.get(keyTarget));
         copyTimers.set(keyTarget, setTimeout(() => {
-            button?.removeAttribute('data-copied');
-            button?.removeAttribute('data-failed');
+            button?.classList.remove('is-copied', 'is-failed');
             if (statusEl) statusEl.textContent = '';
         }, duration));
     }
@@ -390,23 +389,23 @@ export async function triggerClipboardCopy(button, target = null) {
     const text = resolveCopyPayload(button, resolvedTarget);
     if (!text) return false;
 
-    const host = button.closest('[data-vibe-clipboard]') || button.parentElement;
-    const statusEl = host?.querySelector('[data-vibe-clipboard-status]')
+    const host = button.closest('[vibe\\:clipboard], .clipboard') || button.parentElement;
+    const statusEl = host?.querySelector('[vibe\\:clipboard\\:status], .clipboard-status')
         || (button.nextElementSibling?.getAttribute('role') === 'status' ? button.nextElementSibling : null);
 
-    const rawDuration = Number(button.dataset.copyDuration);
-    const toastAttr = button.dataset.copyToast;
+    const rawDuration = Number(button.getAttribute('vibe:clipboard:duration'));
+    const toastAttr = button.getAttribute('vibe:clipboard:toast');
     const hasToast = Boolean(toastAttr && toastAttr !== 'false' && toastAttr !== '0');
 
     return copyToClipboard(text, {
         button,
         statusEl,
-        copiedText: button.dataset.copiedText || 'Copied!',
-        failedText: button.dataset.failedText || 'Copy failed',
+        copiedText: button.getAttribute('vibe:clipboard:copied-text') || 'Copied!',
+        failedText: button.getAttribute('vibe:clipboard:failed-text') || 'Copy failed',
         duration: Number.isFinite(rawDuration) && rawDuration > 0 ? rawDuration : 2000,
         toast: hasToast,
-        toastSuccess: (hasToast && toastAttr !== 'true' && toastAttr !== '1') ? toastAttr : (button.dataset.copiedToast || null),
-        toastError: button.dataset.failedToast || null,
+        toastSuccess: (hasToast && toastAttr !== 'true' && toastAttr !== '1') ? toastAttr : (button.getAttribute('vibe:clipboard:copied-toast') || null),
+        toastError: button.getAttribute('vibe:clipboard:failed-toast') || null,
     });
 }
 
@@ -470,6 +469,7 @@ export function initFormA11y() {
     const supportsUserInvalid = typeof CSS !== 'undefined' && CSS.supports?.('selector(:user-invalid)');
     const flagged = new WeakSet();
     const announced = new WeakSet();
+    const serverInvalid = new WeakSet();
     let announcer = null;
     let announceTimer = null;
     let announcedField = null;
@@ -484,7 +484,7 @@ export function initFormA11y() {
     };
 
     const linkError = (el, shown) => {
-        const errorId = el.dataset?.error;
+        const errorId = el.getAttribute?.('vibe:error');
         if (!errorId) return;
         const ids = (el.getAttribute('aria-describedby') || '')
             .split(/\s+/)
@@ -495,7 +495,7 @@ export function initFormA11y() {
     };
 
     const announceError = (el) => {
-        const errorId = el.dataset?.error;
+        const errorId = el.getAttribute?.('vibe:error');
         if (!errorId) return;
         const errorEl = document.getElementById(errorId);
         if (!errorEl) return;
@@ -515,7 +515,7 @@ export function initFormA11y() {
 
     const syncAria = (el, announce = false) => {
         if (!el || !el.matches?.('input:not([type="hidden"]):not([type="range"]), select, textarea')) return;
-        if (el.hasAttribute('data-vibe-server-invalid')) return;
+        if (serverInvalid.has(el)) return;
 
         let invalid = false;
         if (supportsUserInvalid) {
@@ -547,7 +547,7 @@ export function initFormA11y() {
     const seedFields = () => {
         document.querySelectorAll('input:not([type="hidden"]):not([type="range"]), select, textarea').forEach((el) => {
             if (el.getAttribute('aria-invalid') === 'true') {
-                el.setAttribute('data-vibe-server-invalid', 'true');
+                serverInvalid.add(el);
             } else if (!el.hasAttribute('aria-invalid')) {
                 el.setAttribute('aria-invalid', 'false');
             }
@@ -567,8 +567,8 @@ export function initFormA11y() {
     }, true);
 
     document.addEventListener('input', (e) => {
-        if (e.target?.hasAttribute?.('data-vibe-server-invalid')) {
-            e.target.removeAttribute('data-vibe-server-invalid');
+        if (e.target && serverInvalid.has(e.target)) {
+            serverInvalid.delete(e.target);
         }
         if (e.target?.hasAttribute?.('aria-invalid')) {
             syncAria(e.target, false);
@@ -592,7 +592,7 @@ export function initFormA11y() {
             Array.from(e.target.elements).forEach((el) => {
                 flagged.delete(el);
                 announced.delete(el);
-                el.removeAttribute?.('data-vibe-server-invalid');
+                serverInvalid.delete(el);
                 syncAria(el, false);
             });
         });

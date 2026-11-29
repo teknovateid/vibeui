@@ -82,7 +82,7 @@ class Vibe
 
     /**
      * Parse and interpolate dynamic variables in editor HTML template.
-     * Replaces both <span class="vibe-editor-variable" data-variable="..."> badges and raw {{ model.column }} tokens.
+     * Replaces both <span class="editor-variable" vibe:editor:variable="..."> badges (and legacy data-variable) and raw {{ model.column }} tokens.
      *
      * @param  string  $content  HTML content containing variables
      * @param  array  $data  Data array or Eloquent models (e.g. ['user' => $user, 'order' => $order])
@@ -96,9 +96,9 @@ class Vibe
             return '';
         }
 
-        // 1. Replace <span class="vibe-editor-variable"... data-variable="key">...</span>
+        // 1. Replace <span class="editor-variable" vibe:editor:variable="key">...</span> (including legacy .vibe-editor-variable + data-variable)
         $content = preg_replace_callback(
-            '/<span[^>]*class="[^"]*vibe-editor-variable[^"]*"[^>]*data-variable="([^"]+)"[^>]*>.*?<\/span>/is',
+            '/<span\b(?=[^>]*\bclass=["\'][^"\']*\b(?:editor-variable|vibe-editor-variable)\b[^"\']*["\'])[^>]*\b(?:vibe:editor:variable|data-variable)=["\']([^"\']+)["\'][^>]*>.*?<\/span>/is',
             function ($matches) use ($data, $escape, $stripMissing) {
                 $key = trim($matches[1]);
                 $val = array_key_exists($key, $data) ? $data[$key] : data_get($data, $key);

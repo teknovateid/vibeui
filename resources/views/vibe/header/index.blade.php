@@ -17,31 +17,31 @@
     $colorClasses = match ($colorVariant) {
         'header' => [
             'normal' => 'bg-header text-header-foreground border-b border-header-border',
-            'scrolled' => 'data-[scrolled=true]:bg-header/80 data-[scrolled=true]:border-header-border/80',
+            'scrolled' => '[&.is-scrolled]:bg-header/80 [&.is-scrolled]:border-header-border/80',
             'text' => 'text-header-foreground',
         ],
         'muted' => [
             'normal' => 'bg-muted text-muted-foreground border-b border-border',
-            'scrolled' => 'data-[scrolled=true]:bg-muted/80 data-[scrolled=true]:border-border/80',
+            'scrolled' => '[&.is-scrolled]:bg-muted/80 [&.is-scrolled]:border-border/80',
             'text' => 'text-muted-foreground',
         ],
         'card', 'default' => [
             'normal' => 'bg-card text-card-foreground border-b border-border',
-            'scrolled' => 'data-[scrolled=true]:bg-card/80 data-[scrolled=true]:border-border/80',
+            'scrolled' => '[&.is-scrolled]:bg-card/80 [&.is-scrolled]:border-border/80',
             'text' => 'text-card-foreground',
         ],
         default => [
             'normal' => 'bg-card text-card-foreground border-b border-border',
-            'scrolled' => 'data-[scrolled=true]:bg-card/80 data-[scrolled=true]:border-border/80',
+            'scrolled' => '[&.is-scrolled]:bg-card/80 [&.is-scrolled]:border-border/80',
             'text' => 'text-card-foreground',
         ],
     };
 
     $baseClasses = $isSticky
-        ? "flex items-center justify-between shrink-0 {$colorClasses['text']} border-b border-transparent bg-transparent transition-[background-color,border-color,backdrop-filter,box-shadow] duration-200" . (!$hasCustomClasses ? " {$colorClasses['scrolled']} data-[scrolled=true]:backdrop-blur-md data-[scrolled=true]:shadow-2xs" : '')
+        ? "flex items-center justify-between shrink-0 {$colorClasses['text']} border-b border-transparent bg-transparent transition-[background-color,border-color,backdrop-filter,box-shadow] duration-200" . (!$hasCustomClasses ? " {$colorClasses['scrolled']} [&.is-scrolled]:backdrop-blur-md [&.is-scrolled]:shadow-2xs" : '')
         : "flex items-center justify-between shrink-0 {$colorClasses['normal']}";
 
-    $variantClasses = $isSticky ? 'sticky top-0 z-50' : '';
+    $variantClasses = $isSticky ? 'header-sticky header-variant-sticky sticky top-0 z-50' : '';
 
     $sizeClasses = match ($size) {
         'sm' => 'py-1.5 px-3 sm:py-2.5 sm:px-4',
@@ -50,7 +50,7 @@
         default => 'py-4 px-6',
     };
 
-    $compiledClasses = "{$baseClasses} {$sizeClasses} {$variantClasses} group/header";
+    $compiledClasses = trim("header header-variant-{$colorVariant} {$baseClasses} {$sizeClasses} {$variantClasses} group/header");
 @endphp
 
 @if ($isSticky)
@@ -97,20 +97,17 @@
                 }
             }
         }"
-        data-variant="{{ $colorVariant }}"
-        data-sticky="true"
-        data-scrolled="false"
-        :data-scrolled="isScrolled ? 'true' : 'false'"
         @if ($hasCustomClasses)
-            data-custom-scrolled="true"
-            :class="isScrolled ? '{{ $scrolledClass }}' : '{{ $unscrolledClass }}'"
+            :class="isScrolled ? 'is-scrolled {{ $scrolledClass }}' : '{{ $unscrolledClass }}'"
+        @else
+            :class="{ 'is-scrolled': isScrolled }"
         @endif
         {{ $attributes->twMerge(['class' => $compiledClasses]) }}
     >
         {{ $slot }}
     </header>
 @else
-    <header data-variant="{{ $colorVariant }}" data-sticky="false" {{ $attributes->twMerge(['class' => $compiledClasses]) }}>
+    <header {{ $attributes->twMerge(['class' => $compiledClasses]) }}>
         {{ $slot }}
     </header>
 @endif

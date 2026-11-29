@@ -12,18 +12,19 @@ export function vibeSortTable(el) {
     if (!tbody) return;
 
     var colIndex = th.cellIndex;
-    var currentDir = th.getAttribute('data-sort-direction');
+    var currentDir = th.getAttribute('vibe:table:sort-direction');
     var newDir = currentDir === 'asc' ? 'desc' : 'asc';
 
     // 1. Reset other sortable headers in this table
-    var allThs = table.querySelectorAll('th[data-sortable]');
+    var allThs = table.querySelectorAll('th[vibe\\:table\\:sortable], th.table-col-sortable');
     allThs.forEach(function(otherTh) {
         if (otherTh !== th) {
-            otherTh.removeAttribute('data-sort-direction');
+            otherTh.removeAttribute('vibe:table:sort-direction');
             otherTh.removeAttribute('aria-sort');
-            var ascIcon = otherTh.querySelector('[data-sort-icon="asc"]');
-            var descIcon = otherTh.querySelector('[data-sort-icon="desc"]');
-            var neutralIcon = otherTh.querySelector('[data-sort-icon="neutral"]');
+            otherTh.classList.remove('is-sorted-asc', 'is-sorted-desc');
+            var ascIcon = otherTh.querySelector('[vibe\\:table\\:sort-icon="asc"]');
+            var descIcon = otherTh.querySelector('[vibe\\:table\\:sort-icon="desc"]');
+            var neutralIcon = otherTh.querySelector('[vibe\\:table\\:sort-icon="neutral"]');
             if (ascIcon) ascIcon.style.display = 'none';
             if (descIcon) descIcon.style.display = 'none';
             if (neutralIcon) neutralIcon.style.display = '';
@@ -31,11 +32,13 @@ export function vibeSortTable(el) {
     });
 
     // 2. Set new sort direction on active th and update icons
-    th.setAttribute('data-sort-direction', newDir);
+    th.setAttribute('vibe:table:sort-direction', newDir);
     th.setAttribute('aria-sort', newDir === 'asc' ? 'ascending' : 'descending');
-    var ascIcon = th.querySelector('[data-sort-icon="asc"]');
-    var descIcon = th.querySelector('[data-sort-icon="desc"]');
-    var neutralIcon = th.querySelector('[data-sort-icon="neutral"]');
+    th.classList.remove('is-sorted-asc', 'is-sorted-desc');
+    th.classList.add(newDir === 'asc' ? 'is-sorted-asc' : 'is-sorted-desc');
+    var ascIcon = th.querySelector('[vibe\\:table\\:sort-icon="asc"]');
+    var descIcon = th.querySelector('[vibe\\:table\\:sort-icon="desc"]');
+    var neutralIcon = th.querySelector('[vibe\\:table\\:sort-icon="neutral"]');
 
     if (newDir === 'asc') {
         if (ascIcon) ascIcon.style.display = '';
@@ -49,7 +52,7 @@ export function vibeSortTable(el) {
 
     // 3. Collect rows from tbody
     var rows = Array.from(tbody.querySelectorAll('tr')).filter(function(r) {
-        return !r.hasAttribute('data-empty') && !r.closest('tfoot');
+        return !r.hasAttribute('vibe:table:empty') && !r.classList.contains('table-row-empty') && !r.closest('tfoot');
     });
     if (rows.length <= 1) return;
 
@@ -99,7 +102,7 @@ export function vibeSortTable(el) {
     }
 
     var region = table.closest('[role="region"]');
-    var statusEl = region ? region.querySelector('[data-vibe-table-status]') : null;
+    var statusEl = region ? region.querySelector('[vibe\\:table\\:status], .table-status') : null;
     if (statusEl) {
         var headerText = (th.innerText || th.textContent || '').trim() || ('Column ' + (colIndex + 1));
         statusEl.textContent = headerText + ' sorted ' + (newDir === 'asc' ? 'ascending' : 'descending');

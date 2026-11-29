@@ -129,11 +129,11 @@
             x-ref="textarea"
             id="{{ $id }}"
             @if($name) name="{{ $name }}" @endif
-            data-error="{{ $id }}-error"
+            vibe:error="{{ $id }}-error"
             rows="{{ $rows }}"
             @if($placeholder) placeholder="{{ $placeholder }}" @endif
             @if($maxlength) maxlength="{{ $maxlength }}" @endif
-            @if($hasError) aria-invalid="true" data-vibe-server-invalid="true" @else aria-invalid="false" @endif
+            @if($hasError) aria-invalid="true" @else aria-invalid="false" @endif
             @if($describedByString) aria-describedby="{{ $describedByString }}" @endif
             @if($autoResize) style="field-sizing: content;" @endif
             @input="count = $event.target.value.length; resize();"

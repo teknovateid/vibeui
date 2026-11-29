@@ -52,24 +52,20 @@
         {{ $head }}
     @endisset
 </head>
-<body class="{{ twMerge('font-medium font-sans antialiased bg-background text-foreground vibe-scrollbar', $bodyClass) }}"
-    @if($currentIdleTimeout && $currentIdleTimeout > 0) data-idle-timeout="{{ $currentIdleTimeout }}" @endif>
+<body class="{{ twMerge('font-medium font-sans antialiased bg-background text-foreground scrollbar', $bodyClass) }}"
+    @if($currentIdleTimeout && $currentIdleTimeout > 0) vibe:idle:timeout="{{ $currentIdleTimeout }}" @endif>
     @if($currentIdleTimeout && $currentIdleTimeout > 0)
         <div id="vibe-idle-tracker"
-            data-timeout="{{ $currentIdleTimeout }}"
-            data-lock-url="{{ $idleLockUrl }}"
-            data-confirm-url="{{ $idleConfirmUrl }}"
-            data-keep-alive-url="{{ $keepAliveUrl }}"
-            class="hidden"
+            class="idle-tracker hidden"
+            vibe:idle:timeout="{{ $currentIdleTimeout }}"
+            vibe:idle:lock-url="{{ $idleLockUrl }}"
+            vibe:idle:confirm-url="{{ $idleConfirmUrl }}"
+            vibe:idle:keep-alive-url="{{ $keepAliveUrl }}"
             style="display:none;"></div>
     @endif
 
     <div
-        data-vibe-layout="{{ $layout }}"
-        data-vibe-layout-group="{{ $layoutGroup }}"
-        @if ($panel) data-vibe-panel="{{ $panel }}" @endif
-        @if ($shell) data-vibe-shell="{{ $shell }}" @endif
-        @if ($sidebarId) data-vibe-sidebar-id="{{ $sidebarId }}" data-vibe-sidebar-state="{{ $sidebarState }}" @endif
+        @if ($sidebarId) vibe:sidebar:id="{{ $sidebarId }}" @endif
         @if ($cssVarsStyle !== '') style="{{ $cssVarsStyle }}" @endif
         x-data="{!! $shellXDataExpr !!}"
         x-init="init()"
@@ -78,7 +74,7 @@
         @toggle-sheet.window="handleSheetEvent('toggle', $event.detail)"
         @fullscreenchange.window="syncFullscreenState()"
         @vibe-theme-changed.window="syncThemeState()"
-        class="min-h-dvh w-full"
+        class="{{ trim('layout-root layout-' . $layout . ' layout-group-' . $layoutGroup . ($panel ? ' panel-' . $panel : '') . ($shell ? ' shell-' . $shell : '') . ($sidebarId ? ' sidebar-state-' . $sidebarState : '') . ' min-h-dvh w-full') }}"
     >
         @if ($skipToContent)
             <a href="#{{ $mainContentId }}" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-3.5 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-primary-foreground focus:text-xs focus:font-semibold focus:shadow-lg">

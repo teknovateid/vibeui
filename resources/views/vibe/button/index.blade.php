@@ -13,7 +13,7 @@
 ])
 
 @php
-    $baseClasses = 'group/vbtn relative inline-flex items-center justify-center font-medium select-none whitespace-nowrap cursor-pointer transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 data-[loading=true]:pointer-events-none data-[loading=true]:opacity-70 [&_svg]:pointer-events-none [&_svg]:shrink-0';
+    $baseClasses = 'btn group/vbtn relative inline-flex items-center justify-center font-medium select-none whitespace-nowrap cursor-pointer transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&.is-loading]:pointer-events-none [&.is-loading]:opacity-70 [&_svg]:pointer-events-none [&_svg]:shrink-0';
 
     $userClasses = (string) $attributes->get('class', '');
     $isFlexCol = str_contains($userClasses, 'flex-col') || str_contains($userClasses, 'flex-column');
@@ -74,14 +74,6 @@
         default => ($pulse ? 'animate-vibe-pulse' : ''),
     };
 
-    $compiledClasses = trim("{$baseClasses} {$sizeClasses} {$variantClasses} {$animationClass}");
-    $hasCustomXData = $attributes->has('x-data');
-    $isIcon = str_starts_with($size, 'icon-') || in_array($size, ['10', '12', '14']);
-    $hasSlotContent = $slot->isNotEmpty() && trim($slot) !== '';
-
-    $hasLoadingText = is_string($loading) && $loading !== '' && $loading !== 'auto' && $loading !== '1';
-    $loadingText = $hasLoadingText ? $loading : null;
-
     $hasWireClick = $attributes->has('wire:click');
     $hasWireTarget = $attributes->has('wire:target');
     $hasWireSubmit = $attributes->has('wire:submit');
@@ -91,21 +83,26 @@
     $isStaticLoading = ! $isLivewireEvent && (bool) $loading;
     $isDisabled = $disabled || $isStaticLoading;
 
+    $compiledClasses = trim("{$baseClasses} {$sizeClasses} {$variantClasses} {$animationClass}" . ($isStaticLoading ? ' is-loading' : ''));
+    $hasCustomXData = $attributes->has('x-data');
+    $isIcon = str_starts_with($size, 'icon-') || in_array($size, ['10', '12', '14']);
+    $hasSlotContent = $slot->isNotEmpty() && trim($slot) !== '';
+
+    $hasLoadingText = is_string($loading) && $loading !== '' && $loading !== 'auto' && $loading !== '1';
+    $loadingText = $hasLoadingText ? $loading : null;
+
     $wireTarget = $attributes->get('wire:target')
         ?? ($hasWireClick ? preg_replace('/\(.*$/', '', (string) $attributes->get('wire:click')) : null);
 
-    $alpineLoading = $attributes->get('x-bind:loading')
+    $alpineExpr = $attributes->get('x-bind:loading')
         ?? $attributes->get('::loading')
         ?? $attributes->get(':loading')
-        ?? $attributes->get('x-loading');
+        ?? $attributes->get('x-loading')
+        ?? $attributes->get('x-bind:vibe:loading')
+        ?? $attributes->get(':vibe:loading');
 
-    $alpineDataLoading = $attributes->get(':data-loading')
-        ?? $attributes->get('x-bind:data-loading');
-
-    $alpineExpr = $alpineLoading ?? $alpineDataLoading;
-
-    if ($alpineLoading) {
-        $attributes = $attributes->except([':loading', '::loading', 'x-bind:loading', 'x-loading']);
+    if ($alpineExpr) {
+        $attributes = $attributes->except([':loading', '::loading', 'x-bind:loading', 'x-loading', ':vibe:loading', 'x-bind:vibe:loading']);
     }
 
     $target = $attributes->get('target');
@@ -168,11 +165,12 @@
         @endif
     @endif
     @if(!$hasCustomXData) x-data @endif
-    data-loading="{{ $isStaticLoading ? 'true' : 'false' }}"
+    vibe:loading="{{ $isStaticLoading ? 'true' : 'false' }}"
     @if($isStaticLoading) aria-busy="true" @endif
     @if($alpineExpr)
-        :data-loading="Boolean({{ $alpineExpr }}) ? 'true' : 'false'"
+        :vibe:loading="Boolean({{ $alpineExpr }}) ? 'true' : 'false'"
         :aria-busy="Boolean({{ $alpineExpr }})"
+        x-effect="$el.classList.toggle('is-loading', Boolean({{ $alpineExpr }}))"
     @endif
     @if($isLivewireEvent)
         wire:loading.attr="disabled"
@@ -182,28 +180,28 @@
 >
     @if($hasLoadingText)
         <span 
-            class="inline-flex items-center justify-center gap-1.5 group-data-[loading=true]/vbtn:hidden"
+            class="inline-flex items-center justify-center gap-1.5 group-[.is-loading]/vbtn:hidden"
             @if($isLivewireEvent) wire:loading.remove @if($wireTarget) wire:target="{{ $wireTarget }}" @endif @endif
         >
             {{ $slot }}
         </span>
         <span 
-            class="hidden items-center justify-center gap-1.5 leading-none group-data-[loading=true]/vbtn:inline-flex"
+            class="hidden items-center justify-center gap-1.5 leading-none group-[.is-loading]/vbtn:inline-flex"
             @if($isLivewireEvent) wire:loading.inline-flex @if($wireTarget) wire:target="{{ $wireTarget }}" @endif @endif
         >
             <svg class="{{ $spinnerClasses }}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-            <span class="vibe-btn-loading-text">{{ $loadingText }}</span>
+            <span class="btn-loading-text">{{ $loadingText }}</span>
         </span>
     @else
         <svg 
-            class="hidden {{ $spinnerClasses }} group-data-[loading=true]/vbtn:inline-flex" 
+            class="hidden {{ $spinnerClasses }} group-[.is-loading]/vbtn:inline-flex" 
             @if($isLivewireEvent) wire:loading.inline-flex @if($wireTarget) wire:target="{{ $wireTarget }}" @endif @endif
             xmlns="http://www.w3.org/2000/svg" 
             fill="none" 
             viewBox="0 0 24 24"
         ><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
         @if($isIcon)
-            <span class="group-data-[loading=true]/vbtn:hidden inline-flex items-center justify-center">
+            <span class="group-[.is-loading]/vbtn:hidden inline-flex items-center justify-center">
                 {{ $slot }}
             </span>
         @else

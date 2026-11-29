@@ -160,16 +160,18 @@ export function highlightElement(el) {
     try {
         // Extract raw code: prefer untouched base64 payload if available
         let rawCode = '';
-        if (el.dataset.rawCodeBase64) {
-            rawCode = decodeBase64(el.dataset.rawCodeBase64);
-        } else if (el.dataset.rawCode) {
-            rawCode = el.dataset.rawCode;
+        const rawCodeBase64 = el.getAttribute('vibe:highlight:raw-code-base64');
+        const existingRawCode = el.getAttribute('vibe:highlight:raw-code');
+        if (rawCodeBase64) {
+            rawCode = decodeBase64(rawCodeBase64);
+        } else if (existingRawCode) {
+            rawCode = existingRawCode;
         } else {
             rawCode = cleanAndUnindent(decodeHtmlEntities(el.innerHTML));
         }
         
         // Save clean raw code for copy button and gutter
-        el.dataset.rawCode = rawCode;
+        el.setAttribute('vibe:highlight:raw-code', rawCode);
         
         // Detect language from class e.g. language-blade
         let lang = null;
@@ -180,9 +182,9 @@ export function highlightElement(el) {
         
         // Compute and update line numbers in gutter
         const totalLines = rawCode ? rawCode.split('\n').length : 1;
-        const card = el.closest('.group\\/highlight') || el.closest('[data-vibe-preview-code]') || el.parentElement?.parentElement;
+        const card = el.closest('.group\\/highlight') || el.closest('.preview-code, [vibe\\:preview\\:code]') || el.parentElement?.parentElement;
         if (card) {
-            const gutter = card.querySelector('[data-vibe-gutter]');
+            const gutter = card.querySelector('.highlight-gutter');
             if (gutter) {
                 let gutterHtml = '';
                 for (let i = 1; i <= totalLines; i++) {
@@ -209,7 +211,7 @@ export function highlightElement(el) {
 
 export function highlightAll() {
     const run = () => {
-        document.querySelectorAll('code[data-vibe-highlight]:not([data-highlighted="yes"])').forEach((el) => {
+        document.querySelectorAll('code.highlight-code:not([data-highlighted="yes"]), code[vibe\\:highlight]:not([data-highlighted="yes"])').forEach((el) => {
             highlightElement(el);
         });
     };

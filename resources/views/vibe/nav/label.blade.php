@@ -9,13 +9,13 @@
     $defaultOpenState = $active || $open ? true : false;
 @endphp
 
-<div {{ $attributes->twMerge(['class' => 'w-full flex flex-col gap-1 group-data-[state=minified]/sheet:border-none']) }} @if ($pinnedContainer) data-pinned-container style="display: none;" @endif x-data="{
+<div {{ $attributes->twMerge(['class' => trim(($pinnedContainer ? 'nav-pinned-container ' : '') . 'w-full flex flex-col gap-1 group-[.is-minified]/sheet:border-none')]) }} @if ($pinnedContainer) vibe:nav:pinned-container style="display: none;" @endif x-data="{
     open: {{ $defaultOpenState ? 'true' : 'false' }},
     ready: false,
     init() {
         @if ($persist) let key = (window.VIBE_PREFIX || 'vibe') + '-nav';
                 let navEl = this.$el.closest('nav');
-                let navId = navEl ? (navEl.dataset.navId || navEl.id) : 'sidebar-menu';
+                let navId = navEl ? (navEl.getAttribute('vibe:nav:id') || navEl.id) : 'sidebar-menu';
                 
                 try {
                     let stored = localStorage.getItem(key);
@@ -79,9 +79,9 @@
     </button>
 
     <!-- Animated Container -->
-    <div id="{{ $gridId }}" class="grid group-data-[state=minified]/sheet:grid-rows-[1fr]!" :class="ready ? 'transition-[grid-template-rows] duration-300 ease-in-out' : ''" :style="{ gridTemplateRows: open ? '1fr' : '0fr' }" style="{{ $defaultOpenState ? 'grid-template-rows: 1fr;' : 'grid-template-rows: 0fr;' }}">
-        <div class="overflow-hidden group-data-[state=minified]/sheet:overflow-visible min-h-0">
-            <div @if ($pinnedContainer) data-pinned-items @endif class="flex flex-col gap-1 pb-1">
+    <div id="{{ $gridId }}" class="grid group-[.is-minified]/sheet:grid-rows-[1fr]!" :class="ready ? 'transition-[grid-template-rows] duration-300 ease-in-out' : ''" :style="{ gridTemplateRows: open ? '1fr' : '0fr' }" style="{{ $defaultOpenState ? 'grid-template-rows: 1fr;' : 'grid-template-rows: 0fr;' }}">
+        <div class="overflow-hidden group-[.is-minified]/sheet:overflow-visible min-h-0">
+            <div @if ($pinnedContainer) vibe:nav:pinned-items @endif class="{{ $pinnedContainer ? 'nav-pinned-items ' : '' }}flex flex-col gap-1 pb-1">
                 {{ $slot }}
             </div>
         </div>
@@ -102,7 +102,7 @@
                     var data = JSON.parse(stored);
                     if (Array.isArray(data)) {
                         var navEl = document.getElementById('{{ $gridId }}')?.closest('nav');
-                        var navId = navEl ? (navEl.dataset.navId || navEl.id) : 'sidebar-menu';
+                        var navId = navEl ? (navEl.getAttribute('vibe:nav:id') || navEl.id) : 'sidebar-menu';
                         var navItem = data.find(i => i.id === navId);
                         if (navItem && navItem.labels && navItem.labels['{{ $labelId }}'] !== undefined) {
                             savedOpen = Boolean(navItem.labels['{{ $labelId }}']);
