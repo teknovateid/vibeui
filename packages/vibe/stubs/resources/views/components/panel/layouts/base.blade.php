@@ -77,7 +77,7 @@
         class="{{ trim('layout-root layout-' . $layout . ' layout-group-' . $layoutGroup . ($panel ? ' panel-' . $panel : '') . ($shell ? ' shell-' . $shell : '') . ($sidebarId ? ' sidebar-state-' . $sidebarState : '') . ' min-h-dvh w-full') }}"
     >
         @if ($skipToContent)
-            <a href="#{{ $mainContentId }}" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-3.5 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-primary-foreground focus:text-xs focus:font-semibold focus:shadow-lg">
+            <a href="#{{ $mainContentId }}" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:px-3.5 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-primary-foreground focus:text-xs focus:font-semibold focus:shadow-lg">
                 Skip to content
             </a>
         @endif
