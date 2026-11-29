@@ -46,11 +46,6 @@ body:has(.layout-sidebar) .sheet-fixed.panel-sheet .sheet-header {
     border-bottom: 1px solid var(--sidebar-border, var(--border)) !important;
 }
 
-.layout-sidebar .layout-header {
-    background-color: var(--background) !important;
-    border-bottom: 0 !important;
-}
-
 /* Inset & Floating Shells on Tablet/Desktop (Permanent rounded panel + right-edge scrollbar + aligned overlay sheets) */
 @media (min-width: 768px) {
     .layout-sidebar.shell-inset,
