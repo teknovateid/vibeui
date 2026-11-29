@@ -2238,7 +2238,7 @@ export function appearanceController() {
                                 css += `
                                     ${m.p} .layout-sidebar .layout-header {
                                         ${hasCustomHd ? `background-color: ${hdBg} !important; color: var(--header-foreground) !important;` : ''}
-                                        ${hasCustomHdBorder || hasCustomHd ? `border-bottom: ${hdBorderCss} !important;` : ''}
+                                        ${m.hdBorderMode === 'high' ? 'border-bottom: 1px solid var(--header-border) !important;' : 'border-bottom: 0 !important; box-shadow: none !important;'}
                                     }
                                 `;
                             }

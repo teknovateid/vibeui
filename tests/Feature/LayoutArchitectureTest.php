@@ -195,6 +195,7 @@ test('vibe:layout supports --style=topbar --with-assets and vibe:page appends it
 
     expect(File::get($layoutPath))
         ->toContain("'panel' => 'tmp-layout-arch'")
+        ->toContain("@pushOnce('head', 'vibe-layout-tmp-layout-arch-topbar')")
         ->toContain('topbar-menu-sheet')
         ->toContain('<x-tmp-layout-arch.partials.topbar-sheet-menu')
         ->toContain('resources/css/vibe/layouts/tmp-layout-arch-topbar.css')
@@ -202,7 +203,9 @@ test('vibe:layout supports --style=topbar --with-assets and vibe:page appends it
 
     expect(File::get($cssPath))
         ->toContain("@import './topbar.css';")
-        ->toContain('.layout-topbar.panel-tmp-layout-arch');
+        ->toContain('.panel-tmp-layout-arch,')
+        ->toContain('.layout-topbar.panel-tmp-layout-arch')
+        ->toContain('.dark .panel-tmp-layout-arch,');
 
     // Create stub route so vibe:page detects the panel group
     File::put(base_path('routes/tmp-layout-arch.php'), "<?php\n// test\n");
@@ -423,4 +426,125 @@ test('sharp radius token propagation covers layout shells, topbar drawer, and ch
     expect($providerPhp)
         ->toContain('--radius-4xl:0rem !important;')
         ->toContain('--vibe-layout-radius:0rem !important;--vibe-nav-item-radius:0rem !important;');
+});
+
+test('per-layout css, js, and isolated color tokens work across sidebar, topbar, and auth layouts', function () {
+    $vars = Vibe::cssVarsStyle([
+        'background' => '#ffffff',
+        'primary' => '#000000',
+        'primary-foreground' => '#ffffff',
+        'vibe-shell-bg' => '#ffffff',
+        'radius' => '1rem',
+        '--sidebar' => '#ffffff',
+    ]);
+
+    expect($vars)
+        ->toContain('--background: #ffffff')
+        ->toContain('--primary: #000000')
+        ->toContain('--primary-foreground: #ffffff')
+        ->toContain('--vibe-shell-bg: #ffffff')
+        ->toContain('--vibe-layout-radius: 1rem')
+        ->toContain('--sidebar: #ffffff')
+        ->not->toContain('--vibe-layout-background')
+        ->not->toContain('--vibe-layout-primary');
+
+    $sidebarHtml = Blade::render(<<<'BLADE'
+<x-docs.layouts.sidebar
+    panel="alpha"
+    :styles="['/css/alpha-sidebar.css']"
+    :scripts="['/js/alpha-sidebar.js']"
+    :cssVars="['background' => '#ffffff', 'primary' => '#000000']"
+>
+    <div>Alpha Content</div>
+</x-docs.layouts.sidebar>
+BLADE);
+
+    $topbarHtml = Blade::render(<<<'BLADE'
+<x-docs.layouts.topbar
+    panel="beta"
+    :styles="['/css/beta-topbar.css']"
+    :scripts="['/js/beta-topbar.js']"
+    :cssVars="['background' => '#f4f4f5', 'primary' => '#2563eb']"
+>
+    <div>Beta Content</div>
+</x-docs.layouts.topbar>
+BLADE);
+
+    expect($sidebarHtml)
+        ->toContain('/css/alpha-sidebar.css')
+        ->toContain('/js/alpha-sidebar.js')
+        ->toMatch('/<body[^>]*layout-theme-sidebar[^>]*panel-alpha/')
+        ->toMatch('/<body[^>]*style="[^"]*--background: #ffffff; --primary: #000000/')
+        ->not->toMatch('/<body[^>]*class="[^"]*\blayout-sidebar\b/');
+
+    expect($topbarHtml)
+        ->toContain('/css/beta-topbar.css')
+        ->toContain('/js/beta-topbar.js')
+        ->toMatch('/<body[^>]*layout-theme-topbar[^>]*panel-beta/')
+        ->toMatch('/<body[^>]*style="[^"]*--background: #f4f4f5; --primary: #2563eb/')
+        ->not->toMatch('/<body[^>]*class="[^"]*\blayout-topbar\b/');
+
+    $authHtml = view('auth.layouts.card', [
+        'title' => 'Portal Login',
+        'panel' => 'portal',
+        'cssVars' => [
+            'background' => '#f4f4f5',
+            'primary' => '#2563eb',
+        ],
+        'slot' => 'Login Form',
+    ])->render();
+
+    expect($authHtml)
+        ->toMatch('/<body[^>]*layout-theme-auth-card[^>]*panel-portal/')
+        ->toMatch('/<body[^>]*style="[^"]*--background: #f4f4f5; --primary: #2563eb/')
+        ->toContain('layout-root layout-auth-card layout-group-auth panel-portal');
+
+    $appCss = File::get(resource_path('css/vibe/app.css'));
+    expect($appCss)
+        ->toContain('@theme inline {')
+        ->toContain(':where(:root),')
+        ->not->toContain('--background: #fafafa !important;')
+        ->not->toContain('--primary: #18181b !important;')
+        ->not->toContain('--background: #09090b !important;')
+        ->not->toContain('--primary: #fafafa !important;');
+
+    $chartJs = File::get(resource_path('js/vibe/chart.js'));
+    expect($chartJs)
+        ->toContain("document.querySelector('.layout-root') || document.body || document.documentElement");
+});
+
+test('sidebar layout header keeps no bottom divider border in css, blade, and appearance overrides', function () {
+    $sidebarCss = File::get(resource_path('css/vibe/layouts/sidebar.css'));
+    $sidebarBlade = File::get(resource_path('views/components/docs/layouts/sidebar.blade.php'));
+    $appearanceJs = File::get(resource_path('js/vibe/appearance.js'));
+
+    expect($sidebarCss)
+        ->toContain('border-bottom: 0 !important;')
+        ->toContain('box-shadow: none !important;')
+        ->not->toContain('0 1px 0 0 color-mix(in oklab, var(--border) 80%, transparent)');
+
+    expect($sidebarBlade)
+        ->toContain('[&.is-scrolled]:border-transparent [&.is-scrolled]:shadow-none')
+        ->toContain('border-b-0');
+
+    expect($appearanceJs)
+        ->toContain("m.hdBorderMode === 'high' ? 'border-bottom: 1px solid var(--header-border) !important;' : 'border-bottom: 0 !important; box-shadow: none !important;'");
+});
+
+test('docs layouts documentation renders comprehensive customization guides across id and en locales', function () {
+    foreach (['id', 'en'] as $locale) {
+        $this->withSession(['locale' => $locale])
+            ->get(route('docs.layouts.index'))
+            ->assertOk()
+            ->assertSee('anatomi-base-layout', false)
+            ->assertSee('tema-warna-per-layout', false)
+            ->assertSee('referensi-props-slots', false)
+            ->assertSee('buat-layout-kustom', false)
+            ->assertSee('js-lifecycle-hooks', false)
+            ->assertSee('generator-cli', false)
+            ->assertSee('checklist-best-practices', false)
+            ->assertSee('layout-cockpit', false)
+            ->assertSee('registerLayoutHook', false)
+            ->assertSee('syncRootAttributes', false);
+    }
 });

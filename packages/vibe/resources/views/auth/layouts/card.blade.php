@@ -10,6 +10,8 @@
     'scripts' => [],
     'cssVars' => [],
     'includeDefaultAssets' => true,
+    'panel' => null,
+    'bodyClass' => null,
 ])
 
 @php
@@ -19,6 +21,7 @@
     );
     $cssVarsStyle = \Teknovate\VibeUi\Vibe::cssVarsStyle($resolvedCssVars);
     $resolvedAssetTags = \Teknovate\VibeUi\Vibe::renderAssetTags($styles, $scripts);
+    $bodyScopeClasses = trim('layout-theme-auth-card layout-theme-group-auth' . ($panel ? ' panel-' . $panel : ''));
 @endphp
 
 <!DOCTYPE html>
@@ -54,10 +57,12 @@
     @endisset
 </head>
 
-<body class="font-medium font-sans antialiased bg-background text-foreground selection:bg-primary selection:text-primary-foreground scrollbar">
+<body
+    @if ($cssVarsStyle !== '') style="{{ $cssVarsStyle }}" @endif
+    class="{{ twMerge(trim('font-medium font-sans antialiased bg-background text-foreground selection:bg-primary selection:text-primary-foreground scrollbar ' . $bodyScopeClasses), $bodyClass) }}">
     <div
         @if ($cssVarsStyle !== '') style="{{ $cssVarsStyle }}" @endif
-        class="layout-root layout-auth-card layout-group-auth surface-{{ $surface }} backdrop-pattern-{{ $backdropPattern }} min-h-dvh flex flex-col justify-center items-center px-4 py-12 sm:px-6 lg:px-8 selection:bg-primary selection:text-primary-foreground"
+        class="{{ trim('layout-root layout-auth-card layout-group-auth' . ($panel ? ' panel-' . $panel : '') . ' surface-' . $surface . ' backdrop-pattern-' . $backdropPattern . ' min-h-dvh flex flex-col justify-center items-center px-4 py-12 sm:px-6 lg:px-8 selection:bg-primary selection:text-primary-foreground') }}"
     >
         <div class="auth-container w-full space-y-6">
             {{-- Brand Header --}}

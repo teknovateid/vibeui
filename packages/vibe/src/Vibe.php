@@ -242,9 +242,35 @@ class Vibe
                 continue;
             }
 
-            $propName = str_starts_with($rawKey, '--')
-                ? '--'.$sanitizedKey
-                : (str_starts_with($sanitizedKey, 'vibe-layout-') ? '--'.$sanitizedKey : '--vibe-layout-'.$sanitizedKey);
+            $themeTokenKeys = [
+                'background', 'foreground',
+                'card', 'card-foreground',
+                'popover', 'popover-foreground',
+                'primary', 'primary-foreground',
+                'secondary', 'secondary-foreground',
+                'muted', 'muted-foreground',
+                'destructive', 'destructive-foreground',
+                'success', 'success-foreground',
+                'warning', 'warning-foreground',
+                'info', 'info-foreground',
+                'border', 'input', 'ring',
+                'sidebar', 'sidebar-foreground', 'sidebar-border',
+                'nav-active-bg', 'nav-active-fg', 'nav-hover-bg', 'nav-hover-fg', 'nav-indicator',
+                'header', 'header-foreground', 'header-border',
+                'container', 'container-foreground', 'container-border',
+                'table-header', 'table-header-foreground', 'table-body', 'table-footer',
+                'table-row-hover', 'table-row-selected', 'table-border',
+                'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5',
+                'font-sans',
+                'radius-xs', 'radius-sm', 'radius-md', 'radius-lg',
+                'radius-xl', 'radius-2xl', 'radius-3xl', 'radius-4xl',
+            ];
+
+            if (str_starts_with($rawKey, '--') || str_starts_with($sanitizedKey, 'vibe-') || in_array($sanitizedKey, $themeTokenKeys, true)) {
+                $propName = '--'.$sanitizedKey;
+            } else {
+                $propName = '--vibe-layout-'.$sanitizedKey;
+            }
 
             $rawValue = trim((string) $value);
             if ($rawValue === '') {

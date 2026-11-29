@@ -15,9 +15,9 @@
 | `php artisan vibe:clean [--force]` | Removes published components in `resources/views/vibe/` that are unused in `resources/views/`. |
 | `php artisan vendor:publish --tag=vibe-skills --force` | Publishes/updates `.agents/skills/vibeui/`. Other package tags: `vibe-config`, `vibe-assets`, `vibe-lang`, `vibe-migrations`. |
 
-## Base HTML Layout Contract
+## Base HTML Layout Contract & Custom Layouts
 
-Layouts wrapping Vibe UI pages must include `color-scheme` metadata, a `csrf-token` meta tag, and `@vibeStyles` in `<head>` (emits `<meta name="color-scheme">`, loads fonts, anti-FOUC theme override, dark class restoration, `vibe:scroll` anti-FOUC restoration, and `window.VIBE_*` globals) along with `@vite` and Livewire hooks. Every built-in panel/auth layout (`sidebar`, `sidebar-classic`, `topbar`, `auth-card`, `auth-simple`, `auth-split`) loads its own scoped CSS & JS from `resources/{css,js}/vibe/layouts/` via `@vite(...)` directly inside the layout view, scopes CSS under `.layout-<style>` (e.g., `.layout-sidebar`), and exposes props (`shell`, `styles`, `scripts`, `cssVars`, `includeDefaultAssets`, `panel`) plus named slots (`brand`, `sidebarMenu`, `topbarMenu`, `headerStart`, `headerCenter`, `headerActions`, `sidebarFooter`, `modals`). Custom `:styles`/`:scripts` and `--vibe-layout-*` variables (including `--vibe-layout-radius: 1.5rem` on `sidebar`) can also be rendered via `Vibe::renderAssetTags()` and `Vibe::cssVarsStyle()`.
+Layouts wrapping Vibe UI pages must include `color-scheme` metadata, a `csrf-token` meta tag, and `@vibeStyles` in `<head>` (emits `<meta name="color-scheme">`, loads fonts, anti-FOUC theme override, dark class restoration, `vibe:scroll` anti-FOUC restoration, and `window.VIBE_*` globals) along with `@vite` and Livewire hooks. Every built-in panel/auth layout (`sidebar`, `sidebar-classic`, `topbar`, `auth-card`, `auth-simple`, `auth-split`) loads its own scoped CSS & JS from `resources/{css,js}/vibe/layouts/` via `@vite(...)` inside a unique `@pushOnce('head', 'vibe-layout-<key>')` guard, exposes props (`panel`, `shell`, `bodyClass`, `styles`, `scripts`, `cssVars`, `includeDefaultAssets`) plus named slots (`brand`, `brandMini`, `sidebarHeader`, `sidebarMenu`, `sidebarFooter`, `topbarMenu`, `sheetMenu`, `headerStart`, `headerCenter`, `headerActions`, `subHeader`, `footer`, `modals`, `overlays`), and applies `layout-theme-<style>`, `panel-<panel>`, and `$cssVarsStyle` onto `<body>` as well as `.layout-root` so teleported modals/alerts/toasts inherit layout tokens. Because `resources/css/vibe/app.css` uses `@theme inline` and `:where(:root)`, `Vibe::cssVarsStyle()` supports theme color/font keys with or without `--` (e.g., `'background'`, `'primary'`, `'card'`, `'sidebar'`) and panel CSS should always scope rules under `.panel-*`, `.layout-*`, or `.layout-theme-*` (+ `.dark`) rather than bare `:root`. For custom JS behavior, import `./core` and register callbacks with `registerLayoutHook(flag, callback)` while cleaning up listeners/observers on `livewire:navigating`.
 
 ```blade
 <head>
@@ -31,7 +31,7 @@ Layouts wrapping Vibe UI pages must include `color-scheme` metadata, a `csrf-tok
     @livewireStyles
     @stack('head')
 </head>
-<body class="font-medium font-sans antialiased bg-background text-foreground scrollbar">
+<body class="font-medium font-sans antialiased bg-background text-foreground scrollbar layout-theme-<style> panel-<panel>">
     {{ $slot }}
     <vibe:alert position="top-right" />
     <vibe:toast position="top-right" />

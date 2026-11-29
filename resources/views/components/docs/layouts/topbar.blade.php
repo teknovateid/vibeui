@@ -14,6 +14,7 @@
     'scripts' => [],
     'includeDefaultAssets' => true,
     'cssVars' => [],
+    'bodyClass' => null,
 ])
 
 @php
@@ -40,6 +41,7 @@
     :styles="$styles"
     :scripts="$scripts"
     :cssVars="$resolvedCssVars"
+    :bodyClass="$bodyClass"
 >
     <div class="shell-frame min-h-dvh flex flex-col">
         <header

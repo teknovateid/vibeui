@@ -189,7 +189,8 @@ window.Chart = Chart;
  */
 function getCssVariable(name, fallback = '') {
     if (typeof window === 'undefined') return fallback;
-    const style = window.getComputedStyle(document.documentElement);
+    const target = document.querySelector('.layout-root') || document.body || document.documentElement;
+    const style = window.getComputedStyle(target);
     let val = style.getPropertyValue(name).trim();
     if (!val && name.startsWith('--color-')) {
         val = style.getPropertyValue(name.replace('--color-', '--')).trim();

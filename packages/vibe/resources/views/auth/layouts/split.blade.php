@@ -10,6 +10,8 @@
     'scripts' => [],
     'cssVars' => [],
     'includeDefaultAssets' => true,
+    'panel' => null,
+    'bodyClass' => null,
 ])
 
 @php
@@ -19,6 +21,7 @@
     );
     $cssVarsStyle = \Teknovate\VibeUi\Vibe::cssVarsStyle($resolvedCssVars);
     $resolvedAssetTags = \Teknovate\VibeUi\Vibe::renderAssetTags($styles, $scripts);
+    $bodyScopeClasses = trim('layout-theme-auth-split layout-theme-group-auth' . ($panel ? ' panel-' . $panel : ''));
 @endphp
 
 <!DOCTYPE html>
@@ -54,11 +57,13 @@
     @endisset
 </head>
 
-<body class="font-medium font-sans antialiased bg-background text-foreground selection:bg-primary selection:text-primary-foreground scrollbar">
+<body
+    @if ($cssVarsStyle !== '') style="{{ $cssVarsStyle }}" @endif
+    class="{{ twMerge(trim('font-medium font-sans antialiased bg-background text-foreground selection:bg-primary selection:text-primary-foreground scrollbar ' . $bodyScopeClasses), $bodyClass) }}">
     {{-- Split Screen Layout Variant --}}
     <div
         @if ($cssVarsStyle !== '') style="{{ $cssVarsStyle }}" @endif
-        class="layout-root layout-auth-split layout-group-auth media-position-{{ $mediaPosition }} min-h-dvh w-full grid lg:grid-cols-2"
+        class="{{ trim('layout-root layout-auth-split layout-group-auth' . ($panel ? ' panel-' . $panel : '') . ' media-position-' . $mediaPosition . ' min-h-dvh w-full grid lg:grid-cols-2') }}"
     >
         {{-- Showcase / Branding Column --}}
         <div class="split-showcase relative hidden lg:flex flex-col justify-between p-12 xl:p-16 bg-background text-foreground border-r border-border/80 overflow-hidden select-none">

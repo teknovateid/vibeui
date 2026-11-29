@@ -30,6 +30,7 @@
     'scripts' => [],
     'includeDefaultAssets' => true,
     'cssVars' => [],
+    'bodyClass' => null,
 ])
 
 @php
@@ -57,6 +58,7 @@
     :styles="$styles"
     :scripts="$scripts"
     :cssVars="$resolvedCssVars"
+    :bodyClass="$bodyClass"
 >
     <div class="shell-frame flex h-dvh overflow-hidden relative">
         <vibe:sheet
@@ -243,7 +245,7 @@
         <div id="{{ $mainScrollId }}" vibe:scroll="main" class="scroll-main vibe-scroll flex flex-col flex-1 min-w-0 h-full min-h-0 overflow-y-auto overscroll-y-contain overflow-x-hidden scrollbar group/docs {{ $isHeaderSticky ? 'has-sticky-header' : '' }}" style="--docs-toc-top: {{ $isHeaderSticky ? '5rem' : '1.5rem' }};">
             <div class="main-shell flex flex-col grow shrink-0 min-w-0 w-full">
                 <div class="{{ trim(($isHeaderSticky ? 'sticky-header-container ' : '') . 'shell-top-cap') }}">
-                    <vibe:header variant="header" :sticky="$isHeaderSticky" class="layout-header bg-background! {{ $isHeaderSticky ? 'sticky-header' : '' }} shadow-none border-b-0 [&.is-scrolled]:border-transparent" :size="$headerSize">
+                    <vibe:header variant="header" :sticky="$isHeaderSticky" class="layout-header bg-background! {{ $isHeaderSticky ? 'sticky-header' : '' }} shadow-none border-b-0 [&.is-scrolled]:border-transparent [&.is-scrolled]:shadow-none" :size="$headerSize">
                     <vibe:header.heading class="gap-2 flex items-center min-w-0">
                         <vibe:button variant="ghost" size="icon-md" class="text-muted-foreground hover:text-foreground transition-colors shrink-0" @click.stop="$dispatch('toggle-sheet', '{{ $sidebarId }}')" aria-label="Toggle sidebar menu">
                             <div class="flex items-center justify-center">

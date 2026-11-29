@@ -20,6 +20,11 @@
     $keepAliveUrl = Route::has('auth.keep-alive') ? route('auth.keep-alive', [], false) : '/keep-alive';
     $resolvedAssetTags = \Teknovate\VibeUi\Vibe::renderAssetTags($styles, $scripts);
     $cssVarsStyle = \Teknovate\VibeUi\Vibe::cssVarsStyle(is_array($cssVars) ? $cssVars : []);
+    $bodyScopeClasses = trim(
+        ($layout ? ' layout-theme-' . $layout : '')
+        . ($layoutGroup ? ' layout-theme-group-' . $layoutGroup : '')
+        . ($panel ? ' panel-' . $panel : '')
+    );
     $resolvedSidebarId = $sidebarId ?: 'sidebar-menu';
     $shellXDataExpr = "typeof window.VibeLayout?.vibeLayoutShell === 'function' ? window.VibeLayout.vibeLayoutShell({ sidebarId: " . \Illuminate\Support\Js::from($resolvedSidebarId)->toHtml() . " }) : { sidebarId: " . \Illuminate\Support\Js::from($resolvedSidebarId)->toHtml() . ", isDark: document.documentElement.classList.contains('dark'), isFullscreen: false, isMobileBackdropOpen: false, sidebarState: " . \Illuminate\Support\Js::from($sidebarState)->toHtml() . ", init() {}, syncThemeState() { this.isDark = document.documentElement.classList.contains('dark'); }, toggleTheme(e) { window.VibeTheme ? window.VibeTheme.toggle(e) : document.documentElement.classList.toggle('dark'); this.syncThemeState(); }, syncFullscreenState() { this.isFullscreen = !!document.fullscreenElement; }, toggleFullscreen() { if (!document.fullscreenElement) { document.documentElement.requestFullscreen?.(); } else { document.exitFullscreen?.(); } }, handleSheetEvent() {} }";
 @endphp
@@ -52,7 +57,9 @@
         {{ $head }}
     @endisset
 </head>
-<body class="{{ twMerge('font-normal font-sans antialiased bg-background text-foreground scrollbar', $bodyClass) }}"
+<body
+    @if ($cssVarsStyle !== '') style="{{ $cssVarsStyle }}" @endif
+    class="{{ twMerge(trim('font-normal font-sans antialiased bg-background text-foreground scrollbar ' . $bodyScopeClasses), $bodyClass) }}"
     @if($currentIdleTimeout && $currentIdleTimeout > 0) vibe:idle:timeout="{{ $currentIdleTimeout }}" @endif>
     @if($currentIdleTimeout && $currentIdleTimeout > 0)
         <div id="vibe-idle-tracker"
