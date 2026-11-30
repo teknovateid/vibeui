@@ -2,6 +2,12 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.15.1] - 2026-11-30
+
+### 🚀 Features
+- feat(modal): add Vibe UI native <dialog> modal controller with enhanced interactions and animations (00b7c60)
+
+
 ## [0.15.0] - 2026-11-30
 
 ### 🚀 Features
