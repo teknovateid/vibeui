@@ -227,6 +227,12 @@ return [
                 'default' => 'false',
                 'desc' => 'Menyimpan ukuran dan status sheet ke LocalStorage browser.',
             ],
+            [
+                'name' => 'animation',
+                'type' => "'slide'|'pop'|'bounce'|'shake'|'pulse'|'wobble'|bool",
+                'default' => 'false',
+                'desc' => 'Efek animasi masuk/perhatian sheet (slide, pop, bounce, pulse, wobble, shake) atau false untuk transisi ukuran bawaan.',
+            ],
         ],
 
         'events_title' => 'Referensi Event Window',
@@ -283,6 +289,19 @@ return [
                 'desc' => 'Tombol ikon silang (x) siap pakai untuk menutup sheet.',
             ],
         ],
+    ],
+
+    // Section 9b: Animations
+    'animations' => [
+        'title' => 'Animasi Sheet & Mode Statis (Shake)',
+        'desc' => 'Pilih preset animasi masuk melalui prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">animation</code> (<code class="font-mono text-xs text-foreground">slide</code>, <code class="font-mono text-xs text-foreground">pop</code>, <code class="font-mono text-xs text-foreground">bounce</code>, <code class="font-mono text-xs text-foreground">pulse</code>, <code class="font-mono text-xs text-foreground">wobble</code>, atau <code class="font-mono text-xs text-foreground">shake</code>; default <code class="font-mono text-xs text-foreground">false</code>). Saat <code class="font-mono text-xs text-foreground">:dismissible="false"</code>, klik backdrop atau tekan Escape otomatis memicu efek getar (<code class="font-mono text-xs text-foreground">shake</code>).',
+        'preview_title' => 'Pilih Preset Animasi Sheet',
+        'panel_title' => 'Pratinjau Animasi Sheet',
+        'panel_desc' => 'Sheet ini dibuka dengan preset animasi yang dapat diganti sesuai kebutuhan antarmuka.',
+        'active_label' => 'Animasi aktif',
+        'locked_btn' => 'Buka Sheet Wajib (:dismissible="false")',
+        'locked_hint' => 'Sheet dikunci (non-dismissible). Coba klik backdrop di luar panel atau tekan Escape untuk melihat animasi getar (shake).',
+        'btn_close' => 'Tutup Sheet',
     ],
 
     // Section 10: Programmatic Control

@@ -22,6 +22,7 @@
     'backdropClass' => null,
     'teleport' => null, // smart default: true for fixed, false for relative/absolute/sticky
     'dismissibleButton' => null, // smart default: true for fixed/absolute, false for relative/sticky
+    'animation' => false, // false, slide/true/auto, pop, bounce, shake, pulse, wobble
 ])
 
 @php
@@ -143,8 +144,10 @@
         default => 'z-10',
     };
 
+    $usesOverlayGpu = in_array($layout, ['fixed', 'absolute'], true) && $behavior === 'collapsible';
+
     $initialSize = $defaultSize;
-    if ($behavior !== 'static') {
+    if ($behavior !== 'static' && ! $usesOverlayGpu) {
         if ($defaultState === 'collapsed') {
             $initialSize = 0;
         } elseif ($defaultState === 'minified') {
@@ -166,6 +169,7 @@
         'layout' => $layout,
         'behavior' => $behavior,
         'position' => $position,
+        'animation' => $animation,
         'minifiedSize' => (int) $minifiedSize,
         'minSize' => (int) $minSize,
         'maxSize' => (int) $maxSize,
@@ -180,7 +184,13 @@
         'teleport' => (bool) $teleport,
     ])->toHtml();
 
-    $sheetXDataExpr = "typeof window.vibeSheet === 'function' ? window.vibeSheet({$sheetConfigJson}) : Object.assign({$sheetConfigJson}, { isResizing: false, isExpanding: false, isInitialized: false, lastTriggerTime: 0, startSize: 0, startPos: 0, isMobile: typeof window !== 'undefined' ? window.innerWidth < 768 : false, get isHorizontal() { return this.position === 'left' || this.position === 'right'; }, get currentSize() { if (this.isResizing || this.behavior === 'static') return this.size; if (this.state === 'collapsed') return 0; if (this.state === 'minified') return this.isMobile ? 0 : this.minifiedSize; if (this.isMobile) { if (this.mobileSize === 'full') return '100%'; var n = parseInt(this.mobileSize, 10) || 280; var m = this.isHorizontal ? Math.min(n, window.innerWidth - 48) : Math.min(n, window.innerHeight - 48); return Math.max(0, m); } return this.size; }, toggle() {}, close() {}, open() {}, saveToStorage() {}, startResize() {}, doResize() {}, stopResize() {}, handleOutsideClick() {}, init() { var self = this; var attach = function() { if (self._vibeSheetBound || typeof window.vibeSheet !== 'function') return; self._vibeSheetBound = true; var comp = window.vibeSheet({$sheetConfigJson}); Object.keys(comp).forEach(function(k) { if (k !== 'init' && k !== 'isHorizontal' && k !== 'currentSize' && typeof comp[k] === 'function') { self[k] = comp[k]; } }); comp.init.call(self); }; if (typeof window.vibeSheet === 'function') { attach(); } else { window.addEventListener('vibe-sheet-ready', attach, { once: true }); } } })";
+    $sheetXDataExpr = "typeof window.vibeSheet === 'function' ? window.vibeSheet({$sheetConfigJson}) : Object.assign({$sheetConfigJson}, { isResizing: false, isExpanding: false, isEntering: false, isShaking: false, isInitialized: false, lastTriggerTime: 0, startSize: 0, startPos: 0, isMobile: typeof window !== 'undefined' ? window.innerWidth < 768 : false, get isHorizontal() { return this.position === 'left' || this.position === 'right'; }, get usesOverlayGpuTransition() { return (this.layout === 'fixed' || this.layout === 'absolute') && this.behavior === 'collapsible'; }, get normalizedAnimation() { if (!this.animation || this.animation === false) return null; if (this.animation === true || this.animation === 'auto' || this.animation === 'slide') return 'slide'; return ['pop', 'bounce', 'pulse', 'wobble', 'shake'].includes(this.animation) ? this.animation : null; }, get usesOverlayEntryKeyframe() { var a = this.normalizedAnimation; return Boolean(a && a !== 'pulse' && (this.layout === 'fixed' || this.layout === 'absolute')); }, get activeAnimationClass() { var c = []; if (this.isShaking) c.push('animate-vibe-shake'); var a = this.normalizedAnimation; if (this.state !== 'collapsed' && a === 'pulse') c.push('animate-vibe-pulse'); if (this.isEntering) { if (a === 'slide') c.push('animate-vibe-slide-' + (this.position || 'right')); else if (a === 'pop') c.push('animate-vibe-pop'); else if (a === 'bounce') c.push('animate-vibe-bounce'); else if (a === 'wobble') c.push('animate-vibe-wobble'); else if (a === 'shake' && !c.includes('animate-vibe-shake')) c.push('animate-vibe-shake'); } return c.join(' '); }, get currentSize() { if (this.isResizing || this.behavior === 'static') return this.size; if (!this.usesOverlayGpuTransition && this.state === 'collapsed') return 0; if (this.state === 'minified') return this.isMobile ? 0 : this.minifiedSize; if (this.isMobile) { if (this.mobileSize === 'full') return '100%'; var n = parseInt(this.mobileSize, 10) || 280; var m = this.isHorizontal ? Math.min(n, window.innerWidth - 48) : Math.min(n, window.innerHeight - 48); return Math.max(0, m); } return this.size; }, toggle() {}, close() {}, open() {}, saveToStorage() {}, startResize() {}, doResize() {}, stopResize() {}, handleOutsideClick() {}, handleEscape() {}, triggerShake() {}, handleAnimationEnd() {}, init() { var self = this; var attach = function() { if (self._vibeSheetBound || typeof window.vibeSheet !== 'function') return; self._vibeSheetBound = true; var comp = window.vibeSheet({$sheetConfigJson}); Object.keys(comp).forEach(function(k) { if (k !== 'init' && k !== 'isHorizontal' && k !== 'currentSize' && k !== 'usesOverlayGpuTransition' && k !== 'normalizedAnimation' && k !== 'usesOverlayEntryKeyframe' && k !== 'activeAnimationClass' && typeof comp[k] === 'function') { self[k] = comp[k]; } }); comp.init.call(self); }; if (typeof window.vibeSheet === 'function') { attach(); } else { window.addEventListener('vibe-sheet-ready', attach, { once: true }); } } })";
+
+    $sheetWindowEventsAttr = "@mouseup.window=\"stopResize()\" @touchend.window=\"stopResize()\" @touchcancel.window=\"stopResize()\" @mousemove.window=\"doResize(\$event)\" @touchmove.window=\"doResize(\$event)\" @open-sheet.window=\"let d = \$event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{$id}') { lastTriggerTime = Date.now(); state = 'expanded'; saveToStorage(); }\" @close-sheet.window=\"let d = \$event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{$id}' || t === '*' || !t) { state = 'collapsed'; saveToStorage(); }\" @toggle-sheet.window=\"let d = \$event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{$id}') { lastTriggerTime = Date.now(); toggle(); }\" @keydown.escape.window=\"handleEscape()\"";
+    $sheetInitialInlineStyle = ($position === 'left' || $position === 'right' ? "width: {$initialSize}px" : "height: {$initialSize}px") . ($initialSize === 0 ? '; border-width: 0px' : '');
+    $sheetAlpineStyleExpr = "[isHorizontal ? (typeof currentSize === 'string' ? `width: \${currentSize}` : `width: \${currentSize}px`) : (typeof currentSize === 'string' ? `height: \${currentSize}` : `height: \${currentSize}px`), (!usesOverlayGpuTransition && currentSize === 0) ? 'border-width: 0' : '', isExpanding ? 'overflow: hidden' : ''].filter(Boolean).join('; ')";
+    $sheetAlpineClassExpr = "{ 'is-expanded': state === 'expanded', 'is-collapsed': state === 'collapsed', 'is-minified': state === 'minified', 'is-entering': isEntering, 'is-shaking': isShaking, 'sheet-transition-gpu': usesOverlayGpuTransition && !isResizing && isInitialized && !(isEntering && usesOverlayEntryKeyframe), 'transition-[width,height,transform] duration-300 ease-in-out': !usesOverlayGpuTransition && !isResizing && isInitialized, 'animate-vibe-shake': isShaking || (isEntering && normalizedAnimation === 'shake'), 'animate-vibe-pulse': state !== 'collapsed' && normalizedAnimation === 'pulse', 'animate-vibe-pop': isEntering && normalizedAnimation === 'pop', 'animate-vibe-bounce': isEntering && normalizedAnimation === 'bounce', 'animate-vibe-wobble': isEntering && normalizedAnimation === 'wobble', 'animate-vibe-slide-right': isEntering && normalizedAnimation === 'slide' && (position || 'right') === 'right', 'animate-vibe-slide-left': isEntering && normalizedAnimation === 'slide' && position === 'left', 'animate-vibe-slide-top': isEntering && normalizedAnimation === 'slide' && position === 'top', 'animate-vibe-slide-bottom': isEntering && normalizedAnimation === 'slide' && position === 'bottom' }";
+    $sheetStaticBaseClass = trim("sheet sheet-variant-{$variant}" . ($variant === 'sidebar' ? ' sheet-sidebar' : '') . " sheet-{$layout} sheet-{$position}" . ($usesOverlayGpu ? ' sheet-overlay-gpu' : '') . " is-{$defaultState}" . ($closeOnOutsideClick ? ' sheet-dismissible' : '') . " {$variantClasses} flex flex-col shrink-0 " . ($teleport ? 'z-20 pointer-events-auto' : $zIndexClasses) . " {$positionClasses} {$layoutClasses} group/sheet {$dimensionLimitClasses} overflow-visible group-[.is-collapsed]/sheet:overflow-hidden group-[.is-collapsed]/sheet:pointer-events-none group-[.is-collapsed]/sheet:shadow-none");
 @endphp
 
 @pushOnce('head', 'vibe-sheet-scripts')
@@ -188,21 +198,15 @@
 @endPushOnce
 
 @if ($teleport)
-<div class="sheet-root contents" x-data="{!! $sheetXDataExpr !!}" @mouseup.window="stopResize()" @touchend.window="stopResize()" @touchcancel.window="stopResize()" @mousemove.window="doResize($event)" @touchmove.window="doResize($event)" @open-sheet.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{{ $id }}') { lastTriggerTime = Date.now(); state = 'expanded'; saveToStorage(); }" @close-sheet.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{{ $id }}' || t === '*' || !t) { state = 'collapsed'; saveToStorage(); }" @toggle-sheet.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{{ $id }}') { lastTriggerTime = Date.now(); toggle(); }" @keydown.escape.window="if (state !== 'collapsed' && {{ $closeOnOutsideClick ? 'true' : 'false' }}) { close(); }">
+<div class="sheet-root contents" x-data="{!! $sheetXDataExpr !!}" {!! $sheetWindowEventsAttr !!}>
     <template x-teleport="body">
-        <div class="sheet-overlay-container fixed inset-0 z-60 pointer-events-none" :class="{ 'pointer-events-none': state === 'collapsed' }">
+        <div class="sheet-overlay-container fixed inset-0 z-60 overflow-hidden pointer-events-none" :class="{ 'pointer-events-none': state === 'collapsed' }">
             @if ($backdrop)
                 <div
-                    x-show="state !== 'collapsed'"
-                    x-transition:enter="transition-opacity ease-out duration-300"
-                    x-transition:enter-start="opacity-0"
-                    x-transition:enter-end="opacity-100"
-                    x-transition:leave="transition-opacity ease-in duration-200"
-                    x-transition:leave-start="opacity-100"
-                    x-transition:leave-end="opacity-0"
-                    class="fixed inset-0 bg-black/50 backdrop-blur-xs z-10 pointer-events-auto {{ $backdropClass }}"
+                    class="sheet-backdrop fixed inset-0 bg-black/50 backdrop-blur-xs z-10 {{ $defaultState === 'collapsed' ? 'opacity-0 invisible pointer-events-none' : 'opacity-100 visible pointer-events-auto' }} {{ $backdropClass }}"
+                    :class="state === 'collapsed' ? 'opacity-0 invisible pointer-events-none' : 'opacity-100 visible pointer-events-auto'"
                     aria-hidden="true"
-                    @click="if ({{ $closeOnOutsideClick ? 'true' : 'false' }}) { close(); }"
+                    @click="if (closeOnOutsideClick) { close(); } else if (behavior !== 'static') { triggerShake(); }"
                 ></div>
             @endif
 
@@ -212,22 +216,12 @@
                     role="dialog"
                     aria-modal="{{ $backdrop ? 'true' : 'false' }}"
                 @endif
-                style="{{ ($position === 'left' || $position === 'right' ? "width: {$initialSize}px" : "height: {$initialSize}px") . ($initialSize === 0 ? '; border-width: 0px' : '') }}"
-                :style="[
-                    isHorizontal
-                        ? (typeof currentSize === 'string' ? `width: ${currentSize}` : `width: ${currentSize}px`)
-                        : (typeof currentSize === 'string' ? `height: ${currentSize}` : `height: ${currentSize}px`),
-                    currentSize === 0 ? 'border-width: 0' : '',
-                    isExpanding ? 'overflow: hidden' : ''
-                ].filter(Boolean).join('; ')"
-                :class="{
-                    'is-expanded': state === 'expanded',
-                    'is-collapsed': state === 'collapsed',
-                    'is-minified': state === 'minified',
-                    'transition-[width,height,transform] duration-300 ease-in-out': !isResizing && isInitialized
-                }"
+                style="{{ $sheetInitialInlineStyle }}"
+                :style="{{ $sheetAlpineStyleExpr }}"
+                :class="{{ $sheetAlpineClassExpr }}"
+                @animationend="handleAnimationEnd($event)"
                 @click.outside="handleOutsideClick($event)"
-                {{ $attributes->twMerge(['class' => trim("sheet sheet-variant-{$variant}" . ($variant === 'sidebar' ? ' sheet-sidebar' : '') . " sheet-{$layout} is-{$defaultState}" . ($closeOnOutsideClick ? ' sheet-dismissible' : '') . " {$variantClasses} flex flex-col shrink-0 z-20 pointer-events-auto {$positionClasses} {$layoutClasses} group/sheet {$dimensionLimitClasses} overflow-visible group-[.is-collapsed]/sheet:overflow-hidden group-[.is-collapsed]/sheet:pointer-events-none group-[.is-collapsed]/sheet:shadow-none")]) }}
+                {{ $attributes->twMerge(['class' => $sheetStaticBaseClass]) }}
             >
                 <vibe:partials.sheet-body
                     :id="$id"
@@ -251,18 +245,21 @@
     </template>
 </div>
 @else
-<div id="{{ $id }}" x-data="{!! $sheetXDataExpr !!}" @if ($layout === 'fixed' || $layout === 'absolute') role="dialog" aria-modal="{{ $backdrop ? 'true' : 'false' }}" @endif @mouseup.window="stopResize()" @touchend.window="stopResize()" @touchcancel.window="stopResize()" @mousemove.window="doResize($event)" @touchmove.window="doResize($event)" @open-sheet.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{{ $id }}') { lastTriggerTime = Date.now(); state = 'expanded'; saveToStorage(); }" @close-sheet.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{{ $id }}' || t === '*' || !t) { state = 'collapsed'; saveToStorage(); }" @toggle-sheet.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{{ $id }}') { lastTriggerTime = Date.now(); toggle(); }" @keydown.escape.window="if (state !== 'collapsed' && {{ $closeOnOutsideClick ? 'true' : 'false' }}) { close(); }" @click.outside="handleOutsideClick($event)" style="{{ ($position === 'left' || $position === 'right' ? "width: {$initialSize}px" : "height: {$initialSize}px") . ($initialSize === 0 ? '; border-width: 0px' : '') }}" :style="[
-    isHorizontal
-        ? (typeof currentSize === 'string' ? `width: ${currentSize}` : `width: ${currentSize}px`)
-        : (typeof currentSize === 'string' ? `height: ${currentSize}` : `height: ${currentSize}px`),
-    currentSize === 0 ? 'border-width: 0' : '',
-    isExpanding ? 'overflow: hidden' : ''
-].filter(Boolean).join('; ')" :class="{
-    'is-expanded': state === 'expanded',
-    'is-collapsed': state === 'collapsed',
-    'is-minified': state === 'minified',
-    'transition-[width,height,transform] duration-300 ease-in-out': !isResizing && isInitialized
-}" {{ $attributes->twMerge(['class' => trim("sheet sheet-variant-{$variant}" . ($variant === 'sidebar' ? ' sheet-sidebar' : '') . " sheet-{$layout} is-{$defaultState}" . ($closeOnOutsideClick ? ' sheet-dismissible' : '') . " {$variantClasses} flex flex-col shrink-0 {$zIndexClasses} {$positionClasses} {$layoutClasses} group/sheet {$dimensionLimitClasses} overflow-visible group-[.is-collapsed]/sheet:overflow-hidden group-[.is-collapsed]/sheet:pointer-events-none group-[.is-collapsed]/sheet:shadow-none")]) }}>
+<div
+    id="{{ $id }}"
+    x-data="{!! $sheetXDataExpr !!}"
+    @if ($layout === 'fixed' || $layout === 'absolute')
+        role="dialog"
+        aria-modal="{{ $backdrop ? 'true' : 'false' }}"
+    @endif
+    {!! $sheetWindowEventsAttr !!}
+    @animationend="handleAnimationEnd($event)"
+    @click.outside="handleOutsideClick($event)"
+    style="{{ $sheetInitialInlineStyle }}"
+    :style="{{ $sheetAlpineStyleExpr }}"
+    :class="{{ $sheetAlpineClassExpr }}"
+    {{ $attributes->twMerge(['class' => $sheetStaticBaseClass]) }}
+>
     <vibe:partials.sheet-body
         :id="$id"
         :layout="$layout"

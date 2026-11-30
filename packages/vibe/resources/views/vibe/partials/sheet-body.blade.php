@@ -62,7 +62,7 @@
                                     currentSize = Math.max(0, maxMobile);
                                 }
                             }
-                            if ('{{ $behavior }}' !== 'static') {
+                            if ('{{ $behavior }}' !== 'static' && !('{{ $behavior }}' === 'collapsible' && ('{{ $layout }}' === 'fixed' || '{{ $layout }}' === 'absolute'))) {
                                 if (state === 'collapsed') currentSize = 0;
                                 else if (state === 'minified') currentSize = isMobile ? 0 : {{ $minifiedSize }};
                             }
@@ -81,8 +81,8 @@
 
 @if ($layout === 'relative')
     <div :style="isExpanding ? 'overflow: hidden' : null" class="sheet-body flex-1 flex flex-col w-full h-full min-w-0 max-h-full min-h-0 overflow-visible group-[.is-collapsed]/sheet:overflow-hidden">
-        <div class="flex-1 flex flex-col h-full min-h-0 w-full overflow-visible group-[.is-collapsed]/sheet:overflow-hidden transition-opacity duration-300 ease-in-out [&>form]:flex [&>form]:flex-col [&>form]:flex-1 [&>form]:h-full [&>form]:min-h-0"
-             :class="state === 'collapsed' ? 'opacity-0 pointer-events-none' : 'opacity-100'"
+        <div class="flex-1 flex flex-col h-full min-h-0 w-full overflow-visible group-[.is-collapsed]/sheet:overflow-hidden [&>form]:flex [&>form]:flex-col [&>form]:flex-1 [&>form]:h-full [&>form]:min-h-0"
+             :class="(usesOverlayGpuTransition || usesOverlayEntryKeyframe) ? 'opacity-100' : (state === 'collapsed' ? 'opacity-0 pointer-events-none transition-opacity duration-300 ease-in-out' : 'opacity-100 transition-opacity duration-300 ease-in-out')"
              style="{{ $innerStyle }}"
              :style="behavior !== 'minify'
                  ? (isHorizontal
@@ -94,8 +94,8 @@
     </div>
 @else
     <div :style="isExpanding ? 'overflow: hidden' : null" class="sheet-body absolute inset-0 pointer-events-none flex flex-col overflow-visible group-[.is-collapsed]/sheet:overflow-hidden">
-        <div class="absolute flex flex-col pointer-events-auto h-full w-full overflow-visible group-[.is-collapsed]/sheet:overflow-hidden transition-opacity duration-300 ease-in-out [&>form]:flex [&>form]:flex-col [&>form]:flex-1 [&>form]:h-full [&>form]:min-h-0"
-             :class="state === 'collapsed' ? 'opacity-0 pointer-events-none' : 'opacity-100'"
+        <div class="absolute flex flex-col pointer-events-auto h-full w-full overflow-visible group-[.is-collapsed]/sheet:overflow-hidden [&>form]:flex [&>form]:flex-col [&>form]:flex-1 [&>form]:h-full [&>form]:min-h-0"
+             :class="(usesOverlayGpuTransition || usesOverlayEntryKeyframe) ? 'opacity-100' : (state === 'collapsed' ? 'opacity-0 pointer-events-none transition-opacity duration-300 ease-in-out' : 'opacity-100 transition-opacity duration-300 ease-in-out')"
              style="{{ $innerStyle }}"
              :style="behavior !== 'minify'
                  ? (position === 'right'

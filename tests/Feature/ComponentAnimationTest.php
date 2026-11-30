@@ -36,7 +36,7 @@ test('modal renders with animation support and backdrop shake', function () {
     expect($vibeCss)
         ->toContain('dialog.modal-dialog[open]:where(:not(.is-closing))')
         ->toContain('dialog.modal-dialog:is(:not([open]), .is-closing)::backdrop')
-        ->toContain('backdrop-filter: blur(0px);');
+        ->toContain('opacity: 0;');
 });
 
 test('modal.js handles non-dismissible shake, top-layer exit fallback, and Livewire morph preservation', function () {
@@ -392,4 +392,155 @@ test('button renders with pulse and animation when specified', function () {
 
     $shake = Blade::render('<vibe:button animation="shake">Failed</vibe:button>');
     expect($shake)->toContain('animate-vibe-shake');
+});
+
+test('sheet renders selectable animation presets and non-dismissible shake bindings', function () {
+    $defaultHtml = Blade::render('<vibe:sheet id="anim-default-sheet">Content</vibe:sheet>');
+    $popHtml = Blade::render('<vibe:sheet id="anim-pop-sheet" position="left" animation="pop" :dismissible="false">Content</vibe:sheet>');
+    $relativeSlideHtml = Blade::render('<vibe:sheet id="anim-rel-sheet" layout="relative" position="bottom" animation="slide">Content</vibe:sheet>');
+
+    expect($defaultHtml)
+        ->toContain('sheet-transition-gpu')
+        ->toContain('animate-vibe-slide-right')
+        ->toContain('triggerShake()')
+        ->toContain('handleEscape()')
+        ->toContain('handleAnimationEnd($event)')
+        ->toContain('sheet-right')
+        ->toContain('\u0022animation\u0022:false');
+
+    expect($popHtml)
+        ->toContain('sheet-left')
+        ->toContain('\u0022animation\u0022:\u0022pop\u0022')
+        ->toContain('\u0022closeOnOutsideClick\u0022:false');
+
+    expect($relativeSlideHtml)
+        ->toContain('sheet-bottom')
+        ->toContain('\u0022animation\u0022:\u0022slide\u0022');
+
+    $animationCss = file_get_contents(resource_path('css/vibe/animation.css'));
+    expect($animationCss)
+        ->toContain('@keyframes vibe-slide-right')
+        ->toContain('@keyframes vibe-slide-left')
+        ->toContain('@keyframes vibe-slide-top')
+        ->toContain('@keyframes vibe-slide-bottom')
+        ->toContain('.animate-vibe-slide-right')
+        ->toContain('@media (prefers-reduced-motion: no-preference)');
+});
+
+test('sheet.js supports selectable animations, directional slide classes, and locked shake feedback', function () {
+    $nvmNode = glob('/home/fahril/.nvm/versions/node/*/bin/node');
+    $nodeBin = $nvmNode ? end($nvmNode) : trim((string) shell_exec('command -v node || echo ""'));
+
+    expect($nodeBin)->not->toBe('');
+
+    $sheetPath = resource_path('js/vibe/sheet.js');
+    $script = <<<'JS'
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+
+const makeClassList = (initial = []) => {
+    const set = new Set(initial);
+    return {
+        add: (...cls) => cls.forEach((c) => set.add(c)),
+        remove: (...cls) => cls.forEach((c) => set.delete(c)),
+        contains: (c) => set.has(c),
+    };
+};
+
+const sheetEl = {
+    id: 'demo-sheet',
+    classList: makeClassList(['sheet']),
+    offsetWidth: 340,
+    querySelector: () => null,
+};
+
+globalThis.requestAnimationFrame = (fn) => fn();
+globalThis.document = {
+    body: { classList: makeClassList() },
+    getElementById: (id) => (id === 'demo-sheet' ? sheetEl : null),
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener: () => {},
+};
+globalThis.window = {
+    innerWidth: 1280,
+    innerHeight: 800,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => {},
+};
+globalThis.CustomEvent = class { constructor(type) { this.type = type; } };
+
+const { vibeSheet } = await import(pathToFileURL(process.argv[2]).href);
+
+const createInstance = (cfg) => {
+    const watchers = [];
+    const inst = vibeSheet(cfg);
+    inst.$el = sheetEl;
+    inst.$nextTick = (cb) => cb();
+    inst.$watch = (prop, cb) => watchers.push({ prop, cb });
+    inst.init();
+    inst._setState = (next) => {
+        const prev = inst.state;
+        inst.state = next;
+        watchers.filter((w) => w.prop === 'state').forEach((w) => w.cb(next, prev));
+    };
+    return inst;
+};
+
+// Slide animation uses position-aware class & clears on animationend
+const slideSheet = createInstance({ id: 'demo-sheet', position: 'left', layout: 'fixed', animation: 'slide', state: 'collapsed' });
+assert.equal(slideSheet.normalizedAnimation, 'slide');
+assert.equal(slideSheet.usesOverlayEntryKeyframe, true);
+slideSheet._setState('expanded');
+assert.equal(slideSheet.isEntering, true);
+assert.equal(slideSheet.activeAnimationClass, 'animate-vibe-slide-left');
+assert.equal(slideSheet.isExpanding, false);
+slideSheet.handleAnimationEnd({ target: sheetEl, animationName: 'vibe-slide-left' });
+assert.equal(slideSheet.isEntering, false);
+assert.equal(slideSheet.activeAnimationClass, '');
+
+// Bounce maps to animate-vibe-bounce, wobble maps to wobble, pulse stays active while open
+const bounceSheet = createInstance({ id: 'demo-sheet', position: 'right', layout: 'fixed', animation: 'bounce', state: 'collapsed' });
+bounceSheet._setState('expanded');
+assert.equal(bounceSheet.activeAnimationClass, 'animate-vibe-bounce');
+
+const wobbleSheet = createInstance({ id: 'demo-sheet', position: 'top', layout: 'fixed', animation: 'wobble', state: 'collapsed' });
+wobbleSheet._setState('expanded');
+assert.equal(wobbleSheet.activeAnimationClass, 'animate-vibe-wobble');
+
+const pulseSheet = createInstance({ id: 'demo-sheet', position: 'right', layout: 'fixed', animation: 'pulse', state: 'collapsed' });
+assert.equal(pulseSheet.usesOverlayEntryKeyframe, false);
+pulseSheet._setState('expanded');
+assert.equal(pulseSheet.activeAnimationClass, 'animate-vibe-pulse');
+pulseSheet._setState('collapsed');
+assert.equal(pulseSheet.activeAnimationClass, '');
+
+// Non-dismissible overlay sheet shakes on outside click and Escape without closing
+const lockedSheet = createInstance({ id: 'demo-sheet', position: 'right', layout: 'fixed', closeOnOutsideClick: false, state: 'expanded' });
+lockedSheet.lastTriggerTime = 0;
+lockedSheet.handleOutsideClick({ target: { closest: () => null } });
+assert.equal(lockedSheet.state, 'expanded');
+assert.equal(lockedSheet.isShaking, true);
+assert.equal(sheetEl.classList.contains('animate-vibe-shake'), true);
+lockedSheet.handleAnimationEnd({ target: sheetEl, animationName: 'vibe-shake' });
+assert.equal(lockedSheet.isShaking, true); // keeps shake active until its timer finishes
+
+lockedSheet.isShaking = false;
+sheetEl.classList.remove('animate-vibe-shake');
+lockedSheet.handleEscape();
+assert.equal(lockedSheet.state, 'expanded');
+assert.equal(lockedSheet.isShaking, true);
+
+console.log('SHEET_ANIMATION_OK');
+JS;
+
+    $tmpFile = sys_get_temp_dir() . '/vibe_sheet_anim_test_' . uniqid() . '.mjs';
+    file_put_contents($tmpFile, $script);
+    try {
+        $out = shell_exec(escapeshellarg($nodeBin) . ' ' . escapeshellarg($tmpFile) . ' ' . escapeshellarg($sheetPath) . ' 2>&1');
+        expect((string) $out)->toContain('SHEET_ANIMATION_OK');
+    } finally {
+        @unlink($tmpFile);
+    }
 });

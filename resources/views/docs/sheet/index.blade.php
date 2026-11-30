@@ -16,7 +16,7 @@
         :description="__('docs/sheet.description')"
     >
         <div class="flex flex-wrap items-center gap-1.5">
-            @foreach (['variant', 'layout', 'position', 'behavior', 'resizable', 'defaultSize', 'showToggle', 'persist', 'closeOnOutsideClick', 'dismissibleButton'] as $p)
+            @foreach (['variant', 'layout', 'position', 'behavior', 'resizable', 'defaultSize', 'showToggle', 'persist', 'closeOnOutsideClick', 'dismissibleButton', 'animation'] as $p)
                 <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $p }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
@@ -939,6 +939,121 @@
                                 Ubah ukuran panel ini atau tutup, kemudian muat ulang halaman ini untuk melihat statusnya bertahan.
                             </div>
                         </div>
+                    </div>
+                </vibe:preview>
+            </section>
+
+            {{-- 9b. Animations & Non-Dismissible Shake --}}
+            <section id="animasi-sheet" class="space-y-4">
+                <div class="space-y-1">
+                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/sheet.animations.title') }}</h2>
+                    <p class="text-sm text-muted-foreground">
+                        {!! __('docs/sheet.animations.desc') !!}
+                    </p>
+                </div>
+
+                <vibe:preview :title="__('docs/sheet.animations.preview_title')">
+                    <vibe:preview.code>
+                        <div class="flex flex-wrap gap-2">
+                            <vibe:button @click="$dispatch('open-sheet', 'demo-sheet-pop')" variant="primary" size="sm">
+                                Pop Sheet
+                            </vibe:button>
+                            <vibe:button @click="$dispatch('open-sheet', 'demo-sheet-locked')" variant="destructive" size="sm">
+                                Locked Sheet
+                            </vibe:button>
+                        </div>
+
+                        {{-- Pilih preset: slide, pop, bounce, pulse, wobble, shake --}}
+                        <vibe:sheet id="demo-sheet-pop" position="right" animation="pop" :defaultSize="340">
+                            <vibe:sheet.header>
+                                <h3 class="font-semibold text-sm">{{ __('docs/sheet.animations.panel_title') }}</h3>
+                            </vibe:sheet.header>
+                            <vibe:sheet.content>
+                                <p class="text-xs text-muted-foreground">{{ __('docs/sheet.animations.panel_desc') }}</p>
+                            </vibe:sheet.content>
+                        </vibe:sheet>
+
+                        {{-- Non-dismissible: klik luar atau Escape memicu shake --}}
+                        <vibe:sheet id="demo-sheet-locked" position="right" animation="slide" :dismissible="false" :dismissibleButton="false" :defaultSize="340">
+                            <vibe:sheet.header>
+                                <h3 class="font-semibold text-sm">{{ __('docs/sheet.animations.locked_btn') }}</h3>
+                            </vibe:sheet.header>
+                            <vibe:sheet.content>
+                                <p class="text-xs text-muted-foreground">{{ __('docs/sheet.animations.locked_hint') }}</p>
+                            </vibe:sheet.content>
+                            <vibe:sheet.footer>
+                                <vibe:button type="button" variant="outline" size="sm" @click="close">
+                                    {{ __('docs/sheet.animations.btn_close') }}
+                                </vibe:button>
+                            </vibe:sheet.footer>
+                        </vibe:sheet>
+                    </vibe:preview.code>
+
+                    <div class="flex flex-wrap items-center justify-center gap-2 p-4" x-data="{
+                        selectedAnim: 'slide',
+                        openPreset(anim) {
+                            this.selectedAnim = anim;
+                            const sheetEl = document.getElementById('demo-sheet-animation');
+                            const data = sheetEl && window.Alpine ? window.Alpine.$data(sheetEl) : null;
+                            if (data) {
+                                data.animation = anim;
+                                if (data.state !== 'collapsed') {
+                                    data.state = 'collapsed';
+                                    this.$nextTick(() => {
+                                        data.lastTriggerTime = Date.now();
+                                        data.state = 'expanded';
+                                    });
+                                    return;
+                                }
+                            }
+                            this.$dispatch('open-sheet', 'demo-sheet-animation');
+                        }
+                    }">
+                        @foreach (['slide', 'pop', 'bounce', 'pulse', 'wobble', 'shake'] as $preset)
+                            <vibe:button type="button" variant="outline" size="sm" class="font-mono text-xs" @click="openPreset('{{ $preset }}')">
+                                {{ $preset }}
+                            </vibe:button>
+                        @endforeach
+
+                        <vibe:button type="button" variant="destructive" size="sm" @click="$dispatch('open-sheet', 'demo-sheet-locked')">
+                            {{ __('docs/sheet.animations.locked_btn') }}
+                        </vibe:button>
+
+                        <vibe:sheet id="demo-sheet-animation" position="right" animation="slide" :defaultSize="340">
+                            <vibe:sheet.header>
+                                <span class="font-semibold text-sm text-foreground">{{ __('docs/sheet.animations.panel_title') }}</span>
+                            </vibe:sheet.header>
+                            <vibe:sheet.content class="space-y-3">
+                                <p class="text-xs text-muted-foreground leading-relaxed">
+                                    {{ __('docs/sheet.animations.panel_desc') }}
+                                </p>
+                                <div class="p-3 rounded-lg bg-muted/50 border border-border text-xs">
+                                    <span class="text-muted-foreground">{{ __('docs/sheet.animations.active_label') }}:</span>
+                                    <code class="ml-1 font-mono font-semibold text-foreground" x-text="normalizedAnimation || animation || 'default'"></code>
+                                </div>
+                            </vibe:sheet.content>
+                            <vibe:sheet.footer>
+                                <vibe:button type="button" variant="outline" size="sm" @click="close">
+                                    {{ __('docs/sheet.animations.btn_close') }}
+                                </vibe:button>
+                            </vibe:sheet.footer>
+                        </vibe:sheet>
+
+                        <vibe:sheet id="demo-sheet-locked" position="right" animation="slide" :dismissible="false" :dismissibleButton="false" :defaultSize="340">
+                            <vibe:sheet.header>
+                                <span class="font-semibold text-sm text-destructive">{{ __('docs/sheet.animations.locked_btn') }}</span>
+                            </vibe:sheet.header>
+                            <vibe:sheet.content class="space-y-2">
+                                <p class="text-xs text-muted-foreground leading-relaxed">
+                                    {{ __('docs/sheet.animations.locked_hint') }}
+                                </p>
+                            </vibe:sheet.content>
+                            <vibe:sheet.footer>
+                                <vibe:button type="button" variant="destructive" size="sm" @click="close">
+                                    {{ __('docs/sheet.animations.btn_close') }}
+                                </vibe:button>
+                            </vibe:sheet.footer>
+                        </vibe:sheet>
                     </div>
                 </vibe:preview>
             </section>

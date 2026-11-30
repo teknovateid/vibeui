@@ -227,6 +227,12 @@ return [
                 'default' => 'false',
                 'desc' => 'Saves panel size and state to browser LocalStorage.',
             ],
+            [
+                'name' => 'animation',
+                'type' => "'slide'|'pop'|'bounce'|'shake'|'pulse'|'wobble'|bool",
+                'default' => 'false',
+                'desc' => 'Selectable entrance or attention animation preset (slide, pop, bounce, pulse, wobble, shake), or false for the default width/height transition.',
+            ],
         ],
 
         'events_title' => 'Window Events Reference',
@@ -283,6 +289,19 @@ return [
                 'desc' => 'Ready-to-use cross (x) button to close the sheet.',
             ],
         ],
+    ],
+
+    // Section 9b: Animations
+    'animations' => [
+        'title' => 'Sheet Animations & Non-Dismissible Shake',
+        'desc' => 'Choose an animation preset with the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">animation</code> prop (<code class="font-mono text-xs text-foreground">slide</code>, <code class="font-mono text-xs text-foreground">pop</code>, <code class="font-mono text-xs text-foreground">bounce</code>, <code class="font-mono text-xs text-foreground">pulse</code>, <code class="font-mono text-xs text-foreground">wobble</code>, or <code class="font-mono text-xs text-foreground">shake</code>; defaults to <code class="font-mono text-xs text-foreground">false</code>). With <code class="font-mono text-xs text-foreground">:dismissible="false"</code>, clicking outside or pressing Escape triggers the denial shake animation.',
+        'preview_title' => 'Choose Sheet Animation Preset',
+        'panel_title' => 'Sheet Animation Preview',
+        'panel_desc' => 'This sheet opens with the selected animation preset.',
+        'active_label' => 'Active animation',
+        'locked_btn' => 'Open Locked Sheet (:dismissible="false")',
+        'locked_hint' => 'Sheet is locked (non-dismissible). Click the outside backdrop or press Escape to trigger the shake animation.',
+        'btn_close' => 'Close Sheet',
     ],
 
     // Section 10: Programmatic Control
