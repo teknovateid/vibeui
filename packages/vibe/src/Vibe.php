@@ -10,7 +10,7 @@ class Vibe
     /**
      * The current version of Vibe UI.
      */
-    const VERSION = '0.14.0';
+    const VERSION = '0.15.0';
 
     /**
      * The custom model class for Two Factor Authenticator.
