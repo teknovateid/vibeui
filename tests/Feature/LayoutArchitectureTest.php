@@ -521,6 +521,9 @@ test('sidebar layout header keeps no bottom divider border in css, blade, and ap
     expect($sidebarCss)
         ->toContain('border-bottom: 0 !important;')
         ->toContain('box-shadow: none !important;')
+        ->toContain('padding-inline-start: 2px;')
+        ->toContain('margin-inline: 0;')
+        ->not->toContain('margin-inline: -1px;')
         ->not->toContain('0 1px 0 0 color-mix(in oklab, var(--border) 80%, transparent)');
 
     expect($sidebarBlade)

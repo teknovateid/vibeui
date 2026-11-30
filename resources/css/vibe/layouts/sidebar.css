@@ -146,7 +146,7 @@ body:has(.layout-sidebar) .sheet-fixed.panel-sheet .sheet-header {
     .layout-sidebar.shell-inset .scroll-main,
     .layout-sidebar.shell-floating .scroll-main {
         padding-block: 0;
-        padding-inline-start: 0;
+        padding-inline-start: 2px;
         padding-inline-end: var(--vibe-layout-gap);
     }
 
@@ -157,7 +157,6 @@ body:has(.layout-sidebar) .sheet-fixed.panel-sheet .sheet-header {
         border-radius: var(--vibe-layout-radius);
         background-color: var(--vibe-main-bg, var(--background));
         border: 0;
-        border-inline: 1px solid var(--vibe-shell-border, color-mix(in srgb, var(--border) 75%, transparent));
         box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.03);
         overflow: visible;
     }
@@ -165,11 +164,12 @@ body:has(.layout-sidebar) .sheet-fixed.panel-sheet .sheet-header {
     .layout-sidebar.shell-inset .main-content-wrap,
     .layout-sidebar.shell-floating .main-content-wrap {
         overflow-x: clip;
+        border-inline: 1px solid var(--vibe-shell-border, color-mix(in srgb, var(--border) 75%, transparent));
     }
 
     .layout-sidebar.shell-inset .shell-top-cap,
     .layout-sidebar.shell-floating .shell-top-cap {
-        margin-inline: -1px;
+        margin-inline: 0;
         background-color: var(--vibe-shell-bg);
     }
 
@@ -191,7 +191,7 @@ body:has(.layout-sidebar) .sheet-fixed.panel-sheet .sheet-header {
         flex-shrink: 0;
         block-size: var(--vibe-layout-radius);
         margin-block-start: calc(-1 * var(--vibe-layout-radius));
-        margin-inline: -1px;
+        margin-inline: 0;
         overflow: hidden;
         pointer-events: none;
     }
