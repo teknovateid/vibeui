@@ -530,26 +530,40 @@ dialog.modal-dialog:not([open]) {
         inset: auto;
         margin: 0;
     }
+
+    dialog.modal-dialog::backdrop {
+        background-color: transparent;
+        backdrop-filter: blur(0px);
+    }
+
+    dialog.modal-dialog[open]:where(:not(.is-closing))::backdrop {
+        background-color: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+    }
 }
 
 dialog.modal-dialog,
 [popover].toast-popover {
     opacity: 0;
     transition-property: opacity, transform, display, overlay;
-    transition-duration: 0.2s;
+    transition-duration: 0.25s;
     transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
     transition-behavior: allow-discrete;
 }
 
 dialog.modal-dialog::backdrop {
-    background-color: transparent;
     transition-property: background-color, backdrop-filter, display, overlay;
-    transition-duration: 0.2s;
+    transition-duration: 0.25s;
     transition-timing-function: ease-out;
     transition-behavior: allow-discrete;
 }
 
-dialog.modal-dialog[open],
+dialog.modal-dialog:is(:not([open]), .is-closing)::backdrop {
+    background-color: transparent;
+    backdrop-filter: blur(0px);
+}
+
+dialog.modal-dialog[open]:where(:not(.is-closing)),
 [popover].toast-popover:is(:popover-open, .\:popover-open) {
     opacity: 1;
 
@@ -558,25 +572,23 @@ dialog.modal-dialog[open],
     }
 }
 
-dialog.modal-dialog[open]::backdrop {
-    background-color: rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(4px);
-
+dialog.modal-dialog[open]:where(:not(.is-closing))::backdrop {
     @starting-style {
         background-color: transparent;
+        backdrop-filter: blur(0px);
     }
 }
 
 @media (prefers-reduced-motion: no-preference) {
     dialog.modal-dialog {
-        transform: scale(0.96) translateY(4px);
+        transform: scale(0.95) translateY(8px);
     }
 
-    dialog.modal-dialog[open] {
+    dialog.modal-dialog[open]:where(:not(.is-closing)) {
         transform: scale(1) translateY(0);
 
         @starting-style {
-            transform: scale(0.96) translateY(4px);
+            transform: scale(0.95) translateY(8px);
         }
     }
 }

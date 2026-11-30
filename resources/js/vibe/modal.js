@@ -1,0 +1,463 @@
+/**
+ * Vibe UI - Native <dialog> Modal Controller
+ * Handles top-layer entry/exit animations (including Firefox/Safari exit fallback),
+ * non-dismissible outside-click/Escape shake feedback, light-dismiss fallback,
+ * and preserving open <dialog> modals across Livewire DOM morphs.
+ */
+import { extractEventTarget } from './core.js';
+
+const guardedDialogs = new WeakSet();
+const boundDialogs = new WeakSet();
+const shakeTimers = new WeakMap();
+const outsideHandlers = new WeakMap();
+
+let supportsDisplayTransition;
+
+function canTransitionDisplay() {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (typeof window === 'undefined' || !window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+        return false;
+    }
+
+    const probe = document.createElement('div');
+    // Shorthand intentionally drops in browsers lacking allow-discrete; !important guards reduced-motion resets
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+
+    return supportsDisplayTransition;
+}
+
+export function supportsTopLayerExit() {
+    return Boolean(
+        typeof window !== 'undefined'
+        && window.CSS?.supports?.('overlay', 'auto')
+        && canTransitionDisplay()
+    );
+}
+
+function isPointerOutsideDialog(event, dialog) {
+    if (!dialog) return false;
+    const r = dialog.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) return false;
+    return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
+}
+
+function getAlpineData(el) {
+    if (!el) return null;
+    if (typeof window !== 'undefined' && window.Alpine && typeof window.Alpine.$data === 'function') {
+        try {
+            return window.Alpine.$data(el);
+        } catch {}
+    }
+    return el._x_dataStack?.[0] || null;
+}
+
+function getModalDialog(modalRoot) {
+    if (!modalRoot) return { dialog: null, modalId: null, data: null };
+    const data = getAlpineData(modalRoot);
+    const modalId = data?.modalId || null;
+
+    if (modalId) {
+        const byId = document.getElementById(modalId);
+        if (byId) return { dialog: byId, modalId, data };
+    }
+
+    const tpl = modalRoot.querySelector('template[data-teleport-template], template[x-teleport]');
+    if (tpl?._x_teleport) {
+        const dlg = tpl._x_teleport.matches?.('dialog')
+            ? tpl._x_teleport
+            : tpl._x_teleport.querySelector?.('dialog');
+        if (dlg) return { dialog: dlg, modalId: dlg.id || modalId, data };
+    }
+
+    const inlineDlg = modalRoot.querySelector('dialog.modal-dialog');
+    return { dialog: inlineDlg || null, modalId: inlineDlg?.id || modalId, data };
+}
+
+function findModalRoot(dialog, component = null, modalId = null) {
+    if (!dialog) return null;
+    const direct = dialog._x_teleportBack?.closest?.('.modal-root') || dialog.closest?.('.modal-root');
+    if (direct) return direct;
+
+    if (component?.el && modalId) {
+        const roots = component.el.querySelectorAll('.modal-root');
+        for (const el of roots) {
+            if (getAlpineData(el)?.modalId === modalId) return el;
+        }
+    }
+
+    return null;
+}
+
+function getTopmostOpenModalDialog() {
+    const dialogs = Array.from(document.querySelectorAll('dialog.modal-dialog[open]'));
+    for (let i = dialogs.length - 1; i >= 0; i--) {
+        const dlg = dialogs[i];
+        if (!dlg.classList.contains('is-closing') && (typeof dlg.matches !== 'function' || dlg.matches(':modal'))) {
+            return dlg;
+        }
+    }
+    return null;
+}
+
+export function triggerDialogShake(dialog, state = null) {
+    if (!dialog && !state) return;
+
+    const targetState = state || getAlpineData(findModalRoot(dialog));
+    const timerKey = dialog || targetState;
+
+    if (timerKey) {
+        clearTimeout(shakeTimers.get(timerKey));
+    }
+
+    const applyShake = () => {
+        if (targetState) {
+            targetState.isShaking = false;
+        }
+        if (dialog) {
+            dialog.classList.remove('animate-vibe-shake');
+            void dialog.offsetWidth;
+        }
+        if (targetState) {
+            targetState.isShaking = true;
+        } else if (dialog) {
+            dialog.classList.add('animate-vibe-shake');
+        }
+
+        if (timerKey) {
+            shakeTimers.set(timerKey, setTimeout(() => {
+                if (targetState) targetState.isShaking = false;
+                if (dialog) dialog.classList.remove('animate-vibe-shake');
+            }, 500));
+        }
+    };
+
+    if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(applyShake);
+    } else {
+        applyShake();
+    }
+}
+
+export function bindDialogInteractions(dialog, options = {}) {
+    if (!dialog) return;
+
+    outsideHandlers.set(dialog, options);
+
+    if (boundDialogs.has(dialog)) return;
+    boundDialogs.add(dialog);
+
+    let pressedOutside = false;
+    let lastPointerHandledAt = 0;
+
+    const handleOutsideAction = () => {
+        const current = outsideHandlers.get(dialog) || {};
+        const isDismissible = current.dismissible !== undefined
+            ? Boolean(current.dismissible)
+            : dialog.getAttribute('closedby') !== 'none';
+
+        if (!isDismissible) {
+            if (typeof current.onBlockedDismiss === 'function') {
+                current.onBlockedDismiss();
+            } else {
+                triggerDialogShake(dialog);
+            }
+            return;
+        }
+
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+            if (typeof current.onDismiss === 'function') {
+                current.onDismiss();
+            } else if (typeof dialog.close === 'function') {
+                dialog.close();
+            }
+        }
+    };
+
+    dialog.addEventListener('pointerdown', (e) => {
+        pressedOutside = e.target === dialog && dialog.open && !dialog.classList.contains('is-closing') && isPointerOutsideDialog(e, dialog);
+    });
+
+    dialog.addEventListener('pointerup', (e) => {
+        const wasPressedOutside = pressedOutside;
+        pressedOutside = false;
+        if (wasPressedOutside && e.target === dialog && dialog.open && !dialog.classList.contains('is-closing') && isPointerOutsideDialog(e, dialog)) {
+            lastPointerHandledAt = Date.now();
+            handleOutsideAction();
+        }
+    });
+
+    dialog.addEventListener('pointercancel', () => {
+        pressedOutside = false;
+    });
+
+    // Fallback for synthetic clicks dispatched without pointer events
+    dialog.addEventListener('click', (e) => {
+        if (Date.now() - lastPointerHandledAt <= 80) return;
+        if (e.target !== dialog || !dialog.open || dialog.classList.contains('is-closing')) return;
+        if (isPointerOutsideDialog(e, dialog)) {
+            handleOutsideAction();
+        }
+    });
+}
+
+export function openDialog(dialog, options = {}) {
+    if (!dialog) return;
+
+    dialog.classList.remove('is-closing');
+    bindDialogInteractions(dialog, options);
+
+    const isModalOpen = dialog.open && (typeof dialog.matches !== 'function' || dialog.matches(':modal'));
+    if (!isModalOpen) {
+        if (dialog.open && typeof dialog.close === 'function') {
+            guardedDialogs.add(dialog);
+            try {
+                dialog.close();
+            } catch {}
+        }
+
+        try {
+            if (typeof dialog.showModal === 'function') {
+                dialog.showModal();
+            } else {
+                dialog.setAttribute('open', '');
+            }
+        } catch {
+            dialog.setAttribute('open', '');
+        } finally {
+            queueMicrotask(() => guardedDialogs.delete(dialog));
+        }
+    }
+
+    if (options.autoFocus !== false) {
+        setTimeout(() => {
+            if (!dialog.open || !dialog.isConnected) return;
+            const active = document.activeElement;
+            if (active && active !== dialog && active !== document.body && dialog.contains(active)) return;
+            const input = dialog.querySelector('input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled])');
+            if (input && typeof input.focus === 'function') input.focus();
+        }, 60);
+    }
+}
+
+export async function closeDialog(dialog, options = {}) {
+    if (!dialog) return;
+    if (!dialog.open && !dialog.hasAttribute('open')) {
+        dialog.classList.remove('is-closing');
+        options.onAfterClose?.();
+        return;
+    }
+
+    if (!supportsTopLayerExit()) {
+        if (dialog.classList.contains('is-closing')) return;
+
+        options.onBeforeClose?.();
+        dialog.classList.add('is-closing');
+
+        if (typeof dialog.getAnimations === 'function') {
+            const animations = dialog.getAnimations().filter((a) => {
+                const timing = a.effect?.getComputedTiming?.();
+                return !timing || timing.iterations !== Infinity;
+            });
+
+            if (animations.length > 0) {
+                await Promise.race([
+                    Promise.allSettled(animations.map((a) => a.finished)),
+                    new Promise((resolve) => setTimeout(resolve, 450)),
+                ]);
+            }
+        }
+
+        // Abort close if the modal was reopened while exiting
+        if (!dialog.classList.contains('is-closing')) {
+            options.onAfterClose?.();
+            return;
+        }
+        dialog.classList.remove('is-closing');
+    } else {
+        dialog.classList.remove('is-closing');
+    }
+
+    if (dialog.open || dialog.hasAttribute('open')) {
+        if (typeof dialog.close === 'function') {
+            dialog.close();
+        } else {
+            dialog.removeAttribute('open');
+        }
+    }
+
+    if ('returnValue' in dialog) {
+        dialog.returnValue = '';
+    }
+
+    options.onAfterClose?.();
+}
+
+function ensureTopLayerModal(dialog, modalRoot) {
+    if (!dialog || !dialog.isConnected) return;
+
+    const data = getAlpineData(modalRoot);
+    if (data && data.open !== true) {
+        data.open = true;
+    }
+
+    const isModalOpen = dialog.open && (typeof dialog.matches !== 'function' || dialog.matches(':modal'));
+    if (isModalOpen) return;
+
+    guardedDialogs.add(dialog);
+    try {
+        if (dialog.open && typeof dialog.close === 'function') {
+            dialog.close();
+        }
+        if (typeof dialog.showModal === 'function') {
+            dialog.showModal();
+        } else {
+            dialog.setAttribute('open', '');
+        }
+    } catch {
+        dialog.setAttribute('open', '');
+    } finally {
+        queueMicrotask(() => guardedDialogs.delete(dialog));
+    }
+}
+
+function wasClosedByServer(dispatches, modalId) {
+    return dispatches.some((evt) => {
+        if (!evt || evt.name !== 'close-modal') return false;
+        const target = extractEventTarget(evt.params);
+        return target === modalId || target === '*' || !target;
+    });
+}
+
+function setupLivewireModalMorphGuard() {
+    if (typeof window === 'undefined' || !window.Livewire || window.Livewire.__vibeModalMorphGuardInitialized) return;
+    window.Livewire.__vibeModalMorphGuardInitialized = true;
+
+    window.Livewire.hook('morph.updating', ({ el, toEl }) => {
+        if (!el || el.nodeType !== 1 || !toEl || toEl.nodeType !== 1) return;
+
+        if (el.tagName === 'DIALOG' && el.classList.contains('modal-dialog') && el.open) {
+            guardedDialogs.add(el);
+            if (!toEl.hasAttribute('open')) {
+                toEl.setAttribute('open', el.getAttribute('open') ?? '');
+            }
+            if (el.classList.contains('is-closing') && !toEl.classList.contains('is-closing')) {
+                toEl.classList.add('is-closing');
+            }
+        }
+    });
+
+    window.Livewire.hook('commit', ({ component, respond, succeed, fail }) => {
+        const openBeforeCommit = [];
+
+        respond(() => {
+            const roots = component?.el?.querySelectorAll?.('.modal-root') || [];
+            roots.forEach((root) => {
+                const { dialog, modalId, data } = getModalDialog(root);
+                if (!modalId) return;
+
+                const isClosing = Boolean(dialog?.classList?.contains('is-closing') || data?.isClosing);
+                const isOpen = Boolean((data ? data.open === true : dialog?.open === true) && !isClosing);
+                if (!isOpen) return;
+
+                if (dialog) guardedDialogs.add(dialog);
+                openBeforeCommit.push({ modalId, dialog });
+            });
+        });
+
+        succeed((response) => {
+            if (openBeforeCommit.length === 0) return;
+
+            const dispatches = Array.isArray(response?.effects?.dispatches)
+                ? response.effects.dispatches
+                : [];
+
+            openBeforeCommit.forEach(({ modalId, dialog: prevDialog }) => {
+                const dialog = document.getElementById(modalId) || (prevDialog?.isConnected ? prevDialog : null);
+                if (!dialog) return;
+
+                const root = findModalRoot(dialog, component, modalId);
+                const data = getAlpineData(root);
+
+                if (wasClosedByServer(dispatches, modalId) || data?.open === false) {
+                    guardedDialogs.delete(dialog);
+                    return;
+                }
+
+                ensureTopLayerModal(dialog, root);
+                queueMicrotask(() => {
+                    const currentDialog = document.getElementById(modalId) || (dialog.isConnected ? dialog : null);
+                    if (!currentDialog) return;
+
+                    guardedDialogs.delete(currentDialog);
+                    const currentRoot = findModalRoot(currentDialog, component, modalId);
+                    const currentData = getAlpineData(currentRoot);
+                    if (!wasClosedByServer(dispatches, modalId) && currentData?.open !== false) {
+                        ensureTopLayerModal(currentDialog, currentRoot);
+                    }
+                });
+            });
+        });
+
+        fail(() => {
+            openBeforeCommit.forEach(({ dialog }) => {
+                if (dialog) guardedDialogs.delete(dialog);
+            });
+        });
+    });
+}
+
+function initModalRuntime() {
+    if (typeof window === 'undefined' || window.__vibeModalRuntimeInitialized) return;
+    window.__vibeModalRuntimeInitialized = true;
+
+    // Suppress native close events triggered solely by Livewire morphs or showModal() upgrades
+    document.addEventListener('close', (e) => {
+        const target = e.target;
+        if (target?.tagName === 'DIALOG' && (guardedDialogs.has(target) || target.dataset?.vibeMorphGuard === '1')) {
+            e.stopImmediatePropagation();
+        }
+    }, true);
+
+    // Trigger shake on Escape when a non-dismissible dialog uses closedby="none" (which suppresses cancel)
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || e.defaultPrevented) return;
+        if (document.querySelector('[popover]:not([popover="manual"]):popover-open')) return;
+
+        const topDialog = getTopmostOpenModalDialog();
+        if (!topDialog || topDialog.getAttribute('closedby') !== 'none') return;
+
+        const handler = outsideHandlers.get(topDialog);
+        if (handler && handler.dismissible === false && typeof handler.onBlockedDismiss === 'function') {
+            handler.onBlockedDismiss();
+        } else {
+            triggerDialogShake(topDialog);
+        }
+    });
+
+    if (window.Livewire) {
+        setupLivewireModalMorphGuard();
+    } else {
+        document.addEventListener('livewire:init', setupLivewireModalMorphGuard);
+    }
+}
+
+export const VibeModalCore = {
+    supportsTopLayerExit,
+    bindDialogInteractions,
+    triggerDialogShake,
+    openDialog,
+    closeDialog,
+};
+
+if (typeof window !== 'undefined') {
+    window.VibeModalCore = VibeModalCore;
+    initModalRuntime();
+    if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('vibe-modal-ready'));
+    }
+}
