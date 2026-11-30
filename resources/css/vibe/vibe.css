@@ -548,7 +548,7 @@ dialog.modal-dialog,
 [popover].toast-popover {
     opacity: 0;
     transition-property: opacity, transform, display, overlay;
-    transition-duration: 0.24s;
+    transition-duration: 0.38s;
     transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
     transition-behavior: allow-discrete;
 }
@@ -563,7 +563,7 @@ dialog.modal-dialog[open] {
 
 dialog.modal-dialog::backdrop {
     transition-property: opacity, display, overlay;
-    transition-duration: 0.2s;
+    transition-duration: 0.28s;
     transition-timing-function: ease-out;
     transition-behavior: allow-discrete;
 }
@@ -623,7 +623,7 @@ dialog.modal-dialog[open]:where(:not(.is-closing))::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
     transition-property: opacity, visibility;
-    transition-duration: 0.2s, 0.2s;
+    transition-duration: 0.28s, 0.28s;
     transition-timing-function: ease-out, linear;
 }
 
@@ -635,7 +635,7 @@ dialog.modal-dialog[open]:where(:not(.is-closing))::backdrop {
 
 .sheet.sheet-overlay-gpu.sheet-transition-gpu {
     transition-property: transform, opacity, visibility;
-    transition-duration: 0.3s, 0.22s, 0.3s;
+    transition-duration: 0.42s, 0.32s, 0.42s;
     transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), ease-out, linear;
 }
 
