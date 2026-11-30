@@ -532,13 +532,15 @@ dialog.modal-dialog:not([open]) {
     }
 
     dialog.modal-dialog::backdrop {
-        background-color: transparent;
-        backdrop-filter: blur(0px);
+        background-color: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        opacity: 0;
     }
 
     dialog.modal-dialog[open]:where(:not(.is-closing))::backdrop {
         background-color: rgba(0, 0, 0, 0.5);
         backdrop-filter: blur(4px);
+        opacity: 1;
     }
 }
 
@@ -546,21 +548,28 @@ dialog.modal-dialog,
 [popover].toast-popover {
     opacity: 0;
     transition-property: opacity, transform, display, overlay;
-    transition-duration: 0.25s;
-    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    transition-duration: 0.24s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
     transition-behavior: allow-discrete;
 }
 
+dialog.modal-dialog {
+    contain: layout style;
+}
+
+dialog.modal-dialog[open] {
+    will-change: transform, opacity;
+}
+
 dialog.modal-dialog::backdrop {
-    transition-property: background-color, backdrop-filter, display, overlay;
-    transition-duration: 0.25s;
+    transition-property: opacity, display, overlay;
+    transition-duration: 0.2s;
     transition-timing-function: ease-out;
     transition-behavior: allow-discrete;
 }
 
 dialog.modal-dialog:is(:not([open]), .is-closing)::backdrop {
-    background-color: transparent;
-    backdrop-filter: blur(0px);
+    opacity: 0;
 }
 
 dialog.modal-dialog[open]:where(:not(.is-closing)),
@@ -574,8 +583,7 @@ dialog.modal-dialog[open]:where(:not(.is-closing)),
 
 dialog.modal-dialog[open]:where(:not(.is-closing))::backdrop {
     @starting-style {
-        background-color: transparent;
-        backdrop-filter: blur(0px);
+        opacity: 0;
     }
 }
 
@@ -596,9 +604,87 @@ dialog.modal-dialog[open]:where(:not(.is-closing))::backdrop {
 @media (prefers-reduced-motion: reduce) {
     dialog.modal-dialog,
     dialog.modal-dialog::backdrop,
-    [popover].toast-popover {
-        transition-duration: 0.1s;
+    [popover].toast-popover,
+    .sheet,
+    .sheet-body > div,
+    .sheet-backdrop {
+        transition-duration: 0.1s !important;
     }
+}
+
+.sheet.sheet-fixed,
+.sheet.sheet-absolute {
+    contain: layout style;
+    overscroll-behavior: contain;
+}
+
+.sheet-backdrop {
+    contain: strict;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    transition-property: opacity, visibility;
+    transition-duration: 0.2s, 0.2s;
+    transition-timing-function: ease-out, linear;
+}
+
+.sheet.sheet-overlay-gpu.is-expanded,
+.sheet.sheet-overlay-gpu.is-entering,
+.sheet.sheet-overlay-gpu.is-shaking {
+    will-change: transform, opacity;
+}
+
+.sheet.sheet-overlay-gpu.sheet-transition-gpu {
+    transition-property: transform, opacity, visibility;
+    transition-duration: 0.3s, 0.22s, 0.3s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), ease-out, linear;
+}
+
+.sheet.sheet-overlay-gpu.is-collapsed {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.sheet.sheet-overlay-gpu.sheet-right.is-collapsed {
+    transform: translate3d(100%, 0, 0);
+}
+
+.sheet.sheet-overlay-gpu.sheet-left.is-collapsed {
+    transform: translate3d(-100%, 0, 0);
+}
+
+.sheet.sheet-overlay-gpu.sheet-top.is-collapsed {
+    transform: translate3d(0, -100%, 0);
+}
+
+.sheet.sheet-overlay-gpu.sheet-bottom.is-collapsed {
+    transform: translate3d(0, 100%, 0);
+}
+
+.sheet.sheet-overlay-gpu.is-expanded {
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(0, 0, 0);
+}
+
+.sheet.sheet-left {
+    transform-origin: left center;
+}
+
+.sheet.sheet-right {
+    transform-origin: right center;
+}
+
+.sheet.sheet-top {
+    transform-origin: center top;
+}
+
+.sheet.sheet-bottom {
+    transform-origin: center bottom;
+}
+
+.sheet.animate-vibe-wobble {
+    transform-origin: center;
 }
 
 /* Native :user-invalid post-interaction feedback (range inputs excluded) */
