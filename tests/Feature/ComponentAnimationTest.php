@@ -6,8 +6,10 @@ use Illuminate\Support\Facades\Blade;
 
 test('modal renders with animation support and backdrop shake', function () {
     $html = Blade::render('<vibe:modal id="test-modal">Modal Content</vibe:modal>');
+    $shownHtml = Blade::render('<vibe:modal id="test-modal-open" :show="true">Modal Content</vibe:modal>');
 
     expect($html)
+        ->toContain('vibe:show="false"')
         ->toContain('isShaking: false')
         ->toContain('isEntering: false')
         ->toContain('isClosing: false')
@@ -16,6 +18,10 @@ test('modal renders with animation support and backdrop shake', function () {
         ->toContain('VibeModalCore')
         ->toContain('@animationend=')
         ->toContain('animate-vibe-shake');
+
+    expect($shownHtml)
+        ->toContain('vibe:show="true"')
+        ->toContain("\$el.getAttribute('vibe:show') === 'true'");
 
     $appJs = file_get_contents(resource_path('js/vibe/app.js'));
     expect($appJs)->not->toContain("import './modal'");
@@ -170,11 +176,39 @@ VibeModalCore.openDialog(lockedDialog, {
     onBlockedDismiss: () => { shakeCount++; },
 });
 
-// Outside pointerdown + pointerup triggers shake
+// Outside pointerdown + pointerup triggers shake AND directly applies animate-vibe-shake on dialog
 lockedDialog.dispatchEvent({ type: 'pointerdown', clientX: 20, clientY: 20, target: lockedDialog });
 lockedDialog.dispatchEvent({ type: 'pointerup', clientX: 20, clientY: 20, target: lockedDialog });
 assert.equal(shakeCount, 1);
 assert.equal(dismissCount, 0);
+
+const directShakeState = { isShaking: false };
+VibeModalCore.triggerDialogShake(lockedDialog, directShakeState);
+assert.equal(directShakeState.isShaking, true);
+assert.equal(lockedDialog.classList.contains('animate-vibe-shake'), true);
+
+// morph.updating preserves x-data on .modal-root so Alpine state never splits from teleported dialog,
+// and syncs vibe:show only when its server value actually transitions
+let closeCalls = 0;
+const reactiveState = { open: false, close() { closeCalls++; this.open = false; } };
+const fromRoot = makeElement('div', { classes: ['modal-root'], attrs: { 'x-data': '{ open: false }', 'vibe:show': 'false' } });
+fromRoot._x_dataStack = [reactiveState];
+const toRoot = makeElement('div', { classes: ['modal-root'], attrs: { 'x-data': '{ open: true }', 'vibe:show': 'true' } });
+hooks['morph.updating'].forEach((fn) => fn({ el: fromRoot, toEl: toRoot }));
+assert.equal(toRoot.getAttribute('x-data'), '{ open: false }');
+assert.equal(reactiveState.open, true);
+
+// Unchanged vibe:show="true" -> "true" must not force open when user already closed client-side
+reactiveState.open = false;
+fromRoot.setAttribute('vibe:show', 'true');
+hooks['morph.updating'].forEach((fn) => fn({ el: fromRoot, toEl: toRoot }));
+assert.equal(reactiveState.open, false);
+
+// Transitioning vibe:show="true" -> "false" closes via close()
+toRoot.setAttribute('vibe:show', 'false');
+hooks['morph.updating'].forEach((fn) => fn({ el: fromRoot, toEl: toRoot }));
+assert.equal(closeCalls, 1);
+assert.equal(reactiveState.open, false);
 
 // Drag starting inside and releasing outside does NOT shake
 lockedDialog.dispatchEvent({ type: 'pointerdown', clientX: 200, clientY: 200, target: lockedDialog });

@@ -52,14 +52,18 @@
     };
 
     $dialogClasses = trim("modal modal-container modal-dialog relative overflow-hidden text-left shadow-2xl w-[calc(100%-2rem)] {$maxWidthClasses} max-h-[calc(100dvh-2rem)] overflow-y-auto text-card-foreground rounded-xl {$variantClasses} {$positionClasses} backdrop:bg-black/60 backdrop:backdrop-blur-xs {$containerClass} {$backdropClass}" . ($dismissible ? ' modal-dismissible' : ''));
+
+    $initialOpenExpr = $persist
+        ? "(() => { const s = window.VibeModal?.getStored('{$modalId}'); return s ? !!s.open : (\$el.getAttribute('vibe:show') === 'true'); })()"
+        : "(\$el.getAttribute('vibe:show') === 'true')";
 @endphp
 
 @pushOnce('head', 'vibe-modal-scripts')
     @vite(['resources/js/vibe/modal.js'])
 @endPushOnce
 
-<div x-data="{
-    open: {{ $persist ? "(() => { const s = window.VibeModal?.getStored('{$modalId}'); return s ? !!s.open : " . ($show ? 'true' : 'false') . '; })()' : ($show ? 'true' : 'false') }},
+<div vibe:show="{{ $show ? 'true' : 'false' }}" x-data="{
+    open: {!! $initialOpenExpr !!},
     modalId: '{{ $modalId }}',
     persist: {{ $persist ? 'true' : 'false' }},
     dismissible: {{ $dismissible ? 'true' : 'false' }},
