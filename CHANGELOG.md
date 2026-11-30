@@ -2,6 +2,30 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.15.0] - 2026-11-30
+
+### 🚀 Features
+- feat(mcp): introduce Vibe MCP server with JSON-RPC support and CLI integration (1756384)
+- feat: enhance keyboard shortcuts and modal interactions (18a3276)
+- feat: enhance layout components with bodyClass prop and improve customization (a010983)
+- feat: Enhance Vibe components with custom API request attributes (c42ac4b)
+- feat: add textarea prompt component with file attachment support and lightbox integration (7845fb1)
+- feat: Enhance appearance settings and navigation components (420492c)
+- feat: update sidebar header styling for improved visibility and consistency (fa3b747)
+- feat: enhance sidebar layout with improved styling and structure, add dialog visibility control (2f38673)
+- feat: update sidebar and notification sheet components for improved styling and structure (08fcdf6)
+
+### 🐛 Bug Fixes
+- fix: adjust sidebar CSS properties for improved layout consistency (a4d0a27)
+- fix: update textarea prompt styles for improved visibility and focus behavior (35978fb)
+- fix: add background class to main content in sidebar layout (3819d26)
+- fix: correct z-index value for skip to content link in panel and docs layouts (3a10d61)
+
+### 🧰 Maintenance & Documentation
+- Add Indonesian typography documentation and UI components (f7e48ad)
+- Refactor component tests to use updated attribute syntax (e3f3bac)
+
+
 ## [0.14.0] - 2026-11-28
 
 ### 🚀 Features
