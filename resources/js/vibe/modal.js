@@ -124,7 +124,8 @@ export function triggerDialogShake(dialog, state = null) {
         }
         if (targetState) {
             targetState.isShaking = true;
-        } else if (dialog) {
+        }
+        if (dialog) {
             dialog.classList.add('animate-vibe-shake');
         }
 
@@ -340,6 +341,27 @@ function setupLivewireModalMorphGuard() {
     window.Livewire.hook('morph.updating', ({ el, toEl }) => {
         if (!el || el.nodeType !== 1 || !toEl || toEl.nodeType !== 1) return;
 
+        // Prevent Alpine MutationObserver from re-evaluating x-data on .modal-root when server props (like :show) change
+        if (el.classList.contains('modal-root') && el._x_dataStack) {
+            if (el.hasAttribute('x-data') && toEl.hasAttribute('x-data')) {
+                toEl.setAttribute('x-data', el.getAttribute('x-data'));
+            }
+            const prevShow = el.getAttribute('vibe:show');
+            const nextShow = toEl.getAttribute('vibe:show');
+            if (prevShow !== null && nextShow !== null && prevShow !== nextShow) {
+                const data = getAlpineData(el);
+                if (data) {
+                    if (nextShow === 'true') {
+                        data.open = true;
+                    } else if (typeof data.close === 'function') {
+                        data.close();
+                    } else {
+                        data.open = false;
+                    }
+                }
+            }
+        }
+
         if (el.tagName === 'DIALOG' && el.classList.contains('modal-dialog') && el.open) {
             guardedDialogs.add(el);
             if (!toEl.hasAttribute('open')) {
@@ -347,6 +369,9 @@ function setupLivewireModalMorphGuard() {
             }
             if (el.classList.contains('is-closing') && !toEl.classList.contains('is-closing')) {
                 toEl.classList.add('is-closing');
+            }
+            if (el.classList.contains('animate-vibe-shake') && !toEl.classList.contains('animate-vibe-shake')) {
+                toEl.classList.add('animate-vibe-shake');
             }
         }
     });
