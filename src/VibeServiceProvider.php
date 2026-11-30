@@ -27,11 +27,18 @@ use Teknovate\VibeUi\Commands\ComponentCommand;
 use Teknovate\VibeUi\Commands\CrudCommand;
 use Teknovate\VibeUi\Commands\InstallCommand;
 use Teknovate\VibeUi\Commands\LayoutCommand;
+use Teknovate\VibeUi\Commands\McpCommand;
+use Teknovate\VibeUi\Commands\McpInstallCommand;
 use Teknovate\VibeUi\Commands\PageCommand;
 use Teknovate\VibeUi\Commands\ReleaseCommand;
 use Teknovate\VibeUi\Commands\SyncCommand;
 use Teknovate\VibeUi\Commands\TableMakeCommand;
 use Teknovate\VibeUi\Commands\VibeCommand;
+use Teknovate\VibeUi\Mcp\Handlers\PromptHandler;
+use Teknovate\VibeUi\Mcp\Handlers\ResourceHandler;
+use Teknovate\VibeUi\Mcp\Handlers\ToolHandler;
+use Teknovate\VibeUi\Mcp\McpServer;
+use Teknovate\VibeUi\Mcp\Registry\VibeMetadataRegistry;
 use Teknovate\VibeUi\Http\Middleware\RequirePasswordConfirmation;
 use Teknovate\VibeUi\Http\Middleware\SetLocale;
 use Teknovate\VibeUi\Http\Middleware\TrackNavigationState;
@@ -86,6 +93,21 @@ class VibeServiceProvider extends ServiceProvider
         $this->app->singleton(Services\QrLogin\QrLoginService::class, function ($app) {
             return new Services\QrLogin\QrLoginService(
                 $app->make(Services\QrLogin\QrLoginManager::class),
+            );
+        });
+
+        // Register MCP Registry and Server
+        $this->app->singleton(VibeMetadataRegistry::class, function () {
+            return new VibeMetadataRegistry;
+        });
+
+        $this->app->singleton(McpServer::class, function ($app) {
+            $registry = $app->make(VibeMetadataRegistry::class);
+
+            return new McpServer(
+                new ToolHandler($registry),
+                new ResourceHandler($registry),
+                new PromptHandler,
             );
         });
 
@@ -491,7 +513,7 @@ class VibeServiceProvider extends ServiceProvider
             /** @var Dispatcher $events */
             $events = $this->app->make(Dispatcher::class);
             $events->listen(CommandStarting::class, function (CommandStarting $event): void {
-                if ($event->command === 'vibe' || str_starts_with((string) $event->command, 'vibe:')) {
+                if (($event->command === 'vibe' || str_starts_with((string) $event->command, 'vibe:')) && $event->command !== 'vibe:mcp') {
                     $this->app->bind(OutputStyle::class, OutputStyle::class);
                     $event->output->setDecorated(true);
                 }
@@ -507,6 +529,8 @@ class VibeServiceProvider extends ServiceProvider
                 CrudCommand::class,
                 InstallCommand::class,
                 TableMakeCommand::class,
+                McpCommand::class,
+                McpInstallCommand::class,
             ];
 
             if (is_dir(base_path('packages'))) {
