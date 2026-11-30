@@ -202,5 +202,20 @@ return [
         'gate' => env('VIBE_THEME_GATE', null),
         'cache_key' => 'vibe:theme:global',
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Vibe MCP Server Configuration
+    |--------------------------------------------------------------------------
+    |
+    | Pengaturan untuk server Model Context Protocol (`php artisan vibe:mcp`)
+    | agar AI coding assistant dapat membaca komponen, props, layout, dan
+    | theme tokens proyek secara real-time melalui transport stdio.
+    |
+    */
+    'mcp' => [
+        'enabled' => env('VIBE_MCP_ENABLED', true),
+        'include_component_source' => env('VIBE_MCP_INCLUDE_SOURCE', true),
+    ],
 ];
 

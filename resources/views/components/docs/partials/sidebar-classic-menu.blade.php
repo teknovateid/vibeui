@@ -94,6 +94,22 @@
             {{ __('docs/sidebar.nav.appearance') }}
         </vibe:nav.item>
 
+        <!-- AI & MCP Server -->
+        <vibe:nav.item href="{{ route('docs.mcp.index') }}" :active="request()->routeIs('docs.mcp.*')">
+            <x-slot:icon>
+                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3v3" />
+                    <path d="M18.36 5.64 16.24 7.76" />
+                    <path d="M21 12h-3" />
+                    <path d="M5.64 5.64 7.76 7.76" />
+                    <path d="M3 12h3" />
+                    <rect x="7" y="8" width="10" height="10" rx="2" />
+                    <path d="M10 13h.01M14 13h.01" />
+                </svg>
+            </x-slot:icon>
+            {{ __('docs/sidebar.nav.mcp') }}
+        </vibe:nav.item>
+
         <!-- Authentication -->
         <vibe:nav.group :title="__('docs/sidebar.nav.auth.group')" :active="request()->routeIs('docs.auth.*')" persist>
             <x-slot:icon>

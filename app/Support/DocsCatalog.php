@@ -20,6 +20,7 @@ class DocsCatalog
             ['route' => 'docs.design-system.index', 'label_key' => 'docs/sidebar.nav.design_system', 'desc_key' => 'docs/search.menu_items.design_system.subtitle', 'group' => 'get_started', 'tag' => 'Colors'],
             ['route' => 'docs.typography.index', 'label_key' => 'docs/sidebar.nav.typography', 'desc_key' => 'docs/search.menu_items.typography.subtitle', 'group' => 'get_started', 'tag' => 'Fonts & Prose'],
             ['route' => 'docs.appearance.index', 'label_key' => 'docs/sidebar.nav.appearance', 'desc_key' => 'docs/search.menu_items.appearance.subtitle', 'group' => 'get_started', 'tag' => 'Theming'],
+            ['route' => 'docs.mcp.index', 'label_key' => 'docs/sidebar.nav.mcp', 'desc_key' => 'docs/search.menu_items.mcp.subtitle', 'group' => 'get_started', 'tag' => 'AI / MCP'],
 
             // Authentication
             ['route' => 'docs.auth.index', 'label_key' => 'docs/sidebar.nav.auth.overview', 'desc_key' => 'docs/search.menu_items.auth_overview.subtitle', 'group' => 'auth', 'tag' => 'Auth'],

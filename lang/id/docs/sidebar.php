@@ -16,6 +16,7 @@ return [
         'design_system' => 'Desain Sistem Warna',
         'typography' => 'Tipografi',
         'appearance' => 'Tampilan & Tema',
+        'mcp' => 'AI & MCP Server',
         'form' => 'Form',
         'input' => 'Input',
         'input_group' => [

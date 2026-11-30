@@ -98,7 +98,27 @@ Import Vibe UI's stylesheets in your main CSS file (e.g. `resources/css/app.css`
 | Command | Description |
 | :--- | :--- |
 | `php artisan vibe:install` | Publishes package assets and configuration. |
-| `php artisan vibe:clean` | Clears Vibe UI component caches. |
+| `php artisan vibe:layout <path>` | Generates an isolated panel layout (`sidebar`, `sidebar-classic`, `topbar`). |
+| `php artisan vibe:page <layout> <name>` | Generates pages or resource stubs inside a layout. |
+| `php artisan vibe:crud <layout> <name>` | Scaffolds modal, sheet, or multi-page CRUD from an Eloquent model. |
+| `php artisan vibe:mcp` | Starts the stdio Model Context Protocol (MCP) server for AI assistants. |
+| `php artisan vibe:mcp:install` | Generates workspace `.mcp.json` / `.cursor/mcp.json` or prints AI client snippets. |
+| `php artisan vibe:clean` | Removes unused published Vibe UI components. |
+
+---
+
+## 🤖 Connecting AI Assistants via MCP
+
+Vibe UI ships with a zero-dependency **Model Context Protocol (MCP)** stdio server so AI assistants (**Antigravity**, **Cursor**, **Claude Code**, **Claude Desktop**, **Windsurf**) can inspect all `<vibe:*>` components, `@props`, slots, active layouts, CSS theme tokens, CLI commands, and Vibe rules directly:
+
+```bash
+# Write workspace MCP config for Claude Code (.mcp.json) or Cursor (.cursor/mcp.json)
+php artisan vibe:mcp:install --client=claude-code
+php artisan vibe:mcp:install --client=cursor
+
+# Print ready-to-paste JSON snippet for Antigravity, Claude Desktop, or Windsurf
+php artisan vibe:mcp:install --client=antigravity --print
+```
 
 ---
 

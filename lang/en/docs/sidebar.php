@@ -16,6 +16,7 @@ return [
         'design_system' => 'Color Design System',
         'typography' => 'Typography',
         'appearance' => 'Appearance',
+        'mcp' => 'AI & MCP Server',
         'form' => 'Form',
         'input' => 'Input',
         'input_group' => [

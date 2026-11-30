@@ -2200,6 +2200,11 @@ export function appearanceController() {
                             const contrastingHd = m.isDark ? this.isLight(m.hdColors.bg) : !this.isLight(m.hdColors.bg);
                             const glassBg = m.hdStyle === 'glass' ? 'var(--header)' : 'color-mix(in oklab, var(--header) 84%, transparent)';
                             const hdBg = isEffectiveGlass ? glassBg : 'var(--header)';
+                            const stickySidebarHdBg = hasCustomHd
+                                ? hdBg
+                                : (isEffectiveGlass
+                                    ? 'color-mix(in oklab, var(--vibe-main-bg, var(--header)) 84%, transparent)'
+                                    : 'var(--vibe-main-bg, var(--header))');
                             const hdBorderCss = m.hdBorderMode === 'none' ? '0' : '1px solid var(--header-border)';
 
                             css += `
@@ -2218,8 +2223,8 @@ export function appearanceController() {
                                 }
                                 ${m.p} .layout-sidebar .sticky-header.is-stuck,
                                 ${m.p} .layout-sidebar .sticky-header.is-scrolled {
-                                    background-color: ${hdBg} !important;
-                                    color: var(--header-foreground) !important;
+                                    background-color: ${stickySidebarHdBg} !important;
+                                    color: ${hasCustomHd ? 'var(--header-foreground)' : 'var(--foreground)'} !important;
                                     ${m.hdBorderMode === 'high' ? 'border-bottom: 1px solid var(--header-border) !important;' : ''}
                                 }
                             `;

@@ -81,6 +81,8 @@ class VibeCommand extends Command
             $this->call('vibe:sync');
         } elseif ($action === 'release') {
             $this->call('vibe:release');
+        } elseif ($action === 'mcp') {
+            $this->call('vibe:mcp:install');
         } elseif ($action === 'clean') {
             $this->call('vibe:clean');
         }
@@ -112,6 +114,7 @@ class VibeCommand extends Command
         }
 
         $actions['clean'] = 'Clean unused published components';
+        $actions['mcp'] = 'Configure AI MCP integration (Antigravity, Cursor, Claude)';
         $actions['exit'] = 'Exit';
 
         return $actions;

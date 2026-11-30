@@ -13,6 +13,8 @@
 | `php artisan vibe:auth [--layout=card\|simple\|split] [--login-by=] [--with-passkeys\|--without-passkeys] [--with-qr-login\|--without-qr-login] [--migrate] [--force\|--skip-existing]` | Scaffolds auth Livewire components (`app/Livewire/Auth/*`), views, `routes/auth.php`, settings, `config/passkeys.php`, 2FA, QR login, and migrations (`add_vibe_auth_tables`, `create_passkeys_table`). |
 | `php artisan vibe:component <name\|all> [--silent]` | Publishes component Blade views (plus matching JS/CSS if present; ensures `config/livewire-tables.php` for `datatable`) into `resources/` for local customization. |
 | `php artisan vibe:clean [--force]` | Removes published components in `resources/views/vibe/` that are unused in `resources/views/`. |
+| `php artisan vibe:mcp [--cwd=]` | Starts the stdio Model Context Protocol (MCP) server exposing components, props, layouts, theme tokens, rules, and Blade validation to AI clients. |
+| `php artisan vibe:mcp:install [--client=] [--print]` | Configures workspace `.mcp.json` / `.cursor/mcp.json` or prints MCP snippets for Antigravity, Claude Desktop, and Windsurf. |
 | `php artisan vendor:publish --tag=vibe-skills --force` | Publishes/updates `.agents/skills/vibeui/`. Other package tags: `vibe-config`, `vibe-assets`, `vibe-lang`, `vibe-migrations`. |
 
 ## Base HTML Layout Contract & Custom Layouts

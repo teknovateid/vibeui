@@ -90,6 +90,16 @@
             'icon' => 'theme',
             'keywords' => 'appearance tampilan tema theme mode dark light tokens dual storage local storage database cache zero fouc',
         ],
+        [
+            'id' => 'menu-mcp',
+            'title' => __('docs/sidebar.nav.mcp') ?: __('docs/search.menu_items.mcp.title'),
+            'subtitle' => __('docs/search.menu_items.mcp.subtitle'),
+            'category' => $catMenu,
+            'section' => $navSections['start'],
+            'url' => route('docs.mcp.index'),
+            'icon' => 'terminal',
+            'keywords' => 'mcp ai model context protocol antigravity cursor claude code desktop windsurf vibe:mcp stdio json-rpc',
+        ],
 
         // Authentication
         [

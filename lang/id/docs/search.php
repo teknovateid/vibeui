@@ -111,6 +111,10 @@ return [
             'title' => 'Appearance & Tema',
             'subtitle' => 'Pengaturan tema dengan dual storage (Local Storage & Global Database + Cache)',
         ],
+        'mcp' => [
+            'title' => 'AI & MCP Server',
+            'subtitle' => 'Hubungkan Antigravity, Cursor, Claude Code, dan Windsurf ke Vibe UI melalui Model Context Protocol',
+        ],
         'form' => [
             'title' => 'Form',
             'subtitle' => 'Container form, validasi, dan handling input',

@@ -69,7 +69,20 @@ test('all docs navigation menus and search modal include typography and catalog 
         'components.docs.partials.optional.search-modal',
     ] as $view) {
         $normalized = str_replace(['\\\\/', '\\/'], '/', view($view)->render());
-        expect($normalized)->toContain($expectedUrl);
+        expect($normalized)->toContain($expectedUrl)
+            ->toContain(route('docs.mcp.index'));
+    }
+});
+
+test('mcp setup documentation page renders localized guides and client snippets cleanly', function () {
+    foreach (['en', 'id'] as $locale) {
+        $response = $this->withSession(['locale' => $locale])->get(route('docs.mcp.index'));
+
+        $response->assertStatus(200)
+            ->assertSee('php artisan vibe:mcp:install --client=antigravity --print', false)
+            ->assertSee('list_components', false)
+            ->assertSee('validate_blade_snippet', false)
+            ->assertSee('vibe://rules', false);
     }
 });
 

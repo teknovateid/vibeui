@@ -111,6 +111,10 @@ return [
             'title' => 'Appearance',
             'subtitle' => 'Theme settings with dual storage (Local Storage & Global Database + Cache)',
         ],
+        'mcp' => [
+            'title' => 'AI & MCP Server',
+            'subtitle' => 'Connect Antigravity, Cursor, Claude Code, and Windsurf to Vibe UI via Model Context Protocol',
+        ],
         'form' => [
             'title' => 'Form',
             'subtitle' => 'Form container, validation, and input handling',

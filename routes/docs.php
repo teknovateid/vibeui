@@ -32,6 +32,7 @@ Route::prefix('docs')->name('docs.')->group(function () {
     Route::view('/typography', 'docs.typography.index')->name('typography.index');
     Route::view('/directories', 'docs.directories.index')->name('directories.index');
     Route::view('/layouts', 'docs.layouts.index')->name('layouts.index');
+    Route::view('/mcp', 'docs.mcp.index')->name('mcp.index');
     Route::get('/layouts/demo/{style?}', function (?string $style = 'sidebar') {
         $allowed = ['sidebar', 'sidebar-classic', 'topbar'];
         $resolvedStyle = in_array($style, $allowed, true) ? $style : 'sidebar';
