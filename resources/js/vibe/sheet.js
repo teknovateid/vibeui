@@ -10,7 +10,7 @@ export function vibeSheet(config = {}) {
         layout: 'fixed',
         behavior: 'collapsible',
         position: 'right',
-        animation: false,
+        animation: 'slide',
         isResizing: false,
         isExpanding: false,
         isEntering: false,
@@ -42,7 +42,7 @@ export function vibeSheet(config = {}) {
         },
 
         get normalizedAnimation() {
-            if (!this.animation || this.animation === false) return null;
+            if (!this.animation || this.animation === false || this.animation === 'false' || this.animation === 'none') return null;
             if (this.animation === true || this.animation === 'auto' || this.animation === 'slide') return 'slide';
             if (['pop', 'bounce', 'pulse', 'wobble', 'shake'].includes(this.animation)) return this.animation;
             return null;
@@ -67,7 +67,7 @@ export function vibeSheet(config = {}) {
                 classes.push('animate-vibe-pulse');
             }
             if (this.isEntering) {
-                if (anim === 'slide') classes.push(`animate-vibe-slide-${this.position || 'right'}`);
+                if (anim === 'slide' && (this.layout === 'fixed' || this.layout === 'absolute')) classes.push(`animate-vibe-slide-${this.position || 'right'}`);
                 else if (anim === 'pop') classes.push('animate-vibe-pop');
                 else if (anim === 'bounce') classes.push('animate-vibe-bounce');
                 else if (anim === 'wobble') classes.push('animate-vibe-wobble');
@@ -86,7 +86,8 @@ export function vibeSheet(config = {}) {
         startEntryAnimation() {
             clearTimeout(this._enterTimer);
             const anim = this.normalizedAnimation;
-            if (!anim || anim === 'pulse') {
+            const hasEntryKeyframe = Boolean(anim && anim !== 'pulse' && (anim !== 'slide' || this.layout === 'fixed' || this.layout === 'absolute'));
+            if (!hasEntryKeyframe) {
                 this.isEntering = false;
                 return;
             }

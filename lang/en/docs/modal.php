@@ -62,7 +62,7 @@ return [
     // Section: Interactive Animation
     'animation' => [
         'title' => 'Modal Animations (Pop & Bounce)',
-        'desc' => 'Use the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">animation="pop"</code> (or <code class="font-mono text-xs text-foreground">bounce</code>, <code class="font-mono text-xs text-foreground">shake</code>, <code class="font-mono text-xs text-foreground">wobble</code>) prop to add expressive spring bounce entrance effects. Defaults to <code class="font-mono text-xs text-foreground">false</code>.',
+        'desc' => 'Modals animate with <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">animation="pop"</code> by default. Switch presets with <code class="font-mono text-xs text-foreground">bounce</code>, <code class="font-mono text-xs text-foreground">shake</code>, <code class="font-mono text-xs text-foreground">wobble</code>, <code class="font-mono text-xs text-foreground">pulse</code>, or <code class="font-mono text-xs text-foreground">:animation="false"</code> for standard fade/scale transition.',
         'preview_title' => 'Modal with Elastic Pop Animation',
         'btn' => 'Open Pop Animated Modal',
         'modal_title' => 'Milestone Unlocked!',
@@ -235,9 +235,9 @@ return [
             ],
             [
                 'name' => 'animation',
-                'type' => "'pop'|'bounce'|'shake'|'pulse'|'wobble'|false",
-                'default' => 'false',
-                'desc' => 'Opening animation effect (pop, bounce, shake, wobble) or false for standard transition.',
+                'type' => "'pop'|'bounce'|'shake'|'pulse'|'wobble'|bool",
+                'default' => '\'pop\'',
+                'desc' => 'Opening animation preset (pop default, bounce, shake, wobble, pulse) or false for standard transition.',
             ],
         ],
         'events_title' => 'Window Events Reference (Alpine.js & Livewire)',

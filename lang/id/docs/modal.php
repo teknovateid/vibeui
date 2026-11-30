@@ -62,7 +62,7 @@ return [
     // Section: Interactive Animation
     'animation' => [
         'title' => 'Animasi Modal (Pop & Bounce)',
-        'desc' => 'Gunakan prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">animation="pop"</code> (atau <code class="font-mono text-xs text-foreground">bounce</code>, <code class="font-mono text-xs text-foreground">shake</code>, <code class="font-mono text-xs text-foreground">wobble</code>) untuk memberikan efek transisi pembuka yang elastis dan ekspresif. Default bernilai <code class="font-mono text-xs text-foreground">false</code>.',
+        'desc' => 'Secara default modal menggunakan efek pembuka <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">animation="pop"</code>. Anda dapat menggantinya ke <code class="font-mono text-xs text-foreground">bounce</code>, <code class="font-mono text-xs text-foreground">shake</code>, <code class="font-mono text-xs text-foreground">wobble</code>, <code class="font-mono text-xs text-foreground">pulse</code>, atau <code class="font-mono text-xs text-foreground">:animation="false"</code> untuk transisi halus standar.',
         'preview_title' => 'Modal dengan Animasi Pop',
         'btn' => 'Buka Modal Animasi Pop',
         'modal_title' => 'Pencapaian Berhasil Diraih!',
@@ -235,9 +235,9 @@ return [
             ],
             [
                 'name' => 'animation',
-                'type' => "'pop'|'bounce'|'shake'|'pulse'|'wobble'|false",
-                'default' => 'false',
-                'desc' => 'Efek animasi pembuka (pop, bounce, shake, wobble) atau false untuk transisi bawaan.',
+                'type' => "'pop'|'bounce'|'shake'|'pulse'|'wobble'|bool",
+                'default' => '\'pop\'',
+                'desc' => 'Efek animasi pembuka (pop default, bounce, shake, wobble, pulse) atau false untuk transisi bawaan.',
             ],
         ],
         'events_title' => 'Referensi Event Window (Alpine.js & Livewire)',

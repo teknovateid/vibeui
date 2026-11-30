@@ -230,8 +230,8 @@ return [
             [
                 'name' => 'animation',
                 'type' => "'slide'|'pop'|'bounce'|'shake'|'pulse'|'wobble'|bool",
-                'default' => 'false',
-                'desc' => 'Efek animasi masuk/perhatian sheet (slide, pop, bounce, pulse, wobble, shake) atau false untuk transisi ukuran bawaan.',
+                'default' => '\'slide\'',
+                'desc' => 'Efek animasi masuk/perhatian sheet (slide default, pop, bounce, pulse, wobble, shake) atau false untuk transisi bawaan tanpa keyframe.',
             ],
         ],
 
@@ -294,7 +294,7 @@ return [
     // Section 9b: Animations
     'animations' => [
         'title' => 'Animasi Sheet & Mode Statis (Shake)',
-        'desc' => 'Pilih preset animasi masuk melalui prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">animation</code> (<code class="font-mono text-xs text-foreground">slide</code>, <code class="font-mono text-xs text-foreground">pop</code>, <code class="font-mono text-xs text-foreground">bounce</code>, <code class="font-mono text-xs text-foreground">pulse</code>, <code class="font-mono text-xs text-foreground">wobble</code>, atau <code class="font-mono text-xs text-foreground">shake</code>; default <code class="font-mono text-xs text-foreground">false</code>). Saat <code class="font-mono text-xs text-foreground">:dismissible="false"</code>, klik backdrop atau tekan Escape otomatis memicu efek getar (<code class="font-mono text-xs text-foreground">shake</code>).',
+        'desc' => 'Secara default sheet menggunakan preset <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">animation="slide"</code>, dan Anda dapat memilih <code class="font-mono text-xs text-foreground">pop</code>, <code class="font-mono text-xs text-foreground">bounce</code>, <code class="font-mono text-xs text-foreground">pulse</code>, <code class="font-mono text-xs text-foreground">wobble</code>, <code class="font-mono text-xs text-foreground">shake</code>, atau <code class="font-mono text-xs text-foreground">:animation="false"</code>. Saat <code class="font-mono text-xs text-foreground">:dismissible="false"</code>, klik backdrop atau tekan Escape otomatis memicu efek getar (<code class="font-mono text-xs text-foreground">shake</code>).',
         'preview_title' => 'Pilih Preset Animasi Sheet',
         'panel_title' => 'Pratinjau Animasi Sheet',
         'panel_desc' => 'Sheet ini dibuka dengan preset animasi yang dapat diganti sesuai kebutuhan antarmuka.',

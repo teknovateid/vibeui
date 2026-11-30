@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Blade;
 
-test('modal renders with animation support and backdrop shake', function () {
+test('modal renders with default pop animation, selectable presets, and backdrop shake', function () {
     $html = Blade::render('<vibe:modal id="test-modal">Modal Content</vibe:modal>');
+    $noAnimHtml = Blade::render('<vibe:modal id="test-modal-plain" :animation="false">Modal Content</vibe:modal>');
     $shownHtml = Blade::render('<vibe:modal id="test-modal-open" :show="true">Modal Content</vibe:modal>');
 
     expect($html)
@@ -17,7 +18,11 @@ test('modal renders with animation support and backdrop shake', function () {
         ->toContain('onBackdropClick')
         ->toContain('VibeModalCore')
         ->toContain('@animationend=')
-        ->toContain('animate-vibe-shake');
+        ->toContain('animate-vibe-shake')
+        ->toContain('animate-vibe-bounce')
+        ->toContain("const a = 'pop'");
+
+    expect($noAnimHtml)->toContain('const a = false;');
 
     expect($shownHtml)
         ->toContain('vibe:show="true"')
@@ -394,8 +399,9 @@ test('button renders with pulse and animation when specified', function () {
     expect($shake)->toContain('animate-vibe-shake');
 });
 
-test('sheet renders selectable animation presets and non-dismissible shake bindings', function () {
+test('sheet renders default slide animation, selectable presets, opt-out, and non-dismissible shake bindings', function () {
     $defaultHtml = Blade::render('<vibe:sheet id="anim-default-sheet">Content</vibe:sheet>');
+    $disabledHtml = Blade::render('<vibe:sheet id="anim-disabled-sheet" :animation="false">Content</vibe:sheet>');
     $popHtml = Blade::render('<vibe:sheet id="anim-pop-sheet" position="left" animation="pop" :dismissible="false">Content</vibe:sheet>');
     $relativeSlideHtml = Blade::render('<vibe:sheet id="anim-rel-sheet" layout="relative" position="bottom" animation="slide">Content</vibe:sheet>');
 
@@ -406,6 +412,9 @@ test('sheet renders selectable animation presets and non-dismissible shake bindi
         ->toContain('handleEscape()')
         ->toContain('handleAnimationEnd($event)')
         ->toContain('sheet-right')
+        ->toContain('\u0022animation\u0022:\u0022slide\u0022');
+
+    expect($disabledHtml)
         ->toContain('\u0022animation\u0022:false');
 
     expect($popHtml)

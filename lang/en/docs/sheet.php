@@ -230,8 +230,8 @@ return [
             [
                 'name' => 'animation',
                 'type' => "'slide'|'pop'|'bounce'|'shake'|'pulse'|'wobble'|bool",
-                'default' => 'false',
-                'desc' => 'Selectable entrance or attention animation preset (slide, pop, bounce, pulse, wobble, shake), or false for the default width/height transition.',
+                'default' => '\'slide\'',
+                'desc' => 'Selectable entrance or attention animation preset (slide default, pop, bounce, pulse, wobble, shake), or false to disable keyframe presets.',
             ],
         ],
 
@@ -294,7 +294,7 @@ return [
     // Section 9b: Animations
     'animations' => [
         'title' => 'Sheet Animations & Non-Dismissible Shake',
-        'desc' => 'Choose an animation preset with the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">animation</code> prop (<code class="font-mono text-xs text-foreground">slide</code>, <code class="font-mono text-xs text-foreground">pop</code>, <code class="font-mono text-xs text-foreground">bounce</code>, <code class="font-mono text-xs text-foreground">pulse</code>, <code class="font-mono text-xs text-foreground">wobble</code>, or <code class="font-mono text-xs text-foreground">shake</code>; defaults to <code class="font-mono text-xs text-foreground">false</code>). With <code class="font-mono text-xs text-foreground">:dismissible="false"</code>, clicking outside or pressing Escape triggers the denial shake animation.',
+        'desc' => 'Sheets use <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">animation="slide"</code> by default; choose <code class="font-mono text-xs text-foreground">pop</code>, <code class="font-mono text-xs text-foreground">bounce</code>, <code class="font-mono text-xs text-foreground">pulse</code>, <code class="font-mono text-xs text-foreground">wobble</code>, <code class="font-mono text-xs text-foreground">shake</code>, or <code class="font-mono text-xs text-foreground">:animation="false"</code> as needed. With <code class="font-mono text-xs text-foreground">:dismissible="false"</code>, clicking outside or pressing Escape triggers the denial shake animation.',
         'preview_title' => 'Choose Sheet Animation Preset',
         'panel_title' => 'Sheet Animation Preview',
         'panel_desc' => 'This sheet opens with the selected animation preset.',

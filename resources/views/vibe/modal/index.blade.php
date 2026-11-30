@@ -11,7 +11,7 @@
     'size' => null,
     'teleport' => true,
     'variant' => 'default',
-    'animation' => false,
+    'animation' => 'pop',
     'containerClass' => null,
     'backdropClass' => null,
 ])
@@ -67,7 +67,12 @@
     modalId: '{{ $modalId }}',
     persist: {{ $persist ? 'true' : 'false' }},
     dismissible: {{ $dismissible ? 'true' : 'false' }},
-    animation: @js($animation),
+    animation: (() => {
+        const a = @js($animation);
+        if (!a || a === false || a === 'false' || a === 'none') return false;
+        if (a === true || a === 'auto') return 'pop';
+        return a;
+    })(),
     isShaking: false,
     isEntering: false,
     isClosing: false,
@@ -94,12 +99,11 @@
 
     startEntryAnimation() {
         clearTimeout(this._enterTimer);
-        if (this.animation === 'pop' || this.animation === 'bounce' || this.animation === 'wobble') {
+        if (this.animation === 'pop' || this.animation === 'bounce' || this.animation === 'wobble' || this.animation === 'shake') {
+            this.isEntering = true;
+            this._enterTimer = setTimeout(() => { this.isEntering = false; }, 550);
+        } else {
             this.isEntering = false;
-            this.$nextTick(() => {
-                this.isEntering = true;
-                this._enterTimer = setTimeout(() => { this.isEntering = false; }, 550);
-            });
         }
     },
 
@@ -204,7 +208,7 @@
         <template x-teleport="body">
     @endif
 
-    <dialog id="{{ $modalId }}" closedby="{{ $dismissible ? 'any' : 'none' }}" aria-labelledby="modal-title" @cancel.prevent="if (dismissible) { close(); } else { triggerShake(); }" @close="if (open) close()" @animationend="if ($event.target === $el && $event.animationName !== 'vibe-shake') { clearTimeout(_enterTimer); isEntering = false; }" :class="{ 'animate-vibe-shake': isShaking, 'animate-vibe-pop': isEntering && (animation === 'pop' || animation === 'bounce'), 'animate-vibe-pulse': open && !isClosing && animation === 'pulse', 'animate-vibe-wobble': isEntering && animation === 'wobble' }" {{ $attributes->twMerge(['class' => $dialogClasses]) }}>
+    <dialog id="{{ $modalId }}" closedby="{{ $dismissible ? 'any' : 'none' }}" aria-labelledby="modal-title" @cancel.prevent="if (dismissible) { close(); } else { triggerShake(); }" @close="if (open) close()" @animationend="if ($event.target === $el && !($event.animationName === 'vibe-shake' && isShaking)) { clearTimeout(_enterTimer); isEntering = false; }" :class="{ 'animate-vibe-shake': isShaking || (isEntering && animation === 'shake'), 'animate-vibe-pop': isEntering && animation === 'pop', 'animate-vibe-bounce': isEntering && animation === 'bounce', 'animate-vibe-pulse': open && !isClosing && animation === 'pulse', 'animate-vibe-wobble': isEntering && animation === 'wobble' }" {{ $attributes->twMerge(['class' => $dialogClasses]) }}>
         @if ($dismissibleButton)
             <div class="absolute top-4 right-4 z-10">
                 <vibe:modal.close />
