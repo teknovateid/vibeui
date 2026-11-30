@@ -94,7 +94,7 @@ export function vibeSheet(config = {}) {
             this.isEntering = true;
             this._enterTimer = setTimeout(() => {
                 this.isEntering = false;
-            }, 650);
+            }, 800);
         },
 
         triggerShake() {

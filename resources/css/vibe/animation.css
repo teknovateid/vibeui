@@ -213,15 +213,15 @@
    ───────────────────────────────────────────────────────────────────────────── */
 
 .animate-vibe-shake {
-    animation: vibe-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    animation: vibe-shake 0.52s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 
 .animate-vibe-pop {
-    animation: vibe-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation: vibe-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .animate-vibe-bounce {
-    animation: vibe-bounce 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: vibe-bounce 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-vibe-pulse {
@@ -229,20 +229,20 @@
 }
 
 .animate-vibe-wobble {
-    animation: vibe-wobble 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    animation: vibe-wobble 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 
 @media (prefers-reduced-motion: no-preference) {
     .sheet.animate-vibe-pop {
-        animation: vibe-sheet-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: vibe-sheet-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .sheet.animate-vibe-wobble {
-        animation: vibe-sheet-wobble 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        animation: vibe-sheet-wobble 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
 
     .sheet.animate-vibe-shake {
-        animation: vibe-sheet-shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        animation: vibe-sheet-shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
 
     .sheet.animate-vibe-pulse::after {
@@ -260,19 +260,19 @@
     }
 
     .animate-vibe-slide-right {
-        animation: vibe-slide-right 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: vibe-slide-right 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .animate-vibe-slide-left {
-        animation: vibe-slide-left 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: vibe-slide-left 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .animate-vibe-slide-top {
-        animation: vibe-slide-top 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: vibe-slide-top 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .animate-vibe-slide-bottom {
-        animation: vibe-slide-bottom 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: vibe-slide-bottom 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 }
 
