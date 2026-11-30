@@ -2,6 +2,12 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.15.4] - 2026-11-30
+
+### 🚀 Features
+- feat(animation, sheet): enhance animation durations and transitions for smoother effects (3f259d7)
+
+
 ## [0.15.3] - 2026-11-30
 
 ### 🚀 Features
