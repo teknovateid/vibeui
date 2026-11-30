@@ -2,6 +2,12 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.15.2] - 2026-11-30
+
+### 🚀 Features
+- feat(modal): enhance dialog behavior with improved state management and animation support (6d33b5d)
+
+
 ## [0.15.1] - 2026-11-30
 
 ### 🚀 Features
