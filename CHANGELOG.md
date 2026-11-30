@@ -2,6 +2,13 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.15.3] - 2026-11-30
+
+### 🚀 Features
+- feat(sheet, modal): update default animations and enhance animation options (4f2dbd3)
+- feat(sheet): add animation support and shake feedback for non-dismissible sheets (d75c5c4)
+
+
 ## [0.15.2] - 2026-11-30
 
 ### 🚀 Features
