@@ -54,44 +54,92 @@
     $dialogClasses = trim("modal modal-container modal-dialog relative overflow-hidden text-left shadow-2xl w-[calc(100%-2rem)] {$maxWidthClasses} max-h-[calc(100dvh-2rem)] overflow-y-auto text-card-foreground rounded-xl {$variantClasses} {$positionClasses} backdrop:bg-black/60 backdrop:backdrop-blur-xs {$containerClass} {$backdropClass}" . ($dismissible ? ' modal-dismissible' : ''));
 @endphp
 
+@pushOnce('head', 'vibe-modal-scripts')
+    @vite(['resources/js/vibe/modal.js'])
+@endPushOnce
+
 <div x-data="{
     open: {{ $persist ? "(() => { const s = window.VibeModal?.getStored('{$modalId}'); return s ? !!s.open : " . ($show ? 'true' : 'false') . '; })()' : ($show ? 'true' : 'false') }},
     modalId: '{{ $modalId }}',
     persist: {{ $persist ? 'true' : 'false' }},
+    dismissible: {{ $dismissible ? 'true' : 'false' }},
     animation: @js($animation),
     isShaking: false,
+    isEntering: false,
+    isClosing: false,
+    _enterTimer: null,
 
     triggerShake() {
+        this.isEntering = false;
+        const dialog = document.getElementById(this.modalId);
+        if (window.VibeModalCore) {
+            window.VibeModalCore.triggerDialogShake(dialog, this);
+            return;
+        }
         this.isShaking = true;
         setTimeout(() => { this.isShaking = false; }, 500);
     },
 
     onBackdropClick() {
-        if ('{{ $dismissible ? 'true' : 'false' }}' === 'true') {
+        if (this.dismissible) {
             this.close();
         } else {
             this.triggerShake();
         }
     },
 
+    startEntryAnimation() {
+        clearTimeout(this._enterTimer);
+        if (this.animation === 'pop' || this.animation === 'bounce' || this.animation === 'wobble') {
+            this.isEntering = false;
+            this.$nextTick(() => {
+                this.isEntering = true;
+                this._enterTimer = setTimeout(() => { this.isEntering = false; }, 550);
+            });
+        }
+    },
+
     syncDialog(value) {
         const dialog = document.getElementById(this.modalId);
         if (!dialog) return;
+        const opts = {
+            dismissible: this.dismissible,
+            onDismiss: () => this.close(),
+            onBlockedDismiss: () => this.triggerShake(),
+        };
         if (value) {
-            if (!dialog.open) {
-                if (typeof dialog.showModal === 'function') dialog.showModal();
-                else dialog.setAttribute('open', '');
+            this.isClosing = false;
+            const wasClosed = !dialog.open || dialog.classList.contains('is-closing');
+            if (window.VibeModalCore) {
+                window.VibeModalCore.openDialog(dialog, opts);
+            } else {
+                if (!dialog.open) {
+                    if (typeof dialog.showModal === 'function') dialog.showModal();
+                    else dialog.setAttribute('open', '');
+                }
+                if (this.dismissible) {
+                    window.VibeCore?.bindDialogLightDismissFallback(dialog, () => this.close());
+                }
+                setTimeout(() => {
+                    const input = dialog.querySelector('input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled])');
+                    if (input) input.focus();
+                }, 60);
             }
-            if ('{{ $dismissible ? 'true' : 'false' }}' === 'true') {
-                window.VibeCore?.bindDialogLightDismissFallback(dialog, () => this.close());
+            if (wasClosed) {
+                this.startEntryAnimation();
             }
-            setTimeout(() => {
-                const input = dialog.querySelector('input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled])');
-                if (input) input.focus();
-            }, 60);
-        } else if (dialog.open || dialog.hasAttribute('open')) {
-            if (typeof dialog.close === 'function') dialog.close();
-            else dialog.removeAttribute('open');
+        } else {
+            clearTimeout(this._enterTimer);
+            this.isEntering = false;
+            if (window.VibeModalCore) {
+                window.VibeModalCore.closeDialog(dialog, {
+                    onBeforeClose: () => { this.isClosing = true; },
+                    onAfterClose: () => { this.isClosing = false; },
+                });
+            } else if (dialog.open || dialog.hasAttribute('open')) {
+                if (typeof dialog.close === 'function') dialog.close();
+                else dialog.removeAttribute('open');
+            }
         }
     },
 
@@ -103,12 +151,29 @@
             }
         }
 
-        if (this.open) {
-            this.$nextTick(() => this.syncDialog(true));
-        }
+        const bindInteractions = () => {
+            const dialog = document.getElementById(this.modalId);
+            if (dialog && window.VibeModalCore) {
+                window.VibeModalCore.bindDialogInteractions(dialog, {
+                    dismissible: this.dismissible,
+                    onDismiss: () => this.close(),
+                    onBlockedDismiss: () => this.triggerShake(),
+                });
+            }
+        };
+
+        this.$nextTick(() => {
+            bindInteractions();
+            if (!window.VibeModalCore) {
+                window.addEventListener('vibe-modal-ready', bindInteractions, { once: true });
+            }
+            if (this.open) {
+                this.syncDialog(true);
+            }
+        });
 
         this.$watch('open', value => {
-            this.$nextTick(() => this.syncDialog(value));
+            this.$nextTick(() => this.syncDialog(this.open));
             if (this.persist && this.modalId) {
                 if (window.Alpine && Alpine.store && Alpine.store('vibeModals')) {
                     Alpine.store('vibeModals').setOpen(this.modalId, !!value);
@@ -135,7 +200,7 @@
         <template x-teleport="body">
     @endif
 
-    <dialog id="{{ $modalId }}" closedby="{{ $dismissible ? 'any' : 'none' }}" aria-labelledby="modal-title" @cancel.prevent="if ('{{ $dismissible ? 'true' : 'false' }}' === 'true') { close(); } else { triggerShake(); }" @close="if (open) close()" :class="{ 'animate-vibe-shake': isShaking, 'animate-vibe-pop': animation === 'pop' || animation === 'bounce', 'animate-vibe-pulse': animation === 'pulse', 'animate-vibe-wobble': animation === 'wobble' }" {{ $attributes->twMerge(['class' => $dialogClasses]) }}>
+    <dialog id="{{ $modalId }}" closedby="{{ $dismissible ? 'any' : 'none' }}" aria-labelledby="modal-title" @cancel.prevent="if (dismissible) { close(); } else { triggerShake(); }" @close="if (open) close()" @animationend="if ($event.target === $el && $event.animationName !== 'vibe-shake') { clearTimeout(_enterTimer); isEntering = false; }" :class="{ 'animate-vibe-shake': isShaking, 'animate-vibe-pop': isEntering && (animation === 'pop' || animation === 'bounce'), 'animate-vibe-pulse': open && !isClosing && animation === 'pulse', 'animate-vibe-wobble': isEntering && animation === 'wobble' }" {{ $attributes->twMerge(['class' => $dialogClasses]) }}>
         @if ($dismissibleButton)
             <div class="absolute top-4 right-4 z-10">
                 <vibe:modal.close />

@@ -374,6 +374,7 @@ class InstallCommand extends Command
             'resources/js/vibe/grid.js',
             'resources/js/vibe/highlightjs.js',
             'resources/js/vibe/idle.js',
+            'resources/js/vibe/modal.js',
             'resources/js/vibe/passkeys.js',
             'resources/js/vibe/qr-login.js',
             'resources/js/vibe/qrcode.js',
