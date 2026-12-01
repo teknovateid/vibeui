@@ -67,7 +67,7 @@ export function vibeGrid(config = {}) {
 
         discoverItems() {
             let itemEls = Array.from(this.$el.querySelectorAll('[vibe\\:grid\\:item]')).filter(
-                (el) => el.closest('.grid-board, [vibe\\:grid]') === this.$el
+                (el) => el.closest('.vibe-grid, [vibe\\:grid]') === this.$el
             );
             let order = [];
             let spans = {};
@@ -370,8 +370,8 @@ export function vibeGrid(config = {}) {
                 const target = e.target;
 
                 // Skip interactive controls unless touching a designated drag handle/header
-                const interactive = target.closest('button, a, input, select, textarea, .grid-resize-handle, [vibe\\:grid\\:resize-handle]');
-                const handle = target.closest('.group\\/header, .drag-handle, [vibe\\:drag-handle]');
+                const interactive = target.closest('button, a, input, select, textarea, .vibe-grid-resize-handle, [vibe\\:grid\\:resize-handle]');
+                const handle = target.closest('.group\\/header, .vibe-drag-handle, [vibe\\:drag-handle]');
 
                 if (interactive && !handle) return;
 
@@ -406,7 +406,7 @@ export function vibeGrid(config = {}) {
                 const dist = Math.hypot(touch.clientX - startX, touch.clientY - startY);
 
                 if (!isTouchDragging) {
-                    const handle = e.target.closest('.group\\/header, .drag-handle, [vibe\\:drag-handle]');
+                    const handle = e.target.closest('.group\\/header, .vibe-drag-handle, [vibe\\:drag-handle]');
                     if (handle && dist >= 3) {
                         if (holdTimer) clearTimeout(holdTimer);
                         startDragAction(touch.clientX, touch.clientY);

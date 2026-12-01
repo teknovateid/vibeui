@@ -40,7 +40,7 @@ test('authenticated user can view settings account page', function () {
         ->assertOk()
         ->assertSeeLivewire(Profile::class)
         ->assertSee('xl:grid-cols-12', false)
-        ->assertSee('filepond-avatar-mode', false)
+        ->assertSee('vibe-filepond-avatar', false)
         ->assertSee(__('vibe/settings.profile.account_detail_title'))
         ->assertSee(__('vibe/settings.profile.interface_language'))
         ->assertDontSee('name="position"', false);

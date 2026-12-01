@@ -41,7 +41,7 @@
         ? "flex items-center justify-between shrink-0 {$colorClasses['text']} border-b border-transparent bg-transparent transition-[background-color,border-color,backdrop-filter,box-shadow] duration-200" . (!$hasCustomClasses ? " {$colorClasses['scrolled']} [&.is-scrolled]:backdrop-blur-md [&.is-scrolled]:shadow-2xs" : '')
         : "flex items-center justify-between shrink-0 {$colorClasses['normal']}";
 
-    $variantClasses = $isSticky ? 'header-sticky header-variant-sticky sticky top-0 z-50' : '';
+    $variantClasses = $isSticky ? 'vibe-header-sticky vibe-header-variant-sticky sticky top-0 z-50' : '';
 
     $sizeClasses = match ($size) {
         'sm' => 'py-1.5 px-3 sm:py-2.5 sm:px-4',
@@ -50,7 +50,7 @@
         default => 'py-4 px-6',
     };
 
-    $compiledClasses = trim("header header-variant-{$colorVariant} {$baseClasses} {$sizeClasses} {$variantClasses} group/header");
+    $compiledClasses = trim("vibe-header vibe-header-variant-{$colorVariant} {$baseClasses} {$sizeClasses} {$variantClasses} group/header");
 @endphp
 
 @if ($isSticky)

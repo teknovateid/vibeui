@@ -65,7 +65,7 @@ test('breadcrumb.item supports wrapperClass on the li container', function () {
     );
 
     expect($html)
-        ->toContain('<li class="breadcrumb-item inline-flex items-center gap-2 sm:gap-2.5 group shrink-0 whitespace-nowrap opacity-75 cursor-pointer"')
+        ->toContain('<li class="vibe-breadcrumb-item inline-flex items-center gap-2 sm:gap-2.5 group shrink-0 whitespace-nowrap opacity-75 cursor-pointer"')
         ->toContain('text-2xl');
 });
 
@@ -181,7 +181,7 @@ test('first breadcrumb item hides separator with group-first:hidden', function (
         BLADE
     );
 
-    expect($html)->toContain('breadcrumb-separator text-muted-foreground/60 shrink-0 group-first:hidden');
+    expect($html)->toContain('vibe-breadcrumb-separator text-muted-foreground/60 shrink-0 group-first:hidden');
 });
 
 test('breadcrumb renders clean inline title when no items are present', function () {
@@ -195,7 +195,10 @@ test('breadcrumb renders clean inline title when no items are present', function
         ->toContain('md:text-2xl')
         ->toContain('font-bold')
         ->toContain('leading-none')
-        ->not->toContain('vibe-breadcrumb');
+        ->toContain('vibe-breadcrumb')
+        ->not->toContain('vibe-breadcrumb-list')
+        ->not->toContain('vibe-breadcrumb-item')
+        ->not->toContain('<nav');
 });
 
 test('breadcrumb standalone title respects custom font size classes', function () {

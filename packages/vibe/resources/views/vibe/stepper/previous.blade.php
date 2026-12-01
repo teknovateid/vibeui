@@ -12,7 +12,7 @@
     @click="prev()"
     x-bind:disabled="isFirst()"
     {{ $attributes->twMerge([
-        'class' => 'inline-flex items-center gap-1.5'
+        'class' => 'vibe-stepper-previous inline-flex items-center gap-1.5'
     ]) }}
 >
     @if ($icon)

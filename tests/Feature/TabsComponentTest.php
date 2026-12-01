@@ -21,7 +21,7 @@ test('renders basic tabs with list, tab buttons, and panels', function () {
     $html = Blade::render($template);
 
     expect($html)
-        ->toContain('tabs tabs-variant-pill tabs-layout-rows')
+        ->toContain('vibe-tabs vibe-tabs-variant-pill vibe-tabs-layout-rows')
         ->toContain('getRootEl()')
         ->toContain("getAttribute('vibe:tabs:name')")
         ->toContain("activeTab: 'livewire'")
@@ -43,7 +43,7 @@ test('docs todo page renders backend integration tabs section properly', functio
     $response = $this->get('/docs/todo');
 
     $response->assertStatus(200);
-    $response->assertSee('tabs tabs-variant-', false);
+    $response->assertSee('vibe-tabs vibe-tabs-variant-', false);
     $response->assertSee('vibe:tabs:name="livewire"', false);
     $response->assertSee('vibe:tabs:name="api"', false);
     $response->assertSee('vibe:tabs:name="form"', false);

@@ -61,7 +61,7 @@
         $initialVal = (string) $value;
     }
 
-    $baseControlClasses = 'relative w-full flex items-center transition-colors duration-150 cursor-text overflow-hidden';
+    $baseControlClasses = 'vibe-input-control relative w-full flex items-center transition-colors duration-150 cursor-text overflow-hidden';
 
     [$sizeHeightText, $sizeRadius, $leadingPadding, $trailingPadding, $plDefault, $inputFontSize, $iconSizeClass, $actionBtnPadding] = match ($size) {
         'xs' => ['h-7 text-xs', 'rounded-md', 'pl-2 pr-1', 'pr-1.5 pl-1', 'pl-2.5 ', 'text-xs font-mono tracking-wide', 'size-3.5', 'p-0.5'],
@@ -138,7 +138,7 @@
 @endphp
 
 <div 
-    {{ $attributes->only('class')->twMerge(['class' => trim("w-full {$wrapperClass}")]) }}
+    {{ $attributes->only('class')->twMerge(['class' => trim("vibe-input-generate w-full {$wrapperClass}")]) }}
     x-data="vibeInputGenerate(@js($config))"
 >
     @if ($label)

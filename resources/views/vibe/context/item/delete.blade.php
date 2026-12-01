@@ -65,7 +65,7 @@
         default => 'text-destructive hover:text-destructive hover:bg-destructive/15 dark:hover:bg-destructive/25 focus-visible:bg-destructive/15 focus-visible:text-destructive active:bg-destructive/25',
     };
 
-    $itemClasses = "w-full justify-start font-normal px-3 py-1.5 text-sm rounded-md transition-colors {$defaultClasses}";
+    $itemClasses = "vibe-context-item vibe-context-delete w-full justify-start font-normal px-3 py-1.5 text-sm rounded-md transition-colors {$defaultClasses}";
 
     $mergedData = [
         'type' => 'button',

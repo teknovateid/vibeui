@@ -20,7 +20,7 @@ Use this skill whenever working in a Laravel project powered by Vibe UI to ensur
 5. **Prefer existing `<vibe:*>` primitives and minimal overrides (`ponytail`)** — compose views with built-in components and utilities (`$vibe`, `VibeClipboard`, `VibeFormA11y`) instead of writing custom overlays, form validation scripts, or duplicated CSS/JS.
 6. **Respect modern web semantics & accessibility** — `<vibe:modal>` uses native `<dialog>` top-layer semantics, `<vibe:toast>` renders in Top Layer (`popover="manual"`) with `role="status"`, `<vibe:switch>` enhances native `switch` controls, and Vibe UI forms pair `:user-invalid` with `aria-invalid` / `aria-describedby`. Avoid bypassing native semantics (`tabindex="-1"` on interactive toggles, unsafe `innerHTML`, or non-IME-safe Enter handlers).
 7. **Never edit `vendor/teknovate/vibeui/` directly**: Customize components by publishing them into `resources/` via `php artisan vibe:component <name>` (published views in `resources/views/vibe/` automatically take precedence over package views), or customize theme tokens and defaults in `resources/css/vibe/app.css` and `config/vibe.php`.
-8. **Use class-only styling & `vibe:*` JS hooks**: Never style components or layouts via attribute selectors (`[data-*]`, `[vibe:*]`, `data-[...]`, `group-data-[...]`). Use semantic unprefixed classes (`card`, `card-header`, `card-content`, `card-footer`, `sheet-header`, `sidebar-header`, `layout-sidebar`, `is-minified`, `is-expanded`, `is-collapsed`, `is-loading`, `scrollbar`) for styling and hierarchical `vibe:<module>:<role>` attributes (e.g., `vibe:loading`, `vibe:clipboard:trigger`, `vibe:show`, `vibe:url`, `vibe:target`, `vibe:scroll`) for JS hooks instead of `data-*`.
+8. **Use class-only styling & `vibe:*` JS hooks**: Never style components or layouts via attribute selectors (`[data-*]`, `[vibe:*]`, `data-[...]`, `group-data-[...]`). Use `vibe-*` component classes (`vibe-card`, `vibe-card-header`, `vibe-card-content`, `vibe-card-footer`, `vibe-sheet`, `vibe-sheet-header`, `vibe-button`, `vibe-modal`, `vibe-tabs`, `vibe-nav`, etc.), layout shell markers (`layout-sidebar`, `sidebar-header`), and semantic state classes (`is-minified`, `is-expanded`, `is-collapsed`, `is-loading`, `scrollbar`) for styling and hierarchical `vibe:<module>:<role>` attributes (e.g., `vibe:loading`, `vibe:clipboard:trigger`, `vibe:show`, `vibe:url`, `vibe:target`, `vibe:scroll`) for JS hooks instead of `data-*`.
 
 ## Workflow
 
@@ -28,13 +28,14 @@ Use this skill whenever working in a Laravel project powered by Vibe UI to ensur
 
 Before hand-rolling layouts, panels, CRUD pages, auth flows, or DataTables:
 
-- **Install in a fresh app** (after `composer require teknovate/vibeui`): `php artisan vibe:install`, then `php artisan migrate` (creates `theme_settings` and app tables)
+- **Install in a fresh app** (after `composer require teknovate/vibeui`): `php artisan vibe:install` (publishes core + component assets and only used layout assets; pass `--all-layouts` to publish all layouts), then `php artisan migrate` (creates `theme_settings` and app tables)
 - **Interactive console**: `php artisan vibe`
-- **Panel / Layout shell**: `php artisan vibe:layout <path>`
+- **Publish or update CSS/JS assets**: `php artisan vibe:assets [--core] [--components] [--layout=<style>] [--all-layouts]`
+- **Panel / Layout shell** (automatically publishes `layouts/core.js` and only the chosen layout's CSS/JS, and registers them in Vite): `php artisan vibe:layout <path>`
 - **Page / Resource pages**: `php artisan vibe:page <layout> <name> [--resource] [--blank]`
 - **Schema-driven CRUD**: `php artisan vibe:crud <layout> <name> [--type=crud-index|crud-sheet|crud-resource] [--model=Model]`
 - **Livewire DataTable**: `php artisan vibe:table <NameTable> [--model=Model] [--force]`
-- **Authentication suite**: `php artisan vibe:auth [--layout=card|simple|split] [--migrate]`
+- **Authentication suite** (defaults to publishing only the chosen auth layout view + its CSS/JS unless `--all-layouts`): `php artisan vibe:auth [--layout=card|simple|split] [--all-layouts] [--migrate]`
 - **Publish component for local customization**: `php artisan vibe:component <name|all>`
 
 See [CLI Commands, Middleware, and Theming](./references/cli-and-theming.md) for full flags, `<head>` layout requirements (`@vibeStyles` and CSRF meta), middleware aliases, and CSS tokens.

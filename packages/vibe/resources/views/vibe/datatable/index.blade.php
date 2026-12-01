@@ -27,7 +27,7 @@
 @endphp
 
 @if ($component)
-    <div {{ $attributes->twMerge(['class' => "w-full {$borderedCellStyles}"]) }}>
+    <div {{ $attributes->twMerge(['class' => "vibe-datatable w-full {$borderedCellStyles}"]) }}>
         @if ($lazy)
             <livewire:is :$component lazy />
         @else
@@ -35,7 +35,7 @@
         @endif
     </div>
 @else
-    <div {{ $attributes->twMerge(['class' => "w-full space-y-4 {$borderedCellStyles}"]) }}>
+    <div {{ $attributes->twMerge(['class' => "vibe-datatable w-full space-y-4 {$borderedCellStyles}"]) }}>
         {{ $slot }}
     </div>
 @endif

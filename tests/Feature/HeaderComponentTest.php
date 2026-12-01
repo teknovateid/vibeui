@@ -48,8 +48,8 @@ test('header supports sticky variant and sticky prop with header colors', functi
     );
     expect($stickyHeaderHtml)
         ->toContain('sticky top-0 z-50')
-        ->toContain('header-sticky')
-        ->toContain('header-variant-header')
+        ->toContain('vibe-header-sticky')
+        ->toContain('vibe-header-variant-header')
         ->toContain('[&.is-scrolled]:bg-header/80')
         ->toContain('[&.is-scrolled]:border-header-border/80');
 });
@@ -66,6 +66,6 @@ test('header heading and subheading harmonize with variant header', function () 
 
     expect($html)
         ->toContain('text-inherit')
-        ->toContain('group-[.header-variant-header]/header:text-header-foreground')
-        ->toContain('group-[.header-variant-header]/header:text-header-foreground/70');
+        ->toContain('group-[.vibe-header-variant-header]/header:text-header-foreground')
+        ->toContain('group-[.vibe-header-variant-header]/header:text-header-foreground/70');
 });

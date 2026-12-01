@@ -17,7 +17,6 @@
 
 <div 
     id="{{ $tocId }}"
-    class="toc"
     vibe:toc="{{ $tocId }}"
     vibe:toc:selector="{{ $selector }}"
     vibe:toc:levels="{{ $levels }}"
@@ -62,7 +61,7 @@
             },
             getScrollContainer() {
                 if (window.VibeCore) return window.VibeCore.getScrollContainer(this.$el);
-                let scrollEl = document.getElementById('docs-main-scroll');
+                let scrollEl = document.querySelector('.scroll-main, #docs-main-scroll');
                 if (scrollEl) return scrollEl;
 
                 let parent = this.$el.parentElement;
@@ -80,8 +79,8 @@
                 if (window.VibeCore) return window.VibeCore.getStickyHeaderOffset(this.getScrollContainer(), 40);
                 let scrollContainer = this.getScrollContainer();
                 let stickyHeader = (scrollContainer && scrollContainer !== window)
-                    ? scrollContainer.querySelector('header.header-variant-sticky, header.sticky, .has-sticky-header > header')
-                    : document.querySelector('header.header-variant-sticky, header.sticky');
+                    ? scrollContainer.querySelector('header.vibe-header-variant-sticky, header.sticky, .has-sticky-header > header')
+                    : document.querySelector('header.vibe-header-variant-sticky, header.sticky');
                 if (stickyHeader) {
                     return (stickyHeader.offsetHeight || 56) + 24;
                 }
@@ -228,7 +227,7 @@
             }
         };
     })()"
-    {{ $attributes->twMerge(['class' => 'w-full text-xs bg-card text-card-foreground border border-border rounded-xl p-4 shadow-2xs']) }}
+    {{ $attributes->twMerge(['class' => 'vibe-toc w-full text-xs bg-card text-card-foreground border border-border rounded-xl p-4 shadow-2xs']) }}
 >
     {{-- ─── Mobile Accordion / Quick Jump (Zero CLS on mobile) ─── --}}
     <div class="md:hidden">
@@ -262,7 +261,7 @@
             x-show="isOpenMobile" 
             x-collapse 
             style="display: none;" 
-            class="toc-mobile-items mt-3 pt-3 border-t border-border space-y-1"
+            class="vibe-toc-mobile-items mt-3 pt-3 border-t border-border space-y-1"
             vibe:toc:mobile-items
         >
             @if ($hasSlot)
@@ -286,11 +285,11 @@
 
         <div class="relative {{ $bordered ? 'border-l border-border' : '' }}">
             @if ($hasSlot)
-                <ul class="toc-items space-y-0.5" vibe:toc:items>
+                <ul class="vibe-toc-items space-y-0.5" vibe:toc:items>
                     {{ $slot }}
                 </ul>
             @else
-                <ul class="toc-items space-y-0.5" vibe:toc:items>
+                <ul class="vibe-toc-items space-y-0.5" vibe:toc:items>
                     <!-- Pre-rendered via synchronous anti-FOUC script below -->
                 </ul>
             @endif
@@ -302,7 +301,7 @@
             (function() {
                 try {
                     let scriptEl = document.currentScript;
-                    let root = scriptEl ? scriptEl.closest('.toc, [vibe\\:toc]') : document.getElementById('{{ $tocId }}');
+                    let root = scriptEl ? scriptEl.closest('.vibe-toc, [vibe\\:toc]') : document.getElementById('{{ $tocId }}');
                     if (!root) return;
 
                     let selector = root.getAttribute('vibe:toc:selector') || '{{ $selector }}';
@@ -315,14 +314,14 @@
 
                         let selectors = levels.split(',').map(s => s.trim()).filter(Boolean);
                         let headingElements = Array.from(container.querySelectorAll(selectors.join(', '))).filter(el => {
-                            return !el.closest('.toc-ignore, [vibe\\:toc\\:ignore], [id$="-canvas"], [id$="-wrapper"], [wire\\:offline]');
+                            return !el.closest('.vibe-toc-ignore, [vibe\\:toc\\:ignore], [id$="-canvas"], [id$="-wrapper"], [wire\\:offline]');
                         });
                         if (!headingElements.length) return;
 
-                        let ul = root.querySelector('.toc-items, [vibe\\:toc\\:items]');
+                        let ul = root.querySelector('.vibe-toc-items, [vibe\\:toc\\:items]');
                         if (ul) ul.replaceChildren();
 
-                        let mobileContainer = root.querySelector('.toc-mobile-items, [vibe\\:toc\\:mobile-items]');
+                        let mobileContainer = root.querySelector('.vibe-toc-mobile-items, [vibe\\:toc\\:mobile-items]');
                         let mobileUl = null;
                         if (mobileContainer) {
                             mobileUl = mobileContainer.querySelector('ul');
@@ -335,14 +334,14 @@
                         }
 
                         // Calculate which heading is truly in view RIGHT NOW strictly based on scroll position
-                        let scrollContainer = document.getElementById('docs-main-scroll') || window;
+                        let scrollContainer = document.querySelector('.scroll-main, #docs-main-scroll') || window;
                         let scrollTop = (scrollContainer === window) ? window.scrollY : (scrollContainer.scrollTop || 0);
 
                         let getScriptOffset = function(sc) {
                             if (offset !== 40) return offset;
                             let sHeader = (sc && sc !== window)
-                                ? sc.querySelector('header.header-variant-sticky, header.sticky, .has-sticky-header > header')
-                                : document.querySelector('header.header-variant-sticky, header.sticky');
+                                ? sc.querySelector('header.vibe-header-variant-sticky, header.sticky, .has-sticky-header > header')
+                                : document.querySelector('header.vibe-header-variant-sticky, header.sticky');
                             return sHeader ? ((sHeader.offsetHeight || 56) + 24) : 40;
                         };
                         let effectiveOffset = getScriptOffset(scrollContainer);
@@ -420,7 +419,7 @@
                                 let a = document.createElement('a');
                                 a.href = '#' + targetId;
                                 a.setAttribute('vibe:toc:href', targetId);
-                                a.className = 'toc-link group flex items-center py-1 text-xs transition-all duration-150 border-l-2 -ml-px cursor-pointer select-none rounded-r-md ' + (isCurrent ? activeClasses : inactiveClasses);
+                                a.className = 'vibe-toc-link group flex items-center py-1 text-xs transition-all duration-150 border-l-2 -ml-px cursor-pointer select-none rounded-r-md ' + (isCurrent ? activeClasses : inactiveClasses);
                                 a.style.cssText = depthPadding;
                                 
                                 let span = document.createElement('span');
@@ -435,7 +434,7 @@
                                     } else {
                                         let target = document.getElementById(targetId);
                                         if (target) {
-                                            let scrollEl = document.getElementById('docs-main-scroll') || window;
+                                            let scrollEl = document.querySelector('.scroll-main, #docs-main-scroll') || window;
                                             let effOffset = getScriptOffset(scrollEl);
                                             if (scrollEl === window) {
                                                 let top = target.getBoundingClientRect().top + window.scrollY - effOffset;
@@ -459,7 +458,7 @@
                                 let mA = document.createElement('a');
                                 mA.href = '#' + targetId;
                                 mA.setAttribute('vibe:toc:href', targetId);
-                                mA.className = 'toc-link block py-1.5 px-2 rounded-md transition-colors text-xs cursor-pointer ' + (isCurrent ? 'bg-muted text-foreground font-semibold' : 'text-muted-foreground hover:text-card-foreground hover:bg-muted/60');
+                                mA.className = 'vibe-toc-link block py-1.5 px-2 rounded-md transition-colors text-xs cursor-pointer ' + (isCurrent ? 'bg-muted text-foreground font-semibold' : 'text-muted-foreground hover:text-card-foreground hover:bg-muted/60');
                                 if (isH3) mA.style.paddingLeft = '1.5rem';
                                 if (isH4) mA.style.paddingLeft = '2.25rem';
                                 mA.textContent = text;

@@ -127,7 +127,7 @@ export function vibeTodo(config = {}) {
             }
             if (this.$el) {
                 const closestRoot = typeof this.$el.closest === 'function' 
-                    ? (this.$el.closest('.todo, [vibe\\:todo]') || this.$el.closest(`[id="${this.id}"]`)) 
+                    ? (this.$el.closest('.vibe-todo, [vibe\\:todo]') || this.$el.closest(`[id="${this.id}"]`)) 
                     : null;
                 if (closestRoot) {
                     this.rootEl = closestRoot;
@@ -135,7 +135,7 @@ export function vibeTodo(config = {}) {
                 }
             }
             if (this.id) {
-                const elById = document.getElementById(this.id) || document.querySelector(`.todo[id="${this.id}"], [vibe\\:todo][id="${this.id}"]`);
+                const elById = document.getElementById(this.id) || document.querySelector(`.vibe-todo[id="${this.id}"], [vibe\\:todo][id="${this.id}"]`);
                 if (elById) {
                     this.rootEl = elById;
                     return elById;
@@ -205,7 +205,7 @@ export function vibeTodo(config = {}) {
 
             // Notify ready state
             if (root && root.classList) {
-                root.classList.add('todo-ready');
+                root.classList.add('vibe-todo-ready');
             }
         },
 
@@ -238,9 +238,9 @@ export function vibeTodo(config = {}) {
 
                 const locked = el.classList.contains('is-locked') || el.getAttribute('vibe:todo:locked') === 'true';
 
-                const titleEl = el.querySelector('[vibe\\:todo\\:title], .todo-title');
+                const titleEl = el.querySelector('[vibe\\:todo\\:title], .vibe-todo-title');
                 const title = titleEl ? titleEl.textContent.trim() : '';
-                const descEl = el.querySelector('[vibe\\:todo\\:description], .todo-description');
+                const descEl = el.querySelector('[vibe\\:todo\\:description], .vibe-todo-description');
                 const description = descEl ? descEl.textContent.trim() : null;
 
                 const subtaskEls = el.querySelectorAll('[vibe\\:todo\\:subtask]');
@@ -344,7 +344,7 @@ export function vibeTodo(config = {}) {
                             }
                             if (stored.title) {
                                 item.title = stored.title;
-                                const titleEl = this.getItemEl(item.id)?.querySelector('[vibe\\:todo\\:title], .todo-title');
+                                const titleEl = this.getItemEl(item.id)?.querySelector('[vibe\\:todo\\:title], .vibe-todo-title');
                                 if (titleEl) {
                                     titleEl.textContent = stored.title;
                                     const titleAlpine = titleEl.closest('[x-data]')?._x_dataStack?.[0];
@@ -356,7 +356,7 @@ export function vibeTodo(config = {}) {
                             }
                             if (typeof stored.description !== 'undefined' && stored.description !== null) {
                                 item.description = stored.description;
-                                const descEl = this.getItemEl(item.id)?.querySelector('[vibe\\:todo\\:description], .todo-description');
+                                const descEl = this.getItemEl(item.id)?.querySelector('[vibe\\:todo\\:description], .vibe-todo-description');
                                 if (descEl) {
                                     descEl.textContent = stored.description;
                                     const descAlpine = descEl.closest('[x-data]')?._x_dataStack?.[0];
@@ -438,7 +438,7 @@ export function vibeTodo(config = {}) {
 
                 const titleText = (item.title || '').toLowerCase();
                 const descText = (item.description || '').toLowerCase();
-                const badges = Array.from(el.querySelectorAll('[vibe\\:todo\\:badge], .badge, span')).map(b => b.textContent.toLowerCase()).join(' ');
+                const badges = Array.from(el.querySelectorAll('[vibe\\:todo\\:badge], .vibe-badge, span')).map(b => b.textContent.toLowerCase()).join(' ');
                 const matches = titleText.includes(this.searchQuery) || descText.includes(this.searchQuery) || badges.includes(this.searchQuery);
 
                 el.style.display = matches ? '' : 'none';
@@ -824,7 +824,7 @@ export function vibeTodo(config = {}) {
 
                 // Skip interactive controls unless touching a designated drag handle
                 const interactive = target.closest('button, a, input, textarea, select, [role="checkbox"], [vibe\\:action], [vibe\\:todo\\:action], [contenteditable="true"]');
-                const handle = target.closest('.drag-handle, [vibe\\:drag-handle], [vibe\\:todo\\:handle], [aria-label="Drag to reorder"]');
+                const handle = target.closest('.vibe-drag-handle, [vibe\\:drag-handle], [vibe\\:todo\\:handle], [aria-label="Drag to reorder"]');
 
                 if (interactive && !handle) return;
 
@@ -858,7 +858,7 @@ export function vibeTodo(config = {}) {
                 const dist = Math.hypot(touch.clientX - startX, touch.clientY - startY);
 
                 if (!isTouchDragging) {
-                    const handle = e.target.closest('.drag-handle, [vibe\\:drag-handle], [vibe\\:todo\\:handle], [aria-label="Drag to reorder"]');
+                    const handle = e.target.closest('.vibe-drag-handle, [vibe\\:drag-handle], [vibe\\:todo\\:handle], [aria-label="Drag to reorder"]');
                     if (handle && dist >= 3) {
                         if (holdTimer) clearTimeout(holdTimer);
                         startDragAction(touch.clientX, touch.clientY);
@@ -1058,7 +1058,7 @@ export function vibeTodo(config = {}) {
 
             if (fromEl && groupContainer) {
                 fromEl.setAttribute('vibe:todo:item-group', String(newGroup));
-                const emptyPlaceholder = groupContainer.querySelector('[vibe\\:todo\\:empty-placeholder], .todo-empty');
+                const emptyPlaceholder = groupContainer.querySelector('[vibe\\:todo\\:empty-placeholder], .vibe-todo-empty');
                 if (emptyPlaceholder) {
                     groupContainer.insertBefore(fromEl, emptyPlaceholder);
                 } else {
@@ -1180,7 +1180,7 @@ export function vibeTodo(config = {}) {
                     if (item.group) {
                         el.setAttribute('vibe:todo:item-group', String(item.group));
                     }
-                    const emptyPlaceholder = parent.querySelector('[vibe\\:todo\\:empty-placeholder], .todo-empty');
+                    const emptyPlaceholder = parent.querySelector('[vibe\\:todo\\:empty-placeholder], .vibe-todo-empty');
                     if (emptyPlaceholder) {
                         parent.insertBefore(el, emptyPlaceholder);
                     } else {
@@ -1450,7 +1450,7 @@ export function vibeTodo(config = {}) {
             el.classList.toggle('is-completed', Boolean(completed));
             el.setAttribute('vibe:todo:completed', completed ? 'true' : 'false');
 
-            const titleEl = el.querySelector('[vibe\\:todo\\:title], .todo-title');
+            const titleEl = el.querySelector('[vibe\\:todo\\:title], .vibe-todo-title');
             if (titleEl) {
                 if (completed) {
                     titleEl.classList.add('line-through', 'text-muted-foreground/80');
@@ -1461,7 +1461,7 @@ export function vibeTodo(config = {}) {
                 }
             }
 
-            const checkIcon = el.querySelector('[vibe\\:todo\\:check-icon], .todo-check-icon');
+            const checkIcon = el.querySelector('[vibe\\:todo\\:check-icon], .vibe-todo-check-icon');
             if (checkIcon) {
                 if (completed) {
                     checkIcon.classList.remove('opacity-0', 'scale-50');
@@ -1472,7 +1472,7 @@ export function vibeTodo(config = {}) {
                 }
             }
 
-            const checkboxBox = el.querySelector('[vibe\\:todo\\:checkbox-box], .todo-checkbox-box');
+            const checkboxBox = el.querySelector('[vibe\\:todo\\:checkbox-box], .vibe-todo-checkbox-box');
             if (checkboxBox) {
                 if (completed) {
                     checkboxBox.classList.add('bg-primary', 'border-primary', 'text-primary-foreground');
@@ -1632,8 +1632,8 @@ export function vibeTodo(config = {}) {
                 if (el) {
                     item = {
                         id: sId,
-                        title: el.querySelector('[vibe\\:todo\\:title], .todo-title')?.textContent?.trim() || '',
-                        description: el.querySelector('[vibe\\:todo\\:description], .todo-description')?.textContent?.trim() || null,
+                        title: el.querySelector('[vibe\\:todo\\:title], .vibe-todo-title')?.textContent?.trim() || '',
+                        description: el.querySelector('[vibe\\:todo\\:description], .vibe-todo-description')?.textContent?.trim() || null,
                         completed: el.classList.contains('is-completed') || el.getAttribute('vibe:todo:completed') === 'true',
                         group: el.getAttribute('vibe:todo:item-group') || el.closest('[vibe\\:todo\\:group]')?.getAttribute('vibe:todo:group') || null,
                         order: parseInt(el.getAttribute('vibe:todo:order') || '0', 10)
@@ -1652,7 +1652,7 @@ export function vibeTodo(config = {}) {
 
             const el = this.getItemEl(sId);
             if (el) {
-                const titleEl = el.querySelector('[vibe\\:todo\\:title], .todo-title');
+                const titleEl = el.querySelector('[vibe\\:todo\\:title], .vibe-todo-title');
                 if (titleEl && typeof updates.title === 'string') {
                     titleEl.textContent = item.title;
                     const titleAlpine = titleEl.closest('[x-data]')?._x_dataStack?.[0];
@@ -1660,7 +1660,7 @@ export function vibeTodo(config = {}) {
                         titleAlpine.value = item.title;
                     }
                 }
-                const descEl = el.querySelector('[vibe\\:todo\\:description], .todo-description');
+                const descEl = el.querySelector('[vibe\\:todo\\:description], .vibe-todo-description');
                 if (descEl && typeof updates.description !== 'undefined') {
                     if (item.description) {
                         descEl.textContent = item.description;

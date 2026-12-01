@@ -6,7 +6,7 @@
 ])
 
 @php
-    $baseClasses = 'table-tr group/row transition-colors';
+    $baseClasses = 'vibe-table-row group/row transition-colors';
     $selectedClasses = $selected ? 'is-selected bg-primary/5 hover:bg-primary/10 dark:bg-primary/10 dark:hover:bg-primary/15' : '';
     $clickableClasses = $clickable ? 'cursor-pointer active:bg-muted/70' : '';
 

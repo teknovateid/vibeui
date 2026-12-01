@@ -24,7 +24,7 @@
     id="{{ $pinnedContainerId }}"
     vibe:nav:pinned-container
     style="display: none;"
-    {{ $attributes->twMerge(['class' => 'nav-pinned-container w-full flex flex-col gap-1 group-[.is-minified]/sheet:border-none']) }}
+    {{ $attributes->twMerge(['class' => 'vibe-nav-pinned vibe-nav-pinned-container w-full flex flex-col gap-1 group-[.is-minified]/sheet:border-none']) }}
     x-data="(function() {
         var defaultOpen = {{ $open ? 'true' : 'false' }};
         @if ($persist) try {
@@ -123,7 +123,7 @@
         <div class="overflow-hidden group-[.is-minified]/sheet:overflow-visible min-h-0">
             {{-- vibe:nav:pinned-items: digunakan oleh index.blade.php anti-FOUC script
                  untuk meng-inject clone pinned item sebelum Alpine aktif --}}
-            <div vibe:nav:pinned-items class="nav-pinned-items flex flex-col gap-1 pb-1"></div>
+            <div vibe:nav:pinned-items class="vibe-nav-pinned-items flex flex-col gap-1 pb-1"></div>
         </div>
     </div>
 </div>

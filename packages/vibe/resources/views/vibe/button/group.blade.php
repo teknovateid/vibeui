@@ -8,7 +8,7 @@
 ])
 
 @php
-    $baseClasses = 'inline-flex items-center select-none';
+    $baseClasses = 'vibe-button-group inline-flex items-center select-none';
 
     $isAttached = $attached || in_array($variant, ['attached']);
 

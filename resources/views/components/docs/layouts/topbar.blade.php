@@ -47,7 +47,7 @@
         <header
             class="topbar-header {{ $isHeaderSticky ? 'sticky-header sticky top-0 z-45' : 'relative z-30' }} collapse-mode-{{ $collapseMode }} {{ $hoverPreview ? 'has-hover-preview' : '' }}"
         >
-            <div class="topbar-inner">
+            <div class="topbar-inner flex items-center justify-between gap-4 min-h-(--vibe-header-height) max-w-(--vibe-layout-content-max-width) mx-auto px-[clamp(1rem,2.5vw,1.5rem)] [&>*]:shrink-0 [&>*]:whitespace-nowrap">
                 <div class="flex items-center gap-2.5 shrink-0">
                     <vibe:button
                         type="button"
@@ -128,9 +128,9 @@
             @endisset
         </header>
 
-        <div id="docs-main-scroll" vibe:scroll="main" class="scroll-main vibe-scroll main-shell flex-1 min-w-0 w-full {{ $isHeaderSticky ? 'has-sticky-header' : '' }}">
-            <main id="vibe-main-content" tabindex="-1" class="main-content-wrap w-full min-w-0 outline-none page-enter">
-                <div class="main-container mx-auto w-full max-w-[1600px] 2xl:max-w-[1800px]">
+        <div id="docs-main-scroll" vibe:scroll="main" class="scroll-main vibe-scroll main-shell flex-1 min-w-0 w-full scroll-pt-[calc(var(--vibe-header-height)+1rem)] {{ $isHeaderSticky ? 'has-sticky-header' : '' }}">
+            <main id="vibe-main-content" tabindex="-1" class="main-content-wrap p-[clamp(1rem,2.5vw,var(--vibe-layout-content-padding))] w-full min-w-0 outline-none page-enter">
+                <div class="main-container mx-auto w-full max-w-(--vibe-layout-content-max-width) 2xl:max-w-[1800px]">
                     {{ $slot }}
                 </div>
             </main>

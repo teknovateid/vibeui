@@ -14,10 +14,10 @@
     $navId = $id ?? $attributes->get('id') ?? 'sidebar-menu';
     $pinnedContainerId = 'vibe-nav-pinned-' . Str::random(6);
     $navBaseClasses = trim(
-        'nav flex flex-col gap-1 w-full'
-        . ($variant ? " nav-variant-{$variant}" : '')
-        . ($density ? " nav-density-{$density}" : '')
-        . ($indicator ? ' nav-indicator' : '')
+        'vibe-nav flex flex-col gap-1 w-full'
+        . ($variant ? " vibe-nav-variant-{$variant}" : '')
+        . ($density ? " vibe-nav-density-{$density}" : '')
+        . ($indicator ? ' vibe-nav-indicator' : '')
         . ($collapsed ? ' is-collapsed' : '')
     );
 @endphp
@@ -44,7 +44,7 @@
         init() {
             // Intercept pin clicks in CAPTURE phase so wire:navigate / anchor navigation NEVER triggers
             this.$el.addEventListener('click', (e) => {
-                let pinBtn = e.target.closest('.nav-pin-btn, [vibe\\:nav\\:pin-btn]');
+                let pinBtn = e.target.closest('.vibe-nav-pin-btn, [vibe\\:nav\\:pin-btn]');
                 if (pinBtn) {
                     e.preventDefault();
                     e.stopPropagation();
@@ -58,7 +58,7 @@
             }, true);
 
             this.$nextTick(() => {
-                let container = this.$el.querySelector('.nav-pinned-container, [vibe\\:nav\\:pinned-container]');
+                let container = this.$el.querySelector('.vibe-nav-pinned-container, [vibe\\:nav\\:pinned-container]');
                 if (!container && !this.pinnable) return;
 
                 // syncValidPinned may prune stale IDs — run it first
@@ -80,9 +80,9 @@
         },
 
         syncValidPinned() {
-            let allPinnable = Array.from(this.$el.querySelectorAll('[vibe\\:nav\\:pin-id]:not(.nav-pinned-shortcut):not([vibe\\:nav\\:pinned-shortcut-for]):not(.nav-group-flyout-content *):not([vibe\\:nav\\:group-flyout-content] *)'));
+            let allPinnable = Array.from(this.$el.querySelectorAll('[vibe\\:nav\\:pin-id]:not(.vibe-nav-pinned-shortcut):not([vibe\\:nav\\:pinned-shortcut-for]):not(.vibe-nav-group-flyout-content *):not([vibe\\:nav\\:group-flyout-content] *)'));
             let validIds = allPinnable
-                .filter(e => !(e.closest('.nav-type-group, [vibe\\:nav\\:pin-type=group]') && e.getAttribute('vibe:nav:pin-type') !== 'group'))
+                .filter(e => !(e.closest('.vibe-nav-type-group, [vibe\\:nav\\:pin-type=group]') && e.getAttribute('vibe:nav:pin-type') !== 'group'))
                 .map(e => e.getAttribute('vibe:nav:pin-id'));
             let filtered = this.pinned.filter(id => validIds.includes(id));
             if (filtered.length !== this.pinned.length) {
@@ -129,20 +129,20 @@
             return this.pinned.includes(id);
         },
         _movePinnedItems() {
-            let container = this.$el.querySelector('.nav-pinned-container, [vibe\\:nav\\:pinned-container]');
+            let container = this.$el.querySelector('.vibe-nav-pinned-container, [vibe\\:nav\\:pinned-container]');
             if (!container) return;
 
-            let pinnedWrapper = container.querySelector('.nav-pinned-items, [vibe\\:nav\\:pinned-items]');
+            let pinnedWrapper = container.querySelector('.vibe-nav-pinned-items, [vibe\\:nav\\:pinned-items]');
             if (!pinnedWrapper) return;
 
             // Remove all existing shortcuts
-            pinnedWrapper.querySelectorAll('.nav-pinned-shortcut, [vibe\\:nav\\:pinned-shortcut-for]').forEach(el => el.remove());
+            pinnedWrapper.querySelectorAll('.vibe-nav-pinned-shortcut, [vibe\\:nav\\:pinned-shortcut-for]').forEach(el => el.remove());
 
             // Update .is-pinned class on all source pinnable items immediately
-            let allPinnable = this.$el.querySelectorAll('[vibe\\:nav\\:pin-id]:not(.nav-pinned-shortcut):not([vibe\\:nav\\:pinned-shortcut-for]):not(.nav-group-flyout-content *):not([vibe\\:nav\\:group-flyout-content] *)');
+            let allPinnable = this.$el.querySelectorAll('[vibe\\:nav\\:pin-id]:not(.vibe-nav-pinned-shortcut):not([vibe\\:nav\\:pinned-shortcut-for]):not(.vibe-nav-group-flyout-content *):not([vibe\\:nav\\:group-flyout-content] *)');
             allPinnable.forEach(el => {
-                if (el.closest('.nav-type-group, [vibe\\:nav\\:pin-type=group]') && el.getAttribute('vibe:nav:pin-type') !== 'group') return;
-                let btn = el.querySelector('.nav-pin-btn, [vibe\\:nav\\:pin-btn]');
+                if (el.closest('.vibe-nav-type-group, [vibe\\:nav\\:pin-type=group]') && el.getAttribute('vibe:nav:pin-type') !== 'group') return;
+                let btn = el.querySelector('.vibe-nav-pin-btn, [vibe\\:nav\\:pin-btn]');
                 if (btn) {
                     let isPinned = this.pinned.includes(el.getAttribute('vibe:nav:pin-id'));
                     btn.classList.toggle('is-pinned', isPinned);
@@ -173,24 +173,24 @@
                 buildShortcut: function(el) {
                     let clone = el.cloneNode(true);
                     let pinId = el.getAttribute('vibe:nav:pin-id');
-                    clone.classList.add('nav-pinned-shortcut');
+                    clone.classList.add('vibe-nav-pinned-shortcut');
                     if (pinId) clone.setAttribute('vibe:nav:pinned-shortcut-for', pinId);
 
                     // Reset active state on shortcut clones
                     let targets = [clone, ...clone.querySelectorAll('a, button')];
                     targets.forEach(t => {
-                        t.classList.remove('font-semibold', 'bg-primary', 'text-primary-foreground', 'bg-muted', 'nav-item-active', 'shadow-xs');
+                        t.classList.remove('font-semibold', 'bg-primary', 'text-primary-foreground', 'bg-muted', 'vibe-nav-item-active', 'shadow-xs');
                         t.classList.add('text-muted-foreground');
                     });
 
-                    let icons = clone.querySelectorAll('.nav-pin-icon, [vibe\\:nav\\:pin-icon]');
+                    let icons = clone.querySelectorAll('.vibe-nav-pin-icon, [vibe\\:nav\\:pin-icon]');
                     icons.forEach(icon => {
                         icon.classList.remove('text-foreground');
                         icon.classList.add('text-muted-foreground', 'group-hover/nav-item:text-foreground');
                     });
 
                     // If cloned item is a group, ensure it starts collapsed
-                    if (clone.getAttribute('vibe:nav:pin-type') === 'group' || clone.classList.contains('nav-type-group')) {
+                    if (clone.getAttribute('vibe:nav:pin-type') === 'group' || clone.classList.contains('vibe-nav-type-group')) {
                         let grid = clone.querySelector('[id^="nav-group-grid"]');
                         let chevron = clone.querySelector('[id^="nav-group-chevron"]');
                         if (grid) grid.style.gridTemplateRows = '0fr';
@@ -199,7 +199,7 @@
 
                     // Pre-set pin button state on clone — item in pinned section is ALWAYS pinned.
                     // Uses .is-pinned class for pure CSS icon and opacity management.
-                    let pinBtn = clone.querySelector('.nav-pin-btn, [vibe\\:nav\\:pin-btn]');
+                    let pinBtn = clone.querySelector('.vibe-nav-pin-btn, [vibe\\:nav\\:pin-btn]');
                     if (pinBtn) {
                         pinBtn.classList.add('is-pinned');
                         pinBtn.style.display = '';
@@ -227,7 +227,7 @@
                 let nav = scriptEl ? scriptEl.closest('nav') : document.getElementById('{{ $navId }}');
                 if (!nav) return;
 
-                let container = nav.querySelector('.nav-pinned-container, [vibe\\:nav\\:pinned-container]');
+                let container = nav.querySelector('.vibe-nav-pinned-container, [vibe\\:nav\\:pinned-container]');
                 let pinnableNav = {{ $pinnable ? 'true' : 'false' }};
                 if (!container && !pinnableNav) return;
 
@@ -243,8 +243,8 @@
                     }
                 }
                 
-                let allPinnables = nav.querySelectorAll('[vibe\\:nav\\:pin-id]:not(.nav-pinned-shortcut):not([vibe\\:nav\\:pinned-shortcut-for]):not(.nav-group-flyout-content *):not([vibe\\:nav\\:group-flyout-content] *)');
-                let validPinnables = Array.from(allPinnables).filter(e => !(e.closest('.nav-type-group, [vibe\\:nav\\:pin-type="group"]') && e.getAttribute('vibe:nav:pin-type') !== 'group'));
+                let allPinnables = nav.querySelectorAll('[vibe\\:nav\\:pin-id]:not(.vibe-nav-pinned-shortcut):not([vibe\\:nav\\:pinned-shortcut-for]):not(.vibe-nav-group-flyout-content *):not([vibe\\:nav\\:group-flyout-content] *)');
+                let validPinnables = Array.from(allPinnables).filter(e => !(e.closest('.vibe-nav-type-group, [vibe\\:nav\\:pin-type="group"]') && e.getAttribute('vibe:nav:pin-type') !== 'group'));
                 let validIds = validPinnables.map(e => e.getAttribute('vibe:nav:pin-id'));
                 let validPinned = pinned.filter(id => validIds.includes(id));
                 
@@ -259,7 +259,7 @@
 
                 // 2. Pre-set pin button state using .is-pinned class
                 validPinnables.forEach(el => {
-                    let btn = el.querySelector('.nav-pin-btn, [vibe\\:nav\\:pin-btn]');
+                    let btn = el.querySelector('.vibe-nav-pin-btn, [vibe\\:nav\\:pin-btn]');
                     if (btn) {
                         let isPinned = validPinned.includes(el.getAttribute('vibe:nav:pin-id'));
                         btn.classList.toggle('is-pinned', isPinned);
@@ -276,11 +276,11 @@
 
                 if (!validPinned.length) return;
 
-                let pinnedWrapper = container.querySelector('.nav-pinned-items, [vibe\\:nav\\:pinned-items]');
+                let pinnedWrapper = container.querySelector('.vibe-nav-pinned-items, [vibe\\:nav\\:pinned-items]');
                 if (!pinnedWrapper) return;
 
                 // Clear any existing shortcuts first to guarantee no duplicate
-                pinnedWrapper.querySelectorAll('.nav-pinned-shortcut, [vibe\\:nav\\:pinned-shortcut-for]').forEach(el => el.remove());
+                pinnedWrapper.querySelectorAll('.vibe-nav-pinned-shortcut, [vibe\\:nav\\:pinned-shortcut-for]').forEach(el => el.remove());
 
                 let insertedCount = 0;
                 validPinned.forEach(id => {
@@ -378,11 +378,11 @@
                 }
 
                 // 1. Check if hovering a group trigger in minified mode
-                let groupWrapper = e.target.closest('.group\\/group-wrapper, .nav-type-group, [vibe\\:nav\\:pin-type="group"]');
-                let groupTrigger = e.target.closest('.nav-group-trigger, [vibe\\:nav\\:group-trigger]');
+                let groupWrapper = e.target.closest('.group\\/group-wrapper, .vibe-nav-type-group, [vibe\\:nav\\:pin-type="group"]');
+                let groupTrigger = e.target.closest('.vibe-nav-group-trigger, [vibe\\:nav\\:group-trigger]');
 
                 if (groupWrapper && (groupTrigger || groupWrapper.contains(e.target))) {
-                    let groupContent = groupWrapper.querySelector('.nav-group-flyout-content, [vibe\\:nav\\:group-flyout-content]');
+                    let groupContent = groupWrapper.querySelector('.vibe-nav-group-flyout-content, [vibe\\:nav\\:group-flyout-content]');
                     if (groupContent) {
                         hideTooltip();
                         clearTimeout(flyoutHideTimeout);
@@ -413,11 +413,11 @@
 
                 // 2. Normal Item Tooltip
                 let target = e.target.closest('[vibe\\:nav\\:pin-title], [vibe\\:nav\\:tooltip]');
-                if (!target || target.closest('.nav-group-trigger, [vibe\\:nav\\:group-trigger]') || target.closest('.nav-type-group, [vibe\\:nav\\:pin-type="group"]')) {
+                if (!target || target.closest('.vibe-nav-group-trigger, [vibe\\:nav\\:group-trigger]') || target.closest('.vibe-nav-type-group, [vibe\\:nav\\:pin-type="group"]')) {
                     return;
                 }
 
-                if (target.closest('.nav-pin-btn, [vibe\\:nav\\:pin-btn]')) {
+                if (target.closest('.vibe-nav-pin-btn, [vibe\\:nav\\:pin-btn]')) {
                     hideTooltip();
                     return;
                 }
@@ -448,7 +448,7 @@
                     hideTooltip();
                 }
 
-                let groupTrigger = e.target.closest('.nav-group-trigger, [vibe\\:nav\\:group-trigger], .group\\/group-wrapper');
+                let groupTrigger = e.target.closest('.vibe-nav-group-trigger, [vibe\\:nav\\:group-trigger], .group\\/group-wrapper');
                 if (groupTrigger && groupTrigger.contains(currentFlyoutTarget)) {
                     hideFlyout();
                 }

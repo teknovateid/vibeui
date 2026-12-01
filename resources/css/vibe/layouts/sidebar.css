@@ -10,34 +10,15 @@
     --vibe-header-height: 3.5rem;
     --vibe-layout-content-max-width: 1600px;
     --vibe-layout-content-padding: 1.5rem;
-    --vibe-main-bg: var(--background);
-    background-color: var(--background);
 }
 
-.layout-sidebar .scroll-main {
-    min-inline-size: 0;
-    scroll-padding-top: calc(var(--vibe-header-height) + 1rem);
+@layer components {
+    :where(.layout-sidebar) {
+        background-color: var(--background);
+    }
 }
 
-.layout-sidebar .main-container {
-    max-inline-size: var(--vibe-layout-content-max-width);
-}
-
-.layout-sidebar .main-content-wrap {
-    padding: clamp(1rem, 2vw, var(--vibe-layout-content-padding));
-}
-
-.layout-sidebar .sidebar-header,
-.layout-sidebar .sheet-header,
-.layout-sidebar .layout-header {
-    block-size: var(--vibe-header-height);
-    min-block-size: var(--vibe-header-height);
-    padding-block: 0;
-    display: flex;
-    align-items: center;
-}
-
-body:has(.layout-sidebar) .sheet-fixed.panel-sheet .sheet-header {
+body:has(.layout-sidebar) .vibe-sheet-fixed.panel-sheet .vibe-sheet-header {
     min-block-size: var(--vibe-header-height, 3.5rem);
     block-size: auto;
     padding-block: 0.625rem;
@@ -47,283 +28,186 @@ body:has(.layout-sidebar) .sheet-fixed.panel-sheet .sheet-header {
     border-bottom: 1px solid var(--sidebar-border);
 }
 
-.layout-sidebar .layout-header {
-    background-color: var(--vibe-main-bg, var(--background)) !important;
-    border-bottom: 0 !important;
-    box-shadow: none !important;
-}
-
-/* Inset & Floating Shells on Tablet/Desktop (Permanent rounded panel + right-edge scrollbar + aligned overlay sheets) */
+/* Inset & Floating Shells on Tablet/Desktop (Layout tokens + reusable <vibe:sheet> overrides) */
 @media (min-width: 768px) {
-    .layout-sidebar.shell-inset,
-    .layout-sidebar.shell-floating {
-        --vibe-shell-bg: color-mix(in oklab, var(--background) 45%, var(--muted) 55%);
-        --vibe-main-bg: var(--card);
-        --vibe-shell-border: color-mix(in oklab, var(--border) 82%, transparent);
-        --vibe-nav-inset-active-bg: var(--card);
-        --vibe-nav-inset-active-shadow-color: rgb(0 0 0 / 0.04);
-        --vibe-nav-inset-active-border: color-mix(in oklab, var(--border) 80%, transparent);
-        --vibe-nav-inset-hover-bg: color-mix(in oklab, var(--foreground) 4.5%, transparent);
-        --vibe-nav-inset-muted-fg: color-mix(in oklab, var(--foreground) 62%, transparent);
-        background-color: var(--vibe-shell-bg);
-    }
-
-    .dark .layout-sidebar.shell-inset,
-    .dark .layout-sidebar.shell-floating,
-    .canvas-theme-dark .layout-sidebar.shell-inset,
-    .canvas-theme-dark .layout-sidebar.shell-floating {
-        --vibe-shell-bg: color-mix(in oklab, var(--muted) 45%, var(--background));
-        --vibe-main-bg: var(--background);
-        --vibe-shell-border: color-mix(in srgb, var(--border) 75%, transparent);
-        --vibe-nav-inset-active-bg: var(--muted);
-        --vibe-nav-inset-active-shadow-color: transparent;
-        --vibe-nav-inset-active-border: transparent;
-        --vibe-nav-inset-hover-bg: color-mix(in oklab, var(--muted) 80%, transparent);
-        --vibe-nav-inset-muted-fg: var(--muted-foreground);
-    }
-
-    @supports (color: light-dark(white, black)) {
-        .layout-sidebar.shell-inset,
-        .layout-sidebar.shell-floating,
-        .dark .layout-sidebar.shell-inset,
-        .dark .layout-sidebar.shell-floating,
-        .canvas-theme-dark .layout-sidebar.shell-inset,
-        .canvas-theme-dark .layout-sidebar.shell-floating {
-            --vibe-shell-bg: light-dark(
-                color-mix(in oklab, var(--background) 45%, var(--muted) 55%),
-                color-mix(in oklab, var(--muted) 45%, var(--background))
-            );
-            --vibe-main-bg: light-dark(var(--card), var(--background));
-            --vibe-shell-border: light-dark(
-                color-mix(in oklab, var(--border) 82%, transparent),
-                color-mix(in srgb, var(--border) 75%, transparent)
-            );
-            --vibe-nav-inset-active-bg: light-dark(var(--card), var(--muted));
-            --vibe-nav-inset-active-shadow-color: light-dark(rgb(0 0 0 / 0.04), transparent);
-            --vibe-nav-inset-active-border: light-dark(
-                color-mix(in oklab, var(--border) 80%, transparent),
-                transparent
-            );
-            --vibe-nav-inset-hover-bg: light-dark(
-                color-mix(in oklab, var(--foreground) 4.5%, transparent),
-                color-mix(in oklab, var(--muted) 80%, transparent)
-            );
-            --vibe-nav-inset-muted-fg: light-dark(
-                color-mix(in oklab, var(--foreground) 62%, transparent),
-                var(--muted-foreground)
-            );
+    @layer components {
+        :where(.layout-sidebar.shell-inset),
+        :where(.layout-sidebar.shell-floating) {
+            --vibe-shell-bg: color-mix(in oklab, var(--muted) 45%, var(--background));
+            --vibe-shell-border: color-mix(in oklab, var(--border) 80%, transparent);
+            background-color: var(--vibe-shell-bg);
         }
     }
 
-    .layout-sidebar.shell-inset > .shell-frame {
-        gap: 0;
-        padding-block: var(--vibe-layout-gap);
-        padding-inline-start: 0;
-        padding-inline-end: 0;
+    .layout-sidebar.shell-inset .vibe-sheet-sidebar .vibe-sheet-header,
+    .layout-sidebar.shell-floating .vibe-sheet-sidebar .vibe-sheet-header {
+        block-size: var(--vibe-header-height);
+        min-block-size: var(--vibe-header-height);
+        padding-block: 0;
+        display: flex;
+        align-items: center;
     }
 
-    .layout-sidebar.shell-inset.sidebar-state-collapsed > .shell-frame {
-        padding-inline-start: var(--vibe-layout-gap);
-    }
-
-    .layout-sidebar.shell-inset .sheet-sidebar {
+    /* Keep unlayered so layout overrides win over <vibe:sheet variant="sidebar"> @layer utilities (bg-sidebar, border-sidebar-border) */
+    .layout-sidebar.shell-inset .vibe-sheet-sidebar {
         margin-block: 0;
         block-size: 100% !important;
         height: 100% !important;
         padding-block: 0;
         padding-block-start: 1px;
-        background-color: transparent !important;
-        border-inline-end-color: transparent !important;
+        background-color: transparent;
+        border-color: transparent;
     }
 
-    .layout-sidebar.shell-inset .sheet-sidebar.is-collapsed,
-    .layout-sidebar.shell-floating .sheet-sidebar.is-collapsed {
+    .layout-sidebar.shell-inset .vibe-sheet-sidebar.is-collapsed,
+    .layout-sidebar.shell-floating .vibe-sheet-sidebar.is-collapsed {
         margin-block: 0;
         margin-inline: 0;
         border-width: 0 !important;
     }
 
-    .layout-sidebar.shell-inset .scroll-main,
-    .layout-sidebar.shell-floating .scroll-main {
-        padding-block: 0;
-        padding-inline-start: 2px;
-        padding-inline-end: var(--vibe-layout-gap);
-    }
-
-    .layout-sidebar.shell-inset .main-shell,
-    .layout-sidebar.shell-floating .main-shell {
-        flex: 1 0 auto;
-        margin-block: 0;
-        border-radius: var(--vibe-layout-radius);
-        background-color: var(--vibe-main-bg, var(--background));
-        border: 0;
-        box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.03);
-        overflow: visible;
-    }
-
-    .layout-sidebar.shell-inset .main-content-wrap,
-    .layout-sidebar.shell-floating .main-content-wrap {
-        overflow-x: clip;
-        border-inline: 1px solid var(--vibe-shell-border, color-mix(in srgb, var(--border) 75%, transparent));
-    }
-
-    .layout-sidebar.shell-inset .shell-top-cap,
-    .layout-sidebar.shell-floating .shell-top-cap {
-        margin-inline: 0;
-        background-color: var(--vibe-shell-bg);
-    }
-
-    .layout-sidebar.shell-inset .layout-header,
-    .layout-sidebar.shell-floating .layout-header {
-        block-size: calc(var(--vibe-header-height, 3.5rem) + 1px);
-        min-block-size: calc(var(--vibe-header-height, 3.5rem) + 1px);
-        border-top: 1px solid var(--vibe-shell-border, color-mix(in srgb, var(--border) 75%, transparent));
-        border-inline: 1px solid var(--vibe-shell-border, color-mix(in srgb, var(--border) 75%, transparent));
-        border-top-left-radius: var(--vibe-layout-radius);
-        border-top-right-radius: var(--vibe-layout-radius);
-    }
-
-    .layout-sidebar.shell-inset .shell-bottom-cap,
-    .layout-sidebar.shell-floating .shell-bottom-cap {
-        position: sticky;
-        inset-block-end: 0;
-        z-index: 40;
-        flex-shrink: 0;
-        block-size: var(--vibe-layout-radius);
-        margin-block-start: calc(-1 * var(--vibe-layout-radius));
-        margin-inline: 0;
-        overflow: hidden;
-        pointer-events: none;
-    }
-
-    .layout-sidebar.shell-inset .shell-bottom-ring,
-    .layout-sidebar.shell-floating .shell-bottom-ring {
-        inline-size: 100%;
-        block-size: 100%;
-        border-bottom-left-radius: var(--vibe-layout-radius);
-        border-bottom-right-radius: var(--vibe-layout-radius);
-        border-inline: 1px solid var(--vibe-shell-border, color-mix(in srgb, var(--border) 75%, transparent));
-        border-block-end: 1px solid var(--vibe-shell-border, color-mix(in srgb, var(--border) 75%, transparent));
-        border-block-start: 0;
-        box-shadow: 0 0 0 var(--vibe-layout-radius) var(--vibe-shell-bg);
-    }
-
-    .layout-sidebar.shell-floating > .shell-frame {
-        gap: var(--vibe-layout-gap);
-        padding-block: var(--vibe-layout-gap);
-        padding-inline-start: var(--vibe-layout-gap);
-        padding-inline-end: 0;
-    }
-
-    .layout-sidebar.shell-floating.sidebar-state-collapsed > .shell-frame {
-        gap: 0;
-        padding-inline-start: var(--vibe-layout-gap);
-    }
-
-    .layout-sidebar.shell-floating .sheet-sidebar {
+    .layout-sidebar.shell-floating .vibe-sheet-sidebar {
         margin-block: 0;
         margin-inline: 0;
         block-size: 100% !important;
         height: 100% !important;
+        background-color: var(--sidebar);
+        border: 1px solid var(--sidebar-border);
         border-radius: var(--vibe-layout-radius);
-        border: 1px solid var(--sidebar-border) !important;
-        background-color: var(--sidebar) !important;
         box-shadow: 0 4px 16px -4px rgb(0 0 0 / 0.06);
         overflow: hidden;
     }
 
     .layout-sidebar.shell-inset .panel-sheet,
     .layout-sidebar.shell-floating .panel-sheet,
-    body:has(.layout-sidebar.shell-inset) .sheet-fixed.panel-sheet,
-    body:has(.layout-sidebar.shell-floating) .sheet-fixed.panel-sheet {
+    .layout-sidebar.shell-inset > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar),
+    .layout-sidebar.shell-floating > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar),
+    body:has(.layout-sidebar.shell-inset) .vibe-sheet-fixed.panel-sheet,
+    body:has(.layout-sidebar.shell-floating) .vibe-sheet-fixed.panel-sheet,
+    body:has(.layout-sidebar.shell-inset) .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar),
+    body:has(.layout-sidebar.shell-floating) .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar) {
+        border-radius: var(--vibe-layout-radius, 1.5rem);
+        border: 1px solid var(--vibe-shell-border, color-mix(in srgb, var(--border) 80%, transparent));
+        overflow: hidden;
+    }
+
+    .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left),
+    .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left),
+    body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left),
+    body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left) {
         inset-block: var(--vibe-layout-gap, 0.75rem);
         inset-inline-end: var(--vibe-layout-gap, 0.75rem);
         block-size: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
         height: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
         max-block-size: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
         max-height: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
-        border-radius: var(--vibe-layout-radius, 1.5rem);
-        border: 1px solid var(--vibe-shell-border, color-mix(in srgb, var(--border) 80%, transparent));
-        overflow: hidden;
+    }
+
+    .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-left,
+    .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-left,
+    body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-left,
+    body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-left {
+        inset-block: var(--vibe-layout-gap, 0.75rem);
+        inset-inline-start: var(--vibe-layout-gap, 0.75rem);
+        block-size: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+        height: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+        max-block-size: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+        max-height: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+    }
+
+    .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)):is(.vibe-sheet-top, .vibe-sheet-bottom),
+    .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)):is(.vibe-sheet-top, .vibe-sheet-bottom),
+    body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)):is(.vibe-sheet-top, .vibe-sheet-bottom),
+    body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)):is(.vibe-sheet-top, .vibe-sheet-bottom) {
+        inset-inline: var(--vibe-layout-gap, 0.75rem);
+        inline-size: calc(100% - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+        width: calc(100% - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+        max-inline-size: calc(100% - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+        max-width: calc(100% - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+    }
+
+    .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-top,
+    .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-top,
+    body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-top,
+    body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-top {
+        inset-block-start: var(--vibe-layout-gap, 0.75rem);
+    }
+
+    .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-bottom,
+    .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-bottom,
+    body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-bottom,
+    body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-bottom {
+        inset-block-end: var(--vibe-layout-gap, 0.75rem);
     }
 
     .layout-sidebar.shell-inset .panel-sheet.is-collapsed,
     .layout-sidebar.shell-floating .panel-sheet.is-collapsed,
-    body:has(.layout-sidebar.shell-inset) .sheet-fixed.panel-sheet.is-collapsed,
-    body:has(.layout-sidebar.shell-floating) .sheet-fixed.panel-sheet.is-collapsed {
-        inset-inline-end: 0;
+    .layout-sidebar.shell-inset > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar).is-collapsed,
+    .layout-sidebar.shell-floating > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar).is-collapsed,
+    body:has(.layout-sidebar.shell-inset) .vibe-sheet-fixed.panel-sheet.is-collapsed,
+    body:has(.layout-sidebar.shell-floating) .vibe-sheet-fixed.panel-sheet.is-collapsed,
+    body:has(.layout-sidebar.shell-inset) .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar).is-collapsed,
+    body:has(.layout-sidebar.shell-floating) .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar).is-collapsed {
         border-width: 0 !important;
     }
 
-    /* Crisp Nav Contrast inside Inset Sidebar Tray (Light: elevated pill; Dark: muted) */
-    .layout-sidebar.shell-inset .sheet-sidebar .nav-item-active:not(.nav-variant-primary),
-    .layout-sidebar.shell-inset .sheet-sidebar .nav-group-active:not(:has(.nav-group-content .nav-item-active)) > .nav-group-trigger:not(.nav-variant-primary) {
-        background-color: var(--vibe-nav-inset-active-bg, var(--muted));
-        color: var(--vibe-nav-inset-active-fg, var(--foreground));
-        box-shadow: 0 1px 2px 0 var(--vibe-nav-inset-active-shadow-color, transparent), inset 0 0 0 1px var(--vibe-nav-inset-active-border, transparent);
+    .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left).is-collapsed,
+    .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left).is-collapsed,
+    body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left).is-collapsed,
+    body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left).is-collapsed {
+        inset-inline-end: 0;
     }
 
-    .layout-sidebar.shell-inset .sheet-sidebar .nav-group:has(.nav-group-content .nav-item-active) > .nav-group-trigger:not(.nav-variant-primary) {
-        background-color: transparent;
-        color: var(--vibe-nav-inset-active-fg, var(--foreground));
-        box-shadow: none;
+    .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-left.is-collapsed,
+    .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-left.is-collapsed,
+    body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-left.is-collapsed,
+    body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-left.is-collapsed {
+        inset-inline-start: 0;
     }
 
-    .layout-sidebar.shell-inset .sheet-sidebar .nav-item:not(.nav-item-active):not(.nav-variant-primary),
-    .layout-sidebar.shell-inset .sheet-sidebar .nav-group-trigger:not(.nav-item-active):not(.nav-variant-primary) {
-        color: var(--vibe-nav-inset-muted-fg, var(--muted-foreground));
+    .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-top.is-collapsed,
+    .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-top.is-collapsed,
+    body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-top.is-collapsed,
+    body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-top.is-collapsed {
+        inset-block-start: 0;
     }
 
-    .layout-sidebar.shell-inset .sheet-sidebar .nav-item:not(.nav-item-active):not(.nav-variant-primary):hover,
-    .layout-sidebar.shell-inset .sheet-sidebar .nav-group-trigger:not(.nav-variant-primary):hover {
-        background-color: var(--vibe-nav-inset-hover-bg, color-mix(in oklab, var(--muted) 80%, transparent));
-        color: var(--vibe-nav-inset-hover-fg, var(--foreground));
+    .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-bottom.is-collapsed,
+    .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-bottom.is-collapsed,
+    body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-bottom.is-collapsed,
+    body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-bottom.is-collapsed {
+        inset-block-end: 0;
     }
 }
 
-/* Sticky Header with Progressive Scroll-State Query + Solid Opaque Stuck Surface */
-.layout-sidebar .sticky-header-container {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 40;
-}
+/* Sticky Header Progressive Scroll-State Query (single-use styling lives in Blade Tailwind) */
+@layer components {
+    @supports (container-type: scroll-state) {
+        .layout-sidebar .sticky-header-container {
+            container-type: scroll-state;
+            container-name: vibe-modern-header;
+        }
 
-.layout-sidebar .sticky-header {
-    min-block-size: var(--vibe-header-height);
-    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-@supports (container-type: scroll-state) {
-    .layout-sidebar .sticky-header-container {
-        container-type: scroll-state;
-        container-name: vibe-modern-header;
-    }
-
-    @container vibe-modern-header scroll-state(stuck: top) {
-        .layout-sidebar .sticky-header {
-            background-color: var(--header) !important;
-            border-bottom: 0 !important;
-            box-shadow: none !important;
+        @container vibe-modern-header scroll-state(stuck: top) {
+            :where(.layout-sidebar) .sticky-header {
+                background-color: var(--background);
+                color: var(--foreground);
+                border-bottom: 0 !important;
+                box-shadow: none !important;
+            }
         }
     }
-}
 
-.layout-sidebar .sticky-header.is-stuck,
-.layout-sidebar .sticky-header.is-scrolled {
-    background-color: var(--header) !important;
-    border-bottom: 0 !important;
-    box-shadow: none !important;
+    :where(.layout-sidebar) .sticky-header:is(.is-stuck, .is-scrolled) {
+        background-color: var(--background);
+        color: var(--foreground);
+        border-bottom: 0 !important;
+        box-shadow: none !important;
+    }
 }
 
 /* Modern Navigation Polishing (concentric with 1.5rem shell & 0.75rem gap) */
-.layout-sidebar nav .nav-item,
-.layout-sidebar nav .nav-group-trigger {
+.layout-sidebar .vibe-nav .vibe-nav-item,
+.layout-sidebar .vibe-nav .vibe-nav-group-trigger {
     border-radius: min(var(--vibe-nav-item-radius, 0.75rem), calc(var(--vibe-layout-radius) * 0.5));
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .layout-sidebar .sticky-header,
-    .layout-sidebar .main-shell {
-        transition: none !important;
-    }
 }

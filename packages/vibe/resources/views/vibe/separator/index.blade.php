@@ -13,14 +13,14 @@
     <div 
         role="separator" 
         aria-orientation="vertical" 
-        {{ $attributes->twMerge(['class' => 'separator separator-vertical inline-block self-stretch w-px bg-border my-1 shrink-0']) }}
+        {{ $attributes->twMerge(['class' => 'vibe-separator vibe-separator-vertical inline-block self-stretch w-px bg-border my-1 shrink-0']) }}
     ></div>
 @else
     @if ($hasText)
         <div 
             role="separator" 
             aria-orientation="horizontal" 
-            {{ $attributes->twMerge(['class' => 'separator separator-horizontal relative flex items-center w-full my-4 text-xs select-none']) }}
+            {{ $attributes->twMerge(['class' => 'vibe-separator vibe-separator-horizontal relative flex items-center w-full my-4 text-xs select-none']) }}
         >
             <div class="grow border-t border-border" aria-hidden="true"></div>
             <span class="shrink-0 px-3 text-muted-foreground font-medium uppercase tracking-wider text-[11px]">
@@ -32,7 +32,7 @@
         <div 
             role="separator" 
             aria-orientation="horizontal" 
-            {{ $attributes->twMerge(['class' => 'separator separator-horizontal w-full border-t border-border my-4 shrink-0']) }}
+            {{ $attributes->twMerge(['class' => 'vibe-separator vibe-separator-horizontal w-full border-t border-border my-4 shrink-0']) }}
         ></div>
     @endif
 @endif

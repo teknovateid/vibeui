@@ -19,7 +19,7 @@
 
 <{{ $tag }}
     @if ($eachKey) vibe:show:each="{{ $eachKey }}" @endif
-    {{ $attributes->except(['vibe:show:each']) }}
+    {{ $attributes->except(['vibe:show:each'])->twMerge(['class' => 'vibe-show-each']) }}
 >
     <template>
         {{ $slot }}
@@ -27,13 +27,13 @@
 
     @if ($empty)
         @if ($isTbody)
-            <tr vibe:show:empty class="show-empty hidden">
+            <tr vibe:show:empty class="vibe-show-empty hidden">
                 <td @if($emptyColspan) colspan="{{ $emptyColspan }}" @endif class="py-4 text-center text-xs text-muted-foreground">
                     {{ $empty }}
                 </td>
             </tr>
         @else
-            <div vibe:show:empty class="show-empty hidden py-4 text-center text-xs text-muted-foreground">
+            <div vibe:show:empty class="vibe-show-empty hidden py-4 text-center text-xs text-muted-foreground">
                 {{ $empty }}
             </div>
         @endif

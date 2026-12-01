@@ -374,7 +374,7 @@ export function vibeForm(config = {}) {
                     || form.querySelector('button[vibe\\:submit], [vibe\\:form\\:submit]');
 
                 if (!submitBtn) {
-                    const buttons = Array.from(form.querySelectorAll('button:not([vibe\\:dismiss]):not([vibe\\:sheet\\:close]):not([vibe\\:modal\\:close]):not(.sheet-close):not(.modal-close)'));
+                    const buttons = Array.from(form.querySelectorAll('button:not([vibe\\:dismiss]):not([vibe\\:sheet\\:close]):not([vibe\\:modal\\:close]):not(.vibe-sheet-close):not(.vibe-modal-close)'));
                     submitBtn = buttons.find(btn => {
                         const clickAttr = btn.getAttribute('@click') || btn.getAttribute('x-on:click') || '';
                         return clickAttr.includes('submit()') || clickAttr.includes('submit(') || clickAttr.includes('$vibe.alert.confirm');

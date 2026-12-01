@@ -65,6 +65,7 @@
     };
 
     $mergedData = [
+        'class' => 'vibe-button-edit',
         'title' => $title,
         'vibe:url' => $url,
         'vibe:target' => $target,

@@ -1,7 +1,7 @@
 @blaze(fold: true)
 
 @php
-    $classes = 'flex items-center gap-3 shrink-0';
+    $classes = 'vibe-header-actions flex items-center gap-3 shrink-0';
 @endphp
 
 <div {{ $attributes->twMerge(['class' => $classes]) }}>

@@ -94,9 +94,9 @@ test('vibe clipboard JS engine, CSS rules, and $vibe helper are wired correctly'
         ->toContain('clipboard:');
 
     expect($vibeCss)
-        ->toContain('.clipboard-trigger.is-copied')
-        ->toContain('.clipboard-tip')
-        ->toContain('.copyable')
+        ->toContain('.vibe-clipboard-trigger.is-copied')
+        ->toContain('.vibe-clipboard-tip')
+        ->toContain('.vibe-copyable')
         ->toContain('prefers-reduced-motion: reduce');
 });
 

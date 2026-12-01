@@ -10,7 +10,7 @@ test('modal uses native top-layer dialog with closedby and removes body scroll l
 
     expect($dismissible)
         ->toContain('<dialog id="m1" closedby="any"')
-        ->toContain('modal-dialog')
+        ->toContain('vibe-modal')
         ->toContain('@cancel.prevent=')
         ->not->toContain('role="dialog"')
         ->not->toContain("document.body.classList.add('overflow-hidden')")
@@ -60,7 +60,7 @@ test('toast renders manual popover top-layer container, clears ua inset centerin
 
     expect($html)
         ->toContain('popover="manual"')
-        ->toContain('toast-popover')
+        ->toContain('vibe-toast-popover')
         ->toContain('inset-auto')
         ->toContain("'top-right': 'top-0 right-0 bottom-auto left-auto'")
         ->toContain('role="region"')
@@ -70,7 +70,7 @@ test('toast renders manual popover top-layer container, clears ua inset centerin
         ->toContain('@focusout="onFocusOut($event)"');
 
     expect(file_get_contents(resource_path('css/vibe/vibe.css')))
-        ->toContain('[popover].toast-popover')
+        ->toContain('[popover].vibe-toast-popover')
         ->toContain('inset: auto;')
         ->toContain('margin: 0;');
 });

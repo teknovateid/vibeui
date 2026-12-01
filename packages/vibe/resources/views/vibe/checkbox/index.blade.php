@@ -109,7 +109,7 @@
 @endphp
 
 <div 
-    @if($wrapperClass) class="{{ $wrapperClass }}" @elseif(!$hasText) class="inline-flex items-center justify-center" @else class="w-fit" @endif
+    @if($wrapperClass) class="vibe-checkbox {{ $wrapperClass }}" @elseif(!$hasText) class="vibe-checkbox inline-flex items-center justify-center" @else class="vibe-checkbox w-fit" @endif
     @if($hasWireKey) wire:key="{{ $wireKey }}" @endif
     @if($hasXShow) x-show="{{ $xShow }}" @endif
     @if($hasXCloak) x-cloak @endif

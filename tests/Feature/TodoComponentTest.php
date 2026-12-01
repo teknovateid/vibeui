@@ -686,7 +686,7 @@ test('vibe:todo.header supports :lockable="true" to render interactive lock togg
 
     expect($html)
         ->toContain('vibe:todo:lock-btn')
-        ->toContain('toggleLock($el.closest(\'.todo-item, [vibe\\\\:todo\\\\:item]\')');
+        ->toContain('toggleLock($el.closest(\'.vibe-todo-item, [vibe\\\\:todo\\\\:item]\')');
 });
 
 test('vibe:todo with :lockable="true" propagates lockable state to all child items', function () {

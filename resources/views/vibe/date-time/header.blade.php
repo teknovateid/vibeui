@@ -1,5 +1,5 @@
 
-<div class="flex items-center justify-between px-3.5 py-2.5 border-b border-border/70 select-none">
+<div class="vibe-date-time-header flex items-center justify-between px-3.5 py-2.5 border-b border-border/70 select-none">
     {{-- Month & Year Fast Jump Title --}}
     <div class="flex items-center gap-1.5 font-semibold text-sm">
         <template x-if="viewMode === 'days'">

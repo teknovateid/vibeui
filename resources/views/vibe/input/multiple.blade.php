@@ -81,7 +81,7 @@
     $errorBorderClasses = $hasError ? 'border-destructive text-destructive focus-within:border-destructive focus-within:ring-destructive/20' : '';
 @endphp
 
-<div class="space-y-1.5 w-full" id="{{ $id }}-container">
+<div class="vibe-input-multiple space-y-1.5 w-full" id="{{ $id }}-container">
     @if ($label)
         <label for="{{ $id }}-input" class="block text-xs font-semibold text-foreground select-none">
             {{ $label }}
@@ -289,7 +289,7 @@
             }
         }"
         @click="$refs.textInput?.focus()"
-        class="relative flex flex-wrap items-center w-full border shadow-2xs transition-colors duration-150 cursor-text {{ $sizeClasses }} {{ $variantClasses }} {{ $errorBorderClasses }} @if($isDisabled) opacity-50 pointer-events-none @endif"
+        class="vibe-input-control relative flex flex-wrap items-center w-full border shadow-2xs transition-colors duration-150 cursor-text {{ $sizeClasses }} {{ $variantClasses }} {{ $errorBorderClasses }} @if($isDisabled) opacity-50 pointer-events-none @endif"
     >
         {{-- Badges / Chips Display --}}
         <template x-for="(item, index) in items" :key="index + '-' + item">

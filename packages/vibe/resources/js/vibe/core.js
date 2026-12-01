@@ -269,8 +269,8 @@ export function getScrollContainer(el) {
 
 export function getStickyHeaderOffset(scrollContainer, defaultOffset = 40) {
     const stickyHeader = (scrollContainer && scrollContainer !== window)
-        ? scrollContainer.querySelector('header.sticky, header.header-variant-sticky, .has-sticky-header > header')
-        : document.querySelector('header.sticky, header.header-variant-sticky');
+        ? scrollContainer.querySelector('header.sticky, header.vibe-header-variant-sticky, .has-sticky-header > header')
+        : document.querySelector('header.sticky, header.vibe-header-variant-sticky');
     return stickyHeader ? ((stickyHeader.offsetHeight || 56) + 24) : defaultOffset;
 }
 
@@ -398,8 +398,8 @@ export async function triggerClipboardCopy(button, target = null) {
     const text = resolveCopyPayload(button, resolvedTarget);
     if (!text) return false;
 
-    const host = button.closest('[vibe\\:clipboard], .clipboard') || button.parentElement;
-    const statusEl = host?.querySelector('[vibe\\:clipboard\\:status], .clipboard-status')
+    const host = button.closest('[vibe\\:clipboard], .vibe-clipboard') || button.parentElement;
+    const statusEl = host?.querySelector('[vibe\\:clipboard\\:status], .vibe-clipboard-status')
         || (button.nextElementSibling?.getAttribute('role') === 'status' ? button.nextElementSibling : null);
 
     const rawDuration = Number(button.getAttribute('vibe:clipboard:duration'));

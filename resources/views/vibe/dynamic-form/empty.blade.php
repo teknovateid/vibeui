@@ -23,7 +23,7 @@
 <div 
     x-show="isEmpty" 
     x-cloak
-    class="w-full flex flex-col items-center justify-center p-8 text-center rounded-xl border border-dashed border-border/80 bg-muted/20"
+    class="vibe-dynamic-form-empty w-full flex flex-col items-center justify-center p-8 text-center rounded-xl border border-dashed border-border/80 bg-muted/20"
 >
     <div class="size-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground mb-3 shadow-2xs">
         <svg class="size-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">

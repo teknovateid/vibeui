@@ -240,8 +240,8 @@
         $initialRawVal = $initialSliderVal;
     }
 
-    $wrapperBaseClasses = 'w-full ' . ($isDisabled ? 'opacity-50 pointer-events-none cursor-not-allowed ' : '') . ($isReadonly ? 'cursor-default ' : '');
-    $sliderClasses = 'range-slider w-full py-1.5 z-10 ' . ($isReadonly ? 'pointer-events-none cursor-default' : 'cursor-pointer');
+    $wrapperBaseClasses = 'vibe-range w-full ' . ($isDisabled ? 'opacity-50 pointer-events-none cursor-not-allowed ' : '') . ($isReadonly ? 'cursor-default ' : '');
+    $sliderClasses = 'vibe-range-slider w-full py-1.5 z-10 ' . ($isReadonly ? 'pointer-events-none cursor-default' : 'cursor-pointer');
 
     // Compute initial --progress for server-side render so the track gradient is correct on first paint
     // (CSS default is 50% which causes a wrong-color flash before Alpine.js hydrates)

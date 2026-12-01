@@ -1,6 +1,6 @@
 
 <div
-    class="px-3.5 py-3 bg-muted/20 space-y-3 min-w-64"
+    class="vibe-date-time-time px-3.5 py-3 bg-muted/20 space-y-3 min-w-64"
     :class="{ 'border-t border-border/70': mode !== 'time' && mode !== 'time-range' }"
 >
     {{-- Dual Time for datetime-range & time-range --}}

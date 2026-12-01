@@ -411,7 +411,7 @@ test('vibe:auth overwrites all existing auth Livewire classes, views, layouts, r
                 'resources/views/auth/login.blade.php',
                 'resources/views/auth/register.blade.php',
                 'resources/views/auth/qr-approve.blade.php',
-                'resources/views/auth/layouts/card.blade.php',
+                'resources/views/auth/layouts/split.blade.php',
                 'resources/views/livewire/settings/profile.blade.php',
                 'resources/views/livewire/settings/two-factor.blade.php',
                 'routes/auth.php',
@@ -444,8 +444,11 @@ test('vibe:auth overwrites all existing auth Livewire classes, views, layouts, r
 
         $staleMarker = 'STALE_CUSTOM_OR_OLD_AUTH_CONTENT';
         $staleTargets = $seedStaleFiles($staleMarker);
+        $unselectedLayoutFile = "{$sandbox}/resources/views/auth/layouts/card.blade.php";
+        File::ensureDirectoryExists(dirname($unselectedLayoutFile));
+        File::put($unselectedLayoutFile, $staleMarker);
 
-        // 1. Run vibe:auth WITHOUT --force -> must overwrite ALL existing auth files without touching create_users_table
+        // 1. Run vibe:auth WITHOUT --force or --all-layouts -> overwrites existing auth files + selected split layout, leaving unselected card layout untouched
         $tester1 = new CommandTester($makeSandboxCommand());
         $tester1->execute([
             '--layout' => 'split',
@@ -460,6 +463,7 @@ test('vibe:auth overwrites all existing auth Livewire classes, views, layouts, r
             expect(File::get($sandbox.DIRECTORY_SEPARATOR.$rel))
                 ->not->toBe($staleMarker, "Expected {$rel} to be overwritten without --force");
         }
+        expect(File::get($unselectedLayoutFile))->toBe($staleMarker);
 
         expect(File::get($existingUsersMigration))->toBe('CUSTOM_EXISTING_USERS_MIGRATION');
         $vibeAuthMigrations = File::glob("{$sandbox}/database/migrations/*_add_vibe_auth_tables.php");

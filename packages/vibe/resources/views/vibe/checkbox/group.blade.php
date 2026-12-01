@@ -27,7 +27,7 @@
     };
 @endphp
 
-<fieldset {{ $attributes->twMerge(['class' => 'space-y-2']) }}>
+<fieldset {{ $attributes->twMerge(['class' => 'vibe-checkbox-group space-y-2']) }}>
     @if ($label)
         <legend class="text-xs font-semibold text-foreground select-none">
             {{ $label }}

@@ -65,7 +65,7 @@
             localStorage.setItem(this.storageKey, JSON.stringify(data));
         } catch (e) {}
     }
-}" {{ $attributes->twMerge(['class' => 'w-full mx-auto']) }}>
+}" {{ $attributes->twMerge(['class' => 'vibe-grid-list w-full mx-auto']) }}>
     @if ($hasHeaderContent || $showSwitcher || $actions)
         <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-3">
             <div class="w-full min-w-0">

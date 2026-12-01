@@ -7,6 +7,7 @@ use Illuminate\Contracts\Console\PromptsForMissingInput;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Teknovate\VibeUi\Support\AssetPublisher;
 
 use function Laravel\Prompts\select;
 use function Laravel\Prompts\text;
@@ -85,7 +86,13 @@ class LayoutCommand extends Command implements PromptsForMissingInput
         }
 
         $layout = $this->generateLayouts($path, $chosenLayout);
+        $layoutAssets = $layout ? $this->publishSelectedLayoutAssets($chosenLayout) : [];
         $panelAssets = $this->option('with-assets') ? $this->generatePanelAssets($path, $chosenLayout) : [];
+
+        if ($layout && ! $this->option('skip-vite')) {
+            (new InstallCommand)->registerViteAssets();
+        }
+
         $route = $this->option('no-route') ? false : $this->generateRoute($path);
 
         $this->newLine();
@@ -99,7 +106,7 @@ class LayoutCommand extends Command implements PromptsForMissingInput
             $this->components->info('Layout skipped.');
         }
 
-        foreach ($panelAssets as $assetFile) {
+        foreach (array_values(array_unique(array_merge($layoutAssets, $panelAssets))) as $assetFile) {
             $list[] = $assetFile;
         }
 
@@ -246,6 +253,16 @@ class LayoutCommand extends Command implements PromptsForMissingInput
     }
 
     /**
+     * Automatically publish CSS & JS assets ONLY for the chosen layout style.
+     *
+     * @return array<int, string>
+     */
+    protected function publishSelectedLayoutAssets(string $chosenLayout): array
+    {
+        return (new AssetPublisher)->publishLayout($chosenLayout, force: false);
+    }
+
+    /**
      * Generate panel-specific CSS & JS override files referencing the base layout assets.
      *
      * @return array<int, string>
@@ -319,10 +336,6 @@ JS;
                 $content
             );
             File::put($layoutBladePath, $content);
-        }
-
-        if (! $this->option('skip-vite')) {
-            (new InstallCommand)->registerViteAssets();
         }
 
         return $created;

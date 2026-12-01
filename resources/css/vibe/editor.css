@@ -6,10 +6,10 @@
 /* =========================================================================
    Skeleton Loader (Anti-FOUC prior to TinyMCE mount)
    ========================================================================= */
-.editor-skeleton {
+.vibe-editor-skeleton {
     display: flex;
     flex-direction: column;
-    width: 100%;
+    inline-size: 100%;
     border: 1px solid var(--border, #e4e4e7);
     border-radius: var(--radius, 0.5rem);
     background-color: var(--card, #ffffff);
@@ -17,13 +17,13 @@
     transition: opacity 0.2s ease;
 }
 
-.dark .editor-skeleton,
-.canvas-theme-dark .editor-skeleton {
+.dark .vibe-editor-skeleton,
+.canvas-theme-dark .vibe-editor-skeleton {
     border-color: var(--border, #27272a);
     background-color: var(--card, #121215);
 }
 
-.editor-skeleton-toolbar {
+.vibe-editor-skeleton-toolbar {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -32,46 +32,46 @@
     background-color: var(--muted, #f4f4f5);
 }
 
-.dark .editor-skeleton-toolbar,
-.canvas-theme-dark .editor-skeleton-toolbar {
+.dark .vibe-editor-skeleton-toolbar,
+.canvas-theme-dark .vibe-editor-skeleton-toolbar {
     border-bottom-color: var(--border, #27272a);
     background-color: var(--muted, #18181b);
 }
 
-.editor-skeleton-btn {
-    height: 1.5rem;
-    width: 1.75rem;
+.vibe-editor-skeleton-btn {
+    block-size: 1.5rem;
+    inline-size: 1.75rem;
     border-radius: calc(var(--radius, 0.5rem) * 0.75);
     background-color: rgba(148, 163, 184, 0.2);
     animation: vibe-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-.editor-skeleton-btn-wide {
-    width: 3.5rem;
+.vibe-editor-skeleton-btn-wide {
+    inline-size: 3.5rem;
 }
 
-.editor-skeleton-divider {
-    height: 1.25rem;
-    width: 1px;
+.vibe-editor-skeleton-divider {
+    block-size: 1.25rem;
+    inline-size: 1px;
     background-color: var(--border, #e4e4e7);
     margin: 0 0.25rem;
 }
 
-.dark .editor-skeleton-divider,
-.canvas-theme-dark .editor-skeleton-divider {
+.dark .vibe-editor-skeleton-divider,
+.canvas-theme-dark .vibe-editor-skeleton-divider {
     background-color: var(--border, #27272a);
 }
 
-.editor-skeleton-body {
+.vibe-editor-skeleton-body {
     padding: 1rem;
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    min-height: 180px;
+    min-block-size: 180px;
 }
 
-.editor-skeleton-line {
-    height: 0.875rem;
+.vibe-editor-skeleton-line {
+    block-size: 0.875rem;
     border-radius: var(--radius-sm, 0.25rem);
     background-color: rgba(148, 163, 184, 0.15);
     animation: vibe-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
@@ -80,12 +80,12 @@
 /* =========================================================================
    TinyMCE Vibe UI Container & Border Harmonization
    ========================================================================= */
-.editor-wrapper {
+.vibe-editor-wrapper {
     position: relative;
-    width: 100%;
+    inline-size: 100%;
 }
 
-.editor-wrapper .tox-tinymce {
+.vibe-editor-wrapper .tox-tinymce {
     border: 1px solid var(--border, #e4e4e7) !important;
     border-radius: var(--radius, 0.5rem) !important;
     background-color: var(--card, #ffffff) !important;
@@ -94,37 +94,37 @@
     overflow: hidden !important;
 }
 
-.dark .editor-wrapper .tox-tinymce,
-.canvas-theme-dark .editor-wrapper .tox-tinymce {
+.dark .vibe-editor-wrapper .tox-tinymce,
+.canvas-theme-dark .vibe-editor-wrapper .tox-tinymce {
     border-color: var(--border, #27272a) !important;
     background-color: var(--card, #121215) !important;
 }
 
 /* Focus State - Removed focus ring/border as requested */
-.editor-wrapper.is-focused .tox-tinymce,
-.editor-wrapper .tox-tinymce.tox-tinymce--focused {
+.vibe-editor-wrapper.is-focused .tox-tinymce,
+.vibe-editor-wrapper .tox-tinymce.tox-tinymce--focused {
     border-color: var(--border, #e4e4e7) !important;
     box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
     outline: none !important;
 }
 
-.dark .editor-wrapper.is-focused .tox-tinymce,
-.dark .editor-wrapper .tox-tinymce.tox-tinymce--focused,
-.canvas-theme-dark .editor-wrapper.is-focused .tox-tinymce,
-.canvas-theme-dark .editor-wrapper .tox-tinymce.tox-tinymce--focused {
+.dark .vibe-editor-wrapper.is-focused .tox-tinymce,
+.dark .vibe-editor-wrapper .tox-tinymce.tox-tinymce--focused,
+.canvas-theme-dark .vibe-editor-wrapper.is-focused .tox-tinymce,
+.canvas-theme-dark .vibe-editor-wrapper .tox-tinymce.tox-tinymce--focused {
     border-color: var(--border, #27272a) !important;
     box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
     outline: none !important;
 }
 
 /* Error State */
-.editor-wrapper.has-error .tox-tinymce {
+.vibe-editor-wrapper.has-error .tox-tinymce {
     border-color: var(--destructive, #ef4444) !important;
     box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2) !important;
 }
 
 /* Disabled State */
-.editor-wrapper.is-disabled .tox-tinymce {
+.vibe-editor-wrapper.is-disabled .tox-tinymce {
     opacity: 0.6 !important;
     pointer-events: none !important;
     cursor: not-allowed !important;
@@ -784,7 +784,7 @@
 /* =========================================================================
    Variable Badges / Pills (Styling for inside & outside TinyMCE)
    ========================================================================= */
-.editor-variable {
+.vibe-editor-variable {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -806,8 +806,8 @@
     transition: all 0.15s ease;
 }
 
-.dark .editor-variable,
-.canvas-theme-dark .editor-variable {
+.dark .vibe-editor-variable,
+.canvas-theme-dark .vibe-editor-variable {
     color: var(--secondary-foreground, #fafafa);
     background-color: var(--secondary, #27272a);
     border-color: var(--border, #3f3f46);

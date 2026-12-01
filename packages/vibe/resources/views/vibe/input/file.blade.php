@@ -121,7 +121,7 @@
     $disabledClasses = $isDisabled ? 'opacity-50 pointer-events-none cursor-not-allowed bg-muted/40' : '';
 @endphp
 
-<div {{ $attributes->only('class')->twMerge(['class' => trim("w-full {$wrapperClass}")]) }}
+<div {{ $attributes->only('class')->twMerge(['class' => trim("vibe-input-file w-full {$wrapperClass}")]) }}
     x-data="{
         files: [],
         isDragging: false,

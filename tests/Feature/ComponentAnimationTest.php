@@ -39,8 +39,8 @@ test('modal renders with default pop animation, selectable presets, and backdrop
 
     $vibeCss = file_get_contents(resource_path('css/vibe/vibe.css'));
     expect($vibeCss)
-        ->toContain('dialog.modal-dialog[open]:where(:not(.is-closing))')
-        ->toContain('dialog.modal-dialog:is(:not([open]), .is-closing)::backdrop')
+        ->toContain('dialog.vibe-modal[open]:where(:not(.is-closing))')
+        ->toContain('dialog.vibe-modal:is(:not([open]), .is-closing)::backdrop')
         ->toContain('opacity: 0;');
 });
 
@@ -136,7 +136,7 @@ globalThis.document = {
         return null;
     },
     querySelectorAll(sel) {
-        if (sel === 'dialog.modal-dialog[open]') return activeDialogs.filter((d) => d.open);
+        if (sel === 'dialog.vibe-modal[open]') return activeDialogs.filter((d) => d.open);
         return [];
     },
     createElement(tag) {
@@ -163,7 +163,7 @@ assert.equal(dispatchedWindowEvents.includes('vibe-modal-ready'), true);
 // 1. Non-dismissible outside click & drag behavior + Escape shake
 const lockedDialog = makeElement('dialog', {
     id: 'payment-status-modal',
-    classes: ['modal-dialog'],
+    classes: ['vibe-modal'],
     attrs: { closedby: 'none' },
 });
 lockedDialog.open = false;
@@ -192,13 +192,13 @@ VibeModalCore.triggerDialogShake(lockedDialog, directShakeState);
 assert.equal(directShakeState.isShaking, true);
 assert.equal(lockedDialog.classList.contains('animate-vibe-shake'), true);
 
-// morph.updating preserves x-data on .modal-root so Alpine state never splits from teleported dialog,
+// morph.updating preserves x-data on .vibe-modal-root so Alpine state never splits from teleported dialog,
 // and syncs vibe:show only when its server value actually transitions
 let closeCalls = 0;
 const reactiveState = { open: false, close() { closeCalls++; this.open = false; } };
-const fromRoot = makeElement('div', { classes: ['modal-root'], attrs: { 'x-data': '{ open: false }', 'vibe:show': 'false' } });
+const fromRoot = makeElement('div', { classes: ['vibe-modal-root'], attrs: { 'x-data': '{ open: false }', 'vibe:show': 'false' } });
 fromRoot._x_dataStack = [reactiveState];
-const toRoot = makeElement('div', { classes: ['modal-root'], attrs: { 'x-data': '{ open: true }', 'vibe:show': 'true' } });
+const toRoot = makeElement('div', { classes: ['vibe-modal-root'], attrs: { 'x-data': '{ open: true }', 'vibe:show': 'true' } });
 hooks['morph.updating'].forEach((fn) => fn({ el: fromRoot, toEl: toRoot }));
 assert.equal(toRoot.getAttribute('x-data'), '{ open: false }');
 assert.equal(reactiveState.open, true);
@@ -241,7 +241,7 @@ openAutoPopovers = [];
 // 2. Dismissible light-dismiss fallback when closedBy is missing
 const openDialog2 = makeElement('dialog', {
     id: 'light-modal',
-    classes: ['modal-dialog'],
+    classes: ['vibe-modal'],
     attrs: { closedby: 'any' },
 });
 openDialog2.showModal = function () { this.setAttribute('open', ''); this._isModal = true; };
@@ -258,7 +258,7 @@ assert.equal(lightClosed, 1);
 
 // 3. Top-layer exit fallback (.is-closing + finite animations only + abort on reopen)
 let finishExit;
-const exitDialog = makeElement('dialog', { id: 'exit-modal', classes: ['modal-dialog'] });
+const exitDialog = makeElement('dialog', { id: 'exit-modal', classes: ['vibe-modal'] });
 exitDialog.open = true;
 exitDialog._isModal = true;
 exitDialog.close = function () { this.removeAttribute('open'); this._isModal = false; };
@@ -280,10 +280,10 @@ const modalRoot = {
     querySelectorAll() { return []; },
     querySelector() { return null; },
 };
-lockedDialog._x_teleportBack = { closest: (sel) => (sel === '.modal-root' ? modalRoot : null) };
+lockedDialog._x_teleportBack = { closest: (sel) => (sel === '.vibe-modal-root' ? modalRoot : null) };
 
 // morph.updating preserves open attribute on server toEl
-const serverToEl = makeElement('dialog', { id: 'payment-status-modal', classes: ['modal-dialog'] });
+const serverToEl = makeElement('dialog', { id: 'payment-status-modal', classes: ['vibe-modal'] });
 assert.equal(serverToEl.hasAttribute('open'), false);
 hooks['morph.updating'].forEach((fn) => fn({ el: lockedDialog, toEl: serverToEl }));
 assert.equal(serverToEl.hasAttribute('open'), true);
@@ -305,7 +305,7 @@ assert.equal(childCloseSeen, false);
 let onRespond;
 let onSucceed;
 hooks.commit.forEach((fn) => fn({
-    component: { el: { querySelectorAll: (sel) => (sel === '.modal-root' ? [modalRoot] : []) } },
+    component: { el: { querySelectorAll: (sel) => (sel === '.vibe-modal-root' ? [modalRoot] : []) } },
     respond: (cb) => { onRespond = cb; },
     succeed: (cb) => { onSucceed = cb; },
     fail: () => {},
@@ -320,7 +320,7 @@ assert.equal(lockedDialog._isModal, true);
 let onRespond2;
 let onSucceed2;
 hooks.commit.forEach((fn) => fn({
-    component: { el: { querySelectorAll: (sel) => (sel === '.modal-root' ? [modalRoot] : []) } },
+    component: { el: { querySelectorAll: (sel) => (sel === '.vibe-modal-root' ? [modalRoot] : []) } },
     respond: (cb) => { onRespond2 = cb; },
     succeed: (cb) => { onSucceed2 = cb; },
     fail: () => {},

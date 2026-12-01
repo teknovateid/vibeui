@@ -17,7 +17,7 @@
     x-transition:enter-end="opacity-100 translate-y-0"
     tabindex="0"
     {{ $attributes->twMerge([
-        'class' => 'tabs-panel w-full focus:outline-none'
+        'class' => 'vibe-tabs-panel w-full focus:outline-none'
     ]) }}
     :class="{
         'flex-1 min-w-0': layout === 'cols' || variant === 'sidebar'

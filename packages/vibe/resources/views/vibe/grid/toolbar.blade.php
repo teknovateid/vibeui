@@ -9,7 +9,7 @@
 <div
     vibe:grid:toolbar
     style="order: 0;"
-    {{ $attributes->twMerge(['class' => 'grid-toolbar col-span-full w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-border/50']) }}
+    {{ $attributes->twMerge(['class' => 'vibe-grid-toolbar col-span-full w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-border/50']) }}
 >
     @if ($title || $description)
         <div class="space-y-0.5 min-w-0">
@@ -30,7 +30,7 @@
                 type="button"
                 variant="outline"
                 size="sm"
-                @click="($el.closest('.grid-board, [vibe\\:grid]')._x_dataStack ? $el.closest('.grid-board, [vibe\\:grid]')._x_dataStack[0] : this).resetLayout()"
+                @click="($el.closest('.vibe-grid, [vibe\\:grid]')._x_dataStack ? $el.closest('.vibe-grid, [vibe\\:grid]')._x_dataStack[0] : this).resetLayout()"
                 class="gap-1.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
             >
                 <svg class="size-3.5 pointer-events-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">

@@ -272,27 +272,27 @@ test('sidebar and sidebar-classic keep rightmost viewport scroller and aligned h
     $sidebarCss = File::get(resource_path('css/vibe/layouts/sidebar.css'));
     expect($sidebarCss)
         ->toContain('--vibe-layout-radius: 1.5rem;')
-        ->toContain('--vibe-main-bg: var(--card);')
+        ->toContain('--vibe-shell-bg:')
         ->toContain('--vibe-shell-border:')
-        ->toContain('.sidebar-header')
-        ->toContain('.sheet-header')
+        ->toContain('.vibe-sheet-header')
         ->toContain('.panel-sheet')
-        ->toContain('.sheet-fixed.panel-sheet')
-        ->toContain('.layout-header')
-        ->toContain('.shell-bottom-cap')
-        ->toContain('block-size: calc(var(--vibe-header-height, 3.5rem) + 1px)')
-        ->toContain('padding-inline-end: var(--vibe-layout-gap);')
-        ->toContain('background-color: var(--header) !important;')
+        ->toContain('.vibe-sheet-fixed.panel-sheet')
+        ->toContain('background-color: var(--background);')
         ->toContain('border-bottom: 1px solid var(--sidebar-border)')
         ->toContain('border-bottom: 0 !important;')
-        ->toContain('overflow-x: clip;')
+        ->not->toContain('.sidebar-header')
+        ->not->toContain('.shell-bottom-cap')
+        ->not->toContain('.main-container')
+        ->not->toContain('.main-content-wrap')
+        ->not->toContain('--vibe-main-bg')
+        ->not->toContain('--vibe-nav-inset-')
         ->not->toContain('1px dashed')
         ->not->toContain('scrollbar-gutter: stable')
         ->not->toContain('[data-')
         ->not->toContain('[vibe:');
 
     expect(File::get(resource_path('css/vibe/vibe.css')))
-        ->toContain('dialog.modal-dialog:not([open])')
+        ->toContain('dialog.vibe-modal:not([open])')
         ->not->toContain('[data-')
         ->not->toContain('[vibe:');
 
@@ -316,9 +316,11 @@ test('sidebar and sidebar-classic keep rightmost viewport scroller and aligned h
 
     $classicCss = File::get(resource_path('css/vibe/layouts/sidebar-classic.css'));
     expect($classicCss)
-        ->toContain('.sidebar-header')
-        ->toContain('.layout-header')
+        ->toContain('.vibe-sheet-sidebar .vibe-sheet-header')
         ->toContain('block-size: var(--vibe-header-height)')
+        ->not->toContain('.sidebar-header')
+        ->not->toContain('.main-container')
+        ->not->toContain('.main-content-wrap')
         ->not->toContain('[data-')
         ->not->toContain('[vibe:');
 });
@@ -336,12 +338,12 @@ test('card components and views use unprefixed semantic anatomy classes without 
 BLADE);
 
     expect($cardHtml)
-        ->toContain('card')
-        ->toContain('card-header')
-        ->toContain('card-title')
-        ->toContain('card-description')
-        ->toContain('card-content')
-        ->toContain('card-footer')
+        ->toContain('vibe-card')
+        ->toContain('vibe-card-header')
+        ->toContain('vibe-card-title')
+        ->toContain('vibe-card-description')
+        ->toContain('vibe-card-content')
+        ->toContain('vibe-card-footer')
         ->not->toContain('data-vibe-');
 });
 
@@ -365,21 +367,33 @@ test('appearance settings support sidebar, sidebar-classic, and topbar layouts w
         ->toContain("'variant' => null");
 
     expect($sidebarCss)
-        ->toContain('background-color: var(--vibe-nav-inset-active-bg, var(--muted));')
-        ->toContain('color: var(--vibe-nav-inset-active-fg, var(--foreground));')
-        ->toContain('--vibe-nav-inset-muted-fg')
-        ->toContain('.nav-group:has(.nav-group-content .nav-item-active) > .nav-group-trigger:not(.nav-variant-primary)');
+        ->toContain('@layer components')
+        ->toContain(':where(.layout-sidebar.shell-inset)')
+        ->toContain(':where(.layout-sidebar) .sticky-header')
+        ->toContain('.layout-sidebar.shell-inset .vibe-sheet-sidebar')
+        ->toContain('background-color: transparent;')
+        ->toContain('border-color: transparent;')
+        ->not->toContain(':where(.layout-sidebar.shell-inset .vibe-sheet-sidebar)')
+        ->not->toContain(':where(.layout-sidebar.shell-floating .vibe-sheet-sidebar)')
+        ->not->toContain('--vibe-nav-inset-active-bg')
+        ->not->toContain('--vibe-main-bg');
 
     expect($sidebarBlade)
-        ->not->toContain('layout-header bg-background!');
+        ->toContain('layout-header')
+        ->toContain('bg-background')
+        ->toContain('md:h-[calc(var(--vibe-header-height)+1px)]')
+        ->toContain('md:pe-(--vibe-layout-gap)')
+        ->toContain('[&.is-scrolled]:bg-background');
 
     expect($classicCss)
-        ->toContain('--vibe-classic-nav-active-bg')
-        ->toContain('--vibe-classic-nav-active-fg')
+        ->toContain('@layer components')
+        ->toContain(':where(.layout-sidebar-classic)')
         ->toContain('var(--nav-indicator, var(--primary))')
+        ->not->toContain('--vibe-classic-nav-active-bg')
         ->not->toContain('var(--primary) !important;');
 
     expect($topbarCss)
+        ->toContain('@layer components')
         ->toContain('--vibe-topbar-header-bg')
         ->toContain('--vibe-topbar-header-blur')
         ->toContain('background-color: var(--sidebar);')
@@ -387,9 +401,10 @@ test('appearance settings support sidebar, sidebar-classic, and topbar layouts w
 
     expect($appearanceJs)
         ->toContain('--vibe-shell-bg')
-        ->toContain('--vibe-nav-inset-active-bg')
-        ->toContain('--vibe-classic-nav-active-bg')
+        ->toContain('--vibe-shell-border')
         ->toContain('--vibe-topbar-header-bg')
+        ->not->toContain('--vibe-nav-inset-active-bg')
+        ->not->toContain('--vibe-classic-nav-active-bg')
         ->toContain('.layout-topbar .topbar-header')
         ->toContain('.layout-topbar .topbar-header.is-wide .topbar-link[aria-current="page"]::after')
         ->toContain('.topbar-menu-sheet');
@@ -521,13 +536,13 @@ test('sidebar layout header keeps no bottom divider border in css, blade, and ap
     expect($sidebarCss)
         ->toContain('border-bottom: 0 !important;')
         ->toContain('box-shadow: none !important;')
-        ->toContain('padding-inline-start: 2px;')
-        ->toContain('margin-inline: 0;')
-        ->not->toContain('margin-inline: -1px;')
         ->not->toContain('0 1px 0 0 color-mix(in oklab, var(--border) 80%, transparent)');
 
     expect($sidebarBlade)
-        ->toContain('[&.is-scrolled]:border-transparent [&.is-scrolled]:shadow-none')
+        ->toContain('md:ps-0.5')
+        ->toContain('md:mx-0')
+        ->not->toContain('-mx-[1px]')
+        ->toContain('[&.is-scrolled]:border-b-transparent [&.is-scrolled]:shadow-none')
         ->toContain('border-b-0');
 
     expect($appearanceJs)

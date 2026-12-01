@@ -1,5 +1,5 @@
 @blaze
 
-<div {{ $attributes->twMerge(['class' => 'w-full flex items-center justify-center']) }}>
+<div {{ $attributes->twMerge(['class' => 'vibe-preview-content w-full flex items-center justify-center']) }}>
     {{ $slot }}
 </div>

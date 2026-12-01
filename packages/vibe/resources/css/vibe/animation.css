@@ -233,19 +233,19 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .sheet.animate-vibe-pop {
+    .vibe-sheet.animate-vibe-pop {
         animation: vibe-sheet-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    .sheet.animate-vibe-wobble {
+    .vibe-sheet.animate-vibe-wobble {
         animation: vibe-sheet-wobble 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
 
-    .sheet.animate-vibe-shake {
+    .vibe-sheet.animate-vibe-shake {
         animation: vibe-sheet-shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
 
-    .sheet.animate-vibe-pulse::after {
+    .vibe-sheet.animate-vibe-pulse::after {
         content: "";
         position: absolute;
         inset: 0;
@@ -255,7 +255,7 @@
         animation: vibe-sheet-pulse-ring 1.4s infinite ease-in-out;
     }
 
-    .sheet.animate-vibe-pulse {
+    .vibe-sheet.animate-vibe-pulse {
         animation: none;
     }
 

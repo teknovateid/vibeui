@@ -14,8 +14,8 @@
         default => 'text-left',
     };
 
-    $baseClasses = 'table-col font-semibold text-foreground select-none transition-colors whitespace-nowrap';
-    $sortableClasses = $sortable ? 'table-col-sortable group/col hover:text-foreground/90 cursor-pointer' : '';
+    $baseClasses = 'vibe-table-column font-semibold text-foreground select-none transition-colors whitespace-nowrap';
+    $sortableClasses = $sortable ? 'vibe-table-column-sortable group/col hover:text-foreground/90 cursor-pointer' : '';
     $sortedClass = ($sorted && $direction === 'asc') ? 'is-sorted-asc' : (($sorted && $direction === 'desc') ? 'is-sorted-desc' : '');
 
     $compiledClasses = trim("{$baseClasses} {$alignClasses} {$sortableClasses} {$sortedClass}");

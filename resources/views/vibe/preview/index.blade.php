@@ -66,7 +66,7 @@
     init() {
         // Relocate preview.code from canvas to code viewer container
         let codeContainer = this.$el.querySelector('#' + this.id + '-code');
-        let codeEls = this.$el.querySelectorAll('.preview-code, [vibe\\:preview\\:code]');
+        let codeEls = this.$el.querySelectorAll('.vibe-preview-code, [vibe\\:preview\\:code]');
         codeEls.forEach(el => {
             if (codeContainer && el.parentElement !== codeContainer) {
                 codeContainer.appendChild(el);
@@ -113,7 +113,7 @@
     },
 
     copyAllCode() {
-        let codeBlock = this.$el.querySelector('.highlight-code, [vibe\\:highlight]') || this.$el.querySelector('code.hljs');
+        let codeBlock = this.$el.querySelector('.vibe-highlight-code, [vibe\\:highlight]') || this.$el.querySelector('code.hljs');
         let text = codeBlock ? (codeBlock.getAttribute('vibe:highlight:raw-code') || codeBlock.innerText || codeBlock.textContent) : '';
         if (navigator.clipboard && text) {
             navigator.clipboard.writeText(text.trim()).then(() => {
@@ -122,7 +122,7 @@
             });
         }
     }
-}" {{ $attributes->twMerge(['class' => 'toc-ignore group/preview relative flex flex-col rounded-2xl border border-border bg-card text-card-foreground shadow-xs focus-within:z-30']) }}>
+}" {{ $attributes->twMerge(['class' => 'vibe-preview vibe-toc-ignore group/preview relative flex flex-col rounded-2xl border border-border bg-card text-card-foreground shadow-xs focus-within:z-30']) }}>
     {{-- Preview Toolbar Header --}}
     <div class="relative flex items-center justify-between min-h-10.5 px-3.5 py-2 bg-muted/40 dark:bg-muted/20 border-b border-border text-xs">
         {{-- Left: Segmented Tab Buttons --}}
@@ -131,7 +131,7 @@
                 <vibe:button size="xs" variant="plain" :x-data="false" vibe:preview:btn-tab="preview" type="button" @click="tab = 'preview'" x-bind:class="{
                     'bg-background text-foreground shadow-xs font-semibold ring-1 ring-border/80': tab === 'preview',
                     'text-foreground/70 hover:text-foreground hover:bg-background/50 font-medium': tab !== 'preview'
-                }" class="preview-btn-tab inline-flex items-center justify-center gap-1.5 px-3 min-h-7 rounded-md text-xs cursor-pointer focus:outline-none transition-all duration-150 {{ $tab === 'preview' ? 'bg-background text-foreground shadow-xs font-semibold ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50 font-medium' }}" aria-label="{{ __('vibe/preview.show_preview') }}">
+                }" class="vibe-preview-btn-tab inline-flex items-center justify-center gap-1.5 px-3 min-h-7 rounded-md text-xs cursor-pointer focus:outline-none transition-all duration-150 {{ $tab === 'preview' ? 'bg-background text-foreground shadow-xs font-semibold ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50 font-medium' }}" aria-label="{{ __('vibe/preview.show_preview') }}">
                     <svg class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
                         <circle cx="12" cy="12" r="3" />
@@ -140,7 +140,7 @@
                 </vibe:button>
 
                 <vibe:button size="xs" variant="plain" :x-data="false" vibe:preview:btn-tab="code" type="button" @click="tab = 'code'; $nextTick(() => {
-                        let blocks = $el.closest('[id^=preview-]')?.querySelectorAll('code.highlight-code, code[vibe\\:highlight]');
+                        let blocks = $el.closest('[id^=preview-]')?.querySelectorAll('code.vibe-highlight-code, code[vibe\\:highlight]');
                         if (blocks && window.hljs) {
                             blocks.forEach(b => {
                                 if (b.dataset.highlighted !== 'yes') window.hljs.highlightElement(b);
@@ -149,7 +149,7 @@
                     })" x-bind:class="{
                     'bg-background text-foreground shadow-xs font-semibold ring-1 ring-border/80': tab === 'code',
                     'text-foreground/70 hover:text-foreground hover:bg-background/50 font-medium': tab !== 'code'
-                }" class="preview-btn-tab inline-flex items-center justify-center gap-1.5 px-3 min-h-7 rounded-md text-xs cursor-pointer focus:outline-none transition-all duration-150 {{ $tab === 'code' ? 'bg-background text-foreground shadow-xs font-semibold ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50 font-medium' }}" aria-label="{{ __('vibe/preview.show_code') }}">
+                }" class="vibe-preview-btn-tab inline-flex items-center justify-center gap-1.5 px-3 min-h-7 rounded-md text-xs cursor-pointer focus:outline-none transition-all duration-150 {{ $tab === 'code' ? 'bg-background text-foreground shadow-xs font-semibold ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50 font-medium' }}" aria-label="{{ __('vibe/preview.show_code') }}">
                     <svg class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M17 17l5-5-5-5M7 7l-5 5 5 5" />
                     </svg>
@@ -174,7 +174,7 @@
                     <button vibe:preview:btn-viewport="100%" type="button" @click="viewport = '100%'" :class="{
                         'bg-background text-foreground shadow-xs ring-1 ring-border/80': viewport === '100%',
                         'text-foreground/70 hover:text-foreground hover:bg-background/50': viewport !== '100%'
-                    }" class="preview-btn-viewport inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $viewport === '100%' ? 'bg-background text-foreground shadow-xs ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50' }}" title="{{ __('vibe/preview.desktop_view') }}" aria-label="{{ __('vibe/preview.desktop_view') }}">
+                    }" class="vibe-preview-btn-viewport inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $viewport === '100%' ? 'bg-background text-foreground shadow-xs ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50' }}" title="{{ __('vibe/preview.desktop_view') }}" aria-label="{{ __('vibe/preview.desktop_view') }}">
                         <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <rect width="20" height="14" x="2" y="3" rx="3" />
                             <path d="M12 17v4M8 21h8" />
@@ -185,7 +185,7 @@
                     <button vibe:preview:btn-viewport="768px" type="button" @click="viewport = '768px'" :class="{
                         'bg-background text-foreground shadow-xs ring-1 ring-border/80': viewport === '768px',
                         'text-foreground/70 hover:text-foreground hover:bg-background/50': viewport !== '768px'
-                    }" class="preview-btn-viewport inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $viewport === '768px' ? 'bg-background text-foreground shadow-xs ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50' }}" title="{{ __('vibe/preview.tablet_view') }}" aria-label="{{ __('vibe/preview.tablet_view') }}">
+                    }" class="vibe-preview-btn-viewport inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $viewport === '768px' ? 'bg-background text-foreground shadow-xs ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50' }}" title="{{ __('vibe/preview.tablet_view') }}" aria-label="{{ __('vibe/preview.tablet_view') }}">
                         <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <rect width="18" height="14" x="3" y="5" rx="3" />
                             <circle cx="12" cy="16" r=".5" fill="currentColor" />
@@ -196,7 +196,7 @@
                     <button vibe:preview:btn-viewport="375px" type="button" @click="viewport = '375px'" :class="{
                         'bg-background text-foreground shadow-xs ring-1 ring-border/80': viewport === '375px',
                         'text-foreground/70 hover:text-foreground hover:bg-background/50': viewport !== '375px'
-                    }" class="preview-btn-viewport inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $viewport === '375px' ? 'bg-background text-foreground shadow-xs ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50' }}" title="{{ __('vibe/preview.mobile_view') }}" aria-label="{{ __('vibe/preview.mobile_view') }}">
+                    }" class="vibe-preview-btn-viewport inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $viewport === '375px' ? 'bg-background text-foreground shadow-xs ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50' }}" title="{{ __('vibe/preview.mobile_view') }}" aria-label="{{ __('vibe/preview.mobile_view') }}">
                         <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <rect width="12" height="18" x="6" y="3" rx="3" />
                             <path d="M11 18h2" />
@@ -212,7 +212,7 @@
                     <button vibe:preview:btn-theme="auto" type="button" @click="canvasTheme = 'auto'" :class="{
                         'bg-background text-foreground shadow-xs ring-1 ring-border/80': canvasTheme === 'auto',
                         'text-foreground/70 hover:text-foreground hover:bg-background/50': canvasTheme !== 'auto'
-                    }" class="preview-btn-theme inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $canvasTheme === 'auto' ? 'bg-background text-foreground shadow-xs ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50' }}" title="{{ __('vibe/preview.theme_auto') }}" aria-label="{{ __('vibe/preview.theme_auto') }}">
+                    }" class="vibe-preview-btn-theme inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $canvasTheme === 'auto' ? 'bg-background text-foreground shadow-xs ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50' }}" title="{{ __('vibe/preview.theme_auto') }}" aria-label="{{ __('vibe/preview.theme_auto') }}">
                         <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <rect width="20" height="14" x="2" y="3" rx="3" />
                             <path d="M12 17v4M8 21h8" />
@@ -223,7 +223,7 @@
                     <button vibe:preview:btn-theme="light" type="button" @click="canvasTheme = 'light'" :class="{
                         'bg-background text-amber-500 shadow-xs ring-1 ring-border/80': canvasTheme === 'light',
                         'text-foreground/70 hover:text-foreground hover:bg-background/50': canvasTheme !== 'light'
-                    }" class="preview-btn-theme inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $canvasTheme === 'light' ? 'bg-background text-amber-500 shadow-xs ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50' }}" title="{{ __('vibe/preview.theme_light') }}" aria-label="{{ __('vibe/preview.theme_light') }}">
+                    }" class="vibe-preview-btn-theme inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $canvasTheme === 'light' ? 'bg-background text-amber-500 shadow-xs ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50' }}" title="{{ __('vibe/preview.theme_light') }}" aria-label="{{ __('vibe/preview.theme_light') }}">
                         <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="4" />
                             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
@@ -234,7 +234,7 @@
                     <button vibe:preview:btn-theme="dark" type="button" @click="canvasTheme = 'dark'" :class="{
                         'bg-background text-indigo-400 shadow-xs ring-1 ring-border/80': canvasTheme === 'dark',
                         'text-foreground/70 hover:text-foreground hover:bg-background/50': canvasTheme !== 'dark'
-                    }" class="preview-btn-theme inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $canvasTheme === 'dark' ? 'bg-background text-indigo-400 shadow-xs ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50' }}" title="{{ __('vibe/preview.theme_dark') }}" aria-label="{{ __('vibe/preview.theme_dark') }}">
+                    }" class="vibe-preview-btn-theme inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $canvasTheme === 'dark' ? 'bg-background text-indigo-400 shadow-xs ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50' }}" title="{{ __('vibe/preview.theme_dark') }}" aria-label="{{ __('vibe/preview.theme_dark') }}">
                         <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
                         </svg>
@@ -268,13 +268,13 @@
     {{-- Code Viewer Area --}}
     <div id="{{ $codeId }}" x-show="tab === 'code'" class="rounded-b-2xl overflow-hidden" style="{{ $tab === 'code' ? 'display: block;' : 'display: none;' }}">
         @if (isset($code) && !empty($code))
-            @if (str_contains((string) $code, 'vibe:preview:code') || str_contains((string) $code, 'preview-code'))
+            @if (str_contains((string) $code, 'vibe:preview:code') || str_contains((string) $code, 'vibe-preview-code'))
                 {{ $code }}
             @else
                 <vibe:preview.code :code="(string) $code" :language="$resolvedLang" />
             @endif
         @elseif (isset($codeSlot))
-            @if (str_contains((string) $codeSlot, 'vibe:preview:code') || str_contains((string) $codeSlot, 'preview-code'))
+            @if (str_contains((string) $codeSlot, 'vibe:preview:code') || str_contains((string) $codeSlot, 'vibe-preview-code'))
                 {{ $codeSlot }}
             @else
                 <vibe:preview.code :code="(string) $codeSlot" :language="$resolvedLang" />
@@ -353,7 +353,7 @@
                     // 2. Viewport buttons & canvas width anti-FOUC
                     if (item.viewport) {
                         if (wrapper) wrapper.style.maxWidth = item.viewport;
-                        var vpButtons = root ? root.querySelectorAll('.preview-btn-viewport, [vibe\\:preview\\:btn-viewport]') : [];
+                        var vpButtons = root ? root.querySelectorAll('.vibe-preview-btn-viewport, [vibe\\:preview\\:btn-viewport]') : [];
                         var activeVpClasses = ['bg-background', 'text-foreground', 'shadow-xs', 'ring-1', 'ring-border/80'];
                         var inactiveVpClasses = ['text-foreground/70', 'hover:text-foreground', 'hover:bg-background/50'];
 
@@ -388,7 +388,7 @@
                             }
                         }
 
-                        var themeButtons = root ? root.querySelectorAll('.preview-btn-theme, [vibe\\:preview\\:btn-theme]') : [];
+                        var themeButtons = root ? root.querySelectorAll('.vibe-preview-btn-theme, [vibe\\:preview\\:btn-theme]') : [];
                         themeButtons.forEach(function(btn) {
                             var t = btn.getAttribute('vibe:preview:btn-theme');
                             btn.classList.remove('bg-background', 'text-foreground', 'text-amber-500', 'text-indigo-400', 'shadow-xs', 'ring-1', 'ring-border/80', 'text-foreground/70', 'hover:bg-background/50');

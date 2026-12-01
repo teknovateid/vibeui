@@ -26,7 +26,7 @@
     };
 @endphp
 
-<div {{ $attributes->twMerge(['class' => 'w-full space-y-2']) }}>
+<div {{ $attributes->twMerge(['class' => 'vibe-todo-subitem w-full space-y-2']) }}>
     @if ($hasShortcut)
         {{-- Shortcut Row: Subtasks count --}}
         <div class="flex items-center justify-between text-xs font-medium">

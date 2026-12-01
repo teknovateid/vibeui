@@ -13,7 +13,7 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
     : '';
 @endphp
 
-<div>
+<div {{ $attributes->twMerge(['class' => 'vibe-pagination']) }}>
     @if ($paginator->hasPages())
         <nav role="navigation" aria-label="{{ __('vibe/pagination.navigation') }}" class="flex items-center justify-between">
             <div class="flex justify-between flex-1 sm:hidden">
@@ -39,7 +39,7 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
             </div>
 
             <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
-                <div>
+                <div {{ $attributes->twMerge(['class' => 'vibe-pagination']) }}>
                     <p class="text-sm text-muted-foreground">
                         <span>{!! __('vibe/pagination.showing') !!}</span>
                         <span class="font-medium">{{ $paginator->firstItem() }}</span>
@@ -51,7 +51,7 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
                     </p>
                 </div>
 
-                <div>
+                <div {{ $attributes->twMerge(['class' => 'vibe-pagination']) }}>
                     <span class="relative z-0 inline-flex rtl:flex-row-reverse gap-1.5 items-center">
                         
                         @if ($paginator->onFirstPage())

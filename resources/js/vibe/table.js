@@ -52,7 +52,7 @@ export function vibeSortTable(el) {
 
     // 3. Collect rows from tbody
     var rows = Array.from(tbody.querySelectorAll('tr')).filter(function(r) {
-        return !r.hasAttribute('vibe:table:empty') && !r.classList.contains('table-row-empty') && !r.closest('tfoot');
+        return !r.hasAttribute('vibe:table:empty') && !r.classList.contains('vibe-table-empty') && !r.closest('tfoot');
     });
     if (rows.length <= 1) return;
 
@@ -102,7 +102,7 @@ export function vibeSortTable(el) {
     }
 
     var region = table.closest('[role="region"]');
-    var statusEl = region ? region.querySelector('[vibe\\:table\\:status], .table-status') : null;
+    var statusEl = region ? region.querySelector('[vibe\\:table\\:status], .vibe-table-status') : null;
     if (statusEl) {
         var headerText = (th.innerText || th.textContent || '').trim() || ('Column ' + (colIndex + 1));
         statusEl.textContent = headerText + ' sorted ' + (newDir === 'asc' ? 'ascending' : 'descending');

@@ -67,7 +67,7 @@
     $errorBoxClasses = $hasError ? 'border-destructive text-destructive focus:border-destructive focus:ring-destructive/20' : '';
 @endphp
 
-<div class="space-y-1.5 w-fit max-w-full" id="{{ $id }}-container">
+<div class="vibe-input-otp space-y-1.5 w-fit max-w-full" id="{{ $id }}-container">
     @if ($label)
         <label for="{{ $id }}-0" class="block text-xs font-semibold text-foreground select-none">
             {{ $label }}

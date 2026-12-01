@@ -7,7 +7,7 @@
 <div 
     role="group" 
     aria-label="{{ $label }}"
-    class="pt-1.5 first:pt-0.5"
+    class="vibe-select-group pt-1.5 first:pt-0.5"
     x-data="{
         hasVisibleChildren: true,
         checkGroupVisibility() {

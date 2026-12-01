@@ -11,9 +11,9 @@ test('renders editor component with wrapper, skeleton loader and hidden textarea
         ->toContain('id="test-editor"')
         ->toContain('name="content"')
         ->toContain('vibe:editor="content"')
-        ->toContain('editor-skeleton')
+        ->toContain('vibe-editor-skeleton')
         ->toContain('min-height: 400px;')
-        ->toContain('editor-wrapper')
+        ->toContain('vibe-editor-wrapper')
         ->toContain('<textarea')
         ->toContain('Artikel');
 });

@@ -8,7 +8,7 @@
 ])
 
 <template x-if="files.length > 0">
-    <div class="prompt-attachments {{ $paddingClass }} flex flex-wrap items-center gap-2">
+    <div class="vibe-prompt-attachments {{ $paddingClass }} flex flex-wrap items-center gap-2">
         <template x-for="(item, idx) in files" :key="item.id">
             <div class="relative group/att shrink-0">
                 {{-- Image Thumbnail --}}

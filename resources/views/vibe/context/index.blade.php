@@ -5,7 +5,7 @@
 ])
 
 <div
-    {{ $attributes->twMerge(['class' => 'block']) }}
+    {{ $attributes->twMerge(['class' => 'vibe-context block']) }}
     @if ($menu)
         @contextmenu.prevent="$dispatch('open-context', {
             menu: '{{ $menu }}',

@@ -2116,11 +2116,11 @@ export function appearanceController() {
                             if (m.transparentSb) {
                                 css += `
                                     ${m.p} aside,
-                                    ${m.p} .sheet-sidebar,
+                                    ${m.p} .vibe-sheet-sidebar,
                                     ${m.p} .sidebar,
-                                    ${m.p} .layout-sidebar.shell-floating .sheet-sidebar,
-                                    ${m.p} .layout-sidebar-classic .sheet-sidebar,
-                                    ${m.p} body:has(.layout-topbar) .sheet-fixed.panel-sheet.topbar-menu-sheet,
+                                    ${m.p} .layout-sidebar.shell-floating .vibe-sheet-sidebar,
+                                    ${m.p} .layout-sidebar-classic .vibe-sheet-sidebar,
+                                    ${m.p} body:has(.layout-topbar) .vibe-sheet-fixed.panel-sheet.topbar-menu-sheet,
                                     ${m.p} .topbar-menu-sheet {
                                         background-color: transparent !important;
                                         backdrop-filter: blur(10px) !important;
@@ -2145,15 +2145,15 @@ export function appearanceController() {
                                 `;
                                 if (hasCustomSb) {
                                     css += `
-                                        ${m.p} .layout-sidebar .sheet-sidebar,
-                                        ${m.p} .layout-sidebar-classic .sheet-sidebar,
-                                        ${m.p} body:has(.layout-topbar) .sheet-fixed.panel-sheet.topbar-menu-sheet,
+                                        ${m.p} .layout-sidebar .vibe-sheet-sidebar,
+                                        ${m.p} .layout-sidebar-classic .vibe-sheet-sidebar,
+                                        ${m.p} body:has(.layout-topbar) .vibe-sheet-fixed.panel-sheet.topbar-menu-sheet,
                                         ${m.p} .topbar-menu-sheet {
                                             color: var(--sidebar-foreground) !important;
                                         }
-                                        ${m.p} .layout-sidebar.shell-floating .sheet-sidebar,
-                                        ${m.p} .layout-sidebar-classic .sheet-sidebar,
-                                        ${m.p} body:has(.layout-topbar) .sheet-fixed.panel-sheet.topbar-menu-sheet,
+                                        ${m.p} .layout-sidebar.shell-floating .vibe-sheet-sidebar,
+                                        ${m.p} .layout-sidebar-classic .vibe-sheet-sidebar,
+                                        ${m.p} body:has(.layout-topbar) .vibe-sheet-fixed.panel-sheet.topbar-menu-sheet,
                                         ${m.p} .topbar-menu-sheet {
                                             background-color: var(--sidebar) !important;
                                         }
@@ -2163,13 +2163,12 @@ export function appearanceController() {
 
                             if (contrastingSb) {
                                 css += `
-                                    ${m.p} .sheet-sidebar,
+                                    ${m.p} .vibe-sheet-sidebar,
                                     ${m.p} .topbar-menu-sheet {
                                         --foreground: var(--sidebar-foreground) !important;
                                         --muted-foreground: color-mix(in oklab, var(--sidebar-foreground) 72%, transparent) !important;
-                                        --vibe-nav-inset-muted-fg: color-mix(in oklab, var(--sidebar-foreground) 72%, transparent) !important;
                                     }
-                                    ${m.p} .sheet-sidebar [role="menu"],
+                                    ${m.p} .vibe-sheet-sidebar [role="menu"],
                                     ${m.p} .topbar-menu-sheet [role="menu"] {
                                         color: var(--popover-foreground) !important;
                                         --foreground: var(--popover-foreground) !important;
@@ -2185,9 +2184,9 @@ export function appearanceController() {
                                     ${m.p} .layout-sidebar.shell-floating {
                                         --vibe-shell-border: ${sbBorderColor} !important;
                                     }
-                                    ${m.p} .layout-sidebar.shell-floating .sheet-sidebar,
-                                    ${m.p} .layout-sidebar-classic .sheet-sidebar,
-                                    ${m.p} body:has(.layout-topbar) .sheet-fixed.panel-sheet.topbar-menu-sheet,
+                                    ${m.p} .layout-sidebar.shell-floating .vibe-sheet-sidebar,
+                                    ${m.p} .layout-sidebar-classic .vibe-sheet-sidebar,
+                                    ${m.p} body:has(.layout-topbar) .vibe-sheet-fixed.panel-sheet.topbar-menu-sheet,
                                     ${m.p} .topbar-menu-sheet {
                                         border-color: ${sbBorderColor} !important;
                                     }
@@ -2203,14 +2202,14 @@ export function appearanceController() {
                             const stickySidebarHdBg = hasCustomHd
                                 ? hdBg
                                 : (isEffectiveGlass
-                                    ? 'color-mix(in oklab, var(--vibe-main-bg, var(--header)) 84%, transparent)'
-                                    : 'var(--vibe-main-bg, var(--header))');
+                                    ? 'color-mix(in oklab, var(--background) 84%, transparent)'
+                                    : 'var(--background)');
                             const hdBorderCss = m.hdBorderMode === 'none' ? '0' : '1px solid var(--header-border)';
 
                             css += `
                                 ${m.p} header,
                                 ${m.p} .layout-header,
-                                ${m.p} .header,
+                                ${m.p} .vibe-header,
                                 ${m.p} .layout-topbar .topbar-header {
                                     backdrop-filter: ${isEffectiveGlass ? 'blur(12px)' : 'none'} !important;
                                     -webkit-backdrop-filter: ${isEffectiveGlass ? 'blur(12px)' : 'none'} !important;
@@ -2251,7 +2250,7 @@ export function appearanceController() {
                             if (contrastingHd) {
                                 css += `
                                     ${m.p} .layout-topbar .topbar-header,
-                                    ${m.p} .layout-sidebar .layout-header,
+                                    ${hasCustomHd ? `${m.p} .layout-sidebar .layout-header,` : ''}
                                     ${m.p} .layout-sidebar-classic .layout-header {
                                         color: var(--header-foreground) !important;
                                         --foreground: var(--header-foreground) !important;
@@ -2268,32 +2267,11 @@ export function appearanceController() {
                             }
 
                             const hasCustomNav = m.navStyle !== 'harmony';
-                            if (hasCustomNav || hasCustomSb) {
-                                css += `
-                                    ${m.p} .layout-sidebar.shell-inset {
-                                        --vibe-nav-inset-active-bg: var(--nav-active-bg) !important;
-                                        --vibe-nav-inset-active-fg: var(--nav-active-fg) !important;
-                                        --vibe-nav-inset-hover-bg: var(--nav-hover-bg) !important;
-                                        --vibe-nav-inset-hover-fg: var(--nav-hover-fg) !important;
-                                        ${m.navStyle === 'line' ? '--vibe-nav-inset-active-shadow-color: transparent !important; --vibe-nav-inset-active-border: transparent !important;' : ''}
-                                    }
-                                `;
-                            }
-
                             if (hasCustomNav) {
                                 css += `
-                                    ${m.p} .layout-sidebar-classic {
-                                        --vibe-classic-nav-active-bg: var(--nav-active-bg) !important;
-                                        --vibe-classic-nav-active-fg: var(--nav-active-fg) !important;
-                                    }
-                                    ${m.p} .layout-sidebar-classic nav.nav .nav-type-item:not(.nav-item-active):hover,
-                                    ${m.p} .layout-sidebar-classic nav.nav .nav-group-trigger:not(.nav-item-active):hover {
-                                        background-color: var(--nav-hover-bg) !important;
-                                        color: var(--nav-hover-fg) !important;
-                                    }
                                     ${!m.navIndicator && m.navStyle !== 'line' ? `
-                                        ${m.p} .layout-sidebar-classic nav.nav.nav-indicator .nav-type-item.nav-item-active::before,
-                                        ${m.p} .layout-sidebar-classic nav.nav.nav-indicator .nav-group .nav-group-trigger.nav-item-active::before {
+                                        ${m.p} .layout-sidebar-classic .vibe-nav.vibe-nav-indicator .vibe-nav-type-item.vibe-nav-item-active::before,
+                                        ${m.p} .layout-sidebar-classic .vibe-nav.vibe-nav-indicator .vibe-nav-group .vibe-nav-group-trigger.vibe-nav-item-active::before {
                                             content: none !important;
                                         }
                                     ` : ''}
@@ -2310,20 +2288,14 @@ export function appearanceController() {
                                         }
                                     ` : '')}
                                 `;
-                            } else if (contrastingSb) {
-                                css += `
-                                    ${m.p} .layout-sidebar-classic {
-                                        --vibe-classic-nav-active-fg: var(--nav-active-fg) !important;
-                                    }
-                                `;
                             }
 
                             if (m.navDensity === 'compact') {
                                 css += `
-                                    ${m.p} nav .nav-item,
-                                    ${m.p} nav .nav-group .nav-group-trigger,
-                                    ${m.p} .layout-sidebar-classic nav.nav .nav-type-item,
-                                    ${m.p} .layout-sidebar-classic nav.nav .nav-group .nav-group-trigger {
+                                    ${m.p} .vibe-nav .vibe-nav-item,
+                                    ${m.p} .vibe-nav .vibe-nav-group .vibe-nav-group-trigger,
+                                    ${m.p} .layout-sidebar-classic .vibe-nav .vibe-nav-type-item,
+                                    ${m.p} .layout-sidebar-classic .vibe-nav .vibe-nav-group .vibe-nav-group-trigger {
                                         min-height: 2rem !important;
                                         padding-top: 0.35rem !important;
                                         padding-bottom: 0.35rem !important;
@@ -2338,8 +2310,8 @@ export function appearanceController() {
                                 `;
                             } else if (m.navDensity === 'default') {
                                 css += `
-                                    ${m.p} .layout-sidebar-classic nav.nav .nav-type-item,
-                                    ${m.p} .layout-sidebar-classic nav.nav .nav-group .nav-group-trigger {
+                                    ${m.p} .layout-sidebar-classic .vibe-nav .vibe-nav-type-item,
+                                    ${m.p} .layout-sidebar-classic .vibe-nav .vibe-nav-group .vibe-nav-group-trigger {
                                         min-height: 2.25rem !important;
                                         padding-top: 0.5rem !important;
                                         padding-bottom: 0.5rem !important;
@@ -2348,10 +2320,10 @@ export function appearanceController() {
                                 `;
                             } else if (m.navDensity === 'relaxed') {
                                 css += `
-                                    ${m.p} nav .nav-item,
-                                    ${m.p} nav .nav-group .nav-group-trigger,
-                                    ${m.p} .layout-sidebar-classic nav.nav .nav-type-item,
-                                    ${m.p} .layout-sidebar-classic nav.nav .nav-group .nav-group-trigger {
+                                    ${m.p} .vibe-nav .vibe-nav-item,
+                                    ${m.p} .vibe-nav .vibe-nav-group .vibe-nav-group-trigger,
+                                    ${m.p} .layout-sidebar-classic .vibe-nav .vibe-nav-type-item,
+                                    ${m.p} .layout-sidebar-classic .vibe-nav .vibe-nav-group .vibe-nav-group-trigger {
                                         min-height: 2.5rem !important;
                                         padding-top: 0.6rem !important;
                                         padding-bottom: 0.6rem !important;
@@ -2368,20 +2340,20 @@ export function appearanceController() {
 
                             if (m.navIndicator || m.navStyle === 'line') {
                                 css += `
-                                    ${m.p} nav .nav-item.nav-item-active,
-                                    ${m.p} nav .nav-group .nav-group-trigger.nav-item-active,
-                                    ${m.p} .nav-item.nav-item-active,
-                                    ${m.p} .sheet-sidebar .nav-item.nav-item-active,
-                                    ${m.p} .topbar-menu-sheet .nav-item.nav-item-active,
+                                    ${m.p} .vibe-nav .vibe-nav-item.vibe-nav-item-active,
+                                    ${m.p} .vibe-nav .vibe-nav-group .vibe-nav-group-trigger.vibe-nav-item-active,
+                                    ${m.p} .vibe-nav-item.vibe-nav-item-active,
+                                    ${m.p} .vibe-sheet-sidebar .vibe-nav-item.vibe-nav-item-active,
+                                    ${m.p} .topbar-menu-sheet .vibe-nav-item.vibe-nav-item-active,
                                     ${m.p} .layout-topbar .topbar-header.is-wide .topbar-link[aria-current="page"],
                                     ${m.p} .layout-topbar .topbar-header.is-wide .topbar-dropdown.is-active > .topbar-subtrigger {
                                         position: relative !important;
                                     }
-                                    ${m.p} nav .nav-item.nav-item-active::before,
-                                    ${m.p} nav .nav-group .nav-group-trigger.nav-item-active::before,
-                                    ${m.p} .nav-item.nav-item-active::before,
-                                    ${m.p} .sheet-sidebar .nav-item.nav-item-active::before,
-                                    ${m.p} .topbar-menu-sheet .nav-item.nav-item-active::before,
+                                    ${m.p} .vibe-nav .vibe-nav-item.vibe-nav-item-active::before,
+                                    ${m.p} .vibe-nav .vibe-nav-group .vibe-nav-group-trigger.vibe-nav-item-active::before,
+                                    ${m.p} .vibe-nav-item.vibe-nav-item-active::before,
+                                    ${m.p} .vibe-sheet-sidebar .vibe-nav-item.vibe-nav-item-active::before,
+                                    ${m.p} .topbar-menu-sheet .vibe-nav-item.vibe-nav-item-active::before,
                                     ${m.p} .layout-topbar .topbar-header.is-wide .topbar-submenu .topbar-link[aria-current="page"]::before {
                                         content: "" !important;
                                         position: absolute !important;
@@ -2437,7 +2409,7 @@ export function appearanceController() {
                                 [class*="backdrop-blur"],
                                 .topbar-header,
                                 .layout-header,
-                                .sheet-sidebar,
+                                .vibe-sheet-sidebar,
                                 .topbar-menu-sheet {
                                     backdrop-filter: none !important;
                                     -webkit-backdrop-filter: none !important;

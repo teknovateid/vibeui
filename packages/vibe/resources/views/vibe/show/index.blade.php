@@ -20,5 +20,5 @@
     @if ($showKey) vibe:show="{{ $showKey }}" @endif
     @if ($html) vibe:show:html @endif
     @if ($attr) vibe:show:attr="{{ $attr }}" @endif
-    {{ $attributes->except(['vibe:show', 'vibe:show:html', 'vibe:show:attr']) }}
+    {{ $attributes->except(['vibe:show', 'vibe:show:html', 'vibe:show:attr'])->twMerge(['class' => 'vibe-show']) }}
 >{{ $slot }}</{{ $tag }}>

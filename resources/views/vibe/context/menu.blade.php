@@ -65,9 +65,9 @@
         handleMenuClick(e) {
             if (!this.closeOnClick) return;
             // Ignore clicks on submenu triggers (which toggle/open the nested submenu)
-            if (e.target.closest('.context-sub-trigger, [vibe\\:context\\:sub-trigger]')) return;
+            if (e.target.closest('.vibe-context-sub-trigger, [vibe\\:context\\:sub-trigger]')) return;
             // Ignore separator or static header clicks
-            if (e.target.closest('[role=separator], .context-static, [vibe\\:context\\:static]')) return;
+            if (e.target.closest('[role=separator], .vibe-context-static, [vibe\\:context\\:static]')) return;
 
             // Check if clicking an interactive item
             const item = e.target.closest('[role=menuitem], button, a');
@@ -149,7 +149,7 @@
         aria-orientation="vertical"
     >
         <div
-            {{ $attributes->twMerge(['class' => 'w-full rounded-md shadow-lg p-1 bg-popover text-popover-foreground border border-border']) }}
+            {{ $attributes->twMerge(['class' => 'vibe-context-menu w-full rounded-md shadow-lg p-1 bg-popover text-popover-foreground border border-border']) }}
             @click.capture="handleMenuClick($event)"
         >
             {{ $slot }}

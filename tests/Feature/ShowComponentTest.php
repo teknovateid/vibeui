@@ -43,7 +43,7 @@ test('show component renders with vibe:show attribute', function () {
 
     expect($html)
         ->toContain('vibe:show="user.name"')
-        ->toContain('class="font-bold"')
+        ->toContain('class="vibe-show font-bold"')
         ->toContain('<span');
 });
 
@@ -56,7 +56,7 @@ test('show component supports custom tag, html, and attr options', function () {
         ->toContain('<p')
         ->toContain('vibe:show="user.bio"')
         ->toContain('vibe:show:html')
-        ->toContain('class="text-sm"');
+        ->toContain('class="vibe-show text-sm"');
 
     $avatarHtml = Blade::render(
         '<vibe:show key="user.avatar" as="img" attr="src" alt="Avatar" />'

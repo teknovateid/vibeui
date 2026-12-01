@@ -184,7 +184,7 @@
 @endif
 
 <div
-    {{ $attributes->only('class')->twMerge(['class' => trim("textarea-prompt w-full {$wrapperClass}")]) }}
+    {{ $attributes->only('class')->twMerge(['class' => trim("vibe-textarea-prompt w-full {$wrapperClass}")]) }}
     vibe:textarea:prompt="{{ $id }}"
     x-data="typeof window.vibePromptTextarea === 'function' ? window.vibePromptTextarea(@js($promptConfig)) : {
         value: @js($resolvedValue),
@@ -265,7 +265,7 @@
         @dragleave.prevent="handleDragLeave()"
         @drop.prevent="handleDrop($event)"
         @class([
-            'prompt-composer relative w-full transition-colors duration-150 overflow-visible focus-within:z-20',
+            'vibe-prompt-composer relative w-full transition-colors duration-150 overflow-visible focus-within:z-20',
             $shellRadius,
             $variantClasses,
             $animationClass,
@@ -330,7 +330,7 @@
             focusgroup="toolbar wrap"
             aria-label="{{ $tx('toolbar_label') }}"
             aria-controls="{{ $id }}"
-            class="prompt-toolbar flex items-center justify-between gap-2 {{ $toolbarPad }}"
+            class="vibe-prompt-toolbar flex items-center justify-between gap-2 {{ $toolbarPad }}"
         >
             <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
                 @if ($showAttachButton)

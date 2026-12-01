@@ -24,7 +24,7 @@ test('shortcut engine fixes search modal dispatch, sidebar double-toggle dedupli
         ->toContain('function normalizeEventCode(event)')
         ->toContain('function ensureBuiltInShortcutModal()')
         ->toContain("container.querySelectorAll('[role=\"alertdialog\"]')")
-        ->toContain("dialog.modal-dialog[open], dialog.modal-container[open]")
+        ->toContain("dialog.vibe-modal[open], dialog.vibe-modal-container[open]")
         ->toContain("Boolean(window.Alpine?.store?.('vibeLightbox')?.isOpen)")
         ->toContain("new CustomEvent('open-modal', { detail: 'global-search-modal' })")
         ->not->toContain("new CustomEvent('open-search-modal')");

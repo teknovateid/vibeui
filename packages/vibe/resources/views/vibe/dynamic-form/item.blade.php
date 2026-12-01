@@ -58,7 +58,7 @@
 <div vibe:dynamic-form:item vibe:dynamic-form:index="{{ $index }}" @if ($allowReorder) @dragover="onDragOver($el, $event)"
         @dragleave="onDragLeave($el, $event)"
         @drop="onDrop($el, $event)"
-        @dragend="endDrag($el, $event)" @endif {{ $attributes->twMerge(['class' => "dynamic-form-item {$cardClasses}"]) }}>
+        @dragend="endDrag($el, $event)" @endif {{ $attributes->twMerge(['class' => "vibe-dynamic-form-item {$cardClasses}"]) }}>
     @if ($variant === 'card')
         {{-- Card Header Bar --}}
         <div
@@ -80,7 +80,7 @@
                         };
                     @endphp
                     {{-- Drag Handle --}}
-                    <div vibe:drag-handle title="{{ $i18n['drag_handle_title'] ?? __('vibe/dynamic-form.drag_handle_title', [], $resolvedLocale) }}" class="drag-handle cursor-grab {{ $handleDisplayClass }} duration-400 transition-all active:cursor-grabbing text-muted-foreground/60 hover:text-foreground hover:bg-muted p-1 -ml-1 rounded items-center justify-center shrink-0 select-none touch-none">
+                    <div vibe:drag-handle title="{{ $i18n['drag_handle_title'] ?? __('vibe/dynamic-form.drag_handle_title', [], $resolvedLocale) }}" class="vibe-drag-handle cursor-grab {{ $handleDisplayClass }} duration-400 transition-all active:cursor-grabbing text-muted-foreground/60 hover:text-foreground hover:bg-muted p-1 -ml-1 rounded items-center justify-center shrink-0 select-none touch-none">
                         <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="9" cy="6" r="1" fill="currentColor" stroke="none" />
                             <circle cx="9" cy="12" r="1" fill="currentColor" stroke="none" />
@@ -92,11 +92,11 @@
                     </div>
                 @endif
 
-                <span vibe:dynamic-form:badge class="dynamic-form-badge inline-flex items-center justify-center text-[11px] font-bold font-mono px-2 py-0.5 rounded-md bg-primary/10 text-primary shrink-0">
+                <span vibe:dynamic-form:badge class="vibe-dynamic-form-badge inline-flex items-center justify-center text-[11px] font-bold font-mono px-2 py-0.5 rounded-md bg-primary/10 text-primary shrink-0">
                     #{{ $displayIndex }}
                 </span>
 
-                <span vibe:dynamic-form:title vibe:dynamic-form:default-title="{{ $defaultTitle }}" class="dynamic-form-title text-xs font-semibold text-foreground truncate">
+                <span vibe:dynamic-form:title vibe:dynamic-form:default-title="{{ $defaultTitle }}" class="vibe-dynamic-form-title text-xs font-semibold text-foreground truncate">
                     {{ $displayTitle }}
                 </span>
             </div>
@@ -105,14 +105,14 @@
             <div class="flex items-center gap-1 shrink-0 pointer-events-auto" @mousedown.stop @dragstart.stop.prevent>
                 @if ($allowReorder)
                     {{-- Move Up --}}
-                    <button type="button" vibe:dynamic-form:move-up @click="moveUp($el)" title="{{ $i18n['move_up'] ?? __('vibe/dynamic-form.move_up', [], $resolvedLocale) }}" aria-label="{{ $i18n['move_up'] ?? __('vibe/dynamic-form.move_up', [], $resolvedLocale) }}" class="dynamic-form-move-up p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer">
+                    <button type="button" vibe:dynamic-form:move-up @click="moveUp($el)" title="{{ $i18n['move_up'] ?? __('vibe/dynamic-form.move_up', [], $resolvedLocale) }}" aria-label="{{ $i18n['move_up'] ?? __('vibe/dynamic-form.move_up', [], $resolvedLocale) }}" class="vibe-dynamic-form-move-up p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer">
                         <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M19 15l-7-6-7 6" />
                         </svg>
                     </button>
 
                     {{-- Move Down --}}
-                    <button type="button" vibe:dynamic-form:move-down @click="moveDown($el)" title="{{ $i18n['move_down'] ?? __('vibe/dynamic-form.move_down', [], $resolvedLocale) }}" aria-label="{{ $i18n['move_down'] ?? __('vibe/dynamic-form.move_down', [], $resolvedLocale) }}" class="dynamic-form-move-down p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer">
+                    <button type="button" vibe:dynamic-form:move-down @click="moveDown($el)" title="{{ $i18n['move_down'] ?? __('vibe/dynamic-form.move_down', [], $resolvedLocale) }}" aria-label="{{ $i18n['move_down'] ?? __('vibe/dynamic-form.move_down', [], $resolvedLocale) }}" class="vibe-dynamic-form-move-down p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer">
                         <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M19 9l-7 6-7-6" />
                         </svg>
@@ -123,7 +123,7 @@
 
                 @if ($allowDuplicate)
                     {{-- Duplicate --}}
-                    <button type="button" vibe:dynamic-form:duplicate @click="duplicateItem($el)" title="{{ $i18n['duplicate_row'] ?? __('vibe/dynamic-form.duplicate_row', [], $resolvedLocale) }}" aria-label="{{ $i18n['duplicate_row'] ?? __('vibe/dynamic-form.duplicate_row', [], $resolvedLocale) }}" class="dynamic-form-duplicate p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer">
+                    <button type="button" vibe:dynamic-form:duplicate @click="duplicateItem($el)" title="{{ $i18n['duplicate_row'] ?? __('vibe/dynamic-form.duplicate_row', [], $resolvedLocale) }}" aria-label="{{ $i18n['duplicate_row'] ?? __('vibe/dynamic-form.duplicate_row', [], $resolvedLocale) }}" class="vibe-dynamic-form-duplicate p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer">
                         <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M16 12.9V17.1C16 20.6 14.6 22 11.1 22H6.9C3.4 22 2 20.6 2 17.1V12.9C2 9.4 3.4 8 6.9 8H11.1C14.6 8 16 9.4 16 12.9Z" />
                             <path d="M22 6.9V11.1C22 14.6 20.6 16 17.1 16H16V12.9C16 9.4 14.6 8 11.1 8H8V6.9C8 3.4 9.4 2 12.9 2H17.1C20.6 2 22 3.4 22 6.9Z" />
@@ -133,15 +133,15 @@
 
                 @if ($collapsible)
                     {{-- Collapse Toggle --}}
-                    <button type="button" vibe:dynamic-form:collapse @click="toggleCollapse($el)" title="{{ $collapsed ? ($i18n['expand'] ?? __('vibe/dynamic-form.expand', [], $resolvedLocale)) : ($i18n['collapse'] ?? __('vibe/dynamic-form.collapse', [], $resolvedLocale)) }}" aria-label="{{ $collapsed ? ($i18n['expand'] ?? __('vibe/dynamic-form.expand', [], $resolvedLocale)) : ($i18n['collapse'] ?? __('vibe/dynamic-form.collapse', [], $resolvedLocale)) }}" class="dynamic-form-collapse p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer">
-                        <svg vibe:dynamic-form:chevron class="dynamic-form-chevron size-3.5 transition-transform duration-200 {{ $collapsed ? '-rotate-90' : '' }}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <button type="button" vibe:dynamic-form:collapse @click="toggleCollapse($el)" title="{{ $collapsed ? ($i18n['expand'] ?? __('vibe/dynamic-form.expand', [], $resolvedLocale)) : ($i18n['collapse'] ?? __('vibe/dynamic-form.collapse', [], $resolvedLocale)) }}" aria-label="{{ $collapsed ? ($i18n['expand'] ?? __('vibe/dynamic-form.expand', [], $resolvedLocale)) : ($i18n['collapse'] ?? __('vibe/dynamic-form.collapse', [], $resolvedLocale)) }}" class="vibe-dynamic-form-collapse p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer">
+                        <svg vibe:dynamic-form:chevron class="vibe-dynamic-form-chevron size-3.5 transition-transform duration-200 {{ $collapsed ? '-rotate-90' : '' }}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M19 9l-7 6-7-6" />
                         </svg>
                     </button>
                 @endif
 
                 {{-- Delete / Remove --}}
-                <button type="button" vibe:dynamic-form:delete @click="removeItem($el)" x-bind:disabled="!canRemove" x-bind:class="{ 'opacity-40 pointer-events-none': !canRemove }" title="{{ $i18n['delete_row'] ?? __('vibe/dynamic-form.delete_row', [], $resolvedLocale) }}" aria-label="{{ $i18n['delete_row'] ?? __('vibe/dynamic-form.delete_row', [], $resolvedLocale) }}" class="dynamic-form-delete p-1 rounded-md text-destructive/80 hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer ml-0.5">
+                <button type="button" vibe:dynamic-form:delete @click="removeItem($el)" x-bind:disabled="!canRemove" x-bind:class="{ 'opacity-40 pointer-events-none': !canRemove }" title="{{ $i18n['delete_row'] ?? __('vibe/dynamic-form.delete_row', [], $resolvedLocale) }}" aria-label="{{ $i18n['delete_row'] ?? __('vibe/dynamic-form.delete_row', [], $resolvedLocale) }}" class="vibe-dynamic-form-delete p-1 rounded-md text-destructive/80 hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer ml-0.5">
                     <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
                     </svg>
@@ -150,7 +150,7 @@
         </div>
 
         {{-- Card Body --}}
-        <div vibe:dynamic-form:body class="dynamic-form-body p-4 rounded-b-xl {{ $collapsed ? 'hidden' : '' }}">
+        <div vibe:dynamic-form:body class="vibe-dynamic-form-body p-4 rounded-b-xl {{ $collapsed ? 'hidden' : '' }}">
             {{ $slot }}
         </div>
     @elseif ($variant === 'table')
@@ -163,7 +163,7 @@
                         default => 'flex md:hidden md:group-hover/item:flex md:group-hover:flex',
                     };
                 @endphp
-                <div vibe:drag-handle draggable="true" @dragstart="startDrag($el, $event)" @dragend="endDrag($el, $event)" title="{{ $i18n['drag_handle_title'] ?? __('vibe/dynamic-form.drag_handle_title', [], $resolvedLocale) }}" class="drag-handle cursor-grab active:cursor-grabbing text-muted-foreground/60 hover:text-foreground hover:bg-muted p-1 rounded transition-colors {{ $tableHandleDisplayClass }} items-center justify-center shrink-0 select-none touch-none">
+                <div vibe:drag-handle draggable="true" @dragstart="startDrag($el, $event)" @dragend="endDrag($el, $event)" title="{{ $i18n['drag_handle_title'] ?? __('vibe/dynamic-form.drag_handle_title', [], $resolvedLocale) }}" class="vibe-drag-handle cursor-grab active:cursor-grabbing text-muted-foreground/60 hover:text-foreground hover:bg-muted p-1 rounded transition-colors {{ $tableHandleDisplayClass }} items-center justify-center shrink-0 select-none touch-none">
                     <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="9" cy="6" r="1" fill="currentColor" stroke="none" />
                         <circle cx="9" cy="12" r="1" fill="currentColor" stroke="none" />
@@ -175,36 +175,36 @@
                 </div>
             @endif
 
-            <span vibe:dynamic-form:badge class="dynamic-form-badge inline-flex items-center justify-center text-xs font-mono font-bold px-2 py-1 rounded bg-muted text-muted-foreground shrink-0">
+            <span vibe:dynamic-form:badge class="vibe-dynamic-form-badge inline-flex items-center justify-center text-xs font-mono font-bold px-2 py-1 rounded bg-muted text-muted-foreground shrink-0">
                 #{{ $displayIndex }}
             </span>
 
-            <div vibe:dynamic-form:body class="dynamic-form-body flex-1 w-full min-w-0">
+            <div vibe:dynamic-form:body class="vibe-dynamic-form-body flex-1 w-full min-w-0">
                 {{ $slot }}
             </div>
 
             <div class="flex items-center gap-1 shrink-0 self-end md:self-center">
                 @if ($allowReorder)
-                    <button type="button" vibe:dynamic-form:move-up @click="moveUp($el)" class="dynamic-form-move-up p-1.5 rounded text-muted-foreground hover:bg-muted" title="{{ $i18n['move_up'] ?? __('vibe/dynamic-form.move_up', [], $resolvedLocale) }}">
+                    <button type="button" vibe:dynamic-form:move-up @click="moveUp($el)" class="vibe-dynamic-form-move-up p-1.5 rounded text-muted-foreground hover:bg-muted" title="{{ $i18n['move_up'] ?? __('vibe/dynamic-form.move_up', [], $resolvedLocale) }}">
                         <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M19 15l-7-6-7 6" />
                         </svg>
                     </button>
-                    <button type="button" vibe:dynamic-form:move-down @click="moveDown($el)" class="dynamic-form-move-down p-1.5 rounded text-muted-foreground hover:bg-muted" title="{{ $i18n['move_down'] ?? __('vibe/dynamic-form.move_down', [], $resolvedLocale) }}">
+                    <button type="button" vibe:dynamic-form:move-down @click="moveDown($el)" class="vibe-dynamic-form-move-down p-1.5 rounded text-muted-foreground hover:bg-muted" title="{{ $i18n['move_down'] ?? __('vibe/dynamic-form.move_down', [], $resolvedLocale) }}">
                         <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M19 9l-7 6-7-6" />
                         </svg>
                     </button>
                 @endif
                 @if ($allowDuplicate)
-                    <button type="button" vibe:dynamic-form:duplicate @click="duplicateItem($el)" class="dynamic-form-duplicate p-1.5 rounded text-muted-foreground hover:bg-muted" title="{{ $i18n['duplicate_row'] ?? __('vibe/dynamic-form.duplicate_row', [], $resolvedLocale) }}">
+                    <button type="button" vibe:dynamic-form:duplicate @click="duplicateItem($el)" class="vibe-dynamic-form-duplicate p-1.5 rounded text-muted-foreground hover:bg-muted" title="{{ $i18n['duplicate_row'] ?? __('vibe/dynamic-form.duplicate_row', [], $resolvedLocale) }}">
                         <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M16 12.9V17.1C16 20.6 14.6 22 11.1 22H6.9C3.4 22 2 20.6 2 17.1V12.9C2 9.4 3.4 8 6.9 8H11.1C14.6 8 16 9.4 16 12.9Z" />
                             <path d="M22 6.9V11.1C22 14.6 20.6 16 17.1 16H16V12.9C16 9.4 14.6 8 11.1 8H8V6.9C8 3.4 9.4 2 12.9 2H17.1C20.6 2 22 3.4 22 6.9Z" />
                         </svg>
                     </button>
                 @endif
-                <button type="button" vibe:dynamic-form:delete @click="removeItem($el)" x-bind:disabled="!canRemove" x-bind:class="{ 'opacity-40 pointer-events-none': !canRemove }" class="dynamic-form-delete p-1.5 rounded text-destructive/80 hover:bg-destructive/10 cursor-pointer" title="{{ $i18n['delete_row'] ?? __('vibe/dynamic-form.delete_row', [], $resolvedLocale) }}">
+                <button type="button" vibe:dynamic-form:delete @click="removeItem($el)" x-bind:disabled="!canRemove" x-bind:class="{ 'opacity-40 pointer-events-none': !canRemove }" class="vibe-dynamic-form-delete p-1.5 rounded text-destructive/80 hover:bg-destructive/10 cursor-pointer" title="{{ $i18n['delete_row'] ?? __('vibe/dynamic-form.delete_row', [], $resolvedLocale) }}">
                     <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
                     </svg>
@@ -230,7 +230,7 @@
                             default => 'flex md:hidden md:group-hover/header:flex',
                         };
                     @endphp
-                    <div vibe:drag-handle title="{{ $i18n['drag_handle_title'] ?? __('vibe/dynamic-form.drag_handle_title', [], $resolvedLocale) }}" class="drag-handle cursor-grab {{ $borderedHandleDisplayClass }} active:cursor-grabbing text-muted-foreground/60 hover:text-foreground hover:bg-muted p-0.5 rounded transition-colors items-center justify-center shrink-0 select-none touch-none">
+                    <div vibe:drag-handle title="{{ $i18n['drag_handle_title'] ?? __('vibe/dynamic-form.drag_handle_title', [], $resolvedLocale) }}" class="vibe-drag-handle cursor-grab {{ $borderedHandleDisplayClass }} active:cursor-grabbing text-muted-foreground/60 hover:text-foreground hover:bg-muted p-0.5 rounded transition-colors items-center justify-center shrink-0 select-none touch-none">
                         <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="9" cy="6" r="1" fill="currentColor" stroke="none" />
                             <circle cx="9" cy="12" r="1" fill="currentColor" stroke="none" />
@@ -241,38 +241,38 @@
                         </svg>
                     </div>
                 @endif
-                <span vibe:dynamic-form:badge class="dynamic-form-badge text-xs font-semibold font-mono text-primary">#{{ $displayIndex }}</span>
+                <span vibe:dynamic-form:badge class="vibe-dynamic-form-badge text-xs font-semibold font-mono text-primary">#{{ $displayIndex }}</span>
             </div>
 
             <div class="flex items-center gap-1 pointer-events-auto" @mousedown.stop @dragstart.stop.prevent>
                 @if ($allowReorder)
-                    <button type="button" vibe:dynamic-form:move-up @click="moveUp($el)" class="dynamic-form-move-up p-1 rounded text-muted-foreground hover:bg-muted" title="{{ $i18n['move_up'] ?? __('vibe/dynamic-form.move_up', [], $resolvedLocale) }}">
+                    <button type="button" vibe:dynamic-form:move-up @click="moveUp($el)" class="vibe-dynamic-form-move-up p-1 rounded text-muted-foreground hover:bg-muted" title="{{ $i18n['move_up'] ?? __('vibe/dynamic-form.move_up', [], $resolvedLocale) }}">
                         <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M19 15l-7-6-7 6" />
                         </svg>
                     </button>
-                    <button type="button" vibe:dynamic-form:move-down @click="moveDown($el)" class="dynamic-form-move-down p-1 rounded text-muted-foreground hover:bg-muted" title="{{ $i18n['move_down'] ?? __('vibe/dynamic-form.move_down', [], $resolvedLocale) }}">
+                    <button type="button" vibe:dynamic-form:move-down @click="moveDown($el)" class="vibe-dynamic-form-move-down p-1 rounded text-muted-foreground hover:bg-muted" title="{{ $i18n['move_down'] ?? __('vibe/dynamic-form.move_down', [], $resolvedLocale) }}">
                         <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M19 9l-7 6-7-6" />
                         </svg>
                     </button>
                 @endif
                 @if ($allowDuplicate)
-                    <button type="button" vibe:dynamic-form:duplicate @click="duplicateItem($el)" class="dynamic-form-duplicate p-1 rounded text-muted-foreground hover:bg-muted" title="{{ $i18n['duplicate_row'] ?? __('vibe/dynamic-form.duplicate_row', [], $resolvedLocale) }}">
+                    <button type="button" vibe:dynamic-form:duplicate @click="duplicateItem($el)" class="vibe-dynamic-form-duplicate p-1 rounded text-muted-foreground hover:bg-muted" title="{{ $i18n['duplicate_row'] ?? __('vibe/dynamic-form.duplicate_row', [], $resolvedLocale) }}">
                         <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M16 12.9V17.1C16 20.6 14.6 22 11.1 22H6.9C3.4 22 2 20.6 2 17.1V12.9C2 9.4 3.4 8 6.9 8H11.1C14.6 8 16 9.4 16 12.9Z" />
                             <path d="M22 6.9V11.1C22 14.6 20.6 16 17.1 16H16V12.9C16 9.4 14.6 8 11.1 8H8V6.9C8 3.4 9.4 2 12.9 2H17.1C20.6 2 22 3.4 22 6.9Z" />
                         </svg>
                     </button>
                 @endif
-                <button type="button" vibe:dynamic-form:delete @click="removeItem($el)" x-bind:disabled="!canRemove" x-bind:class="{ 'opacity-40 pointer-events-none': !canRemove }" class="dynamic-form-delete p-1 rounded text-destructive/80 hover:bg-destructive/10 cursor-pointer" title="{{ $i18n['delete_row'] ?? __('vibe/dynamic-form.delete_row', [], $resolvedLocale) }}">
+                <button type="button" vibe:dynamic-form:delete @click="removeItem($el)" x-bind:disabled="!canRemove" x-bind:class="{ 'opacity-40 pointer-events-none': !canRemove }" class="vibe-dynamic-form-delete p-1 rounded text-destructive/80 hover:bg-destructive/10 cursor-pointer" title="{{ $i18n['delete_row'] ?? __('vibe/dynamic-form.delete_row', [], $resolvedLocale) }}">
                     <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
                     </svg>
                 </button>
             </div>
         </div>
-        <div vibe:dynamic-form:body class="dynamic-form-body">
+        <div vibe:dynamic-form:body class="vibe-dynamic-form-body">
             {{ $slot }}
         </div>
     @endif

@@ -57,7 +57,7 @@
     $hasError = !empty($error) || ($errorKey && $errors->has($errorKey));
     $errorMessage = $error && !is_bool($error) ? $error : ($errorKey ? $errors->first($errorKey) : null);
 
-    $baseClasses = 'relative w-full flex items-center justify-between text-left transition-colors duration-150 focus:outline-none focus-visible:outline-none select-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 disabled:bg-muted/40 disabled:cursor-not-allowed';
+    $baseClasses = 'vibe-select-trigger relative w-full flex items-center justify-between text-left transition-colors duration-150 focus:outline-none focus-visible:outline-none select-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 disabled:bg-muted/40 disabled:cursor-not-allowed';
 
     [$heightClass, $textClass, $radiusClass, $plClass, $prClass, $flushPrClass, $gapClass, $chevronSize, $chevronRightPosition, $badgeSizeClass, $badgeRemoveSizeClass] = match ($size) {
         'xs' => [$multiple ? 'min-h-7 py-0.5' : 'h-7', 'text-xs', 'rounded-md', 'pl-2.5', $clearable ? 'pr-11' : 'pr-7', $clearable ? 'pr-9' : 'pr-5', 'gap-1', 'size-3.5', 'right-2', 'h-5 px-1.5 text-[10px] gap-1 rounded-sm', 'size-2.5'],
@@ -217,7 +217,7 @@
     ])->toHtml();
 @endphp
 
-<div vibe:select="{{ $name }}" vibe:select:multiple="{{ $multiple ? 'true' : 'false' }}" {{ $attributes->only('class')->twMerge(['class' => trim("select-field w-full {$wrapperClass}")]) }}
+<div vibe:select="{{ $name }}" vibe:select:multiple="{{ $multiple ? 'true' : 'false' }}" {{ $attributes->only('class')->twMerge(['class' => trim("vibe-select vibe-select-remote w-full {$wrapperClass}")]) }}
     x-data="typeof window.vibeRemoteSelect === 'function' ? window.vibeRemoteSelect(Object.assign({!! $remoteSelectConfigJson !!}, {
         value: @if ($wireModelName) $wire.entangle('{{ $wireModelName }}'){{ $isWireLive ? '.live' : '' }} @else @js($remoteSelectInitialVal) @endif
     })) : Object.assign({!! $remoteSelectConfigJson !!}, {
@@ -411,7 +411,7 @@
             x-transition:leave="transition ease-in duration-75"
             x-transition:leave-start="transform opacity-100 scale-100"
             x-transition:leave-end="transform opacity-0 scale-95"
-            class="absolute left-0 right-0 z-50 rounded-xl border border-border bg-popover text-popover-foreground shadow-xl overflow-hidden focus:outline-none"
+            class="vibe-select-dropdown absolute left-0 right-0 z-50 rounded-xl border border-border bg-popover text-popover-foreground shadow-xl overflow-hidden focus:outline-none"
             :class="openUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5'"
             style="display: none;"
         >

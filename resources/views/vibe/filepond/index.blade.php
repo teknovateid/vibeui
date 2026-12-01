@@ -356,8 +356,8 @@
     vibe:filepond="{{ $name }}"
     vibe:has-error="{{ $hasError ? '1' : '0' }}"
     vibe:error-message="{{ $errorMessage ?? '' }}"
-    {{ $attributes->only('class')->twMerge(['class' => trim("filepond-field drag-handle-{$dragHandleMode} w-full {$wrapperClass} " . ($isAvatar ? 'filepond-avatar-mode ' : '') . ($isCompact ? 'filepond-compact-mode ' : '') . ($dashed ? 'filepond-dashed ' : 'filepond-solid ') . "filepond-size-{$size} " . ($hasError ? 'filepond-has-error' : ''))]) }}
-    :class="{ 'filepond-has-error': hasError || Boolean(serverError) }"
+    {{ $attributes->only('class')->twMerge(['class' => trim("vibe-filepond drag-handle-{$dragHandleMode} w-full {$wrapperClass} " . ($isAvatar ? 'vibe-filepond-avatar ' : '') . ($isCompact ? 'vibe-filepond-compact ' : '') . ($dashed ? 'vibe-filepond-dashed ' : 'vibe-filepond-solid ') . "vibe-filepond-size-{$size} " . ($hasError ? 'vibe-filepond-has-error' : ''))]) }}
+    :class="{ 'vibe-filepond-has-error': hasError || Boolean(serverError) }"
     x-data="typeof window.vibeFilepond === 'function' ? window.vibeFilepond(@js($config)) : {
         pond: null,
         input: null,

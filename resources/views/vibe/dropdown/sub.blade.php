@@ -54,8 +54,7 @@
      @keydown.right.prevent="subOpen = true"
      @keydown.left.prevent="closeSub()"
      @resize.window="subOpen && position === 'absolute' ? adjustPosition() : null"
-     class="relative w-full" 
-     {{ $attributes }}>
+     {{ $attributes->twMerge(['class' => 'vibe-dropdown-sub relative w-full']) }}>
 
     <vibe:button 
         x-ref="trigger"
@@ -116,7 +115,7 @@
         x-transition:leave="transition ease-in duration-75"
         x-transition:leave-start="transform opacity-100 scale-100"
         x-transition:leave-end="transform opacity-0 scale-95"
-        class="{{ $wrapperClasses }}"
+        class="vibe-dropdown-sub-menu {{ $wrapperClasses }}"
         style="display: none;"
     >
         <div class="{{ $innerClasses }}" role="menu" aria-orientation="vertical">

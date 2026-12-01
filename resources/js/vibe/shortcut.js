@@ -52,7 +52,7 @@
     function isInteractiveNavigationTarget(el) {
         if (!el || typeof el.closest !== 'function') return false;
         return Boolean(el.closest(
-            '[role="tab"], [role="tablist"], [role="slider"], input[type="range"], [role="spinbutton"], [role="combobox"], [role="listbox"], [role="menu"], [role="menuitem"], [role="option"], [role="radio"], [role="treeitem"], [role="toolbar"], [vibe\\:todo\\:item], [vibe\\:swipe], .image-zoom, [vibe\\:image], video, audio'
+            '[role="tab"], [role="tablist"], [role="slider"], input[type="range"], [role="spinbutton"], [role="combobox"], [role="listbox"], [role="menu"], [role="menuitem"], [role="option"], [role="radio"], [role="treeitem"], [role="toolbar"], [vibe\\:todo\\:item], [vibe\\:swipe], .vibe-image-zoom, [vibe\\:image], video, audio'
         ));
     }
 
@@ -80,7 +80,7 @@
         if (document.getElementById('sidebar-menu')) {
             return 'sidebar-menu';
         }
-        const sheetSidebar = document.querySelector('.sheet-sidebar[id]');
+        const sheetSidebar = document.querySelector('.vibe-sheet-sidebar[id]');
         return sheetSidebar?.id || null;
     }
 
@@ -100,7 +100,7 @@
     }
 
     function getOpenModals(excludeShortcutModal = false) {
-        return Array.from(document.querySelectorAll('dialog.modal-dialog[open], dialog.modal-container[open], dialog[open]:not(.modal-dialog), .modal-container:not(dialog)'))
+        return Array.from(document.querySelectorAll('dialog.vibe-modal[open], dialog.vibe-modal-container[open], dialog[open]:not(.vibe-modal), .vibe-modal-container:not(dialog)'))
             .filter((el) => {
                 if (excludeShortcutModal && el.id === 'shortcut-list-modal') {
                     return false;
@@ -117,7 +117,7 @@
 
     function getExpandedOverlaySheets() {
         return Array.from(
-            document.querySelectorAll('.sheet.is-expanded.sheet-fixed, .sheet.is-expanded.sheet-absolute')
+            document.querySelectorAll('.vibe-sheet.is-expanded.vibe-sheet-fixed, .vibe-sheet.is-expanded.vibe-sheet-absolute')
         ).filter(isVisibleElement);
     }
 
@@ -524,7 +524,7 @@
                 const alerts = getVisibleAlerts();
                 if (alerts.length > 0) {
                     const topAlert = alerts[alerts.length - 1];
-                    const cancelBtn = topAlert.querySelector('[vibe\\:alert\\:cancel], .alert-cancel');
+                    const cancelBtn = topAlert.querySelector('[vibe\\:alert\\:cancel], .vibe-alert-cancel');
                     if (cancelBtn && isVisibleElement(cancelBtn)) {
                         event.preventDefault();
                         event.stopPropagation();
@@ -569,7 +569,7 @@
                 }
 
                 const topAlert = alerts[alerts.length - 1];
-                const confirmBtn = topAlert.querySelector('[vibe\\:alert\\:confirm], .alert-confirm');
+                const confirmBtn = topAlert.querySelector('[vibe\\:alert\\:confirm], .vibe-alert-confirm');
                 if (confirmBtn && isVisibleElement(confirmBtn)) {
                     event.preventDefault();
                     event.stopPropagation();
@@ -647,9 +647,9 @@
             canQuickRun: true,
             fallbackTitle: 'Add New Record',
             fallbackDescription: 'Open the create modal, sheet, or page.',
-            available: () => !isBlockingOverlayOpen() && !!findVisibleElement('[vibe\\:shortcut\\:add]:not([disabled]), .btn-add:not([disabled])'),
+            available: () => !isBlockingOverlayOpen() && !!findVisibleElement('[vibe\\:shortcut\\:add]:not([disabled]), .vibe-btn-add:not([disabled])'),
             action: () => {
-                const btn = findVisibleElement('[vibe\\:shortcut\\:add]:not([disabled]), .btn-add:not([disabled])');
+                const btn = findVisibleElement('[vibe\\:shortcut\\:add]:not([disabled]), .vibe-btn-add:not([disabled])');
                 if (btn) btn.click();
             },
         },
@@ -808,7 +808,7 @@
         dialog.setAttribute('vibe:shortcut:builtin', 'true');
         dialog.setAttribute('closedby', 'any');
         dialog.setAttribute('aria-labelledby', 'vibe-shortcut-modal-title');
-        dialog.className = 'modal modal-container modal-dialog modal-dismissible bg-card text-card-foreground border border-border rounded-xl shadow-2xl w-[calc(100%-2rem)] sm:max-w-2xl max-h-[85dvh] overflow-hidden m-auto p-0 backdrop:bg-black/60 backdrop:backdrop-blur-xs';
+        dialog.className = 'vibe-modal vibe-modal-container vibe-modal-dismissible bg-card text-card-foreground border border-border rounded-xl shadow-2xl w-[calc(100%-2rem)] sm:max-w-2xl max-h-[85dvh] overflow-hidden m-auto p-0 backdrop:bg-black/60 backdrop:backdrop-blur-xs';
 
         const header = document.createElement('div');
         header.className = 'flex items-center justify-between gap-3 px-5 py-4 border-b border-border bg-card';

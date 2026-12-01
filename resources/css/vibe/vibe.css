@@ -1,296 +1,154 @@
-@layer components {
-    [x-cloak] { display: none !important; }
+/* ==========================================================================
+   Vibe UI — Core Stylesheet Architecture
+   Sections:
+     1. Base Utilities, Scrollbars, Canvas Themes & Transitions
+     2. Form Controls, Validation & Touch Accessibility
+     3. Component Base Styles (@layer components)
+     4. Typography & Editorial Prose Helpers (@layer components)
+   ========================================================================== */
 
-    .alert-start {
-        opacity: 0;
-        transform: scale(0.95);
-    }
-    .alert-start.pos-top-left {
-        transform: translate(-1.5rem, -1.5rem) scale(0.95);
-    }
-    .alert-start.pos-top-center {
-        transform: translateY(-1.5rem) scale(0.95);
-    }
-    .alert-start.pos-top-right {
-        transform: translate(1.5rem, -1.5rem) scale(0.95);
-    }
-    .alert-start.pos-center {
-        transform: scale(0.92);
-    }
-    .alert-start.pos-bottom-left {
-        transform: translate(-1.5rem, 1.5rem) scale(0.95);
-    }
-    .alert-start.pos-bottom-center {
-        transform: translateY(1.5rem) scale(0.95);
-    }
-    .alert-start.pos-bottom-right {
-        transform: translate(1.5rem, 1.5rem) scale(0.95);
-    }
+/* --------------------------------------------------------------------------
+   1. Base Utilities, Scrollbars, Canvas Themes & Transitions
+   -------------------------------------------------------------------------- */
+[x-cloak] {
+    display: none !important;
+}
 
-    .avatar-group>.avatar {
-        width: var(--avatar-dim) !important;
-        height: var(--avatar-dim) !important;
-        font-size: var(--avatar-font) !important;
-    }
+.hide-scroll,
+.no-scrollbar,
+.scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
 
+.hide-scroll::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
 
-    .breadcrumb-list>li:first-child>.breadcrumb-separator {
-        display: none !important;
-    }
+/* Custom Accessible Scrollbar (WCAG 1.4.11 >= 3:1 thumb contrast) */
+.scrollbar,
+.scrollbar-always {
+    --vibe-scrollbar-thumb: #71717a;
+    --vibe-scrollbar-track: transparent;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+}
 
-    /* Hide Scrollbar */
-    .hide-scroll,
-    .no-scrollbar,
-    .scrollbar-none {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-    }
-    .hide-scroll::-webkit-scrollbar,
-    .no-scrollbar::-webkit-scrollbar,
-    .scrollbar-none::-webkit-scrollbar {
-        display: none;
-        width: 0;
-        height: 0;
-    }
+.dark .scrollbar,
+.dark .scrollbar-always,
+:where(.dark, .dark *) .scrollbar,
+:where(.dark, .dark *) .scrollbar-always {
+    --vibe-scrollbar-thumb: #8e8e93;
+}
 
-    /* Vibe UI Custom Scrollbar (WCAG 1.4.11 >= 3:1 thumb contrast, high-contrast support, gated legacy WebKit fallback) */
+@media (prefers-contrast: more) {
     .scrollbar,
     .scrollbar-always {
-        --vibe-scrollbar-thumb: #71717a;
-        --vibe-scrollbar-track: transparent;
-        scrollbar-width: thin;
-        -webkit-overflow-scrolling: touch;
+        --vibe-scrollbar-thumb: #09090b;
+        --vibe-scrollbar-track: #f4f4f5;
     }
 
     .dark .scrollbar,
     .dark .scrollbar-always,
     :where(.dark, .dark *) .scrollbar,
     :where(.dark, .dark *) .scrollbar-always {
-        --vibe-scrollbar-thumb: #8e8e93;
-    }
-
-    @media (prefers-contrast: more) {
-        .scrollbar,
-        .scrollbar-always {
-            --vibe-scrollbar-thumb: #09090b;
-            --vibe-scrollbar-track: #f4f4f5;
-        }
-
-        .dark .scrollbar,
-        .dark .scrollbar-always,
-        :where(.dark, .dark *) .scrollbar,
-        :where(.dark, .dark *) .scrollbar-always {
-            --vibe-scrollbar-thumb: #fafafa;
-            --vibe-scrollbar-track: #09090b;
-        }
-    }
-
-    .scrollbar {
-        scrollbar-color: transparent transparent;
-    }
-
-    .scrollbar:hover,
-    .scrollbar:focus-within {
-        scrollbar-color: var(--vibe-scrollbar-thumb) var(--vibe-scrollbar-track);
-    }
-
-    .scrollbar-always {
-        scrollbar-color: var(--vibe-scrollbar-thumb) var(--vibe-scrollbar-track);
-    }
-
-    /* Auto hide scrollbar in minified sheet state to prevent off-center layout shifting */
-    :where(.is-minified, .is-minified *) .scrollbar,
-    :where(.is-minified, .is-minified *).scrollbar {
-        scrollbar-width: none !important;
-        -ms-overflow-style: none !important;
-    }
-
-    @supports not (scrollbar-color: auto) {
-        .scrollbar,
-        .scrollbar-always {
-            scrollbar-width: auto;
-        }
-
-        .scrollbar::-webkit-scrollbar,
-        .scrollbar-always::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-
-        :where(.is-minified, .is-minified *) .scrollbar::-webkit-scrollbar,
-        :where(.is-minified, .is-minified *).scrollbar::-webkit-scrollbar {
-            display: none !important;
-            width: 0 !important;
-            height: 0 !important;
-        }
-
-        .scrollbar::-webkit-scrollbar-track,
-        .scrollbar-always::-webkit-scrollbar-track {
-            background: var(--vibe-scrollbar-track);
-        }
-
-        .scrollbar::-webkit-scrollbar-thumb {
-            background-color: transparent;
-            border-radius: 9999px;
-        }
-
-        .scrollbar:hover::-webkit-scrollbar-thumb,
-        .scrollbar:focus-within::-webkit-scrollbar-thumb,
-        .scrollbar-always::-webkit-scrollbar-thumb {
-            background-color: var(--vibe-scrollbar-thumb);
-            border-radius: 9999px;
-        }
-
-        .scrollbar:hover::-webkit-scrollbar-thumb:hover,
-        .scrollbar-always::-webkit-scrollbar-thumb:hover {
-            background-color: var(--foreground, #09090b);
-        }
+        --vibe-scrollbar-thumb: #fafafa;
+        --vibe-scrollbar-track: #09090b;
     }
 }
 
-/* ─────────────────────────────────────────────────────────────
-   Vibe UI Transitions & Smooth Page Animations
-───────────────────────────────────────────────────────────── */
+.scrollbar {
+    scrollbar-color: transparent transparent;
+}
 
-/* Native View Transitions API support */
+.scrollbar:hover,
+.scrollbar:focus-within {
+    scrollbar-color: var(--vibe-scrollbar-thumb) var(--vibe-scrollbar-track);
+}
+
+.scrollbar-always {
+    scrollbar-color: var(--vibe-scrollbar-thumb) var(--vibe-scrollbar-track);
+}
+
+:where(.is-minified, .is-minified *) .scrollbar,
+:where(.is-minified, .is-minified *).scrollbar {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+
+@supports not (scrollbar-color: auto) {
+    .scrollbar,
+    .scrollbar-always {
+        scrollbar-width: auto;
+    }
+
+    .scrollbar::-webkit-scrollbar,
+    .scrollbar-always::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    :where(.is-minified, .is-minified *) .scrollbar::-webkit-scrollbar,
+    :where(.is-minified, .is-minified *).scrollbar::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+    }
+
+    .scrollbar::-webkit-scrollbar-track,
+    .scrollbar-always::-webkit-scrollbar-track {
+        background: var(--vibe-scrollbar-track);
+    }
+
+    .scrollbar::-webkit-scrollbar-thumb {
+        background-color: transparent;
+        border-radius: 9999px;
+    }
+
+    .scrollbar:hover::-webkit-scrollbar-thumb,
+    .scrollbar:focus-within::-webkit-scrollbar-thumb,
+    .scrollbar-always::-webkit-scrollbar-thumb {
+        background-color: var(--vibe-scrollbar-thumb);
+        border-radius: 9999px;
+    }
+
+    .scrollbar:hover::-webkit-scrollbar-thumb:hover,
+    .scrollbar-always::-webkit-scrollbar-thumb:hover {
+        background-color: var(--foreground, #09090b);
+    }
+}
+
+/* Scoped Preview Canvas Color Modes */
+.canvas-theme-light {
+    background-color: #ffffff !important;
+    color: #09090b !important;
+}
+
+.canvas-theme-dark {
+    background-color: #09090b !important;
+    color: #fafafa !important;
+}
+
+.canvas-theme-auto {
+    background-color: #ffffff;
+    color: #09090b;
+}
+
+.dark .canvas-theme-auto,
+:where(.dark, .dark *) .canvas-theme-auto {
+    background-color: #09090b !important;
+    color: #fafafa !important;
+}
+
+/* Page & View Transitions + SPA Progress Bar */
 @view-transition {
     navigation: auto;
 }
 
-::view-transition-old(root) {
-    animation: 0.2s cubic-bezier(0.16, 1, 0.3, 1) both vibeViewOut;
-}
-
-::view-transition-new(root) {
-    animation: 0.25s cubic-bezier(0.16, 1, 0.3, 1) both vibeViewIn;
-}
-
-@keyframes vibeViewOut {
-    from {
-        opacity: 1;
-        transform: translateY(0);
-    }
-    to {
-        opacity: 0;
-        transform: translateY(-4px);
-    }
-}
-
-@keyframes vibeViewIn {
-    from {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* Smooth Page & Content Entrance for wire:navigate */
-.page-enter {
-    animation: vibePageFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes vibePageFadeIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
-}
-
-/* ==========================================================================
-   Vibe UI - SPA Navigation Loading Bar (wire:navigate / NProgress)
-   ========================================================================== */
-
-:root {
-    --livewire-progress-bar-color: var(--primary);
-}
-
-#nprogress {
-    pointer-events: none !important;
-    position: fixed !important;
-    z-index: 99999 !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100% !important;
-}
-
-#nprogress .bar {
-    background: var(--primary) !important;
-    position: fixed !important;
-    z-index: 99999 !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100% !important;
-    height: 2.5px !important;
-    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1) !important;
-    transition: all 250ms cubic-bezier(0.16, 1, 0.3, 1) !important;
-    overflow: hidden !important;
-}
-
-/* Dynamic shimmer pulse beam across the bar */
-#nprogress .bar::after {
-    content: '' !important;
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    background: linear-gradient(
-        90deg,
-        transparent 0%,
-        color-mix(in srgb, var(--primary-foreground) 35%, transparent) 50%,
-        transparent 100%
-    ) !important;
-    animation: vibe-nprogress-shimmer 1.5s infinite linear !important;
-}
-
-/* Glowing luminescent leading edge (peg) */
-#nprogress .peg {
-    display: block !important;
-    position: absolute !important;
-    right: 0px !important;
-    width: 100px !important;
-    height: 100% !important;
-    box-shadow: 0 0 12px var(--primary), 0 0 6px var(--primary) !important;
-    opacity: 1 !important;
-    border-radius: 9999px !important;
-    transform: rotate(3deg) translate(0px, -4px) !important;
-}
-
-/* Hide dated circular spinner */
-#nprogress .spinner {
-    display: none !important;
-}
-
-@keyframes vibe-nprogress-shimmer {
-    0% {
-        transform: translateX(-100%);
-    }
-    100% {
-        transform: translateX(100%);
-    }
-}
-
-
-/* ==========================================================================
-   Theme Switch Zero-Duration Synchronization & Horizon Curtain Transition
-   ========================================================================== */
-
-/* Disable all element transitions during theme switch so everything updates synchronously at duration 0 */
-html.theme-switching,
-html.theme-switching *,
-html.theme-switching *::before,
-html.theme-switching *::after {
-    transition-duration: 0s !important;
-    transition-delay: 0s !important;
-    transition: none !important;
-}
-
-/* View Transition: Theme Switch Curtain / Reveal */
 ::view-transition-old(root),
 ::view-transition-new(root) {
     animation: none;
@@ -305,7 +163,92 @@ html.theme-switching *::after {
     z-index: 9999;
 }
 
-/* Accessibility: Respect Reduced Motion Preferences */
+.page-enter {
+    animation: vibePageFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes vibePageFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    transition: none !important;
+}
+
+:root {
+    --livewire-progress-bar-color: var(--primary);
+}
+
+#nprogress {
+    pointer-events: none !important;
+    position: fixed !important;
+    z-index: 99999 !important;
+    inset-block-start: 0 !important;
+    inset-inline-start: 0 !important;
+    inline-size: 100% !important;
+}
+
+#nprogress .bar {
+    background: var(--primary) !important;
+    position: fixed !important;
+    z-index: 99999 !important;
+    inset-block-start: 0 !important;
+    inset-inline-start: 0 !important;
+    inline-size: 100% !important;
+    block-size: 2.5px !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1) !important;
+    transition: all 250ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+    overflow: hidden !important;
+}
+
+#nprogress .bar::after {
+    content: '' !important;
+    position: absolute !important;
+    inset: 0 !important;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        color-mix(in srgb, var(--primary-foreground) 35%, transparent) 50%,
+        transparent 100%
+    ) !important;
+    animation: vibe-nprogress-shimmer 1.5s infinite linear !important;
+}
+
+#nprogress .peg {
+    display: block !important;
+    position: absolute !important;
+    inset-inline-end: 0 !important;
+    inline-size: 100px !important;
+    block-size: 100% !important;
+    box-shadow: 0 0 12px var(--primary), 0 0 6px var(--primary) !important;
+    opacity: 1 !important;
+    border-radius: 9999px !important;
+    transform: rotate(3deg) translate(0px, -4px) !important;
+}
+
+#nprogress .spinner {
+    display: none !important;
+}
+
+@keyframes vibe-nprogress-shimmer {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(100%);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     ::view-transition-old(root),
     ::view-transition-new(root),
@@ -315,386 +258,115 @@ html.theme-switching *::after {
     }
 }
 
-/* ==========================================================================
-   Vibe UI Range Slider Component (Ultra-responsive 0ms input drag)
-   ========================================================================== */
-.range-slider {
-    --range-direction: to right;
-    -webkit-appearance: none;
-    appearance: none;
-    width: 100%;
-    background: transparent;
-    cursor: pointer;
-}
-
-.range-slider:dir(rtl) {
-    --range-direction: to left;
-}
-
-.range-slider:focus {
-    outline: none;
-}
-
-/* WebKit Track */
-.range-slider::-webkit-slider-runnable-track {
-    width: 100%;
-    height: var(--range-track-height, 6px);
-    border-radius: 9999px;
-    background: linear-gradient(
-        var(--range-direction, to right),
-        var(--range-active-color, var(--primary)) var(--progress, 50%),
-        var(--range-track-color, var(--input)) var(--progress, 50%)
-    );
-}
-
-/* WebKit Thumb */
-.range-slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    height: var(--range-thumb-size, 16px);
-    width: var(--range-thumb-size, 16px);
-    border-radius: 9999px;
-    background: var(--background);
-    border: 2px solid var(--range-active-color, var(--primary));
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
-    margin-top: calc((var(--range-track-height, 6px) - var(--range-thumb-size, 16px)) / 2);
-    cursor: pointer;
-    transition: transform 0.1s ease, box-shadow 0.1s ease;
-}
-
-.range-slider:hover::-webkit-slider-thumb {
-    transform: scale(1.1);
-}
-
-.range-slider:active::-webkit-slider-thumb {
-    transform: scale(1.18);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--range-active-color, var(--primary)) 25%, transparent);
-}
-
-.range-slider:focus-visible::-webkit-slider-thumb {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 35%, transparent);
-}
-
-/* Firefox Track */
-.range-slider::-moz-range-track {
-    width: 100%;
-    height: var(--range-track-height, 6px);
-    border-radius: 9999px;
-    background: var(--range-track-color, var(--input));
-}
-
-.range-slider::-moz-range-progress {
-    height: var(--range-track-height, 6px);
-    border-radius: 9999px;
-    background: var(--range-active-color, var(--primary));
-}
-
-/* Firefox Thumb */
-.range-slider::-moz-range-thumb {
-    height: var(--range-thumb-size, 16px);
-    width: var(--range-thumb-size, 16px);
-    border-radius: 9999px;
-    background: var(--background);
-    border: 2px solid var(--range-active-color, var(--primary));
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
-    cursor: pointer;
-    transition: transform 0.1s ease, box-shadow 0.1s ease;
-}
-
-.range-slider:hover::-moz-range-thumb {
-    transform: scale(1.1);
-}
-
-.range-slider:active::-moz-range-thumb {
-    transform: scale(1.18);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--range-active-color, var(--primary)) 25%, transparent);
-}
-
-.range-slider:focus-visible::-moz-range-thumb {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 35%, transparent);
-}
-
-/* Disabled */
-.range-slider:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    pointer-events: none;
-}
-
-/* =========================================================================
-   Vibe UI - Responsive Grid System
-   ========================================================================= */
-
-/* Mobile view (< 640px): Stacks into a clean 1-column layout */
-@media (max-width: 639px) {
-    .grid-board.grid-responsive {
-        grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
-    }
-    .grid-board.grid-responsive > .grid-item {
-        grid-column: span 1 / span 1 !important;
-        grid-row: auto !important;
-    }
-    .grid-board.grid-responsive .grid-resize-handle {
-        display: none !important;
-    }
-}
-
-/* Tablet view (640px to 1023px): 2-column layout */
-@media (min-width: 640px) and (max-width: 1023px) {
-    .grid-board.grid-responsive {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
-    /* Default items take 1 column (half-width) */
-    .grid-board.grid-responsive > .grid-item {
-        grid-column: span 1 / span 1 !important;
-    }
-    /* Large cards (desktop colSpan >= 5) take full-width (2 columns) */
-    .grid-board.grid-responsive > .grid-item.grid-col-span-5,
-    .grid-board.grid-responsive > .grid-item.grid-col-span-6,
-    .grid-board.grid-responsive > .grid-item.grid-col-span-7,
-    .grid-board.grid-responsive > .grid-item.grid-col-span-8,
-    .grid-board.grid-responsive > .grid-item.grid-col-span-9,
-    .grid-board.grid-responsive > .grid-item.grid-col-span-10,
-    .grid-board.grid-responsive > .grid-item.grid-col-span-11,
-    .grid-board.grid-responsive > .grid-item.grid-col-span-12 {
-        grid-column: span 2 / span 2 !important;
-    }
-    .grid-board.grid-responsive .grid-resize-handle {
-        display: none !important;
-    }
-}
-
-/* Desktop view (>= 1024px): Full multi-column grid with dynamic resize/drag */
-@media (min-width: 1024px) {
-    .grid-board.grid-responsive {
-        grid-template-columns: repeat(var(--grid-cols, 12), minmax(0, 1fr));
-    }
-    .grid-board.grid-responsive > .grid-item {
-        grid-column: span var(--vibe-col-span, 4) / span var(--vibe-col-span, 4);
-        grid-row: span var(--vibe-row-span, 1) / span var(--vibe-row-span, 1);
-    }
-}
-
-/* =========================================================================
-   Vibe UI - Tabs SSR & FOUC Prevention
-   ========================================================================= */
-
-/* Prevent morphing and layout jumping: tabs only transition colors/background */
-.tabs-tab {
-    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, box-shadow !important;
-}
-
-/* Vertical & Sidebar Tabs: ensure immediate full-width and left-alignment on SSR */
-.tabs-list.flex-col .tabs-tab,
-[role="tablist"].flex-col .tabs-tab {
-    width: 100% !important;
-    justify-content: flex-start !important;
-    text-align: left !important;
-}
-
-@media (min-width: 768px) {
-    .tabs.tabs-variant-sidebar .tabs-tab,
-    .tabs.tabs-layout-cols .tabs-tab {
-        width: 100% !important;
-        justify-content: flex-start !important;
-        text-align: left !important;
-    }
-
-    .tabs.tabs-variant-sidebar .tabs.tabs-layout-rows .tabs-tab,
-    .tabs.tabs-layout-cols .tabs.tabs-layout-rows .tabs-tab {
-        width: auto !important;
-        justify-content: center !important;
-        text-align: center !important;
-    }
-}
-
-
-/* =========================================================================
-   Native Modal Dialogs, Top-Layer Popovers & Form Platform Semantics
-   ========================================================================= */
-dialog:modal {
-    overscroll-behavior: contain;
-}
-
-dialog::backdrop {
-    overflow: hidden;
-    overscroll-behavior: contain;
-}
-
-dialog.modal-dialog:not([open]) {
-    display: none;
-}
-
+/* --------------------------------------------------------------------------
+   2. Form Controls, Validation & Touch Accessibility
+   -------------------------------------------------------------------------- */
 @layer components {
-    [popover].toast-popover {
-        inset: auto;
-        margin: 0;
+    .vibe-range-slider {
+        --range-direction: to right;
+        -webkit-appearance: none;
+        appearance: none;
+        inline-size: 100%;
+        background: transparent;
+        cursor: pointer;
     }
 
-    dialog.modal-dialog::backdrop {
-        background-color: rgba(0, 0, 0, 0.5);
-        backdrop-filter: blur(4px);
-        opacity: 0;
+    .vibe-range-slider:dir(rtl) {
+        --range-direction: to left;
     }
 
-    dialog.modal-dialog[open]:where(:not(.is-closing))::backdrop {
-        background-color: rgba(0, 0, 0, 0.5);
-        backdrop-filter: blur(4px);
-        opacity: 1;
+    .vibe-range-slider:focus {
+        outline: none;
+    }
+
+    .vibe-range-slider::-webkit-slider-runnable-track {
+        inline-size: 100%;
+        block-size: var(--range-track-height, 6px);
+        border-radius: 9999px;
+        background: linear-gradient(
+            var(--range-direction, to right),
+            var(--range-active-color, var(--primary)) var(--progress, 50%),
+            var(--range-track-color, var(--input)) var(--progress, 50%)
+        );
+    }
+
+    .vibe-range-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        block-size: var(--range-thumb-size, 16px);
+        inline-size: var(--range-thumb-size, 16px);
+        border-radius: 9999px;
+        background: var(--background);
+        border: 2px solid var(--range-active-color, var(--primary));
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+        margin-block-start: calc((var(--range-track-height, 6px) - var(--range-thumb-size, 16px)) / 2);
+        cursor: pointer;
+        transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .vibe-range-slider:hover::-webkit-slider-thumb {
+        transform: scale(1.1);
+    }
+
+    .vibe-range-slider:active::-webkit-slider-thumb {
+        transform: scale(1.18);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--range-active-color, var(--primary)) 25%, transparent);
+    }
+
+    .vibe-range-slider:focus-visible::-webkit-slider-thumb {
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 35%, transparent);
+    }
+
+    .vibe-range-slider::-moz-range-track {
+        inline-size: 100%;
+        block-size: var(--range-track-height, 6px);
+        border-radius: 9999px;
+        background: var(--range-track-color, var(--input));
+    }
+
+    .vibe-range-slider::-moz-range-progress {
+        block-size: var(--range-track-height, 6px);
+        border-radius: 9999px;
+        background: var(--range-active-color, var(--primary));
+    }
+
+    .vibe-range-slider::-moz-range-thumb {
+        block-size: var(--range-thumb-size, 16px);
+        inline-size: var(--range-thumb-size, 16px);
+        border-radius: 9999px;
+        background: var(--background);
+        border: 2px solid var(--range-active-color, var(--primary));
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+        cursor: pointer;
+        transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .vibe-range-slider:hover::-moz-range-thumb {
+        transform: scale(1.1);
+    }
+
+    .vibe-range-slider:active::-moz-range-thumb {
+        transform: scale(1.18);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--range-active-color, var(--primary)) 25%, transparent);
+    }
+
+    .vibe-range-slider:focus-visible::-moz-range-thumb {
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 35%, transparent);
+    }
+
+    .vibe-range-slider:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        pointer-events: none;
     }
 }
 
-dialog.modal-dialog,
-[popover].toast-popover {
-    opacity: 0;
-    transition-property: opacity, transform, display, overlay;
-    transition-duration: 0.38s;
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-    transition-behavior: allow-discrete;
-}
-
-dialog.modal-dialog {
-    contain: layout style;
-}
-
-dialog.modal-dialog[open] {
-    will-change: transform, opacity;
-}
-
-dialog.modal-dialog::backdrop {
-    transition-property: opacity, display, overlay;
-    transition-duration: 0.28s;
-    transition-timing-function: ease-out;
-    transition-behavior: allow-discrete;
-}
-
-dialog.modal-dialog:is(:not([open]), .is-closing)::backdrop {
-    opacity: 0;
-}
-
-dialog.modal-dialog[open]:where(:not(.is-closing)),
-[popover].toast-popover:is(:popover-open, .\:popover-open) {
-    opacity: 1;
-
-    @starting-style {
-        opacity: 0;
-    }
-}
-
-dialog.modal-dialog[open]:where(:not(.is-closing))::backdrop {
-    @starting-style {
-        opacity: 0;
-    }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    dialog.modal-dialog {
-        transform: scale(0.95) translateY(8px);
-    }
-
-    dialog.modal-dialog[open]:where(:not(.is-closing)) {
-        transform: scale(1) translateY(0);
-
-        @starting-style {
-            transform: scale(0.95) translateY(8px);
-        }
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    dialog.modal-dialog,
-    dialog.modal-dialog::backdrop,
-    [popover].toast-popover,
-    .sheet,
-    .sheet-body > div,
-    .sheet-backdrop {
-        transition-duration: 0.1s !important;
-    }
-}
-
-.sheet.sheet-fixed,
-.sheet.sheet-absolute {
-    contain: layout style;
-    overscroll-behavior: contain;
-}
-
-.sheet-backdrop {
-    contain: strict;
-    overflow: hidden;
-    overscroll-behavior: contain;
-    transition-property: opacity, visibility;
-    transition-duration: 0.28s, 0.28s;
-    transition-timing-function: ease-out, linear;
-}
-
-.sheet.sheet-overlay-gpu.is-expanded,
-.sheet.sheet-overlay-gpu.is-entering,
-.sheet.sheet-overlay-gpu.is-shaking {
-    will-change: transform, opacity;
-}
-
-.sheet.sheet-overlay-gpu.sheet-transition-gpu {
-    transition-property: transform, opacity, visibility;
-    transition-duration: 0.42s, 0.32s, 0.42s;
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), ease-out, linear;
-}
-
-.sheet.sheet-overlay-gpu.is-collapsed {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-}
-
-.sheet.sheet-overlay-gpu.sheet-right.is-collapsed {
-    transform: translate3d(100%, 0, 0);
-}
-
-.sheet.sheet-overlay-gpu.sheet-left.is-collapsed {
-    transform: translate3d(-100%, 0, 0);
-}
-
-.sheet.sheet-overlay-gpu.sheet-top.is-collapsed {
-    transform: translate3d(0, -100%, 0);
-}
-
-.sheet.sheet-overlay-gpu.sheet-bottom.is-collapsed {
-    transform: translate3d(0, 100%, 0);
-}
-
-.sheet.sheet-overlay-gpu.is-expanded {
-    opacity: 1;
-    visibility: visible;
-    transform: translate3d(0, 0, 0);
-}
-
-.sheet.sheet-left {
-    transform-origin: left center;
-}
-
-.sheet.sheet-right {
-    transform-origin: right center;
-}
-
-.sheet.sheet-top {
-    transform-origin: center top;
-}
-
-.sheet.sheet-bottom {
-    transform-origin: center bottom;
-}
-
-.sheet.animate-vibe-wobble {
-    transform-origin: center;
-}
-
-/* Native :user-invalid post-interaction feedback (range inputs excluded) */
-input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):user-invalid,
+input:not([type="range"], [type="checkbox"], [type="radio"], [type="file"]):user-invalid,
 select:user-invalid,
 textarea:user-invalid {
     border-color: var(--destructive);
 }
 
-/* Autofill styling across Chrome, Firefox, and Safari using semantic theme tokens */
 :is(input, textarea, select):is(:autofill, :-webkit-autofill),
 :is(input, textarea, select):is(:autofill, :-webkit-autofill):is(:hover, :focus, :active) {
     -webkit-box-shadow: 0 0 0 1000px var(--background) inset !important;
@@ -704,58 +376,6 @@ textarea:user-invalid {
     transition: background-color 5000s ease-in-out 0s;
 }
 
-
-/* Navigation Component Utilities */
-nav.nav-variant-primary .nav-type-item.nav-item-active,
-nav.nav-variant-primary .nav-type-group .nav-group-trigger.nav-item-active {
-    background-color: var(--primary);
-    color: var(--primary-foreground);
-}
-
-nav.nav-variant-subtle .nav-type-item.nav-item-active,
-nav.nav-variant-subtle .nav-type-group .nav-group-trigger.nav-item-active {
-    background-color: var(--muted);
-    color: var(--foreground);
-}
-
-nav.nav-variant-line .nav-type-item.nav-item-active,
-nav.nav-variant-line .nav-type-group .nav-group-trigger.nav-item-active {
-    background-color: transparent;
-    color: var(--foreground);
-}
-
-nav.nav-variant-line .nav-type-item.nav-item-active::before,
-nav.nav-variant-line .nav-type-group .nav-group-trigger.nav-item-active::before,
-nav.nav-indicator .nav-type-item.nav-item-active::before,
-nav.nav-indicator .nav-type-group .nav-group-trigger.nav-item-active::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.375rem;
-    bottom: 0.375rem;
-    width: 0.25rem;
-    border-top-right-radius: 0.25rem;
-    border-bottom-right-radius: 0.25rem;
-    background-color: var(--nav-indicator);
-}
-
-nav.nav-density-compact .nav-type-item,
-nav.nav-density-compact .nav-type-group .nav-group-trigger {
-    min-height: 2rem;
-    padding-top: 0.35rem;
-    padding-bottom: 0.35rem;
-    font-size: 0.75rem;
-}
-
-nav.nav-density-relaxed .nav-type-item,
-nav.nav-density-relaxed .nav-type-group .nav-group-trigger {
-    min-height: 2.5rem;
-    padding-top: 0.6rem;
-    padding-bottom: 0.6rem;
-    font-size: 0.875rem;
-}
-
-/* Touch-screen usability without distorting proportional control scales (form-factor-adaptation, forms) */
 :where(label:has(:is(input[type="checkbox"], input[type="radio"]))) {
     min-block-size: 24px;
 }
@@ -774,97 +394,481 @@ nav.nav-density-relaxed .nav-type-group .nav-group-trigger {
     }
 }
 
-/* Vibe Clipboard: state icon swaps, accessible live-region bubble, and keyboard/touch-safe reveal (copy-button) */
-.clipboard-trigger .clipboard-state-copied,
-.clipboard-trigger .clipboard-state-failed {
-    display: none;
-}
-
-.clipboard-trigger.is-copied .clipboard-state-idle,
-.clipboard-trigger.is-failed .clipboard-state-idle {
-    display: none;
-}
-
-.clipboard-trigger.is-copied .clipboard-state-copied {
-    display: inline-flex;
-    color: var(--success, #10b981);
-}
-
-.clipboard-trigger.is-failed .clipboard-state-failed {
-    display: inline-flex;
-    color: var(--destructive, #ef4444);
-}
-
-.clipboard-tip {
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 150ms ease, transform 150ms ease;
-}
-
-.clipboard:has(.clipboard-trigger.is-copied) .clipboard-tip,
-.clipboard:has(.clipboard-trigger.is-failed) .clipboard-tip {
-    opacity: 1;
-}
-
-.clipboard:has(.clipboard-trigger.is-failed) .clipboard-tip {
-    background-color: var(--destructive, #ef4444);
-    color: var(--destructive-foreground, #ffffff);
-    border-color: transparent;
-}
-
-.copyable {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-}
-
-.copyable .clipboard {
-    flex: none;
-    order: 1;
-}
-
-@media (hover: hover) {
-    .copyable {
-        display: block;
-        position: relative;
-    }
-
-    .copyable .clipboard {
-        position: absolute;
-        inset-block-start: 0.5rem;
-        inset-inline-end: 0.5rem;
-        z-index: 10;
-    }
-
-    .copyable .clipboard-trigger {
+/* --------------------------------------------------------------------------
+   3. Component Base Styles (@layer components)
+   -------------------------------------------------------------------------- */
+@layer components {
+    /* Alert Entry Positioning */
+    .vibe-alert-start {
         opacity: 0;
-        transition: opacity 150ms ease;
+        transform: scale(0.95);
+    }
+    .vibe-alert-start.pos-top-left {
+        transform: translate(-1.5rem, -1.5rem) scale(0.95);
+    }
+    .vibe-alert-start.pos-top-center {
+        transform: translateY(-1.5rem) scale(0.95);
+    }
+    .vibe-alert-start.pos-top-right {
+        transform: translate(1.5rem, -1.5rem) scale(0.95);
+    }
+    .vibe-alert-start.pos-center {
+        transform: scale(0.92);
+    }
+    .vibe-alert-start.pos-bottom-left {
+        transform: translate(-1.5rem, 1.5rem) scale(0.95);
+    }
+    .vibe-alert-start.pos-bottom-center {
+        transform: translateY(1.5rem) scale(0.95);
+    }
+    .vibe-alert-start.pos-bottom-right {
+        transform: translate(1.5rem, 1.5rem) scale(0.95);
     }
 
-    .copyable:hover .clipboard-trigger,
-    .copyable:focus-within .clipboard-trigger,
-    .copyable .clipboard-trigger:focus-visible,
-    .copyable .clipboard-trigger.is-copied,
-    .copyable .clipboard-trigger.is-failed {
+    /* Avatar Group Sizing */
+    .vibe-avatar-group > .vibe-avatar {
+        inline-size: var(--avatar-dim) !important;
+        block-size: var(--avatar-dim) !important;
+        font-size: var(--avatar-font) !important;
+    }
+
+    /* Breadcrumb Separator */
+    .vibe-breadcrumb-list > li:first-child > .vibe-breadcrumb-separator {
+        display: none !important;
+    }
+
+    /* Responsive Grid Board */
+    @media (max-width: 639px) {
+        .vibe-grid-board.vibe-grid-responsive {
+            grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+        }
+        .vibe-grid-board.vibe-grid-responsive > .vibe-grid-item {
+            grid-column: span 1 / span 1 !important;
+            grid-row: auto !important;
+        }
+        .vibe-grid-board.vibe-grid-responsive .vibe-grid-resize-handle {
+            display: none !important;
+        }
+    }
+
+    @media (min-width: 640px) and (max-width: 1023px) {
+        .vibe-grid-board.vibe-grid-responsive {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+        .vibe-grid-board.vibe-grid-responsive > .vibe-grid-item {
+            grid-column: span 1 / span 1 !important;
+        }
+        .vibe-grid-board.vibe-grid-responsive > .vibe-grid-item:is(
+            .vibe-grid-col-span-5,
+            .vibe-grid-col-span-6,
+            .vibe-grid-col-span-7,
+            .vibe-grid-col-span-8,
+            .vibe-grid-col-span-9,
+            .vibe-grid-col-span-10,
+            .vibe-grid-col-span-11,
+            .vibe-grid-col-span-12
+        ) {
+            grid-column: span 2 / span 2 !important;
+        }
+        .vibe-grid-board.vibe-grid-responsive .vibe-grid-resize-handle {
+            display: none !important;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .vibe-grid-board.vibe-grid-responsive {
+            grid-template-columns: repeat(var(--grid-cols, 12), minmax(0, 1fr));
+        }
+        .vibe-grid-board.vibe-grid-responsive > .vibe-grid-item {
+            grid-column: span var(--vibe-col-span, 4) / span var(--vibe-col-span, 4);
+            grid-row: span var(--vibe-row-span, 1) / span var(--vibe-row-span, 1);
+        }
+    }
+
+    /* Tabs SSR & FOUC Prevention */
+    .vibe-tabs-tab {
+        transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, box-shadow !important;
+    }
+
+    :is(.vibe-tabs-list.flex-col, [role="tablist"].flex-col) .vibe-tabs-tab {
+        inline-size: 100% !important;
+        justify-content: flex-start !important;
+        text-align: start !important;
+    }
+
+    @media (min-width: 768px) {
+        :is(.vibe-tabs.vibe-tabs-variant-sidebar, .vibe-tabs.vibe-tabs-layout-cols) .vibe-tabs-tab {
+            inline-size: 100% !important;
+            justify-content: flex-start !important;
+            text-align: start !important;
+        }
+
+        :is(.vibe-tabs.vibe-tabs-variant-sidebar, .vibe-tabs.vibe-tabs-layout-cols) .vibe-tabs.vibe-tabs-layout-rows .vibe-tabs-tab {
+            inline-size: auto !important;
+            justify-content: center !important;
+            text-align: center !important;
+        }
+    }
+
+    /* Native Modal Dialogs & Top-Layer Popovers */
+    dialog:modal {
+        overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+        overflow: hidden;
+        overscroll-behavior: contain;
+    }
+
+    dialog.vibe-modal:not([open]) {
+        display: none;
+    }
+
+    [popover].vibe-toast-popover {
+        inset: auto;
+        margin: 0;
+    }
+
+    dialog.vibe-modal::backdrop {
+        background-color: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        opacity: 0;
+        transition-property: opacity, display, overlay;
+        transition-duration: 0.28s;
+        transition-timing-function: ease-out;
+        transition-behavior: allow-discrete;
+    }
+
+    dialog.vibe-modal[open]:where(:not(.is-closing))::backdrop {
+        background-color: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
         opacity: 1;
     }
-}
 
-@media (prefers-reduced-motion: reduce) {
-    .clipboard-tip,
-    .copyable .clipboard-trigger {
-        transition: opacity 100ms linear;
-        transform: none !important;
+    dialog.vibe-modal,
+    [popover].vibe-toast-popover {
+        opacity: 0;
+        transition-property: opacity, transform, display, overlay;
+        transition-duration: 0.38s;
+        transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        transition-behavior: allow-discrete;
+    }
+
+    dialog.vibe-modal {
+        contain: layout style;
+    }
+
+    dialog.vibe-modal[open] {
+        will-change: transform, opacity;
+    }
+
+    dialog.vibe-modal:is(:not([open]), .is-closing)::backdrop {
+        opacity: 0;
+    }
+
+    dialog.vibe-modal[open]:where(:not(.is-closing)),
+    [popover].vibe-toast-popover:is(:popover-open, .\:popover-open) {
+        opacity: 1;
+
+        @starting-style {
+            opacity: 0;
+        }
+    }
+
+    dialog.vibe-modal[open]:where(:not(.is-closing))::backdrop {
+        @starting-style {
+            opacity: 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        dialog.vibe-modal {
+            transform: scale(0.95) translateY(8px);
+        }
+
+        dialog.vibe-modal[open]:where(:not(.is-closing)) {
+            transform: scale(1) translateY(0);
+
+            @starting-style {
+                transform: scale(0.95) translateY(8px);
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        dialog.vibe-modal,
+        dialog.vibe-modal::backdrop,
+        [popover].vibe-toast-popover,
+        .vibe-sheet,
+        .vibe-sheet-body > div,
+        .vibe-sheet-backdrop {
+            transition-duration: 0.1s !important;
+        }
+    }
+
+    /* Sheets & GPU Transitions */
+    .vibe-sheet:is(.vibe-sheet-fixed, .vibe-sheet-absolute) {
+        contain: layout style;
+        overscroll-behavior: contain;
+    }
+
+    .vibe-sheet-backdrop {
+        contain: strict;
+        overflow: hidden;
+        overscroll-behavior: contain;
+        transition-property: opacity, visibility;
+        transition-duration: 0.28s, 0.28s;
+        transition-timing-function: ease-out, linear;
+    }
+
+    .vibe-sheet.vibe-sheet-overlay-gpu:is(.is-expanded, .is-entering, .is-shaking) {
+        will-change: transform, opacity;
+    }
+
+    .vibe-sheet.vibe-sheet-overlay-gpu.vibe-sheet-transition-gpu {
+        transition-property: transform, opacity, visibility;
+        transition-duration: 0.42s, 0.32s, 0.42s;
+        transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), ease-out, linear;
+    }
+
+    .vibe-sheet.vibe-sheet-overlay-gpu.is-collapsed {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    .vibe-sheet.vibe-sheet-overlay-gpu.vibe-sheet-right.is-collapsed {
+        transform: translate3d(100%, 0, 0);
+    }
+
+    .vibe-sheet.vibe-sheet-overlay-gpu.vibe-sheet-left.is-collapsed {
+        transform: translate3d(-100%, 0, 0);
+    }
+
+    .vibe-sheet.vibe-sheet-overlay-gpu.vibe-sheet-top.is-collapsed {
+        transform: translate3d(0, -100%, 0);
+    }
+
+    .vibe-sheet.vibe-sheet-overlay-gpu.vibe-sheet-bottom.is-collapsed {
+        transform: translate3d(0, 100%, 0);
+    }
+
+    .vibe-sheet.vibe-sheet-overlay-gpu.is-expanded {
+        opacity: 1;
+        visibility: visible;
+        transform: translate3d(0, 0, 0);
+    }
+
+    .vibe-sheet.vibe-sheet-left {
+        transform-origin: left center;
+    }
+
+    .vibe-sheet.vibe-sheet-right {
+        transform-origin: right center;
+    }
+
+    .vibe-sheet.vibe-sheet-top {
+        transform-origin: center top;
+    }
+
+    .vibe-sheet.vibe-sheet-bottom {
+        transform-origin: center bottom;
+    }
+
+    .vibe-sheet.animate-vibe-wobble {
+        transform-origin: center;
+    }
+
+    /* Navigation Variants, Density & Pinning */
+    .vibe-nav.vibe-nav-variant-primary :is(.vibe-nav-type-item.vibe-nav-item-active, .vibe-nav-type-group .vibe-nav-group-trigger.vibe-nav-item-active) {
+        background-color: var(--primary);
+        color: var(--primary-foreground);
+    }
+
+    .vibe-nav.vibe-nav-variant-subtle :is(.vibe-nav-type-item.vibe-nav-item-active, .vibe-nav-type-group .vibe-nav-group-trigger.vibe-nav-item-active) {
+        background-color: var(--muted);
+        color: var(--foreground);
+    }
+
+    .vibe-nav.vibe-nav-variant-line :is(.vibe-nav-type-item.vibe-nav-item-active, .vibe-nav-type-group .vibe-nav-group-trigger.vibe-nav-item-active) {
+        background-color: transparent;
+        color: var(--foreground);
+    }
+
+    .vibe-nav:is(.vibe-nav-variant-line, .vibe-nav-indicator) :is(.vibe-nav-type-item.vibe-nav-item-active, .vibe-nav-type-group .vibe-nav-group-trigger.vibe-nav-item-active)::before {
+        content: "";
+        position: absolute;
+        inset-inline-start: 0;
+        inset-block: 0.375rem;
+        inline-size: 0.25rem;
+        border-start-end-radius: 0.25rem;
+        border-end-end-radius: 0.25rem;
+        background-color: var(--nav-indicator);
+    }
+
+    .vibe-nav.vibe-nav-density-compact :is(.vibe-nav-type-item, .vibe-nav-type-group .vibe-nav-group-trigger) {
+        min-block-size: 2rem;
+        padding-block: 0.35rem;
+        font-size: 0.75rem;
+    }
+
+    .vibe-nav.vibe-nav-density-relaxed :is(.vibe-nav-type-item, .vibe-nav-type-group .vibe-nav-group-trigger) {
+        min-block-size: 2.5rem;
+        padding-block: 0.6rem;
+        font-size: 0.875rem;
+    }
+
+    .vibe-nav-pin-btn.is-pinned {
+        opacity: 1 !important;
+    }
+
+    .vibe-nav-pin-btn.is-pinned .vibe-nav-pin-icon-pinned {
+        display: block !important;
+    }
+
+    .vibe-nav-pin-btn.is-pinned .vibe-nav-pin-icon-unpinned {
+        display: none !important;
+    }
+
+    .vibe-nav-pin-btn:not(.is-pinned) .vibe-nav-pin-icon-pinned {
+        display: none !important;
+    }
+
+    .vibe-nav-pin-btn:not(.is-pinned) .vibe-nav-pin-icon-unpinned {
+        display: block !important;
+    }
+
+    .vibe-nav-pinned-container .vibe-nav-pinned-shortcut :is(a, button),
+    .vibe-nav-pinned-container a.vibe-nav-pinned-shortcut {
+        background-color: transparent !important;
+        color: var(--muted-foreground, #71717a) !important;
+    }
+
+    .vibe-nav-pinned-container .vibe-nav-pinned-shortcut :is(a, button):hover,
+    .vibe-nav-pinned-container a.vibe-nav-pinned-shortcut:hover {
+        background-color: var(--muted, #f4f4f5) !important;
+        color: var(--foreground, #09090b) !important;
+    }
+
+    /* Sticky Header Zero-FOUC & TOC Offset */
+    :where(.vibe-header.vibe-header-variant-sticky) {
+        border-bottom-width: 1px;
+    }
+
+    :where(.vibe-header.vibe-header-variant-sticky:not(.is-scrolled)) {
+        border-bottom-color: transparent;
+        background-color: transparent;
+    }
+
+    :where(.vibe-header.vibe-header-variant-sticky.is-scrolled:not(.has-custom-scrolled)) {
+        background-color: color-mix(in srgb, var(--header) 80%, transparent);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom-color: color-mix(in srgb, var(--header-border) 80%, transparent);
+    }
+
+    @media (min-width: 768px) {
+        .scroll-main.has-sticky-header {
+            scroll-padding-top: var(--vibe-header-height, 4.75rem);
+        }
+
+        .scroll-main:is(.has-sticky-header, :has(> .layout-header.sticky), :has(> .layout-header.vibe-header-variant-sticky)) :is(aside.sticky, aside.md\:sticky, aside.lg\:sticky, aside.vibe-toc-aside) {
+            inset-block-start: 5rem !important;
+        }
+
+        .scroll-main:not(.has-sticky-header):not(:has(> .layout-header.sticky)):not(:has(> .layout-header.vibe-header-variant-sticky)) :is(aside.sticky, aside.md\:sticky, aside.lg\:sticky, aside.vibe-toc-aside) {
+            inset-block-start: 1.5rem !important;
+        }
+    }
+
+    /* Clipboard */
+    .vibe-clipboard-trigger :is(.vibe-clipboard-state-copied, .vibe-clipboard-state-failed) {
+        display: none;
+    }
+
+    .vibe-clipboard-trigger:is(.is-copied, .is-failed) .vibe-clipboard-state-idle {
+        display: none;
+    }
+
+    .vibe-clipboard-trigger.is-copied .vibe-clipboard-state-copied {
+        display: inline-flex;
+        color: var(--success, #10b981);
+    }
+
+    .vibe-clipboard-trigger.is-failed .vibe-clipboard-state-failed {
+        display: inline-flex;
+        color: var(--destructive, #ef4444);
+    }
+
+    .vibe-clipboard-tip {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 150ms ease, transform 150ms ease;
+    }
+
+    .vibe-clipboard:has(.vibe-clipboard-trigger:is(.is-copied, .is-failed)) .vibe-clipboard-tip {
+        opacity: 1;
+    }
+
+    .vibe-clipboard:has(.vibe-clipboard-trigger.is-failed) .vibe-clipboard-tip {
+        background-color: var(--destructive, #ef4444);
+        color: var(--destructive-foreground, #ffffff);
+        border-color: transparent;
+    }
+
+    .vibe-copyable {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .vibe-copyable .vibe-clipboard {
+        flex: none;
+        order: 1;
+    }
+
+    @media (hover: hover) {
+        .vibe-copyable {
+            display: block;
+            position: relative;
+        }
+
+        .vibe-copyable .vibe-clipboard {
+            position: absolute;
+            inset-block-start: 0.5rem;
+            inset-inline-end: 0.5rem;
+            z-index: 10;
+        }
+
+        .vibe-copyable .vibe-clipboard-trigger {
+            opacity: 0;
+            transition: opacity 150ms ease;
+        }
+
+        .vibe-copyable:is(:hover, :focus-within) .vibe-clipboard-trigger,
+        .vibe-copyable .vibe-clipboard-trigger:is(:focus-visible, .is-copied, .is-failed) {
+            opacity: 1;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .vibe-clipboard-tip,
+        .vibe-copyable .vibe-clipboard-trigger {
+            transition: opacity 100ms linear;
+            transform: none !important;
+        }
     }
 }
 
-/* Vibe UI Typography & Documentation Readability Utilities (typography, responsive-design, accessibility) */
+/* --------------------------------------------------------------------------
+   4. Typography & Documentation Readability Utilities (@layer components)
+   -------------------------------------------------------------------------- */
 @layer components {
     .vibe-lead {
         font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
         line-height: 1.65;
         color: var(--muted-foreground);
-        max-width: 65ch;
+        max-inline-size: 65ch;
         text-wrap: pretty;
     }
 
@@ -890,7 +894,7 @@ nav.nav-density-relaxed .nav-type-group .nav-group-trigger {
 
     .vibe-code-inline,
     :where(.vibe-prose) :where(:not(pre)) > code,
-    :where(.docs-content) :where(p, li, dd, td, .card-alert) :where(:not(pre) > code) {
+    :where(.docs-content) :where(p, li, dd, td, .vibe-card-alert) :where(:not(pre) > code) {
         font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
         font-size: 0.85em;
         font-weight: 500;
@@ -942,7 +946,7 @@ nav.nav-density-relaxed .nav-type-group .nav-group-trigger {
     }
 
     :where(.vibe-prose) :where(p) {
-        max-width: 65ch;
+        max-inline-size: 65ch;
         color: var(--muted-foreground);
         line-height: 1.65;
         text-wrap: pretty;
@@ -950,7 +954,7 @@ nav.nav-density-relaxed .nav-type-group .nav-group-trigger {
     }
 
     :where(.vibe-prose) :where(ul, ol) {
-        max-width: 65ch;
+        max-inline-size: 65ch;
         padding-inline-start: 1.375rem;
         color: var(--muted-foreground);
         line-height: 1.65;
@@ -974,7 +978,7 @@ nav.nav-density-relaxed .nav-type-group .nav-group-trigger {
         color: var(--foreground);
     }
 
-    :where(.vibe-prose) :where(a:not(.button, .badge)) {
+    :where(.vibe-prose) :where(a:not(.vibe-button, .vibe-badge)) {
         color: var(--primary);
         font-weight: 500;
         text-decoration: underline;
@@ -983,12 +987,12 @@ nav.nav-density-relaxed .nav-type-group .nav-group-trigger {
         transition: text-decoration-color 150ms ease;
     }
 
-    :where(.vibe-prose) :where(a:not(.button, .badge):hover) {
+    :where(.vibe-prose) :where(a:not(.vibe-button, .vibe-badge):hover) {
         text-decoration-color: currentColor;
     }
 
     :where(.vibe-prose) :where(blockquote) {
-        max-width: 65ch;
+        max-inline-size: 65ch;
         margin-block: 1.25rem;
         padding: 0.25rem 0 0.25rem 1rem;
         border-inline-start: 3px solid var(--border);
@@ -1003,7 +1007,6 @@ nav.nav-density-relaxed .nav-type-group .nav-group-trigger {
         margin-block: 2rem;
     }
 
-    /* Documentation readability defaults without affecting live component previews */
     :where(.docs-content h1, .docs-content h2, .docs-content h3, .docs-content h4) {
         text-wrap: balance;
         scroll-margin-block-start: var(--docs-toc-top, 5rem);
@@ -1014,7 +1017,7 @@ nav.nav-density-relaxed .nav-type-group .nav-group-trigger {
     }
 
     :where(.docs-content > section > .space-y-1 > p, .docs-content > div > p) {
-        max-width: 68ch;
+        max-inline-size: 68ch;
         line-height: 1.65;
         text-wrap: pretty;
     }

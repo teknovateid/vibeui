@@ -1,5 +1,5 @@
 
-<div class="w-full sm:w-44 sm:shrink-0 relative">
+<div class="vibe-date-time-presets w-full sm:w-44 sm:shrink-0 relative">
     <div class="sm:absolute sm:inset-0 w-full h-full max-w-71 sm:max-w-none flex flex-row sm:flex-col gap-1 p-2 sm:p-2.5 sm:border-r border-b sm:border-b-0 border-border/70 overflow-x-auto sm:overflow-y-auto scrollbar bg-muted/20 select-none">
         <template x-for="preset in availablePresets" :key="preset.key">
             <vibe:button

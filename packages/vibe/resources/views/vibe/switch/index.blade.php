@@ -75,7 +75,7 @@
     $describedByString = !empty($describedBy) ? implode(' ', $describedBy) : null;
 @endphp
 
-<div class="{{ $wrapperClass }}">
+<div class="{{ trim('vibe-switch ' . ($wrapperClass ?? '')) }}">
     <label for="{{ $id }}" class="flex {{ $isJustify ? 'flex-row-reverse items-center justify-between w-full' : ($isLeft ? 'flex-row-reverse items-center justify-end gap-3' : ($description ? 'items-start gap-2.5' : 'items-center gap-2.5')) }} {{ $isDisabled ? 'cursor-not-allowed opacity-60 pointer-events-none' : 'cursor-pointer' }} select-none group/switch has-disabled:cursor-not-allowed has-disabled:opacity-60 has-disabled:pointer-events-none">
         
         {{-- The Switch Toggle Element --}}

@@ -21,7 +21,7 @@
     $hasTrailing = isset($trailingIcon) || !empty($suffix);
     $hasSlotContent = $slot->isNotEmpty() && trim($slot) !== '';
 
-    $baseClasses = 'badge inline-flex items-center justify-center font-medium select-none whitespace-nowrap transition-colors duration-150';
+    $baseClasses = 'vibe-badge inline-flex items-center justify-center font-medium select-none whitespace-nowrap transition-colors duration-150';
 
     $sizeClasses = match ($size) {
         'xs' => 'h-4 px-1.5 text-[10px] gap-1 rounded-sm',

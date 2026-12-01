@@ -268,14 +268,14 @@ function getStore() {
 // Global Delegated Click Listener — Handles any number of images with 0 overhead
 document.addEventListener('click', (e) => {
     // 1. Direct <vibe:image zoom> trigger
-    let trigger = e.target.closest('.image-zoom, [vibe\\:image]');
+    let trigger = e.target.closest('.vibe-image-zoom, [vibe\\:image]');
     let isGallery = false;
     let galleryWrapper = null;
 
     // 2. Regular <img> inside <vibe:image.gallery> wrapper
     if (!trigger) {
         if (e.target.tagName === 'IMG' && !e.target.hasAttribute('vibe:image:ignore')) {
-            galleryWrapper = e.target.closest('.image-gallery, [vibe\\:gallery]');
+            galleryWrapper = e.target.closest('.vibe-image-gallery, [vibe\\:gallery]');
             if (galleryWrapper) {
                 trigger = e.target;
                 isGallery = true;
@@ -286,8 +286,8 @@ document.addEventListener('click', (e) => {
     if (!trigger) return;
 
     // Don't open lightbox if thumbnail is in an error/fallback state
-    const fallbackEl = trigger.querySelector ? trigger.querySelector('.image-fallback, [vibe\\:image\\:fallback]') : null;
-    if (fallbackEl && fallbackEl.style.display !== 'none' && !trigger.querySelector('img:not(.image-fallback):not([vibe\\:image\\:fallback])')) {
+    const fallbackEl = trigger.querySelector ? trigger.querySelector('.vibe-image-fallback, [vibe\\:image\\:fallback]') : null;
+    if (fallbackEl && fallbackEl.style.display !== 'none' && !trigger.querySelector('img:not(.vibe-image-fallback):not([vibe\\:image\\:fallback])')) {
         return;
     }
 
@@ -297,10 +297,10 @@ document.addEventListener('click', (e) => {
 
     if (isGallery && galleryWrapper) {
         // Collect all images within gallery wrapper
-        const allItems = Array.from(galleryWrapper.querySelectorAll('.image-zoom, [vibe\\:image], img:not([vibe\\:image\\:ignore])'));
+        const allItems = Array.from(galleryWrapper.querySelectorAll('.vibe-image-zoom, [vibe\\:image], img:not([vibe\\:image\\:ignore])'));
         // Filter out duplicate inner imgs from <vibe:image>
         const uniqueItems = allItems.filter(el => {
-            if (el.tagName === 'IMG' && el.closest('.image-zoom, [vibe\\:image]')) return false;
+            if (el.tagName === 'IMG' && el.closest('.vibe-image-zoom, [vibe\\:image]')) return false;
             return true;
         });
 
@@ -357,7 +357,7 @@ document.addEventListener('keydown', (e) => {
 
     // Enter / Space to open focused thumbnail
     if (e.key === 'Enter' || e.key === ' ') {
-        const trigger = document.activeElement?.closest('.image-zoom, [vibe\\:image]');
+        const trigger = document.activeElement?.closest('.vibe-image-zoom, [vibe\\:image]');
         if (trigger) {
             e.preventDefault();
             trigger.click();

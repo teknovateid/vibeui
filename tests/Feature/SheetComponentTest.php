@@ -46,7 +46,7 @@ test('sheet header and footer support variant sidebar styling', function () {
     );
 
     expect($html)
-        ->toContain('group-[.sheet-variant-sidebar]/sheet:border-sidebar-border');
+        ->toContain('group-[.vibe-sheet-variant-sidebar]/sheet:border-sidebar-border');
 });
 
 test('sheet with position right uses right: 0 in inner styling', function () {

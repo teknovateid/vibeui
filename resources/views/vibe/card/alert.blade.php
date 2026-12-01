@@ -142,7 +142,7 @@
         x-transition:leave-start="opacity-100 transform scale-100"
         x-transition:leave-end="opacity-0 transform scale-95"
     @endif
-    {{ $attributes->twMerge(['class' => trim("card-alert relative flex items-start w-full {$sizeClasses['card']} {$roundedClass} {$variantClasses} {$animationClass}")]) }}
+    {{ $attributes->twMerge(['class' => trim("vibe-card-alert relative flex items-start w-full {$sizeClasses['card']} {$roundedClass} {$variantClasses} {$animationClass}")]) }}
     role="alert"
 >
     {{-- Leading Icon --}}

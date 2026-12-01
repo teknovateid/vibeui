@@ -81,7 +81,7 @@
 @endphp
 
 <div
-    class="quantity-root w-full"
+    class="vibe-input-quantity w-full"
     x-data="{
         value: {{ $initialValue }},
         min: {{ $min !== null ? (float) $min : 'null' }},

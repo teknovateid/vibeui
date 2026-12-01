@@ -6,7 +6,7 @@
     'colspan' => 100,
 ])
 
-<tr vibe:table:empty="true" {{ $attributes->twMerge(['class' => 'table-tr table-row-empty hover:bg-transparent!']) }}>
+<tr vibe:table:empty="true" {{ $attributes->twMerge(['class' => 'vibe-table-row vibe-table-empty hover:bg-transparent!']) }}>
     <td colspan="{{ $colspan }}" class="py-12 px-4 text-center">
         <div class="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
             @if (isset($icon))

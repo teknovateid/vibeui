@@ -41,9 +41,9 @@
     };
 
     $defaultClasses = match ($variant) {
-        'ghost' => 'text-destructive/80 hover:text-destructive hover:bg-destructive/30',
-        'outline' => 'border-destructive/30 text-destructive hover:bg-destructive/10',
-        default => 'text-destructive/80 hover:text-destructive hover:bg-destructive/30',
+        'ghost' => 'vibe-button-delete text-destructive/80 hover:text-destructive hover:bg-destructive/30',
+        'outline' => 'vibe-button-delete border-destructive/30 text-destructive hover:bg-destructive/10',
+        default => 'vibe-button-delete text-destructive/80 hover:text-destructive hover:bg-destructive/30',
     };
 
     $callbackJs = match (true) {

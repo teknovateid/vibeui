@@ -67,6 +67,8 @@ class VibeCommand extends Command
 
         if ($action === 'install') {
             $this->call('vibe:install');
+        } elseif ($action === 'assets') {
+            $this->call('vibe:assets');
         } elseif ($action === 'auth') {
             $this->call('vibe:auth');
         } elseif ($action === 'component') {
@@ -107,6 +109,7 @@ class VibeCommand extends Command
         }
 
         $actions['component'] = 'Publish a Vibe UI component';
+        $actions['assets'] = 'Publish Vibe UI assets (Core, Layout, or Component)';
 
         if ($this->hasPackagesDirectory()) {
             $actions['sync'] = 'Synchronize resources into packages/vibe';

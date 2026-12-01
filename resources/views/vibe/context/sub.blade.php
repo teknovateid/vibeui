@@ -46,12 +46,11 @@
     x-init="$watch('subOpen', v => { if (v) $nextTick(() => adjustSubPosition()); })"
     @keydown.right.prevent="subOpen = true"
     @keydown.left.prevent="closeSub()"
-    class="relative w-full"
-    {{ $attributes }}
+    {{ $attributes->twMerge(['class' => 'vibe-context-sub relative w-full']) }}
 >
     <vibe:button
         variant="ghost"
-        class="context-sub-trigger w-full justify-between font-normal px-3 py-1.5 text-sm text-foreground hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground"
+        class="vibe-context-sub-trigger w-full justify-between font-normal px-3 py-1.5 text-sm text-foreground hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground"
         role="menuitem"
         vibe:context:sub-trigger
         @click.stop="toggleSub()"
@@ -77,7 +76,7 @@
         x-transition:leave="transition ease-in duration-75"
         x-transition:leave-start="transform opacity-100 scale-100"
         x-transition:leave-end="transform opacity-0 scale-95"
-        class="absolute top-0 left-full ml-1 z-50 {{ $widthClasses }} rounded-md shadow-lg"
+        class="vibe-context-sub-menu absolute top-0 left-full ml-1 z-50 {{ $widthClasses }} rounded-md shadow-lg"
         style="display: none;"
         @click.stop
     >

@@ -10,7 +10,7 @@
     $resolvedDescription = $description ?? __('vibe/todo.empty_description');
 @endphp
 
-<div {{ $attributes->twMerge(['class' => 'flex flex-col items-center justify-center p-8 text-center rounded-2xl border border-dashed border-border/80 bg-muted/20']) }}>
+<div {{ $attributes->twMerge(['class' => 'vibe-todo-empty flex flex-col items-center justify-center p-8 text-center rounded-2xl border border-dashed border-border/80 bg-muted/20']) }}>
     <div class="size-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-3">
         @if (isset($icon))
             {{ $icon }}

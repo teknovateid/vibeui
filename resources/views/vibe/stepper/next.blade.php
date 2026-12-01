@@ -19,7 +19,7 @@
     :size="$size"
     @click="next()"
     {{ $attributes->merge($btnAttrs)->twMerge([
-        'class' => 'inline-flex items-center gap-1.5'
+        'class' => 'vibe-stepper-next inline-flex items-center gap-1.5'
     ]) }}
 >
     <span>{{ $slot->isNotEmpty() ? $slot : __('vibe/stepper.next') }}</span>

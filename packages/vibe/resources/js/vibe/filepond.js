@@ -275,9 +275,9 @@ function attachCustomFileIcon(item, blobUrlSet, forceUpdate = false, comp = null
             const i18n = comp?.config?.i18n || {};
 
             // Check if avatar mode
-            const wrapper = itemEl.closest('.filepond-avatar-mode') || itemEl.closest('.filepond-field.filepond-avatar-mode');
+            const wrapper = itemEl.closest('.vibe-filepond-avatar') || itemEl.closest('.vibe-filepond.vibe-filepond-avatar');
             const rootEl = itemEl.closest('.filepond--root');
-            const isAvatar = Boolean(wrapper || (rootEl && (rootEl.classList.contains('filepond-avatar-mode') || rootEl.dataset.stylePanelLayout?.includes('circle'))));
+            const isAvatar = Boolean(wrapper || (rootEl && (rootEl.classList.contains('vibe-filepond-avatar') || rootEl.dataset.stylePanelLayout?.includes('circle'))));
 
             const fileWrapper = itemEl.querySelector('.filepond--file');
             if (!fileWrapper) return;
@@ -885,7 +885,7 @@ export function vibeFilepond(config = {}) {
 
             // In avatar mode, ensure the root element has avatar class and clicking anywhere in the circle opens file picker
             if (config.avatar && this.pond.element) {
-                this.pond.element.classList.add('filepond-avatar-mode');
+                this.pond.element.classList.add('vibe-filepond-avatar');
                 this.pond.element.addEventListener('click', (e) => {
                     if (e.target.closest('.filepond--file-action-button') || e.target.closest('.filepond--action-remove-item')) {
                         return;

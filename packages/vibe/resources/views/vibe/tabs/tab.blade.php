@@ -105,7 +105,7 @@
         default => 'text-muted-foreground hover:text-foreground hover:bg-muted/60 font-medium',
     };
 
-    $baseClasses = "tabs-tab relative inline-flex items-center select-none font-medium !transition-colors duration-150 gap-2 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 {$baseSizeClasses} {$alignmentClasses}";
+    $baseClasses = "vibe-tabs-tab relative inline-flex items-center select-none font-medium !transition-colors duration-150 gap-2 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 {$baseSizeClasses} {$alignmentClasses}";
 
     $shouldNavigate = $href && (! $attributes->has('target') || $attributes->get('target') === '_self');
     $hasCustomNavigateAttr = $attributes->has('wire:navigate')
@@ -134,19 +134,19 @@
         ]"
     >
         @if (isset($icon))
-            <span class="tab-icon inline-flex shrink-0 items-center justify-center [&>svg]:size-4 text-current">
+            <span class="vibe-tabs-icon inline-flex shrink-0 items-center justify-center [&>svg]:size-4 text-current">
                 {{ $icon }}
             </span>
         @endif
 
-        <span class="tab-label truncate">{{ $slot }}</span>
+        <span class="vibe-tabs-label truncate">{{ $slot }}</span>
 
         @if (isset($right))
-            <span class="tab-right ml-auto inline-flex items-center shrink-0">
+            <span class="vibe-tabs-right ml-auto inline-flex items-center shrink-0">
                 {{ $right }}
             </span>
         @elseif ($badge !== null && $badge !== '')
-            <span class="tab-badge ml-auto inline-flex items-center shrink-0">
+            <span class="vibe-tabs-badge ml-auto inline-flex items-center shrink-0">
                 <vibe:badge :variant="$badgeVariant" size="xs" class="rounded-full px-1.5 py-0 text-[10px] font-mono leading-tight">
                     {{ $badge }}
                 </vibe:badge>
@@ -177,19 +177,19 @@
         ]"
     >
         @if (isset($icon))
-            <span class="tab-icon inline-flex shrink-0 items-center justify-center [&>svg]:size-4 text-current">
+            <span class="vibe-tabs-icon inline-flex shrink-0 items-center justify-center [&>svg]:size-4 text-current">
                 {{ $icon }}
             </span>
         @endif
 
-        <span class="tab-label truncate">{{ $slot }}</span>
+        <span class="vibe-tabs-label truncate">{{ $slot }}</span>
 
         @if (isset($right))
-            <span class="tab-right ml-auto inline-flex items-center shrink-0">
+            <span class="vibe-tabs-right ml-auto inline-flex items-center shrink-0">
                 {{ $right }}
             </span>
         @elseif ($badge !== null && $badge !== '')
-            <span class="tab-badge ml-auto inline-flex items-center shrink-0">
+            <span class="vibe-tabs-badge ml-auto inline-flex items-center shrink-0">
                 <vibe:badge :variant="$badgeVariant" size="xs" class="rounded-full px-1.5 py-0 text-[10px] font-mono leading-tight">
                     {{ $badge }}
                 </vibe:badge>
