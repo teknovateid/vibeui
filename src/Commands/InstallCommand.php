@@ -6,6 +6,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 use Teknovate\VibeUi\Support\AssetPublisher;
+use Teknovate\VibeUi\Support\ConfigMerger;
 
 class InstallCommand extends Command
 {
@@ -32,9 +33,9 @@ class InstallCommand extends Command
     {
         $this->components->info('Installing Vibe UI...');
 
-        // 1. Publish Config
+        // 1. Publish Config (merge missing keys into existing config without overwriting user values)
         $this->components->task('Publishing configuration', function () {
-            $this->callSilent('vendor:publish', ['--tag' => 'vibe-config', '--force' => true]);
+            return $this->publishConfig();
         });
 
         // 2. Publish Assets (Core + Components + only used layouts unless --all-layouts)
@@ -114,6 +115,36 @@ class InstallCommand extends Command
         $this->components->info('Vibe UI has been successfully installed!');
         $this->line(' <fg=gray>You can now start using vibe components.</>');
         $this->newLine();
+    }
+
+    /**
+     * Publish config/vibe.php cleanly without overwriting existing user values,
+     * appending only missing default keys when the file already exists.
+     */
+    public function publishConfig(?string $targetPath = null, ?string $sourcePath = null): bool
+    {
+        $sourcePath = $sourcePath ?: __DIR__.'/../../config/vibe.php';
+        $targetPath = $targetPath ?: config_path('vibe.php');
+
+        if (! File::exists($sourcePath)) {
+            return false;
+        }
+
+        File::ensureDirectoryExists(dirname($targetPath));
+
+        if (! File::exists($targetPath)) {
+            return File::copy($sourcePath, $targetPath);
+        }
+
+        $existing = File::get($targetPath);
+        $default = File::get($sourcePath);
+        $merged = ConfigMerger::merge($existing, $default);
+
+        if ($merged === $existing) {
+            return true;
+        }
+
+        return File::put($targetPath, $merged) !== false;
     }
 
     /**
