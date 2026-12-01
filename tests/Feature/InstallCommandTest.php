@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\ServiceProvider;
 use Teknovate\VibeUi\Commands\InstallCommand;
+use Teknovate\VibeUi\Support\ConfigMerger;
 use Teknovate\VibeUi\VibeServiceProvider;
 
 test('vibe:install registers all assets including filepond and dynamic-form into vite.config', function () {
@@ -308,4 +309,143 @@ test('vibe:install --skip-npm keeps vibeui skill available in project .agents/sk
     expect(File::exists(base_path('.agents/skills/vibeui/SKILL.md')))->toBeTrue();
     expect(File::exists(base_path('.agents/skills/vibeui/references/components.md')))->toBeTrue();
     expect(File::exists(base_path('.agents/skills/vibeui/references/cli-and-theming.md')))->toBeTrue();
+});
+
+test('InstallCommand::publishConfig copies default config when target file does not exist', function () {
+    $tempDir = sys_get_temp_dir().'/vibe-config-fresh-'.uniqid();
+    $targetPath = $tempDir.'/config/vibe.php';
+    $sourcePath = base_path('packages/vibe/config/vibe.php');
+
+    $published = (new InstallCommand)->publishConfig($targetPath, $sourcePath);
+
+    expect($published)->toBeTrue();
+    expect(File::exists($targetPath))->toBeTrue();
+    expect(File::get($targetPath))->toBe(File::get($sourcePath));
+
+    File::deleteDirectory($tempDir);
+});
+
+test('ConfigMerger preserves existing user config values like login_by and appends only missing keys', function () {
+    $sourcePath = base_path('packages/vibe/config/vibe.php');
+    $defaultContent = File::get($sourcePath);
+
+    $existingContent = <<<'PHP'
+<?php
+
+return [
+    'prefix' => 'custom_vibe',
+
+    'history' => [
+        'enabled' => false,
+        // 'method' => 'update_timestamp',
+    ],
+
+    'auth' => [
+        'login_by' => ['email', 'phone'],
+        'qr_login' => [
+            'ttl' => 60
+        ]
+    ],
+
+    'custom_user_section' => [
+        'flag' => true,
+    ],
+];
+PHP;
+
+    $merged = ConfigMerger::merge($existingContent, $defaultContent);
+
+    $tempFile = sys_get_temp_dir().'/vibe-config-merged-'.uniqid().'.php';
+    File::put($tempFile, $merged);
+
+    // Ensure generated PHP syntax is 100% valid
+    exec('php -l '.escapeshellarg($tempFile).' 2>&1', $lintOut, $lintExit);
+    expect($lintExit)->toBe(0, implode("\n", $lintOut));
+
+    $parsed = require $tempFile;
+
+    // Preserved user values & custom keys
+    expect($parsed['prefix'])->toBe('custom_vibe')
+        ->and($parsed['history']['enabled'])->toBeFalse()
+        ->and($parsed['auth']['login_by'])->toBe(['email', 'phone'])
+        ->and($parsed['auth']['qr_login']['ttl'])->toBe(60)
+        ->and($parsed['custom_user_section'])->toBe(['flag' => true]);
+
+    // Added missing top-level & nested defaults while keeping commented lines intact
+    expect($parsed)->toHaveKeys(['seo', 'models', 'notifications', 'theme', 'mcp'])
+        ->and($parsed['seo']['favicon']['dir'])->toBe('/vibe/favicon')
+        ->and($parsed['history'])->toHaveKeys(['auto_track', 'display_limit', 'method', 'ignore_paths'])
+        ->and($parsed['auth'])->toHaveKeys(['default_layout', 'redirect_after_login', 'confirm_password_for_2fa'])
+        ->and($parsed['auth']['qr_login'])->toHaveKeys(['enabled', 'driver', 'auto_refresh', 'max_auto_refresh', 'bypass_two_factor'])
+        ->and($parsed['mcp']['enabled'])->toBeTrue();
+
+    // Preserves commented out setting and raw PHP expressions (does not evaluate env() into literals)
+    expect($merged)
+        ->toContain("// 'method' => 'update_timestamp',")
+        ->toContain("'login_by' => ['email', 'phone'],")
+        ->toContain("env('VIBE_QR_LOGIN_ENABLED', true)")
+        ->toContain('\Teknovate\VibeUi\Models\TwoFactorAuthenticator::class');
+
+    // Re-running merge is idempotent
+    expect(ConfigMerger::merge($merged, $defaultContent))->toBe($merged);
+
+    // Scalar overrides on associative defaults and single-line arrays without trailing commas stay intact
+    $edgeExisting = <<<'PHP'
+<?php
+
+return [
+    'auth' => ['login_by' => ['email', 'phone'], 'qr_login' => false],
+    'theme' => ['storage_mode' => 'global_only']
+];
+PHP;
+    $edgeMerged = ConfigMerger::merge($edgeExisting, $defaultContent);
+    File::put($tempFile, $edgeMerged);
+    $edgeParsed = require $tempFile;
+
+    expect($edgeParsed['auth']['login_by'])->toBe(['email', 'phone'])
+        ->and($edgeParsed['auth']['qr_login'])->toBeFalse()
+        ->and($edgeParsed['auth']['default_layout'])->toBe('card')
+        ->and($edgeParsed['theme']['storage_mode'])->toBe('global_only')
+        ->and($edgeParsed['theme']['cache_key'])->toBe('vibe:theme:global');
+
+    File::delete($tempFile);
+});
+
+test('vibe:install --skip-npm preserves existing login_by and fills missing config keys in config/vibe.php', function () {
+    $tempConfigDir = sys_get_temp_dir().'/vibe-install-config-'.uniqid();
+    File::ensureDirectoryExists($tempConfigDir);
+    $tempVibeConfig = $tempConfigDir.'/vibe.php';
+
+    File::put($tempVibeConfig, <<<'PHP'
+<?php
+
+return [
+    'prefix' => 'vibe',
+
+    'auth' => [
+        'login_by' => ['email', 'phone'],
+    ],
+];
+PHP);
+
+    $originalConfigPath = config_path();
+    app()->useConfigPath($tempConfigDir);
+
+    try {
+        $this->artisan('vibe:install', ['--skip-npm' => true])
+            ->assertSuccessful();
+
+        $merged = File::get($tempVibeConfig);
+        $parsed = require $tempVibeConfig;
+
+        expect($parsed['auth']['login_by'])->toBe(['email', 'phone'])
+            ->and($parsed['auth']['default_layout'])->toBe('card')
+            ->and($parsed['auth']['qr_login']['driver'])->toBe('pusher')
+            ->and($parsed['seo']['enabled'])->toBeTrue()
+            ->and($parsed['mcp']['enabled'])->toBeTrue()
+            ->and($merged)->toContain("'login_by' => ['email', 'phone'],");
+    } finally {
+        app()->useConfigPath($originalConfigPath);
+        File::deleteDirectory($tempConfigDir);
+    }
 });
