@@ -53,9 +53,9 @@ class InstallCommand extends Command
             }
         });
 
-        // 3. Publish Localization
+        // 3. Publish Localization (merge missing keys into existing lang files without overwriting custom translations)
         $this->components->task('Publishing localization files', function () {
-            $this->callSilent('vendor:publish', ['--tag' => 'vibe-lang', '--force' => true]);
+            return $this->publishLang();
         });
 
         // 4. Publish AI Agent Skill (.agents/skills/vibeui)
@@ -126,25 +126,44 @@ class InstallCommand extends Command
         $sourcePath = $sourcePath ?: __DIR__.'/../../config/vibe.php';
         $targetPath = $targetPath ?: config_path('vibe.php');
 
-        if (! File::exists($sourcePath)) {
+        return ConfigMerger::mergeFile($targetPath, $sourcePath);
+    }
+
+    /**
+     * Publish all Vibe UI localization files without overwriting existing translation keys,
+     * appending only missing default keys when files already exist.
+     */
+    public function publishLang(?string $targetDir = null, ?string $sourceDir = null): bool
+    {
+        $sourceDir = $sourceDir ?: __DIR__.'/../../lang';
+        $targetDir = $targetDir ?: lang_path();
+
+        if (! File::isDirectory($sourceDir)) {
             return false;
         }
 
-        File::ensureDirectoryExists(dirname($targetPath));
+        $allSucceeded = true;
 
-        if (! File::exists($targetPath)) {
-            return File::copy($sourcePath, $targetPath);
+        foreach (File::allFiles($sourceDir) as $file) {
+            $targetPath = rtrim($targetDir, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.$file->getRelativePathname();
+
+            if ($file->getExtension() === 'php') {
+                if (! ConfigMerger::mergeFile($targetPath, $file->getPathname())) {
+                    $allSucceeded = false;
+                }
+
+                continue;
+            }
+
+            if (! File::exists($targetPath)) {
+                File::ensureDirectoryExists(dirname($targetPath));
+                if (! File::copy($file->getPathname(), $targetPath)) {
+                    $allSucceeded = false;
+                }
+            }
         }
 
-        $existing = File::get($targetPath);
-        $default = File::get($sourcePath);
-        $merged = ConfigMerger::merge($existing, $default);
-
-        if ($merged === $existing) {
-            return true;
-        }
-
-        return File::put($targetPath, $merged) !== false;
+        return $allSucceeded;
     }
 
     /**
