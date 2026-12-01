@@ -2,6 +2,16 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.15.5] - 2026-12-01
+
+### 🚀 Features
+- feat(lang): enhance lang file publishing to merge missing keys without overwriting existing translations (58224f8)
+- feat(config): implement ConfigMerger to preserve user values while merging defaults (dba2376)
+
+### 🧰 Maintenance & Documentation
+- Add tests for Vibe prefixed classes and layout isolation (b236937)
+
+
 ## [0.15.4] - 2026-11-30
 
 ### 🚀 Features
