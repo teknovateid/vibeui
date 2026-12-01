@@ -33,7 +33,7 @@
     role="menuitem"
     tabindex="-1"
     vibe:context:close-on-click="{{ $closeOnClick ? 'true' : 'false' }}"
-    {{ $attributes->twMerge(['class' => 'context-item ' . $itemClasses . ' ' . $disabledClasses]) }}
+    {{ $attributes->twMerge(['class' => 'vibe-context-item ' . $itemClasses . ' ' . $disabledClasses]) }}
 >
     {{ $slot }}
 </vibe:button>

@@ -9,7 +9,7 @@
     $dropdownId = $id ?? uniqid('dropdown-');
 @endphp
 
-<div id="{{ $dropdownId }}" {{ $attributes->twMerge(['class' => 'relative inline-block text-left']) }} x-data="{
+<div id="{{ $dropdownId }}" {{ $attributes->twMerge(['class' => 'vibe-dropdown relative inline-block text-left']) }} x-data="{
     id: '{{ $dropdownId }}',
     open: false,
     lastTriggerTime: 0,

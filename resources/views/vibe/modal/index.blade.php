@@ -51,7 +51,7 @@
         default => 'bg-card border border-border shadow-2xs',
     };
 
-    $dialogClasses = trim("modal modal-container modal-dialog relative overflow-hidden text-left shadow-2xl w-[calc(100%-2rem)] {$maxWidthClasses} max-h-[calc(100dvh-2rem)] overflow-y-auto text-card-foreground rounded-xl {$variantClasses} {$positionClasses} backdrop:bg-black/60 backdrop:backdrop-blur-xs {$containerClass} {$backdropClass}" . ($dismissible ? ' modal-dismissible' : ''));
+    $dialogClasses = trim("vibe-modal vibe-modal-container relative overflow-hidden text-left shadow-2xl w-[calc(100%-2rem)] {$maxWidthClasses} max-h-[calc(100dvh-2rem)] overflow-y-auto text-card-foreground rounded-xl {$variantClasses} {$positionClasses} backdrop:bg-black/60 backdrop:backdrop-blur-xs {$containerClass} {$backdropClass}" . ($dismissible ? ' vibe-modal-dismissible' : ''));
 
     $initialOpenExpr = $persist
         ? "(() => { const s = window.VibeModal?.getStored('{$modalId}'); return s ? !!s.open : (\$el.getAttribute('vibe:show') === 'true'); })()"
@@ -203,7 +203,7 @@
             }
         }
     }
-}" @open-modal.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === modalId) open = true" @close-modal.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === modalId || t === '*' || !t) close()" @toggle-modal.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === modalId) { open ? close() : open = true; }" class="modal-root">
+}" @open-modal.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === modalId) open = true" @close-modal.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === modalId || t === '*' || !t) close()" @toggle-modal.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === modalId) { open ? close() : open = true; }" class="vibe-modal-root">
     @if ($teleport)
         <template x-teleport="body">
     @endif

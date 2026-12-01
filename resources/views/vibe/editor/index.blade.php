@@ -161,7 +161,7 @@
     @vite(['resources/js/vibe/editor.js'])
 @endPushOnce
 
-<div {{ $attributes->only('class')->twMerge(['class' => trim("editor-root w-full space-y-1.5 {$wrapperClass}")]) }}
+<div {{ $attributes->only('class')->twMerge(['class' => trim("vibe-editor w-full space-y-1.5 {$wrapperClass}")]) }}
      vibe:editor:root="{{ $id }}"
      x-data="typeof window.vibeEditor === 'function' ? window.vibeEditor(@js($config)) : {
          _isVibeEditorFallback: true,
@@ -247,7 +247,7 @@
     {{-- Editor Wrapper Container --}}
     <div 
         wire:ignore
-        class="editor-wrapper"
+        class="vibe-editor-wrapper"
         vibe:editor="{{ $name }}"
         :class="{
             'is-focused': isFocused,
@@ -256,22 +256,22 @@
         }"
     >
         {{-- Skeleton Loader before TinyMCE mounts --}}
-        <div x-show="!isMounted" class="editor-skeleton" style="min-height: {{ is_numeric($height) ? $height . 'px' : $height }};">
-            <div class="editor-skeleton-toolbar">
-                <div class="editor-skeleton-btn"></div>
-                <div class="editor-skeleton-btn"></div>
-                <div class="editor-skeleton-divider"></div>
-                <div class="editor-skeleton-btn editor-skeleton-btn-wide"></div>
-                <div class="editor-skeleton-divider"></div>
-                <div class="editor-skeleton-btn"></div>
-                <div class="editor-skeleton-btn"></div>
-                <div class="editor-skeleton-btn"></div>
+        <div x-show="!isMounted" class="vibe-editor-skeleton" style="min-height: {{ is_numeric($height) ? $height . 'px' : $height }};">
+            <div class="vibe-editor-skeleton-toolbar">
+                <div class="vibe-editor-skeleton-btn"></div>
+                <div class="vibe-editor-skeleton-btn"></div>
+                <div class="vibe-editor-skeleton-divider"></div>
+                <div class="vibe-editor-skeleton-btn vibe-editor-skeleton-btn-wide"></div>
+                <div class="vibe-editor-skeleton-divider"></div>
+                <div class="vibe-editor-skeleton-btn"></div>
+                <div class="vibe-editor-skeleton-btn"></div>
+                <div class="vibe-editor-skeleton-btn"></div>
             </div>
-            <div class="editor-skeleton-body">
-                <div class="editor-skeleton-line w-3/4"></div>
-                <div class="editor-skeleton-line w-full"></div>
-                <div class="editor-skeleton-line w-5/6"></div>
-                <div class="editor-skeleton-line w-2/3"></div>
+            <div class="vibe-editor-skeleton-body">
+                <div class="vibe-editor-skeleton-line w-3/4"></div>
+                <div class="vibe-editor-skeleton-line w-full"></div>
+                <div class="vibe-editor-skeleton-line w-5/6"></div>
+                <div class="vibe-editor-skeleton-line w-2/3"></div>
             </div>
         </div>
 

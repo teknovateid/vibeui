@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\File;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
+use Teknovate\VibeUi\Support\AssetPublisher;
+
 use function Laravel\Prompts\search;
 
 class ComponentCommand extends Command implements PromptsForMissingInput
@@ -57,24 +59,20 @@ class ComponentCommand extends Command implements PromptsForMissingInput
         }
 
         $component = $this->publishComponent($name);
-        $js = $this->publishJs($name);
-        $css = $this->publishCss($name);
+        $publishedAssets = (new AssetPublisher)->publishComponent($name, force: true);
 
         if ($name === 'datatable' || $name === 'all') {
             $this->ensureLivewireTablesConfigExists();
         }
 
-        if (!$silent) {
+        if (! $silent) {
             $this->components->success("Component '{$name}' published.");
             $include = [];
             if ($component) {
                 $include[] = "resources/views/vibe/{$name}";
             }
-            if ($js) {
-                $include[] = "resources/js/vibe/{$name}.js";
-            }
-            if ($css) {
-                $include[] = "resources/css/vibe/{$name}.css";
+            foreach ($publishedAssets as $asset) {
+                $include[] = $asset;
             }
             $this->components->bulletList($include);
             $this->newLine();
@@ -126,34 +124,6 @@ PHP;
         } else {
             return false;
         }
-    }
-
-    protected function publishJs(string $name): bool
-    {
-        $fileJs = __DIR__ . '/../../resources/js/vibe/' . $name . '.js';
-        if (File::isFile($fileJs)) {
-            if (! File::isDirectory(resource_path('js/vibe'))) {
-                File::makeDirectory(resource_path('js/vibe'), 0777, true);
-            }
-            File::copy($fileJs, resource_path('js/vibe/' . $name . '.js'));
-            return true;
-        }
-
-        return false;
-    }
-
-    protected function publishCss(string $name): bool
-    {
-        $fileCss = __DIR__ . '/../../resources/css/vibe/' . $name . '.css';
-        if (File::isFile($fileCss)) {
-            if (! File::isDirectory(resource_path('css/vibe'))) {
-                File::makeDirectory(resource_path('css/vibe'), 0777, true);
-            }
-            File::copy($fileCss, resource_path('css/vibe/' . $name . '.css'));
-            return true;
-        }
-
-        return false;
     }
 
     protected function getAvailableComponents(): array

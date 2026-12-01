@@ -14,7 +14,7 @@
 
 <div
     {{ $attributes->twMerge([
-        'class' => 'tabs-list select-none hide-scroll relative',
+        'class' => 'vibe-tabs-list select-none hide-scroll relative',
     ]) }}
     :class="{
         'inline-flex items-center gap-1 p-1 bg-muted rounded-xl border border-border/40 max-w-full overflow-x-auto hide-scroll snap-x': layout === 'rows' && variant === 'pill',
@@ -57,7 +57,7 @@
                 <span x-text="activeLabel || activeTab || @js($resolvedMobileTitle)" class="truncate font-semibold text-sm text-foreground"></span>
 
                 <template x-if="activeBadgeHtml">
-                    <span class="inline-flex shrink-0 [&_.badge]:h-4 [&_.badge]:px-1.5 [&_.badge]:text-[10px]" x-html="activeBadgeHtml"></span>
+                    <span class="inline-flex shrink-0 [&_.vibe-badge]:h-4 [&_.vibe-badge]:px-1.5 [&_.vibe-badge]:text-[10px]" x-html="activeBadgeHtml"></span>
                 </template>
             </div>
 

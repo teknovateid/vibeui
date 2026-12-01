@@ -104,7 +104,7 @@
         @dragleave="onDragLeave('{{ $cardId }}', $event)"
         @drop.prevent="onDrop('{{ $cardId }}', $event)"
     @endif
-    {{ $attributes->twMerge(['class' => "grid-item grid-col-span-{$colSpan} group relative flex flex-col rounded-xl text-card-foreground {$variantClasses} overflow-hidden min-h-[120px] select-text"]) }}
+    {{ $attributes->twMerge(['class' => "vibe-grid-card vibe-grid-item vibe-grid-col-span-{$colSpan} group relative flex flex-col rounded-xl text-card-foreground {$variantClasses} overflow-hidden min-h-[120px] select-text"]) }}
     style="--vibe-col-span: {{ $colSpan }}; --vibe-row-span: {{ $rowSpan }}; grid-column: span var(--vibe-col-span, {{ $colSpan }}); grid-row: span var(--vibe-row-span, {{ $rowSpan }});"
 >
     {{-- Live Resize Floating Pill Indicator --}}
@@ -247,7 +247,7 @@
                         <div
                             vibe:drag-handle
                             title="{{ __('vibe/grid.drag_header') }}"
-                            class="drag-handle {{ $gripClass }} size-7 rounded-md text-muted-foreground/60 hover:text-foreground hover:bg-muted/50 items-center justify-center shrink-0 transition-all duration-150 pointer-events-none"
+                            class="vibe-drag-handle {{ $gripClass }} size-7 rounded-md text-muted-foreground/60 hover:text-foreground hover:bg-muted/50 items-center justify-center shrink-0 transition-all duration-150 pointer-events-none"
                         >
                             <svg class="size-4 pointer-events-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                                 <circle cx="9" cy="6" r="1.2" fill="currentColor"/>
@@ -280,10 +280,10 @@
     @if ($resizable)
         <div
             vibe:grid:resize-handle
-            @mousedown.stop.prevent="startResize('{{ $cardId }}', $event, $el.closest('.grid-item, [vibe\\:grid\\:item]'))"
-            @touchstart.stop.prevent="startResize('{{ $cardId }}', $event, $el.closest('.grid-item, [vibe\\:grid\\:item]'))"
+            @mousedown.stop.prevent="startResize('{{ $cardId }}', $event, $el.closest('.vibe-grid-item, [vibe\\:grid\\:item]'))"
+            @touchstart.stop.prevent="startResize('{{ $cardId }}', $event, $el.closest('.vibe-grid-item, [vibe\\:grid\\:item]'))"
             title="{{ __('vibe/grid.resize_corner') }}"
-            class="grid-resize-handle hidden lg:flex absolute bottom-0 right-0 size-10 cursor-se-resize items-end justify-end p-2.5 text-muted-foreground/0 group-hover:text-muted-foreground/35 hover:text-primary! hover:bg-primary/10 rounded-tl-xl transition-all select-none z-20 group/resize touch-none"
+            class="vibe-grid-resize-handle hidden lg:flex absolute bottom-0 right-0 size-10 cursor-se-resize items-end justify-end p-2.5 text-muted-foreground/0 group-hover:text-muted-foreground/35 hover:text-primary! hover:bg-primary/10 rounded-tl-xl transition-all select-none z-20 group/resize touch-none"
         >
             <svg class="size-3.5 pointer-events-none group-hover/resize:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15l-6 6M21 9l-12 12"/>

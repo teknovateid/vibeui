@@ -9,7 +9,7 @@
     $title = $title ?? __('vibe/table.no_data');
 @endphp
 
-<vibe:card variant="outline" padding="lg" {{ $attributes->twMerge(['class' => 'w-full text-center py-12']) }}>
+<vibe:card variant="outline" padding="lg" {{ $attributes->twMerge(['class' => 'vibe-grid-list-empty w-full text-center py-12']) }}>
     <div class="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
         @if (isset($icon))
             <div class="text-muted-foreground/60 mb-1">

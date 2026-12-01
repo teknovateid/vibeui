@@ -145,10 +145,10 @@ import { isSafeUrl, setSafeHtml, buildApiRequest, normalizeRequestMap } from './
             return;
         }
 
-        // 7. Avatar (<vibe:avatar> with .avatar class or [vibe:avatar])
-        const avatarContainer = (el.classList?.contains('avatar') || el.hasAttribute('vibe:avatar'))
+        // 7. Avatar (<vibe:avatar> with .vibe-avatar class or [vibe:avatar])
+        const avatarContainer = (el.classList?.contains('vibe-avatar') || el.hasAttribute('vibe:avatar'))
             ? el
-            : el.closest('.avatar, [vibe\\:avatar]');
+            : el.closest('.vibe-avatar, [vibe\\:avatar]');
         if (avatarContainer) {
             const str = String(val ?? '').trim();
             const isUrl = str.startsWith('http://') || str.startsWith('https://') || str.startsWith('/') || str.startsWith('data:image');
@@ -212,7 +212,7 @@ import { isSafeUrl, setSafeHtml, buildApiRequest, normalizeRequestMap } from './
         const template = container.querySelector('template');
         if (!template) return;
 
-        const emptyEl = container.querySelector('[vibe\\:show\\:empty], .show-empty');
+        const emptyEl = container.querySelector('[vibe\\:show\\:empty], .vibe-show-empty');
 
         // Remove previously rendered rows/cards
         const oldRendered = container.querySelectorAll('[vibe\\:show\\:rendered="true"]');

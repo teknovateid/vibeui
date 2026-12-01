@@ -19,7 +19,7 @@
     x-init="registerStep(@js($stepVal), @js((bool) $disabled), @js((bool) $error), @js($clickable))"
     x-effect="registerStep(@js($stepVal), @js((bool) $disabled), @js((bool) $error), @js($clickable))"
     x-bind:vibe:stepper:step="@js($stepVal)"
-    class="stepper-item relative group"
+    class="vibe-stepper-item relative group"
     :class="stepItemClasses(@js($stepVal))"
 >
     {{-- Vertical Connector Line (Rail) --}}
@@ -45,7 +45,7 @@
         x-bind:disabled="!isStepAccessible(@js($stepVal))"
         @click="goTo(@js($stepVal))"
         {{ $attributes->twMerge([
-            'class' => 'group/step relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-lg transition-all duration-200 select-none disabled:cursor-not-allowed'
+            'class' => 'vibe-stepper-step group/step relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-lg transition-all duration-200 select-none disabled:cursor-not-allowed'
         ]) }}
         :class="stepButtonClasses(@js($stepVal))"
     >

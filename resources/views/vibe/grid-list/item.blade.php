@@ -16,7 +16,7 @@
     :title="$title"
     :titleTag="$titleTag"
     :description="$description"
-    {{ $attributes }}
+    {{ $attributes->twMerge(['class' => 'vibe-grid-list-item']) }}
 >
     @if (isset($header))
         <x-slot:header>{{ $header }}</x-slot:header>

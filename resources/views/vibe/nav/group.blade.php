@@ -31,11 +31,11 @@
     };
 
     $hasIndicator = $indicator || $variant === 'line';
-    $variantHook = $variant ? "nav-variant-{$variant}" : '';
-    $densityHook = $itemDensity ? "nav-density-{$itemDensity}" : '';
-    $indicatorHook = $hasIndicator ? 'nav-indicator' : '';
+    $variantHook = $variant ? "vibe-nav-variant-{$variant}" : '';
+    $densityHook = $itemDensity ? "vibe-nav-density-{$itemDensity}" : '';
+    $indicatorHook = $hasIndicator ? 'vibe-nav-indicator' : '';
 
-    $baseClasses = "nav-group-trigger flex items-center rounded-lg font-medium w-full relative overflow-hidden group/nav-item cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-ring {$densityClasses} {$minifiedClasses} {$variantHook} {$densityHook} {$indicatorHook}";
+    $baseClasses = "vibe-nav-group-trigger flex items-center rounded-lg font-medium w-full relative overflow-hidden group/nav-item cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-ring {$densityClasses} {$minifiedClasses} {$variantHook} {$densityHook} {$indicatorHook}";
 
     $indicatorClasses = ($active && $hasIndicator) 
         ? 'before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-r-sm before:bg-[var(--nav-indicator)]' 
@@ -48,17 +48,17 @@
         default => $active ? 'bg-[var(--nav-active-bg)] text-[var(--nav-active-fg)] font-semibold' : 'text-muted-foreground hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-fg)]',
     };
 
-    $activeMarker = $active ? 'nav-item-active' : '';
+    $activeMarker = $active ? 'vibe-nav-item-active' : '';
     $compiledClasses = trim(preg_replace('/\s+/', ' ', "$baseClasses $variantClasses $indicatorClasses $activeMarker"));
 @endphp
 
 <div 
     x-data="{
-        open: ($el.classList.contains('nav-pinned-shortcut') || $el.hasAttribute('vibe:nav:pinned-shortcut-for')) ? false : {{ $defaultOpenState ? 'true' : 'false' }},
+        open: ($el.classList.contains('vibe-nav-pinned-shortcut') || $el.hasAttribute('vibe:nav:pinned-shortcut-for')) ? false : {{ $defaultOpenState ? 'true' : 'false' }},
         ready: false,
         isGroupChild: true,
         init() {
-            if (this.$el.classList.contains('nav-pinned-shortcut') || this.$el.hasAttribute('vibe:nav:pinned-shortcut-for')) {
+            if (this.$el.classList.contains('vibe-nav-pinned-shortcut') || this.$el.hasAttribute('vibe:nav:pinned-shortcut-for')) {
                 this.open = false;
                 this.$nextTick(() => { this.ready = true; });
                 return;
@@ -114,7 +114,7 @@
     vibe:nav:pin-id="{{ $groupId }}" 
     vibe:nav:pin-type="group" 
     vibe:nav:pin-title="{{ $title }}" 
-    class="nav-group nav-type-group w-full flex flex-col gap-1 relative group/group-wrapper"
+    class="vibe-nav-group vibe-nav-type-group {{ $active ? 'vibe-nav-group-active ' : '' }}w-full flex flex-col gap-1 relative group/group-wrapper"
 >
     <button 
         @click="open = !open" 
@@ -126,7 +126,7 @@
     >
         <!-- Icon -->
         @if (isset($icon))
-            <span vibe:nav:pin-icon class="nav-pin-icon shrink-0 flex items-center justify-center w-5 h-5 {{ $active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground' }}">
+            <span vibe:nav:pin-icon class="vibe-nav-pin-icon shrink-0 flex items-center justify-center w-5 h-5 {{ $active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground' }}">
                 {{ $icon }}
             </span>
         @endif
@@ -143,17 +143,17 @@
                     :class="{ 'is-pinned': typeof isPinned !== 'undefined' && isPinned('{{ $groupId }}') }"
                     x-show="(typeof pinnable !== 'undefined' && pinnable) || {{ $pinnable ? 'true' : 'false' }}" 
                     @click.stop.prevent="if(typeof togglePin !== 'undefined') togglePin('{{ $groupId }}')" 
-                    class="nav-pin-btn inline-flex items-center justify-center size-6 rounded hover:bg-muted hover:text-foreground transition-colors cursor-pointer text-muted-foreground opacity-100 lg:opacity-0 lg:group-hover/nav-item:opacity-100 group-hover/nav-item:text-foreground [&.is-pinned]:text-foreground [&.is-pinned]:opacity-100" 
+                    class="vibe-nav-pin-btn inline-flex items-center justify-center size-6 rounded hover:bg-muted hover:text-foreground transition-colors cursor-pointer text-muted-foreground opacity-100 lg:opacity-0 lg:group-hover/nav-item:opacity-100 group-hover/nav-item:text-foreground [&.is-pinned]:text-foreground [&.is-pinned]:opacity-100" 
                     style="display:none" 
                     title="{{ __('vibe/nav.pin') }}"
                 >
                     <!-- Pinned Icon (Solid Fill) -->
-                    <svg class="size-3 pin-icon-pinned pointer-events-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <svg class="size-3 vibe-nav-pin-icon-pinned pointer-events-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M19.184 7.805l-2.965-2.967C14.192 2.809 13.18 1.795 12.09 2.035c-1.088.24-1.581 1.586-2.568 4.28L8.854 8.138c-.263.718-.395 1.077-.632 1.355a2.5 2.5 0 0 1-.36.331c-.296.213-.664.315-1.4.518-1.661.458-2.492.687-2.804 1.23-.136.235-.206.502-.204.773.004.627.613 1.236 1.83 2.455l1.415 1.416-4.476 4.48a.75.75 0 1 0 1.079 1.08l4.476-4.48 1.466 1.467c1.225 1.227 1.838 1.84 2.469 1.841.266 0 .527-.069.758-.201.548-.312.778-1.149 1.238-2.821.202-.735.304-1.103.516-1.399.093-.13.201-.248.322-.352.275-.239.632-.373 1.345-.641l1.844-.693c2.664-1.001 3.996-1.501 4.23-2.587.235-1.085-.77-2.092-2.783-4.106Z"/>
                     </svg>
 
                     <!-- Unpinned Icon (Outline) -->
-                    <svg class="size-3 pin-icon-unpinned pointer-events-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="size-3 vibe-nav-pin-icon-unpinned pointer-events-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M2 22l4.653-4.658M19.072 8.036L15.99 4.95C13.882 2.84 12.829 1.786 11.697 2.036c-1.131.25-1.644 1.65-2.67 4.45L8.332 8.382c-.273.746-.41 1.12-.656 1.408a2.5 2.5 0 0 1-.374.345c-.308.222-.69.327-1.457.538-1.726.476-2.589.714-2.914 1.279a1.5 1.5 0 0 0-.212.803c.004.652.637 1.286 1.903 2.553l4.117 4.12c1.274 1.276 1.911 1.914 2.567 1.915a1.5 1.5 0 0 0 .788-.208c.57-.325.809-1.195 1.288-2.934.21-.764.315-1.147.536-1.455.097-.134.209-.257.334-.366.286-.248.657-.387 1.399-.666l1.917-.72c2.77-1.04 4.154-1.56 4.398-2.69.244-1.128-.802-2.175-2.894-4.269Z"/>
                     </svg>
                 </div>
@@ -187,14 +187,14 @@
         style="{{ $defaultOpenState ? 'grid-template-rows: 1fr;' : 'grid-template-rows: 0fr;' }}"
     >
         <div class="overflow-hidden min-h-0">
-            <div class="flex flex-col gap-1 mt-1">
+            <div class="vibe-nav-group-content flex flex-col gap-1 mt-1">
                 {{ $slot }}
             </div>
         </div>
     </div>
 
     <!-- Hidden Template for Flyout Dropdown Panel when Minified on Hover -->
-    <div vibe:nav:group-flyout-content class="nav-group-flyout-content hidden">
+    <div vibe:nav:group-flyout-content class="vibe-nav-group-flyout-content hidden">
         <div class="flex flex-col gap-0.5">
             {{ $slot }}
         </div>

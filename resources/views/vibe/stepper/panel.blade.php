@@ -21,7 +21,7 @@
     x-transition:enter-end="opacity-100 translate-y-0"
     tabindex="0"
     {{ $attributes->twMerge([
-        'class' => 'stepper-panel w-full focus:outline-none'
+        'class' => 'vibe-stepper-panel w-full focus:outline-none'
     ]) }}
 >
     @if ($lazy)

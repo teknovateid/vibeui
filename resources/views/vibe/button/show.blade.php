@@ -30,6 +30,7 @@
     };
 
     $mergedData = [
+        'class' => 'vibe-button-show',
         'title' => $title,
         'vibe:url' => $url,
         'vibe:target' => $target,

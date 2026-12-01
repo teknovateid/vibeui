@@ -127,15 +127,15 @@
     };
 @endphp
 
-<div {{ $attributes->twMerge(['class' => trim("avatar {$baseClasses}")]) }}>
+<div {{ $attributes->twMerge(['class' => trim("vibe-avatar {$baseClasses}")]) }}>
     <div class="w-full h-full flex items-center justify-center overflow-hidden {{ $shapeClasses }} {{ $colorClasses }} relative">
         @if ($hasSrc)
             @if ($initials)
-                <span class="avatar-fallback font-semibold leading-none select-none">{{ $initials }}</span>
+                <span class="vibe-avatar-fallback font-semibold leading-none select-none">{{ $initials }}</span>
             @elseif ($slot->isNotEmpty())
-                <div class="avatar-fallback w-full h-full flex items-center justify-center">{{ $slot }}</div>
+                <div class="vibe-avatar-fallback w-full h-full flex items-center justify-center">{{ $slot }}</div>
             @else
-                <svg class="avatar-fallback w-[60%] h-[60%] opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="vibe-avatar-fallback w-[60%] h-[60%] opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="6" r="4" />
                     <path d="M20 18c0-2.761-3.582-5-8-5s-8 2.239-8 5" />
                 </svg>
@@ -149,8 +149,8 @@
                 loading="lazy"
                 decoding="async"
                 class="absolute inset-0 w-full h-full object-cover"
-                onload="const fb=this.parentElement.querySelector('.avatar-fallback');if(fb)fb.style.display='none';"
-                onerror="this.style.display='none';const fb=this.parentElement.querySelector('.avatar-fallback');if(fb)fb.style.display='';"
+                onload="const fb=this.parentElement.querySelector('.vibe-avatar-fallback');if(fb)fb.style.display='none';"
+                onerror="this.style.display='none';const fb=this.parentElement.querySelector('.vibe-avatar-fallback');if(fb)fb.style.display='';"
             />
         @elseif ($initials)
             <span class="font-semibold leading-none select-none">{{ $initials }}</span>

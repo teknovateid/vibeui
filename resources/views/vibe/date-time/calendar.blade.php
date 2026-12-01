@@ -1,5 +1,5 @@
 
-<div class="p-3">
+<div class="vibe-date-time-calendar p-3">
     {{-- 1. Days Grid View --}}
     <div x-show="viewMode === 'days'" class="space-y-2">
         <div class="flex flex-col sm:flex-row gap-4">

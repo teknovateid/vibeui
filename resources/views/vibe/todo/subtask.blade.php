@@ -32,7 +32,7 @@
     :vibe:todo:completed="completed ? 'true' : 'false'"
     :class="{ 'is-completed': completed }"
     @click.stop="toggle()"
-    class="todo-subtask {{ $isCompleted ? 'is-completed' : '' }} group/subtask flex items-center gap-2 py-1 px-1.5 rounded-lg hover:bg-muted/40 transition-colors cursor-pointer select-none text-xs"
+    class="vibe-todo-subtask {{ $isCompleted ? 'is-completed' : '' }} group/subtask flex items-center gap-2 py-1 px-1.5 rounded-lg hover:bg-muted/40 transition-colors cursor-pointer select-none text-xs"
 >
     {{-- Checkbox button --}}
     <button

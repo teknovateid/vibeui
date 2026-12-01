@@ -74,17 +74,17 @@ function getModalDialog(modalRoot) {
         if (dlg) return { dialog: dlg, modalId: dlg.id || modalId, data };
     }
 
-    const inlineDlg = modalRoot.querySelector('dialog.modal-dialog');
+    const inlineDlg = modalRoot.querySelector('dialog.vibe-modal');
     return { dialog: inlineDlg || null, modalId: inlineDlg?.id || modalId, data };
 }
 
 function findModalRoot(dialog, component = null, modalId = null) {
     if (!dialog) return null;
-    const direct = dialog._x_teleportBack?.closest?.('.modal-root') || dialog.closest?.('.modal-root');
+    const direct = dialog._x_teleportBack?.closest?.('.vibe-modal-root') || dialog.closest?.('.vibe-modal-root');
     if (direct) return direct;
 
     if (component?.el && modalId) {
-        const roots = component.el.querySelectorAll('.modal-root');
+        const roots = component.el.querySelectorAll('.vibe-modal-root');
         for (const el of roots) {
             if (getAlpineData(el)?.modalId === modalId) return el;
         }
@@ -94,7 +94,7 @@ function findModalRoot(dialog, component = null, modalId = null) {
 }
 
 function getTopmostOpenModalDialog() {
-    const dialogs = Array.from(document.querySelectorAll('dialog.modal-dialog[open]'));
+    const dialogs = Array.from(document.querySelectorAll('dialog.vibe-modal[open]'));
     for (let i = dialogs.length - 1; i >= 0; i--) {
         const dlg = dialogs[i];
         if (!dlg.classList.contains('is-closing') && (typeof dlg.matches !== 'function' || dlg.matches(':modal'))) {
@@ -341,8 +341,8 @@ function setupLivewireModalMorphGuard() {
     window.Livewire.hook('morph.updating', ({ el, toEl }) => {
         if (!el || el.nodeType !== 1 || !toEl || toEl.nodeType !== 1) return;
 
-        // Prevent Alpine MutationObserver from re-evaluating x-data on .modal-root when server props (like :show) change
-        if (el.classList.contains('modal-root') && el._x_dataStack) {
+        // Prevent Alpine MutationObserver from re-evaluating x-data on .vibe-modal-root when server props (like :show) change
+        if (el.classList.contains('vibe-modal-root') && el._x_dataStack) {
             if (el.hasAttribute('x-data') && toEl.hasAttribute('x-data')) {
                 toEl.setAttribute('x-data', el.getAttribute('x-data'));
             }
@@ -362,7 +362,7 @@ function setupLivewireModalMorphGuard() {
             }
         }
 
-        if (el.tagName === 'DIALOG' && el.classList.contains('modal-dialog') && el.open) {
+        if (el.tagName === 'DIALOG' && el.classList.contains('vibe-modal') && el.open) {
             guardedDialogs.add(el);
             if (!toEl.hasAttribute('open')) {
                 toEl.setAttribute('open', el.getAttribute('open') ?? '');
@@ -380,7 +380,7 @@ function setupLivewireModalMorphGuard() {
         const openBeforeCommit = [];
 
         respond(() => {
-            const roots = component?.el?.querySelectorAll?.('.modal-root') || [];
+            const roots = component?.el?.querySelectorAll?.('.vibe-modal-root') || [];
             roots.forEach((root) => {
                 const { dialog, modalId, data } = getModalDialog(root);
                 if (!modalId) return;

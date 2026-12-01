@@ -21,6 +21,7 @@ use Livewire\Blaze\BlazeManager;
 use Rappasoft\LaravelLivewireTables\Mechanisms\RappasoftFrontendAssets;
 use TailwindMerge\Contracts\TailwindMergeContract;
 use TailwindMerge\TailwindMerge;
+use Teknovate\VibeUi\Commands\AssetsCommand;
 use Teknovate\VibeUi\Commands\AuthCommand;
 use Teknovate\VibeUi\Commands\CleanCommand;
 use Teknovate\VibeUi\Commands\ComponentCommand;
@@ -34,6 +35,7 @@ use Teknovate\VibeUi\Commands\ReleaseCommand;
 use Teknovate\VibeUi\Commands\SyncCommand;
 use Teknovate\VibeUi\Commands\TableMakeCommand;
 use Teknovate\VibeUi\Commands\VibeCommand;
+use Teknovate\VibeUi\Support\AssetPublisher;
 use Teknovate\VibeUi\Mcp\Handlers\PromptHandler;
 use Teknovate\VibeUi\Mcp\Handlers\ResourceHandler;
 use Teknovate\VibeUi\Mcp\Handlers\ToolHandler;
@@ -126,9 +128,28 @@ class VibeServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
         if ($this->app->runningInConsole()) {
+            $packageRoot = dirname(__DIR__);
+
             $this->publishes([
                 __DIR__.'/../config/vibe.php' => config_path('vibe.php'),
             ], 'vibe-config');
+
+            $this->publishes(
+                AssetPublisher::corePublishMap($packageRoot),
+                'vibe-core-assets'
+            );
+
+            $this->publishes(
+                AssetPublisher::componentPublishMap($packageRoot),
+                'vibe-component-assets'
+            );
+
+            foreach (AssetPublisher::availableLayouts($packageRoot) as $layoutKey) {
+                $this->publishes(
+                    AssetPublisher::layoutPublishMap($layoutKey, $packageRoot),
+                    "vibe-layout-{$layoutKey}"
+                );
+            }
 
             $this->publishes([
                 __DIR__.'/../resources/css/vibe' => resource_path('css/vibe'),
@@ -520,6 +541,7 @@ class VibeServiceProvider extends ServiceProvider
             });
 
             $commands = [
+                AssetsCommand::class,
                 AuthCommand::class,
                 LayoutCommand::class,
                 ComponentCommand::class,

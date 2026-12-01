@@ -369,7 +369,7 @@ export function vibeSheet(config = {}) {
         handleOutsideClick(event) {
             if (this.state === 'collapsed') return;
             if (Date.now() - this.lastTriggerTime <= 150) return;
-            if (event && event.target && event.target.closest('dialog, [role=dialog], [role=alertdialog], [vibe\\:sheet\\:ignore], [vibe\\:portal], .sheet-ignore, .modal, .dropdown-menu, .select-dropdown, #vibe-alert-container, .flatpickr-calendar')) return;
+            if (event && event.target && event.target.closest('dialog, [role=dialog], [role=alertdialog], [vibe\\:sheet\\:ignore], [vibe\\:portal], .vibe-sheet-ignore, .vibe-modal, .vibe-dropdown-menu, .vibe-select-dropdown, #vibe-alert-container, .flatpickr-calendar')) return;
             if (!this.closeOnOutsideClick) {
                 if (this.behavior !== 'static' && (this.layout === 'fixed' || this.layout === 'absolute')) {
                     this.triggerShake();
@@ -381,7 +381,7 @@ export function vibeSheet(config = {}) {
 
         handleEscape() {
             if (this.state === 'collapsed' || this.behavior === 'static') return;
-            if (typeof document !== 'undefined' && document.querySelector('dialog.modal-dialog[open], [popover]:not([popover="manual"]):popover-open')) return;
+            if (typeof document !== 'undefined' && document.querySelector('dialog.vibe-modal[open], [popover]:not([popover="manual"]):popover-open')) return;
             if (this.closeOnOutsideClick) {
                 this.close();
             } else if (this.layout === 'fixed' || this.layout === 'absolute') {

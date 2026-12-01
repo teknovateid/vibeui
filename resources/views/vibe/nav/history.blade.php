@@ -13,7 +13,7 @@
     $itemsId = 'nav-history-items-' . Str::random(6);
 @endphp
 
-<div id="{{ $historyId }}" vibe:nav:history-container style="display: none;" {{ $attributes->twMerge(['class' => 'nav-history-container w-full flex flex-col gap-1 group-[.is-minified]/sheet:border-none']) }} x-data="(function() {
+<div id="{{ $historyId }}" vibe:nav:history-container style="display: none;" {{ $attributes->twMerge(['class' => 'vibe-nav-history vibe-nav-history-container w-full flex flex-col gap-1 group-[.is-minified]/sheet:border-none']) }} x-data="(function() {
     var defaultOpen = {{ $open ? 'true' : 'false' }};
     @if ($persist) try {
              var key = (window.VIBE_PREFIX || 'vibe') + '-nav';
@@ -137,7 +137,7 @@
                 </svg>
             </button>
             <!-- Counter (fades out on hover/focus without collapsing layout space) -->
-            <span vibe:nav:history-counter x-show="maxHistory > 0" x-text="itemCount + ' / ' + maxHistory" class="nav-history-counter col-start-1 row-start-1 inline-flex items-center h-5 font-normal normal-case tracking-normal text-muted-foreground text-[10px] leading-none transition-opacity duration-150 group-hover/nav-label:opacity-0 group-focus-within/nav-label:opacity-0 pointer-events-none"></span>
+            <span vibe:nav:history-counter x-show="maxHistory > 0" x-text="itemCount + ' / ' + maxHistory" class="vibe-nav-history-counter col-start-1 row-start-1 inline-flex items-center h-5 font-normal normal-case tracking-normal text-muted-foreground text-[10px] leading-none transition-opacity duration-150 group-hover/nav-label:opacity-0 group-focus-within/nav-label:opacity-0 pointer-events-none"></span>
         </div>
     </div>
 
@@ -186,7 +186,7 @@
                                   : 'text-muted-foreground hover:bg-muted hover:text-foreground');
 
                     a.addEventListener('click', function(e) {
-                        if (e.target.closest('.nav-history-delete, [vibe\\:nav\\:history-delete]')) {
+                        if (e.target.closest('.vibe-nav-history-delete, [vibe\\:nav\\:history-delete]')) {
                             return;
                         }
                         e.preventDefault();
@@ -225,7 +225,7 @@
                     delBtn.setAttribute('vibe:nav:history-delete', 'true');
                     delBtn.title = '{{ __('vibe/nav.remove_from_history') }}';
                     delBtn.setAttribute('aria-label', '{{ __('vibe/nav.remove_from_history') }}');
-                    delBtn.className = 'nav-history-delete inline-flex items-center justify-center size-5 rounded hover:bg-muted text-muted-foreground hover:text-foreground shrink-0 ml-1 opacity-0 pointer-events-none group-hover/nav-item:opacity-100 group-hover/nav-item:pointer-events-auto group-focus-within/nav-item:opacity-100 group-focus-within/nav-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto transition-opacity duration-150 group-[.is-minified]/sheet:hidden cursor-pointer [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto';
+                    delBtn.className = 'vibe-nav-history-delete inline-flex items-center justify-center size-5 rounded hover:bg-muted text-muted-foreground hover:text-foreground shrink-0 ml-1 opacity-0 pointer-events-none group-hover/nav-item:opacity-100 group-hover/nav-item:pointer-events-auto group-focus-within/nav-item:opacity-100 group-focus-within/nav-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto transition-opacity duration-150 group-[.is-minified]/sheet:hidden cursor-pointer [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto';
                     delBtn.replaceChildren(window.VibeHistoryBuilder.createSvgIcon('size-3 pointer-events-none', [
                         ['path', { d: 'M19 5L5 19M19 19L5 5' }],
                     ]));
@@ -293,7 +293,7 @@
             }
 
             // Counter (anti-FOUC untuk teks "X / max")
-            var counter = container.querySelector('.nav-history-counter, [vibe\\:nav\\:history-counter]');
+            var counter = container.querySelector('.vibe-nav-history-counter, [vibe\\:nav\\:history-counter]');
             if (counter) counter.textContent = items.length + ' / ' + maxHistory;
 
             // Tampilkan container — items sudah ada, zero flash

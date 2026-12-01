@@ -23,6 +23,42 @@ const applySidebarStateClass = (target, state) => {
     target.classList.add(`sidebar-state-${state}`);
 };
 
+const BUILTIN_LAYOUT_STYLES = ['sidebar-classic', 'sidebar', 'topbar', 'auth-card', 'auth-simple', 'auth-split'];
+
+const syncActiveLayoutStylesheets = (layoutClass) => {
+    if (typeof document === 'undefined' || !layoutClass) return;
+    const activeStyle = layoutClass.replace(/^layout-/, '');
+    if (!activeStyle) return;
+
+    const layoutPathRegex = /\/layouts\/([a-z0-9-]+)\.css(?:[?#].*)?$/i;
+    const builtAssetRegex = /\/assets\/(sidebar-classic|sidebar|topbar|auth-card|auth-simple|auth-split)(?:-[a-z0-9_-]+)?\.css(?:[?#].*)?$/i;
+
+    const resolveLayoutStyle = (path) => {
+        if (!path) return null;
+        const pathMatch = path.match(layoutPathRegex);
+        if (pathMatch) return pathMatch[1];
+        const builtMatch = path.match(builtAssetRegex);
+        return builtMatch ? builtMatch[1] : null;
+    };
+
+    const isMatchingLayout = (styleName) =>
+        styleName === activeStyle || styleName.endsWith(`-${activeStyle}`);
+
+    document.querySelectorAll('link[rel="stylesheet"]').forEach((link) => {
+        const styleName = resolveLayoutStyle(link.getAttribute('href'));
+        if (!styleName || (!BUILTIN_LAYOUT_STYLES.includes(styleName) && !link.getAttribute('href')?.includes('/layouts/'))) {
+            return;
+        }
+        link.disabled = !isMatchingLayout(styleName);
+    });
+
+    document.querySelectorAll('style[data-vite-dev-id*="/layouts/"]').forEach((styleEl) => {
+        const styleName = resolveLayoutStyle(styleEl.getAttribute('data-vite-dev-id'));
+        if (!styleName) return;
+        styleEl.disabled = !isMatchingLayout(styleName);
+    });
+};
+
 export function syncRootAttributes() {
     if (typeof document === 'undefined') return null;
 
@@ -47,6 +83,7 @@ export function syncRootAttributes() {
     });
 
     const nextLayout = extractLayoutClass(root);
+    syncActiveLayoutStylesheets(nextLayout);
     if (prevLayout !== nextLayout) {
         window.dispatchEvent(new CustomEvent('vibe:layout-changed', {
             detail: { previous: prevLayout || null, current: nextLayout || null },

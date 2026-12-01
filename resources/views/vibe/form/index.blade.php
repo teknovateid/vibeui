@@ -46,7 +46,7 @@
 
 <form 
     @if($id) id="{{ $id }}" @endif
-    {{ $attributes->merge(['class' => '']) }}
+    {{ $attributes->twMerge(['class' => 'vibe-form']) }}
     x-data="typeof window.vibeForm === 'function' ? window.vibeForm({
         id: '{{ $id }}',
         ajax: {{ $ajax ? 'true' : 'false' }},
@@ -130,7 +130,7 @@
                     x-init="window.VibeCore?.bindDialogLightDismissFallback($el, () => closeConfirmPasswordModal())"
                     x-effect="if (showConfirmPasswordModal) { if (!$el.open) { if (typeof $el.showModal === 'function') $el.showModal(); else $el.setAttribute('open', ''); } $nextTick(() => $refs.confirmPasswordInputRef?.focus()); } else if ($el.open || $el.hasAttribute('open')) { if (typeof $el.close === 'function') $el.close(); else $el.removeAttribute('open'); }"
                     @close="if (showConfirmPasswordModal) closeConfirmPasswordModal()"
-                    class="modal-dialog sheet-ignore m-auto w-[calc(100%-2rem)] max-w-md p-6 overflow-hidden text-left bg-card text-card-foreground border border-border/80 rounded-2xl shadow-2xl space-y-4 backdrop:bg-black/60 backdrop:backdrop-blur-xs">
+                    class="vibe-form-confirm-dialog vibe-modal vibe-sheet-ignore m-auto w-[calc(100%-2rem)] max-w-md p-6 overflow-hidden text-left bg-card text-card-foreground border border-border/80 rounded-2xl shadow-2xl space-y-4 backdrop:bg-black/60 backdrop:backdrop-blur-xs">
                         
                         {{-- Header with Icon --}}
                         <div class="flex items-start gap-3.5">

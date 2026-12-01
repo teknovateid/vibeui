@@ -374,7 +374,7 @@
             remove(t);
         }
     "
-    class="toast-popover fixed inset-auto z-100 flex flex-col pointer-events-none m-0 border-0 bg-transparent p-0 overflow-visible"
+    class="vibe-toast-popover fixed inset-auto z-100 flex flex-col pointer-events-none m-0 border-0 bg-transparent p-0 overflow-visible"
     :class="[getPositionClasses(), getMarginClasses()]"
 >
     <!-- Handle Session Flash Messages -->
@@ -417,7 +417,7 @@
                 x-transition:leave="transition-all ease-in duration-150"
                 x-transition:leave-start="opacity-100 scale-100"
                 x-transition:leave-end="opacity-0 scale-95"
-                class="absolute left-0 right-0 px-3.5 py-2.5 rounded-xl backdrop-blur-md shadow-lg pointer-events-auto flex gap-2.5 overflow-hidden"
+                class="vibe-toast absolute left-0 right-0 px-3.5 py-2.5 rounded-xl backdrop-blur-md shadow-lg pointer-events-auto flex gap-2.5 overflow-hidden"
                 :class="[
                     typeClasses[toast.type] || typeClasses.info,
                     toast.title ? 'items-start' : 'items-center',

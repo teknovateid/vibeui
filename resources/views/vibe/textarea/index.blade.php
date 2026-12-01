@@ -27,7 +27,7 @@
     $hasError = !empty($error) || ($errorKey && $errors->has($errorKey));
     $errorMessage = ($error && !is_bool($error)) ? $error : ($errorKey ? $errors->first($errorKey) : null);
 
-    $baseClasses = 'block w-full transition-colors duration-150 placeholder:text-muted-foreground focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 disabled:bg-muted/40 read-only:bg-muted/20 read-only:cursor-default';
+    $baseClasses = 'vibe-textarea-control block w-full transition-colors duration-150 placeholder:text-muted-foreground focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 disabled:bg-muted/40 read-only:bg-muted/20 read-only:cursor-default';
 
     [$sizeTextPad, $sizeRadius] = match ($size) {
         'xs' => ['text-xs py-1.5', 'px-2.5 rounded-md'],
@@ -85,7 +85,7 @@
     $describedByString = !empty($describedBy) ? implode(' ', $describedBy) : null;
 @endphp
 
-<div {{ $attributes->only('class')->twMerge(['class' => trim("w-full {$wrapperClass}")]) }} x-data="{
+<div {{ $attributes->only('class')->twMerge(['class' => trim("vibe-textarea w-full {$wrapperClass}")]) }} x-data="{
     count: 0,
     supportsFieldSizing: typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('field-sizing', 'content'),
     init() {

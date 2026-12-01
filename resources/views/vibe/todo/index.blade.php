@@ -105,7 +105,7 @@
 
             function reinitTodoElements() {
                 if (!window.Alpine) return;
-                var roots = document.querySelectorAll('.todo, [vibe\\:todo]');
+                var roots = document.querySelectorAll('.vibe-todo, [vibe\\:todo]');
                 roots.forEach(function (el) {
                     var stack = el._x_dataStack;
                     var data = stack && stack[0];
@@ -167,9 +167,9 @@
                         var node = added[j];
                         if (node.nodeType === 1) {
                             if (
-                                (node.classList && node.classList.contains('todo')) ||
+                                (node.classList && node.classList.contains('vibe-todo')) ||
                                 (node.hasAttribute && node.hasAttribute('vibe:todo')) ||
-                                (node.querySelector && node.querySelector('.todo, [vibe\\:todo]'))
+                                (node.querySelector && node.querySelector('.vibe-todo, [vibe\\:todo]'))
                             ) {
                                 hasNewTodo = true;
                                 break;
@@ -211,7 +211,7 @@
     vibe:todo:mode="{{ $mode }}"
     @if ($lock || $locked) vibe:todo:locked="true" @endif
     @vibe:todo-item-update="typeof updateItem === 'function' ? updateItem($event.detail.id || $event.detail.itemId, $event.detail) : null"
-    {{ $attributes->twMerge(['class' => "todo " . (($lock || $locked) ? 'is-locked ' : '') . "relative w-full {$layoutClass} transition-colors select-none"]) }}
+    {{ $attributes->twMerge(['class' => "vibe-todo " . (($lock || $locked) ? 'is-locked ' : '') . "relative w-full {$layoutClass} transition-colors select-none"]) }}
     x-data="typeof window.vibeTodo === 'function' ? window.vibeTodo({
         id: @js($todoId),
         mode: @js($mode),
@@ -308,7 +308,7 @@
     :class="{ 'is-dragging': isDragging }"
 >
     @if ($searchable)
-        <div class="todo-search relative w-full mb-3">
+        <div class="vibe-todo-search relative w-full mb-3">
             <div class="relative flex items-center">
                 <svg class="size-4 absolute left-3.5 text-muted-foreground/70 pointer-events-none select-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="11" cy="11" r="8"/>

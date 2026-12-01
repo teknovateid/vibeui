@@ -20,7 +20,7 @@
     $initialStep = (string) ($step ?? $value ?? $default ?? 1);
     $storageKey = 'vibe-stepper-' . $stepperId;
 
-    $baseClasses = 'stepper w-full';
+    $baseClasses = 'vibe-stepper w-full';
     $orientationClasses = match ($orientation) {
         'vertical' => 'flex flex-col gap-6',
         default => 'flex flex-col gap-4',

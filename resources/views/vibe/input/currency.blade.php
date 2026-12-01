@@ -89,7 +89,7 @@
     $errorBorderClasses = $hasError ? 'border-destructive text-destructive focus-within:border-destructive focus-within:ring-destructive/20' : '';
 @endphp
 
-<div class="{{ $label || $description ? 'space-y-1.5' : '' }} w-full" @if($bindId) :id="'container-' + ({{ $bindId }})" @elseif($bindName) :id="'container-' + ({{ $bindName }})" @else id="{{ $id }}-container" @endif>
+<div class="vibe-input-currency {{ $label || $description ? 'space-y-1.5' : '' }} w-full" @if($bindId) :id="'container-' + ({{ $bindId }})" @elseif($bindName) :id="'container-' + ({{ $bindName }})" @else id="{{ $id }}-container" @endif>
     @if ($label)
         <label @if($bindId) :for="'display-' + ({{ $bindId }})" @elseif($bindName) :for="'display-' + ({{ $bindName }})" @else for="{{ $id }}-display" @endif class="block text-xs font-semibold text-foreground select-none">
             {{ $label }}
@@ -305,7 +305,7 @@
             }
         }"
         {{ $attributes->whereStartsWith('@') }}
-        {{ $attributes->only('class')->twMerge(['class' => "relative flex items-center w-full border shadow-2xs transition-colors duration-150 {$sizeClasses} {$variantClasses} {$errorBorderClasses}"]) }}
+        {{ $attributes->only('class')->twMerge(['class' => "vibe-input-control relative flex items-center w-full border shadow-2xs transition-colors duration-150 {$sizeClasses} {$variantClasses} {$errorBorderClasses}"]) }}
     >
         @if ($prefix)
             <span class="mr-2 text-muted-foreground font-semibold select-none {{ $affixTextClass }} pointer-events-none shrink-0">

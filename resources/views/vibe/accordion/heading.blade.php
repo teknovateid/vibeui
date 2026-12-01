@@ -27,7 +27,7 @@
             'cursor-pointer hover:bg-muted/40 text-foreground': !accordionDisabled && !itemDisabled
         }"
         {{ $attributes->twMerge([
-            'class' => 'accordion-heading w-full flex items-center justify-between text-left font-medium transition-all duration-200 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-1'
+            'class' => 'vibe-accordion-heading w-full flex items-center justify-between text-left font-medium transition-all duration-200 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-1'
         ]) }}
     >
         {{-- Left: Icon + Title/Subtitle Content --}}

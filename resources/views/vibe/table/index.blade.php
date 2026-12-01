@@ -14,9 +14,9 @@
         default => 'w-full overflow-x-auto rounded-xl border border-table-border bg-card text-card-foreground shadow-2xs',
     };
 
-    $containerCompiledClasses = trim("table-wrapper {$baseContainerClasses} {$containerClass}");
+    $containerCompiledClasses = trim("vibe-table-wrapper {$baseContainerClasses} {$containerClass}");
 
-    $baseTableClasses = 'table-view w-full text-left text-sm caption-bottom select-text';
+    $baseTableClasses = 'vibe-table w-full text-left text-sm caption-bottom select-text';
 
     $densityClasses = $dense 
         ? '[&_th]:py-2 [&_th]:px-3 [&_td]:py-2 [&_td]:px-3 text-xs' 
@@ -39,7 +39,7 @@
 @endPushOnce
 
 <div class="{{ $containerCompiledClasses }} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" role="region" tabindex="0" aria-label="{{ $caption ?: 'Table' }}">
-    <div class="table-status sr-only" role="status" aria-live="polite" vibe:table:status></div>
+    <div class="vibe-table-status sr-only" role="status" aria-live="polite" vibe:table:status></div>
     <table {{ $attributes->twMerge(['class' => $tableCompiledClasses]) }}>
         @if ($caption)
             <caption class="mt-4 text-xs text-muted-foreground p-3">{{ $caption }}</caption>

@@ -198,7 +198,6 @@
 <div
     id="{{ $id }}"
     vibe:swipe
-    class="swipe-field"
     x-data="{
         id: @js($id),
         type: @js($type),
@@ -338,8 +337,7 @@
         x-effect="isLoading = Boolean({{ $alpineExpr }})"
     @endif
     @reset-swipe.window="if (!$event.detail || !$event.detail.id || $event.detail.id === id) reset()"
-    class="relative inline-block w-full select-none touch-pan-y {{ $wrapperClass }} {{ $isDisabled ? 'opacity-60 pointer-events-none cursor-not-allowed' : '' }}"
-    {{ $wrapperAttributes }}
+    {{ $wrapperAttributes->twMerge(['class' => trim("vibe-swipe relative inline-block w-full select-none touch-pan-y {$wrapperClass} " . ($isDisabled ? 'opacity-60 pointer-events-none cursor-not-allowed' : ''))]) }}
 >
     {{-- Hidden Input for Standard Form Data Submission --}}
     @if ($name)

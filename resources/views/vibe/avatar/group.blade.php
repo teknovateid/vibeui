@@ -13,9 +13,9 @@
     $groupId  = 'ag-' . Str::random(8);
     $limitInt = $limit !== null ? (int) $limit : null;
 
-    $limitClass = $limitInt ? "[&>.avatar:nth-child(n+" . ($limitInt + 1) . ")]:hidden!" : "";
+    $limitClass = $limitInt ? "[&>.vibe-avatar:nth-child(n+" . ($limitInt + 1) . ")]:hidden!" : "";
     $overlapClass = $overlap ? '-space-x-3' : 'gap-2';
-    $baseClasses  = "avatar-group flex items-center {$overlapClass} [&>.avatar]:ring-2 [&>.avatar]:ring-background {$limitClass}";
+    $baseClasses  = "vibe-avatar-group flex items-center {$overlapClass} [&>.vibe-avatar]:ring-2 [&>.vibe-avatar]:ring-background {$limitClass}";
 
     $badgeSizeClasses = match ($size) {
         'xs'    => 'w-6 h-6 text-xs',
@@ -49,7 +49,7 @@
         $computedTotal = $total !== null
             ? (int) $total
             : max(
-                (int) preg_match_all('/\bclass=["\'][^"\']*\bavatar\b(?![-_])/', $slotHtml),
+                (int) preg_match_all('/\bclass=["\'][^"\']*\bvibe-avatar\b(?![-_])/', $slotHtml),
                 substr_count($slotHtml, '<vibe:avatar'),
                 substr_count($slotHtml, '<x-vibe::avatar')
             );

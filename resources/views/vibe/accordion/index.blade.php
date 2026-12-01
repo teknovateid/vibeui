@@ -34,7 +34,7 @@
 
 <div
     id="{{ $accId }}"
-    {{ $attributes->twMerge(['class' => 'accordion w-full ' . $variantClasses]) }}
+    {{ $attributes->twMerge(['class' => 'vibe-accordion w-full ' . $variantClasses]) }}
     x-data="{
         type: '{{ $type }}',
         collapsible: {{ $collapsible ? 'true' : 'false' }},

@@ -7,14 +7,14 @@
    ========================================================================= */
 
 /* Main Container Wrapper */
-.filepond-field {
+.vibe-filepond {
     position: relative;
     display: block;
     width: 100%;
 }
 
 /* Hide native input completely before and during FilePond lifecycle (Zero FOUC) */
-.filepond-field input[type='file']:not(.filepond--browser) {
+.vibe-filepond input[type='file']:not(.filepond--browser) {
     position: absolute !important;
     width: 1px !important;
     height: 1px !important;
@@ -45,17 +45,17 @@
     transition: border-color 0.25s ease, background-color 0.25s ease;
 }
 
-.filepond-solid .filepond--fallback-dropzone {
+.vibe-filepond-solid .filepond--fallback-dropzone {
     border-style: solid;
 }
 
-.filepond-compact-mode .filepond--fallback-dropzone {
+.vibe-filepond-compact .filepond--fallback-dropzone {
     min-height: 5.5rem;
     padding: 0.75rem 1.25rem;
 }
 
-.filepond--fallback-dropzone.filepond-fallback-avatar,
-.filepond-avatar-mode .filepond--fallback-dropzone {
+.filepond--fallback-dropzone.vibe-filepond-fallback-avatar,
+.vibe-filepond-avatar .filepond--fallback-dropzone {
     width: 130px;
     height: 130px;
     min-height: 130px;
@@ -65,8 +65,8 @@
 }
 
 /* Once FilePond JS mounts, immediately hide the fallback */
-.filepond-field:has(.filepond--root) .filepond--fallback-dropzone,
-.filepond-field .filepond--root ~ .filepond--fallback-dropzone {
+.vibe-filepond:has(.filepond--root) .filepond--fallback-dropzone,
+.vibe-filepond .filepond--root ~ .filepond--fallback-dropzone {
     display: none !important;
 }
 
@@ -135,7 +135,7 @@
     transition: border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s ease, box-shadow 0.25s ease !important;
 }
 
-.filepond-solid .filepond--root .filepond--drop-label {
+.vibe-filepond-solid .filepond--root .filepond--drop-label {
     border-style: solid !important;
 }
 
@@ -154,7 +154,7 @@
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 20%, transparent) !important;
 }
 
-.filepond-compact-mode .filepond--root .filepond--drop-label {
+.vibe-filepond-compact .filepond--root .filepond--drop-label {
     min-height: 5.5rem !important;
     padding: 0.75rem 1.25rem !important;
 }
@@ -319,7 +319,7 @@
     display: none !important;
 }
 
-.filepond--root:not(.filepond-avatar-mode) .filepond--file-wrapper {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--file-wrapper {
     position: relative !important;
     border: 1px solid var(--border) !important;
     border-radius: var(--radius-xl, 0.875rem) !important;
@@ -336,17 +336,17 @@
 }
 
 /* Neutralize image preview dark backgrounds and overlays on standard cards so colors stay 100% consistent across all file types */
-.filepond--root:not(.filepond-avatar-mode) .filepond--image-preview-wrapper {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--image-preview-wrapper {
     display: none !important;
 }
-.filepond--root:not(.filepond-avatar-mode) .filepond--image-preview {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--image-preview {
     background: transparent !important;
 }
-.filepond--root:not(.filepond-avatar-mode) .filepond--image-preview-overlay {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--image-preview-overlay {
     display: none !important;
 }
 
-.filepond--root:not(.filepond-avatar-mode) .filepond--file {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--file {
     position: relative !important;
     width: 100% !important;
     height: auto !important;
@@ -477,53 +477,53 @@
 }
 
 /* Badge Extension Colors */
-.filepond-badge-pdf {
+.vibe-filepond-badge-pdf {
     background-color: #ef4444;
     color: #ffffff;
 }
 
-.filepond-badge-doc {
+.vibe-filepond-badge-doc {
     background-color: #3b82f6;
     color: #ffffff;
 }
 
-.filepond-badge-sheet {
+.vibe-filepond-badge-sheet {
     background-color: #10b981;
     color: #ffffff;
 }
 
-.filepond-badge-pres {
+.vibe-filepond-badge-pres {
     background-color: #f59e0b;
     color: #ffffff;
 }
 
-.filepond-badge-zip {
+.vibe-filepond-badge-zip {
     background-color: #8b5cf6;
     color: #ffffff;
 }
 
-.filepond-badge-video {
+.vibe-filepond-badge-video {
     background-color: #ec4899;
     color: #ffffff;
 }
 
-.filepond-badge-audio {
+.vibe-filepond-badge-audio {
     background-color: #06b6d4;
     color: #ffffff;
 }
 
-.filepond-badge-img {
+.vibe-filepond-badge-img {
     background-color: #0ea5e9;
     color: #ffffff;
 }
 
-.filepond-badge-generic {
+.vibe-filepond-badge-generic {
     background-color: var(--muted-foreground);
     color: var(--background);
 }
 
 /* File Info & Text */
-.filepond--root:not(.filepond-avatar-mode) .filepond--file-info {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--file-info {
     position: relative !important;
     display: flex !important;
     flex-direction: column !important;
@@ -537,7 +537,7 @@
     pointer-events: auto !important;
 }
 
-.filepond--root:not(.filepond-avatar-mode) .filepond--file-info-main {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--file-info-main {
     font-size: 0.875rem !important;
     font-weight: 600 !important;
     color: var(--foreground) !important;
@@ -551,7 +551,7 @@
     transform: none !important;
 }
 
-.filepond--root:not(.filepond-avatar-mode) .filepond--file-info-sub {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--file-info-sub {
     font-size: 0.75rem !important;
     color: var(--muted-foreground) !important;
     margin-top: 0.2rem !important;
@@ -560,7 +560,7 @@
     transform: none !important;
 }
 
-.filepond--root:not(.filepond-avatar-mode) .filepond--file-status {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--file-status {
     position: static !important;
     display: flex !important;
     flex-direction: column !important;
@@ -574,24 +574,24 @@
     z-index: 5 !important;
 }
 
-.filepond--root:not(.filepond-avatar-mode) .filepond--file-status-main {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--file-status-main {
     font-size: 0.75rem !important;
     font-weight: 500 !important;
     color: var(--muted-foreground) !important;
 }
 
-.filepond--root:not(.filepond-avatar-mode) .filepond--file-status-sub {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--file-status-sub {
     font-size: 0.75rem !important;
     color: var(--muted-foreground) !important;
 }
 
 /* Upload complete state: crisp success color and hide confusing 'tap to undo' subtext */
-.filepond--root:not(.filepond-avatar-mode) [data-filepond-item-state='processing-complete'] .filepond--file-status-main {
+.filepond--root:not(.vibe-filepond-avatar) [data-filepond-item-state='processing-complete'] .filepond--file-status-main {
     color: var(--success, #10b981) !important;
     font-weight: 600 !important;
 }
 
-.filepond--root:not(.filepond-avatar-mode) [data-filepond-item-state='processing-complete'] .filepond--file-status-sub {
+.filepond--root:not(.vibe-filepond-avatar) [data-filepond-item-state='processing-complete'] .filepond--file-status-sub {
     display: none !important;
 }
 
@@ -618,7 +618,7 @@
 }
 
 /* Clean Minimal Action Buttons (Remove, Retry, Abort, Revert) */
-.filepond--root:not(.filepond-avatar-mode) .filepond--file-action-button {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--file-action-button {
     color: var(--muted-foreground) !important;
     background-color: transparent !important;
     border: 1px solid var(--border) !important;
@@ -643,15 +643,15 @@
 }
 
 /* Remove button stays at the right edge */
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-remove-item,
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-abort-item-processing,
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-revert-item-processing,
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-abort-item-load {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-remove-item,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-abort-item-processing,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-revert-item-processing,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-abort-item-load {
     right: 0.875rem !important;
 }
 
 /* Render crisp X icon inside Abort button (which has no default SVG icon from FilePond) */
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-abort-item-processing::before {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-abort-item-processing::before {
     content: '';
     width: 0.75rem;
     height: 0.75rem;
@@ -661,33 +661,33 @@
 }
 
 /* Download action button: positioned in Slot 2 next to the Remove/Revert button */
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-download-item {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-download-item {
     right: 3.125rem !important;
 }
 
 /* Hide download button on busy, loading, error, invalid, cancelled, queued, idle unprocessed, or when upload/retry button is present */
-.filepond--root:not(.filepond-avatar-mode) [data-filepond-item-state*='busy'] .filepond--action-download-item,
-.filepond--root:not(.filepond-avatar-mode) [data-filepond-item-state*='load-'] .filepond--action-download-item,
-.filepond--root:not(.filepond-avatar-mode) [data-filepond-item-state*='error'] .filepond--action-download-item,
-.filepond--root:not(.filepond-avatar-mode) [data-filepond-item-state*='invalid'] .filepond--action-download-item,
-.filepond--root:not(.filepond-avatar-mode) [data-filepond-item-state*='cancelled'] .filepond--action-download-item,
-.filepond--root:not(.filepond-avatar-mode) [data-filepond-item-state~='processing'] .filepond--action-download-item,
-.filepond--root:not(.filepond-avatar-mode) [data-filepond-item-state='processing-queued'] .filepond--action-download-item,
-.filepond--root:not(.filepond-avatar-mode) [data-filepond-item-state='idle']:not([data-filepond-item-origin='local']) .filepond--action-download-item,
-.filepond--root:not(.filepond-avatar-mode) .filepond--item:has(.filepond--action-process-item) .filepond--action-download-item,
-.filepond--root:not(.filepond-avatar-mode) .filepond--item:has(.filepond--action-retry-item-processing) .filepond--action-download-item {
+.filepond--root:not(.vibe-filepond-avatar) [data-filepond-item-state*='busy'] .filepond--action-download-item,
+.filepond--root:not(.vibe-filepond-avatar) [data-filepond-item-state*='load-'] .filepond--action-download-item,
+.filepond--root:not(.vibe-filepond-avatar) [data-filepond-item-state*='error'] .filepond--action-download-item,
+.filepond--root:not(.vibe-filepond-avatar) [data-filepond-item-state*='invalid'] .filepond--action-download-item,
+.filepond--root:not(.vibe-filepond-avatar) [data-filepond-item-state*='cancelled'] .filepond--action-download-item,
+.filepond--root:not(.vibe-filepond-avatar) [data-filepond-item-state~='processing'] .filepond--action-download-item,
+.filepond--root:not(.vibe-filepond-avatar) [data-filepond-item-state='processing-queued'] .filepond--action-download-item,
+.filepond--root:not(.vibe-filepond-avatar) [data-filepond-item-state='idle']:not([data-filepond-item-origin='local']) .filepond--action-download-item,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--item:has(.filepond--action-process-item) .filepond--action-download-item,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--item:has(.filepond--action-retry-item-processing) .filepond--action-download-item {
     display: none !important;
 }
 
 /* Process (Upload again) and Retry action buttons: positioned in Slot 2 (right: 3.125rem) next to Remove button */
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-process-item,
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-retry-item-processing,
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-retry-item-load {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-process-item,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-retry-item-processing,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-retry-item-load {
     right: 3.125rem !important;
 }
 
-.filepond--root:not(.filepond-avatar-mode) .filepond--file-action-button:hover,
-.filepond--root:not(.filepond-avatar-mode) .filepond--file-action-button:focus {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--file-action-button:hover,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--file-action-button:focus {
     background-color: var(--card) !important;
     color: var(--foreground) !important;
     border-color: var(--border) !important;
@@ -695,26 +695,26 @@
     transform: translateY(-50%) scale(1.05) !important;
 }
 
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-process-item:hover,
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-process-item:focus,
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-retry-item-processing:hover,
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-retry-item-processing:focus,
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-retry-item-load:hover,
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-retry-item-load:focus,
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-download-item:hover,
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-download-item:focus {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-process-item:hover,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-process-item:focus,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-retry-item-processing:hover,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-retry-item-processing:focus,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-retry-item-load:hover,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-retry-item-load:focus,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-download-item:hover,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-download-item:focus {
     background-color: color-mix(in srgb, var(--primary) 12%, var(--card)) !important;
     color: var(--primary) !important;
     border-color: color-mix(in srgb, var(--primary) 40%, transparent) !important;
     transform: translateY(-50%) scale(1.05) !important;
 }
 
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-remove-item:hover,
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-remove-item:focus,
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-abort-item-processing:hover,
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-abort-item-processing:focus,
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-revert-item-processing:hover,
-.filepond--root:not(.filepond-avatar-mode) .filepond--action-revert-item-processing:focus {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-remove-item:hover,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-remove-item:focus,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-abort-item-processing:hover,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-abort-item-processing:focus,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-revert-item-processing:hover,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--action-revert-item-processing:focus {
     background-color: color-mix(in srgb, var(--destructive) 12%, var(--card)) !important;
     color: var(--destructive) !important;
     border-color: color-mix(in srgb, var(--destructive) 40%, transparent) !important;
@@ -739,9 +739,9 @@
 }
 
 /* Extra right padding during error/invalid/cancelled states when action buttons may be paired */
-.filepond--root:not(.filepond-avatar-mode) [data-filepond-item-state*='error'] .filepond--file,
-.filepond--root:not(.filepond-avatar-mode) [data-filepond-item-state*='invalid'] .filepond--file,
-.filepond--root:not(.filepond-avatar-mode) [data-filepond-item-state*='cancelled'] .filepond--file {
+.filepond--root:not(.vibe-filepond-avatar) [data-filepond-item-state*='error'] .filepond--file,
+.filepond--root:not(.vibe-filepond-avatar) [data-filepond-item-state*='invalid'] .filepond--file,
+.filepond--root:not(.vibe-filepond-avatar) [data-filepond-item-state*='cancelled'] .filepond--file {
     padding-right: 5.75rem !important;
 }
 
@@ -756,9 +756,9 @@
 }
 
 /* Progress Ring & Spinner (Upload Progress, Preparation, and Item Removal Indicator) */
-.filepond--root:not(.filepond-avatar-mode) .filepond--progress-indicator,
-.filepond--root:not(.filepond-avatar-mode) .filepond--load-indicator,
-.filepond--root:not(.filepond-avatar-mode) .filepond--process-indicator {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--progress-indicator,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--load-indicator,
+.filepond--root:not(.vibe-filepond-avatar) .filepond--process-indicator {
     position: absolute !important;
     left: auto !important;
     right: 1.175rem !important; /* Dead-center inside the 1.85rem button at right: 0.875rem */
@@ -781,16 +781,16 @@
 }
 
 /* Ensure FilePond's internal [data-align] attributes never pull the indicator back to the left */
-.filepond--root:not(.filepond-avatar-mode) .filepond--progress-indicator[data-align],
-.filepond--root:not(.filepond-avatar-mode) .filepond--progress-indicator[data-align*='left'],
-.filepond--root:not(.filepond-avatar-mode) .filepond--progress-indicator[data-align*='right'] {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--progress-indicator[data-align],
+.filepond--root:not(.vibe-filepond-avatar) .filepond--progress-indicator[data-align*='left'],
+.filepond--root:not(.vibe-filepond-avatar) .filepond--progress-indicator[data-align*='right'] {
     left: auto !important;
     right: 1.175rem !important;
     margin-left: 0 !important;
     margin-right: 0 !important;
 }
 
-.filepond--root:not(.filepond-avatar-mode) .filepond--progress-indicator svg {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--progress-indicator svg {
     width: 100% !important;
     height: 100% !important;
     display: block !important;
@@ -801,28 +801,28 @@
     transform-origin: center center !important;
 }
 
-.filepond--root:not(.filepond-avatar-mode) .filepond--progress-indicator path {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--progress-indicator path {
     stroke: currentColor !important;
     stroke-width: 2 !important;
 }
 
 /* Smooth symmetrical rotation for load indicator / busy spinner during prepare and remove */
-.filepond--root:not(.filepond-avatar-mode) [data-filepond-item-state*='busy'] .filepond--progress-indicator svg,
-.filepond--root:not(.filepond-avatar-mode) [data-filepond-item-state*='load'] .filepond--progress-indicator svg {
+.filepond--root:not(.vibe-filepond-avatar) [data-filepond-item-state*='busy'] .filepond--progress-indicator svg,
+.filepond--root:not(.vibe-filepond-avatar) [data-filepond-item-state*='load'] .filepond--progress-indicator svg {
     animation: spin 0.85s linear infinite !important;
 }
 
 /* Hide progress indicator cleanly when item is idle, cancelled, error, or processing complete */
-.filepond--root:not(.filepond-avatar-mode) [data-filepond-item-state='idle'] .filepond--progress-indicator,
-.filepond--root:not(.filepond-avatar-mode) [data-filepond-item-state*='error'] .filepond--progress-indicator,
-.filepond--root:not(.filepond-avatar-mode) [data-filepond-item-state='processing-complete'] .filepond--progress-indicator {
+.filepond--root:not(.vibe-filepond-avatar) [data-filepond-item-state='idle'] .filepond--progress-indicator,
+.filepond--root:not(.vibe-filepond-avatar) [data-filepond-item-state*='error'] .filepond--progress-indicator,
+.filepond--root:not(.vibe-filepond-avatar) [data-filepond-item-state='processing-complete'] .filepond--progress-indicator {
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;
 }
 
 /* Processing Complete Checkmark Indicator */
-.filepond--root:not(.filepond-avatar-mode) .filepond--processing-complete-indicator {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--processing-complete-indicator {
     position: absolute !important;
     right: 0.875rem !important;
     top: 50% !important;
@@ -840,7 +840,7 @@
     z-index: 10 !important;
 }
 
-.filepond--root:not(.filepond-avatar-mode) .filepond--processing-complete-indicator svg {
+.filepond--root:not(.vibe-filepond-avatar) .filepond--processing-complete-indicator svg {
     width: 0.875rem !important;
     height: 0.875rem !important;
     color: var(--success) !important;
@@ -861,7 +861,7 @@
 /* =========================================================================
    Avatar / Circular Profile Mode
    ========================================================================= */
-.filepond-avatar-mode .filepond--root {
+.vibe-filepond-avatar .filepond--root {
     width: 130px !important;
     height: 130px !important;
     min-height: 130px !important;
@@ -875,18 +875,18 @@
     cursor: pointer !important;
 }
 
-.filepond-avatar-mode .filepond--root:hover,
-.filepond-avatar-mode .filepond--root[data-hover="true"],
-.filepond-fallback-avatar:hover {
+.vibe-filepond-avatar .filepond--root:hover,
+.vibe-filepond-avatar .filepond--root[data-hover="true"],
+.vibe-filepond-fallback-avatar:hover {
     border-color: var(--primary) !important;
     background-color: color-mix(in srgb, var(--primary) 6%, transparent) !important;
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 12%, transparent) !important;
 }
 
 /* When a file is loaded in avatar mode, use a clean solid ring border */
-.filepond-avatar-mode:has(.filepond--item) .filepond--root,
-.filepond-avatar-mode .filepond--root:has(.filepond--item),
-.filepond-avatar-mode.filepond--root:has(.filepond--item) {
+.vibe-filepond-avatar:has(.filepond--item) .filepond--root,
+.vibe-filepond-avatar .filepond--root:has(.filepond--item),
+.vibe-filepond-avatar.filepond--root:has(.filepond--item) {
     border-style: solid !important;
     border-color: var(--border) !important;
     border-width: 2px !important;
@@ -894,17 +894,17 @@
 }
 
 /* Hide drop-label completely when a file is loaded in avatar mode */
-.filepond-avatar-mode:has(.filepond--item) .filepond--drop-label,
-.filepond-avatar-mode .filepond--root:has(.filepond--item) .filepond--drop-label,
-.filepond-avatar-mode.filepond--root:has(.filepond--item) .filepond--drop-label,
-.filepond-avatar-mode .filepond--root[data-files="1"] .filepond--drop-label {
+.vibe-filepond-avatar:has(.filepond--item) .filepond--drop-label,
+.vibe-filepond-avatar .filepond--root:has(.filepond--item) .filepond--drop-label,
+.vibe-filepond-avatar.filepond--root:has(.filepond--item) .filepond--drop-label,
+.vibe-filepond-avatar .filepond--root[data-files="1"] .filepond--drop-label {
     display: none !important;
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;
 }
 
-.filepond-avatar-mode .filepond--drop-label {
+.vibe-filepond-avatar .filepond--drop-label {
     position: absolute !important;
     inset: 0 !important;
     width: 100% !important;
@@ -925,7 +925,7 @@
     z-index: 5 !important;
 }
 
-.filepond-avatar-mode .filepond--drop-label label {
+.vibe-filepond-avatar .filepond--drop-label label {
     width: 100% !important;
     height: 100% !important;
     min-height: 100% !important;
@@ -940,13 +940,13 @@
     padding: 0 !important;
 }
 
-.filepond-avatar-mode .filepond--drop-label * {
+.vibe-filepond-avatar .filepond--drop-label * {
     cursor: pointer !important;
 }
 
 /* Avatar Mode Action Label Override (Prevents button wrapping & oversized box) */
-.filepond-avatar-mode .filepond--label-action,
-.filepond-fallback-avatar .filepond--label-action {
+.vibe-filepond-avatar .filepond--label-action,
+.vibe-filepond-fallback-avatar .filepond--label-action {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -967,15 +967,15 @@
     transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-.filepond-avatar-mode .filepond--label-action:hover,
-.filepond-fallback-avatar .filepond--label-action:hover {
+.vibe-filepond-avatar .filepond--label-action:hover,
+.vibe-filepond-fallback-avatar .filepond--label-action:hover {
     background-color: var(--muted) !important;
     border-color: var(--border) !important;
     color: var(--primary) !important;
     transform: translateY(-1px) !important;
 }
 
-.filepond-avatar-mode .filepond--list-scroller {
+.vibe-filepond-avatar .filepond--list-scroller {
     position: absolute !important;
     inset: 0 !important;
     width: 100% !important;
@@ -987,7 +987,7 @@
     z-index: 10 !important;
 }
 
-.filepond-avatar-mode .filepond--list {
+.vibe-filepond-avatar .filepond--list {
     position: absolute !important;
     inset: 0 !important;
     width: 100% !important;
@@ -999,7 +999,7 @@
     list-style: none !important;
 }
 
-.filepond-avatar-mode .filepond--item {
+.vibe-filepond-avatar .filepond--item {
     position: absolute !important;
     inset: 0 !important;
     width: 100% !important;
@@ -1011,7 +1011,7 @@
     overflow: hidden !important;
 }
 
-.filepond-avatar-mode .filepond--file-wrapper {
+.vibe-filepond-avatar .filepond--file-wrapper {
     position: absolute !important;
     inset: 0 !important;
     width: 100% !important;
@@ -1025,7 +1025,7 @@
     padding: 0 !important;
 }
 
-.filepond-avatar-mode .filepond--file {
+.vibe-filepond-avatar .filepond--file {
     position: absolute !important;
     inset: 0 !important;
     width: 100% !important;
@@ -1040,7 +1040,7 @@
 }
 
 /* Image Preview in Avatar Mode MUST be visible and fill the circular avatar */
-.filepond-avatar-mode .filepond--image-preview-wrapper {
+.vibe-filepond-avatar .filepond--image-preview-wrapper {
     display: block !important;
     position: absolute !important;
     inset: 0 !important;
@@ -1052,7 +1052,7 @@
     background: transparent !important;
 }
 
-.filepond-avatar-mode .filepond--image-preview {
+.vibe-filepond-avatar .filepond--image-preview {
     position: absolute !important;
     inset: 0 !important;
     width: 100% !important;
@@ -1062,21 +1062,21 @@
     background: transparent !important;
 }
 
-.filepond-avatar-mode .filepond--image-clip {
+.vibe-filepond-avatar .filepond--image-clip {
     border-radius: 9999px !important;
     width: 100% !important;
     height: 100% !important;
     overflow: hidden !important;
 }
 
-.filepond-avatar-mode .filepond--image-canvas {
+.vibe-filepond-avatar .filepond--image-canvas {
     border-radius: 9999px !important;
     width: 100% !important;
     height: 100% !important;
     object-fit: cover !important;
 }
 
-.filepond-avatar-mode .filepond--avatar-preview-img {
+.vibe-filepond-avatar .filepond--avatar-preview-img {
     position: absolute !important;
     inset: 0 !important;
     width: 100% !important;
@@ -1088,26 +1088,26 @@
     background-color: var(--card) !important;
 }
 
-.filepond-avatar-mode .filepond--image-preview-overlay {
+.vibe-filepond-avatar .filepond--image-preview-overlay {
     display: none !important;
 }
 
 /* Hide file info text (filename, size) & status in avatar mode */
-.filepond-avatar-mode .filepond--file-info,
-.filepond-avatar-mode .filepond--file-info-main,
-.filepond-avatar-mode .filepond--file-info-sub,
-.filepond-avatar-mode .filepond--file-status,
-.filepond-avatar-mode .filepond--custom-file-icon {
+.vibe-filepond-avatar .filepond--file-info,
+.vibe-filepond-avatar .filepond--file-info-main,
+.vibe-filepond-avatar .filepond--file-info-sub,
+.vibe-filepond-avatar .filepond--file-status,
+.vibe-filepond-avatar .filepond--custom-file-icon {
     display: none !important;
 }
 
 /* Action button (remove photo) in avatar mode */
-.filepond-avatar-mode .filepond--file-action-button {
+.vibe-filepond-avatar .filepond--file-action-button {
     cursor: pointer !important;
     z-index: 30 !important;
 }
 
-.filepond-avatar-mode .filepond--action-remove-item {
+.vibe-filepond-avatar .filepond--action-remove-item {
     position: absolute !important;
     bottom: 8px !important;
     left: 50% !important;
@@ -1128,15 +1128,15 @@
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-.filepond-avatar-mode .filepond--action-remove-item:hover {
+.vibe-filepond-avatar .filepond--action-remove-item:hover {
     opacity: 1 !important;
     background-color: rgba(220, 38, 38, 0.9) !important;
     border-color: rgba(255, 255, 255, 0.9) !important;
     transform: translateX(-50%) scale(1.12) !important;
 }
 
-.filepond-avatar-mode .filepond--action-retry-item-processing,
-.filepond-avatar-mode .filepond--action-retry-item-load {
+.vibe-filepond-avatar .filepond--action-retry-item-processing,
+.vibe-filepond-avatar .filepond--action-retry-item-load {
     position: absolute !important;
     bottom: 8px !important;
     right: 8px !important;
@@ -1158,8 +1158,8 @@
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-.filepond-avatar-mode .filepond--action-retry-item-processing:hover,
-.filepond-avatar-mode .filepond--action-retry-item-load:hover {
+.vibe-filepond-avatar .filepond--action-retry-item-processing:hover,
+.vibe-filepond-avatar .filepond--action-retry-item-load:hover {
     opacity: 1 !important;
     background-color: rgba(37, 99, 235, 0.9) !important;
     border-color: rgba(255, 255, 255, 0.9) !important;
@@ -1284,15 +1284,15 @@ dialog.filepond--lightbox-backdrop.active {
 /* =========================================================================
    Vibe UI Error Validation State
    ========================================================================= */
-.filepond-has-error .filepond--root .filepond--drop-label,
-.filepond-has-error .filepond--fallback-dropzone {
+.vibe-filepond-has-error .filepond--root .filepond--drop-label,
+.vibe-filepond-has-error .filepond--fallback-dropzone {
     border-color: var(--destructive, #ef4444) !important;
     background-color: color-mix(in srgb, var(--destructive, #ef4444) 5%, transparent) !important;
 }
 
-.filepond-has-error .filepond--root .filepond--drop-label:hover,
-.filepond-has-error .filepond--fallback-dropzone:hover,
-.filepond-has-error .filepond--root[data-hover="true"] .filepond--drop-label {
+.vibe-filepond-has-error .filepond--root .filepond--drop-label:hover,
+.vibe-filepond-has-error .filepond--fallback-dropzone:hover,
+.vibe-filepond-has-error .filepond--root[data-hover="true"] .filepond--drop-label {
     border-color: var(--destructive, #ef4444) !important;
     background-color: color-mix(in srgb, var(--destructive, #ef4444) 9%, transparent) !important;
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--destructive, #ef4444) 20%, transparent) !important;
@@ -1302,52 +1302,52 @@ dialog.filepond--lightbox-backdrop.active {
    Vibe UI Size Variants (sm, md, lg)
    ========================================================================= */
 /* Small Size */
-.filepond-size-sm .filepond--root .filepond--drop-label,
-.filepond-size-sm .filepond--fallback-dropzone {
+.vibe-filepond-size-sm .filepond--root .filepond--drop-label,
+.vibe-filepond-size-sm .filepond--fallback-dropzone {
     min-height: 7.5rem !important;
     padding: 1rem 0.75rem !important;
 }
 
-.filepond-size-sm .filepond--cloud-icon svg,
-.filepond-size-sm .filepond--custom-dropzone svg {
+.vibe-filepond-size-sm .filepond--cloud-icon svg,
+.vibe-filepond-size-sm .filepond--custom-dropzone svg {
     width: 2rem !important;
     height: 2rem !important;
 }
 
-.filepond-size-sm .filepond--drop-title {
+.vibe-filepond-size-sm .filepond--drop-title {
     font-size: 0.8125rem !important;
     margin-top: 0.25rem !important;
 }
 
-.filepond-size-sm .filepond--drop-subtitle {
+.vibe-filepond-size-sm .filepond--drop-subtitle {
     font-size: 0.6875rem !important;
     margin-top: 0.125rem !important;
 }
 
-.filepond-size-sm .filepond--label-action {
+.vibe-filepond-size-sm .filepond--label-action {
     font-size: 0.75rem !important;
     padding: 0.3rem 0.75rem !important;
 }
 
 /* Large Size */
-.filepond-size-lg .filepond--root .filepond--drop-label,
-.filepond-size-lg .filepond--fallback-dropzone {
+.vibe-filepond-size-lg .filepond--root .filepond--drop-label,
+.vibe-filepond-size-lg .filepond--fallback-dropzone {
     min-height: 16.5rem !important;
     padding: 2.5rem 1.5rem !important;
 }
 
-.filepond-size-lg .filepond--cloud-icon svg,
-.filepond-size-lg .filepond--custom-dropzone svg {
+.vibe-filepond-size-lg .filepond--cloud-icon svg,
+.vibe-filepond-size-lg .filepond--custom-dropzone svg {
     width: 3.5rem !important;
     height: 3.5rem !important;
 }
 
-.filepond-size-lg .filepond--drop-title {
+.vibe-filepond-size-lg .filepond--drop-title {
     font-size: 1.0625rem !important;
     margin-top: 0.625rem !important;
 }
 
-.filepond-size-lg .filepond--drop-subtitle {
+.vibe-filepond-size-lg .filepond--drop-subtitle {
     font-size: 0.8125rem !important;
     margin-top: 0.35rem !important;
 }
@@ -1355,8 +1355,8 @@ dialog.filepond--lightbox-backdrop.active {
 /* =========================================================================
    Vibe UI Disabled State
    ========================================================================= */
-.filepond-field:has(input:disabled) .filepond--root,
-.filepond-field:has(input:disabled) .filepond--fallback-dropzone,
+.vibe-filepond:has(input:disabled) .filepond--root,
+.vibe-filepond:has(input:disabled) .filepond--fallback-dropzone,
 .filepond--root[data-disabled="true"] .filepond--drop-label {
     opacity: 0.55 !important;
     pointer-events: none !important;

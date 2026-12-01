@@ -144,7 +144,7 @@
 
     // Base figure classes: default background is applied only when there is no figcaption,
     // so that figures with captions don't have an unwanted background behind the caption text.
-    $figureBaseClasses = 'image relative inline-flex flex-col group/image rounded-lg';
+    $figureBaseClasses = 'vibe-image relative inline-flex flex-col group/image rounded-lg';
     if (!$hasCaption) {
         $figureBaseClasses .= ' bg-secondary text-secondary-foreground';
     }
@@ -166,7 +166,7 @@
         $zoomAttributes['tabindex'] = '0';
         $zoomAttributes['role'] = 'button';
         $zoomAttributes['aria-label'] = $alt ?: __('vibe/image.zoom_image');
-        $figureBaseClasses .= ' image-zoom cursor-zoom-in';
+        $figureBaseClasses .= ' vibe-image-zoom cursor-zoom-in';
     }
 
     $figureAttributes = $attributes->except(['class', 'aspect'])->merge($zoomAttributes)->merge(['class' => $cleanFigureClass]);
@@ -206,7 +206,7 @@
     <div class="@container relative w-full {{ $hasAspect ? $aspectClasses : 'flex-1 min-h-0' }} overflow-hidden rounded-[inherit]{{ ($hasCaption && $fallbackType === 'initials' && !$hasBgClass) ? ' bg-secondary text-secondary-foreground' : '' }}">
         {{-- Shimmer Skeleton Loading State (Prevents CLS) --}}
         @if ($skeleton && $hasSrc)
-            <div x-show="!loaded && !error" class="image-skeleton absolute inset-0 bg-muted animate-pulse rounded-[inherit] z-10 pointer-events-none"></div>
+            <div x-show="!loaded && !error" class="vibe-image-skeleton absolute inset-0 bg-muted animate-pulse rounded-[inherit] z-10 pointer-events-none"></div>
         @endif
 
         {{-- Subtle Glassmorphism Zoom Indicator Overlay --}}
@@ -230,13 +230,13 @@
                 src="{{ $fallbackUrl }}"
                 alt="{{ $alt }}"
                 @if ($hasSrc) style="display: none;" @endif
-                onerror="this.style.display='none';const ph=this.parentElement.querySelector('.image-placeholder');if(ph)ph.style.display='flex';"
-                class="image-fallback {{ $hasAspect ? 'absolute inset-0 ' : '' }}{{ $imgClass }} transition-opacity duration-300"
+                onerror="this.style.display='none';const ph=this.parentElement.querySelector('.vibe-image-placeholder');if(ph)ph.style.display='flex';"
+                class="vibe-image-fallback {{ $hasAspect ? 'absolute inset-0 ' : '' }}{{ $imgClass }} transition-opacity duration-300"
             />
             {{-- Safety net placeholder if fallback image itself fails to load --}}
             <div
                 style="display: none;"
-                class="image-placeholder {{ $hasAspect ? 'absolute inset-0' : ($hasCustomHeight ? 'w-full h-full' : 'w-full h-full min-h-25') }} flex flex-col items-center justify-center p-4 bg-muted/50 border border-dashed border-border text-muted-foreground rounded-[inherit] transition-opacity duration-300"
+                class="vibe-image-placeholder {{ $hasAspect ? 'absolute inset-0' : ($hasCustomHeight ? 'w-full h-full' : 'w-full h-full min-h-25') }} flex flex-col items-center justify-center p-4 bg-muted/50 border border-dashed border-border text-muted-foreground rounded-[inherit] transition-opacity duration-300"
             >
                 <svg class="size-7" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="8.5" cy="8.5" r="1.5" />
@@ -251,7 +251,7 @@
                 vibe:image:fallback
                 x-show="error"
                 @if ($hasSrc) style="display: none;" @endif
-                class="image-fallback {{ $hasAspect ? 'absolute inset-0' : ($hasCustomHeight ? 'w-full h-full' : 'w-full h-full min-h-25') }} flex items-center justify-center select-none rounded-[inherit] transition-opacity duration-300"
+                class="vibe-image-fallback {{ $hasAspect ? 'absolute inset-0' : ($hasCustomHeight ? 'w-full h-full' : 'w-full h-full min-h-25') }} flex items-center justify-center select-none rounded-[inherit] transition-opacity duration-300"
             >
                 <span class="{{ $initialsClass ?: 'text-base @xs:text-lg @sm:text-xl @md:text-2xl @lg:text-3xl font-bold uppercase tracking-wider select-none leading-none' }}">
                     {{ $initials }}
@@ -261,7 +261,7 @@
             <div
                 x-show="error"
                 @if ($hasSrc) style="display: none;" @endif
-                class="image-fallback {{ $hasAspect ? 'absolute inset-0' : ($hasCustomHeight ? 'w-full h-full' : 'w-full h-full min-h-25') }} flex flex-col items-center justify-center p-4 bg-muted/50 border border-dashed border-border text-muted-foreground rounded-[inherit] transition-opacity duration-300"
+                class="vibe-image-fallback {{ $hasAspect ? 'absolute inset-0' : ($hasCustomHeight ? 'w-full h-full' : 'w-full h-full min-h-25') }} flex flex-col items-center justify-center p-4 bg-muted/50 border border-dashed border-border text-muted-foreground rounded-[inherit] transition-opacity duration-300"
             >
                 <svg class="size-7" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="8.5" cy="8.5" r="1.5" />
@@ -285,8 +285,8 @@
                 fetchpriority="{{ $fetchPriority }}"
                 x-on:load="loaded = true"
                 x-on:error="error = true"
-                onload="const sk=this.parentElement.querySelector('.image-skeleton');if(sk)sk.style.display='none';"
-                onerror="this.style.display='none';const fb=this.parentElement.querySelector('.image-fallback');if(fb)fb.style.display='';"
+                onload="const sk=this.parentElement.querySelector('.vibe-image-skeleton');if(sk)sk.style.display='none';"
+                onerror="this.style.display='none';const fb=this.parentElement.querySelector('.vibe-image-fallback');if(fb)fb.style.display='';"
                 :class="loaded ? 'opacity-100' : 'opacity-0'"
                 class="{{ $hasAspect ? 'absolute inset-0 ' : '' }}{{ $imgClass }} transition-opacity duration-300"
             />

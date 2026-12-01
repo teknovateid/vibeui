@@ -24,7 +24,7 @@
         default => 'gap-4',
     };
 
-    $responsiveClass = $responsive ? 'grid-responsive' : '';
+    $responsiveClass = $responsive ? 'vibe-grid-responsive' : '';
     $colsClass = $responsive 
         ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-{$cols}" 
         : "grid-cols-{$cols}";
@@ -38,7 +38,7 @@
     id="{{ $gridId }}"
     vibe:grid
     style="--grid-cols: {{ $cols }};"
-    {{ $attributes->twMerge(['class' => "grid-board w-full grid {$colsClass} {$gapClass} relative transition-all duration-150 {$responsiveClass}"]) }}
+    {{ $attributes->twMerge(['class' => "vibe-grid vibe-grid-board w-full grid {$colsClass} {$gapClass} relative transition-all duration-150 {$responsiveClass}"]) }}
     x-data="typeof window.vibeGrid === 'function' ? window.vibeGrid({
         id: '{{ $gridId }}',
         cols: {{ (int) $cols }},

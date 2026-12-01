@@ -182,9 +182,9 @@ export function highlightElement(el) {
         
         // Compute and update line numbers in gutter
         const totalLines = rawCode ? rawCode.split('\n').length : 1;
-        const card = el.closest('.group\\/highlight') || el.closest('.preview-code, [vibe\\:preview\\:code]') || el.parentElement?.parentElement;
+        const card = el.closest('.group\\/highlight') || el.closest('.vibe-preview-code, [vibe\\:preview\\:code]') || el.parentElement?.parentElement;
         if (card) {
-            const gutter = card.querySelector('.highlight-gutter');
+            const gutter = card.querySelector('.vibe-highlight-gutter');
             if (gutter) {
                 let gutterHtml = '';
                 for (let i = 1; i <= totalLines; i++) {

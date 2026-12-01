@@ -38,7 +38,7 @@
     $hasTrailing = isset($trailingIcon) || !empty($suffix) || $isViewable;
 
     // Outer control box classes (holds border, background, focus ring, rounded, height)
-    $baseControlClasses = 'relative w-full flex items-center transition-colors duration-150 cursor-text overflow-hidden';
+    $baseControlClasses = 'vibe-input-control relative w-full flex items-center transition-colors duration-150 cursor-text overflow-hidden';
 
     [$sizeHeightText, $sizeRadius, $leadingPadding, $trailingPadding, $plDefault, $prDefault, $addonIconClass, $affixTextClass, $inputFontSize] = match ($size) {
         'xs' => ['h-7 text-xs', 'rounded-md', 'pl-2 pr-1', 'pr-2 pl-1', 'pl-2.5 ', 'pr-2.5', 'size-3.5 [&>svg]:size-3.5', 'text-xs', 'text-xs'],
@@ -104,7 +104,7 @@
     $describedByString = !empty($describedBy) ? implode(' ', $describedBy) : null;
 @endphp
 
-<div {{ $attributes->only('class')->twMerge(['class' => trim("w-full {$wrapperClass}")]) }}>
+<div {{ $attributes->only('class')->twMerge(['class' => trim("vibe-input w-full {$wrapperClass}")]) }}>
     <vibe:partials.field-label
         :for="$id"
         :label="$label"

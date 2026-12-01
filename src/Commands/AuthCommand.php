@@ -4,6 +4,7 @@ namespace Teknovate\VibeUi\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
+use Teknovate\VibeUi\Support\AssetPublisher;
 
 use function Laravel\Prompts\confirm;
 use function Laravel\Prompts\select;
@@ -23,6 +24,8 @@ class AuthCommand extends Command
         {--without-qr-login : Scaffold authentication without QR Code login}
         {--with-qr-login : Force enable QR Code login without prompting}
         {--migrate : Run database migrations after scaffolding}
+        {--all-layouts : Publish all auth layout variants instead of only the selected one}
+        {--skip-vite : Skip updating vite.config}
         {--force : Overwrite existing files (default behavior)}
         {--skip-existing : Skip overwriting files that already exist}';
 
@@ -104,14 +107,27 @@ class AuthCommand extends Command
         $force = (bool) $this->option('force') || ! (bool) $this->option('skip-existing');
         $packageRoot = __DIR__.'/../..';
 
-        // 1. Publish Auth Layouts
-        $this->components->task('Publishing Auth Layouts', function () use ($force, $packageRoot) {
-            $this->publishDirectoryFiles(
-                "{$packageRoot}/resources/views/auth/layouts",
-                $this->targetResourcePath('views/auth/layouts'),
-                $force,
-                recursive: true
-            );
+        // 1. Publish Selected Auth Layout & Assets
+        $this->components->task('Publishing Auth Layout & Assets', function () use ($force, $packageRoot, $layout) {
+            if ($this->option('all-layouts')) {
+                $this->publishDirectoryFiles(
+                    "{$packageRoot}/resources/views/auth/layouts",
+                    $this->targetResourcePath('views/auth/layouts'),
+                    $force,
+                    recursive: true
+                );
+                $layoutAssets = ['auth-card', 'auth-simple', 'auth-split'];
+            } else {
+                $this->publishSingleFile(
+                    "{$packageRoot}/resources/views/auth/layouts/{$layout}.blade.php",
+                    $this->targetResourcePath("views/auth/layouts/{$layout}.blade.php"),
+                    $force
+                );
+                $layoutAssets = [AssetPublisher::normalizeLayoutKey($layout, isAuth: true)];
+            }
+
+            (new AssetPublisher($packageRoot, $this->targetBasePath()))
+                ->publishLayout($layoutAssets, force: $force);
         });
 
         // 2. Publish Livewire Concern Trait
@@ -277,8 +293,8 @@ class AuthCommand extends Command
         }
 
         if ($enablePasskeys || $enableQrLogin) {
-            // 9. Ensure Vite Assets & NPM Dependencies for Passkeys & QR Login
-            $this->components->task('Ensuring Vite assets and Auth JS dependencies', function () use ($force, $enablePasskeys, $enableQrLogin) {
+            // 9. Ensure Auth JS & NPM Dependencies for Passkeys & QR Login
+            $this->components->task('Ensuring Auth JS assets and dependencies', function () use ($force, $enablePasskeys, $enableQrLogin) {
                 $assetsToSync = [];
                 if ($enablePasskeys) {
                     $assetsToSync[] = 'passkeys.js';
@@ -288,25 +304,25 @@ class AuthCommand extends Command
                     $assetsToSync[] = 'qrcode.js';
                 }
 
-                $needsVendorPublishFallback = false;
                 foreach ($assetsToSync as $assetFile) {
                     $src = __DIR__."/../../resources/js/vibe/{$assetFile}";
                     $dest = $this->targetResourcePath("js/vibe/{$assetFile}");
 
                     if (File::exists($src)) {
                         $this->publishSingleFile($src, $dest, $force);
-                    } elseif ($force || ! File::exists($dest)) {
-                        $needsVendorPublishFallback = true;
                     }
                 }
 
-                if ($needsVendorPublishFallback) {
-                    $this->callSilent('vendor:publish', ['--tag' => 'vibe-assets', '--force' => true]);
-                }
+                (new InstallCommand)->updateNpmDependencies($this->targetBasePath('package.json'));
+            });
+        }
 
-                $installCmd = new InstallCommand;
-                $installCmd->registerViteAssets($this->resolveViteConfigTargetPath());
-                $installCmd->updateNpmDependencies($this->targetBasePath('package.json'));
+        if (! $this->option('skip-vite')) {
+            $this->components->task('Registering Auth Vite entry points', function () {
+                (new InstallCommand)->registerViteAssets(
+                    $this->resolveViteConfigTargetPath(),
+                    $this->targetBasePath()
+                );
             });
         }
 

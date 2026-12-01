@@ -5,6 +5,7 @@ namespace Teknovate\VibeUi\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
+use Teknovate\VibeUi\Support\AssetPublisher;
 
 class InstallCommand extends Command
 {
@@ -14,7 +15,8 @@ class InstallCommand extends Command
      * @var string
      */
     protected $signature = 'vibe:install
-        {--skip-npm : Skip running npm install}';
+        {--skip-npm : Skip running npm install}
+        {--all-layouts : Also publish CSS & JS for every built-in layout style}';
 
     /**
      * The console command description.
@@ -35,9 +37,19 @@ class InstallCommand extends Command
             $this->callSilent('vendor:publish', ['--tag' => 'vibe-config', '--force' => true]);
         });
 
-        // 2. Publish Assets
+        // 2. Publish Assets (Core + Components + only used layouts unless --all-layouts)
         $this->components->task('Publishing CSS & JS assets', function () {
-            $this->callSilent('vendor:publish', ['--tag' => 'vibe-assets', '--force' => true]);
+            $publisher = new AssetPublisher;
+            $publisher->publishCore(force: true);
+            $publisher->publishComponent([], force: true);
+
+            $layouts = $this->option('all-layouts')
+                ? AssetPublisher::availableLayouts()
+                : $publisher->detectUsedLayouts();
+
+            if ($layouts !== []) {
+                $publisher->publishLayout($layouts, force: true);
+            }
         });
 
         // 3. Publish Localization
@@ -271,20 +283,20 @@ class InstallCommand extends Command
     }
 
     /**
-     * Get list of Vibe UI on-demand assets dynamically scanned from component views,
-     * with fallback to known assets.
+     * Get list of Vibe UI on-demand assets dynamically scanned from component views
+     * and ONLY layouts present/used in the target application.
      *
      * @return array<string>
      */
-    public function getVibeAssets(): array
+    public function getVibeAssets(?string $targetBasePath = null): array
     {
+        $publisher = new AssetPublisher(targetBasePath: $targetBasePath);
+
         $viewsDirs = array_filter([
             __DIR__.'/../../resources/views/vibe',
-            resource_path('views/vibe'),
-            __DIR__.'/../../resources/views/auth/layouts',
-            resource_path('views/auth/layouts'),
-            __DIR__.'/../../stubs/resources/views/components/panel/layouts',
-            resource_path('views/components'),
+            $publisher->targetResource('views/vibe'),
+            $publisher->targetResource('views/auth/layouts'),
+            $publisher->targetResource('views/components'),
         ], 'is_dir');
 
         $assets = [];
@@ -322,12 +334,10 @@ class InstallCommand extends Command
             }
         }
 
-        // Auto-discover per-layout CSS & JS entries (shared core.js is imported by layout modules)
+        // Auto-discover per-layout CSS & JS entries present ONLY in the consumer resources/ folder
         $layoutAssetDirs = [
-            ['dir' => __DIR__.'/../../resources/css/vibe/layouts', 'prefix' => 'resources/css/vibe/layouts/', 'ext' => 'css'],
-            ['dir' => resource_path('css/vibe/layouts'), 'prefix' => 'resources/css/vibe/layouts/', 'ext' => 'css'],
-            ['dir' => __DIR__.'/../../resources/js/vibe/layouts', 'prefix' => 'resources/js/vibe/layouts/', 'ext' => 'js'],
-            ['dir' => resource_path('js/vibe/layouts'), 'prefix' => 'resources/js/vibe/layouts/', 'ext' => 'js'],
+            ['dir' => $publisher->targetResource('css/vibe/layouts'), 'prefix' => 'resources/css/vibe/layouts/', 'ext' => 'css'],
+            ['dir' => $publisher->targetResource('js/vibe/layouts'), 'prefix' => 'resources/js/vibe/layouts/', 'ext' => 'js'],
         ];
 
         foreach ($layoutAssetDirs as $item) {
@@ -345,11 +355,11 @@ class InstallCommand extends Command
             }
         }
 
-        // Always guarantee passkeys.js and qr-login.js are included if the files exist
-        if (File::exists(__DIR__.'/../../resources/js/vibe/passkeys.js') || File::exists(resource_path('js/vibe/passkeys.js'))) {
+        // Include passkeys.js and qr-login.js when published or when bundled as component/auth helpers
+        if (File::exists($publisher->targetResource('js/vibe/passkeys.js')) || File::exists(__DIR__.'/../../resources/js/vibe/passkeys.js')) {
             $assets[] = 'resources/js/vibe/passkeys.js';
         }
-        if (File::exists(__DIR__.'/../../resources/js/vibe/qr-login.js') || File::exists(resource_path('js/vibe/qr-login.js'))) {
+        if (File::exists($publisher->targetResource('js/vibe/qr-login.js')) || File::exists(__DIR__.'/../../resources/js/vibe/qr-login.js')) {
             $assets[] = 'resources/js/vibe/qr-login.js';
         }
 
@@ -389,15 +399,18 @@ class InstallCommand extends Command
     /**
      * Resolve target vite.config.* file path.
      */
-    protected function resolveViteConfigPath(?string $customVitePath = null): ?string
+    protected function resolveViteConfigPath(?string $customVitePath = null, ?string $targetBasePath = null): ?string
     {
         if ($customVitePath) {
             return file_exists($customVitePath) ? $customVitePath : null;
         }
 
+        $base = $targetBasePath !== null ? rtrim($targetBasePath, DIRECTORY_SEPARATOR) : null;
+
         foreach (['vite.config.js', 'vite.config.ts', 'vite.config.mjs'] as $file) {
-            if (file_exists(base_path($file))) {
-                return base_path($file);
+            $candidate = $base !== null ? $base.DIRECTORY_SEPARATOR.$file : base_path($file);
+            if (file_exists($candidate)) {
+                return $candidate;
             }
         }
 
@@ -407,17 +420,60 @@ class InstallCommand extends Command
     /**
      * Register Vibe UI on-demand assets in vite.config.js
      */
-    public function registerViteAssets(?string $customVitePath = null): void
+    public function registerViteAssets(?string $customVitePath = null, ?string $targetBasePath = null): void
     {
-        $vitePath = $this->resolveViteConfigPath($customVitePath);
+        $this->syncViteAssets($customVitePath, $targetBasePath, pruneUnusedLayouts: false);
+    }
+
+    /**
+     * Synchronize Vite input entries, optionally pruning removed layout entries.
+     */
+    public function syncViteAssets(?string $customVitePath = null, ?string $targetBasePath = null, bool $pruneUnusedLayouts = false): void
+    {
+        $vitePath = $this->resolveViteConfigPath($customVitePath, $targetBasePath);
 
         if (! $vitePath) {
             return;
         }
 
-        $vibeAssets = $this->getVibeAssets();
+        $vibeAssets = $this->getVibeAssets($targetBasePath);
+
+        if ($pruneUnusedLayouts) {
+            $usedLayouts = (new AssetPublisher(targetBasePath: $targetBasePath))->detectUsedLayouts();
+            $builtinLayouts = AssetPublisher::availableLayouts();
+            $vibeAssets = array_values(array_filter(
+                $vibeAssets,
+                static function (string $asset) use ($usedLayouts, $builtinLayouts): bool {
+                    if (preg_match('#^resources/(?:css|js)/vibe/layouts/([a-z0-9-]+)\.(?:css|js)$#', $asset, $m)) {
+                        $layoutKey = $m[1];
+                        if (in_array($layoutKey, $builtinLayouts, true)) {
+                            return in_array($layoutKey, $usedLayouts, true);
+                        }
+                    }
+
+                    return true;
+                }
+            ));
+        }
 
         $content = file_get_contents($vitePath);
+
+        if ($pruneUnusedLayouts && preg_match('/input\s*:\s*\[([^\]]*)\]/s', $content, $matches)) {
+            $originalBlock = $matches[0];
+            $cleanedInner = preg_replace_callback(
+                '/([ \t]*[\'"](resources\/(?:css|js)\/vibe\/layouts\/[^\'"]+\.(?:css|js))[\'"]\s*,?\r?\n?)/',
+                static function (array $m) use ($vibeAssets): string {
+                    return in_array($m[2], $vibeAssets, true) ? $m[0] : '';
+                },
+                $matches[1]
+            );
+            if (is_string($cleanedInner) && $cleanedInner !== $matches[1]) {
+                $updatedBlock = 'input: ['.$cleanedInner.']';
+                $content = str_replace($originalBlock, $updatedBlock, $content);
+                file_put_contents($vitePath, $content);
+            }
+        }
+
         $assetsToInject = [];
 
         foreach ($vibeAssets as $asset) {

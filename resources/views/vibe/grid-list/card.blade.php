@@ -18,7 +18,7 @@
     :variant="$variant"
     :padding="$padding"
     {{ $attributes->twMerge([
-        'class' => trim('transition-all duration-200 ' . ($hover ? 'hover:shadow-xs hover:border-border/80' : ''))
+        'class' => trim('vibe-grid-list-card transition-all duration-200 ' . ($hover ? 'hover:shadow-xs hover:border-border/80' : ''))
     ]) }}
 >
     @if ($title || $description || isset($header) || isset($actions))

@@ -34,7 +34,7 @@
     :variant="$variant"
     :padding="$padding"
     :dragHandle="$dragHandle ?? $dragIndicator ?? $handle"
-    {{ $attributes }}
+    {{ $attributes->twMerge(['class' => 'vibe-grid-item']) }}
 >
     @if (isset($header))
         <x-slot:header>{{ $header }}</x-slot:header>

@@ -21,7 +21,7 @@
     x-show="isLast()"
     x-cloak
     {{ $attributes->merge($btnAttrs)->twMerge([
-        'class' => 'inline-flex items-center gap-1.5'
+        'class' => 'vibe-stepper-finish inline-flex items-center gap-1.5'
     ]) }}
 >
     @if ($icon)

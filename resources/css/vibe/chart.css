@@ -1,26 +1,28 @@
 /* Vibe UI Chart.js Styling */
 
-.chart-wrapper {
-    position: relative;
-    width: 100%;
-    min-height: 80px;
-}
+@layer components {
+    .vibe-chart {
+        position: relative;
+        inline-size: 100%;
+        min-block-size: 80px;
+    }
 
-.chart-wrapper canvas {
-    width: 100% !important;
-    height: 100% !important;
-    display: block;
-}
+    .vibe-chart canvas {
+        inline-size: 100% !important;
+        block-size: 100% !important;
+        display: block;
+    }
 
-/* Chart Skeleton Loading State */
-.chart-skeleton {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    gap: 0.5rem;
-    padding: 1rem;
-    animation: vibeChartPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    /* Chart Skeleton Loading State */
+    .vibe-chart-skeleton {
+        inline-size: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        padding: 1rem;
+        animation: vibeChartPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
 }
 
 @keyframes vibeChartPulse {

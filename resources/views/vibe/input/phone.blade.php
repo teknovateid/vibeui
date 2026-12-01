@@ -100,7 +100,7 @@
     $errorBorderClasses = $hasError ? 'border-destructive text-destructive focus-within:border-destructive focus-within:ring-destructive/20' : '';
 @endphp
 
-<div class="space-y-1.5 w-full" id="{{ $id }}-container">
+<div class="vibe-input-phone space-y-1.5 w-full" id="{{ $id }}-container">
     @if ($label)
         <label for="{{ $isClean ? $id . '-display' : $id }}" class="block text-xs font-semibold text-foreground select-none">
             {{ $label }}
@@ -233,7 +233,7 @@
                 this.syncHidden();
             }
         }"
-        class="relative flex items-center w-full border shadow-2xs transition-colors duration-150 {{ $sizeClasses }} {{ $variantClasses }} {{ $errorBorderClasses }}"
+        class="vibe-input-control relative flex items-center w-full border shadow-2xs transition-colors duration-150 {{ $sizeClasses }} {{ $variantClasses }} {{ $errorBorderClasses }}"
         onclick="if (!event.target.closest('button, a, input')) this.querySelector('input[type=tel]')?.focus()"
     >
         {{-- Country Icon/Prefix Indicator --}}
