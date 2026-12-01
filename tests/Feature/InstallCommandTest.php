@@ -449,3 +449,108 @@ PHP);
         File::deleteDirectory($tempConfigDir);
     }
 });
+
+test('InstallCommand::publishLang copies missing lang files and merges only missing keys into existing translations', function () {
+    $tempLangDir = sys_get_temp_dir().'/vibe-lang-merge-'.uniqid();
+    $sourceLangDir = base_path('packages/vibe/lang');
+
+    File::ensureDirectoryExists($tempLangDir.'/en/vibe');
+    File::ensureDirectoryExists($tempLangDir.'/id/vibe');
+
+    File::put($tempLangDir.'/en/vibe/common.php', <<<'PHP'
+<?php
+
+return [
+    'confirm_title' => 'Custom Confirm Title',
+    'passkey' => [
+        'default_device' => 'My Custom Key',
+    ],
+];
+PHP);
+
+    File::put($tempLangDir.'/id/vibe/settings.php', <<<'PHP'
+<?php
+
+return [
+    'tabs' => [
+        'account' => [
+            'label' => 'Akun Kustom',
+        ],
+    ],
+];
+PHP);
+
+    File::put($tempLangDir.'/en/auth.php', <<<'PHP'
+<?php
+
+return [
+    'failed' => 'Custom invalid login wording.',
+];
+PHP);
+
+    $published = (new InstallCommand)->publishLang($tempLangDir, $sourceLangDir);
+
+    expect($published)->toBeTrue();
+
+    // Missing lang files are published cleanly
+    expect(File::exists($tempLangDir.'/en/vibe/button.php'))->toBeTrue()
+        ->and(File::exists($tempLangDir.'/id/vibe/datatable.php'))->toBeTrue()
+        ->and(File::exists($tempLangDir.'/en/auth/actions.php'))->toBeTrue()
+        ->and(File::exists($tempLangDir.'/id/auth/two_factor.php'))->toBeTrue();
+
+    // Preserved custom translations + merged missing keys (both nested and top-level)
+    $common = require $tempLangDir.'/en/vibe/common.php';
+    expect($common['confirm_title'])->toBe('Custom Confirm Title')
+        ->and($common['confirm_btn'])->toBe('Confirm')
+        ->and($common['passkey']['default_device'])->toBe('My Custom Key')
+        ->and($common['passkey']['verify_failed'])->toBe('Failed to verify passkey.');
+
+    $settingsId = require $tempLangDir.'/id/vibe/settings.php';
+    expect($settingsId['tabs']['account']['label'])->toBe('Akun Kustom')
+        ->and($settingsId['tabs']['account']['desc'])->not->toBeEmpty()
+        ->and($settingsId['tabs']['security']['label'])->not->toBeEmpty()
+        ->and($settingsId['title'])->not->toBeEmpty();
+
+    $authEn = require $tempLangDir.'/en/auth.php';
+    expect($authEn['failed'])->toBe('Custom invalid login wording.')
+        ->and($authEn['password'])->toBe('The provided password is incorrect.')
+        ->and($authEn['titles']['login'])->toBe('Log in to your account');
+
+    File::deleteDirectory($tempLangDir);
+});
+
+test('vibe:install --skip-npm preserves existing lang translations while appending missing keys', function () {
+    $tempRoot = sys_get_temp_dir().'/vibe-install-lang-e2e-'.uniqid();
+    $tempConfigDir = $tempRoot.'/config';
+    $tempLangDir = $tempRoot.'/lang';
+    File::ensureDirectoryExists($tempConfigDir);
+    File::ensureDirectoryExists($tempLangDir.'/en/vibe');
+    File::ensureDirectoryExists($tempLangDir.'/id/vibe');
+
+    File::put($tempConfigDir.'/vibe.php', "<?php\n\nreturn [\n    'prefix' => 'vibe',\n];\n");
+    File::put($tempLangDir.'/en/vibe/common.php', "<?php\n\nreturn [\n    'confirm_title' => 'Keep Custom Title',\n];\n");
+    File::put($tempLangDir.'/en/auth.php', "<?php\n\nreturn [\n    'failed' => 'Keep Custom Auth Failed',\n];\n");
+
+    $originalConfigPath = config_path();
+    $originalLangPath = lang_path();
+    app()->useConfigPath($tempConfigDir);
+    app()->useLangPath($tempLangDir);
+
+    try {
+        $this->artisan('vibe:install', ['--skip-npm' => true])
+            ->assertSuccessful();
+
+        $common = require $tempLangDir.'/en/vibe/common.php';
+        $auth = require $tempLangDir.'/en/auth.php';
+
+        expect($common['confirm_title'])->toBe('Keep Custom Title')
+            ->and($common['notice_title'])->toBe('Notice')
+            ->and($auth['failed'])->toBe('Keep Custom Auth Failed')
+            ->and($auth['titles']['login'])->toBe('Log in to your account')
+            ->and(File::exists($tempLangDir.'/id/vibe/common.php'))->toBeTrue();
+    } finally {
+        app()->useConfigPath($originalConfigPath);
+        app()->useLangPath($originalLangPath);
+        File::deleteDirectory($tempRoot);
+    }
+});

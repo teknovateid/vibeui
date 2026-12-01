@@ -2,14 +2,41 @@
 
 namespace Teknovate\VibeUi\Support;
 
+use Illuminate\Support\Facades\File;
 use PhpToken;
 
 /**
- * Merges default package configuration keys into an existing PHP config file
+ * Merges default package PHP array files (config and lang) into existing local files
  * without overwriting user-customized values, expressions, comments, or order.
  */
 class ConfigMerger
 {
+    /**
+     * Copy $sourcePath to $targetPath when missing, or merge only missing keys when present.
+     */
+    public static function mergeFile(string $targetPath, string $sourcePath): bool
+    {
+        if (! File::exists($sourcePath)) {
+            return false;
+        }
+
+        File::ensureDirectoryExists(dirname($targetPath));
+
+        if (! File::exists($targetPath)) {
+            return File::copy($sourcePath, $targetPath);
+        }
+
+        $existing = File::get($targetPath);
+        $default = File::get($sourcePath);
+        $merged = self::merge($existing, $default);
+
+        if ($merged === $existing) {
+            return true;
+        }
+
+        return File::put($targetPath, $merged) !== false;
+    }
+
     /**
      * Merge missing keys from $defaultContent into $existingContent.
      */
