@@ -118,11 +118,12 @@
                         size="sm"
                     />
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Component Categories">
+                <vibe:button.group variant="ghost" class="flex-wrap gap-1.5 p-0" aria-label="Component Categories">
                     <vibe:button
                         size="xs"
                         variant="outline"
                         @click="group = 'all'"
+                        x-bind:aria-pressed="group === 'all'"
                         x-bind:class="group === 'all' ? 'border-primary bg-primary/10 text-primary' : ''"
                     >
                         {{ __('docs/index.catalog.all_label') }} ({{ $catalogItems->count() }})
@@ -132,12 +133,13 @@
                             size="xs"
                             variant="outline"
                             @click="group = '{{ $groupKey }}'"
+                            x-bind:aria-pressed="group === '{{ $groupKey }}'"
                             x-bind:class="group === '{{ $groupKey }}' ? 'border-primary bg-primary/10 text-primary' : ''"
                         >
                             {{ $groupLabel }}
                         </vibe:button>
                     @endforeach
-                </div>
+                </vibe:button.group>
             </div>
 
             <div x-show="filtered.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

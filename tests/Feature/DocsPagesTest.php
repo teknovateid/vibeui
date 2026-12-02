@@ -117,3 +117,47 @@ test('all catalog docs routes render 200 without translation key leaks across en
         }
     }
 });
+
+test('segmented switchers and inline button sets use vibe:button.group consistently', function () {
+    $heroHtml = Blade::render('<x-docs.ui.hero title="Sample" />');
+    expect($heroHtml)
+        ->toContain('vibe-button-group')
+        ->toContain('role="group"')
+        ->toContain('rounded-full')
+        ->toContain('bg-card')
+        ->toContain('bg-muted text-card-foreground')
+        ->toContain('vibe-button')
+        ->not->toContain('wire:navigate');
+
+    $gridListHtml = Blade::render('<vibe:grid-list id="gl_btn_group_test"><div>Item</div></vibe:grid-list>');
+    expect($gridListHtml)
+        ->toContain('vibe-button-group')
+        ->toContain('bg-card')
+        ->toContain('bg-muted text-card-foreground')
+        ->toContain('vibe-glb-grid-gl_btn_group_test')
+        ->toContain('vibe-glb-list-gl_btn_group_test');
+
+    $previewHtml = Blade::render('<vibe:preview title="Sample"><div>Body</div></vibe:preview>');
+    expect($previewHtml)
+        ->toContain('vibe-button-group')
+        ->toContain('bg-card')
+        ->toContain('bg-muted shadow-2xs ring-1 ring-border/60 text-card-foreground');
+
+    foreach ([
+        route('docs.index'),
+        route('docs.typography.index'),
+        route('docs.chart.index'),
+        route('docs.button.index'),
+        route('docs.auth.idle'),
+    ] as $url) {
+        $this->get($url)
+            ->assertOk()
+            ->assertSee('vibe-button-group', false);
+    }
+
+    $settingsIndexHtml = view('docs.settings.index')->render();
+    expect($settingsIndexHtml)
+        ->toContain('vibe-button-group')
+        ->toContain('bg-muted text-card-foreground')
+        ->not->toContain('inline-flex p-1 rounded-xl bg-muted/50 border border-border/60 gap-1');
+});

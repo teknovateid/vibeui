@@ -1,7 +1,7 @@
 <div class="grid grid-cols-1 xl:grid-cols-12 items-start w-full gap-6 xl:gap-x-12">
-    <div class="xl:col-span-4 space-y-1 min-w-0">
+    <div class="xl:col-span-4 space-y-1.5 xl:sticky xl:top-(--docs-toc-top,5rem) xl:self-start min-w-0">
         <h3 class="font-semibold text-foreground text-base">{{ __('vibe/settings.security.password_title') }}</h3>
-        <p class="text-muted-foreground text-xs">{{ __('vibe/settings.security.password_desc') }}</p>
+        <p class="text-muted-foreground text-sm leading-relaxed">{{ __('vibe/settings.security.password_desc') }}</p>
     </div>
 
     <form wire:submit.prevent="updatePassword" class="xl:col-span-8 space-y-4 w-full min-w-0">
@@ -31,7 +31,7 @@
         </div>
 
         <div class="flex justify-end pt-2">
-            <vibe:button type="submit" variant="primary" size="sm" class="cursor-pointer" wire:loading.attr="disabled" wire:target="updatePassword">
+            <vibe:button type="submit" variant="primary" class="cursor-pointer" wire:loading.attr="disabled" wire:target="updatePassword">
                 <span wire:loading.remove wire:target="updatePassword">
                     {{ __('vibe/settings.security.update_password_btn') }}
                 </span>

@@ -1,6 +1,6 @@
 /**
  * Vibe UI - Shared Layout Runtime & Alpine Shell Controller
- * Centralizes layout root attribute syncing, fullscreen/theme toggles,
+ * Centralizes layout root attribute syncing, theme toggles,
  * mobile backdrop tracking, keyboard shortcuts, and sticky scroll-state observers.
  */
 
@@ -173,19 +173,16 @@ export function vibeLayoutShell(config = {}) {
     return {
         sidebarId: config.sidebarId || 'sidebar-menu',
         isDark: typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false,
-        isFullscreen: typeof document !== 'undefined' ? !!document.fullscreenElement : false,
         isMobileBackdropOpen: false,
         sidebarState: 'expanded',
         _obs: null,
         _onThemeChanged: null,
-        _onFullscreenChanged: null,
         _onResize: null,
         _backdropTimer: null,
 
         init() {
             syncRootAttributes();
             this.syncThemeState();
-            this.syncFullscreenState();
             this.checkSidebarState();
 
             const el = document.getElementById(this.sidebarId);
@@ -195,11 +192,9 @@ export function vibeLayoutShell(config = {}) {
             }
 
             this._onThemeChanged = () => this.syncThemeState();
-            this._onFullscreenChanged = () => this.syncFullscreenState();
             this._onResize = () => this.checkSidebarState();
 
             window.addEventListener('vibe-theme-changed', this._onThemeChanged);
-            window.addEventListener('fullscreenchange', this._onFullscreenChanged);
             window.addEventListener('resize', this._onResize, { passive: true });
         },
 
@@ -210,7 +205,6 @@ export function vibeLayoutShell(config = {}) {
                 this._obs = null;
             }
             if (this._onThemeChanged) window.removeEventListener('vibe-theme-changed', this._onThemeChanged);
-            if (this._onFullscreenChanged) window.removeEventListener('fullscreenchange', this._onFullscreenChanged);
             if (this._onResize) window.removeEventListener('resize', this._onResize);
         },
 
@@ -225,18 +219,6 @@ export function vibeLayoutShell(config = {}) {
                 document.documentElement.classList.toggle('dark');
             }
             this.syncThemeState();
-        },
-
-        syncFullscreenState() {
-            this.isFullscreen = !!document.fullscreenElement;
-        },
-
-        toggleFullscreen() {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen?.().catch(() => {});
-            } else {
-                document.exitFullscreen?.().catch(() => {});
-            }
         },
 
         checkSidebarState() {

@@ -104,7 +104,7 @@
         @dragleave="onDragLeave('{{ $cardId }}', $event)"
         @drop.prevent="onDrop('{{ $cardId }}', $event)"
     @endif
-    {{ $attributes->twMerge(['class' => "vibe-grid-card vibe-grid-item vibe-grid-col-span-{$colSpan} group relative flex flex-col rounded-xl text-card-foreground {$variantClasses} overflow-hidden min-h-[120px] select-text"]) }}
+    {{ $attributes->twMerge(['class' => "vibe-grid-card vibe-grid-item vibe-grid-col-span-{$colSpan} group relative flex flex-col min-w-0 rounded-xl text-card-foreground {$variantClasses} overflow-hidden min-h-[120px] select-text"]) }}
     style="--vibe-col-span: {{ $colSpan }}; --vibe-row-span: {{ $rowSpan }}; grid-column: span var(--vibe-col-span, {{ $colSpan }}); grid-row: span var(--vibe-row-span, {{ $rowSpan }});"
 >
     {{-- Live Resize Floating Pill Indicator --}}

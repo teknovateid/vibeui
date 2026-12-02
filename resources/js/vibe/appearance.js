@@ -42,6 +42,136 @@ export function ensureFontLoaded(fontNameOrStack) {
     }
 }
 
+export function normalizeHex(val, fallback = null) {
+    if (typeof val !== 'string') return fallback;
+    const raw = val.trim();
+    if (!raw) return fallback;
+    let clean = raw.replace(/^#/, '');
+    if (/^[0-9a-fA-F]{3}$/.test(clean)) {
+        clean = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
+    }
+    if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+        return `#${clean.toLowerCase()}`;
+    }
+    return fallback;
+}
+
+export function getRelativeLuminance(color) {
+    const hex = normalizeHex(color);
+    let r8, g8, b8;
+    if (hex) {
+        r8 = parseInt(hex.slice(1, 3), 16);
+        g8 = parseInt(hex.slice(3, 5), 16);
+        b8 = parseInt(hex.slice(5, 7), 16);
+    } else {
+        const m = typeof color === 'string' && color.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i);
+        if (!m) return 0.5;
+        r8 = Number(m[1]);
+        g8 = Number(m[2]);
+        b8 = Number(m[3]);
+    }
+    const [r, g, b] = [r8, g8, b8].map((v) => {
+        const s = Math.max(0, Math.min(255, v)) / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function getContrastRatio(fg, bg) {
+    const l1 = getRelativeLuminance(fg);
+    const l2 = getRelativeLuminance(bg);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+export function getReadableForeground(bg, darkInk = '#09090b', lightInk = '#fafafa') {
+    if (!bg) return darkInk;
+    return getContrastRatio(darkInk, bg) >= getContrastRatio(lightInk, bg) ? darkInk : lightInk;
+}
+
+export function mixMutedForeground(fgHex, bgHex) {
+    const fg = normalizeHex(fgHex, '#09090b');
+    const bg = normalizeHex(bgHex, '#ffffff');
+    const channels = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+    const [fr, fgC, fb] = channels(fg);
+    const [br, bgC, bb] = channels(bg);
+    const hex = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+    const baseRatio = getContrastRatio('#ffffff', bg) > getContrastRatio('#09090b', bg) ? 0.64 : 0.58;
+    for (let ratio = baseRatio; ratio <= 0.92; ratio += 0.06) {
+        const candidate = `#${hex(fr * ratio + br * (1 - ratio))}${hex(fgC * ratio + bgC * (1 - ratio))}${hex(fb * ratio + bb * (1 - ratio))}`;
+        if (getContrastRatio(candidate, bg) >= 4.5) return candidate;
+    }
+    return fg;
+}
+
+const MODE_SCALAR_BASES = [
+    'primaryFgMode',
+    'selectedSurface',
+    'surfaceLinkOverlayFg',
+    'sidebarStyle',
+    'sidebarFgMode',
+    'sidebarBorderMode',
+    'transparentSidebar',
+    'headerStyle',
+    'headerFgMode',
+    'headerBorderMode',
+    'headerGlassEffect',
+    'navStyle',
+    'navDensity',
+    'navIndicator',
+    'tableStyle',
+    'tableFgMode',
+];
+
+const MODE_COLOR_BASES = [
+    'primaryCustomFg',
+    'surfaceCustomBg',
+    'surfaceCustomFg',
+    'surfaceCustomCard',
+    'surfaceCustomCardFg',
+    'surfaceCustomSecondary',
+    'surfaceCustomSecondaryFg',
+    'surfaceCustomMuted',
+    'surfaceCustomMutedFg',
+    'surfaceCustomPopoverFg',
+    'surfaceCustomContainerFg',
+    'sidebarCustomBg',
+    'sidebarCustomFg',
+    'sidebarCustomBorder',
+    'headerCustomBg',
+    'headerCustomFg',
+    'headerCustomBorder',
+    'navCustomActiveBg',
+    'navCustomActiveFg',
+    'navCustomHoverBg',
+    'navCustomHoverFg',
+    'navCustomIndicator',
+    'tableCustomHeaderBg',
+    'tableCustomHeaderFg',
+    'tableCustomBorder',
+    'tableCustomRowHover',
+];
+
+const SEMANTIC_CUSTOM_PROPS = [
+    'semanticCustomSuccess', 'semanticCustomSuccessFg',
+    'semanticCustomWarning', 'semanticCustomWarningFg',
+    'semanticCustomDestructive', 'semanticCustomDestructiveFg',
+    'semanticCustomInfo', 'semanticCustomInfoFg',
+];
+
+const VIBE_THEME_OVERRIDE_PROPS = [
+    'primary', 'ring', 'primary-foreground',
+    'background', 'foreground', 'card', 'card-foreground',
+    'popover', 'popover-foreground', 'container', 'container-foreground',
+    'secondary', 'secondary-foreground', 'muted', 'muted-foreground',
+    'border', 'input', 'container-border',
+    'sidebar', 'sidebar-foreground', 'sidebar-border',
+    'header', 'header-foreground', 'header-border',
+    'nav-active-bg', 'nav-active-fg', 'nav-hover-bg', 'nav-hover-fg', 'nav-indicator',
+    'table-header', 'table-header-foreground', 'table-border', 'table-row-hover',
+    'success', 'success-foreground', 'warning', 'warning-foreground',
+    'destructive', 'destructive-foreground', 'info', 'info-foreground',
+];
+
 export function appearanceController() {
                 const prefix = window.VIBE_PREFIX || 'vibe';
                 const themeKey = prefix + '-theme-tokens';
@@ -53,6 +183,8 @@ export function appearanceController() {
                     selectedSidebarPreset: 'default',
                     selectedHeaderPreset: 'default',
                     showCssDrawer: false,
+                    appearanceTab: 'theme',
+                    appearanceTabOrder: ['theme', 'chrome', 'components', 'effects'],
 
                     // Dual-Storage Mode State (Local Storage vs Global Database + Cache)
                     scope: (window.VIBE_THEME_STORAGE_MODE === 'global_only') ? 'global' : 'local',
@@ -319,22 +451,79 @@ export function appearanceController() {
                     mode: window.VibeTheme?.getConfig()?.mode || (document.documentElement.classList.contains('dark') ? 'dark' : 'light'),
                     customHex: '#18181b',
                     customHexInput: '18181B',
+                    primaryFgMode: 'auto',
+                    primaryFgModeLight: 'auto',
+                    primaryFgModeDark: 'auto',
+                    primaryCustomFg: '#fafafa',
+                    primaryCustomFgLight: '#fafafa',
+                    primaryCustomFgDark: '#09090b',
+                    primaryCustomFgInput: 'FAFAFA',
                     highContrast: false,
                     motionActive: true,
 
-                    // Surface
+                    // Surface & Canvas Foregrounds
                     selectedSurface: 'zinc',
                     selectedSurfaceLight: 'zinc',
                     selectedSurfaceDark: 'zinc',
+                    surfaceLinkOverlayFg: true,
+                    surfaceLinkOverlayFgLight: true,
+                    surfaceLinkOverlayFgDark: true,
+                    surfaceCustomBg: '#fafafa',
+                    surfaceCustomBgLight: '#fafafa',
+                    surfaceCustomBgDark: '#09090b',
+                    surfaceCustomBgInput: 'FAFAFA',
+                    surfaceCustomFg: '#09090b',
+                    surfaceCustomFgLight: '#09090b',
+                    surfaceCustomFgDark: '#fafafa',
+                    surfaceCustomFgInput: '09090B',
+                    surfaceCustomCard: '#ffffff',
+                    surfaceCustomCardLight: '#ffffff',
+                    surfaceCustomCardDark: '#121215',
+                    surfaceCustomCardInput: 'FFFFFF',
+                    surfaceCustomCardFg: '#09090b',
+                    surfaceCustomCardFgLight: '#09090b',
+                    surfaceCustomCardFgDark: '#fafafa',
+                    surfaceCustomCardFgInput: '09090B',
+                    surfaceCustomSecondary: '#f4f4f5',
+                    surfaceCustomSecondaryLight: '#f4f4f5',
+                    surfaceCustomSecondaryDark: '#27272a',
+                    surfaceCustomSecondaryInput: 'F4F4F5',
+                    surfaceCustomSecondaryFg: '#18181b',
+                    surfaceCustomSecondaryFgLight: '#18181b',
+                    surfaceCustomSecondaryFgDark: '#fafafa',
+                    surfaceCustomSecondaryFgInput: '18181B',
+                    surfaceCustomMuted: '#f4f4f5',
+                    surfaceCustomMutedLight: '#f4f4f5',
+                    surfaceCustomMutedDark: '#1f1f23',
+                    surfaceCustomMutedInput: 'F4F4F5',
+                    surfaceCustomMutedFg: '#71717a',
+                    surfaceCustomMutedFgLight: '#71717a',
+                    surfaceCustomMutedFgDark: '#a1a1aa',
+                    surfaceCustomMutedFgInput: '71717A',
+                    surfaceCustomPopoverFg: '#09090b',
+                    surfaceCustomPopoverFgLight: '#09090b',
+                    surfaceCustomPopoverFgDark: '#fafafa',
+                    surfaceCustomPopoverFgInput: '09090B',
+                    surfaceCustomContainerFg: '#09090b',
+                    surfaceCustomContainerFgLight: '#09090b',
+                    surfaceCustomContainerFgDark: '#fafafa',
+                    surfaceCustomContainerFgInput: '09090B',
                     
                     // Sidebar States
                     sidebarStyle: 'default',
                     sidebarStyleLight: 'default',
                     sidebarStyleDark: 'default',
+                    sidebarFgMode: 'auto',
+                    sidebarFgModeLight: 'auto',
+                    sidebarFgModeDark: 'auto',
                     sidebarCustomBg: '#ffffff',
                     sidebarCustomBgLight: '#ffffff',
                     sidebarCustomBgDark: '#0f0f12',
                     sidebarCustomBgInput: 'FFFFFF',
+                    sidebarCustomFg: '#09090b',
+                    sidebarCustomFgLight: '#09090b',
+                    sidebarCustomFgDark: '#fafafa',
+                    sidebarCustomFgInput: '09090B',
                     sidebarCustomBorder: '#e4e4e7',
                     sidebarCustomBorderLight: '#e4e4e7',
                     sidebarCustomBorderDark: '#27272a',
@@ -365,6 +554,14 @@ export function appearanceController() {
                     navCustomActiveFgLight: '#09090b',
                     navCustomActiveFgDark: '#fafafa',
                     navCustomActiveFgInput: '09090B',
+                    navCustomHoverBg: '#f4f4f5',
+                    navCustomHoverBgLight: '#f4f4f5',
+                    navCustomHoverBgDark: '#1f1f23',
+                    navCustomHoverBgInput: 'F4F4F5',
+                    navCustomHoverFg: '#09090b',
+                    navCustomHoverFgLight: '#09090b',
+                    navCustomHoverFgDark: '#fafafa',
+                    navCustomHoverFgInput: '09090B',
                     navCustomIndicator: '#18181b',
                     navCustomIndicatorLight: '#18181b',
                     navCustomIndicatorDark: '#fafafa',
@@ -374,10 +571,17 @@ export function appearanceController() {
                     headerStyle: 'default',
                     headerStyleLight: 'default',
                     headerStyleDark: 'default',
+                    headerFgMode: 'auto',
+                    headerFgModeLight: 'auto',
+                    headerFgModeDark: 'auto',
                     headerCustomBg: '#ffffff',
                     headerCustomBgLight: '#ffffff',
                     headerCustomBgDark: '#0f0f12',
                     headerCustomBgInput: 'FFFFFF',
+                    headerCustomFg: '#09090b',
+                    headerCustomFgLight: '#09090b',
+                    headerCustomFgDark: '#fafafa',
+                    headerCustomFgInput: '09090B',
                     headerCustomBorder: '#e4e4e7',
                     headerCustomBorderLight: '#e4e4e7',
                     headerCustomBorderDark: '#27272a',
@@ -390,6 +594,22 @@ export function appearanceController() {
                     headerGlassEffectDark: true,
 
                     selectedSemantic: 'vibrant',
+                    semanticCustomSuccess: '#10b981',
+                    semanticCustomSuccessInput: '10B981',
+                    semanticCustomSuccessFg: '#ffffff',
+                    semanticCustomSuccessFgInput: 'FFFFFF',
+                    semanticCustomWarning: '#f59e0b',
+                    semanticCustomWarningInput: 'F59E0B',
+                    semanticCustomWarningFg: '#09090b',
+                    semanticCustomWarningFgInput: '09090B',
+                    semanticCustomDestructive: '#ef4444',
+                    semanticCustomDestructiveInput: 'EF4444',
+                    semanticCustomDestructiveFg: '#ffffff',
+                    semanticCustomDestructiveFgInput: 'FFFFFF',
+                    semanticCustomInfo: '#0ea5e9',
+                    semanticCustomInfoInput: '0EA5E9',
+                    semanticCustomInfoFg: '#ffffff',
+                    semanticCustomInfoFgInput: 'FFFFFF',
                     selectedChartPreset: 'rainbow',
                     selectedRadius: '0.5rem',
                     selectedFontName: 'Figtree',
@@ -400,10 +620,17 @@ export function appearanceController() {
                     tableStyle: 'default',
                     tableStyleLight: 'default',
                     tableStyleDark: 'default',
+                    tableFgMode: 'auto',
+                    tableFgModeLight: 'auto',
+                    tableFgModeDark: 'auto',
                     tableCustomHeaderBg: '#f4f4f5',
                     tableCustomHeaderBgLight: '#f4f4f5',
                     tableCustomHeaderBgDark: '#18181b',
                     tableCustomHeaderBgInput: 'F4F4F5',
+                    tableCustomHeaderFg: '#71717a',
+                    tableCustomHeaderFgLight: '#71717a',
+                    tableCustomHeaderFgDark: '#a1a1aa',
+                    tableCustomHeaderFgInput: '71717A',
                     tableCustomBorder: '#e4e4e7',
                     tableCustomBorderLight: '#e4e4e7',
                     tableCustomBorderDark: '#27272a',
@@ -446,29 +673,29 @@ export function appearanceController() {
                             id: 'zinc',
                             name: 'Neutral Zinc',
                             desc: 'Balanced neutral palette for modern clean interfaces.',
-                            light: { bg: '#fafafa', card: '#ffffff', border: '#e4e4e7', sidebar: '#ffffff', header: '#ffffff' },
-                            dark: { bg: '#09090b', card: '#121215', border: '#27272a', sidebar: '#0f0f12', header: '#0f0f12' }
+                            light: { bg: '#fafafa', fg: '#09090b', card: '#ffffff', cardFg: '#09090b', border: '#e4e4e7', secondary: '#f4f4f5', secondaryFg: '#18181b', muted: '#f4f4f5', mutedFg: '#71717a', sidebar: '#ffffff', header: '#ffffff' },
+                            dark: { bg: '#09090b', fg: '#fafafa', card: '#121215', cardFg: '#fafafa', border: '#27272a', secondary: '#27272a', secondaryFg: '#fafafa', muted: '#1f1f23', mutedFg: '#a1a1aa', sidebar: '#0f0f12', header: '#0f0f12' }
                         },
                         {
                             id: 'stone',
                             name: 'Warm Stone',
                             desc: 'Soft warm aesthetic inspired by Linear.',
-                            light: { bg: '#fafaf9', card: '#ffffff', border: '#e7e5e4', sidebar: '#fafaf9', header: '#ffffff' },
-                            dark: { bg: '#0c0a09', card: '#1c1917', border: '#292524', sidebar: '#141210', header: '#141210' }
+                            light: { bg: '#fafaf9', fg: '#1c1917', card: '#ffffff', cardFg: '#1c1917', border: '#e7e5e4', secondary: '#f5f5f4', secondaryFg: '#292524', muted: '#f5f5f4', mutedFg: '#78716c', sidebar: '#fafaf9', header: '#ffffff' },
+                            dark: { bg: '#0c0a09', fg: '#fafaf9', card: '#1c1917', cardFg: '#fafaf9', border: '#292524', secondary: '#292524', secondaryFg: '#fafaf9', muted: '#231f1e', mutedFg: '#a8a29e', sidebar: '#141210', header: '#141210' }
                         },
                         {
                             id: 'slate',
                             name: 'Cool Slate',
                             desc: 'Cool bluish touch inspired by GitHub & Tailwind.',
-                            light: { bg: '#f8fafc', card: '#ffffff', border: '#e2e8f0', sidebar: '#f8fafc', header: '#ffffff' },
-                            dark: { bg: '#020617', card: '#0f172a', border: '#1e293b', sidebar: '#0b1120', header: '#0b1120' }
+                            light: { bg: '#f8fafc', fg: '#0f172a', card: '#ffffff', cardFg: '#0f172a', border: '#e2e8f0', secondary: '#f1f5f9', secondaryFg: '#1e293b', muted: '#f1f5f9', mutedFg: '#64748b', sidebar: '#f8fafc', header: '#ffffff' },
+                            dark: { bg: '#020617', fg: '#f8fafc', card: '#0f172a', cardFg: '#f8fafc', border: '#1e293b', secondary: '#1e293b', secondaryFg: '#f8fafc', muted: '#172033', mutedFg: '#94a3b8', sidebar: '#0b1120', header: '#0b1120' }
                         },
                         {
                             id: 'oled',
                             name: 'OLED Pure Black',
                             desc: '100% deep black in dark mode for maximum power efficiency.',
-                            light: { bg: '#ffffff', card: '#f4f5f5', border: '#e5e6e5', sidebar: '#ffffff', header: '#ffffff' },
-                            dark: { bg: '#000000', card: '#0a0a0a', border: '#27272a', sidebar: '#000000', header: '#000000' }
+                            light: { bg: '#ffffff', fg: '#09090b', card: '#f4f5f5', cardFg: '#09090b', border: '#e5e6e5', secondary: '#f4f4f5', secondaryFg: '#18181b', muted: '#f4f4f5', mutedFg: '#71717a', sidebar: '#ffffff', header: '#ffffff' },
+                            dark: { bg: '#000000', fg: '#fafafa', card: '#0a0a0a', cardFg: '#fafafa', border: '#27272a', secondary: '#18181b', secondaryFg: '#fafafa', muted: '#18181b', mutedFg: '#a1a1aa', sidebar: '#000000', header: '#000000' }
                         }
                     ],
 
@@ -510,17 +737,17 @@ export function appearanceController() {
                         {
                             id: 'vibrant',
                             name: 'Vibrant Modern',
-                            colors: { success: '#10b981', warning: '#f59e0b', destructive: '#ef4444', info: '#0ea5e9' }
+                            colors: { success: '#10b981', successFg: '#ffffff', warning: '#f59e0b', warningFg: '#09090b', destructive: '#ef4444', destructiveFg: '#ffffff', info: '#0ea5e9', infoFg: '#ffffff' }
                         },
                         {
                             id: 'pastel',
                             name: 'Pastel Soft',
-                            colors: { success: '#34d399', warning: '#fbbf24', destructive: '#f87171', info: '#38bdf8' }
+                            colors: { success: '#34d399', successFg: '#09090b', warning: '#fbbf24', warningFg: '#09090b', destructive: '#f87171', destructiveFg: '#09090b', info: '#38bdf8', infoFg: '#09090b' }
                         },
                         {
                             id: 'high',
                             name: 'High Lumens',
-                            colors: { success: '#059669', warning: '#d97706', destructive: '#dc2626', info: '#0284c7' }
+                            colors: { success: '#059669', successFg: '#ffffff', warning: '#d97706', warningFg: '#09090b', destructive: '#dc2626', destructiveFg: '#ffffff', info: '#0284c7', infoFg: '#ffffff' }
                         }
                     ],
 
@@ -563,8 +790,60 @@ export function appearanceController() {
                     ],
 
                     get currentSemanticColors() {
+                        if (this.selectedSemantic === 'custom') {
+                            return {
+                                success: this.semanticCustomSuccess,
+                                successFg: this.semanticCustomSuccessFg,
+                                warning: this.semanticCustomWarning,
+                                warningFg: this.semanticCustomWarningFg,
+                                destructive: this.semanticCustomDestructive,
+                                destructiveFg: this.semanticCustomDestructiveFg,
+                                info: this.semanticCustomInfo,
+                                infoFg: this.semanticCustomInfoFg,
+                            };
+                        }
                         const p = this.semanticPresets.find(s => s.id === this.selectedSemantic);
                         return p ? p.colors : this.semanticPresets[0].colors;
+                    },
+
+                    get currentPrimaryResolved() {
+                        const resolved = this.getResolvedPrimaryColors();
+                        return this.isDarkNow ? resolved.dark : resolved.light;
+                    },
+
+                    get currentSurfaceResolved() {
+                        const pair = this.getSurfacePalettePair();
+                        return this.isDarkNow ? pair.dark : pair.light;
+                    },
+
+                    get currentSidebarResolved() {
+                        const pair = this.getSurfacePalettePair();
+                        const resolved = this.getResolvedSidebarColors({ light: pair.light }, { dark: pair.dark });
+                        return this.isDarkNow ? resolved.dark : resolved.light;
+                    },
+
+                    get currentHeaderResolved() {
+                        const pair = this.getSurfacePalettePair();
+                        const resolved = this.getResolvedHeaderColors({ light: pair.light }, { dark: pair.dark });
+                        return this.isDarkNow ? resolved.dark : resolved.light;
+                    },
+
+                    get currentTableResolved() {
+                        const pair = this.getSurfacePalettePair();
+                        const resolved = this.getResolvedTableColors({ light: pair.light }, { dark: pair.dark });
+                        return this.isDarkNow ? resolved.dark : resolved.light;
+                    },
+
+                    contrastRatio(fg, bg) {
+                        return getContrastRatio(fg, bg);
+                    },
+
+                    formatContrast(fg, bg) {
+                        return `${getContrastRatio(fg, bg).toFixed(1)}:1`;
+                    },
+
+                    isContrastAA(fg, bg, large = false) {
+                        return getContrastRatio(fg, bg) >= (large ? 3.0 : 4.5);
                     },
 
                     updateIsDarkNow() {
@@ -578,79 +857,18 @@ export function appearanceController() {
                     },
 
                     syncActiveModeValues() {
-                        if (this.isDarkNow) {
-                            this.selectedSurface = this.selectedSurfaceDark;
-
-                            this.sidebarStyle = this.sidebarStyleDark;
-                            this.sidebarCustomBg = this.sidebarCustomBgDark;
-                            this.sidebarCustomBgInput = (this.sidebarCustomBgDark || '').replace('#', '').toUpperCase();
-                            this.sidebarCustomBorder = this.sidebarCustomBorderDark;
-                            this.sidebarCustomBorderInput = (this.sidebarCustomBorderDark || '').replace('#', '').toUpperCase();
-                            this.sidebarBorderMode = this.sidebarBorderModeDark;
-                            this.transparentSidebar = this.transparentSidebarDark;
-
-                            this.headerStyle = this.headerStyleDark;
-                            this.headerCustomBg = this.headerCustomBgDark;
-                            this.headerCustomBgInput = (this.headerCustomBgDark || '').replace('#', '').toUpperCase();
-                            this.headerCustomBorder = this.headerCustomBorderDark;
-                            this.headerCustomBorderInput = (this.headerCustomBorderDark || '').replace('#', '').toUpperCase();
-                            this.headerBorderMode = this.headerBorderModeDark;
-                            this.headerGlassEffect = this.headerGlassEffectDark;
-
-                            this.navStyle = this.navStyleDark;
-                            this.navDensity = this.navDensityDark;
-                            this.navIndicator = this.navIndicatorDark;
-                            this.navCustomActiveBg = this.navCustomActiveBgDark;
-                            this.navCustomActiveBgInput = (this.navCustomActiveBgDark || '').replace('#', '').toUpperCase();
-                            this.navCustomActiveFg = this.navCustomActiveFgDark;
-                            this.navCustomActiveFgInput = (this.navCustomActiveFgDark || '').replace('#', '').toUpperCase();
-                            this.navCustomIndicator = this.navCustomIndicatorDark;
-                            this.navCustomIndicatorInput = (this.navCustomIndicatorDark || '').replace('#', '').toUpperCase();
-
-                            this.tableStyle = this.tableStyleDark;
-                            this.tableCustomHeaderBg = this.tableCustomHeaderBgDark;
-                            this.tableCustomHeaderBgInput = (this.tableCustomHeaderBgDark || '').replace('#', '').toUpperCase();
-                            this.tableCustomBorder = this.tableCustomBorderDark;
-                            this.tableCustomBorderInput = (this.tableCustomBorderDark || '').replace('#', '').toUpperCase();
-                            this.tableCustomRowHover = this.tableCustomRowHoverDark;
-                            this.tableCustomRowHoverInput = (this.tableCustomRowHoverDark || '').replace('#', '').toUpperCase();
-                        } else {
-                            this.selectedSurface = this.selectedSurfaceLight;
-
-                            this.sidebarStyle = this.sidebarStyleLight;
-                            this.sidebarCustomBg = this.sidebarCustomBgLight;
-                            this.sidebarCustomBgInput = (this.sidebarCustomBgLight || '').replace('#', '').toUpperCase();
-                            this.sidebarCustomBorder = this.sidebarCustomBorderLight;
-                            this.sidebarCustomBorderInput = (this.sidebarCustomBorderLight || '').replace('#', '').toUpperCase();
-                            this.sidebarBorderMode = this.sidebarBorderModeLight;
-                            this.transparentSidebar = this.transparentSidebarLight;
-
-                            this.headerStyle = this.headerStyleLight;
-                            this.headerCustomBg = this.headerCustomBgLight;
-                            this.headerCustomBgInput = (this.headerCustomBgLight || '').replace('#', '').toUpperCase();
-                            this.headerCustomBorder = this.headerCustomBorderLight;
-                            this.headerCustomBorderInput = (this.headerCustomBorderLight || '').replace('#', '').toUpperCase();
-                            this.headerBorderMode = this.headerBorderModeLight;
-                            this.headerGlassEffect = this.headerGlassEffectLight;
-
-                            this.navStyle = this.navStyleLight;
-                            this.navDensity = this.navDensityLight;
-                            this.navIndicator = this.navIndicatorLight;
-                            this.navCustomActiveBg = this.navCustomActiveBgLight;
-                            this.navCustomActiveBgInput = (this.navCustomActiveBgLight || '').replace('#', '').toUpperCase();
-                            this.navCustomActiveFg = this.navCustomActiveFgLight;
-                            this.navCustomActiveFgInput = (this.navCustomActiveFgLight || '').replace('#', '').toUpperCase();
-                            this.navCustomIndicator = this.navCustomIndicatorLight;
-                            this.navCustomIndicatorInput = (this.navCustomIndicatorLight || '').replace('#', '').toUpperCase();
-
-                            this.tableStyle = this.tableStyleLight;
-                            this.tableCustomHeaderBg = this.tableCustomHeaderBgLight;
-                            this.tableCustomHeaderBgInput = (this.tableCustomHeaderBgLight || '').replace('#', '').toUpperCase();
-                            this.tableCustomBorder = this.tableCustomBorderLight;
-                            this.tableCustomBorderInput = (this.tableCustomBorderLight || '').replace('#', '').toUpperCase();
-                            this.tableCustomRowHover = this.tableCustomRowHoverLight;
-                            this.tableCustomRowHoverInput = (this.tableCustomRowHoverLight || '').replace('#', '').toUpperCase();
-                        }
+                        const suffix = this.isDarkNow ? 'Dark' : 'Light';
+                        MODE_SCALAR_BASES.forEach((base) => {
+                            this[base] = this[`${base}${suffix}`];
+                        });
+                        MODE_COLOR_BASES.forEach((base) => {
+                            const val = this[`${base}${suffix}`];
+                            this[base] = val;
+                            this[`${base}Input`] = (val || '').replace('#', '').toUpperCase();
+                        });
+                        SEMANTIC_CUSTOM_PROPS.forEach((prop) => {
+                            this[`${prop}Input`] = (this[prop] || '').replace('#', '').toUpperCase();
+                        });
                     },
 
                     applyParsedTokens(parsed) {
@@ -664,129 +882,41 @@ export function appearanceController() {
                         }
                         if (typeof parsed.highContrast !== 'undefined') this.highContrast = !!parsed.highContrast;
 
-                        // Surface
-                        if (parsed.selectedSurfaceLight) this.selectedSurfaceLight = parsed.selectedSurfaceLight;
-                        if (parsed.selectedSurfaceDark) this.selectedSurfaceDark = parsed.selectedSurfaceDark;
-                        if (parsed.selectedSurface && !parsed.selectedSurfaceLight && !parsed.selectedSurfaceDark) {
-                            this.selectedSurfaceLight = parsed.selectedSurface;
-                            this.selectedSurfaceDark = parsed.selectedSurface;
-                        }
+                        MODE_SCALAR_BASES.forEach((base) => {
+                            const lightKey = `${base}Light`;
+                            const darkKey = `${base}Dark`;
+                            const isBool = typeof this[lightKey] === 'boolean';
+                            if (typeof parsed[lightKey] !== 'undefined') {
+                                this[lightKey] = isBool ? !!parsed[lightKey] : parsed[lightKey];
+                            }
+                            if (typeof parsed[darkKey] !== 'undefined') {
+                                this[darkKey] = isBool ? !!parsed[darkKey] : parsed[darkKey];
+                            }
+                            if (typeof parsed[base] !== 'undefined' && typeof parsed[lightKey] === 'undefined') {
+                                const fallbackVal = isBool ? !!parsed[base] : parsed[base];
+                                this[lightKey] = fallbackVal;
+                                if (typeof parsed[darkKey] === 'undefined') {
+                                    this[darkKey] = fallbackVal;
+                                }
+                            }
+                        });
 
-                        // Sidebar
-                        if (parsed.sidebarStyleLight) this.sidebarStyleLight = parsed.sidebarStyleLight;
-                        if (parsed.sidebarStyleDark) this.sidebarStyleDark = parsed.sidebarStyleDark;
-                        if (parsed.sidebarStyle && !parsed.sidebarStyleLight) {
-                            this.sidebarStyleLight = parsed.sidebarStyle;
-                            this.sidebarStyleDark = parsed.sidebarStyle;
-                        }
+                        MODE_COLOR_BASES.forEach((base) => {
+                            const lightKey = `${base}Light`;
+                            const darkKey = `${base}Dark`;
+                            if (parsed[lightKey]) this[lightKey] = parsed[lightKey];
+                            if (parsed[darkKey]) this[darkKey] = parsed[darkKey];
+                            if (parsed[base] && !parsed[lightKey]) {
+                                this[lightKey] = parsed[base];
+                                if (!parsed[darkKey]) this[darkKey] = parsed[base];
+                            }
+                        });
 
-                        if (parsed.sidebarCustomBgLight) this.sidebarCustomBgLight = parsed.sidebarCustomBgLight;
-                        if (parsed.sidebarCustomBgDark) this.sidebarCustomBgDark = parsed.sidebarCustomBgDark;
-                        if (parsed.sidebarCustomBg && !parsed.sidebarCustomBgLight) {
-                            this.sidebarCustomBgLight = parsed.sidebarCustomBg;
-                            this.sidebarCustomBgDark = parsed.sidebarCustomBg;
-                        }
+                        SEMANTIC_CUSTOM_PROPS.forEach((prop) => {
+                            if (parsed[prop]) this[prop] = parsed[prop];
+                        });
 
-                        if (parsed.sidebarCustomBorderLight) this.sidebarCustomBorderLight = parsed.sidebarCustomBorderLight;
-                        if (parsed.sidebarCustomBorderDark) this.sidebarCustomBorderDark = parsed.sidebarCustomBorderDark;
-                        if (parsed.sidebarCustomBorder && !parsed.sidebarCustomBorderLight) {
-                            this.sidebarCustomBorderLight = parsed.sidebarCustomBorder;
-                            this.sidebarCustomBorderDark = parsed.sidebarCustomBorder;
-                        }
-
-                        if (parsed.sidebarBorderModeLight) this.sidebarBorderModeLight = parsed.sidebarBorderModeLight;
-                        if (parsed.sidebarBorderModeDark) this.sidebarBorderModeDark = parsed.sidebarBorderModeDark;
-                        if (parsed.sidebarBorderMode && !parsed.sidebarBorderModeLight) {
-                            this.sidebarBorderModeLight = parsed.sidebarBorderMode;
-                            this.sidebarBorderModeDark = parsed.sidebarBorderMode;
-                        }
-
-                        if (typeof parsed.transparentSidebarLight !== 'undefined') this.transparentSidebarLight = !!parsed.transparentSidebarLight;
-                        if (typeof parsed.transparentSidebarDark !== 'undefined') this.transparentSidebarDark = !!parsed.transparentSidebarDark;
-                        if (typeof parsed.transparentSidebar !== 'undefined' && typeof parsed.transparentSidebarLight === 'undefined') {
-                            this.transparentSidebarLight = !!parsed.transparentSidebar;
-                            this.transparentSidebarDark = !!parsed.transparentSidebar;
-                        }
                         if (parsed.sidebarFeature) this.sidebarFeature = parsed.sidebarFeature;
-
-                        // Header
-                        if (parsed.headerStyleLight) this.headerStyleLight = parsed.headerStyleLight;
-                        if (parsed.headerStyleDark) this.headerStyleDark = parsed.headerStyleDark;
-                        if (parsed.headerStyle && !parsed.headerStyleLight) {
-                            this.headerStyleLight = parsed.headerStyle;
-                            this.headerStyleDark = parsed.headerStyle;
-                        }
-
-                        if (parsed.headerCustomBgLight) this.headerCustomBgLight = parsed.headerCustomBgLight;
-                        if (parsed.headerCustomBgDark) this.headerCustomBgDark = parsed.headerCustomBgDark;
-                        if (parsed.headerCustomBg && !parsed.headerCustomBgLight) {
-                            this.headerCustomBgLight = parsed.headerCustomBg;
-                            this.headerCustomBgDark = parsed.headerCustomBg;
-                        }
-
-                        if (parsed.headerCustomBorderLight) this.headerCustomBorderLight = parsed.headerCustomBorderLight;
-                        if (parsed.headerCustomBorderDark) this.headerCustomBorderDark = parsed.headerCustomBorderDark;
-                        if (parsed.headerCustomBorder && !parsed.headerCustomBorderLight) {
-                            this.headerCustomBorderLight = parsed.headerCustomBorder;
-                            this.headerCustomBorderDark = parsed.headerCustomBorder;
-                        }
-
-                        if (parsed.headerBorderModeLight) this.headerBorderModeLight = parsed.headerBorderModeLight;
-                        if (parsed.headerBorderModeDark) this.headerBorderModeDark = parsed.headerBorderModeDark;
-                        if (parsed.headerBorderMode && !parsed.headerBorderModeLight) {
-                            this.headerBorderModeLight = parsed.headerBorderMode;
-                            this.headerBorderModeDark = parsed.headerBorderMode;
-                        }
-
-                        if (typeof parsed.headerGlassEffectLight !== 'undefined') this.headerGlassEffectLight = !!parsed.headerGlassEffectLight;
-                        if (typeof parsed.headerGlassEffectDark !== 'undefined') this.headerGlassEffectDark = !!parsed.headerGlassEffectDark;
-                        if (typeof parsed.headerGlassEffect !== 'undefined' && typeof parsed.headerGlassEffectLight === 'undefined') {
-                            this.headerGlassEffectLight = !!parsed.headerGlassEffect;
-                            this.headerGlassEffectDark = !!parsed.headerGlassEffect;
-                        }
-
-                        // Nav
-                        if (parsed.navStyleLight) this.navStyleLight = parsed.navStyleLight;
-                        if (parsed.navStyleDark) this.navStyleDark = parsed.navStyleDark;
-                        if (parsed.navStyle && !parsed.navStyleLight) {
-                            this.navStyleLight = parsed.navStyle;
-                            this.navStyleDark = parsed.navStyle;
-                        }
-
-                        if (parsed.navDensityLight) this.navDensityLight = parsed.navDensityLight;
-                        if (parsed.navDensityDark) this.navDensityDark = parsed.navDensityDark;
-                        if (parsed.navDensity && !parsed.navDensityLight) {
-                            this.navDensityLight = parsed.navDensity;
-                            this.navDensityDark = parsed.navDensity;
-                        }
-
-                        if (typeof parsed.navIndicatorLight !== 'undefined') this.navIndicatorLight = !!parsed.navIndicatorLight;
-                        if (typeof parsed.navIndicatorDark !== 'undefined') this.navIndicatorDark = !!parsed.navIndicatorDark;
-                        if (typeof parsed.navIndicator !== 'undefined' && typeof parsed.navIndicatorLight === 'undefined') {
-                            this.navIndicatorLight = !!parsed.navIndicator;
-                            this.navIndicatorDark = !!parsed.navIndicator;
-                        }
-
-                        if (parsed.navCustomActiveBgLight) this.navCustomActiveBgLight = parsed.navCustomActiveBgLight;
-                        if (parsed.navCustomActiveBgDark) this.navCustomActiveBgDark = parsed.navCustomActiveBgDark;
-                        if (parsed.navCustomActiveBg && !parsed.navCustomActiveBgLight) {
-                            this.navCustomActiveBgLight = parsed.navCustomActiveBg;
-                            this.navCustomActiveBgDark = parsed.navCustomActiveBg;
-                        }
-
-                        if (parsed.navCustomActiveFgLight) this.navCustomActiveFgLight = parsed.navCustomActiveFgLight;
-                        if (parsed.navCustomActiveFgDark) this.navCustomActiveFgDark = parsed.navCustomActiveFgDark;
-                        if (parsed.navCustomActiveFg && !parsed.navCustomActiveFgLight) {
-                            this.navCustomActiveFgLight = parsed.navCustomActiveFg;
-                            this.navCustomActiveFgDark = parsed.navCustomActiveFg;
-                        }
-
-                        if (parsed.navCustomIndicatorLight) this.navCustomIndicatorLight = parsed.navCustomIndicatorLight;
-                        if (parsed.navCustomIndicatorDark) this.navCustomIndicatorDark = parsed.navCustomIndicatorDark;
-                        if (parsed.navCustomIndicator && !parsed.navCustomIndicatorLight) {
-                            this.navCustomIndicatorLight = parsed.navCustomIndicator;
-                            this.navCustomIndicatorDark = parsed.navCustomIndicator;
-                        }
 
                         // Global
                         if (parsed.selectedSemantic) this.selectedSemantic = parsed.selectedSemantic;
@@ -802,19 +932,6 @@ export function appearanceController() {
                         }
                         if (parsed.tablesView) this.tablesView = parsed.tablesView;
 
-                        // Table
-                        if (parsed.tableStyleLight) this.tableStyleLight = parsed.tableStyleLight;
-                        if (parsed.tableStyleDark) this.tableStyleDark = parsed.tableStyleDark;
-                        if (parsed.tableStyle && !parsed.tableStyleLight) {
-                            this.tableStyleLight = parsed.tableStyle;
-                            this.tableStyleDark = parsed.tableStyle;
-                        }
-                        if (parsed.tableCustomHeaderBgLight) this.tableCustomHeaderBgLight = parsed.tableCustomHeaderBgLight;
-                        if (parsed.tableCustomHeaderBgDark) this.tableCustomHeaderBgDark = parsed.tableCustomHeaderBgDark;
-                        if (parsed.tableCustomBorderLight) this.tableCustomBorderLight = parsed.tableCustomBorderLight;
-                        if (parsed.tableCustomBorderDark) this.tableCustomBorderDark = parsed.tableCustomBorderDark;
-                        if (parsed.tableCustomRowHoverLight) this.tableCustomRowHoverLight = parsed.tableCustomRowHoverLight;
-                        if (parsed.tableCustomRowHoverDark) this.tableCustomRowHoverDark = parsed.tableCustomRowHoverDark;
                         if (typeof parsed.reduceMotion !== 'undefined') {
                             this.reduceMotion = !!parsed.reduceMotion;
                             this.motionActive = !this.reduceMotion;
@@ -925,9 +1042,116 @@ export function appearanceController() {
                         this.applyTheme(true);
                     },
 
+                    setModeColorValue(base, hex, modeOverride = null) {
+                        const normalized = normalizeHex(hex);
+                        if (!normalized) return;
+                        const suffix = this.isDarkNow ? 'Dark' : 'Light';
+                        this[`${base}${suffix}`] = normalized;
+                        this[base] = normalized;
+                        this[`${base}Input`] = normalized.slice(1).toUpperCase();
+                        if (modeOverride && typeof modeOverride === 'object') {
+                            Object.entries(modeOverride).forEach(([key, val]) => {
+                                this[`${key}${suffix}`] = val;
+                                this[key] = val;
+                            });
+                        }
+                        this.applyTheme();
+                    },
+
+                    onModeColorInput(base, val, modeOverride = null) {
+                        const clean = (val || '').replace(/[^0-9A-Fa-f]/g, '').slice(0, 6);
+                        this[`${base}Input`] = clean.toUpperCase();
+                        if (clean.length === 6 || clean.length === 3) {
+                            this.setModeColorValue(base, '#' + clean, modeOverride);
+                        }
+                    },
+
+                    setGlobalColorValue(prop, hex) {
+                        const normalized = normalizeHex(hex);
+                        if (!normalized) return;
+                        this[prop] = normalized;
+                        this[`${prop}Input`] = normalized.slice(1).toUpperCase();
+                        this.applyTheme();
+                    },
+
+                    onGlobalColorInput(prop, val) {
+                        const clean = (val || '').replace(/[^0-9A-Fa-f]/g, '').slice(0, 6);
+                        this[`${prop}Input`] = clean.toUpperCase();
+                        if (clean.length === 6 || clean.length === 3) {
+                            this.setGlobalColorValue(prop, '#' + clean);
+                        }
+                    },
+
+                    syncAutoPrimaryFg() {
+                        const resolved = this.getResolvedPrimaryColors();
+                        if (this.primaryFgModeLight === 'auto') {
+                            this.primaryCustomFgLight = resolved.light.autoFg;
+                        }
+                        if (this.primaryFgModeDark === 'auto') {
+                            this.primaryCustomFgDark = resolved.dark.autoFg;
+                        }
+                        const activeFg = this.isDarkNow ? this.primaryCustomFgDark : this.primaryCustomFgLight;
+                        if ((this.isDarkNow ? this.primaryFgModeDark : this.primaryFgModeLight) === 'auto') {
+                            this.primaryCustomFg = activeFg;
+                            this.primaryCustomFgInput = activeFg.replace('#', '').toUpperCase();
+                        }
+                    },
+
+                    setPrimaryFgMode(fgMode) {
+                        const modeVal = fgMode === 'custom' ? 'custom' : 'auto';
+                        const suffix = this.isDarkNow ? 'Dark' : 'Light';
+                        if (modeVal === 'custom') {
+                            const resolved = this.getResolvedPrimaryColors();
+                            const cur = this.isDarkNow ? resolved.dark : resolved.light;
+                            if (!normalizeHex(this[`primaryCustomFg${suffix}`])) {
+                                this[`primaryCustomFg${suffix}`] = cur.fg;
+                            }
+                        }
+                        this[`primaryFgMode${suffix}`] = modeVal;
+                        this.primaryFgMode = modeVal;
+                        this.syncAutoPrimaryFg();
+                        this.syncActiveModeValues();
+                        this.applyTheme();
+                    },
+
+                    autoAdjustPrimaryFg() {
+                        const suffix = this.isDarkNow ? 'Dark' : 'Light';
+                        this[`primaryFgMode${suffix}`] = 'auto';
+                        this.primaryFgMode = 'auto';
+                        this.syncAutoPrimaryFg();
+                        this.applyTheme();
+                        this.notify('auto_contrast_title', 'Primary text contrast adjusted automatically.', {}, 'info', this.t('auto_contrast_title', 'Auto Contrast'));
+                    },
+
+                    selectAppearanceTab(id) {
+                        if (this.appearanceTabOrder.includes(id)) {
+                            this.appearanceTab = id;
+                        }
+                    },
+
+                    onAppearanceTabKeydown(event) {
+                        const idx = this.appearanceTabOrder.indexOf(this.appearanceTab);
+                        if (idx === -1) return;
+                        let nextIdx = null;
+                        if (event.key === 'ArrowRight') nextIdx = (idx + 1) % this.appearanceTabOrder.length;
+                        else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + this.appearanceTabOrder.length) % this.appearanceTabOrder.length;
+                        else if (event.key === 'Home') nextIdx = 0;
+                        else if (event.key === 'End') nextIdx = this.appearanceTabOrder.length - 1;
+                        if (nextIdx === null) return;
+                        event.preventDefault();
+                        const nextId = this.appearanceTabOrder[nextIdx];
+                        this.selectAppearanceTab(nextId);
+                        this.$nextTick(() => {
+                            const btn = this.$el.closest('[role="tablist"]')?.querySelectorAll('[role="tab"]')?.[nextIdx];
+                            btn?.focus();
+                            btn?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                        });
+                    },
+
                     selectPrimaryColor(hex) {
                         this.customHex = hex;
                         this.customHexInput = hex.replace('#', '').toUpperCase();
+                        this.syncAutoPrimaryFg();
                         this.updateMonoChart(hex);
                         this.applyTheme();
                         this.notify('color_changed', 'Custom primary color changed to ' + hex, { hex });
@@ -942,11 +1166,13 @@ export function appearanceController() {
                         this.customHexInput = clean.toUpperCase();
                         if (clean.length === 6) {
                             this.customHex = '#' + clean.toLowerCase();
+                            this.syncAutoPrimaryFg();
                             this.updateMonoChart(this.customHex);
                             this.applyTheme();
                         } else if (clean.length === 3) {
                             const expanded = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
                             this.customHex = '#' + expanded.toLowerCase();
+                            this.syncAutoPrimaryFg();
                             this.updateMonoChart(this.customHex);
                             this.applyTheme();
                         }
@@ -955,21 +1181,145 @@ export function appearanceController() {
                     onColorPickerChange(val) {
                         this.customHex = val.toLowerCase();
                         this.customHexInput = val.replace('#', '').toUpperCase();
+                        this.syncAutoPrimaryFg();
                         this.updateMonoChart(val);
                         this.applyTheme();
                     },
 
+                    seedCustomSurfaceFromPreset(presetId) {
+                        const suffix = this.isDarkNow ? 'Dark' : 'Light';
+                        const preset = this.surfacePresets.find((s) => s.id === presetId);
+                        if (!preset) return;
+                        const palette = this.isDarkNow ? preset.dark : preset.light;
+                        this[`surfaceCustomBg${suffix}`] = palette.bg;
+                        this[`surfaceCustomFg${suffix}`] = palette.fg;
+                        this[`surfaceCustomCard${suffix}`] = palette.card;
+                        this[`surfaceCustomCardFg${suffix}`] = palette.cardFg;
+                        this[`surfaceCustomSecondary${suffix}`] = palette.secondary;
+                        this[`surfaceCustomSecondaryFg${suffix}`] = palette.secondaryFg;
+                        this[`surfaceCustomMuted${suffix}`] = palette.muted;
+                        this[`surfaceCustomMutedFg${suffix}`] = palette.mutedFg;
+                        this[`surfaceCustomPopoverFg${suffix}`] = palette.cardFg;
+                        this[`surfaceCustomContainerFg${suffix}`] = palette.cardFg;
+                    },
+
                     // Surface Selection
                     selectSurfacePreset(id) {
+                        const prevId = this.isDarkNow ? this.selectedSurfaceDark : this.selectedSurfaceLight;
+                        if (id === 'custom' && prevId !== 'custom') {
+                            this.seedCustomSurfaceFromPreset(prevId);
+                        }
                         if (this.isDarkNow) {
                             this.selectedSurfaceDark = id;
                         } else {
                             this.selectedSurfaceLight = id;
                         }
                         this.selectedSurface = id;
+                        this.syncActiveModeValues();
                         this.applyTheme();
                         const modeText = this.isDarkNow ? this.t('mode_dark', 'Dark Mode') : this.t('mode_light', 'Light Mode');
                         this.notify('surface_updated', `Surface canvas (${modeText}) updated.`, { mode: modeText });
+                    },
+
+                    toggleSurfaceLinkOverlayFg(val) {
+                        const next = typeof val !== 'undefined' ? !!val : !this.surfaceLinkOverlayFg;
+                        const suffix = this.isDarkNow ? 'Dark' : 'Light';
+                        if (!next) {
+                            const cardFg = this[`surfaceCustomCardFg${suffix}`] || (this.isDarkNow ? '#fafafa' : '#09090b');
+                            if (!normalizeHex(this[`surfaceCustomPopoverFg${suffix}`])) {
+                                this[`surfaceCustomPopoverFg${suffix}`] = cardFg;
+                            }
+                            if (!normalizeHex(this[`surfaceCustomContainerFg${suffix}`])) {
+                                this[`surfaceCustomContainerFg${suffix}`] = cardFg;
+                            }
+                        }
+                        this[`surfaceLinkOverlayFg${suffix}`] = next;
+                        this.surfaceLinkOverlayFg = next;
+                        this.syncActiveModeValues();
+                        this.applyTheme();
+                    },
+
+                    autoAdjustSurfaceForegrounds() {
+                        const suffix = this.isDarkNow ? 'Dark' : 'Light';
+                        if (this[`selectedSurface${suffix}`] !== 'custom') {
+                            this.seedCustomSurfaceFromPreset(this[`selectedSurface${suffix}`]);
+                            this[`selectedSurface${suffix}`] = 'custom';
+                            this.selectedSurface = 'custom';
+                        }
+                        const bg = this[`surfaceCustomBg${suffix}`];
+                        const card = this[`surfaceCustomCard${suffix}`];
+                        const secondary = this[`surfaceCustomSecondary${suffix}`];
+                        const muted = this[`surfaceCustomMuted${suffix}`];
+                        const fg = getReadableForeground(bg, '#09090b', '#fafafa');
+                        const cardFg = getReadableForeground(card, '#09090b', '#fafafa');
+                        const secondaryFg = getReadableForeground(secondary, '#09090b', '#fafafa');
+                        const mutedFg = mixMutedForeground(cardFg, muted);
+                        this[`surfaceCustomFg${suffix}`] = fg;
+                        this[`surfaceCustomCardFg${suffix}`] = cardFg;
+                        this[`surfaceCustomSecondaryFg${suffix}`] = secondaryFg;
+                        this[`surfaceCustomMutedFg${suffix}`] = mutedFg;
+                        this[`surfaceCustomPopoverFg${suffix}`] = cardFg;
+                        this[`surfaceCustomContainerFg${suffix}`] = cardFg;
+                        this.syncActiveModeValues();
+                        this.applyTheme();
+                        this.notify('auto_contrast_title', 'Surface foreground contrast automatically adjusted.', {}, 'info', this.t('auto_contrast_title', 'Auto Contrast'));
+                    },
+
+                    autoAdjustSidebarFg() {
+                        const suffix = this.isDarkNow ? 'Dark' : 'Light';
+                        const bg = this[`sidebarCustomBg${suffix}`];
+                        const fg = getReadableForeground(bg, '#09090b', '#fafafa');
+                        this[`sidebarFgMode${suffix}`] = 'auto';
+                        this.sidebarFgMode = 'auto';
+                        this[`sidebarCustomFg${suffix}`] = fg;
+                        this.sidebarCustomFg = fg;
+                        this.sidebarCustomFgInput = fg.slice(1).toUpperCase();
+                        this.applyTheme();
+                        this.notify('sidebar_contrast', 'Sidebar color contrast automatically adjusted.', {}, 'info', this.t('auto_contrast_title', 'Auto Contrast'));
+                    },
+
+                    autoAdjustHeaderFg() {
+                        const suffix = this.isDarkNow ? 'Dark' : 'Light';
+                        const bg = this[`headerCustomBg${suffix}`];
+                        const fg = getReadableForeground(bg, '#09090b', '#fafafa');
+                        this[`headerFgMode${suffix}`] = 'auto';
+                        this.headerFgMode = 'auto';
+                        this[`headerCustomFg${suffix}`] = fg;
+                        this.headerCustomFg = fg;
+                        this.headerCustomFgInput = fg.slice(1).toUpperCase();
+                        this.applyTheme();
+                        this.notify('header_contrast', 'Header color contrast automatically adjusted.', {}, 'info', this.t('auto_contrast_title', 'Auto Contrast'));
+                    },
+
+                    autoAdjustTableFg() {
+                        const suffix = this.isDarkNow ? 'Dark' : 'Light';
+                        const bg = this[`tableCustomHeaderBg${suffix}`];
+                        const baseInk = getReadableForeground(bg, '#09090b', '#fafafa');
+                        const fg = mixMutedForeground(baseInk, bg);
+                        this[`tableFgMode${suffix}`] = 'auto';
+                        this.tableFgMode = 'auto';
+                        this[`tableCustomHeaderFg${suffix}`] = fg;
+                        this.tableCustomHeaderFg = fg;
+                        this.tableCustomHeaderFgInput = fg.slice(1).toUpperCase();
+                        this.applyTheme();
+                        this.notify('auto_contrast_title', 'Table header text contrast automatically adjusted.', {}, 'info', this.t('auto_contrast_title', 'Auto Contrast'));
+                    },
+
+                    autoAdjustSemanticFg() {
+                        this.selectedSemantic = 'custom';
+                        const pairs = [
+                            ['semanticCustomSuccess', 'semanticCustomSuccessFg'],
+                            ['semanticCustomWarning', 'semanticCustomWarningFg'],
+                            ['semanticCustomDestructive', 'semanticCustomDestructiveFg'],
+                            ['semanticCustomInfo', 'semanticCustomInfoFg'],
+                        ];
+                        pairs.forEach(([bgProp, fgProp]) => {
+                            const fg = getReadableForeground(this[bgProp], '#09090b', '#ffffff');
+                            this[fgProp] = fg;
+                            this[`${fgProp}Input`] = fg.slice(1).toUpperCase();
+                        });
+                        this.applyTheme();
+                        this.notify('auto_contrast_title', 'Semantic badge text contrast automatically adjusted.', {}, 'info', this.t('auto_contrast_title', 'Auto Contrast'));
                     },
 
                     // Sidebar Methods
@@ -999,27 +1349,25 @@ export function appearanceController() {
                     },
 
                     onSidebarCustomBgChange(val) {
-                        if (this.isDarkNow) {
-                            this.sidebarCustomBgDark = val;
-                        } else {
-                            this.sidebarCustomBgLight = val;
+                        this.setModeColorValue('sidebarCustomBg', val);
+                        if ((this.isDarkNow ? this.sidebarFgModeDark : this.sidebarFgModeLight) === 'auto') {
+                            const suffix = this.isDarkNow ? 'Dark' : 'Light';
+                            const autoFg = getReadableForeground(this.sidebarCustomBg, '#09090b', '#fafafa');
+                            this[`sidebarCustomFg${suffix}`] = autoFg;
+                            this.sidebarCustomFg = autoFg;
+                            this.sidebarCustomFgInput = autoFg.slice(1).toUpperCase();
+                            this.applyTheme();
                         }
-                        this.sidebarCustomBg = val;
-                        this.sidebarCustomBgInput = val.replace('#', '').toUpperCase();
-                        this.applyTheme();
                     },
 
                     onSidebarCustomBgInput(val) {
-                        let clean = val.replace(/[^0-9A-Fa-f]/g, '').slice(0, 6);
-                        this.sidebarCustomBgInput = clean.toUpperCase();
-                        if (clean.length === 6 || clean.length === 3) {
-                            const hex = '#' + clean;
-                            if (this.isDarkNow) {
-                                this.sidebarCustomBgDark = hex;
-                            } else {
-                                this.sidebarCustomBgLight = hex;
-                            }
-                            this.sidebarCustomBg = hex;
+                        this.onModeColorInput('sidebarCustomBg', val);
+                        if ((this.isDarkNow ? this.sidebarFgModeDark : this.sidebarFgModeLight) === 'auto' && normalizeHex(this.sidebarCustomBg)) {
+                            const suffix = this.isDarkNow ? 'Dark' : 'Light';
+                            const autoFg = getReadableForeground(this.sidebarCustomBg, '#09090b', '#fafafa');
+                            this[`sidebarCustomFg${suffix}`] = autoFg;
+                            this.sidebarCustomFg = autoFg;
+                            this.sidebarCustomFgInput = autoFg.slice(1).toUpperCase();
                             this.applyTheme();
                         }
                     },
@@ -1114,27 +1462,25 @@ export function appearanceController() {
                     },
 
                     onHeaderCustomBgChange(val) {
-                        if (this.isDarkNow) {
-                            this.headerCustomBgDark = val;
-                        } else {
-                            this.headerCustomBgLight = val;
+                        this.setModeColorValue('headerCustomBg', val);
+                        if ((this.isDarkNow ? this.headerFgModeDark : this.headerFgModeLight) === 'auto') {
+                            const suffix = this.isDarkNow ? 'Dark' : 'Light';
+                            const autoFg = getReadableForeground(this.headerCustomBg, '#09090b', '#fafafa');
+                            this[`headerCustomFg${suffix}`] = autoFg;
+                            this.headerCustomFg = autoFg;
+                            this.headerCustomFgInput = autoFg.slice(1).toUpperCase();
+                            this.applyTheme();
                         }
-                        this.headerCustomBg = val;
-                        this.headerCustomBgInput = val.replace('#', '').toUpperCase();
-                        this.applyTheme();
                     },
 
                     onHeaderCustomBgInput(val) {
-                        let clean = val.replace(/[^0-9A-Fa-f]/g, '').slice(0, 6);
-                        this.headerCustomBgInput = clean.toUpperCase();
-                        if (clean.length === 6 || clean.length === 3) {
-                            const hex = '#' + clean;
-                            if (this.isDarkNow) {
-                                this.headerCustomBgDark = hex;
-                            } else {
-                                this.headerCustomBgLight = hex;
-                            }
-                            this.headerCustomBg = hex;
+                        this.onModeColorInput('headerCustomBg', val);
+                        if ((this.isDarkNow ? this.headerFgModeDark : this.headerFgModeLight) === 'auto' && normalizeHex(this.headerCustomBg)) {
+                            const suffix = this.isDarkNow ? 'Dark' : 'Light';
+                            const autoFg = getReadableForeground(this.headerCustomBg, '#09090b', '#fafafa');
+                            this[`headerCustomFg${suffix}`] = autoFg;
+                            this.headerCustomFg = autoFg;
+                            this.headerCustomFgInput = autoFg.slice(1).toUpperCase();
                             this.applyTheme();
                         }
                     },
@@ -1283,26 +1629,23 @@ export function appearanceController() {
                     },
 
                     getPreviewNavActiveBg() {
-                        const surfaceLight = this.surfacePresets.find(s => s.id === this.selectedSurfaceLight) || this.surfacePresets[0];
-                        const surfaceDark = this.surfacePresets.find(s => s.id === this.selectedSurfaceDark) || this.surfacePresets[0];
-                        const sb = this.getResolvedSidebarColors(surfaceLight, surfaceDark);
-                        const nav = this.getResolvedNavColors(surfaceLight, surfaceDark, sb);
+                        const pair = this.getSurfacePalettePair();
+                        const sb = this.getResolvedSidebarColors({ light: pair.light }, { dark: pair.dark });
+                        const nav = this.getResolvedNavColors({ light: pair.light }, { dark: pair.dark }, sb);
                         return this.isDarkNow ? nav.dark.activeBg : nav.light.activeBg;
                     },
 
                     getPreviewNavActiveFg() {
-                        const surfaceLight = this.surfacePresets.find(s => s.id === this.selectedSurfaceLight) || this.surfacePresets[0];
-                        const surfaceDark = this.surfacePresets.find(s => s.id === this.selectedSurfaceDark) || this.surfacePresets[0];
-                        const sb = this.getResolvedSidebarColors(surfaceLight, surfaceDark);
-                        const nav = this.getResolvedNavColors(surfaceLight, surfaceDark, sb);
+                        const pair = this.getSurfacePalettePair();
+                        const sb = this.getResolvedSidebarColors({ light: pair.light }, { dark: pair.dark });
+                        const nav = this.getResolvedNavColors({ light: pair.light }, { dark: pair.dark }, sb);
                         return this.isDarkNow ? nav.dark.activeFg : nav.light.activeFg;
                     },
 
                     getPreviewNavIndicator() {
-                        const surfaceLight = this.surfacePresets.find(s => s.id === this.selectedSurfaceLight) || this.surfacePresets[0];
-                        const surfaceDark = this.surfacePresets.find(s => s.id === this.selectedSurfaceDark) || this.surfacePresets[0];
-                        const sb = this.getResolvedSidebarColors(surfaceLight, surfaceDark);
-                        const nav = this.getResolvedNavColors(surfaceLight, surfaceDark, sb);
+                        const pair = this.getSurfacePalettePair();
+                        const sb = this.getResolvedSidebarColors({ light: pair.light }, { dark: pair.dark });
+                        const nav = this.getResolvedNavColors({ light: pair.light }, { dark: pair.dark }, sb);
                         return this.isDarkNow ? nav.dark.indicator : nav.light.indicator;
                     },
 
@@ -1416,27 +1759,27 @@ export function appearanceController() {
                     },
 
                     onTableCustomHeaderBgChange(val) {
-                        if (this.isDarkNow) {
-                            this.tableCustomHeaderBgDark = val;
-                        } else {
-                            this.tableCustomHeaderBgLight = val;
+                        this.setModeColorValue('tableCustomHeaderBg', val);
+                        if ((this.isDarkNow ? this.tableFgModeDark : this.tableFgModeLight) === 'auto') {
+                            const suffix = this.isDarkNow ? 'Dark' : 'Light';
+                            const baseInk = getReadableForeground(this.tableCustomHeaderBg, '#09090b', '#fafafa');
+                            const fg = mixMutedForeground(baseInk, this.tableCustomHeaderBg);
+                            this[`tableCustomHeaderFg${suffix}`] = fg;
+                            this.tableCustomHeaderFg = fg;
+                            this.tableCustomHeaderFgInput = fg.slice(1).toUpperCase();
+                            this.applyTheme();
                         }
-                        this.tableCustomHeaderBg = val;
-                        this.tableCustomHeaderBgInput = val.replace('#', '').toUpperCase();
-                        this.applyTheme();
                     },
 
                     onTableCustomHeaderBgInput(val) {
-                        let clean = val.replace(/[^0-9A-Fa-f]/g, '').slice(0, 6);
-                        this.tableCustomHeaderBgInput = clean.toUpperCase();
-                        if (clean.length === 6 || clean.length === 3) {
-                            const hex = '#' + clean;
-                            if (this.isDarkNow) {
-                                this.tableCustomHeaderBgDark = hex;
-                            } else {
-                                this.tableCustomHeaderBgLight = hex;
-                            }
-                            this.tableCustomHeaderBg = hex;
+                        this.onModeColorInput('tableCustomHeaderBg', val);
+                        if ((this.isDarkNow ? this.tableFgModeDark : this.tableFgModeLight) === 'auto' && normalizeHex(this.tableCustomHeaderBg)) {
+                            const suffix = this.isDarkNow ? 'Dark' : 'Light';
+                            const baseInk = getReadableForeground(this.tableCustomHeaderBg, '#09090b', '#fafafa');
+                            const fg = mixMutedForeground(baseInk, this.tableCustomHeaderBg);
+                            this[`tableCustomHeaderFg${suffix}`] = fg;
+                            this.tableCustomHeaderFg = fg;
+                            this.tableCustomHeaderFgInput = fg.slice(1).toUpperCase();
                             this.applyTheme();
                         }
                     },
@@ -1515,18 +1858,48 @@ export function appearanceController() {
                         this.updateIsDarkNow();
                         this.customHex = '#18181b';
                         this.customHexInput = '18181B';
+                        this.primaryFgModeLight = 'auto';
+                        this.primaryFgModeDark = 'auto';
+                        this.primaryCustomFgLight = '#fafafa';
+                        this.primaryCustomFgDark = '#09090b';
                         this.highContrast = false;
                         this.motionActive = true;
 
-                        // Reset Surface
+                        // Reset Surface & Canvas Foregrounds
                         this.selectedSurfaceLight = 'zinc';
                         this.selectedSurfaceDark = 'zinc';
+                        this.surfaceLinkOverlayFgLight = true;
+                        this.surfaceLinkOverlayFgDark = true;
+                        this.surfaceCustomBgLight = '#fafafa';
+                        this.surfaceCustomBgDark = '#09090b';
+                        this.surfaceCustomFgLight = '#09090b';
+                        this.surfaceCustomFgDark = '#fafafa';
+                        this.surfaceCustomCardLight = '#ffffff';
+                        this.surfaceCustomCardDark = '#121215';
+                        this.surfaceCustomCardFgLight = '#09090b';
+                        this.surfaceCustomCardFgDark = '#fafafa';
+                        this.surfaceCustomSecondaryLight = '#f4f4f5';
+                        this.surfaceCustomSecondaryDark = '#27272a';
+                        this.surfaceCustomSecondaryFgLight = '#18181b';
+                        this.surfaceCustomSecondaryFgDark = '#fafafa';
+                        this.surfaceCustomMutedLight = '#f4f4f5';
+                        this.surfaceCustomMutedDark = '#1f1f23';
+                        this.surfaceCustomMutedFgLight = '#71717a';
+                        this.surfaceCustomMutedFgDark = '#a1a1aa';
+                        this.surfaceCustomPopoverFgLight = '#09090b';
+                        this.surfaceCustomPopoverFgDark = '#fafafa';
+                        this.surfaceCustomContainerFgLight = '#09090b';
+                        this.surfaceCustomContainerFgDark = '#fafafa';
 
                         // Reset Sidebar
                         this.sidebarStyleLight = 'default';
                         this.sidebarStyleDark = 'default';
+                        this.sidebarFgModeLight = 'auto';
+                        this.sidebarFgModeDark = 'auto';
                         this.sidebarCustomBgLight = '#ffffff';
                         this.sidebarCustomBgDark = '#121312';
+                        this.sidebarCustomFgLight = '#09090b';
+                        this.sidebarCustomFgDark = '#fafafa';
                         this.sidebarCustomBorderLight = '#e5e6e5';
                         this.sidebarCustomBorderDark = '#262726';
                         this.sidebarBorderModeLight = 'default';
@@ -1538,8 +1911,12 @@ export function appearanceController() {
                         // Reset Header
                         this.headerStyleLight = 'default';
                         this.headerStyleDark = 'default';
+                        this.headerFgModeLight = 'auto';
+                        this.headerFgModeDark = 'auto';
                         this.headerCustomBgLight = '#ffffff';
                         this.headerCustomBgDark = '#121312';
+                        this.headerCustomFgLight = '#09090b';
+                        this.headerCustomFgDark = '#fafafa';
                         this.headerCustomBorderLight = '#e5e6e5';
                         this.headerCustomBorderDark = '#262726';
                         this.headerBorderModeLight = 'default';
@@ -1550,8 +1927,12 @@ export function appearanceController() {
                         // Reset Table
                         this.tableStyleLight = 'default';
                         this.tableStyleDark = 'default';
+                        this.tableFgModeLight = 'auto';
+                        this.tableFgModeDark = 'auto';
                         this.tableCustomHeaderBgLight = '#f4f4f5';
                         this.tableCustomHeaderBgDark = '#18181b';
+                        this.tableCustomHeaderFgLight = '#71717a';
+                        this.tableCustomHeaderFgDark = '#a1a1aa';
                         this.tableCustomBorderLight = '#e4e4e7';
                         this.tableCustomBorderDark = '#27272a';
                         this.tableCustomRowHoverLight = '#f9f9fa';
@@ -1568,10 +1949,22 @@ export function appearanceController() {
                         this.navCustomActiveBgDark = '#1e1f1e';
                         this.navCustomActiveFgLight = '#0a0b0a';
                         this.navCustomActiveFgDark = '#f9fafa';
+                        this.navCustomHoverBgLight = '#f4f4f5';
+                        this.navCustomHoverBgDark = '#1f1f23';
+                        this.navCustomHoverFgLight = '#09090b';
+                        this.navCustomHoverFgDark = '#fafafa';
                         this.navCustomIndicatorLight = '#18181b';
                         this.navCustomIndicatorDark = '#f9fafa';
 
                         this.selectedSemantic = 'vibrant';
+                        this.semanticCustomSuccess = '#10b981';
+                        this.semanticCustomSuccessFg = '#ffffff';
+                        this.semanticCustomWarning = '#f59e0b';
+                        this.semanticCustomWarningFg = '#09090b';
+                        this.semanticCustomDestructive = '#ef4444';
+                        this.semanticCustomDestructiveFg = '#ffffff';
+                        this.semanticCustomInfo = '#0ea5e9';
+                        this.semanticCustomInfoFg = '#ffffff';
                         this.selectedChartPreset = 'rainbow';
                         this.selectedRadius = '0.5rem';
                         this.selectedFontName = 'Figtree';
@@ -1583,28 +1976,10 @@ export function appearanceController() {
                         this.syncActiveModeValues();
 
                         const root = document.documentElement;
-                        root.style.removeProperty('--primary');
-                        root.style.removeProperty('--color-primary');
-                        root.style.removeProperty('--ring');
-                        root.style.removeProperty('--color-ring');
-                        root.style.removeProperty('--primary-foreground');
-                        root.style.removeProperty('--color-primary-foreground');
-                        root.style.removeProperty('--nav-active-bg');
-                        root.style.removeProperty('--nav-active-fg');
-                        root.style.removeProperty('--nav-hover-bg');
-                        root.style.removeProperty('--nav-hover-fg');
-                        root.style.removeProperty('--nav-indicator');
-                        root.style.removeProperty('--color-nav-active-bg');
-                        root.style.removeProperty('--color-nav-active-fg');
-                        root.style.removeProperty('--color-nav-hover-bg');
-                        root.style.removeProperty('--color-nav-hover-fg');
-                        root.style.removeProperty('--color-nav-indicator');
-                        root.style.removeProperty('--background');
-                        root.style.removeProperty('--card');
-                        root.style.removeProperty('--popover');
-                        root.style.removeProperty('--container');
-                        root.style.removeProperty('--sidebar');
-                        root.style.removeProperty('--header');
+                        VIBE_THEME_OVERRIDE_PROPS.forEach((prop) => {
+                            root.style.removeProperty(`--${prop}`);
+                            root.style.removeProperty(`--color-${prop}`);
+                        });
 
                         if (window.VibeTheme?.clearCssOverride) {
                             window.VibeTheme.clearCssOverride();
@@ -1633,13 +2008,77 @@ export function appearanceController() {
 
                     isLight(hex) {
                         if (!hex) return true;
-                        let c = hex.replace('#', '');
-                        if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
-                        if (c.length < 6) return true;
-                        const r = parseInt(c.substring(0, 2), 16) || 0;
-                        const g = parseInt(c.substring(2, 4), 16) || 0;
-                        const b = parseInt(c.substring(4, 6), 16) || 0;
-                        return ((r * 299) + (g * 587) + (b * 114)) / 1000 > 128;
+                        return getContrastRatio('#09090b', hex) >= getContrastRatio('#fafafa', hex);
+                    },
+
+                    getSurfacePalettePair() {
+                        const buildSide = (isDark) => {
+                            const suffix = isDark ? 'Dark' : 'Light';
+                            const id = this[`selectedSurface${suffix}`];
+                            const preset = this.surfacePresets.find((s) => s.id === id) || this.surfacePresets[0];
+                            const base = isDark ? preset.dark : preset.light;
+                            if (id !== 'custom') {
+                                return {
+                                    ...base,
+                                    popoverFg: base.cardFg,
+                                    containerFg: base.cardFg,
+                                };
+                            }
+                            const cardFg = this[`surfaceCustomCardFg${suffix}`] || base.cardFg;
+                            const linkOverlay = !!this[`surfaceLinkOverlayFg${suffix}`];
+                            const card = this[`surfaceCustomCard${suffix}`] || base.card;
+                            return {
+                                bg: this[`surfaceCustomBg${suffix}`] || base.bg,
+                                fg: this[`surfaceCustomFg${suffix}`] || base.fg,
+                                card,
+                                cardFg,
+                                popoverFg: linkOverlay ? cardFg : (this[`surfaceCustomPopoverFg${suffix}`] || cardFg),
+                                containerFg: linkOverlay ? cardFg : (this[`surfaceCustomContainerFg${suffix}`] || cardFg),
+                                secondary: this[`surfaceCustomSecondary${suffix}`] || base.secondary,
+                                secondaryFg: this[`surfaceCustomSecondaryFg${suffix}`] || base.secondaryFg,
+                                muted: this[`surfaceCustomMuted${suffix}`] || base.muted,
+                                mutedFg: this[`surfaceCustomMutedFg${suffix}`] || base.mutedFg,
+                                border: base.border,
+                                sidebar: card || base.sidebar,
+                                header: card || base.header,
+                            };
+                        };
+                        return { light: buildSide(false), dark: buildSide(true) };
+                    },
+
+                    getResolvedPrimaryColors() {
+                        const isDefaultSlate = (this.customHex.toLowerCase() === '#18181b' || this.customHex.toLowerCase() === '#0a0b0a');
+                        const lightBg = isDefaultSlate ? '#0a0b0a' : this.customHex;
+                        const darkBg = isDefaultSlate ? '#f9fafa' : this.customHex;
+                        const lightAutoFg = getReadableForeground(lightBg, '#09090b', '#ffffff');
+                        const darkAutoFg = getReadableForeground(darkBg, '#09090b', '#ffffff');
+                        const lightFg = (this.primaryFgModeLight === 'custom' && normalizeHex(this.primaryCustomFgLight))
+                            ? this.primaryCustomFgLight
+                            : lightAutoFg;
+                        const darkFg = (this.primaryFgModeDark === 'custom' && normalizeHex(this.primaryCustomFgDark))
+                            ? this.primaryCustomFgDark
+                            : darkAutoFg;
+                        return {
+                            light: { bg: lightBg, fg: lightFg, autoFg: lightAutoFg },
+                            dark: { bg: darkBg, fg: darkFg, autoFg: darkAutoFg },
+                        };
+                    },
+
+                    getResolvedSemanticColors() {
+                        if (this.selectedSemantic === 'custom') {
+                            return {
+                                success: this.semanticCustomSuccess,
+                                successFg: this.semanticCustomSuccessFg,
+                                warning: this.semanticCustomWarning,
+                                warningFg: this.semanticCustomWarningFg,
+                                destructive: this.semanticCustomDestructive,
+                                destructiveFg: this.semanticCustomDestructiveFg,
+                                info: this.semanticCustomInfo,
+                                infoFg: this.semanticCustomInfoFg,
+                            };
+                        }
+                        const semantic = this.semanticPresets.find(s => s.id === this.selectedSemantic) || this.semanticPresets[0];
+                        return semantic.colors;
                     },
 
                     getResolvedSidebarColors(surfaceLight, surfaceDark) {
@@ -1653,7 +2092,7 @@ export function appearanceController() {
                         } else if (this.sidebarStyleLight === 'contrast') {
                             lightBg = '#ffffff';
                         } else if (this.sidebarStyleLight === 'muted') {
-                            lightBg = '#f4f5f5';
+                            lightBg = surfaceLight.light.muted || '#f4f5f5';
                         } else if (this.sidebarStyleLight === 'dark') {
                             lightBg = '#121312';
                             lightBorder = '#262726';
@@ -1673,7 +2112,7 @@ export function appearanceController() {
                         } else if (this.sidebarStyleDark === 'contrast') {
                             darkBg = '#0a0b0a';
                         } else if (this.sidebarStyleDark === 'muted') {
-                            darkBg = '#181918';
+                            darkBg = surfaceDark.dark.muted || '#181918';
                         } else if (this.sidebarStyleDark === 'dark') {
                             darkBg = '#121312';
                             darkBorder = '#262726';
@@ -1688,8 +2127,14 @@ export function appearanceController() {
                             darkBorder = '#3f3f46';
                         }
 
-                        const lightFg = this.isLight(lightBg) ? '#0a0b0a' : '#f9fafa';
-                        const darkFg = this.isLight(darkBg) ? '#0a0b0a' : '#f9fafa';
+                        const lightAutoFg = getReadableForeground(lightBg, '#09090b', '#fafafa');
+                        const darkAutoFg = getReadableForeground(darkBg, '#09090b', '#fafafa');
+                        const lightFg = (this.sidebarStyleLight === 'custom' && this.sidebarFgModeLight === 'custom' && normalizeHex(this.sidebarCustomFgLight))
+                            ? this.sidebarCustomFgLight
+                            : (this.sidebarStyleLight === 'default' && surfaceLight.light.fg && surfaceLight.light.sidebar === surfaceLight.light.bg ? surfaceLight.light.fg : lightAutoFg);
+                        const darkFg = (this.sidebarStyleDark === 'custom' && this.sidebarFgModeDark === 'custom' && normalizeHex(this.sidebarCustomFgDark))
+                            ? this.sidebarCustomFgDark
+                            : (this.sidebarStyleDark === 'default' && surfaceDark.dark.fg && surfaceDark.dark.sidebar === surfaceDark.dark.bg ? surfaceDark.dark.fg : darkAutoFg);
 
                         return {
                             light: { bg: lightBg, fg: lightFg, border: lightBorder },
@@ -1710,7 +2155,7 @@ export function appearanceController() {
                         } else if (this.headerStyleLight === 'contrast') {
                             lightBg = '#ffffff';
                         } else if (this.headerStyleLight === 'muted') {
-                            lightBg = '#f4f5f5';
+                            lightBg = surfaceLight.light.muted || '#f4f5f5';
                         } else if (this.headerStyleLight === 'dark') {
                             lightBg = '#121312';
                             lightBorder = '#262726';
@@ -1732,7 +2177,7 @@ export function appearanceController() {
                         } else if (this.headerStyleDark === 'contrast') {
                             darkBg = '#0a0b0a';
                         } else if (this.headerStyleDark === 'muted') {
-                            darkBg = '#181918';
+                            darkBg = surfaceDark.dark.muted || '#181918';
                         } else if (this.headerStyleDark === 'dark') {
                             darkBg = '#121312';
                             darkBorder = '#262726';
@@ -1747,8 +2192,14 @@ export function appearanceController() {
                             darkBorder = '#a1a1aa';
                         }
 
-                        const lightFg = this.isLight(lightBg) ? '#0a0b0a' : '#f9fafa';
-                        const darkFg = this.isLight(darkBg) ? '#0a0b0a' : '#f9fafa';
+                        const lightAutoFg = getReadableForeground(lightBg, '#09090b', '#fafafa');
+                        const darkAutoFg = getReadableForeground(darkBg, '#09090b', '#fafafa');
+                        const lightFg = (this.headerStyleLight === 'custom' && this.headerFgModeLight === 'custom' && normalizeHex(this.headerCustomFgLight))
+                            ? this.headerCustomFgLight
+                            : lightAutoFg;
+                        const darkFg = (this.headerStyleDark === 'custom' && this.headerFgModeDark === 'custom' && normalizeHex(this.headerCustomFgDark))
+                            ? this.headerCustomFgDark
+                            : darkAutoFg;
 
                         return {
                             light: { bg: lightBg, fg: lightFg, border: lightBorder },
@@ -1769,7 +2220,7 @@ export function appearanceController() {
                         } else if (this.tableStyleLight === 'contrast') {
                             lightHeaderBg = '#e4e4e7';
                         } else if (this.tableStyleLight === 'muted') {
-                            lightHeaderBg = '#f4f5f5';
+                            lightHeaderBg = surfaceLight.light.muted || '#f4f5f5';
                         } else if (this.tableStyleLight === 'dark') {
                             lightHeaderBg = '#121312';
                             lightBorder = '#262726';
@@ -1784,7 +2235,7 @@ export function appearanceController() {
                         } else if (this.tableStyleDark === 'contrast') {
                             darkHeaderBg = '#0a0b0a';
                         } else if (this.tableStyleDark === 'muted') {
-                            darkHeaderBg = '#181918';
+                            darkHeaderBg = surfaceDark.dark.muted || '#181918';
                         } else if (this.tableStyleDark === 'dark') {
                             darkHeaderBg = '#121312';
                             darkBorder = '#262726';
@@ -1794,8 +2245,14 @@ export function appearanceController() {
                             darkHover = this.tableCustomRowHoverDark;
                         }
 
-                        const lightFg = this.isLight(lightHeaderBg) ? '#71717a' : '#d4d4d8';
-                        const darkFg = this.isLight(darkHeaderBg) ? '#71717a' : '#a1a1aa';
+                        const lightAutoFg = mixMutedForeground(getReadableForeground(lightHeaderBg, '#09090b', '#fafafa'), lightHeaderBg);
+                        const darkAutoFg = mixMutedForeground(getReadableForeground(darkHeaderBg, '#09090b', '#fafafa'), darkHeaderBg);
+                        const lightFg = (this.tableStyleLight === 'custom' && this.tableFgModeLight === 'custom' && normalizeHex(this.tableCustomHeaderFgLight))
+                            ? this.tableCustomHeaderFgLight
+                            : (this.tableStyleLight === 'default' && surfaceLight.light.mutedFg ? surfaceLight.light.mutedFg : lightAutoFg);
+                        const darkFg = (this.tableStyleDark === 'custom' && this.tableFgModeDark === 'custom' && normalizeHex(this.tableCustomHeaderFgDark))
+                            ? this.tableCustomHeaderFgDark
+                            : (this.tableStyleDark === 'default' && surfaceDark.dark.mutedFg ? surfaceDark.dark.mutedFg : darkAutoFg);
 
                         return {
                             light: { headerBg: lightHeaderBg, fg: lightFg, border: lightBorder, hover: lightHover },
@@ -1804,6 +2261,7 @@ export function appearanceController() {
                     },
 
                     getResolvedNavColors(surfaceLight, surfaceDark, sb) {
+                        const primary = this.getResolvedPrimaryColors();
                         let lightActiveBg = '#f4f5f5';
                         let darkActiveBg = '#1e1f1e';
                         let lightActiveFg = '#0a0b0a';
@@ -1812,75 +2270,75 @@ export function appearanceController() {
                         let darkHoverBg = '#1e1f1e';
                         let lightHoverFg = '#0a0b0a';
                         let darkHoverFg = '#f9fafa';
-                        let lightIndicator = this.customHex;
-                        let darkIndicator = this.customHex;
+                        let lightIndicator = primary.light.bg;
+                        let darkIndicator = primary.dark.bg;
 
                         if (this.navStyleLight === 'primary') {
-                            lightActiveBg = this.customHex;
-                            lightActiveFg = this.isLight(this.customHex) ? '#0a0b0a' : '#ffffff';
-                            lightIndicator = this.customHex;
+                            lightActiveBg = primary.light.bg;
+                            lightActiveFg = primary.light.fg;
+                            lightIndicator = primary.light.bg;
                         } else if (this.navStyleLight === 'line') {
                             lightActiveBg = 'transparent';
                             lightActiveFg = sb.light.fg;
-                            lightIndicator = this.customHex;
+                            lightIndicator = primary.light.bg;
                         } else if (this.navStyleLight === 'subtle') {
-                            lightActiveBg = '#f4f5f5';
-                            lightActiveFg = '#0a0b0a';
-                            lightIndicator = this.customHex;
+                            lightActiveBg = surfaceLight.light.muted || '#f4f5f5';
+                            lightActiveFg = surfaceLight.light.fg || '#0a0b0a';
+                            lightIndicator = primary.light.bg;
                         } else if (this.navStyleLight === 'custom') {
                             lightActiveBg = this.navCustomActiveBgLight;
                             lightActiveFg = this.navCustomActiveFgLight;
-                            lightHoverBg = this.navCustomActiveBgLight;
-                            lightHoverFg = this.navCustomActiveFgLight;
+                            lightHoverBg = this.navCustomHoverBgLight || this.navCustomActiveBgLight;
+                            lightHoverFg = this.navCustomHoverFgLight || this.navCustomActiveFgLight;
                             lightIndicator = this.navCustomIndicatorLight;
                         } else {
                             if (this.sidebarStyleLight === 'custom') {
                                 const isSidebarLight = this.isLight(this.sidebarCustomBgLight);
                                 lightActiveBg = isSidebarLight ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.12)';
-                                lightActiveFg = isSidebarLight ? '#0a0b0a' : '#ffffff';
+                                lightActiveFg = sb.light.fg;
                                 lightHoverBg = isSidebarLight ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.08)';
-                                lightHoverFg = lightActiveFg;
+                                lightHoverFg = sb.light.fg;
                             } else {
-                                lightActiveBg = '#f4f5f5';
-                                lightActiveFg = '#0a0b0a';
-                                lightHoverBg = '#f4f5f5';
-                                lightHoverFg = '#0a0b0a';
+                                lightActiveBg = surfaceLight.light.muted || '#f4f5f5';
+                                lightActiveFg = sb.light.fg || '#0a0b0a';
+                                lightHoverBg = surfaceLight.light.muted || '#f4f5f5';
+                                lightHoverFg = sb.light.fg || '#0a0b0a';
                             }
-                            lightIndicator = this.customHex;
+                            lightIndicator = primary.light.bg;
                         }
 
                         if (this.navStyleDark === 'primary') {
-                            darkActiveBg = this.customHex;
-                            darkActiveFg = this.isLight(this.customHex) ? '#0a0b0a' : '#ffffff';
-                            darkIndicator = this.customHex;
+                            darkActiveBg = primary.dark.bg;
+                            darkActiveFg = primary.dark.fg;
+                            darkIndicator = primary.dark.bg;
                         } else if (this.navStyleDark === 'line') {
                             darkActiveBg = 'transparent';
                             darkActiveFg = sb.dark.fg;
-                            darkIndicator = this.customHex;
+                            darkIndicator = primary.dark.bg;
                         } else if (this.navStyleDark === 'subtle') {
-                            darkActiveBg = '#181918';
-                            darkActiveFg = '#f9fafa';
-                            darkIndicator = this.customHex;
+                            darkActiveBg = surfaceDark.dark.muted || '#181918';
+                            darkActiveFg = surfaceDark.dark.fg || '#f9fafa';
+                            darkIndicator = primary.dark.bg;
                         } else if (this.navStyleDark === 'custom') {
                             darkActiveBg = this.navCustomActiveBgDark;
                             darkActiveFg = this.navCustomActiveFgDark;
-                            darkHoverBg = this.navCustomActiveBgDark;
-                            darkHoverFg = this.navCustomActiveFgDark;
+                            darkHoverBg = this.navCustomHoverBgDark || this.navCustomActiveBgDark;
+                            darkHoverFg = this.navCustomHoverFgDark || this.navCustomActiveFgDark;
                             darkIndicator = this.navCustomIndicatorDark;
                         } else {
                             if (this.sidebarStyleDark === 'custom') {
                                 const isSidebarLight = this.isLight(this.sidebarCustomBgDark);
                                 darkActiveBg = isSidebarLight ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.12)';
-                                darkActiveFg = isSidebarLight ? '#0a0b0a' : '#ffffff';
+                                darkActiveFg = sb.dark.fg;
                                 darkHoverBg = isSidebarLight ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.08)';
-                                darkHoverFg = darkActiveFg;
+                                darkHoverFg = sb.dark.fg;
                             } else {
-                                darkActiveBg = '#1e1f1e';
-                                darkActiveFg = '#f9fafa';
-                                darkHoverBg = '#1e1f1e';
-                                darkHoverFg = '#f9fafa';
+                                darkActiveBg = surfaceDark.dark.muted || '#1e1f1e';
+                                darkActiveFg = sb.dark.fg || '#f9fafa';
+                                darkHoverBg = surfaceDark.dark.muted || '#1e1f1e';
+                                darkHoverFg = sb.dark.fg || '#f9fafa';
                             }
-                            darkIndicator = this.customHex;
+                            darkIndicator = primary.dark.bg;
                         }
 
                         return {
@@ -1902,24 +2360,101 @@ export function appearanceController() {
                     },
 
                     buildThemeCss() {
-                        const isDefaultSlate = (this.customHex.toLowerCase() === '#18181b' || this.customHex.toLowerCase() === '#0a0b0a');
-                        const lightPrimary = isDefaultSlate ? '#0a0b0a' : this.customHex;
-                        const lightFg = this.isLight(lightPrimary) ? '#0a0b0a' : '#ffffff';
-                        const darkPrimary = isDefaultSlate ? '#f9fafa' : this.customHex;
-                        const darkFg = this.isLight(darkPrimary) ? '#0a0b0a' : '#ffffff';
-
-                        const r = this.selectedRadius;
-                        const surfaceLight = this.surfacePresets.find(s => s.id === this.selectedSurfaceLight) || this.surfacePresets[0];
-                        const surfaceDark = this.surfacePresets.find(s => s.id === this.selectedSurfaceDark) || this.surfacePresets[0];
-
-                        const semantic = this.semanticPresets.find(s => s.id === this.selectedSemantic) || this.semanticPresets[0];
+                        const primary = this.getResolvedPrimaryColors();
+                        const sf = this.getSurfacePalettePair();
+                        const semantic = this.getResolvedSemanticColors();
                         const chart = this.chartPresets.find(c => c.id === this.selectedChartPreset) || this.chartPresets[0];
 
-                        const sb = this.getResolvedSidebarColors(surfaceLight, surfaceDark);
-                        const hd = this.getResolvedHeaderColors(surfaceLight, surfaceDark);
-                        const nav = this.getResolvedNavColors(surfaceLight, surfaceDark, sb);
-                        const tbl = this.getResolvedTableColors(surfaceLight, surfaceDark);
+                        const sb = this.getResolvedSidebarColors({ light: sf.light }, { dark: sf.dark });
+                        const hd = this.getResolvedHeaderColors({ light: sf.light }, { dark: sf.dark });
+                        const nav = this.getResolvedNavColors({ light: sf.light }, { dark: sf.dark }, sb);
+                        const tbl = this.getResolvedTableColors({ light: sf.light }, { dark: sf.dark });
 
+                        const buildPaletteBlock = (isDark) => {
+                            const pCol = isDark ? primary.dark : primary.light;
+                            const sCol = isDark ? sf.dark : sf.light;
+                            const sbCol = isDark ? sb.dark : sb.light;
+                            const hdCol = isDark ? hd.dark : hd.light;
+                            const navCol = isDark ? nav.dark : nav.light;
+                            const tblCol = isDark ? tbl.dark : tbl.light;
+                            const borderCol = this.highContrast ? (isDark ? '#3f3f46' : '#a1a1aa') : sCol.border;
+
+                            return `
+                                --primary: ${pCol.bg} !important;
+                                --primary-foreground: ${pCol.fg} !important;
+                                --ring: ${pCol.bg} !important;
+                                --color-primary: ${pCol.bg} !important;
+                                --color-primary-foreground: ${pCol.fg} !important;
+                                --color-ring: ${pCol.bg} !important;
+
+                                --background: ${sCol.bg} !important;
+                                --foreground: ${sCol.fg} !important;
+                                --card: ${sCol.card} !important;
+                                --card-foreground: ${sCol.cardFg} !important;
+                                --popover: ${sCol.card} !important;
+                                --popover-foreground: ${sCol.popoverFg} !important;
+                                --container: ${sCol.card} !important;
+                                --container-foreground: ${sCol.containerFg} !important;
+                                --container-border: ${borderCol} !important;
+                                --secondary: ${sCol.secondary} !important;
+                                --secondary-foreground: ${sCol.secondaryFg} !important;
+                                --muted: ${sCol.muted} !important;
+                                --muted-foreground: ${sCol.mutedFg} !important;
+                                --border: ${borderCol} !important;
+                                --input: ${borderCol} !important;
+                                --color-background: ${sCol.bg} !important;
+                                --color-foreground: ${sCol.fg} !important;
+                                --color-card: ${sCol.card} !important;
+                                --color-card-foreground: ${sCol.cardFg} !important;
+                                --color-popover: ${sCol.card} !important;
+                                --color-popover-foreground: ${sCol.popoverFg} !important;
+                                --color-container: ${sCol.card} !important;
+                                --color-container-foreground: ${sCol.containerFg} !important;
+                                --color-container-border: ${borderCol} !important;
+                                --color-secondary: ${sCol.secondary} !important;
+                                --color-secondary-foreground: ${sCol.secondaryFg} !important;
+                                --color-muted: ${sCol.muted} !important;
+                                --color-muted-foreground: ${sCol.mutedFg} !important;
+                                --color-border: ${borderCol} !important;
+                                --color-input: ${borderCol} !important;
+
+                                --sidebar: ${sbCol.bg} !important;
+                                --sidebar-foreground: ${sbCol.fg} !important;
+                                --sidebar-border: ${sbCol.border} !important;
+                                --color-sidebar: ${sbCol.bg} !important;
+                                --color-sidebar-foreground: ${sbCol.fg} !important;
+                                --color-sidebar-border: ${sbCol.border} !important;
+
+                                --header: ${hdCol.bg} !important;
+                                --header-foreground: ${hdCol.fg} !important;
+                                --header-border: ${hdCol.border} !important;
+                                --color-header: ${hdCol.bg} !important;
+                                --color-header-foreground: ${hdCol.fg} !important;
+                                --color-header-border: ${hdCol.border} !important;
+
+                                --nav-active-bg: ${navCol.activeBg} !important;
+                                --nav-active-fg: ${navCol.activeFg} !important;
+                                --nav-hover-bg: ${navCol.hoverBg} !important;
+                                --nav-hover-fg: ${navCol.hoverFg} !important;
+                                --nav-indicator: ${navCol.indicator} !important;
+                                --color-nav-active-bg: ${navCol.activeBg} !important;
+                                --color-nav-active-fg: ${navCol.activeFg} !important;
+                                --color-nav-hover-bg: ${navCol.hoverBg} !important;
+                                --color-nav-hover-fg: ${navCol.hoverFg} !important;
+                                --color-nav-indicator: ${navCol.indicator} !important;
+
+                                --table-header: ${tblCol.headerBg} !important;
+                                --table-header-foreground: ${tblCol.fg} !important;
+                                --table-border: ${tblCol.border} !important;
+                                --table-row-hover: ${tblCol.hover} !important;
+                                --color-table-header: ${tblCol.headerBg} !important;
+                                --color-table-header-foreground: ${tblCol.fg} !important;
+                                --color-table-border: ${tblCol.border} !important;
+                                --color-table-row-hover: ${tblCol.hover} !important;
+                            `;
+                        };
+
+                        const r = this.selectedRadius;
                         const radZero = r === '0rem';
                         let css = `
                             :root, html, body, .canvas-theme {
@@ -1935,10 +2470,22 @@ export function appearanceController() {
                                 --radius-3xl: ${radZero ? '0rem' : `calc(${r} * 2)`} !important;
                                 --radius-4xl: ${radZero ? '0rem' : `calc(${r} * 2.5)`} !important;
 
-                                --success: ${semantic.colors.success} !important;
-                                --warning: ${semantic.colors.warning} !important;
-                                --destructive: ${semantic.colors.destructive} !important;
-                                --info: ${semantic.colors.info} !important;
+                                --success: ${semantic.success} !important;
+                                --success-foreground: ${semantic.successFg} !important;
+                                --warning: ${semantic.warning} !important;
+                                --warning-foreground: ${semantic.warningFg} !important;
+                                --destructive: ${semantic.destructive} !important;
+                                --destructive-foreground: ${semantic.destructiveFg} !important;
+                                --info: ${semantic.info} !important;
+                                --info-foreground: ${semantic.infoFg} !important;
+                                --color-success: ${semantic.success} !important;
+                                --color-success-foreground: ${semantic.successFg} !important;
+                                --color-warning: ${semantic.warning} !important;
+                                --color-warning-foreground: ${semantic.warningFg} !important;
+                                --color-destructive: ${semantic.destructive} !important;
+                                --color-destructive-foreground: ${semantic.destructiveFg} !important;
+                                --color-info: ${semantic.info} !important;
+                                --color-info-foreground: ${semantic.infoFg} !important;
 
                                 --chart-1: ${chart.colors[0]} !important;
                                 --chart-2: ${chart.colors[1]} !important;
@@ -1958,113 +2505,11 @@ export function appearanceController() {
                             }
 
                             :root:root, html:root:root, html:not(.dark), html.light, .light, .canvas-theme-light {
-                                --primary: ${lightPrimary} !important;
-                                --primary-foreground: ${lightFg} !important;
-                                --ring: ${lightPrimary} !important;
-                                --color-primary: ${lightPrimary} !important;
-                                --color-primary-foreground: ${lightFg} !important;
-                                --color-ring: ${lightPrimary} !important;
-
-                                --background: ${surfaceLight.light.bg} !important;
-                                --foreground: #0a0b0a !important;
-                                --card: ${surfaceLight.light.card} !important;
-                                --card-foreground: #0a0b0a !important;
-                                --popover: ${surfaceLight.light.card} !important;
-                                --popover-foreground: #0a0b0a !important;
-                                --container: ${surfaceLight.light.card} !important;
-                                --container-foreground: #0a0b0a !important;
-                                --container-border: ${this.highContrast ? '#a1a1aa' : surfaceLight.light.border} !important;
-                                --border: ${this.highContrast ? '#a1a1aa' : surfaceLight.light.border} !important;
-                                --input: ${this.highContrast ? '#a1a1aa' : surfaceLight.light.border} !important;
-
-                                --sidebar: ${sb.light.bg} !important;
-                                --sidebar-foreground: ${sb.light.fg} !important;
-                                --sidebar-border: ${sb.light.border} !important;
-                                --color-sidebar: ${sb.light.bg} !important;
-                                --color-sidebar-foreground: ${sb.light.fg} !important;
-                                --color-sidebar-border: ${sb.light.border} !important;
-
-                                --header: ${hd.light.bg} !important;
-                                --header-foreground: ${hd.light.fg} !important;
-                                --header-border: ${hd.light.border} !important;
-                                --color-header: ${hd.light.bg} !important;
-                                --color-header-foreground: ${hd.light.fg} !important;
-                                --color-header-border: ${hd.light.border} !important;
-
-                                --nav-active-bg: ${nav.light.activeBg} !important;
-                                --nav-active-fg: ${nav.light.activeFg} !important;
-                                --nav-hover-bg: ${nav.light.hoverBg} !important;
-                                --nav-hover-fg: ${nav.light.hoverFg} !important;
-                                --nav-indicator: ${nav.light.indicator} !important;
-                                --color-nav-active-bg: ${nav.light.activeBg} !important;
-                                --color-nav-active-fg: ${nav.light.activeFg} !important;
-                                --color-nav-hover-bg: ${nav.light.hoverBg} !important;
-                                --color-nav-hover-fg: ${nav.light.hoverFg} !important;
-                                --color-nav-indicator: ${nav.light.indicator} !important;
-
-                                --table-header: ${tbl.light.headerBg} !important;
-                                --table-header-foreground: ${tbl.light.fg} !important;
-                                --table-border: ${tbl.light.border} !important;
-                                --table-row-hover: ${tbl.light.hover} !important;
-                                --color-table-header: ${tbl.light.headerBg} !important;
-                                --color-table-header-foreground: ${tbl.light.fg} !important;
-                                --color-table-border: ${tbl.light.border} !important;
-                                --color-table-row-hover: ${tbl.light.hover} !important;
+                                ${buildPaletteBlock(false)}
                             }
 
                             html.dark:root:root, html.dark, .dark, .canvas-theme-dark {
-                                --primary: ${darkPrimary} !important;
-                                --primary-foreground: ${darkFg} !important;
-                                --ring: ${darkPrimary} !important;
-                                --color-primary: ${darkPrimary} !important;
-                                --color-primary-foreground: ${darkFg} !important;
-                                --color-ring: ${darkPrimary} !important;
-
-                                --background: ${surfaceDark.dark.bg} !important;
-                                --foreground: #f9fafa !important;
-                                --card: ${surfaceDark.dark.card} !important;
-                                --card-foreground: #f9fafa !important;
-                                --popover: ${surfaceDark.dark.card} !important;
-                                --popover-foreground: #f9fafa !important;
-                                --container: ${surfaceDark.dark.card} !important;
-                                --container-foreground: #f9fafa !important;
-                                --container-border: ${this.highContrast ? '#3f3f46' : surfaceDark.dark.border} !important;
-                                --border: ${this.highContrast ? '#3f3f46' : surfaceDark.dark.border} !important;
-                                --input: ${this.highContrast ? '#3f3f46' : surfaceDark.dark.border} !important;
-
-                                --sidebar: ${sb.dark.bg} !important;
-                                --sidebar-foreground: ${sb.dark.fg} !important;
-                                --sidebar-border: ${sb.dark.border} !important;
-                                --color-sidebar: ${sb.dark.bg} !important;
-                                --color-sidebar-foreground: ${sb.dark.fg} !important;
-                                --color-sidebar-border: ${sb.dark.border} !important;
-
-                                --header: ${hd.dark.bg} !important;
-                                --header-foreground: ${hd.dark.fg} !important;
-                                --header-border: ${hd.dark.border} !important;
-                                --color-header: ${hd.dark.bg} !important;
-                                --color-header-foreground: ${hd.dark.fg} !important;
-                                --color-header-border: ${hd.dark.border} !important;
-
-                                --nav-active-bg: ${nav.dark.activeBg} !important;
-                                --nav-active-fg: ${nav.dark.activeFg} !important;
-                                --nav-hover-bg: ${nav.dark.hoverBg} !important;
-                                --nav-hover-fg: ${nav.dark.hoverFg} !important;
-                                --nav-indicator: ${nav.dark.indicator} !important;
-                                --color-nav-active-bg: ${nav.dark.activeBg} !important;
-                                --color-nav-active-fg: ${nav.dark.activeFg} !important;
-                                --color-nav-hover-bg: ${nav.dark.hoverBg} !important;
-                                --color-nav-hover-fg: ${nav.dark.hoverFg} !important;
-                                --color-nav-indicator: ${nav.dark.indicator} !important;
-
-                                --table-header: ${tbl.dark.headerBg} !important;
-                                --table-header-foreground: ${tbl.dark.fg} !important;
-                                --table-border: ${tbl.dark.border} !important;
-                                --table-row-hover: ${tbl.dark.hover} !important;
-                                --color-table-header: ${tbl.dark.headerBg} !important;
-                                --color-table-header-foreground: ${tbl.dark.fg} !important;
-                                --color-table-border: ${tbl.dark.border} !important;
-                                --color-table-row-hover: ${tbl.dark.hover} !important;
+                                ${buildPaletteBlock(true)}
                             }
 
                             body {
@@ -2078,10 +2523,12 @@ export function appearanceController() {
                                 p: 'html:not(.dark)',
                                 surfaceId: this.selectedSurfaceLight,
                                 sbStyle: this.sidebarStyleLight,
+                                sbFgMode: this.sidebarFgModeLight,
                                 sbColors: sb.light,
                                 sbBorderMode: this.sidebarBorderModeLight,
                                 transparentSb: this.transparentSidebarLight,
                                 hdStyle: this.headerStyleLight,
+                                hdFgMode: this.headerFgModeLight,
                                 hdColors: hd.light,
                                 hdBorderMode: this.headerBorderModeLight,
                                 hdGlass: this.headerGlassEffectLight,
@@ -2094,10 +2541,12 @@ export function appearanceController() {
                                 p: 'html.dark',
                                 surfaceId: this.selectedSurfaceDark,
                                 sbStyle: this.sidebarStyleDark,
+                                sbFgMode: this.sidebarFgModeDark,
                                 sbColors: sb.dark,
                                 sbBorderMode: this.sidebarBorderModeDark,
                                 transparentSb: this.transparentSidebarDark,
                                 hdStyle: this.headerStyleDark,
+                                hdFgMode: this.headerFgModeDark,
                                 hdColors: hd.dark,
                                 hdBorderMode: this.headerBorderModeDark,
                                 hdGlass: this.headerGlassEffectDark,
@@ -2161,10 +2610,11 @@ export function appearanceController() {
                                 }
                             }
 
-                            if (contrastingSb) {
+                            if (contrastingSb || (hasCustomSb && m.sbFgMode === 'custom')) {
                                 css += `
                                     ${m.p} .vibe-sheet-sidebar,
                                     ${m.p} .topbar-menu-sheet {
+                                        color: var(--sidebar-foreground) !important;
                                         --foreground: var(--sidebar-foreground) !important;
                                         --muted-foreground: color-mix(in oklab, var(--sidebar-foreground) 72%, transparent) !important;
                                     }
@@ -2247,7 +2697,7 @@ export function appearanceController() {
                                 `;
                             }
 
-                            if (contrastingHd) {
+                            if (contrastingHd || (hasCustomHd && m.hdFgMode === 'custom')) {
                                 css += `
                                     ${m.p} .layout-topbar .topbar-header,
                                     ${hasCustomHd ? `${m.p} .layout-sidebar .layout-header,` : ''}
@@ -2427,36 +2877,10 @@ export function appearanceController() {
                     applyTheme(skipSave = false) {
                         // Hapus inline style dari documentElement agar stylesheet berperan sebagai single source of truth
                         const root = document.documentElement;
-                        root.style.removeProperty('--primary');
-                        root.style.removeProperty('--color-primary');
-                        root.style.removeProperty('--ring');
-                        root.style.removeProperty('--color-ring');
-                        root.style.removeProperty('--primary-foreground');
-                        root.style.removeProperty('--color-primary-foreground');
-                        root.style.removeProperty('--nav-active-bg');
-                        root.style.removeProperty('--nav-active-fg');
-                        root.style.removeProperty('--nav-hover-bg');
-                        root.style.removeProperty('--nav-hover-fg');
-                        root.style.removeProperty('--nav-indicator');
-                        root.style.removeProperty('--color-nav-active-bg');
-                        root.style.removeProperty('--color-nav-active-fg');
-                        root.style.removeProperty('--color-nav-hover-bg');
-                        root.style.removeProperty('--color-nav-hover-fg');
-                        root.style.removeProperty('--color-nav-indicator');
-                        root.style.removeProperty('--background');
-                        root.style.removeProperty('--card');
-                        root.style.removeProperty('--popover');
-                        root.style.removeProperty('--container');
-                        root.style.removeProperty('--sidebar');
-                        root.style.removeProperty('--header');
-                        root.style.removeProperty('--table-header');
-                        root.style.removeProperty('--table-header-foreground');
-                        root.style.removeProperty('--table-border');
-                        root.style.removeProperty('--table-row-hover');
-                        root.style.removeProperty('--color-table-header');
-                        root.style.removeProperty('--color-table-header-foreground');
-                        root.style.removeProperty('--color-table-border');
-                        root.style.removeProperty('--color-table-row-hover');
+                        VIBE_THEME_OVERRIDE_PROPS.forEach((prop) => {
+                            root.style.removeProperty(`--${prop}`);
+                            root.style.removeProperty(`--color-${prop}`);
+                        });
 
                         const css = this.buildThemeCss();
 
@@ -2503,90 +2927,38 @@ export function appearanceController() {
                     },
 
                     collectCurrentTokens() {
-                        return {
+                        const tokens = {
                             mode: this.mode,
                             customHex: this.customHex,
                             highContrast: this.highContrast,
-
-                            selectedSurface: this.selectedSurface,
-                            selectedSurfaceLight: this.selectedSurfaceLight,
-                            selectedSurfaceDark: this.selectedSurfaceDark,
-
-                            sidebarStyle: this.sidebarStyle,
-                            sidebarStyleLight: this.sidebarStyleLight,
-                            sidebarStyleDark: this.sidebarStyleDark,
-                            sidebarCustomBg: this.sidebarCustomBg,
-                            sidebarCustomBgLight: this.sidebarCustomBgLight,
-                            sidebarCustomBgDark: this.sidebarCustomBgDark,
-                            sidebarCustomBorder: this.sidebarCustomBorder,
-                            sidebarCustomBorderLight: this.sidebarCustomBorderLight,
-                            sidebarCustomBorderDark: this.sidebarCustomBorderDark,
-                            sidebarBorderMode: this.sidebarBorderMode,
-                            sidebarBorderModeLight: this.sidebarBorderModeLight,
-                            sidebarBorderModeDark: this.sidebarBorderModeDark,
-                            transparentSidebar: this.transparentSidebar,
-                            transparentSidebarLight: this.transparentSidebarLight,
-                            transparentSidebarDark: this.transparentSidebarDark,
                             sidebarFeature: this.sidebarFeature,
-
-                            headerStyle: this.headerStyle,
-                            headerStyleLight: this.headerStyleLight,
-                            headerStyleDark: this.headerStyleDark,
-                            headerCustomBg: this.headerCustomBg,
-                            headerCustomBgLight: this.headerCustomBgLight,
-                            headerCustomBgDark: this.headerCustomBgDark,
-                            headerCustomBorder: this.headerCustomBorder,
-                            headerCustomBorderLight: this.headerCustomBorderLight,
-                            headerCustomBorderDark: this.headerCustomBorderDark,
-                            headerBorderMode: this.headerBorderMode,
-                            headerBorderModeLight: this.headerBorderModeLight,
-                            headerBorderModeDark: this.headerBorderModeDark,
-                            headerGlassEffect: this.headerGlassEffect,
-                            headerGlassEffectLight: this.headerGlassEffectLight,
-                            headerGlassEffectDark: this.headerGlassEffectDark,
-
-                            navStyle: this.navStyle,
-                            navStyleLight: this.navStyleLight,
-                            navStyleDark: this.navStyleDark,
-                            navDensity: this.navDensity,
-                            navDensityLight: this.navDensityLight,
-                            navDensityDark: this.navDensityDark,
-                            navIndicator: this.navIndicator,
-                            navIndicatorLight: this.navIndicatorLight,
-                            navIndicatorDark: this.navIndicatorDark,
-                            navCustomActiveBg: this.navCustomActiveBg,
-                            navCustomActiveBgLight: this.navCustomActiveBgLight,
-                            navCustomActiveBgDark: this.navCustomActiveBgDark,
-                            navCustomActiveFg: this.navCustomActiveFg,
-                            navCustomActiveFgLight: this.navCustomActiveFgLight,
-                            navCustomActiveFgDark: this.navCustomActiveFgDark,
-                            navCustomIndicator: this.navCustomIndicator,
-                            navCustomIndicatorLight: this.navCustomIndicatorLight,
-                            navCustomIndicatorDark: this.navCustomIndicatorDark,
-
                             selectedSemantic: this.selectedSemantic,
                             selectedChartPreset: this.selectedChartPreset,
                             selectedRadius: this.selectedRadius,
                             selectedFontName: this.selectedFontName,
                             selectedFontValue: this.selectedFontValue,
                             tablesView: this.tablesView,
-
-                            tableStyle: this.tableStyle,
-                            tableStyleLight: this.tableStyleLight,
-                            tableStyleDark: this.tableStyleDark,
-                            tableCustomHeaderBg: this.tableCustomHeaderBg,
-                            tableCustomHeaderBgLight: this.tableCustomHeaderBgLight,
-                            tableCustomHeaderBgDark: this.tableCustomHeaderBgDark,
-                            tableCustomBorder: this.tableCustomBorder,
-                            tableCustomBorderLight: this.tableCustomBorderLight,
-                            tableCustomBorderDark: this.tableCustomBorderDark,
-                            tableCustomRowHover: this.tableCustomRowHover,
-                            tableCustomRowHoverLight: this.tableCustomRowHoverLight,
-                            tableCustomRowHoverDark: this.tableCustomRowHoverDark,
-
                             reduceMotion: this.reduceMotion,
                             glassEffect: this.glassEffect,
                         };
+
+                        MODE_SCALAR_BASES.forEach((base) => {
+                            tokens[base] = this[base];
+                            tokens[`${base}Light`] = this[`${base}Light`];
+                            tokens[`${base}Dark`] = this[`${base}Dark`];
+                        });
+
+                        MODE_COLOR_BASES.forEach((base) => {
+                            tokens[base] = this[base];
+                            tokens[`${base}Light`] = this[`${base}Light`];
+                            tokens[`${base}Dark`] = this[`${base}Dark`];
+                        });
+
+                        SEMANTIC_CUSTOM_PROPS.forEach((prop) => {
+                            tokens[prop] = this[prop];
+                        });
+
+                        return tokens;
                     },
 
                     saveState() {

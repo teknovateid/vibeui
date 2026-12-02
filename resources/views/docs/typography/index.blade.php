@@ -51,18 +51,19 @@
                 </vibe:preview.code>
 
                 <div class="p-4 sm:p-6 space-y-5 w-full">
-                    <div class="flex flex-wrap gap-2" role="group" aria-label="Font Family Selector">
+                    <vibe:button.group variant="ghost" class="flex-wrap gap-2 p-0" aria-label="Font Family Selector">
                         @foreach (__('docs/typography.families.fonts') as $name => $desc)
                             <vibe:button
                                 size="sm"
                                 :variant="'outline'"
                                 @click="activeFont = '{{ $name }}'"
+                                x-bind:aria-pressed="activeFont === '{{ $name }}'"
                                 x-bind:class="activeFont === '{{ $name }}' ? 'border-primary bg-primary/10 text-primary' : ''"
                             >
                                 {{ $name }}
                             </vibe:button>
                         @endforeach
-                    </div>
+                    </vibe:button.group>
 
                     <vibe:card class="p-5 sm:p-6 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border/60">

@@ -26,7 +26,7 @@
         . ($panel ? ' panel-' . $panel : '')
     );
     $resolvedSidebarId = $sidebarId ?: 'sidebar-menu';
-    $shellXDataExpr = "typeof window.VibeLayout?.vibeLayoutShell === 'function' ? window.VibeLayout.vibeLayoutShell({ sidebarId: " . \Illuminate\Support\Js::from($resolvedSidebarId)->toHtml() . " }) : { sidebarId: " . \Illuminate\Support\Js::from($resolvedSidebarId)->toHtml() . ", isDark: document.documentElement.classList.contains('dark'), isFullscreen: false, isMobileBackdropOpen: false, sidebarState: " . \Illuminate\Support\Js::from($sidebarState)->toHtml() . ", init() {}, syncThemeState() { this.isDark = document.documentElement.classList.contains('dark'); }, toggleTheme(e) { window.VibeTheme ? window.VibeTheme.toggle(e) : document.documentElement.classList.toggle('dark'); this.syncThemeState(); }, syncFullscreenState() { this.isFullscreen = !!document.fullscreenElement; }, toggleFullscreen() { if (!document.fullscreenElement) { document.documentElement.requestFullscreen?.(); } else { document.exitFullscreen?.(); } }, handleSheetEvent() {} }";
+    $shellXDataExpr = "typeof window.VibeLayout?.vibeLayoutShell === 'function' ? window.VibeLayout.vibeLayoutShell({ sidebarId: " . \Illuminate\Support\Js::from($resolvedSidebarId)->toHtml() . " }) : { sidebarId: " . \Illuminate\Support\Js::from($resolvedSidebarId)->toHtml() . ", isDark: document.documentElement.classList.contains('dark'), isMobileBackdropOpen: false, sidebarState: " . \Illuminate\Support\Js::from($sidebarState)->toHtml() . ", init() {}, syncThemeState() { this.isDark = document.documentElement.classList.contains('dark'); }, toggleTheme(e) { window.VibeTheme ? window.VibeTheme.toggle(e) : document.documentElement.classList.toggle('dark'); this.syncThemeState(); }, handleSheetEvent() {} }";
 @endphp
 
 <!DOCTYPE html>
@@ -79,7 +79,6 @@
         @open-sheet.window="handleSheetEvent('open', $event.detail)"
         @close-sheet.window="handleSheetEvent('close', $event.detail)"
         @toggle-sheet.window="handleSheetEvent('toggle', $event.detail)"
-        @fullscreenchange.window="syncFullscreenState()"
         @vibe-theme-changed.window="syncThemeState()"
         class="{{ trim('layout-root layout-' . $layout . ' layout-group-' . $layoutGroup . ($panel ? ' panel-' . $panel : '') . ($shell ? ' shell-' . $shell : '') . ($sidebarId ? ' sidebar-state-' . $sidebarState : '') . ' min-h-dvh w-full') }}"
     >

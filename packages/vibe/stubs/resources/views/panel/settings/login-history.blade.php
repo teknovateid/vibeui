@@ -14,15 +14,15 @@
             <vibe:breadcrumb.item active>{{ __('vibe/settings.login_history.breadcrumb') }}</vibe:breadcrumb.item>
         </vibe:breadcrumb>
 
-        <vibe:card class="p-0 overflow-hidden">
+        <vibe:card class="p-0 overflow-clip">
             <vibe:tabs selected="login-history" variant="sidebar" class="min-h-155">
                 @include('[path].settings.tabs', ['active' => 'login-history'])
 
                 <div class="flex-1 min-w-0 p-6 space-y-6">
                     {{-- Header --}}
                     <div class="border-b border-border/50 pb-4">
-                        <h2 class="text-lg font-bold text-foreground">{{ __('vibe/settings.login_history.header_title') }}</h2>
-                        <p class="text-xs text-muted-foreground mt-0.5">
+                        <h2 class="text-lg sm:text-xl font-bold text-foreground">{{ __('vibe/settings.login_history.header_title') }}</h2>
+                        <p class="text-sm text-muted-foreground mt-1 leading-relaxed">
                             {{ __('vibe/settings.login_history.header_desc') }}
                         </p>
                     </div>

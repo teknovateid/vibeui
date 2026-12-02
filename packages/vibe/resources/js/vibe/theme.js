@@ -1,6 +1,34 @@
 const VIBE_PREFIX = window.VIBE_PREFIX || 'vibe';
 const THEME_KEY = `${VIBE_PREFIX}-theme`;
 
+function applyPrimaryFallbackVars(root, source) {
+    const activeHex = source?.customHex;
+    const isDark = root.classList.contains('dark');
+    const isDefaultSlate = activeHex && (activeHex.toLowerCase() === '#18181b' || activeHex.toLowerCase() === '#0a0b0a');
+    const activePrimary = isDefaultSlate ? (isDark ? '#f9fafa' : '#0a0b0a') : activeHex;
+
+    if (!activePrimary) {
+        ['--primary', '--color-primary', '--ring', '--color-ring', '--primary-foreground', '--color-primary-foreground'].forEach((prop) => {
+            root.style.removeProperty(prop);
+        });
+        return;
+    }
+
+    root.style.setProperty('--primary', activePrimary, 'important');
+    root.style.setProperty('--color-primary', activePrimary, 'important');
+    root.style.setProperty('--ring', activePrimary, 'important');
+    root.style.setProperty('--color-ring', activePrimary, 'important');
+
+    const fgMode = isDark ? (source?.primaryFgModeDark || source?.primaryFgMode) : (source?.primaryFgModeLight || source?.primaryFgMode);
+    const customFg = normalizeHex(isDark ? (source?.primaryCustomFgDark || source?.primaryCustomFg) : (source?.primaryCustomFgLight || source?.primaryCustomFg));
+    const fg = (fgMode === 'custom' && customFg)
+        ? customFg
+        : getReadableForeground(activePrimary, '#09090b', '#ffffff');
+
+    root.style.setProperty('--primary-foreground', fg, 'important');
+    root.style.setProperty('--color-primary-foreground', fg, 'important');
+}
+
 function applyInitialOverride() {
     try {
         const globalTheme = window.VIBE_GLOBAL_THEME;
@@ -8,12 +36,12 @@ function applyInitialOverride() {
         const storageMode = window.VIBE_THEME_STORAGE_MODE || 'hybrid';
 
         let activeCss = null;
-        let activeHex = null;
+        let activeTokens = null;
 
         if (storageMode === 'global_only' || (isLocked && storageMode !== 'local_only')) {
             if (globalTheme) {
                 activeCss = globalTheme.css;
-                activeHex = globalTheme.tokens?.customHex;
+                activeTokens = globalTheme.tokens || null;
             }
         } else {
             const stored = localStorage.getItem(THEME_KEY);
@@ -21,12 +49,12 @@ function applyInitialOverride() {
                 const parsed = JSON.parse(stored);
                 if (parsed) {
                     activeCss = parsed.css;
-                    activeHex = parsed.customHex;
+                    activeTokens = parsed;
                 }
             }
-            if (!activeCss && !activeHex && storageMode !== 'local_only' && globalTheme) {
+            if (!activeCss && !activeTokens?.customHex && storageMode !== 'local_only' && globalTheme) {
                 activeCss = globalTheme.css;
-                activeHex = globalTheme.tokens?.customHex;
+                activeTokens = globalTheme.tokens || null;
             }
         }
 
@@ -47,36 +75,7 @@ function applyInitialOverride() {
             if (style) {
                 style.textContent = '';
             }
-            if (activeHex) {
-                const root = document.documentElement;
-                const isDark = root.classList.contains('dark');
-                const isDefaultSlate = (activeHex.toLowerCase() === '#18181b' || activeHex.toLowerCase() === '#0a0b0a');
-                const activePrimary = isDefaultSlate ? (isDark ? '#f9fafa' : '#0a0b0a') : activeHex;
-                root.style.setProperty('--primary', activePrimary, 'important');
-                root.style.setProperty('--color-primary', activePrimary, 'important');
-                root.style.setProperty('--ring', activePrimary, 'important');
-                root.style.setProperty('--color-ring', activePrimary, 'important');
-                const isLight = (hex) => {
-                    let c = (hex || '').replace('#', '');
-                    if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
-                    if (c.length < 6) return true;
-                    const r = parseInt(c.substring(0, 2), 16) || 0;
-                    const g = parseInt(c.substring(2, 4), 16) || 0;
-                    const b = parseInt(c.substring(4, 6), 16) || 0;
-                    return ((r * 299) + (g * 587) + (b * 114)) / 1000 > 128;
-                };
-                const fg = isLight(activePrimary) ? '#0a0b0a' : '#ffffff';
-                root.style.setProperty('--primary-foreground', fg, 'important');
-                root.style.setProperty('--color-primary-foreground', fg, 'important');
-            } else {
-                const root = document.documentElement;
-                root.style.removeProperty('--primary');
-                root.style.removeProperty('--color-primary');
-                root.style.removeProperty('--ring');
-                root.style.removeProperty('--color-ring');
-                root.style.removeProperty('--primary-foreground');
-                root.style.removeProperty('--color-primary-foreground');
-            }
+            applyPrimaryFallbackVars(document.documentElement, activeTokens);
         }
     } catch (e) {}
 }
@@ -296,25 +295,53 @@ const ThemeManager = {
         delete config.navCustomActiveBg;
         delete config.navCustomActiveFg;
         delete config.navCustomIndicator;
+        delete config.primaryFgMode;
+        delete config.primaryFgModeLight;
+        delete config.primaryFgModeDark;
+        delete config.primaryCustomFg;
+        delete config.primaryCustomFgLight;
+        delete config.primaryCustomFgDark;
+        delete config.surfaceLinkOverlayFg;
+        delete config.surfaceLinkOverlayFgLight;
+        delete config.surfaceLinkOverlayFgDark;
+        [
+            'surfaceCustomBg', 'surfaceCustomFg', 'surfaceCustomCard', 'surfaceCustomCardFg',
+            'surfaceCustomSecondary', 'surfaceCustomSecondaryFg', 'surfaceCustomMuted', 'surfaceCustomMutedFg',
+            'surfaceCustomPopoverFg', 'surfaceCustomContainerFg', 'sidebarCustomFg', 'headerCustomFg',
+            'navCustomHoverBg', 'navCustomHoverFg', 'tableCustomHeaderFg',
+        ].forEach((base) => {
+            delete config[base];
+            delete config[`${base}Light`];
+            delete config[`${base}Dark`];
+        });
+        [
+            'sidebarFgMode', 'headerFgMode', 'tableFgMode',
+        ].forEach((base) => {
+            delete config[base];
+            delete config[`${base}Light`];
+            delete config[`${base}Dark`];
+        });
+        [
+            'semanticCustomSuccess', 'semanticCustomSuccessFg',
+            'semanticCustomWarning', 'semanticCustomWarningFg',
+            'semanticCustomDestructive', 'semanticCustomDestructiveFg',
+            'semanticCustomInfo', 'semanticCustomInfoFg',
+        ].forEach((prop) => { delete config[prop]; });
         this.saveConfig(config);
 
         const root = document.documentElement;
-        root.style.removeProperty('--primary');
-        root.style.removeProperty('--color-primary');
-        root.style.removeProperty('--ring');
-        root.style.removeProperty('--color-ring');
-        root.style.removeProperty('--primary-foreground');
-        root.style.removeProperty('--color-primary-foreground');
-        root.style.removeProperty('--nav-active-bg');
-        root.style.removeProperty('--nav-active-fg');
-        root.style.removeProperty('--nav-hover-bg');
-        root.style.removeProperty('--nav-hover-fg');
-        root.style.removeProperty('--nav-indicator');
-        root.style.removeProperty('--color-nav-active-bg');
-        root.style.removeProperty('--color-nav-active-fg');
-        root.style.removeProperty('--color-nav-hover-bg');
-        root.style.removeProperty('--color-nav-hover-fg');
-        root.style.removeProperty('--color-nav-indicator');
+        [
+            'primary', 'ring', 'primary-foreground',
+            'background', 'foreground', 'card', 'card-foreground',
+            'popover', 'popover-foreground', 'container', 'container-foreground',
+            'secondary', 'secondary-foreground', 'muted', 'muted-foreground',
+            'sidebar-foreground', 'header-foreground', 'table-header-foreground',
+            'nav-active-bg', 'nav-active-fg', 'nav-hover-bg', 'nav-hover-fg', 'nav-indicator',
+            'success-foreground', 'warning-foreground', 'destructive-foreground', 'info-foreground',
+        ].forEach((prop) => {
+            root.style.removeProperty(`--${prop}`);
+            root.style.removeProperty(`--color-${prop}`);
+        });
     },
 
     setAnimation(animation) {
@@ -506,32 +533,11 @@ const ThemeManager = {
         }
 
         if (config.customHex && !config.css) {
-            const isDark = root.classList.contains('dark');
-            const isDefaultSlate = (config.customHex.toLowerCase() === '#18181b' || config.customHex.toLowerCase() === '#0a0b0a');
-            const activePrimary = isDefaultSlate ? (isDark ? '#f9fafa' : '#0a0b0a') : config.customHex;
-            root.style.setProperty('--primary', activePrimary, 'important');
-            root.style.setProperty('--color-primary', activePrimary, 'important');
-            root.style.setProperty('--ring', activePrimary, 'important');
-            root.style.setProperty('--color-ring', activePrimary, 'important');
-            const isLight = (hex) => {
-                let c = (hex || '').replace('#', '');
-                if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
-                if (c.length < 6) return true;
-                const r = parseInt(c.substring(0, 2), 16) || 0;
-                const g = parseInt(c.substring(2, 4), 16) || 0;
-                const b = parseInt(c.substring(4, 6), 16) || 0;
-                return ((r * 299) + (g * 587) + (b * 114)) / 1000 > 128;
-            };
-            const fg = isLight(activePrimary) ? '#0a0b0a' : '#ffffff';
-            root.style.setProperty('--primary-foreground', fg, 'important');
-            root.style.setProperty('--color-primary-foreground', fg, 'important');
+            applyPrimaryFallbackVars(root, config);
         } else {
-            root.style.removeProperty('--primary');
-            root.style.removeProperty('--color-primary');
-            root.style.removeProperty('--ring');
-            root.style.removeProperty('--color-ring');
-            root.style.removeProperty('--primary-foreground');
-            root.style.removeProperty('--color-primary-foreground');
+            ['--primary', '--color-primary', '--ring', '--color-ring', '--primary-foreground', '--color-primary-foreground'].forEach((prop) => {
+                root.style.removeProperty(prop);
+            });
         }
     }
 };
@@ -609,7 +615,7 @@ if (typeof window !== 'undefined' && !window.__vibe_vt_handler_registered__) {
     });
 }
 
-import { appearanceController, ensureFontLoaded } from './appearance.js';
-export { appearanceController, ensureFontLoaded };
+import { appearanceController, ensureFontLoaded, normalizeHex, getReadableForeground } from './appearance.js';
+export { appearanceController, ensureFontLoaded, normalizeHex, getReadableForeground };
 
 

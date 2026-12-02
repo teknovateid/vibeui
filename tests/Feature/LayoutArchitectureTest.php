@@ -566,3 +566,38 @@ test('docs layouts documentation renders comprehensive customization guides acro
             ->assertSee('syncRootAttributes', false);
     }
 });
+
+test('all layouts and layout-actions omit the fullscreen toggle control', function () {
+    $files = [
+        resource_path('views/vibe/partials/layout-actions.blade.php'),
+        resource_path('views/components/docs/layouts/base.blade.php'),
+        resource_path('views/components/docs/layouts/sidebar.blade.php'),
+        resource_path('views/components/docs/layouts/sidebar-classic.blade.php'),
+        resource_path('views/components/docs/layouts/topbar.blade.php'),
+        resource_path('js/vibe/layouts/core.js'),
+        base_path('packages/vibe/resources/views/vibe/partials/layout-actions.blade.php'),
+        base_path('packages/vibe/stubs/resources/views/components/panel/layouts/base.blade.php'),
+        base_path('packages/vibe/stubs/resources/views/components/panel/layouts/sidebar.blade.php'),
+        base_path('packages/vibe/stubs/resources/views/components/panel/layouts/sidebar-classic.blade.php'),
+        base_path('packages/vibe/stubs/resources/views/components/panel/layouts/topbar.blade.php'),
+        base_path('packages/vibe/resources/js/vibe/layouts/core.js'),
+    ];
+
+    foreach ($files as $file) {
+        expect(File::get($file))
+            ->not->toContain('showFullscreen')
+            ->not->toContain('toggleFullscreen')
+            ->not->toContain('syncFullscreenState')
+            ->not->toContain('isFullscreen');
+    }
+
+    $renderedSidebar = Blade::render('<x-docs.layouts.sidebar>Body</x-docs.layouts.sidebar>');
+    $renderedClassic = Blade::render('<x-docs.layouts.sidebar-classic>Body</x-docs.layouts.sidebar-classic>');
+    $renderedTopbar = Blade::render('<x-docs.layouts.topbar>Body</x-docs.layouts.topbar>');
+
+    foreach ([$renderedSidebar, $renderedClassic, $renderedTopbar] as $html) {
+        expect($html)
+            ->not->toContain('aria-label="Toggle fullscreen"')
+            ->not->toContain('toggleFullscreen()');
+    }
+});

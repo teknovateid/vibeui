@@ -294,3 +294,65 @@ test('theme gate authorization respects dynamic Gate::before abilities even with
 
     Config::set('vibe.theme.gate', null);
 });
+
+test('foreground design tokens and custom foreground css variables persist safely across save and ssr injection', function () {
+    $user = User::factory()->create();
+
+    $tokens = [
+        'mode' => 'light',
+        'customHex' => '#f59e0b',
+        'primaryFgModeLight' => 'custom',
+        'primaryCustomFgLight' => '#18181b',
+        'selectedSurfaceLight' => 'custom',
+        'surfaceCustomBgLight' => '#f8fafc',
+        'surfaceCustomFgLight' => '#0f172a',
+        'surfaceCustomCardLight' => '#ffffff',
+        'surfaceCustomCardFgLight' => '#1e293b',
+        'surfaceCustomSecondaryFgLight' => '#334155',
+        'surfaceCustomMutedFgLight' => '#64748b',
+        'surfaceCustomPopoverFgLight' => '#0f172a',
+        'surfaceCustomContainerFgLight' => '#1e293b',
+        'sidebarStyleLight' => 'custom',
+        'sidebarFgModeLight' => 'custom',
+        'sidebarCustomFgLight' => '#0f172a',
+        'headerStyleLight' => 'custom',
+        'headerFgModeLight' => 'custom',
+        'headerCustomFgLight' => '#1e293b',
+        'navStyleLight' => 'custom',
+        'navCustomHoverFgLight' => '#0284c7',
+        'tableStyleLight' => 'custom',
+        'tableFgModeLight' => 'custom',
+        'tableCustomHeaderFgLight' => '#475569',
+        'selectedSemantic' => 'custom',
+        'semanticCustomSuccessFg' => '#ffffff',
+        'semanticCustomWarningFg' => '#09090b',
+        'semanticCustomDestructiveFg' => '#ffffff',
+        'semanticCustomInfoFg' => '#09090b',
+    ];
+
+    $css = <<<'CSS'
+:root { --success-foreground: #ffffff !important; --warning-foreground: #09090b !important; }
+html:not(.dark) { --primary: #f59e0b !important; --primary-foreground: #18181b !important; --foreground: #0f172a !important; --card-foreground: #1e293b !important; --popover-foreground: #0f172a !important; --container-foreground: #1e293b !important; --secondary-foreground: #334155 !important; --muted-foreground: #64748b !important; --sidebar-foreground: #0f172a !important; --header-foreground: #1e293b !important; --nav-hover-fg: #0284c7 !important; --table-header-foreground: #475569 !important; }
+CSS;
+
+    $this->actingAs($user)
+        ->postJson(route('vibe.theme.global.save'), [
+            'tokens' => $tokens,
+            'css' => $css,
+            'is_locked' => false,
+            'storage_mode' => 'global_only',
+        ])
+        ->assertOk()
+        ->assertJsonPath('theme.tokens.surfaceCustomFgLight', '#0f172a')
+        ->assertJsonPath('theme.tokens.semanticCustomWarningFg', '#09090b')
+        ->assertJsonPath('theme.css', trim($css));
+
+    $rendered = Blade::render('@vibeStyles');
+    expect($rendered)
+        ->toContain('--foreground: #0f172a')
+        ->toContain('--card-foreground: #1e293b')
+        ->toContain('--muted-foreground: #64748b')
+        ->toContain('--primary-foreground: #18181b')
+        ->toContain('--warning-foreground: #09090b')
+        ->toContain('primaryCustomFgLight');
+});

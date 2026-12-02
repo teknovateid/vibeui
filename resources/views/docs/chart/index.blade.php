@@ -497,20 +497,13 @@
                                     </div>
 
                                     {{-- Segmented Controls untuk 4 Metode --}}
-                                    <div class="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-muted/60 border border-border text-xs shrink-0 sm:ml-auto">
-                                        <button type="button" @click="switchMethod(1)" :class="activeMethod === 1 ? 'bg-background text-foreground shadow-xs font-semibold' : 'text-muted-foreground hover:text-foreground'" class="px-2.5 py-1 rounded-lg cursor-pointer transition-all duration-150">
-                                            {{ __('docs/chart.methods.tabs.method1') }}
-                                        </button>
-                                        <button type="button" @click="switchMethod(2)" :class="activeMethod === 2 ? 'bg-background text-foreground shadow-xs font-semibold' : 'text-muted-foreground hover:text-foreground'" class="px-2.5 py-1 rounded-lg cursor-pointer transition-all duration-150">
-                                            {{ __('docs/chart.methods.tabs.method2') }}
-                                        </button>
-                                        <button type="button" @click="switchMethod(3)" :class="activeMethod === 3 ? 'bg-background text-foreground shadow-xs font-semibold' : 'text-muted-foreground hover:text-foreground'" class="px-2.5 py-1 rounded-lg cursor-pointer transition-all duration-150">
-                                            {{ __('docs/chart.methods.tabs.method3') }}
-                                        </button>
-                                        <button type="button" @click="switchMethod(4)" :class="activeMethod === 4 ? 'bg-background text-foreground shadow-xs font-semibold' : 'text-muted-foreground hover:text-foreground'" class="px-2.5 py-1 rounded-lg cursor-pointer transition-all duration-150">
-                                            {{ __('docs/chart.methods.tabs.method4') }}
-                                        </button>
-                                    </div>
+                                    <vibe:button.group variant="surface" size="md" class="flex-wrap text-xs shrink-0 sm:ml-auto" aria-label="{{ __('docs/chart.methods.card_title') }}">
+                                        @foreach ([1, 2, 3, 4] as $methodNum)
+                                            <vibe:button variant="plain" size="none" @click="switchMethod({{ $methodNum }})" x-bind:aria-pressed="activeMethod === {{ $methodNum }}" x-bind:class="activeMethod === {{ $methodNum }} ? 'bg-muted text-card-foreground shadow-2xs ring-1 ring-border/60 font-semibold' : 'text-muted-foreground hover:text-card-foreground hover:bg-muted/50'" class="px-2.5 py-1 min-h-6 rounded-lg transition-all duration-150">
+                                                {{ __('docs/chart.methods.tabs.method' . $methodNum) }}
+                                            </vibe:button>
+                                        @endforeach
+                                    </vibe:button.group>
                                 </div>
                             </vibe:card.header>
 
@@ -1693,23 +1686,23 @@
                                             <span x-text="dragSelectMode ? '{{ __('docs/chart.zoom_pan.mode_select') }}' : '{{ __('docs/chart.zoom_pan.mode_pan') }}'"></span>
                                         </button>
 
-                                        <div class="inline-flex items-center rounded-lg border border-border bg-muted/60 p-0.5 text-xs shrink-0">
-                                            <button type="button" @click="zoomIn()" class="px-2 py-1 rounded-md text-foreground hover:bg-background hover:shadow-2xs cursor-pointer transition-all" title="{{ __('docs/chart.zoom_pan.zoom_in_title') }}">
-                                                <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <vibe:button.group class="bg-muted/60 text-xs shrink-0" aria-label="Chart zoom controls">
+                                            <vibe:button variant="plain" size="none" @click="zoomIn()" class="px-2 py-1 min-h-6 min-w-6 rounded-md text-foreground hover:bg-background hover:shadow-2xs transition-all" aria-label="{{ __('docs/chart.zoom_pan.zoom_in_title') }}" title="{{ __('docs/chart.zoom_pan.zoom_in_title') }}">
+                                                <svg aria-hidden="true" class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
                                                 </svg>
-                                            </button>
-                                            <button type="button" @click="zoomOut()" class="px-2 py-1 rounded-md text-foreground hover:bg-background hover:shadow-2xs cursor-pointer transition-all" title="{{ __('docs/chart.zoom_pan.zoom_out_title') }}">
-                                                <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            </vibe:button>
+                                            <vibe:button variant="plain" size="none" @click="zoomOut()" class="px-2 py-1 min-h-6 min-w-6 rounded-md text-foreground hover:bg-background hover:shadow-2xs transition-all" aria-label="{{ __('docs/chart.zoom_pan.zoom_out_title') }}" title="{{ __('docs/chart.zoom_pan.zoom_out_title') }}">
+                                                <svg aria-hidden="true" class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM13 10H7" />
                                                 </svg>
-                                            </button>
-                                            <button type="button" @click="resetZoom()" class="px-2 py-1 rounded-md text-foreground hover:bg-background hover:shadow-2xs cursor-pointer transition-all" title="{{ __('docs/chart.zoom_pan.reset_title') }}">
-                                                <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            </vibe:button>
+                                            <vibe:button variant="plain" size="none" @click="resetZoom()" class="px-2 py-1 min-h-6 min-w-6 rounded-md text-foreground hover:bg-background hover:shadow-2xs transition-all" aria-label="{{ __('docs/chart.zoom_pan.reset_title') }}" title="{{ __('docs/chart.zoom_pan.reset_title') }}">
+                                                <svg aria-hidden="true" class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                                                 </svg>
-                                            </button>
-                                        </div>
+                                            </vibe:button>
+                                        </vibe:button.group>
                                     </div>
                                 </div>
                             </vibe:card.header>

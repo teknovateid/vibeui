@@ -14,7 +14,7 @@
             <vibe:breadcrumb.item active>{{ __('vibe/settings.breadcrumb.security') }}</vibe:breadcrumb.item>
         </vibe:breadcrumb>
 
-        <vibe:card class="p-0 overflow-hidden">
+        <vibe:card class="p-0 overflow-clip">
             <vibe:tabs selected="security" variant="sidebar" class="min-h-155">
                 @include('[path].settings.tabs', ['active' => 'security'])
 
@@ -23,8 +23,8 @@
                     <div class="pb-4 border-border/50 border-b">
                         <div class="flex justify-between items-center">
                             <div>
-                                <h2 class="font-bold text-foreground text-lg">{{ __('vibe/settings.security.header_title') }}</h2>
-                                <p class="mt-0.5 text-muted-foreground text-xs">
+                                <h2 class="font-bold text-foreground text-lg sm:text-xl">{{ __('vibe/settings.security.header_title') }}</h2>
+                                <p class="mt-1 text-muted-foreground text-sm leading-relaxed">
                                     {{ __('vibe/settings.security.header_desc') }}
                                 </p>
                             </div>
@@ -38,17 +38,17 @@
 
                     @if (config('passkeys.enabled', true))
                     <div class="grid grid-cols-1 xl:grid-cols-12 items-start w-full gap-6 xl:gap-x-12" x-data="passkeyController()">
-                        <div class="xl:col-span-4 space-y-1 min-w-0">
+                        <div class="xl:col-span-4 space-y-1.5 xl:sticky xl:top-(--docs-toc-top,5rem) xl:self-start min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
                                 <h3 class="font-semibold text-foreground text-base">{{ __('vibe/settings.security.passkey_title') }}</h3>
-                                <vibe:badge size="sm" variant="success" dot class="rounded-full" x-show="supported" x-cloak>
+                                <vibe:badge variant="success" dot class="rounded-full" x-show="supported" x-cloak>
                                     {{ __('vibe/settings.security.browser_supported') }}
                                 </vibe:badge>
-                                <vibe:badge size="sm" variant="destructive" class="rounded-full" x-show="!supported">
+                                <vibe:badge variant="destructive" class="rounded-full" x-show="!supported">
                                     {{ __('vibe/settings.security.browser_not_supported') }}
                                 </vibe:badge>
                             </div>
-                            <p class="text-muted-foreground text-xs">
+                            <p class="text-muted-foreground text-sm leading-relaxed">
                                 {{ __('vibe/settings.security.passkey_desc') }}
                             </p>
                         </div>
@@ -80,12 +80,12 @@
                             @endphp
 
                             <div class="space-y-4">
-                                <div class="flex justify-between items-center">
+                                <div class="flex justify-between items-center gap-3">
                                     <div>
                                         <p class="font-semibold text-foreground text-sm">{{ __('vibe/settings.security.registered_passkeys') }}</p>
-                                        <p class="text-xs text-muted-foreground">{{ __('vibe/settings.security.registered_passkeys_desc') }}</p>
+                                        <p class="text-xs sm:text-sm text-muted-foreground">{{ __('vibe/settings.security.registered_passkeys_desc') }}</p>
                                     </div>
-                                    <vibe:badge size="sm" variant="secondary" class="rounded-full">{{ __('vibe/settings.security.registered_badge', ['count' => $userPasskeys->count()]) }}</vibe:badge>
+                                    <vibe:badge variant="secondary" class="rounded-full shrink-0">{{ __('vibe/settings.security.registered_badge', ['count' => $userPasskeys->count()]) }}</vibe:badge>
                                 </div>
 
                                 @if ($userPasskeys->isEmpty())
@@ -105,7 +105,7 @@
                                         </div>
                                         <div>
                                             <p class="font-semibold text-foreground text-sm">{{ __('vibe/settings.security.no_passkeys') }}</p>
-                                            <p class="text-xs text-muted-foreground">{{ __('vibe/settings.security.no_passkeys_desc') }}</p>
+                                            <p class="text-xs sm:text-sm text-muted-foreground">{{ __('vibe/settings.security.no_passkeys_desc') }}</p>
                                         </div>
                                     </div>
                                 @else
@@ -131,7 +131,7 @@
                                                         <p class="text-xs text-muted-foreground">{{ __('vibe/settings.security.added_time', ['time' => $passkey->created_at?->diffForHumans()]) }}</p>
                                                     </div>
                                                 </div>
-                                                <vibe:button.delete class="rounded-full" size="xs" :url="route('passkey.destroy', $passkey)" :title="__('vibe/settings.security.delete_passkey_title')" :message="__('vibe/settings.security.delete_passkey_message', ['name' => $passkey->name])">
+                                                <vibe:button.delete class="rounded-full" :url="route('passkey.destroy', $passkey)" :title="__('vibe/settings.security.delete_passkey_title')" :message="__('vibe/settings.security.delete_passkey_message', ['name' => $passkey->name])">
                                                     {{ __('vibe/settings.security.delete_passkey') }}
                                                 </vibe:button.delete>
                                             </div>
@@ -146,11 +146,11 @@
                                         </div>
 
                                         <div class="flex sm:flex-row flex-col justify-between items-start sm:items-center gap-3 pt-0.5">
-                                            <span class="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                            <span class="flex items-center gap-1.5 text-xs sm:text-sm text-muted-foreground">
                                                 {{ __('vibe/settings.security.sensor_prompt') }}
                                             </span>
 
-                                            <vibe:button type="submit" variant="primary" size="sm" ::disabled="registering || loading || !registerName" class="cursor-pointer shrink-0">
+                                            <vibe:button type="submit" variant="primary" ::disabled="registering || loading || !registerName" class="cursor-pointer shrink-0">
                                                 <template x-if="!registering && !loading">
                                                     <span class="inline-flex items-center gap-1.5">
                                                         <span>{{ __('vibe/settings.security.register_button') }}</span>

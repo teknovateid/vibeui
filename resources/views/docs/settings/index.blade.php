@@ -16,14 +16,15 @@
             <vibe:breadcrumb.item active>{{ __('docs/page/settings/index.breadcrumb.settings') }}</vibe:breadcrumb.item>
         </vibe:breadcrumb>
 
-        <vibe:card class="p-0 overflow-hidden">
+        <vibe:card class="p-0 overflow-clip">
             <vibe:tabs default="{{ auth()->check() ? 'account' : 'appearance' }}" layout="cols" variant="sidebar" syncUrl="tab" class="w-full">
 
                 {{-- ================================================================= --}}
                 {{-- TABS LIST (sidebar kiri)                                          --}}
                 {{-- ================================================================= --}}
                 <vibe:tabs.list class="w-full md:w-56 shrink-0 flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll gap-1 md:gap-0.5 p-2 md:p-3 border-b md:border-b-0 md:border-r border-border/60 bg-muted/40">
-                    <p class="hidden md:block px-2 pt-1 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">{{ __('vibe/settings.tabs_groups.account') }}</p>
+                    <div class="contents md:flex md:flex-col md:gap-0.5 md:sticky md:top-(--docs-toc-top,5rem)">
+                    <p class="hidden md:block px-2 pt-1 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground/75">{{ __('vibe/settings.tabs_groups.account') }}</p>
                     <vibe:tabs.tab name="account">
                         <x-slot:icon>
                             <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -46,7 +47,7 @@
                     </vibe:tabs.tab>
 
                     {{-- Group: Preferensi --}}
-                    <p class="hidden md:block px-2 pt-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">{{ __('vibe/settings.tabs_groups.preferences') }}</p>
+                    <p class="hidden md:block px-2 pt-3 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground/75">{{ __('vibe/settings.tabs_groups.preferences') }}</p>
 
                     <vibe:tabs.tab name="appearance">
                         <x-slot:icon>
@@ -71,7 +72,7 @@
 
                     {{-- Group: Sesi & Perangkat (auth only) --}}
                     @auth
-                        <p class="hidden md:block px-2 pt-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">{{ __('vibe/settings.tabs_groups.sessions') }}</p>
+                        <p class="hidden md:block px-2 pt-3 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground/75">{{ __('vibe/settings.tabs_groups.sessions') }}</p>
 
                         <vibe:tabs.tab name="login-history">
                             <x-slot:icon>
@@ -96,11 +97,11 @@
                             <span>{{ __('vibe/settings.tabs.passkey.label') }}</span>
                             @php $passkeyCount = auth()->user()->passkeys?->count() ?? 0; @endphp
                             @if ($passkeyCount > 0)
-                                <span class="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-primary/10 text-primary">{{ $passkeyCount }}</span>
+                                <span class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">{{ $passkeyCount }}</span>
                             @endif
                         </vibe:tabs.tab>
 
-                        <div class="hidden md:block mt-auto pt-3 border-t border-border/40">
+                        <div class="hidden md:block mt-3 pt-3 border-t border-border/40">
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <button type="submit" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-all cursor-pointer">
@@ -114,7 +115,7 @@
                             </form>
                         </div>
                     @else
-                        <p class="hidden md:block px-2 pt-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">{{ __('vibe/settings.tabs_groups.sessions') }}</p>
+                        <p class="hidden md:block px-2 pt-3 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground/75">{{ __('vibe/settings.tabs_groups.sessions') }}</p>
                         <vibe:tabs.tab name="login-history">
                             <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
@@ -141,6 +142,7 @@
                             </svg>
                         </vibe:tabs.tab>
                     @endauth
+                    </div>
                 </vibe:tabs.list>
 
                 {{-- ================================================================= --}}
@@ -180,10 +182,10 @@
                                 <h4 class="text-sm font-semibold text-foreground">{{ __('vibe/settings.profile.avatar_title') }}</h4>
                                 <p class="text-xs text-muted-foreground">{{ __('vibe/settings.profile.avatar_desc_gravatar') }}</p>
                                 <div class="flex items-center gap-2 pt-1">
-                                    <vibe:button type="button" size="sm" variant="outline" class="text-xs cursor-pointer">
+                                    <vibe:button type="button" variant="outline" class="cursor-pointer">
                                         {{ __('vibe/settings.profile.change_photo') }}
                                     </vibe:button>
-                                    <vibe:button type="button" size="sm" variant="ghost" class="text-xs text-destructive hover:bg-destructive/10 cursor-pointer">
+                                    <vibe:button type="button" variant="ghost" class="text-destructive hover:bg-destructive/10 cursor-pointer">
                                         {{ __('vibe/settings.profile.remove_photo') }}
                                     </vibe:button>
                                 </div>
@@ -207,23 +209,23 @@
                             {{-- Language Selector --}}
                             <div class="space-y-2 pt-2">
                                 <label class="text-xs font-semibold text-foreground uppercase tracking-wider block">{{ __('vibe/settings.profile.interface_language') }}</label>
-                                <div class="inline-flex p-1 rounded-xl bg-muted/50 border border-border/60 gap-1">
+                                <vibe:button.group variant="surface" class="border-border/80" aria-label="{{ __('vibe/settings.profile.interface_language') }}">
                                     @php
                                         $locOpts = ['id' => '🇮🇩 Bahasa Indonesia', 'en' => '🇺🇸 English (US)'];
                                         $curLoc = app()->getLocale();
                                     @endphp
                                     @foreach ($locOpts as $c => $l)
-                                        <vibe:button variant="ghost" size="sm" href="{{ route('locale.switch', $c) }}" class="px-3 py-1.5 rounded-lg text-xs transition-all {{ $curLoc === $c ? 'bg-card text-foreground shadow-xs font-semibold' : 'text-muted-foreground hover:text-foreground' }}">
+                                        <vibe:button variant="plain" :navigate="false" href="{{ route('locale.switch', $c) }}" class="rounded-lg transition-all {{ $curLoc === $c ? 'bg-muted text-card-foreground shadow-2xs ring-1 ring-border/60 font-semibold' : 'text-muted-foreground hover:text-card-foreground hover:bg-muted/50' }}" :aria-current="$curLoc === $c ? 'true' : null">
                                             {{ $l }}
                                         </vibe:button>
                                     @endforeach
-                                </div>
+                                </vibe:button.group>
                             </div>
                         </div>
 
                         {{-- Save Action --}}
                         <div class="pt-4 border-t border-border/50 flex items-center justify-end">
-                            <vibe:button type="button" variant="primary" size="sm" class="cursor-pointer" @click="window.vibeToast ? vibeToast(@js(__('vibe/settings.profile.saved_toast')), { type: 'success', title: @js(__('vibe/settings.profile.saved_title')) }) : null">
+                            <vibe:button type="button" variant="primary" class="cursor-pointer" @click="window.vibeToast ? vibeToast(@js(__('vibe/settings.profile.saved_toast')), { type: 'success', title: @js(__('vibe/settings.profile.saved_title')) }) : null">
                                 {{ __('vibe/settings.profile.save_btn') }}
                             </vibe:button>
                         </div>
@@ -245,10 +247,10 @@
                             <div class="space-y-1">
                                 <h4 class="text-sm font-semibold text-foreground">{{ __('vibe/settings.profile.avatar_title') }}</h4>
                                 <div class="flex items-center gap-2">
-                                    <vibe:button type="button" size="sm" variant="outline" class="text-xs cursor-pointer">
+                                    <vibe:button type="button" variant="outline" class="cursor-pointer">
                                         {{ __('vibe/settings.profile.change_photo') }}
                                     </vibe:button>
-                                    <vibe:button type="button" size="sm" variant="ghost" class="text-xs text-destructive hover:bg-destructive/10 cursor-pointer">
+                                    <vibe:button type="button" variant="ghost" class="text-destructive hover:bg-destructive/10 cursor-pointer">
                                         {{ __('vibe/settings.profile.remove_photo') }}
                                     </vibe:button>
                                 </div>
@@ -265,22 +267,22 @@
 
                             <div class="space-y-2 pt-2">
                                 <label class="text-xs font-semibold text-foreground uppercase tracking-wider block">{{ __('vibe/settings.profile.interface_language') }}</label>
-                                <div class="inline-flex p-1 rounded-xl bg-muted/50 border border-border/60 gap-1">
+                                <vibe:button.group variant="surface" class="border-border/80" aria-label="{{ __('vibe/settings.profile.interface_language') }}">
                                     @php
                                         $locOpts2 = ['id' => '🇮🇩 Bahasa Indonesia', 'en' => '🇺🇸 English (US)'];
                                         $curLoc2 = app()->getLocale();
                                     @endphp
                                     @foreach ($locOpts2 as $c => $l)
-                                        <vibe:button variant="ghost" size="sm" href="{{ route('locale.switch', $c) }}" class="px-3 py-1.5 rounded-lg text-xs transition-all {{ $curLoc2 === $c ? 'bg-card text-foreground shadow-xs font-semibold' : 'text-muted-foreground hover:text-foreground' }}">
+                                        <vibe:button variant="plain" :navigate="false" href="{{ route('locale.switch', $c) }}" class="rounded-lg transition-all {{ $curLoc2 === $c ? 'bg-muted text-card-foreground shadow-2xs ring-1 ring-border/60 font-semibold' : 'text-muted-foreground hover:text-card-foreground hover:bg-muted/50' }}" :aria-current="$curLoc2 === $c ? 'true' : null">
                                             {{ $l }}
                                         </vibe:button>
                                     @endforeach
-                                </div>
+                                </vibe:button.group>
                             </div>
                         </div>
 
                         <div class="pt-4 border-t border-border/50 flex items-center justify-end">
-                            <vibe:button type="button" variant="primary" size="sm" class="cursor-pointer" @click="window.vibeToast ? vibeToast(@js(__('vibe/settings.profile.saved_toast')), { type: 'success', title: @js(__('vibe/settings.profile.saved_title')) }) : null">
+                            <vibe:button type="button" variant="primary" class="cursor-pointer" @click="window.vibeToast ? vibeToast(@js(__('vibe/settings.profile.saved_toast')), { type: 'success', title: @js(__('vibe/settings.profile.saved_title')) }) : null">
                                 {{ __('vibe/settings.profile.save_btn') }}
                             </vibe:button>
                         </div>
@@ -344,7 +346,7 @@
                     </div>
 
                     <div class="pt-4 border-t border-border/50 flex items-center justify-end max-w-md">
-                        <vibe:button type="button" variant="primary" size="sm" class="cursor-pointer" @click="window.vibeToast ? vibeToast(@js(__('vibe/settings.security.password_updated_toast')), { type: 'success', title: @js(__('vibe/settings.security.password_updated_title')) }) : null">
+                        <vibe:button type="button" variant="primary" class="cursor-pointer" @click="window.vibeToast ? vibeToast(@js(__('vibe/settings.security.password_updated_toast')), { type: 'success', title: @js(__('vibe/settings.security.password_updated_title')) }) : null">
                             {{ __('vibe/settings.security.update_password_btn') }}
                         </vibe:button>
                     </div>
@@ -397,7 +399,7 @@
                                 <p class="text-sm font-semibold text-foreground">{{ __('vibe/settings.security.delete_account_title') }}</p>
                                 <p class="text-xs text-muted-foreground mt-0.5">{{ __('vibe/settings.security.delete_account_desc') }}</p>
                             </div>
-                            <vibe:button type="button" variant="ghost" size="sm" class="shrink-0 text-destructive border border-destructive/30 hover:bg-destructive hover:text-destructive-foreground cursor-pointer" @click="window.vibeToast ? vibeToast(@js(__('vibe/settings.security.delete_account_confirm_desc')), { type: 'warning', title: @js(__('vibe/settings.security.attention_title')) }) : null">
+                            <vibe:button type="button" variant="ghost" class="shrink-0 text-destructive border border-destructive/30 hover:bg-destructive hover:text-destructive-foreground cursor-pointer" @click="window.vibeToast ? vibeToast(@js(__('vibe/settings.security.delete_account_confirm_desc')), { type: 'warning', title: @js(__('vibe/settings.security.attention_title')) }) : null">
                                 {{ __('vibe/settings.security.delete_account_btn') }}
                             </vibe:button>
                         </div>
@@ -424,7 +426,7 @@
                                         <h2 class="text-xl font-bold tracking-tight text-foreground">
                                             {{ __('docs/page/settings/index.tabs.appearance.label') }}
                                         </h2>
-                                        <vibe:badge variant="success" size="sm" class="rounded-full" dot dotPulse>
+                                        <vibe:badge variant="success" class="rounded-full" dot dotPulse>
                                             Live Engine
                                         </vibe:badge>
                                     </div>
@@ -935,7 +937,7 @@
 
                     {{-- Save Action --}}
                     <div class="pt-4 border-t border-border/50 flex items-center justify-end">
-                        <vibe:button type="button" variant="primary" size="sm" class="cursor-pointer" @click="window.vibeToast ? vibeToast(@js(__('vibe/settings.notifications.saved_toast')), { type: 'success', title: @js(__('vibe/settings.notifications.saved_title')) }) : null">
+                        <vibe:button type="button" variant="primary" class="cursor-pointer" @click="window.vibeToast ? vibeToast(@js(__('vibe/settings.notifications.saved_toast')), { type: 'success', title: @js(__('vibe/settings.notifications.saved_title')) }) : null">
                             {{ __('vibe/settings.notifications.save_btn') }}
                         </vibe:button>
                     </div>
@@ -969,7 +971,7 @@
                             <div class="space-y-2">
                                 <div class="flex items-center justify-between">
                                     <h3 class="text-sm font-semibold text-foreground">{{ __('vibe/settings.login_history.all_sessions') }}</h3>
-                                    <vibe:button type="button" variant="ghost" size="sm" class="text-xs text-destructive hover:bg-destructive/10 cursor-pointer" @click="window.vibeToast ? vibeToast(@js(__('vibe/settings.login_history.terminated_all_toast')), { type: 'success', title: @js(__('vibe/settings.login_history.terminated_all_title')) }) : null">
+                                    <vibe:button type="button" variant="ghost" class="text-destructive hover:bg-destructive/10 cursor-pointer" @click="window.vibeToast ? vibeToast(@js(__('vibe/settings.login_history.terminated_all_toast')), { type: 'success', title: @js(__('vibe/settings.login_history.terminated_all_title')) }) : null">
                                         {{ __('vibe/settings.login_history.terminate_all_btn') }}
                                     </vibe:button>
                                 </div>
@@ -1097,7 +1099,7 @@
                                         {{ __('vibe/settings.login_history.guest_desc') }}
                                     </p>
                                 </div>
-                                <vibe:button href="/login" variant="primary" size="sm">
+                                <vibe:button href="/login" variant="primary">
                                     {{ __('vibe/settings.login_history.guest_btn') }}
                                 </vibe:button>
                             </div>
@@ -1116,7 +1118,7 @@
                         <div class="border-b border-border/50 pb-4">
                             <div class="flex items-center gap-2.5">
                                 <h2 class="text-lg font-bold text-foreground">{{ __('vibe/settings.security.passkey_title') }}</h2>
-                                <vibe:badge variant="primary" size="sm" class="rounded-full">Passwordless</vibe:badge>
+                                <vibe:badge variant="primary" class="rounded-full">Passwordless</vibe:badge>
                             </div>
                             <p class="text-xs text-muted-foreground mt-0.5">
                                 {{ __('vibe/settings.security.passkey_desc') }}
@@ -1334,7 +1336,7 @@
                                                 <span>{{ __('vibe/settings.security.passkey_verify_note') }}</span>
                                             </div>
 
-                                            <vibe:button type="submit" variant="primary" size="sm" ::disabled="loading || !accountPassword" class="cursor-pointer shrink-0">
+                                            <vibe:button type="submit" variant="primary" ::disabled="loading || !accountPassword" class="cursor-pointer shrink-0">
                                                 <template x-if="!loading">
                                                     <span class="inline-flex items-center gap-1.5">
                                                         <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1377,7 +1379,7 @@
                                         {{ __('vibe/settings.security.guest_passkey_desc') }}
                                     </p>
                                 </div>
-                                <vibe:button href="/login" variant="primary" size="sm">{{ __('vibe/settings.login_history.guest_btn') }}</vibe:button>
+                                <vibe:button href="/login" variant="primary">{{ __('vibe/settings.login_history.guest_btn') }}</vibe:button>
                             </div>
                         @endauth
                     </vibe:tabs.panel>

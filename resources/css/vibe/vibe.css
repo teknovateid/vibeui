@@ -438,6 +438,10 @@ textarea:user-invalid {
     }
 
     /* Responsive Grid Board */
+    :where(.vibe-grid-board) {
+        grid-template-columns: repeat(var(--grid-cols, 12), minmax(0, 1fr));
+    }
+
     @media (max-width: 639px) {
         .vibe-grid-board.vibe-grid-responsive {
             grid-template-columns: repeat(1, minmax(0, 1fr)) !important;

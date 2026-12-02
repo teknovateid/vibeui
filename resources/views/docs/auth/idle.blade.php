@@ -108,11 +108,11 @@
 
                 <div class="flex items-center gap-3">
                     <span class="text-xs text-muted-foreground">{{ __('docs/auth.idle.sections.demo.duration_label') }}</span>
-                    <div class="flex items-center gap-1.5 bg-muted p-1 rounded-lg">
-                        <button type="button" @click="configuredTimeout = 5; resetTimer();" :class="configuredTimeout === 5 ? 'bg-background text-foreground font-bold shadow-2xs' : 'text-muted-foreground hover:text-foreground'" class="px-2 py-0.5 text-xs rounded transition-all cursor-pointer tabular-nums">5s</button>
-                        <button type="button" @click="configuredTimeout = 10; resetTimer();" :class="configuredTimeout === 10 ? 'bg-background text-foreground font-bold shadow-2xs' : 'text-muted-foreground hover:text-foreground'" class="px-2 py-0.5 text-xs rounded transition-all cursor-pointer tabular-nums">10s</button>
-                        <button type="button" @click="configuredTimeout = 20; resetTimer();" :class="configuredTimeout === 20 ? 'bg-background text-foreground font-bold shadow-2xs' : 'text-muted-foreground hover:text-foreground'" class="px-2 py-0.5 text-xs rounded transition-all cursor-pointer tabular-nums">20s</button>
-                    </div>
+                    <vibe:button.group variant="surface" size="md" class="rounded-lg gap-1.5" aria-label="{{ __('docs/auth.idle.sections.demo.duration_label') }}">
+                        @foreach ([5, 10, 20] as $timeoutOpt)
+                            <vibe:button variant="plain" size="none" @click="configuredTimeout = {{ $timeoutOpt }}; resetTimer();" x-bind:aria-pressed="configuredTimeout === {{ $timeoutOpt }}" x-bind:class="configuredTimeout === {{ $timeoutOpt }} ? 'bg-muted text-card-foreground font-bold shadow-2xs ring-1 ring-border/60' : 'text-muted-foreground hover:text-card-foreground hover:bg-muted/50'" class="px-2 py-0.5 min-h-6 text-xs rounded transition-all tabular-nums">{{ $timeoutOpt }}s</vibe:button>
+                        @endforeach
+                    </vibe:button.group>
                 </div>
             </div>
 

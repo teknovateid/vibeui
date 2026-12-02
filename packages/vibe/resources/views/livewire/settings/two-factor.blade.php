@@ -1,6 +1,6 @@
 <div x-data="vibeTwoFactorSettings()">
     <div class="grid grid-cols-1 xl:grid-cols-12 items-start w-full gap-6 xl:gap-x-12">
-        <div class="xl:col-span-4 space-y-1 min-w-0">
+        <div class="xl:col-span-4 space-y-1.5 xl:sticky xl:top-(--docs-toc-top,5rem) xl:self-start min-w-0">
             <div class="flex flex-wrap items-center gap-2">
                 <h3 class="font-semibold text-foreground text-base">{{ __('vibe/settings.two_factor.title') }}</h3>
                 <div>
@@ -12,7 +12,7 @@
                     </vibe:badge>
                 </div>
             </div>
-            <p class="text-muted-foreground text-xs">{{ __('vibe/settings.two_factor.desc') }}</p>
+            <p class="text-muted-foreground text-sm leading-relaxed">{{ __('vibe/settings.two_factor.desc') }}</p>
         </div>
 
         <div class="xl:col-span-8 space-y-4 w-full min-w-0">
@@ -20,14 +20,14 @@
             <div class="flex justify-between items-center gap-3">
                 <div>
                     <p class="font-semibold text-foreground text-sm">{{ __('vibe/settings.two_factor.methods_title') }}</p>
-                    <p class="text-xs text-muted-foreground">{{ __('vibe/settings.two_factor.methods_desc') }}</p>
+                    <p class="text-xs sm:text-sm text-muted-foreground">{{ __('vibe/settings.two_factor.methods_desc') }}</p>
                 </div>
             </div>
 
             {{-- Daftar Pilihan Metode 2FA --}}
             <div class="space-y-2.5">
                 {{-- Metode 1: Authenticator App (TOTP) --}}
-                <div class="flex justify-between items-center gap-3 bg-muted p-3 rounded-xl transition-colors">
+                <div class="flex justify-between items-center gap-3 bg-muted p-3.5 rounded-xl transition-colors">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="flex justify-center items-center bg-primary/10 rounded-lg size-9 text-primary shrink-0">
                             <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -39,21 +39,21 @@
                             <div class="flex items-center gap-2">
                                 <p class="font-semibold text-foreground text-sm">{{ __('vibe/settings.two_factor.totp_title') }}</p>
                             </div>
-                            <p class="text-xs text-muted-foreground truncate">{{ __('vibe/settings.two_factor.totp_desc') }}</p>
+                            <p class="text-xs sm:text-sm text-muted-foreground truncate">{{ __('vibe/settings.two_factor.totp_desc') }}</p>
                         </div>
                     </div>
                     <div class="shrink-0 flex items-center gap-1.5">
-                        <vibe:button variant="primary" type="button" size="xs" x-show="!totpEnabled" @click="openSetup('totp')" ::disabled="loading" class="rounded-full">
+                        <vibe:button variant="primary" type="button" x-show="!totpEnabled" @click="openSetup('totp')" ::disabled="loading" class="rounded-full">
                             {{ __('vibe/settings.two_factor.enable_btn') }}
                         </vibe:button>
-                        <vibe:button.delete class="rounded-full" size="xs" x-show="totpEnabled" x-cloak action="disable2FA('totp')" :title="__('vibe/settings.two_factor.disable_totp_title')" :message="__('vibe/settings.two_factor.disable_totp_confirm')">
+                        <vibe:button.delete class="rounded-full" x-show="totpEnabled" x-cloak action="disable2FA('totp')" :title="__('vibe/settings.two_factor.disable_totp_title')" :message="__('vibe/settings.two_factor.disable_totp_confirm')">
                             {{ __('vibe/settings.two_factor.disable_btn') }}
                         </vibe:button.delete>
                     </div>
                 </div>
 
                 {{-- Metode 2: Email OTP --}}
-                <div class="flex justify-between items-center gap-3 bg-muted p-3 rounded-xl transition-colors">
+                <div class="flex justify-between items-center gap-3 bg-muted p-3.5 rounded-xl transition-colors">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="flex justify-center items-center bg-blue-500/10 rounded-lg size-9 text-blue-600 dark:text-blue-400 shrink-0">
                             <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -65,21 +65,21 @@
                             <div class="flex items-center gap-2">
                                 <p class="font-semibold text-foreground text-sm">{{ __('vibe/settings.two_factor.email_title') }}</p>
                             </div>
-                            <p class="text-xs text-muted-foreground truncate" x-text="userEmail ? '{{ __('vibe/settings.two_factor.email_desc') }}' + ' (' + userEmail + ')' : '{{ __('vibe/settings.two_factor.email_desc') }}'"></p>
+                            <p class="text-xs sm:text-sm text-muted-foreground truncate" x-text="userEmail ? '{{ __('vibe/settings.two_factor.email_desc') }}' + ' (' + userEmail + ')' : '{{ __('vibe/settings.two_factor.email_desc') }}'"></p>
                         </div>
                     </div>
                     <div class="shrink-0 flex items-center gap-1.5">
-                        <vibe:button variant="primary" type="button" size="xs" x-show="!emailEnabled" @click="openSetup('email')" ::disabled="loading" class="rounded-full">
+                        <vibe:button variant="primary" type="button" x-show="!emailEnabled" @click="openSetup('email')" ::disabled="loading" class="rounded-full">
                             {{ __('vibe/settings.two_factor.enable_btn') }}
                         </vibe:button>
-                        <vibe:button.delete class="rounded-full" size="xs" x-show="emailEnabled" x-cloak action="disable2FA('email')" :title="__('vibe/settings.two_factor.disable_email_title')" :message="__('vibe/settings.two_factor.disable_email_confirm')">
+                        <vibe:button.delete class="rounded-full" x-show="emailEnabled" x-cloak action="disable2FA('email')" :title="__('vibe/settings.two_factor.disable_email_title')" :message="__('vibe/settings.two_factor.disable_email_confirm')">
                             {{ __('vibe/settings.two_factor.disable_btn') }}
                         </vibe:button.delete>
                     </div>
                 </div>
 
                 {{-- Metode 3: WhatsApp / SMS OTP (Stub) --}}
-                <div class="flex justify-between items-center gap-3 bg-muted/10 opacity-75 p-3 border border-border/70 border-dashed rounded-xl">
+                <div class="flex justify-between items-center gap-3 bg-muted/10 opacity-75 p-3.5 border border-border/70 border-dashed rounded-xl">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="flex justify-center items-center bg-emerald-500/10 rounded-lg size-9 text-emerald-600 dark:text-emerald-400 shrink-0">
                             <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -92,7 +92,7 @@
                                 <p class="font-semibold text-foreground text-sm">{{ __('vibe/settings.two_factor.whatsapp_title') }}</p>
                                 <vibe:badge variant="secondary" class="rounded-full">{{ __('vibe/settings.two_factor.coming_soon') }}</vibe:badge>
                             </div>
-                            <p class="text-xs text-muted-foreground truncate">{{ __('vibe/settings.two_factor.whatsapp_desc') }}</p>
+                            <p class="text-xs sm:text-sm text-muted-foreground truncate">{{ __('vibe/settings.two_factor.whatsapp_desc') }}</p>
                         </div>
                     </div>
                     <div class="shrink-0">
@@ -103,11 +103,11 @@
 
             {{-- Footer: Recovery Codes --}}
             <div x-show="enabled" x-cloak class="flex flex-wrap justify-between items-center gap-2 pt-3 border-border/50 border-t">
-                <div class="text-muted-foreground text-xs">
+                <div class="text-muted-foreground text-xs sm:text-sm">
                     <span>{{ __('vibe/settings.two_factor.recovery_codes_title') }}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <vibe:button type="button" variant="outline" size="xs" @click="openRecoveryCodes()" ::disabled="loading" class="cursor-pointer">
+                    <vibe:button type="button" variant="outline" @click="openRecoveryCodes()" ::disabled="loading" class="cursor-pointer">
                         {{ __('vibe/settings.two_factor.view_codes_btn') }}
                     </vibe:button>
                 </div>
@@ -161,7 +161,7 @@
                                 <span class="block mb-1 text-xs text-muted-foreground">{{ __('vibe/settings.two_factor.or_manual_key') }}</span>
                                 <div class="flex items-center gap-1.5">
                                     <code class="flex-1 bg-background px-2.5 py-1 border border-border rounded font-mono text-xs text-foreground truncate tracking-wider select-all" x-text="secretKey"></code>
-                                    <vibe:button type="button" variant="outline" size="xs" @click="copySecret()" class="cursor-pointer shrink-0">
+                                    <vibe:button type="button" variant="outline" @click="copySecret()" class="cursor-pointer shrink-0">
                                         <span x-text="copiedSecret ? '{{ __('vibe/settings.two_factor.copied') }}' : '{{ __('vibe/settings.two_factor.copy') }}'"></span>
                                     </vibe:button>
                                 </div>
@@ -202,20 +202,20 @@
 
             <vibe:modal.footer>
                 <div x-show="step === 0" class="flex justify-between items-center w-full">
-                    <vibe:button type="button" variant="outline" size="sm" @click="$vibe.modal('modal-2fa-totp').close()">
+                    <vibe:button type="button" variant="outline" @click="$vibe.modal('modal-2fa-totp').close()">
                         {{ __('vibe/settings.two_factor.cancel') }}
                     </vibe:button>
-                    <vibe:button type="submit" variant="primary" size="sm" wire:loading.attr="disabled" class="cursor-pointer">
+                    <vibe:button type="submit" variant="primary" wire:loading.attr="disabled" class="cursor-pointer">
                         <span wire:loading.remove wire:target="confirmTwoFactor">{{ __('vibe/settings.two_factor.enable_2fa_btn') }}</span>
                         <span wire:loading wire:target="confirmTwoFactor">{{ __('vibe/settings.two_factor.verifying') }}</span>
                     </vibe:button>
                 </div>
 
                 <div x-show="step === 1" x-cloak class="flex justify-between items-center w-full">
-                    <vibe:button type="button" variant="outline" size="sm" class="cursor-pointer" @click="copyRecoveryCodes()">
+                    <vibe:button type="button" variant="outline" class="cursor-pointer" @click="copyRecoveryCodes()">
                         {{ __('vibe/settings.two_factor.copy_all') }}
                     </vibe:button>
-                    <vibe:button type="button" variant="primary" size="sm" class="cursor-pointer" @click="$vibe.modal('modal-2fa-totp').close(); $wire.set('step', 0)">
+                    <vibe:button type="button" variant="primary" class="cursor-pointer" @click="$vibe.modal('modal-2fa-totp').close(); $wire.set('step', 0)">
                         {{ __('vibe/settings.two_factor.done_btn') }}
                     </vibe:button>
                 </div>
@@ -279,7 +279,7 @@
                             </label>
                             <div class="text-xs">
                                 <span x-show="cooldown > 0" class="text-muted-foreground">{{ __('vibe/settings.two_factor.resend_in', ['seconds' => '']) }}<span class="font-mono font-semibold" x-text="cooldown"></span>s</span>
-                                <vibe:button type="button" variant="link" size="xs" x-show="cooldown <= 0" wire:click="resendEmailOtp" wire:loading.attr="disabled" class="cursor-pointer font-semibold">
+                                <vibe:button type="button" variant="link" x-show="cooldown <= 0" wire:click="resendEmailOtp" wire:loading.attr="disabled" class="cursor-pointer font-semibold">
                                     <span wire:loading.remove wire:target="resendEmailOtp">{{ __('vibe/settings.two_factor.resend_btn') }}</span>
                                     <span wire:loading wire:target="resendEmailOtp">{{ __('vibe/settings.two_factor.sending') }}</span>
                                 </vibe:button>
@@ -313,20 +313,20 @@
 
             <vibe:modal.footer>
                 <div x-show="step === 0" class="flex justify-between items-center w-full">
-                    <vibe:button type="button" variant="outline" size="sm" @click="$vibe.modal('modal-2fa-email').close()">
+                    <vibe:button type="button" variant="outline" @click="$vibe.modal('modal-2fa-email').close()">
                         {{ __('vibe/settings.two_factor.cancel') }}
                     </vibe:button>
-                    <vibe:button type="submit" variant="primary" size="sm" wire:loading.attr="disabled" class="cursor-pointer">
+                    <vibe:button type="submit" variant="primary" wire:loading.attr="disabled" class="cursor-pointer">
                         <span wire:loading.remove wire:target="confirmTwoFactor">{{ __('vibe/settings.two_factor.enable_2fa_btn') }}</span>
                         <span wire:loading wire:target="confirmTwoFactor">{{ __('vibe/settings.two_factor.verifying') }}</span>
                     </vibe:button>
                 </div>
 
                 <div x-show="step === 1" x-cloak class="flex justify-between items-center w-full">
-                    <vibe:button type="button" variant="outline" size="sm" class="cursor-pointer" @click="copyRecoveryCodes()">
+                    <vibe:button type="button" variant="outline" class="cursor-pointer" @click="copyRecoveryCodes()">
                         {{ __('vibe/settings.two_factor.copy_all') }}
                     </vibe:button>
-                    <vibe:button type="button" variant="primary" size="sm" class="cursor-pointer" @click="$vibe.modal('modal-2fa-email').close(); $wire.set('step', 0)">
+                    <vibe:button type="button" variant="primary" class="cursor-pointer" @click="$vibe.modal('modal-2fa-email').close(); $wire.set('step', 0)">
                         {{ __('vibe/settings.two_factor.done_btn') }}
                     </vibe:button>
                 </div>
@@ -363,14 +363,14 @@
 
         <vibe:modal.footer>
             <div class="flex justify-between items-center w-full">
-                <vibe:button type="button" variant="ghost" size="xs" class="hover:bg-destructive/10 text-destructive cursor-pointer" @click="if(confirm('{{ __('vibe/settings.two_factor.regenerate_codes_btn') }}?')) $wire.regenerateRecoveryCodes()">
+                <vibe:button type="button" variant="ghost" class="hover:bg-destructive/10 text-destructive cursor-pointer" @click="if(confirm('{{ __('vibe/settings.two_factor.regenerate_codes_btn') }}?')) $wire.regenerateRecoveryCodes()">
                     {{ __('vibe/settings.two_factor.regenerate_new_codes') }}
                 </vibe:button>
                 <div class="flex items-center gap-2">
-                    <vibe:button type="button" variant="outline" size="xs" class="cursor-pointer" @click="copyRecoveryCodes()">
+                    <vibe:button type="button" variant="outline" class="cursor-pointer" @click="copyRecoveryCodes()">
                         {{ __('vibe/settings.two_factor.copy_all') }}
                     </vibe:button>
-                    <vibe:button type="button" variant="primary" size="xs" class="cursor-pointer" @click="$vibe.modal('modal-2fa-recovery').close()">
+                    <vibe:button type="button" variant="primary" class="cursor-pointer" @click="$vibe.modal('modal-2fa-recovery').close()">
                         {{ __('vibe/settings.two_factor.close') }}
                     </vibe:button>
                 </div>

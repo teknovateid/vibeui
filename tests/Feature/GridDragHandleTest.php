@@ -55,3 +55,26 @@ test('vibe:grid passes drag-handle to nested cards via @aware', function () {
         ->toContain('circle cx="9" cy="6"');
 });
 
+test('vibe:grid omits sm:grid-cols-2 utility override so CSS variable grid tracks apply cleanly at desktop', function () {
+    $html = Blade::render(
+        '<vibe:grid id="grid-cols-regression" :cols="12">
+            <vibe:grid.toolbar title="Overview" />
+            <vibe:grid.card id="c1" title="Card 1" :colSpan="4" />
+            <vibe:grid.card id="c2" title="Card 2" :colSpan="8" />
+        </vibe:grid>'
+    );
+
+    expect($html)
+        ->toContain('vibe-grid-board')
+        ->toContain('style="--grid-cols: 12;"')
+        ->toContain('vibe-grid-toolbar col-span-full')
+        ->toContain('min-w-0')
+        ->not->toContain('sm:grid-cols-2')
+        ->not->toContain('lg:grid-cols-12');
+
+    $vibeCss = file_get_contents(resource_path('css/vibe/vibe.css'));
+    expect($vibeCss)
+        ->toContain(':where(.vibe-grid-board)')
+        ->toContain('grid-template-columns: repeat(var(--grid-cols, 12), minmax(0, 1fr));');
+});
+

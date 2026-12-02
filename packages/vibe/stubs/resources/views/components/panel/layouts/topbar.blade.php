@@ -6,7 +6,6 @@
     'collapseMode' => 'auto',
     'hoverPreview' => true,
     'showSearch' => true,
-    'showFullscreen' => true,
     'showNotifications' => true,
     'showUserMenu' => true,
     'containerMaxWidth' => '1600px',
@@ -93,7 +92,6 @@
                     @else
                         <vibe:partials.layout-actions
                             :showSearch="$showSearch"
-                            :showFullscreen="$showFullscreen"
                             :showNotifications="$showNotifications"
                         >
                             @if ($showUserMenu)
@@ -128,7 +126,7 @@
             @endisset
         </header>
 
-        <div id="docs-main-scroll" vibe:scroll="main" class="scroll-main vibe-scroll main-shell flex-1 min-w-0 w-full scroll-pt-[calc(var(--vibe-header-height)+1rem)] {{ $isHeaderSticky ? 'has-sticky-header' : '' }}">
+        <div id="docs-main-scroll" vibe:scroll="main" class="scroll-main vibe-scroll main-shell flex-1 min-w-0 w-full scroll-pt-[calc(var(--vibe-header-height)+1rem)] {{ $isHeaderSticky ? 'has-sticky-header' : '' }}" style="--docs-toc-top: {{ $isHeaderSticky ? '5rem' : '1.5rem' }}; --docs-subtabs-top: {{ $isHeaderSticky ? 'var(--vibe-header-height, 3.75rem)' : '0px' }};">
             <main id="vibe-main-content" tabindex="-1" class="main-content-wrap p-[clamp(1rem,2.5vw,var(--vibe-layout-content-padding))] w-full min-w-0 outline-none page-enter">
                 <div class="main-container mx-auto w-full max-w-(--vibe-layout-content-max-width) 2xl:max-w-[1800px]">
                     {{ $slot }}

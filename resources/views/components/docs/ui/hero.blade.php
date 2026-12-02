@@ -28,18 +28,24 @@
         </div>
 
         @if ($localeSwitch && Route::has('locale.switch'))
-            <div class="inline-flex items-center rounded-lg border border-border bg-muted/40 p-0.5 text-[11px] font-medium shrink-0" role="group" aria-label="{{ __('docs/common.language') }}">
-                <a href="{{ route('locale.switch', 'id') }}"
-                   class="px-2 py-0.5 rounded-md transition-colors {{ $currentLocale === 'id' ? 'bg-card text-foreground shadow-2xs font-semibold' : 'text-muted-foreground hover:text-foreground' }}"
-                   @if($currentLocale === 'id') aria-current="true" @endif>
-                    ID
-                </a>
-                <a href="{{ route('locale.switch', 'en') }}"
-                   class="px-2 py-0.5 rounded-md transition-colors {{ $currentLocale === 'en' ? 'bg-card text-foreground shadow-2xs font-semibold' : 'text-muted-foreground hover:text-foreground' }}"
-                   @if($currentLocale === 'en') aria-current="true" @endif>
-                    EN
-                </a>
-            </div>
+            <vibe:button.group variant="surface" class="rounded-full text-[11px] font-medium shrink-0" aria-label="{{ __('docs/common.language') }}">
+                @foreach (['id' => 'ID', 'en' => 'EN'] as $localeCode => $localeLabel)
+                    <vibe:button
+                        variant="plain"
+                        size="none"
+                        :navigate="false"
+                        href="{{ route('locale.switch', $localeCode) }}"
+                        @class([
+                            'px-2.5 py-0.5 min-h-6 text-[11px] rounded-full transition-colors',
+                            'bg-muted text-card-foreground shadow-2xs ring-1 ring-border/60 font-semibold' => $currentLocale === $localeCode,
+                            'text-muted-foreground hover:text-card-foreground hover:bg-muted/50' => $currentLocale !== $localeCode,
+                        ])
+                        :aria-current="$currentLocale === $localeCode ? 'true' : null"
+                    >
+                        {{ $localeLabel }}
+                    </vibe:button>
+                @endforeach
+            </vibe:button.group>
         @endif
     </div>
 

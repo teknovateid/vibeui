@@ -6,7 +6,7 @@
     @endphp
 
     {{-- Left Column: Section Title & Description (Security Tab Pattern) --}}
-    <div class="xl:col-span-4 space-y-1 min-w-0">
+    <div class="xl:col-span-4 space-y-1.5 xl:sticky xl:top-(--docs-toc-top,5rem) xl:self-start min-w-0">
         <div class="flex flex-wrap items-center gap-2">
             <h3 class="font-semibold text-foreground text-base">
                 {{ __('vibe/settings.security.sessions_title') }}
@@ -15,7 +15,7 @@
                 {{ __('vibe/settings.login_history.sessions_count', ['count' => $sessions->count()]) }}
             </vibe:badge>
         </div>
-        <p class="text-muted-foreground text-xs">
+        <p class="text-muted-foreground text-sm leading-relaxed">
             {{ __('vibe/settings.security.sessions_desc') }}
         </p>
     </div>
@@ -28,7 +28,7 @@
                 <p class="font-semibold text-foreground text-sm">
                     {{ __('vibe/settings.login_history.all_sessions') }}
                 </p>
-                <p class="text-xs text-muted-foreground">
+                <p class="text-xs sm:text-sm text-muted-foreground">
                     {{ __('vibe/settings.login_history.devices_signed_in', ['count' => $sessions->count(), 'name' => auth()->user()?->name ?? __('vibe/settings.login_history.your_account')]) }}
                 </p>
             </div>
@@ -38,11 +38,10 @@
                     <vibe:button 
                         type="button" 
                         variant="outline" 
-                        size="sm" 
-                        class="rounded-full text-xs cursor-pointer flex items-center gap-1.5" 
+                        class="rounded-full cursor-pointer flex items-center gap-1.5" 
                         wire:click="confirmLogout('other')"
                     >
-                        <svg class="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                             <polyline points="16 17 21 12 16 7" />
                             <line x1="21" x2="9" y1="12" y2="12" />
@@ -55,8 +54,7 @@
                     <vibe:button 
                         type="button" 
                         variant="destructive" 
-                        size="sm" 
-                        class="rounded-full text-xs cursor-pointer" 
+                        class="rounded-full cursor-pointer" 
                         wire:click="confirmLogout('all')"
                     >
                         {{ __('vibe/settings.login_history.terminate_all_devices_btn') }}
@@ -117,16 +115,16 @@
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <span class="font-semibold text-foreground text-sm truncate">{{ $currentSession->device }}</span>
-                                        <vibe:badge variant="success" dot class="rounded-full text-[10px]">
+                                        <vibe:badge variant="success" dot class="rounded-full">
                                             {{ __('vibe/settings.login_history.this_session_badge') }}
                                         </vibe:badge>
                                     </div>
-                                    <p class="text-xs text-muted-foreground mt-0.5 flex items-center gap-1.5 flex-wrap">
+                                    <p class="text-xs sm:text-sm text-muted-foreground mt-0.5 flex items-center gap-1.5 flex-wrap">
                                         <span>{{ $currentSession->browser }} &bull; {{ $currentSession->os }}</span>
                                         <span class="text-muted-foreground/40">&bull;</span>
                                         <span>{{ $currentSession->last_active }}</span>
                                         <span class="text-muted-foreground/40">&bull;</span>
-                                        <span class="font-mono text-[11px]">IP: {{ $currentSession->ip_address }}</span>
+                                        <span class="font-mono text-xs">IP: {{ $currentSession->ip_address }}</span>
                                     </p>
                                 </div>
                             </div>
@@ -134,8 +132,7 @@
                                 <vibe:button 
                                     type="button"
                                     variant="ghost"
-                                    size="xs"
-                                    class="text-xs text-destructive hover:bg-destructive/10 rounded-full cursor-pointer"
+                                    class="text-destructive hover:bg-destructive/10 rounded-full cursor-pointer"
                                     wire:click="confirmLogout('single', '{{ $currentSession->id }}', '{{ $currentSession->device }}')"
                                 >
                                     {{ __('vibe/settings.login_history.terminate_current_btn') }}
@@ -184,17 +181,17 @@
                                         <div class="flex items-center gap-2 flex-wrap">
                                             <span class="font-semibold text-foreground text-sm truncate">{{ $session->device }}</span>
                                             @if (!empty($session->is_online))
-                                                <vibe:badge variant="secondary" class="rounded-full text-[10px]">
+                                                <vibe:badge variant="secondary" class="rounded-full">
                                                     {{ __('vibe/settings.login_history.active_now') }}
                                                 </vibe:badge>
                                             @endif
                                         </div>
-                                        <p class="text-xs text-muted-foreground mt-0.5 flex items-center gap-1.5 flex-wrap">
+                                        <p class="text-xs sm:text-sm text-muted-foreground mt-0.5 flex items-center gap-1.5 flex-wrap">
                                             <span>{{ $session->browser }} &bull; {{ $session->os }}</span>
                                             <span class="text-muted-foreground/40">&bull;</span>
                                             <span>{{ $session->last_active }}</span>
                                             <span class="text-muted-foreground/40">&bull;</span>
-                                            <span class="font-mono text-[11px]">IP: {{ $session->ip_address }}</span>
+                                            <span class="font-mono text-xs">IP: {{ $session->ip_address }}</span>
                                         </p>
                                     </div>
                                 </div>
@@ -202,8 +199,7 @@
                                     <vibe:button 
                                         type="button"
                                         variant="ghost"
-                                        size="xs"
-                                        class="text-xs text-destructive hover:bg-destructive/10 rounded-full cursor-pointer"
+                                        class="text-destructive hover:bg-destructive/10 rounded-full cursor-pointer"
                                         wire:click="confirmLogout('single', '{{ $session->id }}', '{{ $session->device }}')"
                                     >
                                         {{ __('vibe/settings.login_history.sign_out_btn') }}
@@ -275,10 +271,10 @@
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-2 border-t border-border/50">
-                        <vibe:button type="button" variant="outline" size="sm" class="cursor-pointer" wire:click="$set('confirmingLogout', false)">
+                        <vibe:button type="button" variant="outline" class="cursor-pointer" wire:click="$set('confirmingLogout', false)">
                             {{ __('vibe/settings.login_history.cancel') }}
                         </vibe:button>
-                        <vibe:button type="submit" variant="destructive" size="sm" class="cursor-pointer" wire:loading.attr="disabled" wire:target="executeLogout">
+                        <vibe:button type="submit" variant="destructive" class="cursor-pointer" wire:loading.attr="disabled" wire:target="executeLogout">
                             <span wire:loading.remove wire:target="executeLogout">
                                 @if ($logoutMode === 'all')
                                     {{ __('vibe/settings.login_history.terminate_all_devices_btn') }}

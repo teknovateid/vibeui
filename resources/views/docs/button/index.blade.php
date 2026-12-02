@@ -590,14 +590,14 @@
                 <vibe:preview :title="__('docs/button.button_group.preview_padded_title')">
                     <vibe:preview.code>
                         {{-- Segmented Track Style --}}
-                        <vibe:button.group :attached="false" class="p-1 bg-muted rounded-xl gap-1 border border-border">
-                            <vibe:button variant="ghost" size="sm" class="bg-card text-card-foreground shadow-2xs font-semibold">
+                        <vibe:button.group :attached="false" class="p-1 bg-card rounded-xl gap-1 border border-border">
+                            <vibe:button variant="ghost" size="sm" class="bg-muted text-card-foreground shadow-2xs ring-1 ring-border/60 font-semibold">
                                 {{ __('docs/button.button_group.padded_active') }}
                             </vibe:button>
-                            <vibe:button variant="ghost" size="sm" class="text-muted-foreground hover:text-foreground">
+                            <vibe:button variant="ghost" size="sm" class="text-muted-foreground hover:text-card-foreground hover:bg-muted/50">
                                 {{ __('docs/button.button_group.padded_pending') }}
                             </vibe:button>
-                            <vibe:button variant="ghost" size="sm" class="text-muted-foreground hover:text-foreground">
+                            <vibe:button variant="ghost" size="sm" class="text-muted-foreground hover:text-card-foreground hover:bg-muted/50">
                                 {{ __('docs/button.button_group.padded_completed') }}
                             </vibe:button>
                         </vibe:button.group>
@@ -630,14 +630,14 @@
                     </vibe:preview.code>
                     <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-6 p-6">
                         {{-- Segmented Track Style --}}
-                        <vibe:button.group :attached="false" class="p-1 bg-muted rounded-xl gap-1 border border-border">
-                            <vibe:button variant="ghost" size="sm" class="bg-card text-card-foreground shadow-2xs font-semibold">
+                        <vibe:button.group :attached="false" class="p-1 bg-card rounded-xl gap-1 border border-border">
+                            <vibe:button variant="ghost" size="sm" class="bg-muted text-card-foreground shadow-2xs ring-1 ring-border/60 font-semibold">
                                 {{ __('docs/button.button_group.padded_active') }}
                             </vibe:button>
-                            <vibe:button variant="ghost" size="sm" class="text-muted-foreground hover:text-foreground">
+                            <vibe:button variant="ghost" size="sm" class="text-muted-foreground hover:text-card-foreground hover:bg-muted/50">
                                 {{ __('docs/button.button_group.padded_pending') }}
                             </vibe:button>
-                            <vibe:button variant="ghost" size="sm" class="text-muted-foreground hover:text-foreground">
+                            <vibe:button variant="ghost" size="sm" class="text-muted-foreground hover:text-card-foreground hover:bg-muted/50">
                                 {{ __('docs/button.button_group.padded_completed') }}
                             </vibe:button>
                         </vibe:button.group>

@@ -16,21 +16,21 @@
 
 <div class="space-y-6">
     {{-- Status Banner --}}
-    <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-300">
+    <div class="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-sm text-emerald-700 dark:text-emerald-300">
         <span class="size-2 rounded-full bg-emerald-500 shrink-0 animate-pulse"></span>
         <span>{!! __('vibe/settings.profile.logged_in_as', ['name' => '<strong>'.e($name).'</strong>']) !!} &bull; <span class="text-muted-foreground">{{ $email }}</span></span>
     </div>
 
     {{-- Section 1: Foto Profil --}}
     <div class="grid grid-cols-1 xl:grid-cols-12 items-start w-full gap-6 xl:gap-x-12">
-        <div class="xl:col-span-4 space-y-1 min-w-0">
+        <div class="xl:col-span-4 space-y-1.5 xl:sticky xl:top-(--docs-toc-top,5rem) xl:self-start min-w-0">
             <div class="flex flex-wrap items-center gap-2">
                 <h3 class="font-semibold text-foreground text-base">{{ __('vibe/settings.profile.avatar_title') }}</h3>
                 <vibe:badge :variant="$avatarUrl ? 'success' : 'secondary'" class="rounded-full font-medium">
                     {{ $avatarUrl ? __('vibe/settings.profile.avatar_custom_badge') : __('vibe/settings.profile.avatar_default_badge') }}
                 </vibe:badge>
             </div>
-            <p class="text-muted-foreground text-xs">{{ __('vibe/settings.profile.avatar_desc') }}</p>
+            <p class="text-muted-foreground text-sm leading-relaxed">{{ __('vibe/settings.profile.avatar_desc') }}</p>
         </div>
 
         <div
@@ -75,7 +75,7 @@
                 <div class="flex-1 min-w-0 space-y-2 text-center sm:text-left">
                     <div class="space-y-1">
                         <p class="text-sm font-semibold text-foreground truncate">{{ $name }}</p>
-                        <p class="text-xs text-muted-foreground leading-relaxed">
+                        <p class="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                             {{ $avatarUrl ? __('vibe/settings.profile.avatar_desc') : __('vibe/settings.profile.avatar_empty_hint') }}
                         </p>
                     </div>
@@ -84,9 +84,8 @@
                         <div class="pt-1">
                             <vibe:button
                                 type="button"
-                                size="sm"
                                 variant="ghost"
-                                class="text-xs text-destructive hover:bg-destructive/10 cursor-pointer"
+                                class="text-destructive hover:bg-destructive/10 cursor-pointer"
                                 wire:click="removeAvatar"
                                 wire:loading.attr="disabled"
                                 wire:target="removeAvatar"
@@ -108,14 +107,14 @@
 
     {{-- Section 2: Informasi Pribadi --}}
     <div class="grid grid-cols-1 xl:grid-cols-12 items-start w-full gap-6 xl:gap-x-12">
-        <div class="xl:col-span-4 space-y-1 min-w-0">
+        <div class="xl:col-span-4 space-y-1.5 xl:sticky xl:top-(--docs-toc-top,5rem) xl:self-start min-w-0">
             <div class="flex flex-wrap items-center gap-2">
                 <h3 class="font-semibold text-foreground text-base">{{ __('vibe/settings.profile.personal_info_title') }}</h3>
                 <vibe:badge :variant="$emailVerified ? 'success' : 'warning'" :dot="$emailVerified" class="rounded-full font-medium">
                     {{ $emailVerified ? __('vibe/settings.profile.email_verified_badge') : __('vibe/settings.profile.email_unverified_badge') }}
                 </vibe:badge>
             </div>
-            <p class="text-muted-foreground text-xs">{{ __('vibe/settings.profile.personal_info_desc') }}</p>
+            <p class="text-muted-foreground text-sm leading-relaxed">{{ __('vibe/settings.profile.personal_info_desc') }}</p>
         </div>
 
         <div class="xl:col-span-8 space-y-4 w-full min-w-0">
@@ -126,7 +125,6 @@
                         <vibe:button
                             type="button"
                             variant="outline"
-                            size="xs"
                             class="shrink-0 cursor-pointer"
                             wire:click="resendEmailVerification"
                             wire:loading.attr="disabled"
@@ -190,7 +188,7 @@
                 </div>
 
                 <div class="flex justify-end pt-2">
-                    <vibe:button type="submit" variant="primary" size="sm" class="cursor-pointer" wire:loading.attr="disabled" wire:target="updateProfile">
+                    <vibe:button type="submit" variant="primary" class="cursor-pointer" wire:loading.attr="disabled" wire:target="updateProfile">
                         <span wire:loading.remove wire:target="updateProfile">
                             {{ __('vibe/settings.profile.save_changes') }}
                         </span>
@@ -208,15 +206,15 @@
 
     {{-- Section 3: Detail Akun --}}
     <div class="grid grid-cols-1 xl:grid-cols-12 items-start w-full gap-6 xl:gap-x-12">
-        <div class="xl:col-span-4 space-y-1 min-w-0">
+        <div class="xl:col-span-4 space-y-1.5 xl:sticky xl:top-(--docs-toc-top,5rem) xl:self-start min-w-0">
             <h3 class="font-semibold text-foreground text-base">{{ __('vibe/settings.profile.account_detail_title') }}</h3>
-            <p class="text-muted-foreground text-xs">{{ __('vibe/settings.profile.account_detail_desc') }}</p>
+            <p class="text-muted-foreground text-sm leading-relaxed">{{ __('vibe/settings.profile.account_detail_desc') }}</p>
         </div>
 
         <div class="xl:col-span-8 space-y-3 w-full min-w-0">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="rounded-xl border border-border/60 bg-muted/40 p-3.5 space-y-1">
-                    <p class="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                <div class="rounded-xl border border-border/60 bg-muted/40 p-4 space-y-1">
+                    <p class="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                         {{ __('vibe/settings.profile.joined_at') }}
                     </p>
                     <p class="text-sm font-semibold text-foreground">{{ $joinedAtLabel ?: '-' }}</p>
@@ -225,8 +223,8 @@
                     @endif
                 </div>
 
-                <div class="rounded-xl border border-border/60 bg-muted/40 p-3.5 space-y-1">
-                    <p class="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                <div class="rounded-xl border border-border/60 bg-muted/40 p-4 space-y-1">
+                    <p class="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                         {{ __('vibe/settings.profile.email_status_label') }}
                     </p>
                     <div class="flex items-center gap-2">
@@ -246,14 +244,14 @@
 
     {{-- Section 4: Bahasa Antarmuka --}}
     <div class="grid grid-cols-1 xl:grid-cols-12 items-start w-full gap-6 xl:gap-x-12">
-        <div class="xl:col-span-4 space-y-1 min-w-0">
+        <div class="xl:col-span-4 space-y-1.5 xl:sticky xl:top-(--docs-toc-top,5rem) xl:self-start min-w-0">
             <div class="flex flex-wrap items-center gap-2">
                 <h3 class="font-semibold text-foreground text-base">{{ __('vibe/settings.profile.interface_language') }}</h3>
                 <vibe:badge variant="primary" class="rounded-full font-semibold uppercase">
                     {{ $currentLocale }}
                 </vibe:badge>
             </div>
-            <p class="text-muted-foreground text-xs">{{ __('vibe/settings.profile.language_desc') }}</p>
+            <p class="text-muted-foreground text-sm leading-relaxed">{{ __('vibe/settings.profile.language_desc') }}</p>
         </div>
 
         <div class="xl:col-span-8 space-y-3 w-full min-w-0">
