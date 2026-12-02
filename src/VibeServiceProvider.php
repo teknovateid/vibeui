@@ -402,16 +402,48 @@ class VibeServiceProvider extends ServiceProvider
                                     amber: { light: \'#d97706\', lightFg: \'#ffffff\', dark: \'#fbbf24\', darkFg: \'#0a0b0a\' },
                                     cyan: { light: \'#0891b2\', lightFg: \'#ffffff\', dark: \'#22d3ee\', darkFg: \'#0a0b0a\' }
                                 };
-                                var col = parsed.customHex ? { light: parsed.customHex, lightFg: \'#ffffff\', dark: parsed.customHex, darkFg: \'#ffffff\' } : (presets[parsed.preset] || presets.zinc);
+                                var vibePickFg = function(hex) {
+                                    var c = (hex || \'\').replace(\'#\', \'\');
+                                    if (c.length === 3) c = c[0]+c[0]+c[1]+c[1]+c[2]+c[2];
+                                    if (c.length !== 6) return \'#ffffff\';
+                                    var lin = function(v) { var s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+                                    var lum = 0.2126 * lin(parseInt(c.substr(0,2),16)) + 0.7152 * lin(parseInt(c.substr(2,2),16)) + 0.0722 * lin(parseInt(c.substr(4,2),16));
+                                    return lum > 0.17913 ? \'#09090b\' : \'#ffffff\';
+                                };
+                                var lightP = parsed.customHex || (presets[parsed.preset] || presets.zinc).light;
+                                var darkP = parsed.customHex || (presets[parsed.preset] || presets.zinc).dark;
+                                var lightFg = (parsed.primaryFgModeLight === \'custom\' && parsed.primaryCustomFgLight)
+                                    ? parsed.primaryCustomFgLight
+                                    : (parsed.customHex ? vibePickFg(lightP) : (presets[parsed.preset] || presets.zinc).lightFg);
+                                var darkFg = (parsed.primaryFgModeDark === \'custom\' && parsed.primaryCustomFgDark)
+                                    ? parsed.primaryCustomFgDark
+                                    : (parsed.customHex ? vibePickFg(darkP) : (presets[parsed.preset] || presets.zinc).darkFg);
+                                var col = { light: lightP, lightFg: lightFg, dark: darkP, darkFg: darkFg };
                                 var rad = parsed.radius || \'0.5rem\';
                                 var font = parsed.fontValue || \"\'Figtree\', ui-sans-serif, system-ui, sans-serif\";
+                                var lightFgExtra = \'\';
+                                var darkFgExtra = \'\';
+                                if (parsed.selectedSurfaceLight === \'custom\' || parsed.selectedSurface === \'custom\') {
+                                    if (parsed.surfaceCustomBgLight) lightFgExtra += \'--background:\'+parsed.surfaceCustomBgLight+\' !important;--color-background:\'+parsed.surfaceCustomBgLight+\' !important;\';
+                                    if (parsed.surfaceCustomFgLight) lightFgExtra += \'--foreground:\'+parsed.surfaceCustomFgLight+\' !important;--color-foreground:\'+parsed.surfaceCustomFgLight+\' !important;\';
+                                    if (parsed.surfaceCustomCardLight) lightFgExtra += \'--card:\'+parsed.surfaceCustomCardLight+\' !important;--color-card:\'+parsed.surfaceCustomCardLight+\' !important;\';
+                                    if (parsed.surfaceCustomCardFgLight) lightFgExtra += \'--card-foreground:\'+parsed.surfaceCustomCardFgLight+\' !important;--color-card-foreground:\'+parsed.surfaceCustomCardFgLight+\' !important;\';
+                                    if (parsed.surfaceCustomMutedFgLight) lightFgExtra += \'--muted-foreground:\'+parsed.surfaceCustomMutedFgLight+\' !important;--color-muted-foreground:\'+parsed.surfaceCustomMutedFgLight+\' !important;\';
+                                }
+                                if (parsed.selectedSurfaceDark === \'custom\' || parsed.selectedSurface === \'custom\') {
+                                    if (parsed.surfaceCustomBgDark) darkFgExtra += \'--background:\'+parsed.surfaceCustomBgDark+\' !important;--color-background:\'+parsed.surfaceCustomBgDark+\' !important;\';
+                                    if (parsed.surfaceCustomFgDark) darkFgExtra += \'--foreground:\'+parsed.surfaceCustomFgDark+\' !important;--color-foreground:\'+parsed.surfaceCustomFgDark+\' !important;\';
+                                    if (parsed.surfaceCustomCardDark) darkFgExtra += \'--card:\'+parsed.surfaceCustomCardDark+\' !important;--color-card:\'+parsed.surfaceCustomCardDark+\' !important;\';
+                                    if (parsed.surfaceCustomCardFgDark) darkFgExtra += \'--card-foreground:\'+parsed.surfaceCustomCardFgDark+\' !important;--color-card-foreground:\'+parsed.surfaceCustomCardFgDark+\' !important;\';
+                                    if (parsed.surfaceCustomMutedFgDark) darkFgExtra += \'--muted-foreground:\'+parsed.surfaceCustomMutedFgDark+\' !important;--color-muted-foreground:\'+parsed.surfaceCustomMutedFgDark+\' !important;\';
+                                }
                                 var radRules = rad === \'0rem\' ? 
                                     \'--radius:0rem !important;--radius-xs:0rem !important;--radius-sm:0rem !important;--radius-md:0rem !important;--radius-lg:0rem !important;--radius-xl:0rem !important;--radius-2xl:0rem !important;--radius-3xl:0rem !important;--radius-4xl:0rem !important;\' :
                                     \'--radius:\'+rad+\' !important;--radius-xs:calc(\'+rad+\'*0.3) !important;--radius-sm:calc(\'+rad+\'*0.5) !important;--radius-md:calc(\'+rad+\'*0.75) !important;--radius-lg:\'+rad+\' !important;--radius-xl:calc(\'+rad+\'*1.25) !important;--radius-2xl:calc(\'+rad+\'*1.5) !important;--radius-3xl:calc(\'+rad+\'*2) !important;--radius-4xl:calc(\'+rad+\'*2.5) !important;\';
                                 var layoutRadCss = rad === \'0rem\' ?
                                     \'html .layout-sidebar,html body:has(.layout-sidebar){--vibe-layout-radius:0rem !important;--vibe-nav-item-radius:0rem !important;}html .layout-sidebar-classic,html body:has(.layout-sidebar-classic){--vibe-layout-radius:0rem !important;}html .layout-topbar,html body:has(.layout-topbar){--vibe-layout-radius:0rem !important;}\' :
                                     \'html .layout-sidebar,html body:has(.layout-sidebar){--vibe-layout-radius:min(2rem,calc(\'+rad+\'*3)) !important;--vibe-nav-item-radius:min(1rem,calc(\'+rad+\'*1.5)) !important;}html .layout-sidebar-classic,html body:has(.layout-sidebar-classic){--vibe-layout-radius:calc(\'+rad+\'*0.75) !important;}html .layout-topbar,html body:has(.layout-topbar){--vibe-layout-radius:min(1.25rem,calc(\'+rad+\'*1.5)) !important;}\';
-                                activeCss = \':root:root,html:root:root,html.light:root,html:not(#__vibe_shield__):root{--primary:\'+col.light+\' !important;--primary-foreground:\'+col.lightFg+\' !important;--ring:\'+col.light+\' !important;--font-sans:\'+font+\' !important;font-family:\'+font+\' !important;\'+radRules+\'}html.dark:root:root,html.dark:not(#__vibe_shield__):root{--primary:\'+col.dark+\' !important;--primary-foreground:\'+col.darkFg+\' !important;--ring:\'+col.dark+\' !important;--font-sans:\'+font+\' !important;font-family:\'+font+\' !important;\'+radRules+\'}body{font-family:\'+font+\' !important;}\'+layoutRadCss;
+                                activeCss = \':root:root,html:root:root,html.light:root,html:not(#__vibe_shield__):root{--primary:\'+col.light+\' !important;--primary-foreground:\'+col.lightFg+\' !important;--color-primary-foreground:\'+col.lightFg+\' !important;--ring:\'+col.light+\' !important;--font-sans:\'+font+\' !important;font-family:\'+font+\' !important;\'+lightFgExtra+radRules+\'}html.dark:root:root,html.dark:not(#__vibe_shield__):root{--primary:\'+col.dark+\' !important;--primary-foreground:\'+col.darkFg+\' !important;--color-primary-foreground:\'+col.darkFg+\' !important;--ring:\'+col.dark+\' !important;--font-sans:\'+font+\' !important;font-family:\'+font+\' !important;\'+darkFgExtra+radRules+\'}body{font-family:\'+font+\' !important;}\'+layoutRadCss;
                             }
 
                             if (activeCss) {

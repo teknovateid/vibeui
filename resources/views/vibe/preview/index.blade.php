@@ -26,6 +26,9 @@
     $codeId = $previewId . '-code';
     $viewportGroupId = $previewId . '-viewport-group';
     $themeGroupId = $previewId . '-theme-group';
+    $activeSegmentBg = 'bg-muted shadow-2xs ring-1 ring-border/60';
+    $activeSegmentClass = $activeSegmentBg . ' text-card-foreground font-semibold';
+    $inactiveSegmentClass = 'text-muted-foreground hover:text-card-foreground hover:bg-muted/50 font-medium';
 @endphp
 
 @pushOnce('head', 'vibe-preview-script')
@@ -127,11 +130,11 @@
     <div class="relative flex items-center justify-between min-h-10.5 px-3.5 py-2 bg-muted/40 dark:bg-muted/20 border-b border-border text-xs">
         {{-- Left: Segmented Tab Buttons --}}
         <div class="relative flex items-center gap-2 shrink-0">
-            <vibe:button.group>
+            <vibe:button.group variant="surface">
                 <vibe:button size="xs" variant="plain" :x-data="false" vibe:preview:btn-tab="preview" type="button" @click="tab = 'preview'" x-bind:class="{
-                    'bg-background text-foreground shadow-xs font-semibold ring-1 ring-border/80': tab === 'preview',
-                    'text-foreground/70 hover:text-foreground hover:bg-background/50 font-medium': tab !== 'preview'
-                }" class="vibe-preview-btn-tab inline-flex items-center justify-center gap-1.5 px-3 min-h-7 rounded-md text-xs cursor-pointer focus:outline-none transition-all duration-150 {{ $tab === 'preview' ? 'bg-background text-foreground shadow-xs font-semibold ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50 font-medium' }}" aria-label="{{ __('vibe/preview.show_preview') }}">
+                    '{{ $activeSegmentClass }}': tab === 'preview',
+                    '{{ $inactiveSegmentClass }}': tab !== 'preview'
+                }" class="vibe-preview-btn-tab inline-flex items-center justify-center gap-1.5 px-3 min-h-7 rounded-md text-xs cursor-pointer focus:outline-none transition-all duration-150 {{ $tab === 'preview' ? $activeSegmentClass : $inactiveSegmentClass }}" aria-label="{{ __('vibe/preview.show_preview') }}">
                     <svg class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
                         <circle cx="12" cy="12" r="3" />
@@ -147,9 +150,9 @@
                             });
                         }
                     })" x-bind:class="{
-                    'bg-background text-foreground shadow-xs font-semibold ring-1 ring-border/80': tab === 'code',
-                    'text-foreground/70 hover:text-foreground hover:bg-background/50 font-medium': tab !== 'code'
-                }" class="vibe-preview-btn-tab inline-flex items-center justify-center gap-1.5 px-3 min-h-7 rounded-md text-xs cursor-pointer focus:outline-none transition-all duration-150 {{ $tab === 'code' ? 'bg-background text-foreground shadow-xs font-semibold ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50 font-medium' }}" aria-label="{{ __('vibe/preview.show_code') }}">
+                    '{{ $activeSegmentClass }}': tab === 'code',
+                    '{{ $inactiveSegmentClass }}': tab !== 'code'
+                }" class="vibe-preview-btn-tab inline-flex items-center justify-center gap-1.5 px-3 min-h-7 rounded-md text-xs cursor-pointer focus:outline-none transition-all duration-150 {{ $tab === 'code' ? $activeSegmentClass : $inactiveSegmentClass }}" aria-label="{{ __('vibe/preview.show_code') }}">
                     <svg class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M17 17l5-5-5-5M7 7l-5 5 5 5" />
                     </svg>
@@ -169,12 +172,12 @@
         <div class="relative flex items-center justify-end gap-1.5 shrink-0">
             {{-- Viewport Switcher (Only visible in Preview tab) --}}
             @if ($viewports)
-                <vibe:button.group id="{{ $viewportGroupId }}" x-show="tab === 'preview'" class="hidden sm:inline-flex" style="{{ $tab === 'code' ? 'display: none;' : '' }}">
+                <vibe:button.group variant="surface" id="{{ $viewportGroupId }}" x-show="tab === 'preview'" class="hidden sm:inline-flex" style="{{ $tab === 'code' ? 'display: none;' : '' }}">
                     {{-- Desktop 100% --}}
                     <button vibe:preview:btn-viewport="100%" type="button" @click="viewport = '100%'" :class="{
-                        'bg-background text-foreground shadow-xs ring-1 ring-border/80': viewport === '100%',
-                        'text-foreground/70 hover:text-foreground hover:bg-background/50': viewport !== '100%'
-                    }" class="vibe-preview-btn-viewport inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $viewport === '100%' ? 'bg-background text-foreground shadow-xs ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50' }}" title="{{ __('vibe/preview.desktop_view') }}" aria-label="{{ __('vibe/preview.desktop_view') }}">
+                        '{{ $activeSegmentClass }}': viewport === '100%',
+                        '{{ $inactiveSegmentClass }}': viewport !== '100%'
+                    }" class="vibe-preview-btn-viewport inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $viewport === '100%' ? $activeSegmentClass : $inactiveSegmentClass }}" title="{{ __('vibe/preview.desktop_view') }}" aria-label="{{ __('vibe/preview.desktop_view') }}">
                         <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <rect width="20" height="14" x="2" y="3" rx="3" />
                             <path d="M12 17v4M8 21h8" />
@@ -183,9 +186,9 @@
 
                     {{-- Tablet 768px --}}
                     <button vibe:preview:btn-viewport="768px" type="button" @click="viewport = '768px'" :class="{
-                        'bg-background text-foreground shadow-xs ring-1 ring-border/80': viewport === '768px',
-                        'text-foreground/70 hover:text-foreground hover:bg-background/50': viewport !== '768px'
-                    }" class="vibe-preview-btn-viewport inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $viewport === '768px' ? 'bg-background text-foreground shadow-xs ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50' }}" title="{{ __('vibe/preview.tablet_view') }}" aria-label="{{ __('vibe/preview.tablet_view') }}">
+                        '{{ $activeSegmentClass }}': viewport === '768px',
+                        '{{ $inactiveSegmentClass }}': viewport !== '768px'
+                    }" class="vibe-preview-btn-viewport inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $viewport === '768px' ? $activeSegmentClass : $inactiveSegmentClass }}" title="{{ __('vibe/preview.tablet_view') }}" aria-label="{{ __('vibe/preview.tablet_view') }}">
                         <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <rect width="18" height="14" x="3" y="5" rx="3" />
                             <circle cx="12" cy="16" r=".5" fill="currentColor" />
@@ -194,9 +197,9 @@
 
                     {{-- Mobile 375px --}}
                     <button vibe:preview:btn-viewport="375px" type="button" @click="viewport = '375px'" :class="{
-                        'bg-background text-foreground shadow-xs ring-1 ring-border/80': viewport === '375px',
-                        'text-foreground/70 hover:text-foreground hover:bg-background/50': viewport !== '375px'
-                    }" class="vibe-preview-btn-viewport inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $viewport === '375px' ? 'bg-background text-foreground shadow-xs ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50' }}" title="{{ __('vibe/preview.mobile_view') }}" aria-label="{{ __('vibe/preview.mobile_view') }}">
+                        '{{ $activeSegmentClass }}': viewport === '375px',
+                        '{{ $inactiveSegmentClass }}': viewport !== '375px'
+                    }" class="vibe-preview-btn-viewport inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $viewport === '375px' ? $activeSegmentClass : $inactiveSegmentClass }}" title="{{ __('vibe/preview.mobile_view') }}" aria-label="{{ __('vibe/preview.mobile_view') }}">
                         <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <rect width="12" height="18" x="6" y="3" rx="3" />
                             <path d="M11 18h2" />
@@ -207,12 +210,12 @@
 
             {{-- Isolated Canvas Dark/Light Theme Switcher --}}
             @if ($themeSwitch)
-                <vibe:button.group id="{{ $themeGroupId }}" x-show="tab === 'preview'" style="{{ $tab === 'code' ? 'display: none;' : '' }}">
+                <vibe:button.group variant="surface" id="{{ $themeGroupId }}" x-show="tab === 'preview'" style="{{ $tab === 'code' ? 'display: none;' : '' }}">
                     {{-- Auto / System Mode --}}
                     <button vibe:preview:btn-theme="auto" type="button" @click="canvasTheme = 'auto'" :class="{
-                        'bg-background text-foreground shadow-xs ring-1 ring-border/80': canvasTheme === 'auto',
-                        'text-foreground/70 hover:text-foreground hover:bg-background/50': canvasTheme !== 'auto'
-                    }" class="vibe-preview-btn-theme inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $canvasTheme === 'auto' ? 'bg-background text-foreground shadow-xs ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50' }}" title="{{ __('vibe/preview.theme_auto') }}" aria-label="{{ __('vibe/preview.theme_auto') }}">
+                        '{{ $activeSegmentClass }}': canvasTheme === 'auto',
+                        '{{ $inactiveSegmentClass }}': canvasTheme !== 'auto'
+                    }" class="vibe-preview-btn-theme inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $canvasTheme === 'auto' ? $activeSegmentClass : $inactiveSegmentClass }}" title="{{ __('vibe/preview.theme_auto') }}" aria-label="{{ __('vibe/preview.theme_auto') }}">
                         <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <rect width="20" height="14" x="2" y="3" rx="3" />
                             <path d="M12 17v4M8 21h8" />
@@ -221,9 +224,9 @@
 
                     {{-- Force Light Mode --}}
                     <button vibe:preview:btn-theme="light" type="button" @click="canvasTheme = 'light'" :class="{
-                        'bg-background text-amber-500 shadow-xs ring-1 ring-border/80': canvasTheme === 'light',
-                        'text-foreground/70 hover:text-foreground hover:bg-background/50': canvasTheme !== 'light'
-                    }" class="vibe-preview-btn-theme inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $canvasTheme === 'light' ? 'bg-background text-amber-500 shadow-xs ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50' }}" title="{{ __('vibe/preview.theme_light') }}" aria-label="{{ __('vibe/preview.theme_light') }}">
+                        '{{ $activeSegmentBg }} text-amber-500 font-semibold': canvasTheme === 'light',
+                        '{{ $inactiveSegmentClass }}': canvasTheme !== 'light'
+                    }" class="vibe-preview-btn-theme inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $canvasTheme === 'light' ? $activeSegmentBg . ' text-amber-500 font-semibold' : $inactiveSegmentClass }}" title="{{ __('vibe/preview.theme_light') }}" aria-label="{{ __('vibe/preview.theme_light') }}">
                         <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="4" />
                             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
@@ -232,9 +235,9 @@
 
                     {{-- Force Dark Mode --}}
                     <button vibe:preview:btn-theme="dark" type="button" @click="canvasTheme = 'dark'" :class="{
-                        'bg-background text-indigo-400 shadow-xs ring-1 ring-border/80': canvasTheme === 'dark',
-                        'text-foreground/70 hover:text-foreground hover:bg-background/50': canvasTheme !== 'dark'
-                    }" class="vibe-preview-btn-theme inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $canvasTheme === 'dark' ? 'bg-background text-indigo-400 shadow-xs ring-1 ring-border/80' : 'text-foreground/70 hover:text-foreground hover:bg-background/50' }}" title="{{ __('vibe/preview.theme_dark') }}" aria-label="{{ __('vibe/preview.theme_dark') }}">
+                        '{{ $activeSegmentBg }} text-indigo-400 font-semibold': canvasTheme === 'dark',
+                        '{{ $inactiveSegmentClass }}': canvasTheme !== 'dark'
+                    }" class="vibe-preview-btn-theme inline-flex items-center justify-center size-7 rounded-md cursor-pointer focus:outline-none transition-all duration-150 {{ $canvasTheme === 'dark' ? $activeSegmentBg . ' text-indigo-400 font-semibold' : $inactiveSegmentClass }}" title="{{ __('vibe/preview.theme_dark') }}" aria-label="{{ __('vibe/preview.theme_dark') }}">
                         <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
                         </svg>

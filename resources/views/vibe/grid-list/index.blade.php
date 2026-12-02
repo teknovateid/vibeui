@@ -15,8 +15,8 @@
 ])
 
 @php
-    $activeBtnClass = 'bg-background text-foreground shadow-xs font-semibold ring-1 ring-border/80';
-    $inactiveBtnClass = 'text-foreground/70 hover:text-foreground hover:bg-background/50 font-medium';
+    $activeBtnClass = 'bg-muted text-card-foreground shadow-2xs font-semibold ring-1 ring-border/60';
+    $inactiveBtnClass = 'text-muted-foreground hover:text-card-foreground hover:bg-muted/50 font-medium';
     $baseBtnClass = 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs transition-all duration-200 rounded-md';
     $hasHeaderContent = $header || $title || $description || $badge;
 @endphp
@@ -96,27 +96,27 @@
                 @endif
 
                 @if ($showSwitcher)
-                    <div class="inline-flex items-center p-1 bg-muted border border-border rounded-lg shrink-0 gap-1 select-none shadow-2xs">
-                        <vibe:button id="vibe-glb-grid-{{ $id }}" type="button" size="sm" variant="plain" @click="changeLayout('grid')" x-bind:class="{
+                    <vibe:button.group variant="surface" size="md" class="rounded-lg shrink-0" aria-label="{{ __('vibe/grid.grid') }} / {{ __('vibe/grid.list') }}">
+                        <vibe:button id="vibe-glb-grid-{{ $id }}" type="button" size="sm" variant="plain" @click="changeLayout('grid')" x-bind:aria-pressed="layout === 'grid'" x-bind:class="{
                             '{{ $activeBtnClass }}': layout === 'grid',
                             '{{ $inactiveBtnClass }}': layout !== 'grid'
                         }" class="{{ $baseBtnClass }} {{ $defaultLayout === 'grid' ? $activeBtnClass : $inactiveBtnClass }}">
-                            <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <svg aria-hidden="true" class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <rect width="7" height="7" x="3" y="3" rx="2" /><rect width="7" height="7" x="14" y="3" rx="2" /><rect width="7" height="7" x="3" y="14" rx="2" /><rect width="7" height="7" x="14" y="14" rx="2" />
                             </svg>
                             <span>{{ __('vibe/grid.grid') }}</span>
                         </vibe:button>
 
-                        <vibe:button id="vibe-glb-list-{{ $id }}" type="button" size="sm" variant="plain" @click="changeLayout('list')" x-bind:class="{
+                        <vibe:button id="vibe-glb-list-{{ $id }}" type="button" size="sm" variant="plain" @click="changeLayout('list')" x-bind:aria-pressed="layout === 'list'" x-bind:class="{
                             '{{ $activeBtnClass }}': layout === 'list',
                             '{{ $inactiveBtnClass }}': layout !== 'list'
                         }" class="{{ $baseBtnClass }} {{ $defaultLayout === 'list' ? $activeBtnClass : $inactiveBtnClass }}">
-                            <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <svg aria-hidden="true" class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>
                             </svg>
                             <span>{{ __('vibe/grid.list') }}</span>
                         </vibe:button>
-                    </div>
+                    </vibe:button.group>
                 @endif
             </div>
         </div>

@@ -21,7 +21,6 @@
     'navIndicator' => false,
     'navPinnable' => true,
     'showSearch' => true,
-    'showFullscreen' => true,
     'showNotifications' => true,
     'showHistory' => true,
     'showUserMenu' => true,
@@ -249,7 +248,7 @@
             ></div>
         @endisset
 
-        <div id="{{ $mainScrollId }}" vibe:scroll="main" class="{{ trim('scroll-main vibe-scroll flex flex-col flex-1 min-w-0 h-full min-h-0 overflow-y-auto overscroll-y-contain overflow-x-hidden scrollbar group/docs scroll-pt-[calc(var(--vibe-header-height)+1rem)] ' . ($isFramedShell ? 'md:py-0 md:ps-0.5 md:pe-(--vibe-layout-gap) ' : '') . ($isHeaderSticky ? 'has-sticky-header' : '')) }}" style="--docs-toc-top: {{ $isHeaderSticky ? '5rem' : '1.5rem' }};">
+        <div id="{{ $mainScrollId }}" vibe:scroll="main" class="{{ trim('scroll-main vibe-scroll flex flex-col flex-1 min-w-0 h-full min-h-0 overflow-y-auto overscroll-y-contain overflow-x-hidden scrollbar group/docs scroll-pt-[calc(var(--vibe-header-height)+1rem)] ' . ($isFramedShell ? 'md:py-0 md:ps-0.5 md:pe-(--vibe-layout-gap) ' : '') . ($isHeaderSticky ? 'has-sticky-header' : '')) }}" style="--docs-toc-top: {{ $isHeaderSticky ? '5rem' : '1.5rem' }}; --docs-subtabs-top: {{ $isHeaderSticky ? ($isFramedShell ? 'calc(var(--vibe-header-height, 3.5rem) + 1px)' : 'var(--vibe-header-height, 3.5rem)') : '0px' }};">
             <div class="{{ trim('main-shell flex flex-col flex-auto shrink-0 min-w-0 w-full bg-background ' . ($isFramedShell ? 'md:my-0 md:rounded-(--vibe-layout-radius) md:shadow-[0_1px_3px_0_rgb(0_0_0/0.05),0_1px_2px_-1px_rgb(0_0_0/0.03)] md:overflow-visible' : '')) }}">
                 <div class="{{ trim(($isHeaderSticky ? 'sticky-header-container ' : '') . 'shell-top-cap sticky top-0 z-40 ' . ($isFramedShell ? 'md:mx-0 md:bg-(--vibe-shell-bg)' : '')) }}">
                     <vibe:header
@@ -295,7 +294,6 @@
                         @else
                             <vibe:partials.layout-actions
                                 :showSearch="$showSearch"
-                                :showFullscreen="$showFullscreen"
                                 :showNotifications="$showNotifications"
                             />
                         @endisset

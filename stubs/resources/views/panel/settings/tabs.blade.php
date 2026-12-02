@@ -3,8 +3,9 @@
 ])
 
 <vibe:tabs.list class="w-full md:w-60 shrink-0 flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll gap-1.5 md:gap-1 p-2 md:p-3.5 border-b md:border-b-0 md:border-r border-border/60 bg-muted/40">
+    <div class="contents md:flex md:flex-col md:gap-1 md:sticky md:top-(--docs-toc-top,5rem)">
     @auth
-        <p class="hidden md:block px-2 pt-1 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">{{ __('vibe/settings.tabs_groups.account') }}</p>
+        <p class="hidden md:block px-2 pt-1 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground/75">{{ __('vibe/settings.tabs_groups.account') }}</p>
 
         <vibe:tabs.tab name="account" href="{{ route('[path].settings.account') }}" variant="sidebar" :active="$active === 'account'">
             <x-slot:icon>
@@ -47,7 +48,7 @@
     @endauth
 
     {{-- Group: Preferensi --}}
-    <p class="hidden md:block px-2 pt-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">{{ __('vibe/settings.tabs_groups.preferences') }}</p>
+    <p class="hidden md:block px-2 pt-3 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground/75">{{ __('vibe/settings.tabs_groups.preferences') }}</p>
 
     <vibe:tabs.tab name="appearance" href="{{ route('[path].settings.appearance') }}" variant="sidebar" :active="$active === 'appearance'" badge="Live" badgeVariant="primary">
         <x-slot:icon>
@@ -63,7 +64,7 @@
 
 
     @auth
-        <div class="hidden md:block mt-auto pt-3 border-t border-border/40">
+        <div class="hidden md:block mt-3 pt-3 border-t border-border/40">
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <vibe:button type="submit" variant="ghost" class="w-full justify-start text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-all">
@@ -75,4 +76,5 @@
             </form>
         </div>
     @endauth
+    </div>
 </vibe:tabs.list>

@@ -1,16 +1,16 @@
 <div class="grid grid-cols-1 xl:grid-cols-12 items-start w-full gap-6 xl:gap-x-12">
-    <div class="xl:col-span-4 space-y-1 min-w-0">
+    <div class="xl:col-span-4 space-y-1.5 xl:sticky xl:top-(--docs-toc-top,5rem) xl:self-start min-w-0">
         <h3 class="font-semibold text-destructive text-base">{{ __('vibe/settings.security.danger_zone_title') }}</h3>
-        <p class="text-muted-foreground text-xs">{{ __('vibe/settings.security.danger_zone_desc') }}</p>
+        <p class="text-muted-foreground text-sm leading-relaxed">{{ __('vibe/settings.security.danger_zone_desc') }}</p>
     </div>
 
     <div class="xl:col-span-8 space-y-4 w-full min-w-0">
         <div class="flex justify-between items-center gap-4">
             <div>
                 <p class="font-semibold text-foreground text-sm">{{ __('vibe/settings.security.delete_account_title') }}</p>
-                <p class="mt-0.5 text-muted-foreground text-xs">{{ __('vibe/settings.security.delete_account_desc') }}</p>
+                <p class="mt-0.5 text-muted-foreground text-xs sm:text-sm">{{ __('vibe/settings.security.delete_account_desc') }}</p>
             </div>
-            <vibe:button type="button" variant="destructive" size="sm" class="cursor-pointer shrink-0" wire:click="confirmUserDeletion">
+            <vibe:button type="button" variant="destructive" class="cursor-pointer shrink-0" wire:click="confirmUserDeletion">
                 {{ __('vibe/settings.security.delete_account_btn') }}
             </vibe:button>
         </div>
@@ -28,8 +28,8 @@
                         </svg>
                     </div>
                     <div>
-                        <h4 class="text-sm font-bold text-foreground">{{ __('vibe/settings.security.delete_account_title') }}</h4>
-                        <p class="text-xs text-muted-foreground">{{ __('vibe/settings.security.delete_account_confirm_desc') }}</p>
+                        <h4 class="text-base font-bold text-foreground">{{ __('vibe/settings.security.delete_account_title') }}</h4>
+                        <p class="text-xs sm:text-sm text-muted-foreground">{{ __('vibe/settings.security.delete_account_confirm_desc') }}</p>
                     </div>
                 </div>
 
@@ -47,10 +47,10 @@
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-2 border-t border-border/50">
-                        <vibe:button type="button" variant="outline" size="sm" class="cursor-pointer" wire:click="$set('confirmingDeletion', false)">
+                        <vibe:button type="button" variant="outline" class="cursor-pointer" wire:click="$set('confirmingDeletion', false)">
                             {{ __('vibe/settings.security.cancel') }}
                         </vibe:button>
-                        <vibe:button type="submit" variant="destructive" size="sm" class="cursor-pointer" wire:loading.attr="disabled" wire:target="deleteUser">
+                        <vibe:button type="submit" variant="destructive" class="cursor-pointer" wire:loading.attr="disabled" wire:target="deleteUser">
                             <span wire:loading.remove wire:target="deleteUser">
                                 {{ __('vibe/settings.security.delete_account_now') }}
                             </span>

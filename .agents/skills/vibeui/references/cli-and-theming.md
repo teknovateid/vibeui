@@ -48,7 +48,7 @@ Layouts wrapping Vibe UI pages must include `color-scheme` metadata, a `csrf-tok
 
 ## Middleware, Package Routes & Helpers
 
-`VibeServiceProvider` automatically loads theme API routes (`/vibe-api/theme/*`, `vibe.theme.*`), the `create_theme_settings_table` migration, and excludes the theme cookie (`config('vibe.prefix') . '_theme'`) from `EncryptCookies`. It registers these middleware aliases and `web` middleware:
+`VibeServiceProvider` automatically loads theme API routes (`/vibe-api/theme/*`, `vibe.theme.*`), the `create_theme_settings_table` migration, and excludes the theme cookie (`config('vibe.prefix', 'vibe') . '_theme'`) from `EncryptCookies`. The `prefix` setting is a root-level key in `config/vibe.php` (not `theme.prefix`); it defaults to `'vibe'`. If your published config is missing it, add `'prefix' => env('VIBE_PREFIX', 'vibe')`. It registers these middleware aliases and `web` middleware:
 - `confirm` / `password.confirm` (`RequirePasswordConfirmation`) — single-page password/passkey confirmation support.
 - `idle` (`VibeIdleTimeout`) — locks inactive sessions (e.g., `idle:300`) and sets `vibeIdleTimeout`.
 - `locale` / `setlocale` (`SetLocale`) — also pushed to the `web` group alongside `TrackNavigationState`.
