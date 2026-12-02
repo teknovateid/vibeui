@@ -2,6 +2,13 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.15.6] - 2026-12-02
+
+### 🧰 Maintenance & Documentation
+- chore: remove outdated CLI and theming reference documentation (46094f8)
+- Refactor Vibe Grid and Layout Components (7d893e7)
+
+
 ## [0.15.5] - 2026-12-01
 
 ### 🚀 Features
