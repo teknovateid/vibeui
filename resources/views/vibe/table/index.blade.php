@@ -41,7 +41,7 @@
 
 <div class="{{ $containerCompiledClasses }} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" role="region" tabindex="0" aria-label="{{ $caption ?: 'Table' }}">
     <div class="vibe-table-status sr-only" role="status" aria-live="polite" vibe:table:status></div>
-    <table {{ $attributes->twMerge(['class' => $tableCompiledClasses]) }} @if($selectable) vibe:table:selectable="true" vibe:table:drag-label-select="{{ __('vibe/table.drag_selecting') }}" vibe:table:drag-label-deselect="{{ __('vibe/table.drag_deselecting') }}" @endif>
+    <table {{ $attributes->twMerge(['class' => $tableCompiledClasses]) }} @if($selectable) vibe:table:selectable="true" vibe:table:drag-label-select="{{ __('vibe/table.drag_selecting') }}" vibe:table:drag-label-deselect="{{ __('vibe/table.drag_deselecting') }}" vibe:table:confirm-unselect-title="{{ __('vibe/table.confirm_unselect_title') }}" vibe:table:confirm-unselect-message="{{ __('vibe/table.confirm_unselect_message') }}" vibe:table:confirm-unselect-confirm="{{ __('vibe/table.confirm_unselect_confirm') }}" vibe:table:confirm-unselect-cancel="{{ __('vibe/table.confirm_unselect_cancel') }}" @endif>
         @if ($caption)
             <caption class="mt-4 text-xs text-muted-foreground p-3">{{ $caption }}</caption>
         @endif

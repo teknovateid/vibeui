@@ -25,4 +25,8 @@ return [
     'deselect_all' => 'Deselect all',
     'drag_selecting' => 'Selecting :count rows',
     'drag_deselecting' => 'Deselecting :count rows',
+    'confirm_unselect_title' => 'Deselect Data?',
+    'confirm_unselect_message' => 'Are you sure you want to clear :count selected items?',
+    'confirm_unselect_confirm' => 'Deselect',
+    'confirm_unselect_cancel' => 'Cancel',
 ];

@@ -1080,7 +1080,7 @@ export function ensureDatatablesReady(root = document) {
                 wrapperRoot.removeAttribute('x-cloak');
             }
 
-            const dtTable = Array.from(el.querySelectorAll('table[vibe\\:datatable\\:drag-select="true"]')).find(
+            const dtTable = Array.from(el.querySelectorAll('table[vibe\\:datatable\\:bulk-select="true"], table[vibe\\:datatable\\:drag-select="true"]')).find(
                 (t) => t.closest('[x-data*="laravellivewiretable"]') === el
             );
             if (dtTable) {
@@ -1089,9 +1089,14 @@ export function ensureDatatablesReady(root = document) {
                 );
 
                 attachShiftDragRowSelection(dtTable, {
+                    allowDrag: dtTable.getAttribute('vibe:datatable:drag-select') !== 'false' && dtTable.hasAttribute('vibe:datatable:drag-select'),
                     isEnabled: () => {
                         const s = resolveScope();
-                        return Boolean(s && s.showBulkActionsAlpine && !s.currentlyReorderingStatus && dtTable.getAttribute('vibe:datatable:drag-select') !== 'false');
+                        return Boolean(s && s.showBulkActionsAlpine && !s.currentlyReorderingStatus && dtTable.getAttribute('vibe:datatable:drag-select') === 'true');
+                    },
+                    isEscapeEnabled: () => {
+                        const s = resolveScope();
+                        return Boolean(s && s.showBulkActionsAlpine && !s.currentlyReorderingStatus);
                     },
                     getScrollContainer: (tbl) => tbl.closest('.overflow-x-auto, .overflow-y-auto'),
                     getRows: () => Array.from(dtTable.querySelectorAll('tbody > tr[rowpk]')).filter(
@@ -1102,9 +1107,30 @@ export function ensureDatatablesReady(root = document) {
                         const s = resolveScope();
                         return Array.isArray(s?.selectedItems) ? s.selectedItems.map(String) : [];
                     },
+                    getSelectedCount: () => {
+                        const s = resolveScope();
+                        if (!s) return 0;
+                        if (s.selectAllStatus) {
+                            return Number(s.paginationTotalItemCount) || (Array.isArray(s.selectedItems) ? s.selectedItems.length : 0);
+                        }
+                        return Array.isArray(s.selectedItems) ? s.selectedItems.length : 0;
+                    },
                     isSelected: (_tr, key) => {
                         const s = resolveScope();
                         return Array.isArray(s?.selectedItems) && s.selectedItems.map(String).includes(String(key));
+                    },
+                    clearAllSelection: () => {
+                        const s = resolveScope();
+                        if (!s) return;
+                        if (typeof s.clearSelected === 'function') {
+                            s.clearSelected();
+                        } else {
+                            s.selectedItems = [];
+                            s.selectAllStatus = false;
+                        }
+                        dtTable.querySelectorAll('tbody > tr[rowpk] td input[type="checkbox"][value]').forEach((cb) => {
+                            cb.checked = false;
+                        });
                     },
                     applyPreview: (tr, previewSelected) => {
                         const cb = tr.querySelector('td input[type="checkbox"][value]');
