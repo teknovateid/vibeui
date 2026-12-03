@@ -77,10 +77,13 @@ describe('Vibe DataTable Component & Boot Lifecycle', function () {
             ->assertStatus(200)
             ->assertSee('vibe-datatable-root', false)
             ->assertSee('laravellivewiretable', false)
+            ->assertDontSee('vibe:datatable:bulk-select', false)
             ->assertDontSee('vibe:datatable:drag-select', false);
 
         \Livewire\Livewire::test(\App\Livewire\DemoBulkTable::class)
             ->assertStatus(200)
+            ->assertSee('vibe:datatable:bulk-select="true"', false)
+            ->assertSee('vibe:datatable:confirm-unselect-title="', false)
             ->assertSee('vibe:datatable:drag-select="true"', false);
     });
 
@@ -191,12 +194,20 @@ const matchesPart = (el, p) => {
     if (p === 'table[vibe\\:datatable\\:drag-select="true"]') return el.tagName === 'TABLE' && el.getAttribute('vibe:datatable:drag-select') === 'true';
     if (p === '.vibe-datatable-root') return el.classList.contains('vibe-datatable-root');
     if (p === '.vibe-drag-select-indicator') return el.classList.contains('vibe-drag-select-indicator');
+    if (p === 'table[vibe\\:datatable\\:bulk-select="true"]') return el.tagName === 'TABLE' && el.getAttribute('vibe:datatable:bulk-select') === 'true';
+    if (p === 'dialog[open]') return el.tagName === 'DIALOG' && (el.open || el.hasAttribute('open'));
+    if (p === '.vibe-sheet.is-expanded.vibe-sheet-fixed') return el.classList.contains('vibe-sheet') && el.classList.contains('is-expanded') && el.classList.contains('vibe-sheet-fixed');
+    if (p === '.vibe-dropdown-menu') return el.classList.contains('vibe-dropdown-menu');
+    if (p === '.vibe-editable.is-editing') return el.classList.contains('vibe-editable') && el.classList.contains('is-editing');
+    if (p === '[role="alertdialog"]') return el.getAttribute('role') === 'alertdialog';
+    if (p === '[id]') return el.hasAttribute('id');
     if (p === '.overflow-x-auto' || p === '.overflow-y-auto') return el.classList.contains(p.slice(1));
     return false;
 };
 
 const winListeners = new Map();
 const docListeners = new Map();
+const dispatchedAlerts = [];
 const body = makeEl('body');
 class FakeEvent {
     constructor(type, opts = {}) {
@@ -209,6 +220,12 @@ class FakeEvent {
     stopPropagation() {}
 }
 const dispatchWin = (evt) => (winListeners.get(evt.type) || []).slice().forEach((fn) => fn(evt));
+const dispatchEscape = (evtOpts = {}) => {
+    const evt = new FakeEvent('keydown', { key: 'Escape', ...evtOpts });
+    (docListeners.get('keydown') || []).slice().forEach((fn) => fn(evt));
+    dispatchWin(evt);
+    return evt;
+};
 
 globalThis.Element = class {};
 globalThis.window = {
@@ -218,7 +235,7 @@ globalThis.window = {
     Livewire: { initialRenderIsFinished: true },
     addEventListener(t, fn) { if (!winListeners.has(t)) winListeners.set(t, []); winListeners.get(t).push(fn); },
     removeEventListener(t, fn) { winListeners.set(t, (winListeners.get(t) || []).filter((f) => f !== fn)); },
-    dispatchEvent() {},
+    dispatchEvent(evt) { if (evt?.type === 'alert') dispatchedAlerts.push(evt.detail); },
     getSelection: () => ({ removeAllRanges() {} }),
 };
 globalThis.document = {
@@ -226,8 +243,10 @@ globalThis.document = {
     body,
     documentElement: { clientWidth: 1200, clientHeight: 800 },
     createElement: (tag) => makeEl(tag),
+    getElementById: (id) => (id === 'vibe-alert-container' ? body.querySelectorAll('[id]').find((n) => n.id === id) || null : null),
     addEventListener(t, fn) { if (!docListeners.has(t)) docListeners.set(t, []); docListeners.get(t).push(fn); },
     removeEventListener(t, fn) { docListeners.set(t, (docListeners.get(t) || []).filter((f) => f !== fn)); },
+    querySelector: (s) => body.querySelector(s),
     querySelectorAll: (s) => body.querySelectorAll(s),
 };
 globalThis.CustomEvent = FakeEvent;
@@ -259,9 +278,14 @@ const scope = {
 alpineRoot._x_dataStack = [scope];
 
 const dtTable = makeEl('table');
+dtTable.setAttribute('vibe:datatable:bulk-select', 'true');
 dtTable.setAttribute('vibe:datatable:drag-select', 'true');
 dtTable.setAttribute('vibe:datatable:drag-label-select', 'Memilih :count data');
 dtTable.setAttribute('vibe:datatable:drag-label-deselect', 'Membatalkan :count data');
+dtTable.setAttribute('vibe:datatable:confirm-unselect-title', 'Batalkan Pilihan?');
+dtTable.setAttribute('vibe:datatable:confirm-unselect-message', 'Batalkan :count data?');
+dtTable.setAttribute('vibe:datatable:confirm-unselect-confirm', 'Batalkan Pilihan');
+dtTable.setAttribute('vibe:datatable:confirm-unselect-cancel', 'Batal');
 const tbody = makeEl('tbody');
 
 const makeRow = (pk, idx, selectable = true) => {
@@ -359,7 +383,60 @@ r11.tdName.dispatchEvent(new FakeEvent('mousedown', { shiftKey: true, button: 0,
 dispatchWin(new FakeEvent('mouseup', { shiftKey: true, button: 0, clientX: 80, clientY: 55 }));
 assert.deepEqual(scope.selectedItems.sort(), ['1', '13'], 'Second Shift+Click must deselect that 1 DataTable row');
 
-console.log('datatable.js Shift+Drag & Shift+Click tests passed');
+// 5) Escape-to-unselect confirmation respects blocking modals, sheets, dropdowns, and inline editors
+const alertContainer = makeEl('div');
+alertContainer.setAttribute('id', 'vibe-alert-container');
+body.appendChild(alertContainer);
+scope.clearSelected = () => { scope.selectedItems = []; scope.selectAllStatus = false; };
+
+const modal = makeEl('dialog');
+modal.open = true;
+modal.setAttribute('open', '');
+body.appendChild(modal);
+dispatchEscape();
+assert.equal(dispatchedAlerts.length, 0, 'Escape must NOT show unselect alert while a modal is open');
+modal.remove();
+
+const sheet = makeEl('aside');
+sheet.setAttribute('class', 'vibe-sheet is-expanded vibe-sheet-fixed');
+body.appendChild(sheet);
+dispatchEscape();
+assert.equal(dispatchedAlerts.length, 0, 'Escape must NOT show unselect alert while an overlay sheet is open');
+sheet.remove();
+
+const menu = makeEl('div');
+menu.setAttribute('class', 'vibe-dropdown-menu');
+body.appendChild(menu);
+dispatchEscape();
+assert.equal(dispatchedAlerts.length, 0, 'Escape must NOT show unselect alert while a dropdown menu is open');
+menu.remove();
+
+const inlineEd = makeEl('span');
+inlineEd.setAttribute('class', 'vibe-editable is-editing');
+body.appendChild(inlineEd);
+dispatchEscape();
+assert.equal(dispatchedAlerts.length, 0, 'Escape must NOT show unselect alert while an inline editor is open');
+inlineEd.remove();
+
+// With no blocking overlay open, Escape opens confirmation alert with count and clears on confirm
+dispatchEscape();
+assert.equal(dispatchedAlerts.length, 1, 'Escape must open unselect confirmation alert when selection exists and no overlay is open');
+assert.equal(dispatchedAlerts[0].type, 'confirm');
+assert.equal(dispatchedAlerts[0].animation, 'shake');
+assert.equal(dispatchedAlerts[0].blocking, true);
+assert.equal(dispatchedAlerts[0].closeOnOutside, false);
+assert.equal(dispatchedAlerts[0].persist, false);
+assert.equal(dispatchedAlerts[0].message, 'Batalkan 2 data?');
+assert.deepEqual(scope.selectedItems.sort(), ['1', '13'], 'Selection must remain until user confirms');
+dispatchedAlerts[0].confirmButton.action();
+assert.deepEqual(scope.selectedItems, [], 'Confirming alert must clear selected rows');
+
+// Escape with empty selection does not trigger confirmation alert
+dispatchedAlerts.length = 0;
+dispatchEscape();
+assert.equal(dispatchedAlerts.length, 0, 'Escape must do nothing when no data is selected');
+
+console.log('datatable.js Shift+Drag, Shift+Click & Escape unselect tests passed');
 JS;
 
         $tmpFile = tempnam(sys_get_temp_dir(), 'vibe_dt_js_');

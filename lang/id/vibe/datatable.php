@@ -25,4 +25,8 @@ return [
     'deselect_all' => 'Batalkan pilihan',
     'drag_selecting' => 'Memilih :count data',
     'drag_deselecting' => 'Membatalkan :count data',
+    'confirm_unselect_title' => 'Batalkan Pilihan?',
+    'confirm_unselect_message' => 'Apakah Anda yakin ingin membatalkan pilihan pada :count data yang dipilih?',
+    'confirm_unselect_confirm' => 'Batalkan Pilihan',
+    'confirm_unselect_cancel' => 'Batal',
 ];

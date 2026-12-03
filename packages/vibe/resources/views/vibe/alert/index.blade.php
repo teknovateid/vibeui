@@ -415,11 +415,19 @@
         }
     }
 }" @keydown.escape.window="
-        if (alerts.length > 0) {
+        if (!$event.defaultPrevented && alerts.length > 0) {
             let top = alerts[alerts.length - 1];
             if (top.ready) {
-                if (canCloseOutside(top)) remove(top.id);
+                if (top.type === 'confirm' || canCloseOutside(top)) handleClose(top);
                 else shakeAlert(top);
+            }
+        }
+    " @keydown.enter.window="
+        if (!$event.defaultPrevented && alerts.length > 0 && !($event.target && $event.target.closest && $event.target.closest('button, a, input, textarea, select, [contenteditable=&quot;true&quot;]'))) {
+            let top = alerts[alerts.length - 1];
+            if (top.ready && top.confirmButton) {
+                $event.preventDefault();
+                handleConfirm(top);
             }
         }
     " x-on:alert.window="
@@ -454,7 +462,7 @@
 
     <div class="w-full max-w-88 sm:max-w-md flex flex-col gap-4 pointer-events-none">
         <template x-for="alert in alerts" :key="alert.id">
-            <div :id="'vibe-alert-' + alert.id" role="alertdialog" aria-modal="true" :aria-labelledby="'vibe-alert-title-' + alert.id" :aria-describedby="'vibe-alert-desc-' + alert.id" x-init="$nextTick(() => { const focusTarget = $el.querySelector('[vibe\\:alert\\:cancel]:not([style*=\'display: none\']), [vibe\\:alert\\:confirm]:not([style*=\'display: none\'])'); if (alert.type === 'confirm' && focusTarget) focusTarget.focus(); })" :class="['pos-' + (alert.position || globalPosition), getAnimationClass(alert)]" @mouseenter="pauseTimer(alert)" @mouseleave="resumeTimer(alert)" @click.outside="if (alert.ready) { if (canCloseOutside(alert)) { remove(alert.id); } else { shakeAlert(alert); } }" x-transition:enter="transition-all ease-out duration-300" x-transition:enter-start="vibe-alert-start" x-transition:enter-end="opacity-100 transform-none" x-transition:leave="transition-all ease-in duration-200" x-transition:leave-start="opacity-100 transform-none" x-transition:leave-end="vibe-alert-start" class="vibe-alert relative w-full bg-card text-card-foreground select-none rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-border pointer-events-auto">
+            <div :id="'vibe-alert-' + alert.id" role="alertdialog" aria-modal="true" tabindex="-1" :aria-labelledby="'vibe-alert-title-' + alert.id" :aria-describedby="'vibe-alert-desc-' + alert.id" x-init="$nextTick(() => { if (alert.type === 'confirm') $el.focus({ preventScroll: true }); })" :class="['pos-' + (alert.position || globalPosition), getAnimationClass(alert)]" @mouseenter="pauseTimer(alert)" @mouseleave="resumeTimer(alert)" @click.outside="if (alert.ready) { if (canCloseOutside(alert)) { remove(alert.id); } else { shakeAlert(alert); } }" x-transition:enter="transition-all ease-out duration-300" x-transition:enter-start="vibe-alert-start" x-transition:enter-end="opacity-100 transform-none" x-transition:leave="transition-all ease-in duration-200" x-transition:leave-start="opacity-100 transform-none" x-transition:leave-end="vibe-alert-start" class="vibe-alert relative w-full bg-card text-card-foreground select-none rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-border pointer-events-auto focus:outline-none focus-visible:outline-none">
                 <div class="p-5 sm:p-6 flex flex-col" :class="getAlignClasses(alert)">
                     <div class="flex size-16 items-center justify-center rounded-full mb-4" :class="typeClasses[alert.type] || typeClasses.info" x-html="alert.icon || icons[alert.type] || icons.info"></div>
                     <h3 :id="'vibe-alert-title-' + alert.id" class="text-lg font-bold text-foreground tracking-tight" x-text="alert.title || (alert.type === 'error' ? '{{ __('vibe/alert.error') }}' : (alert.type === 'success' ? '{{ __('vibe/alert.success') }}' : '{{ __('vibe/alert.notice') }}'))"></h3>

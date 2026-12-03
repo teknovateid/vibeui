@@ -1173,11 +1173,248 @@ export function parseHttpError(status, data, i18n = {}, fieldKey = null) {
 }
 
 const shiftDragBoundTables = new WeakSet();
+const registeredSelectionTables = new Map();
+const blockedEscapeEvents = new WeakSet();
+let lastInteractedSelectionTable = null;
+let escapeCoordinatorBound = false;
+let confirmCooldownUntil = 0;
+
+const containsDomNode = (root, target) => {
+    if (!root || !target) return false;
+    if (typeof root.contains === 'function') return root.contains(target);
+    let cur = target;
+    while (cur) {
+        if (cur === root) return true;
+        cur = cur.parentNode || cur.parentElement;
+    }
+    return false;
+};
+
+const isDomElementVisible = (el) => {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.getAttribute?.('aria-hidden') === 'true' && el.tagName !== 'DIALOG') return false;
+    if (el.closest?.('[style*="display: none"], [style*="display:none"], .hidden, [hidden], .is-collapsed')) {
+        return false;
+    }
+    if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+        const cs = window.getComputedStyle(el);
+        if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return false;
+    } else if (el.style?.display === 'none' || el.style?.visibility === 'hidden') {
+        return false;
+    }
+    if (typeof el.offsetWidth === 'number' || typeof el.offsetHeight === 'number') {
+        return (el.offsetWidth || 0) > 0 || (el.offsetHeight || 0) > 0 || (el.getClientRects?.().length || 0) > 0;
+    }
+    return !el.classList?.contains?.('hidden') && !el.classList?.contains?.('is-collapsed');
+};
 
 /**
- * Attach Shift+Drag multi-row selection behavior onto a <table> element using a table/DataTable adapter.
- * Dragging is exclusive to Shift + primary mouse drag >= 5px; plain clicks, text selection without Shift,
- * and drags originating inside active inline editors or text inputs are untouched.
+ * Returns true if any modal, dialog, overlay sheet, alertdialog, popover, dropdown,
+ * context menu, date picker, lightbox, active drag, inline editor, or text input is open/active.
+ */
+export function hasOpenBlockingOverlay() {
+    if (typeof document === 'undefined') return false;
+
+    if (document.querySelector?.('.vibe-table-drag-selecting')) return true;
+
+    const alertRoot = document.getElementById?.('vibe-alert-container');
+    if (alertRoot?._x_dataStack?.some?.((s) => Array.isArray(s?.alerts) && s.alerts.length > 0)) {
+        return true;
+    }
+    const alertDialogs = Array.from(document.querySelectorAll?.('[role="alertdialog"]') || []);
+    if (alertDialogs.some(isDomElementVisible)) return true;
+
+    if (typeof window !== 'undefined') {
+        if (window.Alpine?.store?.('vibeLightbox')?.isOpen) return true;
+        if (window.VibeModal?.isOpen?.('shortcut-list-modal')) return true;
+    }
+    const modals = Array.from(document.querySelectorAll?.(
+        'dialog[open], .vibe-modal[open], .vibe-modal-container[open], .vibe-modal-container:not(dialog), .vibe-lightbox-dialog[open], [role="dialog"]'
+    ) || []);
+    if (modals.some((el) => (el.tagName === 'DIALOG' ? (el.open || el.hasAttribute?.('open')) : isDomElementVisible(el)))) {
+        return true;
+    }
+
+    const sheets = Array.from(document.querySelectorAll?.(
+        '.vibe-sheet.is-expanded.vibe-sheet-fixed, .vibe-sheet.is-expanded.vibe-sheet-absolute, .vibe-sheet.is-expanded.vibe-sheet-sidebar, .vibe-sheet-backdrop.opacity-100'
+    ) || []);
+    if (sheets.some((el) => {
+        if (!isDomElementVisible(el)) return false;
+        if (el.classList?.contains?.('vibe-sheet-backdrop')) return true;
+        const pos = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function'
+            ? window.getComputedStyle(el)?.position
+            : (el.classList?.contains?.('vibe-sheet-fixed') || el.classList?.contains?.('vibe-sheet-absolute') ? 'fixed' : 'relative');
+        return pos === 'fixed' || pos === 'absolute';
+    })) {
+        return true;
+    }
+
+    try {
+        if (document.querySelector?.('[popover]:popover-open')) return true;
+    } catch {}
+
+    const menus = Array.from(document.querySelectorAll?.(
+        '.vibe-dropdown-menu, .vibe-select-dropdown, .vibe-context-menu, .vibe-date-time-popover, .vibe-date-time [x-ref="popover"], .flatpickr-calendar.open, [role="menu"], [role="listbox"]'
+    ) || []);
+    if (menus.some(isDomElementVisible)) return true;
+    if (document.querySelector?.('[role="combobox"][aria-expanded="true"]')) return true;
+
+    const editors = Array.from(document.querySelectorAll?.('.vibe-editable.is-editing, .vibe-editable-editor') || []);
+    if (editors.some(isDomElementVisible)) return true;
+
+    const active = document.activeElement;
+    if (active && active !== document.body && active !== document.documentElement) {
+        const tag = active.tagName;
+        if (active.isContentEditable || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        if (tag === 'INPUT') {
+            const inputType = String(active.type || 'text').toLowerCase();
+            if (inputType !== 'checkbox' && inputType !== 'radio' && inputType !== 'button' && inputType !== 'submit') {
+                return true;
+            }
+        }
+        if (active.closest?.('[contenteditable="true"], [role="textbox"], [role="searchbox"]')) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+const findTargetSelectionTable = () => {
+    const candidates = [];
+    for (const [tbl, adp] of registeredSelectionTables.entries()) {
+        if (tbl.isConnected === false || (document.body && !containsDomNode(document.body, tbl))) {
+            registeredSelectionTables.delete(tbl);
+            continue;
+        }
+        if (!isDomElementVisible(tbl)) continue;
+        const canEscape = adp.isEscapeEnabled ? adp.isEscapeEnabled() : (!adp.isEnabled || adp.isEnabled());
+        if (!canEscape) continue;
+
+        const count = typeof adp.getSelectedCount === 'function'
+            ? Number(adp.getSelectedCount() || 0)
+            : (adp.getSelectedKeys?.()?.length || 0);
+        if (count > 0) {
+            candidates.push({ tbl, adp, count });
+        }
+    }
+    if (candidates.length === 0) return null;
+
+    const active = document.activeElement;
+    if (active) {
+        const focused = candidates.find(({ tbl }) => {
+            const scopeRoot = tbl.closest?.('.vibe-datatable-root, .vibe-table-wrapper') || tbl;
+            return containsDomNode(scopeRoot, active);
+        });
+        if (focused) return focused;
+    }
+
+    if (lastInteractedSelectionTable) {
+        const last = candidates.find(({ tbl }) => tbl === lastInteractedSelectionTable);
+        if (last) return last;
+    }
+
+    return candidates[0];
+};
+
+const promptUnselectConfirmation = ({ tbl, adp, count }) => {
+    const confirmTitle = tbl.getAttribute?.('vibe:datatable:confirm-unselect-title')
+        || tbl.getAttribute?.('vibe:table:confirm-unselect-title')
+        || 'Deselect Data?';
+    const msgTpl = tbl.getAttribute?.('vibe:datatable:confirm-unselect-message')
+        || tbl.getAttribute?.('vibe:table:confirm-unselect-message')
+        || 'Are you sure you want to clear :count selected items?';
+    const confirmMessage = String(msgTpl).replace(':count', String(count));
+    const confirmText = tbl.getAttribute?.('vibe:datatable:confirm-unselect-confirm')
+        || tbl.getAttribute?.('vibe:table:confirm-unselect-confirm')
+        || 'Deselect';
+    const cancelText = tbl.getAttribute?.('vibe:datatable:confirm-unselect-cancel')
+        || tbl.getAttribute?.('vibe:table:confirm-unselect-cancel')
+        || 'Cancel';
+
+    const clearAction = () => {
+        confirmCooldownUntil = 0;
+        if (typeof adp.clearAllSelection === 'function') {
+            adp.clearAllSelection();
+        } else {
+            adp.commitSelection?.(new Set(), { selectMode: false, deselectedAny: true, touchedRows: [], rowEntries: [] });
+        }
+    };
+
+    const alertContainer = document.getElementById?.('vibe-alert-container');
+    const hasVibeAlert = Boolean(alertContainer || typeof window.vibeAlert === 'function' || window.$vibe?.alert);
+
+    if (hasVibeAlert) {
+        confirmCooldownUntil = Date.now() + 250;
+        const payload = {
+            id: `vibe-unselect-confirm-${Date.now()}`,
+            type: 'confirm',
+            title: confirmTitle,
+            message: confirmMessage,
+            position: 'center',
+            animation: 'shake',
+            blocking: true,
+            persist: false,
+            closeOnOutside: false,
+            confirmButton: {
+                text: confirmText,
+                class: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+                action: clearAction,
+            },
+            closeButton: {
+                text: cancelText,
+            },
+        };
+        if (alertContainer || typeof window.$vibe?.alert !== 'function') {
+            window.dispatchEvent?.(new CustomEvent('alert', { detail: payload }));
+        } else {
+            window.$vibe.alert(payload);
+        }
+    } else if (typeof window.confirm === 'function') {
+        confirmCooldownUntil = Date.now() + 150;
+        if (window.confirm(`${confirmTitle}\n\n${confirmMessage}`)) {
+            clearAction();
+        }
+    }
+};
+
+const ensureSelectionEscapeCoordinator = () => {
+    if (escapeCoordinatorBound || typeof window === 'undefined' || typeof document === 'undefined') return;
+    escapeCoordinatorBound = true;
+
+    const handleCaptureEscape = (e) => {
+        if (!e || e.key !== 'Escape') return;
+        if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.keyCode === 229) {
+            blockedEscapeEvents.add(e);
+            return;
+        }
+        if (Date.now() < confirmCooldownUntil || hasOpenBlockingOverlay()) {
+            blockedEscapeEvents.add(e);
+        }
+    };
+
+    const handleBubbleEscape = (e) => {
+        if (!e || e.key !== 'Escape') return;
+        if (e.defaultPrevented || blockedEscapeEvents.has(e) || Date.now() < confirmCooldownUntil || hasOpenBlockingOverlay()) {
+            return;
+        }
+        if (registeredSelectionTables.size === 0) return;
+
+        const target = findTargetSelectionTable();
+        if (!target) return;
+
+        e.preventDefault?.();
+        promptUnselectConfirmation(target);
+    };
+
+    document.addEventListener?.('keydown', handleCaptureEscape, true);
+    window.addEventListener('keydown', handleCaptureEscape, true);
+    window.addEventListener('keydown', handleBubbleEscape, false);
+};
+
+/**
+ * Attach Shift+Click / Shift+Drag row selection and Escape-to-unselect confirmation
+ * onto a <table> element using a table/DataTable adapter.
  */
 export function attachShiftDragRowSelection(tableEl, adapter = {}) {
     if (!tableEl || typeof window === 'undefined' || typeof document === 'undefined') {
@@ -1187,6 +1424,8 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
         return () => {};
     }
     shiftDragBoundTables.add(tableEl);
+    registeredSelectionTables.set(tableEl, adapter);
+    ensureSelectionEscapeCoordinator();
 
     const DRAG_THRESHOLD_PX = 2;
     const HOLD_INDICATOR_MS = 55;
@@ -1278,6 +1517,7 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
             shiftHeld
             && pointerInsideTable
             && !state
+            && adapter.allowDrag !== false
             && (!adapter.isEnabled || adapter.isEnabled())
             && !isInputOrActiveEditor(document.activeElement)
         );
@@ -1513,12 +1753,19 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
     const onCancel = () => cleanupDrag({ commit: false });
     const onKeyDown = (e) => {
         if (e.key === 'Escape') {
+            blockedEscapeEvents.add(e);
             cleanupDrag({ commit: false });
         }
     };
 
+    const markLastInteracted = () => {
+        lastInteractedSelectionTable = tableEl;
+    };
+
     const onMouseDown = (e) => {
+        lastInteractedSelectionTable = tableEl;
         clearSuppressClick();
+        if (adapter.allowDrag === false) return;
         if (!e.shiftKey || e.button !== 0) return;
         if (adapter.isEnabled && !adapter.isEnabled()) return;
         if (isInputOrActiveEditor(e.target)) return;
@@ -1595,6 +1842,8 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
     const onWinBlurReady = () => { pointerInsideTable = false; updateShiftReady(false); };
 
     tableEl.addEventListener('mousedown', onMouseDown);
+    tableEl.addEventListener('change', markLastInteracted);
+    tableEl.addEventListener('focusin', markLastInteracted);
     tableEl.addEventListener('mouseenter', onTableEnter);
     tableEl.addEventListener('mouseleave', onTableLeave);
     window.addEventListener('keydown', onWinShiftDown);
@@ -1607,11 +1856,17 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
         removeDragIndicator();
         tableEl.classList.remove('vibe-table-shift-ready');
         tableEl.removeEventListener('mousedown', onMouseDown);
+        tableEl.removeEventListener('change', markLastInteracted);
+        tableEl.removeEventListener('focusin', markLastInteracted);
         tableEl.removeEventListener('mouseenter', onTableEnter);
         tableEl.removeEventListener('mouseleave', onTableLeave);
         window.removeEventListener('keydown', onWinShiftDown);
         window.removeEventListener('keyup', onWinShiftUp);
         window.removeEventListener('blur', onWinBlurReady);
+        if (lastInteractedSelectionTable === tableEl) {
+            lastInteractedSelectionTable = null;
+        }
+        registeredSelectionTables.delete(tableEl);
         shiftDragBoundTables.delete(tableEl);
     };
 }
@@ -1646,6 +1901,7 @@ export const VibeCore = {
     bindDialogLightDismissFallback,
     bindLightDismissFallback: bindDialogLightDismissFallback,
     initFormA11y,
+    hasOpenBlockingOverlay,
     attachShiftDragRowSelection,
 };
 

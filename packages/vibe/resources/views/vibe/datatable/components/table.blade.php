@@ -17,9 +17,17 @@
         ])
         ->except(['default','default-styling','default-colors']) }}
 >
-    @php($enableDragSelect = $this->showBulkActionsSections() && (! method_exists($this, 'getDragSelectStatus') || $this->getDragSelectStatus()))
+    @php($hasBulkActionsSection = $this->showBulkActionsSections())
+    @php($enableDragSelect = $hasBulkActionsSection && (! method_exists($this, 'getDragSelectStatus') || $this->getDragSelectStatus()))
     <table
         wire:key="{{ $tableName }}-table"
+        @if($hasBulkActionsSection)
+            vibe:datatable:bulk-select="true"
+            vibe:datatable:confirm-unselect-title="{{ __('vibe/datatable.confirm_unselect_title') }}"
+            vibe:datatable:confirm-unselect-message="{{ __('vibe/datatable.confirm_unselect_message') }}"
+            vibe:datatable:confirm-unselect-confirm="{{ __('vibe/datatable.confirm_unselect_confirm') }}"
+            vibe:datatable:confirm-unselect-cancel="{{ __('vibe/datatable.confirm_unselect_cancel') }}"
+        @endif
         @if($enableDragSelect)
             vibe:datatable:drag-select="true"
             vibe:datatable:drag-label-select="{{ __('vibe/datatable.drag_selecting') }}"

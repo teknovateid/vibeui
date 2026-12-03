@@ -266,6 +266,21 @@ export function initSelectableTables(root = document) {
                 getRows: () => getSelectableTableRows(tableEl),
                 getRowKey: (row, idx) => getRowSelectionKey(row, idx),
                 isSelected: (row) => isRowCurrentlySelected(row),
+                getSelectedCount: () => getSelectableTableRows(tableEl).filter(isRowCurrentlySelected).length,
+                clearAllSelection: () => {
+                    syncing = true;
+                    try {
+                        getSelectableTableRows(tableEl).forEach((row) => applyRowSelectedVisual(row, false, { syncCheckbox: true }));
+                        const selectAllBox = tableEl.querySelector('thead input[type="checkbox"][vibe\\:table\\:select-all], thead input[type="checkbox"]');
+                        if (selectAllBox && selectAllBox.closest('table') === tableEl) {
+                            selectAllBox.checked = false;
+                            selectAllBox.indeterminate = false;
+                        }
+                        syncSelectableTableState(tableEl, { announce: true, emit: true });
+                    } finally {
+                        syncing = false;
+                    }
+                },
                 applyPreview: (row, previewSelected) => {
                     SELECTED_ROW_CLASSES.forEach((cls) => row.classList.toggle(cls, Boolean(previewSelected)));
                     const cb = getRowSelectionCheckbox(row);

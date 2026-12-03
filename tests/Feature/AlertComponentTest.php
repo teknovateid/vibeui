@@ -58,5 +58,17 @@ test('renders alert component with backdrop and blur support for all alert types
         ->toContain("globalBlur: 'lg'");
 });
 
+test('confirm alert focuses container instead of cancel button so Enter confirms and Esc closes', function () {
+    $html = Blade::render('<vibe:alert />');
+
+    expect($html)
+        ->toContain('tabindex="-1"')
+        ->toContain('$el.focus({ preventScroll: true })')
+        ->not->toContain("querySelector('[vibe\\:alert\\:cancel]")
+        ->toContain("if (top.type === 'confirm' || canCloseOutside(top)) handleClose(top);")
+        ->toContain('@keydown.enter.window=')
+        ->toContain('handleConfirm(top)');
+});
+
 
 

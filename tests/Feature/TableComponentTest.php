@@ -219,11 +219,14 @@ const matchesPart = (el, p) => {
     if (p === 'button:not(.vibe-editable-trigger)') return el.tagName === 'BUTTON' && !el.classList.contains('vibe-editable-trigger');
     if (p === '[role="button"]:not(.vibe-editable-trigger)') return el.getAttribute('role') === 'button' && !el.classList.contains('vibe-editable-trigger');
     if (p === 'label') return el.tagName === 'LABEL';
+    if (p === '[id]') return el.hasAttribute('id');
+    if (p === '.vibe-table-wrapper') return el.classList.contains('vibe-table-wrapper');
     return false;
 };
 
 const winListeners = new Map();
 const docListeners = new Map();
+const dispatchedTableAlerts = [];
 const body = makeEl('body');
 class FakeEvent {
     constructor(type, opts = {}) {
@@ -237,10 +240,15 @@ class FakeEvent {
     }
     preventDefault() { this.defaultPrevented = true; }
     stopPropagation() { this._stopProp = true; }
-    stopImmediatePropagation() { this._stopImmediate = true; this._stopProp = true; }
+    stopImmediatePropagation() { this._stopImmediate = true; }
 }
-
 const dispatchWin = (evt) => (winListeners.get(evt.type) || []).slice().forEach((fn) => fn(evt));
+const dispatchTableEscape = () => {
+    const evt = new FakeEvent('keydown', { key: 'Escape' });
+    (docListeners.get('keydown') || []).slice().forEach((fn) => fn(evt));
+    dispatchWin(evt);
+    return evt;
+};
 const dispatchDocCaptureClick = (target) => {
     const evt = new FakeEvent('click', { bubbles: true, cancelable: true, target });
     (docListeners.get('click') || []).slice().forEach((fn) => {
@@ -254,6 +262,7 @@ globalThis.window = {
     innerHeight: 800,
     addEventListener(t, fn) { if (!winListeners.has(t)) winListeners.set(t, []); winListeners.get(t).push(fn); },
     removeEventListener(t, fn) { winListeners.set(t, (winListeners.get(t) || []).filter((f) => f !== fn)); },
+    dispatchEvent(evt) { if (evt?.type === 'alert') dispatchedTableAlerts.push(evt.detail); },
     getSelection: () => ({ removeAllRanges() { selCleared += 1; } }),
 };
 globalThis.document = {
@@ -261,6 +270,7 @@ globalThis.document = {
     body,
     readyState: 'complete',
     documentElement: { clientHeight: 800 },
+    getElementById: (id) => (id === 'vibe-alert-container' ? body.querySelectorAll('[id]').find((n) => n.id === id) || null : null),
     addEventListener(t, fn) { if (!docListeners.has(t)) docListeners.set(t, []); docListeners.get(t).push(fn); },
     removeEventListener(t, fn) { docListeners.set(t, (docListeners.get(t) || []).filter((f) => f !== fn)); },
     matches: () => false,
@@ -382,7 +392,20 @@ dispatchWin(new FakeEvent('mouseup', { shiftKey: true, button: 0, clientX: 15, c
 const cbClick = dispatchDocCaptureClick(rows[1].cb);
 assert.equal(cbClick.defaultPrevented, false, 'Shift+Click on checkbox must let native checkbox handle itself without suppressing click');
 
-console.log('table.js Shift+Drag & Shift+Click tests passed');
+// 7) Escape skips confirmation while inline editor is open, then triggers unselect alert once closed
+const tableAlertContainer = makeEl('div');
+tableAlertContainer.setAttribute('id', 'vibe-alert-container');
+body.appendChild(tableAlertContainer);
+dispatchTableEscape();
+assert.equal(dispatchedTableAlerts.length, 0, 'Escape must NOT show unselect alert while inline editor is open');
+
+rows[3].td2.children = [];
+dispatchTableEscape();
+assert.equal(dispatchedTableAlerts.length, 1, 'Escape must trigger unselect confirmation alert on selectable table');
+dispatchedTableAlerts[0].confirmButton.action();
+assert.deepEqual(lastDetail.values, [], 'Confirming table unselect alert must clear selected rows');
+
+console.log('table.js Shift+Drag, Shift+Click & Escape unselect tests passed');
 JS;
 
     $tmpFile = tempnam(sys_get_temp_dir(), 'vibe_table_js_');
