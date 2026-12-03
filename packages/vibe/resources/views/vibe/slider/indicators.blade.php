@@ -3,11 +3,13 @@
 @props([
     'type' => 'dots', // 'dots' | 'pills' | 'bars' | 'numbers' | 'fraction' | 'progress' | 'thumbnails'
     'variant' => 'primary', // 'primary' | 'light' | 'dark' | 'muted'
+    'orientation' => 'horizontal', // 'horizontal' | 'vertical'
     'indicatorClass' => null,
     'activeClass' => null,
 ])
 
 @php
+    $isVertical = $orientation === 'vertical';
     $resolvedType = match ($type) {
         true, 'true' => 'dots',
         false, 'false', 'none' => 'none',
@@ -28,7 +30,7 @@
     <nav
         vibe:slider:indicators="{{ $resolvedType }}"
         aria-label="{{ __('vibe/slider.indicators_label') }}"
-        {{ $attributes->twMerge(['class' => 'vibe-slider-indicators flex items-center justify-center gap-1.5']) }}
+        {{ $attributes->twMerge(['class' => trim('vibe-slider-indicators flex items-center justify-center gap-1.5 ' . ($isVertical ? 'flex-col' : ''))]) }}
     >
         @if ($slot->isNotEmpty())
             {{ $slot }}
@@ -41,15 +43,15 @@
         @elseif ($resolvedType === 'progress')
             <div
                 aria-hidden="true"
-                class="vibe-slider-progress-track relative w-full max-w-xs h-1.5 rounded-full bg-muted overflow-hidden"
+                class="{{ $isVertical ? 'vibe-slider-progress-track relative w-1.5 h-32 rounded-full bg-muted overflow-hidden' : 'vibe-slider-progress-track relative w-full max-w-xs h-1.5 rounded-full bg-muted overflow-hidden' }}"
             >
                 <div
-                    class="vibe-slider-progress-fill h-full w-full origin-left rtl:origin-right transition-transform duration-150 ease-out rounded-full {{ $ringColor }}"
-                    :style="{ transform: `scaleX(${scrollProgress})` }"
+                    class="{{ $isVertical ? "vibe-slider-progress-fill w-full h-full origin-top transition-transform duration-150 ease-out rounded-full {$ringColor}" : "vibe-slider-progress-fill h-full w-full origin-left rtl:origin-right transition-transform duration-150 ease-out rounded-full {$ringColor}" }}"
+                    :style="{ transform: `{{ $isVertical ? 'scaleY' : 'scaleX' }}(${scrollProgress})` }"
                 ></div>
             </div>
         @elseif ($resolvedType === 'thumbnails')
-            <div class="flex items-center gap-2 overflow-x-auto hide-scroll p-1 max-w-full">
+            <div class="{{ $isVertical ? 'flex flex-col items-center gap-2 overflow-y-auto hide-scroll p-1 max-h-72' : 'flex items-center gap-2 overflow-x-auto hide-scroll p-1 max-w-full' }}">
                 <template x-for="(slide, idx) in slides" :key="idx">
                     <button
                         type="button"
@@ -95,17 +97,17 @@
                 >
                     @if ($resolvedType === 'bars')
                         <span
-                            class="{{ trim('block h-1.5 rounded-full transition-all duration-200 ' . $indicatorClass) }}"
+                            class="{{ trim('block ' . ($isVertical ? 'w-1.5' : 'h-1.5') . ' rounded-full transition-all duration-200 ' . $indicatorClass) }}"
                             :class="activeStopIndex === idx
-                                ? '{{ trim('w-8 ' . $activeBg . ' ' . $activeClass) }}'
-                                : 'w-4 {{ $inactiveBg }}'"
+                                ? '{{ trim(($isVertical ? 'h-8 ' : 'w-8 ') . $activeBg . ' ' . $activeClass) }}'
+                                : '{{ ($isVertical ? 'h-4 ' : 'w-4 ') . $inactiveBg }}'"
                         ></span>
                     @elseif ($resolvedType === 'pills')
                         <span
-                            class="{{ trim('block h-2 rounded-full transition-all duration-200 ' . $indicatorClass) }}"
+                            class="{{ trim('block rounded-full transition-all duration-200 ' . $indicatorClass) }}"
                             :class="activeStopIndex === idx
-                                ? '{{ trim('w-6 ' . $activeBg . ' ' . $activeClass) }}'
-                                : 'w-2 {{ $inactiveBg }}'"
+                                ? '{{ trim(($isVertical ? 'w-2 h-6 ' : 'h-2 w-6 ') . $activeBg . ' ' . $activeClass) }}'
+                                : 'size-2 {{ $inactiveBg }}'"
                         ></span>
                     @else
                         <span

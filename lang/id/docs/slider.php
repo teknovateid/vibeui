@@ -19,17 +19,25 @@ return [
     ],
 
     'text_cards' => [
-        'title' => 'Slider dengan Teks, Overlay & Kartu Kustom',
-        'desc' => 'Susun slide dengan <code>textPosition</code> (<code>overlay-bottom</code>, <code>overlay-center</code>, <code>overlay-top</code>, <code>bottom</code>, <code>top</code>, <code>card</code>), <code>&lt;vibe:slider.caption&gt;</code>, atau kartu Blade bebas. Slide teks/kartu juga tampil rapi secara fullscreen di dalam <code>&lt;vibe:image.lightbox&gt;</code>.',
+        'title' => 'Slider dengan Teks Overlay & Kartu Kustom',
+        'desc' => 'Slide media menampilkan teks sebagai overlay langsung di atas gambar/video tanpa latar belakang bawaan (aktifkan <code>scrim</code> bila butuh gradien). Untuk slide teks penuh tanpa media, susun dengan <code>&lt;vibe:slider.caption&gt;</code> atau kartu Blade bebas.',
         'preview_title' => 'Kartu Teks Kaya & Preview Fullscreen Campuran',
     ],
 
     'customization' => [
         'title' => 'Kustomisasi Penuh Tombol & Indikator',
-        'desc' => 'Ubah kontrol lewat <code>controlsPosition</code>, slot (<code>header</code>, <code>prev</code>, <code>next</code>, <code>controls</code>, <code>indicators</code>), maupun subkomponen (<code>&lt;vibe:slider.prev&gt;</code>, <code>&lt;vibe:slider.next&gt;</code>, <code>&lt;vibe:slider.indicators&gt;</code>, <code>&lt;vibe:slider.fullscreen&gt;</code>). Varian indikator meliputi <code>dots</code>, <code>pills</code>, <code>bars</code>, <code>numbers</code>, <code>fraction</code>, <code>progress</code>, dan <code>thumbnails</code>.',
+        'desc' => 'Ubah kontrol lewat <code>controlsPosition</code>, slot (<code>header</code>, <code>prev</code>, <code>next</code>, <code>controls</code>, <code>indicators</code>), maupun subkomponen (<code>&lt;vibe:slider.prev&gt;</code>, <code>&lt;vibe:slider.next&gt;</code>, <code>&lt;vibe:slider.indicators&gt;</code>, <code>&lt;vibe:slider.fullscreen&gt;</code>). Secara bawaan tombol Prev/Next berbentuk <code>rounded-full</code> dan hanya tampil saat hover atau fokus (tambahkan <code>controls</code> agar tampil permanen).',
         'preview_title' => 'Tombol Header Kustom & Indikator Thumbnail',
         'preview_progress' => 'Indikator Progress Bar & Counter Bawah',
         'preview_numbers' => 'Indikator Angka & Kontrol Luar',
+    ],
+
+    'indicator_positions' => [
+        'title' => 'Posisi Indikator (Bawah, Atas, Kiri & Kanan)',
+        'desc' => 'Atur posisi indikator melalui prop <code>indicatorsPosition</code>: <code>bottom</code> (bawaan), <code>top</code>, <code>left</code>, <code>right</code>, atau varian di dalam track (<code>bottom-inside</code>, <code>top-inside</code>, <code>left-inside</code>, <code>right-inside</code>). Posisi kiri/kanan otomatis menata pills, bars, progress, angka, dan thumbnail secara vertikal.',
+        'preview_top' => 'Indikator di Atas Slider (indicatorsPosition="top")',
+        'preview_left' => 'Indikator di Samping Kiri (indicatorsPosition="left")',
+        'preview_right' => 'Indikator di Samping Kanan (indicatorsPosition="right")',
     ],
 
     'animations' => [
@@ -89,18 +97,19 @@ return [
         'pause_behavior' => 'Otomatis menjeda autoslide saat cursor hover atau fokus berada di dalam slider.',
         'play_button' => 'Tampilkan tombol Play/Pause (<code>auto</code> menampilkannya otomatis saat <code>autoplay</code> aktif).',
         'keyboard' => 'Aktifkan navigasi keyboard opt-in (Panah, Home/End, PageUp/Down, Space, F).',
-        'fullscreen' => 'Aktifkan tombol fullscreen di setiap media &amp; integrasi terpadu <code>&lt;vibe:image.lightbox&gt;</code>.',
-        'fullscreenPosition' => 'Letak pemicu fullscreen: <code>media</code> (default, tersembunyi bila gambar memakai <code>zoom</code>), <code>top-right</code>, <code>top-left</code>, <code>controls</code>, <code>custom</code>, atau <code>none</code>.',
-        'controls' => 'Tampilkan tombol Prev/Next (<code>true</code>, <code>false</code>, atau <code>hover</code>).',
+        'fullscreen' => 'Aktifkan indikator tombol fullscreen bulat di tengah media saat hover/fokus &amp; integrasi <code>&lt;vibe:image.lightbox&gt;</code>.',
+        'fullscreenPosition' => 'Letak pemicu fullscreen: <code>media</code> (bawaan di tengah saat hover, otomatis ditiadakan bila gambar memakai <code>zoom</code>), <code>top-right</code>, <code>top-left</code>, <code>controls</code>, <code>custom</code>, atau <code>none</code>.',
+        'controls' => 'Visibilitas tombol Prev/Next: <code>hover</code> (bawaan <code>rounded-full</code> tampil saat hover/fokus), <code>true</code> (selalu tampil), atau <code>false</code>.',
         'controlsPosition' => 'Letak tombol: <code>inside</code>, <code>outside</code>, <code>top-right</code>, <code>bottom-right</code>, <code>bottom-between</code>.',
         'indicators' => 'Gaya indikator: <code>dots</code>, <code>pills</code>, <code>bars</code>, <code>numbers</code>, <code>fraction</code>, <code>progress</code>, <code>thumbnails</code>, <code>none</code>.',
-        'indicatorsPosition' => 'Letak indikator: <code>bottom</code>, <code>bottom-inside</code>, <code>top</code>, <code>top-inside</code>.',
+        'indicatorsPosition' => 'Letak indikator: <code>bottom</code> (bawaan), <code>bottom-inside</code>, <code>top</code>, <code>top-inside</code>, <code>left</code>, <code>left-inside</code>, <code>right</code>, <code>right-inside</code>.',
         'items' => 'Array opsional untuk merender daftar slide secara ringkas.',
         'item_src' => 'URL gambar yang dirender memakai <code>&lt;vibe:image&gt;</code>.',
         'item_video' => 'URL video HTML5 (<code>mp4</code>/<code>webm</code>/<code>ogg</code>) dengan auto-jeda saat berpindah slide.',
         'item_poster' => 'URL gambar poster &amp; thumbnail untuk slide video.',
         'item_video_controls' => 'Perilaku pemutaran video: otomatis berputar bisu &amp; loop dengan player bar tersembunyi (tampilkan kontrol bawaan lewat <code>videoControls</code>).',
-        'item_textPosition' => 'Posisi teks caption: <code>overlay-bottom</code>, <code>overlay-center</code>, <code>overlay-top</code>, <code>bottom</code>, <code>top</code>, <code>card</code>, <code>none</code>.',
+        'item_textPosition' => 'Posisi overlay teks di atas media: <code>overlay-bottom</code> (bawaan), <code>overlay-center</code>, <code>overlay-top</code>, atau <code>none</code> (otomatis mode kartu bila tanpa media).',
+        'item_scrim' => 'Gradien latar di belakang teks overlay (<code>false</code> secara bawaan agar teks melayang tanpa background).',
         'item_zoom' => 'Aktifkan klik untuk zoom pada gambar slide lewat <code>&lt;vibe:image zoom&gt;</code> (memakai tombol hover saja tanpa tombol pojok).',
     ],
 

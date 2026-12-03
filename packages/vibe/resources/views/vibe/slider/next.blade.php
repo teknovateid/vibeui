@@ -22,7 +22,7 @@
     aria-label="{{ $resolvedLabel }}"
     title="{{ $resolvedLabel }}"
     vibe:slider:control="next"
-    {{ $attributes->twMerge(['class' => 'vibe-slider-control-btn vibe-slider-next min-w-6 min-h-6']) }}
+    {{ $attributes->twMerge(['class' => 'vibe-slider-control-btn vibe-slider-next rounded-full min-w-6 min-h-6']) }}
 >
     @if ($hasText)
         {{ $slot }}

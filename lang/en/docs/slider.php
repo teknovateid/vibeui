@@ -20,16 +20,24 @@ return [
 
     'text_cards' => [
         'title' => 'Text, Overlay & Custom Card Slides',
-        'desc' => 'Compose slides with <code>textPosition</code> (<code>overlay-bottom</code>, <code>overlay-center</code>, <code>overlay-top</code>, <code>bottom</code>, <code>top</code>, <code>card</code>), <code>&lt;vibe:slider.caption&gt;</code>, or free-form Blade cards. Rich card slides also open cleanly in <code>&lt;vibe:image.lightbox&gt;</code>.',
+        'desc' => 'Media slides render captions as clean overlays (no background scrim by default; opt in via <code>scrim</code>). Compose standalone text cards with <code>&lt;vibe:slider.caption&gt;</code> or free-form Blade cards, all opening cleanly inside <code>&lt;vibe:image.lightbox&gt;</code>.',
         'preview_title' => 'Rich Text Cards & Mixed Fullscreen Preview',
     ],
 
     'customization' => [
         'title' => 'Full Button & Indicator Customization',
-        'desc' => 'Customize navigation via <code>controlsPosition</code>, slots (<code>header</code>, <code>prev</code>, <code>next</code>, <code>controls</code>, <code>indicators</code>), or composable subcomponents (<code>&lt;vibe:slider.prev&gt;</code>, <code>&lt;vibe:slider.next&gt;</code>, <code>&lt;vibe:slider.indicators&gt;</code>, <code>&lt;vibe:slider.fullscreen&gt;</code>). Built-in indicator styles include <code>dots</code>, <code>pills</code>, <code>bars</code>, <code>numbers</code>, <code>fraction</code>, <code>progress</code>, and <code>thumbnails</code>.',
+        'desc' => 'Customize navigation via <code>controlsPosition</code>, slots (<code>header</code>, <code>prev</code>, <code>next</code>, <code>controls</code>, <code>indicators</code>), or composable subcomponents (<code>&lt;vibe:slider.prev&gt;</code>, <code>&lt;vibe:slider.next&gt;</code>, <code>&lt;vibe:slider.indicators&gt;</code>, <code>&lt;vibe:slider.fullscreen&gt;</code>). Default Prev/Next arrows are pill-shaped (<code>rounded-full</code>) and appear cleanly on hover or keyboard focus (pass <code>controls</code> to keep them always visible).',
         'preview_title' => 'Custom Header Controls & Thumbnail Indicators',
         'preview_progress' => 'Progress Bar & Bottom-Between Controls',
         'preview_numbers' => 'Numbered Indicators & Outside Controls',
+    ],
+
+    'indicator_positions' => [
+        'title' => 'Indicator Positions (Bottom, Top, Left & Right)',
+        'desc' => 'Place indicators anywhere via <code>indicatorsPosition</code>: <code>bottom</code> (default), <code>top</code>, <code>left</code>, <code>right</code>, plus inset variants (<code>bottom-inside</code>, <code>top-inside</code>, <code>left-inside</code>, <code>right-inside</code>). Side placements automatically orient pills, bars, progress, numbers, and thumbnails vertically.',
+        'preview_top' => 'Indicators Above Slider (indicatorsPosition="top")',
+        'preview_left' => 'Indicators on Left Side (indicatorsPosition="left")',
+        'preview_right' => 'Indicators on Right Side (indicatorsPosition="right")',
     ],
 
     'animations' => [
@@ -89,18 +97,19 @@ return [
         'pause_behavior' => 'Automatically pauses autoplay while hovering or focusing inside the slider.',
         'play_button' => 'Show Play/Pause toggle control (<code>auto</code> displays it whenever <code>autoplay</code> is active).',
         'keyboard' => 'Opt-in keyboard navigation (Arrows, Home/End, PageUp/Down, Space, F).',
-        'fullscreen' => 'Enable per-media fullscreen trigger &amp; unified <code>&lt;vibe:image.lightbox&gt;</code> integration.',
-        'fullscreenPosition' => 'Trigger placement: <code>media</code> (default, hidden when image <code>zoom</code> is active), <code>top-right</code>, <code>top-left</code>, <code>controls</code>, <code>custom</code>, or <code>none</code>.',
-        'controls' => 'Show Prev/Next controls (<code>true</code>, <code>false</code>, or <code>hover</code>).',
+        'fullscreen' => 'Enable centered circular fullscreen trigger on hover/focus per media &amp; unified <code>&lt;vibe:image.lightbox&gt;</code> integration.',
+        'fullscreenPosition' => 'Trigger placement: <code>media</code> (default centered hover indicator, omitted when image <code>zoom</code> is active), <code>top-right</code>, <code>top-left</code>, <code>controls</code>, <code>custom</code>, or <code>none</code>.',
+        'controls' => 'Prev/Next arrow visibility: <code>hover</code> (default, shown on hover/focus with <code>rounded-full</code>), <code>true</code> (always visible), or <code>false</code>.',
         'controlsPosition' => 'Control placement: <code>inside</code>, <code>outside</code>, <code>top-right</code>, <code>bottom-right</code>, <code>bottom-between</code>.',
         'indicators' => 'Indicator style: <code>dots</code>, <code>pills</code>, <code>bars</code>, <code>numbers</code>, <code>fraction</code>, <code>progress</code>, <code>thumbnails</code>, <code>none</code>.',
-        'indicatorsPosition' => 'Indicator placement: <code>bottom</code>, <code>bottom-inside</code>, <code>top</code>, <code>top-inside</code>.',
+        'indicatorsPosition' => 'Indicator placement: <code>bottom</code> (default), <code>bottom-inside</code>, <code>top</code>, <code>top-inside</code>, <code>left</code>, <code>left-inside</code>, <code>right</code>, <code>right-inside</code>.',
         'items' => 'Optional shorthand array of slide descriptors.',
         'item_src' => 'Image URL rendered via <code>&lt;vibe:image&gt;</code>.',
         'item_video' => 'HTML5 video source URL (<code>mp4</code>/<code>webm</code>/<code>ogg</code>) with auto-pause on inactive slides.',
         'item_poster' => 'Poster &amp; thumbnail image URL for a video slide.',
         'item_video_controls' => 'Video playback behavior: autoplays muted & looped with hidden player bar by default (opt in to native controls via <code>videoControls</code>).',
-        'item_textPosition' => 'Caption placement: <code>overlay-bottom</code>, <code>overlay-center</code>, <code>overlay-top</code>, <code>bottom</code>, <code>top</code>, <code>card</code>, <code>none</code>.',
+        'item_textPosition' => 'Overlay caption placement over media: <code>overlay-bottom</code> (default), <code>overlay-center</code>, <code>overlay-top</code>, or <code>none</code> (uses <code>card</code> flow automatically when slide has no media).',
+        'item_scrim' => 'Optional backdrop scrim behind overlay captions (<code>false</code> by default for transparent borderless overlay text).',
         'item_zoom' => 'Enable click-to-zoom on the slide image via <code>&lt;vibe:image zoom&gt;</code> (uses hover trigger without corner button).',
     ],
 

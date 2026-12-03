@@ -116,32 +116,24 @@
         badge="Featured"
         title="Modern Living Room"
         subtitle="Interior"
-        textPosition="bottom"
-        class="border border-border bg-card"
     />
     <vibe:slider.item
         src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=600&auto=format&fit=crop&q=80"
         aspect="4/3"
         title="Nordic Lounge"
         subtitle="Studio"
-        textPosition="bottom"
-        class="border border-border bg-card"
     />
     <vibe:slider.item
         src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=600&auto=format&fit=crop&q=80"
         aspect="4/3"
         title="Bright Kitchen"
         subtitle="Home"
-        textPosition="bottom"
-        class="border border-border bg-card"
     />
     <vibe:slider.item
         src="https://images.unsplash.com/photo-1513694203232-719a280e022f?w=600&auto=format&fit=crop&q=80"
         aspect="4/3"
         title="Minimalist Loft"
         subtitle="Workspace"
-        textPosition="bottom"
-        class="border border-border bg-card"
     />
 </vibe:slider>
             </vibe:preview.code>
@@ -163,32 +155,24 @@
                         badge="Featured"
                         title="Modern Living Room"
                         subtitle="Interior"
-                        textPosition="bottom"
-                        class="border border-border bg-card"
                     />
                     <vibe:slider.item
                         src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=600&auto=format&fit=crop&q=80"
                         aspect="4/3"
                         title="Nordic Lounge"
                         subtitle="Studio"
-                        textPosition="bottom"
-                        class="border border-border bg-card"
                     />
                     <vibe:slider.item
                         src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=600&auto=format&fit=crop&q=80"
                         aspect="4/3"
                         title="Bright Kitchen"
                         subtitle="Home"
-                        textPosition="bottom"
-                        class="border border-border bg-card"
                     />
                     <vibe:slider.item
                         src="https://images.unsplash.com/photo-1513694203232-719a280e022f?w=600&auto=format&fit=crop&q=80"
                         aspect="4/3"
                         title="Minimalist Loft"
                         subtitle="Workspace"
-                        textPosition="bottom"
-                        class="border border-border bg-card"
                     />
                 </vibe:slider>
             </div>
@@ -245,9 +229,10 @@
         aspect="video"
         badge="Hardware"
         title="Overlay Text + CTA"
-        description="Overlay captions automatically apply a contrast scrim."
+        description="Transparent overlay text without background by default (pass scrim for gradient)."
         textPosition="overlay-center"
         textAlign="center"
+        :fullscreen="false"
     >
         <x-slot:actions>
             <vibe:button variant="primary" size="xs" class="rounded-full" @click="openFullscreen(2)">Inspect</vibe:button>
@@ -298,9 +283,10 @@
                         aspect="video"
                         badge="Hardware"
                         title="Overlay Text + CTA"
-                        description="Overlay captions automatically apply a contrast scrim."
+                        description="Transparent overlay text without background by default (pass scrim for gradient)."
                         textPosition="overlay-center"
                         textAlign="center"
+                        :fullscreen="false"
                     >
                         <x-slot:actions>
                             <vibe:button variant="primary" size="xs" class="rounded-full" @click="openFullscreen(2)">Inspect</vibe:button>
@@ -374,7 +360,7 @@
 
         <vibe:preview vibe:toc:ignore :title="__('docs/slider.customization.preview_progress')">
             <vibe:preview.code>
-<vibe:slider indicators="progress" controlsPosition="bottom-between" counter keyboard :items="[
+<vibe:slider indicators="progress" :controls="true" controlsPosition="bottom-between" counter keyboard :items="[
     ['src' => 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&auto=format&fit=crop&q=80', 'title' => 'Progress Bar 1'],
     ['src' => 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&auto=format&fit=crop&q=80', 'title' => 'Progress Bar 2'],
     ['src' => 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80', 'title' => 'Progress Bar 3'],
@@ -382,7 +368,7 @@
             </vibe:preview.code>
 
             <div class="w-full p-4 sm:p-6">
-                <vibe:slider indicators="progress" controlsPosition="bottom-between" counter keyboard :items="[
+                <vibe:slider indicators="progress" :controls="true" controlsPosition="bottom-between" counter keyboard :items="[
                     ['src' => 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&auto=format&fit=crop&q=80', 'title' => 'Progress Bar 1'],
                     ['src' => 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&auto=format&fit=crop&q=80', 'title' => 'Progress Bar 2'],
                     ['src' => 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80', 'title' => 'Progress Bar 3'],
@@ -392,7 +378,7 @@
 
         <vibe:preview vibe:toc:ignore :title="__('docs/slider.customization.preview_numbers')">
             <vibe:preview.code>
-<vibe:slider indicators="numbers" controlsPosition="outside" keyboard :items="[
+<vibe:slider indicators="numbers" :controls="true" controlsPosition="outside" keyboard :items="[
     ['src' => 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&auto=format&fit=crop&q=80', 'title' => 'Numbered 1'],
     ['src' => 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=800&auto=format&fit=crop&q=80', 'title' => 'Numbered 2'],
     ['src' => 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=800&auto=format&fit=crop&q=80', 'title' => 'Numbered 3'],
@@ -400,11 +386,73 @@
             </vibe:preview.code>
 
             <div class="w-full p-4 sm:p-6">
-                <vibe:slider indicators="numbers" controlsPosition="outside" keyboard :items="[
+                <vibe:slider indicators="numbers" :controls="true" controlsPosition="outside" keyboard :items="[
                     ['src' => 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&auto=format&fit=crop&q=80', 'title' => 'Numbered 1'],
                     ['src' => 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=800&auto=format&fit=crop&q=80', 'title' => 'Numbered 2'],
                     ['src' => 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=800&auto=format&fit=crop&q=80', 'title' => 'Numbered 3'],
                 ]" aspect="video" class="max-w-2xl mx-auto" />
+            </div>
+        </vibe:preview>
+    </section>
+
+    {{-- 4B. Indicator Positions (Top, Left Side, Right Side) --}}
+    <section id="posisi-indikator" class="space-y-4">
+        <div class="space-y-1">
+            <h2 class="text-xl font-bold text-foreground">{{ __('docs/slider.indicator_positions.title') }}</h2>
+            <p class="text-sm text-muted-foreground">{!! __('docs/slider.indicator_positions.desc') !!}</p>
+        </div>
+
+        <vibe:preview vibe:toc:ignore :title="__('docs/slider.indicator_positions.preview_top')">
+            <vibe:preview.code>
+<vibe:slider indicators="dots" indicatorsPosition="top" keyboard aspect="video" :items="[
+    ['src' => 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=900&auto=format&fit=crop&q=80', 'title' => 'Top Indicators — Slide 1'],
+    ['src' => 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=900&auto=format&fit=crop&q=80', 'title' => 'Top Indicators — Slide 2'],
+    ['src' => 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&auto=format&fit=crop&q=80', 'title' => 'Top Indicators — Slide 3'],
+]" class="max-w-2xl mx-auto" />
+            </vibe:preview.code>
+
+            <div class="w-full p-4 sm:p-6">
+                <vibe:slider indicators="dots" indicatorsPosition="top" keyboard aspect="video" :items="[
+                    ['src' => 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=900&auto=format&fit=crop&q=80', 'title' => 'Top Indicators — Slide 1'],
+                    ['src' => 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=900&auto=format&fit=crop&q=80', 'title' => 'Top Indicators — Slide 2'],
+                    ['src' => 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&auto=format&fit=crop&q=80', 'title' => 'Top Indicators — Slide 3'],
+                ]" class="max-w-2xl mx-auto" />
+            </div>
+        </vibe:preview>
+
+        <vibe:preview vibe:toc:ignore :title="__('docs/slider.indicator_positions.preview_left')">
+            <vibe:preview.code>
+<vibe:slider indicators="pills" indicatorsPosition="left" keyboard aspect="video" :items="[
+    ['src' => 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=900&auto=format&fit=crop&q=80', 'title' => 'Left Indicators — Slide 1'],
+    ['src' => 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=900&auto=format&fit=crop&q=80', 'title' => 'Left Indicators — Slide 2'],
+    ['src' => 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=900&auto=format&fit=crop&q=80', 'title' => 'Left Indicators — Slide 3'],
+]" class="max-w-2xl mx-auto" />
+            </vibe:preview.code>
+
+            <div class="w-full p-4 sm:p-6">
+                <vibe:slider indicators="pills" indicatorsPosition="left" keyboard aspect="video" :items="[
+                    ['src' => 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=900&auto=format&fit=crop&q=80', 'title' => 'Left Indicators — Slide 1'],
+                    ['src' => 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=900&auto=format&fit=crop&q=80', 'title' => 'Left Indicators — Slide 2'],
+                    ['src' => 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=900&auto=format&fit=crop&q=80', 'title' => 'Left Indicators — Slide 3'],
+                ]" class="max-w-2xl mx-auto" />
+            </div>
+        </vibe:preview>
+
+        <vibe:preview vibe:toc:ignore :title="__('docs/slider.indicator_positions.preview_right')">
+            <vibe:preview.code>
+<vibe:slider indicators="bars" indicatorsPosition="right" keyboard aspect="video" :items="[
+    ['src' => 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=900&auto=format&fit=crop&q=80', 'title' => 'Right Indicators — Slide 1'],
+    ['src' => 'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=900&auto=format&fit=crop&q=80', 'title' => 'Right Indicators — Slide 2'],
+    ['src' => 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&auto=format&fit=crop&q=80', 'title' => 'Right Indicators — Slide 3'],
+]" class="max-w-2xl mx-auto" />
+            </vibe:preview.code>
+
+            <div class="w-full p-4 sm:p-6">
+                <vibe:slider indicators="bars" indicatorsPosition="right" keyboard aspect="video" :items="[
+                    ['src' => 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=900&auto=format&fit=crop&q=80', 'title' => 'Right Indicators — Slide 1'],
+                    ['src' => 'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=900&auto=format&fit=crop&q=80', 'title' => 'Right Indicators — Slide 2'],
+                    ['src' => 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&auto=format&fit=crop&q=80', 'title' => 'Right Indicators — Slide 3'],
+                ]" class="max-w-2xl mx-auto" />
             </div>
         </vibe:preview>
     </section>
@@ -545,26 +593,20 @@
         video="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
         poster="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=900&auto=format&fit=crop&q=80"
         title="Flower Timelapse (MP4)"
-        description="Autoplays muted and looped with hidden player controls; offscreen slides pause automatically."
-        textPosition="bottom"
+        description="Autoplays muted and looped with overlay text and hidden player controls."
         :priority="true"
-        class="border border-border bg-card"
     />
     <vibe:slider.item
         video="https://media.w3.org/2010/05/bunny/trailer.mp4"
         poster="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=900&auto=format&fit=crop&q=80"
         title="Big Buck Bunny Trailer"
-        description="Defers offscreen loading until needed and autoplays cleanly as soon as it becomes active."
-        textPosition="bottom"
-        class="border border-border bg-card"
+        description="Transparent overlay caption directly over video without background card box."
     />
     <vibe:slider.item
         label="Custom Media Slot"
         title="Custom Media Slot Video"
-        description="Drop a muted, looping autoplay HTML5 video without cluttering native player controls."
-        textPosition="bottom"
+        description="Drop a muted, looping autoplay HTML5 video with clean overlay caption."
         thumb="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&auto=format&fit=crop&q=80"
-        class="border border-border bg-card"
     >
         <x-slot:media>
             <video
@@ -593,26 +635,20 @@
                         video="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
                         poster="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=900&auto=format&fit=crop&q=80"
                         title="Flower Timelapse (MP4)"
-                        description="Autoplays muted and looped with hidden player controls; offscreen slides pause automatically."
-                        textPosition="bottom"
+                        description="Autoplays muted and looped with overlay text and hidden player controls."
                         :priority="true"
-                        class="border border-border bg-card"
                     />
                     <vibe:slider.item
                         video="https://media.w3.org/2010/05/bunny/trailer.mp4"
                         poster="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=900&auto=format&fit=crop&q=80"
                         title="Big Buck Bunny Trailer"
-                        description="Defers offscreen loading until needed and autoplays cleanly as soon as it becomes active."
-                        textPosition="bottom"
-                        class="border border-border bg-card"
+                        description="Transparent overlay caption directly over video without background card box."
                     />
                     <vibe:slider.item
                         label="Custom Media Slot"
                         title="Custom Media Slot Video"
-                        description="Drop a muted, looping autoplay HTML5 video without cluttering native player controls."
-                        textPosition="bottom"
+                        description="Drop a muted, looping autoplay HTML5 video with clean overlay caption."
                         thumb="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&auto=format&fit=crop&q=80"
-                        class="border border-border bg-card"
                     >
                         <x-slot:media>
                             <video
@@ -847,7 +883,7 @@
             ['keyboard', 'bool', 'false', __('docs/slider.props_items.keyboard')],
             ['fullscreen', 'bool', 'false', __('docs/slider.props_items.fullscreen')],
             ['fullscreenPosition', 'string', '\'media\'', __('docs/slider.props_items.fullscreenPosition')],
-            ['controls', 'bool|string', 'true', __('docs/slider.props_items.controls')],
+            ['controls', 'bool|string', '\'hover\'', __('docs/slider.props_items.controls')],
             ['controlsPosition', 'string', '\'inside\'', __('docs/slider.props_items.controlsPosition')],
             ['indicators', 'string|bool', '\'dots\'', __('docs/slider.props_items.indicators')],
             ['indicatorsPosition', 'string', '\'bottom\'', __('docs/slider.props_items.indicatorsPosition')],
@@ -861,6 +897,7 @@
             ['poster', 'string|null', 'null', __('docs/slider.props_items.item_poster')],
             ['autoplayVideo / videoControls / muted / loopVideo', 'bool', 'true / false / true / true', __('docs/slider.props_items.item_video_controls')],
             ['textPosition', 'string', '\'overlay-bottom\'', __('docs/slider.props_items.item_textPosition')],
+            ['scrim', 'bool', 'false', __('docs/slider.props_items.item_scrim')],
             ['zoom', 'bool|null', 'null', __('docs/slider.props_items.item_zoom')],
         ]" />
 

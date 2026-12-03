@@ -193,11 +193,43 @@ test('slider supports text cards, custom slots, subcomponents, and all indicator
     BLADE))
         ->not->toContain('vibe-slider-media relative w-full overflow-hidden h-full');
 
-    // Soft scrims, subtle thumbnail ring, and hover-only frosted media fullscreen trigger
-    $softOverlay = Blade::render('<vibe:slider.caption position="overlay-bottom" title="Soft Scrim" />');
+    // Default transparent overlay (scrim=false), opt-in scrim, centered frosted fullscreen trigger, rounded-full hover Prev/Next, and side indicators
+    $transparentOverlay = Blade::render('<vibe:slider.caption position="overlay-bottom" title="No Background" />');
+    expect($transparentOverlay)
+        ->toContain('text-white')
+        ->toContain('pointer-events-none')
+        ->not->toContain('from-black')
+        ->not->toContain('bg-black');
+
+    $softOverlay = Blade::render('<vibe:slider.caption position="overlay-bottom" :scrim="true" title="Soft Scrim" />');
     expect($softOverlay)
         ->toContain('from-black/35')
         ->not->toContain('from-black/85');
+
+    $mediaItemNormalized = Blade::render('<vibe:slider :controls="false"><vibe:slider.item src="/img/a.jpg" title="Always Overlay" textPosition="bottom" /></vibe:slider>');
+    expect($mediaItemNormalized)
+        ->toContain('absolute inset-x-0 bottom-0')
+        ->toContain('text-white')
+        ->not->toContain('bg-card')
+        ->not->toContain('from-black');
+
+    $defaultSliderControls = Blade::render('<vibe:slider fullscreen><vibe:slider.item src="/img/a.jpg" /></vibe:slider>');
+    expect($defaultSliderControls)
+        ->toContain('vibe-slider-controls-hover')
+        ->toContain('vibe-slider-prev rounded-full')
+        ->toContain('vibe-slider-next rounded-full')
+        ->toContain('vibe-slider-media-fullscreen pointer-events-none absolute inset-0 z-20 flex items-center justify-center')
+        ->toContain('pointer-events-auto size-10 rounded-full');
+
+    foreach (['top', 'left', 'right', 'left-inside', 'right-inside'] as $pos) {
+        $posHtml = Blade::render("<vibe:slider indicators=\"pills\" indicatorsPosition=\"{$pos}\"><vibe:slider.item src=\"/a.jpg\" /></vibe:slider>");
+        expect($posHtml)->toContain('vibe:slider:indicators="pills"');
+        if (in_array($pos, ['left', 'right', 'left-inside', 'right-inside'], true)) {
+            expect($posHtml)->toContain('flex-col');
+        }
+    }
+    expect(Blade::render('<vibe:slider indicators="progress" indicatorsPosition="right"><vibe:slider.item src="/a.jpg" /></vibe:slider>'))
+        ->toContain('scaleY(');
 
     $thumbsHtml = Blade::render('<vibe:slider indicators="thumbnails"><vibe:slider.item src="/a.jpg" /></vibe:slider>');
     expect($thumbsHtml)
@@ -205,7 +237,8 @@ test('slider supports text cards, custom slots, subcomponents, and all indicator
         ->not->toContain('ring-2 ring-primary/30 scale-105');
 
     expect(File::get(resource_path('css/vibe/slider.css')))
-        ->toContain('.vibe-slider-media:is(:hover, :focus-within) .vibe-slider-media-fullscreen');
+        ->toContain('.vibe-slider-media:is(:hover, :focus-within) .vibe-slider-media-fullscreen')
+        ->toContain('.vibe-slider-controls-hover .vibe-slider-control-btn');
 
     // Animation variants (stacked + scroll-driven) & transition duration prop + WCAG playButton without aria-pressed
     foreach (['fade', 'zoom-fade', 'slide-up', 'ken-burns'] as $stackedEffect) {
@@ -667,6 +700,7 @@ test('slider registers assets in InstallCommand, AssetPublisher, MCP registry, a
             ->assertSee('vibe:slider', false)
             ->assertSee('vibe-image-lightbox', false)
             ->assertSee('autoslide-dan-durasi', false)
+            ->assertSee('posisi-indikator', false)
             ->assertSee('setAutoplay', false)
             ->assertSee('setDuration', false)
             ->assertSee('vibe-slider-effect-scale', false);
