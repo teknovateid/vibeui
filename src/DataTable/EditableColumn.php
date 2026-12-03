@@ -460,6 +460,7 @@ class EditableColumn extends Column
         } elseif ($this->wireSave !== null) {
             $componentProps['wireSave'] = $this->wireSave;
             $componentProps['wireParams'] = $resolvedParams;
+            $componentProps['errorName'] = "{$this->editableName}.{$rowKey}";
         }
 
         $extra = $this->extraProps instanceof Closure

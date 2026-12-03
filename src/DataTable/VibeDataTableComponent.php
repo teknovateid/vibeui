@@ -38,9 +38,7 @@ abstract class VibeDataTableComponent extends DataTableComponent
             'class' => 'w-full overflow-x-auto rounded-xl border border-table-border bg-card text-card-foreground shadow-2xs',
         ]);
 
-        $this->setTableAttributes([
-            'class' => 'w-full text-left text-sm caption-bottom select-text',
-        ]);
+        $this->syncTableAttributes();
 
         $this->setTheadAttributes([
             'class' => 'border-b border-table-border bg-table-header text-xs font-semibold uppercase tracking-wider text-table-header-foreground',
@@ -86,17 +84,45 @@ abstract class VibeDataTableComponent extends DataTableComponent
         });
     }
 
+    protected const BASE_TABLE_CLASSES = 'w-full text-left text-sm caption-bottom select-text';
+
+    protected const BORDERED_TABLE_CLASSES = 'border-collapse [&_th]:border [&_th]:border-table-border [&_td]:border [&_td]:border-table-border';
+
+    protected const STRIPED_TABLE_CLASSES = 'vibe-datatable-striped';
+
     protected bool $borderedStatus = false;
+
+    protected bool $stripedStatus = false;
+
+    /**
+     * Resolve utility classes for DataTable visual variants.
+     */
+    public static function variantTableClasses(bool $bordered = false, bool $striped = false): string
+    {
+        return trim(implode(' ', array_filter([
+            $bordered ? self::BORDERED_TABLE_CLASSES : '',
+            $striped ? self::STRIPED_TABLE_CLASSES : '',
+        ])));
+    }
+
+    protected function syncTableAttributes(): void
+    {
+        $variantClasses = self::variantTableClasses($this->borderedStatus, $this->stripedStatus);
+
+        $this->setTableAttributes([
+            'class' => trim(self::BASE_TABLE_CLASSES . ' ' . $variantClasses),
+        ]);
+    }
+
+    public function getBorderedStatus(): bool
+    {
+        return $this->borderedStatus;
+    }
 
     public function setBorderedStatus(bool $status): self
     {
         $this->borderedStatus = $status;
-
-        if ($status) {
-            $this->setTableAttributes([
-                'class' => 'w-full text-left text-sm caption-bottom select-text border-collapse [&_th]:border [&_th]:border-table-border [&_td]:border [&_td]:border-table-border',
-            ]);
-        }
+        $this->syncTableAttributes();
 
         return $this;
     }
@@ -109,6 +135,60 @@ abstract class VibeDataTableComponent extends DataTableComponent
     public function setBorderedDisabled(): self
     {
         return $this->setBorderedStatus(false);
+    }
+
+    public function getStripedStatus(): bool
+    {
+        return $this->stripedStatus;
+    }
+
+    public function setStripedStatus(bool $status): self
+    {
+        $this->stripedStatus = $status;
+        $this->syncTableAttributes();
+
+        return $this;
+    }
+
+    public function setStripedEnabled(): self
+    {
+        return $this->setStripedStatus(true);
+    }
+
+    public function setStripedDisabled(): self
+    {
+        return $this->setStripedStatus(false);
+    }
+
+    public function setZebraStatus(bool $status): self
+    {
+        return $this->setStripedStatus($status);
+    }
+
+    public function setZebraEnabled(): self
+    {
+        return $this->setStripedEnabled();
+    }
+
+    public function setZebraDisabled(): self
+    {
+        return $this->setStripedDisabled();
+    }
+
+    /**
+     * Set DataTable visual variant (default, striped, zebra, bordered).
+     * Compose setBorderedEnabled()->setStripedEnabled() to combine both styles.
+     */
+    public function setVariant(string $variant): self
+    {
+        $normalized = strtolower(trim($variant));
+
+        return match ($normalized) {
+            'default' => $this->setBorderedStatus(false)->setStripedStatus(false),
+            'striped', 'zebra' => $this->setBorderedStatus(false)->setStripedStatus(true),
+            'bordered' => $this->setStripedStatus(false)->setBorderedStatus(true),
+            default => throw new \InvalidArgumentException("Unsupported DataTable variant [{$variant}]. Allowed: default, striped, zebra, bordered."),
+        };
     }
 
     protected bool $dragSelectStatus = true;
@@ -257,8 +337,8 @@ abstract class VibeDataTableComponent extends DataTableComponent
     public function contextMenu(): ?string
     {
         return <<<'HTML'
-            <vibe:context.label>
-                <span x-text="$context.data.name"></span>
+            <vibe:context.label class="normal-case tracking-normal">
+                <span class="block truncate font-medium text-foreground" x-text="$context.data.name"></span>
             </vibe:context.label>
             <vibe:context.divider />
             <vibe:context.item @click="$wire.edit($context.data.id)">
@@ -310,7 +390,7 @@ abstract class VibeDataTableComponent extends DataTableComponent
         }
 
         return <<<'HTML'
-            <div x-cloak x-show="(selectedItems?.length ?? 0) > 0 || hideBulkActionsWhenEmpty == false" class="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:justify-end">
+            <div x-cloak x-show="(selectedItems?.length ?? 0) > 0 || selectAllStatus || hideBulkActionsWhenEmpty == false" class="flex flex-wrap items-center justify-center gap-1.5">
                 @foreach ($table->getBulkActions() as $action => $title)
                     @php
                         $actionLower = strtolower($action);
@@ -321,48 +401,48 @@ abstract class VibeDataTableComponent extends DataTableComponent
 
                     @if ($isDelete)
                         <vibe:button.delete
-                            variant="outline"
-                            size="sm"
+                            variant="destructive"
+                            size="xs"
                             wire:click="{{ $action }}"
                             :message="$table->hasConfirmationMessage($action) ? $table->getBulkActionConfirmMessage($action) : null"
                             wire:key="{{ $table->getTableName() }}-bulk-action-btn-{{ $action }}"
                             wire:loading.attr="disabled"
-                            x-bind:disabled="(selectedItems?.length ?? 0) === 0"
-                            class="flex-1 sm:flex-none justify-center gap-1.5 font-medium px-3 text-destructive hover:bg-destructive/10 hover:text-destructive shadow-2xs"
+                            x-bind:disabled="(selectedItems?.length ?? 0) === 0 && !selectAllStatus"
+                            class="rounded-full min-h-7 flex-1 sm:flex-none justify-center gap-1.5 font-medium px-3 shadow-xs"
                             title="{{ $title }}"
                             aria-label="{{ $title }}"
                         >
-                            <svg class="size-3.5 text-destructive shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <svg class="size-3.5 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
                             </svg>
-                            <span class="text-xs">{{ $title }}<span x-show="(selectedItems?.length ?? 0) > 0" x-text="' (' + (selectedItems?.length ?? 0) + ')'"></span></span>
+                            <span class="text-xs">{{ $title }}</span>
                         </vibe:button.delete>
                     @else
                         <vibe:button
                             type="button"
-                            variant="outline"
-                            size="sm"
+                            variant="secondary"
+                            size="xs"
                             wire:click="{{ $action }}"
                             :wire:confirm="$table->hasConfirmationMessage($action) ? $table->getBulkActionConfirmMessage($action) : null"
                             wire:key="{{ $table->getTableName() }}-bulk-action-btn-{{ $action }}"
                             wire:loading.attr="disabled"
-                            x-bind:disabled="(selectedItems?.length ?? 0) === 0"
-                            class="flex-1 sm:flex-none justify-center gap-1.5 font-medium px-3 shadow-2xs"
+                            x-bind:disabled="(selectedItems?.length ?? 0) === 0 && !selectAllStatus"
+                            class="rounded-full min-h-7 flex-1 sm:flex-none justify-center gap-1.5 font-medium px-3 shadow-none"
                             title="{{ $title }}"
                             aria-label="{{ $title }}"
                         >
                             @if ($isExport)
-                                <svg class="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <svg class="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M4 7c0-1.886 0-2.828.586-3.414C5.172 3 6.114 3 8 3h6.172a3 3 0 0 1 2.121.879l2.828 2.828A3 3 0 0 1 20 8.828V17c0 1.886 0 2.828-.586 3.414C18.828 21 17.886 21 16 21H8c-1.886 0-2.828 0-3.414-.586C4 19.828 4 18.886 4 17V7z" />
                                     <path d="M8 12h8M8 16h5" />
                                 </svg>
                             @else
-                                <svg class="size-3.5 text-muted-foreground shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <svg class="size-3.5 text-muted-foreground shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="12" cy="12" r="10" />
                                     <path d="M8 12l3 3 5-5" />
                                 </svg>
                             @endif
-                            <span class="text-xs">{{ $title }}<span x-show="(selectedItems?.length ?? 0) > 0" x-text="' (' + (selectedItems?.length ?? 0) + ')'"></span></span>
+                            <span class="text-xs">{{ $title }}</span>
                         </vibe:button>
                     @endif
                 @endforeach

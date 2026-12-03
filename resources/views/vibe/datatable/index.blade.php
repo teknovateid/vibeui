@@ -2,7 +2,10 @@
 
 @props([
     'component' => null,
+    'variant' => 'default',
     'bordered' => false,
+    'striped' => false,
+    'zebra' => false,
     'lazy' => false,
 ])
 
@@ -19,15 +22,18 @@
 
 @php
     $classAttr = (string) $attributes->get('class', '');
-    $classesList = preg_split('/\s+/', trim($classAttr));
+    $classesList = preg_split('/\s+/', trim($classAttr)) ?: [];
     $hasBorderClass = in_array('border', $classesList, true) || in_array('bordered', $classesList, true);
+    $hasStripedClass = in_array('striped', $classesList, true) || in_array('zebra', $classesList, true);
+    $normalizedVariant = is_string($variant) ? strtolower(trim($variant)) : 'default';
 
-    $isBordered = $bordered || $hasBorderClass;
-    $borderedCellStyles = $isBordered ? '[&_th]:border [&_th]:border-table-border [&_td]:border [&_td]:border-table-border border-collapse' : '';
+    $isBordered = $bordered || $hasBorderClass || $normalizedVariant === 'bordered';
+    $isStriped = $striped || $zebra || $hasStripedClass || in_array($normalizedVariant, ['striped', 'zebra'], true);
+    $variantStyles = \Teknovate\VibeUi\DataTable\VibeDataTableComponent::variantTableClasses($isBordered, $isStriped);
 @endphp
 
 @if ($component)
-    <div {{ $attributes->twMerge(['class' => "vibe-datatable w-full {$borderedCellStyles}"]) }}>
+    <div {{ $attributes->twMerge(['class' => "vibe-datatable w-full {$variantStyles}"]) }}>
         @if ($lazy)
             <livewire:is :$component lazy />
         @else
@@ -35,7 +41,7 @@
         @endif
     </div>
 @else
-    <div {{ $attributes->twMerge(['class' => "vibe-datatable w-full space-y-4 {$borderedCellStyles}"]) }}>
+    <div {{ $attributes->twMerge(['class' => "vibe-datatable w-full space-y-4 {$variantStyles}"]) }}>
         {{ $slot }}
     </div>
 @endif

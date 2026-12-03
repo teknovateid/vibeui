@@ -11,17 +11,6 @@
             ->except(['default', 'default-styling', 'default-colors'])
     }}
 >
-    {{-- Bulk Actions (Placed above search, columns, and per-page controls with justify-end) --}}
-    @if ($this->showBulkActionsDropdownAlpine() && $this->shouldAlwaysHideBulkActionsDropdownOption != true)
-        <div 
-            x-cloak 
-            x-show="!currentlyReorderingStatus && ((selectedItems?.length ?? 0) > 0 || hideBulkActionsWhenEmpty == false)" 
-            class="flex items-center justify-end w-full"
-        >
-            <x-livewire-tables::tools.toolbar.items.bulk-actions />
-        </div>
-    @endif
-
     {{-- Controls Row: Left (Search, filters) & Right (Columns, Per-page) --}}
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between w-full">
         {{-- Left Toolbar Items --}}

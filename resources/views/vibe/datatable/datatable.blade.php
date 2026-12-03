@@ -20,7 +20,7 @@
 
 @php($sharedEditableTemplates = collect($this->selectedVisibleColumns)->map(fn ($dtColumn) => $dtColumn instanceof \Teknovate\VibeUi\DataTable\EditableColumn ? $dtColumn->consumeSharedTemplate((string) $tableName) : null)->filter()->values()->all())
 
-<div class="vibe-datatable vibe-datatable-root">
+<div class="vibe-datatable vibe-datatable-root"@if($errors->any()) vibe:datatable:errors="{{ json_encode($errors->getMessages()) }}"@endif>
     @if ($sharedEditableTemplates !== [])
         <div class="hidden" aria-hidden="true" wire:key="{{ $tableName }}-shared-editable-templates" wire:ignore>
             {!! implode("\n", $sharedEditableTemplates) !!}
@@ -182,6 +182,10 @@
 
                 @includeIf($customView)
             </x-livewire-tables::wrapper>
+
+            @if ($this->bulkActionsAreEnabled() && $this->hasBulkActions() && $this->showBulkActionsDropdownAlpine() && $this->shouldAlwaysHideBulkActionsDropdownOption != true)
+                <x-livewire-tables::tools.toolbar.items.bulk-actions />
+            @endif
 
             @includeWhen(
                 $this->hasConfigurableAreaFor('after-wrapper'),
