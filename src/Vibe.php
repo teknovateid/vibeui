@@ -286,4 +286,95 @@ class Vibe
 
         return implode('; ', $declarations);
     }
+
+    /**
+     * Resolve effective notification sound settings for alert or toast hosts.
+     * Returns false when disabled, null, or omitted from config/vibe.php.
+     */
+    public static function resolveSound(string $channel, mixed $prop = null): bool|string|array
+    {
+        if ($prop !== null) {
+            return self::normalizeSoundConfig($prop);
+        }
+
+        if (! function_exists('config')) {
+            return false;
+        }
+
+        $sounds = config('vibe.sounds');
+        if ($sounds === null || $sounds === false || $sounds === '') {
+            return false;
+        }
+
+        if (is_array($sounds)) {
+            if (! array_key_exists($channel, $sounds)) {
+                return false;
+            }
+
+            return self::normalizeSoundConfig($sounds[$channel]);
+        }
+
+        return self::normalizeSoundValue($sounds);
+    }
+
+    /**
+     * Normalize either a scalar sound config or a per-type map cleanly.
+     */
+    protected static function normalizeSoundConfig(mixed $value): bool|string|array
+    {
+        if (! is_array($value)) {
+            return self::normalizeSoundValue($value);
+        }
+
+        $resolved = [];
+        foreach ($value as $type => $entry) {
+            $key = is_string($type) ? strtolower(trim($type)) : (string) $type;
+            if ($key === '') {
+                continue;
+            }
+
+            $resolved[$key] = self::normalizeSoundValue($entry);
+        }
+
+        return $resolved;
+    }
+
+    /**
+     * Normalize a single sound setting (preset, asset path, URL, or disabled token).
+     */
+    protected static function normalizeSoundValue(mixed $value): bool|string
+    {
+        if ($value === null || $value === false || $value === 0) {
+            return false;
+        }
+
+        if ($value === true || $value === 1) {
+            return true;
+        }
+
+        if (! is_string($value)) {
+            return false;
+        }
+
+        $trimmed = trim($value);
+        $lower = strtolower($trimmed);
+
+        if ($trimmed === '' || in_array($lower, ['false', '0', 'none', 'null', 'off'], true)) {
+            return false;
+        }
+
+        if (in_array($lower, ['true', '1', 'on'], true)) {
+            return true;
+        }
+
+        if (in_array($lower, ['auto', 'chime', 'pop', 'beep'], true)) {
+            return $lower;
+        }
+
+        if (function_exists('asset') && function_exists('app') && app()->bound('url') && app()->bound('request')) {
+            return asset($trimmed);
+        }
+
+        return $trimmed;
+    }
 }

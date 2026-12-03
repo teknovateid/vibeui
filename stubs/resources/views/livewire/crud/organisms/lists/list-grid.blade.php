@@ -18,8 +18,7 @@
                     message: 'Dibatalkan!'
                 })
             },
-            position: 'top-center',
-            sound: '{{ asset('vibe/sounds/mixkit-software-interface-remove-2576.wav') }}'
+            position: 'top-center'
         });
     }
 }">

@@ -7,6 +7,7 @@ require_once __DIR__.'/helpers.php';
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\OutputStyle;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Contracts\Foundation\CachesConfiguration;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
@@ -50,10 +51,23 @@ class VibeServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $hasAppConfig = is_file($this->app->configPath('vibe.php'));
+        $appHadSoundsKey = $hasAppConfig
+            && array_key_exists('sounds', (array) $this->app->make('config')->get('vibe', []));
+
         $this->mergeConfigFrom(
             __DIR__.'/../config/vibe.php',
             'vibe'
         );
+
+        // Preserve deliberate deletion of the top-level 'sounds' key in published config/vibe.php.
+        if ($hasAppConfig
+            && ! $appHadSoundsKey
+            && ! ($this->app instanceof CachesConfiguration && $this->app->configurationIsCached())) {
+            $vibeConfig = (array) $this->app->make('config')->get('vibe', []);
+            unset($vibeConfig['sounds']);
+            $this->app->make('config')->set('vibe', $vibeConfig);
+        }
 
         // Register TailwindMerge bindings
         if (! $this->app->bound(TailwindMergeContract::class)) {
