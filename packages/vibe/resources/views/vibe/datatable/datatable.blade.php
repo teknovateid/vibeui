@@ -18,7 +18,14 @@
 @php($isBootstrap5 = $this->isBootstrap5)
 @php($localisationPath = $this->getLocalisationPath)
 
+@php($sharedEditableTemplates = collect($this->selectedVisibleColumns)->map(fn ($dtColumn) => $dtColumn instanceof \Teknovate\VibeUi\DataTable\EditableColumn ? $dtColumn->consumeSharedTemplate((string) $tableName) : null)->filter()->values()->all())
+
 <div class="vibe-datatable vibe-datatable-root">
+    @if ($sharedEditableTemplates !== [])
+        <div class="hidden" aria-hidden="true" wire:key="{{ $tableName }}-shared-editable-templates" wire:ignore>
+            {!! implode("\n", $sharedEditableTemplates) !!}
+        </div>
+    @endif
     <div x-data="Object.assign({ shouldBeDisplayed: true, filterPopoverOpen: false, paginationCurrentCount: 0, setTableId() {}, setAlpineBulkActions() {}, setPrimaryKeyName() {}, showTable() {}, hideTable() {}, clearSelected() {}, toggleSelectAll() {}, laravellivewiretable() { return { __hasLivewireWire: false, setTableId() {}, setAlpineBulkActions() {}, setPrimaryKeyName() {}, showTable() {}, hideTable() {}, clearSelected() {}, toggleSelectAll() {} }; } }, {{ $this->getAlpineFallbackScope }}, { hideBulkActionsWhenEmpty: @js((bool) $this->getHideBulkActionsWhenEmptyStatus()) })">
         <div {{ $this->getTopLevelAttributes() }}>
 

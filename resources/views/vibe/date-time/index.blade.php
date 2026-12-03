@@ -137,7 +137,6 @@
         'id' => $dtId,
         'mode' => $resolvedMode,
         'locale' => $resolvedLocale,
-        'i18n' => $i18n,
         'firstDayOfWeek' => (int) $firstDayOfWeek,
         'time24' => (bool) $time24,
         'minuteStep' => (int) $minuteStep,
@@ -166,77 +165,89 @@
 
 @pushOnce('head', 'vibe-date-time')
     @vite(['resources/js/vibe/date-time.js'])
+    <script>
+        window.VibeDateTimeI18n = window.VibeDateTimeI18n || {};
+        window.__vibeDateTimeStub = window.__vibeDateTimeStub || function (cfg, initialValue) {
+            var dict = (window.VibeDateTimeI18n && cfg.locale && window.VibeDateTimeI18n[cfg.locale]) || {};
+            return {
+                id: cfg.id,
+                mode: cfg.mode,
+                locale: cfg.locale,
+                wireModelName: cfg.wireModelName,
+                isWireLive: !!cfg.isWireLive,
+                value: initialValue,
+                isOpen: !!cfg.inline,
+                openUp: false,
+                viewMode: 'days',
+                currentMonth: new Date().getMonth(),
+                currentYear: new Date().getFullYear(),
+                yearsStart: Math.floor(new Date().getFullYear() / 12) * 12,
+                selectedDate: null,
+                rangeStart: null,
+                rangeEnd: null,
+                hoverDate: null,
+                multipleDates: [],
+                presets: cfg.presets || [],
+                activePreset: null,
+                get rangeDaysCount() { return 0; },
+                get availablePresets() { return []; },
+                time: { hours: 12, minutes: 0, seconds: 0, period: 'AM' },
+                endTime: { hours: 12, minutes: 0, seconds: 0, period: 'PM' },
+                inputText: '',
+                inputStartText: '',
+                inputEndText: '',
+                formValue: '',
+                weekDayNames: dict.daysShort || [],
+                dict: dict,
+                init() {
+                    var self = this;
+                    var isBound = false;
+                    var bindDt = function () {
+                        if (isBound) return;
+                        if (typeof window.vibeDateTime === 'function') {
+                            isBound = true;
+                            clearInterval(timer);
+                            if (window.Alpine && typeof window.Alpine.initTree === 'function' && self.$el) {
+                                var el = self.$el;
+                                if (typeof window.Alpine.destroyTree === 'function') {
+                                    try { window.Alpine.destroyTree(el); } catch (e) {}
+                                }
+                                delete el._x_dataStack;
+                                window.Alpine.initTree(el);
+                            }
+                        }
+                    };
+                    window.addEventListener('vibe-date-time-ready', bindDt, { once: true });
+                    var timer = setInterval(function () {
+                        if (typeof window.vibeDateTime === 'function') {
+                            bindDt();
+                        }
+                    }, 25);
+                    setTimeout(function () { clearInterval(timer); }, 3000);
+                },
+                prevMonth() {}, nextMonth() {}, prevDecade() {}, nextDecade() {},
+                setYear() {}, setMonth() {}, toggleViewMode() {},
+                getMonthDays() { return []; },
+                selectDay() {}, onDayHover() {}, selectPreset() {},
+                updateTime() {}, setTimeNow() {}, stepTime() {}, onTimeInput() {}, onTimeBlur() {}, onTimeKeydown() {}, onTimeWheel() {}, onTimeFocus() {}, getTimeValue() {}, clear() {}, apply() {}, onManualInput() {},
+                adjustPosition() {}
+            };
+        };
+    </script>
+@endPushOnce
+
+@pushOnce('head', 'vibe-date-time-i18n-' . md5((string) $resolvedLocale))
+    <script>
+        window.VibeDateTimeI18n = window.VibeDateTimeI18n || {};
+        window.VibeDateTimeI18n[@js($resolvedLocale)] = @js($i18n);
+    </script>
 @endPushOnce
 
 <div
     vibe:date-time
     class="vibe-date-time w-full space-y-1.5 text-left {{ $attributes->get('class') }}"
     :class="{ 'relative z-50': isOpen }"
-    x-data="typeof window.vibeDateTime === 'function' ? window.vibeDateTime(Object.assign({{ $configJson }}, {
-        value: @if ($wireModelName) (typeof $wire !== 'undefined' ? $wire.entangle('{{ $wireModelName }}'){{ $isWireLive ? '.live' : '' }} : @js($resolvedValue)) @else @js($resolvedValue) @endif
-    })) : {
-        id: '{{ $dtId }}',
-        mode: '{{ $resolvedMode }}',
-        locale: '{{ $resolvedLocale }}',
-        wireModelName: @js($wireModelName),
-        isWireLive: {{ $isWireLive ? 'true' : 'false' }},
-        value: @if ($wireModelName) (typeof $wire !== 'undefined' ? $wire.entangle('{{ $wireModelName }}'){{ $isWireLive ? '.live' : '' }} : @js($resolvedValue)) @else @js($resolvedValue) @endif,
-        isOpen: {{ $inline ? 'true' : 'false' }},
-        openUp: false,
-        viewMode: 'days',
-        currentMonth: new Date().getMonth(),
-        currentYear: new Date().getFullYear(),
-        yearsStart: Math.floor(new Date().getFullYear() / 12) * 12,
-        selectedDate: null,
-        rangeStart: null,
-        rangeEnd: null,
-        hoverDate: null,
-        multipleDates: [],
-        presets: @js($presets),
-        activePreset: null,
-        get rangeDaysCount() { return 0; },
-        get availablePresets() { return []; },
-        time: { hours: 12, minutes: 0, seconds: 0, period: 'AM' },
-        endTime: { hours: 12, minutes: 0, seconds: 0, period: 'PM' },
-        inputText: '',
-        inputStartText: '',
-        inputEndText: '',
-        formValue: '',
-        weekDayNames: @js($i18n['daysShort'] ?? []),
-        dict: @js($i18n),
-        init() {
-            var self = this;
-            var isBound = false;
-            var bindDt = function() {
-                if (isBound) return;
-                if (typeof window.vibeDateTime === 'function') {
-                    isBound = true;
-                    clearInterval(timer);
-                    if (window.Alpine && typeof window.Alpine.initTree === 'function' && self.$el) {
-                        var el = self.$el;
-                        if (typeof window.Alpine.destroyTree === 'function') {
-                            try { window.Alpine.destroyTree(el); } catch (e) {}
-                        }
-                        delete el._x_dataStack;
-                        window.Alpine.initTree(el);
-                    }
-                }
-            };
-            window.addEventListener('vibe-date-time-ready', bindDt, { once: true });
-            var timer = setInterval(function() {
-                if (typeof window.vibeDateTime === 'function') {
-                    bindDt();
-                }
-            }, 25);
-            setTimeout(function() { clearInterval(timer); }, 3000);
-        },
-        prevMonth() {}, nextMonth() {}, prevDecade() {}, nextDecade() {},
-        setYear() {}, setMonth() {}, toggleViewMode() {},
-        getMonthDays() { return []; },
-        selectDay() {}, onDayHover() {}, selectPreset() {},
-        updateTime() {}, setTimeNow() {}, stepTime() {}, onTimeInput() {}, onTimeBlur() {}, onTimeKeydown() {}, onTimeWheel() {}, onTimeFocus() {}, getTimeValue() {}, clear() {}, apply() {}, onManualInput() {},
-        adjustPosition() {}
-    }"
+    x-data="(function(cfg,val){return typeof window.vibeDateTime==='function'?window.vibeDateTime(Object.assign(cfg,{value:val})):(typeof window.__vibeDateTimeStub==='function'?window.__vibeDateTimeStub(cfg,val):{id:cfg.id,mode:cfg.mode,locale:cfg.locale,wireModelName:cfg.wireModelName,isWireLive:!!cfg.isWireLive,value:val,isOpen:!!cfg.inline,openUp:false,viewMode:'days',currentMonth:0,currentYear:2026,yearsStart:2020,selectedDate:null,rangeStart:null,rangeEnd:null,hoverDate:null,multipleDates:[],presets:cfg.presets||[],activePreset:null,rangeDaysCount:0,availablePresets:[],time:{hours:12,minutes:0,seconds:0,period:'AM'},endTime:{hours:12,minutes:0,seconds:0,period:'PM'},inputText:'',inputStartText:'',inputEndText:'',formValue:'',weekDayNames:[],dict:{},prevMonth(){},nextMonth(){},prevDecade(){},nextDecade(){},setYear(){},setMonth(){},toggleViewMode(){},getMonthDays(){return[]},selectDay(){},onDayHover(){},selectPreset(){},updateTime(){},setTimeNow(){},stepTime(){},onTimeInput(){},onTimeBlur(){},onTimeKeydown(){},onTimeWheel(){},onTimeFocus(){},getTimeValue(){},clear(){},apply(){},onManualInput(){},adjustPosition(){}});})({{ $configJson }}, @if ($wireModelName) (typeof $wire !== 'undefined' ? $wire.entangle('{{ $wireModelName }}'){{ $isWireLive ? '.live' : '' }} : @js($resolvedValue)) @else @js($resolvedValue) @endif)"
     @if (!$inline)
         @click.outside="isOpen = false"
         @keydown.escape.window="isOpen = false"
@@ -305,40 +316,7 @@
                 class="block w-full transition-colors duration-150 placeholder:text-muted-foreground focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 disabled:bg-muted/40 cursor-pointer {{ $sizeClasses }} {{ $variantClasses }}"
             />
 
-            {{-- Trailing Actions: Clear button & Chevron --}}
-            <div class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                @if ($clearable)
-                    <vibe:button
-                        type="button"
-                        variant="ghost"
-                        size="icon-xs"
-                        x-show="formValue"
-                        x-cloak
-                        @click.stop="clear()"
-                        class="size-5 rounded-md text-muted-foreground hover:text-foreground"
-                        x-bind:title="dict.clear"
-                        x-bind:aria-label="dict.clear"
-                    >
-                        <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M18 6L6 18M6 6l12 12" />
-                        </svg>
-                    </vibe:button>
-                @endif
-
-                <vibe:button
-                    type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    @click="isOpen = !isOpen"
-                    class="size-5 text-muted-foreground hover:text-foreground transition-transform duration-200"
-                    x-bind:class="{ 'rotate-180 text-foreground': isOpen }"
-                    x-bind:aria-label="isOpen ? dict.clear : dict.selectDate"
-                >
-                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M19 9l-7 6-7-6"/>
-                    </svg>
-                </vibe:button>
-            </div>
+            <div class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">@if ($clearable)<button type="button" x-show="formValue" x-cloak @click.stop="clear()" class="inline-flex items-center justify-center size-5 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer" x-bind:title="dict.clear" x-bind:aria-label="dict.clear"><svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12" /></svg></button>@endif<button type="button" @click="isOpen = !isOpen" class="inline-flex items-center justify-center size-5 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-transform duration-200 cursor-pointer" x-bind:class="{ 'rotate-180 text-foreground': isOpen }" x-bind:aria-label="isOpen ? dict.clear : dict.selectDate"><svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9l-7 6-7-6"/></svg></button></div>
 
             {{-- Popover Panel Container --}}
             <div
@@ -377,42 +355,7 @@
                             @include('vibe.date-time.time')
                         @endif
 
-                        {{-- Bottom Action Bar --}}
-                        <div class="flex items-center justify-between px-3.5 py-2 border-t border-border/70 bg-muted/20 text-xs">
-                            <div class="flex items-center gap-2">
-                                @if ($clearable)
-                                    <vibe:button
-                                        type="button"
-                                        variant="ghost"
-                                        size="sm"
-                                        @click="clear()"
-                                        class="text-xs font-medium text-muted-foreground hover:text-foreground px-2 h-7"
-                                    >
-                                        <span x-text="dict.clear"></span>
-                                    </vibe:button>
-                                @endif
-
-                                <template x-if="rangeDaysCount > 0 && (mode === 'range' || mode === 'datetime-range')">
-                                    <vibe:badge
-                                        variant="secondary"
-                                        size="sm"
-                                        class="bg-primary/10 text-primary border border-primary/20 font-semibold"
-                                    >
-                                        <span x-text="rangeDaysCount + ' ' + (dict.daysCountLabel || '{{ __('vibe/date-time.daysCountLabel', [], $resolvedLocale) }}')"></span>
-                                    </vibe:badge>
-                                </template>
-                            </div>
-
-                            <vibe:button
-                                type="button"
-                                variant="primary"
-                                size="sm"
-                                @click="apply()"
-                                class="px-3 text-xs"
-                            >
-                                <span x-text="dict.apply"></span>
-                            </vibe:button>
-                        </div>
+                        <div class="flex items-center justify-between px-3.5 py-2 border-t border-border/70 bg-muted/20 text-xs"><div class="flex items-center gap-2">@if ($clearable)<button type="button" @click="clear()" class="inline-flex items-center justify-center rounded-md hover:bg-muted text-xs font-medium text-muted-foreground hover:text-foreground px-2 h-7 transition-colors cursor-pointer"><span x-text="dict.clear"></span></button>@endif @if (in_array($resolvedMode, ['range', 'datetime-range'], true))<template x-if="rangeDaysCount > 0"><vibe:badge variant="secondary" size="sm" class="bg-primary/10 text-primary border border-primary/20 font-semibold"><span x-text="rangeDaysCount + ' ' + (dict.daysCountLabel || '{{ __('vibe/date-time.daysCountLabel', [], $resolvedLocale) }}')"></span></vibe:badge></template>@endif</div><button type="button" @click="apply()" class="inline-flex items-center justify-center font-medium h-8 rounded-md bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 px-3 text-xs transition-colors cursor-pointer"><span x-text="dict.apply"></span></button></div>
                     </div>
                 </div>
             </div>
@@ -446,32 +389,7 @@
                         @include('vibe.date-time.time')
                     @endif
 
-                    {{-- Bottom Action Bar --}}
-                    <div class="flex items-center justify-between px-3.5 py-2 border-t border-border/70 bg-muted/20 text-xs">
-                        <div class="flex items-center gap-2">
-                            @if ($clearable)
-                                <vibe:button
-                                    type="button"
-                                    variant="ghost"
-                                    size="xs"
-                                    @click="clear()"
-                                    class="text-xs font-medium text-muted-foreground hover:text-foreground px-2 h-7"
-                                >
-                                    <span x-text="dict.clear"></span>
-                                </vibe:button>
-                            @endif
-
-                            <template x-if="rangeDaysCount > 0 && (mode === 'range' || mode === 'datetime-range')">
-                                <vibe:badge
-                                    variant="secondary"
-                                    size="sm"
-                                    class="bg-primary/10 text-primary border border-primary/20 font-semibold"
-                                >
-                                    <span x-text="rangeDaysCount + ' ' + (dict.daysCountLabel || '{{ __('vibe/date-time.daysCountLabel', [], $resolvedLocale) }}')"></span>
-                                </vibe:badge>
-                            </template>
-                        </div>
-                    </div>
+                    <div class="flex items-center justify-between px-3.5 py-2 border-t border-border/70 bg-muted/20 text-xs"><div class="flex items-center gap-2">@if ($clearable)<button type="button" @click="clear()" class="inline-flex items-center justify-center rounded-md hover:bg-muted text-xs font-medium text-muted-foreground hover:text-foreground px-2 h-7 transition-colors cursor-pointer"><span x-text="dict.clear"></span></button>@endif @if (in_array($resolvedMode, ['range', 'datetime-range'], true))<template x-if="rangeDaysCount > 0"><vibe:badge variant="secondary" size="sm" class="bg-primary/10 text-primary border border-primary/20 font-semibold"><span x-text="rangeDaysCount + ' ' + (dict.daysCountLabel || '{{ __('vibe/date-time.daysCountLabel', [], $resolvedLocale) }}')"></span></vibe:badge></template>@endif</div></div>
                 </div>
             </div>
         </div>

@@ -89,6 +89,14 @@ return [
         'livewire_desc' => 'Complete PHP class code with custom badge columns and row action buttons using <code class="font-mono text-xs">&lt;vibe:button&gt;</code>.',
     ],
 
+    'editable_columns' => [
+        'title' => 'Inline Editable Columns (EditableColumn)',
+        'desc' => 'Turn any DataTable cell into an interactive click-to-edit input, select dropdown, or date picker directly using <code class="font-mono text-xs">EditableColumn::make()</code> (or <code class="font-mono text-xs">$this-&gt;editableColumn()</code>). Editor templates are automatically shared per column so multi-row tables stay lightweight. See full options in <a href="' . ':editable_url' . '" class="text-primary underline underline-offset-2 font-medium">Editable Docs</a>.',
+        'preview_title' => 'Preview: Inline Editable DataTable',
+        'livewire_title' => 'Livewire Component',
+        'livewire_desc' => 'Complete <code class="font-mono text-xs">DemoEditableTable</code> class using <code class="font-mono text-xs">EditableColumn</code> for text, email, and searchable/buttonless select cells connected to <code class="font-mono text-xs">updateCell()</code>. Pass <code class="font-mono text-xs">-&gt;native()</code> to fall back to minimal native HTML controls.',
+    ],
+
     'bulk_actions' => [
         'title' => 'Bulk Actions',
         'desc' => 'Enables users to select multiple or all table rows using checkboxes, then execute batch actions such as CSV export or bulk record deletion. By default, bulk actions are automatically presented as a sleek <strong>Button Group</strong>.',
@@ -183,6 +191,19 @@ return [
                 'set_search_debounce' => 'Sets debounce delay (in milliseconds) for live search queries.',
                 'set_per_page_accepted' => 'Available options in the pagination per-page dropdown.',
                 'set_column_select_status' => 'Enables interactive selector button to dynamically toggle column visibility.',
+                'editable_column' => 'Shortcut helper in VibeDataTableComponent to build an inline EditableColumn instance.',
+            ],
+        ],
+        'editable_table' => [
+            'title' => 'EditableColumn Fluent Methods',
+            'method_col' => 'Method',
+            'desc_col' => 'Description',
+            'methods' => [
+                'make' => 'Creates an inline-editable column bound to a model field (or computed name if $from is omitted).',
+                'type_select' => 'Sets input type (text, email, date, textarea, etc.) or turns the cell into a <vibe:select> via ->select([...]).',
+                'native' => 'Renders native browser <select>/<input> controls instead of shared rich Vibe widget templates for extreme row scale.',
+                'wire_save' => 'Specifies the Livewire method (default updateCell) invoked on blur/change with ($id, $field, $value).',
+                'value_display' => 'Customizes raw edit value resolution (valueUsing) or formatted idle trigger text (displayUsing).',
             ],
         ],
         'props_table' => [

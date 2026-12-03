@@ -63,6 +63,17 @@ abstract class VibeDataTableComponent extends DataTableComponent
         });
 
         $this->setTdAttributes(function ($column, $row, $colIndex, $rowIndex) {
+            if ($column instanceof EditableColumn) {
+                $wrapClass = $column->getEditableType() === 'textarea'
+                    ? 'whitespace-normal'
+                    : 'whitespace-nowrap';
+
+                return [
+                    'default' => false,
+                    'class' => "py-2 px-3 align-middle text-sm text-foreground {$wrapClass}",
+                ];
+            }
+
             return [
                 'class' => 'py-3.5 px-4 align-middle text-foreground whitespace-nowrap',
             ];

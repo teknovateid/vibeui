@@ -20,7 +20,7 @@
         :description="__('docs/datatable.description')"
     >
         <div class="flex flex-wrap items-center gap-1.5">
-            @foreach (['Livewire 3', 'Rappasoft Engine', 'Debounced Search', 'Multi-Sort', 'Bulk Actions', 'Column Selector', 'Custom Filters', 'Footer Aggregates', 'Bordered Mode'] as $badge)
+            @foreach (['Livewire 3', 'Rappasoft Engine', 'Inline Editable', 'Debounced Search', 'Multi-Sort', 'Bulk Actions', 'Column Selector', 'Custom Filters', 'Footer Aggregates', 'Bordered Mode'] as $badge)
                 <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $badge }}</vibe:badge>
             @endforeach
         </div>
@@ -401,6 +401,136 @@
                         PHP;
                     @endphp
                     <vibe:highlight language="php" title="app/Livewire/DemoActionsTable.php" :lineNumbers="true" :code="$columnsPhpCode" />
+                </div>
+            </section>
+
+            {{-- Kolom Editable Inline (EditableColumn) --}}
+            <section id="kolom-editable" class="space-y-6">
+                <div class="space-y-1">
+                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/datatable.editable_columns.title') }}</h2>
+                    <p class="text-sm text-muted-foreground">
+                        {!! __('docs/datatable.editable_columns.desc', ['editable_url' => route('docs.editable.index') . '#datatable-demo']) !!}
+                    </p>
+                </div>
+
+                {{-- Komponen Preview --}}
+                <div id="editable-preview" class="space-y-3">
+                    <h3 vibe:toc:ignore class="toc-ignore text-base font-semibold text-foreground">{{ __('docs/datatable.common.preview_component') }}</h3>
+
+                    @php
+                        $editableComponent = \App\Livewire\DemoEditableTable::class;
+                        $editableBladeCode = <<<HTML
+                        {{-- {$c('blade_call_1')} --}}
+                        <vibe:datatable :component="\\App\\Livewire\\DemoEditableTable::class" />
+                        HTML;
+                    @endphp
+                    <vibe:preview :title="__('docs/datatable.editable_columns.preview_title')" :center="false" :code="$editableBladeCode">
+                        <div class="w-full">
+                            <vibe:datatable :component="$editableComponent" />
+                        </div>
+                    </vibe:preview>
+                </div>
+
+                {{-- Komponen Livewire --}}
+                <div id="editable-livewire" class="space-y-3">
+                    <h3 vibe:toc:ignore class="toc-ignore text-base font-semibold text-foreground">{{ __('docs/datatable.common.livewire_component') }}</h3>
+                    <p class="text-xs text-muted-foreground">
+                        {!! __('docs/datatable.editable_columns.livewire_desc') !!}
+                    </p>
+
+                    @php
+                        $editablePhpCode = <<<'PHP'
+                        namespace App\Livewire;
+
+                        use App\Models\User;
+                        use Illuminate\Database\Eloquent\Builder;
+                        use Illuminate\Support\Facades\Validator;
+                        use Illuminate\Validation\ValidationException;
+                        use Rappasoft\LaravelLivewireTables\Views\Column;
+                        use Teknovate\VibeUi\DataTable\EditableColumn;
+                        use Teknovate\VibeUi\DataTable\VibeDataTableComponent;
+
+                        class DemoEditableTable extends VibeDataTableComponent
+                        {
+                            public string $tableName = 'editable_table';
+
+                            public array $overrides = [];
+
+                            public function configure(): void
+                            {
+                                parent::configure();
+
+                                $this->setPrimaryKey('id')
+                                    ->setPerPageAccepted([5, 10, 25])
+                                    ->setDefaultPerPage(5);
+                            }
+
+                            public function builder(): Builder
+                            {
+                                return User::query()->select(['id', 'name', 'email', 'created_at']);
+                            }
+
+                            public function columns(): array
+                            {
+                                return [
+                                    Column::make('ID', 'id')->sortable(),
+
+                                    EditableColumn::make('Name', 'name')
+                                        ->sortable()
+                                        ->searchable()
+                                        ->wireSave('updateCell')
+                                        ->valueUsing(fn ($value, $row) => (string) ($this->overrides[(string) $row->id]['name'] ?? $value))
+                                        ->block(),
+
+                                    EditableColumn::make('Email', 'email')
+                                        ->sortable()
+                                        ->searchable()
+                                        ->type('email')
+                                        ->wireSave('updateCell')
+                                        ->valueUsing(fn ($value, $row) => (string) ($this->overrides[(string) $row->id]['email'] ?? $value))
+                                        ->block(),
+
+                                    EditableColumn::make('Role')
+                                        ->select(['admin' => 'Admin', 'editor' => 'Editor', 'viewer' => 'Viewer'])
+                                        ->wireSave('updateCell')
+                                        ->valueUsing(fn ($value, $row) => (string) ($this->overrides[(string) $row->id]['role'] ?? match ($row->id % 3) {
+                                            1 => 'admin',
+                                            2 => 'editor',
+                                            default => 'viewer',
+                                        })),
+                                ];
+                            }
+
+                            public function updateCell(int $id, string $field, mixed $value): void
+                            {
+                                $rules = match ($field) {
+                                    'name' => ['name' => ['required', 'string', 'min:3', 'max:80']],
+                                    'email' => ['email' => ['required', 'email', 'max:120']],
+                                    'role' => ['role' => ['required', 'in:admin,editor,viewer']],
+                                    default => throw ValidationException::withMessages([$field => ['Invalid editable field.']]),
+                                };
+
+                                Validator::make([$field => $value], $rules)->validate();
+
+                                // Persist in production:
+                                // $user = User::findOrFail($id);
+                                // $this->authorize('update', $user);
+                                // $user->forceFill([$field => $value])->save();
+                                $this->overrides[(string) $id][$field] = $value;
+
+                                $this->dispatch('toast', [
+                                    'type' => 'success',
+                                    'message' => __('docs/editable.datatable_saved', [
+                                        'id' => $id,
+                                        'field' => $field,
+                                        'value' => (string) $value,
+                                    ]),
+                                ]);
+                            }
+                        }
+                        PHP;
+                    @endphp
+                    <vibe:highlight language="php" title="app/Livewire/DemoEditableTable.php" :lineNumbers="true" :code="$editablePhpCode" />
                 </div>
             </section>
 
@@ -1350,6 +1480,43 @@
                             <vibe:table.row>
                                 <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">$this-&gt;setColumnSelectStatus(true)</vibe:table.cell>
                                 <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.configure_table.methods.set_column_select_status') }}</vibe:table.cell>
+                            </vibe:table.row>
+                            <vibe:table.row>
+                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">$this-&gt;editableColumn('Name', 'name')</vibe:table.cell>
+                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.configure_table.methods.editable_column') }}</vibe:table.cell>
+                            </vibe:table.row>
+                        </vibe:table.rows>
+                    </vibe:table>
+                </div>
+
+                {{-- Metode EditableColumn --}}
+                <div id="api-editable-column" class="space-y-3">
+                    <h3 class="text-base font-semibold text-foreground">{{ __('docs/datatable.api_reference.editable_table.title') }}</h3>
+                    <vibe:table>
+                        <vibe:table.header>
+                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/datatable.api_reference.editable_table.method_col') }}</vibe:table.column>
+                            <vibe:table.column>{{ __('docs/datatable.api_reference.editable_table.desc_col') }}</vibe:table.column>
+                        </vibe:table.header>
+                        <vibe:table.rows>
+                            <vibe:table.row>
+                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">EditableColumn::make($title, $from)</vibe:table.cell>
+                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.editable_table.methods.make') }}</vibe:table.cell>
+                            </vibe:table.row>
+                            <vibe:table.row>
+                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">-&gt;type(...) / -&gt;select([...])</vibe:table.cell>
+                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.editable_table.methods.type_select') }}</vibe:table.cell>
+                            </vibe:table.row>
+                            <vibe:table.row>
+                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">-&gt;native(bool)</vibe:table.cell>
+                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.editable_table.methods.native') }}</vibe:table.cell>
+                            </vibe:table.row>
+                            <vibe:table.row>
+                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">-&gt;wireSave('updateCell')</vibe:table.cell>
+                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.editable_table.methods.wire_save') }}</vibe:table.cell>
+                            </vibe:table.row>
+                            <vibe:table.row>
+                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">-&gt;valueUsing(...) / -&gt;displayUsing(...)</vibe:table.cell>
+                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.editable_table.methods.value_display') }}</vibe:table.cell>
                             </vibe:table.row>
                         </vibe:table.rows>
                     </vibe:table>

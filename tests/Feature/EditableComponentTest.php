@@ -1092,3 +1092,400 @@ JS;
         @unlink($tmpFile);
     }
 });
+
+it('renders shared per-column editor templates in datatable and supports native EditableColumn', function () {
+    $tableHtml = \Livewire\Livewire::test(\App\Livewire\DemoEditableTable::class)->html();
+
+    expect(substr_count($tableHtml, 'data-vibe-shared-template'))->toBe(1)
+        ->and(substr_count($tableHtml, 'data-vibe-options='))->toBe(1)
+        ->and(substr_count($tableHtml, 'vibe-select-dropdown'))->toBe(1)
+        ->and(substr_count($tableHtml, 'vibe-select-indicator'))->toBe(3)
+        ->and(substr_count($tableHtml, 'vibe-editable-editor-template'))->toBe(0)
+        ->and($tableHtml)->not->toContain('vibe:editable:options=')
+        ->and($tableHtml)->toContain('shared-editable-templates" wire:ignore')
+        ->and($tableHtml)->toContain('vibe:editable:template="vibe-dt-tpl-')
+        ->and($tableHtml)->toContain('py-2 px-3 align-middle text-sm text-foreground whitespace-nowrap');
+
+    $user = \App\Models\User::firstOrFail();
+
+    $nativeCol = \Teknovate\VibeUi\DataTable\EditableColumn::make('Role', 'role')
+        ->type('select')
+        ->options(['admin' => 'Admin', 'user' => 'User'])
+        ->native();
+
+    expect($nativeCol->supportsSharedTemplate())->toBeFalse()
+        ->and($nativeCol->consumeSharedTemplate('demo-table'))->toBeNull();
+
+    $nativeCellHtml = (string) $nativeCol->getContents($user);
+    expect($nativeCellHtml)->not->toContain('vibe-editable-editor-template')
+        ->and($nativeCellHtml)->not->toContain('vibe:editable:template')
+        ->and($nativeCellHtml)->toContain('vibe:editable:options=')
+        ->and($nativeCellHtml)->toContain('vibe:editable:type="select"');
+
+    $dynamicCol = \Teknovate\VibeUi\DataTable\EditableColumn::make('Dynamic', 'role')
+        ->type('select')
+        ->options(fn () => ['admin' => 'Admin']);
+    expect($dynamicCol->supportsSharedTemplate())->toBeFalse();
+});
+
+it('deduplicates select stubs and date-time i18n payloads via head stack', function () {
+    $html = \Illuminate\Support\Facades\Blade::render(<<<'BLADE'
+        <body>
+            <vibe:select id="s1" name="s1" :options="['a' => 'A']" />
+            <vibe:select id="s2" name="s2" :options="['b' => 'B']" />
+            <vibe:date-time id="d1" name="d1" value="2026-11-14" locale="id-test-dedupe" />
+            <vibe:date-time id="d2" name="d2" value="2026-11-15" locale="id-test-dedupe" />
+        </body>
+        <section id="head-stack">@stack('head')</section>
+    BLADE);
+
+    $body = substr($html, 0, strpos($html, '<section id="head-stack">'));
+    $head = substr($html, strpos($html, '<section id="head-stack">'));
+
+    expect(substr_count($head, 'window.__vibeSelectStub ='))->toBe(1)
+        ->and(substr_count($head, 'window.__vibeDateTimeStub ='))->toBe(1)
+        ->and(substr_count($head, "window.VibeDateTimeI18n['id-test-dedupe'] ="))->toBe(1)
+        ->and($body)->toContain('window.vibeSelect(')
+        ->and($body)->toContain('window.vibeDateTime(')
+        ->and($body)->toContain('vibe-select-indicator')
+        ->and($body)->not->toContain('secondMonthDays')
+        ->and(html_entity_decode($body))->toContain('"value":"2026-11-14"')
+        ->and($body)->not->toContain('monthsShort')
+        ->and($body)->not->toContain('_vibeSelectBound');
+});
+
+it('handles shared template cloning, single-field card submit, date-time setValue, and popup overflow in editable.js', function () {
+    $nodeBin = trim((string) shell_exec('which node'));
+    if ($nodeBin === '') {
+        $this->markTestSkipped('Node.js binary not found in environment.');
+    }
+
+    $script = <<<'JS'
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
+const makeEl = (tag) => {
+    const attrs = new Map();
+    const listeners = new Map();
+    const classes = new Set();
+    const el = {
+        tagName: tag.toUpperCase(),
+        nodeType: 1,
+        children: [],
+        parentNode: null,
+        style: {},
+        value: '',
+        disabled: false,
+        classList: {
+            add: (...c) => c.forEach((x) => classes.add(x)),
+            remove: (...c) => c.forEach((x) => classes.delete(x)),
+            contains: (c) => classes.has(c),
+            toggle: (c, force) => { const add = force === undefined ? !classes.has(c) : Boolean(force); if (add) classes.add(c); else classes.delete(c); return add; },
+        },
+        get className() { return Array.from(classes).join(' '); },
+        set className(v) { classes.clear(); String(v).split(/\s+/).filter(Boolean).forEach((x) => classes.add(x)); },
+        setAttribute(k, v) { attrs.set(k, String(v)); if (k === 'id') el.id = String(v); if (k === 'class') el.className = v; },
+        getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; },
+        hasAttribute(k) { return attrs.has(k); },
+        removeAttribute(k) { attrs.delete(k); },
+        appendChild(c) {
+            if (c && c.nodeType === 11) {
+                while (c.children.length) el.appendChild(c.children.shift());
+                return c;
+            }
+            c.parentNode = el;
+            el.children.push(c);
+            return c;
+        },
+        insertBefore(c, ref) { const i = el.children.indexOf(ref); if (i >= 0) el.children.splice(i, 0, c); else el.children.push(c); c.parentNode = el; return c; },
+        remove() { if (el.parentNode) { const i = el.parentNode.children.indexOf(el); if (i >= 0) el.parentNode.children.splice(i, 1); } el.parentNode = null; },
+        addEventListener(t, fn) { if (!listeners.has(t)) listeners.set(t, []); listeners.get(t).push(fn); },
+        removeEventListener(t, fn) { listeners.set(t, (listeners.get(t) || []).filter((f) => f !== fn)); },
+        dispatchEvent(evt) { (listeners.get(evt.type) || []).forEach((f) => f.call(el, evt)); return true; },
+        closest(sel) {
+            let cur = el;
+            const parts = sel.split(',').map((s) => s.trim());
+            while (cur && cur.nodeType === 1) {
+                for (const p of parts) {
+                    if (p === 'form' && cur.tagName === 'FORM') return cur;
+                    if (p === 'form.vibe-form' && cur.tagName === 'FORM' && cur.classList.contains('vibe-form')) return cur;
+                    if (p.startsWith('.') && cur.classList.contains(p.slice(1))) return cur;
+                    if (p === '[vibe\\:editable]' && cur.hasAttribute('vibe:editable')) return cur;
+                    if (p === '[wire\\:id]' && cur.hasAttribute('wire:id')) return cur;
+                }
+                cur = cur.parentNode;
+            }
+            return null;
+        },
+        matches(sel) { return sel === '[vibe\\:editable][vibe\\:editable\\:wire-model]' ? (el.hasAttribute('vibe:editable') && el.hasAttribute('vibe:editable:wire-model')) : false; },
+        querySelectorAll(sel) {
+            const res = [];
+            const visit = (n) => {
+                for (const c of n.children || []) {
+                    if (matchesSimple(c, sel)) res.push(c);
+                    visit(c);
+                }
+            };
+            visit(el);
+            return res;
+        },
+        querySelector(sel) { return el.querySelectorAll(sel)[0] || null; },
+        getBoundingClientRect: () => el._rect || ({ left: 0, top: 0, right: 100, bottom: 32, width: 100, height: 32 }),
+        focus() {},
+        setSelectionRange() {},
+    };
+    return el;
+};
+
+const matchesSimple = (el, sel) => sel.split(',').map((s) => s.trim()).some((part) => {
+    if (part.startsWith(':scope > ')) part = part.slice(9).trim();
+    if (part === '.vibe-editable-input-hidden' || part === 'input.vibe-editable-input-hidden') return el.tagName === 'INPUT' && el.classList.contains('vibe-editable-input-hidden');
+    if (part === '.vibe-editable-editor-template' || part === 'template.vibe-editable-editor-template') return el.tagName === 'TEMPLATE' && el.classList.contains('vibe-editable-editor-template');
+    if (part === '.vibe-date-time') return el.classList.contains('vibe-date-time');
+    if (part === '.vibe-select') return el.classList.contains('vibe-select');
+    if (part === '.vibe-select-dropdown') return el.classList.contains('vibe-select-dropdown');
+    if (part === '.vibe-select-trigger') return el.classList.contains('vibe-select-trigger');
+    if (part === '.vibe-date-time [x-ref="popover"]') return el.getAttribute('x-ref') === 'popover';
+    if (part === '[x-data]') return el.hasAttribute('x-data');
+    if (part === '[vibe\\:editable][vibe\\:editable\\:wire-model]') return el.hasAttribute('vibe:editable') && el.hasAttribute('vibe:editable:wire-model');
+    if (part === 'input:not([type="hidden"])') return el.tagName === 'INPUT' && el.getAttribute('type') !== 'hidden';
+    if (part === '.vibe-editable-trigger') return el.classList.contains('vibe-editable-trigger');
+    if (part === '.vibe-editable-trigger .vibe-editable-text') return el.classList.contains('vibe-editable-text') && el.parentNode?.classList?.contains('vibe-editable-trigger');
+    if (part === '.vibe-editable-display-wrap .vibe-editable-text') return el.classList.contains('vibe-editable-text') && el.parentNode?.classList?.contains('vibe-editable-display-wrap');
+    if (part === '.vibe-editable-text') return el.classList.contains('vibe-editable-text');
+    return el.tagName === part.toUpperCase();
+});
+
+const docListeners = new Map();
+const winListeners = new Map();
+const body = makeEl('body');
+const docEl = { nodeType: 1, body, addEventListener: (t, f) => { if (!docListeners.has(t)) docListeners.set(t, []); docListeners.get(t).push(f); }, querySelectorAll: (s) => body.querySelectorAll(s), getElementById: (id) => elementsById.get(id) || null, createElement: (t) => makeEl(t), readyState: 'complete' };
+const elementsById = new Map();
+
+class FakeEvent { constructor(type, opts = {}) { this.type = type; this.bubbles = !!opts.bubbles; } }
+globalThis.window = { addEventListener: (t, f) => { if (!winListeners.has(t)) winListeners.set(t, []); winListeners.get(t).push(f); }, removeEventListener: () => {}, innerHeight: 800, dispatchEvent: () => {}, Alpine: { $data: (el) => el?._x_dataStack?.[0] ?? null, initTree() {} } };
+globalThis.document = docEl;
+globalThis.CustomEvent = FakeEvent;
+globalThis.Event = FakeEvent;
+globalThis.requestAnimationFrame = (cb) => { cb(0); return 1; };
+globalThis.cancelAnimationFrame = () => {};
+globalThis.MutationObserver = class { observe() {} disconnect() {} };
+
+const coreUrl = pathToFileURL(process.argv[2]).href;
+const editableUrl = pathToFileURL(process.argv[3]).href;
+const tempEditable = fs.mkdtempSync('/tmp/vibe_ed_opt_') + '/editable.mjs';
+const editableSrc = fs.readFileSync(process.argv[3], 'utf8').replace("from './core.js'", `from '${coreUrl}'`);
+fs.writeFileSync(tempEditable, editableSrc);
+
+const { VibeEditable } = await import(pathToFileURL(tempEditable).href);
+
+// 1) Shared template cloning + date-time setValue(val, true) + horizontal bounds popup auto-close
+{
+    const tpl = makeEl('template');
+    tpl.setAttribute('id', 'vibe-dt-tpl-due');
+    const dtWidget = makeEl('div');
+    dtWidget.setAttribute('class', 'vibe-date-time relative');
+    dtWidget.setAttribute('x-data', 'dt');
+    let dtCloseCount = 0;
+    let setValueArgs = null;
+    dtWidget._x_dataStack = [{
+        value: '',
+        selectedDate: null,
+        isOpen: true,
+        setValue(val, silent) { setValueArgs = { val, silent }; this.value = val; },
+    }];
+    dtWidget._rect = { left: 250, top: 20, right: 380, bottom: 48, width: 130, height: 28 };
+    const pop = makeEl('div');
+    pop.setAttribute('x-ref', 'popover');
+    pop.style.display = 'block';
+    dtWidget.appendChild(pop);
+    tpl.content = {
+        cloneNode() {
+            const frag = { nodeType: 11, children: [dtWidget] };
+            return frag;
+        }
+    };
+    elementsById.set('vibe-dt-tpl-due', tpl);
+    body.appendChild(tpl);
+
+    const wrap = makeEl('div');
+    wrap.className = 'overflow-x-auto';
+    wrap._rect = { left: 0, top: 0, right: 200, bottom: 400, width: 200, height: 400 };
+    const dtHost = makeEl('span');
+    dtHost.setAttribute('id', 'row-due-1');
+    dtHost.setAttribute('vibe:editable', '');
+    dtHost.setAttribute('vibe:editable:mode', 'api');
+    dtHost.setAttribute('vibe:editable:type', 'date');
+    dtHost.setAttribute('vibe:editable:name', 'due_date');
+    dtHost.setAttribute('vibe:editable:value', '2026-12-20');
+    dtHost.setAttribute('vibe:editable:template', 'vibe-dt-tpl-due');
+    wrap.appendChild(dtHost);
+    body.appendChild(wrap);
+    elementsById.set('row-due-1', dtHost);
+
+    VibeEditable.open(dtHost);
+    assert.deepEqual(setValueArgs, { val: '2026-12-20', silent: true }, 'Shared date-time clone must call setValue(value, true)');
+    // Wait for delayed autoOpen timer (20ms) then simulate horizontal scroll shifting cell off container right edge
+    await new Promise((r) => setTimeout(r, 30));
+    (winListeners.get('scroll') || []).forEach((fn) => fn());
+    assert.equal(dtWidget._x_dataStack[0].isOpen, false, 'Horizontal scroll outside wrap bounds must auto-close DateTime popover');
+    wrap.remove();
+    tpl.remove();
+}
+
+// 2) Single-field Card auto-submit inside wrapping <vibe:form>
+{
+    const form = makeEl('form');
+    form.className = 'vibe-form';
+    form.setAttribute('action', 'https://vibe.test/profile');
+    let observedDisabledDuringSubmit = null;
+
+    const hostTitle = makeEl('span');
+    hostTitle.setAttribute('id', 'card-title');
+    hostTitle.setAttribute('vibe:editable', '');
+    hostTitle.setAttribute('vibe:editable:mode', 'form');
+    hostTitle.setAttribute('vibe:editable:name', 'title');
+    hostTitle.setAttribute('vibe:editable:value', 'Old Title');
+    const hTitle = makeEl('input');
+    hTitle.setAttribute('type', 'hidden');
+    hTitle.className = 'vibe-editable-input-hidden';
+    hTitle.value = 'Old Title';
+    hostTitle.appendChild(hTitle);
+
+    const hostStatus = makeEl('span');
+    hostStatus.setAttribute('id', 'card-status');
+    hostStatus.setAttribute('vibe:editable', '');
+    hostStatus.setAttribute('vibe:editable:mode', 'form');
+    hostStatus.setAttribute('vibe:editable:name', 'status');
+    hostStatus.setAttribute('vibe:editable:value', 'draft');
+    const hStatus = makeEl('input');
+    hStatus.setAttribute('type', 'hidden');
+    hStatus.className = 'vibe-editable-input-hidden';
+    hStatus.value = 'draft';
+    hostStatus.appendChild(hStatus);
+
+    form._x_dataStack = [{
+        loading: false,
+        async submit() {
+            observedDisabledDuringSubmit = {
+                titleDisabled: hTitle.disabled,
+                statusDisabled: hStatus.disabled,
+            };
+            form.dispatchEvent(Object.assign(new FakeEvent('vibe-success'), { detail: { message: 'OK' } }));
+        },
+    }];
+
+    form.appendChild(hostTitle);
+    form.appendChild(hostStatus);
+    body.appendChild(form);
+    elementsById.set('card-title', hostTitle);
+    elementsById.set('card-status', hostStatus);
+
+    const s = VibeEditable.open(hostStatus);
+    s.groupEl.querySelector('input:not([type="hidden"])').value = 'published';
+    await VibeEditable.save(s);
+
+    assert.deepEqual(observedDisabledDuringSubmit, { titleDisabled: true, statusDisabled: false }, 'Sibling editable hidden inputs must be disabled during single-field auto-submit');
+    assert.equal(hTitle.disabled, false, 'Sibling hidden inputs must be re-enabled immediately after FormData collection');
+    form.remove();
+}
+
+// 3) Scoped Livewire commit syncWireModels only touches hosts inside committed component.el
+{
+    const hookMap = [];
+    globalThis.window.Livewire = {
+        find: (id) => ({
+            get: (path) => id === 'comp-a' ? 'Synced From A' : 'Should Not Sync',
+        }),
+        hook: (name, fn) => hookMap.push({ name, fn }),
+    };
+    (docListeners.get('livewire:init') || []).forEach((fn) => fn());
+
+    const compA = makeEl('div');
+    compA.setAttribute('wire:id', 'comp-a');
+    const hostA = makeEl('span');
+    hostA.setAttribute('vibe:editable', '');
+    hostA.setAttribute('vibe:editable:wire-model', 'name');
+    hostA.setAttribute('vibe:editable:value', 'Old A');
+    compA.appendChild(hostA);
+
+    const compB = makeEl('div');
+    compB.setAttribute('wire:id', 'comp-b');
+    const hostB = makeEl('span');
+    hostB.setAttribute('vibe:editable', '');
+    hostB.setAttribute('vibe:editable:wire-model', 'name');
+    hostB.setAttribute('vibe:editable:has-value', '1');
+    hostB.setAttribute('vibe:editable:value', 'Untouched B');
+    compB.appendChild(hostB);
+
+    body.appendChild(compA);
+    body.appendChild(compB);
+
+    // Note: livewire:init ran syncWireModels(), reset values cleanly for scoped commit check
+    hostA.setAttribute('vibe:editable:value', 'Stale A');
+    hostB.setAttribute('vibe:editable:value', 'Untouched B');
+    hookMap.filter((h) => h.name === 'commit').forEach((h) => {
+        h.fn({ component: { el: compA }, succeed: (cb) => cb() });
+    });
+    await new Promise((r) => setTimeout(r, 10));
+
+    assert.equal(hostA.getAttribute('vibe:editable:value'), 'Synced From A');
+    assert.equal(hostB.getAttribute('vibe:editable:value'), 'Untouched B', 'Scoped Livewire commit hook must not scan sibling components');
+}
+
+// 4) Resolve option label from shared template data-vibe-options when row host omits vibe:editable:options
+{
+    const roleTpl = makeEl('template');
+    roleTpl.setAttribute('id', 'vibe-dt-tpl-role');
+    roleTpl.setAttribute('data-vibe-options', JSON.stringify([
+        { value: 'admin', label: 'Administrator' },
+        { value: 'editor', label: 'Editor' },
+    ]));
+    elementsById.set('vibe-dt-tpl-role', roleTpl);
+    body.appendChild(roleTpl);
+
+    const roleComp = makeEl('div');
+    roleComp.setAttribute('wire:id', 'comp-role');
+    globalThis.window.Livewire.find = (id) => (id === 'comp-role' ? { get: () => 'admin' } : null);
+
+    const roleHost = makeEl('span');
+    roleHost.setAttribute('id', 'row-role-1');
+    roleHost.setAttribute('vibe:editable', '');
+    roleHost.setAttribute('vibe:editable:type', 'select');
+    roleHost.setAttribute('vibe:editable:name', 'role');
+    roleHost.setAttribute('vibe:editable:wire-model', 'role');
+    roleHost.setAttribute('vibe:editable:template', 'vibe-dt-tpl-role');
+    roleHost.setAttribute('vibe:editable:value', 'editor');
+    const roleBtn = makeEl('button');
+    roleBtn.className = 'vibe-editable-trigger';
+    const roleTxt = makeEl('span');
+    roleTxt.className = 'vibe-editable-text';
+    roleTxt.textContent = 'Editor';
+    roleBtn.appendChild(roleTxt);
+    roleHost.appendChild(roleBtn);
+    roleComp.appendChild(roleHost);
+    body.appendChild(roleComp);
+
+    VibeEditable.syncWireModels(roleComp);
+    assert.equal(roleTxt.textContent, 'Administrator', 'Display label must resolve from shared template data-vibe-options');
+}
+
+console.log('editable.js optimization tests passed');
+JS;
+
+    $tmpFile = tempnam(sys_get_temp_dir(), 'vibe_ed_opt_');
+    file_put_contents($tmpFile, $script);
+
+    try {
+        $cmd = escapeshellarg($nodeBin)
+            . ' ' . escapeshellarg($tmpFile)
+            . ' ' . escapeshellarg(resource_path('js/vibe/core.js'))
+            . ' ' . escapeshellarg(resource_path('js/vibe/editable.js'))
+            . ' 2>&1';
+        exec($cmd, $output, $exitCode);
+        expect($exitCode)->toBe(0, implode("\n", $output));
+    } finally {
+        @unlink($tmpFile);
+    }
+});

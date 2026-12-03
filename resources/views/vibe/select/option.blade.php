@@ -26,10 +26,10 @@
     vibe:select:option="true"
     vibe:select:value="{{ $value }}"
     vibe:select:label="{{ $effectiveLabel }}"
-    vibe:select:avatar="{{ $avatar ?? '' }}"
-    vibe:select:icon="{{ $icon ?? '' }}"
-    vibe:select:description="{{ $description ?? '' }}"
-    vibe:select:selected="{{ $isSelectedDefault ? 'true' : 'false' }}"
+    @if ($avatar !== null && $avatar !== '') vibe:select:avatar="{{ $avatar }}" @endif
+    @if ($icon !== null && $icon !== '') vibe:select:icon="{{ $icon }}" @endif
+    @if ($description !== null && $description !== '') vibe:select:description="{{ $description }}" @endif
+    @if ($isSelectedDefault) vibe:select:selected="true" @endif
     x-show="isOptionVisible($el)"
     @if(!$disabled)
         @click="selectOption($el)"
@@ -43,55 +43,4 @@
         'cursor-pointer focus:bg-muted focus:text-foreground focus:ring-1 focus:ring-foreground/15 focus:ring-inset' => !$disabled,
     ])
     :class="getOptionClasses($el, {{ $disabled ? 'true' : 'false' }})"
->
-    
-    {{-- Left Avatar or Icon --}}
-    @if ($avatar)
-        <img 
-            src="{{ $avatar }}" 
-            class="size-6 rounded-full object-cover shrink-0 border border-border/60" 
-            alt="{{ $effectiveLabel }}"
-        />
-    @elseif ($icon)
-        <span class="size-4 shrink-0 flex items-center justify-center [&>svg]:size-4 text-muted-foreground group-hover:text-foreground transition-colors">
-            {!! $icon !!}
-        </span>
-    @endif
-
-    {{-- Center Content: Title & Description --}}
-    <div class="flex-1 min-w-0 text-left">
-        <span class="block truncate font-medium">
-            {{ $slotContent ? $slot : $effectiveLabel }}
-        </span>
-
-        @if ($description)
-            <span class="block text-[11px] text-muted-foreground font-normal leading-snug truncate">
-                {{ $description }}
-            </span>
-        @endif
-    </div>
-
-    {{-- Right Indicator: Checkbox for Multiple, Checkmark for Single --}}
-    <div class="shrink-0 flex items-center">
-        {{-- Multi-Select Checkbox Box --}}
-        <template x-if="multiple">
-            <div 
-                class="size-4 rounded-sm border flex items-center justify-center transition-colors"
-                :class="isSelected(@js((string) $value)) ? 'bg-primary border-primary text-primary-foreground' : 'border-input bg-background'"
-            >
-                <svg x-show="isSelected(@js((string) $value))" class="size-3 stroke-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 12.611 8.923 17.5 20 6.5" />
-                </svg>
-            </div>
-        </template>
-
-        {{-- Single-Select Checkmark --}}
-        <template x-if="!multiple">
-            <div x-cloak x-show="isSelected(@js((string) $value))" class="text-primary">
-                <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 12.611 8.923 17.5 20 6.5" />
-                </svg>
-            </div>
-        </template>
-    </div>
-</div>
+>@if ($avatar)<img src="{{ $avatar }}" class="size-6 rounded-full object-cover shrink-0 border border-border/60" alt="{{ $effectiveLabel }}" />@elseif ($icon)<span class="size-4 shrink-0 flex items-center justify-center [&>svg]:size-4 text-muted-foreground group-hover:text-foreground transition-colors">{!! $icon !!}</span>@endif<div class="flex-1 min-w-0 text-left"><span class="block truncate font-medium">{{ $slotContent ? $slot : $effectiveLabel }}</span>@if ($description)<span class="block text-[11px] text-muted-foreground font-normal leading-snug truncate">{{ $description }}</span>@endif</div><span class="vibe-select-indicator shrink-0 flex items-center justify-center" aria-hidden="true"><svg x-cloak x-show="isSelected(@js((string) $value))" class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.611 8.923 17.5 20 6.5" /></svg></span></div>

@@ -89,6 +89,14 @@ return [
         'livewire_desc' => 'Kode PHP class lengkap dengan kolom badge kustom dan tombol aksi baris menggunakan <code class="font-mono text-xs">&lt;vibe:button&gt;</code>.',
     ],
 
+    'editable_columns' => [
+        'title' => 'Kolom Editable Inline (EditableColumn)',
+        'desc' => 'Ubah sel DataTable langsung menjadi input, dropdown select, atau pemilih tanggal interaktif sekali klik menggunakan <code class="font-mono text-xs">EditableColumn::make()</code> (atau <code class="font-mono text-xs">$this-&gt;editableColumn()</code>). Template editor dibagikan sekali per kolom agar tabel tetap ringan. Lihat referensi lengkap di <a href="' . ':editable_url' . '" class="text-primary underline underline-offset-2 font-medium">Dokumentasi Editable</a>.',
+        'preview_title' => 'Preview: DataTable Editable Inline',
+        'livewire_title' => 'Komponen Livewire',
+        'livewire_desc' => 'Kode lengkap <code class="font-mono text-xs">DemoEditableTable</code> menggunakan <code class="font-mono text-xs">EditableColumn</code> untuk teks, email, dan select tanpa tombol check/close yang terhubung ke <code class="font-mono text-xs">updateCell()</code>. Gunakan <code class="font-mono text-xs">-&gt;native()</code> jika ingin kontrol HTML native minimal.',
+    ],
+
     'bulk_actions' => [
         'title' => 'Aksi Massal (Bulk Actions)',
         'desc' => 'Memungkinkan pengguna memilih beberapa atau seluruh baris data menggunakan checkbox, lalu mengeksekusi aksi massal seperti ekspor CSV atau hapus data secara serentak. Secara bawaan aksi massal otomatis ditampilkan sebagai <strong>Button Group</strong> yang rapi.',
@@ -183,6 +191,19 @@ return [
                 'set_search_debounce' => 'Mengatur jeda waktu (dalam milidetik) penundaan query pencarian live agar hemat server.',
                 'set_per_page_accepted' => 'Daftar opsi jumlah data per halaman yang tersedia pada dropdown paginasi.',
                 'set_column_select_status' => 'Mengaktifkan tombol selector untuk menyembunyikan atau menampilkan kolom secara dinamis.',
+                'editable_column' => 'Helper praktis di VibeDataTableComponent untuk membuat instance kolom EditableColumn.',
+            ],
+        ],
+        'editable_table' => [
+            'title' => 'Metode Fluent EditableColumn',
+            'method_col' => 'Metode',
+            'desc_col' => 'Penjelasan',
+            'methods' => [
+                'make' => 'Membuat kolom editable inline yang terikat ke field model (atau kolom virtual bila $from dikosongkan).',
+                'type_select' => 'Mengatur tipe input (text, email, date, textarea, dll.) atau mengubah sel menjadi <vibe:select> via ->select([...]).',
+                'native' => 'Merender kontrol <select>/<input> native browser alih-alih widget Vibe penuh untuk skala ratusan baris.',
+                'wire_save' => 'Menentukan method Livewire (bawaan updateCell) yang dipanggil saat blur/change dengan parameter ($id, $field, $value).',
+                'value_display' => 'Mengkustomisasi nilai mentah editor (valueUsing) atau teks tampilan saat idle (displayUsing).',
             ],
         ],
         'props_table' => [

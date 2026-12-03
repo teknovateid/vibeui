@@ -104,6 +104,55 @@
 
 @pushOnce('head', 'vibe-select-scripts')
     @vite(['resources/js/vibe/select.js'])
+    <script>
+        window.__vibeSelectStub = window.__vibeSelectStub || function (cfg, initialValue) {
+            return Object.assign({}, cfg, {
+                open: false,
+                search: '',
+                value: initialValue,
+                selectedLabel: '',
+                selectedAvatar: '',
+                selectedIcon: '',
+                selectedDescription: '',
+                selectedItems: [],
+                hasVisibleOptions: true,
+                getBadgeClasses: () => '',
+                isOptionVisible: () => true,
+                getOptionClasses: () => ({}),
+                isSelected: () => false,
+                isOptionDisabled: () => false,
+                getVisibleItems: () => [],
+                toggle() {},
+                close() {},
+                clearAll() {},
+                removeTag() {},
+                selectOption() {},
+                handleHiddenInput() {},
+                calculatePlacement() {},
+                focusNext() {},
+                focusPrevious() {},
+                init() {
+                    var self = this;
+                    var attach = function () {
+                        if (self._vibeSelectBound || typeof window.vibeSelect !== 'function') return;
+                        self._vibeSelectBound = true;
+                        var comp = window.vibeSelect(cfg);
+                        Object.keys(comp).forEach(function (k) {
+                            if (k !== 'init' && k !== 'value' && typeof comp[k] === 'function') {
+                                self[k] = comp[k];
+                            }
+                        });
+                        comp.init.call(self);
+                    };
+                    if (typeof window.vibeSelect === 'function') {
+                        attach();
+                    } else {
+                        window.addEventListener('vibe-select-ready', attach, { once: true });
+                    }
+                }
+            });
+        };
+    </script>
 @endPushOnce
 
 @php
@@ -125,53 +174,7 @@
 <div {{ $attributes->only('class')->twMerge(['class' => trim("vibe-select w-full {$wrapperClass}")]) }}
     vibe:select="{{ $name }}"
     vibe:select:multiple="{{ $multiple ? 'true' : 'false' }}"
-    x-data="typeof window.vibeSelect === 'function' ? window.vibeSelect(Object.assign({!! $selectConfigJson !!}, {
-        value: @if ($wireModelName) $wire.entangle('{{ $wireModelName }}'){{ $isWireLive ? '.live' : '' }} @else @js($initialSelectVal) @endif
-    })) : Object.assign({!! $selectConfigJson !!}, {
-        open: false,
-        search: '',
-        value: @if ($wireModelName) $wire.entangle('{{ $wireModelName }}'){{ $isWireLive ? '.live' : '' }} @else @js($initialSelectVal) @endif,
-        selectedLabel: '',
-        selectedAvatar: '',
-        selectedIcon: '',
-        selectedDescription: '',
-        selectedItems: [],
-        hasVisibleOptions: true,
-        getBadgeClasses: () => '',
-        isOptionVisible: () => true,
-        getOptionClasses: () => ({}),
-        isSelected: () => false,
-        isOptionDisabled: () => false,
-        getVisibleItems: () => [],
-        toggle() {},
-        close() {},
-        clearAll() {},
-        removeTag() {},
-        selectOption() {},
-        handleHiddenInput() {},
-        calculatePlacement() {},
-        focusNext() {},
-        focusPrevious() {},
-        init() {
-            var self = this;
-            var attach = function() {
-                if (self._vibeSelectBound || typeof window.vibeSelect !== 'function') return;
-                self._vibeSelectBound = true;
-                var comp = window.vibeSelect({!! $selectConfigJson !!});
-                Object.keys(comp).forEach(function(k) {
-                    if (k !== 'init' && k !== 'value' && typeof comp[k] === 'function') {
-                        self[k] = comp[k];
-                    }
-                });
-                comp.init.call(self);
-            };
-            if (typeof window.vibeSelect === 'function') {
-                attach();
-            } else {
-                window.addEventListener('vibe-select-ready', attach, { once: true });
-            }
-        }
-    })" @click.outside="close()" @keydown.escape.window="close()" @scroll.window.debounce.50ms="open ? calculatePlacement() : null" @resize.window.debounce.50ms="open ? calculatePlacement() : null" @if ($keyboard)
+    x-data="(function(cfg,val){return typeof window.vibeSelect==='function'?window.vibeSelect(Object.assign(cfg,{value:val})):(typeof window.__vibeSelectStub==='function'?window.__vibeSelectStub(cfg,val):Object.assign(cfg,{value:val,open:false,search:'',selectedLabel:'',selectedAvatar:'',selectedIcon:'',selectedDescription:'',selectedItems:[],hasVisibleOptions:true,getBadgeClasses:()=>'',isOptionVisible:()=>true,getOptionClasses:()=>({}),isSelected:()=>false,isOptionDisabled:()=>false,getVisibleItems:()=>[],toggle(){},close(){},clearAll(){},removeTag(){},selectOption(){},handleHiddenInput(){},calculatePlacement(){},focusNext(){},focusPrevious(){}}));})({!! $selectConfigJson !!}, @if ($wireModelName) $wire.entangle('{{ $wireModelName }}'){{ $isWireLive ? '.live' : '' }} @else @js($initialSelectVal) @endif)" @click.outside="close()" @keydown.escape.window="close()" @scroll.window.debounce.50ms="open ? calculatePlacement() : null" @resize.window.debounce.50ms="open ? calculatePlacement() : null" @if ($keyboard)
     @keydown.up.window="focusPrevious($event)"
     @keydown.down.window="focusNext($event)"
     @endif

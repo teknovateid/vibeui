@@ -68,6 +68,10 @@ describe('Vibe DataTable Component & Boot Lifecycle', function () {
         $response->assertStatus(200);
         $response->assertSee('datatable.js', false);
         $response->assertSee('window.VibeInitDataTable', false);
+        $response->assertSee('kolom-editable', false);
+        $response->assertSee('DemoEditableTable', false);
+        $response->assertSee('data-vibe-shared-template', false);
+        $response->assertSee('editable.js', false);
 
         \Livewire\Livewire::test(\App\Livewire\DemoBasicTable::class)
             ->assertStatus(200)
