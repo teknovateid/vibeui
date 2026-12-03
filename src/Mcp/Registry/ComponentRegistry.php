@@ -360,7 +360,7 @@ class ComponentRegistry
         return match ($group) {
             'form', 'input', 'textarea', 'select', 'checkbox', 'radio', 'switch', 'range', 'date-time', 'filepond', 'editor', 'dynamic-form' => 'Forms & Inputs',
             'modal', 'sheet', 'dropdown', 'context', 'alert', 'toast', 'preview' => 'Actions, Overlays & Feedback',
-            'datatable', 'table', 'grid', 'grid-list', 'pagination', 'show', 'highlight', 'todo', 'stepper', 'swipe', 'clipboard', 'chart', 'display' => 'Data, Lists & Display',
+            'datatable', 'table', 'grid', 'grid-list', 'pagination', 'show', 'highlight', 'todo', 'stepper', 'swipe', 'slider', 'clipboard', 'chart', 'display' => 'Data, Lists & Display',
             'header', 'nav', 'breadcrumb', 'tabs', 'accordion', 'toc', 'seo' => 'Layout, Navigation & SEO',
             default => 'UI Primitives',
         };
