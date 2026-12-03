@@ -167,6 +167,7 @@ Route::prefix('docs')->name('docs.')->group(function () {
     Route::view('/badge', 'docs.badge.index')->name('badge.index');
     Route::view('/avatar', 'docs.avatar.index')->name('avatar.index');
     Route::view('/image', 'docs.image.index')->name('image.index');
+    Route::view('/slider', 'docs.slider.index')->name('slider.index');
     Route::view('/card', 'docs.card.index')->name('card.index');
     Route::view('/grid-list', 'docs.grid-list.index')->name('grid-list.index');
     Route::view('/header', 'docs.header.index')->name('header.index');

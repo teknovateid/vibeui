@@ -55,6 +55,7 @@
             ['route' => 'docs.badge.index', 'match' => 'docs.badge.*', 'label' => __('docs/sidebar.nav.badge')],
             ['route' => 'docs.avatar.index', 'match' => 'docs.avatar.*', 'label' => __('docs/sidebar.nav.avatar')],
             ['route' => 'docs.image.index', 'match' => 'docs.image.*', 'label' => __('docs/sidebar.nav.image')],
+            ['route' => 'docs.slider.index', 'match' => 'docs.slider.*', 'label' => __('docs/sidebar.nav.slider')],
             ['route' => 'docs.card.index', 'match' => 'docs.card.*', 'label' => __('docs/sidebar.nav.card')],
             ['route' => 'docs.grid-list.index', 'match' => 'docs.grid-list.*', 'label' => __('docs/sidebar.nav.grid-list')],
             ['route' => 'docs.alert.index', 'match' => 'docs.alert.*', 'label' => __('docs/sidebar.nav.alert')],

@@ -179,6 +179,10 @@ return [
             'title' => 'Image',
             'subtitle' => 'Gambar teroptimasi dengan rasio aspek dan lazy load',
         ],
+        'slider' => [
+            'title' => 'Slider',
+            'subtitle' => 'Carousel multi-kolom dengan teks, navigasi keyboard, dan fullscreen lightbox',
+        ],
         'card' => [
             'title' => 'Card',
             'subtitle' => 'Wadah konten terstruktur dengan varian desain',

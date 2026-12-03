@@ -397,6 +397,17 @@
             {{ __('docs/sidebar.nav.image') }}
         </vibe:nav.item>
 
+        <!-- Slider -->
+        <vibe:nav.item href="{{ route('docs.slider.index') }}" :active="request()->routeIs('docs.slider.*')">
+            <x-slot:icon>
+                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="5" width="16" height="12" rx="2.5" />
+                    <path d="M2 8v6M22 8v6M9 20h6" />
+                </svg>
+            </x-slot:icon>
+            {{ __('docs/sidebar.nav.slider') }}
+        </vibe:nav.item>
+
         <!-- Card -->
         <vibe:nav.item href="{{ route('docs.card.index') }}" :active="request()->routeIs('docs.card.*')">
             <x-slot:icon>

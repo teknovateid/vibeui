@@ -18,9 +18,15 @@ const LightboxStoreDefinition = {
     touchStartX: 0,
     touchStartY: 0,
     isDownloading: false,
+    onSlideChange: null,
+    onClose: null,
 
     get currentItem() {
         return (this.items && this.items[this.currentIndex]) ? this.items[this.currentIndex] : { src: '', alt: '', caption: '' };
+    },
+
+    get isSlideMode() {
+        return Boolean(this.currentItem && this.currentItem.type === 'slide');
     },
 
     get total() {
@@ -35,40 +41,86 @@ const LightboxStoreDefinition = {
         return !this.isStandalone && this.total > 1;
     },
 
-    openWithItems(items, initialIndex = 0) {
+    openWithItems(items, initialIndex = 0, options = {}) {
         this.resetZoom();
         this.items = items || [];
         this.currentIndex = Math.max(0, Math.min(initialIndex, this.items.length - 1));
         this.isStandalone = this.items.length <= 1;
+        this.onSlideChange = typeof options?.onSlideChange === 'function' ? options.onSlideChange : null;
+        this.onClose = typeof options?.onClose === 'function' ? options.onClose : null;
         this.isOpen = true;
         document.body.style.overflow = 'hidden';
     },
 
-    openStandalone(item) {
+    openStandalone(item, options = {}) {
         this.resetZoom();
         this.items = [item];
         this.currentIndex = 0;
         this.isStandalone = true;
+        this.onSlideChange = null;
+        this.onClose = typeof options?.onClose === 'function' ? options.onClose : null;
         this.isOpen = true;
         document.body.style.overflow = 'hidden';
     },
 
     close() {
+        const closedIndex = this.currentIndex;
+        const closeCb = this.onClose;
         this.isOpen = false;
         this.resetZoom();
+        this.onSlideChange = null;
+        this.onClose = null;
         document.body.style.overflow = '';
+        if (closeCb) {
+            closeCb(closedIndex);
+        }
     },
 
     next() {
         if (!this.hasNext) return;
         this.resetZoom();
         this.currentIndex = (this.currentIndex + 1) % this.total;
+        if (this.onSlideChange) {
+            this.onSlideChange(this.currentIndex);
+        }
     },
 
     prev() {
         if (!this.hasPrev) return;
         this.resetZoom();
         this.currentIndex = (this.currentIndex - 1 + this.total) % this.total;
+        if (this.onSlideChange) {
+            this.onSlideChange(this.currentIndex);
+        }
+    },
+
+    mountSlideContent(containerEl) {
+        if (!containerEl || !this.isSlideMode) return;
+        const item = this.currentItem;
+        containerEl.replaceChildren();
+
+        if (item.sourceEl && typeof item.sourceEl.cloneNode === 'function') {
+            const clone = item.sourceEl.cloneNode(true);
+            clone.removeAttribute('id');
+            clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+            clone.querySelectorAll('.vibe-slider-fullscreen-btn, [vibe\\:slider\\:fullscreen-btn]').forEach((el) => el.remove());
+
+            // Ensure lazy-loaded <vibe:image> clones render visibly inside the fullscreen stage
+            clone.querySelectorAll('img:not(.vibe-image-fallback)').forEach((img) => {
+                img.loading = 'eager';
+                img.classList.remove('opacity-0');
+                img.classList.add('opacity-100');
+                const sk = img.parentElement?.querySelector('.vibe-image-skeleton');
+                if (sk) sk.style.display = 'none';
+            });
+
+            containerEl.appendChild(clone);
+            return;
+        }
+
+        if (item.html && typeof window !== 'undefined' && window.VibeCore?.setSafeHtml) {
+            window.VibeCore.setSafeHtml(containerEl, item.html);
+        }
     },
 
     zoomIn() {
@@ -317,13 +369,19 @@ document.addEventListener('click', (e) => {
         const alt = trigger.getAttribute('vibe:image:alt') || trigger.getAttribute('alt') || '';
         const caption = trigger.getAttribute('vibe:image:caption') || '';
         const group = trigger.getAttribute('vibe:image:group') || '';
-        const isStandalone = trigger.hasAttribute('vibe:image:standalone') || !group;
+        const sliderWrapper = trigger.closest('.vibe-slider[vibe\\:slider\\:group]');
+        const sliderGroup = sliderWrapper?.getAttribute('vibe:slider:group') || '';
+        const effectiveGroup = group && group !== 'default' ? group : sliderGroup;
+        const isStandalone = trigger.hasAttribute('vibe:image:standalone') || (!effectiveGroup && !group);
 
         if (isStandalone) {
             store.openStandalone({ src, alt, caption });
         } else {
-            // Collect all visible images sharing the same group across the document
-            const groupElements = Array.from(document.querySelectorAll(`[vibe\\:image\\:group="${group}"]`));
+            const scopeRoot = sliderWrapper || document;
+            const selector = effectiveGroup && group === effectiveGroup
+                ? `[vibe\\:image\\:group="${effectiveGroup}"]`
+                : '.vibe-image-zoom, [vibe\\:image]';
+            const groupElements = Array.from(scopeRoot.querySelectorAll(selector));
             const items = groupElements.map(el => ({
                 src: el.getAttribute('vibe:image:src') || el.getAttribute('src') || '',
                 alt: el.getAttribute('vibe:image:alt') || el.getAttribute('alt') || '',
@@ -347,9 +405,9 @@ document.addEventListener('keydown', (e) => {
             store.next();
         } else if (e.key === 'ArrowLeft') {
             store.prev();
-        } else if (e.key === '+' || e.key === '=') {
+        } else if (!store.isSlideMode && (e.key === '+' || e.key === '=')) {
             store.zoomIn();
-        } else if (e.key === '-') {
+        } else if (!store.isSlideMode && e.key === '-') {
             store.zoomOut();
         }
         return;

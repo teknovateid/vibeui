@@ -49,6 +49,7 @@ return [
         'badge' => 'Badge',
         'avatar' => 'Avatar',
         'image' => 'Image',
+        'slider' => 'Slider',
         'card' => 'Card',
         'grid-list' => 'Grid List',
         'header' => 'Header',

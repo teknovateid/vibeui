@@ -63,6 +63,7 @@ class DocsCatalog
             ['route' => 'docs.badge.index', 'label_key' => 'docs/sidebar.nav.badge', 'desc_key' => 'docs/search.menu_items.badge.subtitle', 'group' => 'actions', 'tag' => '<vibe:badge>'],
             ['route' => 'docs.avatar.index', 'label_key' => 'docs/sidebar.nav.avatar', 'desc_key' => 'docs/search.menu_items.avatar.subtitle', 'group' => 'actions', 'tag' => '<vibe:avatar>'],
             ['route' => 'docs.image.index', 'label_key' => 'docs/sidebar.nav.image', 'desc_key' => 'docs/search.menu_items.image.subtitle', 'group' => 'actions', 'tag' => '<vibe:image>'],
+            ['route' => 'docs.slider.index', 'label_key' => 'docs/sidebar.nav.slider', 'desc_key' => 'docs/search.menu_items.slider.subtitle', 'group' => 'actions', 'tag' => '<vibe:slider>'],
             ['route' => 'docs.card.index', 'label_key' => 'docs/sidebar.nav.card', 'desc_key' => 'docs/search.menu_items.card.subtitle', 'group' => 'actions', 'tag' => '<vibe:card>'],
             ['route' => 'docs.grid-list.index', 'label_key' => 'docs/sidebar.nav.grid-list', 'desc_key' => 'docs/search.menu_items.grid_list.subtitle', 'group' => 'actions', 'tag' => '<vibe:grid-list>'],
 

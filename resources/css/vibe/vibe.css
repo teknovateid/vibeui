@@ -862,6 +862,209 @@ textarea:user-invalid {
             transform: none !important;
         }
     }
+
+    /* Slider / Carousel */
+    .vibe-slider-track {
+        --_cols: var(--vibe-slider-cols, 1);
+        display: flex;
+        gap: var(--vibe-slider-gap, 1rem);
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        touch-action: pan-y;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .vibe-slider-track::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    @media (min-width: 40rem) {
+        .vibe-slider-track {
+            --_cols: var(--vibe-slider-cols-sm, var(--vibe-slider-cols, 1));
+        }
+    }
+
+    @media (min-width: 48rem) {
+        .vibe-slider-track {
+            --_cols: var(--vibe-slider-cols-md, var(--vibe-slider-cols-sm, var(--vibe-slider-cols, 1)));
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .vibe-slider-track {
+            --_cols: var(--vibe-slider-cols-lg, var(--vibe-slider-cols-md, var(--vibe-slider-cols-sm, var(--vibe-slider-cols, 1))));
+        }
+    }
+
+    @media (min-width: 80rem) {
+        .vibe-slider-track {
+            --_cols: var(--vibe-slider-cols-xl, var(--vibe-slider-cols-lg, var(--vibe-slider-cols-md, var(--vibe-slider-cols-sm, var(--vibe-slider-cols, 1)))));
+        }
+    }
+
+    @media (min-width: 96rem) {
+        .vibe-slider-track {
+            --_cols: var(--vibe-slider-cols-2xl, var(--vibe-slider-cols-xl, var(--vibe-slider-cols-lg, var(--vibe-slider-cols-md, var(--vibe-slider-cols-sm, var(--vibe-slider-cols, 1))))));
+        }
+    }
+
+    .vibe-slider-track > .vibe-slider-item {
+        flex: 0 0 calc((100% - (var(--_cols) - 1) * var(--vibe-slider-gap, 1rem) - var(--vibe-slider-peek, 0px)) / var(--_cols));
+        min-width: 0;
+        scroll-snap-align: var(--vibe-slider-align, start);
+    }
+
+    .vibe-slider-cols-auto > .vibe-slider-viewport > .vibe-slider-track > .vibe-slider-item {
+        flex: 0 0 auto;
+    }
+
+    .vibe-slider-vertical > .vibe-slider-viewport > .vibe-slider-track {
+        flex-direction: column;
+        height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+        scroll-snap-type: y mandatory;
+        overscroll-behavior-x: auto;
+        overscroll-behavior-y: contain;
+        touch-action: pan-x;
+    }
+
+    .vibe-slider-snap-proximity > .vibe-slider-viewport > .vibe-slider-track {
+        scroll-snap-type: x proximity;
+    }
+
+    .vibe-slider-vertical.vibe-slider-snap-proximity > .vibe-slider-viewport > .vibe-slider-track {
+        scroll-snap-type: y proximity;
+    }
+
+    .vibe-slider-snap-none > .vibe-slider-viewport > .vibe-slider-track {
+        scroll-snap-type: none;
+    }
+
+    .vibe-slider-track.is-snapping-disabled {
+        scroll-snap-type: none !important;
+    }
+
+    .vibe-slider-track.is-overflow-locked {
+        overflow-x: hidden !important;
+    }
+
+    .vibe-slider-vertical > .vibe-slider-viewport > .vibe-slider-track.is-overflow-locked {
+        overflow-x: hidden !important;
+        overflow-y: hidden !important;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .vibe-slider-track:not(.is-instant):not(.is-dragging) {
+            scroll-behavior: smooth;
+        }
+    }
+
+    /* Infinite loop parking via CSS order (with JS --children-count fallback) */
+    .vibe-slider-loop > .vibe-slider-viewport > .vibe-slider-track > .vibe-slider-item:first-child {
+        order: clamp(0, var(--current) - (var(--children-count, sibling-count()) - 3), 1);
+    }
+
+    .vibe-slider-loop > .vibe-slider-viewport > .vibe-slider-track > .vibe-slider-item:last-child {
+        order: calc(-1 * clamp(0, 2 - var(--current), 1));
+    }
+
+    /* Stacked fade presentation mode (single column) */
+    .vibe-slider-effect-fade > .vibe-slider-viewport > .vibe-slider-track {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        overflow: hidden;
+        scroll-snap-type: none;
+        touch-action: pan-y;
+    }
+
+    .vibe-slider-effect-fade > .vibe-slider-viewport > .vibe-slider-track > .vibe-slider-item {
+        grid-area: 1 / 1;
+        width: 100%;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 0;
+        transition: opacity 320ms ease;
+    }
+
+    .vibe-slider-effect-fade > .vibe-slider-viewport > .vibe-slider-track > .vibe-slider-item.is-active {
+        opacity: 1;
+        pointer-events: auto;
+        z-index: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .vibe-slider-effect-fade > .vibe-slider-viewport > .vibe-slider-track > .vibe-slider-item {
+            transition: none;
+        }
+    }
+
+    /* Scroll-driven scale effect (progressive enhancement) */
+    @keyframes vibe-slider-item-scale {
+        0% {
+            transform: scale(0.9);
+            opacity: 0.72;
+        }
+        50% {
+            transform: scale(1);
+            opacity: 1;
+        }
+        100% {
+            transform: scale(0.9);
+            opacity: 0.72;
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        @supports ((animation-timeline: view()) and (animation-range: entry)) {
+            .vibe-slider-effect-scale > .vibe-slider-viewport > .vibe-slider-track > .vibe-slider-item {
+                animation: vibe-slider-item-scale auto linear both;
+                animation-timeline: view(inline);
+            }
+        }
+    }
+
+    /* Touch & focus accessibility for controls & indicators */
+    .vibe-slider-control-btn,
+    .vibe-slider-indicator-btn {
+        touch-action: manipulation;
+    }
+
+    .vibe-slider-indicator-btn {
+        min-inline-size: 24px;
+        min-block-size: 24px;
+    }
+
+    @media (hover: hover) {
+        .vibe-slider-controls-hover .vibe-slider-control-btn {
+            opacity: 0;
+            transition: opacity 150ms ease, transform 150ms ease;
+        }
+
+        .vibe-slider-controls-hover:is(:hover, :focus-within) .vibe-slider-control-btn,
+        .vibe-slider-controls-hover .vibe-slider-control-btn:focus-visible {
+            opacity: 1;
+        }
+    }
+
+    @media (hover: none) {
+        .vibe-slider-controls-hover .vibe-slider-control-btn {
+            opacity: 1;
+        }
+    }
+
+    .vibe-lightbox-slide-stage > .vibe-slider-item {
+        width: 100%;
+        flex: none;
+        scroll-snap-align: none;
+        opacity: 1;
+        pointer-events: auto;
+    }
 }
 
 /* --------------------------------------------------------------------------

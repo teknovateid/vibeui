@@ -440,6 +440,8 @@ class InstallCommand extends Command
             'resources/js/vibe/qrcode.js',
             'resources/js/vibe/select.js',
             'resources/js/vibe/sheet.js',
+            'resources/js/vibe/slider.js',
+            'resources/js/vibe/image-lightbox.js',
             'resources/js/vibe/table.js',
             'resources/js/vibe/datatable.js',
             'resources/js/vibe/show.js',

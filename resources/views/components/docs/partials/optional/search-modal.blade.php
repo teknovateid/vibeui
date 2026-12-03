@@ -457,6 +457,16 @@
             'keywords' => 'image photo picture media lazyload gambar foto rasio aspect ratio lightbox gallery zoom preview galeri modal detail',
         ],
         [
+            'id' => 'menu-slider',
+            'title' => __('docs/sidebar.nav.slider') ?: __('docs/search.menu_items.slider.title'),
+            'subtitle' => __('docs/search.menu_items.slider.subtitle'),
+            'category' => $catMenu,
+            'section' => $navSections['ui'],
+            'url' => route('docs.slider.index'),
+            'icon' => 'image',
+            'keywords' => 'slider carousel gallery slide multi column keyboard fullscreen lightbox image indicator swipe autoplay',
+        ],
+        [
             'id' => 'menu-card',
             'title' => __('docs/sidebar.nav.card') ?: __('docs/search.menu_items.card.title'),
             'subtitle' => __('docs/search.menu_items.card.subtitle'),

@@ -1,0 +1,564 @@
+@blaze
+
+@props([
+    'id' => null,
+    'label' => null,
+    'value' => null,
+    'default' => 0,
+    'cols' => 1, // int | 'auto' | responsive string e.g. '1 sm:2 lg:3' | array
+    'gap' => 'md', // 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | CSS length
+    'step' => 1, // int | 'page'
+    'orientation' => 'horizontal', // 'horizontal' | 'vertical'
+    'align' => 'start', // 'start' | 'center' | 'end'
+    'snap' => 'mandatory', // 'mandatory' | 'proximity' | 'none'
+    'peek' => false, // false | true | 'sm' | 'md' | 'lg' | CSS length
+    'aspect' => null,
+    'variant' => 'default', // 'default' | 'card' | 'flush' | 'elevated' | 'muted'
+    'effect' => 'slide', // 'slide' | 'scale' | 'fade'
+    'loop' => false,
+    'draggable' => true,
+    'autoplay' => false, // false | true | ms
+    'pauseOnHover' => true,
+    'pauseOnFocus' => true,
+    'playButton' => 'auto', // 'auto' | true | false
+    'keyboard' => false,
+    'fullscreen' => false,
+    'fullscreenPosition' => 'top-right', // 'top-right' | 'top-left' | 'controls' | 'toolbar'
+    'fullscreenSync' => true,
+    'group' => null,
+    'zoom' => false,
+    'controls' => true, // true | false | 'hover'
+    'controlsPosition' => 'inside', // 'inside' | 'outside' | 'top-right' | 'bottom-right' | 'bottom-between'
+    'controlsVariant' => 'surface',
+    'controlsSize' => null,
+    'prevLabel' => null,
+    'nextLabel' => null,
+    'counter' => false,
+    'counterPosition' => 'auto', // 'auto' | 'top-left' | 'top-right' | 'bottom-right' | 'controls'
+    'indicators' => 'dots', // 'dots' | 'pills' | 'bars' | 'numbers' | 'fraction' | 'progress' | 'thumbnails' | 'none' | bool
+    'indicatorsPosition' => 'bottom', // 'bottom' | 'bottom-inside' | 'top' | 'top-inside'
+    'indicatorVariant' => 'primary',
+    'items' => null,
+    'trackClass' => null,
+    'viewportClass' => null,
+    'controlsClass' => null,
+    'prevClass' => null,
+    'nextClass' => null,
+    'indicatorsClass' => null,
+    'indicatorClass' => null,
+    'activeIndicatorClass' => null,
+    'counterClass' => null,
+    'fullscreenClass' => null,
+])
+
+@php
+    $sliderId = $id ?? uniqid('vibe-slider-');
+    $resolvedGroup = $group ?? $sliderId;
+    $resolvedLabel = $label ?? __('vibe/slider.carousel_label');
+    $initialIndex = max(0, (int) ($value ?? $default ?? 0));
+    $isVertical = $orientation === 'vertical';
+    $isFullscreen = filter_var($fullscreen, FILTER_VALIDATE_BOOLEAN);
+    $isKeyboard = filter_var($keyboard, FILTER_VALIDATE_BOOLEAN);
+    $isLoop = filter_var($loop, FILTER_VALIDATE_BOOLEAN);
+    $isDraggable = filter_var($draggable, FILTER_VALIDATE_BOOLEAN);
+    $isAutoplay = is_numeric($autoplay) ? ((int) $autoplay > 0) : filter_var($autoplay, FILTER_VALIDATE_BOOLEAN);
+    $autoplayMs = is_numeric($autoplay) ? max(0, (int) $autoplay) : ($isAutoplay ? 4000 : 0);
+
+    $isSlotVal = static fn (mixed $v): bool => $v instanceof \Illuminate\View\ComponentSlot || $v instanceof \Illuminate\Contracts\Support\Htmlable;
+
+    $hasControlsSlot = $isSlotVal($controls) && trim((string) $controls) !== '';
+    $hasIndicatorsSlot = $isSlotVal($indicators) && trim((string) $indicators) !== '';
+    $hasPlayButtonSlot = $isSlotVal($playButton) && trim((string) $playButton) !== '';
+
+    $showPlayButton = $hasPlayButtonSlot || match ($playButton) {
+        true, 'true' => true,
+        false, 'false' => false,
+        default => $autoplayMs > 0,
+    };
+
+    $showControls = $hasControlsSlot || ($controls !== false && $controls !== 'false');
+    $isHoverControls = !$hasControlsSlot && $controls === 'hover';
+
+    $resolvedIndicators = $hasIndicatorsSlot ? 'custom' : match ($indicators) {
+        false, 'false', 'none', null => 'none',
+        true, 'true' => 'dots',
+        default => (string) $indicators,
+    };
+
+    // Parse responsive columns into CSS custom properties (--vibe-slider-cols*)
+    $isAutoCols = $cols === 'auto';
+    $colVars = [];
+    if (!$isAutoCols) {
+        if (is_array($cols)) {
+            foreach ($cols as $bp => $val) {
+                $num = max(0.5, min(12, (float) $val));
+                $colVars[$bp === 'default' ? '--vibe-slider-cols' : "--vibe-slider-cols-{$bp}"] = $num;
+            }
+        } elseif (is_string($cols) && preg_match('/\b(sm|md|lg|xl|2xl):/', $cols)) {
+            foreach (preg_split('/\s+/', trim($cols)) ?: [] as $token) {
+                if (str_contains($token, ':')) {
+                    [$bp, $val] = explode(':', $token, 2);
+                    if (in_array($bp, ['sm', 'md', 'lg', 'xl', '2xl'], true) && is_numeric($val)) {
+                        $colVars["--vibe-slider-cols-{$bp}"] = max(0.5, min(12, (float) $val));
+                    }
+                } elseif (is_numeric($token)) {
+                    $colVars['--vibe-slider-cols'] = max(0.5, min(12, (float) $token));
+                }
+            }
+        } elseif (is_numeric($cols)) {
+            $colVars['--vibe-slider-cols'] = max(0.5, min(12, (float) $cols));
+        }
+        if (!isset($colVars['--vibe-slider-cols'])) {
+            $colVars['--vibe-slider-cols'] = 1;
+        }
+    }
+
+    $gapValue = match ((string) $gap) {
+        'none', '0' => '0px',
+        'xs', '2' => '0.5rem',
+        'sm', '3' => '0.75rem',
+        'md', '4' => '1rem',
+        'lg', '6' => '1.5rem',
+        'xl', '8' => '2rem',
+        default => preg_match('/^[0-9.]+(px|rem|em|%|vw)$/', (string) $gap) ? (string) $gap : '1rem',
+    };
+
+    $peekRaw = match ($peek) {
+        false, 'false', 'none', null, 0, '0' => null,
+        true, 'true', 'md' => '3rem',
+        'sm' => '1.75rem',
+        'lg' => '5rem',
+        default => preg_match('/^[0-9.]+(px|rem|em|%)$/', (string) $peek) ? (string) $peek : '3rem',
+    };
+    $peekValue = $peekRaw !== null ? "calc({$gapValue} + {$peekRaw})" : '0px';
+
+    $resolvedCounterPosition = $counterPosition === 'auto'
+        ? ($controlsPosition === 'bottom-between' ? 'controls' : 'top-left')
+        : (string) $counterPosition;
+
+    $hasCustomFullscreenTrigger = (isset($header) && str_contains((string) $header, 'vibe-slider-fullscreen-btn'))
+        || (isset($footer) && str_contains((string) $footer, 'vibe-slider-fullscreen-btn'))
+        || ($hasControlsSlot && str_contains((string) $controls, 'vibe-slider-fullscreen-btn'))
+        || isset($fullscreenButton);
+    $showFloatingFullscreen = $isFullscreen && $fullscreenPosition !== 'none' && $fullscreenPosition !== 'controls' && !$hasCustomFullscreenTrigger;
+
+    $alignValue = in_array($align, ['start', 'center', 'end'], true) ? $align : 'start';
+
+    $trackStyleParts = [
+        "--vibe-slider-gap: {$gapValue}",
+        "--vibe-slider-peek: {$peekValue}",
+        "--vibe-slider-align: {$alignValue}",
+    ];
+    foreach ($colVars as $var => $val) {
+        $trackStyleParts[] = "{$var}: {$val}";
+    }
+    $trackStyle = implode('; ', $trackStyleParts) . ';';
+
+    $variantClasses = match ($variant) {
+        'card' => 'bg-card border border-border rounded-2xl p-3 sm:p-4 shadow-2xs',
+        'elevated' => 'bg-card border border-border/80 rounded-2xl p-3 sm:p-4 shadow-md',
+        'muted' => 'bg-muted/40 border border-border/60 rounded-2xl p-3 sm:p-4',
+        'flush' => 'rounded-none',
+        default => '',
+    };
+
+    $rootStateClasses = trim(implode(' ', array_filter([
+        'vibe-slider group/slider relative w-full select-none',
+        $variantClasses,
+        $isVertical ? 'vibe-slider-vertical' : 'vibe-slider-horizontal',
+        $isAutoCols ? 'vibe-slider-cols-auto' : '',
+        $snap === 'proximity' ? 'vibe-slider-snap-proximity' : ($snap === 'none' ? 'vibe-slider-snap-none' : ''),
+        $isLoop ? 'vibe-slider-loop' : '',
+        $effect === 'scale' ? 'vibe-slider-effect-scale' : ($effect === 'fade' ? 'vibe-slider-effect-fade' : ''),
+        $isHoverControls ? 'vibe-slider-controls-hover' : '',
+    ])));
+
+    $playLabelJs = \Illuminate\Support\Js::from(__('vibe/slider.play'));
+    $pauseLabelJs = \Illuminate\Support\Js::from(__('vibe/slider.pause'));
+    $playTitleExpr = "isPlaying ? {$pauseLabelJs} : {$playLabelJs}";
+    $sliderConfig = [
+        'id' => $sliderId,
+        'initial' => $initialIndex,
+        'orientation' => $isVertical ? 'vertical' : 'horizontal',
+        'step' => $step === 'page' ? 'page' : max(1, (int) $step),
+        'loop' => $isLoop,
+        'effect' => $effect,
+        'draggable' => $isDraggable,
+        'keyboard' => $isKeyboard,
+        'fullscreen' => $isFullscreen,
+        'fullscreenSync' => (bool) $fullscreenSync,
+        'autoplay' => $autoplayMs,
+        'pauseOnHover' => (bool) $pauseOnHover,
+        'pauseOnFocus' => (bool) $pauseOnFocus,
+        'i18n' => [
+            'slide_of' => __('vibe/slider.slide_of'),
+            'slide_label' => __('vibe/slider.slide_label'),
+        ],
+    ];
+    $sliderConfigJson = \Illuminate\Support\Js::from($sliderConfig);
+
+    $fallbackInitExpr = "typeof window.vibeSlider === 'function' ? window.vibeSlider({$sliderConfigJson}) : {
+        id: " . \Illuminate\Support\Js::from($sliderId) . ",
+        activeIndex: {$initialIndex},
+        totalSlides: 0,
+        slides: [],
+        navStops: [],
+        activeStopIndex: 0,
+        canPrev: false,
+        canNext: false,
+        isPlaying: false,
+        isDragging: false,
+        scrollProgress: 0,
+        statusMessage: '',
+        keyboard: " . ($isKeyboard ? 'true' : 'false') . ",
+        fullscreen: " . ($isFullscreen ? 'true' : 'false') . ",
+        init() {
+            var self = this;
+            var bound = false;
+            var bindSlider = function() {
+                if (bound || typeof window.vibeSlider !== 'function') return;
+                bound = true;
+                clearInterval(timer);
+                if (window.Alpine && typeof window.Alpine.initTree === 'function' && self.\$el) {
+                    var el = self.\$el;
+                    if (typeof window.Alpine.destroyTree === 'function') {
+                        try { window.Alpine.destroyTree(el); } catch (e) {}
+                    }
+                    delete el._x_dataStack;
+                    window.Alpine.initTree(el);
+                }
+            };
+            window.addEventListener('vibe-slider-ready', bindSlider, { once: true });
+            var timer = setInterval(bindSlider, 25);
+            setTimeout(function() { clearInterval(timer); }, 3000);
+        },
+        prev() {}, next() {}, goTo() {}, toggleAutoplay() {}, openFullscreen() {},
+        handleKeydown() {}, onMouseEnter() {}, onMouseLeave() {}, onFocusIn() {}, onFocusOut() {},
+        onPointerDown() {}, onTouchStart() {}, onTouchEnd() {}
+    }";
+@endphp
+
+@pushOnce('head', 'vibe-slider-scripts')
+    @vite(['resources/js/vibe/slider.js'])
+@endPushOnce
+
+@if ($isFullscreen)
+    @pushOnce('head', 'vibe-image-lightbox-js')
+        @vite(['resources/js/vibe/image-lightbox.js'])
+    @endPushOnce
+    @pushOnce('body', 'vibe-image-lightbox')
+        <vibe:image.lightbox />
+    @endPushOnce
+@endif
+
+<section
+    id="{{ $sliderId }}"
+    role="region"
+    aria-roledescription="carousel"
+    aria-label="{{ $resolvedLabel }}"
+    vibe:slider
+    vibe:slider:group="{{ $resolvedGroup }}"
+    @if ($isKeyboard) vibe:slider:keyboard="true" @endif
+    @if ($isFullscreen) vibe:slider:fullscreen="true" @endif
+    x-data="{!! $fallbackInitExpr !!}"
+    @keydown="handleKeydown($event)"
+    @mouseenter="onMouseEnter()"
+    @mouseleave="onMouseLeave()"
+    @focusin="onFocusIn()"
+    @focusout="onFocusOut($event)"
+    {{ $attributes->twMerge(['class' => $rootStateClasses]) }}
+>
+    {{-- Optional Header Slot (supports custom titles & placed controls) --}}
+    @if (isset($header))
+        <div class="vibe-slider-header w-full">
+            {{ $header }}
+        </div>
+    @endif
+
+    {{-- Top Outside Indicators --}}
+    @if ($resolvedIndicators !== 'none' && $indicatorsPosition === 'top')
+        @if ($hasIndicatorsSlot)
+            <div class="{{ trim('mb-3 ' . $indicatorsClass) }}">{{ $indicators }}</div>
+        @else
+            <vibe:slider.indicators
+                :type="$resolvedIndicators"
+                :variant="$indicatorVariant"
+                :indicatorClass="$indicatorClass"
+                :activeClass="$activeIndicatorClass"
+                class="{{ trim('mb-3 ' . $indicatorsClass) }}"
+            />
+        @endif
+    @endif
+
+    {{-- Top-Right Controls Bar (when controlsPosition="top-right") --}}
+    @if ($showControls && $controlsPosition === 'top-right')
+        <div vibe:slider:controls class="{{ trim('flex items-center justify-end gap-2 mb-3 ' . $controlsClass) }}">
+            @if ($hasControlsSlot)
+                {{ $controls }}
+            @else
+                @if ($showPlayButton)
+                    <vibe:button
+                        type="button"
+                        :variant="$controlsVariant"
+                        size="icon-sm"
+                        @click="toggleAutoplay()"
+                        x-bind:aria-pressed="isPlaying ? 'true' : 'false'"
+                        x-bind:aria-label="{{ $playTitleExpr }}"
+                        x-bind:title="{{ $playTitleExpr }}"
+                        class="vibe-slider-control-btn min-w-6 min-h-6"
+                    >
+                        <template x-if="isPlaying">
+                            <svg class="size-3.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                        </template>
+                        <template x-if="!isPlaying">
+                            <svg class="size-3.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                        </template>
+                    </vibe:button>
+                @endif
+                @if ($isFullscreen && $fullscreenPosition === 'controls')
+                    <vibe:slider.fullscreen :variant="$controlsVariant" :size="$controlsSize" :class="$fullscreenClass" />
+                @endif
+                @if (isset($prev))
+                    {{ $prev }}
+                @else
+                    <vibe:slider.prev :variant="$controlsVariant" :size="$controlsSize" :label="$prevLabel" :class="$prevClass" />
+                @endif
+                @if (isset($next))
+                    {{ $next }}
+                @else
+                    <vibe:slider.next :variant="$controlsVariant" :size="$controlsSize" :label="$nextLabel" :class="$nextClass" />
+                @endif
+            @endif
+        </div>
+    @endif
+
+    {{-- Main Viewport Container --}}
+    <div class="{{ trim('vibe-slider-viewport relative w-full ' . ($isVertical ? 'h-full min-h-0' : '') . ' ' . ($controlsPosition === 'outside' ? 'flex items-center gap-2 sm:gap-3' : '') . ' ' . $viewportClass) }}">
+        {{-- Controls BEFORE Track in DOM Order (Accessibility & Tab Sequence) --}}
+        @if ($showControls && $controlsPosition === 'outside')
+            <div vibe:slider:controls class="shrink-0 z-20">
+                @if (isset($prev))
+                    {{ $prev }}
+                @else
+                    <vibe:slider.prev :variant="$controlsVariant" :size="$controlsSize" :label="$prevLabel" :class="$prevClass" />
+                @endif
+            </div>
+        @elseif ($showControls && $controlsPosition === 'inside')
+            <div vibe:slider:controls class="{{ trim('pointer-events-none absolute inset-0 z-20 flex items-center justify-between px-2 sm:px-3 ' . $controlsClass) }}">
+                @if ($hasControlsSlot)
+                    <div class="pointer-events-auto w-full flex items-center justify-between">{{ $controls }}</div>
+                @else
+                    <div class="pointer-events-auto">
+                        @if (isset($prev))
+                            {{ $prev }}
+                        @else
+                            <vibe:slider.prev :variant="$controlsVariant" :size="$controlsSize" :label="$prevLabel" :class="$prevClass" />
+                        @endif
+                    </div>
+                    <div class="pointer-events-auto">
+                        @if (isset($next))
+                            {{ $next }}
+                        @else
+                            <vibe:slider.next :variant="$controlsVariant" :size="$controlsSize" :label="$nextLabel" :class="$nextClass" />
+                        @endif
+                    </div>
+                @endif
+            </div>
+        @endif
+
+        {{-- Top-Left / Top-Right Floating Counter, Play/Pause & Fullscreen Triggers --}}
+        @if ($counter && in_array($resolvedCounterPosition, ['top-left', 'top-right'], true))
+            <div class="{{ trim('pointer-events-none absolute top-3 z-20 ' . ($resolvedCounterPosition === 'top-right' ? 'right-3' : 'left-3')) }}">
+                <span class="{{ trim('inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white text-xs font-mono font-medium shadow-xs ' . $counterClass) }}">
+                    <span x-text="totalSlides > 0 ? (activeIndex + 1) : 0">1</span>
+                    <span>/</span>
+                    <span x-text="totalSlides">0</span>
+                </span>
+            </div>
+        @endif
+
+        @if ($showFloatingFullscreen || ($showPlayButton && $controlsPosition !== 'top-right'))
+            <div class="{{ trim('absolute top-3 z-20 flex items-center gap-1.5 ' . ($fullscreenPosition === 'top-left' ? 'left-3' : 'right-3')) }}">
+                @if ($showPlayButton && $controlsPosition !== 'top-right')
+                    @if ($hasPlayButtonSlot)
+                        {{ $playButton }}
+                    @else
+                        <vibe:button
+                            type="button"
+                            :variant="$controlsVariant"
+                            size="icon-sm"
+                            @click="toggleAutoplay()"
+                            x-bind:aria-pressed="isPlaying ? 'true' : 'false'"
+                            x-bind:aria-label="{{ $playTitleExpr }}"
+                            x-bind:title="{{ $playTitleExpr }}"
+                            class="vibe-slider-control-btn min-w-6 min-h-6"
+                        >
+                            <template x-if="isPlaying">
+                                <svg class="size-3.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                            </template>
+                            <template x-if="!isPlaying">
+                                <svg class="size-3.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                            </template>
+                        </vibe:button>
+                    @endif
+                @endif
+
+                @if ($showFloatingFullscreen)
+                    @if (isset($fullscreenButton))
+                        {{ $fullscreenButton }}
+                    @else
+                        <vibe:slider.fullscreen :variant="$controlsVariant" :class="$fullscreenClass" />
+                    @endif
+                @endif
+            </div>
+        @endif
+
+        {{-- Top Inside Indicators --}}
+        @if ($resolvedIndicators !== 'none' && $indicatorsPosition === 'top-inside')
+            <div class="pointer-events-none absolute inset-x-0 top-3 z-20 flex justify-center px-4">
+                <div class="pointer-events-auto">
+                    @if ($hasIndicatorsSlot)
+                        {{ $indicators }}
+                    @else
+                        <vibe:slider.indicators
+                            :type="$resolvedIndicators"
+                            :variant="$indicatorVariant"
+                            :indicatorClass="$indicatorClass"
+                            :activeClass="$activeIndicatorClass"
+                            :class="$indicatorsClass"
+                        />
+                    @endif
+                </div>
+            </div>
+        @endif
+
+        {{-- Scroll-Snap Track --}}
+        <div
+            x-ref="track"
+            vibe:slider:track
+            role="group"
+            tabindex="0"
+            aria-label="{{ __('vibe/slider.slides_label') }}"
+            style="{{ $trackStyle }}"
+            @pointerdown="onPointerDown($event)"
+            @touchstart.passive="onTouchStart($event)"
+            @touchend.passive="onTouchEnd($event)"
+            :class="{ 'is-dragging cursor-grabbing': isDragging }"
+            class="{{ trim('vibe-slider-track w-full min-w-0 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 rounded-xl ' . ($controlsPosition === 'outside' ? 'flex-1' : '') . ' ' . $trackClass) }}"
+        >
+            @if (is_array($items) && count($items) > 0)
+                @foreach ($items as $item)
+                    <vibe:slider.item
+                        :src="$item['src'] ?? null"
+                        :previewSrc="$item['previewSrc'] ?? null"
+                        :alt="$item['alt'] ?? ''"
+                        :title="$item['title'] ?? null"
+                        :subtitle="$item['subtitle'] ?? null"
+                        :description="$item['description'] ?? null"
+                        :caption="$item['caption'] ?? null"
+                        :badge="$item['badge'] ?? null"
+                        :href="$item['href'] ?? null"
+                        :label="$item['label'] ?? null"
+                        :thumb="$item['thumb'] ?? null"
+                        :textPosition="$item['textPosition'] ?? 'overlay-bottom'"
+                        :zoom="$item['zoom'] ?? null"
+                    />
+                @endforeach
+            @else
+                {{ $slot }}
+            @endif
+        </div>
+
+        {{-- Outside Next Control (after track visually while prev precedes track) --}}
+        @if ($showControls && $controlsPosition === 'outside')
+            <div vibe:slider:controls class="shrink-0 z-20">
+                @if (isset($next))
+                    {{ $next }}
+                @else
+                    <vibe:slider.next :variant="$controlsVariant" :size="$controlsSize" :label="$nextLabel" :class="$nextClass" />
+                @endif
+            </div>
+        @endif
+
+        {{-- Bottom Inside Indicators --}}
+        @if ($resolvedIndicators !== 'none' && $indicatorsPosition === 'bottom-inside')
+            <div class="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center px-4">
+                <div class="pointer-events-auto">
+                    @if ($hasIndicatorsSlot)
+                        {{ $indicators }}
+                    @else
+                        <vibe:slider.indicators
+                            :type="$resolvedIndicators"
+                            :variant="$indicatorVariant"
+                            :indicatorClass="$indicatorClass"
+                            :activeClass="$activeIndicatorClass"
+                            :class="$indicatorsClass"
+                        />
+                    @endif
+                </div>
+            </div>
+        @endif
+
+        {{-- Bottom-Right Floating Counter --}}
+        @if ($counter && $resolvedCounterPosition === 'bottom-right')
+            <div class="pointer-events-none absolute bottom-3 right-3 z-20">
+                <span class="{{ trim('inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white text-xs font-mono font-medium shadow-xs ' . $counterClass) }}">
+                    <span x-text="totalSlides > 0 ? (activeIndex + 1) : 0">1</span>
+                    <span>/</span>
+                    <span x-text="totalSlides">0</span>
+                </span>
+            </div>
+        @endif
+    </div>
+
+    {{-- Bottom Controls Bar (when controlsPosition="bottom-right" or "bottom-between") --}}
+    @if ($showControls && in_array($controlsPosition, ['bottom-right', 'bottom-between'], true))
+        <div vibe:slider:controls class="{{ trim('flex items-center gap-2 mt-3 ' . ($controlsPosition === 'bottom-between' ? 'justify-between' : 'justify-end') . ' ' . $controlsClass) }}">
+            @if ($controlsPosition === 'bottom-between' && $counter)
+                <span class="{{ trim('text-xs font-mono text-muted-foreground ' . $counterClass) }}">
+                    <span x-text="totalSlides > 0 ? (activeIndex + 1) : 0">1</span> / <span x-text="totalSlides">0</span>
+                </span>
+            @endif
+            <div class="flex items-center gap-2">
+                @if ($isFullscreen && $fullscreenPosition === 'controls')
+                    <vibe:slider.fullscreen :variant="$controlsVariant" :size="$controlsSize" :class="$fullscreenClass" />
+                @endif
+                @if (isset($prev))
+                    {{ $prev }}
+                @else
+                    <vibe:slider.prev :variant="$controlsVariant" :size="$controlsSize" :label="$prevLabel" :class="$prevClass" />
+                @endif
+                @if (isset($next))
+                    {{ $next }}
+                @else
+                    <vibe:slider.next :variant="$controlsVariant" :size="$controlsSize" :label="$nextLabel" :class="$nextClass" />
+                @endif
+            </div>
+        </div>
+    @endif
+
+    {{-- Bottom Outside Indicators --}}
+    @if ($resolvedIndicators !== 'none' && $indicatorsPosition === 'bottom')
+        @if ($hasIndicatorsSlot)
+            <div class="{{ trim('mt-3 ' . $indicatorsClass) }}">{{ $indicators }}</div>
+        @else
+            <vibe:slider.indicators
+                :type="$resolvedIndicators"
+                :variant="$indicatorVariant"
+                :indicatorClass="$indicatorClass"
+                :activeClass="$activeIndicatorClass"
+                class="{{ trim('mt-3 ' . $indicatorsClass) }}"
+            />
+        @endif
+    @endif
+
+    {{-- Polite Live Region for Screen Readers (silent on initial load) --}}
+    <p class="sr-only" role="status" aria-live="polite" x-text="statusMessage"></p>
+
+    {{-- Optional Footer Slot --}}
+    @if (isset($footer))
+        <div class="vibe-slider-footer w-full mt-3">
+            {{ $footer }}
+        </div>
+    @endif
+</section>

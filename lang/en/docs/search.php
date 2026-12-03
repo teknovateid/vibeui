@@ -179,6 +179,10 @@ return [
             'title' => 'Image',
             'subtitle' => 'Optimized image with aspect ratios and lazy loading',
         ],
+        'slider' => [
+            'title' => 'Slider',
+            'subtitle' => 'Multi-column carousel with text, keyboard nav, and image lightbox fullscreen',
+        ],
         'card' => [
             'title' => 'Card',
             'subtitle' => 'Structured content containers with varied styling',
