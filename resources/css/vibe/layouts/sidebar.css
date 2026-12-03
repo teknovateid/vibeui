@@ -192,6 +192,8 @@ body:has(.layout-sidebar) .vibe-sheet-fixed.panel-sheet .vibe-sheet-header {
             :where(.layout-sidebar) .sticky-header {
                 background-color: var(--background);
                 color: var(--foreground);
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
                 border-bottom: 0 !important;
                 box-shadow: none !important;
             }
@@ -201,6 +203,8 @@ body:has(.layout-sidebar) .vibe-sheet-fixed.panel-sheet .vibe-sheet-header {
     :where(.layout-sidebar) .sticky-header:is(.is-stuck, .is-scrolled) {
         background-color: var(--background);
         color: var(--foreground);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
         border-bottom: 0 !important;
         box-shadow: none !important;
     }
