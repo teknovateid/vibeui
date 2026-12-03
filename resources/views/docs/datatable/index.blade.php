@@ -20,7 +20,7 @@
         :description="__('docs/datatable.description')"
     >
         <div class="flex flex-wrap items-center gap-1.5">
-            @foreach (['Livewire 3', 'Rappasoft Engine', 'Inline Editable', 'Debounced Search', 'Multi-Sort', 'Bulk Actions', 'Column Selector', 'Custom Filters', 'Footer Aggregates', 'Bordered Mode'] as $badge)
+            @foreach (['Livewire 3', 'Rappasoft Engine', 'Inline Editable', 'Context Menu', 'Debounced Search', 'Column Search', 'Multi-Sort', 'Bulk Actions', 'Column Selector', 'Popover Filters', 'Footer Aggregates', 'Zebra / Striped', 'Full-Spec Demo'] as $badge)
                 <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $badge }}</vibe:badge>
             @endforeach
         </div>
@@ -297,6 +297,103 @@
                 </div>
             </section>
 
+            {{-- Zebra / Striped Table --}}
+            <section id="striped-table" class="space-y-6">
+                <div class="space-y-1">
+                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/datatable.striped.title') }}</h2>
+                    <p class="text-sm text-muted-foreground">
+                        {!! __('docs/datatable.striped.desc') !!}
+                    </p>
+                </div>
+
+                {{-- Komponen Preview --}}
+                <div id="striped-preview" class="space-y-3">
+                    <h3 vibe:toc:ignore class="toc-ignore text-base font-semibold text-foreground">{{ __('docs/datatable.common.preview_component') }}</h3>
+
+                    @php
+                        $stripedComponent = \App\Livewire\DemoStripedTable::class;
+                        $stripedBladeCode = <<<HTML
+                        {{-- {$c('striped_1')} --}}
+                        <vibe:datatable :component="\\App\\Livewire\\DemoBasicTable::class" variant="zebra" />
+                        <vibe:datatable :component="\\App\\Livewire\\DemoBasicTable::class" variant="striped" />
+
+                        {{-- {$c('striped_2')} --}}
+                        <vibe:datatable :component="\\App\\Livewire\\DemoBasicTable::class" striped />
+                        <vibe:datatable :component="\\App\\Livewire\\DemoBasicTable::class" zebra />
+                        <vibe:datatable :component="\\App\\Livewire\\DemoBasicTable::class" class="striped" />
+
+                        {{-- {$c('striped_3')} --}}
+                        <vibe:datatable :component="\\App\\Livewire\\DemoBasicTable::class" bordered striped />
+
+                        {{-- {$c('striped_4')} --}}
+                        <vibe:datatable :component="\\App\\Livewire\\DemoStripedTable::class" />
+                        HTML;
+                    @endphp
+                    <vibe:preview :title="__('docs/datatable.striped.preview_title')" :center="false" :code="$stripedBladeCode">
+                        <div class="w-full">
+                            <vibe:datatable :component="$stripedComponent" lazy />
+                        </div>
+                    </vibe:preview>
+                </div>
+
+                {{-- Komponen Livewire --}}
+                <div id="striped-livewire" class="space-y-3">
+                    <h3 vibe:toc:ignore class="toc-ignore text-base font-semibold text-foreground">{{ __('docs/datatable.common.livewire_component') }}</h3>
+                    <p class="text-xs text-muted-foreground">
+                        {!! __('docs/datatable.striped.livewire_desc') !!}
+                    </p>
+
+                    @php
+                        $stripedPhpCode = <<<PHP
+                        namespace App\Livewire;
+
+                        use App\Models\User;
+                        use Illuminate\Database\Eloquent\Builder;
+                        use Rappasoft\LaravelLivewireTables\Views\Column;
+                        use Teknovate\VibeUi\DataTable\VibeDataTableComponent;
+
+                        class DemoStripedTable extends VibeDataTableComponent
+                        {
+                            public string \$tableName = 'striped_table';
+
+                            public function configure(): void
+                            {
+                                parent::configure();
+
+                                \$this->setPrimaryKey('id')
+                                    ->setVariant('zebra'); // {$c('comment_striped_enabled')}
+                            }
+
+                            public function builder(): Builder
+                            {
+                                return User::query();
+                            }
+
+                            public function columns(): array
+                            {
+                                return [
+                                    Column::make('ID', 'id')
+                                        ->sortable(),
+
+                                    Column::make('Name', 'name')
+                                        ->sortable()
+                                        ->searchable(),
+
+                                    Column::make('Email', 'email')
+                                        ->sortable()
+                                        ->searchable(),
+
+                                    Column::make('Created At', 'created_at')
+                                        ->sortable(),
+                                ];
+                            }
+                        }
+                        PHP;
+                    @endphp
+                    <vibe:highlight language="php" title="app/Livewire/DemoStripedTable.php" :lineNumbers="true" :code="$stripedPhpCode" />
+                </div>
+            </section>
+
             {{-- Kustomisasi Kolom & Tombol Aksi --}}
             <section id="kustomisasi-kolom" class="space-y-6">
                 <div class="space-y-1">
@@ -534,6 +631,44 @@
                 </div>
             </section>
 
+            {{-- Context Menu Baris (Klik Kanan) --}}
+            <section id="context-menu" class="space-y-6">
+                <div class="space-y-1">
+                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/datatable.context_menu.title') }}</h2>
+                    <p class="text-sm text-muted-foreground">
+                        {!! __('docs/datatable.context_menu.desc', ['context_url' => route('docs.context.index')]) !!}
+                    </p>
+                </div>
+
+                {{-- Komponen Preview --}}
+                <div id="context-menu-preview" class="space-y-3">
+                    <h3 vibe:toc:ignore class="toc-ignore text-base font-semibold text-foreground">{{ __('docs/datatable.common.preview_component') }}</h3>
+
+                    @php
+                        $contextComponent = \App\Livewire\DemoContextMenuTable::class;
+                        $contextBladeCode = <<<HTML
+                        <vibe:datatable :component="\\App\\Livewire\\DemoContextMenuTable::class" />
+                        HTML;
+                        $contextPhpCode = trim((string) preg_replace('/^<\?php\s*/', '', (string) file_get_contents(app_path('Livewire/DemoContextMenuTable.php'))));
+                    @endphp
+                    <vibe:preview :title="__('docs/datatable.context_menu.preview_title')" :center="false" :code="$contextBladeCode">
+                        <div class="w-full">
+                            <vibe:datatable :component="$contextComponent" lazy />
+                        </div>
+                    </vibe:preview>
+                </div>
+
+                {{-- Komponen Livewire --}}
+                <div id="context-menu-livewire" class="space-y-3">
+                    <h3 vibe:toc:ignore class="toc-ignore text-base font-semibold text-foreground">{{ __('docs/datatable.common.livewire_component') }}</h3>
+                    <p class="text-xs text-muted-foreground">
+                        {!! __('docs/datatable.context_menu.livewire_desc') !!}
+                    </p>
+
+                    <vibe:highlight language="php" title="app/Livewire/DemoContextMenuTable.php" :lineNumbers="true" :code="$contextPhpCode" />
+                </div>
+            </section>
+
             {{-- Aksi Massal (Bulk Actions) --}}
             <section id="aksi-massal" class="space-y-6">
                 <div class="space-y-1">
@@ -663,7 +798,7 @@
                             public function bulkActionsView(): ?string
                             {
                                 return <<<'HTML'
-                                <div x-cloak x-show="selectedItems.length > 0" class="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:justify-end">
+                                <div x-cloak x-show="selectedItems.length > 0" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
                                     <vibe:button
                                         type="button"
                                         variant="outline"
@@ -1415,6 +1550,54 @@
                 </div>
             </section>
 
+            {{-- Full-Spec Enterprise DataTable (All-in-One) --}}
+            <section id="full-spec-datatable" class="space-y-6">
+                <div class="space-y-3">
+                    <div class="space-y-1">
+                        <h2 class="text-xl font-bold text-foreground">{{ __('docs/datatable.full_spec.title') }}</h2>
+                        <p class="text-sm text-muted-foreground">
+                            {!! __('docs/datatable.full_spec.desc') !!}
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        @foreach (__('docs/datatable.full_spec.features') as $featureLabel)
+                            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $featureLabel }}</vibe:badge>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- Komponen Preview --}}
+                <div id="full-spec-preview" class="space-y-3">
+                    <h3 vibe:toc:ignore class="toc-ignore text-base font-semibold text-foreground">{{ __('docs/datatable.common.preview_component') }}</h3>
+
+                    @php
+                        $fullSpecComponent = \App\Livewire\DemoFullSpecTable::class;
+                        $fullSpecBladeCode = <<<HTML
+                        <vibe:datatable :component="\\App\\Livewire\\DemoFullSpecTable::class" lazy />
+                        HTML;
+                        $fullSpecPhpCode = trim((string) preg_replace('/^<\?php\s*/', '', (string) file_get_contents(app_path('Livewire/DemoFullSpecTable.php'))));
+                        $fullSpecModalCode = trim((string) file_get_contents(resource_path('views/docs/datatable/partials/full-spec-modals.blade.php')));
+                    @endphp
+                    <vibe:preview :title="__('docs/datatable.full_spec.preview_title')" :center="false" :code="$fullSpecBladeCode">
+                        <div class="w-full">
+                            <vibe:datatable :component="$fullSpecComponent" lazy />
+                        </div>
+                    </vibe:preview>
+                </div>
+
+                {{-- Komponen Livewire --}}
+                <div id="full-spec-livewire" class="space-y-3">
+                    <h3 vibe:toc:ignore class="toc-ignore text-base font-semibold text-foreground">{{ __('docs/datatable.full_spec.livewire_title') }}</h3>
+                    <p class="text-xs text-muted-foreground">
+                        {!! __('docs/datatable.full_spec.livewire_desc') !!}
+                    </p>
+
+                    <vibe:highlight language="php" title="app/Livewire/DemoFullSpecTable.php" :lineNumbers="true" :code="$fullSpecPhpCode" />
+
+                    <vibe:highlight language="blade" title="resources/views/docs/datatable/partials/full-spec-modals.blade.php" :lineNumbers="true" :code="$fullSpecModalCode" />
+                </div>
+            </section>
+
             {{-- Referensi Lengkap API & Konfigurasi --}}
             <section id="referensi-api" class="space-y-8">
                 <div class="space-y-1">
@@ -1446,6 +1629,14 @@
                                 <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.configure_table.methods.set_bordered_enabled') }}</vibe:table.cell>
                             </vibe:table.row>
                             <vibe:table.row>
+                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">$this-&gt;setStripedEnabled()</vibe:table.cell>
+                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.configure_table.methods.set_striped_enabled') }}</vibe:table.cell>
+                            </vibe:table.row>
+                            <vibe:table.row>
+                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">$this-&gt;setVariant('zebra')</vibe:table.cell>
+                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.configure_table.methods.set_variant') }}</vibe:table.cell>
+                            </vibe:table.row>
+                            <vibe:table.row>
                                 <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">$this-&gt;setDefaultSort('col', 'desc')</vibe:table.cell>
                                 <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.configure_table.methods.set_default_sort') }}</vibe:table.cell>
                             </vibe:table.row>
@@ -1454,12 +1645,24 @@
                                 <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.configure_table.methods.set_bulk_actions') }}</vibe:table.cell>
                             </vibe:table.row>
                             <vibe:table.row>
+                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">$this-&gt;setSelectAllEnabled()</vibe:table.cell>
+                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.configure_table.methods.set_select_all_enabled') }}</vibe:table.cell>
+                            </vibe:table.row>
+                            <vibe:table.row>
                                 <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">$this-&gt;setDragSelectDisabled()</vibe:table.cell>
                                 <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.configure_table.methods.set_drag_select_disabled') }}</vibe:table.cell>
                             </vibe:table.row>
                             <vibe:table.row>
                                 <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">bulkActionsView(): ?string</vibe:table.cell>
                                 <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.configure_table.methods.bulk_actions_view') }}</vibe:table.cell>
+                            </vibe:table.row>
+                            <vibe:table.row>
+                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">$this-&gt;setContextMenuEnabled()</vibe:table.cell>
+                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.configure_table.methods.set_context_menu_enabled') }}</vibe:table.cell>
+                            </vibe:table.row>
+                            <vibe:table.row>
+                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">$this-&gt;setContextMenuWidth('56')</vibe:table.cell>
+                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.configure_table.methods.set_context_menu_width') }}</vibe:table.cell>
                             </vibe:table.row>
                             <vibe:table.row>
                                 <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">$this-&gt;setSecondaryHeaderStatus(true)</vibe:table.cell>
@@ -1542,6 +1745,18 @@
                                 <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">string|null</vibe:table.cell>
                                 <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">null</vibe:table.cell>
                                 <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.props_table.props.component') }}</vibe:table.cell>
+                            </vibe:table.row>
+                            <vibe:table.row>
+                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">variant</vibe:table.cell>
+                                <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">string</vibe:table.cell>
+                                <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">'default'</vibe:table.cell>
+                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.props_table.props.variant') }}</vibe:table.cell>
+                            </vibe:table.row>
+                            <vibe:table.row>
+                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">striped</vibe:table.cell>
+                                <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">bool</vibe:table.cell>
+                                <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">false</vibe:table.cell>
+                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.props_table.props.striped') }}</vibe:table.cell>
                             </vibe:table.row>
                             <vibe:table.row>
                                 <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">bordered</vibe:table.cell>

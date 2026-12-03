@@ -27,6 +27,7 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => Str::random(5) . '_' . fake()->unique()->safeEmail(),
+            'role' => fake()->randomElement(['admin', 'editor', 'viewer']),
             'phone' => fake()->unique()->numerify('08##########'),
             'username' => fake()->unique()->userName() . '_' . Str::random(5),
             'email_verified_at' => now(),

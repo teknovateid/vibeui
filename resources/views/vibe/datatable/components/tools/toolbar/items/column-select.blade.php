@@ -40,7 +40,7 @@
                         @checked($allSelected)
                         @if($allSelected) wire:click="deselectAllColumns" @else wire:click="selectAllColumns" @endif
                     >
-                    <span class="size-4 shrink-0 rounded-md border border-input bg-background transition-colors flex items-center justify-center shadow-2xs peer-checked:bg-primary peer-checked:border-primary text-transparent peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring/20">
+                    <span class="size-4 shrink-0 rounded-md border border-input dark:border-foreground/30 bg-transparent transition-colors flex items-center justify-center shadow-2xs peer-checked:bg-primary peer-checked:border-primary text-transparent peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring/20">
                         <svg class="size-2.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M4 12l5 5L20 7"/>
                         </svg>
@@ -66,7 +66,7 @@
                                 type="checkbox"
                                 value="{{ $columnSlug }}"
                             />
-                            <span class="size-4 shrink-0 rounded-md border border-input bg-background transition-colors flex items-center justify-center shadow-2xs peer-checked:bg-primary peer-checked:border-primary text-transparent peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring/20">
+                            <span class="size-4 shrink-0 rounded-md border border-input dark:border-foreground/30 bg-transparent transition-colors flex items-center justify-center shadow-2xs peer-checked:bg-primary peer-checked:border-primary text-transparent peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring/20">
                                 <svg class="size-2.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M4 12l5 5L20 7"/>
                                 </svg>

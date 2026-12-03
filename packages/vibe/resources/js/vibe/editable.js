@@ -398,13 +398,16 @@ function syncValueIntoCustomEditor(editorRoot, value) {
 function positionFloatingPopup(popupEl, anchorEl, matchWidth = true) {
     if (!popupEl || !anchorEl || typeof window === 'undefined') return;
     const rect = anchorEl.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement?.clientHeight || 800;
+    const vw = window.innerWidth || document.documentElement?.clientWidth || 1280;
     const estHeight = Math.min(popupEl.scrollHeight || 220, 260);
-    const spaceBelow = window.innerHeight - rect.bottom - 12;
+    const spaceBelow = vh - rect.bottom - 12;
     const openUp = spaceBelow < estHeight && rect.top > spaceBelow;
     const estWidth = matchWidth ? Math.max(rect.width, 160) : (popupEl.offsetWidth || 280);
 
     popupEl.style.position = 'fixed';
-    popupEl.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - estWidth - 8))}px`;
+    popupEl.style.margin = '0';
+    popupEl.style.left = `${Math.max(8, Math.min(rect.left, vw - estWidth - 8))}px`;
     popupEl.style.right = 'auto';
     popupEl.style.zIndex = '70';
     if (matchWidth) {
@@ -413,7 +416,7 @@ function positionFloatingPopup(popupEl, anchorEl, matchWidth = true) {
     }
     if (openUp) {
         popupEl.style.top = 'auto';
-        popupEl.style.bottom = `${window.innerHeight - rect.top + 6}px`;
+        popupEl.style.bottom = `${vh - rect.top + 6}px`;
     } else {
         popupEl.style.bottom = 'auto';
         popupEl.style.top = `${rect.bottom + 6}px`;
@@ -498,7 +501,8 @@ function renderHostError(host, message, control = null) {
     if (control) {
         control.setAttribute('aria-invalid', 'true');
         control.setAttribute('aria-describedby', `${host.id}-error`);
-        control.classList.add('border-destructive', 'focus:border-destructive', 'focus:ring-destructive/20');
+        control.classList.remove('border-input', 'focus:border-primary', 'focus:ring-primary/20', 'focus-visible:border-primary', 'focus-visible:ring-primary/20');
+        control.classList.add('border-destructive', 'focus:border-destructive', 'focus:ring-destructive/20', 'focus-visible:border-destructive', 'focus-visible:ring-destructive/20');
     }
 
     let errEl = host.querySelector(':scope > .vibe-editable-error');
@@ -529,14 +533,25 @@ function clearHostError(host, control = null) {
     if (control) {
         control.removeAttribute('aria-invalid');
         control.removeAttribute('aria-describedby');
-        control.classList.remove('border-destructive', 'focus:border-destructive', 'focus:ring-destructive/20');
+        control.classList.remove('border-destructive', 'focus:border-destructive', 'focus:ring-destructive/20', 'focus-visible:border-destructive', 'focus-visible:ring-destructive/20');
+        control.classList.add('border-input', 'focus:border-primary', 'focus:ring-primary/20', 'focus-visible:border-primary', 'focus-visible:ring-primary/20');
     }
+}
+
+function resolveSessionHost(session) {
+    if (!session) return null;
+    if (session.host && session.host.isConnected !== false) {
+        return session.host;
+    }
+    return (session.id && typeof document !== 'undefined')
+        ? (document.getElementById(session.id) || session.host)
+        : session.host;
 }
 
 function showSessionError(session, message) {
     if (!session || !message) return;
     session.hasError = true;
-    const host = document.getElementById(session.id) || session.host;
+    const host = resolveSessionHost(session);
     if (!host) return;
     const control = session.groupEl?.querySelector('input:not([type="hidden"]), textarea, select');
     renderHostError(host, message, control);
@@ -545,7 +560,7 @@ function showSessionError(session, message) {
 function clearSessionError(session) {
     if (!session) return;
     session.hasError = false;
-    const host = document.getElementById(session.id) || session.host;
+    const host = resolveSessionHost(session);
     if (!host) return;
     const control = session.groupEl?.querySelector('input:not([type="hidden"]), textarea, select');
     clearHostError(host, control);
@@ -554,7 +569,7 @@ function clearSessionError(session) {
 function setLoadingState(session, loading) {
     if (!session) return;
     session.loading = loading;
-    const host = document.getElementById(session.id) || session.host;
+    const host = resolveSessionHost(session);
     host?.classList.toggle('is-loading', loading);
     if (session.saveBtn) {
         session.saveBtn.disabled = loading;
@@ -584,7 +599,7 @@ function teardownSession(session, { restoreFocus = true, clearErrors = true } = 
     });
     session.cleanupFns = [];
 
-    const host = document.getElementById(session.id) || session.host;
+    const host = resolveSessionHost(session);
     if (session.groupEl && session.groupEl.parentNode) {
         session.groupEl.remove();
     }
@@ -618,7 +633,7 @@ function teardownSession(session, { restoreFocus = true, clearErrors = true } = 
 
 function cancelSession(session = activeSession, opts = {}) {
     if (!session) return;
-    const host = document.getElementById(session.id) || session.host;
+    const host = resolveSessionHost(session);
     teardownSession(session, { restoreFocus: opts.restoreFocus ?? true, clearErrors: true });
     if (host) {
         host.dispatchEvent(new CustomEvent('vibe:editable:cancel', {
@@ -628,15 +643,37 @@ function cancelSession(session = activeSession, opts = {}) {
     }
 }
 
-function extractLivewireFieldError(wire, errorKey, prevErrors = {}) {
-    const errors = wire?.__instance?.snapshot?.memo?.errors;
-    if (!errors || typeof errors !== 'object') return null;
+function readDatatableErrors(host) {
+    if (!host || typeof host.closest !== 'function') return null;
+    const dtRoot = host.closest('.vibe-datatable-root');
+    const raw = dtRoot?.getAttribute?.('vibe:datatable:errors');
+    return raw ? safeJsonParse(raw, null) : null;
+}
 
-    const exact = errors[errorKey];
+function extractLivewireFieldError(wire, errorKey, prevErrors = {}, host = null) {
+    const memoErrors = wire?.__instance?.snapshot?.memo?.errors;
+    const dtErrors = readDatatableErrors(host);
+    const mergedErrors = {
+        ...(memoErrors && typeof memoErrors === 'object' ? memoErrors : {}),
+        ...(dtErrors && typeof dtErrors === 'object' ? dtErrors : {}),
+    };
+    if (Object.keys(mergedErrors).length === 0) return null;
+
+    const exact = mergedErrors[errorKey];
     if (Array.isArray(exact) && exact.length > 0) return String(exact[0]);
     if (typeof exact === 'string' && exact) return exact;
 
-    for (const [key, msgs] of Object.entries(errors)) {
+    // EditableColumn scopes errorName as "<field>.<rowId>" so sibling rows don't render Blade errors,
+    // while Livewire method validators commonly validate under "<field>".
+    const dotIdx = typeof errorKey === 'string' ? errorKey.indexOf('.') : -1;
+    if (dotIdx > 0) {
+        const baseKey = errorKey.slice(0, dotIdx);
+        const baseErr = mergedErrors[baseKey];
+        if (Array.isArray(baseErr) && baseErr.length > 0) return String(baseErr[0]);
+        if (typeof baseErr === 'string' && baseErr) return baseErr;
+    }
+
+    for (const [key, msgs] of Object.entries(mergedErrors)) {
         const hadSame = Array.isArray(prevErrors[key]) && JSON.stringify(prevErrors[key]) === JSON.stringify(msgs);
         if (!hadSame && Array.isArray(msgs) && msgs.length > 0) {
             return String(msgs[0]);
@@ -646,7 +683,7 @@ function extractLivewireFieldError(wire, errorKey, prevErrors = {}) {
 }
 
 function commitSuccess(session, savedValue, savedDisplay, rawData = null, response = null) {
-    const host = document.getElementById(session.id) || session.host;
+    const host = resolveSessionHost(session);
     if (host) {
         writeHostValue(host, savedValue, savedDisplay);
     }
@@ -671,7 +708,7 @@ function commitSuccess(session, savedValue, savedDisplay, rawData = null, respon
 }
 
 function emitSessionFailure(session, message, errData = null, response = null, { notifyToast = false } = {}) {
-    const host = document.getElementById(session.id) || session.host;
+    const host = resolveSessionHost(session);
     setLoadingState(session, false);
     showSessionError(session, message);
 
@@ -708,7 +745,7 @@ function resolveAutoSubmitForm(host) {
 }
 
 async function submitEnclosingForm(session, form, nextValue, displayText) {
-    const host = document.getElementById(session.id) || session.host;
+    const host = resolveSessionHost(session);
     const hidden = host?.querySelector(':scope > input.vibe-editable-input-hidden');
     const prevHidden = hidden ? hidden.value : '';
     const serializedNext = Array.isArray(nextValue) || (typeof nextValue === 'object' && nextValue !== null)
@@ -818,7 +855,7 @@ async function submitEnclosingForm(session, form, nextValue, displayText) {
 
 async function saveSession(session = activeSession, { fromBlur = false } = {}) {
     if (!session || session.loading) return;
-    const host = document.getElementById(session.id) || session.host;
+    const host = resolveSessionHost(session);
     if (!host) return;
 
     const { value: nextValue, displayText } = extractEditorState(session.groupEl, session.config, session.lastWidgetEvent);
@@ -875,8 +912,9 @@ async function saveSession(session = activeSession, { fromBlur = false } = {}) {
 
             if (seq !== session.reqSeq) return;
 
-            const updatedWire = resolveLivewire(document.getElementById(session.id) || host) || wire;
-            const valErr = extractLivewireFieldError(updatedWire, config.errorName, prevErrors);
+            const activeHost = resolveSessionHost(session) || host;
+            const updatedWire = resolveLivewire(activeHost) || wire;
+            const valErr = extractLivewireFieldError(updatedWire, config.errorName, prevErrors, activeHost);
             if (valErr) {
                 emitSessionFailure(session, valErr, null, null, { notifyToast: true });
                 return;
@@ -1389,7 +1427,7 @@ function bindLivewireHooks() {
             // Preserve the active editor DOM when Livewire re-renders during validation failure
             window.Livewire.hook('morph.updating', ({ el, skip }) => {
                 if (!activeSession || !el || el.nodeType !== 1) return;
-                if (el === activeSession.host || (activeSession.id && el.id === activeSession.id)) {
+                if (el === activeSession.host || (activeSession.host?.isConnected === false && activeSession.id && el.id === activeSession.id)) {
                     if (typeof skip === 'function') skip();
                 }
             });

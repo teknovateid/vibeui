@@ -15,6 +15,8 @@ return [
     'export' => 'Ekspor',
     'columns' => 'Kolom',
     'selected' => ':count item dipilih',
+    'selected_count' => 'dipilih',
+    'clear_selected' => 'Bersihkan',
     'loading' => 'Memuat data...',
     'empty_description' => 'Coba sesuaikan kata kunci pencarian atau filter Anda untuk menemukan apa yang Anda cari.',
     'clear_search' => 'Hapus pencarian',

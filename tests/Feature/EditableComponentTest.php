@@ -1074,6 +1074,85 @@ assert.equal(core.isSafeUrl('/dashboard'), true);
     bareForm.remove();
 }
 
+//    (d) Duplicate element IDs across two tables never leave edited cell blank after Livewire save + Enter
+{
+    const buildDupHost = (initialText) => {
+        const host = makeEl('span');
+        host.isConnected = true;
+        host.setAttribute('id', 'dt-dup-row-1');
+        host.setAttribute('vibe:editable', '');
+        host.setAttribute('vibe:editable:mode', 'livewire');
+        host.setAttribute('vibe:editable:name', 'name');
+        host.setAttribute('vibe:editable:value', initialText);
+        host.setAttribute('vibe:editable:wire-save', 'updateCell');
+        host.setAttribute('vibe:editable:wire-params', '[1,"name"]');
+        const trig = makeEl('button');
+        trig.className = 'vibe-editable-trigger';
+        const txt = makeEl('span');
+        txt.className = 'vibe-editable-text';
+        txt.textContent = initialText;
+        trig.appendChild(txt);
+        host.appendChild(trig);
+        return { host, trig, txt };
+    };
+
+    const first = buildDupHost('First Table Row');
+    const second = buildDupHost('Second Table Row');
+    const wireRoot = makeEl('div');
+    wireRoot.setAttribute('wire:id', 'dup-wire-1');
+    globalThis.window.Livewire.find = (id) => id === 'dup-wire-1' ? {
+        __instance: { snapshot: { memo: { errors: {} } } },
+        async call() {},
+    } : null;
+
+    wireRoot.appendChild(first.host);
+    wireRoot.appendChild(second.host);
+    body.appendChild(wireRoot);
+    globalThis.document.elementsById.set('dt-dup-row-1', first.host);
+
+    const dupSession = VibeEditable.open(second.host);
+    const dupInput = dupSession.groupEl.querySelector('input:not([type="hidden"])');
+    dupInput.value = 'Edited Second Row';
+    const enterEvt = Object.assign(new FakeEvent('keydown', { bubbles: true, cancelable: true }), { key: 'Enter' });
+    dupInput.dispatchEvent(enterEvt);
+    await new Promise((r) => setTimeout(r, 10));
+
+    assert.equal(second.host.classList.contains('is-editing'), false, 'Second host must exit editing state');
+    assert.equal(second.trig.classList.contains('hidden'), false, 'Second host trigger must not remain hidden');
+    assert.equal(second.trig.style.display, '', 'Second host display:none must be cleared after save');
+    assert.equal(second.txt.textContent, 'Edited Second Row', 'Second host text must update after Enter save');
+    assert.equal(first.txt.textContent, 'First Table Row', 'First host with duplicate ID must stay untouched');
+
+    // (e) Validation failure surfaced via vibe:datatable:errors (empty memo.errors) highlights ONLY edited row with destructive focus ring
+    const dtRoot = makeEl('div');
+    dtRoot.className = 'vibe-datatable vibe-datatable-root';
+    first.host.setAttribute('vibe:editable:error-name', 'name.1');
+    dtRoot.appendChild(first.host);
+    wireRoot.appendChild(dtRoot);
+
+    globalThis.window.Livewire.find = (id) => id === 'dup-wire-1' ? {
+        __instance: { snapshot: { memo: { errors: {} } } },
+        async call() {
+            dtRoot.setAttribute('vibe:datatable:errors', JSON.stringify({ name: ['The name field must be at least 3 characters.'] }));
+        },
+    } : null;
+
+    const errSession = VibeEditable.open(first.host);
+    const errInput = errSession.groupEl.querySelector('input:not([type="hidden"])');
+    errInput.value = 'a';
+    const errEnter = Object.assign(new FakeEvent('keydown', { bubbles: true, cancelable: true }), { key: 'Enter' });
+    errInput.dispatchEvent(errEnter);
+    await new Promise((r) => setTimeout(r, 10));
+
+    assert.equal(first.host.classList.contains('is-editing'), true, 'Row 1 must stay open in edit mode on validation failure');
+    assert.equal(errInput.classList.contains('focus-visible:border-destructive'), true, 'Invalid input must replace focus-visible primary ring with destructive border');
+    assert.equal(errInput.classList.contains('focus-visible:border-primary'), false, 'Invalid input must not retain primary focus ring');
+    assert.equal(first.host.querySelector('.vibe-editable-error')?.querySelector('span')?.textContent, 'The name field must be at least 3 characters.');
+    assert.equal(second.host.querySelector('.vibe-editable-error'), null, 'Sibling row must not receive row 1 validation error');
+
+    wireRoot.remove();
+}
+
 console.log('editable.js tests passed');
 JS;
 
@@ -1091,6 +1170,11 @@ JS;
     } finally {
         @unlink($tmpFile);
     }
+
+    $vibeCss = file_get_contents(resource_path('css/vibe/vibe.css'));
+    expect($vibeCss)
+        ->toContain(".vibe-editable-editor {\n    contain: none;\n}")
+        ->not->toContain(".vibe-editable-editor {\n    contain: layout style;\n}");
 });
 
 it('renders shared per-column editor templates in datatable and supports native EditableColumn', function () {
@@ -1334,6 +1418,64 @@ const { VibeEditable } = await import(pathToFileURL(tempEditable).href);
     tpl.remove();
 }
 
+// 1b) Editable Select fixed popup inside DataTable wrapper positions without double margin and vibe.css does not trap fixed descendants via contain: layout
+{
+    const tpl = makeEl('template');
+    tpl.setAttribute('id', 'vibe-dt-tpl-role');
+    const selectWrap = makeEl('div');
+    selectWrap.className = 'vibe-select w-full';
+    const rel = makeEl('div');
+    rel.className = 'relative';
+    rel._rect = { left: 420, top: 240, right: 540, bottom: 272, width: 120, height: 32 };
+    const trig = makeEl('div');
+    trig.className = 'vibe-select-trigger';
+    const dd = makeEl('div');
+    dd.className = 'vibe-select-dropdown mt-1.5';
+    dd.style.display = 'block';
+    dd.scrollHeight = 140;
+    rel.appendChild(trig);
+    rel.appendChild(dd);
+    selectWrap.appendChild(rel);
+    selectWrap._x_dataStack = [{
+        open: false,
+        value: 'admin',
+        selectedLabel: 'Admin',
+        toggle() { this.open = true; dd.style.display = 'block'; },
+        updateSelectionFromValue() {},
+    }];
+    tpl.content = { cloneNode: () => ({ nodeType: 11, children: [selectWrap] }) };
+    elementsById.set('vibe-dt-tpl-role', tpl);
+    body.appendChild(tpl);
+
+    const wrap = makeEl('div');
+    wrap.className = 'overflow-x-auto';
+    wrap._rect = { left: 0, top: 0, right: 900, bottom: 700, width: 900, height: 700 };
+    const roleHost = makeEl('span');
+    roleHost.setAttribute('id', 'dt-role-1');
+    roleHost.setAttribute('vibe:editable', '');
+    roleHost.setAttribute('vibe:editable:mode', 'livewire');
+    roleHost.setAttribute('vibe:editable:type', 'select');
+    roleHost.setAttribute('vibe:editable:name', 'role');
+    roleHost.setAttribute('vibe:editable:value', 'admin');
+    roleHost.setAttribute('vibe:editable:wire-save', 'updateCell');
+    roleHost.setAttribute('vibe:editable:template', 'vibe-dt-tpl-role');
+    wrap.appendChild(roleHost);
+    body.appendChild(wrap);
+    elementsById.set('dt-role-1', roleHost);
+
+    VibeEditable.open(roleHost);
+    await new Promise((r) => setTimeout(r, 30));
+
+    assert.equal(dd.style.position, 'fixed', 'Select dropdown inside table must switch to fixed viewport positioning');
+    assert.equal(dd.style.margin, '0', 'Select dropdown fixed positioning must clear Tailwind mt-1.5/mb-1.5 margin');
+    assert.equal(dd.style.left, '420px');
+    assert.equal(dd.style.top, '278px');
+    assert.equal(dd.style.minWidth, '10rem');
+
+    wrap.remove();
+    tpl.remove();
+}
+
 // 2) Single-field Card auto-submit inside wrapping <vibe:form>
 {
     const form = makeEl('form');
@@ -1488,4 +1630,9 @@ JS;
     } finally {
         @unlink($tmpFile);
     }
+
+    $vibeCss = file_get_contents(resource_path('css/vibe/vibe.css'));
+    expect($vibeCss)
+        ->toContain(".vibe-editable-editor {\n    contain: none;\n}")
+        ->not->toContain(".vibe-editable-editor {\n    contain: layout style;\n}");
 });

@@ -77,4 +77,13 @@ test('button.delete supports custom slot content and variants', function () {
     expect($html)
         ->toContain('Hapus Data Permanen')
         ->toContain('border-destructive/30');
+
+    $destructiveHtml = Blade::render(
+        '<vibe:button.delete variant="destructive" size="xs">Hapus Terpilih</vibe:button.delete>'
+    );
+
+    expect($destructiveHtml)
+        ->toContain('Hapus Terpilih')
+        ->toContain('bg-destructive text-destructive-foreground')
+        ->not->toContain('text-destructive/80');
 });

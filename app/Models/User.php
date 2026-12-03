@@ -22,6 +22,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         'username',
         'phone',
         'email',
+        'role',
         'password',
         'avatar',
     ];

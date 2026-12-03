@@ -1055,6 +1055,11 @@ textarea:user-invalid {
             opacity: 0.65;
         }
     }
+
+    /* Alternating zebra / striped DataTable rows (inside @layer components so hover & selection win) */
+    .vibe-datatable-striped tbody > tr:nth-child(even):not(:hover, .is-selected) {
+        background-color: color-mix(in oklab, var(--muted) 40%, transparent);
+    }
 }
 
 .vibe-editable.is-editing > .vibe-editable-trigger,
@@ -1062,9 +1067,9 @@ textarea:user-invalid {
     display: none;
 }
 
-/* Isolate inline editor reflows without paint containment so fixed popovers never clip. */
+/* Disable layout/paint containment on inline editors: `contain: layout` creates a containing block for `position: fixed` and clips/offsets floating Select & DateTime popovers inside DataTables. */
 .vibe-editable-editor {
-    contain: layout style;
+    contain: none;
 }
 
 /* Match slotted Select and DateTime heights to idle Editable triggers for 0px row shift. */

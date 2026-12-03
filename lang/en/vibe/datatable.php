@@ -15,6 +15,8 @@ return [
     'export' => 'Export',
     'columns' => 'Columns',
     'selected' => ':count items selected',
+    'selected_count' => 'selected',
+    'clear_selected' => 'Clear',
     'loading' => 'Loading data...',
     'empty_description' => 'Try adjusting your search terms or filters to find what you are looking for.',
     'clear_search' => 'Clear search',

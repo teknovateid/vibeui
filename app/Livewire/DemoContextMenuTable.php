@@ -69,8 +69,8 @@ class DemoContextMenuTable extends VibeDataTableComponent
     public function contextMenu(): string
     {
         return <<<'HTML'
-            <vibe:context.label>
-                <span x-text="$context.data.name"></span>
+            <vibe:context.label class="normal-case tracking-normal">
+                <span class="block truncate font-medium text-foreground" x-text="$context.data.name"></span>
             </vibe:context.label>
             <vibe:context.divider />
 

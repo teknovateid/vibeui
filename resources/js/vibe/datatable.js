@@ -1164,6 +1164,29 @@ export function ensureDatatablesReady(root = document) {
             }
         }
     });
+
+    if (typeof HTMLElement === 'undefined' || !('focusGroup' in HTMLElement.prototype)) {
+        const bars = root instanceof Element && root.matches('[data-vibe-bulk-toolbar]')
+            ? [root]
+            : Array.from((root || document).querySelectorAll('[data-vibe-bulk-toolbar]'));
+
+        bars.forEach((bar) => {
+            if (bar._vibeToolbarBound) return;
+            bar._vibeToolbarBound = true;
+            bar.addEventListener('keydown', (e) => {
+                const items = Array.from(bar.querySelectorAll('button:not([disabled])')).filter((b) => b.offsetParent !== null);
+                const idx = items.indexOf(document.activeElement);
+                if (idx === -1 || items.length < 2) return;
+                const rtl = getComputedStyle(bar).direction === 'rtl';
+                const step = e.key === (rtl ? 'ArrowLeft' : 'ArrowRight') ? 1 : (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft') ? -1 : 0);
+                const targetIdx = e.key === 'Home' ? 0 : (e.key === 'End' ? items.length - 1 : (step ? (idx + step + items.length) % items.length : -1));
+                if (targetIdx !== -1) {
+                    e.preventDefault();
+                    items[targetIdx]?.focus();
+                }
+            });
+        });
+    }
 }
 
 // Expose global helpers for VibeServiceProvider and Blade hooks

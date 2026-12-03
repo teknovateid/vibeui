@@ -4,7 +4,7 @@ return [
     'title' => 'DataTable',
     'badge' => 'Enterprise Component',
     'group' => 'UI Components',
-    'description' => 'High-performance server-side data table powered by Rappasoft and completely redesigned with Vibe UI theme tokens. Features debounced live search, multi-column sorting, dynamic column visibility, bulk actions, column filters, footer summary rows, bordered mode, and seamless pagination.',
+    'description' => 'High-performance server-side data table powered by Rappasoft and completely redesigned with Vibe UI theme tokens. Features debounced live search, multi-column sorting, dynamic column visibility, bulk actions, column filters, footer summary rows, bordered and zebra/striped modes, and seamless pagination.',
 
     'common' => [
         'preview_component' => 'Preview Component',
@@ -24,6 +24,11 @@ return [
         'bordered_2' => 'Approach 2: Using Boolean "bordered" Attribute',
         'bordered_3' => 'Approach 3: Using Component with PHP Class Configuration',
         'comment_bordered_enabled' => 'Enable full borders on every row & column cell',
+        'striped_1' => 'Approach 1: Using the variant Attribute ("zebra" or "striped")',
+        'striped_2' => 'Approach 2: Using the Boolean Attribute or Utility Class',
+        'striped_3' => 'Approach 3: Combining Striped + Bordered Together',
+        'striped_4' => 'Approach 4: Using Component with PHP Class Configuration',
+        'comment_striped_enabled' => 'Enable alternating zebra / striped row shading',
         'comment_default_sort' => 'Default sorting order',
         'comment_export_csv' => 'Export selected rows to CSV file',
         'comment_delete_selected' => 'Delete selected rows',
@@ -81,6 +86,14 @@ return [
         'livewire_desc' => 'Complete PHP class code using <code class="font-mono text-xs">setBorderedEnabled()</code> or <code class="font-mono text-xs">setBorderedStatus(true)</code> inside <code class="font-mono text-xs">configure()</code>.',
     ],
 
+    'striped' => [
+        'title' => 'Zebra / Striped Table',
+        'desc' => 'Applies subtle alternating row shading on even body rows (<code class="font-mono text-xs">&lt;tbody&gt; &lt;tr:nth-child(even)&gt;</code>) for easier scanning across wide tables, while preserving hover and row-selection highlights. Activate from Blade via <code class="font-mono text-xs">variant="zebra"</code> / <code class="font-mono text-xs">variant="striped"</code>, the <code class="font-mono text-xs">striped</code> / <code class="font-mono text-xs">zebra</code> attribute, or <code class="font-mono text-xs">class="striped"</code>; or from PHP via <code class="font-mono text-xs">$this-&gt;setVariant(\'zebra\')</code>, <code class="font-mono text-xs">$this-&gt;setStripedEnabled()</code>, or <code class="font-mono text-xs">$this-&gt;setZebraEnabled()</code>. Composes cleanly with <code class="font-mono text-xs">bordered</code>.',
+        'preview_title' => 'Preview: Zebra / Striped DataTable',
+        'livewire_title' => 'Livewire Component',
+        'livewire_desc' => 'Complete PHP class code using <code class="font-mono text-xs">setVariant(\'zebra\')</code> (or <code class="font-mono text-xs">setStripedEnabled()</code> / <code class="font-mono text-xs">setZebraEnabled()</code>) inside <code class="font-mono text-xs">configure()</code>.',
+    ],
+
     'columns' => [
         'title' => 'Column Customization & Action Buttons',
         'desc' => 'Display formatted data (such as avatar badges or dates) and action buttons (Edit, Delete) on each row using the <code class="font-mono text-xs">format()</code> and <code class="font-mono text-xs">html()</code> methods.',
@@ -95,6 +108,14 @@ return [
         'preview_title' => 'Preview: Inline Editable DataTable',
         'livewire_title' => 'Livewire Component',
         'livewire_desc' => 'Complete <code class="font-mono text-xs">DemoEditableTable</code> class using <code class="font-mono text-xs">EditableColumn</code> for text, email, and searchable/buttonless select cells connected to <code class="font-mono text-xs">updateCell()</code>. Pass <code class="font-mono text-xs">-&gt;native()</code> to fall back to minimal native HTML controls.',
+    ],
+
+    'context_menu' => [
+        'title' => 'Row Context Menu (Right-Click)',
+        'desc' => 'Attach a single shared <code class="font-mono text-xs">&lt;vibe:context.menu&gt;</code> across every DataTable row directly from <code class="font-mono text-xs">VibeDataTableComponent</code>. Enable with <code class="font-mono text-xs">$this-&gt;setContextMenuEnabled()</code> (or <code class="font-mono text-xs">$this-&gt;contextMenu = true</code>), customize row payload in <code class="font-mono text-xs">contextData($row)</code>, and define items in <code class="font-mono text-xs">contextMenu()</code>. See more in <a href=":context_url" class="text-primary underline underline-offset-2 font-medium">Context Menu Docs</a>.',
+        'preview_title' => 'Preview: Right-Click Any Row',
+        'livewire_title' => 'Livewire Component',
+        'livewire_desc' => 'Complete <code class="font-mono text-xs">DemoContextMenuTable</code> class defining <code class="font-mono text-xs">contextData($row)</code> and <code class="font-mono text-xs">contextMenu()</code> for cursor-anchored row actions including confirmed delete.',
     ],
 
     'bulk_actions' => [
@@ -171,6 +192,28 @@ return [
         'placeholder_desc' => 'Vibe UI automatically provides a built-in skeleton table shimmer in <code class="font-mono text-xs">VibeDataTableComponent</code> to prevent Cumulative Layout Shift (CLS). If you desire a custom appearance, you can easily override the <code class="font-mono text-xs">placeholder()</code> method in your DataTable class.',
     ],
 
+    'full_spec' => [
+        'title' => 'Full-Spec Enterprise DataTable (All-in-One)',
+        'desc' => 'A complete production-ready blueprint combining every flagship Vibe UI DataTable capability into a single Livewire component: zebra rows, debounced global search, per-column search (<code class="font-mono text-xs">secondaryHeader</code>), toolbar popover filters (<code class="font-mono text-xs">email_verified_at</code> &amp; domain), inline editable columns, database-persisted Detail &amp; Edit modals, right-click row context menu, floating bulk dock (real CSV streaming export, Activate/Deactivate DB status, Select All &amp; Shift+Drag), safe non-destructive delete simulation, dynamic column selector, footer summary metrics, and lazy loading.',
+        'preview_title' => 'Preview: Full-Spec Enterprise DataTable',
+        'livewire_title' => 'Livewire Component (Full-Spec)',
+        'livewire_desc' => 'Complete <code class="font-mono text-xs">DemoFullSpecTable</code> and <code class="font-mono text-xs">full-spec-modals.blade.php</code> combining <code class="font-mono text-xs">setVariant(\'zebra\')</code>, <code class="font-mono text-xs">setSecondaryHeaderStatus(true)</code>, <code class="font-mono text-xs">setFooterStatus(true)</code>, <code class="font-mono text-xs">setBulkActions()</code> with real CSV export &amp; <code class="font-mono text-xs">email_verified_at</code> persistence, <code class="font-mono text-xs">setContextMenuEnabled()</code>, Detail/Edit modals via <code class="font-mono text-xs">after-wrapper</code>, <code class="font-mono text-xs">filters()</code>, and database-backed <code class="font-mono text-xs">EditableColumn</code> (delete actions stay non-destructive in demo mode).',
+        'features' => [
+            'Zebra Rows',
+            'Context Menu (Right-Click)',
+            'Per-Column Search',
+            'Popover Filters (DB)',
+            'Inline Editable',
+            'Detail & Edit Modals',
+            'Real CSV Export',
+            'Floating Bulk Dock',
+            'Shift+Drag Select',
+            'Select All Pages',
+            'Footer Summary',
+            'Safe Delete Demo',
+        ],
+    ],
+
     'api_reference' => [
         'title' => 'API Reference & Configuration',
         'desc' => 'Comprehensive reference of frequently used configure() methods and tag properties in Vibe UI DataTable.',
@@ -182,10 +225,15 @@ return [
                 'parent_configure' => 'Must be called first to load Vibe UI theme and styling tokens.',
                 'set_primary_key' => 'Specifies unique model primary key for row selection and data identification.',
                 'set_bordered_enabled' => 'Enables full border dividers around every cell.',
+                'set_striped_enabled' => 'Enables alternating zebra / striped row shading (alias: setZebraEnabled(), or setStripedStatus(bool)). Composes with setBorderedEnabled().',
+                'set_variant' => 'Applies visual preset ("default", "striped", "zebra", or "bordered"). Chain setBorderedEnabled()->setStripedEnabled() to combine both.',
                 'set_default_sort' => 'Sets initial default sort column and direction.',
                 'set_bulk_actions' => 'Defines mass checkbox row actions (e.g. CSV export or bulk delete). Automatically enables Shift + Click & Shift + Drag row selection.',
+                'set_select_all_enabled' => 'Pre-selects every row across all pages on mount (sets $this->selectAll = true). Leave disabled by default so the floating dock lets users opt in via Select All.',
                 'set_drag_select_disabled' => 'Disables Shift + Click / Shift + Drag mouse selection even when bulk actions are enabled.',
                 'bulk_actions_view' => 'Overrides the default Button Group bulk actions layout with custom HTML/Blade markup.',
+                'set_context_menu_enabled' => 'Enables right-click row context menu (<vibe:context.menu>) configured via contextData($row) and contextMenu().',
+                'set_context_menu_width' => 'Sets dropdown width token for the row context menu (e.g. "48" or "56").',
                 'set_secondary_header_status' => 'Enables secondary header row directly below column titles for per-column search inputs.',
                 'set_footer_status' => 'Enables table footer row for aggregation / totals.',
                 'set_use_header_as_footer_status' => 'Reuses header column titles as the table footer.',
@@ -215,6 +263,8 @@ return [
             'desc_col' => 'Description',
             'props' => [
                 'component' => 'FQCN component class (e.g. App\Livewire\DemoBasicTable::class) or Livewire kebab-case alias string.',
+                'variant' => 'Visual table preset ("default", "striped", "zebra", or "bordered"). Equivalent utility classes (striped, zebra, bordered) are also supported in class="...".',
+                'striped' => 'Enables alternating zebra / striped row shading directly from Blade (alias boolean prop: zebra). Can be combined with bordered.',
                 'bordered' => 'Enables full border dividers around every header and row cell directly from Blade.',
                 'lazy' => 'Enables Intersection Observer-based lazy loading. The Livewire component is only initialized and rendered when it enters the viewport.',
                 'attributes' => 'All extra HTML attributes are automatically forwarded to the outer table container element.',

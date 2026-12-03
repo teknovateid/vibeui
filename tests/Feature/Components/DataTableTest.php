@@ -470,7 +470,24 @@ JS;
             ->and($fullTh[0])->toContain('w-56')
             ->and($fullTh[0])->toContain('flex flex-col gap-0.5 whitespace-normal normal-case tracking-normal')
             ->and($fullTh[0])->toContain('hasClippingAncestor')
-            ->and($fullTh[0])->toContain('resetPosition');
+            ->and($fullTh[0])->toContain('resetPosition')
+            ->and($html)->toContain('sticky bottom-5 z-20')
+            ->and($html)->not->toContain('sticky bottom-4 z-40')
+            ->and($html)->toContain('sm:rounded-full')
+            ->and($html)->toContain('backdrop-blur-xl')
+            ->and($html)->toContain('dark:border-border/80')
+            ->and($html)->not->toContain('dark:border-white/10')
+            ->and($html)->not->toContain('inset_0_1px_0')
+            ->and($html)->toContain('role="toolbar"')
+            ->and($html)->toContain('focusgroup="toolbar wrap"')
+            ->and($html)->toContain('data-vibe-bulk-toolbar="true"')
+            ->and($html)->toContain('clearSelected()')
+            ->and($html)->toContain('setAllSelected()')
+            ->and($html)->toContain('dark:border-foreground/30')
+            ->and($html)->toContain('bg-secondary text-secondary-foreground')
+            ->and($html)->toContain('bg-destructive text-destructive-foreground')
+            ->and($html)->toContain('vibe-button-delete')
+            ->and($html)->not->toContain('bulk-select-message');
 
         $vibeCss = file_get_contents(resource_path('css/vibe/vibe.css'));
         expect($vibeCss)
@@ -478,6 +495,317 @@ JS;
             ->toContain('table[vibe\:datatable\:drag-select] tbody tr.vibe-row-drag-selecting')
             ->toContain('.vibe-drag-select-indicator')
             ->toContain('transition: none !important;')
+            ->toContain('.vibe-datatable-striped tbody > tr:nth-child(even):not(:hover, .is-selected)')
+            ->toContain('color-mix(in oklab, var(--muted)')
             ->not->toContain('box-shadow: inset');
+    });
+
+    it('supports striped and zebra variants on <vibe:datatable>, VibeDataTableComponent, and DemoStripedTable', function () {
+        foreach ([
+            '<vibe:datatable variant="striped"><div>Rows</div></vibe:datatable>',
+            '<vibe:datatable variant="zebra"><div>Rows</div></vibe:datatable>',
+            '<vibe:datatable striped><div>Rows</div></vibe:datatable>',
+            '<vibe:datatable zebra><div>Rows</div></vibe:datatable>',
+            '<vibe:datatable class="striped"><div>Rows</div></vibe:datatable>',
+            '<vibe:datatable class="zebra"><div>Rows</div></vibe:datatable>',
+        ] as $markup) {
+            expect(Blade::render($markup))
+                ->toContain('Rows')
+                ->toContain('vibe-datatable-striped')
+                ->not->toContain('[&_th]:border-table-border');
+        }
+
+        expect(Blade::render('<vibe:datatable variant="bordered"><div>Rows</div></vibe:datatable>'))
+            ->toContain('border-collapse')
+            ->toContain('[&_th]:border-table-border')
+            ->not->toContain('vibe-datatable-striped');
+
+        expect(Blade::render('<vibe:datatable variant="zebra" bordered><div>Rows</div></vibe:datatable>'))
+            ->toContain('vibe-datatable-striped')
+            ->toContain('border-collapse')
+            ->toContain('[&_th]:border-table-border');
+
+        $table = new class extends \Teknovate\VibeUi\DataTable\VibeDataTableComponent {
+            public function configure(): void
+            {
+                parent::configure();
+                $this->setPrimaryKey('id')
+                    ->setBorderedEnabled()
+                    ->setStripedEnabled();
+            }
+
+            public function columns(): array
+            {
+                return [];
+            }
+
+            public function builder(): \Illuminate\Database\Eloquent\Builder
+            {
+                return \App\Models\User::query();
+            }
+        };
+
+        $table->configure();
+
+        expect($table->getBorderedStatus())->toBeTrue()
+            ->and($table->getStripedStatus())->toBeTrue()
+            ->and($table->getTableAttributes()['class'])
+            ->toContain('vibe-datatable-striped')
+            ->toContain('border-collapse')
+            ->toContain('[&_th]:border-table-border');
+
+        $table->setZebraDisabled();
+        expect($table->getStripedStatus())->toBeFalse()
+            ->and($table->getBorderedStatus())->toBeTrue()
+            ->and($table->getTableAttributes()['class'])
+            ->not->toContain('vibe-datatable-striped')
+            ->toContain('border-collapse');
+
+        $table->setVariant('zebra');
+        expect($table->getStripedStatus())->toBeTrue()
+            ->and($table->getBorderedStatus())->toBeFalse()
+            ->and($table->getTableAttributes()['class'])
+            ->toContain('vibe-datatable-striped')
+            ->not->toContain('border-collapse');
+
+        $table->setVariant('default');
+        expect($table->getStripedStatus())->toBeFalse()
+            ->and($table->getBorderedStatus())->toBeFalse()
+            ->and($table->getTableAttributes()['class'])->not->toContain('vibe-datatable-striped');
+
+        expect(fn () => $table->setVariant('unknown'))->toThrow(\InvalidArgumentException::class);
+
+        \Livewire\Livewire::test(\App\Livewire\DemoStripedTable::class)
+            ->assertStatus(200)
+            ->assertSee('vibe-datatable-striped', false);
+
+        $this->withVite();
+        $response = $this->get('/docs/datatable');
+        $response->assertStatus(200)
+            ->assertSee('striped-table', false)
+            ->assertSee('DemoStripedTable', false)
+            ->assertSee('setVariant', false)
+            ->assertSee('variant="zebra"', false)
+            ->assertSee('context-menu', false)
+            ->assertSee('DemoContextMenuTable', false)
+            ->assertSee('full-spec-datatable', false)
+            ->assertSee('DemoFullSpecTable', false);
+    });
+
+    it('renders full-spec datatable with zebra rows, context menu, column search, filters, editable cells, bulk actions, modals, and footer', function () {
+        \Livewire\Livewire::test(\App\Livewire\DemoContextMenuTable::class)
+            ->assertStatus(200)
+            ->assertSee('demo_context_menu_table-context-menu', false)
+            ->assertSee('normal-case tracking-normal', false)
+            ->assertSee('@contextmenu.prevent', false);
+
+        $users = \App\Models\User::query()->orderBy('id')->take(2)->get();
+        expect($users)->toHaveCount(2);
+
+        $user = $users[0];
+        $secondUser = $users[1];
+
+        $originals = $users->mapWithKeys(fn (\App\Models\User $u) => [
+            $u->id => [
+                'name' => $u->name,
+                'email' => $u->email,
+                'role' => $u->role,
+                'email_verified_at' => $u->email_verified_at,
+            ],
+        ]);
+        $totalUsersBefore = \App\Models\User::query()->count();
+
+        $fullSpec = \Livewire\Livewire::test(\App\Livewire\DemoFullSpecTable::class)
+            ->assertStatus(200)
+            ->assertSet('selectAll', false)
+            ->assertSee('vibe-datatable-striped', false)
+            ->assertSee('full_spec_table-secondary-header', false)
+            ->assertSee('full_spec_table-footer', false)
+            ->assertSee('full_spec_table-context-menu', false)
+            ->assertSee('vibe-context-label px-3 py-1.5 text-xs font-semibold text-muted-foreground select-none normal-case tracking-normal', false)
+            ->assertSee('full-spec-detail-modal', false)
+            ->assertSee('full-spec-edit-modal', false)
+            ->assertSee('full-spec-detail', false)
+            ->assertSee('full-spec-edit', false)
+            ->assertSee('data-row-record', false)
+            ->assertSee('saveEditPayload', false)
+            ->assertDontSee('wire:click="openDetailModal', false)
+            ->assertDontSee('wire:click="openEditModal', false)
+            ->assertSee('deactivateSelected', false)
+            ->assertSee('@contextmenu.prevent', false)
+            ->assertSee('vibe:datatable:bulk-select="true"', false)
+            ->assertSee('vibe:datatable:drag-select="true"', false)
+            ->assertSee("dt-full-spec-name-{$user->id}", false)
+            ->assertSee("dt-full-spec-role-{$user->id}", false)
+            ->assertSee('setAllSelected()', false)
+            ->assertSee('x-bind:disabled="(selectedItems?.length ?? 0) === 0 && !selectAllStatus"', false)
+            ->assertSee('data-vibe-shared-template', false)
+            ->assertSee('Baris:', false)
+            ->assertSee('Klik kanan baris', false);
+
+        try {
+            $pageName = $fullSpec->instance()->getComputedPageName();
+            $fullSpec
+                ->call('setPage', 2, $pageName)
+                ->assertSet("paginators.{$pageName}", 2)
+                ->set('searchId', (string) $user->id)
+                ->assertSet("paginators.{$pageName}", 1)
+                ->assertSee($user->email, false)
+                ->set('searchId', '')
+                ->call('setPage', 2, $pageName)
+                ->set('searchName', $user->name)
+                ->assertSet("paginators.{$pageName}", 1)
+                ->assertSee($user->name, false)
+                ->set('searchName', '')
+                ->call('setPage', 2, $pageName)
+                ->set('searchEmail', $user->email)
+                ->assertSet("paginators.{$pageName}", 1)
+                ->assertSee($user->email, false)
+                ->set('searchEmail', '');
+
+            $fullSpec
+                ->call('updateCell', $user->id, 'name', 'a')
+                ->assertHasErrors(['name' => 'min']);
+
+            $errorHtml = $fullSpec->html();
+            expect($errorHtml)
+                ->toContain('vibe:datatable:errors=')
+                ->and(substr_count($errorHtml, 'vibe-editable-error'))->toBe(0)
+                ->and($user->fresh()->name)->toBe($originals[$user->id]['name']);
+
+            $fullSpec
+                ->call('updateCell', $user->id, 'name', 'Updated Full Spec User')
+                ->assertHasNoErrors('name')
+                ->assertDispatched('toast')
+                ->assertSee('Updated Full Spec User', false);
+
+            expect($user->fresh()->name)->toBe('Updated Full Spec User');
+
+            $fullSpec
+                ->call('updateCell', $user->id, 'role', 'invalid-role')
+                ->assertHasErrors(['role' => 'in']);
+
+            $fullSpec
+                ->call('updateCell', $user->id, 'role', 'editor')
+                ->assertHasNoErrors('role')
+                ->assertDispatched('toast');
+
+            expect($user->fresh()->role)->toBe('editor');
+
+            $invalidSave = $fullSpec
+                ->call('saveEditPayload', [
+                    'id' => $user->id,
+                    'name' => 'ab',
+                    'email' => $secondUser->email,
+                    'role' => 'editor',
+                    'is_active' => true,
+                ]);
+
+            $invalidReturned = data_get($invalidSave->effects, 'returns.0');
+            expect($invalidReturned['ok'] ?? null)->toBeFalse()
+                ->and($invalidReturned['errors']['name'] ?? null)->not->toBeEmpty()
+                ->and($invalidReturned['errors']['email'] ?? null)->not->toBeEmpty();
+
+            $updatedEmail = "fullspec-updated-{$user->id}@example.com";
+            $validSave = $fullSpec
+                ->call('saveEditPayload', [
+                    'id' => $user->id,
+                    'name' => 'Modal Edited User',
+                    'email' => $updatedEmail,
+                    'role' => 'viewer',
+                    'is_active' => false,
+                ])
+                ->assertDispatched('toast')
+                ->assertSee('Modal Edited User', false)
+                ->assertSee($updatedEmail, false);
+
+            $validReturned = data_get($validSave->effects, 'returns.0');
+            expect($validReturned['ok'] ?? null)->toBeTrue()
+                ->and(data_get($validReturned, 'record.role'))->toBe('viewer')
+                ->and(data_get($validReturned, 'record.is_active'))->toBeFalse();
+
+            $freshEdited = $user->fresh();
+            expect($freshEdited->name)->toBe('Modal Edited User')
+                ->and($freshEdited->email)->toBe($updatedEmail)
+                ->and($freshEdited->role)->toBe('viewer')
+                ->and($freshEdited->email_verified_at)->toBeNull();
+
+            $fullSpec
+                ->set('searchEmail', $updatedEmail)
+                ->call('setFilter', 'status', 'pending')
+                ->assertSee("full_spec_table-row-{$user->id}", false)
+                ->assertSee($updatedEmail, false)
+                ->call('setFilter', 'status', 'active')
+                ->assertDontSee("full_spec_table-row-{$user->id}", false)
+                ->call('setFilterDefaults');
+
+            $fullSpec
+                ->set('selected', [(string) $user->id])
+                ->call('activateSelected')
+                ->assertDispatched('toast')
+                ->assertSet('selected', []);
+
+            expect($user->fresh()->email_verified_at)->not->toBeNull();
+
+            $fullSpec
+                ->call('setFilter', 'status', 'active')
+                ->assertSee("full_spec_table-row-{$user->id}", false)
+                ->call('setFilterDefaults');
+
+            $fullSpec
+                ->set('selected', [(string) $user->id])
+                ->call('deactivateSelected')
+                ->assertDispatched('toast')
+                ->assertSet('selected', []);
+
+            expect($user->fresh()->email_verified_at)->toBeNull();
+
+            $fullSpec
+                ->call('setAllSelected')
+                ->assertSet('selectAll', true)
+                ->call('activateSelected')
+                ->assertDispatched('toast')
+                ->assertSet('selectAll', false)
+                ->assertSet('selected', []);
+
+            expect($user->fresh()->email_verified_at)->not->toBeNull();
+
+            $fullSpec
+                ->set('searchEmail', '')
+                ->call('exportSelected')
+                ->assertDispatched('toast')
+                ->assertNoFileDownloaded();
+
+            $downloadTest = $fullSpec
+                ->set('selected', [(string) $user->id])
+                ->call('exportSelected')
+                ->assertDispatched('toast')
+                ->assertSet('selected', [])
+                ->assertFileDownloaded();
+
+            $downloadedEffect = data_get($downloadTest->effects, 'download.content');
+            if (is_string($downloadedEffect)) {
+                $csv = base64_decode($downloadedEffect);
+                expect($csv)
+                    ->toContain('ID,Name,Email,Role,Status')
+                    ->toContain('Modal Edited User')
+                    ->toContain($updatedEmail);
+            }
+
+            $fullSpec
+                ->set('selected', [(string) $user->id])
+                ->call('deleteSelected')
+                ->assertDispatched('toast')
+                ->assertSet('selected', [])
+                ->call('deleteRow', $user->id)
+                ->assertDispatched('toast');
+
+            expect(\App\Models\User::query()->count())->toBe($totalUsersBefore)
+                ->and(\App\Models\User::query()->find($user->id))->not->toBeNull();
+        } finally {
+            foreach ($users as $u) {
+                $u->forceFill($originals[$u->id])->save();
+            }
+        }
     });
 });

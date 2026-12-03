@@ -54,26 +54,19 @@
     };
 
     // Box variant color classes
-    $boxColorClasses = match ($resolvedVariant) {
-        'secondary' => $hasError
-            ? 'border-destructive bg-background text-destructive-foreground peer-checked:bg-destructive peer-checked:border-destructive peer-indeterminate:bg-destructive peer-indeterminate:border-destructive'
-            : 'border-input bg-background text-background peer-checked:bg-secondary-foreground peer-checked:border-secondary-foreground peer-indeterminate:bg-secondary-foreground peer-indeterminate:border-secondary-foreground',
-        'success' => $hasError
-            ? 'border-destructive bg-background text-destructive-foreground peer-checked:bg-destructive peer-checked:border-destructive peer-indeterminate:bg-destructive peer-indeterminate:border-destructive'
-            : 'border-input bg-background text-success-foreground peer-checked:bg-success peer-checked:border-success peer-indeterminate:bg-success peer-indeterminate:border-success',
-        'warning' => $hasError
-            ? 'border-destructive bg-background text-destructive-foreground peer-checked:bg-destructive peer-checked:border-destructive peer-indeterminate:bg-destructive peer-indeterminate:border-destructive'
-            : 'border-input bg-background text-warning-foreground peer-checked:bg-warning peer-checked:border-warning peer-indeterminate:bg-warning peer-indeterminate:border-warning',
-        'danger', 'destructive' => $hasError
-            ? 'border-destructive bg-background text-destructive-foreground peer-checked:bg-destructive peer-checked:border-destructive peer-indeterminate:bg-destructive peer-indeterminate:border-destructive'
-            : 'border-input bg-background text-destructive-foreground peer-checked:bg-destructive peer-checked:border-destructive peer-indeterminate:bg-destructive peer-indeterminate:border-destructive',
-        'info' => $hasError
-            ? 'border-destructive bg-background text-destructive-foreground peer-checked:bg-destructive peer-checked:border-destructive peer-indeterminate:bg-destructive peer-indeterminate:border-destructive'
-            : 'border-input bg-background text-info-foreground peer-checked:bg-info peer-checked:border-info peer-indeterminate:bg-info peer-indeterminate:border-info',
-        default => $hasError
-            ? 'border-destructive bg-background text-destructive-foreground peer-checked:bg-destructive peer-checked:border-destructive peer-indeterminate:bg-destructive peer-indeterminate:border-destructive'
-            : 'border-input bg-background text-primary-foreground peer-checked:bg-primary peer-checked:border-primary peer-indeterminate:bg-primary peer-indeterminate:border-primary',
-    };
+    $errorBoxClasses = 'border-destructive bg-transparent text-destructive-foreground peer-checked:bg-destructive peer-checked:border-destructive peer-indeterminate:bg-destructive peer-indeterminate:border-destructive';
+    $uncheckedBase = 'border-input dark:border-foreground/30 hover:border-foreground/50 bg-transparent';
+
+    $boxColorClasses = $hasError
+        ? $errorBoxClasses
+        : match ($resolvedVariant) {
+            'secondary' => "{$uncheckedBase} text-background peer-checked:bg-secondary-foreground peer-checked:border-secondary-foreground peer-indeterminate:bg-secondary-foreground peer-indeterminate:border-secondary-foreground",
+            'success' => "{$uncheckedBase} text-success-foreground peer-checked:bg-success peer-checked:border-success peer-indeterminate:bg-success peer-indeterminate:border-success",
+            'warning' => "{$uncheckedBase} text-warning-foreground peer-checked:bg-warning peer-checked:border-warning peer-indeterminate:bg-warning peer-indeterminate:border-warning",
+            'danger', 'destructive' => "{$uncheckedBase} text-destructive-foreground peer-checked:bg-destructive peer-checked:border-destructive peer-indeterminate:bg-destructive peer-indeterminate:border-destructive",
+            'info' => "{$uncheckedBase} text-info-foreground peer-checked:bg-info peer-checked:border-info peer-indeterminate:bg-info peer-indeterminate:border-info",
+            default => "{$uncheckedBase} text-primary-foreground peer-checked:bg-primary peer-checked:border-primary peer-indeterminate:bg-primary peer-indeterminate:border-primary",
+        };
 
     // Card checked accent colors
     $cardCheckedClasses = match ($resolvedVariant) {
