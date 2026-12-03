@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Rappasoft\LaravelLivewireTables\Views\Column;
 use Teknovate\VibeUi\DataTable\EditableColumn;
 use Teknovate\VibeUi\DataTable\VibeDataTableComponent;
@@ -73,12 +74,12 @@ class DemoEditableTable extends VibeDataTableComponent
             'name' => ['name' => ['required', 'string', 'min:3', 'max:80']],
             'email' => ['email' => ['required', 'email', 'max:120']],
             'role' => ['role' => ['required', 'in:admin,editor,viewer']],
-            default => [],
+            default => throw ValidationException::withMessages([
+                $field => ['Invalid editable field.'],
+            ]),
         };
 
-        if (! empty($rules)) {
-            Validator::make([$field => $value], $rules)->validate();
-        }
+        Validator::make([$field => $value], $rules)->validate();
 
         $this->overrides[(string) $id][$field] = $value;
 

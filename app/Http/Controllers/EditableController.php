@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class EditableController extends Controller
@@ -20,8 +21,14 @@ class EditableController extends Controller
             'email' => ['sometimes', 'required', 'email', 'max:120'],
         ]);
 
-        $field = array_key_first($validated) ?? 'display_name';
-        $value = $validated[$field] ?? '';
+        if ($validated === []) {
+            throw ValidationException::withMessages([
+                'field' => [__('validation.required', ['attribute' => 'field'])],
+            ]);
+        }
+
+        $field = array_key_first($validated);
+        $value = $validated[$field];
 
         return response()->json([
             'success' => true,
@@ -42,6 +49,12 @@ class EditableController extends Controller
             'price' => ['sometimes', 'required', 'numeric', 'min:1000'],
         ]);
 
+        if ($validated === []) {
+            throw ValidationException::withMessages([
+                'field' => [__('validation.required', ['attribute' => 'field'])],
+            ]);
+        }
+
         $displays = [];
         foreach ($validated as $key => $val) {
             $displays[$key] = match ($key) {
@@ -51,8 +64,8 @@ class EditableController extends Controller
             };
         }
 
-        $firstKey = array_key_first($validated) ?? 'value';
-        $firstValue = $validated[$firstKey] ?? $request->input('value');
+        $firstKey = array_key_first($validated);
+        $firstValue = $validated[$firstKey];
         $firstDisplay = $displays[$firstKey] ?? (string) $firstValue;
 
         return response()->json([

@@ -640,10 +640,12 @@ function isPlainObject(val) {
 export function isSameOriginUrl(url) {
     if (!url || typeof url !== 'string') return false;
     const trimmed = url.trim();
+    if (!trimmed || trimmed === 'null') return false;
     if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return true;
-    if (typeof window === 'undefined' || !window.location?.origin) return false;
+    if (typeof window === 'undefined' || !window.location?.origin || window.location.origin === 'null') return false;
     try {
-        return new URL(trimmed, window.location.origin).origin === window.location.origin;
+        const parsed = new URL(trimmed, window.location.origin);
+        return parsed.origin !== 'null' && parsed.origin === window.location.origin;
     } catch {
         return false;
     }

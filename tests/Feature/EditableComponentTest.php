@@ -200,7 +200,9 @@ test('DemoEditable Livewire component supports wire:model updates, row wireSave 
         ->call('updateMember', 1, 'budget', '3500000')
         ->assertHasNoErrors('budget')
         ->call('updateMember', 1, 'name', 'X')
-        ->assertHasErrors(['name' => 'min']);
+        ->assertHasErrors(['name' => 'min'])
+        ->call('updateMember', 1, 'is_admin', true)
+        ->assertHasErrors(['is_admin']);
 });
 
 test('DemoEditableTable DataTable renders buttonless editable cells and handles Livewire updates and validation', function () {
@@ -229,7 +231,9 @@ test('DemoEditableTable DataTable renders buttonless editable cells and handles 
             ->call('updateCell', $user->id, 'name', 'No')
             ->assertHasErrors(['name' => 'min'])
             ->call('updateCell', $user->id, 'email', 'invalid-email')
-            ->assertHasErrors(['email' => 'email']);
+            ->assertHasErrors(['email' => 'email'])
+            ->call('updateCell', $user->id, 'is_admin', true)
+            ->assertHasErrors(['is_admin']);
     }
 });
 
@@ -286,7 +290,15 @@ test('EditableColumn renders Livewire and REST inline cells natively without for
         ->toContain('vibe:editable:url="/api/users/42"')
         ->toContain('vibe:editable:method="PUT"')
         ->toContain('Mail: sari@vibeui.test')
+        ->toContain('px-1.5 hover:bg-muted/60 rounded-md')
+        ->not->toContain(' px-2 ')
         ->not->toContain('vibe:editable:wire-save=');
+
+    expect(fn () => EditableColumn::make('Name', 'name')->url('/api/users', 'TRACE'))
+        ->toThrow(InvalidArgumentException::class);
+
+    expect(fn () => EditableColumn::make('Name', 'name')->url('javascript:alert(1)')->renderContents($row))
+        ->toThrow(InvalidArgumentException::class);
 
     $helperMethod = new ReflectionMethod(VibeDataTableComponent::class, 'editableColumn');
     $table = new class extends VibeDataTableComponent
@@ -316,6 +328,14 @@ test('docs editable REST API PATCH endpoints return 200 JSON updates and 422 val
     $this->patchJson(route('docs.editable.demo.profile'), ['email' => 'not-an-email'])
         ->assertStatus(422)
         ->assertJsonValidationErrors(['email']);
+
+    $this->patchJson(route('docs.editable.demo.profile'), [])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['field']);
+
+    $this->patchJson(route('docs.editable.demo.item', 101), ['evil_field' => 'x', 'value' => '<script>'])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['field']);
 
     $this->patchJson(route('docs.editable.demo.item', 101), ['price' => 450000])
         ->assertOk()
@@ -534,6 +554,9 @@ function matchesSimple(el, sel) {
     if (sel === 'button[type="submit"]' || sel === 'input[type="submit"]') {
         const t = sel.startsWith('button') ? 'BUTTON' : 'INPUT';
         return el.tagName === t && (el.type === 'submit' || el.getAttribute('type') === 'submit');
+    }
+    if (sel === 'button:not([type])') {
+        return el.tagName === 'BUTTON' && !el.hasAttribute('type');
     }
     if (sel.startsWith('.')) return el.classList.contains(sel.slice(1));
     if (sel === '[vibe\\:editable]') return el.hasAttribute('vibe:editable');
@@ -929,6 +952,127 @@ visiblePrice.value = 'Rp 250.000';
 currencyContainer.appendChild(hiddenPrice);
 currencyContainer.appendChild(visiblePrice);
 assert.deepEqual(extractEditorState(currencyContainer), { value: '250000', displayText: 'Rp 250.000' });
+
+// 4. Security & lifecycle regression checks:
+//    (a) Core URL / origin checks & blocking unsafe javascript: URL in API mode
+assert.equal(core.isSameOriginUrl('https://vibe.test/items/1'), true);
+assert.equal(core.isSameOriginUrl('https://evil.test/items/1'), false);
+assert.equal(core.isSameOriginUrl('null'), false);
+assert.equal(core.isSameOriginUrl('data:text/html,test'), false);
+assert.equal(core.isSafeUrl('javascript:alert(1)'), false);
+assert.equal(core.isSafeUrl('/dashboard'), true);
+
+{
+    const unsafeHost = makeEl('span');
+    unsafeHost.setAttribute('id', 'ed-unsafe');
+    unsafeHost.setAttribute('vibe:editable', '');
+    unsafeHost.setAttribute('vibe:editable:mode', 'api');
+    unsafeHost.setAttribute('vibe:editable:name', 'title');
+    unsafeHost.setAttribute('vibe:editable:value', 'Original');
+    unsafeHost.setAttribute('vibe:editable:url', 'javascript:alert(1)');
+    const t = makeEl('button');
+    t.className = 'vibe-editable-trigger';
+    const ts = makeEl('span');
+    ts.className = 'vibe-editable-text';
+    ts.textContent = 'Original';
+    t.appendChild(ts);
+    unsafeHost.appendChild(t);
+    body.appendChild(unsafeHost);
+    globalThis.document.elementsById.set('ed-unsafe', unsafeHost);
+
+    let fetched = false;
+    const prevFetch2 = globalThis.fetch;
+    globalThis.fetch = async () => { fetched = true; return { ok: true, status: 200, headers: { get: () => 'application/json' }, async json() { return {}; } }; };
+    const uSession = VibeEditable.open(unsafeHost);
+    uSession.groupEl.querySelector('input:not([type="hidden"])').value = 'Changed';
+    await VibeEditable.save(uSession);
+    assert.equal(fetched, false, 'Unsafe javascript: endpoint URL must be blocked before fetch');
+    assert.ok(VibeEditable.getActiveSession(), 'Unsafe endpoint must keep editor open and display error');
+    VibeEditable.cancel(uSession);
+    globalThis.fetch = prevFetch2;
+    unsafeHost.remove();
+}
+
+//    (b) Untouched required field on blur cancels cleanly; unchanged save does not fire vibe:editable:save
+{
+    const reqHost = makeEl('span');
+    reqHost.setAttribute('id', 'ed-req');
+    reqHost.setAttribute('vibe:editable', '');
+    reqHost.setAttribute('vibe:editable:mode', 'form');
+    reqHost.setAttribute('vibe:editable:name', 'req_title');
+    reqHost.setAttribute('vibe:editable:value', '');
+    reqHost.setAttribute('vibe:editable:required', 'true');
+    const t = makeEl('button');
+    t.className = 'vibe-editable-trigger';
+    const ts = makeEl('span');
+    ts.className = 'vibe-editable-text';
+    ts.textContent = 'Click to edit';
+    t.appendChild(ts);
+    reqHost.appendChild(t);
+    body.appendChild(reqHost);
+    globalThis.document.elementsById.set('ed-req', reqHost);
+
+    let saveEventFired = 0;
+    reqHost.addEventListener('vibe:editable:save', () => { saveEventFired += 1; });
+
+    const rSession = VibeEditable.open(reqHost);
+    const rInput = rSession.groupEl.querySelector('input:not([type="hidden"])');
+    rInput.checkValidity = () => rInput.value.trim() !== '';
+    rInput.validationMessage = 'Field required';
+    await VibeEditable.save(rSession, { fromBlur: true });
+    assert.equal(VibeEditable.getActiveSession(), null, 'Untouched required field must cancel cleanly on blur');
+    assert.equal(reqHost.querySelector('.vibe-editable-error'), null);
+
+    const r2 = VibeEditable.open(reqHost);
+    await VibeEditable.save(r2, { fromBlur: false });
+    assert.equal(saveEventFired, 0, 'Unchanged explicit save must NOT fire spurious vibe:editable:save event');
+    assert.equal(VibeEditable.getActiveSession(), null);
+    reqHost.remove();
+}
+
+//    (c) Livewire morph.updating hook preserves active editor DOM & bare <button> / ajax=false skips auto-submit & confirmPassword blocks Escape
+{
+    const morphHooks = [];
+    globalThis.window.Livewire = {
+        find: () => null,
+        hook: (name, cb) => morphHooks.push({ name, cb }),
+    };
+    (globalThis.document._listeners.get('livewire:init') || []).forEach((fn) => fn());
+
+    const activeHost = makeEl('span');
+    activeHost.setAttribute('id', 'ed-morph');
+    activeHost.setAttribute('vibe:editable', '');
+    activeHost.setAttribute('vibe:editable:mode', 'form');
+    activeHost.setAttribute('vibe:editable:name', 'morph_col');
+    activeHost.setAttribute('vibe:editable:value', 'Draft');
+
+    const bareForm = makeEl('form');
+    bareForm.className = 'vibe-form';
+    bareForm.setAttribute('action', 'https://vibe.test/api/profile');
+    let bareSubmits = 0;
+    bareForm._x_dataStack = [{ loading: false, showConfirmPasswordModal: true, async submit() { bareSubmits += 1; } }];
+    const bareBtn = makeEl('button');
+    bareForm.appendChild(bareBtn);
+    bareForm.appendChild(activeHost);
+    body.appendChild(bareForm);
+    globalThis.document.elementsById.set('ed-morph', activeHost);
+
+    const mSession = VibeEditable.open(activeHost);
+    let skipped = false;
+    morphHooks.filter((h) => h.name === 'morph.updating').forEach((h) => h.cb({ el: activeHost, skip: () => { skipped = true; } }));
+    assert.equal(skipped, true, 'Livewire morph.updating must skip active editable host to keep validation editor intact');
+
+    // Escape must NOT cancel editable while confirmPasswordModal is open
+    const escEvt = Object.assign(new FakeEvent('keydown', { bubbles: true, cancelable: true }), { key: 'Escape' });
+    (globalThis.document._listeners.get('keydown') || []).forEach((fn) => fn(escEvt));
+    assert.ok(VibeEditable.getActiveSession(), 'Escape must not cancel activeSession when 423 confirmPasswordModal is open');
+
+    mSession.groupEl.querySelector('input:not([type="hidden"])').value = 'Changed';
+    await VibeEditable.save(mSession);
+    assert.equal(bareSubmits, 0, 'Bare <button> without type attribute must be treated as submit button (no auto-submit)');
+
+    bareForm.remove();
+}
 
 console.log('editable.js tests passed');
 JS;

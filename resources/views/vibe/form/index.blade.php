@@ -47,6 +47,7 @@
 
 <form 
     @if($id) id="{{ $id }}" @endif
+    @if(! filter_var($ajax, FILTER_VALIDATE_BOOLEAN)) vibe:form:ajax="false" @endif
     @if($autoSubmit !== 'auto' && $autoSubmit !== null) vibe:form:auto-submit="{{ filter_var($autoSubmit, FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false' }}" @endif
     {{ $attributes->twMerge(['class' => 'vibe-form']) }}
     x-data="typeof window.vibeForm === 'function' ? window.vibeForm({

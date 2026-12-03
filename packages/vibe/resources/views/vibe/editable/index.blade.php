@@ -105,13 +105,14 @@
     $isInteractive = ! $isDisabled && ! $isReadonly;
 
     $normalizedSize = in_array((string) $size, ['xs', 'sm', 'md', 'lg', 'xl'], true) ? (string) $size : 'md';
-    [$triggerSizeClasses, $iconBoxClass, $editBtnSize] = match ($normalizedSize) {
-        'xs' => ['min-h-6 px-1.5 py-0.5 text-xs rounded-sm gap-1', 'size-3 [&>svg]:size-3', 'min-h-6 min-w-6 text-xs rounded-sm'],
-        'sm' => ['min-h-7 px-2 py-0.5 text-xs rounded-md gap-1.5', 'size-3.5 [&>svg]:size-3.5', 'min-h-7 min-w-7 text-xs rounded-md'],
-        'lg' => ['min-h-9 px-3 py-1.5 text-sm rounded-lg gap-2', 'size-4 [&>svg]:size-4', 'min-h-8 min-w-8 text-sm rounded-lg'],
-        'xl' => ['min-h-10 px-3.5 py-2 text-base rounded-xl gap-2', 'size-4 [&>svg]:size-4', 'min-h-9 min-w-9 text-sm rounded-xl'],
-        default => ['min-h-8 px-2.5 py-1 text-sm rounded-md gap-1.5', 'size-3.5 [&>svg]:size-3.5', 'min-h-7 min-w-7 text-xs rounded-md'],
+    [$triggerHeightTextClasses, $triggerPadRadiusClasses, $iconBoxClass, $editBtnSize] = match ($normalizedSize) {
+        'xs' => ['min-h-6 py-0.5 text-xs gap-1', 'px-1.5 rounded-sm', 'size-3 [&>svg]:size-3', 'min-h-6 min-w-6 text-xs rounded-sm'],
+        'sm' => ['min-h-7 py-0.5 text-xs gap-1.5', 'px-2 rounded-md', 'size-3.5 [&>svg]:size-3.5', 'min-h-7 min-w-7 text-xs rounded-md'],
+        'lg' => ['min-h-9 py-1.5 text-sm gap-2', 'px-3 rounded-lg', 'size-4 [&>svg]:size-4', 'min-h-8 min-w-8 text-sm rounded-lg'],
+        'xl' => ['min-h-10 py-2 text-base gap-2', 'px-3.5 rounded-xl', 'size-4 [&>svg]:size-4', 'min-h-9 min-w-9 text-sm rounded-xl'],
+        default => ['min-h-8 py-1 text-sm gap-1.5', 'px-2.5 rounded-md', 'size-3.5 [&>svg]:size-3.5', 'min-h-7 min-w-7 text-xs rounded-md'],
     };
+    $triggerSizeClasses = $triggerHeightTextClasses . ((string) $variant === 'flush' ? '' : ' ' . $triggerPadRadiusClasses);
 
     $variantClasses = match ((string) $variant) {
         'outline' => 'border border-border/80 bg-background hover:border-primary/50 hover:bg-muted/30 shadow-2xs',

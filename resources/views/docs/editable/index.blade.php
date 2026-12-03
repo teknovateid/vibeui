@@ -437,6 +437,7 @@
 
             use Illuminate\Http\JsonResponse;
             use Illuminate\Http\Request;
+            use Illuminate\Validation\ValidationException;
             use Illuminate\View\View;
 
             class EditableController extends Controller
@@ -454,8 +455,12 @@
                         'email' => ['sometimes', 'required', 'email', 'max:120'],
                     ]);
 
-                    $field = array_key_first($validated) ?? 'display_name';
-                    $value = $validated[$field] ?? '';
+                    if ($validated === []) {
+                        throw ValidationException::withMessages(['field' => ['At least one allowed field is required.']]);
+                    }
+
+                    $field = array_key_first($validated);
+                    $value = $validated[$field];
 
                     return response()->json([
                         'success' => true,
@@ -476,6 +481,10 @@
                         'price' => ['sometimes', 'required', 'numeric', 'min:1000'],
                     ]);
 
+                    if ($validated === []) {
+                        throw ValidationException::withMessages(['field' => ['At least one allowed field is required.']]);
+                    }
+
                     $displays = [];
                     foreach ($validated as $key => $val) {
                         $displays[$key] = match ($key) {
@@ -485,8 +494,8 @@
                         };
                     }
 
-                    $firstKey = array_key_first($validated) ?? 'value';
-                    $firstValue = $validated[$firstKey] ?? $request->input('value');
+                    $firstKey = array_key_first($validated);
+                    $firstValue = $validated[$firstKey];
                     $firstDisplay = $displays[$firstKey] ?? (string) $firstValue;
 
                     return response()->json([
@@ -523,6 +532,7 @@
             namespace App\Livewire;
 
             use Illuminate\Support\Facades\Validator;
+            use Illuminate\Validation\ValidationException;
             use Livewire\Component;
 
             class DemoEditable extends Component
@@ -548,11 +558,16 @@
 
                 public function updateMember(int $id, string $field, mixed $value): void
                 {
-                    if ($field === 'name') {
-                        Validator::make(['name' => $value], ['name' => ['required', 'string', 'min:3', 'max:60']])->validate();
-                    }
+                    $rules = match ($field) {
+                        'name' => ['name' => ['required', 'string', 'min:3', 'max:60']],
+                        'role' => ['role' => ['required', 'in:admin,editor,viewer']],
+                        'budget' => ['budget' => ['required', 'numeric', 'min:10000']],
+                        default => throw ValidationException::withMessages([$field => ['Invalid field.']]),
+                    };
 
-                    // Persist change to DB / state ...
+                    Validator::make([$field => $value], $rules)->validate();
+
+                    // Authorize & persist change to DB / state ...
                 }
             }
             PHP;
@@ -565,6 +580,7 @@
             use App\Models\User;
             use Illuminate\Database\Eloquent\Builder;
             use Illuminate\Support\Facades\Validator;
+            use Illuminate\Validation\ValidationException;
             use Rappasoft\LaravelLivewireTables\Views\Column;
             use Teknovate\VibeUi\DataTable\EditableColumn;
             use Teknovate\VibeUi\DataTable\VibeDataTableComponent;
@@ -634,15 +650,15 @@
                         'name' => ['name' => ['required', 'string', 'min:3', 'max:80']],
                         'email' => ['email' => ['required', 'email', 'max:120']],
                         'role' => ['role' => ['required', 'in:admin,editor,viewer']],
-                        default => [],
+                        default => throw ValidationException::withMessages([$field => ['Invalid editable field.']]),
                     };
 
-                    if (! empty($rules)) {
-                        Validator::make([$field => $value], $rules)->validate();
-                    }
+                    Validator::make([$field => $value], $rules)->validate();
 
-                    // Persist to database in production:
-                    // User::whereKey($id)->update([$field => $value]);
+                    // Authorize & persist to database in production:
+                    // $user = User::findOrFail($id);
+                    // $this->authorize('update', $user);
+                    // $user->forceFill([$field => $value])->save();
                     $this->overrides[(string) $id][$field] = $value;
 
                     $this->dispatch('toast', [

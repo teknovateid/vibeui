@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 class DemoEditable extends Component
@@ -63,12 +64,18 @@ class DemoEditable extends Component
 
     public function updateMember(int $id, string $field, mixed $value): void
     {
-        if ($field === 'name') {
-            Validator::make(['name' => $value], ['name' => ['required', 'string', 'min:3', 'max:60']])->validate();
-        } elseif ($field === 'role') {
-            Validator::make(['role' => $value], ['role' => ['required', 'in:admin,editor,viewer']])->validate();
-        } elseif ($field === 'budget') {
-            Validator::make(['budget' => $value], ['budget' => ['required', 'numeric', 'min:10000']])->validate();
+        $rules = match ($field) {
+            'name' => ['name' => ['required', 'string', 'min:3', 'max:60']],
+            'role' => ['role' => ['required', 'in:admin,editor,viewer']],
+            'budget' => ['budget' => ['required', 'numeric', 'min:10000']],
+            default => throw ValidationException::withMessages([
+                $field => ['Invalid editable member field.'],
+            ]),
+        };
+
+        Validator::make([$field => $value], $rules)->validate();
+
+        if ($field === 'budget') {
             $value = (int) $value;
         }
 
