@@ -1088,6 +1088,16 @@ export function ensureDatatablesReady(root = document) {
                     (s) => s && typeof s.setTableId === 'function' && typeof s.setAlpineBulkActions === 'function'
                 );
 
+                const rowCheckboxCache = new WeakMap();
+                const getRowCheckbox = (tr) => {
+                    let cb = rowCheckboxCache.get(tr);
+                    if (cb === undefined) {
+                        cb = tr.querySelector('td input[type="checkbox"][value]') || null;
+                        rowCheckboxCache.set(tr, cb);
+                    }
+                    return cb;
+                };
+
                 attachShiftDragRowSelection(dtTable, {
                     allowDrag: dtTable.getAttribute('vibe:datatable:drag-select') !== 'false' && dtTable.hasAttribute('vibe:datatable:drag-select'),
                     isEnabled: () => {
@@ -1098,9 +1108,9 @@ export function ensureDatatablesReady(root = document) {
                         const s = resolveScope();
                         return Boolean(s && s.showBulkActionsAlpine && !s.currentlyReorderingStatus);
                     },
-                    getScrollContainer: (tbl) => tbl.closest('.overflow-x-auto, .overflow-y-auto'),
+                    getScrollContainer: (tbl) => tbl.closest('.overflow-y-auto, [data-vibe-scroll-container]'),
                     getRows: () => Array.from(dtTable.querySelectorAll('tbody > tr[rowpk]')).filter(
-                        (tr) => tr.closest('table') === dtTable && Boolean(tr.querySelector('td input[type="checkbox"][value]'))
+                        (tr) => tr.closest('table') === dtTable && Boolean(getRowCheckbox(tr))
                     ),
                     getRowKey: (tr) => String(tr.getAttribute('rowpk') || ''),
                     getSelectedKeys: () => {
@@ -1133,7 +1143,7 @@ export function ensureDatatablesReady(root = document) {
                         });
                     },
                     applyPreview: (tr, previewSelected) => {
-                        const cb = tr.querySelector('td input[type="checkbox"][value]');
+                        const cb = getRowCheckbox(tr);
                         if (!cb) return;
                         if (!('_vibePreDragChecked' in cb)) {
                             cb._vibePreDragChecked = cb.checked;
@@ -1141,7 +1151,7 @@ export function ensureDatatablesReady(root = document) {
                         cb.checked = Boolean(previewSelected);
                     },
                     clearPreview: (tr, { commit = false } = {}) => {
-                        const cb = tr.querySelector('td input[type="checkbox"][value]');
+                        const cb = getRowCheckbox(tr);
                         if (!cb || !('_vibePreDragChecked' in cb)) return;
                         if (!commit) {
                             cb.checked = Boolean(cb._vibePreDragChecked);
@@ -1152,7 +1162,7 @@ export function ensureDatatablesReady(root = document) {
                         const s = resolveScope();
                         if (!s) return;
                         meta?.rowEntries?.forEach((entry) => {
-                            const cb = entry.tr.querySelector('td input[type="checkbox"][value]');
+                            const cb = getRowCheckbox(entry.tr);
                             if (cb) cb.checked = nextKeys.has(entry.key);
                         });
                         s.selectedItems = Array.from(nextKeys);

@@ -262,7 +262,7 @@ export function initSelectableTables(root = document) {
             });
 
             attachShiftDragRowSelection(tableEl, {
-                getScrollContainer: (tbl) => tbl.closest('.vibe-table-wrapper, .overflow-x-auto, .overflow-y-auto'),
+                getScrollContainer: (tbl) => tbl.closest('.overflow-y-auto, [data-vibe-scroll-container]'),
                 getRows: () => getSelectableTableRows(tableEl),
                 getRowKey: (row, idx) => getRowSelectionKey(row, idx),
                 isSelected: (row) => isRowCurrentlySelected(row),
