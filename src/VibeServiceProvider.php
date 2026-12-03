@@ -704,7 +704,7 @@ class VibeServiceProvider extends ServiceProvider
         // so Blade and Blaze do not compile them into rendered components, while allowing
         // dynamic Blade expressions (like {{ __('...') }}) to evaluate for multilingual docs.
         if (str_contains($string, '<vibe:preview.code')) {
-            $string = preg_replace_callback('/(<vibe:preview\.code[^>]*>)(.*?)(<\/vibe:preview\.code>)/s', function ($m) {
+            $string = preg_replace_callback('/(<vibe:preview\.code(?:"[^"]*"|\'[^\']*\'|[^\'">])*(?<!\/)>)(.*?)(<\/vibe:preview\.code>)/s', function ($m) {
                 $inner = preg_replace('/<(\/?)(vibe:|x-)/', '<$1\\\\$2', $m[2]);
 
                 return $m[1].$inner.$m[3];

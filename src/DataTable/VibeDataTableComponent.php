@@ -7,6 +7,14 @@ use Rappasoft\LaravelLivewireTables\DataTableComponent;
 abstract class VibeDataTableComponent extends DataTableComponent
 {
     /**
+     * Convenience factory for creating inline-editable Vibe UI columns without format/label boilerplate.
+     */
+    protected function editableColumn(string $title, ?string $from = null): EditableColumn
+    {
+        return EditableColumn::make($title, $from);
+    }
+
+    /**
      * Default configurations for Vibe UI tables.
      * Child components can override configure() and call parent::configure()
      * or add custom settings.

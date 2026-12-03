@@ -18,6 +18,7 @@
     'credentials' => null,    // same-origin | include | omit
     'beforeRequest' => null,  // JS callback hook (ctx) => ...
     'request' => [],          // Extra Fetch RequestInit options
+    'autoSubmit' => 'auto',   // auto, true, false
     'locale' => null,
 ])
 
@@ -46,6 +47,7 @@
 
 <form 
     @if($id) id="{{ $id }}" @endif
+    @if($autoSubmit !== 'auto' && $autoSubmit !== null) vibe:form:auto-submit="{{ filter_var($autoSubmit, FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false' }}" @endif
     {{ $attributes->twMerge(['class' => 'vibe-form']) }}
     x-data="typeof window.vibeForm === 'function' ? window.vibeForm({
         id: '{{ $id }}',
