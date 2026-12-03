@@ -65,7 +65,7 @@ return [
         'title' => 'Unlimited Continuous Loop Slider',
         'desc' => 'Add <code>loop</code> so Prev/Next navigation never stops at the first or last slide. On single-column tracks (<code>3+</code> slides), Vibe UI uses dynamic CSS <code>order</code> parking without duplicating DOM nodes so gliding past the last slide flows seamlessly back into Slide 1. On multi-column grids, <code>loop</code> wraps cleanly between the final slide stop and index <code>0</code>.',
         'preview_single' => 'Unlimited Single-Slide CSS Order Loop (loop)',
-        'preview_multicol' => 'Unlimited Multi-Column Centered Loop (cols="1 sm:3" + align="center" + loop)',
+        'preview_multicol' => 'Unlimited Multi-Column Loop (cols="1 sm:3" + loop)',
     ],
 
     'autoslide' => [

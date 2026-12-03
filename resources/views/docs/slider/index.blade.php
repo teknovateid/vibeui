@@ -650,7 +650,7 @@
         {{-- 5B. Coverflow Scroll-Driven Effect --}}
         <vibe:preview vibe:toc:ignore :title="__('docs/slider.animations.preview_coverflow')">
             <vibe:preview.code>
-<vibe:slider effect="coverflow" cols="1 sm:3" gap="md" align="center" loop keyboard zoom>
+<vibe:slider effect="coverflow" cols="1 sm:3" gap="md" loop keyboard zoom>
     <vibe:slider.item src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80" aspect="4/3" title="Coverflow 1" />
     <vibe:slider.item src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=600&auto=format&fit=crop&q=80" aspect="4/3" title="Coverflow 2" />
     <vibe:slider.item src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=600&auto=format&fit=crop&q=80" aspect="4/3" title="Coverflow 3" />
@@ -663,7 +663,7 @@
             </vibe:preview.code>
 
             <div class="w-full p-4 sm:p-6">
-                <vibe:slider effect="coverflow" cols="1 sm:3" gap="md" align="center" loop keyboard zoom>
+                <vibe:slider effect="coverflow" cols="1 sm:3" gap="md" loop keyboard zoom>
                     <vibe:slider.item src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80" aspect="4/3" title="Coverflow 1" />
                     <vibe:slider.item src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=600&auto=format&fit=crop&q=80" aspect="4/3" title="Coverflow 2" />
                     <vibe:slider.item src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=600&auto=format&fit=crop&q=80" aspect="4/3" title="Coverflow 3" />
@@ -679,7 +679,7 @@
         {{-- 5C. Scale Scroll-Driven Effect --}}
         <vibe:preview vibe:toc:ignore :title="__('docs/slider.animations.preview_scale')">
             <vibe:preview.code>
-<vibe:slider effect="scale" cols="1 sm:3" gap="md" align="center" loop keyboard zoom>
+<vibe:slider effect="scale" cols="1 sm:3" gap="md" loop keyboard zoom>
     <vibe:slider.item src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600&auto=format&fit=crop&q=80" aspect="4/3" title="Scale 1" />
     <vibe:slider.item src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80" aspect="4/3" title="Scale 2" />
     <vibe:slider.item src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80" aspect="4/3" title="Scale 3" />
@@ -692,7 +692,7 @@
             </vibe:preview.code>
 
             <div class="w-full p-4 sm:p-6">
-                <vibe:slider effect="scale" cols="1 sm:3" gap="md" align="center" loop keyboard zoom>
+                <vibe:slider effect="scale" cols="1 sm:3" gap="md" loop keyboard zoom>
                     <vibe:slider.item src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600&auto=format&fit=crop&q=80" aspect="4/3" title="Scale 1" />
                     <vibe:slider.item src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80" aspect="4/3" title="Scale 2" />
                     <vibe:slider.item src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80" aspect="4/3" title="Scale 3" />
@@ -708,7 +708,7 @@
         {{-- 5D. Lift Scroll-Driven Effect --}}
         <vibe:preview vibe:toc:ignore :title="__('docs/slider.animations.preview_lift')">
             <vibe:preview.code>
-<vibe:slider effect="lift" cols="1 sm:3" gap="md" align="center" loop keyboard zoom>
+<vibe:slider effect="lift" cols="1 sm:3" gap="md" loop keyboard zoom>
     <vibe:slider.item src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80" aspect="4/3" title="Lift 1" />
     <vibe:slider.item src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&auto=format&fit=crop&q=80" aspect="4/3" title="Lift 2" />
     <vibe:slider.item src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600&auto=format&fit=crop&q=80" aspect="4/3" title="Lift 3" />
@@ -721,7 +721,7 @@
             </vibe:preview.code>
 
             <div class="w-full p-4 sm:p-6">
-                <vibe:slider effect="lift" cols="1 sm:3" gap="md" align="center" loop keyboard zoom>
+                <vibe:slider effect="lift" cols="1 sm:3" gap="md" loop keyboard zoom>
                     <vibe:slider.item src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80" aspect="4/3" title="Lift 1" />
                     <vibe:slider.item src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&auto=format&fit=crop&q=80" aspect="4/3" title="Lift 2" />
                     <vibe:slider.item src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600&auto=format&fit=crop&q=80" aspect="4/3" title="Lift 3" />
@@ -860,10 +860,10 @@
             </div>
         </vibe:preview>
 
-        {{-- 7B. Multi-Column Centered Wrap-Around Loop --}}
+        {{-- 7B. Multi-Column Wrap-Around Loop --}}
         <vibe:preview vibe:toc:ignore :title="__('docs/slider.unlimited_loop.preview_multicol')">
             <vibe:preview.code>
-<vibe:slider cols="1 sm:3" gap="md" align="center" loop :controls="true" keyboard aspect="4/3">
+<vibe:slider cols="1 sm:3" gap="md" loop :controls="true" keyboard aspect="4/3">
     <vibe:slider.item src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80" title="Card 1" />
     <vibe:slider.item src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=600&auto=format&fit=crop&q=80" title="Card 2" />
     <vibe:slider.item src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=600&auto=format&fit=crop&q=80" title="Card 3" />
@@ -875,7 +875,7 @@
             </vibe:preview.code>
 
             <div class="w-full p-4 sm:p-6">
-                <vibe:slider cols="1 sm:3" gap="md" align="center" loop :controls="true" keyboard aspect="4/3">
+                <vibe:slider cols="1 sm:3" gap="md" loop :controls="true" keyboard aspect="4/3">
                     <vibe:slider.item src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80" title="Card 1" />
                     <vibe:slider.item src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=600&auto=format&fit=crop&q=80" title="Card 2" />
                     <vibe:slider.item src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=600&auto=format&fit=crop&q=80" title="Card 3" />

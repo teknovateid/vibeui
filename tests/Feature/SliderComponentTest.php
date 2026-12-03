@@ -666,8 +666,8 @@ const loopSlides = Array.from({ length: 5 }, (_, i) => {
         const visualOrder = loopSlides.slice().sort((a, b) => {
             const ord = (node, idx) => {
                 if (Number.isNaN(cur)) return 0;
-                if (idx === 0) return Math.max(0, Math.min(1, cur - (loopSlides.length - 3)));
-                if (idx === loopSlides.length - 1) return -Math.max(0, Math.min(1, 2 - cur));
+                if (idx === 0) return Math.max(0, Math.min(1, cur - (loopSlides.length - 2)));
+                if (idx === loopSlides.length - 1) return -Math.max(0, Math.min(1, 1 - cur));
                 return 0;
             };
             const oa = ord(a, loopSlides.indexOf(a));
@@ -689,8 +689,8 @@ globalThis.getComputedStyle = (el) => {
         const cur = Number.parseInt(loopTrack.style.getPropertyValue('--current'), 10);
         let order = 0;
         if (!Number.isNaN(cur)) {
-            if (idx === 0) order = Math.max(0, Math.min(1, cur - (loopSlides.length - 3)));
-            else if (idx === loopSlides.length - 1) order = -Math.max(0, Math.min(1, 2 - cur));
+            if (idx === 0) order = Math.max(0, Math.min(1, cur - (loopSlides.length - 2)));
+            else if (idx === loopSlides.length - 1) order = -Math.max(0, Math.min(1, 1 - cur));
         }
         return { direction: 'ltr', order: String(order), getPropertyValue: (p) => el.style.getPropertyValue(p) };
     }
@@ -739,6 +739,84 @@ loopSlider.prev();
 assert.equal(loopSlider.activeIndex, 3, 'Rapid second Prev mid-flight in loop mode must still find visual neighbor 3');
 globalThis.getComputedStyle = origGetComputedStyle;
 
+// 3-slide vertical CSS-order loop must step cyclically without reversing visual order at middle slide (0 -> 1 -> 2 -> 0 and 0 -> 2 -> 1 -> 0)
+const vertTrack = makeEl('DIV', { attrs: { 'vibe:slider:track': '' }, rect: { left: 0, right: 400, top: 0, bottom: 256, width: 400, height: 256 } });
+vertTrack.scrollHeight = 800;
+const vertSlides = Array.from({ length: 3 }, () => makeEl('DIV', { attrs: { 'vibe:slider:item': '' } }));
+const computeOrder3 = (idx, curStr) => {
+    const cur = Number.parseInt(curStr, 10);
+    if (Number.isNaN(cur)) return 0;
+    if (idx === 0) return Math.max(0, Math.min(1, cur - (vertSlides.length - 2)));
+    if (idx === vertSlides.length - 1) return -Math.max(0, Math.min(1, 1 - cur));
+    return 0;
+};
+const sortVertVisual = () => vertSlides.slice().sort((a, b) => {
+    const curStr = vertTrack.style.getPropertyValue('--current');
+    const oa = computeOrder3(vertSlides.indexOf(a), curStr);
+    const ob = computeOrder3(vertSlides.indexOf(b), curStr);
+    return oa !== ob ? oa - ob : vertSlides.indexOf(a) - vertSlides.indexOf(b);
+});
+vertSlides.forEach((s) => {
+    s.getBoundingClientRect = () => {
+        const vPos = sortVertVisual().indexOf(s);
+        const top = vPos * 272 - vertTrack.scrollTop;
+        return { left: 0, right: 400, top, bottom: top + 256, width: 400, height: 256 };
+    };
+});
+vertTrack.children = vertSlides;
+vertTrack.style.setProperty('--_cols', '1');
+vertTrack.scrollTo = (opts) => {
+    if (typeof opts?.top === 'number') vertTrack.scrollTop = opts.top;
+};
+globalThis.getComputedStyle = (el) => {
+    const idx = vertSlides.indexOf(el);
+    if (idx !== -1) {
+        const order = computeOrder3(idx, vertTrack.style.getPropertyValue('--current'));
+        return { direction: 'ltr', order: String(order), getPropertyValue: (p) => el.style.getPropertyValue(p) };
+    }
+    return origGetComputedStyle(el);
+};
+const vertRoot = makeEl('SECTION', { classes: ['vibe-slider', 'vibe-slider-vertical', 'vibe-slider-loop'] });
+const vertSlider = vibeSlider({ id: 'vert-3-loop', orientation: 'vertical', loop: true });
+vertSlider.$el = vertRoot;
+vertSlider.$refs = { track: vertTrack };
+vertSlider.$nextTick = (fn) => fn();
+vertSlider.$dispatch = () => {};
+vertSlider.init();
+
+assert.equal(vertSlider.activeIndex, 0);
+vertSlider.next();
+vertSlider.onTrackScrollEnd();
+assert.equal(vertSlider.activeIndex, 1, '3-slide loop Next from 0 must settle on 1');
+vertSlider.next();
+vertSlider.onTrackScrollEnd();
+assert.equal(vertSlider.activeIndex, 2, '3-slide loop Next from 1 must advance to 2 (not jump back to 0)');
+vertSlider.next();
+vertSlider.onTrackScrollEnd();
+assert.equal(vertSlider.activeIndex, 0, '3-slide loop Next from 2 must wrap forward to 0');
+vertSlider.prev();
+vertSlider.onTrackScrollEnd();
+assert.equal(vertSlider.activeIndex, 2, '3-slide loop Prev from 0 must wrap backward to 2');
+vertSlider.prev();
+vertSlider.onTrackScrollEnd();
+assert.equal(vertSlider.activeIndex, 1, '3-slide loop Prev from 2 must step to 1');
+vertSlider.prev();
+vertSlider.onTrackScrollEnd();
+assert.equal(vertSlider.activeIndex, 0, '3-slide loop Prev from 1 must step to 0 (not jump back to 2)');
+
+// Rapid double Next & Prev without waiting for scrollend on 3-slide vertical loop
+vertTrack.scrollTo = () => {};
+vertSlider.next();
+vertSlider.next();
+assert.equal(vertSlider.activeIndex, 2, 'Rapid double Next from 0 on 3-slide loop must reach 2 cleanly');
+vertSlider.pendingTarget = null;
+vertSlider.goTo(2, { instant: true, announce: false });
+vertSlider.prev();
+vertSlider.prev();
+assert.equal(vertSlider.activeIndex, 0, 'Rapid double Prev from 2 on 3-slide loop must reach 0 cleanly');
+
+globalThis.getComputedStyle = origGetComputedStyle;
+
 // Multi-column align="center" + loop allows centering every slide (maxIndex = totalSlides - 1) & wraps 0 <-> 7
 const centerSlides = Array.from({ length: 8 }, (_, i) => makeEl('DIV', {
     attrs: { 'vibe:slider:item': '' },
@@ -757,12 +835,54 @@ centerSlider.$dispatch = () => {};
 centerSlider.init();
 
 assert.equal(centerSlider.maxIndex, 7, 'Horizontal align="center" slider must allow navigating to all 8 slides');
+assert.equal(centerTrack.classList.contains('vibe-slider-has-center-edges'), true, 'align="center" with 3 cols must toggle vibe-slider-has-center-edges spacer class');
 centerSlider.prev();
 assert.equal(centerSlider.activeIndex, 7, 'Prev from Slide 0 on multi-col loop should wrap to Slide 7');
 centerSlider.activeIndex = 7;
 centerSlider.pendingTarget = null;
 centerSlider.next();
 assert.equal(centerSlider.activeIndex, 0, 'Next from Slide 7 on multi-col loop should wrap back to Slide 0');
+
+// Multi-column default align="start" + loop (cols="1 sm:3", 8 slides): single-click movement at both first and last slides
+let lastMultiScroll = null;
+const multiSlides = Array.from({ length: 8 }, (_, i) => makeEl('DIV', {
+    attrs: { 'vibe:slider:item': '' },
+    rect: { left: i * 300 - 0, right: i * 300 + 300, top: 0, bottom: 200, width: 300, height: 200 },
+}));
+const multiTrack = makeEl('DIV', { attrs: { 'vibe:slider:track': '' }, rect: { left: 0, right: 900, top: 0, bottom: 200, width: 900, height: 200 } });
+multiTrack.scrollWidth = 2400;
+multiTrack.scrollTo = (opts) => {
+    lastMultiScroll = opts.left;
+    multiTrack.scrollLeft = opts.left;
+};
+multiSlides.forEach((s, i) => {
+    s.getBoundingClientRect = () => ({ left: i * 300 - multiTrack.scrollLeft, right: (i + 1) * 300 - multiTrack.scrollLeft, top: 0, bottom: 200, width: 300, height: 200 });
+});
+multiTrack.style.setProperty('--_cols', '3');
+multiTrack.children = multiSlides;
+const multiRoot = makeEl('SECTION', { classes: ['vibe-slider', 'vibe-slider-loop'] });
+const multiSlider = vibeSlider({ id: 'multi-start-loop', cols: '1 sm:3', align: 'start', loop: true });
+multiSlider.$el = multiRoot;
+multiSlider.$refs = { track: multiTrack };
+multiSlider.$nextTick = (fn) => fn();
+multiSlider.$dispatch = () => {};
+multiSlider.init();
+
+assert.equal(multiSlider.maxIndex, 5, '3-col start-aligned 8-slide carousel must have maxIndex 5 (6 stops)');
+assert.equal(multiTrack.classList.contains('vibe-slider-has-center-edges'), false);
+multiSlider.next();
+assert.equal(multiSlider.activeIndex, 1, 'First Next click from index 0 must advance immediately to index 1');
+assert.equal(lastMultiScroll, 300, 'First Next click must scroll track immediately (no 2x click required)');
+multiSlider.pendingTarget = null;
+multiSlider.goTo(5, { instant: true, announce: false });
+assert.equal(multiTrack.scrollLeft, 1500);
+multiSlider.prev();
+assert.equal(multiSlider.activeIndex, 4, 'First Prev click from last stop 5 must step back immediately to index 4');
+assert.equal(lastMultiScroll, 1200, 'First Prev click from end must scroll track immediately (no 2x click required)');
+multiSlider.pendingTarget = null;
+multiSlider.goTo(5, { instant: true, announce: false });
+multiSlider.next();
+assert.equal(multiSlider.activeIndex, 0, 'Next at last stop 5 with loop must wrap straight to 0 in one click');
 
 console.log('SLIDER_JS_OK');
 JS;
@@ -815,7 +935,7 @@ test('slider registers assets in InstallCommand, AssetPublisher, MCP registry, a
             ->assertSee('autoslide-dan-durasi', false)
             ->assertSee('unlimited-loop', false)
             ->assertSee('posisi-indikator', false)
-            ->assertSee('vibe-slider-align-center', false)
+            ->assertSee('vibe-slider-effect-coverflow', false)
             ->assertSee('Coverflow 8', false)
             ->assertSee('Scale 8', false)
             ->assertSee('Lift 8', false)

@@ -65,7 +65,7 @@ return [
         'title' => 'Slider Unlimited Loop (Kembali ke Awal)',
         'desc' => 'Tambahkan prop <code>loop</code> agar navigasi Prev/Next berputar terus tanpa mentok di slide awal atau akhir. Pada track satu kolom (minimal <code>3</code> slide), Vibe UI memakai CSS <code>order</code> parking dinamis tanpa menduplikasi elemen DOM sehingga melewati slide terakhir mengalir mulus kembali ke Slide 1. Pada multi-kolom, <code>loop</code> melompat rapi antara hentian akhir dan index <code>0</code>.',
         'preview_single' => 'Unlimited Loop Satu Kolom via CSS Order Parking (loop)',
-        'preview_multicol' => 'Unlimited Loop Multi-Kolom Terpusat (cols="1 sm:3" + align="center" + loop)',
+        'preview_multicol' => 'Unlimited Loop Multi-Kolom (cols="1 sm:3" + loop)',
     ],
 
     'autoslide' => [
