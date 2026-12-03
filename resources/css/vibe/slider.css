@@ -189,27 +189,6 @@
         min-block-size: 24px;
     }
 
-    @media (hover: hover) {
-        .vibe-slider-controls-hover .vibe-slider-control-btn,
-        .vibe-slider-media-fullscreen {
-            opacity: 0;
-            transition: opacity 150ms ease, transform 150ms ease;
-        }
-
-        .vibe-slider-controls-hover:is(:hover, :focus-within) .vibe-slider-control-btn,
-        .vibe-slider-controls-hover .vibe-slider-control-btn:focus-visible,
-        .vibe-slider-media:is(:hover, :focus-within) .vibe-slider-media-fullscreen {
-            opacity: 1;
-        }
-    }
-
-    @media (hover: none) {
-        .vibe-slider-controls-hover .vibe-slider-control-btn,
-        .vibe-slider-media-fullscreen {
-            opacity: 1;
-        }
-    }
-
     .vibe-slider-custom-fullscreen .vibe-slider-media-fullscreen:not(.vibe-slider-media-fullscreen-explicit) {
         display: none;
     }
@@ -235,6 +214,45 @@
         scroll-snap-align: none;
         opacity: 1;
         pointer-events: auto;
+    }
+}
+
+/* Unlayered hover/focus reveal rules so opacity cleanly overrides Tailwind disabled:opacity-* utilities */
+@media (hover: hover) {
+    .vibe-slider-controls-hover .vibe-slider-control-btn,
+    .vibe-slider-media-fullscreen {
+        opacity: 0;
+        transition: opacity 150ms ease, transform 150ms ease;
+    }
+
+    .vibe-slider-controls-hover .vibe-slider-control-btn {
+        pointer-events: none;
+    }
+
+    .vibe-slider-controls-hover:is(:hover, :focus-within) .vibe-slider-control-btn,
+    .vibe-slider-controls-hover .vibe-slider-control-btn:focus-visible,
+    .vibe-slider-media:is(:hover, :focus-within) .vibe-slider-media-fullscreen {
+        opacity: 1;
+    }
+
+    .vibe-slider-controls-hover:is(:hover, :focus-within) .vibe-slider-control-btn,
+    .vibe-slider-controls-hover .vibe-slider-control-btn:focus-visible {
+        pointer-events: auto;
+    }
+
+    .vibe-slider-controls-hover:is(:hover, :focus-within) .vibe-slider-control-btn:disabled {
+        opacity: 0.5;
+    }
+}
+
+@media (hover: none) {
+    .vibe-slider-controls-hover .vibe-slider-control-btn,
+    .vibe-slider-media-fullscreen {
+        opacity: 1;
+    }
+
+    .vibe-slider-controls-hover .vibe-slider-control-btn:disabled {
+        opacity: 0.5;
     }
 }
 

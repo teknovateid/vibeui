@@ -28,7 +28,7 @@
     'fullscreenSync' => true,
     'group' => null,
     'zoom' => false,
-    'controls' => true, // true | false | 'hover'
+    'controls' => 'hover', // 'hover' | true | false
     'controlsPosition' => 'inside', // 'inside' | 'outside' | 'top-right' | 'bottom-right' | 'bottom-between'
     'controlsVariant' => 'surface',
     'controlsSize' => null,
@@ -37,7 +37,7 @@
     'counter' => false,
     'counterPosition' => 'auto', // 'auto' | 'top-left' | 'top-right' | 'bottom-right' | 'controls'
     'indicators' => 'dots', // 'dots' | 'pills' | 'bars' | 'numbers' | 'fraction' | 'progress' | 'thumbnails' | 'none' | bool
-    'indicatorsPosition' => 'bottom', // 'bottom' | 'bottom-inside' | 'top' | 'top-inside'
+    'indicatorsPosition' => 'bottom', // 'bottom' | 'bottom-inside' | 'top' | 'top-inside' | 'left' | 'left-inside' | 'right' | 'right-inside'
     'indicatorVariant' => 'primary',
     'items' => null,
     'trackClass' => null,
@@ -78,13 +78,14 @@
     };
 
     $showControls = $hasControlsSlot || ($controls !== false && $controls !== 'false');
-    $isHoverControls = !$hasControlsSlot && $controls === 'hover';
+    $isHoverControls = !$hasControlsSlot && ($controls === 'hover' || $controls === null);
 
     $resolvedIndicators = $hasIndicatorsSlot ? 'custom' : match ($indicators) {
         false, 'false', 'none', null => 'none',
         true, 'true' => 'dots',
         default => (string) $indicators,
     };
+    $isSideIndicatorsOutside = $resolvedIndicators !== 'none' && in_array($indicatorsPosition, ['left', 'right'], true);
 
     // Parse responsive columns into CSS custom properties (--vibe-slider-cols*)
     $isAutoCols = $cols === 'auto';
@@ -330,7 +331,7 @@
                         @click="toggleAutoplay()"
                         x-bind:aria-label="{{ $playTitleExpr }}"
                         x-bind:title="{{ $playTitleExpr }}"
-                        class="vibe-slider-control-btn min-w-6 min-h-6"
+                        class="vibe-slider-control-btn rounded-full min-w-6 min-h-6"
                     >
                         <template x-if="isPlaying">
                             <svg class="size-3.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
@@ -357,8 +358,28 @@
         </div>
     @endif
 
+    {{-- Main Body (Supports Left / Right Side Indicators alongside Viewport) --}}
+    @if ($isSideIndicatorsOutside)
+        <div class="vibe-slider-body flex items-center gap-3 w-full min-w-0">
+    @endif
+
+    @if ($resolvedIndicators !== 'none' && $indicatorsPosition === 'left')
+        @if ($hasIndicatorsSlot)
+            <div class="{{ trim('shrink-0 ' . $indicatorsClass) }}">{{ $indicators }}</div>
+        @else
+            <vibe:slider.indicators
+                :type="$resolvedIndicators"
+                :variant="$indicatorVariant"
+                orientation="vertical"
+                :indicatorClass="$indicatorClass"
+                :activeClass="$activeIndicatorClass"
+                class="{{ trim('shrink-0 ' . $indicatorsClass) }}"
+            />
+        @endif
+    @endif
+
     {{-- Main Viewport Container --}}
-    <div class="{{ trim('vibe-slider-viewport relative w-full ' . ($isVertical ? 'h-full min-h-0' : '') . ' ' . ($controlsPosition === 'outside' ? 'flex items-center gap-2 sm:gap-3' : '') . ' ' . $viewportClass) }}">
+    <div class="{{ trim('vibe-slider-viewport relative ' . ($isSideIndicatorsOutside ? 'flex-1 min-w-0 ' : 'w-full ') . ($isVertical ? 'h-full min-h-0' : '') . ' ' . ($controlsPosition === 'outside' ? 'flex items-center gap-2 sm:gap-3' : '') . ' ' . $viewportClass) }}">
         {{-- Controls BEFORE Track in DOM Order (Accessibility & Tab Sequence) --}}
         @if ($showControls && $controlsPosition === 'outside')
             <div vibe:slider:controls class="shrink-0 z-20">
@@ -415,7 +436,7 @@
                             @click="toggleAutoplay()"
                             x-bind:aria-label="{{ $playTitleExpr }}"
                             x-bind:title="{{ $playTitleExpr }}"
-                            class="vibe-slider-control-btn min-w-6 min-h-6"
+                            class="vibe-slider-control-btn rounded-full min-w-6 min-h-6"
                         >
                             <template x-if="isPlaying">
                                 <svg class="size-3.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
@@ -492,6 +513,7 @@
                         :label="$item['label'] ?? null"
                         :thumb="$item['thumb'] ?? null"
                         :textPosition="$item['textPosition'] ?? 'overlay-bottom'"
+                        :scrim="$item['scrim'] ?? false"
                         :zoom="$item['zoom'] ?? null"
                         :fullscreen="$item['fullscreen'] ?? null"
                     />
@@ -531,6 +553,26 @@
             </div>
         @endif
 
+        {{-- Left / Right Inside Indicators --}}
+        @if ($resolvedIndicators !== 'none' && in_array($indicatorsPosition, ['left-inside', 'right-inside'], true))
+            <div class="{{ trim('pointer-events-none absolute inset-y-0 z-20 flex items-center ' . ($indicatorsPosition === 'left-inside' ? 'left-3' : 'right-3')) }}">
+                <div class="pointer-events-auto">
+                    @if ($hasIndicatorsSlot)
+                        {{ $indicators }}
+                    @else
+                        <vibe:slider.indicators
+                            :type="$resolvedIndicators"
+                            :variant="$indicatorVariant"
+                            orientation="vertical"
+                            :indicatorClass="$indicatorClass"
+                            :activeClass="$activeIndicatorClass"
+                            :class="$indicatorsClass"
+                        />
+                    @endif
+                </div>
+            </div>
+        @endif
+
         {{-- Bottom-Right Floating Counter --}}
         @if ($counter && $resolvedCounterPosition === 'bottom-right')
             <div class="pointer-events-none absolute bottom-3 right-3 z-20">
@@ -542,6 +584,25 @@
             </div>
         @endif
     </div>
+
+    @if ($resolvedIndicators !== 'none' && $indicatorsPosition === 'right')
+        @if ($hasIndicatorsSlot)
+            <div class="{{ trim('shrink-0 ' . $indicatorsClass) }}">{{ $indicators }}</div>
+        @else
+            <vibe:slider.indicators
+                :type="$resolvedIndicators"
+                :variant="$indicatorVariant"
+                orientation="vertical"
+                :indicatorClass="$indicatorClass"
+                :activeClass="$activeIndicatorClass"
+                class="{{ trim('shrink-0 ' . $indicatorsClass) }}"
+            />
+        @endif
+    @endif
+
+    @if ($isSideIndicatorsOutside)
+        </div>
+    @endif
 
     {{-- Bottom Controls Bar (when controlsPosition="bottom-right" or "bottom-between") --}}
     @if ($showControls && in_array($controlsPosition, ['bottom-right', 'bottom-between'], true))

@@ -6,9 +6,9 @@
     'description' => null,
     'badge' => null,
     'badgeVariant' => 'primary',
-    'position' => 'card', // 'card' | 'bottom' | 'top' | 'overlay-bottom' | 'overlay-center' | 'overlay-top' | 'none'
+    'position' => 'card', // 'card' | 'overlay-bottom' | 'overlay-center' | 'overlay-top' | 'none'
     'align' => 'left', // 'left' | 'center' | 'right'
-    'scrim' => true,
+    'scrim' => false,
     'titleClass' => null,
     'descriptionClass' => null,
     'badgeClass' => null,
@@ -27,9 +27,9 @@
     $isOverlay = str_starts_with((string) $position, 'overlay-');
 
     $positionClasses = match ($position) {
-        'overlay-top' => 'absolute inset-x-0 top-0 z-10 p-4 sm:p-6' . ($scrim ? ' bg-linear-to-b from-black/30 via-black/10 to-transparent text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.4)]' : ''),
-        'overlay-center' => 'absolute inset-0 z-10 p-5 sm:p-8 flex flex-col justify-center' . ($scrim ? ' bg-black/20 backdrop-blur-[1px] text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.4)]' : ''),
-        'overlay-bottom' => 'absolute inset-x-0 bottom-0 z-10 p-4 sm:p-6' . ($scrim ? ' bg-linear-to-t from-black/35 via-black/10 to-transparent text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.4)]' : ''),
+        'overlay-top' => 'pointer-events-none absolute inset-x-0 top-0 z-10 p-4 sm:p-6 text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.65)]' . ($scrim ? ' bg-linear-to-b from-black/30 via-black/10 to-transparent' : ''),
+        'overlay-center' => 'pointer-events-none absolute inset-0 z-10 p-5 sm:p-8 flex flex-col justify-center text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.65)]' . ($scrim ? ' bg-black/20 backdrop-blur-[1px]' : ''),
+        'overlay-bottom' => 'pointer-events-none absolute inset-x-0 bottom-0 z-10 p-4 sm:p-6 text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.65)]' . ($scrim ? ' bg-linear-to-t from-black/35 via-black/10 to-transparent' : ''),
         'none' => '',
         default => 'p-4 sm:p-5 text-card-foreground',
     };
@@ -40,9 +40,9 @@
         default => 'flex flex-col items-start text-left',
     };
 
-    $subtitleTone = ($isOverlay && $scrim) ? 'text-white/80' : 'text-muted-foreground';
-    $descTone = ($isOverlay && $scrim) ? 'text-white/90' : 'text-muted-foreground';
-    $titleTone = ($isOverlay && $scrim) ? 'text-white' : 'text-foreground';
+    $subtitleTone = $isOverlay ? 'text-white/85' : 'text-muted-foreground';
+    $descTone = $isOverlay ? 'text-white/90' : 'text-muted-foreground';
+    $titleTone = $isOverlay ? 'text-white' : 'text-foreground';
 @endphp
 
 @if ($position !== 'none')
@@ -76,11 +76,11 @@
         @endif
 
         @if ($slot->isNotEmpty())
-            <div class="w-full">{{ $slot }}</div>
+            <div class="{{ $isOverlay ? 'w-full pointer-events-auto' : 'w-full' }}">{{ $slot }}</div>
         @endif
 
         @if (isset($actions))
-            <div class="{{ trim("flex flex-wrap items-center gap-2 pt-1 {$actionsClass}") }}">
+            <div class="{{ trim(($isOverlay ? 'pointer-events-auto ' : '') . "flex flex-wrap items-center gap-2 pt-1 {$actionsClass}") }}">
                 {{ $actions }}
             </div>
         @endif

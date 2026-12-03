@@ -47,9 +47,9 @@
     'caption' => null,
     'badge' => null,
     'badgeVariant' => 'primary',
-    'textPosition' => 'overlay-bottom', // 'overlay-bottom' | 'overlay-center' | 'overlay-top' | 'bottom' | 'top' | 'card' | 'none'
+    'textPosition' => 'overlay-bottom', // 'overlay-bottom' | 'overlay-center' | 'overlay-top' | 'card' | 'none'
     'textAlign' => 'left', // 'left' | 'center' | 'right'
-    'scrim' => true,
+    'scrim' => false,
     'href' => null,
     'navigate' => null,
     'label' => null,
@@ -105,7 +105,12 @@
         || isset($overlay);
 
     $resolvedTextPosition = $hasVisualMedia
-        ? (string) $textPosition
+        ? match ((string) $textPosition) {
+            'none' => 'none',
+            'overlay-top', 'top' => 'overlay-top',
+            'overlay-center' => 'overlay-center',
+            default => 'overlay-bottom',
+        }
         : (str_starts_with((string) $textPosition, 'overlay-') ? 'card' : (string) $textPosition);
 
     $isOverlayText = $hasVisualMedia && str_starts_with($resolvedTextPosition, 'overlay-');
@@ -284,10 +289,10 @@
             @endif
 
             @if ($showMediaFullscreen)
-                <div class="{{ trim('vibe-slider-media-fullscreen absolute top-2.5 right-2.5 z-20 ' . ($explicitFullscreen === true ? 'vibe-slider-media-fullscreen-explicit' : '')) }}">
+                <div class="{{ trim('vibe-slider-media-fullscreen pointer-events-none absolute inset-0 z-20 flex items-center justify-center ' . ($explicitFullscreen === true ? 'vibe-slider-media-fullscreen-explicit' : '')) }}">
                     <vibe:slider.fullscreen
                         variant="ghost"
-                        :class="$resolvedFullscreenClass ?: 'bg-black/35 hover:bg-black/55 text-white border border-white/15 backdrop-blur-xs shadow-none'"
+                        :class="$resolvedFullscreenClass ?: 'pointer-events-auto size-10 rounded-full bg-black/40 hover:bg-black/60 text-white border border-white/20 backdrop-blur-md shadow-lg'"
                     />
                 </div>
             @endif
