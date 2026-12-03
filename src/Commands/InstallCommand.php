@@ -425,6 +425,7 @@ class InstallCommand extends Command
             'resources/css/vibe/editor.css',
             'resources/css/vibe/filepond.css',
             'resources/css/vibe/highlightjs.css',
+            'resources/css/vibe/slider.css',
             'resources/js/vibe/chart.js',
             'resources/js/vibe/date-time.js',
             'resources/js/vibe/dynamic-form.js',

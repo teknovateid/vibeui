@@ -33,7 +33,7 @@
         @if ($slot->isNotEmpty())
             {{ $slot }}
         @elseif ($resolvedType === 'fraction')
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-card/90 backdrop-blur-xs border border-border text-xs font-mono font-medium text-foreground shadow-2xs">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-card/90 backdrop-blur-xs border border-border/80 text-xs font-mono font-medium text-foreground">
                 <span x-text="totalSlides > 0 ? (activeIndex + 1) : 0">1</span>
                 <span class="text-muted-foreground">/</span>
                 <span x-text="totalSlides">0</span>
@@ -49,7 +49,7 @@
                 ></div>
             </div>
         @elseif ($resolvedType === 'thumbnails')
-            <div class="flex items-center gap-2 overflow-x-auto hide-scroll py-1 max-w-full">
+            <div class="flex items-center gap-2 overflow-x-auto hide-scroll p-1 max-w-full">
                 <template x-for="(slide, idx) in slides" :key="idx">
                     <button
                         type="button"
@@ -58,7 +58,7 @@
                         :aria-label="@js($goLabelTemplate).replace(':number', idx + 1)"
                         class="{{ trim('vibe-slider-indicator-btn relative shrink-0 size-12 sm:size-14 rounded-lg overflow-hidden border-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ' . $indicatorClass) }}"
                         :class="activeIndex === idx
-                            ? '{{ trim('border-primary ring-2 ring-primary/30 scale-105 opacity-100 ' . $activeClass) }}'
+                            ? '{{ trim('border-primary ring-1 ring-primary/15 opacity-100 ' . $activeClass) }}'
                             : 'border-border/70 opacity-65 hover:opacity-100'"
                     >
                         <template x-if="slide.thumb">

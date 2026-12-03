@@ -14,7 +14,8 @@
     'peek' => false, // false | true | 'sm' | 'md' | 'lg' | CSS length
     'aspect' => null,
     'variant' => 'default', // 'default' | 'card' | 'flush' | 'elevated' | 'muted'
-    'effect' => 'slide', // 'slide' | 'scale' | 'fade'
+    'effect' => 'slide', // 'slide' | 'fade' | 'zoom-fade' | 'slide-up' | 'ken-burns' | 'scale' | 'coverflow' | 'lift'
+    'duration' => null, // int (ms) | CSS time string e.g. '500ms', '0.6s'
     'loop' => false,
     'draggable' => true,
     'autoplay' => false, // false | true | ms
@@ -23,7 +24,7 @@
     'playButton' => 'auto', // 'auto' | true | false
     'keyboard' => false,
     'fullscreen' => false,
-    'fullscreenPosition' => 'top-right', // 'top-right' | 'top-left' | 'controls' | 'toolbar'
+    'fullscreenPosition' => 'media', // 'media' | 'top-right' | 'top-left' | 'controls' | 'custom' | 'none'
     'fullscreenSync' => true,
     'group' => null,
     'zoom' => false,
@@ -140,15 +141,29 @@
         || (isset($footer) && str_contains((string) $footer, 'vibe-slider-fullscreen-btn'))
         || ($hasControlsSlot && str_contains((string) $controls, 'vibe-slider-fullscreen-btn'))
         || isset($fullscreenButton);
-    $showFloatingFullscreen = $isFullscreen && $fullscreenPosition !== 'none' && $fullscreenPosition !== 'controls' && !$hasCustomFullscreenTrigger;
+    $hasMediaFullscreenTrigger = ($slot->isNotEmpty() && str_contains((string) $slot, 'vibe:slider:fullscreen-btn'))
+        || (is_array($items) && count(array_filter($items, static fn (array $item): bool => !empty($item['fullscreen']))) > 0);
+    $enableLightbox = $isFullscreen || $hasMediaFullscreenTrigger;
+    $showFloatingFullscreen = $isFullscreen
+        && (isset($fullscreenButton) || (in_array($fullscreenPosition, ['top-right', 'top-left'], true) && !$hasCustomFullscreenTrigger));
 
     $alignValue = in_array($align, ['start', 'center', 'end'], true) ? $align : 'start';
+
+    $durationCss = null;
+    if (is_numeric($duration) && (float) $duration >= 0) {
+        $durationCss = rtrim(rtrim(number_format((float) $duration, 2, '.', ''), '0'), '.') . 'ms';
+    } elseif (is_string($duration) && preg_match('/^\d+(?:\.\d+)?(ms|s)$/', trim($duration))) {
+        $durationCss = trim($duration);
+    }
 
     $trackStyleParts = [
         "--vibe-slider-gap: {$gapValue}",
         "--vibe-slider-peek: {$peekValue}",
         "--vibe-slider-align: {$alignValue}",
     ];
+    if ($durationCss !== null) {
+        $trackStyleParts[] = "--vibe-slider-duration: {$durationCss}";
+    }
     foreach ($colVars as $var => $val) {
         $trackStyleParts[] = "{$var}: {$val}";
     }
@@ -156,11 +171,17 @@
 
     $variantClasses = match ($variant) {
         'card' => 'bg-card border border-border rounded-2xl p-3 sm:p-4 shadow-2xs',
-        'elevated' => 'bg-card border border-border/80 rounded-2xl p-3 sm:p-4 shadow-md',
+        'elevated' => 'bg-card border border-border/80 rounded-2xl p-3 sm:p-4 shadow-sm',
         'muted' => 'bg-muted/40 border border-border/60 rounded-2xl p-3 sm:p-4',
         'flush' => 'rounded-none',
         default => '',
     };
+
+    $stackedEffects = ['fade', 'zoom-fade', 'slide-up', 'ken-burns'];
+    $scrollEffects = ['scale', 'coverflow', 'lift'];
+    $effectClasses = in_array($effect, $stackedEffects, true)
+        ? "vibe-slider-effect-stacked vibe-slider-effect-{$effect}"
+        : (in_array($effect, $scrollEffects, true) ? "vibe-slider-effect-{$effect}" : '');
 
     $rootStateClasses = trim(implode(' ', array_filter([
         'vibe-slider group/slider relative w-full select-none',
@@ -169,8 +190,9 @@
         $isAutoCols ? 'vibe-slider-cols-auto' : '',
         $snap === 'proximity' ? 'vibe-slider-snap-proximity' : ($snap === 'none' ? 'vibe-slider-snap-none' : ''),
         $isLoop ? 'vibe-slider-loop' : '',
-        $effect === 'scale' ? 'vibe-slider-effect-scale' : ($effect === 'fade' ? 'vibe-slider-effect-fade' : ''),
+        $effectClasses,
         $isHoverControls ? 'vibe-slider-controls-hover' : '',
+        $hasCustomFullscreenTrigger ? 'vibe-slider-custom-fullscreen' : '',
     ])));
 
     $playLabelJs = \Illuminate\Support\Js::from(__('vibe/slider.play'));
@@ -183,6 +205,7 @@
         'step' => $step === 'page' ? 'page' : max(1, (int) $step),
         'loop' => $isLoop,
         'effect' => $effect,
+        'duration' => $durationCss,
         'draggable' => $isDraggable,
         'keyboard' => $isKeyboard,
         'fullscreen' => $isFullscreen,
@@ -206,6 +229,9 @@
         activeStopIndex: 0,
         canPrev: false,
         canNext: false,
+        effect: " . \Illuminate\Support\Js::from($effect) . ",
+        duration: " . \Illuminate\Support\Js::from($durationCss) . ",
+        autoplayInterval: {$autoplayMs},
         isPlaying: false,
         isDragging: false,
         scrollProgress: 0,
@@ -232,17 +258,17 @@
             var timer = setInterval(bindSlider, 25);
             setTimeout(function() { clearInterval(timer); }, 3000);
         },
-        prev() {}, next() {}, goTo() {}, toggleAutoplay() {}, openFullscreen() {},
+        prev() {}, next() {}, goTo() {}, toggleAutoplay() {}, setAutoplay() {}, setDuration() {}, setEffect() {}, openFullscreen() {},
         handleKeydown() {}, onMouseEnter() {}, onMouseLeave() {}, onFocusIn() {}, onFocusOut() {},
         onPointerDown() {}, onTouchStart() {}, onTouchEnd() {}
     }";
 @endphp
 
-@pushOnce('head', 'vibe-slider-scripts')
-    @vite(['resources/js/vibe/slider.js'])
+@pushOnce('head', 'vibe-slider-assets')
+    @vite(['resources/css/vibe/slider.css', 'resources/js/vibe/slider.js'])
 @endPushOnce
 
-@if ($isFullscreen)
+@if ($enableLightbox)
     @pushOnce('head', 'vibe-image-lightbox-js')
         @vite(['resources/js/vibe/image-lightbox.js'])
     @endPushOnce
@@ -302,7 +328,6 @@
                         :variant="$controlsVariant"
                         size="icon-sm"
                         @click="toggleAutoplay()"
-                        x-bind:aria-pressed="isPlaying ? 'true' : 'false'"
                         x-bind:aria-label="{{ $playTitleExpr }}"
                         x-bind:title="{{ $playTitleExpr }}"
                         class="vibe-slider-control-btn min-w-6 min-h-6"
@@ -369,7 +394,7 @@
         {{-- Top-Left / Top-Right Floating Counter, Play/Pause & Fullscreen Triggers --}}
         @if ($counter && in_array($resolvedCounterPosition, ['top-left', 'top-right'], true))
             <div class="{{ trim('pointer-events-none absolute top-3 z-20 ' . ($resolvedCounterPosition === 'top-right' ? 'right-3' : 'left-3')) }}">
-                <span class="{{ trim('inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white text-xs font-mono font-medium shadow-xs ' . $counterClass) }}">
+                <span class="{{ trim('inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/15 text-white text-xs font-mono font-medium ' . $counterClass) }}">
                     <span x-text="totalSlides > 0 ? (activeIndex + 1) : 0">1</span>
                     <span>/</span>
                     <span x-text="totalSlides">0</span>
@@ -388,7 +413,6 @@
                             :variant="$controlsVariant"
                             size="icon-sm"
                             @click="toggleAutoplay()"
-                            x-bind:aria-pressed="isPlaying ? 'true' : 'false'"
                             x-bind:aria-label="{{ $playTitleExpr }}"
                             x-bind:title="{{ $playTitleExpr }}"
                             class="vibe-slider-control-btn min-w-6 min-h-6"
@@ -451,6 +475,13 @@
                     <vibe:slider.item
                         :src="$item['src'] ?? null"
                         :previewSrc="$item['previewSrc'] ?? null"
+                        :video="$item['video'] ?? null"
+                        :poster="$item['poster'] ?? null"
+                        :videoType="$item['videoType'] ?? null"
+                        :muted="$item['muted'] ?? true"
+                        :loopVideo="$item['loopVideo'] ?? true"
+                        :videoControls="$item['videoControls'] ?? false"
+                        :autoplayVideo="$item['autoplayVideo'] ?? true"
                         :alt="$item['alt'] ?? ''"
                         :title="$item['title'] ?? null"
                         :subtitle="$item['subtitle'] ?? null"
@@ -462,6 +493,7 @@
                         :thumb="$item['thumb'] ?? null"
                         :textPosition="$item['textPosition'] ?? 'overlay-bottom'"
                         :zoom="$item['zoom'] ?? null"
+                        :fullscreen="$item['fullscreen'] ?? null"
                     />
                 @endforeach
             @else
@@ -502,7 +534,7 @@
         {{-- Bottom-Right Floating Counter --}}
         @if ($counter && $resolvedCounterPosition === 'bottom-right')
             <div class="pointer-events-none absolute bottom-3 right-3 z-20">
-                <span class="{{ trim('inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white text-xs font-mono font-medium shadow-xs ' . $counterClass) }}">
+                <span class="{{ trim('inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/15 text-white text-xs font-mono font-medium ' . $counterClass) }}">
                     <span x-text="totalSlides > 0 ? (activeIndex + 1) : 0">1</span>
                     <span>/</span>
                     <span x-text="totalSlides">0</span>

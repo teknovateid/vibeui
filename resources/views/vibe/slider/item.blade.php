@@ -1,8 +1,38 @@
 @blaze
 
+@php
+    $__itemAspect = $aspect ?? $attributes['aspect'] ?? null;
+    $__itemGroup = $group ?? $attributes['group'] ?? null;
+    $__itemZoom = $zoom ?? $attributes['zoom'] ?? null;
+    $__itemFullscreen = $fullscreen ?? $attributes['fullscreen'] ?? null;
+@endphp
+
+@aware([
+    'aspect' => null,
+    'group' => null,
+    'zoom' => false,
+    'fullscreen' => false,
+    'fullscreenPosition' => 'media',
+    'controlsVariant' => 'surface',
+    'fullscreenClass' => null,
+])
+
 @props([
     'src' => null,
     'previewSrc' => null,
+    'video' => null,
+    'poster' => null,
+    'videoType' => null,
+    'muted' => true,
+    'loopVideo' => true,
+    'videoControls' => false,
+    'autoplayVideo' => true,
+    'playsinline' => true,
+    'videoWidth' => 1280,
+    'videoHeight' => 720,
+    'trackSrc' => null,
+    'trackLabel' => 'Captions',
+    'trackSrclang' => 'en',
     'alt' => '',
     'fallback' => null,
     'lazy' => true,
@@ -26,6 +56,7 @@
     'thumb' => null,
     'aspect' => null,
     'imgClass' => 'w-full h-full object-cover',
+    'videoClass' => null,
     'mediaClass' => null,
     'contentClass' => null,
     'overlayClass' => null,
@@ -36,17 +67,32 @@
 @php
     $isSlotVal = static fn (mixed $v): bool => $v instanceof \Illuminate\View\ComponentSlot || $v instanceof \Illuminate\Contracts\Support\Htmlable;
 
-    $parentAspect = $__env->getConsumableComponentData('aspect');
-    $parentGroup = $__env->getConsumableComponentData('group');
-    $parentZoom = $__env->getConsumableComponentData('zoom', false);
-
-    $resolvedAspect = $aspect ?? $parentAspect;
-    $resolvedGroup = $group ?? $parentGroup;
-    $resolvedZoom = $zoom !== null ? filter_var($zoom, FILTER_VALIDATE_BOOLEAN) : (bool) $parentZoom;
+    $resolvedAspect = $__itemAspect ?? $aspect;
+    $resolvedGroup = $__itemGroup ?? $group;
+    $resolvedZoom = $__itemZoom !== null ? filter_var($__itemZoom, FILTER_VALIDATE_BOOLEAN) : filter_var($zoom, FILTER_VALIDATE_BOOLEAN);
+    $explicitFullscreen = $__itemFullscreen !== null ? filter_var($__itemFullscreen, FILTER_VALIDATE_BOOLEAN) : null;
+    $resolvedFullscreen = $explicitFullscreen ?? (filter_var($fullscreen, FILTER_VALIDATE_BOOLEAN) && $fullscreenPosition === 'media');
+    $resolvedControlsVariant = is_string($controlsVariant) && $controlsVariant !== '' ? $controlsVariant : 'surface';
+    $resolvedFullscreenClass = $fullscreenClass;
 
     $hasSrc = is_string($src) && trim($src) !== '';
+    $hasVideo = is_string($video) && trim($video) !== '';
     $hasMediaSlot = isset($media);
-    $hasVisualMedia = $hasSrc || $hasMediaSlot;
+    $hasVisualMedia = $hasSrc || $hasVideo || $hasMediaSlot;
+    $isImageOnlyMedia = $hasSrc && !$hasVideo && !$hasMediaSlot;
+    $showMediaFullscreen = $hasVisualMedia && $resolvedFullscreen && !($isImageOnlyMedia && $resolvedZoom);
+
+    $resolvedVideoType = $videoType ?? ($hasVideo ? match (strtolower((string) pathinfo(parse_url($video, PHP_URL_PATH) ?: '', PATHINFO_EXTENSION))) {
+        'webm' => 'video/webm',
+        'ogg', 'ogv' => 'video/ogg',
+        default => 'video/mp4',
+    } : null);
+    $isLazyVideo = !$priority && filter_var($lazy, FILTER_VALIDATE_BOOLEAN);
+    $isMutedVideo = filter_var($muted, FILTER_VALIDATE_BOOLEAN);
+    $isLoopVideo = filter_var($loopVideo, FILTER_VALIDATE_BOOLEAN);
+    $hasVideoControls = filter_var($videoControls, FILTER_VALIDATE_BOOLEAN);
+    $isAutoplayVideo = filter_var($autoplayVideo, FILTER_VALIDATE_BOOLEAN);
+    $isPlaysinline = filter_var($playsinline, FILTER_VALIDATE_BOOLEAN);
 
     $plainTitle = $isSlotVal($title) ? trim(strip_tags((string) $title)) : (is_string($title) ? trim($title) : '');
     $plainDesc = $isSlotVal($description) ? trim(strip_tags((string) $description)) : (is_string($description) ? trim($description) : '');
@@ -64,7 +110,7 @@
 
     $isOverlayText = $hasVisualMedia && str_starts_with($resolvedTextPosition, 'overlay-');
     $isTopText = $resolvedTextPosition === 'top';
-    $isPureImageMode = $hasSrc && !$hasMediaSlot && $slot->isEmpty() && !isset($actions) && !isset($overlay);
+    $isPureImageMode = $isImageOnlyMedia && $slot->isEmpty() && !isset($actions) && !isset($overlay);
 
     $aspectClass = match ($resolvedAspect) {
         null, '' => '',
@@ -76,9 +122,21 @@
         default => str_starts_with((string) $resolvedAspect, 'aspect-') ? (string) $resolvedAspect : "aspect-[{$resolvedAspect}]",
     };
 
+    $aspectRatioCss = match ($resolvedAspect) {
+        null, '' => null,
+        'square', '1/1', '1:1' => '1 / 1',
+        'video', '16/9', '16:9' => '16 / 9',
+        '4/3', '4:3', '4-3' => '4 / 3',
+        '3/2', '3:2', '3-2' => '3 / 2',
+        '21/9', '21:9', '21-9' => '21 / 9',
+        default => preg_match('/^\d+(?:\.\d+)?\s*[\/:]\s*\d+(?:\.\d+)?$/', (string) $resolvedAspect)
+            ? preg_replace('/\s*[\/:]\s*/', ' / ', trim((string) $resolvedAspect))
+            : null,
+    };
+
     $resolvedAlt = $alt !== '' ? $alt : ($plainTitle !== '' ? $plainTitle : ($label ?? ''));
     $resolvedLabel = $label ?? ($plainTitle !== '' ? $plainTitle : ($alt !== '' ? $alt : null));
-    $resolvedThumb = $thumb ?? ($hasSrc ? $src : null);
+    $resolvedThumb = $thumb ?? ($hasSrc ? $src : ($poster ?: null));
 
     $lightboxCaption = $caption ?? trim(implode(' — ', array_filter([$plainTitle, $plainDesc])));
     $lightboxType = $isPureImageMode ? 'image' : 'slide';
@@ -89,14 +147,17 @@
         $baseItemClasses .= ' bg-card border border-border shadow-2xs';
     }
 
+    $resolvedVideoClass = trim('block w-full ' . ($aspectRatioCss ? 'h-full object-cover ' : 'h-auto object-cover ') . ($videoClass ?? ''));
+
     $mediaWrapperClasses = trim(implode(' ', array_filter([
-        'relative w-full overflow-hidden',
+        'vibe-slider-media relative w-full overflow-hidden',
+        $aspectRatioCss ? 'vibe-slider-media-aspect' : '',
         $hasMediaSlot ? $aspectClass : '',
-        (!$hasSrc || $isOverlayText) && !$aspectClass ? 'h-full flex-1 min-h-0' : '',
+        (!$hasSrc && !$hasVideo) && !$aspectClass ? 'h-full flex-1 min-h-0' : '',
         $mediaClass,
     ])));
 
-    $vibeImageClass = trim('w-full rounded-none ' . ($aspectClass ?: 'h-full'));
+    $vibeImageClass = trim('w-full rounded-none ' . $aspectClass);
 @endphp
 
 <div
@@ -104,6 +165,7 @@
     aria-roledescription="slide"
     vibe:slider:item
     vibe:slider:lightbox-type="{{ $lightboxType }}"
+    @if ($resolvedFullscreen) vibe:slider:fullscreen="true" @endif
     @if ($hasSrc) vibe:slider:src="{{ $previewSrc ?: $src }}" @endif
     @if ($resolvedAlt !== '') vibe:slider:alt="{{ $resolvedAlt }}" @endif
     @if ($plainTitle !== '') vibe:slider:title="{{ $plainTitle }}" @endif
@@ -134,9 +196,34 @@
     @endif
 
     @if ($hasVisualMedia)
-        <div class="{{ $mediaWrapperClasses }}">
+        <div
+            class="{{ $mediaWrapperClasses }}"
+            vibe:slider:media
+            @if ($aspectRatioCss)
+                style="--vibe-slider-aspect: {{ $aspectRatioCss }}; aspect-ratio: {{ $aspectRatioCss }};"
+            @endif
+        >
             @if ($hasMediaSlot)
                 {{ $media }}
+            @elseif ($hasVideo)
+                <video
+                    width="{{ max(1, (int) $videoWidth) }}"
+                    height="{{ max(1, (int) $videoHeight) }}"
+                    preload="{{ $priority ? 'metadata' : ($isLazyVideo && !$isAutoplayVideo ? 'none' : 'metadata') }}"
+                    @if ($isLazyVideo) loading="lazy" @endif
+                    @if ($poster) poster="{{ $poster }}" @endif
+                    @if ($hasVideoControls) controls @else aria-hidden="true" @endif
+                    @if ($isPlaysinline) playsinline @endif
+                    @if ($isMutedVideo || $isAutoplayVideo) muted @endif
+                    @if ($isLoopVideo) loop @endif
+                    @if ($isAutoplayVideo) autoplay @endif
+                    class="{{ $resolvedVideoClass }}"
+                >
+                    <source src="{{ $video }}" @if ($resolvedVideoType) type="{{ $resolvedVideoType }}" @endif />
+                    @if ($trackSrc)
+                        <track src="{{ $trackSrc }}" kind="captions" srclang="{{ $trackSrclang }}" label="{{ $trackLabel }}" />
+                    @endif
+                </video>
             @elseif ($hasSrc)
                 @if ($href && !$resolvedZoom)
                     <a href="{{ $href }}" @if ($shouldNavigate) wire:navigate @endif class="block w-full h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -194,6 +281,15 @@
                     @if ($isSlotVal($description))<x-slot:description>{{ $description }}</x-slot:description>@endif
                     @isset($actions)<x-slot:actions>{{ $actions }}</x-slot:actions>@endisset
                 </vibe:slider.caption>
+            @endif
+
+            @if ($showMediaFullscreen)
+                <div class="{{ trim('vibe-slider-media-fullscreen absolute top-2.5 right-2.5 z-20 ' . ($explicitFullscreen === true ? 'vibe-slider-media-fullscreen-explicit' : '')) }}">
+                    <vibe:slider.fullscreen
+                        variant="ghost"
+                        :class="$resolvedFullscreenClass ?: 'bg-black/35 hover:bg-black/55 text-white border border-white/15 backdrop-blur-xs shadow-none'"
+                    />
+                </div>
             @endif
         </div>
     @endif
