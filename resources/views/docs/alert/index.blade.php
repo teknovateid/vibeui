@@ -297,7 +297,9 @@ vibeAlert({
 
                 <vibe:preview :title="__('docs/alert.sound_timeout.preview_title')">
                     <vibe:preview.code>
-vibeAlert({ type: 'success', title: 'Audio Beep', message: 'Sound played.', sound: '{{ asset('vibe/sounds/mixkit-software-interface-remove-2576.wav') }}' });
+vibeAlert({ type: 'success', title: 'Default Type Sound', message: 'Uses config/vibe.php default audio for success.' });
+vibeAlert({ type: 'success', title: 'Custom Sound', message: 'Overrides config with custom audio.', sound: '{{ asset('vibe/sounds/mixkit-software-interface-remove-2576.wav') }}' });
+vibeAlert({ type: 'info', title: 'Muted Alert', message: 'Silence this alert explicitly.', sound: false });
 vibeAlert({ type: 'warning', title: 'Sticky Alert', message: 'Persistent alert.', timeout: false });
                     </vibe:preview.code>
                     <div class="flex flex-wrap items-center justify-center gap-3">
@@ -768,7 +770,7 @@ vibeAlert({
                                     ['position', "'center'|'top-right'|'top-left'|'bottom-right'|'bottom-left'|'top-center'|'bottom-center'", "'center'", __('docs/alert.props_items.container.position')],
                                     ['align', "'start'|'center'|'end'", "'center'", __('docs/alert.props_items.container.align')],
                                     ['timeout', 'int|false', '3000', __('docs/alert.props_items.container.timeout')],
-                                    ['sound', 'bool|string', 'false', __('docs/alert.props_items.container.sound')],
+                                    ['sound', 'bool|string|array|null', "config('vibe.sounds.alert')", __('docs/alert.props_items.container.sound')],
                                     ['blur', "'xs'|'sm'|'md'|'lg'|'xl'|bool", 'false', __('docs/alert.props_items.container.blur')],
                                     ['closeOnOutside', 'bool|null', 'null (auto)', __('docs/alert.props_items.container.closeOnOutside')],
                                     ['animation', "'shake'|'pop'|'pulse'|'wobble'|'auto'|false", 'false', 'Efek animasi alert (shake, pop, pulse, wobble). Default: false.'],
@@ -808,7 +810,7 @@ vibeAlert({
                                     ['timeout', 'int|false', 'Inherit (false for confirm)', __('docs/alert.props_items.payload.timeout')],
                                     ['blocking', 'bool', 'false (true for confirm)', __('docs/alert.props_items.payload.blocking')],
                                     ['blur', "'xs'|'sm'|'md'|'lg'|'xl'|bool", 'Inherit (false)', __('docs/alert.props_items.payload.blur')],
-                                    ['sound', 'bool|string', 'false', __('docs/alert.props_items.payload.sound')],
+                                    ['sound', 'bool|string|null', 'Inherit', __('docs/alert.props_items.payload.sound')],
                                     ['confirmButton', 'string|object', "{ text: 'Tutup' }", __('docs/alert.props_items.payload.confirmButton')],
                                     ['closeButton', 'string|object', "null ('Batal' for confirm)", __('docs/alert.props_items.payload.closeButton')],
                                     ['buttonLayout', "'row'|'col'", 'null', __('docs/alert.props_items.payload.buttonLayout')],

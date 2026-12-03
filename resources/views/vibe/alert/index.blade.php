@@ -4,7 +4,7 @@
     'position' => 'center', // center, top-right, top-left, bottom-right, bottom-left, top-center, bottom-center
     'align' => 'center', // start, center, end
     'timeout' => 3000,
-    'sound' => false,
+    'sound' => null,
     'blur' => true, // false, true, xs, sm, md, lg, xl, 2xl, 3xl, none
     'closeOnOutside' => null, // null (auto: true for non-confirm, false for confirm), or boolean
     'persist' => false, // simpan status tampil alert ke storage
@@ -15,7 +15,7 @@
     alerts: [],
     globalPosition: '{{ $position }}',
     globalAlign: '{{ $align }}',
-    globalSound: '{{ $sound }}',
+    globalSound: @js(\Teknovate\VibeUi\Vibe::resolveSound('alert', $sound)),
     globalBlur: @js($blur),
     globalCloseOnOutside: @js($closeOnOutside),
     globalPersist: @js($persist),
@@ -168,10 +168,8 @@
 
         let existing = this.alerts.find(a => (alert.id && a.id === alert.id) || (a.title === alert.title && a.message === alert.message && a.type === alert.type));
         if (existing) {
-            let s = alert.sound !== undefined ? alert.sound : (existing.sound !== undefined ? existing.sound : this.globalSound);
-            if (s === 'true' || s === '1') s = true;
-            if (s === 'false' || s === '0' || s === '') s = false;
-            this.playSound({ sound: s });
+            let s = alert.sound !== undefined ? this.resolveSound(alert.sound, alert.type || existing.type) : (existing.sound !== undefined ? existing.sound : this.resolveSound(undefined, alert.type || existing.type));
+            this.playSound({ sound: s, type: alert.type || existing.type || 'info' });
             this.startTimer(existing);
             return;
         }
@@ -212,9 +210,7 @@
             alert.closeButton = { text: '{{ __('vibe/alert.cancel') }}' };
         }
 
-        let s = alert.sound !== undefined ? alert.sound : this.globalSound;
-        if (s === 'true' || s === '1') s = true;
-        if (s === 'false' || s === '0' || s === '') s = false;
+        let s = this.resolveSound(alert.sound, alert.type || 'info');
 
         let item = { ...alert, id, timer: null, hover: false, sound: s, ready: false };
 
@@ -251,13 +247,27 @@
         });
     },
 
+    resolveSound(rawSound, type = 'info') {
+        if (window.VibeCore?.resolveAudio) {
+            return window.VibeCore.resolveAudio(rawSound, this.globalSound, type);
+        }
+        const normalizedType = String(type || 'info').toLowerCase();
+        let s = rawSound !== undefined ? rawSound : this.globalSound;
+        if (s && typeof s === 'object' && !Array.isArray(s)) {
+            s = Object.prototype.hasOwnProperty.call(s, normalizedType) ? s[normalizedType] : s.default;
+        }
+        if (s === 'true' || s === '1' || s === 1) return true;
+        if (!s || s === 'false' || s === '0' || s === 'none' || s === 'null') return false;
+        return s;
+    },
+
     playSound(alert) {
         if (!alert || !alert.sound) return;
         if (window.VibeCore) {
-            window.VibeCore.playAudio(alert.sound);
+            window.VibeCore.playAudio(alert.sound, { type: alert.type || 'info', channel: 'alert' });
             return;
         }
-        if (typeof alert.sound === 'string' && alert.sound.length > 5) {
+        if (typeof alert.sound === 'string' && (/^(https?:\/\/|\/|\.\/|\.\.\/|data:audio\/|blob:)/i.test(alert.sound) || /\.(mp3|wav|ogg|oga|m4a|aac|flac|webm)(\?.*)?$/i.test(alert.sound))) {
             try {
                 new Audio(alert.sound).play()?.catch((e) => console.warn('Audio play failed:', e));
             } catch (e) {

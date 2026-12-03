@@ -75,7 +75,7 @@ return [
     // Section 4: Sound & Timeout
     'sound_timeout' => [
         'title' => 'Timeout & Audio Effects',
-        'desc' => 'Control display duration via the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">timeout</code> property (in milliseconds). Use <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">0</code> to keep the toast sticky until dismissed. Play custom sounds via <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sound: "chime" | "pop" | false</code>.',
+        'desc' => 'Control display duration via the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">timeout</code> property (in milliseconds). Use <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">0</code> to keep the toast sticky until dismissed. Default per-type sounds come from <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">config/vibe.php</code> (<code class="font-mono text-xs text-foreground">sounds.toast</code>; set to <code class="font-mono text-xs text-foreground">null</code> or remove keys to mute) and can be overridden per toast via <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sound: "chime" | "pop" | URL | false</code>.',
         'timeout_preview' => 'Display Duration',
         'sound_preview' => 'Audio Chimes',
         'fast_btn' => 'Fast (2s)',
@@ -183,7 +183,7 @@ return [
         'container' => [
             'position' => 'Default stacking container position on screen.',
             'timeout' => 'Auto-dismiss delay duration in milliseconds (or false for persistent toasts).',
-            'sound' => 'Play synthesized Web Audio API chime (true) or external audio file (string URL).',
+            'sound' => 'Default per-type audio mapping/preset inherited from config/vibe.php (sounds.toast), external audio URL, Web Audio preset ("auto"|"chime"|"pop"|"beep"), or false to mute.',
             'animation' => 'Default animation effect for all toasts ("auto", "pop", "shake", or false). Default: false.',
         ],
         'payload' => [
@@ -192,7 +192,7 @@ return [
             'message' => 'Full toast message description.',
             'icon' => 'Custom SVG icon element to replace default status icon.',
             'timeout' => 'Override auto-dismiss duration (false to keep open until manually closed).',
-            'sound' => 'Override sound effect preference when toast appears (true or audio URL string).',
+            'sound' => 'Override sound effect preference when toast appears (audio URL/path, preset name, true, or false/null to mute).',
             'animation' => 'Motion animation effect ("shake", "pop", "pulse", "wobble", "auto", or false).',
         ],
     ],

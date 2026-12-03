@@ -181,6 +181,37 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Vibe Alert & Toast Sound Configuration
+    |--------------------------------------------------------------------------
+    |
+    | Pengaturan efek suara bawaan untuk <vibe:alert> dan <vibe:toast> per tipe.
+    | Path aset relatif (mis. 'vibe/sounds/alert-toast-success.mp3') akan otomatis
+    | di-resolve menggunakan helper asset() Laravel saat komponen di-render,
+    | sementara URL eksternal/S3 penuh ('https://...') atau preset Web Audio
+    | ('chime', 'pop', 'beep') langsung dipakai apa adanya.
+    |
+    | Set nilai tipe/channel/sounds ke null (atau hapus key-nya dari file ini)
+    | untuk menonaktifkan suara tanpa fallback ke default.
+    |
+    */
+    'sounds' => [
+        'alert' => [
+            'success' => env('VIBE_ALERT_SOUND_SUCCESS', 'vibe/sounds/alert-toast-success.mp3'),
+            'error' => env('VIBE_ALERT_SOUND_ERROR', 'vibe/sounds/alert-toast-error.mp3'),
+            'warning' => env('VIBE_ALERT_SOUND_WARNING', 'vibe/sounds/alert-toast-warning.mp3'),
+            'info' => env('VIBE_ALERT_SOUND_INFO', 'vibe/sounds/alert-toast-info.mp3'),
+            'confirm' => env('VIBE_ALERT_SOUND_CONFIRM', 'vibe/sounds/alert-confirm.mp3'),
+        ],
+        'toast' => [
+            'success' => env('VIBE_TOAST_SOUND_SUCCESS', 'vibe/sounds/alert-toast-success.mp3'),
+            'error' => env('VIBE_TOAST_SOUND_ERROR', 'vibe/sounds/alert-toast-error.mp3'),
+            'warning' => env('VIBE_TOAST_SOUND_WARNING', 'vibe/sounds/alert-toast-warning.mp3'),
+            'info' => env('VIBE_TOAST_SOUND_INFO', 'vibe/sounds/alert-toast-info.mp3'),
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Vibe Appearance & Theme Configuration
     |--------------------------------------------------------------------------
     |

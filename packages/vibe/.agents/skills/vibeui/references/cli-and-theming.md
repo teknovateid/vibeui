@@ -76,4 +76,5 @@ Global PHP helpers, attribute bag macros & facade methods:
   - `prefix`: localStorage/cookie prefix (default `'vibe'`)
   - `theme.storage_mode`: `'hybrid'`, `'local_only'`, or `'global_only'` (`VIBE_THEME_STORAGE_MODE`)
   - `theme.gate`: optional Laravel Gate name controlling global theme persistence (`VIBE_THEME_GATE`)
+  - `sounds`: default per-type alert/toast audio paths under `public/vibe/sounds/` (`success`, `error`, `warning`, `info`, and `confirm` for alert; resolved through `asset()` at render time; set to `null` or remove any key to mute that type/channel or all notifications).
   - `auth`, `history`, `seo`, `models`, `notifications`: defaults for auth layouts/login modes/2FA password confirmation/QR login, page history tracking, `<vibe:seo>`, and custom model/notification overrides.

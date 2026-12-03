@@ -85,7 +85,7 @@ return [
     // Section 5: Sound & Timeout
     'sound_timeout' => [
         'title' => 'Efek Audio & Durasi Auto-Dismiss',
-        'desc' => 'Gunakan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sound: "chime" | "pop"</code> untuk efek suara Web Audio API, dan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">timeout</code> untuk auto-close otomatis.',
+        'desc' => 'Seluruh alert otomatis memutar suara bawaan per tipe yang dikonfigurasi di <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">config/vibe.php</code> (<code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sounds.alert</code>; isi <code class="font-mono text-xs text-foreground">null</code> atau hapus key untuk menonaktifkan). Anda juga dapat menimpa lewat <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sound: "chime" | "pop" | URL | false</code> dan mengatur durasi lewat <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">timeout</code>.',
         'preview_title' => 'Uji Suara & Waktu Tunda',
         'sound_btn' => 'Alert dengan Suara Chime',
         'timeout_fast_btn' => 'Auto-Close 3 Detik',
@@ -227,7 +227,7 @@ return [
             'position' => 'Posisi penempatan default container notifikasi alert pada layar.',
             'align' => 'Perataan konten teks dan ikon di dalam bodi alert.',
             'timeout' => 'Waktu tunda auto-dismiss dalam milidetik (atau false untuk alert persisten).',
-            'sound' => 'Memutar nada audio sintesis Web Audio API (true) atau file audio eksternal (string URL).',
+            'sound' => 'Mapping/preset suara bawaan dari config/vibe.php (sounds.alert), URL file audio eksternal, preset Web Audio ("auto"|"chime"|"pop"|"beep"), atau false untuk mute.',
             'blur' => 'Efek blur backdrop latar belakang bawaan container (misal: "md", "lg", atau true).',
             'closeOnOutside' => 'Menutup alert saat menekan area di luar alert (default: true untuk alert biasa, false untuk confirm).',
         ],
@@ -241,7 +241,7 @@ return [
             'timeout' => 'Menimpa durasi auto-dismiss (false agar alert tetap terbuka hingga tombol ditekan).',
             'blocking' => 'Menampilkan backdrop gelap (overlay) dengan efek blur di belakang alert.',
             'blur' => 'Menampilkan backdrop dengan intensitas blur latar belakang tertentu ("sm", "md", "lg", "xl", true, false).',
-            'sound' => 'Menimpa preferensi efek suara saat alert muncul.',
+            'sound' => 'Menimpa preferensi efek suara saat alert muncul (URL/path audio, nama preset, true, atau false/null untuk mute).',
             'confirmButton' => 'Konfigurasi tombol konfirmasi: teks string atau objek { text, action, class }.',
             'closeButton' => 'Konfigurasi tombol penutup/batal: teks string atau objek { text, action, class }.',
             'buttonLayout' => 'Tata letak susunan tombol: "col" untuk bertumpuk vertikal atau "row" berdampingan.',

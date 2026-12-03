@@ -207,8 +207,12 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
 
                 <vibe:preview :title="__('docs/toast.sound_timeout.sound_preview')">
                     <vibe:preview.code>
-<vibe:button variant="outline" onclick="vibeToast({ type: 'success', title: 'Audio Chime', message: 'Audio notification tone.', sound: '{{ asset('vibe/sounds/mixkit-software-interface-remove-2576.wav') }}' })">
+<vibe:button variant="outline" onclick="vibeToast({ type: 'success', title: 'Default Config Sound', message: 'Uses config/vibe.php audio for success.' })">
     {{ __('docs/toast.sound_timeout.chime_btn') }}
+</vibe:button>
+
+<vibe:button variant="outline" onclick="vibeToast({ type: 'info', title: 'Muted Toast', message: 'Silenced with sound: false.', sound: false })">
+    {{ __('docs/toast.sound_timeout.silent_btn') }}
 </vibe:button>
 
 <vibe:button variant="outline" onclick="vibeToast({ type: 'warning', title: 'Sticky Toast', message: 'Sticky notification.', timeout: false })">
@@ -582,7 +586,7 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
                                 $containerProps = [
                                     ['position', "'bottom-right'|'bottom-left'|'top-right'|'top-left'|'top-center'|'bottom-center'", "'bottom-right'", __('docs/toast.props_items.container.position')],
                                     ['timeout', 'int|false', '3000', __('docs/toast.props_items.container.timeout')],
-                                    ['sound', 'bool|string', 'false', __('docs/toast.props_items.container.sound')],
+                                    ['sound', 'bool|string|array|null', "config('vibe.sounds.toast')", __('docs/toast.props_items.container.sound')],
                                     ['animation', "'shake'|'pop'|'pulse'|'wobble'|'auto'|false", 'false', __('docs/toast.props_items.container.animation')]
                                 ];
                             @endphp
@@ -616,7 +620,7 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
                                     ['message', 'string', '""', __('docs/toast.props_items.payload.message')],
                                     ['icon', 'string (HTML/SVG)', 'null', __('docs/toast.props_items.payload.icon')],
                                     ['timeout', 'int|false', 'Inherit (3000)', __('docs/toast.props_items.payload.timeout')],
-                                    ['sound', 'bool|string', 'Inherit (false)', __('docs/toast.props_items.payload.sound')],
+                                    ['sound', 'bool|string|null', 'Inherit', __('docs/toast.props_items.payload.sound')],
                                     ['animation', "'shake'|'pop'|'pulse'|'wobble'|'auto'|false", 'Inherit (false)', __('docs/toast.props_items.payload.animation')]
                                 ];
                             @endphp

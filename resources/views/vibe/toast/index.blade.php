@@ -3,7 +3,7 @@
 @props([
     'position' => 'bottom-right',
     'timeout' => 2800,
-    'sound' => false,
+    'sound' => null,
     'animation' => false,
     'max' => 3,
     'dedupMs' => 1500,
@@ -23,7 +23,7 @@
         heights: {},
         recentSignatures: new Map(),
         globalPosition: '{{ $position }}',
-        globalSound: '{{ $sound }}',
+        globalSound: @js(\Teknovate\VibeUi\Vibe::resolveSound('toast', $sound)),
         globalAnimation: @js($animation),
         isCompact: {{ $isCompact ? 'true' : 'false' }},
         maxToasts: {{ $maxToasts }},
@@ -199,9 +199,7 @@
 
             let id = normalized.id || (Date.now() + Math.random().toString(36).slice(2, 11));
 
-            let s = normalized.sound !== undefined ? normalized.sound : this.globalSound;
-            if (s === 'true' || s === '1') s = true;
-            if (s === 'false' || s === '0' || s === '') s = false;
+            let s = this.resolveSound(normalized.sound, normalized.type || 'info');
 
             let anim = normalized.animation !== undefined ? normalized.animation : this.globalAnimation;
             if (anim === 'false' || anim === '0' || anim === '') anim = false;
@@ -265,13 +263,33 @@
             }
         },
 
+        resolveSound(rawSound, type = 'info') {
+            if (window.VibeCore?.resolveAudio) {
+                return window.VibeCore.resolveAudio(rawSound, this.globalSound, type);
+            }
+            const normalizedType = String(type || 'info').toLowerCase();
+            let s = rawSound !== undefined ? rawSound : this.globalSound;
+            if (s && typeof s === 'object' && !Array.isArray(s)) {
+                if (Object.prototype.hasOwnProperty.call(s, normalizedType)) {
+                    s = s[normalizedType];
+                } else if ((normalizedType === 'danger' || normalizedType === 'destructive') && Object.prototype.hasOwnProperty.call(s, 'error')) {
+                    s = s.error;
+                } else {
+                    s = s.default;
+                }
+            }
+            if (s === 'true' || s === '1' || s === 1) return true;
+            if (!s || s === 'false' || s === '0' || s === 'none' || s === 'null') return false;
+            return s;
+        },
+
         playSound(toast) {
             if (!toast || !toast.sound) return;
             if (window.VibeCore) {
-                window.VibeCore.playAudio(toast.sound);
+                window.VibeCore.playAudio(toast.sound, { type: toast.type || 'info', channel: 'toast' });
                 return;
             }
-            if (typeof toast.sound === 'string' && toast.sound.length > 5) {
+            if (typeof toast.sound === 'string' && (/^(https?:\/\/|\/|\.\/|\.\.\/|data:audio\/|blob:)/i.test(toast.sound) || /\.(mp3|wav|ogg|oga|m4a|aac|flac|webm)(\?.*)?$/i.test(toast.sound))) {
                 try {
                     new Audio(toast.sound).play()?.catch((e) => console.warn('Audio play failed:', e));
                 } catch (e) {

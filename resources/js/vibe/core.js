@@ -123,12 +123,89 @@ export const VibeStorage = {
     },
 };
 
-export function playAudioFeedback(sound) {
-    if (!sound) return;
-    if (typeof sound === 'string' && sound.length > 5) {
+const DISABLED_SOUND_TOKENS = new Set(['false', '0', 'none', 'null', 'off']);
+const WEB_AUDIO_PRESETS = new Set(['auto', 'chime', 'pop', 'beep']);
+
+export function isAudioUrl(value) {
+    if (typeof value !== 'string') return false;
+    const trimmed = value.trim();
+    if (!trimmed) return false;
+    if (/^(https?:\/\/|\/|\.\/|\.\.\/|data:audio\/|blob:)/i.test(trimmed)) return true;
+    return /\.(mp3|wav|ogg|oga|m4a|aac|flac|webm)(\?.*)?$/i.test(trimmed);
+}
+
+function normalizeSoundToken(value) {
+    if (value === null || value === false || value === undefined || value === 0) return false;
+    if (value === true || value === 1) return true;
+    if (typeof value !== 'string') return false;
+
+    const trimmed = value.trim();
+    const lower = trimmed.toLowerCase();
+    if (!trimmed || DISABLED_SOUND_TOKENS.has(lower)) return false;
+    if (lower === 'true' || lower === '1' || lower === 'on') return true;
+    if (WEB_AUDIO_PRESETS.has(lower)) return lower;
+    return trimmed;
+}
+
+export function resolveAudioFeedback(explicitSound, globalSound, type = 'info') {
+    const normalizedType = typeof type === 'string' && type.trim() ? type.trim().toLowerCase() : 'info';
+
+    if (explicitSound !== undefined) {
+        return normalizeSoundToken(explicitSound);
+    }
+
+    if (globalSound && typeof globalSound === 'object' && !Array.isArray(globalSound)) {
+        let candidate;
+        if (Object.prototype.hasOwnProperty.call(globalSound, normalizedType)) {
+            candidate = globalSound[normalizedType];
+        } else if (
+            (normalizedType === 'danger' || normalizedType === 'destructive') &&
+            Object.prototype.hasOwnProperty.call(globalSound, 'error')
+        ) {
+            candidate = globalSound.error;
+        } else if (Object.prototype.hasOwnProperty.call(globalSound, 'default')) {
+            candidate = globalSound.default;
+        }
+        return normalizeSoundToken(candidate);
+    }
+
+    return normalizeSoundToken(globalSound);
+}
+
+function scheduleTone(ctx, startTime, startFreq, endFreq, duration, volume, type = 'sine') {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(startFreq, startTime);
+    if (endFreq !== startFreq) {
+        osc.frequency.exponentialRampToValueAtTime(endFreq, startTime + duration);
+    }
+
+    gain.gain.setValueAtTime(0.001, startTime);
+    gain.gain.linearRampToValueAtTime(volume, startTime + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+    osc.start(startTime);
+    osc.stop(startTime + duration);
+}
+
+export function playAudioFeedback(sound, options = {}) {
+    const normalized = normalizeSoundToken(sound);
+    if (!normalized) return;
+
+    if (typeof normalized === 'string' && isAudioUrl(normalized)) {
         try {
-            const p = new Audio(sound).play();
-            if (p !== undefined) p.catch((e) => console.warn('Audio play failed:', e));
+            const p = new Audio(normalized).play();
+            if (p !== undefined) {
+                p.catch((e) => {
+                    if (e?.name !== 'NotAllowedError') {
+                        console.warn('Audio play failed:', e);
+                    }
+                });
+            }
         } catch (e) {
             console.warn('Audio play failed:', e);
         }
@@ -136,29 +213,47 @@ export function playAudioFeedback(sound) {
     }
 
     try {
+        const userActivation = typeof navigator !== 'undefined' ? navigator.userActivation : null;
+        if (userActivation && !userActivation.hasBeenActive && !userActivation.isActive) {
+            return;
+        }
+
         if (!window.vibeAudioContext || window.vibeAudioContext.state === 'closed') {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (AudioCtx) window.vibeAudioContext = new AudioCtx();
         }
         const ctx = window.vibeAudioContext;
         if (!ctx) return;
-        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
+        if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+        }
 
         const now = ctx.currentTime;
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(800, now);
-        osc.frequency.exponentialRampToValueAtTime(300, now + 0.12);
+        const preset = typeof normalized === 'string' ? normalized : 'auto';
+        const notifType = typeof options.type === 'string' ? options.type.toLowerCase() : 'info';
+        const vol = options.channel === 'toast' ? 0.18 : 0.24;
 
-        gain.gain.setValueAtTime(0.3, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-
-        osc.start(now);
-        osc.stop(now + 0.12);
+        if (preset === 'pop') {
+            scheduleTone(ctx, now, 620, 260, 0.08, vol);
+        } else if (preset === 'chime') {
+            scheduleTone(ctx, now, 587.33, 587.33, 0.09, vol);
+            scheduleTone(ctx, now + 0.08, 880, 880, 0.14, vol * 0.9);
+        } else if (preset === 'beep') {
+            scheduleTone(ctx, now, 800, 300, 0.12, vol);
+        } else if (notifType === 'success') {
+            scheduleTone(ctx, now, 523.25, 523.25, 0.08, vol);
+            scheduleTone(ctx, now + 0.075, 783.99, 783.99, 0.14, vol);
+        } else if (notifType === 'error' || notifType === 'danger' || notifType === 'destructive') {
+            scheduleTone(ctx, now, 320, 240, 0.1, vol, 'triangle');
+            scheduleTone(ctx, now + 0.11, 240, 190, 0.14, vol, 'triangle');
+        } else if (notifType === 'warning') {
+            scheduleTone(ctx, now, 520, 440, 0.09, vol);
+            scheduleTone(ctx, now + 0.11, 520, 440, 0.11, vol * 0.9);
+        } else if (notifType === 'confirm') {
+            scheduleTone(ctx, now, 440, 587.33, 0.13, vol);
+        } else {
+            scheduleTone(ctx, now, 800, 300, 0.12, vol);
+        }
     } catch (e) {
         console.warn('Web Audio API error:', e);
     }
@@ -1890,6 +1985,8 @@ export const VibeCore = {
     parseHttpError,
     storage: VibeStorage,
     playAudio: playAudioFeedback,
+    resolveAudio: resolveAudioFeedback,
+    isAudioUrl,
     decodeHtml,
     sanitizeHtmlFragment,
     setSafeHtml,

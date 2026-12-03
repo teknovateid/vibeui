@@ -75,7 +75,7 @@ return [
     // Section 4: Sound & Timeout
     'sound_timeout' => [
         'title' => 'Durasi & Efek Suara (Audio)',
-        'desc' => 'Atur durasi tampil melalui properti <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">timeout</code> (dalam milidetik). Gunakan nilai <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">0</code> untuk membuat toast tetap terbuka (*sticky*) sampai tombol close diklik. Efek audio dapat ditentukan via <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sound: "chime" | "pop" | false</code>.',
+        'desc' => 'Atur durasi tampil melalui properti <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">timeout</code> (dalam milidetik). Gunakan nilai <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">0</code> untuk membuat toast tetap terbuka (*sticky*) sampai tombol close diklik. Suara bawaan per tipe mengikuti <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">config/vibe.php</code> (<code class="font-mono text-xs text-foreground">sounds.toast</code>; isi <code class="font-mono text-xs text-foreground">null</code> atau hapus key untuk mute) dan dapat ditimpa via <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sound: "chime" | "pop" | URL | false</code>.',
         'timeout_preview' => 'Pilihan Durasi Waktu',
         'sound_preview' => 'Efek Audio Notifikasi',
         'fast_btn' => 'Cepat (2 Detik)',
@@ -183,7 +183,7 @@ return [
         'container' => [
             'position' => 'Posisi penempatan default container tumpukan toast pada layar.',
             'timeout' => 'Waktu tunda auto-dismiss dalam milidetik (atau false untuk toast persisten).',
-            'sound' => 'Memutar nada audio sintesis Web Audio API (true) atau file audio eksternal (string URL).',
+            'sound' => 'Mapping/preset suara bawaan per tipe dari config/vibe.php (sounds.toast), URL file audio eksternal, preset Web Audio ("auto"|"chime"|"pop"|"beep"), atau false untuk mute.',
             'animation' => 'Animasi default untuk semua toast ("auto", "pop", "shake", atau false). Default: false.',
         ],
         'payload' => [
@@ -192,7 +192,7 @@ return [
             'message' => 'Pesan deskripsi lengkap toast yang ingin disampaikan kepada pengguna.',
             'icon' => 'Kustomisasi elemen SVG ikon untuk menggantikan ikon bawaan status.',
             'timeout' => 'Menimpa durasi auto-dismiss (false agar toast tetap terbuka hingga tombol close diklik).',
-            'sound' => 'Menimpa preferensi efek suara saat toast muncul (true atau URL string audio).',
+            'sound' => 'Menimpa preferensi efek suara saat toast muncul (URL/path audio, nama preset, true, atau false/null untuk mute).',
             'animation' => 'Efek animasi saat toast muncul ("shake", "pop", "pulse", "wobble", "auto", atau false).',
         ],
     ],

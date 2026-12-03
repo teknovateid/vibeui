@@ -85,7 +85,7 @@ return [
     // Section 5: Sound & Timeout
     'sound_timeout' => [
         'title' => 'Audio Chimes & Auto-Dismiss Duration',
-        'desc' => 'Use <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sound: "chime" | "pop"</code> for browser Web Audio chimes, and <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">timeout</code> for auto-dismiss timers.',
+        'desc' => 'All alerts automatically play built-in per-type sounds configured in <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">config/vibe.php</code> (<code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sounds.alert</code>; set to <code class="font-mono text-xs text-foreground">null</code> or remove keys to mute). Override per call via <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sound: "chime" | "pop" | URL | false</code>, and control duration with <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">timeout</code>.',
         'preview_title' => 'Audio & Duration Controls',
         'sound_btn' => 'Alert with Audio Chime',
         'timeout_fast_btn' => 'Auto-Close 3 Seconds',
@@ -227,7 +227,7 @@ return [
             'position' => 'Default placement position of the alert notification container on screen.',
             'align' => 'Content alignment of text and icons inside the alert body.',
             'timeout' => 'Auto-dismiss delay duration in milliseconds (or false for persistent alerts).',
-            'sound' => 'Play synthesized Web Audio API chime (true) or external audio URL string.',
+            'sound' => 'Default sound mapping/preset inherited from config/vibe.php (sounds.alert), external audio URL, Web Audio preset ("auto"|"chime"|"pop"|"beep"), or false to mute.',
             'blur' => 'Container backdrop blur intensity (e.g., "md", "lg", or true).',
             'closeOnOutside' => 'Close alert when clicking outside (default: true for standard alerts, false for confirm).',
         ],
@@ -241,7 +241,7 @@ return [
             'timeout' => 'Override auto-dismiss duration (false to keep open until user dismisses).',
             'blocking' => 'Display dark modal overlay backdrop with blur behind alert.',
             'blur' => 'Display backdrop with specific blur intensity ("sm", "md", "lg", "xl", true, false).',
-            'sound' => 'Override sound effect preference on alert appearance.',
+            'sound' => 'Override sound preference on alert appearance (audio URL/path, preset name, true, or false/null to mute).',
             'confirmButton' => 'Confirm button config: string text or object { text, action, class }.',
             'closeButton' => 'Close/cancel button config: string text or object { text, action, class }.',
             'buttonLayout' => 'Button layout direction: "col" for vertical stack or "row" for horizontal.',
