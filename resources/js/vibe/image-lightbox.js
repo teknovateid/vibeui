@@ -115,6 +115,11 @@ const LightboxStoreDefinition = {
             });
             const clone = item.sourceEl.cloneNode(true);
             clone.removeAttribute('id');
+            if (clone.style) {
+                clone.style.transform = '';
+                clone.style.opacity = '';
+                clone.style.order = '';
+            }
             clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
             clone.querySelectorAll('.vibe-slider-fullscreen-btn, [vibe\\:slider\\:fullscreen-btn]').forEach((el) => el.remove());
 

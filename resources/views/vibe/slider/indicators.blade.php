@@ -51,7 +51,7 @@
                 ></div>
             </div>
         @elseif ($resolvedType === 'thumbnails')
-            <div class="{{ $isVertical ? 'flex flex-col items-center gap-2 overflow-y-auto hide-scroll p-1 max-h-72' : 'flex items-center gap-2 overflow-x-auto hide-scroll p-1 max-w-full' }}">
+            <div class="{{ $isVertical ? 'flex flex-col items-center gap-2 overflow-y-auto hide-scroll p-1 max-h-52 sm:max-h-72' : 'flex items-center gap-2 overflow-x-auto hide-scroll p-1 max-w-full' }}">
                 <template x-for="(slide, idx) in slides" :key="idx">
                     <button
                         type="button"
