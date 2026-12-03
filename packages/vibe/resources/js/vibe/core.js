@@ -1556,10 +1556,17 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
 
     const DRAG_THRESHOLD_PX = 2;
     const HOLD_INDICATOR_MS = 55;
-    const EDGE_SCROLL_PX = 28;
-    const EDGE_SCROLL_STEP = 14;
+    const VIEWPORT_EDGE_PX = 84;
+    const CONTAINER_EDGE_PX = 56;
+    const HORIZONTAL_EDGE_PX = 48;
+    const MIN_SCROLL_SPEED_PX_S = 260;
+    const MAX_SCROLL_SPEED_PX_S = 2600;
     let state = null;
     let rafScrollId = null;
+    let rafHoverSyncId = null;
+    let lastScrollTickAt = 0;
+    let scrollRemainderY = 0;
+    let scrollRemainderX = 0;
     let holdIndicatorTimer = null;
     let activeSuppressClick = null;
     let dragIndicatorEl = null;
@@ -1624,10 +1631,13 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
         if (created || labelText !== lastIndicatorText) {
             dragIndicatorEl.textContent = labelText;
             lastIndicatorText = labelText;
-            dragIndicatorSize = {
-                w: dragIndicatorEl.offsetWidth || 150,
-                h: dragIndicatorEl.offsetHeight || 28,
-            };
+            // Measure once upon creation so scrolling/sweeping rows never triggers per-row synchronous reflow
+            if (created) {
+                dragIndicatorSize = {
+                    w: dragIndicatorEl.offsetWidth || 168,
+                    h: dragIndicatorEl.offsetHeight || 28,
+                };
+            }
         }
         positionDragIndicator(clientX, clientY);
     };
@@ -1651,44 +1661,96 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
         tableEl.classList.toggle('vibe-table-shift-ready', enabled);
     };
 
+    const readRowRect = (entry) => (
+        typeof entry?.tr?.getBoundingClientRect === 'function'
+            ? entry.tr.getBoundingClientRect()
+            : { top: 0, bottom: 0, height: 0 }
+    );
+
     const resolveHoverIndex = (clientY, eventTarget, rowEntries) => {
         const directTr = eventTarget?.closest?.('tr');
         if (directTr && state?.trToIdx?.has(directTr)) {
             return state.trToIdx.get(directTr);
         }
 
-        const rects = rowEntries.map((entry) => ({
-            entry,
-            rect: typeof entry.tr.getBoundingClientRect === 'function'
-                ? entry.tr.getBoundingClientRect()
-                : { top: 0, bottom: 0, height: 0 },
-        }));
+        const len = rowEntries.length;
+        if (len === 0) return -1;
 
-        const hasLayoutRects = rects.some((item) => item.rect.height > 0);
-        if (!hasLayoutRects) {
-            const found = rowEntries.findIndex((entry) => entry.tr === directTr);
-            return found;
-        }
-
-        const validRects = rects.filter((item) => item.rect.height > 0);
-        if (clientY <= validRects[0].rect.top) return validRects[0].entry.idx;
-        if (clientY >= validRects[validRects.length - 1].rect.bottom) {
-            return validRects[validRects.length - 1].entry.idx;
-        }
-
-        let closestIdx = -1;
-        let closestDist = Infinity;
-        for (const { entry, rect } of validRects) {
-            if (clientY >= rect.top && clientY <= rect.bottom) {
-                return entry.idx;
+        let firstIdx = -1;
+        let firstRect = null;
+        for (let i = 0; i < len; i++) {
+            const rect = readRowRect(rowEntries[i]);
+            if (rect.height > 0) {
+                firstIdx = rowEntries[i].idx;
+                firstRect = rect;
+                break;
             }
-            const mid = (rect.top + rect.bottom) / 2;
-            const dist = Math.abs(clientY - mid);
+        }
+
+        if (firstIdx === -1) {
+            return rowEntries.findIndex((entry) => entry.tr === directTr);
+        }
+
+        let lastIdx = firstIdx;
+        let lastRect = firstRect;
+        for (let i = len - 1; i > firstIdx; i--) {
+            const rect = readRowRect(rowEntries[i]);
+            if (rect.height > 0) {
+                lastIdx = rowEntries[i].idx;
+                lastRect = rect;
+                break;
+            }
+        }
+
+        if (clientY <= firstRect.top) return firstIdx;
+        if (clientY >= lastRect.bottom) return lastIdx;
+
+        // Binary search monotonically stacked table rows in O(log N) to avoid O(N) layout thrashing on large tables
+        let lo = firstIdx;
+        let hi = lastIdx;
+        let closestIdx = firstIdx;
+        let closestDist = Infinity;
+
+        while (lo <= hi) {
+            let mid = (lo + hi) >> 1;
+            let rect = readRowRect(rowEntries[mid]);
+
+            if (rect.height <= 0) {
+                let probeUp = mid - 1;
+                let probeDown = mid + 1;
+                while (probeUp >= lo || probeDown <= hi) {
+                    if (probeDown <= hi) {
+                        const r = readRowRect(rowEntries[probeDown]);
+                        if (r.height > 0) { mid = probeDown; rect = r; break; }
+                        probeDown++;
+                    }
+                    if (probeUp >= lo) {
+                        const r = readRowRect(rowEntries[probeUp]);
+                        if (r.height > 0) { mid = probeUp; rect = r; break; }
+                        probeUp--;
+                    }
+                }
+                if (rect.height <= 0) break;
+            }
+
+            if (clientY >= rect.top && clientY <= rect.bottom) {
+                return rowEntries[mid].idx;
+            }
+
+            const midY = (rect.top + rect.bottom) / 2;
+            const dist = Math.abs(clientY - midY);
             if (dist < closestDist) {
                 closestDist = dist;
-                closestIdx = entry.idx;
+                closestIdx = rowEntries[mid].idx;
+            }
+
+            if (clientY < rect.top) {
+                hi = mid - 1;
+            } else {
+                lo = mid + 1;
             }
         }
+
         return closestIdx;
     };
 
@@ -1726,47 +1788,214 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
             cancelAnimationFrame(rafScrollId);
             rafScrollId = null;
         }
+        if (rafHoverSyncId !== null && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(rafHoverSyncId);
+            rafHoverSyncId = null;
+        }
+        lastScrollTickAt = 0;
+        scrollRemainderY = 0;
+        scrollRemainderX = 0;
     };
 
-    const tickAutoScroll = () => {
-        rafScrollId = null;
-        if (!state || !state.dragActivated) return;
+    const collectScrollContainers = () => {
+        const vertical = [];
+        const horizontal = [];
+        const seen = new Set();
 
+        const inspectCandidate = (el) => {
+            if (!el || seen.has(el)) return;
+            seen.add(el);
+            const cs = typeof window.getComputedStyle === 'function' ? window.getComputedStyle(el) : null;
+            const overflowY = cs?.overflowY || '';
+            const overflowX = cs?.overflowX || '';
+            const hasVScroll = typeof el.scrollHeight === 'number' && typeof el.clientHeight === 'number' && el.scrollHeight > el.clientHeight + 1;
+            const hasHScroll = typeof el.scrollWidth === 'number' && typeof el.clientWidth === 'number' && el.scrollWidth > el.clientWidth + 1;
+
+            if (hasVScroll && (cs ? /auto|scroll|overlay/.test(overflowY) : true)) {
+                vertical.push(el);
+            }
+            if (hasHScroll && (cs ? /auto|scroll|overlay/.test(overflowX) : true)) {
+                horizontal.push(el);
+            }
+        };
+
+        const explicit = adapter.getScrollContainer?.(tableEl);
+        if (explicit) inspectCandidate(explicit);
+
+        let cur = tableEl.parentElement || tableEl.parentNode;
+        while (cur && cur !== document.body && cur !== document.documentElement) {
+            inspectCandidate(cur);
+            cur = cur.parentElement || cur.parentNode;
+        }
+
+        return { vertical, horizontal };
+    };
+
+    const computeEdgeDelta = (pos, rangeStart, rangeEnd, edgePx, dtSec) => {
+        const span = rangeEnd - rangeStart;
+        if (span <= 0) return 0;
+        const activeEdge = Math.min(edgePx, Math.max(24, span * 0.25));
+        let intensity = 0;
+        let dir = 0;
+
+        if (pos < rangeStart + activeEdge) {
+            dir = -1;
+            intensity = (rangeStart + activeEdge - pos) / activeEdge;
+        } else if (pos > rangeEnd - activeEdge) {
+            dir = 1;
+            intensity = (pos - (rangeEnd - activeEdge)) / activeEdge;
+        }
+
+        if (dir === 0 || intensity <= 0) return 0;
+        const speed = MIN_SCROLL_SPEED_PX_S + (MAX_SCROLL_SPEED_PX_S - MIN_SCROLL_SPEED_PX_S) * Math.pow(Math.min(1.6, intensity), 1.35);
+        return dir * speed * dtSec;
+    };
+
+    const scrollElementAxis = (el, axis, delta) => {
+        if (!el || delta === 0) return false;
+        if (axis === 'y') {
+            const max = Math.max(0, (el.scrollHeight || 0) - (el.clientHeight || 0));
+            const prev = Number(el.scrollTop) || 0;
+            if ((delta < 0 && prev <= 0) || (delta > 0 && prev >= max - 0.5)) return false;
+            const next = Math.max(0, Math.min(max, prev + delta));
+            if (typeof el.scrollTo === 'function' && window.getComputedStyle?.(el)?.scrollBehavior === 'smooth') {
+                el.scrollTo({ top: next, behavior: 'instant' });
+            } else {
+                el.scrollTop = next;
+            }
+            return el.scrollTop !== prev;
+        }
+        const max = Math.max(0, (el.scrollWidth || 0) - (el.clientWidth || 0));
+        const prev = Number(el.scrollLeft) || 0;
+        if ((delta < 0 && prev <= 0) || (delta > 0 && prev >= max - 0.5)) return false;
+        const next = Math.max(0, Math.min(max, prev + delta));
+        if (typeof el.scrollTo === 'function' && window.getComputedStyle?.(el)?.scrollBehavior === 'smooth') {
+            el.scrollTo({ left: next, behavior: 'instant' });
+        } else {
+            el.scrollLeft = next;
+        }
+        return el.scrollLeft !== prev;
+    };
+
+    const tickAutoScroll = (now) => {
+        rafScrollId = null;
+        if (!state || !state.dragActivated) {
+            lastScrollTickAt = 0;
+            return;
+        }
+
+        const ts = typeof now === 'number' ? now : Date.now();
+        const rawDtMs = lastScrollTickAt > 0 ? ts - lastScrollTickAt : 16.67;
+        lastScrollTickAt = ts;
+        const dtSec = Math.min(0.05, Math.max(0.004, rawDtMs / 1000));
+
+        const x = state.lastX;
         const y = state.lastY;
+        const vw = window.innerWidth || document.documentElement?.clientWidth || 0;
         const vh = window.innerHeight || document.documentElement?.clientHeight || 0;
         let scrolled = false;
 
-        if (vh > 0) {
-            if (y < EDGE_SCROLL_PX) {
-                window.scrollBy?.(0, -EDGE_SCROLL_STEP);
-                scrolled = true;
-            } else if (y > vh - EDGE_SCROLL_PX) {
-                window.scrollBy?.(0, EDGE_SCROLL_STEP);
-                scrolled = true;
+        const scrollers = state.scrollContainers || collectScrollContainers();
+
+        // 1. Vertical scroll: try innermost scrollable ancestor first, cascading outward cleanly
+        for (const el of scrollers.vertical) {
+            if (typeof el.getBoundingClientRect !== 'function') continue;
+            const rect = el.getBoundingClientRect();
+            const vTop = Math.max(0, rect.top);
+            const vBot = vh > 0 ? Math.min(vh, rect.bottom) : rect.bottom;
+            const deltaY = computeEdgeDelta(y, vTop, vBot, CONTAINER_EDGE_PX, dtSec);
+            if (deltaY !== 0) {
+                const wholeY = Math.trunc(scrollRemainderY + deltaY);
+                if (wholeY !== 0 && scrollElementAxis(el, 'y', wholeY)) {
+                    scrollRemainderY = (scrollRemainderY + deltaY) - wholeY;
+                    scrolled = true;
+                    break;
+                }
             }
         }
 
-        const scrollWrap = adapter.getScrollContainer ? adapter.getScrollContainer(tableEl) : tableEl.closest?.('.overflow-y-auto');
-        if (scrollWrap && typeof scrollWrap.getBoundingClientRect === 'function' && scrollWrap.scrollHeight > scrollWrap.clientHeight) {
-            const wRect = scrollWrap.getBoundingClientRect();
-            if (wRect.height > 0) {
-                if (y < wRect.top + EDGE_SCROLL_PX) {
-                    scrollWrap.scrollTop -= EDGE_SCROLL_STEP;
+        // 2. Fallback to window / document viewport scroll when inner containers did not scroll
+        if (!scrolled && vh > 0 && typeof window.scrollBy === 'function') {
+            const deltaY = computeEdgeDelta(y, 0, vh, VIEWPORT_EDGE_PX, dtSec);
+            if (deltaY !== 0) {
+                const wholeY = Math.trunc(scrollRemainderY + deltaY);
+                if (wholeY !== 0) {
+                    const docEl = document.scrollingElement || document.documentElement;
+                    const prevY = typeof window.scrollY === 'number' ? window.scrollY : (docEl?.scrollTop || 0);
+                    const hasDocBounds = docEl && typeof docEl.scrollHeight === 'number';
+                    const maxWinY = hasDocBounds ? Math.max(0, docEl.scrollHeight - vh) : Infinity;
+                    const canScrollWin = (wholeY < 0 && prevY > 0) || (wholeY > 0 && prevY < maxWinY - 0.5);
+                    if (canScrollWin) {
+                        const isCssSmooth = typeof window.getComputedStyle === 'function'
+                            && docEl
+                            && window.getComputedStyle(docEl)?.scrollBehavior === 'smooth';
+                        if (isCssSmooth) {
+                            window.scrollBy({ top: wholeY, left: 0, behavior: 'instant' });
+                        } else {
+                            window.scrollBy(0, wholeY);
+                        }
+                        const afterY = typeof window.scrollY === 'number' ? window.scrollY : (docEl?.scrollTop || 0);
+                        if (afterY !== prevY || !hasDocBounds) {
+                            scrollRemainderY = (scrollRemainderY + deltaY) - wholeY;
+                            scrolled = true;
+                        }
+                    }
+                } else {
+                    scrollRemainderY += deltaY;
                     scrolled = true;
-                } else if (y > wRect.bottom - EDGE_SCROLL_PX) {
-                    scrollWrap.scrollTop += EDGE_SCROLL_STEP;
+                }
+            }
+        }
+
+        // 3. Optional horizontal edge auto-scroll for wide horizontal-scrolling tables
+        for (const el of scrollers.horizontal) {
+            if (typeof el.getBoundingClientRect !== 'function') continue;
+            const rect = el.getBoundingClientRect();
+            const hLeft = Math.max(0, rect.left);
+            const hRight = vw > 0 ? Math.min(vw, rect.right) : rect.right;
+            const deltaX = computeEdgeDelta(x, hLeft, hRight, HORIZONTAL_EDGE_PX, dtSec);
+            if (deltaX !== 0) {
+                const wholeX = Math.trunc(scrollRemainderX + deltaX);
+                if (wholeX !== 0 && scrollElementAxis(el, 'x', wholeX)) {
+                    scrollRemainderX = (scrollRemainderX + deltaX) - wholeX;
                     scrolled = true;
+                    break;
                 }
             }
         }
 
         if (scrolled) {
             const idx = resolveHoverIndex(state.lastY, null, state.rowEntries);
-            if (idx >= 0) updatePreview(idx);
+            if (idx >= 0 && (idx !== state.hoverIdx || state.prevMinIdx === null)) {
+                updatePreview(idx);
+            }
             if (typeof requestAnimationFrame === 'function') {
                 rafScrollId = requestAnimationFrame(tickAutoScroll);
             }
+        } else {
+            lastScrollTickAt = 0;
+            scrollRemainderY = 0;
+            scrollRemainderX = 0;
         }
+    };
+
+    const scheduleHoverSync = () => {
+        if (!state || !state.dragActivated || rafHoverSyncId !== null || typeof requestAnimationFrame !== 'function') {
+            return;
+        }
+        rafHoverSyncId = requestAnimationFrame(() => {
+            rafHoverSyncId = null;
+            if (!state || !state.dragActivated) return;
+            const idx = resolveHoverIndex(state.lastY, null, state.rowEntries);
+            if (idx >= 0 && (idx !== state.hoverIdx || state.prevMinIdx === null)) {
+                updatePreview(idx);
+            }
+        });
+    };
+
+    const onActiveScroll = () => {
+        // Keep drag-selection range synced if user wheels/trackpad-scrolls while holding Shift+Drag
+        scheduleHoverSync();
     };
 
     const cleanupDrag = ({ commit = false } = {}) => {
@@ -1780,11 +2009,13 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
         window.removeEventListener('mouseup', onMouseUp);
         window.removeEventListener('blur', onCancel);
         window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('scroll', onActiveScroll, { capture: true });
 
         const isSingleShiftClick = commit && !current.dragActivated && !current.skipSingleClick;
         const willCommit = Boolean(commit && (current.dragActivated || isSingleShiftClick));
 
         tableEl.classList.remove('vibe-table-drag-selecting');
+        document.body?.classList?.remove('vibe-body-drag-selecting');
         for (const entry of current.rowEntries) {
             entry.tr.classList.remove('vibe-row-drag-selecting', 'vibe-row-drag-deselecting');
             adapter.clearPreview?.(entry.tr, { commit: willCommit });
@@ -1844,10 +2075,8 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
             cleanupDrag({ commit: state.dragActivated });
             return;
         }
-        if (!e.shiftKey) {
-            if (!state.dragActivated) {
-                cleanupDrag({ commit: false });
-            }
+        if (!e.shiftKey && !state.dragActivated) {
+            cleanupDrag({ commit: false });
             return;
         }
 
@@ -1860,6 +2089,7 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
             clearHoldIndicatorTimer();
             state.dragActivated = true;
             tableEl.classList.add('vibe-table-drag-selecting');
+            document.body?.classList?.add('vibe-body-drag-selecting');
             try { window.getSelection?.()?.removeAllRanges(); } catch {}
             updateDragIndicator(state.anchorWillSelect, state.rangeCount || 1, state.lastX, state.lastY);
         }
@@ -1941,11 +2171,13 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
             preDragAllKeys,
             rowEntries,
             trToIdx,
+            scrollContainers: collectScrollContainers(),
         };
 
         tableEl.classList.remove('vibe-table-shift-ready');
         if (!isInteractiveControl) {
             tableEl.classList.add('vibe-table-drag-selecting');
+            document.body?.classList?.add('vibe-body-drag-selecting');
             updatePreview(anchorIdx);
             clearHoldIndicatorTimer();
             holdIndicatorTimer = setTimeout(() => {
@@ -1953,6 +2185,9 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
                 if (!state || state.dragActivated) return;
                 state.dragActivated = true;
                 updateDragIndicator(state.anchorWillSelect, state.rangeCount || 1, state.lastX, state.lastY);
+                if (rafScrollId === null && typeof requestAnimationFrame === 'function') {
+                    rafScrollId = requestAnimationFrame(tickAutoScroll);
+                }
             }, HOLD_INDICATOR_MS);
         }
 
@@ -1960,6 +2195,7 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
         window.addEventListener('mouseup', onMouseUp);
         window.addEventListener('blur', onCancel);
         window.addEventListener('keydown', onKeyDown);
+        window.addEventListener('scroll', onActiveScroll, { capture: true, passive: true });
     };
 
     const onTableEnter = (e) => { pointerInsideTable = true; updateShiftReady(Boolean(e?.shiftKey)); };

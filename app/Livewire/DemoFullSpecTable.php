@@ -157,13 +157,13 @@ class DemoFullSpecTable extends VibeDataTableComponent
                 ->footer(fn ($rows) => $rows->max('created_at')?->format('d M Y') ?? '-'),
 
             Column::make('Aksi')
-                ->label(fn ($row) => Blade::render('
+                ->label(fn ($row) => Blade::render(<<<'BLADE'
                     <vibe:button.group variant="ghost" data-row-record="{{ json_encode($record) }}">
                         <vibe:button
                             type="button"
                             size="icon-xs"
                             variant="ghost"
-                            x-on:click.stop="$dispatch(\'full-spec-detail\', JSON.parse($el.closest(\'[data-row-record]\')?.dataset.rowRecord || \'{}\'))"
+                            x-on:click.stop="$dispatch('full-spec-detail', JSON.parse($el.closest('[data-row-record]')?.dataset.rowRecord || '{}'))"
                             title="Lihat Detail"
                             aria-label="Lihat detail {{ $row->name }}"
                         >
@@ -172,7 +172,7 @@ class DemoFullSpecTable extends VibeDataTableComponent
                         <vibe:button.edit
                             size="icon-xs"
                             variant="ghost"
-                            action="window.dispatchEvent(new CustomEvent(\'full-spec-edit\', { detail: JSON.parse($el.closest(\'[data-row-record]\')?.dataset.rowRecord || \'{}\') }))"
+                            x-on:click.stop="$dispatch('full-spec-edit', JSON.parse($el.closest('[data-row-record]')?.dataset.rowRecord || '{}'))"
                         />
                         <vibe:button.delete
                             size="icon-xs"
@@ -181,7 +181,7 @@ class DemoFullSpecTable extends VibeDataTableComponent
                             wire:click="deleteRow({{ $row->id }})"
                         />
                     </vibe:button.group>
-                ', ['row' => $row, 'record' => $this->buildUserPayload($row)]))
+                BLADE, ['row' => $row, 'record' => $this->buildUserPayload($row)]))
                 ->footer(fn () => 'Klik kanan baris')
                 ->html(),
         ];
@@ -206,11 +206,6 @@ class DemoFullSpecTable extends VibeDataTableComponent
             <vibe:context.item @click="$dispatch('full-spec-detail', $context.data)">
                 <svg class="size-4 mr-2 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                 Lihat Detail
-            </vibe:context.item>
-
-            <vibe:context.item @click="$vibe.copy?.(JSON.parse(document.querySelector('#full_spec_table-row-' + $context.data.id + ' [data-row-record]')?.dataset.rowRecord || 'null')?.email || $context.data.email, { toast: true })">
-                <svg class="size-4 mr-2 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                Salin Email
             </vibe:context.item>
 
             <vibe:context.item @click="$dispatch('full-spec-edit', $context.data)">

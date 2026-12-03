@@ -1131,7 +1131,9 @@ table.vibe-table-shift-ready tbody td:not(:has(a[href], button:not(.vibe-editabl
 
 .vibe-table-drag-selecting,
 .vibe-table-drag-selecting tbody,
-.vibe-table-drag-selecting tbody td {
+.vibe-table-drag-selecting tbody td,
+body.vibe-body-drag-selecting,
+body.vibe-body-drag-selecting * {
     user-select: none;
     cursor: crosshair !important;
 }

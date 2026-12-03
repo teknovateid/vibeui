@@ -81,3 +81,11 @@ test('vibe:button.edit supports custom slot content and variant styling', functi
     expect($rendered)->toContain('Custom Edit');
     expect($rendered)->toContain('border');
 });
+
+test('vibe:button.edit preserves custom @click and x-on:click.stop handlers with click.stop isolation', function () {
+    $renderedAtClick = Blade::render('<vibe:button.edit @click="openEditor(7)" />');
+    expect($renderedAtClick)->toContain('x-on:click.stop="openEditor(7);"');
+
+    $renderedXOnStop = Blade::render('<vibe:button.edit x-on:click.stop="$dispatch(\'open-edit\', { id: 7 })" />');
+    expect($renderedXOnStop)->toContain('x-on:click.stop="$dispatch(&#039;open-edit&#039;, { id: 7 });"');
+});

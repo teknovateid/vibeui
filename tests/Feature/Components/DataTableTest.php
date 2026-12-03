@@ -629,6 +629,7 @@ JS;
             ->assertSee('full-spec-edit', false)
             ->assertSee('data-row-record', false)
             ->assertSee('saveEditPayload', false)
+            ->assertSee("x-on:click.stop=\"\$dispatch(&#039;full-spec-edit&#039;", false)
             ->assertDontSee('wire:click="openDetailModal', false)
             ->assertDontSee('wire:click="openEditModal', false)
             ->assertSee('deactivateSelected', false)
@@ -804,7 +805,7 @@ JS;
                 ->and(\App\Models\User::query()->find($user->id))->not->toBeNull();
         } finally {
             foreach ($users as $u) {
-                $u->forceFill($originals[$u->id])->save();
+                \App\Models\User::query()->whereKey($u->id)->update($originals[$u->id]);
             }
         }
     });

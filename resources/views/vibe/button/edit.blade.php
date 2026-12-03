@@ -24,6 +24,11 @@
     $title = $title ?? __('vibe/button.edit_title');
     $isIcon = str_starts_with($size, 'icon-');
     $wireClick = $attributes->wire('click')->value();
+    $customClick = trim((string) (
+        $attributes->whereStartsWith('x-on:click')->first()
+        ?? $attributes->whereStartsWith('@click')->first()
+        ?? ''
+    ), "; \t\n\r");
     $buttonAttributes = $attributes->whereDoesntStartWith(['wire:click', 'x-on:click', '@click']);
 
     $hasTarget = !empty($target);
@@ -46,12 +51,12 @@
         $wirePart = "{$cleanWire}; ";
     }
 
+    $customPart = $customClick !== '' ? "{$customClick}; " : '';
+
     if ($hasTarget || $hasUrl || $hasData) {
-        $clickJs = $wirePart . "window.vibeTriggerEdit(\$el)";
-    } elseif ($hasWireClick) {
-        $clickJs = $wirePart;
+        $clickJs = $wirePart . $customPart . "window.vibeTriggerEdit(\$el)";
     } else {
-        $clickJs = '';
+        $clickJs = trim($wirePart . $customPart);
     }
 
     $encodeAttr = static function ($val): ?string {

@@ -258,8 +258,31 @@ const dispatchDocCaptureClick = (target) => {
 };
 
 let selCleared = 0;
+let rafSeq = 0;
+const rafQueue = new Map();
+globalThis.requestAnimationFrame = (fn) => {
+    const id = ++rafSeq;
+    rafQueue.set(id, fn);
+    return id;
+};
+globalThis.cancelAnimationFrame = (id) => {
+    rafQueue.delete(id);
+};
+const flushRaf = (ts = 16.67) => {
+    const pending = Array.from(rafQueue.entries());
+    rafQueue.clear();
+    pending.forEach(([, fn]) => fn(ts));
+};
+const scrollByCalls = [];
 globalThis.window = {
     innerHeight: 800,
+    innerWidth: 1280,
+    scrollY: 0,
+    scrollBy(x, y) {
+        const dy = typeof x === 'object' ? (x.top || 0) : (y || 0);
+        scrollByCalls.push(dy);
+        globalThis.window.scrollY = Math.max(0, globalThis.window.scrollY + dy);
+    },
     addEventListener(t, fn) { if (!winListeners.has(t)) winListeners.set(t, []); winListeners.get(t).push(fn); },
     removeEventListener(t, fn) { winListeners.set(t, (winListeners.get(t) || []).filter((f) => f !== fn)); },
     dispatchEvent(evt) { if (evt?.type === 'alert') dispatchedTableAlerts.push(evt.detail); },
@@ -405,7 +428,85 @@ assert.equal(dispatchedTableAlerts.length, 1, 'Escape must trigger unselect conf
 dispatchedTableAlerts[0].confirmButton.action();
 assert.deepEqual(lastDetail.values, [], 'Confirming table unselect alert must clear selected rows');
 
-console.log('table.js Shift+Drag, Shift+Click & Escape unselect tests passed');
+// 8) Large 200-row scrollable table: edge auto-scroll, binary-search O(log N) hit lookup, body text lock, wheel sync, and Shift release continuation
+const scroller = makeEl('div');
+scroller.className = 'overflow-y-auto';
+scroller.clientHeight = 320;
+scroller.scrollHeight = 8000;
+let scrollerTop = 0;
+let rectReadCount = 0;
+Object.defineProperty(scroller, 'scrollTop', {
+    get: () => scrollerTop,
+    set: (v) => {
+        scrollerTop = Math.max(0, Math.min(8000 - 320, Number(v) || 0));
+    },
+});
+scroller._rect = { left: 0, top: 100, right: 600, bottom: 420, width: 600, height: 320 };
+
+const bigTable = makeEl('table');
+bigTable.className = 'vibe-table';
+bigTable.setAttribute('vibe:table:selectable', 'true');
+const bigBody = makeEl('tbody');
+const bigRows = Array.from({ length: 200 }, (_, idx) => {
+    const tr = makeEl('tr');
+    tr.setAttribute('vibe:table:value', `big-${idx + 1}`);
+    tr.getBoundingClientRect = () => {
+        rectReadCount += 1;
+        const top = 100 + idx * 40 - scrollerTop;
+        return { left: 0, top, right: 600, bottom: top + 40, width: 600, height: 40 };
+    };
+    const td1 = makeEl('td');
+    const cb = makeEl('input');
+    cb.setAttribute('type', 'checkbox');
+    td1.appendChild(cb);
+    const td2 = makeEl('td');
+    tr.appendChild(td1);
+    tr.appendChild(td2);
+    bigBody.appendChild(tr);
+    return { tr, td2, cb };
+});
+bigTable.appendChild(bigBody);
+scroller.appendChild(bigTable);
+body.appendChild(scroller);
+
+let bigSelected = [];
+bigTable.addEventListener('vibe-table-selection-change', (e) => { bigSelected = e.detail.values; });
+initSelectableTables(scroller);
+
+rectReadCount = 0;
+// Start Shift+Drag on row 1 (index 0, top=100..140), move near bottom edge (y=410 within 56px container edge) -> triggers auto-scroll!
+bigRows[0].td2.dispatchEvent(new FakeEvent('mousedown', { shiftKey: true, button: 0, clientX: 60, clientY: 120, bubbles: true }));
+dispatchWin(new FakeEvent('mousemove', { shiftKey: true, buttons: 1, clientX: 60, clientY: 410 }));
+assert.ok(body.classList.contains('vibe-body-drag-selecting'), 'Active drag must lock page text selection');
+
+// Run several rAF frames (with dt = 25ms steps) to simulate holding pointer at bottom edge while scrolling down
+for (let frame = 1; frame <= 8; frame++) {
+    flushRaf(frame * 25);
+}
+assert.ok(scrollerTop > 80, `Scroller should advance smoothly down via rAF, got scrollTop=${scrollerTop}`);
+assert.ok(rectReadCount < 180, `Binary search should keep rect reads well below O(N * frames), got ${rectReadCount} across 9 checks on 200 rows`);
+
+// Releasing Shift after dragActivated is true + wheel scrolling while pointer stays stationary still updates range cleanly
+scrollerTop = 800; // simulate extra wheel scroll down (row under y=410 is now ~index 27!)
+dispatchWin(new FakeEvent('mousemove', { shiftKey: false, buttons: 1, clientX: 60, clientY: 410 }));
+dispatchWin(new FakeEvent('mouseup', { shiftKey: false, button: 0, clientX: 60, clientY: 410 }));
+assert.ok(!body.classList.contains('vibe-body-drag-selecting'), 'Mouseup must clear body drag-selecting lock');
+assert.ok(bigSelected.length > 20, `Should select rolled-over rows cleanly after scrolling, got count=${bigSelected.length}`);
+
+// 9) Viewport window scroll fallback when inner wrapper cannot scroll vertically
+scroller.clientHeight = 8000;
+scroller.scrollHeight = 8000;
+globalThis.document.documentElement.scrollHeight = 4000;
+globalThis.window.scrollY = 0;
+scrollByCalls.length = 0;
+bigRows[10].td2.dispatchEvent(new FakeEvent('mousedown', { shiftKey: true, button: 0, clientX: 60, clientY: 160, bubbles: true }));
+dispatchWin(new FakeEvent('mousemove', { shiftKey: true, buttons: 1, clientX: 60, clientY: 790 }));
+flushRaf(20);
+flushRaf(45);
+dispatchWin(new FakeEvent('mouseup', { shiftKey: true, button: 0, clientX: 60, clientY: 790 }));
+assert.ok(scrollByCalls.length >= 1 && globalThis.window.scrollY > 0, 'Viewport scroll fallback must scroll window smoothly near bottom edge');
+
+console.log('table.js Shift+Drag, Shift+Click, Auto-Scroll & Escape unselect tests passed');
 JS;
 
     $tmpFile = tempnam(sys_get_temp_dir(), 'vibe_table_js_');
