@@ -22,6 +22,7 @@
     globalAnimation: @js($animation),
 
     init() {
+        window.VibeCore?.preloadAudio?.(this.globalSound);
         let key = '{{ config('vibe.prefix', 'vibe') }}-alert';
         [window.localStorage, window.sessionStorage].forEach(storage => {
             try {
@@ -214,12 +215,10 @@
 
         let item = { ...alert, id, timer: null, hover: false, sound: s, ready: false };
 
-        setTimeout(() => {
-            this.alerts.push(item);
-            this.startTimer(item);
-            this.playSound(item);
-            setTimeout(() => { item.ready = true; }, 100);
-        }, 50);
+        this.alerts.push(item);
+        this.startTimer(item);
+        this.playSound(item);
+        setTimeout(() => { item.ready = true; }, 120);
 
         if (this.shouldPersist(item) && !item.fromStorage) {
             this.saveToStorage(item, 'open');
@@ -537,6 +536,8 @@
                 document.addEventListener('DOMContentLoaded', () => {
                     setTimeout(dispatchEvent, 150);
                 });
+            } else if (document.getElementById('vibe-alert-container')?._x_dataStack) {
+                dispatchEvent();
             } else {
                 // If DOM is ready, wait a tiny bit to ensure Alpine has mounted
                 setTimeout(dispatchEvent, 50);

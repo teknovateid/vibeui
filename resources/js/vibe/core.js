@@ -125,6 +125,33 @@ export const VibeStorage = {
 
 const DISABLED_SOUND_TOKENS = new Set(['false', '0', 'none', 'null', 'off']);
 const WEB_AUDIO_PRESETS = new Set(['auto', 'chime', 'pop', 'beep']);
+const audioElementCache = new Map();
+
+function getCachedAudio(url) {
+    if (typeof Audio !== 'function' || !url) return null;
+    let audio = audioElementCache.get(url);
+    if (!audio) {
+        audio = new Audio(url);
+        audio.preload = 'auto';
+        try { audio.load(); } catch {}
+        audioElementCache.set(url, audio);
+    }
+    return audio;
+}
+
+export function preloadAudioFeedback(soundConfig) {
+    if (typeof Audio !== 'function' || !soundConfig) return;
+    const entries = typeof soundConfig === 'object' && !Array.isArray(soundConfig)
+        ? Object.values(soundConfig)
+        : [soundConfig];
+
+    for (const entry of entries) {
+        const token = normalizeSoundToken(entry);
+        if (typeof token === 'string' && isAudioUrl(token)) {
+            getCachedAudio(token);
+        }
+    }
+}
 
 export function isAudioUrl(value) {
     if (typeof value !== 'string') return false;
@@ -198,7 +225,12 @@ export function playAudioFeedback(sound, options = {}) {
 
     if (typeof normalized === 'string' && isAudioUrl(normalized)) {
         try {
-            const p = new Audio(normalized).play();
+            const cached = getCachedAudio(normalized);
+            const player = cached && (cached.paused || cached.ended) ? cached : new Audio(normalized);
+            if (player === cached) {
+                try { player.currentTime = 0; } catch {}
+            }
+            const p = player.play();
             if (p !== undefined) {
                 p.catch((e) => {
                     if (e?.name !== 'NotAllowedError') {
@@ -1985,6 +2017,7 @@ export const VibeCore = {
     parseHttpError,
     storage: VibeStorage,
     playAudio: playAudioFeedback,
+    preloadAudio: preloadAudioFeedback,
     resolveAudio: resolveAudioFeedback,
     isAudioUrl,
     decodeHtml,
