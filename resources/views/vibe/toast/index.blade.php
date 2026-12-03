@@ -372,7 +372,7 @@
             return `translateY(${isTop ? y : -y}px) scale(${scale})`;
         }
     }"
-    x-init="$watch('toasts.length', () => syncPopover()); syncPopover();"
+    x-init="window.VibeCore?.preloadAudio?.(globalSound); $watch('toasts.length', () => syncPopover()); syncPopover();"
     popover="manual"
     role="region"
     aria-label="Notifications"
@@ -493,6 +493,8 @@
             if (document.readyState === 'loading') {
                 document.addEventListener('alpine:initialized', () => setTimeout(dispatchEvent, 50));
                 document.addEventListener('DOMContentLoaded', () => setTimeout(dispatchEvent, 150));
+            } else if (document.querySelector('.vibe-toast-popover')?._x_dataStack) {
+                dispatchEvent();
             } else {
                 setTimeout(dispatchEvent, 50);
             }
