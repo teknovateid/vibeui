@@ -2,6 +2,12 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.16.3] - 2026-12-03
+
+### 🚀 Features
+- feat: Improve checkbox selection handling in DataTable and enhance bulk action styles (ba70d9d)
+
+
 ## [0.16.2] - 2026-12-03
 
 ### 🚀 Features
