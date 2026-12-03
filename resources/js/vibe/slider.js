@@ -6,7 +6,10 @@
  */
 
 const EDITABLE_SELECTOR = 'input, textarea, select, [contenteditable="true"], [role="textbox"], [role="slider"], [role="combobox"]';
-const INTERACTIVE_SELECTOR = 'a[href], button, input, select, textarea, label, [role="button"], [role="link"], [vibe\\:image]';
+const INTERACTIVE_SELECTOR = 'a[href], button, input, select, textarea, label, video[controls], audio[controls], [role="button"], [role="link"], [vibe\\:image]';
+const STACKED_EFFECTS = new Set(['fade', 'zoom-fade', 'slide-up', 'ken-burns']);
+const SCROLL_EFFECTS = new Set(['scale', 'coverflow', 'lift']);
+const ALL_EFFECT_CLASSES = ['vibe-slider-effect-stacked', 'vibe-slider-effect-fade', 'vibe-slider-effect-zoom-fade', 'vibe-slider-effect-slide-up', 'vibe-slider-effect-ken-burns', 'vibe-slider-effect-scale', 'vibe-slider-effect-coverflow', 'vibe-slider-effect-lift'];
 
 function getLightboxStore() {
     if (typeof window === 'undefined') return null;
@@ -33,6 +36,7 @@ export function vibeSlider(config = {}) {
         step: config.step === 'page' ? 'page' : Math.max(1, parseInt(config.step ?? 1, 10) || 1),
         loop: Boolean(config.loop),
         effect: config.effect || 'slide',
+        duration: config.duration ?? null,
         draggable: config.draggable ?? true,
         keyboard: Boolean(config.keyboard),
         fullscreen: Boolean(config.fullscreen),
@@ -56,6 +60,8 @@ export function vibeSlider(config = {}) {
         _settleTimer: null,
         _observer: null,
         _resizeObserver: null,
+        _reducedMotionQuery: null,
+        _onReducedMotionChange: null,
         _hasInitialized: false,
         _hasSettleEvent: false,
         _lastScrollPos: 0,
@@ -69,8 +75,12 @@ export function vibeSlider(config = {}) {
             return this.orientation === 'vertical';
         },
 
+        get isStacked() {
+            return STACKED_EFFECTS.has(this.effect) && this.visibleCols <= 1 && !this.isVertical;
+        },
+
         get isFade() {
-            return this.effect === 'fade' && this.visibleCols <= 1 && !this.isVertical;
+            return this.isStacked;
         },
 
         get isSingleParkingLoop() {
@@ -146,6 +156,10 @@ export function vibeSlider(config = {}) {
                     this.updateProgress();
                 }
 
+                this.syncReducedMotionMedia();
+                this.bindReducedMotionObserver();
+                this.pauseInactiveMedia(this.activeIndex, { wakeLazy: false });
+                this.updateScrollEffectsFallback();
                 this._hasInitialized = true;
 
                 if (this.autoplayInterval > 0 && !prefersReducedMotion()) {
@@ -158,6 +172,9 @@ export function vibeSlider(config = {}) {
             this.stopAutoplay();
             if (this._observer) this._observer.disconnect();
             if (this._resizeObserver) this._resizeObserver.disconnect();
+            if (this._reducedMotionQuery && this._onReducedMotionChange && typeof this._reducedMotionQuery.removeEventListener === 'function') {
+                this._reducedMotionQuery.removeEventListener('change', this._onReducedMotionChange);
+            }
             if (this._scrollRaf) cancelAnimationFrame(this._scrollRaf);
             if (this._settleTimer) clearTimeout(this._settleTimer);
         },
@@ -252,6 +269,11 @@ export function vibeSlider(config = {}) {
             this._hasSettleEvent = typeof window !== 'undefined' && 'onscrollend' in window;
 
             track.addEventListener('scroll', () => this.onTrackScroll(), { passive: true });
+            track.addEventListener('play', (event) => {
+                if (event.target?.matches?.('video[controls], audio[controls]')) {
+                    this.stopAutoplay();
+                }
+            }, true);
 
             if (this._hasSettleEvent) {
                 track.addEventListener('scrollend', () => this.onTrackScrollEnd(), { passive: true });
@@ -416,6 +438,8 @@ export function vibeSlider(config = {}) {
                 this.$nextTick(() => this.$refs.prevBtn?.focus());
             }
 
+            this.pauseInactiveMedia(settled);
+
             if (settled !== this.settledIndex) {
                 this.settledIndex = settled;
                 if (this._hasInitialized) {
@@ -442,6 +466,8 @@ export function vibeSlider(config = {}) {
             const track = this.getTrack();
             if (!track) return;
 
+            this.updateScrollEffectsFallback();
+
             if (this.isFade || this.totalSlides <= 1) {
                 this.scrollProgress = this.totalSlides <= 1
                     ? 1
@@ -462,6 +488,113 @@ export function vibeSlider(config = {}) {
             const ratio = Math.max(0, Math.min(1, pos / maxScroll));
             const base = 1 / Math.max(1, this.totalSlides);
             this.scrollProgress = Number((base + ratio * (1 - base)).toFixed(4));
+        },
+
+        pauseInactiveMedia(activeIndex, { wakeLazy = true } = {}) {
+            const visibleCount = Math.max(1, Math.floor(this.visibleCols || 1));
+            const activeStart = Math.max(0, activeIndex);
+            const activeEnd = activeStart + visibleCount - 1;
+            const reducedMotion = prefersReducedMotion();
+
+            this.getSlideElements().forEach((el, idx) => {
+                const isActiveSlide = idx >= activeStart && idx <= activeEnd;
+                el.querySelectorAll('video, audio').forEach((media) => {
+                    if (!isActiveSlide) {
+                        if (typeof media.pause === 'function' && !media.paused) media.pause();
+                        return;
+                    }
+
+                    if (reducedMotion || media.tagName !== 'VIDEO' || typeof media.hasAttribute !== 'function' || !media.hasAttribute('autoplay')) {
+                        return;
+                    }
+
+                    const isLazyDeferred = media.hasAttribute('loading');
+                    if (isLazyDeferred && !wakeLazy) return;
+                    if (isLazyDeferred) media.removeAttribute('loading');
+                    if (media.preload === 'none') media.preload = 'metadata';
+
+                    if (typeof media.play === 'function' && media.paused) {
+                        const playPromise = media.play();
+                        if (playPromise && typeof playPromise.catch === 'function') {
+                            playPromise.catch(() => {});
+                        }
+                    }
+                });
+            });
+        },
+
+        bindReducedMotionObserver() {
+            if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+            const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+            if (!mq || typeof mq.addEventListener !== 'function') return;
+            this._reducedMotionQuery = mq;
+            this._onReducedMotionChange = (event) => {
+                if (event.matches) this.syncReducedMotionMedia();
+            };
+            mq.addEventListener('change', this._onReducedMotionChange);
+        },
+
+        syncReducedMotionMedia() {
+            if (!prefersReducedMotion() || !this.$el) return;
+            this.$el.querySelectorAll('video[autoplay]').forEach((video) => {
+                video.removeAttribute('autoplay');
+                if (typeof video.pause === 'function') video.pause();
+            });
+        },
+
+        updateScrollEffectsFallback() {
+            if (!SCROLL_EFFECTS.has(this.effect) || prefersReducedMotion()) return;
+            if (typeof CSS === 'undefined' || typeof CSS.supports !== 'function' || CSS.supports('(animation-timeline: view()) and (animation-range: entry)')) return;
+            const track = this.getTrack();
+            const els = this.getSlideElements();
+            if (!track || els.length === 0) return;
+            const rect = track.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            els.forEach((el) => {
+                const r = el.getBoundingClientRect();
+                const norm = Math.max(-1, Math.min(1, ((r.left + r.width / 2) - centerX) / Math.max(1, rect.width)));
+                const dist = Math.abs(norm);
+                const t = this.effect === 'coverflow'
+                    ? `perspective(900px) rotateY(${(-norm * 18).toFixed(2)}deg) scale(${(1 - dist * 0.12).toFixed(3)})`
+                    : (this.effect === 'lift' ? `translate3d(0, ${(dist * 14).toFixed(1)}px, 0) scale(${(1 - dist * 0.05).toFixed(3)})` : `scale(${(1 - dist * 0.08).toFixed(3)})`);
+                el.style.transform = t;
+                el.style.opacity = String((1 - dist * 0.25).toFixed(2));
+            });
+        },
+
+        setEffect(nextEffect) {
+            this.effect = nextEffect || 'slide';
+            if (this.$el?.classList) {
+                this.$el.classList.remove(...ALL_EFFECT_CLASSES);
+                if (STACKED_EFFECTS.has(this.effect)) {
+                    this.$el.classList.add('vibe-slider-effect-stacked', `vibe-slider-effect-${this.effect}`);
+                } else if (SCROLL_EFFECTS.has(this.effect)) {
+                    this.$el.classList.add(`vibe-slider-effect-${this.effect}`);
+                }
+            }
+            this.getSlideElements().forEach((el) => { el.style.transform = ''; el.style.opacity = ''; });
+            this.updateActiveClasses(this.activeIndex);
+            this.pauseInactiveMedia(this.activeIndex);
+            if (!this.isStacked) {
+                const track = this.getTrack();
+                const slideEl = this.getSlideElements()[this.activeIndex];
+                if (track && slideEl) this.scrollToSlideEl(track, slideEl, true);
+            }
+            this.updateProgress();
+        },
+
+        setDuration(value) {
+            const track = this.getTrack();
+            if (value === null || value === undefined || value === '') {
+                this.duration = null;
+                track?.style.removeProperty('--vibe-slider-duration');
+                return;
+            }
+            const cssVal = typeof value === 'number' || /^\d+(?:\.\d+)?$/.test(String(value).trim())
+                ? `${Math.max(0, Number(value) || 0)}ms`
+                : String(value).trim();
+            this.duration = cssVal;
+            track?.style.setProperty('--vibe-slider-duration', cssVal);
         },
 
         updateActiveClasses(index) {
@@ -550,6 +683,7 @@ export function vibeSlider(config = {}) {
                 this.activeIndex = clamped;
                 this.settledIndex = clamped;
                 this.updateActiveClasses(clamped);
+                this.pauseInactiveMedia(clamped);
                 this.updateProgress();
                 if (announce && prevIndex !== clamped) {
                     this.announceSlide(clamped);
@@ -589,6 +723,7 @@ export function vibeSlider(config = {}) {
             if (instant || prefersReducedMotion()) {
                 this.pendingTarget = null;
                 this.settledIndex = clamped;
+                this.pauseInactiveMedia(clamped);
                 if (this.isSingleParkingLoop) {
                     this.updateParkState(clamped, { instant: true });
                 }
@@ -726,6 +861,16 @@ export function vibeSlider(config = {}) {
             } else {
                 this.startAutoplay();
             }
+        },
+
+        setAutoplay(ms) {
+            const nextMs = ms === true ? 4000 : Math.max(0, parseInt(ms ?? 0, 10) || 0);
+            this.autoplayInterval = nextMs;
+            if (nextMs <= 0 || prefersReducedMotion()) {
+                this.stopAutoplay();
+                return;
+            }
+            this.startAutoplay();
         },
 
         onMouseEnter() {
@@ -933,17 +1078,27 @@ export function vibeSlider(config = {}) {
             });
         },
 
-        openFullscreen(startIndex = null) {
-            if (!this.fullscreen) return;
+        openFullscreen(startIndex = null, triggerEl = null) {
+            const targetBtnEl = triggerEl && typeof triggerEl.closest === 'function' ? triggerEl : null;
+            const slideEl = targetBtnEl ? targetBtnEl.closest('[vibe\\:slider\\:item]') : null;
+            const slideFullscreenEnabled = slideEl?.getAttribute('vibe:slider:fullscreen') === 'true';
+            if (!this.fullscreen && !slideFullscreenEnabled) return;
+
             const store = getLightboxStore();
             if (!store || typeof store.openWithItems !== 'function') return;
 
             const items = this.buildLightboxItems();
             if (items.length === 0) return;
 
-            const targetIndex = startIndex !== null && startIndex !== undefined
-                ? Math.max(0, Math.min(items.length - 1, parseInt(startIndex, 10) || 0))
-                : this.activeIndex;
+            let resolvedIndex = this.activeIndex;
+            if (startIndex !== null && startIndex !== undefined) {
+                resolvedIndex = parseInt(startIndex, 10) || 0;
+            } else if (slideEl) {
+                const slideIdx = this.getSlideElements().indexOf(slideEl);
+                if (slideIdx !== -1) resolvedIndex = slideIdx;
+            }
+
+            const targetIndex = Math.max(0, Math.min(items.length - 1, resolvedIndex));
 
             if (this.isPlaying) {
                 this.isPausedByModal = true;

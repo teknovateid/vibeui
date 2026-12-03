@@ -56,7 +56,7 @@ test('slider renders accessible carousel markup, responsive multi-column css var
 
 test('slider supports text cards, custom slots, subcomponents, and all indicator modes without data-* or pill attributes', function () {
     $html = Blade::render(<<<'BLADE'
-        <vibe:slider :controls="false" keyboard fullscreen loop orientation="vertical">
+        <vibe:slider :controls="false" keyboard fullscreen fullscreenPosition="custom" loop orientation="vertical">
             <x-slot:header>
                 <div class="flex justify-between">
                     <vibe:slider.prev variant="outline" size="sm">Back</vibe:slider.prev>
@@ -117,9 +117,171 @@ test('slider supports text cards, custom slots, subcomponents, and all indicator
         ->toContain('vibe:image:caption="Zoomed — Zoom caption"')
         ->not->toContain('<figcaption');
 
+    // When both fullscreen and zoom are active on image slides, suppress duplicate top-right fullscreen button
+    $zoomFullscreen = Blade::render(<<<'BLADE'
+        <vibe:slider fullscreen zoom>
+            <vibe:slider.item src="/img/zoom-one.jpg" title="Zoom One" />
+            <vibe:slider.item src="/img/zoom-two.jpg" title="Zoom Two" />
+        </vibe:slider>
+    BLADE);
+
+    expect($zoomFullscreen)
+        ->toContain('vibe-image-zoom')
+        ->toContain('group-hover/image:opacity-100')
+        ->not->toContain('vibe-slider-media-fullscreen')
+        ->not->toContain('vibe-slider-fullscreen-btn');
+
+    // Default fullscreen puts trigger inside each media container only (not on text slides or outer viewport)
+    $perMediaFullscreen = Blade::render(<<<'BLADE'
+        <vibe:slider fullscreen>
+            <vibe:slider.item src="/img/one.jpg" title="Image Card" textPosition="bottom" />
+            <vibe:slider.item title="Text Card" description="Should not render fullscreen trigger" />
+            <vibe:slider.item label="Video Slide">
+                <x-slot:media>
+                    <video src="/clip.mp4" class="w-full aspect-video"></video>
+                </x-slot:media>
+            </vibe:slider.item>
+        </vibe:slider>
+    BLADE);
+
+    expect($perMediaFullscreen)
+        ->toContain('vibe-slider-media')
+        ->toContain('vibe-slider-media-fullscreen');
+    expect(substr_count($perMediaFullscreen, 'vibe-slider-fullscreen-btn'))->toBe(2);
+
+    // Explicit top-right overrides per-media placement to single viewport trigger
+    $viewportFullscreen = Blade::render(<<<'BLADE'
+        <vibe:slider fullscreen fullscreenPosition="top-right">
+            <vibe:slider.item src="/img/one.jpg" />
+            <vibe:slider.item src="/img/two.jpg" />
+        </vibe:slider>
+    BLADE);
+
+    expect($viewportFullscreen)->not->toContain('vibe-slider-media-fullscreen');
+    expect(substr_count($viewportFullscreen, 'vibe-slider-fullscreen-btn'))->toBe(1);
+
+    // Per-item fullscreen opt-in works even without parent fullscreen prop and pushes lightbox once
+    $perItemOptIn = Blade::render(<<<'BLADE'
+        <div>
+            <vibe:slider>
+                <vibe:slider.item src="/img/optin.jpg" fullscreen />
+                <vibe:slider.item src="/img/plain.jpg" />
+            </vibe:slider>
+            @stack('body')
+        </div>
+    BLADE);
+
+    expect($perItemOptIn)
+        ->toContain('vibe-image-lightbox')
+        ->toContain('vibe-slider-media-fullscreen');
+    expect(substr_count($perItemOptIn, 'vibe-slider-fullscreen-btn'))->toBe(1);
+
+    // Aspect ratio propagates via @aware with native CSS variable + no h-full stretching on aspectless images
+    expect(Blade::render(<<<'BLADE'
+        <vibe:slider aspect="21/9">
+            <vibe:slider.item src="/img/wide.jpg" title="Wide" />
+        </vibe:slider>
+    BLADE))
+        ->toContain('aspect-[21/9]')
+        ->toContain('--vibe-slider-aspect: 21 / 9; aspect-ratio: 21 / 9;')
+        ->toContain('vibe-slider-media-aspect');
+
+    expect(Blade::render(<<<'BLADE'
+        <vibe:slider>
+            <vibe:slider.item src="/img/natural.jpg" title="Natural" />
+        </vibe:slider>
+    BLADE))
+        ->not->toContain('vibe-slider-media relative w-full overflow-hidden h-full');
+
+    // Soft scrims, subtle thumbnail ring, and hover-only frosted media fullscreen trigger
+    $softOverlay = Blade::render('<vibe:slider.caption position="overlay-bottom" title="Soft Scrim" />');
+    expect($softOverlay)
+        ->toContain('from-black/35')
+        ->not->toContain('from-black/85');
+
+    $thumbsHtml = Blade::render('<vibe:slider indicators="thumbnails"><vibe:slider.item src="/a.jpg" /></vibe:slider>');
+    expect($thumbsHtml)
+        ->toContain('ring-1 ring-primary/15')
+        ->not->toContain('ring-2 ring-primary/30 scale-105');
+
+    expect(File::get(resource_path('css/vibe/slider.css')))
+        ->toContain('.vibe-slider-media:is(:hover, :focus-within) .vibe-slider-media-fullscreen');
+
+    // Animation variants (stacked + scroll-driven) & transition duration prop + WCAG playButton without aria-pressed
+    foreach (['fade', 'zoom-fade', 'slide-up', 'ken-burns'] as $stackedEffect) {
+        $fxHtml = Blade::render("<vibe:slider effect=\"{$stackedEffect}\"><vibe:slider.item src=\"/a.jpg\" /></vibe:slider>");
+        expect($fxHtml)
+            ->toContain('vibe-slider-effect-stacked')
+            ->toContain("vibe-slider-effect-{$stackedEffect}");
+    }
+    foreach (['scale', 'coverflow', 'lift'] as $scrollEffect) {
+        $fxHtml = Blade::render("<vibe:slider effect=\"{$scrollEffect}\" cols=\"1 sm:3\"><vibe:slider.item src=\"/a.jpg\" /></vibe:slider>");
+        expect($fxHtml)
+            ->not->toContain('vibe-slider-effect-stacked')
+            ->toContain("vibe-slider-effect-{$scrollEffect}");
+    }
+
+    $autoplayDurationHtml = Blade::render('<vibe:slider effect="zoom-fade" :duration="700" :autoplay="3000"><vibe:slider.item src="/a.jpg" /><vibe:slider.item src="/b.jpg" /></vibe:slider>');
+    expect($autoplayDurationHtml)
+        ->toContain('--vibe-slider-duration: 700ms;')
+        ->toContain('autoplayInterval: 3000')
+        ->not->toContain('aria-pressed');
+
+    expect(Blade::render('<vibe:slider duration="0.8s"><vibe:slider.item src="/a.jpg" /></vibe:slider>'))
+        ->toContain('--vibe-slider-duration: 0.8s;');
+
+    // Native video slides default to hidden player controls + muted looping autoplay, with opt-in controls
+    $videoHtml = Blade::render(<<<'BLADE'
+        <vibe:slider fullscreen aspect="video" indicators="thumbnails">
+            <vibe:slider.item video="/clips/hero.mp4" poster="/img/hero-poster.jpg" title="Hero Clip" :priority="true" />
+            <vibe:slider.item video="/clips/second.webm" poster="/img/second-poster.jpg" title="Second Clip" />
+        </vibe:slider>
+    BLADE);
+
+    preg_match_all('/<video\b[^>]*>/i', $videoHtml, $defaultVideoTags);
+    expect($defaultVideoTags[0] ?? [])->toHaveCount(2);
+    expect($defaultVideoTags[0][0])
+        ->toContain('width="1280"')
+        ->toContain('height="720"')
+        ->toContain('preload="metadata"')
+        ->toContain('autoplay')
+        ->toContain('muted')
+        ->toContain('loop')
+        ->toContain('playsinline')
+        ->toContain('aria-hidden="true"')
+        ->not->toContain('loading="lazy"')
+        ->not->toContain('controls');
+    expect($defaultVideoTags[0][1])
+        ->toContain('loading="lazy"')
+        ->toContain('preload="metadata"')
+        ->toContain('autoplay')
+        ->toContain('aria-hidden="true"')
+        ->not->toContain('controls');
+
+    expect($videoHtml)
+        ->toContain('type="video/mp4"')
+        ->toContain('type="video/webm"')
+        ->toContain('vibe:slider:thumb="/img/hero-poster.jpg"')
+        ->toContain('vibe:slider:lightbox-type="slide"')
+        ->toContain('vibe-slider-media-fullscreen');
+    expect(substr_count($videoHtml, 'vibe-slider-fullscreen-btn'))->toBe(2);
+
+    $manualVideoHtml = Blade::render('<vibe:slider><vibe:slider.item video="/clips/manual.mp4" :videoControls="true" :autoplayVideo="false" /></vibe:slider>');
+    preg_match('/<video\b[^>]*>/i', $manualVideoHtml, $manualVideoTag);
+    expect($manualVideoTag[0] ?? '')
+        ->toContain('controls')
+        ->toContain('preload="none"')
+        ->not->toContain('aria-hidden="true"')
+        ->not->toContain('autoplay');
+
     expect(File::get(resource_path('views/vibe/slider/index.blade.php')))
+        ->toContain('resources/css/vibe/slider.css')
         ->toContain('resources/js/vibe/slider.js')
         ->toContain('resources/js/vibe/image-lightbox.js');
+
+    expect(File::isFile(resource_path('css/vibe/slider.css')))->toBeTrue();
+    expect(File::get(resource_path('css/vibe/vibe.css')))
+        ->not->toContain('.vibe-slider-track');
 
     foreach (['index.blade.php', 'item.blade.php', 'caption.blade.php', 'prev.blade.php', 'next.blade.php', 'indicators.blade.php', 'fullscreen.blade.php'] as $file) {
         $source = File::get(resource_path("views/vibe/slider/{$file}"));
@@ -357,6 +519,105 @@ assert.equal(stage._children[0].hasAttribute('id'), false, 'Cloned slide must st
 
 lightboxStore.close();
 assert.equal(lightboxStore.isOpen, false);
+
+// Per-media fullscreen button opens lightbox directly at the owning media slide index
+const slide3Btn = makeEl('BUTTON');
+slide3Btn.closest = (sel) => (sel.includes('vibe\\:slider\\:item') ? slide3 : null);
+slider.openFullscreen(null, slide3Btn);
+assert.equal(lightboxStore.isOpen, true);
+assert.equal(lightboxStore.currentIndex, 2, 'Clicking fullscreen inside slide 3 media must open index 2 directly');
+lightboxStore.close();
+
+// Per-item vibe:slider:fullscreen="true" works even if parent slider.fullscreen is false
+const nonFullscreenSlider = vibeSlider({ id: 'per-item-slider', cols: 2, fullscreen: false, fullscreenSync: false });
+const perItemSlide = makeEl('DIV', {
+    attrs: { 'vibe:slider:item': '', 'vibe:slider:lightbox-type': 'image', 'vibe:slider:src': '/img/optin.jpg', 'vibe:slider:fullscreen': 'true' },
+    rect: { left: 0, right: 300, top: 0, bottom: 200, width: 300, height: 200 },
+});
+const perItemTrack = makeEl('DIV', { attrs: { 'vibe:slider:track': '' }, rect: { left: 0, right: 600, top: 0, bottom: 200, width: 600, height: 200 } });
+perItemTrack.children = [perItemSlide];
+const perItemRoot = makeEl('SECTION', { classes: ['vibe-slider'] });
+nonFullscreenSlider.$el = perItemRoot;
+nonFullscreenSlider.$refs = { track: perItemTrack };
+nonFullscreenSlider.$nextTick = (fn) => fn();
+nonFullscreenSlider.$dispatch = () => {};
+nonFullscreenSlider.init();
+
+const perItemBtn = makeEl('BUTTON');
+perItemBtn.closest = (sel) => (sel.includes('vibe\\:slider\\:item') ? perItemSlide : null);
+nonFullscreenSlider.openFullscreen(null, perItemBtn);
+assert.equal(lightboxStore.isOpen, true, 'Per-item fullscreen media trigger should still open lightbox');
+lightboxStore.close();
+
+// Dynamic setEffect(), pause on inactive video, and auto-play on newly active autoplay video
+const videoMock = { paused: false, pause() { this.paused = true; } };
+const autoplayVideoMock = {
+    tagName: 'VIDEO',
+    paused: true,
+    preload: 'none',
+    _attrs: new Set(['autoplay', 'loading']),
+    hasAttribute(k) { return this._attrs.has(k); },
+    removeAttribute(k) { this._attrs.delete(k); },
+    pause() { this.paused = true; },
+    play() { this.paused = false; return Promise.resolve(); },
+};
+slide1.querySelectorAll = (sel) => (sel.includes('video') ? [videoMock] : []);
+slide2.querySelectorAll = (sel) => (sel.includes('video') ? [autoplayVideoMock] : []);
+
+globalThis.window.matchMedia = () => ({ matches: false });
+const dynSlider = vibeSlider({ id: 'dyn-slider', cols: 1, effect: 'slide' });
+const dynRoot = makeEl('SECTION', { classes: ['vibe-slider'] });
+const dynTrack = makeEl('DIV', { attrs: { 'vibe:slider:track': '' }, rect: { left: 0, right: 300, top: 0, bottom: 200, width: 300, height: 200 } });
+dynTrack.children = [slide1, slide2];
+dynSlider.$el = dynRoot;
+dynSlider.$refs = { track: dynTrack };
+dynSlider.$nextTick = (fn) => fn();
+dynSlider.$dispatch = () => {};
+dynSlider.init();
+
+dynSlider.setEffect('zoom-fade');
+assert.equal(dynSlider.isStacked, true, 'zoom-fade should activate stacked single-view mode');
+assert.equal(dynRoot.classList.contains('vibe-slider-effect-stacked'), true);
+assert.equal(dynRoot.classList.contains('vibe-slider-effect-zoom-fade'), true);
+
+dynSlider.goTo(1);
+assert.equal(videoMock.paused, true, 'Navigating away from slide 0 must pause inactive video playback');
+assert.equal(autoplayVideoMock.paused, false, 'Navigating to an active slide with video[autoplay] must wake lazy loading and start playback');
+assert.equal(autoplayVideoMock.hasAttribute('loading'), false, 'Activated slide video should strip deferred loading attribute');
+assert.equal(autoplayVideoMock.preload, 'metadata');
+
+dynSlider.setEffect('coverflow');
+assert.equal(dynSlider.isStacked, false);
+assert.equal(dynRoot.classList.contains('vibe-slider-effect-coverflow'), true);
+assert.equal(dynRoot.classList.contains('vibe-slider-effect-stacked'), false);
+
+dynSlider.setDuration(750);
+assert.equal(dynSlider.duration, '750ms');
+assert.equal(dynTrack.style.getPropertyValue('--vibe-slider-duration'), '750ms');
+dynSlider.setDuration('1.2s');
+assert.equal(dynSlider.duration, '1.2s');
+assert.equal(dynTrack.style.getPropertyValue('--vibe-slider-duration'), '1.2s');
+
+dynSlider.setAutoplay(2500);
+assert.equal(dynSlider.autoplayInterval, 2500);
+assert.equal(dynSlider.isPlaying, true);
+dynSlider.setAutoplay(0);
+assert.equal(dynSlider.autoplayInterval, 0);
+assert.equal(dynSlider.isPlaying, false);
+
+// Lightbox mountSlideContent autoplays cloned video[autoplay] when reduced-motion is off
+const lightboxVideo = { paused: true, hasAttribute: () => true, play() { this.paused = false; return Promise.resolve(); } };
+const clonedWithVideo = makeEl('DIV');
+clonedWithVideo.querySelectorAll = (sel) => (sel === 'video[autoplay]' ? [lightboxVideo] : []);
+const lightboxVideoSource = makeEl('DIV');
+lightboxVideoSource.querySelectorAll = () => [];
+lightboxVideoSource.cloneNode = () => clonedWithVideo;
+lightboxStore.openWithItems([{ type: 'slide', sourceEl: lightboxVideoSource, slideIndex: 0 }], 0);
+const videoStage = makeEl('DIV');
+lightboxStore.mountSlideContent(videoStage);
+assert.equal(lightboxVideo.paused, false, 'Opening a video[autoplay] slide in lightbox must trigger playback');
+lightboxStore.close();
+
 console.log('SLIDER_JS_OK');
 JS;
 
@@ -381,11 +642,12 @@ JS;
 test('slider registers assets in InstallCommand, AssetPublisher, MCP registry, and docs route across en and id', function () {
     $assets = (new InstallCommand)->getVibeAssets();
     expect($assets)
+        ->toContain('resources/css/vibe/slider.css')
         ->toContain('resources/js/vibe/slider.js')
         ->toContain('resources/js/vibe/image-lightbox.js');
 
     expect(AssetPublisher::COMPONENT_ASSET_MAP['slider'] ?? null)
-        ->toBe(['js' => ['slider.js', 'image-lightbox.js']]);
+        ->toBe(['css' => ['slider.css'], 'js' => ['slider.js', 'image-lightbox.js']]);
 
     $this->artisan('vibe:component', ['name' => 'slider', '--silent' => true])
         ->assertSuccessful();
@@ -394,7 +656,7 @@ test('slider registers assets in InstallCommand, AssetPublisher, MCP registry, a
     $component = $registry->components->get('vibe:slider');
     expect($component)->not->toBeNull()
         ->and($component['tag'])->toBe('vibe:slider')
-        ->and(array_column($component['props'], 'name'))->toContain('cols', 'keyboard', 'fullscreen', 'indicators')
+        ->and(array_column($component['props'], 'name'))->toContain('cols', 'duration', 'autoplay', 'keyboard', 'fullscreen', 'indicators')
         ->and(array_column($component['subcomponents'], 'tag'))->toContain('vibe:slider.item', 'vibe:slider.caption', 'vibe:slider.prev', 'vibe:slider.next', 'vibe:slider.indicators', 'vibe:slider.fullscreen');
 
     foreach (['en', 'id'] as $locale) {
@@ -403,6 +665,10 @@ test('slider registers assets in InstallCommand, AssetPublisher, MCP registry, a
             ->assertStatus(200)
             ->assertSee('vibe-slider', false)
             ->assertSee('vibe:slider', false)
-            ->assertSee('vibe-image-lightbox', false);
+            ->assertSee('vibe-image-lightbox', false)
+            ->assertSee('autoslide-dan-durasi', false)
+            ->assertSee('setAutoplay', false)
+            ->assertSee('setDuration', false)
+            ->assertSee('vibe-slider-effect-scale', false);
     }
 });

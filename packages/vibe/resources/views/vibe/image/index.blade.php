@@ -211,7 +211,7 @@
 
         {{-- Subtle Glassmorphism Zoom Indicator Overlay --}}
         @if ($isZoomable && $zoomIcon)
-            <div class="absolute inset-0 bg-black/25 opacity-0 group-hover/image:opacity-100 transition-opacity duration-200 flex items-center justify-center pointer-events-none rounded-[inherit] z-20" x-show="!error">
+            <div class="absolute inset-0 bg-black/25 opacity-0 group-hover/image:opacity-100 group-focus-visible/image:opacity-100 transition-opacity duration-200 flex items-center justify-center pointer-events-none rounded-[inherit] z-20" x-show="!error">
                 <div class="size-10 rounded-full p-2 bg-black/40 backdrop-blur-md border border-white/20 text-white flex items-center justify-center shadow-lg transform scale-90 group-hover/image:scale-100 transition-transform duration-200">
                     <svg class="size-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11" cy="11" r="8"/>

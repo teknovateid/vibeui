@@ -18,7 +18,7 @@
     type="button"
     :variant="$variant"
     :size="$resolvedSize"
-    @click="openFullscreen({{ $indexExpr }})"
+    @click.stop="openFullscreen({{ $indexExpr }}, $el)"
     aria-label="{{ $resolvedLabel }}"
     title="{{ $resolvedLabel }}"
     vibe:slider:fullscreen-btn

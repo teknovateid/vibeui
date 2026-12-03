@@ -63,7 +63,15 @@ const LightboxStoreDefinition = {
         document.body.style.overflow = 'hidden';
     },
 
+    pauseEmbeddedMedia() {
+        if (typeof document === 'undefined') return;
+        document.querySelectorAll('.vibe-lightbox-slide-stage video, .vibe-lightbox-slide-stage audio').forEach((media) => {
+            if (typeof media.pause === 'function' && !media.paused) media.pause();
+        });
+    },
+
     close() {
+        this.pauseEmbeddedMedia();
         const closedIndex = this.currentIndex;
         const closeCb = this.onClose;
         this.isOpen = false;
@@ -78,6 +86,7 @@ const LightboxStoreDefinition = {
 
     next() {
         if (!this.hasNext) return;
+        this.pauseEmbeddedMedia();
         this.resetZoom();
         this.currentIndex = (this.currentIndex + 1) % this.total;
         if (this.onSlideChange) {
@@ -87,6 +96,7 @@ const LightboxStoreDefinition = {
 
     prev() {
         if (!this.hasPrev) return;
+        this.pauseEmbeddedMedia();
         this.resetZoom();
         this.currentIndex = (this.currentIndex - 1 + this.total) % this.total;
         if (this.onSlideChange) {
@@ -100,12 +110,15 @@ const LightboxStoreDefinition = {
         containerEl.replaceChildren();
 
         if (item.sourceEl && typeof item.sourceEl.cloneNode === 'function') {
+            item.sourceEl.querySelectorAll('video, audio').forEach((media) => {
+                if (typeof media.pause === 'function' && !media.paused) media.pause();
+            });
             const clone = item.sourceEl.cloneNode(true);
             clone.removeAttribute('id');
             clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
             clone.querySelectorAll('.vibe-slider-fullscreen-btn, [vibe\\:slider\\:fullscreen-btn]').forEach((el) => el.remove());
 
-            // Ensure lazy-loaded <vibe:image> clones render visibly inside the fullscreen stage
+            // Ensure lazy-loaded media clones render visibly inside the fullscreen stage
             clone.querySelectorAll('img:not(.vibe-image-fallback)').forEach((img) => {
                 img.loading = 'eager';
                 img.classList.remove('opacity-0');
@@ -113,8 +126,25 @@ const LightboxStoreDefinition = {
                 const sk = img.parentElement?.querySelector('.vibe-image-skeleton');
                 if (sk) sk.style.display = 'none';
             });
+            clone.querySelectorAll('video').forEach((video) => {
+                video.removeAttribute('loading');
+                if (video.preload === 'none') video.preload = 'metadata';
+            });
 
             containerEl.appendChild(clone);
+
+            const reducedMotion = typeof window !== 'undefined'
+                && typeof window.matchMedia === 'function'
+                && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            clone.querySelectorAll('video[autoplay]').forEach((video) => {
+                if (reducedMotion) {
+                    video.removeAttribute('autoplay');
+                    if (typeof video.pause === 'function') video.pause();
+                } else if (typeof video.play === 'function') {
+                    const playPromise = video.play();
+                    if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
+                }
+            });
             return;
         }
 

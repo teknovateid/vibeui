@@ -54,7 +54,7 @@ class AssetPublisher
         'select' => ['js' => ['select.js']],
         'sheet' => ['js' => ['sheet.js']],
         'show' => ['js' => ['show.js']],
-        'slider' => ['js' => ['slider.js', 'image-lightbox.js']],
+        'slider' => ['css' => ['slider.css'], 'js' => ['slider.js', 'image-lightbox.js']],
         'table' => ['js' => ['table.js']],
         'textarea' => ['js' => ['textarea.js', 'image-lightbox.js']],
         'todo' => ['js' => ['todo.js']],

@@ -27,9 +27,9 @@
     $isOverlay = str_starts_with((string) $position, 'overlay-');
 
     $positionClasses = match ($position) {
-        'overlay-top' => 'absolute inset-x-0 top-0 z-10 p-4 sm:p-6' . ($scrim ? ' bg-linear-to-b from-black/80 via-black/45 to-transparent text-white' : ''),
-        'overlay-center' => 'absolute inset-0 z-10 p-5 sm:p-8 flex flex-col justify-center' . ($scrim ? ' bg-black/50 backdrop-blur-[2px] text-white' : ''),
-        'overlay-bottom' => 'absolute inset-x-0 bottom-0 z-10 p-4 sm:p-6' . ($scrim ? ' bg-linear-to-t from-black/85 via-black/50 to-transparent text-white' : ''),
+        'overlay-top' => 'absolute inset-x-0 top-0 z-10 p-4 sm:p-6' . ($scrim ? ' bg-linear-to-b from-black/30 via-black/10 to-transparent text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.4)]' : ''),
+        'overlay-center' => 'absolute inset-0 z-10 p-5 sm:p-8 flex flex-col justify-center' . ($scrim ? ' bg-black/20 backdrop-blur-[1px] text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.4)]' : ''),
+        'overlay-bottom' => 'absolute inset-x-0 bottom-0 z-10 p-4 sm:p-6' . ($scrim ? ' bg-linear-to-t from-black/35 via-black/10 to-transparent text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.4)]' : ''),
         'none' => '',
         default => 'p-4 sm:p-5 text-card-foreground',
     };
