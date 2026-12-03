@@ -293,6 +293,7 @@ const makeRow = (pk, idx, selectable = true) => {
     if (pk !== null) tr.setAttribute('rowpk', pk);
     tr._rect = { left: 0, top: idx * 44, right: 500, bottom: (idx + 1) * 44, width: 500, height: 44 };
     const tdCb = makeEl('td');
+    tdCb.setAttribute('class', 'vibe-datatable-bulk-cell');
     let cb = null;
     if (selectable) {
         cb = makeEl('input');
@@ -302,10 +303,18 @@ const makeRow = (pk, idx, selectable = true) => {
         tdCb.appendChild(cb);
     }
     const tdName = makeEl('td');
+    const tdSwitch = makeEl('td');
+    const statusSwitch = makeEl('input');
+    statusSwitch.setAttribute('type', 'checkbox');
+    statusSwitch.setAttribute('role', 'switch');
+    statusSwitch.setAttribute('value', '1');
+    statusSwitch.checked = true;
+    tdSwitch.appendChild(statusSwitch);
     tr.appendChild(tdCb);
     tr.appendChild(tdName);
+    tr.appendChild(tdSwitch);
     tbody.appendChild(tr);
-    return { tr, tdName, cb };
+    return { tr, tdName, cb, statusSwitch };
 };
 
 const r10 = makeRow('10', 0, true);
@@ -430,6 +439,7 @@ assert.equal(dispatchedAlerts[0].message, 'Batalkan 2 data?');
 assert.deepEqual(scope.selectedItems.sort(), ['1', '13'], 'Selection must remain until user confirms');
 dispatchedAlerts[0].confirmButton.action();
 assert.deepEqual(scope.selectedItems, [], 'Confirming alert must clear selected rows');
+assert.equal(r10.statusSwitch.checked, true, 'Confirming bulk unselect must leave non-bulk switches checked');
 
 // Escape with empty selection does not trigger confirmation alert
 dispatchedAlerts.length = 0;
@@ -493,11 +503,16 @@ JS;
         expect($vibeCss)
             ->toContain('table.vibe-table-shift-ready')
             ->toContain('table[vibe\:datatable\:drag-select] tbody tr.vibe-row-drag-selecting')
+            ->toContain('table[vibe\:datatable\:drag-select] tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked)')
+            ->toContain('td input[type="checkbox"]:not([role="switch"]):checked')
+            ->not->toContain('tbody tr:has(td input[type="checkbox"]:checked)')
             ->toContain('.vibe-drag-select-indicator')
             ->toContain('transition: none !important;')
             ->toContain('.vibe-datatable-striped tbody > tr:nth-child(even):not(:hover, .is-selected)')
             ->toContain('color-mix(in oklab, var(--muted)')
             ->not->toContain('box-shadow: inset');
+
+        expect($html)->toContain('vibe-datatable-bulk-cell');
     });
 
     it('supports striped and zebra variants on <vibe:datatable>, VibeDataTableComponent, and DemoStripedTable', function () {

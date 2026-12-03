@@ -1092,7 +1092,10 @@ export function ensureDatatablesReady(root = document) {
                 const getRowCheckbox = (tr) => {
                     let cb = rowCheckboxCache.get(tr);
                     if (cb === undefined) {
-                        cb = tr.querySelector('td input[type="checkbox"][value]') || null;
+                        const candidates = Array.from(tr.querySelectorAll('td input[type="checkbox"][value]'));
+                        cb = candidates.find((el) => el.closest('td')?.classList.contains('vibe-datatable-bulk-cell'))
+                            || candidates.find((el) => el.getAttribute('role') !== 'switch' && !el.hasAttribute('switch'))
+                            || null;
                         rowCheckboxCache.set(tr, cb);
                     }
                     return cb;
@@ -1138,8 +1141,9 @@ export function ensureDatatablesReady(root = document) {
                             s.selectedItems = [];
                             s.selectAllStatus = false;
                         }
-                        dtTable.querySelectorAll('tbody > tr[rowpk] td input[type="checkbox"][value]').forEach((cb) => {
-                            cb.checked = false;
+                        dtTable.querySelectorAll('tbody > tr[rowpk]').forEach((tr) => {
+                            const cb = getRowCheckbox(tr);
+                            if (cb) cb.checked = false;
                         });
                     },
                     applyPreview: (tr, previewSelected) => {
