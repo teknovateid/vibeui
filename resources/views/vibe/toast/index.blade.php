@@ -93,12 +93,12 @@
         getPositionClasses() {
             let pos = this.getActivePosition();
             const positions = {
-                'top-right': 'top-0 right-0 bottom-auto left-auto',
-                'top-left': 'top-0 left-0 bottom-auto right-auto',
-                'bottom-right': 'bottom-0 right-0 top-auto left-auto',
-                'bottom-left': 'bottom-0 left-0 top-auto right-auto',
-                'top-center': 'top-0 left-1/2 right-auto bottom-auto -translate-x-1/2',
-                'bottom-center': 'bottom-0 left-1/2 right-auto top-auto -translate-x-1/2',
+                'top-right': 'top-0 left-0 right-0 bottom-auto sm:left-auto sm:right-0',
+                'top-left': 'top-0 left-0 right-0 bottom-auto sm:right-auto sm:left-0',
+                'bottom-right': 'bottom-0 left-0 right-0 top-auto sm:left-auto sm:right-0',
+                'bottom-left': 'bottom-0 left-0 right-0 top-auto sm:right-auto sm:left-0',
+                'top-center': 'top-0 left-0 right-0 bottom-auto sm:left-1/2 sm:right-auto sm:-translate-x-1/2',
+                'bottom-center': 'bottom-0 left-0 right-0 top-auto sm:left-1/2 sm:right-auto sm:-translate-x-1/2',
             };
             return positions[pos] || positions['bottom-right'];
         },
@@ -106,10 +106,10 @@
         getMarginClasses() {
             let pos = this.getActivePosition();
             const margins = {
-                'top-right': 'mt-3.5 mr-3.5 sm:mt-5 sm:mr-5',
-                'top-left': 'mt-3.5 ml-3.5 sm:mt-5 sm:ml-5',
-                'bottom-right': 'mb-3.5 mr-3.5 sm:mb-5 sm:mr-5',
-                'bottom-left': 'mb-3.5 ml-3.5 sm:mb-5 sm:ml-5',
+                'top-right': 'mt-3.5 sm:mt-5 sm:mr-5',
+                'top-left': 'mt-3.5 sm:mt-5 sm:ml-5',
+                'bottom-right': 'mb-3.5 sm:mb-5 sm:mr-5',
+                'bottom-left': 'mb-3.5 sm:mb-5 sm:ml-5',
                 'top-center': 'mt-3.5 sm:mt-5',
                 'bottom-center': 'mb-3.5 sm:mb-5',
             };
@@ -392,7 +392,7 @@
             remove(t);
         }
     "
-    class="vibe-toast-popover fixed inset-auto z-100 flex flex-col pointer-events-none m-0 border-0 bg-transparent p-0 overflow-visible"
+    class="vibe-toast-popover fixed inset-auto z-100 flex flex-col pointer-events-none m-0 border-0 bg-transparent py-0 px-3.5 sm:px-0 w-full sm:w-fit overflow-visible"
     :class="[getPositionClasses(), getMarginClasses()]"
 >
     <!-- Handle Session Flash Messages -->
@@ -404,7 +404,7 @@
     "></div>
 
     <div
-        class="relative w-[min(calc(100vw-1.75rem),340px)] sm:w-[340px] flex flex-col items-center pointer-events-none"
+        class="relative w-full sm:w-85 flex flex-col items-center pointer-events-none"
         @mouseenter="onMouseEnter()"
         @mouseleave="onMouseLeave()"
         @focusin="onFocusIn()"
