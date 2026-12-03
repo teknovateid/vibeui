@@ -19,6 +19,12 @@
                 this.$nextTick(() => {
                     this.adjustPosition();
                 });
+            } else {
+                setTimeout(() => {
+                    if (!this.open && this.$el?.isConnected) {
+                        this.resetPosition();
+                    }
+                }, 80);
             }
         });
     },
@@ -37,11 +43,73 @@
         if (Date.now() - this.lastTriggerTime < 150) return;
         this.close();
     },
+    hasClippingAncestor() {
+        let p = this.$el.parentElement;
+        while (p && p !== document.body && p !== document.documentElement) {
+            const cs = getComputedStyle(p);
+            if (/(auto|scroll|hidden|clip)/.test(cs.overflow + cs.overflowX + cs.overflowY)) {
+                return true;
+            }
+            p = p.parentElement;
+        }
+        return false;
+    },
+    resetPosition() {
+        let menu = this.$refs.menuContainer?.parentElement;
+        if (!menu || !menu._vibeFixed) return;
+        if (menu.matches?.(':popover-open')) {
+            try { menu.hidePopover(); } catch (e) {}
+        }
+        menu.removeAttribute('popover');
+        menu.style.position = '';
+        menu.style.inset = '';
+        menu.style.margin = '';
+        menu.style.top = '';
+        menu.style.left = '';
+        menu._vibeFixed = false;
+    },
     adjustPosition() {
         if (!this.$refs.menuContainer) return;
         let menu = this.$refs.menuContainer.parentElement;
-        let rect = menu.getBoundingClientRect();
         let isBottomFull = menu.classList.contains('bottom-full');
+
+        if (this.hasClippingAncestor()) {
+            menu.dataset.vibeAlign ||= (menu.classList.contains('right-0') ? 'right' : 'left');
+            menu.style.position = 'fixed';
+            menu.style.inset = 'auto';
+            menu.style.margin = '0';
+            if (typeof menu.showPopover === 'function') {
+                if (menu.getAttribute('popover') !== 'manual') {
+                    menu.setAttribute('popover', 'manual');
+                }
+                if (!menu.matches(':popover-open')) {
+                    try { menu.showPopover(); } catch (e) {}
+                }
+            }
+            menu._vibeFixed = true;
+
+            const trigger = this.$el.querySelector('.vibe-dropdown-trigger') || this.$el;
+            const tr = trigger.getBoundingClientRect();
+            const mr = menu.getBoundingClientRect();
+            const gap = 8;
+            const spaceBelow = window.innerHeight - tr.bottom - 8;
+            const spaceAbove = tr.top - 8;
+            const openUp = isBottomFull ? (spaceAbove >= mr.height || spaceAbove > spaceBelow) : (spaceBelow < mr.height + gap && spaceAbove > spaceBelow);
+            const top = openUp
+                ? Math.max(8, tr.top - gap - mr.height)
+                : Math.min(Math.max(8, window.innerHeight - mr.height - 8), tr.bottom + gap);
+            const alignRight = menu.dataset.vibeAlign === 'right';
+            let left = alignRight ? (tr.right - mr.width) : tr.left;
+            if (!alignRight && left + mr.width > window.innerWidth - 8) left = tr.right - mr.width;
+            else if (alignRight && left < 8) left = tr.left;
+            left = Math.max(8, Math.min(left, Math.max(8, window.innerWidth - mr.width - 8)));
+
+            menu.style.top = Math.round(top) + 'px';
+            menu.style.left = Math.round(left) + 'px';
+            return;
+        }
+
+        let rect = menu.getBoundingClientRect();
 
         if (rect.right > window.innerWidth) {
             menu.classList.remove('left-0', 'origin-top-left', 'origin-bottom-left');
@@ -95,7 +163,8 @@
     @keydown.end.window="focusLast($event)"
     @endif
     @click.outside="closeOutside()"
-    @resize.window="open ? adjustPosition() : null">
+    @resize.window="open ? adjustPosition() : null"
+    @scroll.capture.window="open && $refs.menuContainer?.parentElement?._vibeFixed ? adjustPosition() : null">
 
     @if (isset($trigger))
         <div @click="toggle()" aria-haspopup="menu" :aria-expanded="open ? 'true' : 'false'" :aria-controls="id + '-menu'" @if($keyboard) @keydown.arrow-down.prevent="if (!open) { show(); $nextTick(() => focusFirst()); }" @endif class="cursor-pointer inline-block w-full">

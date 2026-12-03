@@ -99,7 +99,7 @@ return [
 
     'bulk_actions' => [
         'title' => 'Aksi Massal (Bulk Actions)',
-        'desc' => 'Memungkinkan pengguna memilih beberapa atau seluruh baris data menggunakan checkbox, lalu mengeksekusi aksi massal seperti ekspor CSV atau hapus data secara serentak. Secara bawaan aksi massal otomatis ditampilkan sebagai <strong>Button Group</strong> yang rapi.',
+        'desc' => 'Memungkinkan pengguna memilih beberapa atau seluruh baris data menggunakan checkbox—maupun menahan <strong>Shift + Click</strong> (1 baris) atau <strong>Shift + Drag</strong> (banyak baris) untuk memilih/membatalkan langsung di baris—lalu mengeksekusi aksi massal seperti ekspor CSV atau hapus data serentak. Secara bawaan aksi massal otomatis ditampilkan sebagai <strong>Button Group</strong> yang rapi.',
         'preview_title' => 'Preview: Aksi Massal (Bulk Actions)',
         'livewire_title' => 'Komponen Livewire',
         'livewire_desc' => 'Kode PHP class lengkap dengan pendefinisian <code class="font-mono text-xs">setBulkActions()</code> dan method handler aksi massal.',
@@ -183,7 +183,8 @@ return [
                 'set_primary_key' => 'Menentukan primary key unik model untuk seleksi baris dan identifikasi data.',
                 'set_bordered_enabled' => 'Mengaktifkan garis batas pembatas (border) vertikal dan horizontal pada setiap sel tabel.',
                 'set_default_sort' => 'Menetapkan kolom dan arah pengurutan bawaan saat pertama kali dimuat.',
-                'set_bulk_actions' => 'Mendefinisikan aksi massal checkbox baris (seperti export CSV atau hapus terpilih).',
+                'set_bulk_actions' => 'Mendefinisikan aksi massal checkbox baris (seperti export CSV atau hapus terpilih). Otomatis mengaktifkan seleksi Shift + Click & Shift + Drag.',
+                'set_drag_select_disabled' => 'Menonaktifkan seleksi baris Shift + Click / Shift + Drag mouse meskipun aksi massal sedang aktif.',
                 'bulk_actions_view' => 'Meng-override tampilan bawaan Button Group aksi massal dengan template HTML/Blade kustom.',
                 'set_secondary_header_status' => 'Mengaktifkan baris header sekunder tepat di bawah judul kolom untuk input pencarian per kolom.',
                 'set_footer_status' => 'Mengaktifkan baris footer di bagian bawah tabel untuk agregasi / total baris.',

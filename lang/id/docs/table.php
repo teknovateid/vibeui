@@ -94,13 +94,17 @@ return [
     // Section 5: Row Selection & Actions
     'selection' => [
         'title' => 'Baris Terpilih & Aksi',
-        'desc' => 'Gunakan prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">selected</code> pada <code class="font-mono text-xs text-foreground">&lt;vibe:table.row&gt;</code> untuk memberi aksen warna latar pada baris yang aktif atau dicentang.',
-        'preview_title' => 'Seleksi Baris & Tombol Aksi',
+        'desc' => 'Gunakan prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">selected</code> pada <code class="font-mono text-xs text-foreground">&lt;vibe:table.row&gt;</code> untuk memberi aksen warna baris, atau tambahkan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">selectable</code> pada <code class="font-mono text-xs text-foreground">&lt;vibe:table&gt;</code> (beserta <code class="font-mono text-xs text-foreground">value</code> di tiap baris) untuk mengaktifkan seleksi <strong>Shift + Click</strong> (1 baris) dan <strong>Shift + Drag</strong> (rentang baris) lengkap dengan sinkronisasi checkbox serta event <code class="font-mono text-xs text-foreground">vibe-table-selection-change</code>.',
+        'preview_title' => 'Seleksi Baris & Shift+Click / Shift+Drag Selection',
         'user' => 'Pengguna',
         'plan' => 'Paket',
         'action' => 'Aksi',
         'selected_badge' => '(Terpilih)',
         'edit' => 'Ubah',
+        'shift_hint' => 'Tip: Tahan Shift + klik 1 baris untuk memilih/membatalkan satu data, atau Shift + seret melintasi beberapa baris sekaligus.',
+        'selected_count' => 'terpilih',
+        'select_all_rows' => 'Pilih semua baris',
+        'select_row' => 'Pilih :name',
     ],
 
     // Section 6: Empty State
@@ -152,6 +156,7 @@ return [
             'hoverable' => 'Efek sorot (highlight) saat kursor berada di atas baris.',
             'caption' => 'Keterangan teks kecil di bawah tabel.',
             'containerClass' => 'Kelas Tailwind tambahan untuk div wrapper pembungkus luar tabel.',
+            'selectable' => 'Mengaktifkan seleksi Shift + Click (1 baris) & Shift + Drag (banyak baris), sinkronisasi checkbox otomatis, serta event vibe-table-selection-change.',
         ],
         'column' => [
             'align' => 'Perataan horizontal isi kolom.',
@@ -162,6 +167,7 @@ return [
         'row' => [
             'selected' => 'Menandai baris terpilih dengan aksen visual khusus.',
             'clickable' => 'Menerapkan kursor pointer dan efek hover untuk interaksi klik.',
+            'value' => 'Identitas baris yang dikirimkan melalui detail event vibe-table-selection-change saat selectable aktif.',
         ],
         'cell' => [
             'align' => 'Perataan horizontal isi sel.',

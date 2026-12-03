@@ -94,13 +94,17 @@ return [
     // Section 5: Row Selection & Actions
     'selection' => [
         'title' => 'Row Selection & Actions',
-        'desc' => 'Use the boolean prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">selected</code> on <code class="font-mono text-xs text-foreground">&lt;vibe:table.row&gt;</code> to highlight checked or active table rows with brand accent backgrounds.',
-        'preview_title' => 'Row Selection & Action Buttons',
+        'desc' => 'Use <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">selected</code> on <code class="font-mono text-xs text-foreground">&lt;vibe:table.row&gt;</code> to highlight rows, or add <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">selectable</code> to <code class="font-mono text-xs text-foreground">&lt;vibe:table&gt;</code> (with <code class="font-mono text-xs text-foreground">value</code> on each row) to enable <strong>Shift + Click</strong> (single row) and <strong>Shift + Drag</strong> (range) selection with automatic checkbox and <code class="font-mono text-xs text-foreground">vibe-table-selection-change</code> event syncing.',
+        'preview_title' => 'Row Selection & Shift+Click / Shift+Drag Selection',
         'user' => 'User',
         'plan' => 'Plan',
         'action' => 'Action',
         'selected_badge' => '(Selected)',
         'edit' => 'Edit',
+        'shift_hint' => 'Tip: Hold Shift + click a row to toggle 1 item, or Shift + drag across rows to batch-select/deselect.',
+        'selected_count' => 'selected',
+        'select_all_rows' => 'Select all rows',
+        'select_row' => 'Select :name',
     ],
 
     // Section 6: Empty State
@@ -152,6 +156,7 @@ return [
             'hoverable' => 'Highlight effect when hovering over table rows.',
             'caption' => 'Small caption text rendered below the table.',
             'containerClass' => 'Additional Tailwind classes for the outer wrapper container div.',
+            'selectable' => 'Enables Shift + Click (single row) and Shift + Drag (range) selection, automatic checkbox synchronization, and vibe-table-selection-change events.',
         ],
         'column' => [
             'align' => 'Horizontal content alignment of the column.',
@@ -162,6 +167,7 @@ return [
         'row' => [
             'selected' => 'Highlights the row with selected state styling.',
             'clickable' => 'Applies pointer cursor and enhanced hover feedback for interactive rows.',
+            'value' => 'Row identifier emitted in vibe-table-selection-change event details when selectable is active.',
         ],
         'cell' => [
             'align' => 'Horizontal content alignment of the cell.',

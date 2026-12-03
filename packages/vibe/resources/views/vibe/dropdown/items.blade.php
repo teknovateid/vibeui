@@ -37,7 +37,7 @@
     class="absolute z-50 mt-2 {{ $widthClasses }} rounded-md shadow-lg {{ $alignmentClasses }}"
     style="display: none;"
     @click="close()">
-    <div x-ref="menuContainer" {{ $attributes->twMerge(['class' => 'vibe-dropdown-items vibe-dropdown-menu rounded-md shadow-sm p-1 bg-popover text-popover-foreground border border-border']) }} role="menu" aria-orientation="vertical" tabindex="-1">
+    <div x-ref="menuContainer" {{ $attributes->twMerge(['class' => 'vibe-dropdown-items vibe-dropdown-menu flex flex-col gap-0.5 whitespace-normal normal-case tracking-normal rounded-md shadow-sm p-1 bg-popover text-popover-foreground border border-border']) }} role="menu" aria-orientation="vertical" tabindex="-1">
         {{ $slot }}
     </div>
 </div>

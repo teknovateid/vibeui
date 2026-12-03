@@ -99,7 +99,7 @@ return [
 
     'bulk_actions' => [
         'title' => 'Bulk Actions',
-        'desc' => 'Enables users to select multiple or all table rows using checkboxes, then execute batch actions such as CSV export or bulk record deletion. By default, bulk actions are automatically presented as a sleek <strong>Button Group</strong>.',
+        'desc' => 'Enables users to select multiple or all table rows using checkboxes—or hold <strong>Shift + Click</strong> (single row) or <strong>Shift + Drag</strong> (range) to select/deselect without aiming at tiny checkboxes—then execute batch actions such as CSV export or bulk record deletion. By default, bulk actions are automatically presented as a sleek <strong>Button Group</strong>.',
         'preview_title' => 'Preview: Bulk Actions',
         'livewire_title' => 'Livewire Component',
         'livewire_desc' => 'Complete PHP class code defining <code class="font-mono text-xs">setBulkActions()</code> and bulk action handler methods.',
@@ -183,7 +183,8 @@ return [
                 'set_primary_key' => 'Specifies unique model primary key for row selection and data identification.',
                 'set_bordered_enabled' => 'Enables full border dividers around every cell.',
                 'set_default_sort' => 'Sets initial default sort column and direction.',
-                'set_bulk_actions' => 'Defines mass checkbox row actions (e.g. CSV export or bulk delete).',
+                'set_bulk_actions' => 'Defines mass checkbox row actions (e.g. CSV export or bulk delete). Automatically enables Shift + Click & Shift + Drag row selection.',
+                'set_drag_select_disabled' => 'Disables Shift + Click / Shift + Drag mouse selection even when bulk actions are enabled.',
                 'bulk_actions_view' => 'Overrides the default Button Group bulk actions layout with custom HTML/Blade markup.',
                 'set_secondary_header_status' => 'Enables secondary header row directly below column titles for per-column search inputs.',
                 'set_footer_status' => 'Enables table footer row for aggregation / totals.',

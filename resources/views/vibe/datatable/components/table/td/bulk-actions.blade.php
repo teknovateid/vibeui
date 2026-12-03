@@ -12,7 +12,7 @@
         {{ 
             $attributes->merge($tdAttributes)
                 ->class([
-                    'w-14 px-2 py-3.5 text-center align-middle text-foreground select-none' => ($tdAttributes['default'] ?? true),
+                    'w-14 min-w-14 px-2 py-3.5 text-center align-middle text-foreground select-none' => ($tdAttributes['default'] ?? true),
                 ])
                 ->except(['default', 'default-styling', 'default-colors']) 
         }}

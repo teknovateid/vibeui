@@ -1454,6 +1454,10 @@
                                 <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.configure_table.methods.set_bulk_actions') }}</vibe:table.cell>
                             </vibe:table.row>
                             <vibe:table.row>
+                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">$this-&gt;setDragSelectDisabled()</vibe:table.cell>
+                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.configure_table.methods.set_drag_select_disabled') }}</vibe:table.cell>
+                            </vibe:table.row>
+                            <vibe:table.row>
                                 <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">bulkActionsView(): ?string</vibe:table.cell>
                                 <vibe:table.cell class="text-muted-foreground">{{ __('docs/datatable.api_reference.configure_table.methods.bulk_actions_view') }}</vibe:table.cell>
                             </vibe:table.row>

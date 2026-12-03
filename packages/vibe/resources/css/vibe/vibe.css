@@ -1118,3 +1118,84 @@ textarea:user-invalid {
     background-color: var(--primary);
     border-color: var(--primary);
 }
+
+/* Shift+Drag row selection states for Table and DataTable (user-select locked only while actively dragging). */
+table.vibe-table-shift-ready tbody td:not(:has(a[href], button:not(.vibe-editable-trigger), input, select, textarea, .vibe-editable-editor)) {
+    cursor: crosshair;
+}
+
+.vibe-table-drag-selecting,
+.vibe-table-drag-selecting tbody,
+.vibe-table-drag-selecting tbody td {
+    user-select: none;
+    cursor: crosshair !important;
+}
+
+table.vibe-table-drag-selecting tbody tr,
+table.vibe-table-drag-selecting .vibe-checkbox div,
+table.vibe-table-drag-selecting .vibe-checkbox svg,
+table tbody tr.vibe-row-drag-selecting,
+table tbody tr.vibe-row-drag-deselecting {
+    transition: none !important;
+}
+
+.vibe-table tbody tr.is-selected:not(.vibe-row-drag-deselecting),
+table[vibe\:datatable\:drag-select] tbody tr:has(td input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting) {
+    background-color: color-mix(in oklab, var(--primary) 11%, transparent);
+}
+
+.vibe-table tbody tr.is-selected:not(.vibe-row-drag-deselecting):hover,
+table[vibe\:datatable\:drag-select] tbody tr:has(td input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting):hover {
+    background-color: color-mix(in oklab, var(--primary) 15%, transparent);
+}
+
+.vibe-table tbody tr.vibe-row-drag-selecting,
+table[vibe\:datatable\:drag-select] tbody tr.vibe-row-drag-selecting {
+    background-color: color-mix(in oklab, var(--primary) 22%, transparent);
+}
+
+.vibe-table tbody tr.vibe-row-drag-selecting:hover,
+table[vibe\:datatable\:drag-select] tbody tr.vibe-row-drag-selecting:hover {
+    background-color: color-mix(in oklab, var(--primary) 24%, transparent);
+}
+
+tbody tr.vibe-row-drag-deselecting {
+    background-color: color-mix(in oklab, var(--destructive) 16%, transparent);
+    opacity: 0.72;
+}
+
+.vibe-drag-select-indicator {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    pointer-events: none;
+    will-change: transform;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 20px -4px rgb(0 0 0 / 0.25), 0 2px 6px -2px rgb(0 0 0 / 0.15);
+    white-space: nowrap;
+}
+
+.vibe-drag-select-indicator::before {
+    content: "";
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--primary);
+    flex-shrink: 0;
+}
+
+.vibe-drag-select-indicator.is-deselect::before {
+    background-color: var(--destructive);
+}

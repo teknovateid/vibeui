@@ -375,9 +375,11 @@
 
                 <vibe:preview :title="__('docs/table.selection.preview_title')" :center="false">
                     <vibe:preview.code>
-                        <vibe:table>
+                        <vibe:table selectable>
                             <vibe:table.header>
-                                <vibe:table.column class="w-10"></vibe:table.column>
+                                <vibe:table.column class="w-10 align-middle">
+                                    <vibe:checkbox vibe:table:select-all wrapperClass="flex items-center" aria-label="Select all rows" />
+                                </vibe:table.column>
                                 <vibe:table.column>{{ __('docs/table.selection.user') }}</vibe:table.column>
                                 <vibe:table.column>{{ __('docs/table.selection.plan') }}</vibe:table.column>
                                 <vibe:table.column align="right">{{ __('docs/table.selection.action') }}</vibe:table.column>
@@ -385,9 +387,9 @@
 
                             <vibe:table.rows>
                                 {{-- Selected Row --}}
-                                <vibe:table.row :selected="true">
+                                <vibe:table.row value="1" :selected="true">
                                     <vibe:table.cell>
-                                        <input type="checkbox" checked class="rounded border-input text-primary focus:ring-primary size-4" />
+                                        <vibe:checkbox checked wrapperClass="flex items-center" aria-label="Select row 1" />
                                     </vibe:table.cell>
                                     <vibe:table.cell variant="strong">Dani Ramadhan {{ __('docs/table.selection.selected_badge') }}</vibe:table.cell>
                                     <vibe:table.cell variant="muted">Enterprise</vibe:table.cell>
@@ -396,10 +398,10 @@
                                     </vibe:table.cell>
                                 </vibe:table.row>
 
-                                {{-- Normal Row --}}
-                                <vibe:table.row>
+                                {{-- Normal Rows --}}
+                                <vibe:table.row value="2">
                                     <vibe:table.cell>
-                                        <input type="checkbox" class="rounded border-input text-primary focus:ring-primary size-4" />
+                                        <vibe:checkbox wrapperClass="flex items-center" aria-label="Select row 2" />
                                     </vibe:table.cell>
                                     <vibe:table.cell variant="strong">Eka Wulandari</vibe:table.cell>
                                     <vibe:table.cell variant="muted">Pro</vibe:table.cell>
@@ -410,19 +412,25 @@
                             </vibe:table.rows>
                         </vibe:table>
                     </vibe:preview.code>
-                    <div class="w-full">
-                        <vibe:table>
+                    <div class="w-full space-y-2" x-data="{ selectedValues: ['1'] }" @vibe-table-selection-change="selectedValues = $event.detail.values">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                            <span>{{ __('docs/table.selection.shift_hint') }}</span>
+                            <span class="font-mono font-semibold text-foreground" x-text="selectedValues.length + ' {{ __('docs/table.selection.selected_count') }}'"></span>
+                        </div>
+                        <vibe:table selectable>
                             <vibe:table.header>
-                                <vibe:table.column class="w-10"></vibe:table.column>
+                                <vibe:table.column class="w-10 align-middle">
+                                    <vibe:checkbox vibe:table:select-all wrapperClass="flex items-center" aria-label="{{ __('docs/table.selection.select_all_rows') }}" />
+                                </vibe:table.column>
                                 <vibe:table.column>{{ __('docs/table.selection.user') }}</vibe:table.column>
                                 <vibe:table.column>{{ __('docs/table.selection.plan') }}</vibe:table.column>
                                 <vibe:table.column align="right">{{ __('docs/table.selection.action') }}</vibe:table.column>
                             </vibe:table.header>
 
                             <vibe:table.rows>
-                                <vibe:table.row :selected="true">
+                                <vibe:table.row value="1" :selected="true">
                                     <vibe:table.cell>
-                                        <input type="checkbox" checked class="rounded border-input text-primary focus:ring-primary size-4" />
+                                        <vibe:checkbox checked wrapperClass="flex items-center" aria-label="{{ __('docs/table.selection.select_row', ['name' => 'Dani Ramadhan']) }}" />
                                     </vibe:table.cell>
                                     <vibe:table.cell variant="strong">Dani Ramadhan {{ __('docs/table.selection.selected_badge') }}</vibe:table.cell>
                                     <vibe:table.cell variant="muted">Enterprise</vibe:table.cell>
@@ -431,12 +439,34 @@
                                     </vibe:table.cell>
                                 </vibe:table.row>
 
-                                <vibe:table.row>
+                                <vibe:table.row value="2">
                                     <vibe:table.cell>
-                                        <input type="checkbox" class="rounded border-input text-primary focus:ring-primary size-4" />
+                                        <vibe:checkbox wrapperClass="flex items-center" aria-label="{{ __('docs/table.selection.select_row', ['name' => 'Eka Wulandari']) }}" />
                                     </vibe:table.cell>
                                     <vibe:table.cell variant="strong">Eka Wulandari</vibe:table.cell>
                                     <vibe:table.cell variant="muted">Pro</vibe:table.cell>
+                                    <vibe:table.cell align="right">
+                                        <vibe:button size="xs" variant="outline">{{ __('docs/table.selection.edit') }}</vibe:button>
+                                    </vibe:table.cell>
+                                </vibe:table.row>
+
+                                <vibe:table.row value="3">
+                                    <vibe:table.cell>
+                                        <vibe:checkbox wrapperClass="flex items-center" aria-label="{{ __('docs/table.selection.select_row', ['name' => 'Fajar Nugroho']) }}" />
+                                    </vibe:table.cell>
+                                    <vibe:table.cell variant="strong">Fajar Nugroho</vibe:table.cell>
+                                    <vibe:table.cell variant="muted">Starter</vibe:table.cell>
+                                    <vibe:table.cell align="right">
+                                        <vibe:button size="xs" variant="outline">{{ __('docs/table.selection.edit') }}</vibe:button>
+                                    </vibe:table.cell>
+                                </vibe:table.row>
+
+                                <vibe:table.row value="4">
+                                    <vibe:table.cell>
+                                        <vibe:checkbox wrapperClass="flex items-center" aria-label="{{ __('docs/table.selection.select_row', ['name' => 'Gita Pertiwi']) }}" />
+                                    </vibe:table.cell>
+                                    <vibe:table.cell variant="strong">Gita Pertiwi</vibe:table.cell>
+                                    <vibe:table.cell variant="muted">Enterprise</vibe:table.cell>
                                     <vibe:table.cell align="right">
                                         <vibe:button size="xs" variant="outline">{{ __('docs/table.selection.edit') }}</vibe:button>
                                     </vibe:table.cell>
@@ -559,6 +589,7 @@
                                 ['hoverable', 'bool', 'true', 'hoverable'],
                                 ['caption', 'string|null', 'null', 'caption'],
                                 ['containerClass', 'string|null', 'null', 'containerClass'],
+                                ['selectable', 'bool', 'false', 'selectable'],
                             ];
                         @endphp
                         @foreach ($mainProps as [$prop, $type, $default, $key])
@@ -615,6 +646,7 @@
                             $rowProps = [
                                 ['selected', 'bool', 'false', 'selected'],
                                 ['clickable', 'bool', 'false', 'clickable'],
+                                ['value', 'string|int|null', 'null', 'value'],
                             ];
                         @endphp
                         @foreach ($rowProps as [$prop, $type, $default, $key])

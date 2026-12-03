@@ -23,4 +23,6 @@ return [
     'select_this_page' => 'Pilih halaman ini',
     'select_all' => 'Pilih semua',
     'deselect_all' => 'Batalkan pilihan',
+    'drag_selecting' => 'Memilih :count data',
+    'drag_deselecting' => 'Membatalkan :count data',
 ];

@@ -17,8 +17,14 @@
         ])
         ->except(['default','default-styling','default-colors']) }}
 >
+    @php($enableDragSelect = $this->showBulkActionsSections() && (! method_exists($this, 'getDragSelectStatus') || $this->getDragSelectStatus()))
     <table
         wire:key="{{ $tableName }}-table"
+        @if($enableDragSelect)
+            vibe:datatable:drag-select="true"
+            vibe:datatable:drag-label-select="{{ __('vibe/datatable.drag_selecting') }}"
+            vibe:datatable:drag-label-deselect="{{ __('vibe/datatable.drag_deselecting') }}"
+        @endif
         {{ $attributes->merge($customAttributes['table'])
             ->class([
                 'w-full text-left text-sm caption-bottom select-text border-collapse' => $customAttributes['table']['default'] ?? true
