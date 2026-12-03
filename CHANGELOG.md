@@ -2,6 +2,12 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.16.1] - 2026-12-03
+
+### 🚀 Features
+- feat: Update toast component styles for improved responsiveness and accessibility (af10fc8)
+
+
 ## [0.16.0] - 2026-12-03
 
 ### 🚀 Features
