@@ -2,6 +2,16 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.16.4] - 2026-12-03
+
+### 🚀 Features
+- feat: Enhance auto-scrolling behavior for locked scroll elements in table selection (033152a)
+
+### 🐛 Bug Fixes
+- fix: Update class syntax for bulk actions toolbar to improve styling compatibility (9954fdb)
+- fix: Correct error class bindings for name and email inputs in edit modal (e8649cd)
+
+
 ## [0.16.3] - 2026-12-03
 
 ### 🚀 Features
