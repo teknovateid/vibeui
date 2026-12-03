@@ -1056,3 +1056,8 @@ textarea:user-invalid {
         }
     }
 }
+
+.vibe-editable.is-editing > .vibe-editable-trigger,
+.vibe-editable.is-editing > .vibe-editable-display-wrap {
+    display: none;
+}

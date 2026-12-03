@@ -52,6 +52,7 @@ class DocsCatalog
             ['route' => 'docs.date-time.index', 'label_key' => 'docs/sidebar.nav.date-time', 'desc_key' => 'docs/search.menu_items.date_time.subtitle', 'group' => 'forms', 'tag' => '<vibe:date-time>'],
             ['route' => 'docs.dynamic-form.index', 'label_key' => 'docs/sidebar.nav.dynamic-form', 'desc_key' => 'docs/search.menu_items.dynamic_form.subtitle', 'group' => 'forms', 'tag' => '<vibe:dynamic-form>'],
             ['route' => 'docs.filepond.index', 'label_key' => 'docs/sidebar.nav.filepond', 'desc_key' => 'docs/search.menu_items.filepond.subtitle', 'group' => 'forms', 'tag' => '<vibe:filepond>'],
+            ['route' => 'docs.editable.index', 'label_key' => 'docs/sidebar.nav.editable', 'desc_key' => 'docs/search.menu_items.editable.subtitle', 'group' => 'forms', 'tag' => '<vibe:editable>'],
 
             // Actions & UI Primitives
             ['route' => 'docs.button.index', 'label_key' => 'docs/sidebar.nav.button', 'desc_key' => 'docs/search.menu_items.button.subtitle', 'group' => 'actions', 'tag' => '<vibe:button>'],

@@ -155,6 +155,10 @@ return [
             'title' => 'FilePond',
             'subtitle' => 'File upload drag-and-drop dengan preview',
         ],
+        'editable' => [
+            'title' => 'Editable',
+            'subtitle' => 'Edit nilai langsung (inline) ultra-ringan untuk Livewire, REST API, tabel & kartu',
+        ],
         'button' => [
             'title' => 'Button',
             'subtitle' => 'Varian tombol: primary, secondary, outline, ghost',

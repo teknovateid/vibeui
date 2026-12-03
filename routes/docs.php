@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardPageController;
+use App\Http\Controllers\EditableController;
 use App\Http\Controllers\FilepondController;
 use App\Http\Controllers\FormController;
 use App\Http\Controllers\SelectController;
@@ -133,6 +134,12 @@ Route::prefix('docs')->name('docs.')->group(function () {
         Route::post('/request-test', [FilepondController::class, 'requestTest'])->name('request_test');
         Route::post('/presigned', [FilepondController::class, 'presigned'])->name('presigned');
         Route::put('/local-upload/{key}', [FilepondController::class, 'localUpload'])->name('local_upload');
+    });
+
+    Route::get('/editable', [EditableController::class, 'index'])->name('editable.index');
+    Route::prefix('editable-demo')->name('editable.demo.')->group(function () {
+        Route::patch('/profile', [EditableController::class, 'updateProfile'])->name('profile');
+        Route::patch('/items/{id}', [EditableController::class, 'updateItem'])->name('item');
     });
 
     Route::view('/button', 'docs.button.index')->name('button.index');

@@ -1,4 +1,4 @@
-import { evalCallback, buildApiRequest, normalizeRequestMap, isSameOriginUrl } from './core';
+import { evalCallback, buildApiRequest, normalizeRequestMap, isSameOriginUrl, notifyVibe, parseHttpError } from './core';
 
 export function vibeForm(config = {}) {
     let formId = null;
@@ -52,93 +52,14 @@ export function vibeForm(config = {}) {
     // HELPER: Dispatch notification (toast or alert)
     // ==========================================
     function notify(type, title, message) {
-        if (!statusMode) return;
-
-        if (statusMode === 'alert') {
-            // Use vibe:alert pop-up
-            window.dispatchEvent(new CustomEvent('alert', {
-                detail: {
-                    type,
-                    title: title || (type === 'error'
-                        ? (i18n.error_title || window.VibeCommonI18n?.error_title || 'An Error Occurred')
-                        : (i18n.notice_title || window.VibeCommonI18n?.notice_title || 'Notice')),
-                    message
-                }
-            }));
-        } else {
-            // Default: Toast notification
-            if (window.$vibe && window.$vibe.toast) {
-                if (typeof window.$vibe.toast[type] === 'function') {
-                    if (title && title !== message) {
-                        window.$vibe.toast[type](message, title);
-                    } else {
-                        window.$vibe.toast[type](message);
-                    }
-                } else {
-                    const opts = (title && title !== message) ? { title } : {};
-                    window.$vibe.toast(message, type, opts);
-                }
-            } else {
-                const detail = { type, message };
-                if (title && title !== message) detail.title = title;
-                window.dispatchEvent(new CustomEvent('toast', { detail }));
-            }
-        }
+        notifyVibe(type, title, message, statusMode, i18n);
     }
 
     // ==========================================
-    // HELPER: Parse HTTP error response into title + message (O(1) Dictionary Lookup)
+    // HELPER: Parse HTTP error response into title + message
     // ==========================================
     function parseErrorMessage(status, data) {
-        const httpMap = i18n.http_errors || {};
-
-        // 422 - Laravel Validation Error
-        if (status === 422) {
-            let message = '';
-            if (data && data.message) {
-                message = data.message;
-            } else if (data && data.errors && typeof data.errors === 'object') {
-                const errorLines = [];
-                Object.values(data.errors).forEach(fieldErrors => {
-                    if (Array.isArray(fieldErrors)) {
-                        fieldErrors.forEach(e => errorLines.push(e));
-                    } else if (typeof fieldErrors === 'string') {
-                        errorLines.push(fieldErrors);
-                    }
-                });
-                if (errorLines.length > 0) {
-                    const first = errorLines[0];
-                    const remaining = errorLines.length - 1;
-                    const suffix = httpMap.and_more_errors || '(:count more errors)';
-                    message = remaining > 0 ? `${first} ${suffix.replace(':count', remaining)}` : first;
-                }
-            }
-            return {
-                title: null,
-                message: message || (httpMap['422'] && httpMap['422'].message) || 'Validation Failed'
-            };
-        }
-
-        // Direct O(1) hash map lookup
-        const entry = httpMap[status];
-        if (entry) {
-            return {
-                title: entry.title,
-                message: (data && data.message) || entry.message
-            };
-        }
-
-        // Generic HTTP status
-        if (status) {
-            const generic = httpMap.generic || { title: 'Error :status', message: 'Request failed (:status)' };
-            return {
-                title: generic.title.replace(':status', status),
-                message: (data && data.message) || generic.message.replace(':status', status)
-            };
-        }
-
-        // Network error fallback
-        return httpMap.network || { title: 'Network Error', message: 'Unable to connect to the server.' };
+        return parseHttpError(status, data, i18n);
     }
 
     // ==========================================
@@ -351,6 +272,7 @@ export function vibeForm(config = {}) {
             if (event.isComposing || event.keyCode === 229) return;
             const target = event.target;
             if (!target || event.defaultPrevented) return;
+            if (target.closest?.('[vibe\\:editable]')) return;
 
             // Do not submit if inside textarea or contenteditable element (Enter should make a newline)
             if (target.tagName === 'TEXTAREA' || target.isContentEditable) {

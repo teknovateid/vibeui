@@ -44,6 +44,7 @@ class AssetPublisher
         'date-time' => ['js' => ['date-time.js']],
         'display' => ['js' => ['qrcode.js']],
         'dynamic-form' => ['js' => ['dynamic-form.js']],
+        'editable' => ['js' => ['editable.js']],
         'editor' => ['css' => ['editor.css'], 'js' => ['editor.js']],
         'filepond' => ['css' => ['filepond.css'], 'js' => ['filepond.js']],
         'form' => ['js' => ['form.js', 'passkeys.js']],

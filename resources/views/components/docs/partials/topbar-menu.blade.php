@@ -44,6 +44,7 @@
             ['route' => 'docs.date-time.index', 'match' => 'docs.date-time.*', 'label' => __('docs/sidebar.nav.date-time')],
             ['route' => 'docs.dynamic-form.index', 'match' => 'docs.dynamic-form.*', 'label' => __('docs/sidebar.nav.dynamic-form')],
             ['route' => 'docs.filepond.index', 'match' => 'docs.filepond.*', 'label' => __('docs/sidebar.nav.filepond')],
+            ['route' => 'docs.editable.index', 'match' => 'docs.editable.*', 'label' => __('docs/sidebar.nav.editable')],
         ],
         __('docs/sidebar.topbar_sections.actions') => [
             ['route' => 'docs.button.index', 'match' => 'docs.button.*', 'label' => __('docs/sidebar.nav.button')],

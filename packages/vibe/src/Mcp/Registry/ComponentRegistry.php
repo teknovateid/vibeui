@@ -358,7 +358,7 @@ class ComponentRegistry
     protected function inferCategory(string $group): string
     {
         return match ($group) {
-            'form', 'input', 'textarea', 'select', 'checkbox', 'radio', 'switch', 'range', 'date-time', 'filepond', 'editor', 'dynamic-form' => 'Forms & Inputs',
+            'form', 'input', 'textarea', 'select', 'checkbox', 'radio', 'switch', 'range', 'date-time', 'filepond', 'editor', 'dynamic-form', 'editable' => 'Forms & Inputs',
             'modal', 'sheet', 'dropdown', 'context', 'alert', 'toast', 'preview' => 'Actions, Overlays & Feedback',
             'datatable', 'table', 'grid', 'grid-list', 'pagination', 'show', 'highlight', 'todo', 'stepper', 'swipe', 'slider', 'clipboard', 'chart', 'display' => 'Data, Lists & Display',
             'header', 'nav', 'breadcrumb', 'tabs', 'accordion', 'toc', 'seo' => 'Layout, Navigation & SEO',
@@ -381,6 +381,10 @@ class ComponentRegistry
 
         if ($group === 'form') {
             $rules[] = 'In `onSuccess` / `onError` string expressions, use `$vibe`, `data`, `response`, and `$el` rather than Alpine `$dispatch`.';
+        }
+
+        if ($group === 'editable') {
+            $rules[] = 'Minimal zero-idle-DOM inline editor (Hybrid persistence): use shorthand :url + method (default PATCH) for single table cells/one-liners, wrap in <vibe:form> for multi-field cards or advanced HTTP lifecycle (auto-submits when submitless, or batch submits with submit button and maps 422 field errors), use Teknovate\\VibeUi\\DataTable\\EditableColumn::make(...) (or wire:model / wireSave + :wireParams) for Livewire/DataTable without format/label boilerplate. Omit default pencil icon (<x-slot:icon> opt-in) and use buttonless Enter/blur/Esc default (optional :actions="true").';
         }
 
         if ($group === 'select' && str_contains($name, 'remote')) {

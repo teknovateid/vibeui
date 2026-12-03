@@ -99,6 +99,7 @@
     <script data-navigate-once="true">
         window.VibeCommonI18n = @js(__('vibe/common'));
         window.VibeTodoI18n = @js(__('vibe/todo'));
+        window.VibeEditableI18n = @js(__('vibe/editable'));
     </script>
     @livewireScripts
     @stack('body')

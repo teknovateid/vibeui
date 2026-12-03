@@ -1083,6 +1083,93 @@ export async function submitDeleteRequest(url, triggerEl = null, customOpts = {}
     }
 }
 
+export function notifyVibe(type, title, message, statusMode = 'toast', i18n = {}) {
+    if (!statusMode || typeof window === 'undefined') return;
+
+    if (statusMode === 'alert') {
+        const resolvedTitle = title || (type === 'error'
+            ? (i18n.error_title || window.VibeCommonI18n?.error_title || 'An Error Occurred')
+            : (i18n.notice_title || window.VibeCommonI18n?.notice_title || 'Notice'));
+        window.dispatchEvent(new CustomEvent('alert', {
+            detail: { type, title: resolvedTitle, message }
+        }));
+        return;
+    }
+
+    if (window.$vibe && window.$vibe.toast) {
+        if (typeof window.$vibe.toast[type] === 'function') {
+            if (title && title !== message) {
+                window.$vibe.toast[type](message, title);
+            } else {
+                window.$vibe.toast[type](message);
+            }
+        } else {
+            const opts = (title && title !== message) ? { title } : {};
+            window.$vibe.toast(message, type, opts);
+        }
+    } else {
+        const detail = { type, message };
+        if (title && title !== message) detail.title = title;
+        window.dispatchEvent(new CustomEvent('toast', { detail }));
+    }
+}
+
+export function parseHttpError(status, data, i18n = {}, fieldKey = null) {
+    const httpMap = (i18n && i18n.http_errors) || {};
+
+    if (status === 422) {
+        let message = '';
+        if (fieldKey && data && data.errors && typeof data.errors === 'object') {
+            const fieldErr = data.errors[fieldKey];
+            if (Array.isArray(fieldErr) && fieldErr.length > 0) {
+                message = String(fieldErr[0]);
+            } else if (typeof fieldErr === 'string' && fieldErr !== '') {
+                message = fieldErr;
+            }
+        }
+        if (!message && data && data.message) {
+            message = data.message;
+        } else if (!message && data && data.errors && typeof data.errors === 'object') {
+            const errorLines = [];
+            Object.values(data.errors).forEach(fieldErrors => {
+                if (Array.isArray(fieldErrors)) {
+                    fieldErrors.forEach(e => errorLines.push(e));
+                } else if (typeof fieldErrors === 'string') {
+                    errorLines.push(fieldErrors);
+                }
+            });
+            if (errorLines.length > 0) {
+                const first = errorLines[0];
+                const remaining = errorLines.length - 1;
+                const suffix = httpMap.and_more_errors || '(:count more errors)';
+                message = remaining > 0 ? `${first} ${suffix.replace(':count', remaining)}` : first;
+            }
+        }
+        return {
+            title: null,
+            message: message || (httpMap['422'] && httpMap['422'].message) || 'Validation Failed',
+        };
+    }
+
+    const entry = httpMap[status];
+    if (entry) {
+        return {
+            title: entry.title,
+            message: (data && data.message) || entry.message,
+        };
+    }
+
+    if (status) {
+        const generic = httpMap.generic || { title: 'Error :status', message: 'Request failed (:status)' };
+        return {
+            title: generic.title.replace(':status', status),
+            message: (data && data.message) || generic.message.replace(':status', status),
+        };
+    }
+
+    return httpMap.network || { title: 'Network Error', message: 'Unable to connect to the server.' };
+}
+
 export const VibeCore = {
     getPrefix,
     extractEventTarget,
@@ -1098,6 +1185,8 @@ export const VibeCore = {
     apiFetch,
     applyApiRequestToXhr,
     submitDeleteRequest,
+    notify: notifyVibe,
+    parseHttpError,
     storage: VibeStorage,
     playAudio: playAudioFeedback,
     decodeHtml,

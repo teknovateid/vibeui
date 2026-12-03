@@ -41,6 +41,7 @@ return [
         'date-time' => 'Date & Time',
         'dynamic-form' => 'Dynamic Form',
         'filepond' => 'FilePond',
+        'editable' => 'Editable',
         'button' => 'Button',
         'swipe' => 'Swipe Button',
         'show' => 'Show',

@@ -429,6 +429,7 @@ class InstallCommand extends Command
             'resources/js/vibe/chart.js',
             'resources/js/vibe/date-time.js',
             'resources/js/vibe/dynamic-form.js',
+            'resources/js/vibe/editable.js',
             'resources/js/vibe/editor.js',
             'resources/js/vibe/filepond.js',
             'resources/js/vibe/form.js',

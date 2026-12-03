@@ -155,6 +155,10 @@ return [
             'title' => 'FilePond',
             'subtitle' => 'Drag-and-drop file upload with preview support',
         ],
+        'editable' => [
+            'title' => 'Editable',
+            'subtitle' => 'Ultra-light inline editing for Livewire, REST API, tables & cards',
+        ],
         'button' => [
             'title' => 'Button',
             'subtitle' => 'Action buttons: primary, secondary, outline, ghost',
