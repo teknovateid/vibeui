@@ -1,7 +1,20 @@
 /**
  * Vibe UI - Table Component Vanilla JS
- * Handles client-side table sorting, direction indicator toggling, and row reordering.
+ * Handles client-side table sorting, direction indicator toggling, row reordering,
+ * and opt-in Shift+Drag multi-row selection for <vibe:table selectable>.
  */
+
+import { attachShiftDragRowSelection } from './core.js';
+
+const SELECTED_ROW_CLASSES = [
+    'is-selected',
+    'bg-primary/5',
+    'hover:bg-primary/10',
+    'dark:bg-primary/10',
+    'dark:hover:bg-primary/15',
+];
+
+const boundSelectableChangeTables = new WeakSet();
 
 export function vibeSortTable(el) {
     var th = el.tagName === 'TH' ? el : el.closest('th');
@@ -115,9 +128,197 @@ export function vibeSortTable(el) {
     }));
 }
 
+function getSelectableTableRows(tableEl) {
+    const tbody = tableEl?.querySelector('tbody');
+    if (!tbody) return [];
+    return Array.from(tbody.querySelectorAll('tr')).filter((row) => (
+        row.closest('table') === tableEl &&
+        !row.hasAttribute('vibe:table:empty') &&
+        !row.classList.contains('vibe-table-empty') &&
+        !row.closest('tfoot')
+    ));
+}
+
+function getRowSelectionCheckbox(row) {
+    const checkboxes = row?.querySelectorAll?.('input[type="checkbox"]') || [];
+    for (const cb of checkboxes) {
+        if (!cb.closest('[vibe\\:editable]')) return cb;
+    }
+    return null;
+}
+
+function getRowSelectionKey(row, index) {
+    if (row.hasAttribute('vibe:table:value')) return String(row.getAttribute('vibe:table:value'));
+    if (row.dataset && row.dataset.value !== undefined) return String(row.dataset.value);
+    if (row.id) return String(row.id);
+    return String(index);
+}
+
+function isRowCurrentlySelected(row) {
+    const cb = getRowSelectionCheckbox(row);
+    if (cb) return Boolean(cb.checked);
+    return row.classList.contains('is-selected') || row.getAttribute('aria-selected') === 'true';
+}
+
+function applyRowSelectedVisual(row, selected, { syncCheckbox = true } = {}) {
+    SELECTED_ROW_CLASSES.forEach((cls) => row.classList.toggle(cls, Boolean(selected)));
+    row.setAttribute('aria-selected', selected ? 'true' : 'false');
+    if (syncCheckbox) {
+        const cb = getRowSelectionCheckbox(row);
+        if (cb && cb.checked !== Boolean(selected)) {
+            cb.checked = Boolean(selected);
+            cb.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    }
+}
+
+function syncSelectableTableState(tableEl, { announce = true, emit = true } = {}) {
+    const rows = getSelectableTableRows(tableEl);
+    const selectedRows = [];
+    const values = [];
+
+    rows.forEach((row, idx) => {
+        const selected = isRowCurrentlySelected(row);
+        SELECTED_ROW_CLASSES.forEach((cls) => row.classList.toggle(cls, selected));
+        row.setAttribute('aria-selected', selected ? 'true' : 'false');
+        if (selected) {
+            selectedRows.push(row);
+            values.push(getRowSelectionKey(row, idx));
+        }
+    });
+
+    const selectAllBox = tableEl.querySelector('thead input[type="checkbox"][vibe\\:table\\:select-all], thead input[type="checkbox"]');
+    if (selectAllBox && selectAllBox.closest('table') === tableEl && rows.length > 0) {
+        selectAllBox.checked = selectedRows.length > 0 && selectedRows.length === rows.length;
+        selectAllBox.indeterminate = selectedRows.length > 0 && selectedRows.length < rows.length;
+    }
+
+    if (announce) {
+        const region = tableEl.closest('[role="region"]');
+        const statusEl = region ? region.querySelector('[vibe\\:table\\:status], .vibe-table-status') : null;
+        if (statusEl) {
+            statusEl.textContent = selectedRows.length > 0
+                ? `${selectedRows.length} rows selected`
+                : 'Selection cleared';
+        }
+    }
+
+    if (emit) {
+        tableEl.dispatchEvent(new CustomEvent('vibe-table-selection-change', {
+            bubbles: true,
+            detail: {
+                values,
+                selected: values,
+                rows: selectedRows,
+                count: selectedRows.length,
+            },
+        }));
+    }
+}
+
+export function initSelectableTables(root = document) {
+    if (typeof document === 'undefined') return;
+    const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
+    const tables = [];
+
+    if (scope.matches?.('table[vibe\\:table\\:selectable="true"]')) {
+        tables.push(scope);
+    }
+    scope.querySelectorAll('table[vibe\\:table\\:selectable="true"]').forEach((t) => tables.push(t));
+
+    tables.forEach((tableEl) => {
+        // Initialize aria-selected state on existing selectable rows without emitting initial change event
+        getSelectableTableRows(tableEl).forEach((row) => {
+            const initial = isRowCurrentlySelected(row);
+            row.setAttribute('aria-selected', initial ? 'true' : 'false');
+            const cb = getRowSelectionCheckbox(row);
+            if (cb && initial !== cb.checked) {
+                cb.checked = initial;
+            }
+        });
+        syncSelectableTableState(tableEl, { announce: false, emit: false });
+
+        if (!boundSelectableChangeTables.has(tableEl)) {
+            boundSelectableChangeTables.add(tableEl);
+            let syncing = false;
+
+            tableEl.addEventListener('change', (e) => {
+                if (syncing) return;
+                const cb = e.target;
+                if (!cb || cb.tagName !== 'INPUT' || cb.type !== 'checkbox') return;
+                if (cb.closest('[vibe\\:editable]')) return;
+
+                syncing = true;
+                try {
+                    const thead = tableEl.querySelector('thead');
+                    if (thead && thead.contains(cb)) {
+                        const checked = Boolean(cb.checked);
+                        getSelectableTableRows(tableEl).forEach((row) => applyRowSelectedVisual(row, checked, { syncCheckbox: true }));
+                    }
+                    syncSelectableTableState(tableEl, { announce: true, emit: true });
+                } finally {
+                    syncing = false;
+                }
+            });
+
+            attachShiftDragRowSelection(tableEl, {
+                getScrollContainer: (tbl) => tbl.closest('.vibe-table-wrapper, .overflow-x-auto, .overflow-y-auto'),
+                getRows: () => getSelectableTableRows(tableEl),
+                getRowKey: (row, idx) => getRowSelectionKey(row, idx),
+                isSelected: (row) => isRowCurrentlySelected(row),
+                applyPreview: (row, previewSelected) => {
+                    SELECTED_ROW_CLASSES.forEach((cls) => row.classList.toggle(cls, Boolean(previewSelected)));
+                    const cb = getRowSelectionCheckbox(row);
+                    if (cb) {
+                        if (!('_vibePreDragChecked' in cb)) {
+                            cb._vibePreDragChecked = cb.checked;
+                        }
+                        cb.checked = Boolean(previewSelected);
+                    }
+                },
+                clearPreview: (row, { commit = false } = {}) => {
+                    const cb = getRowSelectionCheckbox(row);
+                    if (cb && '_vibePreDragChecked' in cb) {
+                        if (!commit) {
+                            cb.checked = Boolean(cb._vibePreDragChecked);
+                            SELECTED_ROW_CLASSES.forEach((cls) => row.classList.toggle(cls, Boolean(cb._vibePreDragChecked)));
+                        }
+                        delete cb._vibePreDragChecked;
+                    }
+                },
+                commitSelection: (nextKeys, meta) => {
+                    syncing = true;
+                    try {
+                        meta.rowEntries.forEach((entry) => {
+                            applyRowSelectedVisual(entry.tr, nextKeys.has(entry.key), { syncCheckbox: true });
+                        });
+                        syncSelectableTableState(tableEl, { announce: true, emit: true });
+                    } finally {
+                        syncing = false;
+                    }
+                },
+            });
+        }
+    });
+}
+
 // Bind to window for inline onclick handlers
 if (typeof window !== 'undefined') {
     window.vibeSortTable = vibeSortTable;
+    window.VibeTable = {
+        sort: vibeSortTable,
+        initSelectable: initSelectableTables,
+    };
+
+    if (typeof document !== 'undefined') {
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => initSelectableTables(document), { once: true });
+        } else {
+            initSelectableTables(document);
+        }
+        document.addEventListener('alpine:initialized', () => initSelectableTables(document));
+        document.addEventListener('livewire:navigated', () => initSelectableTables(document));
+    }
 }
 
 export default vibeSortTable;

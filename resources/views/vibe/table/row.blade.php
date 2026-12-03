@@ -3,6 +3,7 @@
 @props([
     'selected' => false,
     'clickable' => false,
+    'value' => null,
 ])
 
 @php
@@ -13,6 +14,6 @@
     $compiledClasses = trim("{$baseClasses} {$selectedClasses} {$clickableClasses}");
 @endphp
 
-<tr {{ $attributes->twMerge(['class' => $compiledClasses]) }}>
+<tr {{ $attributes->twMerge(['class' => $compiledClasses]) }} @if($value !== null) vibe:table:value="{{ $value }}" @endif>
     {{ $slot }}
 </tr>

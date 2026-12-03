@@ -23,4 +23,6 @@ return [
     'select_this_page' => 'Select this page',
     'select_all' => 'Select all',
     'deselect_all' => 'Deselect all',
+    'drag_selecting' => 'Selecting :count rows',
+    'drag_deselecting' => 'Deselecting :count rows',
 ];

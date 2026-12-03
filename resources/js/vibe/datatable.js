@@ -3,6 +3,8 @@
  * Self-contained module loaded via @pushOnce('head', 'vibe-datatable-scripts').
  */
 
+import { attachShiftDragRowSelection } from './core.js';
+
 export function registerLivewireTableComponents(Alpine = window.Alpine, force = false) {
     if (!Alpine || typeof Alpine.data !== 'function') return;
     if (Alpine._vibeLivewireTablesRegistered && !force) return;
@@ -1076,6 +1078,63 @@ export function ensureDatatablesReady(root = document) {
             const wrapperRoot = el.closest('.vibe-datatable-root');
             if (wrapperRoot && wrapperRoot.hasAttribute('x-cloak')) {
                 wrapperRoot.removeAttribute('x-cloak');
+            }
+
+            const dtTable = Array.from(el.querySelectorAll('table[vibe\\:datatable\\:drag-select="true"]')).find(
+                (t) => t.closest('[x-data*="laravellivewiretable"]') === el
+            );
+            if (dtTable) {
+                const resolveScope = () => el._x_dataStack?.find(
+                    (s) => s && typeof s.setTableId === 'function' && typeof s.setAlpineBulkActions === 'function'
+                );
+
+                attachShiftDragRowSelection(dtTable, {
+                    isEnabled: () => {
+                        const s = resolveScope();
+                        return Boolean(s && s.showBulkActionsAlpine && !s.currentlyReorderingStatus && dtTable.getAttribute('vibe:datatable:drag-select') !== 'false');
+                    },
+                    getScrollContainer: (tbl) => tbl.closest('.overflow-x-auto, .overflow-y-auto'),
+                    getRows: () => Array.from(dtTable.querySelectorAll('tbody > tr[rowpk]')).filter(
+                        (tr) => tr.closest('table') === dtTable && Boolean(tr.querySelector('td input[type="checkbox"][value]'))
+                    ),
+                    getRowKey: (tr) => String(tr.getAttribute('rowpk') || ''),
+                    getSelectedKeys: () => {
+                        const s = resolveScope();
+                        return Array.isArray(s?.selectedItems) ? s.selectedItems.map(String) : [];
+                    },
+                    isSelected: (_tr, key) => {
+                        const s = resolveScope();
+                        return Array.isArray(s?.selectedItems) && s.selectedItems.map(String).includes(String(key));
+                    },
+                    applyPreview: (tr, previewSelected) => {
+                        const cb = tr.querySelector('td input[type="checkbox"][value]');
+                        if (!cb) return;
+                        if (!('_vibePreDragChecked' in cb)) {
+                            cb._vibePreDragChecked = cb.checked;
+                        }
+                        cb.checked = Boolean(previewSelected);
+                    },
+                    clearPreview: (tr, { commit = false } = {}) => {
+                        const cb = tr.querySelector('td input[type="checkbox"][value]');
+                        if (!cb || !('_vibePreDragChecked' in cb)) return;
+                        if (!commit) {
+                            cb.checked = Boolean(cb._vibePreDragChecked);
+                        }
+                        delete cb._vibePreDragChecked;
+                    },
+                    commitSelection: (nextKeys, meta) => {
+                        const s = resolveScope();
+                        if (!s) return;
+                        meta?.rowEntries?.forEach((entry) => {
+                            const cb = entry.tr.querySelector('td input[type="checkbox"][value]');
+                            if (cb) cb.checked = nextKeys.has(entry.key);
+                        });
+                        s.selectedItems = Array.from(nextKeys);
+                        if (meta?.deselectedAny) {
+                            s.selectAllStatus = false;
+                        }
+                    },
+                });
             }
         }
     });

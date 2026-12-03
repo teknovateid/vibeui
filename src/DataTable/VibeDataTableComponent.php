@@ -57,6 +57,12 @@ abstract class VibeDataTableComponent extends DataTableComponent
         });
 
         $this->setThAttributes(function ($column) {
+            if ($column->getTitle() === 'bulkactions' && $column->isLabel()) {
+                return [
+                    'class' => 'w-14 min-w-14 px-2 py-3 text-center align-middle font-semibold text-table-header-foreground whitespace-nowrap select-none',
+                ];
+            }
+
             return [
                 'class' => 'py-3 px-4 font-semibold text-table-header-foreground whitespace-nowrap',
             ];
@@ -103,6 +109,30 @@ abstract class VibeDataTableComponent extends DataTableComponent
     public function setBorderedDisabled(): self
     {
         return $this->setBorderedStatus(false);
+    }
+
+    protected bool $dragSelectStatus = true;
+
+    public function setDragSelectStatus(bool $status): self
+    {
+        $this->dragSelectStatus = $status;
+
+        return $this;
+    }
+
+    public function setDragSelectEnabled(): self
+    {
+        return $this->setDragSelectStatus(true);
+    }
+
+    public function setDragSelectDisabled(): self
+    {
+        return $this->setDragSelectStatus(false);
+    }
+
+    public function getDragSelectStatus(): bool
+    {
+        return $this->dragSelectStatus;
     }
 
     /**
