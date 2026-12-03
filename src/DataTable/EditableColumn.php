@@ -19,9 +19,13 @@ class EditableColumn extends Column
     /** @var array<int|string, mixed>|Closure */
     protected array|Closure $options = [];
 
+    protected bool $native = false;
+
     protected bool $selectSearchable = false;
 
     protected bool $clearable = false;
+
+    protected ?string $sharedTemplateId = null;
 
     protected string $variant = 'flush';
 
@@ -95,6 +99,92 @@ class EditableColumn extends Column
         $this->type = $type;
 
         return $this;
+    }
+
+    public function native(bool $native = true): static
+    {
+        $this->native = $native;
+
+        return $this;
+    }
+
+    public function getEditableType(): string
+    {
+        return $this->type;
+    }
+
+    public function supportsSharedTemplate(): bool
+    {
+        if ($this->native || ! in_array($this->type, ['select', 'date', 'datetime', 'time', 'textarea'], true)) {
+            return false;
+        }
+
+        if ($this->options instanceof Closure || $this->extraProps instanceof Closure) {
+            return false;
+        }
+
+        if (is_array($this->extraProps) && (isset($this->extraProps['template']) || isset($this->extraProps['native']) || isset($this->extraProps['type']))) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public function consumeSharedTemplate(string $tableScope): ?string
+    {
+        if (! $this->supportsSharedTemplate()) {
+            return null;
+        }
+
+        $prefix = $this->idPrefix ?? $this->editableName;
+        $templateId = 'vibe-dt-tpl-' . substr(md5($tableScope . ':' . $prefix . ':' . $this->getTitle()), 0, 12);
+        $this->sharedTemplateId = $templateId;
+
+        $extra = is_array($this->extraProps) ? $this->extraProps : [];
+        $normalizedOptions = $this->normalizeStaticOptions();
+        $optionsAttr = ($this->type === 'select' && $normalizedOptions !== [])
+            ? ' data-vibe-options="' . e(json_encode($normalizedOptions)) . '"'
+            : '';
+
+        return Blade::render(
+            '<template id="' . e($templateId) . '" data-vibe-shared-template' . $optionsAttr . '><vibe:partials.editable-editor :instanceId="$id" :name="$name" :type="$type" :options="$options" :placeholder="$placeholder" :size="$size" :searchable="$searchable" :clearable="$clearable" :rows="$rows" :autoResize="$autoResize" /></template>',
+            [
+                'id' => $templateId,
+                'name' => $this->editableName,
+                'type' => $this->type,
+                'options' => $normalizedOptions,
+                'placeholder' => $extra['placeholder'] ?? $this->placeholder,
+                'size' => (string) ($extra['size'] ?? $this->size),
+                'searchable' => (bool) ($extra['searchable'] ?? $this->selectSearchable),
+                'clearable' => (bool) ($extra['clearable'] ?? $this->clearable),
+                'rows' => (int) ($extra['rows'] ?? 3),
+                'autoResize' => (bool) ($extra['autoResize'] ?? true),
+            ]
+        );
+    }
+
+    /**
+     * @return array<int, array{value: string, label: string}>
+     */
+    protected function normalizeStaticOptions(): array
+    {
+        $normalized = [];
+
+        foreach ((array) $this->options as $optKey => $optVal) {
+            if (is_array($optVal) && array_key_exists('value', $optVal)) {
+                $normalized[] = [
+                    'value' => (string) $optVal['value'],
+                    'label' => (string) ($optVal['label'] ?? $optVal['value']),
+                ];
+            } else {
+                $normalized[] = [
+                    'value' => (string) $optKey,
+                    'label' => (string) $optVal,
+                ];
+            }
+        }
+
+        return $normalized;
     }
 
     /**
@@ -348,6 +438,12 @@ class EditableColumn extends Column
             'savedToast' => $this->savedToast,
         ];
 
+        if ($this->native) {
+            $componentProps['native'] = true;
+        }
+        if ($this->sharedTemplateId !== null) {
+            $componentProps['template'] = $this->sharedTemplateId;
+        }
         if ($displayValue !== null) {
             $componentProps['displayValue'] = $displayValue;
         }

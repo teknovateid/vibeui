@@ -44,6 +44,7 @@
     'saveLabel' => null,
     'cancelLabel' => null,
     'wrapperClass' => null,
+    'template' => null,
 ])
 
 @php
@@ -162,7 +163,7 @@
     if ($type !== 'text') {
         $hostAttrs['vibe:editable:type'] = $type;
     }
-    if (! empty($normalizedOptions)) {
+    if (! empty($normalizedOptions) && ($native || ! $template)) {
         $hostAttrs['vibe:editable:options'] = json_encode($normalizedOptions);
     }
     if ($normalizedSize !== 'md') {
@@ -250,6 +251,9 @@
     if ($cancelLabel) {
         $hostAttrs['vibe:editable:cancel-label'] = $cancelLabel;
     }
+    if ($template) {
+        $hostAttrs['vibe:editable:template'] = (string) $template;
+    }
 
     $forwarded = $attributes
         ->except(['class', 'id', 'disabled', 'readonly', 'type', 'aria-label'])
@@ -263,120 +267,4 @@
     </script>
 @endPushOnce
 
-<span
-    id="{{ $instanceId }}"
-    {{ $forwarded->merge($hostAttrs) }}
-    {{ $attributes->only('class')->twMerge(['class' => trim('vibe-editable relative group/editable max-w-full ' . ($block ? 'flex flex-col w-full' : 'inline-flex flex-col align-middle') . ' ' . ($isDisabled ? 'opacity-55 pointer-events-none' : '') . ' ' . $wrapperClass)]) }}
->
-    @if ($label || $description)
-        <vibe:partials.field-label
-            :label="$label"
-            :required="$required"
-            :description="$description"
-            :descriptionId="$instanceId . '-description'"
-        />
-    @endif
-
-    @if (! $isInteractive)
-        <span class="vibe-editable-static inline-flex items-center max-w-full text-foreground {{ $triggerSizeClasses }} {{ $block ? 'w-full' : '' }}">
-            <span class="vibe-editable-text truncate {{ ! $hasDisplayText ? 'text-muted-foreground italic' : '' }}">@if(isset($display)){{ $display }}@else{{ $textForDisplay }}@endif</span>
-        </span>
-    @elseif ($trigger === 'button')
-        <span class="vibe-editable-display-wrap inline-flex items-center gap-1.5 max-w-full {{ $block ? 'w-full justify-between' : '' }}">
-            @if (isset($prefix))
-                <span class="vibe-editable-prefix inline-flex items-center shrink-0 text-muted-foreground">{{ $prefix }}</span>
-            @endif
-            <span class="vibe-editable-text min-w-0 {{ $textFlowClass }} {{ ! $hasDisplayText ? 'text-muted-foreground italic' : 'text-foreground' }}">@if(isset($display)){{ $display }}@else{{ $textForDisplay }}@endif</span>
-            @if (isset($suffix))
-                <span class="vibe-editable-suffix inline-flex items-center shrink-0 text-muted-foreground">{{ $suffix }}</span>
-            @endif
-            <button
-                type="button"
-                class="vibe-editable-trigger inline-flex items-center justify-center gap-1 shrink-0 border {{ $hasCustomIcon ? 'border-transparent' : 'border-border/80 bg-background px-2 font-medium shadow-2xs' }} text-muted-foreground hover:text-foreground hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer {{ $editBtnSize }}"
-                aria-label="{{ $resolvedAriaLabel }}"
-                aria-expanded="false"
-                @if($description) aria-describedby="{{ $instanceId }}-description" @endif
-            >
-                @if ($hasCustomIcon && $showIconMode !== 'none')
-                    <span class="vibe-editable-icon inline-flex items-center justify-center shrink-0 [&>svg]:shrink-0 {{ $iconBoxClass }}" aria-hidden="true">{{ $icon }}</span>
-                @else
-                    <span>{{ $editLabel ?? __('vibe/editable.edit_label') }}</span>
-                @endif
-            </button>
-        </span>
-    @else
-        <button
-            type="button"
-            class="vibe-editable-trigger inline-flex items-center max-w-full text-left text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {{ $triggerSizeClasses }} {{ $variantClasses }} {{ $block ? 'w-full justify-between' : '' }}"
-            aria-label="{{ $resolvedAriaLabel }}"
-            aria-expanded="false"
-            @if($description) aria-describedby="{{ $instanceId }}-description" @endif
-        >
-            @if (isset($prefix))
-                <span class="vibe-editable-prefix inline-flex items-center shrink-0 text-muted-foreground">{{ $prefix }}</span>
-            @endif
-            <span class="vibe-editable-text min-w-0 {{ $textFlowClass }} {{ ! $hasDisplayText ? 'text-muted-foreground italic' : '' }}">@if(isset($display)){{ $display }}@else{{ $textForDisplay }}@endif</span>
-            @if (isset($suffix))
-                <span class="vibe-editable-suffix inline-flex items-center shrink-0 text-muted-foreground">{{ $suffix }}</span>
-            @endif
-            @if ($hasCustomIcon && $showIconMode !== 'none')
-                <span class="vibe-editable-icon inline-flex items-center justify-center shrink-0 text-muted-foreground transition-opacity {{ $iconVisibilityClasses }} [&>svg]:shrink-0 {{ $iconBoxClass }}" aria-hidden="true">{{ $icon }}</span>
-            @endif
-        </button>
-    @endif
-
-    @if ($resolvedMode === 'form' && $resolvedName !== '')
-        <input type="hidden" name="{{ $resolvedName }}" value="{{ $rawValue }}" class="vibe-editable-input-hidden" />
-    @endif
-
-    @if (isset($editor))
-        <template class="vibe-editable-editor-template">{{ $editor }}</template>
-    @elseif (! $native && $type === 'select')
-        <template class="vibe-editable-editor-template">
-            <vibe:select
-                :id="$instanceId . '-select'"
-                :name="$resolvedName"
-                :options="$normalizedOptions"
-                :value="$value"
-                :placeholder="$placeholder"
-                :size="$normalizedSize"
-                :searchable="$searchable"
-                :clearable="$clearable"
-                :keyboard="true"
-            />
-        </template>
-    @elseif (! $native && in_array($type, ['date', 'datetime', 'time'], true))
-        <template class="vibe-editable-editor-template">
-            <vibe:date-time
-                :id="$instanceId . '-dt'"
-                :name="$resolvedName"
-                :type="$type === 'date' ? 'single' : $type"
-                :value="$value"
-                :placeholder="$placeholder"
-                :size="$normalizedSize"
-                :clearable="$clearable"
-            />
-        </template>
-    @elseif (! $native && $type === 'textarea')
-        <template class="vibe-editable-editor-template">
-            <vibe:textarea
-                :id="$instanceId . '-textarea'"
-                :name="$resolvedName"
-                :rows="$rows"
-                :autoResize="$autoResize"
-                :placeholder="$placeholder"
-                :size="$normalizedSize"
-            >{{ $rawValue }}</vibe:textarea>
-        </template>
-    @endif
-
-    @if ($hasServerError && $serverErrorMessage)
-        <p id="{{ $instanceId }}-error" role="alert" class="vibe-editable-error mt-1 text-xs font-medium text-destructive flex items-center gap-1">
-            <svg class="size-3.5 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M12 8v5M12 16h.01" />
-            </svg>
-            <span>{{ $serverErrorMessage }}</span>
-        </p>
-    @endif
-</span>
+<span id="{{ $instanceId }}" {{ $forwarded->merge($hostAttrs) }} {{ $attributes->only('class')->twMerge(['class' => trim('vibe-editable relative group/editable max-w-full ' . ($block ? 'flex flex-col w-full' : 'inline-flex flex-col align-middle') . ' ' . ($isDisabled ? 'opacity-55 pointer-events-none' : '') . ' ' . $wrapperClass)]) }}>@if ($label || $description)<vibe:partials.field-label :label="$label" :required="$required" :description="$description" :descriptionId="$instanceId . '-description'" />@endif @if (! $isInteractive)<span class="vibe-editable-static inline-flex items-center max-w-full text-foreground {{ $triggerSizeClasses }} {{ $block ? 'w-full' : '' }}"><span class="vibe-editable-text truncate {{ ! $hasDisplayText ? 'text-muted-foreground italic' : '' }}">@if(isset($display)){{ $display }}@else{{ $textForDisplay }}@endif</span></span>@elseif ($trigger === 'button')<span class="vibe-editable-display-wrap inline-flex items-center gap-1.5 max-w-full {{ $block ? 'w-full justify-between' : '' }}">@if (isset($prefix))<span class="vibe-editable-prefix inline-flex items-center shrink-0 text-muted-foreground">{{ $prefix }}</span>@endif<span class="vibe-editable-text min-w-0 {{ $textFlowClass }} {{ ! $hasDisplayText ? 'text-muted-foreground italic' : 'text-foreground' }}">@if(isset($display)){{ $display }}@else{{ $textForDisplay }}@endif</span>@if (isset($suffix))<span class="vibe-editable-suffix inline-flex items-center shrink-0 text-muted-foreground">{{ $suffix }}</span>@endif<button type="button" class="vibe-editable-trigger inline-flex items-center justify-center gap-1 shrink-0 border {{ $hasCustomIcon ? 'border-transparent' : 'border-border/80 bg-background px-2 font-medium shadow-2xs' }} text-muted-foreground hover:text-foreground hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer {{ $editBtnSize }}" aria-label="{{ $resolvedAriaLabel }}" aria-expanded="false" @if($description) aria-describedby="{{ $instanceId }}-description" @endif>@if ($hasCustomIcon && $showIconMode !== 'none')<span class="vibe-editable-icon inline-flex items-center justify-center shrink-0 [&>svg]:shrink-0 {{ $iconBoxClass }}" aria-hidden="true">{{ $icon }}</span>@else<span>{{ $editLabel ?? __('vibe/editable.edit_label') }}</span>@endif</button></span>@else<button type="button" class="vibe-editable-trigger inline-flex items-center max-w-full text-left text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {{ $triggerSizeClasses }} {{ $variantClasses }} {{ $block ? 'w-full justify-between' : '' }}" aria-label="{{ $resolvedAriaLabel }}" aria-expanded="false" @if($description) aria-describedby="{{ $instanceId }}-description" @endif>@if (isset($prefix))<span class="vibe-editable-prefix inline-flex items-center shrink-0 text-muted-foreground">{{ $prefix }}</span>@endif<span class="vibe-editable-text min-w-0 {{ $textFlowClass }} {{ ! $hasDisplayText ? 'text-muted-foreground italic' : '' }}">@if(isset($display)){{ $display }}@else{{ $textForDisplay }}@endif</span>@if (isset($suffix))<span class="vibe-editable-suffix inline-flex items-center shrink-0 text-muted-foreground">{{ $suffix }}</span>@endif @if ($hasCustomIcon && $showIconMode !== 'none')<span class="vibe-editable-icon inline-flex items-center justify-center shrink-0 text-muted-foreground transition-opacity {{ $iconVisibilityClasses }} [&>svg]:shrink-0 {{ $iconBoxClass }}" aria-hidden="true">{{ $icon }}</span>@endif</button>@endif @if ($resolvedMode === 'form' && $resolvedName !== '')<input type="hidden" name="{{ $resolvedName }}" value="{{ $rawValue }}" class="vibe-editable-input-hidden" />@endif @if (isset($editor))<template class="vibe-editable-editor-template">{{ $editor }}</template>@elseif (! $template && ! $native && in_array($type, ['select', 'date', 'datetime', 'time', 'textarea'], true))<template class="vibe-editable-editor-template"><vibe:partials.editable-editor :instanceId="$instanceId" :name="$resolvedName" :type="$type" :options="$normalizedOptions" :value="$value" :rawValue="$rawValue" :placeholder="$placeholder" :size="$normalizedSize" :searchable="$searchable" :clearable="$clearable" :rows="$rows" :autoResize="$autoResize" /></template>@endif @if ($hasServerError && $serverErrorMessage)<p id="{{ $instanceId }}-error" role="alert" class="vibe-editable-error mt-1 text-xs font-medium text-destructive flex items-center gap-1"><svg class="size-3.5 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v5M12 16h.01" /></svg><span>{{ $serverErrorMessage }}</span></p>@endif</span>

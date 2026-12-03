@@ -141,7 +141,7 @@ function writeHostValue(host, value, displayText = null) {
         let resolvedDisplay = displayText;
         if (resolvedDisplay === null || resolvedDisplay === undefined || resolvedDisplay === '') {
             if (type === 'select') {
-                const options = safeJsonParse(host.getAttribute('vibe:editable:options'), []) || [];
+                const options = readHostOptions(host);
                 const match = options.find((opt) => String(opt.value) === String(value ?? ''));
                 resolvedDisplay = match ? match.label : (value ?? '');
             } else if (Array.isArray(value)) {
@@ -165,6 +165,21 @@ function writeHostValue(host, value, displayText = null) {
     }
 }
 
+function readHostOptions(host) {
+    const raw = host.getAttribute('vibe:editable:options');
+    if (raw) {
+        return safeJsonParse(raw, []) || [];
+    }
+    const tplId = host.getAttribute('vibe:editable:template');
+    if (tplId && typeof document !== 'undefined') {
+        const tplRaw = document.getElementById(tplId)?.getAttribute('data-vibe-options');
+        if (tplRaw) {
+            return safeJsonParse(tplRaw, []) || [];
+        }
+    }
+    return [];
+}
+
 function readConfig(host) {
     const mode = host.getAttribute('vibe:editable:mode') || 'form';
     const type = host.getAttribute('vibe:editable:type') || 'text';
@@ -179,7 +194,7 @@ function readConfig(host) {
         mode,
         type,
         name: host.getAttribute('vibe:editable:name') || 'value',
-        options: safeJsonParse(host.getAttribute('vibe:editable:options'), []) || [],
+        options: readHostOptions(host),
         placeholder: host.getAttribute('vibe:editable:placeholder') || '',
         emptyText: host.getAttribute('vibe:editable:empty-text') || t('empty', 'Click to edit'),
         size: SIZE_CLASSES[host.getAttribute('vibe:editable:size')] ? host.getAttribute('vibe:editable:size') : 'md',
@@ -350,6 +365,9 @@ function syncValueIntoCustomEditor(editorRoot, value) {
         if (typeof aData.updateSelectionFromValue === 'function') {
             aData.updateSelectionFromValue();
         }
+        if (typeof aData.setValue === 'function') {
+            aData.setValue(value, true);
+        }
         return;
     }
 
@@ -407,16 +425,44 @@ function attachFloatingPopupFix(host, controlSlot, cleanupFns) {
     const clippedWrap = host.closest('.overflow-x-auto, .vibe-table-wrapper');
     if (!clippedWrap) return () => {};
 
+    const isOutOfHorizontalBounds = (anchor) => {
+        if (!anchor) return false;
+        const wrapRect = clippedWrap.getBoundingClientRect();
+        const anchorRect = anchor.getBoundingClientRect();
+        if (!wrapRect.width || !anchorRect.width) return false;
+        return anchorRect.right <= wrapRect.left || anchorRect.left >= wrapRect.right;
+    };
+
     const syncPopups = () => {
         const selectDropdown = controlSlot.querySelector('.vibe-select-dropdown');
         if (selectDropdown && selectDropdown.style.display !== 'none') {
             const anchor = selectDropdown.closest('.relative') || controlSlot.querySelector('.vibe-select-trigger');
-            positionFloatingPopup(selectDropdown, anchor, true);
+            if (isOutOfHorizontalBounds(anchor)) {
+                const selectEl = controlSlot.querySelector('.vibe-select, [vibe\\:select]');
+                const sData = getAlpineData(selectEl);
+                if (sData && typeof sData.close === 'function') {
+                    sData.close();
+                } else {
+                    selectDropdown.style.display = 'none';
+                }
+            } else {
+                positionFloatingPopup(selectDropdown, anchor, true);
+            }
         }
         const dtPopover = controlSlot.querySelector('.vibe-date-time [x-ref="popover"]');
         if (dtPopover && dtPopover.style.display !== 'none') {
             const anchor = dtPopover.closest('.relative') || controlSlot.querySelector('.vibe-date-time');
-            positionFloatingPopup(dtPopover, anchor, false);
+            if (isOutOfHorizontalBounds(anchor)) {
+                const dtEl = controlSlot.querySelector('.vibe-date-time, [vibe\\:date-time]');
+                const dData = getAlpineData(dtEl);
+                if (dData && 'isOpen' in dData) {
+                    dData.isOpen = false;
+                } else {
+                    dtPopover.style.display = 'none';
+                }
+            } else {
+                positionFloatingPopup(dtPopover, anchor, false);
+            }
         }
     };
 
@@ -714,7 +760,18 @@ async function submitEnclosingForm(session, form, nextValue, displayText) {
         };
         session.cleanupFns.push(onAbort);
 
-        Promise.resolve(formComp.submit()).then(() => {
+        // Temporarily disable sibling editable hidden inputs so FormData sends only the edited field
+        const siblingHiddens = Array.from(form.querySelectorAll('input.vibe-editable-input-hidden'))
+            .filter((el) => el !== hidden && !el.disabled);
+        let submitResultPromise;
+        try {
+            siblingHiddens.forEach((el) => { el.disabled = true; });
+            submitResultPromise = Promise.resolve(formComp.submit());
+        } finally {
+            siblingHiddens.forEach((el) => { el.disabled = false; });
+        }
+
+        submitResultPromise.then(() => {
             if (!settled && !formComp.showConfirmPasswordModal) {
                 finish({ ok: false, detail: { aborted: true } });
             }
@@ -972,7 +1029,10 @@ export function openSession(host) {
     const controlSlot = document.createElement('div');
     controlSlot.className = 'vibe-editable-control-wrap flex-1 min-w-0';
 
-    const template = host.querySelector(':scope > template.vibe-editable-editor-template');
+    const localTemplate = host.querySelector(':scope > template.vibe-editable-editor-template');
+    const sharedTemplateId = host.getAttribute('vibe:editable:template');
+    const sharedTemplate = !localTemplate && sharedTemplateId ? document.getElementById(sharedTemplateId) : null;
+    const template = localTemplate || sharedTemplate;
     const isSlotted = Boolean(template);
     if (isSlotted) {
         const frag = template.content.cloneNode(true);
@@ -1220,9 +1280,12 @@ export function openSession(host) {
     return session;
 }
 
-export function syncWireModels() {
+export function syncWireModels(root = document) {
     if (typeof document === 'undefined' || typeof window === 'undefined' || !window.Livewire) return;
-    const nodes = document.querySelectorAll('[vibe\\:editable][vibe\\:editable\\:wire-model]');
+    const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
+    const nodes = scope !== document && scope.matches?.('[vibe\\:editable][vibe\\:editable\\:wire-model]')
+        ? [scope, ...scope.querySelectorAll('[vibe\\:editable][vibe\\:editable\\:wire-model]')]
+        : scope.querySelectorAll('[vibe\\:editable][vibe\\:editable\\:wire-model]');
     nodes.forEach((host) => {
         if (activeSession && activeSession.host === host) return;
         const wireModel = host.getAttribute('vibe:editable:wire-model');
@@ -1330,9 +1393,9 @@ function bindLivewireHooks() {
                     if (typeof skip === 'function') skip();
                 }
             });
-            window.Livewire.hook('commit', ({ succeed }) => {
+            window.Livewire.hook('commit', ({ component, succeed }) => {
                 succeed(() => {
-                    queueMicrotask(() => syncWireModels());
+                    queueMicrotask(() => syncWireModels(component?.el || document));
                 });
             });
         }

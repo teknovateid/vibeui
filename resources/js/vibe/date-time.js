@@ -73,7 +73,9 @@ export function vibeDateTime(config = {}) {
         // Localization Dictionary supplied from Laravel lang/id or lang/en/vibe/date-time.php
         dict: (config.i18n && typeof config.i18n === 'object' && Object.keys(config.i18n).length > 0)
             ? config.i18n
-            : {
+            : (typeof window !== 'undefined' && window.VibeDateTimeI18n && config.locale && window.VibeDateTimeI18n[config.locale])
+                ? window.VibeDateTimeI18n[config.locale]
+                : {
                 months: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
                 monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
                 days: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
