@@ -41,7 +41,9 @@
         ? "flex items-center justify-between shrink-0 {$colorClasses['text']} border-b border-transparent bg-transparent transition-[background-color,border-color,backdrop-filter,box-shadow] duration-200" . (!$hasCustomClasses ? " {$colorClasses['scrolled']} [&.is-scrolled]:backdrop-blur-md [&.is-scrolled]:shadow-2xs" : '')
         : "flex items-center justify-between shrink-0 {$colorClasses['normal']}";
 
-    $variantClasses = $isSticky ? 'vibe-header-sticky vibe-header-variant-sticky sticky top-0 z-50' : '';
+    $variantClasses = $isSticky
+        ? trim('vibe-header-sticky vibe-header-variant-sticky sticky top-0 z-50' . ($hasCustomClasses ? ' has-custom-scrolled' : ''))
+        : '';
 
     $sizeClasses = match ($size) {
         'sm' => 'py-1.5 px-3 sm:py-2.5 sm:px-4',

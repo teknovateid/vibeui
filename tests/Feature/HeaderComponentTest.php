@@ -69,3 +69,17 @@ test('header heading and subheading harmonize with variant header', function () 
         ->toContain('group-[.vibe-header-variant-header]/header:text-header-foreground')
         ->toContain('group-[.vibe-header-variant-header]/header:text-header-foreground/70');
 });
+
+test('sticky header with scrolled and unscrolled classes adds has-custom-scrolled and omits default scrolled color overrides', function () {
+    $html = Blade::render(
+        '<vibe:header variant="header" :sticky="true" scrolled-class="bg-background" unscrolled-class="bg-background" class="bg-background [&.is-scrolled]:bg-background">Header</vibe:header>'
+    );
+
+    expect($html)
+        ->toContain('has-custom-scrolled')
+        ->toContain('bg-background')
+        ->toContain('[&.is-scrolled]:bg-background')
+        ->not->toContain('[&.is-scrolled]:bg-header/80')
+        ->not->toContain('[&.is-scrolled]:backdrop-blur-md')
+        ->not->toContain('&amp;.is-scrolled');
+});

@@ -2649,11 +2649,8 @@ export function appearanceController() {
                             const contrastingHd = m.isDark ? this.isLight(m.hdColors.bg) : !this.isLight(m.hdColors.bg);
                             const glassBg = m.hdStyle === 'glass' ? 'var(--header)' : 'color-mix(in oklab, var(--header) 84%, transparent)';
                             const hdBg = isEffectiveGlass ? glassBg : 'var(--header)';
-                            const stickySidebarHdBg = hasCustomHd
-                                ? hdBg
-                                : (isEffectiveGlass
-                                    ? 'color-mix(in oklab, var(--background) 84%, transparent)'
-                                    : 'var(--background)');
+                            const stickySidebarHdBg = hasCustomHd ? hdBg : 'var(--background)';
+                            const stickySidebarBackdrop = (hasCustomHd && isEffectiveGlass) ? 'blur(12px)' : 'none';
                             const hdBorderCss = m.hdBorderMode === 'none' ? '0' : '1px solid var(--header-border)';
 
                             css += `
@@ -2669,6 +2666,12 @@ export function appearanceController() {
                                     --vibe-topbar-header-blur: ${isEffectiveGlass ? 'blur(12px)' : 'none'} !important;
                                     --vibe-topbar-header-border: ${m.hdBorderMode === 'none' ? 'transparent' : 'var(--header-border)'} !important;
                                     ${hasCustomHdBorder || hasCustomHd ? `border-bottom: ${hdBorderCss} !important;` : ''}
+                                }
+                                ${m.p} .layout-sidebar .layout-header,
+                                ${m.p} .layout-sidebar .sticky-header.is-stuck,
+                                ${m.p} .layout-sidebar .sticky-header.is-scrolled {
+                                    backdrop-filter: ${stickySidebarBackdrop} !important;
+                                    -webkit-backdrop-filter: ${stickySidebarBackdrop} !important;
                                 }
                                 ${m.p} .layout-sidebar .sticky-header.is-stuck,
                                 ${m.p} .layout-sidebar .sticky-header.is-scrolled {

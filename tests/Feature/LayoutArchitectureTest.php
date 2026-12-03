@@ -549,6 +549,31 @@ test('sidebar layout header keeps no bottom divider border in css, blade, and ap
         ->toContain("m.hdBorderMode === 'high' ? 'border-bottom: 1px solid var(--header-border) !important;' : 'border-bottom: 0 !important; box-shadow: none !important;'");
 });
 
+test('sidebar layout sticky header keeps identical background color and no glass tint when scrolled', function () {
+    $sidebarCss = File::get(resource_path('css/vibe/layouts/sidebar.css'));
+    $appearanceJs = File::get(resource_path('js/vibe/appearance.js'));
+    $renderedSidebar = Blade::render('<x-docs.layouts.sidebar><div>Body</div></x-docs.layouts.sidebar>');
+
+    expect(preg_match('/<header\b(.*?)<h2\b/s', $renderedSidebar, $matches))->toBe(1);
+    $headerHtml = $matches[0];
+
+    expect($headerHtml)
+        ->toContain('bg-background')
+        ->toContain('has-custom-scrolled')
+        ->toContain('[&.is-scrolled]:bg-background')
+        ->toContain('[&.is-scrolled]:backdrop-blur-none')
+        ->not->toContain('[&.is-scrolled]:bg-header/80')
+        ->not->toContain('[&.is-scrolled]:backdrop-blur-md')
+        ->not->toContain('&amp;.is-scrolled');
+
+    expect($sidebarCss)
+        ->toContain('backdrop-filter: none;');
+
+    expect($appearanceJs)
+        ->toContain("const stickySidebarHdBg = hasCustomHd ? hdBg : 'var(--background)';")
+        ->not->toContain("color-mix(in oklab, var(--background) 84%, transparent)");
+});
+
 test('docs layouts documentation renders comprehensive customization guides across id and en locales', function () {
     foreach (['id', 'en'] as $locale) {
         $this->withSession(['locale' => $locale])
