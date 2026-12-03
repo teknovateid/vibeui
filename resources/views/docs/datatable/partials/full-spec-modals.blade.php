@@ -205,7 +205,7 @@
 
             <vibe:modal.content>
                 <div class="space-y-4">
-                    <div :class="errors.name ? '[&_.vibe-input-control]:!border-destructive [&_.vibe-input-control]:!ring-destructive/20' : ''">
+                    <div :class="errors.name ? '[&_.vibe-input-control]:border-destructive! [&_.vibe-input-control]:ring-destructive/20!' : ''">
                         <vibe:input
                             id="full-spec-edit-name"
                             x-model="edit.name"
@@ -228,7 +228,7 @@
                         ></p>
                     </div>
 
-                    <div :class="errors.email ? '[&_.vibe-input-control]:!border-destructive [&_.vibe-input-control]:!ring-destructive/20' : ''">
+                    <div :class="errors.email ? '[&_.vibe-input-control]:border-destructive! [&_.vibe-input-control]:ring-destructive/20!' : ''">
                         <vibe:input
                             id="full-spec-edit-email"
                             type="email"
