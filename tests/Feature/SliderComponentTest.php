@@ -348,7 +348,9 @@ test('slider supports indicator variants, items shorthand, and pushes vibe:image
     expect($fullscreenView)
         ->toContain('vibe-image-lightbox')
         ->toContain('<dialog')
-        ->toContain('closedby="any"');
+        ->toContain('closedby="any"')
+        ->toContain('vibe-lightbox-slide-stage')
+        ->not->toContain('vibe-lightbox-slide-stage relative w-full max-w-4xl max-h-[80vh] overflow-y-auto scrollbar rounded-2xl bg-card');
 });
 
 test('slider.js and image-lightbox.js handle multi-column stepping, keyboard guards, loop fallback, and unified fullscreen sync', function () {
@@ -651,6 +653,117 @@ lightboxStore.mountSlideContent(videoStage);
 assert.equal(lightboxVideo.paused, false, 'Opening a video[autoplay] slide in lightbox must trigger playback');
 lightboxStore.close();
 
+// Guard against premature aborted scrollend & rapid Prev/Next clicks in single-column CSS-order loop
+globalThis.window.matchMedia = () => ({ matches: false });
+globalThis.window.onscrollend = null;
+const loopTrack = makeEl('DIV', { attrs: { 'vibe:slider:track': '' }, rect: { left: 0, right: 300, top: 0, bottom: 200, width: 300, height: 200 } });
+loopTrack.scrollWidth = 1500;
+loopTrack.scrollTo = () => {}; // Simulate smooth scroll in progress without instant jump
+const loopSlides = Array.from({ length: 5 }, (_, i) => {
+    const s = makeEl('DIV', { attrs: { 'vibe:slider:item': '' } });
+    s.getBoundingClientRect = () => {
+        const cur = Number.parseInt(loopTrack.style.getPropertyValue('--current'), 10);
+        const visualOrder = loopSlides.slice().sort((a, b) => {
+            const ord = (node, idx) => {
+                if (Number.isNaN(cur)) return 0;
+                if (idx === 0) return Math.max(0, Math.min(1, cur - (loopSlides.length - 3)));
+                if (idx === loopSlides.length - 1) return -Math.max(0, Math.min(1, 2 - cur));
+                return 0;
+            };
+            const oa = ord(a, loopSlides.indexOf(a));
+            const ob = ord(b, loopSlides.indexOf(b));
+            return oa !== ob ? oa - ob : loopSlides.indexOf(a) - loopSlides.indexOf(b);
+        });
+        const vPos = visualOrder.indexOf(s);
+        const left = vPos * 300 - loopTrack.scrollLeft;
+        return { left, right: left + 300, top: 0, bottom: 200, width: 300, height: 200 };
+    };
+    return s;
+});
+loopTrack.children = loopSlides;
+loopTrack.style.setProperty('--_cols', '1');
+const origGetComputedStyle = globalThis.getComputedStyle;
+globalThis.getComputedStyle = (el) => {
+    const idx = loopSlides.indexOf(el);
+    if (idx !== -1) {
+        const cur = Number.parseInt(loopTrack.style.getPropertyValue('--current'), 10);
+        let order = 0;
+        if (!Number.isNaN(cur)) {
+            if (idx === 0) order = Math.max(0, Math.min(1, cur - (loopSlides.length - 3)));
+            else if (idx === loopSlides.length - 1) order = -Math.max(0, Math.min(1, 2 - cur));
+        }
+        return { direction: 'ltr', order: String(order), getPropertyValue: (p) => el.style.getPropertyValue(p) };
+    }
+    return origGetComputedStyle(el);
+};
+const loopRoot = makeEl('SECTION', { classes: ['vibe-slider', 'vibe-slider-loop'] });
+const loopSlider = vibeSlider({ id: 'loop-nav', cols: 1, loop: true });
+loopSlider.$el = loopRoot;
+loopSlider.$refs = { track: loopTrack };
+loopSlider.$nextTick = (fn) => fn();
+loopSlider.$dispatch = () => {};
+loopSlider.init();
+
+assert.equal(loopSlider.isSingleParkingLoop, true);
+assert.equal(loopTrack.classList.contains('is-loop-parked'), true);
+assert.equal(loopTrack.style.getPropertyValue('--current'), '0');
+loopTrack.scrollLeft = 300; // parked slide 4 at x=0, slide 0 at x=300
+// Clamped no-op goTo(0) must clear pendingTarget instead of leaving it stuck
+loopSlider.goTo(0);
+assert.equal(loopSlider.pendingTarget, null, 'No-op scroll to current slide must clear pendingTarget');
+
+// Click Next -> Slide 1 (visual target 600), simulate mid-flight aborted scrollend at 360 -> must NOT jump back to 0!
+loopSlider.next();
+assert.equal(loopSlider.activeIndex, 1);
+assert.equal(loopSlider.pendingTarget, 1);
+loopTrack.scrollLeft = 360;
+loopSlider.onTrackScrollEnd();
+assert.equal(loopSlider.activeIndex, 1, 'Aborted intermediate scrollend must not snap activeIndex back to slide 0');
+assert.equal(loopSlider.pendingTarget, 1, 'pendingTarget must stay active until target settles');
+
+// Rapid second Next mid-flight advances to Slide 2 without skipping or stalling, then settles cleanly at 900
+loopSlider.next();
+assert.equal(loopSlider.activeIndex, 2);
+assert.equal(loopSlider.pendingTarget, 2);
+// Simulate Slide 2 arriving at 600 (once slide 4 releases order -1 -> 0 upon updateParkState or current scroll position)
+loopTrack.scrollLeft = loopSlider.getClampedTargetScroll(loopTrack, loopSlides[2]);
+loopSlider.onTrackScrollEnd();
+assert.equal(loopSlider.pendingTarget, null);
+assert.equal(loopSlider.settledIndex, 2);
+
+// Prev twice from Slide 0 wraps smoothly across end boundary (0 -> 4 -> 3) without stalling at visual index 0
+loopSlider.goTo(0, { instant: true, announce: false });
+loopSlider.prev();
+assert.equal(loopSlider.activeIndex, 4, 'Prev from Slide 0 in loop mode should wrap to last slide 4');
+loopSlider.prev();
+assert.equal(loopSlider.activeIndex, 3, 'Rapid second Prev mid-flight in loop mode must still find visual neighbor 3');
+globalThis.getComputedStyle = origGetComputedStyle;
+
+// Multi-column align="center" + loop allows centering every slide (maxIndex = totalSlides - 1) & wraps 0 <-> 7
+const centerSlides = Array.from({ length: 8 }, (_, i) => makeEl('DIV', {
+    attrs: { 'vibe:slider:item': '' },
+    rect: { left: i * 200, right: i * 200 + 200, top: 0, bottom: 150, width: 200, height: 150 },
+}));
+const centerTrack = makeEl('DIV', { attrs: { 'vibe:slider:track': '' }, rect: { left: 0, right: 600, top: 0, bottom: 150, width: 600, height: 150 } });
+centerTrack.scrollWidth = 2000;
+centerTrack.style.setProperty('--_cols', '3');
+centerTrack.children = centerSlides;
+const centerRoot = makeEl('SECTION', { classes: ['vibe-slider', 'vibe-slider-align-center', 'vibe-slider-loop'] });
+const centerSlider = vibeSlider({ id: 'center-loop', cols: '1 sm:3', align: 'center', loop: true });
+centerSlider.$el = centerRoot;
+centerSlider.$refs = { track: centerTrack };
+centerSlider.$nextTick = (fn) => fn();
+centerSlider.$dispatch = () => {};
+centerSlider.init();
+
+assert.equal(centerSlider.maxIndex, 7, 'Horizontal align="center" slider must allow navigating to all 8 slides');
+centerSlider.prev();
+assert.equal(centerSlider.activeIndex, 7, 'Prev from Slide 0 on multi-col loop should wrap to Slide 7');
+centerSlider.activeIndex = 7;
+centerSlider.pendingTarget = null;
+centerSlider.next();
+assert.equal(centerSlider.activeIndex, 0, 'Next from Slide 7 on multi-col loop should wrap back to Slide 0');
+
 console.log('SLIDER_JS_OK');
 JS;
 
@@ -700,9 +813,26 @@ test('slider registers assets in InstallCommand, AssetPublisher, MCP registry, a
             ->assertSee('vibe:slider', false)
             ->assertSee('vibe-image-lightbox', false)
             ->assertSee('autoslide-dan-durasi', false)
+            ->assertSee('unlimited-loop', false)
             ->assertSee('posisi-indikator', false)
+            ->assertSee('vibe-slider-align-center', false)
+            ->assertSee('Coverflow 8', false)
+            ->assertSee('Scale 8', false)
+            ->assertSee('Lift 8', false)
+            ->assertSee('vibe:slider:indicators="thumbnails"', false)
+            ->assertSee('wadah-dan-shorthand', false)
+            ->assertSee('event-dan-api', false)
+            ->assertSee('praktik-terbaik', false)
+            ->assertSee('referensi-api', false)
             ->assertSee('setAutoplay', false)
             ->assertSee('setDuration', false)
-            ->assertSee('vibe-slider-effect-scale', false);
+            ->assertSee('openFullscreen(activeIndex)', false)
+            ->assertSee('vibe-slider-effect-scale', false)
+            ->assertSee('vibe:slider:indicators="fraction"', false)
+            ->assertSee('trackClass', false)
+            ->assertSee('fullscreenSync', false)
+            ->assertSee('controlsVariant', false)
+            ->assertSee('--vibe-slider-duration', false)
+            ->assertSee('playButton', false);
     }
 });

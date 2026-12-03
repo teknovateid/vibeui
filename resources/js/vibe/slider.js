@@ -33,6 +33,7 @@ export function vibeSlider(config = {}) {
         visibleCols: 1,
         slides: [],
         orientation: config.orientation === 'vertical' ? 'vertical' : 'horizontal',
+        align: ['start', 'center', 'end'].includes(config.align) ? config.align : 'start',
         step: config.step === 'page' ? 'page' : Math.max(1, parseInt(config.step ?? 1, 10) || 1),
         loop: Boolean(config.loop),
         effect: config.effect || 'slide',
@@ -65,6 +66,7 @@ export function vibeSlider(config = {}) {
         _hasInitialized: false,
         _hasSettleEvent: false,
         _lastScrollPos: 0,
+        _scriptedDeadline: 0,
         _isCompensating: false,
         _dragMoved: false,
         _touchStartX: 0,
@@ -89,7 +91,9 @@ export function vibeSlider(config = {}) {
 
         get maxIndex() {
             if (this.totalSlides <= 0) return 0;
-            if (this.isSingleParkingLoop) return this.totalSlides - 1;
+            if (this.isSingleParkingLoop || (this.align === 'center' && !this.isVertical && !this.isStacked)) {
+                return this.totalSlides - 1;
+            }
             const visible = Math.max(1, Math.floor(this.visibleCols));
             return Math.max(0, this.totalSlides - visible);
         },
@@ -252,6 +256,10 @@ export function vibeSlider(config = {}) {
             if (!this.isSingleParkingLoop && this.activeIndex > this.maxIndex) {
                 this.activeIndex = this.maxIndex;
             }
+            track.classList.toggle('is-loop-parked', this.isSingleParkingLoop);
+            if (!this.isSingleParkingLoop && track.style.getPropertyValue('--current') && track.style.getPropertyValue('--current') !== 'initial') {
+                track.style.setProperty('--current', 'initial');
+            }
         },
 
         syncChildCountVar() {
@@ -340,6 +348,20 @@ export function vibeSlider(config = {}) {
             return base;
         },
 
+        getClampedTargetScroll(track, slideEl) {
+            const rawTarget = this.getAlignedTargetScroll(track, slideEl);
+            if (!this.isVertical && this.isRtl()) {
+                return rawTarget;
+            }
+            const maxScroll = Math.max(
+                0,
+                this.isVertical
+                    ? track.scrollHeight - track.clientHeight
+                    : track.scrollWidth - track.clientWidth,
+            );
+            return Math.max(0, Math.min(maxScroll, rawTarget));
+        },
+
         computeNearestIndex() {
             const track = this.getTrack();
             const els = this.getSlideElements();
@@ -412,13 +434,26 @@ export function vibeSlider(config = {}) {
 
             const currentScroll = this.isVertical ? track.scrollTop : track.scrollLeft;
 
-            // Ignore stale scrollend fired at the exact pre-scroll coordinate before motion started
-            if (this.pendingTarget !== null && Math.abs(currentScroll - this._lastScrollPos) < 1) {
-                return;
+            if (this.pendingTarget !== null && !this.isDragging) {
+                const withinDeadline = Date.now() < this._scriptedDeadline;
+                // Ignore stale scrollend fired at the exact pre-scroll coordinate before motion started
+                if (Math.abs(currentScroll - this._lastScrollPos) < 1 && withinDeadline) {
+                    return;
+                }
+
+                // Ignore intermediate aborted scrollend fired mid-flight toward a newer target
+                const pendingEl = this.getSlideElements()[this.pendingTarget];
+                if (pendingEl && withinDeadline) {
+                    const targetScroll = this.getClampedTargetScroll(track, pendingEl);
+                    if (Math.abs(currentScroll - targetScroll) > 4) {
+                        return;
+                    }
+                }
             }
 
             const settled = this.computeNearestIndex();
             this.pendingTarget = null;
+            this._scriptedDeadline = 0;
             this.activeIndex = settled;
             this.updateActiveClasses(settled);
             this.updateProgress();
@@ -607,8 +642,13 @@ export function vibeSlider(config = {}) {
         updateParkState(index, { instant = false, skipLock = false } = {}) {
             const track = this.getTrack();
             const els = this.getSlideElements();
-            if (!track || !this.isSingleParkingLoop || els.length < 3) return;
+            if (!track) return;
+            if (!this.isSingleParkingLoop || els.length < 3) {
+                track.classList.remove('is-loop-parked');
+                return;
+            }
 
+            track.classList.add('is-loop-parked');
             const currentSlide = els[index];
             if (!currentSlide) return;
 
@@ -619,7 +659,7 @@ export function vibeSlider(config = {}) {
             const beforeOffset = this.getSlideOffset(track, currentSlide);
 
             this._isCompensating = true;
-            track.classList.add('is-snapping-disabled');
+            track.classList.add('is-instant', 'is-snapping-disabled');
             if (!skipLock && !instant) {
                 track.classList.add('is-overflow-locked');
             }
@@ -637,8 +677,8 @@ export function vibeSlider(config = {}) {
             }
 
             const restore = () => {
-                track.classList.remove('is-snapping-disabled');
-                track.classList.remove('is-overflow-locked');
+                track.classList.remove('is-snapping-disabled', 'is-overflow-locked');
+                requestAnimationFrame(() => track.classList.remove('is-instant'));
                 this._isCompensating = false;
             };
 
@@ -651,24 +691,55 @@ export function vibeSlider(config = {}) {
             }
         },
 
+        finalizeSettledSlide(index, { announce = true } = {}) {
+            this.pendingTarget = null;
+            this._scriptedDeadline = 0;
+            this.activeIndex = index;
+            this.settledIndex = index;
+            this.updateActiveClasses(index);
+            this.pauseInactiveMedia(index);
+            if (this.isSingleParkingLoop) {
+                this.updateParkState(index, { instant: true });
+            }
+            this.updateProgress();
+            if (announce) {
+                this.announceSlide(index);
+                this.$dispatch('slider-change', { id: this.id, index, total: this.totalSlides });
+            }
+        },
+
         scrollToSlideEl(track, slideEl, instant = false) {
-            if (!track || !slideEl) return;
-            const target = this.getAlignedTargetScroll(track, slideEl);
-            this._lastScrollPos = this.isVertical ? track.scrollTop : track.scrollLeft;
+            if (!track || !slideEl) return false;
+            const target = this.getClampedTargetScroll(track, slideEl);
+            const current = this.isVertical ? track.scrollTop : track.scrollLeft;
+            this._lastScrollPos = current;
+
+            if (this._settleTimer) {
+                clearTimeout(this._settleTimer);
+                this._settleTimer = null;
+            }
+
+            if (Math.abs(target - current) < 1) {
+                this._scriptedDeadline = 0;
+                return false;
+            }
 
             if (instant || prefersReducedMotion()) {
+                this._scriptedDeadline = 0;
                 track.classList.add('is-instant');
                 if (this.isVertical) track.scrollTop = target;
                 else track.scrollLeft = target;
                 requestAnimationFrame(() => track.classList.remove('is-instant'));
-                return;
+                return false;
             }
 
+            this._scriptedDeadline = Date.now() + 750;
             track.scrollTo({
                 top: this.isVertical ? target : track.scrollTop,
                 left: this.isVertical ? track.scrollLeft : target,
                 behavior: 'smooth',
             });
+            return true;
         },
 
         goTo(index, { instant = false, announce = true, fromMarker = false } = {}) {
@@ -702,7 +773,7 @@ export function vibeSlider(config = {}) {
                 const currentEl = els[this.activeIndex];
                 const before = currentEl ? this.getSlideOffset(track, currentEl) : 0;
                 this._isCompensating = true;
-                track.classList.add('is-snapping-disabled');
+                track.classList.add('is-instant', 'is-snapping-disabled');
                 track.style.setProperty('--current', 'initial');
                 if (currentEl) {
                     const delta = this.getSlideOffset(track, currentEl) - before;
@@ -712,26 +783,17 @@ export function vibeSlider(config = {}) {
                     }
                 }
                 track.classList.remove('is-snapping-disabled');
+                requestAnimationFrame(() => track.classList.remove('is-instant'));
                 this._isCompensating = false;
             }
 
             this.pendingTarget = clamped;
             this.activeIndex = clamped;
             this.updateActiveClasses(clamped);
-            this.scrollToSlideEl(track, targetEl, instant);
+            const didAnimate = this.scrollToSlideEl(track, targetEl, instant);
 
-            if (instant || prefersReducedMotion()) {
-                this.pendingTarget = null;
-                this.settledIndex = clamped;
-                this.pauseInactiveMedia(clamped);
-                if (this.isSingleParkingLoop) {
-                    this.updateParkState(clamped, { instant: true });
-                }
-                this.updateProgress();
-                if (announce) {
-                    this.announceSlide(clamped);
-                    this.$dispatch('slider-change', { id: this.id, index: clamped, total: this.totalSlides });
-                }
+            if (!didAnimate) {
+                this.finalizeSettledSlide(clamped, { announce });
             }
         },
 
@@ -756,6 +818,9 @@ export function vibeSlider(config = {}) {
                     this.pendingNavReplay = direction;
                     return;
                 }
+                if (this.pendingTarget !== null) {
+                    this.updateParkState(baseIndex, { instant: true, skipLock: true });
+                }
                 const visual = this.getVisualSlideElements();
                 const currentEl = els[baseIndex];
                 const visualPos = visual.indexOf(currentEl);
@@ -766,7 +831,10 @@ export function vibeSlider(config = {}) {
                 this.pendingTarget = targetDomIdx;
                 this.activeIndex = targetDomIdx;
                 this.updateActiveClasses(targetDomIdx);
-                this.scrollToSlideEl(track, nextVisualEl, false);
+                const didAnimate = this.scrollToSlideEl(track, nextVisualEl, false);
+                if (!didAnimate) {
+                    this.finalizeSettledSlide(targetDomIdx, { announce: true });
+                }
                 return;
             }
 
@@ -910,6 +978,8 @@ export function vibeSlider(config = {}) {
             const track = this.getTrack();
             if (!track) return;
 
+            this.pendingTarget = null;
+            this._scriptedDeadline = 0;
             this.isDragging = true;
             this._dragMoved = false;
             const startClient = this.isVertical ? event.clientY : event.clientX;
@@ -943,6 +1013,8 @@ export function vibeSlider(config = {}) {
 
         onTouchStart(event) {
             if (!this.isFade || !event.touches?.length) return;
+            this.pendingTarget = null;
+            this._scriptedDeadline = 0;
             this._touchStartX = event.touches[0].clientX;
             this._touchStartY = event.touches[0].clientY;
         },

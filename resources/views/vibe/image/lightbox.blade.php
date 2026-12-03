@@ -158,7 +158,7 @@
 
             <template x-if="store && store.currentItem && store.isSlideMode">
                 <div
-                    class="vibe-lightbox-slide-stage relative w-full max-w-4xl max-h-[80vh] overflow-y-auto scrollbar rounded-2xl bg-card text-card-foreground border border-border shadow-2xl p-4 sm:p-6 select-text touch-auto"
+                    class="vibe-lightbox-slide-stage relative w-full max-w-4xl max-h-[80vh] overflow-y-auto scrollbar select-text touch-auto"
                     x-effect="store && store.isOpen && store.isSlideMode && store.mountSlideContent($el, store.currentIndex)"
                     @click.stop
                 ></div>

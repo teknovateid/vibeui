@@ -193,6 +193,7 @@
         $isLoop ? 'vibe-slider-loop' : '',
         $effectClasses,
         $isHoverControls ? 'vibe-slider-controls-hover' : '',
+        !$isVertical && $alignValue === 'center' ? 'vibe-slider-align-center' : '',
         $hasCustomFullscreenTrigger ? 'vibe-slider-custom-fullscreen' : '',
     ])));
 
@@ -203,6 +204,7 @@
         'id' => $sliderId,
         'initial' => $initialIndex,
         'orientation' => $isVertical ? 'vertical' : 'horizontal',
+        'align' => $alignValue,
         'step' => $step === 'page' ? 'page' : max(1, (int) $step),
         'loop' => $isLoop,
         'effect' => $effect,
