@@ -60,12 +60,11 @@
         flex: 0 0 auto;
     }
 
-    .vibe-slider-align-center:not(.vibe-slider-effect-stacked):not(.vibe-slider-cols-auto):not(.vibe-slider-vertical) > .vibe-slider-viewport > .vibe-slider-track:not(.is-loop-parked) > .vibe-slider-item:first-child {
-        margin-inline-start: calc((100% - (100% - (var(--_cols) - 1) * var(--vibe-slider-gap, 1rem) - var(--vibe-slider-peek, 0px)) / var(--_cols)) / 2);
-    }
-
-    .vibe-slider-align-center:not(.vibe-slider-effect-stacked):not(.vibe-slider-cols-auto):not(.vibe-slider-vertical) > .vibe-slider-viewport > .vibe-slider-track:not(.is-loop-parked) > .vibe-slider-item:last-child {
-        margin-inline-end: calc((100% - (100% - (var(--_cols) - 1) * var(--vibe-slider-gap, 1rem) - var(--vibe-slider-peek, 0px)) / var(--_cols)) / 2);
+    .vibe-slider-align-center:not(.vibe-slider-effect-stacked):not(.vibe-slider-cols-auto):not(.vibe-slider-vertical) > .vibe-slider-viewport > .vibe-slider-track.vibe-slider-has-center-edges::before,
+    .vibe-slider-align-center:not(.vibe-slider-effect-stacked):not(.vibe-slider-cols-auto):not(.vibe-slider-vertical) > .vibe-slider-viewport > .vibe-slider-track.vibe-slider-has-center-edges::after {
+        content: "";
+        flex: 0 0 max(0px, calc((100% - (100% - (var(--_cols) - 1) * var(--vibe-slider-gap, 1rem) - var(--vibe-slider-peek, 0px)) / var(--_cols)) / 2 - var(--vibe-slider-gap, 1rem)));
+        pointer-events: none;
     }
 
     .vibe-slider-vertical > .vibe-slider-viewport > .vibe-slider-track {
@@ -112,11 +111,11 @@
 
     /* Infinite loop parking via CSS order (with JS --children-count fallback) */
     .vibe-slider-loop > .vibe-slider-viewport > .vibe-slider-track > .vibe-slider-item:first-child {
-        order: clamp(0, var(--current) - (var(--children-count, sibling-count()) - 3), 1);
+        order: clamp(0, var(--current) - (var(--children-count, sibling-count()) - 2), 1);
     }
 
     .vibe-slider-loop > .vibe-slider-viewport > .vibe-slider-track > .vibe-slider-item:last-child {
-        order: calc(-1 * clamp(0, 2 - var(--current), 1));
+        order: calc(-1 * clamp(0, 1 - var(--current), 1));
     }
 
     /* Stacked transition presentation modes (single column: fade, zoom-fade, slide-up, ken-burns) */

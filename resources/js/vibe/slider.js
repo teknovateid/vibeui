@@ -257,6 +257,7 @@ export function vibeSlider(config = {}) {
                 this.activeIndex = this.maxIndex;
             }
             track.classList.toggle('is-loop-parked', this.isSingleParkingLoop);
+            track.classList.toggle('vibe-slider-has-center-edges', this.align === 'center' && !this.isVertical && !this.isStacked && this.visibleCols > 1);
             if (!this.isSingleParkingLoop && track.style.getPropertyValue('--current') && track.style.getPropertyValue('--current') !== 'initial') {
                 track.style.setProperty('--current', 'initial');
             }
