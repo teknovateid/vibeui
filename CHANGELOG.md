@@ -2,6 +2,27 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.16.0] - 2026-12-03
+
+### 🚀 Features
+- feat: Add audio preloading functionality for alerts and toasts (db1b3ad)
+- feat: Enhance alert and datatable components with confirmation dialogs and selection handling (f0db7c9)
+- feat: Enhance vibe select component with stub implementation and refactor option rendering (ab4444f)
+- feat: Enhance security and validation for editable components (df90f3c)
+- feat(slider): enhance slider component with new features and styles (df5595b)
+- feat(slider): add new slider component with indicators, items, and navigation controls (9801f04)
+
+### ⚡ Performance & Refactoring
+- refactor(slider): update preview descriptions and improve CSS for center alignment (62da75d)
+- refactor(slider): enhance hover controls, update indicator positions, and improve overlay behavior (fa0c10d)
+
+### 🧰 Maintenance & Documentation
+- Add feature tests for Vibe sound configuration and asset resolution (2ba246b)
+- Enhance dropdown and table components with improved accessibility and functionality (598bd32)
+- Refactor code structure for improved readability and maintainability (bb215b4)
+- Refactor slider and lightbox components for improved styling and functionality (14032ff)
+
+
 ## [0.15.6] - 2026-12-02
 
 ### 🧰 Maintenance & Documentation
