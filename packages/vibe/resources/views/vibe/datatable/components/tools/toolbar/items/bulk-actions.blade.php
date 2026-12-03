@@ -22,7 +22,7 @@
             focusgroup="toolbar wrap"
             data-vibe-bulk-toolbar="true"
             aria-label="{{ __($localisationPath . 'Bulk Actions') }}"
-            class="pointer-events-auto inline-flex flex-wrap items-center justify-center gap-2 max-w-full rounded-2xl sm:rounded-full border border-border/75 dark:border-border/80 bg-popover/95 supports-[backdrop-filter]:bg-popover/85 text-popover-foreground backdrop-blur-xl px-3 py-1.5 sm:ps-4 sm:pe-1.5 sm:py-1.5 shadow-[0_10px_28px_-6px_rgb(0_0_0/0.14),0_2px_6px_-1px_rgb(0_0_0/0.06)] dark:shadow-[0_10px_28px_-6px_rgb(0_0_0/0.45),0_2px_8px_-2px_rgb(0_0_0/0.25)]"
+            class="pointer-events-auto inline-flex flex-wrap items-center justify-center gap-2 max-w-full rounded-2xl sm:rounded-full border border-border/75 dark:border-border/80 bg-popover/95 supports-backdrop-filter:bg-popover/85 text-popover-foreground backdrop-blur-xl px-3 py-1.5 sm:ps-4 sm:pe-1.5 sm:py-1.5 shadow-[0_10px_28px_-6px_rgb(0_0_0/0.14),0_2px_6px_-1px_rgb(0_0_0/0.06)] dark:shadow-[0_10px_28px_-6px_rgb(0_0_0/0.45),0_2px_8px_-2px_rgb(0_0_0/0.25)]"
         >
             {{-- Selection summary & quick controls --}}
             <div role="group" aria-label="{{ __('vibe/datatable.selected_count') }}" class="flex flex-wrap items-center gap-1.5 text-xs">
