@@ -2,6 +2,16 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.16.2] - 2026-12-03
+
+### 🚀 Features
+- feat: Enhance sticky header behavior and styles for improved visual consistency (dde545b)
+- feat: Add full specification and striped tables with editable columns (82af882)
+
+### 🧰 Maintenance & Documentation
+- Enhance table selection and button edit functionality (8d8a208)
+
+
 ## [0.16.1] - 2026-12-03
 
 ### 🚀 Features
