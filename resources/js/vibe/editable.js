@@ -1,4 +1,4 @@
-import { buildApiRequest, notifyVibe, parseHttpError } from './core.js';
+import { buildApiRequest, isSafeUrl, notifyVibe, parseHttpError } from './core.js';
 
 const SIZE_CLASSES = {
     xs: { control: 'h-6 px-2 text-xs rounded-sm', button: 'size-6 rounded-sm', icon: 'size-3', select: 'h-6 pl-2 pr-6 text-xs rounded-sm', textarea: 'px-2 py-1 text-xs rounded-sm' },
@@ -647,6 +647,7 @@ function resolveAutoSubmitForm(host) {
     if (!host || typeof host.closest !== 'function') return null;
     const form = host.closest('form.vibe-form');
     if (!form) return null;
+    if (form.getAttribute('vibe:form:ajax') === 'false') return null;
 
     const autoAttr = form.getAttribute('vibe:form:auto-submit');
     if (autoAttr === 'false' || autoAttr === '0') return null;
@@ -654,9 +655,9 @@ function resolveAutoSubmitForm(host) {
 
     // Auto-submit enclosing <vibe:form> when it defines an action and has no explicit submit button
     if (!form.hasAttribute('action')) return null;
-    const hasSubmitBtn = Boolean(
-        form.querySelector('button[type="submit"], input[type="submit"], [vibe\\:form\\:submit]')
-    );
+    const hasSubmitBtn = Array.from(
+        form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"], [vibe\\:form\\:submit]')
+    ).some((btn) => !btn.closest('[vibe\\:editable]'));
     return hasSubmitBtn ? null : form;
 }
 
@@ -704,10 +705,12 @@ async function submitEnclosingForm(session, form, nextValue, displayText) {
 
         form.addEventListener('vibe-success', onSuccess);
         form.addEventListener('vibe-error', onError);
+        form.addEventListener('vibe-confirm-cancelled', onAbort);
 
         removeListeners = () => {
             form.removeEventListener('vibe-success', onSuccess);
             form.removeEventListener('vibe-error', onError);
+            form.removeEventListener('vibe-confirm-cancelled', onAbort);
         };
         session.cleanupFns.push(onAbort);
 
@@ -763,6 +766,12 @@ async function saveSession(session = activeSession, { fromBlur = false } = {}) {
 
     const { value: nextValue, displayText } = extractEditorState(session.groupEl, session.config, session.lastWidgetEvent);
 
+    // Defer constraint errors until user modifies an untouched required field or submits explicitly
+    if (fromBlur && valuesEqual(nextValue, session.initialValue) && !session.hasError) {
+        cancelSession(session, { restoreFocus: false });
+        return;
+    }
+
     // HTML5 built-in validity check (except custom template controls without native constraints)
     const primaryControl = session.groupEl.querySelector('input:not([type="hidden"]), textarea, select');
     if (primaryControl && typeof primaryControl.checkValidity === 'function' && !primaryControl.checkValidity()) {
@@ -771,8 +780,8 @@ async function saveSession(session = activeSession, { fromBlur = false } = {}) {
         return;
     }
 
-    if (fromBlur && valuesEqual(nextValue, session.initialValue) && !session.hasError) {
-        cancelSession(session, { restoreFocus: false });
+    if (valuesEqual(nextValue, session.initialValue) && !session.hasError) {
+        cancelSession(session);
         return;
     }
 
@@ -786,11 +795,6 @@ async function saveSession(session = activeSession, { fromBlur = false } = {}) {
     if (!host.dispatchEvent(beforeSaveEvent)) return;
 
     const { mode, config } = { mode: session.config.mode, config: session.config };
-
-    if (valuesEqual(nextValue, session.initialValue) && !session.hasError) {
-        cancelSession(session);
-        return;
-    }
 
     if (mode === 'livewire') {
         session.reqSeq += 1;
@@ -836,6 +840,9 @@ async function saveSession(session = activeSession, { fromBlur = false } = {}) {
         try {
             if (!config.url) {
                 throw new Error(t('url_missing', 'API endpoint URL is missing.'));
+            }
+            if (!isSafeUrl(config.url)) {
+                throw new Error(t('unsafe_url', 'Blocked unsafe API endpoint URL.'));
             }
             const req = await buildApiRequest({
                 component: 'editable',
@@ -1069,7 +1076,8 @@ export function openSession(host) {
             requestAnimationFrame(() => {
                 if (activeSession !== session) return;
                 session.isSyncing = false;
-                setTimeout(autoOpenWidget, 20);
+                const openTimer = setTimeout(autoOpenWidget, 20);
+                cleanupFns.push(() => clearTimeout(openTimer));
             });
         };
         requestAnimationFrame(runSync);
@@ -1085,7 +1093,8 @@ export function openSession(host) {
     groupEl.addEventListener('compositionend', () => { session.isComposing = false; });
 
     groupEl.addEventListener('input', () => clearSessionError(session));
-    groupEl.addEventListener('change', () => {
+    groupEl.addEventListener('change', (e) => {
+        if (e.target?.closest?.('[vibe\\:select], [vibe\\:date-time]')) return;
         clearSessionError(session);
         if (config.saveOnChange && !session.isSyncing) {
             saveSession(session);
@@ -1176,11 +1185,12 @@ export function openSession(host) {
                 if (activeSession !== session || session.loading) return;
                 if (host.contains(e.target) || e.target?.closest?.('.vibe-editable') === host || e.target?.closest?.('.vibe-select-dropdown, .vibe-date-time')) return;
                 if (hasOpenChildPopup(controlSlot)) {
-                    setTimeout(() => {
+                    const popupCloseTimer = setTimeout(() => {
                         if (activeSession === session && !session.loading && !hasOpenChildPopup(controlSlot)) {
                             saveSession(session, { fromBlur: true });
                         }
                     }, 60);
+                    cleanupFns.push(() => clearTimeout(popupCloseTimer));
                     return;
                 }
                 saveSession(session, { fromBlur: true });
@@ -1257,10 +1267,17 @@ function bindGlobalDelegation() {
         openSession(host);
     });
 
-    // Global Escape fallback: always exit active edit mode even if focus left the input (unless IME composing or child popup open)
+    // Global Escape fallback: always exit active edit mode even if focus left the input (unless IME composing, child popup, or top modal open)
     document.addEventListener('keydown', (e) => {
         if (!activeSession || e.key !== 'Escape') return;
         if (e.isComposing || e.keyCode === 229 || activeSession.isComposing) return;
+        if (typeof document.querySelector === 'function') {
+            const openModal = document.querySelector('dialog[open], .vibe-modal[open], [role="dialog"][aria-modal="true"]');
+            if (openModal && !activeSession.host?.contains(openModal)) return;
+        }
+        const enclosingForm = activeSession.host?.closest?.('form.vibe-form');
+        const formComp = enclosingForm ? getAlpineData(enclosingForm) : null;
+        if (formComp?.showConfirmPasswordModal) return;
         const controlSlot = activeSession.groupEl?.querySelector('.vibe-editable-control-wrap');
         if (e.defaultPrevented || hasOpenChildPopup(controlSlot)) return;
         e.preventDefault();
@@ -1306,6 +1323,13 @@ function bindLivewireHooks() {
         if (livewireHooksBound || !window.Livewire) return;
         livewireHooksBound = true;
         if (typeof window.Livewire.hook === 'function') {
+            // Preserve the active editor DOM when Livewire re-renders during validation failure
+            window.Livewire.hook('morph.updating', ({ el, skip }) => {
+                if (!activeSession || !el || el.nodeType !== 1) return;
+                if (el === activeSession.host || (activeSession.id && el.id === activeSession.id)) {
+                    if (typeof skip === 'function') skip();
+                }
+            });
             window.Livewire.hook('commit', ({ succeed }) => {
                 succeed(() => {
                     queueMicrotask(() => syncWireModels());

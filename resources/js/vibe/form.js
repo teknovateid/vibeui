@@ -1,4 +1,4 @@
-import { evalCallback, buildApiRequest, normalizeRequestMap, isSameOriginUrl, notifyVibe, parseHttpError } from './core';
+import { evalCallback, buildApiRequest, normalizeRequestMap, isSameOriginUrl, isSafeUrl, notifyVibe, parseHttpError } from './core';
 
 export function vibeForm(config = {}) {
     let formId = null;
@@ -129,6 +129,8 @@ export function vibeForm(config = {}) {
             this.confirmPasswordError = null;
             this.confirmPasskeyLoading = false;
             this.loading = false;
+            const formEl = (_self && _self.$el) || this.$el || (formId ? document.getElementById(formId) : null);
+            formEl?.dispatchEvent(new CustomEvent('vibe-confirm-cancelled', { bubbles: true }));
         },
 
         async confirmWithPasskey() {
@@ -471,9 +473,9 @@ export function vibeForm(config = {}) {
                             executeCallback(onSuccess, data, res, form);
                         }
 
-                        // Redirect: prop > server json
+                        // Redirect: prop > server json (validated against safe URL schemes)
                         const finalRedirect = redirectTo || (data && (data.redirect || data.redirect_to)) || null;
-                        if (finalRedirect) {
+                        if (finalRedirect && isSafeUrl(finalRedirect)) {
                             // Use Livewire.navigate if available for SPA-style nav
                             if (window.Livewire && typeof window.Livewire.navigate === 'function') {
                                 window.Livewire.navigate(finalRedirect);

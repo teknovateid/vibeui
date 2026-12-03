@@ -174,7 +174,7 @@ class EditableColumn extends Column
     public function url(string|Closure|null $url, string $method = 'PATCH'): static
     {
         $this->url = $url;
-        $this->method = strtoupper($method);
+        $this->method($method);
         $this->wireSave = $url !== null ? null : 'updateCell';
 
         return $this;
@@ -182,7 +182,12 @@ class EditableColumn extends Column
 
     public function method(string $method): static
     {
-        $this->method = strtoupper($method);
+        $upper = strtoupper(trim($method));
+        if (! in_array($upper, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+            throw new \InvalidArgumentException("Unsupported HTTP method [{$method}] for EditableColumn.");
+        }
+
+        $this->method = $upper;
 
         return $this;
     }
@@ -312,6 +317,10 @@ class EditableColumn extends Column
             ? ($this->url)($row, $this)
             : $this->url;
 
+        if ($resolvedUrl !== null && ! static::isSafeEndpointUrl((string) $resolvedUrl)) {
+            throw new \InvalidArgumentException('Unsafe URL scheme provided to EditableColumn.');
+        }
+
         $resolvedParams = match (true) {
             $resolvedUrl !== null => [],
             $this->wireParams instanceof Closure => ($this->wireParams)($row, $value, $this->editableName, $this),
@@ -370,5 +379,19 @@ class EditableColumn extends Column
                 'bag' => new ComponentAttributeBag($componentProps),
             ])
         );
+    }
+
+    protected static function isSafeEndpointUrl(string $url): bool
+    {
+        $trimmed = trim($url);
+        if ($trimmed === '') {
+            return false;
+        }
+        if (str_starts_with($trimmed, '/') && ! str_starts_with($trimmed, '//')) {
+            return true;
+        }
+        $scheme = strtolower((string) parse_url($trimmed, PHP_URL_SCHEME));
+
+        return in_array($scheme, ['http', 'https'], true);
     }
 }
