@@ -1853,28 +1853,26 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
 
     const scrollElementAxis = (el, axis, delta) => {
         if (!el || delta === 0) return false;
-        if (axis === 'y') {
-            const max = Math.max(0, (el.scrollHeight || 0) - (el.clientHeight || 0));
-            const prev = Number(el.scrollTop) || 0;
-            if ((delta < 0 && prev <= 0) || (delta > 0 && prev >= max - 0.5)) return false;
-            const next = Math.max(0, Math.min(max, prev + delta));
-            if (typeof el.scrollTo === 'function' && window.getComputedStyle?.(el)?.scrollBehavior === 'smooth') {
-                el.scrollTo({ top: next, behavior: 'instant' });
-            } else {
-                el.scrollTop = next;
-            }
-            return el.scrollTop !== prev;
-        }
-        const max = Math.max(0, (el.scrollWidth || 0) - (el.clientWidth || 0));
-        const prev = Number(el.scrollLeft) || 0;
+        const prop = axis === 'y' ? 'scrollTop' : 'scrollLeft';
+        const limitProp = axis === 'y' ? 'scrollHeight' : 'scrollWidth';
+        const viewProp = axis === 'y' ? 'clientHeight' : 'clientWidth';
+        const posKey = axis === 'y' ? 'top' : 'left';
+        const max = Math.max(0, (el[limitProp] || 0) - (el[viewProp] || 0));
+        const prev = Number(el[prop]) || 0;
         if ((delta < 0 && prev <= 0) || (delta > 0 && prev >= max - 0.5)) return false;
         const next = Math.max(0, Math.min(max, prev + delta));
-        if (typeof el.scrollTo === 'function' && window.getComputedStyle?.(el)?.scrollBehavior === 'smooth') {
-            el.scrollTo({ left: next, behavior: 'instant' });
-        } else {
-            el.scrollLeft = next;
+        if (typeof el.scrollTo === 'function') {
+            try {
+                el.scrollTo({ [posKey]: next, behavior: 'instant' });
+            } catch {
+                try {
+                    el.scrollTo({ [posKey]: next });
+                } catch {}
+            }
+            if ((Number(el[prop]) || 0) !== prev) return true;
         }
-        return el.scrollLeft !== prev;
+        el[prop] = next;
+        return (Number(el[prop]) || 0) !== prev;
     };
 
     const tickAutoScroll = (now) => {
@@ -1901,13 +1899,26 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
         for (const el of scrollers.vertical) {
             if (typeof el.getBoundingClientRect !== 'function') continue;
             const rect = el.getBoundingClientRect();
-            const vTop = Math.max(0, rect.top);
+            const isMainScroller = el.classList?.contains('scroll-main') || el.hasAttribute?.('vibe:scroll');
+            const stickyHeaderEl = isMainScroller
+                ? el.querySelector?.('header.sticky, header.vibe-header-variant-sticky, .has-sticky-header > header')
+                : null;
+            const stickyTop = stickyHeaderEl
+                ? (stickyHeaderEl.offsetHeight || stickyHeaderEl.getBoundingClientRect?.().height || 0)
+                : 0;
             const vBot = vh > 0 ? Math.min(vh, rect.bottom) : rect.bottom;
+            const vTop = Math.min(Math.max(0, vBot - 60), Math.max(0, rect.top + stickyTop));
             const deltaY = computeEdgeDelta(y, vTop, vBot, CONTAINER_EDGE_PX, dtSec);
             if (deltaY !== 0) {
                 const wholeY = Math.trunc(scrollRemainderY + deltaY);
-                if (wholeY !== 0 && scrollElementAxis(el, 'y', wholeY)) {
-                    scrollRemainderY = (scrollRemainderY + deltaY) - wholeY;
+                if (wholeY !== 0) {
+                    if (scrollElementAxis(el, 'y', wholeY)) {
+                        scrollRemainderY = (scrollRemainderY + deltaY) - wholeY;
+                        scrolled = true;
+                        break;
+                    }
+                } else {
+                    scrollRemainderY += deltaY;
                     scrolled = true;
                     break;
                 }

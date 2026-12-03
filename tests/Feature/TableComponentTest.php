@@ -506,6 +506,56 @@ flushRaf(45);
 dispatchWin(new FakeEvent('mouseup', { shiftKey: true, button: 0, clientX: 60, clientY: 790 }));
 assert.ok(scrollByCalls.length >= 1 && globalThis.window.scrollY > 0, 'Viewport scroll fallback must scroll window smoothly near bottom edge');
 
+// 10) Scroller whose direct scrollTop setter is guarded/blocked (e.g. external scroll lock) still auto-scrolls via native el.scrollTo()
+const lockedScroller = makeEl('div');
+lockedScroller.className = 'overflow-y-auto scroll-main';
+lockedScroller.clientHeight = 320;
+lockedScroller.scrollHeight = 8000;
+let lockedTop = 200;
+let scrollToCalls = 0;
+Object.defineProperty(lockedScroller, 'scrollTop', {
+    get: () => lockedTop,
+    set: () => { /* Simulate host app scrollTop setter trap dropping direct assignments */ },
+});
+lockedScroller.scrollTo = (opts) => {
+    scrollToCalls += 1;
+    if (opts && typeof opts.top === 'number') {
+        lockedTop = Math.max(0, Math.min(8000 - 320, opts.top));
+    }
+};
+lockedScroller._rect = { left: 0, top: 0, right: 600, bottom: 420, width: 600, height: 320 };
+const lockedTable = makeEl('table');
+lockedTable.className = 'vibe-table';
+lockedTable.setAttribute('vibe:table:selectable', 'true');
+const lockedBody = makeEl('tbody');
+const lockedRows = Array.from({ length: 40 }, (_, idx) => {
+    const tr = makeEl('tr');
+    tr.setAttribute('vibe:table:value', `lock-${idx + 1}`);
+    tr.getBoundingClientRect = () => {
+        const top = idx * 40 - lockedTop;
+        return { left: 0, top, right: 600, bottom: top + 40, width: 600, height: 40 };
+    };
+    const td1 = makeEl('td');
+    const cb = makeEl('input');
+    cb.setAttribute('type', 'checkbox');
+    td1.appendChild(cb);
+    const td2 = makeEl('td');
+    tr.appendChild(td1);
+    tr.appendChild(td2);
+    lockedBody.appendChild(tr);
+    return { tr, td2 };
+});
+lockedTable.appendChild(lockedBody);
+lockedScroller.appendChild(lockedTable);
+body.appendChild(lockedScroller);
+initSelectableTables(lockedScroller);
+lockedRows[5].td2.dispatchEvent(new FakeEvent('mousedown', { shiftKey: true, button: 0, clientX: 60, clientY: 20, bubbles: true }));
+dispatchWin(new FakeEvent('mousemove', { shiftKey: true, buttons: 1, clientX: 60, clientY: 410 }));
+flushRaf(25);
+flushRaf(50);
+dispatchWin(new FakeEvent('mouseup', { shiftKey: true, button: 0, clientX: 60, clientY: 410 }));
+assert.ok(scrollToCalls >= 1 && lockedTop > 200, `Auto-scroll must succeed via el.scrollTo even when scrollTop setter drops writes (got lockedTop=${lockedTop})`);
+
 console.log('table.js Shift+Drag, Shift+Click, Auto-Scroll & Escape unselect tests passed');
 JS;
 
