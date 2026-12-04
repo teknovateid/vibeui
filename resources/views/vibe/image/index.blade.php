@@ -144,7 +144,7 @@
 
     // Base figure classes: default background is applied only when there is no figcaption,
     // so that figures with captions don't have an unwanted background behind the caption text.
-    $figureBaseClasses = 'vibe-image relative inline-flex flex-col group/image rounded-lg';
+    $figureBaseClasses = 'vibe-image relative inline-flex flex-col group/image';
     if (!$hasCaption) {
         $figureBaseClasses .= ' bg-secondary text-secondary-foreground';
     }

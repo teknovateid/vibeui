@@ -231,7 +231,7 @@
 
         @if ($layout === 'split')
             {{-- 1. LAYOUT SPLIT: [-] [ 10 pcs ] [+] --}}
-            <div class="inline-flex items-stretch w-full {{ $heightClass }} shadow-2xs {{ $radiusClass }} border divide-x overflow-hidden focus-within:ring-2 focus-within:ring-offset-0 {{ $errorClasses }} {{ $hasError ? 'divide-destructive' : 'divide-border' }} {{ $stateClasses }}">
+            <div class="vibe-input-quantity-control inline-flex items-stretch w-full {{ $heightClass }} shadow-2xs {{ $radiusClass }} border divide-x overflow-hidden focus-within:ring-2 focus-within:ring-offset-0 {{ $errorClasses }} {{ $hasError ? 'divide-destructive' : 'divide-border' }} {{ $stateClasses }}">
                 {{-- Decrement Button --}}
                 <button
                     type="button"
@@ -295,7 +295,7 @@
 
         @elseif ($layout === 'grouped')
             {{-- 2. LAYOUT GROUPED: Pill Segmented Wrapper [-| 10 |+] --}}
-            <div class="inline-flex items-stretch w-full {{ $heightClass }} shadow-2xs {{ $radiusClass }} border {{ $errorClasses }} divide-x {{ $hasError ? 'divide-destructive' : 'divide-border' }} overflow-hidden {{ $variantClasses }} focus-within:ring-2 focus-within:ring-offset-0 {{ $stateClasses }}">
+            <div class="vibe-input-quantity-control inline-flex items-stretch w-full {{ $heightClass }} shadow-2xs {{ $radiusClass }} border {{ $errorClasses }} divide-x {{ $hasError ? 'divide-destructive' : 'divide-border' }} overflow-hidden {{ $variantClasses }} focus-within:ring-2 focus-within:ring-offset-0 {{ $stateClasses }}">
                 {{-- Decrement Button --}}
                 <button
                     type="button"
@@ -359,7 +359,7 @@
 
         @elseif ($layout === 'stacked')
             {{-- 3. LAYOUT STACKED: Vertical Spinner Controls on the Right --}}
-            <div class="inline-flex items-stretch w-full {{ $heightClass }} shadow-2xs {{ $radiusClass }} border {{ $errorClasses }} overflow-hidden {{ $variantClasses }} focus-within:ring-2 focus-within:ring-offset-0 {{ $stateClasses }}">
+            <div class="vibe-input-quantity-control inline-flex items-stretch w-full {{ $heightClass }} shadow-2xs {{ $radiusClass }} border {{ $errorClasses }} overflow-hidden {{ $variantClasses }} focus-within:ring-2 focus-within:ring-offset-0 {{ $stateClasses }}">
                 {{-- Input Display --}}
                 <div class="relative flex-1 min-w-0 flex items-center px-3">
                     <input
@@ -431,7 +431,7 @@
                     @touchstart.passive="startHold('decrement')"
                     @click.prevent
                     :disabled="!canDecrement()"
-                    class="inline-flex items-center justify-center {{ $btnWidthClass }} {{ $heightClass }} shrink-0 border {{ $hasError ? 'border-destructive/70' : 'border-input' }} bg-card hover:bg-muted text-foreground transition-all duration-150 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.96] {{ $radiusClass }} shadow-2xs hover:border-border"
+                    class="vibe-input-quantity-control inline-flex items-center justify-center {{ $btnWidthClass }} {{ $heightClass }} shrink-0 border {{ $hasError ? 'border-destructive/70' : 'border-input' }} bg-card hover:bg-muted text-foreground transition-all duration-150 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.96] {{ $radiusClass }} shadow-2xs hover:border-border"
                 >
                     <svg class="{{ $iconSizeClass }} shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="5" y1="12" x2="19" y2="12" />
@@ -439,7 +439,7 @@
                 </button>
 
                 {{-- Center Input Box --}}
-                <div class="relative flex-1 min-w-0 flex items-center justify-center {{ $heightClass }} border {{ $radiusClass }} {{ $variantClasses }} shadow-2xs focus-within:ring-2 focus-within:ring-offset-0 transition-all {{ $errorClasses }}">
+                <div class="vibe-input-quantity-control relative flex-1 min-w-0 flex items-center justify-center {{ $heightClass }} border {{ $radiusClass }} {{ $variantClasses }} shadow-2xs focus-within:ring-2 focus-within:ring-offset-0 transition-all {{ $errorClasses }}">
                     <input
                         x-ref="input"
                         id="{{ $id }}"
@@ -474,7 +474,7 @@
                     @touchstart.passive="startHold('increment')"
                     @click.prevent
                     :disabled="!canIncrement()"
-                    class="inline-flex items-center justify-center {{ $btnWidthClass }} {{ $heightClass }} shrink-0 border {{ $hasError ? 'border-destructive/70' : 'border-input' }} bg-card hover:bg-muted text-foreground transition-all duration-150 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.96] {{ $radiusClass }} shadow-2xs hover:border-border"
+                    class="vibe-input-quantity-control inline-flex items-center justify-center {{ $btnWidthClass }} {{ $heightClass }} shrink-0 border {{ $hasError ? 'border-destructive/70' : 'border-input' }} bg-card hover:bg-muted text-foreground transition-all duration-150 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.96] {{ $radiusClass }} shadow-2xs hover:border-border"
                 >
                     <svg class="{{ $iconSizeClass }} shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="12" y1="5" x2="12" y2="19" />
@@ -485,7 +485,7 @@
 
         @elseif ($layout === 'subtle' || $layout === 'minimal')
             {{-- 5. LAYOUT SUBTLE / MINIMAL: Floating Pill Buttons with Soft Background --}}
-            <div class="inline-flex items-center gap-2 w-full p-1 bg-muted/50 {{ $isPill ? 'rounded-full' : 'rounded-xl' }} border {{ $hasError ? 'border-destructive focus-within:ring-2 focus-within:ring-destructive/20' : 'border-border/40 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary' }} focus-within:ring-offset-0 {{ $stateClasses }}">
+            <div class="vibe-input-quantity-control inline-flex items-center gap-2 w-full p-1 bg-muted/50 {{ $isPill ? 'rounded-full' : 'rounded-xl' }} border {{ $hasError ? 'border-destructive focus-within:ring-2 focus-within:ring-destructive/20' : 'border-border/40 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary' }} focus-within:ring-offset-0 {{ $stateClasses }}">
                 {{-- Decrement Button --}}
                 <button
                     type="button"
@@ -495,7 +495,7 @@
                     @touchstart.passive="startHold('decrement')"
                     @click.prevent
                     :disabled="!canDecrement()"
-                    class="inline-flex items-center justify-center {{ $btnWidthClass }} {{ $heightClass }} shrink-0 {{ $radiusClass }} bg-background hover:bg-card text-foreground shadow-2xs transition-all duration-150 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.96]"
+                    class="vibe-input-quantity-control inline-flex items-center justify-center {{ $btnWidthClass }} {{ $heightClass }} shrink-0 {{ $radiusClass }} bg-background hover:bg-card text-foreground shadow-2xs transition-all duration-150 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.96]"
                 >
                     <svg class="{{ $iconSizeClass }} shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="5" y1="12" x2="19" y2="12" />
@@ -538,7 +538,7 @@
                     @touchstart.passive="startHold('increment')"
                     @click.prevent
                     :disabled="!canIncrement()"
-                    class="inline-flex items-center justify-center {{ $btnWidthClass }} {{ $heightClass }} shrink-0 {{ $radiusClass }} bg-background hover:bg-card text-foreground shadow-2xs transition-all duration-150 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.96]"
+                    class="vibe-input-quantity-control inline-flex items-center justify-center {{ $btnWidthClass }} {{ $heightClass }} shrink-0 {{ $radiusClass }} bg-background hover:bg-card text-foreground shadow-2xs transition-all duration-150 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.96]"
                 >
                     <svg class="{{ $iconSizeClass }} shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="12" y1="5" x2="12" y2="19" />

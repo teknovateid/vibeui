@@ -34,7 +34,7 @@
             <template x-if="filteredItems.length > 0">
                 <div class="flex flex-col gap-1">
                     <template x-for="(item, index) in filteredItems" :key="item.id || index">
-                        <div :vibe:search:index="index" @click="selectItem(item)" @mouseenter="selectedIndex = index" class="relative overflow-hidden flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-150 group/search-item" :class="selectedIndex === index ? 'bg-secondary text-foreground shadow-2xs ring-1 ring-border before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-primary' : 'text-foreground/85 hover:bg-muted/70 hover:text-foreground'">
+                        <div :vibe:search:index="index" @click="selectItem(item)" @mouseenter="selectedIndex = index" class="relative overflow-hidden flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-150 group/search-item" :class="selectedIndex === index ? 'bg-secondary text-foreground shadow-2xs ring-1 ring-border' : 'text-foreground/85 hover:bg-muted/70 hover:text-foreground'">
                             <div class="shrink-0 size-8 rounded-lg flex items-center justify-center transition-colors border" :class="selectedIndex === index ? 'bg-primary text-primary-foreground border-primary shadow-2xs' : 'bg-muted/60 text-muted-foreground border-border/40'">
                                 <span x-html="renderIcon(item.icon)"></span>
                             </div>

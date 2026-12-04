@@ -35,7 +35,7 @@ abstract class VibeDataTableComponent extends DataTableComponent
         ]);
 
         $this->setTableWrapperAttributes([
-            'class' => 'w-full overflow-x-auto rounded-xl border border-table-border bg-card text-card-foreground shadow-2xs',
+            'class' => 'vibe-datatable-wrapper w-full overflow-x-auto border border-table-border bg-card text-card-foreground shadow-2xs',
         ]);
 
         $this->syncTableAttributes();
@@ -226,13 +226,13 @@ abstract class VibeDataTableComponent extends DataTableComponent
         <div class="vibe-datatable-root">
             <div wire:key="vibe-datatable-loading-skeleton" class="w-full space-y-4 animate-pulse antialiased select-none" aria-hidden="true">
                 <div class="flex flex-col sm:flex-row items-center justify-between gap-3 p-1">
-                    <div class="h-9 w-64 bg-muted-foreground/12 dark:bg-muted-foreground/20 rounded-lg border border-border/60"></div>
+                    <div class="vibe-datatable-skeleton-control h-9 w-64 bg-muted-foreground/12 dark:bg-muted-foreground/20 rounded-lg border border-border/60"></div>
                     <div class="flex items-center gap-2">
-                        <div class="h-9 w-24 bg-muted-foreground/12 dark:bg-muted-foreground/20 rounded-lg border border-border/60"></div>
-                        <div class="h-9 w-24 bg-muted-foreground/12 dark:bg-muted-foreground/20 rounded-lg border border-border/60"></div>
+                        <div class="vibe-datatable-skeleton-control h-9 w-24 bg-muted-foreground/12 dark:bg-muted-foreground/20 rounded-lg border border-border/60"></div>
+                        <div class="vibe-datatable-skeleton-control h-9 w-24 bg-muted-foreground/12 dark:bg-muted-foreground/20 rounded-lg border border-border/60"></div>
                     </div>
                 </div>
-                <div class="w-full overflow-hidden rounded-xl border border-table-border bg-card shadow-2xs">
+                <div class="vibe-datatable-wrapper w-full overflow-hidden border border-table-border bg-card shadow-2xs">
                     <div class="h-10 bg-table-header border-b border-table-border flex items-center px-4 gap-6">
                         <div class="h-3 w-16 bg-muted-foreground/25 dark:bg-muted-foreground/35 rounded"></div>
                         <div class="h-3 w-32 bg-muted-foreground/25 dark:bg-muted-foreground/35 rounded"></div>

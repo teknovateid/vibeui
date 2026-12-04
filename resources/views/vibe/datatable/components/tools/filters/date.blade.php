@@ -8,6 +8,6 @@
         id="{{ $tableName }}-filter-{{ $filter->getKey() }}"
         type="date"
         {!! $filter->getWireMethod('filterComponents.'.$filter->getKey()) !!}
-        class="w-full h-9 rounded-lg border border-input bg-background px-3 text-xs text-foreground shadow-2xs transition-colors hover:border-border/80 focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-ring"
+        class="vibe-datatable-control w-full h-9 rounded-lg border border-input bg-background px-3 text-xs text-foreground shadow-2xs transition-colors hover:border-border/80 focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-ring"
     />
 </div>
