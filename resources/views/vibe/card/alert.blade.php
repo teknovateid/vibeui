@@ -80,12 +80,12 @@
             default => 'bg-transparent border border-border text-foreground',
         },
         'accent-left' => match ($normalizedVariant) {
-            'info' => 'bg-info/10 border border-info/20 border-l-4 border-l-info text-foreground dark:text-foreground',
-            'success' => 'bg-success/10 border border-success/20 border-l-4 border-l-success text-foreground dark:text-foreground',
-            'warning' => 'bg-warning/10 border border-warning/20 border-l-4 border-l-warning text-foreground dark:text-foreground',
-            'destructive' => 'bg-destructive/10 border border-destructive/20 border-l-4 border-l-destructive text-foreground dark:text-foreground',
-            'primary' => 'bg-primary/10 border border-primary/20 border-l-4 border-l-primary text-foreground dark:text-foreground',
-            default => 'bg-muted/50 border border-border border-l-4 border-l-foreground text-foreground',
+            'info' => 'bg-info/10 border border-info/20 border-s-4 border-s-info text-foreground dark:text-foreground',
+            'success' => 'bg-success/10 border border-success/20 border-s-4 border-s-success text-foreground dark:text-foreground',
+            'warning' => 'bg-warning/10 border border-warning/20 border-s-4 border-s-warning text-foreground dark:text-foreground',
+            'destructive' => 'bg-destructive/10 border border-destructive/20 border-s-4 border-s-destructive text-foreground dark:text-foreground',
+            'primary' => 'bg-primary/10 border border-primary/20 border-s-4 border-s-primary text-foreground dark:text-foreground',
+            default => 'bg-muted/50 border border-border border-s-4 border-s-foreground text-foreground',
         },
         default => match ($normalizedVariant) { // subtle
             'info' => 'bg-info/10 border border-info/20 text-info dark:text-info',

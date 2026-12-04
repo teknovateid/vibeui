@@ -21,12 +21,14 @@ class ThemeService
             return null;
         }
 
-        $sanitized = str_replace("\0", '', $css);
+        $sanitized = str_replace(["\0", '<!--', '-->'], '', $css);
+        $sanitized = preg_replace('/\/\*[\s\S]*?\*\//', '', $sanitized) ?? $sanitized;
         $sanitized = preg_replace('/<\s*\/?\s*(?:style|script)\b[^>]*>/i', '', $sanitized) ?? $sanitized;
         $sanitized = preg_replace('/<[^>]*>/s', '', $sanitized) ?? $sanitized;
         $sanitized = str_replace('<', '', $sanitized);
-        $sanitized = preg_replace('/@import\b[^;]*(?:;|$)/i', '', $sanitized) ?? $sanitized;
+        $sanitized = preg_replace('/@+(?:import|charset|namespace)\b[^;]*(?:;|$)/i', '', $sanitized) ?? $sanitized;
         $sanitized = preg_replace('/(?:expression\s*\(|javascript\s*:|vbscript\s*:|behavior\s*:|-moz-binding\s*:)/i', 'invalid:', $sanitized) ?? $sanitized;
+        $sanitized = preg_replace('/\burl\s*\(/i', 'invalid(', $sanitized) ?? $sanitized;
 
         return $sanitized;
     }
@@ -267,7 +269,7 @@ class ThemeService
 
     /**
      * Check if current user / guest can manage global theme.
-     * If developer defines a Gate, it evaluates the Gate. Otherwise, defaults to unrestricted.
+     * Evaluates configured Gate when present, otherwise requires an authenticated user.
      */
     public function canManage($user = null): bool
     {
@@ -277,6 +279,6 @@ class ThemeService
             return $user ? Gate::forUser($user)->allows($gateName) : Gate::allows($gateName);
         }
 
-        return true;
+        return $user !== null;
     }
 }

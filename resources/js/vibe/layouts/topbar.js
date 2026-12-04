@@ -235,7 +235,8 @@ function setupTopbarInstance(header) {
                 return;
             }
             lastHeaderWidth = width;
-            measure();
+            cancelAnimationFrame(rafMeasure);
+            rafMeasure = requestAnimationFrame(measure);
         });
         ro.observe(header);
         ro.observe(menu);

@@ -77,7 +77,8 @@ class VibeServiceProvider extends ServiceProvider
 
                 try {
                     if ($app->bound('cache')) {
-                        $cacheStore = config('tailwind-merge.cache', config('vibe.tailwind_merge_cache', 'array'));
+                        $defaultStore = $app->isProduction() ? config('cache.default', 'array') : 'array';
+                        $cacheStore = config('tailwind-merge.cache', config('vibe.tailwind_merge_cache', $defaultStore));
                         $factory->withCache($app->make('cache')->store($cacheStore));
                     }
                 } catch (\Throwable $e) {
@@ -326,7 +327,11 @@ class VibeServiceProvider extends ServiceProvider
                         echo '<link id=\"vibe-bunny-font-' . \$fontMeta['slug'] . '\" rel=\"stylesheet\" href=\"https://fonts.bunny.net/css?family=' . \$fontMeta['slug'] . ':400,500,600,700&display=swap\" data-navigate-once=\"true\" />';
                     }
                 }
-                \$globalThemeJson = json_encode(\$globalTheme, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+                \$globalThemeForClient = is_array(\$globalTheme) ? \$globalTheme : null;
+                if (is_array(\$globalThemeForClient)) {
+                    unset(\$globalThemeForClient['css']);
+                }
+                \$globalThemeJson = json_encode(\$globalThemeForClient, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 
                 echo '<meta name=\"color-scheme\" content=\"light dark\">';
 
@@ -802,7 +807,14 @@ class VibeServiceProvider extends ServiceProvider
         if (! ComponentAttributeBag::hasMacro('twMerge')) {
             ComponentAttributeBag::macro('twMerge', function (...$args): ComponentAttributeBag {
                 /** @var ComponentAttributeBag $this */
-                $this->offsetSet('class', resolve(TailwindMergeContract::class)->merge($args, ($this->get('class', ''))));
+                $userClass = $this->get('class', '');
+                if (($userClass === '' || $userClass === null) && count($args) === 1 && is_string($args[0])) {
+                    $this->offsetSet('class', trim(preg_replace('/\s+/', ' ', $args[0]) ?? $args[0]));
+
+                    return $this;
+                }
+
+                $this->offsetSet('class', resolve(TailwindMergeContract::class)->merge($args, $userClass));
 
                 return $this;
             });
@@ -812,9 +824,15 @@ class VibeServiceProvider extends ServiceProvider
         if (! ComponentAttributeBag::hasMacro('twMergeFor')) {
             ComponentAttributeBag::macro('twMergeFor', function (string $for, ...$args): ComponentAttributeBag {
                 /** @var ComponentAttributeBag $this */
-                $instance = resolve(TailwindMergeContract::class);
                 $attribute = 'class'.($for !== '' ? ':'.$for : '');
                 $classes = $this->get($attribute, '');
+                if (($classes === '' || $classes === null) && count($args) === 1 && is_string($args[0])) {
+                    $this->offsetSet('class', trim(preg_replace('/\s+/', ' ', $args[0]) ?? $args[0]));
+
+                    return $this->only('class');
+                }
+
+                $instance = resolve(TailwindMergeContract::class);
                 $this->offsetSet('class', $instance->merge($args, $classes));
 
                 return $this->only('class');

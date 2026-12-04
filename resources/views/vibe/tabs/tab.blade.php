@@ -142,11 +142,11 @@
         <span class="vibe-tabs-label truncate">{{ $slot }}</span>
 
         @if (isset($right))
-            <span class="vibe-tabs-right ml-auto inline-flex items-center shrink-0">
+            <span class="vibe-tabs-right ms-auto inline-flex items-center shrink-0">
                 {{ $right }}
             </span>
         @elseif ($badge !== null && $badge !== '')
-            <span class="vibe-tabs-badge ml-auto inline-flex items-center shrink-0">
+            <span class="vibe-tabs-badge ms-auto inline-flex items-center shrink-0">
                 <vibe:badge :variant="$badgeVariant" size="xs" class="rounded-full px-1.5 py-0 text-[10px] font-mono leading-tight">
                     {{ $badge }}
                 </vibe:badge>
@@ -185,11 +185,11 @@
         <span class="vibe-tabs-label truncate">{{ $slot }}</span>
 
         @if (isset($right))
-            <span class="vibe-tabs-right ml-auto inline-flex items-center shrink-0">
+            <span class="vibe-tabs-right ms-auto inline-flex items-center shrink-0">
                 {{ $right }}
             </span>
         @elseif ($badge !== null && $badge !== '')
-            <span class="vibe-tabs-badge ml-auto inline-flex items-center shrink-0">
+            <span class="vibe-tabs-badge ms-auto inline-flex items-center shrink-0">
                 <vibe:badge :variant="$badgeVariant" size="xs" class="rounded-full px-1.5 py-0 text-[10px] font-mono leading-tight">
                     {{ $badge }}
                 </vibe:badge>

@@ -193,7 +193,12 @@ class Vibe
             $vite = app(Vite::class);
             $manifestPath = public_path('build/manifest.json');
             if (! $vite->isRunningHot() && file_exists($manifestPath)) {
-                $manifest = json_decode((string) file_get_contents($manifestPath), true);
+                static $manifestCache = [];
+                if (! array_key_exists($manifestPath, $manifestCache)) {
+                    $decoded = json_decode((string) file_get_contents($manifestPath), true);
+                    $manifestCache[$manifestPath] = is_array($decoded) ? $decoded : null;
+                }
+                $manifest = $manifestCache[$manifestPath];
                 if (is_array($manifest)) {
                     $viteEntries = array_values(array_filter(
                         $viteEntries,

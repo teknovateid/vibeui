@@ -76,15 +76,18 @@
         .vibe-dynamic-form-card,
         .vibe-dynamic-form-empty,
         .vibe-todo-group,
-        .vibe-todo-empty,
-        .vibe-todo-item,
         .vibe-prompt-composer,
         .vibe-stepper-card,
         .vibe-radio-card,
         .vibe-chart-skeleton
     ),
+    :where(body:has(.layout-sidebar)) :is(.vibe-todo-empty, .vibe-todo-item):not(.vibe-todo-group .vibe-todo-empty, .vibe-todo-group .vibe-todo-item),
     :where(body:has(.layout-sidebar)) .vibe-slider:not(.vibe-slider-surface, .vibe-slider-flush) :is(.vibe-slider-track, .vibe-slider-item) {
         @apply rounded-5xl;
+    }
+
+    :where(body:has(.layout-sidebar)) .vibe-todo-group :is(.vibe-todo-empty, .vibe-todo-item) {
+        @apply rounded-2xl;
     }
 
     :where(body:has(.layout-sidebar)) .vibe-filepond:not(.vibe-filepond-avatar) {

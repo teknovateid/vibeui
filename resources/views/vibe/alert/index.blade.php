@@ -13,8 +13,8 @@
 
 <div x-data="{
     alerts: [],
-    globalPosition: '{{ $position }}',
-    globalAlign: '{{ $align }}',
+    globalPosition: @js($position),
+    globalAlign: @js($align),
     globalSound: @js(\Teknovate\VibeUi\Vibe::resolveSound('alert', $sound)),
     globalBlur: @js($blur),
     globalCloseOnOutside: @js($closeOnOutside),
@@ -453,17 +453,36 @@
             remove(t);
         }
     " class="vibe-alert-root fixed inset-0 z-100 flex pointer-events-none" id="vibe-alert-container" :class="getPositionClasses()">
-    <!-- Handle Session Flash Messages -->
-    <div class="hidden" x-init="
-        @if (session()->has('alert_success')) add({ type: 'success', message: '{{ session('alert_success') }}', title: '{{ __('vibe/alert.success') }}' });
-        @elseif (session()->has('success')) add({ type: 'success', message: '{{ session('success') }}', title: '{{ __('vibe/alert.success') }}' }); @endif
-        @if (session()->has('alert_error')) add({ type: 'error', message: '{{ session('alert_error') }}', title: '{{ __('vibe/alert.error') }}' });
-        @elseif (session()->has('error')) add({ type: 'error', message: '{{ session('error') }}', title: '{{ __('vibe/alert.error') }}' }); @endif
-        @if (session()->has('alert_warning')) add({ type: 'warning', message: '{{ session('alert_warning') }}', title: '{{ __('vibe/alert.warning') }}' });
-        @elseif (session()->has('warning')) add({ type: 'warning', message: '{{ session('warning') }}', title: '{{ __('vibe/alert.warning') }}' }); @endif
-        @if (session()->has('alert_info')) add({ type: 'info', message: '{{ session('alert_info') }}', title: '{{ __('vibe/alert.info') }}' });
-        @elseif (session()->has('info')) add({ type: 'info', message: '{{ session('info') }}', title: '{{ __('vibe/alert.info') }}' }); @endif
-    "></div>
+    @php
+        $sessionAlerts = [];
+        if (session()->has('alert_success')) {
+            $sessionAlerts[] = ['type' => 'success', 'message' => session('alert_success'), 'title' => __('vibe/alert.success')];
+        } elseif (session()->has('success')) {
+            $sessionAlerts[] = ['type' => 'success', 'message' => session('success'), 'title' => __('vibe/alert.success')];
+        }
+        if (session()->has('alert_error')) {
+            $sessionAlerts[] = ['type' => 'error', 'message' => session('alert_error'), 'title' => __('vibe/alert.error')];
+        } elseif (session()->has('error')) {
+            $sessionAlerts[] = ['type' => 'error', 'message' => session('error'), 'title' => __('vibe/alert.error')];
+        }
+        if (session()->has('alert_warning')) {
+            $sessionAlerts[] = ['type' => 'warning', 'message' => session('alert_warning'), 'title' => __('vibe/alert.warning')];
+        } elseif (session()->has('warning')) {
+            $sessionAlerts[] = ['type' => 'warning', 'message' => session('warning'), 'title' => __('vibe/alert.warning')];
+        }
+        if (session()->has('alert_info')) {
+            $sessionAlerts[] = ['type' => 'info', 'message' => session('alert_info'), 'title' => __('vibe/alert.info')];
+        } elseif (session()->has('info')) {
+            $sessionAlerts[] = ['type' => 'info', 'message' => session('info'), 'title' => __('vibe/alert.info')];
+        }
+    @endphp
+    @if ($sessionAlerts !== [])
+        <div
+            class="hidden"
+            data-flashes="{{ json_encode($sessionAlerts, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) }}"
+            x-init="try { JSON.parse($el.dataset.flashes || '[]').forEach(item => add(item)); } catch (e) {}"
+        ></div>
+    @endif
 
     <!-- Backdrop -->
     <div x-show="hasBackdrop()" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="vibe-alert-backdrop fixed inset-0 bg-black/40 pointer-events-auto transition-all duration-300" :class="getBackdropBlurClass()" @click="closeOutsideAlerts()" style="display: none; z-index: -1;"></div>

@@ -68,15 +68,25 @@ class ConfirmPassword extends Component
 
         if ($rawTarget && is_string($rawTarget)) {
             $rawTarget = trim($rawTarget);
+            $hasInvalidChars = $rawTarget === '' || str_contains($rawTarget, '\\') || preg_match('/[\x00-\x1f\x7f]/', $rawTarget) === 1;
+            $scheme = strtolower((string) parse_url($rawTarget, PHP_URL_SCHEME));
             $appHost = parse_url(config('app.url'), PHP_URL_HOST);
             $requestHost = request()->getHost();
             $targetHost = parse_url($rawTarget, PHP_URL_HOST);
+            $allowedHosts = array_filter([
+                $appHost,
+                $requestHost,
+                app()->environment('local', 'testing') ? 'localhost' : null,
+                app()->environment('local', 'testing') ? '127.0.0.1' : null,
+            ]);
 
-            $isRouteName = \Illuminate\Support\Facades\Route::has($rawTarget);
-            $isSafe = $isRouteName
+            $isRouteName = ! $hasInvalidChars && \Illuminate\Support\Facades\Route::has($rawTarget);
+            $isSafe = ! $hasInvalidChars && (
+                $isRouteName
                 || (str_starts_with($rawTarget, '/') && ! str_starts_with($rawTarget, '//'))
-                || (! str_contains($rawTarget, '://') && ! str_starts_with($rawTarget, '//'))
-                || ($targetHost && in_array($targetHost, array_filter([$appHost, $requestHost, 'localhost', '127.0.0.1']), true));
+                || (! preg_match('/^[a-zA-Z][a-zA-Z0-9+.-]*:/', $rawTarget) && ! str_contains($rawTarget, '://') && ! str_starts_with($rawTarget, '//'))
+                || (in_array($scheme, ['http', 'https'], true) && $targetHost && in_array($targetHost, $allowedHosts, true))
+            );
 
             $destination = $isSafe ? $rawTarget : $fallback;
             $destinationUrl = $destination;

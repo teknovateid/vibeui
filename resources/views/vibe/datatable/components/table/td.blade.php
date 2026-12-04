@@ -3,13 +3,18 @@
 
 @php
     $customAttributes = $this->getTdAttributes($column, $row, $colIndex, $rowIndex);
+    $rowUrl = $column->isClickable() ? trim((string) $this->getTableRowUrl($row)) : null;
+    $rowUrlScheme = $rowUrl ? strtolower((string) parse_url($rowUrl, PHP_URL_SCHEME)) : '';
+    $isSafeRowUrl = $rowUrl !== null && $rowUrl !== '' && ((str_starts_with($rowUrl, '/') && ! str_starts_with($rowUrl, '//')) || in_array($rowUrlScheme, ['http', 'https'], true));
+    $rowTarget = (string) ($this->getTableRowUrlTarget($row) ?? '_self');
+    $safeRowTarget = in_array($rowTarget, ['_self', '_blank', '_parent', '_top', 'navigate'], true) ? $rowTarget : '_self';
 @endphp
 
 <td
     wire:key="{{ $tableName . '-table-td-'.$row->{$primaryKey}.'-'.$column->getSlug() }}"
-    @if ($column->isClickable())
-        @if($this->getTableRowUrlTarget($row) === 'navigate') wire:navigate href="{{ $this->getTableRowUrl($row) }}"
-        @else onclick="window.open('{{ $this->getTableRowUrl($row) }}', '{{ $this->getTableRowUrlTarget($row) ?? '_self' }}')"
+    @if ($isSafeRowUrl)
+        @if($safeRowTarget === 'navigate') wire:navigate href="{{ $rowUrl }}"
+        @else data-row-url="{{ $rowUrl }}" data-row-target="{{ $safeRowTarget }}" onclick="window.open(this.dataset.rowUrl, this.dataset.rowTarget || '_self')"
         @endif
     @endif
     {{

@@ -49,6 +49,9 @@ Route::middleware('auth')->group(function () {
         }
 
         $url = trim($url);
+        if ($url === '' || str_contains($url, '\\') || preg_match('/[\x00-\x1f\x7f]/', $url) === 1) {
+            return $fallback;
+        }
 
         // Jika nama route internal yang valid tanpa parameter wajib
         if (\Illuminate\Support\Facades\Route::has($url)) {
@@ -59,22 +62,30 @@ Route::middleware('auth')->group(function () {
             }
         }
 
-        // Path relatif aman (diawali / dan bukan //)
+        // Path relatif aman (diawali / dan bukan // atau /\)
         if (str_starts_with($url, '/') && ! str_starts_with($url, '//')) {
             return $url;
         }
 
-        // Path relatif tanpa leading slash (misal 'dashboard/users/update/42')
-        if (! str_contains($url, '://') && ! str_starts_with($url, '//')) {
+        // Path relatif tanpa leading slash atau scheme (misal 'dashboard/users/update/42')
+        if (! preg_match('/^[a-zA-Z][a-zA-Z0-9+.-]*:/', $url) && ! str_contains($url, '://') && ! str_starts_with($url, '//')) {
             return '/' . ltrim($url, '/');
         }
 
-        // Host eksternal harus cocok dengan host aplikasi internal
+        // Host eksternal harus memakai skema http/https dan cocok dengan host aplikasi internal
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
         $appHost = parse_url(config('app.url'), PHP_URL_HOST);
         $requestHost = request()->getHost();
         $targetHost = parse_url($url, PHP_URL_HOST);
 
-        if ($targetHost && in_array($targetHost, array_filter([$appHost, $requestHost, 'localhost', '127.0.0.1']), true)) {
+        $allowedHosts = array_filter([
+            $appHost,
+            $requestHost,
+            app()->environment('local', 'testing') ? 'localhost' : null,
+            app()->environment('local', 'testing') ? '127.0.0.1' : null,
+        ]);
+
+        if (in_array($scheme, ['http', 'https'], true) && $targetHost && in_array($targetHost, $allowedHosts, true)) {
             return $url;
         }
 
@@ -125,9 +136,10 @@ Route::middleware('auth')->group(function () {
     })->middleware('throttle:10,1')->name('password.confirm.post');
 
     Route::match(['get', 'post'], '/confirm-password/lock', function (Request $request) use ($sanitizeIntendedUrl) {
-        // Tolak jika dipanggil dari tag media/script (anti CSRF micro-DoS)
+        // Tolak jika dipanggil dari tag media/script atau cross-site CSRF
         $fetchDest = $request->header('Sec-Fetch-Dest');
-        if ($fetchDest && in_array($fetchDest, ['image', 'script', 'style', 'video', 'audio', 'track'], true)) {
+        $fetchSite = $request->header('Sec-Fetch-Site');
+        if (($fetchDest && in_array($fetchDest, ['image', 'script', 'style', 'video', 'audio', 'track'], true)) || $fetchSite === 'cross-site') {
             abort(403);
         }
 
@@ -145,9 +157,10 @@ Route::middleware('auth')->group(function () {
     })->name('password.lock');
 
     Route::get('/confirm-password/idle-lock', function (Request $request) use ($sanitizeIntendedUrl) {
-        // Tolak jika dipanggil dari tag media/script (anti CSRF micro-DoS)
+        // Tolak jika dipanggil dari tag media/script atau cross-site CSRF
         $fetchDest = $request->header('Sec-Fetch-Dest');
-        if ($fetchDest && in_array($fetchDest, ['image', 'script', 'style', 'video', 'audio', 'track'], true)) {
+        $fetchSite = $request->header('Sec-Fetch-Site');
+        if (($fetchDest && in_array($fetchDest, ['image', 'script', 'style', 'video', 'audio', 'track'], true)) || $fetchSite === 'cross-site') {
             abort(403);
         }
 

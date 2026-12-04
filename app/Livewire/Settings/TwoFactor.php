@@ -5,6 +5,7 @@ namespace App\Livewire\Settings;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -400,16 +401,27 @@ class TwoFactor extends Component
             return;
         }
 
+        $throttleKey = 'confirm-2fa:' . $user->getAuthIdentifier() . '|' . request()->ip();
+        if (RateLimiter::tooManyAttempts($throttleKey, 6)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            $this->feedbackType = 'error';
+            $this->feedback = __('auth.throttle', ['seconds' => $seconds, 'minutes' => ceil($seconds / 60)]);
+            $this->addError('code', $this->feedback);
+            return;
+        }
+
         $manager = Vibe::twoFactor();
 
         if ($this->selectedMethod === 'email') {
             $valid = $manager->verifyOtpForUser($user, 'email', $this->code);
             if (! $valid) {
+                RateLimiter::hit($throttleKey, 60);
                 $this->feedbackType = 'error';
                 $this->feedback = __('vibe/settings.two_factor.invalid_or_expired_code');
                 $this->addError('code', $this->feedback);
                 return;
             }
+            RateLimiter::clear($throttleKey);
 
             $authenticator = $user->twoFactorAuthenticators()->firstOrNew(['method' => 'email']);
             $recoveryCodes = $user->twoFactorAuthenticators()->whereNotNull('recovery_codes')->value('recovery_codes')
@@ -447,11 +459,13 @@ class TwoFactor extends Component
 
         $valid = $manager->verifyOtp($authenticator->secret, $this->code);
         if (! $valid) {
+            RateLimiter::hit($throttleKey, 60);
             $this->feedbackType = 'error';
             $this->feedback = __('vibe/settings.two_factor.invalid_totp_code');
             $this->addError('code', $this->feedback);
             return;
         }
+        RateLimiter::clear($throttleKey);
 
         $recoveryCodes = $user->twoFactorAuthenticators()->whereNotNull('recovery_codes')->value('recovery_codes')
             ?: $user->generateTwoFactorRecoveryCodes();

@@ -438,6 +438,10 @@ textarea:user-invalid {
     }
 
     /* Overridable Surface Radii (kept minimal in @layer components so layout CSS overrides them and page utilities win) */
+    :where(.vibe-stepper-step:not(.vibe-stepper-card)) {
+        border-radius: var(--radius-lg, var(--radius, 0.5rem));
+    }
+
     :where(.vibe-card),
     :where(
         .vibe-card-alert,

@@ -469,15 +469,27 @@ function attachFloatingPopupFix(host, controlSlot, cleanupFns) {
         }
     };
 
-    const observer = new MutationObserver(() => requestAnimationFrame(syncPopups));
+    let popupRaf = null;
+    const scheduleSyncPopups = () => {
+        if (popupRaf !== null) return;
+        popupRaf = requestAnimationFrame(() => {
+            popupRaf = null;
+            syncPopups();
+        });
+    };
+
+    const observer = new MutationObserver(scheduleSyncPopups);
     observer.observe(controlSlot, { attributes: true, attributeFilter: ['style'], subtree: true });
-    const onScrollOrResize = () => requestAnimationFrame(syncPopups);
-    window.addEventListener('scroll', onScrollOrResize, true);
-    window.addEventListener('resize', onScrollOrResize);
+    window.addEventListener('scroll', scheduleSyncPopups, true);
+    window.addEventListener('resize', scheduleSyncPopups);
     cleanupFns.push(() => {
+        if (popupRaf !== null) {
+            cancelAnimationFrame(popupRaf);
+            popupRaf = null;
+        }
         observer.disconnect();
-        window.removeEventListener('scroll', onScrollOrResize, true);
-        window.removeEventListener('resize', onScrollOrResize);
+        window.removeEventListener('scroll', scheduleSyncPopups, true);
+        window.removeEventListener('resize', scheduleSyncPopups);
     });
     return syncPopups;
 }
