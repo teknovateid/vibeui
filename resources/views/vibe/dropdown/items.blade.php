@@ -34,10 +34,10 @@
     x-transition:leave="transition ease-in duration-75"
     x-transition:leave-start="transform opacity-100 scale-100"
     x-transition:leave-end="transform opacity-0 scale-95"
-    class="absolute z-50 mt-2 {{ $widthClasses }} rounded-md shadow-lg {{ $alignmentClasses }}"
+    class="vibe-dropdown-menu-panel absolute z-50 mt-2 {{ $widthClasses }} shadow-lg {{ $alignmentClasses }}"
     style="display: none;"
     @click="close()">
-    <div x-ref="menuContainer" {{ $attributes->twMerge(['class' => 'vibe-dropdown-items vibe-dropdown-menu flex flex-col gap-0.5 whitespace-normal normal-case tracking-normal rounded-md shadow-sm p-1 bg-popover text-popover-foreground border border-border']) }} role="menu" aria-orientation="vertical" tabindex="-1">
+    <div x-ref="menuContainer" {{ $attributes->twMerge(['class' => 'vibe-dropdown-items vibe-dropdown-menu flex flex-col gap-0.5 whitespace-normal normal-case tracking-normal shadow-sm p-1 bg-popover text-popover-foreground border border-border']) }} role="menu" aria-orientation="vertical" tabindex="-1">
         {{ $slot }}
     </div>
 </div>

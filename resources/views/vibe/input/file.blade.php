@@ -114,7 +114,7 @@
     };
 
     // Shared border / focus classes — match vibe input design
-    $baseWrapperClasses = "w-full {$fileControlRadius} border bg-background shadow-2xs transition-all duration-150";
+    $baseWrapperClasses = "vibe-input-file-control overflow-hidden w-full {$fileControlRadius} border bg-background shadow-2xs transition-all duration-150";
     $borderClasses = $hasError
         ? 'border-destructive ring-2 ring-destructive/20'
         : 'border-input hover:border-primary/40 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20';
@@ -374,7 +374,7 @@
             @drop.prevent="if (!{{ $isDisabled ? 'true' : 'false' }}) { isDragging = false; handleFiles($event.dataTransfer.files); }"
             @click="if (!{{ $isDisabled ? 'true' : 'false' }}) $refs.fileInput.click()"
             @class([
-                'group relative w-full rounded-xl border-2 border-dashed cursor-pointer select-none transition-all duration-200',
+                'vibe-input-file-dropzone group relative w-full rounded-xl border-2 border-dashed cursor-pointer select-none transition-all duration-200',
                 'border-destructive bg-destructive/5 hover:bg-destructive/8' => $hasError,
                 'border-border bg-muted/20 hover:bg-muted/40 hover:border-primary/50' => !$hasError && !$isDisabled,
                 'opacity-50 pointer-events-none bg-muted/20 cursor-not-allowed' => $isDisabled,
@@ -429,7 +429,7 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                     <template x-for="(item, idx) in files" :key="idx">
-                        <div class="group/card relative flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-border bg-background shadow-2xs hover:shadow-sm transition-shadow duration-150">
+                        <div class="vibe-input-file-card group/card relative flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-border bg-background shadow-2xs hover:shadow-sm transition-shadow duration-150">
                             {{-- Thumbnail or file icon --}}
                             <template x-if="item.isImage && item.previewUrl">
                                 <div class="size-10 rounded-lg border border-border overflow-hidden shrink-0 bg-muted">
@@ -546,7 +546,7 @@
             <div
                 @click="if (!{{ $isDisabled ? 'true' : 'false' }}) $refs.fileInput.click()"
                 @class([
-                    'group relative shrink-0 overflow-hidden rounded-xl border-2 cursor-pointer select-none transition-all duration-200 flex items-center justify-center',
+                    'vibe-input-file-cover group relative shrink-0 overflow-hidden rounded-xl border-2 cursor-pointer select-none transition-all duration-200 flex items-center justify-center',
                     $logoDimensionClasses,
                     $hasError
                         ? 'border-destructive ring-2 ring-destructive/20 bg-destructive/5'

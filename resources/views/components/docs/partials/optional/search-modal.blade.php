@@ -878,7 +878,7 @@
                 <div class="flex flex-col gap-1">
                     <template x-for="(item, index) in filteredItems" :key="item.id || index">
                         <div :vibe:search:index="index" @click="selectItem(item)" @mouseenter="selectedIndex = index" class="relative overflow-hidden flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-150 group/search-item" :class="selectedIndex === index ?
-                            'bg-secondary text-foreground shadow-2xs ring-1 ring-border before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-primary' :
+                            'bg-secondary text-foreground shadow-2xs ring-1 ring-border' :
                             'text-foreground/85 hover:bg-muted/70 hover:text-foreground'">
                             {{-- Icon container --}}
                             <div class="shrink-0 size-9 rounded-lg flex items-center justify-center transition-colors border" :class="selectedIndex === index ?

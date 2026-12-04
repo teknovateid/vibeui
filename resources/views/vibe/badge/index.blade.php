@@ -21,15 +21,16 @@
     $hasTrailing = isset($trailingIcon) || !empty($suffix);
     $hasSlotContent = $slot->isNotEmpty() && trim($slot) !== '';
 
-    $baseClasses = 'vibe-badge inline-flex items-center justify-center font-medium select-none whitespace-nowrap transition-colors duration-150';
+    $normalizedBadgeSize = in_array($size, ['xs', 'sm', 'md', 'lg', 'xl'], true) ? $size : 'md';
+    $baseClasses = trim('vibe-badge ' . ($normalizedBadgeSize !== 'md' ? "vibe-badge-{$normalizedBadgeSize} " : '') . 'inline-flex items-center justify-center font-medium select-none whitespace-nowrap transition-colors duration-150');
 
     $sizeClasses = match ($size) {
-        'xs' => 'h-4 px-1.5 text-[10px] gap-1 rounded-sm',
-        'sm' => 'h-5 px-2 text-[11px] gap-1 rounded-sm',
-        'md' => 'h-6 px-2.5 text-xs font-semibold gap-1.5 rounded-md',
-        'lg' => 'h-7 px-3 text-xs font-semibold gap-1.5 rounded-lg',
-        'xl' => 'h-8 px-3.5 text-sm font-semibold gap-2 rounded-lg',
-        default => 'h-6 px-2.5 text-xs font-semibold gap-1.5 rounded-md',
+        'xs' => 'h-4 px-1.5 text-[10px] gap-1',
+        'sm' => 'h-5 px-2 text-[11px] gap-1',
+        'md' => 'h-6 px-2.5 text-xs font-semibold gap-1.5',
+        'lg' => 'h-7 px-3 text-xs font-semibold gap-1.5',
+        'xl' => 'h-8 px-3.5 text-sm font-semibold gap-2',
+        default => 'h-6 px-2.5 text-xs font-semibold gap-1.5',
     };
 
     $variantClasses = match ($variant) {

@@ -105,7 +105,9 @@
         default => 'text-muted-foreground hover:text-foreground hover:bg-muted/60 font-medium',
     };
 
-    $baseClasses = "vibe-tabs-tab relative inline-flex items-center select-none font-medium !transition-colors duration-150 gap-2 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 {$baseSizeClasses} {$alignmentClasses}";
+    $hasCustomRadius = (bool) preg_match('/(?:^|\s)(?:[a-z0-9-]+:)*rounded(?:-[^\s]+)?(?=\s|$)/', (string) $attributes->get('class', ''));
+    $customRadiusClass = $hasCustomRadius ? ' vibe-rounded-custom' : '';
+    $baseClasses = "vibe-tabs-tab{$customRadiusClass} relative inline-flex items-center select-none font-medium !transition-colors duration-150 gap-2 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 {$baseSizeClasses} {$alignmentClasses}";
 
     $shouldNavigate = $href && (! $attributes->has('target') || $attributes->get('target') === '_self');
     $hasCustomNavigateAttr = $attributes->has('wire:navigate')

@@ -748,3 +748,127 @@ test('preview, stepper, shortcut, sheet, and layout shell fixes keep surfaces, t
         ->toContain("docsStyle.overflowY === 'auto' || docsStyle.overflowY === 'scroll'")
         ->toContain('header.topbar-header');
 });
+
+test('button group delegates default radii to component layer and receives rounded-5xl in sidebar layout', function () {
+    $groupTag = static function (string $html): string {
+        preg_match('/^<div\b(?:"[^"]*"|\'[^\']*\'|[^>])*>/', trim($html), $matches);
+
+        return $matches[0] ?? $html;
+    };
+
+    $defaultTag = $groupTag(Blade::render('<vibe:button.group variant="surface"><vibe:button variant="plain">One</vibe:button></vibe:button.group>'));
+    $largeTag = $groupTag(Blade::render('<vibe:button.group size="lg"><vibe:button variant="plain">One</vibe:button></vibe:button.group>'));
+    $attachedTag = $groupTag(Blade::render('<vibe:button.group :attached="true"><vibe:button>One</vibe:button><vibe:button>Two</vibe:button></vibe:button.group>'));
+    $overrideTag = $groupTag(Blade::render('<vibe:button.group variant="surface" class="rounded-lg"><vibe:button variant="plain">One</vibe:button></vibe:button.group>'));
+
+    expect($defaultTag)
+        ->toContain('vibe-button-group')
+        ->toContain('vibe-button-group-horizontal')
+        ->toContain('vibe-button-group-surface')
+        ->not->toContain('rounded-lg')
+        ->not->toContain('rounded-xl')
+        ->not->toContain('rounded-2xl');
+
+    expect($largeTag)
+        ->toContain('vibe-button-group-lg')
+        ->not->toContain('rounded-xl');
+
+    expect($attachedTag)
+        ->toContain('vibe-button-group-attached')
+        ->toContain('rounded-e-none!')
+        ->toContain('rounded-s-none!')
+        ->not->toContain('rounded-r-none!')
+        ->not->toContain('rounded-l-none!');
+
+    expect($overrideTag)->toContain('rounded-lg');
+
+    $vibeCss = File::get(resource_path('css/vibe/vibe.css'));
+    $sidebarCss = File::get(resource_path('css/vibe/layouts/sidebar.css'));
+
+    expect($vibeCss)
+        ->toContain('.vibe-button-group:not(.vibe-button-group-attached)')
+        ->toContain('.vibe-button-group:is(.vibe-button-group-md, .vibe-button-group-lg):not(.vibe-button-group-attached)')
+        ->toContain('.vibe-button-group.vibe-button-group-xl:not(.vibe-button-group-attached)');
+
+    expect($sidebarCss)
+        ->toContain('.vibe-button:not(')
+        ->toContain('.vibe-button-rounded-custom')
+        ->toContain('.vibe-button-group:not(.vibe-button-group-attached, .vibe-button-group-plain)')
+        ->toContain('.vibe-button-group-attached:not(.vibe-button-group-vertical)')
+        ->toContain('.vibe-button-group-attached.vibe-button-group-vertical')
+        ->toContain('border-radius: var(--radius-5xl);');
+
+    $buttonDefaultHtml = Blade::render('<vibe:button>Default</vibe:button>');
+    $buttonOverrideHtml = Blade::render('<vibe:button class="rounded-md">Override</vibe:button>');
+    $buttonLinkHtml = Blade::render('<vibe:button variant="link">Link</vibe:button>');
+
+    expect($buttonDefaultHtml)
+        ->toContain('vibe-button')
+        ->toContain('rounded-lg')
+        ->not->toContain('vibe-button-rounded-custom');
+    expect($buttonOverrideHtml)
+        ->toContain('vibe-button-rounded-custom')
+        ->toContain('rounded-md');
+    expect($buttonLinkHtml)->toContain('vibe-button-link');
+});
+
+test('all Vibe controls, menus, and DataTable elements support rounded-5xl in sidebar layout while preserving explicit overrides', function () {
+    $badgeHtml = Blade::render('<vibe:badge>New</vibe:badge>');
+    $badgeOverrideHtml = Blade::render('<vibe:badge class="rounded-lg">Custom</vibe:badge>');
+    $checkboxCardHtml = Blade::render('<vibe:checkbox name="agree" card="true" label="Agree" />');
+    $imageHtml = Blade::render('<vibe:image src="/sample.png" alt="Sample" />');
+    $imageCircleHtml = Blade::render('<vibe:image src="/sample.png" alt="Avatar" class="rounded-full" />');
+    $contextMenuHtml = Blade::render('<vibe:context><vibe:context.menu><span>Copy</span></vibe:context.menu></vibe:context>');
+    $dropdownItemsHtml = Blade::render('<vibe:dropdown><vibe:dropdown.trigger><button type="button">Menu</button></vibe:dropdown.trigger><vibe:dropdown.items><span>One</span></vibe:dropdown.items></vibe:dropdown>');
+    $tabOverrideHtml = Blade::render('<vibe:tabs><vibe:tabs.list class="rounded-2xl"><vibe:tabs.tab name="a" class="rounded-xl">One</vibe:tabs.tab></vibe:tabs.list></vibe:tabs>');
+    $dateTimeHtml = Blade::render('<vibe:date-time name="dt" />');
+    $swipeHtml = Blade::render('<vibe:swipe label="Confirm" />');
+
+    expect($badgeHtml)->toContain('vibe-badge')->not->toContain('rounded-md');
+    expect($badgeOverrideHtml)->toContain('rounded-lg');
+    expect($checkboxCardHtml)->toContain('vibe-checkbox-card')->not->toContain('rounded-xl');
+    expect($imageHtml)->toContain('vibe-image')->not->toContain('rounded-lg');
+    expect($imageCircleHtml)->toContain('rounded-full');
+    expect($contextMenuHtml)->toContain('vibe-context-menu')->not->toContain('rounded-md');
+    expect($dropdownItemsHtml)->toContain('vibe-dropdown-items')->toContain('vibe-dropdown-menu-panel')->not->toContain('rounded-md');
+    expect($tabOverrideHtml)->toContain('vibe-rounded-custom');
+    expect($dateTimeHtml)->toContain('vibe-date-time-trigger');
+    expect($swipeHtml)->toContain('vibe-swipe-track')->toContain('vibe-swipe-handle');
+
+    $datatableHtml = \Livewire\Livewire::test(\App\Livewire\DemoUsersTable::class)->html();
+    expect($datatableHtml)
+        ->toContain('vibe-datatable-wrapper')
+        ->toContain('vibe-datatable-root')
+        ->toContain('search-data')
+        ->toContain('vibe-datatable-control')
+        ->toContain('vibe-datatable-pagination')
+        ->not->toContain('vibe-datatable-wrapper w-full overflow-x-auto rounded-xl');
+
+    $vibeCss = File::get(resource_path('css/vibe/vibe.css'));
+    $sidebarCss = File::get(resource_path('css/vibe/layouts/sidebar.css'));
+
+    expect($vibeCss)
+        ->toContain('.vibe-badge:is(.vibe-badge-xs, .vibe-badge-sm)')
+        ->toContain('.vibe-checkbox-card')
+        ->toContain('.vibe-image')
+        ->toContain('.vibe-context-menu');
+
+    expect($sidebarCss)
+        ->toContain('.vibe-checkbox-card')
+        ->toContain('.vibe-badge')
+        ->toContain('.vibe-image')
+        ->toContain('.vibe-dropdown-menu-panel')
+        ->toContain('.vibe-dropdown-sub-surface')
+        ->toContain('.vibe-context-menu')
+        ->toContain('.vibe-input-control')
+        ->toContain('.vibe-select-trigger')
+        ->toContain('.vibe-textarea-control')
+        ->toContain('.vibe-date-time-trigger')
+        ->toContain('.vibe-input-file-control')
+        ->toContain('.vibe-input-quantity-control')
+        ->toContain('.vibe-tabs-tab')
+        ->toContain('.vibe-editable-trigger')
+        ->toContain('.vibe-swipe-track')
+        ->toContain('.vibe-datatable-pagination :is(button, span[aria-current="page"])')
+        ->toContain('.vibe-datatable-root :is(.search-data, .vibe-datatable-control, .vibe-datatable-skeleton-control)');
+});

@@ -367,7 +367,7 @@
         x-ref="track"
         role="group"
         aria-label="{{ __('vibe/swipe.aria_label') }}"
-        class="relative w-full overflow-hidden border shadow-xs transition-colors duration-200 {{ $sizeConfig['height'] }} {{ $sizeConfig['radius']['track'] }} {{ $themeConfig['track'] }}"
+        class="vibe-swipe-track relative w-full overflow-hidden border shadow-xs transition-colors duration-200 {{ $sizeConfig['height'] }} {{ $sizeConfig['radius']['track'] }} {{ $themeConfig['track'] }}"
         :class="{
             '{{ $themeConfig['confirmedTrack'] }}': isConfirmed,
             'cursor-not-allowed': disabled || readonly
@@ -378,7 +378,7 @@
              At maxX: fill = (trackWidth - handleWidth - offsetPx) + handleWidth + offsetPx = trackWidth = 100% --}}
         <div
             x-show="currentX > 0 || isConfirmed"
-            class="absolute inset-y-0 left-0 pointer-events-none transition-all duration-75 {{ $sizeConfig['radius']['fill'] }} {{ $themeConfig['trackFill'] }}"
+            class="vibe-swipe-fill absolute inset-y-0 left-0 pointer-events-none transition-all duration-75 {{ $sizeConfig['radius']['fill'] }} {{ $themeConfig['trackFill'] }}"
             :style="{
                 width: isConfirmed
                     ? '100%'
@@ -464,7 +464,7 @@
             @keydown.arrow-left.prevent="if (!disabled && !readonly && !isConfirmed) { currentX = Math.max(0, currentX - 30); progress = maxX > 0 ? currentX / maxX : 0; }"
             @keydown.enter.prevent="if (!disabled && !readonly && !isConfirmed) confirm()"
             @keydown.space.prevent="if (!disabled && !readonly && !isConfirmed) confirm()"
-            class="absolute top-1/2 {{ $sizeConfig['knobLeft'] }} {{ $sizeConfig['knobSize'] }} {{ $sizeConfig['radius']['handle'] }} flex items-center justify-center cursor-grab active:cursor-grabbing select-none z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 {{ $themeConfig['handle'] }}"
+            class="vibe-swipe-handle absolute top-1/2 {{ $sizeConfig['knobLeft'] }} {{ $sizeConfig['knobSize'] }} {{ $sizeConfig['radius']['handle'] }} flex items-center justify-center cursor-grab active:cursor-grabbing select-none z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 {{ $themeConfig['handle'] }}"
             :style="{
                 transform: `translate3d(${currentX}px, -50%, 0)`
             }"

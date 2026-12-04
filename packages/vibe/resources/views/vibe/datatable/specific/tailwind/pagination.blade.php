@@ -1,7 +1,7 @@
 @if ($paginator->hasPages())
     @php(isset($this->numberOfPaginatorsRendered[$paginator->getPageName()]) ? $this->numberOfPaginatorsRendered[$paginator->getPageName()]++ : $this->numberOfPaginatorsRendered[$paginator->getPageName()] = 1)
 
-    <nav role="navigation" aria-label="Pagination Navigation" class="flex items-center gap-1.5">
+    <nav role="navigation" aria-label="Pagination Navigation" class="vibe-datatable-pagination flex items-center gap-1.5">
         {{-- Previous Page Link --}}
         @if ($paginator->onFirstPage())
             <button

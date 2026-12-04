@@ -34,7 +34,9 @@ test('shortcut engine fixes search modal dispatch, sidebar double-toggle dedupli
         ->toContain("@open-search-modal.window=\"const d = document.getElementById('global-search-modal');")
         ->toContain('requestAnimationFrame(() => {')
         ->toContain('bg-muted/70 border border-border/70')
-        ->toContain('bg-secondary text-foreground shadow-2xs ring-1 ring-border before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-primary')
+        ->toContain('bg-secondary text-foreground shadow-2xs ring-1 ring-border')
+        ->not->toContain('before:bg-primary')
+        ->not->toContain('before:w-1')
         ->not->toContain('bg-accent')
         ->not->toContain('text-accent-foreground');
 
@@ -43,7 +45,9 @@ test('shortcut engine fixes search modal dispatch, sidebar double-toggle dedupli
         ->not->toContain('@keydown.window.prevent.ctrl.k')
         ->toContain("@open-search-modal.window=\"const d = document.getElementById('global-search-modal');")
         ->toContain('bg-muted/70 border border-border/70')
-        ->toContain('bg-secondary text-foreground shadow-2xs ring-1 ring-border before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-primary')
+        ->toContain('bg-secondary text-foreground shadow-2xs ring-1 ring-border')
+        ->not->toContain('before:bg-primary')
+        ->not->toContain('before:w-1')
         ->not->toContain('bg-accent')
         ->not->toContain('text-accent-foreground');
 

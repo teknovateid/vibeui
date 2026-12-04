@@ -149,7 +149,7 @@
         aria-orientation="vertical"
     >
         <div
-            {{ $attributes->twMerge(['class' => 'vibe-context-menu w-full rounded-md shadow-lg p-1 bg-popover text-popover-foreground border border-border']) }}
+            {{ $attributes->twMerge(['class' => 'vibe-context-menu w-full shadow-lg p-1 bg-popover text-popover-foreground border border-border']) }}
             @click.capture="handleMenuClick($event)"
         >
             {{ $slot }}

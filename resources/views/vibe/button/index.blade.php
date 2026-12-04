@@ -13,11 +13,13 @@
 ])
 
 @php
-    $baseClasses = 'vibe-button group/vbtn relative inline-flex items-center justify-center font-medium select-none whitespace-nowrap cursor-pointer transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&.is-loading]:pointer-events-none [&.is-loading]:opacity-70 [&_svg]:pointer-events-none [&_svg]:shrink-0';
-
     $userClasses = (string) $attributes->get('class', '');
     $isFlexCol = str_contains($userClasses, 'flex-col') || str_contains($userClasses, 'flex-column');
     $hasCustomHeight = (bool) preg_match('/(?:^|\s)(?:h-|size-)/', $userClasses);
+    $hasCustomRadius = (bool) preg_match('/(?:^|\s)(?:[a-z0-9-]+:)*rounded(?:-[^\s]+)?(?=\s|$)/', $userClasses);
+    $customRadiusClass = $hasCustomRadius ? ' vibe-button-rounded-custom' : '';
+
+    $baseClasses = 'vibe-button' . $customRadiusClass . ' group/vbtn relative inline-flex items-center justify-center font-medium select-none whitespace-nowrap cursor-pointer transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&.is-loading]:pointer-events-none [&.is-loading]:opacity-70 [&_svg]:pointer-events-none [&_svg]:shrink-0';
 
     $variantClasses = match ($variant) {
         'tab', 'plain', 'unstyled' => '',
@@ -30,7 +32,7 @@
         'success' => 'bg-success text-success-foreground shadow-xs hover:bg-success/90 focus-visible:ring-success',
         'warning' => 'bg-warning text-warning-foreground shadow-xs hover:bg-warning/90 focus-visible:ring-warning',
         'info' => 'bg-info text-info-foreground shadow-xs hover:bg-info/90 focus-visible:ring-info',
-        'link' => 'text-primary underline-offset-4 hover:underline p-0 h-auto font-medium shadow-none active:scale-100',
+        'link' => 'vibe-button-link text-primary underline-offset-4 hover:underline p-0 h-auto font-medium shadow-none active:scale-100',
         default => 'border border-border bg-card text-card-foreground shadow-2xs hover:bg-muted hover:text-foreground',
     };
 

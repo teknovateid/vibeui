@@ -21,7 +21,7 @@
                     $attributes
                     ->merge($this->getFilterButtonAttributes)
                     ->class([
-                        'inline-flex items-center justify-center gap-2 h-9 px-3 text-sm font-medium rounded-lg border border-border bg-background text-foreground shadow-2xs hover:bg-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring' => ($this->getFilterButtonAttributes['default-styling'] ?? true),
+                        'vibe-datatable-control inline-flex items-center justify-center gap-2 h-9 px-3 text-sm font-medium rounded-lg border border-border bg-background text-foreground shadow-2xs hover:bg-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring' => ($this->getFilterButtonAttributes['default-styling'] ?? true),
                     ])
                     ->except(['default', 'default-styling', 'default-colors'])
                 }}

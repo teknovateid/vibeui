@@ -10,11 +10,13 @@
 @php
     $isFitted = $fitted || $grow;
     $resolvedMobileTitle = $mobileTitle ?? __('vibe/tabs.mobile_title');
+    $hasCustomRadius = (bool) preg_match('/(?:^|\s)(?:[a-z0-9-]+:)*rounded(?:-[^\s]+)?(?=\s|$)/', (string) $attributes->get('class', ''));
+    $customRadiusClass = $hasCustomRadius ? ' vibe-rounded-custom' : '';
 @endphp
 
 <div
     {{ $attributes->twMerge([
-        'class' => 'vibe-tabs-list select-none hide-scroll relative',
+        'class' => "vibe-tabs-list{$customRadiusClass} select-none hide-scroll relative",
     ]) }}
     :class="{
         'inline-flex items-center gap-1 p-1 bg-muted rounded-xl border border-border/40 max-w-full overflow-x-auto hide-scroll snap-x': layout === 'rows' && variant === 'pill' && mobileMode !== 'collapsible',
@@ -45,7 +47,7 @@
             type="button"
             @click="mobileOpen = !mobileOpen"
             :aria-expanded="mobileOpen"
-            class="group w-full flex items-center justify-between px-3.5 py-2.5 min-h-10 rounded-xl border border-border/80 bg-card hover:bg-muted/40 text-foreground shadow-2xs hover:border-border transition-all duration-150 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            class="vibe-tabs-mobile-toggle group w-full flex items-center justify-between px-3.5 py-2.5 min-h-10 rounded-xl border border-border/80 bg-card hover:bg-muted/40 text-foreground shadow-2xs hover:border-border transition-all duration-150 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
             <div class="flex items-center gap-2.5 min-w-0">
                 <template x-if="activeIconHtml">

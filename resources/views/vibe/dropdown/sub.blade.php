@@ -94,8 +94,8 @@
                 'full' => 'w-full',
                 default => str_starts_with((string) $width, 'w-') || str_starts_with((string) $width, 'max-w-') ? (string) $width : "w-{$width}",
             };
-            $wrapperClasses = "$positionClasses $widthClasses rounded-md shadow-lg";
-            $innerClasses = "rounded-md shadow-sm p-1 bg-popover text-popover-foreground border border-border";
+            $wrapperClasses = "vibe-dropdown-sub-surface $positionClasses $widthClasses shadow-lg";
+            $innerClasses = "vibe-dropdown-sub-surface shadow-sm p-1 bg-popover text-popover-foreground border border-border";
         } else {
             $wrapperClasses = "relative w-full mt-1";
             $treeStyles = 

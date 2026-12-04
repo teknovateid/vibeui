@@ -8,9 +8,19 @@
 ])
 
 @php
-    $baseClasses = 'vibe-button-group inline-flex items-center select-none';
-
     $isAttached = $attached || in_array($variant, ['attached']);
+    $orientationClass = $orientation === 'vertical' ? 'vibe-button-group-vertical' : 'vibe-button-group-horizontal';
+    $variantHook = match ($variant) {
+        'ghost', 'transparent' => 'vibe-button-group-ghost',
+        'outline' => 'vibe-button-group-outline',
+        'surface' => 'vibe-button-group-surface',
+        'plain', 'unstyled' => 'vibe-button-group-plain',
+        default => $isAttached ? 'vibe-button-group-attached' : 'vibe-button-group-default',
+    };
+    $attachedClass = $isAttached && $variantHook !== 'vibe-button-group-attached' ? 'vibe-button-group-attached' : '';
+    $sizeClass = !$isAttached && in_array($size, ['md', 'lg', 'xl'], true) ? "vibe-button-group-{$size}" : '';
+
+    $baseClasses = trim("vibe-button-group {$orientationClass} {$variantHook} {$attachedClass} {$sizeClass} inline-flex items-center select-none");
 
     $layoutClasses = match ($orientation) {
         'vertical' => $isAttached ? 'flex-col -space-y-px' : 'flex-col',
@@ -18,25 +28,25 @@
     };
 
     $spacingClasses = $isAttached ? '' : match ($size) {
-        'md' => 'p-1 gap-1 rounded-xl',
-        'lg' => 'p-1.5 gap-1.5 rounded-xl',
-        'xl' => 'p-2 gap-2 rounded-2xl',
-        default => 'p-0.5 gap-0.5 rounded-lg',
+        'md' => 'p-1 gap-1',
+        'lg' => 'p-1.5 gap-1.5',
+        'xl' => 'p-2 gap-2',
+        default => 'p-0.5 gap-0.5',
     };
 
     $variantClasses = match ($variant) {
         'ghost', 'transparent' => 'bg-transparent border-transparent shadow-none',
-        'outline' => 'bg-background border border-input rounded-lg shadow-2xs',
-        'surface' => 'bg-card border border-border/80 rounded-lg shadow-2xs',
+        'outline' => 'bg-background border border-input shadow-2xs',
+        'surface' => 'bg-card border border-border/80 shadow-2xs',
         'attached', 'plain', 'unstyled' => 'bg-transparent border-transparent shadow-none',
-        default => $isAttached ? 'bg-transparent border-transparent shadow-none' : 'bg-card border border-border rounded-lg shadow-2xs',
+        default => $isAttached ? 'bg-transparent border-transparent shadow-none' : 'bg-card border border-border shadow-2xs',
     };
 
     $cornerClasses = '';
     if ($isAttached) {
         $cornerClasses = match ($orientation) {
             'vertical' => '[&>*:not(:first-child):not(:last-child)]:rounded-none! [&>*:first-child:not(:only-child)]:rounded-b-none! [&>*:last-child:not(:only-child)]:rounded-t-none!',
-            default => '[&>*:not(:first-child):not(:last-child)]:rounded-none! [&>*:first-child:not(:only-child)]:rounded-r-none! [&>*:last-child:not(:only-child)]:rounded-l-none!',
+            default => '[&>*:not(:first-child):not(:last-child)]:rounded-none! [&>*:first-child:not(:only-child)]:rounded-e-none! [&>*:last-child:not(:only-child)]:rounded-s-none!',
         };
     }
 
@@ -45,7 +55,7 @@
             ? '[&.rounded-full>*:first-child:not(:only-child)]:rounded-t-full! [&.rounded-full>*:last-child:not(:only-child)]:rounded-b-full! [&.rounded-full>*:not(:first-child):not(:last-child)]:rounded-none!'
             : '[&.rounded-full]:rounded-full [&.rounded-full>*]:rounded-full!',
         default => $isAttached
-            ? '[&.rounded-full>*:first-child:not(:only-child)]:rounded-l-full! [&.rounded-full>*:last-child:not(:only-child)]:rounded-r-full! [&.rounded-full>*:not(:first-child):not(:last-child)]:rounded-none!'
+            ? '[&.rounded-full>*:first-child:not(:only-child)]:rounded-s-full! [&.rounded-full>*:last-child:not(:only-child)]:rounded-e-full! [&.rounded-full>*:not(:first-child):not(:last-child)]:rounded-none!'
             : '[&.rounded-full]:rounded-full [&.rounded-full>*]:rounded-full!',
     };
 

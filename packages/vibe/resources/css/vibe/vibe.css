@@ -438,7 +438,26 @@ textarea:user-invalid {
     }
 
     /* Overridable Surface Radii (kept minimal in @layer components so layout CSS overrides them and page utilities win) */
-    :where(.vibe-stepper-step:not(.vibe-stepper-card)) {
+    :where(.vibe-badge:is(.vibe-badge-xs, .vibe-badge-sm)) {
+        border-radius: var(--radius-sm, calc(var(--radius, 0.5rem) * 0.5));
+    }
+
+    :where(
+        .vibe-badge,
+        .vibe-dropdown-menu-panel,
+        .vibe-dropdown-items,
+        .vibe-dropdown-sub-surface,
+        .vibe-context-menu
+    ) {
+        border-radius: var(--radius-md, calc(var(--radius, 0.5rem) * 0.75));
+    }
+
+    :where(
+        .vibe-badge:is(.vibe-badge-lg, .vibe-badge-xl),
+        .vibe-image,
+        .vibe-stepper-step:not(.vibe-stepper-card),
+        .vibe-button-group:not(.vibe-button-group-attached)
+    ) {
         border-radius: var(--radius-lg, var(--radius, 0.5rem));
     }
 
@@ -461,7 +480,9 @@ textarea:user-invalid {
         .vibe-todo-item,
         .vibe-prompt-composer.vibe-prompt-sm,
         .vibe-stepper-card,
-        .vibe-radio-card
+        .vibe-checkbox-card,
+        .vibe-radio-card,
+        .vibe-button-group:is(.vibe-button-group-md, .vibe-button-group-lg):not(.vibe-button-group-attached)
     ) {
         border-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));
     }
@@ -475,7 +496,8 @@ textarea:user-invalid {
         .vibe-qrcode,
         .vibe-todo-group,
         .vibe-todo-empty,
-        .vibe-prompt-composer:not(.vibe-prompt-sm)
+        .vibe-prompt-composer:not(.vibe-prompt-sm),
+        .vibe-button-group.vibe-button-group-xl:not(.vibe-button-group-attached)
     ) {
         border-radius: var(--radius-2xl, calc(var(--radius, 0.5rem) * 1.5));
     }
