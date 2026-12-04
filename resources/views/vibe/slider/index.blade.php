@@ -171,10 +171,10 @@
     $trackStyle = implode('; ', $trackStyleParts) . ';';
 
     $variantClasses = match ($variant) {
-        'card' => 'bg-card border border-border rounded-2xl p-3 sm:p-4 shadow-2xs',
-        'elevated' => 'bg-card border border-border/80 rounded-2xl p-3 sm:p-4 shadow-sm',
-        'muted' => 'bg-muted/40 border border-border/60 rounded-2xl p-3 sm:p-4',
-        'flush' => 'rounded-none',
+        'card' => 'vibe-slider-surface bg-card border border-border p-3 sm:p-4 shadow-2xs',
+        'elevated' => 'vibe-slider-surface bg-card border border-border/80 p-3 sm:p-4 shadow-sm',
+        'muted' => 'vibe-slider-surface bg-muted/40 border border-border/60 p-3 sm:p-4',
+        'flush' => 'vibe-slider-flush rounded-none',
         default => '',
     };
 
@@ -491,7 +491,7 @@
             @touchstart.passive="onTouchStart($event)"
             @touchend.passive="onTouchEnd($event)"
             :class="{ 'is-dragging cursor-grabbing': isDragging }"
-            class="{{ trim('vibe-slider-track w-full min-w-0 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 rounded-xl ' . ($controlsPosition === 'outside' ? 'flex-1' : '') . ' ' . $trackClass) }}"
+            class="{{ trim('vibe-slider-track w-full min-w-0 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 ' . ($controlsPosition === 'outside' ? 'flex-1' : '') . ' ' . $trackClass) }}"
         >
             @if (is_array($items) && count($items) > 0)
                 @foreach ($items as $item)

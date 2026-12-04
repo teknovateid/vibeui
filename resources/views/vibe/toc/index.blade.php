@@ -227,7 +227,7 @@
             }
         };
     })()"
-    {{ $attributes->twMerge(['class' => 'vibe-toc w-full text-xs bg-card text-card-foreground border border-border rounded-xl p-4 shadow-2xs']) }}
+    {{ $attributes->twMerge(['class' => 'vibe-toc w-full text-xs bg-card text-card-foreground border border-border p-4 shadow-2xs']) }}
 >
     {{-- ─── Mobile Accordion / Quick Jump (Zero CLS on mobile) ─── --}}
     <div class="md:hidden">

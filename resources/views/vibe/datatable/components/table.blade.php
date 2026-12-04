@@ -13,7 +13,7 @@
     wire:key="{{ $tableName }}-twrap"
     {{ $attributes->merge($customAttributes['wrapper'])
         ->class([
-            'w-full overflow-x-auto rounded-xl border border-table-border bg-card text-card-foreground shadow-2xs' => $customAttributes['wrapper']['default'] ?? true
+            'vibe-datatable-wrapper w-full overflow-x-auto border border-table-border bg-card text-card-foreground shadow-2xs' => $customAttributes['wrapper']['default'] ?? true
         ])
         ->except(['default','default-styling','default-colors']) }}
 >

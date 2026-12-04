@@ -24,7 +24,7 @@
 
 <div 
     id="{{ $id }}"
-    {{ $attributes->twMerge(['class' => 'vibe-qrcode inline-flex flex-col items-center justify-center p-3 rounded-2xl bg-white text-neutral-900 border border-neutral-200/80 shadow-xs transition-all select-none']) }}
+    {{ $attributes->twMerge(['class' => 'vibe-qrcode inline-flex flex-col items-center justify-center p-3 bg-white text-neutral-900 border border-neutral-200/80 shadow-xs transition-all select-none']) }}
     x-data="{
         value: @js((string) $value),
         size: {{ $numericSize }},

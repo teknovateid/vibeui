@@ -65,7 +65,7 @@ test('renders separated card variant properly', function () {
 
     expect($html)
         ->toContain('space-y-3')
-        ->toContain('rounded-xl');
+        ->toContain('vibe-accordion-card');
 });
 
 test('renders flush variant without outer card borders', function () {

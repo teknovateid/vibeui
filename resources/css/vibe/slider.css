@@ -1,6 +1,14 @@
 /* Vibe UI Slider / Carousel Styling & Animations */
 
 @layer components {
+    :where(.vibe-slider-track, .vibe-slider-item) {
+        border-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));
+    }
+
+    :where(.vibe-slider.vibe-slider-surface) {
+        border-radius: var(--radius-2xl, calc(var(--radius, 0.5rem) * 1.5));
+    }
+
     .vibe-slider-track {
         --_cols: var(--vibe-slider-cols, 1);
         display: flex;

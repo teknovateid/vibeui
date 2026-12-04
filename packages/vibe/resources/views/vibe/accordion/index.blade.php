@@ -25,10 +25,10 @@
     }
 
     $variantClasses = match ($variant) {
-        'separated', 'card' => 'space-y-3',
-        'flush' => 'divide-y divide-border border-b border-border',
-        'filled', 'muted' => 'divide-y divide-border/60 bg-muted/35 rounded-2xl border border-border/70 overflow-hidden',
-        default => 'divide-y divide-border rounded-2xl border border-border bg-card overflow-hidden shadow-2xs',
+        'separated', 'card' => 'vibe-accordion-separated space-y-3',
+        'flush' => 'vibe-accordion-flush divide-y divide-border border-b border-border',
+        'filled', 'muted' => 'divide-y divide-border/60 bg-muted/35 border border-border/70 overflow-hidden',
+        default => 'divide-y divide-border border border-border bg-card overflow-hidden shadow-2xs',
     };
 @endphp
 

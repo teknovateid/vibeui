@@ -147,7 +147,7 @@
     $lightboxType = $isPureImageMode ? 'image' : 'slide';
 
     $shouldNavigate = $href && ($navigate !== false && $navigate !== 'false') && (! $attributes->has('target') || $attributes->get('target') === '_self');
-    $baseItemClasses = 'vibe-slider-item relative flex flex-col min-w-0 overflow-hidden rounded-xl';
+    $baseItemClasses = 'vibe-slider-item relative flex flex-col min-w-0 overflow-hidden';
     if ($resolvedTextPosition === 'card' || (!$hasVisualMedia && $hasStructuredText)) {
         $baseItemClasses .= ' bg-card text-card-foreground border border-border shadow-2xs';
     }

@@ -358,17 +358,45 @@ BLADE);
     $sidebarCss = File::get(resource_path('css/vibe/layouts/sidebar.css'));
     expect($vibeCss)
         ->toContain(':where(.vibe-card)')
-        ->toContain(':where(.vibe-grid-card, .vibe-modal)')
-        ->toContain(':where(.vibe-alert, .vibe-form-confirm-dialog)');
+        ->toContain('.vibe-modal:not(.vibe-image-lightbox)')
+        ->toContain('.vibe-preview')
+        ->toContain('.vibe-accordion:not(.vibe-accordion-flush, .vibe-accordion-separated, .vibe-accordion-card)')
+        ->toContain('.vibe-table-wrapper:not(.vibe-table-flush)')
+        ->toContain('.vibe-highlight')
+        ->toContain('.vibe-date-time-panel')
+        ->toContain('.vibe-card-alert')
+        ->toContain('.vibe-toast');
     expect($sidebarCss)
         ->toContain('@reference "tailwindcss";')
         ->toContain('@reference "../app.css";')
-        ->toContain(':where(body:has(.layout-sidebar)) :is(.vibe-card, .vibe-grid-card, .vibe-modal, .vibe-alert)')
+        ->toContain(':where(body:has(.layout-sidebar)) :is(')
+        ->toContain('.vibe-modal:not(.vibe-image-lightbox)')
+        ->toContain('.vibe-preview')
+        ->toContain('.vibe-table-wrapper:not(.vibe-table-flush)')
+        ->toContain('--vibe-filepond-radius: var(--radius-5xl);')
+        ->toContain('--vibe-editor-radius: var(--radius-5xl);')
         ->toContain('@apply rounded-5xl;');
 
     $modalHtml = Blade::render('<vibe:modal id="arch-modal">Modal Body</vibe:modal>');
     $gridCardHtml = Blade::render('<vibe:grid><vibe:grid.card title="Tile">Tile Body</vibe:grid.card></vibe:grid>');
+    $tocHtml = Blade::render('<vibe:toc />');
+    $previewHtml = Blade::render('<vibe:preview title="Demo"><p>Hello</p></vibe:preview>');
+    $tableHtml = Blade::render('<vibe:table><vibe:table.header><vibe:table.column>Col</vibe:table.column></vibe:table.header></vibe:table>');
+    $cardAlertDefaultHtml = Blade::render('<vibe:card.alert title="Notice">Body</vibe:card.alert>');
+    $cardAlertExplicitHtml = Blade::render('<vibe:card.alert title="Notice" rounded="sm">Body</vibe:card.alert>');
+
     expect($modalHtml)->toContain('vibe-modal')->not->toContain('rounded-xl');
+    expect($tocHtml)->toContain('vibe-toc')->not->toContain('rounded-xl');
+    expect($previewHtml)
+        ->toContain('vibe-preview')
+        ->toContain('rounded-t-[inherit]')
+        ->toContain('rounded-b-[inherit]')
+        ->not->toContain('rounded-2xl')
+        ->not->toContain('rounded-b-2xl');
+    expect($tableHtml)->toContain('vibe-table-wrapper')->not->toContain('rounded-xl');
+    expect(preg_match('/class="[^"]*\bvibe-card-alert\b[^"]*"/', $cardAlertDefaultHtml, $alertClassMatch))->toBe(1);
+    expect($alertClassMatch[0])->not->toContain('rounded-xl');
+    expect($cardAlertExplicitHtml)->toContain('rounded-sm');
     expect(preg_match('/class="[^"]*\bvibe-grid-card\b[^"]*"/', $gridCardHtml, $gridClassMatch))->toBe(1);
     expect($gridClassMatch[0])->not->toContain('rounded-xl');
 });
@@ -675,4 +703,17 @@ test('all layout stylesheets and core vibe css declare complete cascade layer ar
             ->toContain('@layer components {')
             ->toContain('@layer utilities {');
     }
+});
+
+test('layout-actions quick search button aligns label and kbd badge evenly', function () {
+    $actionsBlade = File::get(resource_path('views/vibe/partials/layout-actions.blade.php'));
+    $vibeCss = File::get(resource_path('css/vibe/vibe.css'));
+
+    expect($actionsBlade)
+        ->toContain('ps-3 pe-1.5 rounded-full')
+        ->toContain('vibe-text-trim font-normal leading-none')
+        ->toContain('h-5 px-2 rounded-full bg-muted/70 border border-border/80 text-[11px] font-sans font-medium leading-none')
+        ->not->toContain('<span class="text-xs">⌘</span>K');
+
+    expect($vibeCss)->toContain('text-box: trim-both cap alphabetic;');
 });

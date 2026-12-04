@@ -35,7 +35,7 @@
         }
     }"
     :class="{
-        'rounded-xl border border-border bg-card shadow-2xs transition-all duration-200': variant === 'separated' || variant === 'card',
+        'vibe-accordion-card border border-border bg-card shadow-2xs transition-all duration-200': variant === 'separated' || variant === 'card',
         'border-primary/40 ring-1 ring-primary/20 shadow-xs': (variant === 'separated' || variant === 'card') && isOpen(itemValue),
         'opacity-60 pointer-events-none select-none': accordionDisabled || itemDisabled
     }"

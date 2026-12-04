@@ -11,8 +11,8 @@
 
 @php
     $baseContainerClasses = match ($variant) {
-        'flush' => 'w-full overflow-x-auto',
-        default => 'w-full overflow-x-auto rounded-xl border border-table-border bg-card text-card-foreground shadow-2xs',
+        'flush' => 'vibe-table-flush w-full overflow-x-auto',
+        default => 'w-full overflow-x-auto border border-table-border bg-card text-card-foreground shadow-2xs',
     };
 
     $containerCompiledClasses = trim("vibe-table-wrapper {$baseContainerClasses} {$containerClass}");

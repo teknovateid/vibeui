@@ -34,10 +34,10 @@
     $displayTitle = $title ?? str_replace(':index', $displayIndex, $defaultTitle);
 
     $cardClasses = match ($variant) {
-        'bordered' => 'w-full rounded-xl border border-border bg-background p-4 relative transition-all duration-150 focus-within:z-30',
+        'bordered' => 'vibe-dynamic-form-card w-full border border-border bg-background p-4 relative transition-all duration-150 focus-within:z-30',
         'table' => 'w-full rounded-lg border border-border/70 bg-card p-3 relative transition-all duration-150 focus-within:z-30 group/item group',
         'ghost' => 'w-full border-b border-border/60 pb-4 pt-2 relative transition-all duration-150 focus-within:z-30',
-        default => 'w-full rounded-xl border border-border bg-card text-card-foreground shadow-2xs relative transition-all duration-150 focus-within:z-30',
+        default => 'vibe-dynamic-form-card w-full border border-border bg-card text-card-foreground shadow-2xs relative transition-all duration-150 focus-within:z-30',
     };
 
     // Resolve drag handle mode: per-item prop overrides parent @aware value
@@ -68,7 +68,7 @@
                 @dragend="endDrag($el, $event)"
                 title="{{ $i18n['drag_handle_title'] ?? __('vibe/dynamic-form.drag_handle_title', [], $resolvedLocale) }}"
             @endif
-            class="flex items-center justify-between px-4 py-2.5 bg-muted/40 border-b border-border/60 rounded-t-xl select-none group/header {{ $allowReorder ? 'cursor-grab active:cursor-grabbing hover:bg-muted/60 transition-colors touch-none' : '' }}"
+            class="flex items-center justify-between px-4 py-2.5 bg-muted/40 border-b border-border/60 rounded-t-[inherit] select-none group/header {{ $allowReorder ? 'cursor-grab active:cursor-grabbing hover:bg-muted/60 transition-colors touch-none' : '' }}"
         >
             {{-- Left: Drag Handle, Badge & Title --}}
             <div class="flex items-center gap-2 min-w-0 pointer-events-none">
@@ -150,7 +150,7 @@
         </div>
 
         {{-- Card Body --}}
-        <div vibe:dynamic-form:body class="vibe-dynamic-form-body p-4 rounded-b-xl {{ $collapsed ? 'hidden' : '' }}">
+        <div vibe:dynamic-form:body class="vibe-dynamic-form-body p-4 rounded-b-[inherit] {{ $collapsed ? 'hidden' : '' }}">
             {{ $slot }}
         </div>
     @elseif ($variant === 'table')

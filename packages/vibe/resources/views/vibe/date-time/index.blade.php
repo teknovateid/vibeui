@@ -329,7 +329,7 @@
                 x-transition:leave="transition ease-in duration-100"
                 x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                 x-transition:leave-end="opacity-0 translate-y-1 scale-98"
-                class="absolute left-0 z-50 w-max max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-card text-card-foreground shadow-xl overflow-hidden focus:outline-none"
+                class="vibe-date-time-panel absolute left-0 z-50 w-max max-w-[calc(100vw-2rem)] border border-border bg-card text-card-foreground shadow-xl overflow-hidden focus:outline-none"
                 :class="openUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5'"
             >
                 <div class="flex flex-col sm:flex-row w-full sm:items-stretch">
@@ -364,7 +364,7 @@
         {{-- Inline Calendar Panel Container --}}
         <div
             x-ref="popover"
-            class="w-full sm:w-max rounded-2xl border border-border bg-card text-card-foreground shadow-2xs overflow-hidden"
+            class="vibe-date-time-panel w-full sm:w-max border border-border bg-card text-card-foreground shadow-2xs overflow-hidden"
         >
             <div class="flex flex-col sm:flex-row w-full sm:items-stretch">
                 {{-- Presets Sidebar (if enabled) --}}
