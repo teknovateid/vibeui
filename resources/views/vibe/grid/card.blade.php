@@ -111,7 +111,7 @@
     <div
         x-show="resizing && resizing.id === '{{ $cardId }}'"
         x-cloak
-        class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-md bg-primary text-primary-foreground text-xs font-mono font-bold shadow-lg pointer-events-none z-30 flex items-center gap-1.5 animate-in fade-in zoom-in-95 duration-100"
+        class="vibe-grid-card-badge absolute top-2.5 right-2.5 px-2.5 py-1 rounded-md bg-primary text-primary-foreground text-xs font-mono font-bold shadow-lg pointer-events-none z-30 flex items-center gap-1.5 animate-in fade-in zoom-in-95 duration-100"
     >
         <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 10l7-7m0 0h-5m5 0v5M10 14l-7 7m0 0h5m-5 0v-5"/></svg>
         <span x-text="(previewCols || (spans['{{ $cardId }}'] ? spans['{{ $cardId }}'].col : '{{ $colSpan }}')) + ' / ' + cols + @js(__('vibe/grid.cols_suffix'))"></span>
@@ -210,7 +210,7 @@
                     @if ($lockType !== 'none')
                         <div
                             title="{{ $lockTooltip }}"
-                            class="hidden group-hover/header:flex size-7 rounded-md text-muted-foreground/50 hover:text-muted-foreground items-center justify-center shrink-0 transition-all duration-150 pointer-events-none"
+                            class="vibe-grid-card-lock hidden group-hover/header:flex size-7 rounded-md text-muted-foreground/50 hover:text-muted-foreground items-center justify-center shrink-0 transition-all duration-150 pointer-events-none"
                         >
                             @if ($lockType === 'reorder')
                                 {{-- Position locked, can still resize: padlock with dot inside --}}

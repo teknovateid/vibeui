@@ -228,7 +228,7 @@
         <button
             type="button"
             @click="show = false; $dispatch('dismiss')"
-            class="shrink-0 inline-flex items-center justify-center rounded-lg transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring {{ $closeButtonClass }}"
+            class="vibe-card-alert-close shrink-0 inline-flex items-center justify-center rounded-lg transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring {{ $closeButtonClass }}"
             title="{{ __('vibe/alert.close') }}"
             aria-label="{{ __('vibe/alert.close') }}"
         >

@@ -460,7 +460,7 @@
                 :style="`transform: ${getTransform(index)}; z-index: ${50 - index}; opacity: ${index > 2 && !expanded ? 0 : 1}; transition-property: transform, opacity; transition-duration: 250ms;`"
             >
                 <!-- Ikon Status -->
-                <div class="shrink-0 size-7 rounded-lg flex items-center justify-center" :class="[iconClasses[toast.type] || iconClasses.info, toast.title ? 'mt-0.5' : '']">
+                <div class="vibe-toast-icon shrink-0 size-7 rounded-lg flex items-center justify-center" :class="[iconClasses[toast.type] || iconClasses.info, toast.title ? 'mt-0.5' : '']">
                     <span x-html="toast.icon || icons[toast.type] || icons.info"></span>
                 </div>
 
@@ -479,7 +479,7 @@
                     type="button"
                     @click="remove(toast.id)"
                     aria-label="{{ __('vibe/toast.close') }}"
-                    class="shrink-0 text-muted-foreground/60 hover:text-foreground p-1 -mr-1 rounded-lg hover:bg-muted transition-colors cursor-pointer"
+                    class="vibe-toast-close shrink-0 text-muted-foreground/60 hover:text-foreground p-1 -mr-1 rounded-lg hover:bg-muted transition-colors cursor-pointer"
                 >
                     <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 5L5 19M19 19L5 5" />
