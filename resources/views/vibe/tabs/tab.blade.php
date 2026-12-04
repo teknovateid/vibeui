@@ -130,7 +130,7 @@
         {{ $attributes->twMerge(['class' => $baseClasses]) }}
         x-bind:class="[
             activeTab === {{ $nameJs }} ? @js($activeClasses) : @js($inactiveClasses),
-            mobileMode === 'scroll' ? 'shrink-0 snap-start whitespace-nowrap' : ''
+            mobileMode === 'scroll' ? 'shrink-0 snap-start whitespace-nowrap' : (mobileMode === 'collapsible' || mobileMode === 'stack' ? 'max-md:w-full max-md:justify-start max-md:text-left' : '')
         ]"
     >
         @if (isset($icon))
@@ -173,7 +173,7 @@
         ]) }}
         x-bind:class="[
             activeTab === {{ $nameJs }} ? @js($activeClasses) : @js($inactiveClasses),
-            mobileMode === 'scroll' ? 'shrink-0 snap-start whitespace-nowrap' : ''
+            mobileMode === 'scroll' ? 'shrink-0 snap-start whitespace-nowrap' : (mobileMode === 'collapsible' || mobileMode === 'stack' ? 'max-md:w-full max-md:justify-start max-md:text-left' : '')
         ]"
     >
         @if (isset($icon))

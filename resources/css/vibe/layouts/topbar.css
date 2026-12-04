@@ -1,21 +1,46 @@
+@reference "tailwindcss";
+@reference "../app.css";
+
+@layer theme, base, components, utilities;
+
 /* ==========================================================================
    Vibe UI - Horizontal Responsive Topbar Layout (topbar)
    Follows modern-web-guidance: navbar + menu + popover + drawer
+   Cascade Layers: theme -> base -> components -> utilities
    ========================================================================== */
 
-.layout-topbar {
-    --vibe-layout-gap: 1rem;
-    --vibe-layout-radius: 0.75rem;
-    --vibe-header-height: 3.75rem;
-    --vibe-layout-content-max-width: 1600px;
-    --vibe-layout-content-padding: 1.5rem;
+/* --------------------------------------------------------------------------
+   1. Theme Layer — Layout Tokens & Header Proportions
+   -------------------------------------------------------------------------- */
+@layer theme {
+    :where(.layout-topbar) {
+        --vibe-layout-gap: 1rem;
+        --vibe-layout-radius: 0.75rem;
+        --vibe-header-height: 3.75rem;
+        --vibe-layout-content-max-width: 1600px;
+        --vibe-layout-content-padding: 1.5rem;
+    }
 }
 
-@layer components {
+/* --------------------------------------------------------------------------
+   2. Base Layer — Root Surface & Popover Polyfill Baseline
+   -------------------------------------------------------------------------- */
+@layer base {
     :where(.layout-topbar) {
         background-color: var(--background);
     }
 
+    @supports not selector(:popover-open) {
+        .layout-topbar [popover]:not(.\:popover-open) {
+            display: none;
+        }
+    }
+}
+
+/* --------------------------------------------------------------------------
+   3. Components Layer — Topbar Header, Inline Nav, Submenu & Transitions
+   -------------------------------------------------------------------------- */
+@layer components {
     :where(.layout-topbar) .topbar-header {
         background-color: var(--vibe-topbar-header-bg, color-mix(in oklab, var(--header) 88%, transparent));
         color: var(--header-foreground);
@@ -23,180 +48,170 @@
         backdrop-filter: var(--vibe-topbar-header-blur, blur(12px));
         -webkit-backdrop-filter: var(--vibe-topbar-header-blur, blur(12px));
     }
-}
 
-.layout-topbar .topbar-header.is-measuring * {
-    transition: none !important;
-}
+    .layout-topbar .topbar-header.is-measuring * {
+        transition: none !important;
+    }
 
-.layout-topbar .topbar-nav {
-    display: flex;
-    align-items: center;
-    min-inline-size: 0;
-}
+    .layout-topbar .topbar-nav {
+        display: flex;
+        align-items: center;
+        min-inline-size: 0;
+    }
 
-.layout-topbar .topbar-header:not(.is-wide) .topbar-nav {
-    display: none;
-}
+    .layout-topbar .topbar-header:not(.is-wide) .topbar-nav {
+        display: none;
+    }
 
-/* Wide Mode Inline Navigation Bar */
-.layout-topbar .topbar-header.is-wide .topbar-menu {
-    position: static;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 0.25rem;
-    inline-size: auto;
-    max-inline-size: none;
-    block-size: auto;
-    max-block-size: none;
-    overflow: visible;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-}
+    /* Wide Mode Inline Navigation Bar */
+    .layout-topbar .topbar-header.is-wide .topbar-menu {
+        position: static;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 0.25rem;
+        inline-size: auto;
+        max-inline-size: none;
+        block-size: auto;
+        max-block-size: none;
+        overflow: visible;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
 
-/* Wide Mode Floating Popover Submenu */
-.layout-topbar .topbar-header.is-wide .topbar-dropdown {
-    position: relative;
-}
+    /* Wide Mode Floating Popover Submenu */
+    .layout-topbar .topbar-header.is-wide .topbar-dropdown {
+        position: relative;
+    }
 
-.layout-topbar .topbar-header.is-wide .topbar-submenu[popover] {
-    position: absolute;
-    position-area: block-end span-inline-end;
-    position-try-fallbacks: flip-block, flip-inline;
-    inset: auto;
-    height: auto;
-    inline-size: max-content;
-    min-inline-size: 13.5rem;
-    max-inline-size: min(46rem, calc(100dvw - 2rem));
-    margin: 0;
-    margin-block-start: 0.5rem;
-    padding: 0.5rem;
-    list-style: none;
-    border-radius: calc(var(--vibe-layout-radius) * 1.15);
-    box-shadow: 0 16px 36px -8px rgb(0 0 0 / 0.18), 0 4px 12px -4px rgb(0 0 0 / 0.08);
-    overflow: visible;
-    z-index: 60;
-}
+    .layout-topbar .topbar-header.is-wide .topbar-submenu[popover] {
+        position: absolute;
+        position-area: block-end span-inline-end;
+        position-try-fallbacks: flip-block, flip-inline;
+        inset: auto;
+        height: auto;
+        inline-size: max-content;
+        min-inline-size: 13.5rem;
+        max-inline-size: min(46rem, calc(100dvw - 2rem));
+        margin: 0;
+        margin-block-start: 0.5rem;
+        padding: 0.5rem;
+        list-style: none;
+        border-radius: calc(var(--vibe-layout-radius) * 1.15);
+        box-shadow: 0 16px 36px -8px rgb(0 0 0 / 0.18), 0 4px 12px -4px rgb(0 0 0 / 0.08);
+        overflow: visible;
+        z-index: 60;
+    }
 
-@layer components {
     :where(.layout-topbar) .topbar-header.is-wide .topbar-submenu[popover] {
         background-color: var(--popover);
         color: var(--popover-foreground);
         border: 1px solid var(--border);
     }
-}
 
-.layout-topbar .topbar-header.is-wide .topbar-submenu-scroll {
-    max-block-size: min(30rem, calc(100dvh - 6rem));
-    overflow-y: auto;
-    overflow-x: hidden;
-    overscroll-behavior: contain;
-    padding: 0.125rem;
-}
-
-.layout-topbar .topbar-header.is-wide .topbar-megamenu {
-    min-inline-size: min(42rem, calc(100dvw - 2rem));
-}
-
-.layout-topbar .topbar-megamenu-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(11.5rem, 1fr));
-    gap: 1rem;
-    align-items: start;
-}
-
-.layout-topbar .topbar-submenu-section {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-    min-inline-size: 0;
-}
-
-.layout-topbar .topbar-submenu-heading {
-    padding-inline: 0.625rem;
-    padding-block: 0.375rem 0.25rem;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
-}
-
-@supports not (position-area: block-end) {
-    .layout-topbar .topbar-header.is-wide .topbar-submenu[popover] {
-        position: fixed;
-        margin: 0;
+    @supports not (position-area: block-end) {
+        .layout-topbar .topbar-header.is-wide .topbar-submenu[popover] {
+            position: fixed;
+            margin: 0;
+        }
     }
-}
 
-.layout-topbar .topbar-header.is-wide .topbar-submenu::before {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 100%;
-    block-size: 0.5rem;
-}
+    .layout-topbar .topbar-header.is-wide .topbar-submenu::before {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: 100%;
+        block-size: 0.5rem;
+    }
 
-.layout-topbar .topbar-header.is-wide .topbar-submenu:not(:is(:popover-open, .\:popover-open)) {
-    display: none;
-}
-
-.layout-topbar .topbar-header.is-wide .topbar-submenu:is(:popover-open, .\:popover-open) {
-    display: grid;
-    gap: 0.125rem;
-}
-
-@supports not selector(:popover-open) {
-    .layout-topbar [popover]:not(.\:popover-open) {
+    .layout-topbar .topbar-header.is-wide .topbar-submenu:not(:is(:popover-open, .\:popover-open)) {
         display: none;
     }
-}
 
-/* Topbar Links, Current-Page State & Submenu Buttons */
-.layout-topbar .topbar-link,
-.layout-topbar .topbar-subtrigger {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4375rem;
-    padding-block: 0.4375rem;
-    padding-inline: 0.75rem;
-    border-radius: calc(var(--vibe-layout-radius) * 0.75);
-    font-size: 0.875rem;
-    font-weight: 500;
-    line-height: 1.25;
-    text-decoration: none;
-    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
-    cursor: pointer;
-}
+    .layout-topbar .topbar-header.is-wide .topbar-submenu:is(:popover-open, .\:popover-open) {
+        display: grid;
+        gap: 0.125rem;
+    }
 
-.layout-topbar .topbar-submenu .topbar-link {
-    display: flex;
-    inline-size: 100%;
-    justify-content: space-between;
-    padding-block: 0.4375rem;
-    padding-inline: 0.625rem;
-    font-size: 0.8125rem;
-    border-radius: calc(var(--vibe-layout-radius) * 0.65);
-}
+    .layout-topbar .topbar-header.is-wide .topbar-submenu-scroll {
+        max-block-size: min(30rem, calc(100dvh - 6rem));
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+        padding: 0.125rem;
+    }
 
-.layout-topbar .topbar-link:focus-visible,
-.layout-topbar .topbar-subtrigger:focus-visible,
-.layout-topbar .topbar-sheet-trigger:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-}
+    .layout-topbar .topbar-header.is-wide .topbar-megamenu {
+        min-inline-size: min(42rem, calc(100dvw - 2rem));
+    }
 
-.layout-topbar .topbar-link[aria-current="page"],
-.layout-topbar .topbar-dropdown.is-active > .topbar-subtrigger {
-    font-weight: 600;
-}
+    .layout-topbar .topbar-megamenu-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(11.5rem, 1fr));
+        gap: 1rem;
+        align-items: start;
+    }
 
-@layer components {
+    .layout-topbar .topbar-submenu-section {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+        min-inline-size: 0;
+    }
+
+    .layout-topbar .topbar-submenu-heading {
+        padding-inline: 0.625rem;
+        padding-block: 0.375rem 0.25rem;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted-foreground);
+    }
+
+    /* Topbar Links, Current-Page State & Submenu Buttons */
+    .layout-topbar .topbar-link,
+    .layout-topbar .topbar-subtrigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4375rem;
+        padding-block: 0.4375rem;
+        padding-inline: 0.75rem;
+        border-radius: calc(var(--vibe-layout-radius) * 0.75);
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.25;
+        text-decoration: none;
+        transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+        cursor: pointer;
+    }
+
+    .layout-topbar .topbar-submenu .topbar-link {
+        display: flex;
+        inline-size: 100%;
+        justify-content: space-between;
+        padding-block: 0.4375rem;
+        padding-inline: 0.625rem;
+        font-size: 0.8125rem;
+        border-radius: calc(var(--vibe-layout-radius) * 0.65);
+    }
+
+    .layout-topbar .topbar-link:focus-visible,
+    .layout-topbar .topbar-subtrigger:focus-visible,
+    .layout-topbar .topbar-sheet-trigger:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    .layout-topbar .topbar-link[aria-current="page"],
+    .layout-topbar .topbar-dropdown.is-active > .topbar-subtrigger {
+        font-weight: 600;
+    }
+
     :where(.layout-topbar) :is(.topbar-link, .topbar-subtrigger) {
         color: color-mix(in oklab, var(--header-foreground) 72%, transparent);
     }
@@ -216,22 +231,8 @@
         color: var(--nav-active-fg);
         box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--border) 85%, transparent);
     }
-}
 
-/* Sheet Drawer Menu Alignment on Tablet/Desktop */
-@media (min-width: 768px) {
-    body:has(.layout-topbar) .vibe-sheet-fixed.panel-sheet.topbar-menu-sheet {
-        inset-block: 0.75rem;
-        inset-inline-start: 0.75rem;
-        block-size: calc(100dvh - 1.5rem) !important;
-        height: calc(100dvh - 1.5rem) !important;
-        max-block-size: calc(100dvh - 1.5rem) !important;
-        max-height: calc(100dvh - 1.5rem) !important;
-        border-radius: calc(var(--vibe-layout-radius, 0.75rem) * 1.667);
-        overflow: hidden;
-    }
-
-    @layer components {
+    @media (min-width: 768px) {
         body:has(.layout-topbar) :where(.vibe-sheet-fixed.panel-sheet.topbar-menu-sheet) {
             background-color: var(--sidebar);
             color: var(--sidebar-foreground);
@@ -239,36 +240,54 @@
         }
     }
 
-    body:has(.layout-topbar) .vibe-sheet-fixed.panel-sheet.topbar-menu-sheet.is-collapsed {
-        inset-inline-start: 0;
-        border-width: 0 !important;
-    }
-}
+    @media (prefers-reduced-motion: no-preference) {
+        .layout-topbar .topbar-submenu[popover] {
+            opacity: 1;
+            translate: 0 0;
+            transition: opacity 0.14s ease, translate 0.14s ease, display 0.14s, overlay 0.14s;
+            transition-behavior: allow-discrete;
+        }
 
-@media (forced-colors: active) {
-    .layout-topbar .topbar-link[aria-current="page"],
-    .layout-topbar .topbar-dropdown.is-active > .topbar-subtrigger {
-        outline: 2px solid Highlight;
-    }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .layout-topbar .topbar-submenu[popover] {
-        opacity: 1;
-        translate: 0 0;
-        transition: opacity 0.14s ease, translate 0.14s ease, display 0.14s, overlay 0.14s;
-        transition-behavior: allow-discrete;
-    }
-
-    .layout-topbar .topbar-submenu[popover]:not(:is(:popover-open, .\:popover-open)) {
-        opacity: 0;
-        translate: 0 -4px;
-    }
-
-    @starting-style {
-        .layout-topbar .topbar-submenu[popover]:is(:popover-open, .\:popover-open) {
+        .layout-topbar .topbar-submenu[popover]:not(:is(:popover-open, .\:popover-open)) {
             opacity: 0;
             translate: 0 -4px;
+        }
+
+        @starting-style {
+            .layout-topbar .topbar-submenu[popover]:is(:popover-open, .\:popover-open) {
+                opacity: 0;
+                translate: 0 -4px;
+            }
+        }
+    }
+}
+
+/* --------------------------------------------------------------------------
+   4. Utilities Layer — Sheet Drawer Alignment & Forced-Colors Accessibility
+   -------------------------------------------------------------------------- */
+@layer utilities {
+    @media (min-width: 768px) {
+        body:has(.layout-topbar) .vibe-sheet-fixed.panel-sheet.topbar-menu-sheet {
+            inset-block: 0.75rem;
+            inset-inline-start: 0.75rem;
+            block-size: calc(100dvh - 1.5rem) !important;
+            height: calc(100dvh - 1.5rem) !important;
+            max-block-size: calc(100dvh - 1.5rem) !important;
+            max-height: calc(100dvh - 1.5rem) !important;
+            border-radius: calc(var(--vibe-layout-radius, 0.75rem) * 1.667);
+            overflow: hidden;
+        }
+
+        body:has(.layout-topbar) .vibe-sheet-fixed.panel-sheet.topbar-menu-sheet.is-collapsed {
+            inset-inline-start: 0;
+            border-width: 0 !important;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .layout-topbar .topbar-link[aria-current="page"],
+        .layout-topbar .topbar-dropdown.is-active > .topbar-subtrigger {
+            outline: 2px solid Highlight;
         }
     }
 }

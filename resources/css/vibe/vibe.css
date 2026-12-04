@@ -1,11 +1,14 @@
 /* ==========================================================================
    Vibe UI — Core Stylesheet Architecture
+   Cascade Layers: theme -> base -> components -> utilities
    Sections:
      1. Base Utilities, Scrollbars, Canvas Themes & Transitions
      2. Form Controls, Validation & Touch Accessibility
      3. Component Base Styles (@layer components)
      4. Typography & Editorial Prose Helpers (@layer components)
    ========================================================================== */
+
+@layer theme, base, components, utilities;
 
 /* --------------------------------------------------------------------------
    1. Base Utilities, Scrollbars, Canvas Themes & Transitions
@@ -185,8 +188,10 @@ html.theme-switching *::after {
     transition: none !important;
 }
 
-:root {
-    --livewire-progress-bar-color: var(--primary);
+@layer theme {
+    :root {
+        --livewire-progress-bar-color: var(--primary);
+    }
 }
 
 #nprogress {
@@ -430,6 +435,19 @@ textarea:user-invalid {
         inline-size: var(--avatar-dim) !important;
         block-size: var(--avatar-dim) !important;
         font-size: var(--avatar-font) !important;
+    }
+
+    /* Container & Overlay Default Radii (overridable by layout @layer components & per-page @layer utilities) */
+    :where(.vibe-card) {
+        border-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));
+    }
+
+    :where(.vibe-grid-card, .vibe-modal) {
+        border-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));
+    }
+
+    :where(.vibe-alert, .vibe-form-confirm-dialog) {
+        border-radius: var(--radius-2xl, calc(var(--radius, 0.5rem) * 1.5));
     }
 
     /* Breadcrumb Separator */
