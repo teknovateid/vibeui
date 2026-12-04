@@ -176,6 +176,10 @@ export function vibeSlider(config = {}) {
             this.stopAutoplay();
             if (this._observer) this._observer.disconnect();
             if (this._resizeObserver) this._resizeObserver.disconnect();
+            if (this._resizeRaf) cancelAnimationFrame(this._resizeRaf);
+            if (typeof document !== 'undefined' && this._onVisibilityChange) {
+                document.removeEventListener('visibilitychange', this._onVisibilityChange);
+            }
             if (this._reducedMotionQuery && this._onReducedMotionChange && typeof this._reducedMotionQuery.removeEventListener === 'function') {
                 this._reducedMotionQuery.removeEventListener('change', this._onReducedMotionChange);
             }
@@ -299,20 +303,24 @@ export function vibeSlider(config = {}) {
 
             if (typeof ResizeObserver !== 'undefined') {
                 this._resizeObserver = new ResizeObserver(() => {
-                    this.syncResponsiveCols();
-                    this.updateProgress();
+                    if (this._resizeRaf) cancelAnimationFrame(this._resizeRaf);
+                    this._resizeRaf = requestAnimationFrame(() => {
+                        this.syncResponsiveCols();
+                        this.updateProgress();
+                    });
                 });
                 this._resizeObserver.observe(track);
             }
 
             if (typeof document !== 'undefined') {
-                document.addEventListener('visibilitychange', () => {
+                this._onVisibilityChange = () => {
                     if (document.hidden) {
                         this.stopAutoplay();
                     } else if (this.autoplayInterval > 0 && this.isPlaying && !this.isPausedByModal) {
                         this.scheduleAutoplay();
                     }
-                });
+                };
+                document.addEventListener('visibilitychange', this._onVisibilityChange);
             }
         },
 

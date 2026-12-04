@@ -1474,6 +1474,7 @@ export function vibeTodo(config = {}) {
 
             const checkboxBox = el.querySelector('[vibe\\:todo\\:checkbox-box], .vibe-todo-checkbox-box');
             if (checkboxBox) {
+                checkboxBox.setAttribute('aria-checked', completed ? 'true' : 'false');
                 if (completed) {
                     checkboxBox.classList.add('bg-primary', 'border-primary', 'text-primary-foreground');
                     checkboxBox.classList.remove('bg-background', 'border-input');

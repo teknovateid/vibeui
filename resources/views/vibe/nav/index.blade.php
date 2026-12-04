@@ -455,6 +455,7 @@
             });
 
             window.addEventListener('scroll', function() {
+                if (!currentHovered && !currentFlyoutTarget) return;
                 hideTooltip();
                 hideFlyout();
             }, true);

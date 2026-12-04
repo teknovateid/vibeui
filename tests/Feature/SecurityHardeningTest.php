@@ -268,3 +268,63 @@ test('two factor challenge session expires after 10 minutes', function () {
 
     expect(session('auth.2fa.user_id'))->toBeNull();
 });
+
+test('guests cannot mutate global theme settings and theme css sanitizer blocks comments, @import, and url()', function () {
+    $this->postJson(route('vibe.theme.global.save'), [
+        'tokens' => ['customHex' => '#2563eb'],
+        'css' => ':root { --primary: #2563eb; }',
+    ])->assertForbidden();
+
+    $this->postJson(route('vibe.theme.global.storage-mode'), [
+        'storage_mode' => 'global_only',
+    ])->assertForbidden();
+
+    $this->postJson(route('vibe.theme.global.reset'))
+        ->assertForbidden();
+
+    $themeService = app(\Teknovate\VibeUi\Services\ThemeService::class);
+    $sanitized = $themeService->sanitizeCss("/* bypass */ @im/**/port 'https://evil.example'; body { background: /*x*/expression(alert(1)); mask: url(https://evil.example/leak?x=1); } :root { --primary: #2563eb; }");
+
+    expect($sanitized)
+        ->not->toContain('@import')
+        ->not->toContain('expression(')
+        ->not->toContain('url(')
+        ->toContain('--primary: #2563eb;');
+});
+
+test('filepond download proxy blocks private/loopback targets and idle-lock rejects cross-site or backslash redirects', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get(route('docs.filepond.download', ['url' => 'http://127.0.0.1/latest/meta-data']))
+        ->assertForbidden();
+
+    $this->actingAs($user)
+        ->withHeaders(['Sec-Fetch-Site' => 'cross-site'])
+        ->get('/confirm-password/idle-lock')
+        ->assertForbidden();
+
+    $this->actingAs($user)
+        ->withHeaders(['Sec-Fetch-Site' => 'same-origin'])
+        ->get('/confirm-password/idle-lock?intended=/\\evil.example')
+        ->assertRedirect(route('password.confirm'));
+
+    expect(session('url.intended'))->not->toContain('evil.example');
+});
+
+test('seo json-ld and alert/confirm-password views neutralize script and attribute breakouts', function () {
+    $seoHtml = \Illuminate\Support\Facades\Blade::render(<<<'BLADE'
+        <vibe:seo title="Test </script><script>alert(1)</script>" :schemaData="['name' => 'A</script>']" :breadcrumbs="[]" />
+        @stack('seo')
+    BLADE);
+    expect($seoHtml)
+        ->toContain('application/ld+json')
+        ->toContain('\u003C/script\u003E')
+        ->not->toContain('A</script>');
+
+    session(['url.intended' => "/docs/settings?q=');alert(1);//"]);
+    $confirmView = view('auth.confirm-password')->render();
+    expect($confirmView)
+        ->toContain('this.dataset.intendedUrl')
+        ->not->toContain("window.vibeConfirmWithPasskey(this, '");
+});

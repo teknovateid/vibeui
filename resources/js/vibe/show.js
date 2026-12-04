@@ -49,8 +49,14 @@ import { isSafeUrl, setSafeHtml, buildApiRequest, normalizeRequestMap } from './
         // 1. Explicit attribute binding: vibe:show:attr="src|href|title|..."
         if (el.hasAttribute('vibe:show:attr')) {
             const attr = el.getAttribute('vibe:show:attr');
+            const attrLower = String(attr || '').toLowerCase();
             if (val !== null && val !== undefined) {
-                el.setAttribute(attr, String(val));
+                const strVal = String(val);
+                if (['href', 'src', 'action', 'formaction', 'poster'].includes(attrLower) && !strVal.startsWith('#') && !isSafeUrl(strVal, attrLower === 'src', false)) {
+                    el.removeAttribute(attr);
+                } else {
+                    el.setAttribute(attr, strVal);
+                }
             } else {
                 el.removeAttribute(attr);
             }
@@ -182,7 +188,8 @@ import { isSafeUrl, setSafeHtml, buildApiRequest, normalizeRequestMap } from './
 
         // 8. Image element (<img>)
         if (tag === 'img') {
-            el.src = val !== null && val !== undefined ? String(val) : '';
+            const srcVal = val !== null && val !== undefined ? String(val) : '';
+            el.src = (srcVal && isSafeUrl(srcVal, true, false)) ? srcVal : '';
             el.dispatchEvent(new CustomEvent('vibe:show:updated', { detail: { value: val }, bubbles: true }));
             return;
         }
@@ -190,7 +197,8 @@ import { isSafeUrl, setSafeHtml, buildApiRequest, normalizeRequestMap } from './
         // 9. Anchor element (<a>)
         if (tag === 'a') {
             if (el.getAttribute('vibe:show:as') === 'href') {
-                el.href = val !== null && val !== undefined ? String(val) : '#';
+                const hrefVal = val !== null && val !== undefined ? String(val) : '#';
+                el.href = (hrefVal.startsWith('#') || isSafeUrl(hrefVal, false, false)) ? hrefVal : '#';
             } else {
                 el.textContent = val !== null && val !== undefined ? String(val) : '';
             }

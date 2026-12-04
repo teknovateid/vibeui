@@ -23,32 +23,34 @@ class SearchController extends Controller
         $like = config('database.default') === 'pgsql' ? 'ilike' : 'like';
         $results = [];
 
-        // 1. Search Users
-        $users = User::query()
-            ->where(function ($q) use ($query, $like) {
-                $q->where('name', $like, "%{$query}%")
-                    ->orWhere('email', $like, "%{$query}%")
-                    ->orWhere('username', $like, "%{$query}%");
-            })
-            ->limit(8)
-            ->get();
+        // 1. Search Users (restricted to authenticated sessions or local/testing showcase)
+        if (app()->environment('local', 'testing') || $request->user() !== null) {
+            $users = User::query()
+                ->where(function ($q) use ($query, $like) {
+                    $q->where('name', $like, "%{$query}%")
+                        ->orWhere('email', $like, "%{$query}%")
+                        ->orWhere('username', $like, "%{$query}%");
+                })
+                ->limit(8)
+                ->get();
 
-        foreach ($users as $user) {
-            $subtitleParts = array_filter([
-                $user->email,
-                $user->username ? "@{$user->username}" : null,
-            ]);
+            foreach ($users as $user) {
+                $subtitleParts = array_filter([
+                    $user->email,
+                    $user->username ? "@{$user->username}" : null,
+                ]);
 
-            $results[] = [
-                'id' => 'user-' . $user->id,
-                'title' => $user->name,
-                'subtitle' => implode(' • ', $subtitleParts),
-                'category' => 'Database',
-                'subCategory' => 'Pengguna',
-                'url' => route('docs.datatable.index'),
-                'type' => 'database',
-                'icon' => 'user',
-            ];
+                $results[] = [
+                    'id' => 'user-' . $user->id,
+                    'title' => $user->name,
+                    'subtitle' => implode(' • ', $subtitleParts),
+                    'category' => 'Database',
+                    'subCategory' => 'Pengguna',
+                    'url' => route('docs.datatable.index'),
+                    'type' => 'database',
+                    'icon' => 'user',
+                ];
+            }
         }
 
         // 2. Search Sales Metrics

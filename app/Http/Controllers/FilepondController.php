@@ -122,6 +122,8 @@ class FilepondController extends Controller
 
     public function presigned(Request $request)
     {
+        abort_unless(app()->environment('local', 'testing') || $request->user() !== null, 403);
+
         $maxBytes = 50 * 1024 * 1024; // 50MB
 
         $request->validate([
@@ -133,7 +135,7 @@ class FilepondController extends Controller
         ]);
 
         $rawFilename = $request->filename ?? Str::random(10);
-        $extension = pathinfo($rawFilename, PATHINFO_EXTENSION);
+        $extension = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) pathinfo($rawFilename, PATHINFO_EXTENSION));
         $hashedName = hash('sha256', $rawFilename . microtime()) . ($extension ? '.' . $extension : '');
 
         $url = Storage::temporaryUploadUrl('public/presigned/' . $hashedName, now()->addMinutes(15));
@@ -148,16 +150,35 @@ class FilepondController extends Controller
      */
     public function download(Request $request)
     {
-        $url = $request->query('url');
-        $filename = $request->query('name') ?: basename(parse_url((string) $url, PHP_URL_PATH) ?: 'download');
+        abort_unless(app()->environment('local', 'testing') || $request->user() !== null, 403);
 
-        if (!$url || !filter_var($url, FILTER_VALIDATE_URL)) {
+        $url = (string) $request->query('url', '');
+        $rawName = (string) ($request->query('name') ?: basename((string) (parse_url($url, PHP_URL_PATH) ?: 'download')));
+        $filename = preg_replace('/["\r\n\\\\]+/', '_', basename($rawName)) ?: 'download';
+
+        if (! $url || ! filter_var($url, FILTER_VALIDATE_URL)) {
             abort(400, 'Invalid URL parameter');
         }
 
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        $host = (string) parse_url($url, PHP_URL_HOST);
+        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
+            abort(400, 'Invalid URL scheme or host');
+        }
+
+        $resolvedIps = @gethostbynamel($host);
+        $ipsToCheck = is_array($resolvedIps) && $resolvedIps !== [] ? $resolvedIps : [$host];
+        foreach ($ipsToCheck as $ip) {
+            if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+                abort(403, 'Blocked destination host');
+            }
+        }
+
         try {
-            $response = \Illuminate\Support\Facades\Http::timeout(15)->get($url);
-            if (!$response->successful()) {
+            $response = \Illuminate\Support\Facades\Http::timeout(15)
+                ->withOptions(['allow_redirects' => false])
+                ->get($url);
+            if (! $response->successful()) {
                 abort(404, 'File not found');
             }
 
@@ -166,11 +187,11 @@ class FilepondController extends Controller
 
             return response($body, 200, [
                 'Content-Type' => $contentType,
-                'Content-Disposition' => 'attachment; filename="' . addslashes($filename) . '"',
+                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
                 'Content-Length' => strlen($body),
             ]);
         } catch (\Throwable $e) {
-            return redirect()->away($url);
+            abort(502, 'Unable to fetch remote file');
         }
     }
 }

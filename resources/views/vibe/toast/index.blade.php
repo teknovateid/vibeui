@@ -22,7 +22,7 @@
         toasts: [],
         heights: {},
         recentSignatures: new Map(),
-        globalPosition: '{{ $position }}',
+        globalPosition: @js($position),
         globalSound: @js(\Teknovate\VibeUi\Vibe::resolveSound('toast', $sound)),
         globalAnimation: @js($animation),
         isCompact: {{ $isCompact ? 'true' : 'false' }},
@@ -395,13 +395,28 @@
     class="vibe-toast-popover fixed inset-auto z-100 flex flex-col pointer-events-none m-0 border-0 bg-transparent py-0 px-3.5 sm:px-0 w-full sm:w-fit overflow-visible"
     :class="[getPositionClasses(), getMarginClasses()]"
 >
-    <!-- Handle Session Flash Messages -->
-    <div class="hidden" x-init="
-        @if (session()->has('toast_success')) add({ type: 'success', message: '{{ session('toast_success') }}', title: '{{ __('vibe/toast.success') }}' }); @endif
-        @if (session()->has('toast_error')) add({ type: 'error', message: '{{ session('toast_error') }}', title: '{{ __('vibe/toast.error') }}' }); @endif
-        @if (session()->has('toast_warning')) add({ type: 'warning', message: '{{ session('toast_warning') }}', title: '{{ __('vibe/toast.warning') }}' }); @endif
-        @if (session()->has('toast_info')) add({ type: 'info', message: '{{ session('toast_info') }}', title: '{{ __('vibe/toast.info') }}' }); @endif
-    "></div>
+    @php
+        $sessionToasts = [];
+        if (session()->has('toast_success')) {
+            $sessionToasts[] = ['type' => 'success', 'message' => session('toast_success'), 'title' => __('vibe/toast.success')];
+        }
+        if (session()->has('toast_error')) {
+            $sessionToasts[] = ['type' => 'error', 'message' => session('toast_error'), 'title' => __('vibe/toast.error')];
+        }
+        if (session()->has('toast_warning')) {
+            $sessionToasts[] = ['type' => 'warning', 'message' => session('toast_warning'), 'title' => __('vibe/toast.warning')];
+        }
+        if (session()->has('toast_info')) {
+            $sessionToasts[] = ['type' => 'info', 'message' => session('toast_info'), 'title' => __('vibe/toast.info')];
+        }
+    @endphp
+    @if ($sessionToasts !== [])
+        <div
+            class="hidden"
+            data-flashes="{{ json_encode($sessionToasts, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) }}"
+            x-init="try { JSON.parse($el.dataset.flashes || '[]').forEach(item => add(item)); } catch (e) {}"
+        ></div>
+    @endif
 
     <div
         class="relative w-full sm:w-85 flex flex-col items-center pointer-events-none"

@@ -174,7 +174,7 @@ test('auth documentation page is accessible', function () {
     $response = $this->actingAs($user)->get('/docs/auth/installation');
 
     $response->assertStatus(200);
-    $response->assertSee('Instalasi Autentikasi');
+    $response->assertSee(__('docs/auth.installation.title'));
 });
 
 test('passkey login options endpoint returns valid challenge', function () {

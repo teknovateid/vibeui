@@ -77,7 +77,7 @@ export function vibeSheet(config = {}) {
         },
 
         getSheetElement() {
-            if (this.$el?.classList?.contains('sheet')) {
+            if (this.$el?.classList?.contains('vibe-sheet') || this.$el?.classList?.contains('sheet')) {
                 return this.$el;
             }
             return this.id ? document.getElementById(this.id) : null;
@@ -199,7 +199,8 @@ export function vibeSheet(config = {}) {
 
                 if (value === 'expanded' || value === 'minified') {
                     setTimeout(() => {
-                        const input = this.$el?.querySelector('input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled])');
+                        const sheetEl = this.getSheetElement();
+                        const input = sheetEl?.querySelector('input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled])');
                         if (input) input.focus();
                     }, 100);
                 }

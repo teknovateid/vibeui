@@ -1,4 +1,4 @@
-import { decodeHtml as coreDecodeHtml, buildApiRequest, normalizeRequestMap } from './core';
+import { decodeHtml as coreDecodeHtml, isSafeUrl, sanitizeHtmlFragment, buildApiRequest, normalizeRequestMap } from './core';
 
 /**
  * Vibe UI - Select & Remote Select Components
@@ -465,8 +465,8 @@ export function vibeSelect(config = {}) {
             const anyVisible = options.some(el => {
                 if (el.style.display === 'none') return false;
                 const val = (el.getAttribute('vibe:select:value') || '').toLowerCase();
-                const lbl = (this.getOptionLabel(el) || '').toLowerCase();
-                return val.includes(q) || lbl.includes(q);
+                const text = (el.innerText || this.getOptionLabel(el) || '').toLowerCase();
+                return val.includes(q) || text.includes(q);
             });
             this.hasVisibleOptions = anyVisible;
         },
@@ -685,14 +685,30 @@ export function vibeRemoteSelect(config = {}) {
                             ? json.items
                             : (Array.isArray(json?.results) ? json.results : [])));
 
-                this.items = rawItems.map(item => ({
-                    value: String(item.value ?? item.id ?? ''),
-                    label: this.decodeHtml(String(item.label ?? item.name ?? item.title ?? item.value ?? '')),
-                    description: item.description ?? item.desc ?? null,
-                    avatar: item.avatar ?? (item.icon && (String(item.icon).startsWith('http') || String(item.icon).startsWith('/') || String(item.icon).startsWith('data:')) ? item.icon : null),
-                    icon: item.icon ?? item.avatar ?? null,
-                    disabled: Boolean(item.disabled)
-                }));
+                this.items = rawItems.map(item => {
+                    const rawIcon = item.icon !== null && item.icon !== undefined ? String(item.icon) : '';
+                    let safeIcon = null;
+                    if (rawIcon.trim().startsWith('<')) {
+                        const tmp = document.createElement('div');
+                        tmp.appendChild(sanitizeHtmlFragment(rawIcon));
+                        safeIcon = tmp.innerHTML || null;
+                    } else if (rawIcon) {
+                        safeIcon = isSafeUrl(rawIcon, true, false) ? rawIcon : null;
+                    }
+                    const rawAvatar = item.avatar !== null && item.avatar !== undefined ? String(item.avatar) : '';
+                    const safeAvatar = rawAvatar
+                        ? (isSafeUrl(rawAvatar, true, false) ? rawAvatar : null)
+                        : ((rawIcon && !rawIcon.trim().startsWith('<') && isSafeUrl(rawIcon, true, false)) ? rawIcon : null);
+
+                    return {
+                        value: String(item.value ?? item.id ?? ''),
+                        label: this.decodeHtml(String(item.label ?? item.name ?? item.title ?? item.value ?? '')),
+                        description: item.description ?? item.desc ?? null,
+                        avatar: safeAvatar,
+                        icon: safeIcon ?? safeAvatar ?? null,
+                        disabled: Boolean(item.disabled)
+                    };
+                });
 
                 this.hasLoadedOnce = true;
 

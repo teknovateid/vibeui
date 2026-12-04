@@ -24,7 +24,9 @@
             'py-3.5 px-4 text-sm gap-3': size !== 'xs' && size !== 'sm' && size !== 'lg' && size !== 'xl',
             'flex-row-reverse': chevronPosition === 'left',
             'cursor-not-allowed opacity-50': accordionDisabled || itemDisabled,
-            'cursor-pointer hover:bg-muted/40 text-foreground': !accordionDisabled && !itemDisabled
+            'cursor-pointer hover:bg-muted/40 text-foreground': !accordionDisabled && !itemDisabled,
+            'rounded-t-[inherit]': (variant === 'separated' || variant === 'card') && isOpen(itemValue),
+            'rounded-[inherit]': (variant === 'separated' || variant === 'card') && !isOpen(itemValue)
         }"
         {{ $attributes->twMerge([
             'class' => 'vibe-accordion-heading w-full flex items-center justify-between text-left font-medium transition-all duration-200 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-1'

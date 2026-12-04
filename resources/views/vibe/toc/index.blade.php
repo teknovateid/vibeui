@@ -62,7 +62,10 @@
             getScrollContainer() {
                 if (window.VibeCore) return window.VibeCore.getScrollContainer(this.$el);
                 let scrollEl = document.querySelector('.scroll-main, #docs-main-scroll');
-                if (scrollEl) return scrollEl;
+                if (scrollEl) {
+                    let st = window.getComputedStyle(scrollEl);
+                    if (st.overflowY === 'auto' || st.overflowY === 'scroll') return scrollEl;
+                }
 
                 let parent = this.$el.parentElement;
                 while (parent && parent !== document.body) {
@@ -80,7 +83,11 @@
                 let scrollContainer = this.getScrollContainer();
                 let stickyHeader = (scrollContainer && scrollContainer !== window)
                     ? scrollContainer.querySelector('header.vibe-header-variant-sticky, header.sticky, .has-sticky-header > header')
-                    : document.querySelector('header.vibe-header-variant-sticky, header.sticky');
+                    : document.querySelector('header.vibe-header-variant-sticky, header.sticky, header.topbar-header');
+                if (stickyHeader && (!scrollContainer || scrollContainer === window)) {
+                    let pos = window.getComputedStyle(stickyHeader).position;
+                    if (pos !== 'sticky' && pos !== 'fixed') stickyHeader = null;
+                }
                 if (stickyHeader) {
                     return (stickyHeader.offsetHeight || 56) + 24;
                 }
@@ -334,14 +341,20 @@
                         }
 
                         // Calculate which heading is truly in view RIGHT NOW strictly based on scroll position
-                        let scrollContainer = document.querySelector('.scroll-main, #docs-main-scroll') || window;
+                        let rawScrollEl = document.querySelector('.scroll-main, #docs-main-scroll');
+                        let rawScrollStyle = rawScrollEl ? window.getComputedStyle(rawScrollEl) : null;
+                        let scrollContainer = (rawScrollEl && rawScrollStyle && (rawScrollStyle.overflowY === 'auto' || rawScrollStyle.overflowY === 'scroll')) ? rawScrollEl : window;
                         let scrollTop = (scrollContainer === window) ? window.scrollY : (scrollContainer.scrollTop || 0);
 
                         let getScriptOffset = function(sc) {
                             if (offset !== 40) return offset;
                             let sHeader = (sc && sc !== window)
                                 ? sc.querySelector('header.vibe-header-variant-sticky, header.sticky, .has-sticky-header > header')
-                                : document.querySelector('header.vibe-header-variant-sticky, header.sticky');
+                                : document.querySelector('header.vibe-header-variant-sticky, header.sticky, header.topbar-header');
+                            if (sHeader && (!sc || sc === window)) {
+                                let pos = window.getComputedStyle(sHeader).position;
+                                if (pos !== 'sticky' && pos !== 'fixed') sHeader = null;
+                            }
                             return sHeader ? ((sHeader.offsetHeight || 56) + 24) : 40;
                         };
                         let effectiveOffset = getScriptOffset(scrollContainer);
@@ -419,7 +432,7 @@
                                 let a = document.createElement('a');
                                 a.href = '#' + targetId;
                                 a.setAttribute('vibe:toc:href', targetId);
-                                a.className = 'vibe-toc-link group flex items-center py-1 text-xs transition-all duration-150 border-l-2 -ml-px cursor-pointer select-none rounded-r-md ' + (isCurrent ? activeClasses : inactiveClasses);
+                                a.className = 'vibe-toc-link group flex items-center py-1 text-xs transition-all duration-150 border-s-2 -ms-px cursor-pointer select-none rounded-e-md ' + (isCurrent ? activeClasses : inactiveClasses);
                                 a.style.cssText = depthPadding;
                                 
                                 let span = document.createElement('span');
@@ -434,7 +447,7 @@
                                     } else {
                                         let target = document.getElementById(targetId);
                                         if (target) {
-                                            let scrollEl = document.querySelector('.scroll-main, #docs-main-scroll') || window;
+                                            let scrollEl = scrollContainer;
                                             let effOffset = getScriptOffset(scrollEl);
                                             if (scrollEl === window) {
                                                 let top = target.getBoundingClientRect().top + window.scrollY - effOffset;
@@ -459,8 +472,8 @@
                                 mA.href = '#' + targetId;
                                 mA.setAttribute('vibe:toc:href', targetId);
                                 mA.className = 'vibe-toc-link block py-1.5 px-2 rounded-md transition-colors text-xs cursor-pointer ' + (isCurrent ? 'bg-muted text-foreground font-semibold' : 'text-muted-foreground hover:text-card-foreground hover:bg-muted/60');
-                                if (isH3) mA.style.paddingLeft = '1.5rem';
-                                if (isH4) mA.style.paddingLeft = '2.25rem';
+                                if (isH3) mA.style.paddingInlineStart = '1.5rem';
+                                if (isH4) mA.style.paddingInlineStart = '2.25rem';
                                 mA.textContent = text;
 
                                 mA.addEventListener('click', function(e) {

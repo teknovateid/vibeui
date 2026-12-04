@@ -808,7 +808,7 @@
         dialog.setAttribute('vibe:shortcut:builtin', 'true');
         dialog.setAttribute('closedby', 'any');
         dialog.setAttribute('aria-labelledby', 'vibe-shortcut-modal-title');
-        dialog.className = 'vibe-modal vibe-modal-container vibe-modal-dismissible bg-card text-card-foreground border border-border rounded-xl shadow-2xl w-[calc(100%-2rem)] sm:max-w-2xl max-h-[85dvh] overflow-hidden m-auto p-0 backdrop:bg-black/60 backdrop:backdrop-blur-xs';
+        dialog.className = 'vibe-modal vibe-modal-container vibe-modal-dismissible bg-card text-card-foreground border border-border shadow-2xl w-[calc(100%-2rem)] sm:max-w-2xl max-h-[85dvh] overflow-hidden m-auto p-0 backdrop:bg-black/60 backdrop:backdrop-blur-xs';
 
         const header = document.createElement('div');
         header.className = 'flex items-center justify-between gap-3 px-5 py-4 border-b border-border bg-card';

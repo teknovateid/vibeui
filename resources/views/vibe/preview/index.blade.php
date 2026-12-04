@@ -247,7 +247,7 @@
         </div>
     </div>
 
-}    {{-- Interactive Live Preview Canvas Area --}}
+    {{-- Interactive Live Preview Canvas Area --}}
     <div id="{{ $canvasId }}" x-show="tab === 'preview'" class="canvas-theme canvas-theme-{{ $canvasTheme }} relative w-full rounded-b-[inherit] transition-colors duration-300 {{ $canvasTheme === 'dark' ? 'dark' : ($canvasTheme === 'light' ? 'light' : '') }}" :class="{
         'dark': canvasTheme === 'dark',
         'light': canvasTheme === 'light',
@@ -303,8 +303,8 @@
                     if (item.tab) {
                         var btnPreview = root ? root.querySelector('[vibe\\:preview\\:btn-tab="preview"]') : null;
                         var btnCode = root ? root.querySelector('[vibe\\:preview\\:btn-tab="code"]') : null;
-                        var activeTabClasses = ['bg-background', 'text-foreground', 'shadow-xs', 'font-semibold', 'ring-1', 'ring-border/80'];
-                        var inactiveTabClasses = ['text-foreground/70', 'hover:text-foreground', 'hover:bg-background/50', 'font-medium'];
+                        var activeTabClasses = ['bg-muted', 'text-card-foreground', 'shadow-2xs', 'font-semibold', 'ring-1', 'ring-border/60'];
+                        var inactiveTabClasses = ['text-muted-foreground', 'hover:text-card-foreground', 'hover:bg-muted/50', 'font-medium'];
 
                         if (item.tab === 'code') {
                             if (canvas) canvas.style.display = 'none';
@@ -357,8 +357,8 @@
                     if (item.viewport) {
                         if (wrapper) wrapper.style.maxWidth = item.viewport;
                         var vpButtons = root ? root.querySelectorAll('.vibe-preview-btn-viewport, [vibe\\:preview\\:btn-viewport]') : [];
-                        var activeVpClasses = ['bg-background', 'text-foreground', 'shadow-xs', 'ring-1', 'ring-border/80'];
-                        var inactiveVpClasses = ['text-foreground/70', 'hover:text-foreground', 'hover:bg-background/50'];
+                        var activeVpClasses = ['bg-muted', 'text-card-foreground', 'shadow-2xs', 'ring-1', 'ring-border/60'];
+                        var inactiveVpClasses = ['text-muted-foreground', 'hover:text-card-foreground', 'hover:bg-muted/50'];
 
                         vpButtons.forEach(function(btn) {
                             if (btn.getAttribute('vibe:preview:btn-viewport') === item.viewport) {
@@ -394,14 +394,14 @@
                         var themeButtons = root ? root.querySelectorAll('.vibe-preview-btn-theme, [vibe\\:preview\\:btn-theme]') : [];
                         themeButtons.forEach(function(btn) {
                             var t = btn.getAttribute('vibe:preview:btn-theme');
-                            btn.classList.remove('bg-background', 'text-foreground', 'text-amber-500', 'text-indigo-400', 'shadow-xs', 'ring-1', 'ring-border/80', 'text-foreground/70', 'hover:bg-background/50');
+                            btn.classList.remove('bg-muted', 'bg-background', 'text-foreground', 'text-card-foreground', 'text-muted-foreground', 'text-amber-500', 'text-indigo-400', 'shadow-2xs', 'shadow-xs', 'ring-1', 'ring-border/60', 'ring-border/80', 'text-foreground/70', 'hover:bg-muted/50', 'hover:bg-background/50', 'hover:text-card-foreground');
                             if (t === item.canvasTheme) {
-                                btn.classList.add('bg-background', 'shadow-xs', 'ring-1', 'ring-border/80');
+                                btn.classList.add('bg-muted', 'shadow-2xs', 'ring-1', 'ring-border/60');
                                 if (t === 'light') btn.classList.add('text-amber-500');
                                 else if (t === 'dark') btn.classList.add('text-indigo-400');
-                                else btn.classList.add('text-foreground');
+                                else btn.classList.add('text-card-foreground');
                             } else {
-                                btn.classList.add('text-foreground/70', 'hover:text-foreground', 'hover:bg-background/50');
+                                btn.classList.add('text-muted-foreground', 'hover:text-card-foreground', 'hover:bg-muted/50');
                             }
                         });
                     }

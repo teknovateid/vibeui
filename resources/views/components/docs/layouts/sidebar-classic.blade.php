@@ -65,7 +65,7 @@
             :id="$sidebarId"
             :position="$sidebarPosition"
             layout="relative"
-            class="sidebar absolute md:relative left-0 top-0 bottom-0 z-60 md:z-30 shadow-xl md:shadow-none"
+            class="sidebar absolute md:relative {{ $sidebarPosition === 'right' ? 'right-0' : 'left-0' }} top-0 bottom-0 z-60 md:z-30 shadow-xl md:shadow-none"
             :resizable="$sidebarResizable"
             :behavior="$sidebarBehavior"
             :minSize="$minSize"

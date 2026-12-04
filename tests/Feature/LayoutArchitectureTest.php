@@ -717,3 +717,34 @@ test('layout-actions quick search button aligns label and kbd badge evenly', fun
 
     expect($vibeCss)->toContain('text-box: trim-both cap alphabetic;');
 });
+
+test('preview, stepper, shortcut, sheet, and layout shell fixes keep surfaces, topbar scrollspy, and sharp radii consistent', function () {
+    $previewHtml = Blade::render('<vibe:preview title="Demo"><p>Body</p></vibe:preview>');
+    expect($previewHtml)->not->toContain("\n}\n");
+
+    $stepperHtml = Blade::render('<vibe:stepper><vibe:stepper.header><vibe:stepper.step step="1" title="One" /></vibe:stepper.header></vibe:stepper>');
+    expect($stepperHtml)
+        ->toContain('role="none"')
+        ->toContain('vibe-stepper-step')
+        ->not->toContain('vibe-stepper-step group/step relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-lg');
+
+    $sidebarCss = File::get(resource_path('css/vibe/layouts/sidebar.css'));
+    $classicCss = File::get(resource_path('css/vibe/layouts/sidebar-classic.css'));
+    $topbarCss = File::get(resource_path('css/vibe/layouts/topbar.css'));
+    $shortcutJs = File::get(resource_path('js/vibe/shortcut.js'));
+    $sheetJs = File::get(resource_path('js/vibe/sheet.js'));
+    $coreJs = File::get(resource_path('js/vibe/core.js'));
+
+    expect($sidebarCss)
+        ->toContain('--vibe-layout-radius: 1.5rem;')
+        ->toContain('.vibe-todo-group :is(.vibe-todo-empty, .vibe-todo-item)');
+    expect($classicCss)->toContain('--vibe-layout-radius: 0.375rem;');
+    expect($topbarCss)->toContain('--vibe-layout-radius: 0.75rem;');
+    expect($shortcutJs)->toContain('dialog.className = \'vibe-modal vibe-modal-container vibe-modal-dismissible bg-card text-card-foreground border border-border shadow-2xl');
+    expect($sheetJs)
+        ->toContain("contains('vibe-sheet')")
+        ->toContain('const sheetEl = this.getSheetElement();');
+    expect($coreJs)
+        ->toContain("docsStyle.overflowY === 'auto' || docsStyle.overflowY === 'scroll'")
+        ->toContain('header.topbar-header');
+});

@@ -15,6 +15,10 @@ class SelectController extends Controller
 
     public function api(Request $request): JsonResponse
     {
+        if (! app()->environment('local', 'testing') && $request->user() === null) {
+            return response()->json([]);
+        }
+
         $query = trim((string) $request->input('q', ''));
         $like = config('database.default') === 'pgsql' ? 'ilike' : 'like';
 

@@ -68,7 +68,7 @@
                 @dragend="endDrag($el, $event)"
                 title="{{ $i18n['drag_handle_title'] ?? __('vibe/dynamic-form.drag_handle_title', [], $resolvedLocale) }}"
             @endif
-            class="flex items-center justify-between px-4 py-2.5 bg-muted/40 border-b border-border/60 rounded-t-[inherit] select-none group/header {{ $allowReorder ? 'cursor-grab active:cursor-grabbing hover:bg-muted/60 transition-colors touch-none' : '' }}"
+            class="flex items-center justify-between px-4 py-2.5 bg-muted/40 border-b border-border/60 rounded-t-[inherit] has-[+.vibe-dynamic-form-body.hidden]:rounded-[inherit] has-[+.vibe-dynamic-form-body.hidden]:border-b-0 select-none group/header {{ $allowReorder ? 'cursor-grab active:cursor-grabbing hover:bg-muted/60 transition-colors touch-none' : '' }}"
         >
             {{-- Left: Drag Handle, Badge & Title --}}
             <div class="flex items-center gap-2 min-w-0 pointer-events-none">

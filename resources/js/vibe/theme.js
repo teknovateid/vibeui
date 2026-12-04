@@ -149,6 +149,7 @@ const ThemeManager = {
     getConfig() {
         try {
             const globalTheme = window.VIBE_GLOBAL_THEME;
+            const globalCss = globalTheme?.css || document.getElementById(`${VIBE_PREFIX}-theme-override`)?.textContent || '';
             const isLocked = globalTheme && globalTheme.is_locked;
             const storageMode = window.VIBE_THEME_STORAGE_MODE || 'hybrid';
             const localStored = this.readLocalStored();
@@ -157,7 +158,7 @@ const ThemeManager = {
             // while light/dark/system mode remains per-browser in localStorage.
             if (storageMode === 'global_only') {
                 const base = (globalTheme && globalTheme.tokens)
-                    ? { ...this.defaultConfig, ...globalTheme.tokens, css: globalTheme.css }
+                    ? { ...this.defaultConfig, ...globalTheme.tokens, css: globalCss }
                     : { ...this.defaultConfig };
                 if (this._liveGlobalOverride) {
                     if (this._liveGlobalOverride.tokens && typeof this._liveGlobalOverride.tokens === 'object') {
@@ -180,7 +181,7 @@ const ThemeManager = {
 
             // Hybrid mode: respect lock if active, else localStorage, else global fallback
             if (isLocked && globalTheme && globalTheme.tokens) {
-                return { ...this.defaultConfig, ...globalTheme.tokens, css: globalTheme.css };
+                return { ...this.defaultConfig, ...globalTheme.tokens, css: globalCss };
             }
 
             if (localStored) {
@@ -188,7 +189,7 @@ const ThemeManager = {
             }
 
             if (globalTheme && globalTheme.tokens) {
-                return { ...this.defaultConfig, ...globalTheme.tokens, css: globalTheme.css };
+                return { ...this.defaultConfig, ...globalTheme.tokens, css: globalCss };
             }
         } catch (e) {
             console.warn("VibeTheme: Gagal mem-parsing konfigurasi tema, kembali ke default.", e);

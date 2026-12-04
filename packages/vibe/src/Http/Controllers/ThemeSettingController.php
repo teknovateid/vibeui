@@ -25,7 +25,11 @@ class ThemeSettingController extends Controller
         $gateName = Config::get('vibe.theme.gate');
         if (is_string($gateName) && trim($gateName) !== '') {
             Gate::authorize($gateName);
+
+            return;
         }
+
+        abort_unless(Auth::check(), 403, 'Authentication is required to manage global theme settings.');
     }
 
     /**

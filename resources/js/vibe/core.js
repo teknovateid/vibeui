@@ -340,8 +340,8 @@ export function sanitizeHtmlFragment(html) {
             for (const attr of Array.from(node.attributes)) {
                 const name = attr.name.toLowerCase();
                 if (name.startsWith('on') || !SAFE_HTML_ATTRS.has(name)) continue;
-                const val = attr.value.trim();
-                if ((name === 'href' || name === 'src') && /^\s*(javascript|vbscript|data:(?!image\/(png|jpeg|jpg|webp|gif|avif);))/i.test(val)) {
+                const val = attr.value.replace(/[\u0000-\u0020]+/g, '');
+                if ((name === 'href' || name === 'src') && !val.startsWith('#') && !isSafeUrl(val, true, false)) {
                     continue;
                 }
                 clean.setAttribute(attr.name, attr.value);
@@ -384,7 +384,12 @@ export function isSafeUrl(url, allowDataImage = false, allowBlob = false) {
 
 export function getScrollContainer(el) {
     const docsScroll = document.getElementById('docs-main-scroll');
-    if (docsScroll && (!el || docsScroll.contains(el))) return docsScroll;
+    if (docsScroll && (!el || docsScroll.contains(el))) {
+        const docsStyle = window.getComputedStyle(docsScroll);
+        if (docsStyle.overflowY === 'auto' || docsStyle.overflowY === 'scroll') {
+            return docsScroll;
+        }
+    }
     let parent = el ? el.parentElement : null;
     while (parent && parent !== document.body && parent !== document.documentElement) {
         const style = window.getComputedStyle(parent);
@@ -395,9 +400,15 @@ export function getScrollContainer(el) {
 }
 
 export function getStickyHeaderOffset(scrollContainer, defaultOffset = 40) {
-    const stickyHeader = (scrollContainer && scrollContainer !== window)
+    let stickyHeader = (scrollContainer && scrollContainer !== window)
         ? scrollContainer.querySelector('header.sticky, header.vibe-header-variant-sticky, .has-sticky-header > header')
-        : document.querySelector('header.sticky, header.vibe-header-variant-sticky');
+        : document.querySelector('header.sticky, header.vibe-header-variant-sticky, header.topbar-header');
+    if (stickyHeader && (!scrollContainer || scrollContainer === window)) {
+        const pos = window.getComputedStyle(stickyHeader).position;
+        if (pos !== 'sticky' && pos !== 'fixed') {
+            stickyHeader = null;
+        }
+    }
     return stickyHeader ? ((stickyHeader.offsetHeight || 56) + 24) : defaultOffset;
 }
 

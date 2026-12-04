@@ -48,7 +48,7 @@
     };
 
     $callbackJs = match (true) {
-        !empty($url) => "window.vibeSubmitDelete('{$url}', \$el)",
+        !empty($url) => "window.vibeSubmitDelete(\$el.getAttribute('vibe:url') || '', \$el)",
         !empty($wireClick) => str_contains($wireClick, '(') ? "\$wire.{$wireClick}" : "\$wire.{$wireClick}()",
         !empty($action) => $action,
         default => "\$el.closest('form')?.submit()",

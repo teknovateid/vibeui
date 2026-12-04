@@ -150,10 +150,10 @@ test('appearance settings font radio cards and font module avoid duplicate selec
 
     $viteConfig = file_get_contents(base_path('vite.config.js'));
     expect($viteConfig)
-        ->toContain("bunny('Figtree'")
-        ->toContain("bunny('Inter'")
-        ->toContain("bunny('Plus Jakarta Sans'")
-        ->toContain("bunny('Outfit'");
+        ->toMatch('/bunny\([\'"]Figtree[\'"]/')
+        ->toMatch('/bunny\([\'"]Inter[\'"]/')
+        ->toMatch('/bunny\([\'"]Plus Jakarta Sans[\'"]/')
+        ->toMatch('/bunny\([\'"]Outfit[\'"]/');
 });
 
 test('global theme save endpoint persists tokens and css in global_only mode and appearance.js uses unified buildThemeCss', function () {

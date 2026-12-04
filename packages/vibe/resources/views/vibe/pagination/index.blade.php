@@ -6,9 +6,10 @@
 ])
 
 @php
+$scrollToJs = $scrollTo !== false ? \Illuminate\Support\Js::from((string) $scrollTo) : null;
 $scrollIntoViewJsSnippet = ($scrollTo !== false)
     ? <<<JS
-       (\$el.closest('{$scrollTo}') || document.querySelector('{$scrollTo}')).scrollIntoView()
+       (\$el.closest({$scrollToJs}) || document.querySelector({$scrollToJs}))?.scrollIntoView()
     JS
     : '';
 @endphp

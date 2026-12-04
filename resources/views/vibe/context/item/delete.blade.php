@@ -54,8 +54,8 @@
     $callbackJs = match (true) {
         !empty($wireClick) => str_contains($wireClick, '(') ? "\$wire.{$wireClick}" : "\$wire.{$wireClick}()",
         !empty($action)    => $action,
-        $isApiDelete       => "(window.VibeCore?.submitDeleteRequest || window.vibeSubmitDelete)?.('{$url}', \$el)",
-        !empty($url)       => "document.getElementById('{$formId}')?.submit()",
+        $isApiDelete       => "(window.VibeCore?.submitDeleteRequest || window.vibeSubmitDelete)?.(\$el.getAttribute('vibe:url') || '', \$el)",
+        !empty($url)       => "document.getElementById(" . \Illuminate\Support\Js::from($formId) . ")?.submit()",
         default            => "\$el.closest('form')?.submit()",
     };
 

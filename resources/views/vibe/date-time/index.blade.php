@@ -114,11 +114,11 @@
     $endPlaceholder = $endPlaceholder ?? ($placeholders['end'] ?? 'End Date');
 
     [$sizeClasses, $iconSize] = match ($size) {
-        'xs' => ['h-7 text-xs rounded-md pl-7 pr-7', 'size-3.5 left-2'],
-        'sm' => ['h-8 text-xs rounded-md pl-8 pr-8', 'size-3.5 left-2.5'],
-        'lg' => ['h-10 text-sm rounded-lg pl-10 pr-10', 'size-4.5 left-3'],
-        'xl' => ['h-11 text-base rounded-xl pl-11 pr-11', 'size-5 left-3.5'],
-        default => ['h-9 text-sm rounded-lg pl-9 pr-9', 'size-4 left-3'],
+        'xs' => ['h-7 text-xs rounded-md pl-7 ' . ($clearable ? 'pr-12' : 'pr-7'), 'size-3.5 left-2'],
+        'sm' => ['h-8 text-xs rounded-md pl-8 ' . ($clearable ? 'pr-13' : 'pr-8'), 'size-3.5 left-2.5'],
+        'lg' => ['h-10 text-sm rounded-lg pl-10 ' . ($clearable ? 'pr-14' : 'pr-10'), 'size-4.5 left-3'],
+        'xl' => ['h-11 text-base rounded-xl pl-11 ' . ($clearable ? 'pr-15' : 'pr-11'), 'size-5 left-3.5'],
+        default => ['h-9 text-sm rounded-lg pl-9 ' . ($clearable ? 'pr-13' : 'pr-9'), 'size-4 left-3'],
     };
 
     $variantClasses = match ($variant) {
@@ -226,6 +226,9 @@
                     setTimeout(function () { clearInterval(timer); }, 3000);
                 },
                 prevMonth() {}, nextMonth() {}, prevDecade() {}, nextDecade() {},
+                canPrevMonth() { return true; }, canNextMonth() { return true; },
+                isMonthDisabled() { return false; }, isYearDisabled() { return false; },
+                get yearsList() { return []; }, get secondMonthLabel() { return ''; }, get secondMonthDays() { return []; },
                 setYear() {}, setMonth() {}, toggleViewMode() {},
                 getMonthDays() { return []; },
                 selectDay() {}, onDayHover() {}, selectPreset() {},
@@ -316,7 +319,7 @@
                 class="block w-full transition-colors duration-150 placeholder:text-muted-foreground focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 disabled:bg-muted/40 cursor-pointer {{ $sizeClasses }} {{ $variantClasses }}"
             />
 
-            <div class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">@if ($clearable)<button type="button" x-show="formValue" x-cloak @click.stop="clear()" class="inline-flex items-center justify-center size-5 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer" x-bind:title="dict.clear" x-bind:aria-label="dict.clear"><svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12" /></svg></button>@endif<button type="button" @click="isOpen = !isOpen" class="inline-flex items-center justify-center size-5 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-transform duration-200 cursor-pointer" x-bind:class="{ 'rotate-180 text-foreground': isOpen }" x-bind:aria-label="isOpen ? dict.clear : dict.selectDate"><svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9l-7 6-7-6"/></svg></button></div>
+            <div class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">@if ($clearable)<button type="button" x-show="formValue" x-cloak @click.stop="clear()" class="inline-flex items-center justify-center size-5 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer" x-bind:title="dict.clear" x-bind:aria-label="dict.clear"><svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12" /></svg></button>@endif<button type="button" @click="isOpen = !isOpen" class="inline-flex items-center justify-center size-5 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-transform duration-200 cursor-pointer" x-bind:class="{ 'rotate-180 text-foreground': isOpen }" x-bind:aria-expanded="isOpen ? 'true' : 'false'" x-bind:aria-label="dict.selectDate"><svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9l-7 6-7-6"/></svg></button></div>
 
             {{-- Popover Panel Container --}}
             <div
