@@ -2,6 +2,20 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.16.5] - 2026-12-04
+
+### 🐛 Bug Fixes
+- fix: Update search modal styles and improve accessibility features (3061c9b)
+
+### ⚡ Performance & Refactoring
+- refactor: update CSS classes to use vibe prefix for consistency and maintainability (01be4aa)
+
+### 🧰 Maintenance & Documentation
+- Refactor Vibe components to apply consistent styling and class names (80671eb)
+- Refactor alert and toast session handling to use JSON encoding for flash messages; improve URL validation in auth routes; enhance theme service sanitization; update JavaScript for safe URL handling in select and show components. (7975acc)
+- Refactor Vibe components to enhance styling and structure (8884c91)
+
+
 ## [0.16.4] - 2026-12-03
 
 ### 🚀 Features
