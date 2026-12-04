@@ -8,7 +8,7 @@
     'description' => null,        // Deskripsi teks atau bisa menggunakan $slot
     'icon' => null,               // null/true (auto icon sesuai variant), false (tanpa icon), string (custom SVG)
     'dismissible' => false,       // tombol close interaktif (Alpine.js)
-    'rounded' => 'xl',            // none, sm, md, lg, xl, 2xl, full
+    'rounded' => null,            // none, sm, md, lg, xl, 2xl, full
     'animation' => false,         // false, auto/true, shake, pop, bounce, pulse, wobble
 ])
 
@@ -55,9 +55,10 @@
         'sm' => 'rounded-sm',
         'md' => 'rounded-md',
         'lg' => 'rounded-lg',
+        'xl' => 'rounded-xl',
         '2xl' => 'rounded-2xl',
         'full' => 'rounded-3xl',
-        default => 'rounded-xl',
+        default => '',
     };
 
     // Style combination based on Appearance & Variant

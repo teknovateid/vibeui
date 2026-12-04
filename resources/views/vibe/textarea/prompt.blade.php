@@ -114,9 +114,9 @@
     $resolvedSubmitType = in_array($submitType, ['submit', 'button'], true) ? $submitType : 'submit';
 
     [$shellRadius, $textareaPad, $toolbarPad] = match ($size) {
-        'sm' => ['rounded-xl', 'px-3 pt-2.5 pb-1.5 text-xs', 'px-2.5 pb-2 pt-1'],
-        'lg' => ['rounded-2xl', 'px-4 pt-3.5 pb-2 text-base', 'px-3.5 pb-3 pt-1.5'],
-        default => ['rounded-2xl', 'px-3.5 pt-3 pb-1.5 text-sm', 'px-3 pb-2.5 pt-1'],
+        'sm' => ['vibe-prompt-sm', 'px-3 pt-2.5 pb-1.5 text-xs', 'px-2.5 pb-2 pt-1'],
+        'lg' => ['', 'px-4 pt-3.5 pb-2 text-base', 'px-3.5 pb-3 pt-1.5'],
+        default => ['', 'px-3.5 pt-3 pb-1.5 text-sm', 'px-3 pb-2.5 pt-1'],
     };
 
     $variantClasses = match ($variant) {

@@ -411,7 +411,7 @@
             x-transition:leave="transition ease-in duration-75"
             x-transition:leave-start="transform opacity-100 scale-100"
             x-transition:leave-end="transform opacity-0 scale-95"
-            class="vibe-select-dropdown absolute left-0 right-0 z-50 rounded-xl border border-border bg-popover text-popover-foreground shadow-xl overflow-hidden focus:outline-none"
+            class="vibe-select-dropdown absolute left-0 right-0 z-50 border border-border bg-popover text-popover-foreground shadow-xl overflow-hidden focus:outline-none"
             :class="openUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5'"
             style="display: none;"
         >

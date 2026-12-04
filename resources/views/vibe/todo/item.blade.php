@@ -201,7 +201,7 @@
         }
     }"
     @vibe:todo-subtask-toggle.stop="updateSubtasks(); $dispatch('vibe:todo-subtask-changed', { itemId: '{{ $itemId }}', subtaskId: $event.detail.subtaskId, completed: $event.detail.completed, total: subtasksCount, completedCount: completedSubtasksCount })"
-    {{ $attributes->twMerge(['class' => "vibe-todo-item " . ($isCompleted ? 'is-completed ' : '') . ($isLocked ? 'is-locked ' : '') . "group relative flex flex-col justify-center gap-0 p-3 sm:p-3.5 rounded-xl transition-all duration-150 select-none {$cardStyles} {$cursorClass}"]) }}
+    {{ $attributes->twMerge(['class' => "vibe-todo-item " . ($isCompleted ? 'is-completed ' : '') . ($isLocked ? 'is-locked ' : '') . "group relative flex flex-col justify-center gap-0 p-3 sm:p-3.5 transition-all duration-150 select-none {$cardStyles} {$cursorClass}"]) }}
     :class="{
         'opacity-40 scale-[0.99] ring-2 ring-primary/40': (typeof draggingId !== 'undefined' && draggingId === '{{ $itemId }}'),
         'border-t-2 border-t-primary': (typeof dragOverId !== 'undefined' && dragOverId === '{{ $itemId }}' && typeof dragOverPosition !== 'undefined' && dragOverPosition === 'before'),

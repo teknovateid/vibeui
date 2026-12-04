@@ -68,7 +68,7 @@
             return this.getLiveCount() > this.wipMax;
         }
     }"
-    {{ $attributes->twMerge(['class' => 'vibe-todo-group ' . (($lock || $locked) ? 'is-locked ' : '') . 'flex flex-col flex-1 h-full min-h-0 rounded-2xl bg-muted/30 dark:bg-muted/10 border border-border/60 transition-all duration-200 overflow-hidden']) }}
+    {{ $attributes->twMerge(['class' => 'vibe-todo-group ' . (($lock || $locked) ? 'is-locked ' : '') . 'flex flex-col flex-1 h-full min-h-0 bg-muted/30 dark:bg-muted/10 border border-border/60 transition-all duration-200 overflow-hidden']) }}
     :class="{
         'ring-2 ring-primary/50 bg-primary/5 border-primary/40': (typeof dragOverGroup !== 'undefined' && dragOverGroup === '{{ $name }}'),
         'border-destructive/60 bg-destructive/5': isOverWip(),
@@ -159,7 +159,7 @@
             <div 
                 vibe:todo:empty-placeholder
                 x-show="typeof getGroupCount === 'function' && getGroupCount('{{ $name }}') === 0"
-                class="vibe-todo-empty flex flex-1 items-center justify-center p-6 rounded-xl border border-dashed border-border/70 text-xs text-muted-foreground/60 select-none pointer-events-none text-center min-h-25"
+                class="vibe-todo-empty flex flex-1 items-center justify-center p-6 border border-dashed border-border/70 text-xs text-muted-foreground/60 select-none pointer-events-none text-center min-h-25"
                 x-cloak
             >
                 {{ $resolvedEmptyText }}

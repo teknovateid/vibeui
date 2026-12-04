@@ -178,7 +178,7 @@
                 } else if (completed) {
                     stateCls = 'border-border bg-card hover:bg-muted/40 hover:border-primary/40 shadow-2xs';
                 }
-                return `w-full p-4 border rounded-xl flex flex-row items-start gap-3.5 text-left h-full ${stateCls} ${cursorCls} ${lockedCls}`;
+                return `vibe-stepper-card w-full p-4 border flex flex-row items-start gap-3.5 text-left h-full ${stateCls} ${cursorCls} ${lockedCls}`;
             }
 
             if (this.variant === 'pill') {

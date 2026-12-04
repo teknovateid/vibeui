@@ -51,9 +51,48 @@
    3. Components Layer — Overridable Card, Shell & Header Defaults
    -------------------------------------------------------------------------- */
 @layer components {
-    /* Container & Overlay Radii Example (overridable per-page via @layer utilities) */
-    :where(body:has(.layout-sidebar)) :is(.vibe-card, .vibe-grid-card, .vibe-modal, .vibe-alert, .vibe-toc) {
+    /* Container, Surface & Overlay Radii Example (overridable per-page via @layer utilities) */
+    :where(body:has(.layout-sidebar)) :is(
+        .vibe-card,
+        .vibe-card-alert,
+        .vibe-grid-card,
+        .vibe-modal:not(.vibe-image-lightbox),
+        .vibe-form-confirm-dialog,
+        .vibe-alert,
+        .vibe-toast,
+        .vibe-toc,
+        .vibe-preview,
+        .vibe-accordion:not(.vibe-accordion-flush, .vibe-accordion-separated, .vibe-accordion-card),
+        .vibe-accordion-card,
+        .vibe-table-wrapper:not(.vibe-table-flush),
+        .vibe-datatable-wrapper,
+        .vibe-datatable-filter-popover,
+        .vibe-date-time-panel,
+        .vibe-dropdown-menu:not(.vibe-dropdown-items),
+        .vibe-select-dropdown,
+        .vibe-highlight,
+        .vibe-qrcode,
+        .vibe-slider.vibe-slider-surface,
+        .vibe-dynamic-form-card,
+        .vibe-dynamic-form-empty,
+        .vibe-todo-group,
+        .vibe-todo-empty,
+        .vibe-todo-item,
+        .vibe-prompt-composer,
+        .vibe-stepper-card,
+        .vibe-radio-card,
+        .vibe-chart-skeleton
+    ),
+    :where(body:has(.layout-sidebar)) .vibe-slider:not(.vibe-slider-surface, .vibe-slider-flush) :is(.vibe-slider-track, .vibe-slider-item) {
         @apply rounded-5xl;
+    }
+
+    :where(body:has(.layout-sidebar)) .vibe-filepond:not(.vibe-filepond-avatar) {
+        --vibe-filepond-radius: var(--radius-5xl);
+    }
+
+    :where(body:has(.layout-sidebar)) .vibe-editor-wrapper {
+        --vibe-editor-radius: var(--radius-5xl);
     }
 
     @media (min-width: 768px) {

@@ -14,6 +14,10 @@
     }
 
     /* Chart Skeleton Loading State */
+    :where(.vibe-chart-skeleton) {
+        border-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));
+    }
+
     .vibe-chart-skeleton {
         inline-size: 100%;
         display: flex;

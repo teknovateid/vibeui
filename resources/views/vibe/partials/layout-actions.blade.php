@@ -19,14 +19,14 @@
             </svg>
         </vibe:button>
         @if (! $compactSearch)
-            <vibe:button variant="default" size="sm" type="button" @click="$dispatch('open-modal', 'global-search-modal')" class="hidden md:inline-flex items-center gap-2 rounded-full text-muted-foreground hover:text-foreground transition-all duration-200 cursor-pointer mr-0.5" title="Quick Search (⌘K / Ctrl+K)">
+            <vibe:button variant="default" size="sm" type="button" @click="$dispatch('open-modal', 'global-search-modal')" class="hidden md:inline-flex items-center gap-2 ps-3 pe-1.5 rounded-full text-muted-foreground hover:text-foreground transition-all duration-200 cursor-pointer mr-0.5" title="Quick Search (⌘K / Ctrl+K)">
                 <svg class="size-3.5 text-muted-foreground shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="11.5" cy="11.5" r="9.5" />
                     <path d="M18.5 18.5L22 22" />
                 </svg>
-                <span class="inline-block font-normal">{{ $searchLabel }}</span>
-                <kbd class="hidden md:inline-flex items-center gap-0.5 text-[10px] font-mono font-medium text-muted-foreground bg-background/80 px-1.5 py-0.5 rounded-full border border-border/80 shadow-2xs">
-                    <span class="text-xs">⌘</span>K
+                <span class="vibe-text-trim font-normal leading-none">{{ $searchLabel }}</span>
+                <kbd class="hidden md:inline-flex items-center justify-center gap-0.5 h-5 px-2 rounded-full bg-muted/70 border border-border/80 text-[11px] font-sans font-medium leading-none text-muted-foreground shrink-0">
+                    <span class="vibe-text-trim leading-none" aria-hidden="true">⌘</span><span class="vibe-text-trim leading-none">K</span>
                 </kbd>
             </vibe:button>
         @endif

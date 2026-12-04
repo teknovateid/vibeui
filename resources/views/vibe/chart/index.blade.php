@@ -95,7 +95,7 @@
     }
 }">
     {{-- Shimmer Skeleton Placeholder while loading --}}
-    <div x-show="loading" x-cloak class="vibe-chart-skeleton absolute inset-0 z-10 flex flex-col justify-end gap-2 p-3 bg-card/40 backdrop-blur-[1px] rounded-xl pointer-events-none">
+    <div x-show="loading" x-cloak class="vibe-chart-skeleton absolute inset-0 z-10 flex flex-col justify-end gap-2 p-3 bg-card/40 backdrop-blur-[1px] pointer-events-none">
         <div class="w-full h-full flex items-end gap-2.5 pb-2 px-2">
             <div class="flex-1 bg-muted/40 rounded-t-md h-[40%] animate-pulse"></div>
             <div class="flex-1 bg-muted/50 rounded-t-md h-[70%] animate-pulse"></div>
