@@ -17,13 +17,21 @@
         'class' => 'vibe-tabs-list select-none hide-scroll relative',
     ]) }}
     :class="{
-        'inline-flex items-center gap-1 p-1 bg-muted rounded-xl border border-border/40 max-w-full overflow-x-auto hide-scroll snap-x': layout === 'rows' && variant === 'pill',
-        'flex items-center gap-6 border-b border-border w-full overflow-x-auto hide-scroll snap-x': layout === 'rows' && variant === 'underline',
-        'flex flex-wrap items-center gap-2 w-full': layout === 'rows' && variant === 'button',
-        'flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll gap-1 p-1.5 bg-muted rounded-xl border border-border/40 w-full md:w-60 shrink-0': layout === 'cols' && variant === 'pill',
-        'flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll border-b md:border-b-0 md:border-r border-border w-full md:w-60 shrink-0': layout === 'cols' && variant === 'underline',
-        'flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll gap-2 w-full md:w-60 shrink-0': layout === 'cols' && variant === 'button',
-        'flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll border-b md:border-b-0 md:border-r border-border w-full md:w-60 shrink-0 self-stretch p-2 md:p-3.5 gap-1.5 md:gap-1': variant === 'sidebar',
+        'inline-flex items-center gap-1 p-1 bg-muted rounded-xl border border-border/40 max-w-full overflow-x-auto hide-scroll snap-x': layout === 'rows' && variant === 'pill' && mobileMode !== 'collapsible',
+        'flex flex-col w-full gap-1 p-1.5 bg-muted rounded-xl border border-border/40 overflow-visible': layout === 'rows' && variant === 'pill' && mobileMode === 'collapsible',
+        'flex items-center gap-6 border-b border-border w-full overflow-x-auto hide-scroll snap-x': layout === 'rows' && variant === 'underline' && mobileMode !== 'collapsible',
+        'flex flex-col border-b border-border w-full p-1.5 overflow-visible': layout === 'rows' && variant === 'underline' && mobileMode === 'collapsible',
+        'flex flex-wrap items-center gap-2 w-full': layout === 'rows' && variant === 'button' && mobileMode !== 'collapsible',
+        'flex flex-col gap-1.5 w-full overflow-visible': layout === 'rows' && variant === 'button' && mobileMode === 'collapsible',
+        'flex flex-col overflow-visible gap-1 p-1.5 bg-muted rounded-xl border border-border/40 w-full md:w-60 shrink-0': layout === 'cols' && variant === 'pill' && mobileMode !== 'scroll',
+        'flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll gap-1 p-1.5 bg-muted rounded-xl border border-border/40 w-full md:w-60 shrink-0': layout === 'cols' && variant === 'pill' && mobileMode === 'scroll',
+        'flex flex-col overflow-visible border-b md:border-b-0 md:border-r border-border w-full md:w-60 shrink-0': layout === 'cols' && variant === 'underline' && mobileMode !== 'scroll',
+        'flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll border-b md:border-b-0 md:border-r border-border w-full md:w-60 shrink-0': layout === 'cols' && variant === 'underline' && mobileMode === 'scroll',
+        'flex flex-col overflow-visible gap-2 w-full md:w-60 shrink-0': layout === 'cols' && variant === 'button' && mobileMode !== 'scroll',
+        'flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll gap-2 w-full md:w-60 shrink-0': layout === 'cols' && variant === 'button' && mobileMode === 'scroll',
+        'flex flex-col overflow-visible border-b md:border-b-0 md:border-r border-border w-full md:w-60 shrink-0 self-stretch p-2 md:p-3.5 gap-1.5 md:gap-1': variant === 'sidebar' && mobileMode !== 'scroll',
+        'flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll border-b md:border-b-0 md:border-r border-border w-full md:w-60 shrink-0 self-stretch p-2 md:p-3.5 gap-1.5 md:gap-1': variant === 'sidebar' && mobileMode === 'scroll',
+        'max-md:flex-col max-md:overflow-visible': mobileMode === 'collapsible' || mobileMode === 'stack',
         '*:flex-1 w-full': {{ $isFitted ? 'true' : 'false' }},
     }"
 >
@@ -88,7 +96,8 @@
         class="contents md:contents"
         :class="{
             'max-md:hidden': mobileMode === 'collapsible' && !mobileOpen,
-            'max-md:flex max-md:flex-col max-md:gap-0.5 max-md:w-full max-md:pt-2': mobileMode === 'collapsible' && mobileOpen,
+            'max-md:flex max-md:flex-col max-md:gap-0.5 max-md:w-full max-md:pt-1': mobileMode === 'collapsible' && mobileOpen,
+            'max-md:flex max-md:flex-col max-md:gap-1 max-md:w-full': mobileMode === 'stack',
         }"
     >
         {{ $slot }}

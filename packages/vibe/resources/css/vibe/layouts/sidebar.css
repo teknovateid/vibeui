@@ -1,193 +1,81 @@
+@reference "tailwindcss";
+@reference "../app.css";
+
+@layer theme, base, components, utilities;
+
 /* ==========================================================================
    Vibe UI - Modern Sidebar Layout (sidebar)
    Distinct Visual Architecture: Inset / Floating Elevated Workspace
+   Cascade Layers: theme -> base -> components -> utilities
    ========================================================================== */
 
-.layout-sidebar {
-    --vibe-layout-gap: 0.75rem;
-    --vibe-layout-radius: 1.5rem;
-    --vibe-nav-item-radius: 0.75rem;
-    --vibe-header-height: 3.5rem;
-    --vibe-layout-content-max-width: 1600px;
-    --vibe-layout-content-padding: 1.5rem;
-}
-
-@layer components {
+/* --------------------------------------------------------------------------
+   1. Theme Layer — Layout Tokens & Shell Surface Custom Properties
+   -------------------------------------------------------------------------- */
+@layer theme {
     :where(.layout-sidebar) {
-        background-color: var(--background);
+        --vibe-layout-gap: 0.75rem;
+        --vibe-layout-radius: 1.5rem;
+        --vibe-nav-item-radius: 0.75rem;
+        --vibe-header-height: 3.5rem;
+        --vibe-layout-content-max-width: 1600px;
+        --vibe-layout-content-padding: 1.5rem;
     }
-}
 
-body:has(.layout-sidebar) .vibe-sheet-fixed.panel-sheet .vibe-sheet-header {
-    min-block-size: var(--vibe-header-height, 3.5rem);
-    block-size: auto;
-    padding-block: 0.625rem;
-    padding-inline-end: 3rem;
-    display: flex;
-    align-items: center;
-    border-bottom: 1px solid var(--sidebar-border);
-}
-
-/* Inset & Floating Shells on Tablet/Desktop (Layout tokens + reusable <vibe:sheet> overrides) */
-@media (min-width: 768px) {
-    @layer components {
+    @media (min-width: 768px) {
         :where(.layout-sidebar.shell-inset),
         :where(.layout-sidebar.shell-floating) {
             --vibe-shell-bg: color-mix(in oklab, var(--muted) 45%, var(--background));
             --vibe-shell-border: color-mix(in oklab, var(--border) 80%, transparent);
-            background-color: var(--vibe-shell-bg);
         }
-    }
-
-    .layout-sidebar.shell-inset .vibe-sheet-sidebar .vibe-sheet-header,
-    .layout-sidebar.shell-floating .vibe-sheet-sidebar .vibe-sheet-header {
-        block-size: var(--vibe-header-height);
-        min-block-size: var(--vibe-header-height);
-        padding-block: 0;
-        display: flex;
-        align-items: center;
-    }
-
-    /* Keep unlayered so layout overrides win over <vibe:sheet variant="sidebar"> @layer utilities (bg-sidebar, border-sidebar-border) */
-    .layout-sidebar.shell-inset .vibe-sheet-sidebar {
-        margin-block: 0;
-        block-size: 100% !important;
-        height: 100% !important;
-        padding-block: 0;
-        padding-block-start: 1px;
-        background-color: transparent;
-        border-color: transparent;
-    }
-
-    .layout-sidebar.shell-inset .vibe-sheet-sidebar.is-collapsed,
-    .layout-sidebar.shell-floating .vibe-sheet-sidebar.is-collapsed {
-        margin-block: 0;
-        margin-inline: 0;
-        border-width: 0 !important;
-    }
-
-    .layout-sidebar.shell-floating .vibe-sheet-sidebar {
-        margin-block: 0;
-        margin-inline: 0;
-        block-size: 100% !important;
-        height: 100% !important;
-        background-color: var(--sidebar);
-        border: 1px solid var(--sidebar-border);
-        border-radius: var(--vibe-layout-radius);
-        box-shadow: 0 4px 16px -4px rgb(0 0 0 / 0.06);
-        overflow: hidden;
-    }
-
-    .layout-sidebar.shell-inset .panel-sheet,
-    .layout-sidebar.shell-floating .panel-sheet,
-    .layout-sidebar.shell-inset > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar),
-    .layout-sidebar.shell-floating > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar),
-    body:has(.layout-sidebar.shell-inset) .vibe-sheet-fixed.panel-sheet,
-    body:has(.layout-sidebar.shell-floating) .vibe-sheet-fixed.panel-sheet,
-    body:has(.layout-sidebar.shell-inset) .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar),
-    body:has(.layout-sidebar.shell-floating) .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar) {
-        border-radius: var(--vibe-layout-radius, 1.5rem);
-        border: 1px solid var(--vibe-shell-border, color-mix(in srgb, var(--border) 80%, transparent));
-        overflow: hidden;
-    }
-
-    .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left),
-    .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left),
-    body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left),
-    body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left) {
-        inset-block: var(--vibe-layout-gap, 0.75rem);
-        inset-inline-end: var(--vibe-layout-gap, 0.75rem);
-        block-size: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
-        height: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
-        max-block-size: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
-        max-height: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
-    }
-
-    .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-left,
-    .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-left,
-    body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-left,
-    body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-left {
-        inset-block: var(--vibe-layout-gap, 0.75rem);
-        inset-inline-start: var(--vibe-layout-gap, 0.75rem);
-        block-size: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
-        height: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
-        max-block-size: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
-        max-height: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
-    }
-
-    .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)):is(.vibe-sheet-top, .vibe-sheet-bottom),
-    .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)):is(.vibe-sheet-top, .vibe-sheet-bottom),
-    body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)):is(.vibe-sheet-top, .vibe-sheet-bottom),
-    body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)):is(.vibe-sheet-top, .vibe-sheet-bottom) {
-        inset-inline: var(--vibe-layout-gap, 0.75rem);
-        inline-size: calc(100% - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
-        width: calc(100% - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
-        max-inline-size: calc(100% - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
-        max-width: calc(100% - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
-    }
-
-    .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-top,
-    .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-top,
-    body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-top,
-    body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-top {
-        inset-block-start: var(--vibe-layout-gap, 0.75rem);
-    }
-
-    .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-bottom,
-    .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-bottom,
-    body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-bottom,
-    body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-bottom {
-        inset-block-end: var(--vibe-layout-gap, 0.75rem);
-    }
-
-    .layout-sidebar.shell-inset .panel-sheet.is-collapsed,
-    .layout-sidebar.shell-floating .panel-sheet.is-collapsed,
-    .layout-sidebar.shell-inset > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar).is-collapsed,
-    .layout-sidebar.shell-floating > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar).is-collapsed,
-    body:has(.layout-sidebar.shell-inset) .vibe-sheet-fixed.panel-sheet.is-collapsed,
-    body:has(.layout-sidebar.shell-floating) .vibe-sheet-fixed.panel-sheet.is-collapsed,
-    body:has(.layout-sidebar.shell-inset) .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar).is-collapsed,
-    body:has(.layout-sidebar.shell-floating) .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar).is-collapsed {
-        border-width: 0 !important;
-    }
-
-    .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left).is-collapsed,
-    .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left).is-collapsed,
-    body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left).is-collapsed,
-    body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left).is-collapsed {
-        inset-inline-end: 0;
-    }
-
-    .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-left.is-collapsed,
-    .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-left.is-collapsed,
-    body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-left.is-collapsed,
-    body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-left.is-collapsed {
-        inset-inline-start: 0;
-    }
-
-    .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-top.is-collapsed,
-    .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-top.is-collapsed,
-    body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-top.is-collapsed,
-    body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-top.is-collapsed {
-        inset-block-start: 0;
-    }
-
-    .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-bottom.is-collapsed,
-    .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-bottom.is-collapsed,
-    body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-bottom.is-collapsed,
-    body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-bottom.is-collapsed {
-        inset-block-end: 0;
     }
 }
 
-/* Sticky Header Progressive Scroll-State Query (single-use styling lives in Blade Tailwind) */
-@layer components {
+/* --------------------------------------------------------------------------
+   2. Base Layer — Root Surface & Scroll-State Containment
+   -------------------------------------------------------------------------- */
+@layer base {
+    :where(.layout-sidebar) {
+        background-color: var(--background);
+    }
+
     @supports (container-type: scroll-state) {
-        .layout-sidebar .sticky-header-container {
+        :where(.layout-sidebar) .sticky-header-container {
             container-type: scroll-state;
             container-name: vibe-modern-header;
         }
+    }
+}
 
+/* --------------------------------------------------------------------------
+   3. Components Layer — Overridable Card, Shell & Header Defaults
+   -------------------------------------------------------------------------- */
+@layer components {
+    /* Container & Overlay Radii Example (overridable per-page via @layer utilities) */
+    :where(body:has(.layout-sidebar)) :is(.vibe-card, .vibe-grid-card, .vibe-modal, .vibe-alert, .vibe-toc) {
+        @apply rounded-5xl;
+    }
+
+    @media (min-width: 768px) {
+        :where(.layout-sidebar.shell-inset),
+        :where(.layout-sidebar.shell-floating) {
+            background-color: var(--vibe-shell-bg);
+        }
+
+        :where(.layout-sidebar.shell-inset) .panel-sheet,
+        :where(.layout-sidebar.shell-floating) .panel-sheet,
+        :where(.layout-sidebar.shell-inset) > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar),
+        :where(.layout-sidebar.shell-floating) > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar),
+        :where(body:has(.layout-sidebar.shell-inset)) .vibe-sheet-fixed.panel-sheet,
+        :where(body:has(.layout-sidebar.shell-floating)) .vibe-sheet-fixed.panel-sheet,
+        :where(body:has(.layout-sidebar.shell-inset)) .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar),
+        :where(body:has(.layout-sidebar.shell-floating)) .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar) {
+            @apply rounded-5xl;
+        }
+    }
+
+    /* Sticky Header Progressive Scroll-State Query (single-use styling lives in Blade Tailwind) */
+    @supports (container-type: scroll-state) {
         @container vibe-modern-header scroll-state(stuck: top) {
             :where(.layout-sidebar) .sticky-header {
                 background-color: var(--background);
@@ -210,8 +98,164 @@ body:has(.layout-sidebar) .vibe-sheet-fixed.panel-sheet .vibe-sheet-header {
     }
 }
 
-/* Modern Navigation Polishing (concentric with 1.5rem shell & 0.75rem gap) */
-.layout-sidebar .vibe-nav .vibe-nav-item,
-.layout-sidebar .vibe-nav .vibe-nav-group-trigger {
-    border-radius: min(var(--vibe-nav-item-radius, 0.75rem), calc(var(--vibe-layout-radius) * 0.5));
+/* --------------------------------------------------------------------------
+   4. Utilities Layer — Scoped Overrides Beating Inline Component Utilities
+   -------------------------------------------------------------------------- */
+@layer utilities {
+    body:has(.layout-sidebar) .vibe-sheet-fixed.panel-sheet .vibe-sheet-header {
+        min-block-size: var(--vibe-header-height, 3.5rem);
+        block-size: auto;
+        padding-block: 0.625rem;
+        padding-inline-end: 3rem;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid var(--sidebar-border);
+    }
+
+    /* Inset & Floating Shells on Tablet/Desktop (higher specificity beats <vibe:sheet> bg-sidebar / inset utilities) */
+    @media (min-width: 768px) {
+        .layout-sidebar.shell-inset .vibe-sheet-sidebar .vibe-sheet-header,
+        .layout-sidebar.shell-floating .vibe-sheet-sidebar .vibe-sheet-header {
+            block-size: var(--vibe-header-height);
+            min-block-size: var(--vibe-header-height);
+            padding-block: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .layout-sidebar.shell-inset .vibe-sheet-sidebar {
+            margin-block: 0;
+            block-size: 100% !important;
+            height: 100% !important;
+            padding-block: 0;
+            padding-block-start: 1px;
+            background-color: transparent;
+            border-color: transparent;
+        }
+
+        .layout-sidebar.shell-inset .vibe-sheet-sidebar.is-collapsed,
+        .layout-sidebar.shell-floating .vibe-sheet-sidebar.is-collapsed {
+            margin-block: 0;
+            margin-inline: 0;
+            border-width: 0 !important;
+        }
+
+        .layout-sidebar.shell-floating .vibe-sheet-sidebar {
+            margin-block: 0;
+            margin-inline: 0;
+            block-size: 100% !important;
+            height: 100% !important;
+            background-color: var(--sidebar);
+            border: 1px solid var(--sidebar-border);
+            border-radius: var(--vibe-layout-radius);
+            box-shadow: 0 4px 16px -4px rgb(0 0 0 / 0.06);
+            overflow: hidden;
+        }
+
+        .layout-sidebar.shell-inset .panel-sheet,
+        .layout-sidebar.shell-floating .panel-sheet,
+        .layout-sidebar.shell-inset > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar),
+        .layout-sidebar.shell-floating > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar),
+        body:has(.layout-sidebar.shell-inset) .vibe-sheet-fixed.panel-sheet,
+        body:has(.layout-sidebar.shell-floating) .vibe-sheet-fixed.panel-sheet,
+        body:has(.layout-sidebar.shell-inset) .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar),
+        body:has(.layout-sidebar.shell-floating) .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar) {
+            border: 1px solid var(--vibe-shell-border, color-mix(in srgb, var(--border) 80%, transparent));
+            overflow: hidden;
+        }
+
+        .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left),
+        .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left),
+        body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left),
+        body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left) {
+            inset-block: var(--vibe-layout-gap, 0.75rem);
+            inset-inline-end: var(--vibe-layout-gap, 0.75rem);
+            block-size: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+            height: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+            max-block-size: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+            max-height: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+        }
+
+        .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-left,
+        .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-left,
+        body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-left,
+        body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-left {
+            inset-block: var(--vibe-layout-gap, 0.75rem);
+            inset-inline-start: var(--vibe-layout-gap, 0.75rem);
+            block-size: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+            height: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+            max-block-size: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+            max-height: calc(100dvh - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+        }
+
+        .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)):is(.vibe-sheet-top, .vibe-sheet-bottom),
+        .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)):is(.vibe-sheet-top, .vibe-sheet-bottom),
+        body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)):is(.vibe-sheet-top, .vibe-sheet-bottom),
+        body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)):is(.vibe-sheet-top, .vibe-sheet-bottom) {
+            inset-inline: var(--vibe-layout-gap, 0.75rem);
+            inline-size: calc(100% - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+            width: calc(100% - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+            max-inline-size: calc(100% - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+            max-width: calc(100% - (var(--vibe-layout-gap, 0.75rem) * 2)) !important;
+        }
+
+        .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-top,
+        .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-top,
+        body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-top,
+        body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-top {
+            inset-block-start: var(--vibe-layout-gap, 0.75rem);
+        }
+
+        .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-bottom,
+        .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-bottom,
+        body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-bottom,
+        body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-bottom {
+            inset-block-end: var(--vibe-layout-gap, 0.75rem);
+        }
+
+        .layout-sidebar.shell-inset .panel-sheet.is-collapsed,
+        .layout-sidebar.shell-floating .panel-sheet.is-collapsed,
+        .layout-sidebar.shell-inset > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar).is-collapsed,
+        .layout-sidebar.shell-floating > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar).is-collapsed,
+        body:has(.layout-sidebar.shell-inset) .vibe-sheet-fixed.panel-sheet.is-collapsed,
+        body:has(.layout-sidebar.shell-floating) .vibe-sheet-fixed.panel-sheet.is-collapsed,
+        body:has(.layout-sidebar.shell-inset) .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar).is-collapsed,
+        body:has(.layout-sidebar.shell-floating) .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar).is-collapsed {
+            border-width: 0 !important;
+        }
+
+        .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left).is-collapsed,
+        .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left).is-collapsed,
+        body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left).is-collapsed,
+        body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)):not(.vibe-sheet-top):not(.vibe-sheet-bottom):not(.vibe-sheet-left).is-collapsed {
+            inset-inline-end: 0;
+        }
+
+        .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-left.is-collapsed,
+        .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-left.is-collapsed,
+        body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-left.is-collapsed,
+        body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-left.is-collapsed {
+            inset-inline-start: 0;
+        }
+
+        .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-top.is-collapsed,
+        .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-top.is-collapsed,
+        body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-top.is-collapsed,
+        body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-top.is-collapsed {
+            inset-block-start: 0;
+        }
+
+        .layout-sidebar.shell-inset :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-bottom.is-collapsed,
+        .layout-sidebar.shell-floating :is(.panel-sheet, > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar)).vibe-sheet-bottom.is-collapsed,
+        body:has(.layout-sidebar.shell-inset) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-bottom.is-collapsed,
+        body:has(.layout-sidebar.shell-floating) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)).vibe-sheet-bottom.is-collapsed {
+            inset-block-end: 0;
+        }
+    }
+
+    /* Concentric Navigation Polishing (beats default rounded-lg on <vibe:nav.item>) */
+    .layout-sidebar .vibe-nav .vibe-nav-item,
+    .layout-sidebar .vibe-nav .vibe-nav-group-trigger {
+        border-radius: min(var(--vibe-nav-item-radius, 0.75rem), calc(var(--vibe-layout-radius) * 0.5));
+    }
 }

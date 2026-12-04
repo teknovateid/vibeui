@@ -263,7 +263,7 @@ class Vibe
                 'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5',
                 'font-sans',
                 'radius-xs', 'radius-sm', 'radius-md', 'radius-lg',
-                'radius-xl', 'radius-2xl', 'radius-3xl', 'radius-4xl',
+                'radius-xl', 'radius-2xl', 'radius-3xl', 'radius-4xl', 'radius-5xl',
             ];
 
             if (str_starts_with($rawKey, '--') || str_starts_with($sanitizedKey, 'vibe-') || in_array($sanitizedKey, $themeTokenKeys, true)) {

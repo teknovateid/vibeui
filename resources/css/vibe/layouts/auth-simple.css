@@ -1,21 +1,52 @@
+@reference "tailwindcss";
+@reference "../app.css";
+
+@layer theme, base, components, utilities;
+
 /* ==========================================================================
    Vibe UI - Auth Simple Layout Styles (auth-simple)
+   Cascade Layers: theme -> base -> components -> utilities
    ========================================================================== */
 
-.layout-auth-simple {
-    --vibe-auth-max-width: 24rem;
-    position: relative;
+/* --------------------------------------------------------------------------
+   1. Theme Layer — Auth Container Sizing Tokens
+   -------------------------------------------------------------------------- */
+@layer theme {
+    :where(.layout-auth-simple) {
+        --vibe-auth-max-width: 24rem;
+    }
 }
 
-.layout-auth-simple .auth-container {
-    inline-size: 100%;
-    max-inline-size: var(--vibe-auth-max-width);
+/* --------------------------------------------------------------------------
+   2. Base Layer — Root Positioning Context
+   -------------------------------------------------------------------------- */
+@layer base {
+    :where(.layout-auth-simple) {
+        position: relative;
+    }
 }
 
-.layout-auth-simple.backdrop-pattern-radial {
-    background-image: radial-gradient(
-        circle at 50% 15%,
-        color-mix(in srgb, var(--primary) 8%, transparent),
-        transparent 65%
-    );
+/* --------------------------------------------------------------------------
+   3. Components Layer — Container Width & Radial Backdrop Pattern
+   -------------------------------------------------------------------------- */
+@layer components {
+    .layout-auth-simple .auth-container {
+        inline-size: 100%;
+        max-inline-size: var(--vibe-auth-max-width);
+    }
+
+    .layout-auth-simple.backdrop-pattern-radial {
+        background-image: radial-gradient(
+            circle at 50% 15%,
+            color-mix(in srgb, var(--primary) 8%, transparent),
+            transparent 65%
+        );
+    }
+}
+
+/* --------------------------------------------------------------------------
+   4. Utilities Layer — Reserved for Scoped Layout Utility Overrides
+   -------------------------------------------------------------------------- */
+@layer utilities {
+    /* Place high-precedence layout overrides here when overriding Blade utilities. */
 }

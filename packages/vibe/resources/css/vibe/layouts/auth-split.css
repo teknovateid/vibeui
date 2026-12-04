@@ -1,36 +1,66 @@
+@reference "tailwindcss";
+@reference "../app.css";
+
+@layer theme, base, components, utilities;
+
 /* ==========================================================================
    Vibe UI - Auth Split Layout Styles (auth-split)
+   Cascade Layers: theme -> base -> components -> utilities
    ========================================================================== */
 
-.layout-auth-split {
-    --vibe-auth-max-width: 24rem;
-    --vibe-split-spotlight-x: 20%;
-    --vibe-split-spotlight-y: 25%;
+/* --------------------------------------------------------------------------
+   1. Theme Layer — Auth Container & Showcase Spotlight Tokens
+   -------------------------------------------------------------------------- */
+@layer theme {
+    :where(.layout-auth-split) {
+        --vibe-auth-max-width: 24rem;
+        --vibe-split-spotlight-x: 20%;
+        --vibe-split-spotlight-y: 25%;
+    }
 }
 
-.layout-auth-split .auth-container {
-    inline-size: 100%;
-    max-inline-size: var(--vibe-auth-max-width);
+/* --------------------------------------------------------------------------
+   2. Base Layer — Root Positioning Context
+   -------------------------------------------------------------------------- */
+@layer base {
+    :where(.layout-auth-split) {
+        position: relative;
+    }
 }
 
-.layout-auth-split .split-showcase {
-    background-image: radial-gradient(
-        circle 38rem at var(--vibe-split-spotlight-x) var(--vibe-split-spotlight-y),
-        color-mix(in srgb, var(--primary) 14%, transparent),
-        transparent 70%
-    );
-}
-
-@media (min-width: 1024px) {
-    .layout-auth-split.media-position-right .split-showcase {
-        grid-column: 2;
-        grid-row: 1;
-        border-inline-end: 0;
-        border-inline-start: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+/* --------------------------------------------------------------------------
+   3. Components Layer — Container Width & Showcase Ambient Spotlight
+   -------------------------------------------------------------------------- */
+@layer components {
+    .layout-auth-split .auth-container {
+        inline-size: 100%;
+        max-inline-size: var(--vibe-auth-max-width);
     }
 
-    .layout-auth-split.media-position-right .split-form-pane {
-        grid-column: 1;
-        grid-row: 1;
+    .layout-auth-split .split-showcase {
+        background-image: radial-gradient(
+            circle 38rem at var(--vibe-split-spotlight-x) var(--vibe-split-spotlight-y),
+            color-mix(in srgb, var(--primary) 14%, transparent),
+            transparent 70%
+        );
+    }
+}
+
+/* --------------------------------------------------------------------------
+   4. Utilities Layer — Media Flip Overrides Winning Over Inline border-r
+   -------------------------------------------------------------------------- */
+@layer utilities {
+    @media (min-width: 1024px) {
+        .layout-auth-split.media-position-right .split-showcase {
+            grid-column: 2;
+            grid-row: 1;
+            border-inline-end: 0;
+            border-inline-start: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+        }
+
+        .layout-auth-split.media-position-right .split-form-pane {
+            grid-column: 1;
+            grid-row: 1;
+        }
     }
 }

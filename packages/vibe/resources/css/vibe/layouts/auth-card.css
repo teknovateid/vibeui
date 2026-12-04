@@ -1,34 +1,63 @@
+@reference "tailwindcss";
+@reference "../app.css";
+
+@layer theme, base, components, utilities;
+
 /* ==========================================================================
    Vibe UI - Auth Card Layout Styles (auth-card)
+   Cascade Layers: theme -> base -> components -> utilities
    ========================================================================== */
 
-.layout-auth-card {
-    --vibe-auth-max-width: 28rem;
-    position: relative;
+/* --------------------------------------------------------------------------
+   1. Theme Layer — Auth Container Sizing Tokens
+   -------------------------------------------------------------------------- */
+@layer theme {
+    :where(.layout-auth-card) {
+        --vibe-auth-max-width: 28rem;
+    }
 }
 
-.layout-auth-card .auth-container {
-    inline-size: 100%;
-    max-inline-size: var(--vibe-auth-max-width);
+/* --------------------------------------------------------------------------
+   2. Base Layer — Root Positioning Context
+   -------------------------------------------------------------------------- */
+@layer base {
+    :where(.layout-auth-card) {
+        position: relative;
+    }
 }
 
-.layout-auth-card.backdrop-pattern-radial {
-    background-image: radial-gradient(
-        ellipse 75% 55% at 50% 0%,
-        color-mix(in srgb, var(--primary) 10%, transparent),
-        transparent 70%
-    );
+/* --------------------------------------------------------------------------
+   3. Components Layer — Container Width & Backdrop Patterns
+   -------------------------------------------------------------------------- */
+@layer components {
+    .layout-auth-card .auth-container {
+        inline-size: 100%;
+        max-inline-size: var(--vibe-auth-max-width);
+    }
+
+    .layout-auth-card.backdrop-pattern-radial {
+        background-image: radial-gradient(
+            ellipse 75% 55% at 50% 0%,
+            color-mix(in srgb, var(--primary) 10%, transparent),
+            transparent 70%
+        );
+    }
+
+    .layout-auth-card.backdrop-pattern-grid {
+        background-image:
+            linear-gradient(to right, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px),
+            linear-gradient(to bottom, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px);
+        background-size: 2rem 2rem;
+    }
 }
 
-.layout-auth-card.backdrop-pattern-grid {
-    background-image:
-        linear-gradient(to right, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px),
-        linear-gradient(to bottom, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px);
-    background-size: 2rem 2rem;
-}
-
-.layout-auth-card.surface-glass .auth-card {
-    background-color: color-mix(in srgb, var(--card) 82%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+/* --------------------------------------------------------------------------
+   4. Utilities Layer — Surface Glass Override Over Inline bg-card Utility
+   -------------------------------------------------------------------------- */
+@layer utilities {
+    .layout-auth-card.surface-glass .auth-card {
+        background-color: color-mix(in srgb, var(--card) 82%, transparent);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+    }
 }

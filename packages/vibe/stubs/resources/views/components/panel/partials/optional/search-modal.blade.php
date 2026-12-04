@@ -1,13 +1,14 @@
 <vibe:modal id="global-search-modal" position="top" maxWidth="2xl" :dismissibleButton="false">
-    <div x-data="vibeSearchModal()" 
-         @open-modal.window="if ($event.detail === 'global-search-modal' || (Array.isArray($event.detail) && $event.detail[0] === 'global-search-modal')) { onModalOpen(); }" 
-         @open-search-modal.window="const d = document.getElementById('global-search-modal'); if (!d || !d.open) { $dispatch('open-modal', 'global-search-modal'); } else { onModalOpen(); }" 
+    <div x-data="vibeSearchModal()"
+         @open-modal.window="if ($event.detail === 'global-search-modal' || (Array.isArray($event.detail) && $event.detail[0] === 'global-search-modal')) { onModalOpen(); }"
+         @open-search-modal.window="const d = document.getElementById('global-search-modal'); if (!d || !d.open) { $dispatch('open-modal', 'global-search-modal'); } else { onModalOpen(); }"
          class="flex flex-col">
 
         {{-- Search Input Header --}}
         <vibe:modal.header class="p-0 border-b border-border/60">
-            <div class="relative flex items-center px-4 sm:px-5 py-3.5">
-                <vibe:input variant="ghost" size="lg" x-ref="searchInput" x-model="query" @input="onQueryInput()" @keydown.down.prevent="nextItem()" @keydown.up.prevent="prevItem()" @keydown.enter.prevent="selectActiveItem()" @keydown.escape.prevent="$dispatch('close-modal', 'global-search-modal')" placeholder="Type a command or search..." autocomplete="off" spellcheck="false">
+            <div class="relative px-4 sm:px-5 py-3.5 bg-card">
+                <div class="rounded-xl bg-muted/70 border border-border/70 focus-within:bg-muted focus-within:border-primary/40 transition-colors">
+                    <vibe:input variant="ghost" size="lg" class="hover:bg-transparent focus-within:ring-0" x-ref="searchInput" x-model="query" @input="onQueryInput()" @keydown.down.prevent="nextItem()" @keydown.up.prevent="prevItem()" @keydown.enter.prevent="selectActiveItem()" @keydown.escape.prevent="$dispatch('close-modal', 'global-search-modal')" placeholder="Type a command or search..." autocomplete="off" spellcheck="false">
                     <x-slot:leadingIcon>
                         <svg class="size-5 text-muted-foreground shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="11" cy="11" r="8"></circle>
@@ -23,7 +24,8 @@
                             </svg>
                         </button>
                     </x-slot:trailingIcon>
-                </vibe:input>
+                    </vibe:input>
+                </div>
             </div>
         </vibe:modal.header>
 
@@ -32,16 +34,16 @@
             <template x-if="filteredItems.length > 0">
                 <div class="flex flex-col gap-1">
                     <template x-for="(item, index) in filteredItems" :key="item.id || index">
-                        <div :vibe:search:index="index" @click="selectItem(item)" @mouseenter="selectedIndex = index" class="flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-150 group/search-item" :class="selectedIndex === index ? 'bg-accent/80 text-accent-foreground shadow-2xs ring-1 ring-border/80' : 'text-foreground/80 hover:bg-accent/40 hover:text-foreground'">
-                            <div class="shrink-0 size-8 rounded-lg flex items-center justify-center transition-colors border" :class="selectedIndex === index ? 'bg-primary/15 text-primary border-primary/25' : 'bg-muted/60 text-muted-foreground border-border/40'">
+                        <div :vibe:search:index="index" @click="selectItem(item)" @mouseenter="selectedIndex = index" class="relative overflow-hidden flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-150 group/search-item" :class="selectedIndex === index ? 'bg-secondary text-foreground shadow-2xs ring-1 ring-border before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-primary' : 'text-foreground/85 hover:bg-muted/70 hover:text-foreground'">
+                            <div class="shrink-0 size-8 rounded-lg flex items-center justify-center transition-colors border" :class="selectedIndex === index ? 'bg-primary text-primary-foreground border-primary shadow-2xs' : 'bg-muted/60 text-muted-foreground border-border/40'">
                                 <span x-html="renderIcon(item.icon)"></span>
                             </div>
 
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center gap-2">
-                                    <span class="text-xs sm:text-sm font-semibold truncate tracking-tight" x-text="item.title"></span>
+                                    <span class="text-xs sm:text-sm font-semibold truncate tracking-tight text-foreground" x-text="item.title"></span>
                                     <template x-if="item.section">
-                                        <span class="text-[10px] px-1.5 py-0.2 rounded-md font-medium shrink-0 bg-muted/80 text-muted-foreground border border-border/50" x-text="item.section"></span>
+                                        <span class="text-[10px] px-1.5 py-0.2 rounded-md font-medium shrink-0 border" :class="selectedIndex === index ? 'bg-background/80 text-foreground border-border/80' : 'bg-muted/80 text-muted-foreground border-border/50'" x-text="item.section"></span>
                                     </template>
                                 </div>
                                 <p x-show="item.subtitle" class="text-[11px] text-muted-foreground truncate mt-0.5" x-text="item.subtitle"></p>
@@ -49,7 +51,7 @@
 
                             <div class="shrink-0 flex items-center gap-1.5">
                                 <template x-if="item.shortcut">
-                                    <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground bg-muted border border-border/80 rounded" x-text="item.shortcut"></kbd>
+                                    <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground border rounded" :class="selectedIndex === index ? 'bg-background/80 text-foreground border-border/80' : 'bg-muted border-border/80'" x-text="item.shortcut"></kbd>
                                 </template>
                             </div>
                         </div>

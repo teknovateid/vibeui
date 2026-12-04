@@ -104,7 +104,7 @@
         @dragleave="onDragLeave('{{ $cardId }}', $event)"
         @drop.prevent="onDrop('{{ $cardId }}', $event)"
     @endif
-    {{ $attributes->twMerge(['class' => "vibe-grid-card vibe-grid-item vibe-grid-col-span-{$colSpan} group relative flex flex-col min-w-0 rounded-xl text-card-foreground {$variantClasses} overflow-hidden min-h-[120px] select-text"]) }}
+    {{ $attributes->twMerge(['class' => "vibe-grid-card vibe-grid-item vibe-grid-col-span-{$colSpan} group relative flex flex-col min-w-0 text-card-foreground {$variantClasses} overflow-hidden min-h-[120px] select-text"]) }}
     style="--vibe-col-span: {{ $colSpan }}; --vibe-row-span: {{ $rowSpan }}; grid-column: span var(--vibe-col-span, {{ $colSpan }}); grid-row: span var(--vibe-row-span, {{ $rowSpan }});"
 >
     {{-- Live Resize Floating Pill Indicator --}}
@@ -122,13 +122,13 @@
         <div
             x-show="dragOverId === '{{ $cardId }}' && draggingId !== '{{ $cardId }}'"
             x-cloak
-            class="absolute inset-0 rounded-xl pointer-events-none z-20 overflow-hidden"
+            class="absolute inset-0 rounded-[inherit] pointer-events-none z-20 overflow-hidden"
         >
             {{-- Subtle frosted background --}}
-            <div class="absolute inset-0 bg-primary/6 backdrop-blur-[2px] rounded-xl"></div>
+            <div class="absolute inset-0 bg-primary/6 backdrop-blur-[2px] rounded-[inherit]"></div>
 
             {{-- Thin border --}}
-            <div class="absolute inset-0 rounded-xl" style="box-shadow: inset 0 0 0 1.5px oklch(var(--color-primary) / 0.4); border-radius: inherit;"></div>
+            <div class="absolute inset-0 rounded-[inherit]" style="box-shadow: inset 0 0 0 1.5px oklch(var(--color-primary) / 0.4);"></div>
 
             {{-- Center content --}}
             <div class="absolute inset-0 flex flex-col items-center justify-center gap-2.5">
@@ -153,7 +153,7 @@
         <div
             x-show="draggingId === '{{ $cardId }}'"
             x-cloak
-            class="absolute inset-0 rounded-xl pointer-events-none z-20 flex items-center justify-center"
+            class="absolute inset-0 rounded-[inherit] pointer-events-none z-20 flex items-center justify-center"
         >
             <div class="px-2.5 py-1 rounded-full bg-muted/80 text-muted-foreground text-[10px] font-medium flex items-center gap-1.5 backdrop-blur-sm border border-border/50">
                 <svg class="size-3 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">

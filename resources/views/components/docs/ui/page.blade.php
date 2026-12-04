@@ -14,12 +14,7 @@
 
 <x-dynamic-component :component="'docs.layouts.' . $layout">
     @if ($title)
-        <vibe:seo
-            :title="$title"
-            :description="$description"
-            :schema="$schema"
-            :breadcrumbs="$breadcrumbs"
-        />
+        <vibe:seo :title="$title" :description="$description" :schema="$schema" :breadcrumbs="$breadcrumbs" />
     @endif
 
     @if ($toc)

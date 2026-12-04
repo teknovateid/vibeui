@@ -2469,6 +2469,7 @@ export function appearanceController() {
                                 --radius-2xl: ${radZero ? '0rem' : `calc(${r} * 1.5)`} !important;
                                 --radius-3xl: ${radZero ? '0rem' : `calc(${r} * 2)`} !important;
                                 --radius-4xl: ${radZero ? '0rem' : `calc(${r} * 2.5)`} !important;
+                                --radius-5xl: ${radZero ? '0rem' : `calc(${r} * 3)`} !important;
 
                                 --success: ${semantic.success} !important;
                                 --success-foreground: ${semantic.successFg} !important;

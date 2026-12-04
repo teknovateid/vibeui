@@ -51,3 +51,30 @@ test('docs todo page renders backend integration tabs section properly', functio
     $response->assertSee('selectTab(\'api\'', false);
     $response->assertSee('selectTab(\'form\'', false);
 });
+
+test('collapsible sidebar tabs stack trigger and open menu vertically on mobile viewports', function () {
+    $html = Blade::render(<<<'BLADE'
+        <vibe:tabs selected="security" variant="sidebar">
+            <vibe:tabs.list>
+                <vibe:tabs.tab name="account" href="/settings/account" variant="sidebar">Account</vibe:tabs.tab>
+                <vibe:tabs.tab name="security" href="/settings/security" variant="sidebar" :active="true">Security</vibe:tabs.tab>
+            </vibe:tabs.list>
+            <div class="flex-1">Body</div>
+        </vibe:tabs>
+    BLADE);
+
+    expect($html)
+        ->toContain('max-md:flex-col max-md:overflow-visible')
+        ->toContain('max-md:flex max-md:flex-col max-md:gap-0.5 max-md:w-full max-md:pt-1')
+        ->toContain('max-md:w-full max-md:justify-start max-md:text-left');
+
+    $settingsTabs = file_get_contents(resource_path('views/docs/settings/tabs.blade.php'));
+    $settingsStubTabs = file_get_contents(base_path('packages/vibe/stubs/resources/views/panel/settings/tabs.blade.php'));
+    $settingsIndex = file_get_contents(resource_path('views/docs/settings/index.blade.php'));
+
+    foreach ([$settingsTabs, $settingsStubTabs, $settingsIndex] as $source) {
+        expect($source)
+            ->toContain('flex flex-col overflow-visible')
+            ->not->toContain('flex-row md:flex-col');
+    }
+});

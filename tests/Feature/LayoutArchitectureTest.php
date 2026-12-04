@@ -203,6 +203,13 @@ test('vibe:layout supports --style=topbar --with-assets and vibe:page appends it
 
     expect(File::get($cssPath))
         ->toContain("@import './topbar.css';")
+        ->toContain('@reference "tailwindcss";')
+        ->toContain('@reference "../app.css";')
+        ->toContain('@layer theme, base, components, utilities;')
+        ->toContain('@layer theme')
+        ->toContain('@layer base')
+        ->toContain('@layer components')
+        ->toContain('@layer utilities')
         ->toContain('.panel-tmp-layout-arch,')
         ->toContain('.layout-topbar.panel-tmp-layout-arch')
         ->toContain('.dark .panel-tmp-layout-arch,');
@@ -344,7 +351,26 @@ BLADE);
         ->toContain('vibe-card-description')
         ->toContain('vibe-card-content')
         ->toContain('vibe-card-footer')
+        ->not->toContain('rounded-xl')
         ->not->toContain('data-vibe-');
+
+    $vibeCss = File::get(resource_path('css/vibe/vibe.css'));
+    $sidebarCss = File::get(resource_path('css/vibe/layouts/sidebar.css'));
+    expect($vibeCss)
+        ->toContain(':where(.vibe-card)')
+        ->toContain(':where(.vibe-grid-card, .vibe-modal)')
+        ->toContain(':where(.vibe-alert, .vibe-form-confirm-dialog)');
+    expect($sidebarCss)
+        ->toContain('@reference "tailwindcss";')
+        ->toContain('@reference "../app.css";')
+        ->toContain(':where(body:has(.layout-sidebar)) :is(.vibe-card, .vibe-grid-card, .vibe-modal, .vibe-alert)')
+        ->toContain('@apply rounded-5xl;');
+
+    $modalHtml = Blade::render('<vibe:modal id="arch-modal">Modal Body</vibe:modal>');
+    $gridCardHtml = Blade::render('<vibe:grid><vibe:grid.card title="Tile">Tile Body</vibe:grid.card></vibe:grid>');
+    expect($modalHtml)->toContain('vibe-modal')->not->toContain('rounded-xl');
+    expect(preg_match('/class="[^"]*\bvibe-grid-card\b[^"]*"/', $gridCardHtml, $gridClassMatch))->toBe(1);
+    expect($gridClassMatch[0])->not->toContain('rounded-xl');
 });
 
 test('appearance settings support sidebar, sidebar-classic, and topbar layouts without blocking overrides', function () {
@@ -418,7 +444,9 @@ test('sharp radius token propagation covers layout shells, topbar drawer, and ch
     $appearanceJs = file_get_contents(resource_path('js/vibe/appearance.js'));
     $providerPhp = file_get_contents(base_path('packages/vibe/src/VibeServiceProvider.php'));
 
-    expect($appCss)->toContain('--radius-4xl: calc(var(--radius) * 2.5);');
+    expect($appCss)
+        ->toContain('--radius-4xl: calc(var(--radius) * 2.5);')
+        ->toContain('--radius-5xl: calc(var(--radius) * 3);');
     expect($topbarCss)
         ->toContain('border-radius: calc(var(--vibe-layout-radius, 0.75rem) * 1.667);')
         ->not->toContain('border-radius: 1.25rem;');
@@ -433,13 +461,14 @@ test('sharp radius token propagation covers layout shells, topbar drawer, and ch
         ->not->toContain('rounded-[5px]');
     expect($appearanceJs)
         ->toContain('--radius-4xl:')
+        ->toContain('--radius-5xl:')
         ->toContain('html .layout-sidebar, html body:has(.layout-sidebar)')
         ->toContain('html .layout-sidebar-classic, html body:has(.layout-sidebar-classic)')
         ->toContain('html .layout-topbar, html body:has(.layout-topbar)')
         ->toContain('--vibe-nav-item-radius:')
         ->not->toContain('.rounded-full');
     expect($providerPhp)
-        ->toContain('--radius-4xl:0rem !important;')
+        ->toContain('--radius-4xl:0rem !important;--radius-5xl:0rem !important;')
         ->toContain('--vibe-layout-radius:0rem !important;--vibe-nav-item-radius:0rem !important;');
 });
 
@@ -624,5 +653,26 @@ test('all layouts and layout-actions omit the fullscreen toggle control', functi
         expect($html)
             ->not->toContain('aria-label="Toggle fullscreen"')
             ->not->toContain('toggleFullscreen()');
+    }
+});
+
+test('all layout stylesheets and core vibe css declare complete cascade layer architecture', function () {
+    $vibeCss = File::get(resource_path('css/vibe/vibe.css'));
+    expect($vibeCss)
+        ->toContain('@layer theme, base, components, utilities;')
+        ->toContain('@layer theme')
+        ->toContain('@layer components');
+
+    foreach (['sidebar', 'sidebar-classic', 'topbar', 'auth-card', 'auth-simple', 'auth-split'] as $layout) {
+        $css = File::get(resource_path("css/vibe/layouts/{$layout}.css"));
+
+        expect($css)
+            ->toContain('@reference "tailwindcss";')
+            ->toContain('@reference "../app.css";')
+            ->toContain('@layer theme, base, components, utilities;')
+            ->toContain('@layer theme {')
+            ->toContain('@layer base {')
+            ->toContain('@layer components {')
+            ->toContain('@layer utilities {');
     }
 });

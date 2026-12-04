@@ -280,26 +280,47 @@ class LayoutCommand extends Command implements PromptsForMissingInput
 
         if (! File::exists($cssPath)) {
             $baseImport = File::exists(resource_path("css/vibe/layouts/{$chosenLayout}.css"))
-                ? "@import './{$chosenLayout}.css';\n\n"
+                ? "@import './{$chosenLayout}.css';\n"
                 : '';
             $cssStub = <<<CSS
-{$baseImport}/* Panel-specific overrides for '{$path}' ({$chosenLayout}) */
-.panel-{$path},
-.layout-{$chosenLayout}.panel-{$path} {
-    /* --background: #ffffff; */
-    /* --foreground: #09090b; */
-    /* --primary: #09090b; */
-    /* --primary-foreground: #ffffff; */
-    /* --vibe-layout-radius: 1rem; */
-    /* --vibe-layout-content-padding: 1.5rem; */
+{$baseImport}@reference "tailwindcss";
+@reference "../app.css";
+
+@layer theme, base, components, utilities;
+
+/* ==========================================================================
+   Panel-specific overrides for '{$path}' ({$chosenLayout})
+   ========================================================================== */
+@layer theme {
+    .panel-{$path},
+    .layout-{$chosenLayout}.panel-{$path} {
+        /* --background: #ffffff; */
+        /* --foreground: #09090b; */
+        /* --primary: #09090b; */
+        /* --primary-foreground: #ffffff; */
+        /* --vibe-layout-radius: 1rem; */
+        /* --vibe-layout-content-padding: 1.5rem; */
+    }
+
+    .dark .panel-{$path},
+    .dark .layout-{$chosenLayout}.panel-{$path} {
+        /* --background: #09090b; */
+        /* --foreground: #fafafa; */
+        /* --primary: #fafafa; */
+        /* --primary-foreground: #09090b; */
+    }
 }
 
-.dark .panel-{$path},
-.dark .layout-{$chosenLayout}.panel-{$path} {
-    /* --background: #09090b; */
-    /* --foreground: #fafafa; */
-    /* --primary: #fafafa; */
-    /* --primary-foreground: #09090b; */
+@layer base {
+    /* Optional panel root defaults */
+}
+
+@layer components {
+    /* Overridable component defaults (e.g. .layout-{$chosenLayout}.panel-{$path} .vibe-card) */
+}
+
+@layer utilities {
+    /* High-precedence panel overrides when overriding inline Blade utilities */
 }
 CSS;
             File::put($cssPath, $cssStub."\n");

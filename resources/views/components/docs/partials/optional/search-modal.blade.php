@@ -830,8 +830,9 @@
         searchApiUrl: '{{ route('docs.search.query') }}'
     })" @open-modal.window="if ($event.detail === 'global-search-modal' || (Array.isArray($event.detail) && $event.detail[0] === 'global-search-modal')) { onModalOpen(); }" @open-search-modal.window="const d = document.getElementById('global-search-modal'); if (!d || !d.open) { $dispatch('open-modal', 'global-search-modal'); } else { onModalOpen(); }" class="flex flex-col">
         <vibe:modal.header class="p-0 gap-0 border-b border-border font-normal">
-            <div class="relative flex items-center px-4 sm:px-5 py-3 sm:py-3.5 bg-card">
-                <vibe:input variant="ghost" size="lg" x-ref="searchInput" x-model="query" @input="onQueryInput()" @keydown.down.prevent="nextItem()" @keydown.up.prevent="prevItem()" @keydown.enter.prevent="selectActiveItem()" @keydown.tab.prevent="cycleFilter()" @keydown.escape.prevent="$dispatch('close-modal', 'global-search-modal')" placeholder="{{ __('docs/search.placeholder') }}" autocomplete="off" spellcheck="false">
+            <div class="relative px-4 sm:px-5 py-3 sm:py-3.5 bg-card">
+                <div class="rounded-xl bg-muted/70 border border-border/70 focus-within:bg-muted focus-within:border-primary/40 transition-colors">
+                    <vibe:input variant="ghost" size="lg" class="hover:bg-transparent focus-within:ring-0" x-ref="searchInput" x-model="query" @input="onQueryInput()" @keydown.down.prevent="nextItem()" @keydown.up.prevent="prevItem()" @keydown.enter.prevent="selectActiveItem()" @keydown.tab.prevent="cycleFilter()" @keydown.escape.prevent="$dispatch('close-modal', 'global-search-modal')" placeholder="{{ __('docs/search.placeholder') }}" autocomplete="off" spellcheck="false">
                     <x-slot:icon>
                         <template x-if="isLoadingDb">
                             <svg class="size-5 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -853,7 +854,8 @@
                             </svg>
                         </button>
                     </x-slot:trailingIcon>
-                </vibe:input>
+                    </vibe:input>
+                </div>
             </div>
 
             {{-- Filter Category Pills --}}
@@ -861,7 +863,7 @@
                 <template x-for="filter in filterOptions" :key="filter.id">
                     <button type="button" @click="setFilter(filter.id)" class="px-2.5 py-1 rounded-full text-xs font-medium transition-all duration-150 shrink-0 cursor-pointer flex items-center gap-1.5" :class="activeFilter === filter.id ?
                         'bg-primary text-primary-foreground shadow-2xs font-semibold' :
-                        'bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground border border-border/40'">
+                        'bg-secondary text-secondary-foreground hover:bg-primary/10 hover:text-foreground border border-border/40'">
                         <span x-text="filter.label"></span>
                         <span x-show="filter.count !== null" x-text="filter.count" class="text-[10px] px-1.5 py-0.2 rounded-full font-mono" :class="activeFilter === filter.id ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-background/80 text-muted-foreground'"></span>
                     </button>
@@ -875,24 +877,24 @@
             <template x-if="filteredItems.length > 0">
                 <div class="flex flex-col gap-1">
                     <template x-for="(item, index) in filteredItems" :key="item.id || index">
-                        <div :vibe:search:index="index" @click="selectItem(item)" @mouseenter="selectedIndex = index" class="flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-150 group/search-item" :class="selectedIndex === index ?
-                            'bg-accent text-accent-foreground shadow-2xs ring-1 ring-border/80' :
-                            'text-foreground/80 hover:bg-accent hover:text-foreground'">
+                        <div :vibe:search:index="index" @click="selectItem(item)" @mouseenter="selectedIndex = index" class="relative overflow-hidden flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-150 group/search-item" :class="selectedIndex === index ?
+                            'bg-secondary text-foreground shadow-2xs ring-1 ring-border before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-primary' :
+                            'text-foreground/85 hover:bg-muted/70 hover:text-foreground'">
                             {{-- Icon container --}}
                             <div class="shrink-0 size-9 rounded-lg flex items-center justify-center transition-colors border" :class="selectedIndex === index ?
                                 'bg-primary text-primary-foreground border-primary shadow-2xs' :
-                                'bg-muted text-muted-foreground border-border/60 group-hover/search-item:bg-accent group-hover/search-item:text-foreground'">
+                                'bg-muted text-muted-foreground border-border/60 group-hover/search-item:text-foreground'">
                                 <span x-html="renderIcon(item.icon, item.category)"></span>
                             </div>
 
                             {{-- Text Info --}}
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center gap-2">
-                                    <span class="text-xs sm:text-sm font-semibold truncate tracking-tight" :class="selectedIndex === index ? 'text-accent-foreground font-bold' : 'text-foreground'" x-text="item.title"></span>
+                                    <span class="text-xs sm:text-sm font-semibold truncate tracking-tight text-foreground" :class="selectedIndex === index ? 'font-bold' : ''" x-text="item.title"></span>
 
                                     {{-- Sub category or section tag --}}
                                     <template x-if="item.subCategory || item.section">
-                                        <span class="text-[10px] px-1.5 py-0.2 rounded-md font-medium shrink-0 bg-muted text-muted-foreground border border-border/60" x-text="item.subCategory || item.section"></span>
+                                        <span class="text-[10px] px-1.5 py-0.2 rounded-md font-medium shrink-0 border" :class="selectedIndex === index ? 'bg-background/80 text-foreground border-border/80' : 'bg-muted text-muted-foreground border-border/60'" x-text="item.subCategory || item.section"></span>
                                     </template>
                                 </div>
 
@@ -902,7 +904,7 @@
                             {{-- Category Badge / Shortcut Badge --}}
                             <div class="shrink-0 flex items-center gap-1.5">
                                 <template x-if="item.shortcut">
-                                    <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground bg-muted border border-border/80 rounded shadow-2xs" x-text="item.shortcut"></kbd>
+                                    <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground border rounded shadow-2xs" :class="selectedIndex === index ? 'bg-background/80 text-foreground border-border/80' : 'bg-muted border-border/80'" x-text="item.shortcut"></kbd>
                                 </template>
 
                                 <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider" :class="getCategoryBadgeClass(item.category)" x-text="item.category"></span>

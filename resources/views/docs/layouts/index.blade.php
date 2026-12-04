@@ -73,38 +73,50 @@ BLADE;
 
     $scopedCssSnippet = <<<'CSS'
 @import './topbar.css';
+@reference "tailwindcss";
+@reference "../app.css";
 
-/* Scope Light Mode ke panel atau layout tertentu (AMAN terhadap wire:navigate) */
-.panel-billing,
-.layout-topbar.panel-billing {
-    --background: #f4f4f5;
-    --foreground: #09090b;
-    --card: #ffffff;
-    --card-foreground: #09090b;
-    --primary: #2563eb;
-    --primary-foreground: #ffffff;
-    --ring: #2563eb;
-    --header: #ffffff;
-    --header-border: #e4e4e7;
-    --border: #e4e4e7;
-    --vibe-layout-radius: 0.875rem;
-    --chart-1: #2563eb;
-    --chart-2: #06b6d4;
+@layer theme, base, components, utilities;
+
+/* 1. Theme Layer — Scope Light & Dark Tokens ke panel tertentu (AMAN terhadap wire:navigate) */
+@layer theme {
+    .panel-billing,
+    .layout-topbar.panel-billing {
+        --background: #f4f4f5;
+        --foreground: #09090b;
+        --card: #ffffff;
+        --card-foreground: #09090b;
+        --primary: #2563eb;
+        --primary-foreground: #ffffff;
+        --ring: #2563eb;
+        --header: #ffffff;
+        --header-border: #e4e4e7;
+        --border: #e4e4e7;
+        --vibe-layout-radius: 0.875rem;
+        --chart-1: #2563eb;
+        --chart-2: #06b6d4;
+    }
+
+    .dark .panel-billing,
+    .dark .layout-topbar.panel-billing {
+        --background: #0b1120;
+        --foreground: #f8fafc;
+        --card: #111827;
+        --card-foreground: #f8fafc;
+        --primary: #38bdf8;
+        --primary-foreground: #082f49;
+        --ring: #38bdf8;
+        --header: #0f172a;
+        --header-border: #1e293b;
+        --border: #1e293b;
+    }
 }
 
-/* Scope Dark Mode khusus untuk panel yang sama */
-.dark .panel-billing,
-.dark .layout-topbar.panel-billing {
-    --background: #0b1120;
-    --foreground: #f8fafc;
-    --card: #111827;
-    --card-foreground: #f8fafc;
-    --primary: #38bdf8;
-    --primary-foreground: #082f49;
-    --ring: #38bdf8;
-    --header: #0f172a;
-    --header-border: #1e293b;
-    --border: #1e293b;
+/* 3. Components Layer — Override komponen terisolasi agar masih bisa ditimpa utility halaman */
+@layer components {
+    :where(.layout-topbar.panel-billing) .vibe-card {
+        @apply rounded-2xl;
+    }
 }
 CSS;
 
@@ -199,134 +211,144 @@ CSS;
 BLADE;
 
     $customCssSnippet = <<<'CSS'
-/* Palette & Grid Terisolasi untuk Layout Studio Cockpit (.layout-cockpit / .panel-studio) */
-.panel-studio,
-.layout-cockpit {
-    --background: #f8fafc;
-    --foreground: #0f172a;
-    --card: #ffffff;
-    --card-foreground: #0f172a;
-    --primary: #4f46e5;
-    --primary-foreground: #ffffff;
-    --ring: #4f46e5;
-    --border: #e2e8f0;
-    --muted: #f1f5f9;
-    --muted-foreground: #64748b;
-    --cockpit-rail-bg: #eef2ff;
-    --cockpit-rail-width: 4.25rem;
-    --cockpit-inspector-width: 20rem;
-    --cockpit-header-height: 3.25rem;
+@reference "tailwindcss";
+@reference "../app.css";
+
+@layer theme, base, components, utilities;
+
+/* 1. Theme Layer — Palette Terisolasi untuk Layout Studio Cockpit */
+@layer theme {
+    .panel-studio,
+    .layout-cockpit {
+        --background: #f8fafc;
+        --foreground: #0f172a;
+        --card: #ffffff;
+        --card-foreground: #0f172a;
+        --primary: #4f46e5;
+        --primary-foreground: #ffffff;
+        --ring: #4f46e5;
+        --border: #e2e8f0;
+        --muted: #f1f5f9;
+        --muted-foreground: #64748b;
+        --cockpit-rail-bg: #eef2ff;
+        --cockpit-rail-width: 4.25rem;
+        --cockpit-inspector-width: 20rem;
+        --cockpit-header-height: 3.25rem;
+    }
+
+    .dark .panel-studio,
+    .dark .layout-cockpit {
+        --background: #090d16;
+        --foreground: #f8fafc;
+        --card: #111827;
+        --card-foreground: #f8fafc;
+        --primary: #f59e0b;
+        --primary-foreground: #090d16;
+        --ring: #f59e0b;
+        --border: #1e293b;
+        --muted: #1e293b;
+        --muted-foreground: #94a3b8;
+        --cockpit-rail-bg: #0f172a;
+    }
 }
 
-.dark .panel-studio,
-.dark .layout-cockpit {
-    --background: #090d16;
-    --foreground: #f8fafc;
-    --card: #111827;
-    --card-foreground: #f8fafc;
-    --primary: #f59e0b;
-    --primary-foreground: #090d16;
-    --ring: #f59e0b;
-    --border: #1e293b;
-    --muted: #1e293b;
-    --muted-foreground: #94a3b8;
-    --cockpit-rail-bg: #0f172a;
-}
-
-.layout-cockpit .cockpit-grid {
-    display: grid;
-    min-block-size: 100dvh;
-    background-color: var(--background);
-    color: var(--foreground);
-    grid-template-rows: var(--cockpit-header-height) 1fr auto;
-    grid-template-areas:
-        "header"
-        "main"
-        "dock";
-}
-
-.layout-cockpit .cockpit-rail {
-    display: none;
-    background-color: var(--cockpit-rail-bg);
-    border-inline-end: 1px solid var(--border);
-}
-
-.layout-cockpit .cockpit-header {
-    grid-area: header;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-inline: 1rem;
-    border-block-end: 1px solid var(--border);
-    background-color: color-mix(in oklab, var(--card) 92%, transparent);
-    backdrop-filter: blur(8px);
-}
-
-.layout-cockpit .cockpit-main {
-    grid-area: main;
-    min-inline-size: 0;
-    min-block-size: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: clamp(1rem, 2vw, 1.75rem);
-    container: cockpit-main / inline-size;
-}
-
-.layout-cockpit .cockpit-inspector {
-    display: none;
-    background-color: var(--card);
-    border-inline-start: 1px solid var(--border);
-    padding: 1rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-}
-
-.layout-cockpit .cockpit-mobile-dock {
-    grid-area: dock;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    padding-block: 0.5rem;
-    border-block-start: 1px solid var(--border);
-    background-color: var(--card);
-}
-
-@media (min-width: 1024px) {
+/* 3. Components Layer — Struktur Grid, Rail, Header & Container Queries */
+@layer components {
     .layout-cockpit .cockpit-grid {
-        block-size: 100dvh;
-        overflow: hidden;
-        grid-template-columns: var(--cockpit-rail-width) minmax(0, 1fr) auto;
-        grid-template-rows: var(--cockpit-header-height) minmax(0, 1fr);
+        display: grid;
+        min-block-size: 100dvh;
+        background-color: var(--background);
+        color: var(--foreground);
+        grid-template-rows: var(--cockpit-header-height) 1fr auto;
         grid-template-areas:
-            "rail header inspector"
-            "rail main   inspector";
+            "header"
+            "main"
+            "dock";
     }
 
     .layout-cockpit .cockpit-rail {
-        grid-area: rail;
+        display: none;
+        background-color: var(--cockpit-rail-bg);
+        border-inline-end: 1px solid var(--border);
+    }
+
+    .layout-cockpit .cockpit-header {
+        grid-area: header;
         display: flex;
-        flex-direction: column;
         align-items: center;
         justify-content: space-between;
-        padding-block: 0.875rem;
+        padding-inline: 1rem;
+        border-block-end: 1px solid var(--border);
+        background-color: color-mix(in oklab, var(--card) 92%, transparent);
+        backdrop-filter: blur(8px);
+    }
+
+    .layout-cockpit .cockpit-main {
+        grid-area: main;
+        min-inline-size: 0;
+        min-block-size: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: clamp(1rem, 2vw, 1.75rem);
+        container: cockpit-main / inline-size;
     }
 
     .layout-cockpit .cockpit-inspector {
-        grid-area: inspector;
-        display: block;
-        inline-size: var(--cockpit-inspector-width);
+        display: none;
+        background-color: var(--card);
+        border-inline-start: 1px solid var(--border);
+        padding: 1rem;
+        overflow-y: auto;
+        overscroll-behavior: contain;
     }
 
     .layout-cockpit .cockpit-mobile-dock {
-        display: none;
+        grid-area: dock;
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        padding-block: 0.5rem;
+        border-block-start: 1px solid var(--border);
+        background-color: var(--card);
     }
-}
 
-@container cockpit-main (inline-size > 52rem) {
-    .layout-cockpit .cockpit-split-cards {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1rem;
+    @media (min-width: 1024px) {
+        .layout-cockpit .cockpit-grid {
+            block-size: 100dvh;
+            overflow: hidden;
+            grid-template-columns: var(--cockpit-rail-width) minmax(0, 1fr) auto;
+            grid-template-rows: var(--cockpit-header-height) minmax(0, 1fr);
+            grid-template-areas:
+                "rail header inspector"
+                "rail main   inspector";
+        }
+
+        .layout-cockpit .cockpit-rail {
+            grid-area: rail;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding-block: 0.875rem;
+        }
+
+        .layout-cockpit .cockpit-inspector {
+            grid-area: inspector;
+            display: block;
+            inline-size: var(--cockpit-inspector-width);
+        }
+
+        .layout-cockpit .cockpit-mobile-dock {
+            display: none;
+        }
+    }
+
+    @container cockpit-main (inline-size > 52rem) {
+        .layout-cockpit .cockpit-split-cards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
     }
 }
 CSS;

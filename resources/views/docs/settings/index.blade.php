@@ -22,7 +22,7 @@
                 {{-- ================================================================= --}}
                 {{-- TABS LIST (sidebar kiri)                                          --}}
                 {{-- ================================================================= --}}
-                <vibe:tabs.list class="w-full md:w-56 shrink-0 flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll gap-1 md:gap-0.5 p-2 md:p-3 border-b md:border-b-0 md:border-r border-border/60 bg-muted/40">
+                <vibe:tabs.list class="w-full md:w-56 shrink-0 flex flex-col overflow-visible hide-scroll gap-1 md:gap-0.5 p-2 md:p-3 border-b md:border-b-0 md:border-r border-border/60 bg-muted/40">
                     <div class="contents md:flex md:flex-col md:gap-0.5 md:sticky md:top-(--docs-toc-top,5rem)">
                     <p class="hidden md:block px-2 pt-1 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground/75">{{ __('vibe/settings.tabs_groups.account') }}</p>
                     <vibe:tabs.tab name="account">

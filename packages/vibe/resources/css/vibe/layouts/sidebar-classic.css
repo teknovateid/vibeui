@@ -1,48 +1,51 @@
+@reference "tailwindcss";
+@reference "../app.css";
+
+@layer theme, base, components, utilities;
+
 /* ==========================================================================
    Vibe UI - Classic Flat Structured Sidebar Layout (sidebar-classic)
    Distinct Visual Architecture: Crisp Flush Grid, Sharp Corners & Accent Bar
+   Cascade Layers: theme -> base -> components -> utilities
    ========================================================================== */
 
-.layout-sidebar-classic {
-    --vibe-layout-gap: 0px;
-    --vibe-layout-radius: 0.375rem;
-    --vibe-header-height: 3.5rem;
-    --vibe-layout-content-max-width: 1600px;
-    --vibe-layout-content-padding: 1.25rem;
+/* --------------------------------------------------------------------------
+   1. Theme Layer — Layout Tokens & Classic Proportions
+   -------------------------------------------------------------------------- */
+@layer theme {
+    :where(.layout-sidebar-classic) {
+        --vibe-layout-gap: 0px;
+        --vibe-layout-radius: 0.375rem;
+        --vibe-header-height: 3.5rem;
+        --vibe-layout-content-max-width: 1600px;
+        --vibe-layout-content-padding: 1.25rem;
+    }
 }
 
-@layer components {
+/* --------------------------------------------------------------------------
+   2. Base Layer — Root Surface Foundation
+   -------------------------------------------------------------------------- */
+@layer base {
     :where(.layout-sidebar-classic) {
         background-color: var(--background);
     }
+}
 
+/* --------------------------------------------------------------------------
+   3. Components Layer — Sidebar Shell & Accent Indicator Bar
+   -------------------------------------------------------------------------- */
+@layer components {
     :where(.layout-sidebar-classic) .vibe-sheet-sidebar {
         background-color: var(--sidebar);
         color: var(--sidebar-foreground);
         border-inline-end: 1px solid var(--sidebar-border);
     }
-}
 
-.layout-sidebar-classic .vibe-sheet-sidebar .vibe-sheet-header {
-    block-size: var(--vibe-header-height);
-    min-block-size: var(--vibe-header-height);
-    padding-block: 0;
-    display: flex;
-    align-items: center;
-}
+    :where(.layout-sidebar-classic) .vibe-nav.vibe-nav-indicator .vibe-nav-type-item.vibe-nav-item-active,
+    :where(.layout-sidebar-classic) .vibe-nav.vibe-nav-indicator .vibe-nav-group .vibe-nav-group-trigger.vibe-nav-item-active {
+        position: relative;
+    }
 
-/* Crisp Rectangular Classic Geometry & Accent Indicator Bar */
-.layout-sidebar-classic .vibe-nav .vibe-nav-item,
-.layout-sidebar-classic .vibe-nav .vibe-nav-group-trigger {
-    border-radius: var(--vibe-layout-radius);
-}
-
-.layout-sidebar-classic .vibe-nav.vibe-nav-indicator .vibe-nav-type-item.vibe-nav-item-active,
-.layout-sidebar-classic .vibe-nav.vibe-nav-indicator .vibe-nav-group .vibe-nav-group-trigger.vibe-nav-item-active {
-    position: relative;
-}
-
-@layer components {
     :where(.layout-sidebar-classic) .vibe-nav.vibe-nav-indicator .vibe-nav-type-item.vibe-nav-item-active::before,
     :where(.layout-sidebar-classic) .vibe-nav.vibe-nav-indicator .vibe-nav-group .vibe-nav-group-trigger.vibe-nav-item-active::before {
         content: "";
@@ -55,8 +58,27 @@
     }
 }
 
-@media (forced-colors: active) {
-    .layout-sidebar-classic .vibe-nav .vibe-nav-item-active {
-        outline: 2px solid Highlight;
+/* --------------------------------------------------------------------------
+   4. Utilities Layer — Scoped Overrides & Forced-Colors Accessibility
+   -------------------------------------------------------------------------- */
+@layer utilities {
+    .layout-sidebar-classic .vibe-sheet-sidebar .vibe-sheet-header {
+        block-size: var(--vibe-header-height);
+        min-block-size: var(--vibe-header-height);
+        padding-block: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    /* Crisp Rectangular Classic Geometry (beats default rounded-lg on <vibe:nav.item>) */
+    .layout-sidebar-classic .vibe-nav .vibe-nav-item,
+    .layout-sidebar-classic .vibe-nav .vibe-nav-group-trigger {
+        border-radius: var(--vibe-layout-radius);
+    }
+
+    @media (forced-colors: active) {
+        .layout-sidebar-classic .vibe-nav .vibe-nav-item-active {
+            outline: 2px solid Highlight;
+        }
     }
 }
