@@ -112,7 +112,7 @@
 @endif
 
 @if ($dismissibleButton)
-    <div class="absolute top-3 end-3 z-30 pointer-events-auto transition-opacity duration-200 group-[.is-collapsed]/sheet:hidden group-[.is-collapsed]/sheet:opacity-0 group-[.is-minified]/sheet:hidden">
+    <div class="absolute top-3 inset-e-3 z-30 pointer-events-auto transition-opacity duration-200 group-[.is-collapsed]/sheet:hidden group-[.is-collapsed]/sheet:opacity-0 group-[.is-minified]/sheet:hidden">
         <vibe:sheet.close />
     </div>
 @endif

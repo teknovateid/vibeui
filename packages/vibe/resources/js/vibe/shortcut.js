@@ -722,7 +722,7 @@
             section.appendChild(heading);
 
             const list = document.createElement('div');
-            list.className = 'divide-y divide-border/70 rounded-lg border border-border/80 bg-background/50 overflow-hidden';
+            list.className = 'vibe-shortcut-list divide-y divide-border/70 rounded-lg border border-border/80 bg-background/50 overflow-hidden';
 
             items.forEach((item) => {
                 const row = document.createElement('div');
@@ -741,7 +741,7 @@
 
                 if (!item.available) {
                     const badge = document.createElement('span');
-                    badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground';
+                    badge.className = 'vibe-shortcut-badge text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground';
                     badge.textContent = t('labels.unavailable', 'Unavailable');
                     titleRow.appendChild(badge);
                 }
@@ -784,7 +784,7 @@
                 if (item.canRun) {
                     const runBtn = document.createElement('button');
                     runBtn.type = 'button';
-                    runBtn.className = 'ml-1 px-2 py-1 text-xs font-medium rounded-md border border-border bg-card hover:bg-muted text-foreground cursor-pointer transition-colors';
+                    runBtn.className = 'vibe-shortcut-run ml-1 px-2 py-1 text-xs font-medium rounded-md border border-border bg-card hover:bg-muted text-foreground cursor-pointer transition-colors';
                     runBtn.textContent = t('labels.run', 'Run');
                     runBtn.addEventListener('click', () => window.VibeShortcut.run(item.id));
                     right.appendChild(runBtn);
@@ -828,7 +828,7 @@
 
         const closeBtn = document.createElement('button');
         closeBtn.type = 'button';
-        closeBtn.className = 'inline-flex items-center justify-center size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer';
+        closeBtn.className = 'vibe-shortcut-close inline-flex items-center justify-center size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer';
         closeBtn.setAttribute('aria-label', t('modal.close', 'Close shortcuts modal'));
         closeBtn.textContent = '✕';
         closeBtn.addEventListener('click', () => closeShortcutModal());

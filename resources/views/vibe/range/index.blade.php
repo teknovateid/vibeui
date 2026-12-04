@@ -339,7 +339,7 @@
             @endif
 
             @if ($showValue)
-                <span class="text-xs font-mono font-medium px-2 py-0.5 rounded-md {{ $hasError ? 'bg-destructive/10 text-destructive border-destructive/30' : 'bg-muted text-foreground border-border' }} border shadow-2xs shrink-0">
+                <span class="vibe-range-value text-xs font-mono font-medium px-2 py-0.5 rounded-md {{ $hasError ? 'bg-destructive/10 text-destructive border-destructive/30' : 'bg-muted text-foreground border-border' }} border shadow-2xs shrink-0">
                     {{ $valuePrefix }}<span x-text="currentVal"></span>{{ $isStrict ? '' : $valueSuffix }}
                 </span>
             @endif

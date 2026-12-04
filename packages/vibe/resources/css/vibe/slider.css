@@ -2,11 +2,16 @@
 
 @layer components {
     :where(.vibe-slider-track, .vibe-slider-item) {
-        border-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));
+        border-radius: var(--vibe-slider-radius, var(--vibe-component-radius, var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25))));
     }
 
     :where(.vibe-slider.vibe-slider-surface) {
-        border-radius: var(--radius-2xl, calc(var(--radius, 0.5rem) * 1.5));
+        --vibe-slider-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));
+        border-radius: var(--vibe-component-radius, var(--radius-2xl, calc(var(--radius, 0.5rem) * 1.5)));
+    }
+
+    :where(.vibe-slider.vibe-slider-flush) {
+        --vibe-slider-radius: 0px;
     }
 
     .vibe-slider-track {

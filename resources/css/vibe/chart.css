@@ -15,7 +15,7 @@
 
     /* Chart Skeleton Loading State */
     :where(.vibe-chart-skeleton) {
-        border-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));
+        border-radius: var(--vibe-component-radius, var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25)));
     }
 
     .vibe-chart-skeleton {

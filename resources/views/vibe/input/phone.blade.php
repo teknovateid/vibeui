@@ -240,7 +240,7 @@
         <div class="flex items-center gap-1.5 mr-2 shrink-0 select-none text-muted-foreground">
             @if(strtoupper($country) === 'ID')
                 {{-- Indonesian Flag SVG --}}
-                <span class="inline-flex flex-col w-4 h-3 rounded-sm overflow-hidden border border-border/80 shadow-2xs">
+                <span class="vibe-phone-flag inline-flex flex-col w-4 h-3 rounded-sm overflow-hidden border border-border/80 shadow-2xs">
                     <span class="w-full h-1.5 bg-red-600"></span>
                     <span class="w-full h-1.5 bg-white"></span>
                 </span>

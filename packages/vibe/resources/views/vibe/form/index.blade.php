@@ -137,7 +137,7 @@
                         
                         {{-- Header with Icon --}}
                         <div class="flex items-start gap-3.5">
-                            <div class="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
+                            <div class="vibe-form-confirm-icon size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
                                 <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                     <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
                                     <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
@@ -151,7 +151,7 @@
 
                         {{-- Error Alert --}}
                         <template x-if="confirmPasswordError">
-                            <div class="p-3 rounded-xl bg-destructive/10 text-destructive text-xs border border-destructive/20 font-medium flex items-start gap-2.5 animate-vibe-shake">
+                            <div class="vibe-form-confirm-error p-3 rounded-xl bg-destructive/10 text-destructive text-xs border border-destructive/20 font-medium flex items-start gap-2.5 animate-vibe-shake">
                                 <svg class="size-4 shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="12" cy="12" r="10"/>
                                     <line x1="12" y1="8" x2="12" y2="12"/>

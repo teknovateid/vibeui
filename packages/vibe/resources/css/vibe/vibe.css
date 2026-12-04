@@ -437,9 +437,9 @@ textarea:user-invalid {
         font-size: var(--avatar-font) !important;
     }
 
-    /* Overridable Surface Radii (kept minimal in @layer components so layout CSS overrides them and page utilities win) */
+    /* Overridable Surface Radii (layouts override --vibe-component-radius; caller utilities win via @layer) */
     :where(.vibe-badge:is(.vibe-badge-xs, .vibe-badge-sm)) {
-        border-radius: var(--radius-sm, calc(var(--radius, 0.5rem) * 0.5));
+        border-radius: var(--vibe-component-radius, var(--radius-sm, calc(var(--radius, 0.5rem) * 0.5)));
     }
 
     :where(
@@ -449,7 +449,7 @@ textarea:user-invalid {
         .vibe-dropdown-sub-surface,
         .vibe-context-menu
     ) {
-        border-radius: var(--radius-md, calc(var(--radius, 0.5rem) * 0.75));
+        border-radius: var(--vibe-component-radius, var(--radius-md, calc(var(--radius, 0.5rem) * 0.75)));
     }
 
     :where(
@@ -458,7 +458,7 @@ textarea:user-invalid {
         .vibe-stepper-step:not(.vibe-stepper-card),
         .vibe-button-group:not(.vibe-button-group-attached)
     ) {
-        border-radius: var(--radius-lg, var(--radius, 0.5rem));
+        border-radius: var(--vibe-component-radius, var(--radius-lg, var(--radius, 0.5rem)));
     }
 
     :where(.vibe-card),
@@ -484,7 +484,7 @@ textarea:user-invalid {
         .vibe-radio-card,
         .vibe-button-group:is(.vibe-button-group-md, .vibe-button-group-lg):not(.vibe-button-group-attached)
     ) {
-        border-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));
+        border-radius: var(--vibe-component-radius, var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25)));
     }
 
     :where(
@@ -499,7 +499,7 @@ textarea:user-invalid {
         .vibe-prompt-composer:not(.vibe-prompt-sm),
         .vibe-button-group.vibe-button-group-xl:not(.vibe-button-group-attached)
     ) {
-        border-radius: var(--radius-2xl, calc(var(--radius, 0.5rem) * 1.5));
+        border-radius: var(--vibe-component-radius, var(--radius-2xl, calc(var(--radius, 0.5rem) * 1.5)));
     }
 
     /* Breadcrumb Separator */

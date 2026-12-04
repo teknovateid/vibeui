@@ -365,16 +365,15 @@ BLADE);
         ->toContain('.vibe-highlight')
         ->toContain('.vibe-date-time-panel')
         ->toContain('.vibe-card-alert')
-        ->toContain('.vibe-toast');
+        ->toContain('.vibe-toast')
+        ->toContain('--vibe-component-radius');
     expect($sidebarCss)
         ->toContain('@reference "tailwindcss";')
         ->toContain('@reference "../app.css";')
         ->toContain(':where(body:has(.layout-sidebar)) :is(')
-        ->toContain('.vibe-modal:not(.vibe-image-lightbox)')
-        ->toContain('.vibe-preview')
-        ->toContain('.vibe-table-wrapper:not(.vibe-table-flush)')
-        ->toContain('--vibe-filepond-radius: var(--radius-5xl);')
-        ->toContain('--vibe-editor-radius: var(--radius-5xl);')
+        ->toContain('--vibe-component-radius: var(--radius-5xl);')
+        ->toContain('--vibe-filepond-radius: var(--vibe-component-radius);')
+        ->toContain('--vibe-editor-radius: var(--vibe-component-radius);')
         ->toContain('@apply rounded-5xl;');
 
     $modalHtml = Blade::render('<vibe:modal id="arch-modal">Modal Body</vibe:modal>');
@@ -791,12 +790,14 @@ test('button group delegates default radii to component layer and receives round
         ->toContain('.vibe-button-group.vibe-button-group-xl:not(.vibe-button-group-attached)');
 
     expect($sidebarCss)
-        ->toContain('.vibe-button:not(')
+        ->toContain(':where(body:has(.layout-sidebar)) :is(')
         ->toContain('.vibe-button-rounded-custom')
-        ->toContain('.vibe-button-group:not(.vibe-button-group-attached, .vibe-button-group-plain)')
+        ->toContain('.vibe-button-group:not(.rounded, [class*="rounded-"])')
+        ->toContain('vibe-button-group-plain')
         ->toContain('.vibe-button-group-attached:not(.vibe-button-group-vertical)')
         ->toContain('.vibe-button-group-attached.vibe-button-group-vertical')
-        ->toContain('border-radius: var(--radius-5xl);');
+        ->toContain('--vibe-component-radius: var(--radius-5xl);')
+        ->toContain('border-radius: var(--vibe-component-radius);');
 
     $buttonDefaultHtml = Blade::render('<vibe:button>Default</vibe:button>');
     $buttonOverrideHtml = Blade::render('<vibe:button class="rounded-md">Override</vibe:button>');
@@ -854,21 +855,17 @@ test('all Vibe controls, menus, and DataTable elements support rounded-5xl in si
         ->toContain('.vibe-context-menu');
 
     expect($sidebarCss)
+        ->toContain(':where(body:has(.layout-sidebar)) :is(')
         ->toContain('.vibe-checkbox-card')
+        ->toContain('.vibe-checkbox-box')
+        ->toContain('.vibe-todo-checkbox-box')
+        ->toContain('.vibe-todo-subtask-box')
+        ->toContain('.vibe-select-checkbox')
+        ->toContain('.vibe-phone-flag')
         ->toContain('.vibe-badge')
         ->toContain('.vibe-image')
         ->toContain('.vibe-dropdown-menu-panel')
         ->toContain('.vibe-dropdown-sub-surface')
         ->toContain('.vibe-context-menu')
-        ->toContain('.vibe-input-control')
-        ->toContain('.vibe-select-trigger')
-        ->toContain('.vibe-textarea-control')
-        ->toContain('.vibe-date-time-trigger')
-        ->toContain('.vibe-input-file-control')
-        ->toContain('.vibe-input-quantity-control')
-        ->toContain('.vibe-tabs-tab')
-        ->toContain('.vibe-editable-trigger')
-        ->toContain('.vibe-swipe-track')
-        ->toContain('.vibe-datatable-pagination :is(button, span[aria-current="page"])')
-        ->toContain('.vibe-datatable-root :is(.search-data, .vibe-datatable-control, .vibe-datatable-skeleton-control)');
+        ->toContain(':has(> .vibe-dropdown-items)');
 });

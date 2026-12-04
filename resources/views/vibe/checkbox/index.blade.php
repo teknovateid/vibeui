@@ -125,7 +125,7 @@
                         {{ $inputAttributes->merge(['class' => 'peer absolute inset-0 opacity-0 w-full h-full cursor-pointer z-10 m-0 appearance-none']) }}
                         @if($indeterminate) x-init="$el.indeterminate = true" @endif
                     />
-                    <div class="relative {{ $boxSizes }} {{ $boxColorClasses }} border transition-colors duration-150 flex items-center justify-center shadow-2xs peer-checked:[&_.check-icon]:opacity-100 peer-checked:[&_.check-icon]:scale-100 peer-indeterminate:[&_.check-icon]:opacity-0! peer-indeterminate:[&_.check-icon]:scale-75! peer-indeterminate:[&_.indeterminate-icon]:opacity-100 peer-indeterminate:[&_.indeterminate-icon]:scale-100">
+                    <div class="vibe-checkbox-box relative {{ $boxSizes }} {{ $boxColorClasses }} border transition-colors duration-150 flex items-center justify-center shadow-2xs peer-checked:[&_.check-icon]:opacity-100 peer-checked:[&_.check-icon]:scale-100 peer-indeterminate:[&_.check-icon]:opacity-0! peer-indeterminate:[&_.check-icon]:scale-75! peer-indeterminate:[&_.indeterminate-icon]:opacity-100 peer-indeterminate:[&_.indeterminate-icon]:scale-100">
                         {{-- Check Icon --}}
                         <svg class="{{ $iconSizes }} stroke-2 pointer-events-none fill-none stroke-current shrink-0 absolute inset-0 m-auto opacity-0 scale-75 transition-all duration-100 ease-out check-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M4 12l5 5L20 7" />
@@ -186,7 +186,7 @@
                         {{ $inputAttributes->merge(['class' => 'peer absolute inset-0 opacity-0 w-full h-full cursor-pointer z-10 m-0 appearance-none']) }}
                         @if($indeterminate) x-init="$el.indeterminate = true" @endif
                     />
-                    <div class="relative {{ $boxSizes }} {{ $boxColorClasses }} border transition-colors duration-150 flex items-center justify-center shadow-2xs peer-focus-visible:ring-2 peer-focus-visible:ring-ring/25 peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50 peer-disabled:pointer-events-none pointer-events-none peer-checked:[&_.check-icon]:opacity-100 peer-checked:[&_.check-icon]:scale-100 peer-indeterminate:[&_.check-icon]:opacity-0! peer-indeterminate:[&_.check-icon]:scale-75! peer-indeterminate:[&_.indeterminate-icon]:opacity-100 peer-indeterminate:[&_.indeterminate-icon]:scale-100">
+                    <div class="vibe-checkbox-box relative {{ $boxSizes }} {{ $boxColorClasses }} border transition-colors duration-150 flex items-center justify-center shadow-2xs peer-focus-visible:ring-2 peer-focus-visible:ring-ring/25 peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50 peer-disabled:pointer-events-none pointer-events-none peer-checked:[&_.check-icon]:opacity-100 peer-checked:[&_.check-icon]:scale-100 peer-indeterminate:[&_.check-icon]:opacity-0! peer-indeterminate:[&_.check-icon]:scale-75! peer-indeterminate:[&_.indeterminate-icon]:opacity-100 peer-indeterminate:[&_.indeterminate-icon]:scale-100">
                         {{-- Check Icon --}}
                         <svg class="{{ $iconSizes }} stroke-2 pointer-events-none fill-none stroke-current shrink-0 absolute inset-0 m-auto opacity-0 scale-75 transition-all duration-100 ease-out check-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M4 12l5 5L20 7" />
