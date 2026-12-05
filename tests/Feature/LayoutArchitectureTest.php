@@ -371,7 +371,7 @@ BLADE);
         ->toContain('@reference "tailwindcss";')
         ->toContain('@reference "../app.css";')
         ->toContain(':where(body:has(.layout-sidebar)) :is(')
-        ->toContain('--vibe-component-radius: var(--radius-5xl);')
+        ->toContain('--vibe-component-radius: var(--radius-5xl, calc(var(--radius, 0.5rem) * 3));')
         ->toContain('--vibe-filepond-radius: var(--vibe-component-radius);')
         ->toContain('--vibe-editor-radius: var(--vibe-component-radius);')
         ->toContain('@apply rounded-5xl;');
@@ -796,7 +796,7 @@ test('button group delegates default radii to component layer and receives round
         ->toContain('vibe-button-group-plain')
         ->toContain('.vibe-button-group-attached:not(.vibe-button-group-vertical)')
         ->toContain('.vibe-button-group-attached.vibe-button-group-vertical')
-        ->toContain('--vibe-component-radius: var(--radius-5xl);')
+        ->toContain('--vibe-component-radius: var(--radius-5xl, calc(var(--radius, 0.5rem) * 3));')
         ->toContain('border-radius: var(--vibe-component-radius);');
 
     $buttonDefaultHtml = Blade::render('<vibe:button>Default</vibe:button>');
