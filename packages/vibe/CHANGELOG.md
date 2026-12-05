@@ -2,6 +2,12 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.16.6] - 2026-12-05
+
+### ⚡ Performance & Refactoring
+- refactor: update sidebar component radius variable for improved flexibility (45e4ea1)
+
+
 ## [0.16.5] - 2026-12-04
 
 ### 🐛 Bug Fixes
