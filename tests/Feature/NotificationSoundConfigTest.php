@@ -152,6 +152,6 @@ test('container props override config/vibe.php sounds cleanly and preserve exter
 });
 
 test('toast and alert docs pages render cleanly with updated sound configuration docs', function () {
-    $this->get('/docs/livewire/alert')->assertStatus(200);
-    $this->get('/docs/livewire/toast')->assertStatus(200);
+    $this->get('/docs/blade/alert')->assertStatus(200);
+    $this->get('/docs/blade/toast')->assertStatus(200);
 });

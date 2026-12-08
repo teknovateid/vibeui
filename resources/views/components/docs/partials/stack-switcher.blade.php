@@ -16,7 +16,7 @@
             ])
             :aria-current="! $isReactDocs ? 'true' : null"
         >
-            {{ __('docs/sidebar.stack.livewire') }}
+            {{ __('docs/sidebar.stack.blade') }}
         </vibe:button>
         <vibe:button
             variant="plain"

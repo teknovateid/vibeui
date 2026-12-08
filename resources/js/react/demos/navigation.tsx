@@ -37,10 +37,15 @@ import {
     Stepper,
     Todo,
     VibeImage,
+    type AccordionVariant,
     type BreadcrumbSeparatorType,
+    type HeaderVariant,
     type HighlightTheme,
+    type NavVariant,
     type ShowFieldItem,
+    type SliderVariant,
     type StepperStepItem,
+    type StepperVariant,
 } from '../index';
 
 export function DropdownOverviewDemo() {
@@ -141,21 +146,16 @@ export function HeaderOverviewDemo() {
     );
 }
 
-export function HeaderVariantsDemo() {
+export function HeaderVariantDemo({ variant }: { variant: HeaderVariant }) {
     return (
-        <div className="space-y-3 w-full">
-            {(['default', 'glass', 'bordered', 'transparent', 'primary'] as const).map((v) => (
-                <Header
-                    key={v}
-                    variant={v}
-                    size="sm"
-                    sticky={false}
-                    className="rounded-lg"
-                    brand={<span className="font-semibold text-xs capitalize">{v} Header</span>}
-                    actions={<Button size="xs" variant="secondary">Action</Button>}
-                />
-            ))}
-        </div>
+        <Header
+            variant={variant}
+            size="sm"
+            sticky={false}
+            className="rounded-lg w-full"
+            brand={<span className="font-semibold text-xs capitalize">{variant} Header</span>}
+            actions={<Button size="xs" variant="secondary">Action</Button>}
+        />
     );
 }
 
@@ -203,46 +203,31 @@ export function NavOverviewDemo() {
     );
 }
 
-export function NavVariantsDemo() {
+export function NavVariantDemo({ variant }: { variant: NavVariant }) {
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 w-full">
-            {(['sidebar', 'primary', 'subtle', 'line'] as const).map((v) => (
-                <div key={v} className="rounded-xl border border-border bg-card p-2.5">
-                    <Nav variant={v} density="compact">
-                        <NavLabel>{v}</NavLabel>
-                        <NavItem active href="#a">Active Item</NavItem>
-                        <NavItem href="#b">Inactive Item</NavItem>
-                    </Nav>
-                </div>
-            ))}
+        <div className="w-full max-w-xs rounded-xl border border-border bg-card p-2.5">
+            <Nav variant={variant} density="compact">
+                <NavLabel>{variant}</NavLabel>
+                <NavItem active href="#overview">Active Item</NavItem>
+                <NavItem href="#metrics">Inactive Item</NavItem>
+            </Nav>
         </div>
     );
 }
 
-export function BreadcrumbOverviewDemo() {
-    const [sep, setSep] = React.useState<BreadcrumbSeparatorType>('chevron');
+const BREADCRUMB_ITEMS = [
+    { label: 'Docs', href: '#docs' },
+    { label: 'React', href: '#react' },
+    { label: 'Navigation', href: '#nav' },
+    { label: 'Breadcrumb', current: true },
+];
 
-    return (
-        <div className="space-y-4 w-full max-w-xl">
-            <div className="flex flex-wrap gap-1.5">
-                {(['chevron', 'slash', 'arrow', 'dot'] as const).map((s) => (
-                    <Button key={s} size="xs" variant={sep === s ? 'primary' : 'secondary'} onClick={() => setSep(s)}>
-                        {s}
-                    </Button>
-                ))}
-            </div>
-            <Breadcrumb
-                showHome
-                separator={sep}
-                items={[
-                    { label: 'Docs', href: '#docs' },
-                    { label: 'React', href: '#react' },
-                    { label: 'Navigation', href: '#nav' },
-                    { label: 'Breadcrumb', current: true },
-                ]}
-            />
-        </div>
-    );
+export function BreadcrumbOverviewDemo() {
+    return <Breadcrumb showHome separator="chevron" items={BREADCRUMB_ITEMS} />;
+}
+
+export function BreadcrumbVariantDemo({ separator }: { separator: BreadcrumbSeparatorType }) {
+    return <Breadcrumb showHome separator={separator} items={BREADCRUMB_ITEMS} />;
 }
 
 export function GridOverviewDemo() {
@@ -296,16 +281,17 @@ export function AccordionOverviewDemo() {
     );
 }
 
-export function AccordionVariantsDemo() {
+export function AccordionVariantDemo({ variant }: { variant: AccordionVariant }) {
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-            {(['default', 'separated', 'card', 'flush', 'filled', 'muted'] as const).map((v) => (
-                <Accordion key={v} variant={v} size="sm">
-                    <AccordionItem title={`variant="${v}"`} defaultOpen>
-                        Smooth animated disclosure panel using modern <code className="font-mono">grid-rows</code> transition.
-                    </AccordionItem>
-                </Accordion>
-            ))}
+        <div className="w-full max-w-lg">
+            <Accordion variant={variant} size="sm">
+                <AccordionItem title={`variant="${variant}"`} defaultOpen>
+                    Smooth animated disclosure panel using modern <code className="font-mono">grid-rows</code> transition.
+                </AccordionItem>
+                <AccordionItem title="Secondary Section">
+                    Accessible keyboard navigation across panels.
+                </AccordionItem>
+            </Accordion>
         </div>
     );
 }
@@ -349,15 +335,10 @@ export function StepperOverviewDemo() {
     );
 }
 
-export function StepperVariantsDemo() {
+export function StepperVariantDemo({ variant }: { variant: StepperVariant }) {
     return (
-        <div className="space-y-5 w-full max-w-2xl">
-            {(['default', 'dots', 'progress', 'cards', 'pill'] as const).map((v) => (
-                <div key={v} className="space-y-1.5">
-                    <span className="text-xs font-mono text-muted-foreground">variant=&quot;{v}&quot;</span>
-                    <Stepper steps={STEPS} defaultStep={1} variant={v} size="sm" clickable={false} />
-                </div>
-            ))}
+        <div className="w-full max-w-xl">
+            <Stepper steps={STEPS} defaultStep={1} variant={variant} size="sm" clickable={false} />
         </div>
     );
 }
@@ -388,15 +369,13 @@ export function SliderOverviewDemo() {
     );
 }
 
-export function SliderVariantsDemo() {
+export function SliderVariantDemo({ variant }: { variant: SliderVariant }) {
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-            {(['default', 'card', 'flush', 'elevated', 'muted'] as const).map((v) => (
-                <Slider key={v} variant={v} cols={1} markers={false}>
-                    <div className="p-4 text-xs font-mono">variant=&quot;{v}&quot; · Slide 1</div>
-                    <div className="p-4 text-xs font-mono">variant=&quot;{v}&quot; · Slide 2</div>
-                </Slider>
-            ))}
+        <div className="w-full max-w-xl">
+            <Slider variant={variant} cols={1} markers>
+                <div className="p-5 text-xs font-mono">variant=&quot;{variant}&quot; · Slide 1</div>
+                <div className="p-5 text-xs font-mono">variant=&quot;{variant}&quot; · Slide 2</div>
+            </Slider>
         </div>
     );
 }
@@ -438,28 +417,28 @@ export function ProfileSettings({ initialEmail }: { initialEmail: string }) {
 }`;
 
 export function HighlightOverviewDemo() {
-    const [theme, setTheme] = React.useState<HighlightTheme>('vibe');
-    const [lineNumbers, setLineNumbers] = React.useState(true);
-
     return (
-        <div className="w-full max-w-2xl space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap gap-1.5">
-                    {(['vibe', 'github-dark', 'github-light', 'dracula', 'tokyo-night', 'nord'] as const).map((t) => (
-                        <Button key={t} size="xs" variant={theme === t ? 'primary' : 'secondary'} onClick={() => setTheme(t)}>
-                            {t}
-                        </Button>
-                    ))}
-                </div>
-                <Button size="xs" variant="ghost" onClick={() => setLineNumbers((v) => !v)}>
-                    Lines: {lineNumbers ? 'On' : 'Off'}
-                </Button>
-            </div>
+        <div className="w-full max-w-2xl">
             <Highlight
                 title="resources/js/pages/Profile.tsx"
                 language="tsx"
+                theme="vibe"
+                lineNumbers
+                copyable
+                code={SAMPLE_SNIPPET}
+            />
+        </div>
+    );
+}
+
+export function HighlightVariantDemo({ theme }: { theme: HighlightTheme }) {
+    return (
+        <div className="w-full max-w-2xl">
+            <Highlight
+                title={`theme="${theme}"`}
+                language="tsx"
                 theme={theme}
-                lineNumbers={lineNumbers}
+                lineNumbers
                 copyable
                 code={SAMPLE_SNIPPET}
             />
@@ -468,15 +447,17 @@ export function HighlightOverviewDemo() {
 }
 
 export function TodoOverviewDemo() {
-    const [layout, setLayout] = React.useState<'list' | 'board'>('list');
-
     return (
-        <div className="w-full max-w-2xl space-y-3">
-            <div className="flex justify-end gap-1.5">
-                <Button size="xs" variant={layout === 'list' ? 'primary' : 'secondary'} onClick={() => setLayout('list')}>List</Button>
-                <Button size="xs" variant={layout === 'board' ? 'primary' : 'secondary'} onClick={() => setLayout('board')}>Board</Button>
-            </div>
-            <Todo layout={layout} reorderable />
+        <div className="w-full max-w-2xl">
+            <Todo layout="list" reorderable />
+        </div>
+    );
+}
+
+export function TodoVariantDemo({ layout }: { layout: 'list' | 'board' }) {
+    return (
+        <div className="w-full max-w-2xl">
+            <Todo layout={layout} reorderable={layout === 'list'} />
         </div>
     );
 }

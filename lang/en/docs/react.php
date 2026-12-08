@@ -136,8 +136,8 @@ return [
         'overview' => [
             'title' => 'Vibe UI for React & Laravel Rust',
             'description' => 'Strict TypeScript UI primitives styled with shared Vibe OKLCH CSS tokens—built for React 19, Inertia v3, Tailwind CSS v4, and Vite Plus without any PHP or Livewire runtime dependencies.',
-            'callout_title' => 'Clean Scope Separation from Livewire Docs',
-            'callout_body' => 'Livewire-coupled packages such as DataTable and PHP starter Authentication scaffolding remain exclusively in /docs/livewire. Here you get pure React components controlled by local state, REST/JSON endpoints, or Inertia v3 props from your Rust/Axum backend.',
+            'callout_title' => 'Clean Scope Separation from Blade Docs',
+            'callout_body' => 'Blade/Livewire-coupled features such as DataTable, Editor, FilePond, and PHP starter Authentication scaffolding remain exclusively in /docs/blade. Here you get pure React components controlled by local state, REST/JSON endpoints, or Inertia v3 props from your Rust/Axum backend.',
             'pillars_title' => 'Designed for Laravel for Rust + Vite Plus',
             'pillars' => [
                 ['title' => 'NPM-Only Workflow', 'desc' => 'Install vibeui via npm or copy editable TSX files with npx vibeui add—zero Composer or Artisan needed.'],
@@ -146,7 +146,7 @@ return [
             ],
             'catalog_title' => 'Complete Component Catalog',
             'cta_install' => 'Read NPM Installation Guide',
-            'cta_livewire' => 'Switch to Livewire Docs',
+            'cta_blade' => 'Switch to Blade Docs',
         ],
         'installation' => [
             'title' => 'Installation (NPM & Laravel Rust)',
@@ -363,8 +363,8 @@ return [
             'title' => 'Date & Time Picker',
             'description' => 'Full date, datetime, date range, multi-date, month, and time picker backed by semantic Vibe tokens without bloat.',
             'sections' => [
-                'overview' => ['title' => 'Overview & Picker Modes', 'desc' => 'Switch between single, datetime, range, multiple, time, and month modes with quick presets.'],
-                'variants' => ['title' => 'Visual Variants', 'desc' => 'Supports all six Input trigger surfaces.'],
+                'overview' => ['title' => 'Overview & Presets', 'desc' => 'Pick single dates with quick presets, clear button, and controlled state bindings.'],
+                'variants' => ['title' => 'Picker Modes & Surface Variants', 'desc' => 'Dedicated previews for single, datetime, range, multiple, time, and month modes plus input trigger styles.'],
                 'sizes' => ['title' => 'Size Scale (xs – xl)', 'desc' => 'Uniform trigger sizing alongside form inputs.'],
             ],
         ],
@@ -467,7 +467,8 @@ return [
             'title' => 'Breadcrumb',
             'description' => 'Accessible navigation trail with home icon option, four separator styles, and automatic ellipsis collapsing.',
             'sections' => [
-                'overview' => ['title' => 'Overview & Separator Styles', 'desc' => 'Switch dynamically between chevron, slash, arrow, and dot trail separators.'],
+                'overview' => ['title' => 'Overview & Navigation Trail', 'desc' => 'Render semantic breadcrumb paths with optional home root link and current-page indicator.'],
+                'variants' => ['title' => 'Separator Variants', 'desc' => 'Dedicated preview for each built-in delimiter style: chevron, slash, arrow, and dot.'],
             ],
         ],
         'grid' => [
@@ -612,14 +613,16 @@ return [
             'title' => 'Highlight Code',
             'description' => 'Clean source-code viewer supporting 8 color themes, line numbers, clipboard copy, wrap toggles, and safe optional highlight.js integration.',
             'sections' => [
-                'overview' => ['title' => 'Overview: Themes, Line Numbers & Copy', 'desc' => 'Preview Vibe, GitHub Dark/Light, Dracula, Tokyo Night, and Nord palettes safely with or without highlight.js.'],
+                'overview' => ['title' => 'Overview: Line Numbers & Copy', 'desc' => 'Preview Vibe syntax highlighting with line numbers and built-in clipboard copy button.'],
+                'variants' => ['title' => 'Theme Variants', 'desc' => 'Dedicated preview for Vibe, GitHub Dark, GitHub Light, Dracula, Tokyo Night, and Nord palettes.'],
             ],
         ],
         'todo' => [
             'title' => 'Todo List & Board',
             'description' => 'Interactive task organizer supporting both vertical checklists and grouped Kanban boards with reordering and mutation callbacks.',
             'sections' => [
-                'overview' => ['title' => 'Overview: Checklist & Kanban Board Modes', 'desc' => 'Add tasks, toggle completion, reorder items, and switch between list and board views interactively.'],
+                'overview' => ['title' => 'Overview: Checklist Management', 'desc' => 'Add tasks, toggle completion, and reorder checklist items cleanly.'],
+                'variants' => ['title' => 'Layout Variants', 'desc' => 'Separate previews for vertical checklist (list) and grouped Kanban board (board) layouts.'],
             ],
         ],
         'qrcode' => [
@@ -642,7 +645,8 @@ return [
             'title' => 'Charts',
             'description' => 'Unified Chart.js v4 wrapper automatically resolving Vibe OKLCH colors, axes, and live dark/light theme updates.',
             'sections' => [
-                'overview' => ['title' => 'Interactive Multi-Chart Preview', 'desc' => 'Switch seamlessly between Bar, Line, and Doughnut charts or preview the loading skeleton inside one unified workspace.'],
+                'overview' => ['title' => 'Overview & Loading Skeleton', 'desc' => 'Render Chart.js canvas graphs with automatic Vibe OKLCH colors and toggleable loading skeleton states.'],
+                'variants' => ['title' => 'Chart Type Variants', 'desc' => 'Dedicated previews for Bar, Line, and Doughnut chart visualizations.'],
             ],
         ],
     ],

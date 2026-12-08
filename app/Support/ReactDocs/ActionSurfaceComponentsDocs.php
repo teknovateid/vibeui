@@ -499,26 +499,28 @@ TSX,
                         'id' => 'variants',
                         'titleKey' => 'components.card.sections.variants.title',
                         'descKey' => 'components.card.sections.variants.desc',
-                        'demo' => 'card-variants',
-                        'center' => false,
-                        'code' => <<<'TSX'
-import { Card, CardDescription, CardHeader, CardTitle } from 'vibeui';
+                        'previews' => array_map(
+                            fn (string $v): array => [
+                                'title' => sprintf('variant="%s"', $v),
+                                'demo' => 'card-variant-'.$v,
+                                'code' => <<<TSX
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from 'vibeui';
 
-export function CardVariants() {
+export function CardVariantExample() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      {(['default', 'outline', 'muted', 'flat', 'elevated', 'ghost', 'container'] as const).map((v) => (
-        <Card key={v} variant={v}>
-          <CardHeader>
-            <CardTitle className="capitalize">{v}</CardTitle>
-            <CardDescription>Surface variant=&quot;{v}&quot;</CardDescription>
-          </CardHeader>
-        </Card>
-      ))}
-    </div>
+    <Card variant="{$v}">
+      <CardHeader>
+        <CardTitle>{$v}</CardTitle>
+        <CardDescription>Surface variant="{$v}"</CardDescription>
+      </CardHeader>
+      <CardContent>Consistent padding, OKLCH borders, and surface elevation.</CardContent>
+    </Card>
   );
 }
 TSX,
+                            ],
+                            ['default', 'outline', 'muted', 'flat', 'elevated', 'ghost', 'container']
+                        ),
                     ],
                     [
                         'id' => 'sizes',
@@ -619,23 +621,29 @@ TSX,
                         'id' => 'variants',
                         'titleKey' => 'components.header.sections.variants.title',
                         'descKey' => 'components.header.sections.variants.desc',
-                        'demo' => 'header-variants',
                         'center' => false,
-                        'code' => <<<'TSX'
-import { Header } from 'vibeui';
+                        'previews' => array_map(
+                            fn (string $v): array => [
+                                'title' => sprintf('variant="%s"', $v),
+                                'demo' => 'header-variant-'.$v,
+                                'code' => <<<TSX
+import { Button, Header } from 'vibeui';
 
-export function HeaderVariants() {
+export function HeaderVariantExample() {
   return (
-    <div className="space-y-3">
-      <Header variant="default" sticky={false} brand="Default" />
-      <Header variant="glass" sticky={false} brand="Glass Blur" />
-      <Header variant="bordered" sticky={false} brand="Bordered" />
-      <Header variant="transparent" sticky={false} brand="Transparent" />
-      <Header variant="primary" sticky={false} brand="Primary" />
-    </div>
+    <Header
+      variant="{$v}"
+      size="sm"
+      sticky={false}
+      brand={<span className="font-semibold text-xs">{$v} Header</span>}
+      actions={<Button size="xs" variant="secondary">Action</Button>}
+    />
   );
 }
 TSX,
+                            ],
+                            ['default', 'glass', 'bordered', 'transparent', 'primary']
+                        ),
                     ],
                     [
                         'id' => 'sizes',
@@ -698,22 +706,26 @@ TSX,
                         'id' => 'variants',
                         'titleKey' => 'components.nav.sections.variants.title',
                         'descKey' => 'components.nav.sections.variants.desc',
-                        'demo' => 'nav-variants',
-                        'center' => false,
-                        'code' => <<<'TSX'
-import { Nav, NavItem } from 'vibeui';
+                        'previews' => array_map(
+                            fn (string $v): array => [
+                                'title' => sprintf('variant="%s"', $v),
+                                'demo' => 'nav-variant-'.$v,
+                                'code' => <<<TSX
+import { Nav, NavItem, NavLabel } from 'vibeui';
 
-export function NavVariants() {
+export function NavVariantExample() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-      <Nav variant="sidebar"><NavItem active href="#a">Sidebar</NavItem></Nav>
-      <Nav variant="primary"><NavItem active href="#b">Primary</NavItem></Nav>
-      <Nav variant="subtle"><NavItem active href="#c">Subtle</NavItem></Nav>
-      <Nav variant="line"><NavItem active href="#d">Line</NavItem></Nav>
-    </div>
+    <Nav variant="{$v}" density="compact">
+      <NavLabel>{$v}</NavLabel>
+      <NavItem active href="#overview">Active Item</NavItem>
+      <NavItem href="#metrics">Inactive Item</NavItem>
+    </Nav>
   );
 }
 TSX,
+                            ],
+                            ['sidebar', 'primary', 'subtle', 'line']
+                        ),
                     ],
                 ],
                 'props' => [
@@ -752,6 +764,35 @@ export function BreadcrumbOverview() {
   );
 }
 TSX,
+                    ],
+                    [
+                        'id' => 'variants',
+                        'titleKey' => 'components.breadcrumb.sections.variants.title',
+                        'descKey' => 'components.breadcrumb.sections.variants.desc',
+                        'previews' => array_map(
+                            fn (string $sep): array => [
+                                'title' => sprintf('separator="%s"', $sep),
+                                'demo' => 'breadcrumb-variant-'.$sep,
+                                'code' => <<<TSX
+import { Breadcrumb } from 'vibeui';
+
+export function BreadcrumbSeparatorExample() {
+  return (
+    <Breadcrumb
+      showHome
+      separator="{$sep}"
+      items={[
+        { label: 'Docs', href: '/docs/react' },
+        { label: 'Navigation', href: '/docs/react/nav' },
+        { label: 'Breadcrumb', current: true },
+      ]}
+    />
+  );
+}
+TSX,
+                            ],
+                            ['chevron', 'slash', 'arrow', 'dot']
+                        ),
                     ],
                 ],
                 'props' => [
@@ -922,22 +963,20 @@ TSX,
                         'id' => 'variants',
                         'titleKey' => 'components.empty.sections.variants.title',
                         'descKey' => 'components.empty.sections.variants.desc',
-                        'demo' => 'empty-variants',
-                        'center' => false,
-                        'code' => <<<'TSX'
+                        'previews' => array_map(
+                            fn (string $v): array => [
+                                'title' => sprintf('variant="%s"', $v),
+                                'demo' => 'empty-variant-'.$v,
+                                'code' => <<<TSX
 import { Empty } from 'vibeui';
 
-export function EmptyVariants() {
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <Empty variant="default" size="sm" title="Default" />
-      <Empty variant="card" size="sm" title="Card" />
-      <Empty variant="dashed" size="sm" title="Dashed" />
-      <Empty variant="compact" size="sm" title="Compact" />
-    </div>
-  );
+export function EmptyVariantExample() {
+  return <Empty variant="{$v}" size="sm" title="Variant &quot;{$v}&quot;" description="Reusable empty state container." />;
 }
 TSX,
+                            ],
+                            ['default', 'card', 'dashed', 'compact']
+                        ),
                     ],
                     [
                         'id' => 'sizes',

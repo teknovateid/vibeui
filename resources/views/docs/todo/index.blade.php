@@ -172,9 +172,9 @@ BLADE;
                             id="demo-api-todo"
                             mode="api"
                             layout="board"
-                            reorder-url="/docs/livewire/todo-demo/reorder"
-                            toggle-url="/docs/livewire/todo-demo/{id}/toggle"
-                            delete-url="/docs/livewire/todo-demo/{id}"
+                            reorder-url="/docs/blade/todo-demo/reorder"
+                            toggle-url="/docs/blade/todo-demo/{id}/toggle"
+                            delete-url="/docs/blade/todo-demo/{id}"
                         >
                             {{-- Column 1: Backlog / Review --}}
                             <vibe:todo.group name="review" title="Review & Pending" count="2" color="purple">

@@ -437,7 +437,7 @@ test('QR login respects two-factor authentication unless bypass_two_factor is tr
 });
 
 test('docs qr login page renders successfully', function () {
-    $response = $this->get('/docs/livewire/auth/qr-login');
+    $response = $this->get('/docs/blade/auth/qr-login');
 
     $response->assertStatus(200);
     $response->assertSee('VIBE_QR_LOGIN_DRIVER', false);

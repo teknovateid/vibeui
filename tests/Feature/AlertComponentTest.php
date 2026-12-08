@@ -23,7 +23,7 @@ test('renders alert component with custom animation', function () {
 
 
 test('alert docs page returns successful response and contains animation section', function () {
-    $response = $this->get('/docs/livewire/alert');
+    $response = $this->get('/docs/blade/alert');
     $response->assertStatus(200);
 
     $content = $response->getContent();

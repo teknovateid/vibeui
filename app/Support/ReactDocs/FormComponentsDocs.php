@@ -1371,7 +1371,7 @@ export function DateTimeOverview() {
 
   return (
     <DateTime
-      type="range"
+      type="single"
       label="Release Window"
       presets
       clearable
@@ -1386,9 +1386,33 @@ TSX,
                         'id' => 'variants',
                         'titleKey' => 'components.date-time.sections.variants.title',
                         'descKey' => 'components.date-time.sections.variants.desc',
-                        'demo' => 'date-time-variants',
-                        'center' => false,
-                        'code' => <<<'TSX'
+                        'previews' => array_merge(
+                            array_map(
+                                fn (array $cfg): array => [
+                                    'title' => sprintf('type="%s"', $cfg['mode']),
+                                    'demo' => 'date-time-mode-'.$cfg['mode'],
+                                    'code' => <<<TSX
+import { DateTime } from 'vibeui';
+
+export function DateTimeMode{$cfg['pascal']}() {
+  return <DateTime type="{$cfg['mode']}" label="{$cfg['label']}" defaultValue={$cfg['default']} />;
+}
+TSX,
+                                ],
+                                [
+                                    ['mode' => 'single', 'pascal' => 'Single', 'label' => 'Single Date', 'default' => '"2026-12-09"'],
+                                    ['mode' => 'datetime', 'pascal' => 'Datetime', 'label' => 'Date & Time', 'default' => '"2026-12-09 14:30"'],
+                                    ['mode' => 'range', 'pascal' => 'Range', 'label' => 'Date Range', 'default' => "{['2026-12-09', '2026-12-16']}"],
+                                    ['mode' => 'multiple', 'pascal' => 'Multiple', 'label' => 'Multiple Dates', 'default' => "{['2026-12-09', '2026-12-12']}"],
+                                    ['mode' => 'time', 'pascal' => 'Time', 'label' => 'Time Picker', 'default' => '"14:30"'],
+                                    ['mode' => 'month', 'pascal' => 'Month', 'label' => 'Month Picker', 'default' => '"2026-12"'],
+                                ]
+                            ),
+                            [[
+                                'title' => 'Surface Variants (variant="default | primary | outline | filled | flush | ghost")',
+                                'demo' => 'date-time-variants',
+                                'center' => false,
+                                'code' => <<<'TSX'
 import { DateTime } from 'vibeui';
 
 export function DateTimeVariants() {
@@ -1404,6 +1428,8 @@ export function DateTimeVariants() {
   );
 }
 TSX,
+                            ]]
+                        ),
                     ],
                     [
                         'id' => 'sizes',
@@ -1566,22 +1592,21 @@ TSX,
                         'id' => 'variants',
                         'titleKey' => 'components.dynamic-form.sections.variants.title',
                         'descKey' => 'components.dynamic-form.sections.variants.desc',
-                        'demo' => 'dynamic-form-variants',
                         'center' => false,
-                        'code' => <<<'TSX'
+                        'previews' => array_map(
+                            fn (string $v): array => [
+                                'title' => sprintf('variant="%s"', $v),
+                                'demo' => 'dynamic-form-variant-'.$v,
+                                'code' => <<<TSX
 import { DynamicForm } from 'vibeui';
 
-export function DynamicFormVariants({ fields }) {
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <DynamicForm variant="card" label="Card" fields={fields} />
-      <DynamicForm variant="bordered" label="Bordered" fields={fields} />
-      <DynamicForm variant="table" label="Table" fields={fields} />
-      <DynamicForm variant="ghost" label="Ghost" fields={fields} />
-    </div>
-  );
+export function DynamicForm{$v}({ fields }) {
+  return <DynamicForm variant="{$v}" label="variant=&quot;{$v}&quot;" fields={fields} />;
 }
 TSX,
+                            ],
+                            ['card', 'bordered', 'table', 'ghost']
+                        ),
                     ],
                 ],
                 'props' => [

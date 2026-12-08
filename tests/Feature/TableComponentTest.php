@@ -87,7 +87,7 @@ test('vibe:table selectable and row value attributes render opt-in and on docs p
         ->toContain('vibe:table:selectable="true"')
         ->toContain('vibe:table:value="row-42"');
 
-    $docsHtml = $this->get('/docs/livewire/table')->assertStatus(200)->getContent();
+    $docsHtml = $this->get('/docs/blade/table')->assertStatus(200)->getContent();
     expect($docsHtml)
         ->toContain('vibe:table:selectable="true"')
         ->toContain('vibe-table-selection-change')

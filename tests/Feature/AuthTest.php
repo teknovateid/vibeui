@@ -171,7 +171,7 @@ test('auth documentation page is accessible', function () {
         'email_verified_at' => now(),
     ]);
 
-    $response = $this->actingAs($user)->get('/docs/livewire/auth/installation');
+    $response = $this->actingAs($user)->get('/docs/blade/auth/installation');
 
     $response->assertStatus(200);
     $response->assertSee(__('docs/auth.installation.title'));
@@ -250,7 +250,7 @@ test('login redirects using route name when configured', function () {
 });
 
 test('login redirects using URL path when configured with path string', function () {
-    config(['vibe.auth.redirect_after_login' => '/docs/livewire']);
+    config(['vibe.auth.redirect_after_login' => '/docs/blade']);
 
     $user = User::factory()->create([
         'email' => 'pathuser@example.com',
@@ -262,7 +262,7 @@ test('login redirects using URL path when configured with path string', function
         ->set('password', 'password123')
         ->call('authenticate')
         ->assertHasNoErrors()
-        ->assertRedirect(url('/docs/livewire'));
+        ->assertRedirect(url('/docs/blade'));
 });
 
 test('login screen displays status card alert when session status is present', function () {

@@ -38,12 +38,16 @@ import {
     VibeChart,
     useVibeAlert,
     useVibeToast,
+    type CardVariant,
+    type EmptyVariant,
     type ModalPosition,
     type ModalSize,
     type ModalVariant,
     type SheetPosition,
     type SheetSize,
     type SheetVariant,
+    type TableVariant,
+    type TabsVariant,
     type ToastPosition,
 } from '../index';
 
@@ -335,17 +339,18 @@ export function CardOverviewDemo() {
     );
 }
 
-export function CardVariantsDemo() {
+export function CardVariantDemo({ variant }: { variant: CardVariant }) {
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 w-full">
-            {(['default', 'outline', 'muted', 'flat', 'elevated', 'ghost', 'container'] as const).map((v) => (
-                <Card key={v} variant={v}>
-                    <CardHeader>
-                        <CardTitle className="capitalize">{v}</CardTitle>
-                        <CardDescription>Surface variant=&quot;{v}&quot;</CardDescription>
-                    </CardHeader>
-                </Card>
-            ))}
+        <div className="w-full max-w-sm">
+            <Card variant={variant}>
+                <CardHeader>
+                    <CardTitle className="capitalize">{variant}</CardTitle>
+                    <CardDescription>Surface variant=&quot;{variant}&quot;</CardDescription>
+                </CardHeader>
+                <CardContent className="text-xs text-muted-foreground">
+                    Consistent padding, OKLCH borders, and surface elevation.
+                </CardContent>
+            </Card>
         </div>
     );
 }
@@ -438,18 +443,15 @@ export function EmptyOverviewDemo() {
     );
 }
 
-export function EmptyVariantsDemo() {
+export function EmptyVariantDemo({ variant }: { variant: EmptyVariant }) {
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
-            {(['default', 'card', 'dashed', 'compact'] as const).map((v) => (
-                <Empty
-                    key={v}
-                    variant={v}
-                    size="sm"
-                    title={`Variant "${v}"`}
-                    description="Reusable empty state container."
-                />
-            ))}
+        <div className="w-full max-w-md">
+            <Empty
+                variant={variant}
+                size="sm"
+                title={`Variant "${variant}"`}
+                description="Reusable empty state container."
+            />
         </div>
     );
 }
@@ -785,23 +787,21 @@ export function TabsOverviewDemo() {
     );
 }
 
-export function TabsVariantsDemo() {
+export function TabsVariantDemo({ variant }: { variant: TabsVariant }) {
     return (
-        <div className="space-y-4 w-full max-w-xl">
-            {(['pill', 'underline', 'button', 'sidebar'] as const).map((v) => (
-                <Tabs key={v} defaultValue="a" variant={v} size="sm">
-                    <TabsList>
-                        <TabsTrigger value="a">{v}: Overview</TabsTrigger>
-                        <TabsTrigger value="b">Analytics</TabsTrigger>
-                        <TabsTrigger value="c">Logs</TabsTrigger>
-                    </TabsList>
-                    <TabsPanels>
-                        <TabsPanel value="a" className="text-xs text-muted-foreground pt-1">Active tab panel for variant=&quot;{v}&quot;.</TabsPanel>
-                        <TabsPanel value="b" className="text-xs text-muted-foreground pt-1">Analytics tab panel.</TabsPanel>
-                        <TabsPanel value="c" className="text-xs text-muted-foreground pt-1">Logs tab panel.</TabsPanel>
-                    </TabsPanels>
-                </Tabs>
-            ))}
+        <div className="w-full max-w-xl">
+            <Tabs defaultValue="a" variant={variant} size="sm">
+                <TabsList>
+                    <TabsTrigger value="a">{variant}: Overview</TabsTrigger>
+                    <TabsTrigger value="b">Analytics</TabsTrigger>
+                    <TabsTrigger value="c">Logs</TabsTrigger>
+                </TabsList>
+                <TabsPanels>
+                    <TabsPanel value="a" className="text-xs text-muted-foreground pt-1">Active tab panel for variant=&quot;{variant}&quot;.</TabsPanel>
+                    <TabsPanel value="b" className="text-xs text-muted-foreground pt-1">Analytics tab panel.</TabsPanel>
+                    <TabsPanel value="c" className="text-xs text-muted-foreground pt-1">Logs tab panel.</TabsPanel>
+                </TabsPanels>
+            </Tabs>
         </div>
     );
 }
@@ -904,32 +904,22 @@ export function TableOverviewDemo() {
     );
 }
 
-export function TableVariantsDemo() {
-    const [variant, setVariant] = React.useState<'default' | 'striped' | 'bordered' | 'flush'>('striped');
-
+export function TableVariantDemo({ variant }: { variant: TableVariant }) {
     return (
-        <div className="w-full space-y-3">
-            <div className="flex flex-wrap gap-1.5 justify-end">
-                {(['default', 'striped', 'bordered', 'flush'] as const).map((v) => (
-                    <Button key={v} size="xs" variant={variant === v ? 'primary' : 'secondary'} onClick={() => setVariant(v)}>
-                        {v}
-                    </Button>
-                ))}
-            </div>
-            <Table variant={variant} dense>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead>Route</TableHead>
-                        <TableHead>Method</TableHead>
-                        <TableHead align="right">Hits</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    <TableRow><TableCell className="font-mono">/api/users</TableCell><TableCell>GET</TableCell><TableCell align="right">12,480</TableCell></TableRow>
-                    <TableRow><TableCell className="font-mono">/api/billing</TableCell><TableCell>POST</TableCell><TableCell align="right">3,910</TableCell></TableRow>
-                </TableBody>
-            </Table>
-        </div>
+        <Table variant={variant} dense>
+            <TableHeader>
+                <TableRow>
+                    <TableHead>Route</TableHead>
+                    <TableHead>Method</TableHead>
+                    <TableHead align="right">Hits</TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                <TableRow><TableCell className="font-mono">/api/users</TableCell><TableCell>GET</TableCell><TableCell align="right">12,480</TableCell></TableRow>
+                <TableRow><TableCell className="font-mono">/api/billing</TableCell><TableCell>POST</TableCell><TableCell align="right">3,910</TableCell></TableRow>
+                <TableRow><TableCell className="font-mono">/api/metrics</TableCell><TableCell>GET</TableCell><TableCell align="right">8,742</TableCell></TableRow>
+            </TableBody>
+        </Table>
     );
 }
 
@@ -963,30 +953,32 @@ const CHART_CONFIGS: Record<'bar' | 'line' | 'doughnut', ChartConfiguration> = {
     },
 };
 
-export function ChartShowcaseDemo() {
-    const [kind, setKind] = React.useState<'bar' | 'line' | 'doughnut'>('bar');
+export function ChartOverviewDemo() {
     const [loading, setLoading] = React.useState(false);
 
     return (
         <div className="w-full space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <ButtonGroup>
-                    {(['bar', 'line', 'doughnut'] as const).map((k) => (
-                        <Button key={k} size="xs" variant={kind === k ? 'primary' : 'secondary'} className="capitalize" onClick={() => setKind(k)}>
-                            {k}
-                        </Button>
-                    ))}
-                </ButtonGroup>
+            <div className="flex items-center justify-end">
                 <Button size="xs" variant="secondary" onClick={() => setLoading((v) => !v)}>
                     {loading ? 'Show Live Chart' : 'Preview Loading Skeleton'}
                 </Button>
             </div>
             <VibeChart
-                config={CHART_CONFIGS[kind]}
+                config={CHART_CONFIGS.bar}
                 height={260}
                 loading={loading}
-                ariaLabel={`Vibe interactive ${kind} chart`}
+                ariaLabel="Vibe metrics bar chart"
             />
         </div>
+    );
+}
+
+export function ChartVariantDemo({ kind }: { kind: 'bar' | 'line' | 'doughnut' }) {
+    return (
+        <VibeChart
+            config={CHART_CONFIGS[kind]}
+            height={260}
+            ariaLabel={`Vibe ${kind} chart`}
+        />
     );
 }

@@ -23,7 +23,7 @@
                 {{ __('docs/react.pages.overview.cta_install') }}
             </vibe:button>
             <vibe:button :href="route('docs.index')" :navigate="false" variant="secondary" size="sm">
-                {{ __('docs/react.pages.overview.cta_livewire') }}
+                {{ __('docs/react.pages.overview.cta_blade') }}
             </vibe:button>
         </div>
     </x-docs.ui.hero>

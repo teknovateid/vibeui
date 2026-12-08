@@ -330,22 +330,31 @@ TSX,
                         'id' => 'variants',
                         'titleKey' => 'components.tabs.sections.variants.title',
                         'descKey' => 'components.tabs.sections.variants.desc',
-                        'demo' => 'tabs-variants',
-                        'center' => false,
-                        'code' => <<<'TSX'
-import { Tabs, TabsList, TabsTrigger } from 'vibeui';
+                        'previews' => array_map(
+                            fn (string $v): array => [
+                                'title' => sprintf('variant="%s"', $v),
+                                'demo' => 'tabs-variant-'.$v,
+                                'code' => <<<TSX
+import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTrigger } from 'vibeui';
 
-export function TabsVariants() {
+export function TabsVariantExample() {
   return (
-    <div className="space-y-4">
-      <Tabs variant="pill" defaultValue="a"><TabsList><TabsTrigger value="a">Pill</TabsTrigger></TabsList></Tabs>
-      <Tabs variant="underline" defaultValue="a"><TabsList><TabsTrigger value="a">Underline</TabsTrigger></TabsList></Tabs>
-      <Tabs variant="button" defaultValue="a"><TabsList><TabsTrigger value="a">Button</TabsTrigger></TabsList></Tabs>
-      <Tabs variant="sidebar" defaultValue="a"><TabsList><TabsTrigger value="a">Sidebar</TabsTrigger></TabsList></Tabs>
-    </div>
+    <Tabs variant="{$v}" defaultValue="a" size="sm">
+      <TabsList>
+        <TabsTrigger value="a">{$v}: Overview</TabsTrigger>
+        <TabsTrigger value="b">Analytics</TabsTrigger>
+      </TabsList>
+      <TabsPanels>
+        <TabsPanel value="a">Active tab panel for variant="{$v}".</TabsPanel>
+        <TabsPanel value="b">Analytics panel.</TabsPanel>
+      </TabsPanels>
+    </Tabs>
   );
 }
 TSX,
+                            ],
+                            ['pill', 'underline', 'button', 'sidebar']
+                        ),
                     ],
                     [
                         'id' => 'sizes',
@@ -407,24 +416,27 @@ TSX,
                         'id' => 'variants',
                         'titleKey' => 'components.accordion.sections.variants.title',
                         'descKey' => 'components.accordion.sections.variants.desc',
-                        'demo' => 'accordion-variants',
-                        'center' => false,
-                        'code' => <<<'TSX'
+                        'previews' => array_map(
+                            fn (string $v): array => [
+                                'title' => sprintf('variant="%s"', $v),
+                                'demo' => 'accordion-variant-'.$v,
+                                'code' => <<<TSX
 import { Accordion, AccordionItem } from 'vibeui';
 
-export function AccordionVariants() {
+export function AccordionVariantExample() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <Accordion variant="default"><AccordionItem title="Default" defaultOpen>Content</AccordionItem></Accordion>
-      <Accordion variant="separated"><AccordionItem title="Separated" defaultOpen>Content</AccordionItem></Accordion>
-      <Accordion variant="card"><AccordionItem title="Card" defaultOpen>Content</AccordionItem></Accordion>
-      <Accordion variant="flush"><AccordionItem title="Flush" defaultOpen>Content</AccordionItem></Accordion>
-      <Accordion variant="filled"><AccordionItem title="Filled" defaultOpen>Content</AccordionItem></Accordion>
-      <Accordion variant="muted"><AccordionItem title="Muted" defaultOpen>Content</AccordionItem></Accordion>
-    </div>
+    <Accordion variant="{$v}" size="sm">
+      <AccordionItem title='variant="{$v}"' defaultOpen>
+        Smooth animated disclosure panel.
+      </AccordionItem>
+      <AccordionItem title="Secondary Section">Accessible keyboard navigation.</AccordionItem>
+    </Accordion>
   );
 }
 TSX,
+                            ],
+                            ['default', 'separated', 'card', 'flush', 'filled', 'muted']
+                        ),
                     ],
                     [
                         'id' => 'sizes',
@@ -493,22 +505,20 @@ TSX,
                         'id' => 'variants',
                         'titleKey' => 'components.stepper.sections.variants.title',
                         'descKey' => 'components.stepper.sections.variants.desc',
-                        'demo' => 'stepper-variants',
-                        'code' => <<<'TSX'
+                        'previews' => array_map(
+                            fn (string $v): array => [
+                                'title' => sprintf('variant="%s"', $v),
+                                'demo' => 'stepper-variant-'.$v,
+                                'code' => <<<TSX
 import { Stepper } from 'vibeui';
 
-export function StepperVariants({ steps }) {
-  return (
-    <div className="space-y-5">
-      <Stepper steps={steps} defaultStep={1} variant="default" />
-      <Stepper steps={steps} defaultStep={1} variant="dots" />
-      <Stepper steps={steps} defaultStep={1} variant="progress" />
-      <Stepper steps={steps} defaultStep={1} variant="cards" />
-      <Stepper steps={steps} defaultStep={1} variant="pill" />
-    </div>
-  );
+export function StepperVariantExample({ steps }) {
+  return <Stepper steps={steps} defaultStep={1} variant="{$v}" size="sm" clickable={false} />;
 }
 TSX,
+                            ],
+                            ['default', 'dots', 'progress', 'cards', 'pill']
+                        ),
                     ],
                     [
                         'id' => 'sizes',
@@ -567,23 +577,25 @@ TSX,
                         'id' => 'variants',
                         'titleKey' => 'components.slider.sections.variants.title',
                         'descKey' => 'components.slider.sections.variants.desc',
-                        'demo' => 'slider-variants',
-                        'center' => false,
-                        'code' => <<<'TSX'
+                        'previews' => array_map(
+                            fn (string $v): array => [
+                                'title' => sprintf('variant="%s"', $v),
+                                'demo' => 'slider-variant-'.$v,
+                                'code' => <<<TSX
 import { Slider } from 'vibeui';
 
-export function SliderVariants() {
+export function SliderVariantExample() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <Slider variant="default"><div>A</div><div>B</div></Slider>
-      <Slider variant="card"><div>A</div><div>B</div></Slider>
-      <Slider variant="flush"><div>A</div><div>B</div></Slider>
-      <Slider variant="elevated"><div>A</div><div>B</div></Slider>
-      <Slider variant="muted"><div>A</div><div>B</div></Slider>
-    </div>
+    <Slider variant="{$v}" cols={1} markers>
+      <div className="p-5">Slide 1</div>
+      <div className="p-5">Slide 2</div>
+    </Slider>
   );
 }
 TSX,
+                            ],
+                            ['default', 'card', 'flush', 'elevated', 'muted']
+                        ),
                     ],
                 ],
                 'props' => [
@@ -806,27 +818,35 @@ TSX,
                         'id' => 'variants',
                         'titleKey' => 'components.table.sections.variants.title',
                         'descKey' => 'components.table.sections.variants.desc',
-                        'demo' => 'table-variants',
                         'center' => false,
-                        'code' => <<<'TSX'
+                        'previews' => array_map(
+                            fn (string $v): array => [
+                                'title' => sprintf('variant="%s"', $v),
+                                'demo' => 'table-variant-'.$v,
+                                'code' => <<<TSX
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'vibeui';
 
-export function TableVariants() {
+export function TableVariantExample() {
   return (
-    <Table variant="striped" dense>
+    <Table variant="{$v}" dense>
       <TableHeader>
         <TableRow>
           <TableHead>Route</TableHead>
+          <TableHead>Method</TableHead>
           <TableHead align="right">Hits</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        <TableRow><TableCell>/api/users</TableCell><TableCell align="right">12,480</TableCell></TableRow>
+        <TableRow><TableCell>/api/users</TableCell><TableCell>GET</TableCell><TableCell align="right">12,480</TableCell></TableRow>
+        <TableRow><TableCell>/api/billing</TableCell><TableCell>POST</TableCell><TableCell align="right">3,910</TableCell></TableRow>
       </TableBody>
     </Table>
   );
 }
 TSX,
+                            ],
+                            ['default', 'striped', 'bordered', 'flush']
+                        ),
                     ],
                 ],
                 'props' => [
@@ -920,6 +940,26 @@ export function HighlightOverview({ source }: { source: string }) {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'variants',
+                        'titleKey' => 'components.highlight.sections.variants.title',
+                        'descKey' => 'components.highlight.sections.variants.desc',
+                        'center' => false,
+                        'previews' => array_map(
+                            fn (string $theme): array => [
+                                'title' => sprintf('theme="%s"', $theme),
+                                'demo' => 'highlight-variant-'.$theme,
+                                'code' => <<<TSX
+import { Highlight } from 'vibeui';
+
+export function HighlightThemeExample({ source }: { source: string }) {
+  return <Highlight title="Example.tsx" language="tsx" theme="{$theme}" lineNumbers copyable code={source} />;
+}
+TSX,
+                            ],
+                            ['vibe', 'github-dark', 'github-light', 'dracula', 'tokyo-night', 'nord']
+                        ),
+                    ],
                 ],
                 'props' => [
                     ['code / language / title', 'string / string / ReactNode', "— / 'tsx' / —", 'Source block, language tag pill, and header filename label.'],
@@ -952,6 +992,36 @@ export function TodoOverview() {
   return <Todo defaultItems={tasks} layout="list" reorderable />;
 }
 TSX,
+                    ],
+                    [
+                        'id' => 'variants',
+                        'titleKey' => 'components.todo.sections.variants.title',
+                        'descKey' => 'components.todo.sections.variants.desc',
+                        'center' => false,
+                        'previews' => [
+                            [
+                                'title' => 'layout="list"',
+                                'demo' => 'todo-variant-list',
+                                'code' => <<<'TSX'
+import { Todo } from 'vibeui';
+
+export function TodoListVariant() {
+  return <Todo layout="list" reorderable />;
+}
+TSX,
+                            ],
+                            [
+                                'title' => 'layout="board"',
+                                'demo' => 'todo-variant-board',
+                                'code' => <<<'TSX'
+import { Todo } from 'vibeui';
+
+export function TodoBoardVariant() {
+  return <Todo layout="board" />;
+}
+TSX,
+                            ],
+                        ],
                     ],
                 ],
                 'props' => [
@@ -1083,32 +1153,26 @@ TSX,
                         'id' => 'overview',
                         'titleKey' => 'components.chart.sections.overview.title',
                         'descKey' => 'components.chart.sections.overview.desc',
-                        'demo' => 'chart-showcase',
+                        'demo' => 'chart-overview',
                         'center' => false,
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, ButtonGroup, VibeChart } from 'vibeui';
+import { Button, VibeChart } from 'vibeui';
 
-export function InteractiveChart() {
-  const [type, setType] = useState<'bar' | 'line' | 'doughnut'>('bar');
+export function ChartOverview() {
   const [loading, setLoading] = useState(false);
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <ButtonGroup>
-          <Button size="xs" onClick={() => setType('bar')}>Bar</Button>
-          <Button size="xs" onClick={() => setType('line')}>Line</Button>
-          <Button size="xs" onClick={() => setType('doughnut')}>Doughnut</Button>
-        </ButtonGroup>
+      <div className="flex justify-end">
         <Button size="xs" variant="secondary" onClick={() => setLoading((v) => !v)}>Toggle Skeleton</Button>
       </div>
       <VibeChart
         height={260}
         loading={loading}
-        ariaLabel="Interactive metrics chart"
+        ariaLabel="Metrics bar chart"
         config={{
-          type,
+          type: 'bar',
           data: {
             labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
             datasets: [{ label: 'Rust API Requests', data: [42, 58, 64, 79, 86, 95] }],
@@ -1119,6 +1183,83 @@ export function InteractiveChart() {
   );
 }
 TSX,
+                    ],
+                    [
+                        'id' => 'variants',
+                        'titleKey' => 'components.chart.sections.variants.title',
+                        'descKey' => 'components.chart.sections.variants.desc',
+                        'center' => false,
+                        'previews' => [
+                            [
+                                'title' => 'type="bar"',
+                                'demo' => 'chart-variant-bar',
+                                'code' => <<<'TSX'
+import { VibeChart } from 'vibeui';
+
+export function BarChartExample() {
+  return (
+    <VibeChart
+      height={260}
+      ariaLabel="Bar chart"
+      config={{
+        type: 'bar',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+          datasets: [{ label: 'Rust API', data: [42, 58, 64, 79, 86, 95] }],
+        },
+      }}
+    />
+  );
+}
+TSX,
+                            ],
+                            [
+                                'title' => 'type="line"',
+                                'demo' => 'chart-variant-line',
+                                'code' => <<<'TSX'
+import { VibeChart } from 'vibeui';
+
+export function LineChartExample() {
+  return (
+    <VibeChart
+      height={260}
+      ariaLabel="Line chart"
+      config={{
+        type: 'line',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          datasets: [{ label: 'Throughput (req/s)', data: [1200, 1480, 1390, 1720, 1950, 1610, 2100], tension: 0.35 }],
+        },
+      }}
+    />
+  );
+}
+TSX,
+                            ],
+                            [
+                                'title' => 'type="doughnut"',
+                                'demo' => 'chart-variant-doughnut',
+                                'code' => <<<'TSX'
+import { VibeChart } from 'vibeui';
+
+export function DoughnutChartExample() {
+  return (
+    <VibeChart
+      height={260}
+      ariaLabel="Doughnut chart"
+      config={{
+        type: 'doughnut',
+        data: {
+          labels: ['Compute', 'Storage', 'Bandwidth', 'Edge'],
+          datasets: [{ label: 'Spend', data: [45, 25, 18, 12] }],
+        },
+      }}
+    />
+  );
+}
+TSX,
+                            ],
+                        ],
                     ],
                 ],
                 'props' => [

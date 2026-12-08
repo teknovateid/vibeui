@@ -111,64 +111,40 @@ export function TypographyDemo() {
     );
 }
 
-export function LayoutsDemo() {
-    const [activeShell, setActiveShell] = React.useState<'sidebar' | 'topbar'>('sidebar');
+export function LayoutVariantDemo({ shell }: { shell: 'sidebar' | 'topbar' }) {
+    if (shell === 'sidebar') {
+        return (
+            <div className="w-full rounded-xl border border-border overflow-hidden bg-background grid grid-cols-1 sm:grid-cols-4 min-h-48">
+                <div className="border-b sm:border-b-0 sm:border-r border-border bg-sidebar p-3 space-y-2">
+                    <div className="text-xs font-bold tracking-tight">Vibe App</div>
+                    <div className="space-y-1 text-xs">
+                        <div className="px-2 py-1.5 rounded-md bg-primary text-primary-foreground font-medium">Overview</div>
+                        <div className="px-2 py-1.5 rounded-md text-muted-foreground">Projects</div>
+                        <div className="px-2 py-1.5 rounded-md text-muted-foreground">Settings</div>
+                    </div>
+                </div>
+                <div className="sm:col-span-3 flex flex-col">
+                    <div className="h-10 px-4 border-b border-border flex items-center justify-between text-xs text-muted-foreground">
+                        <span>Sticky Header + Mobile Sheet Drawer</span>
+                        <Badge size="sm" variant="outline">Inertia Link Ready</Badge>
+                    </div>
+                    <div className="p-4 text-xs text-muted-foreground">Main workspace slot</div>
+                </div>
+            </div>
+        );
+    }
 
     return (
-        <div className="w-full space-y-4">
-            <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-medium text-muted-foreground">
-                    Switch shell preview to inspect responsive navigation slots:
-                </span>
-                <ButtonGroup>
-                    <Button
-                        size="xs"
-                        variant={activeShell === 'sidebar' ? 'primary' : 'secondary'}
-                        onClick={() => setActiveShell('sidebar')}
-                    >
-                        SidebarLayout
-                    </Button>
-                    <Button
-                        size="xs"
-                        variant={activeShell === 'topbar' ? 'primary' : 'secondary'}
-                        onClick={() => setActiveShell('topbar')}
-                    >
-                        TopbarLayout
-                    </Button>
-                </ButtonGroup>
+        <div className="w-full rounded-xl border border-border overflow-hidden bg-background min-h-48 flex flex-col">
+            <div className="h-11 px-4 border-b border-border flex items-center justify-between">
+                <div className="flex items-center gap-4 text-xs">
+                    <span className="font-bold">Vibe App</span>
+                    <span className="px-2 py-1 rounded-md bg-muted font-medium">Overview</span>
+                    <span className="text-muted-foreground">Billing</span>
+                </div>
+                <Badge size="sm" variant="secondary" className="rounded-full">v1.0</Badge>
             </div>
-
-            {activeShell === 'sidebar' ? (
-                <div className="rounded-xl border border-border overflow-hidden bg-background grid grid-cols-1 sm:grid-cols-4 min-h-48">
-                    <div className="border-b sm:border-b-0 sm:border-r border-border bg-sidebar p-3 space-y-2">
-                        <div className="text-xs font-bold tracking-tight">Vibe App</div>
-                        <div className="space-y-1 text-xs">
-                            <div className="px-2 py-1.5 rounded-md bg-primary text-primary-foreground font-medium">Overview</div>
-                            <div className="px-2 py-1.5 rounded-md text-muted-foreground">Projects</div>
-                            <div className="px-2 py-1.5 rounded-md text-muted-foreground">Settings</div>
-                        </div>
-                    </div>
-                    <div className="sm:col-span-3 flex flex-col">
-                        <div className="h-10 px-4 border-b border-border flex items-center justify-between text-xs text-muted-foreground">
-                            <span>Sticky Header + Mobile Sheet Drawer</span>
-                            <Badge size="sm" variant="outline">Inertia Link Ready</Badge>
-                        </div>
-                        <div className="p-4 text-xs text-muted-foreground">Main workspace slot</div>
-                    </div>
-                </div>
-            ) : (
-                <div className="rounded-xl border border-border overflow-hidden bg-background min-h-48 flex flex-col">
-                    <div className="h-11 px-4 border-b border-border flex items-center justify-between">
-                        <div className="flex items-center gap-4 text-xs">
-                            <span className="font-bold">Vibe App</span>
-                            <span className="px-2 py-1 rounded-md bg-muted font-medium">Overview</span>
-                            <span className="text-muted-foreground">Billing</span>
-                        </div>
-                        <Badge size="sm" variant="secondary" className="rounded-full">v1.0</Badge>
-                    </div>
-                    <div className="p-4 text-xs text-muted-foreground flex-1">Centered max-w-7xl content container</div>
-                </div>
-            )}
+            <div className="p-4 text-xs text-muted-foreground flex-1">Centered max-w-7xl content container</div>
         </div>
     );
 }

@@ -172,7 +172,7 @@
 
 <li>
     <a href="{{ route($isReactDocs ? 'docs.index' : 'docs.react.index') }}" class="topbar-link">
-        {{ $isReactDocs ? __('docs/sidebar.stack.livewire') : __('docs/sidebar.stack.react') }}
+        {{ $isReactDocs ? __('docs/sidebar.stack.blade') : __('docs/sidebar.stack.react') }}
     </a>
 </li>
 

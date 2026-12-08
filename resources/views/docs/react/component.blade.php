@@ -38,13 +38,27 @@
             :description="__('docs/react.' . $section['descKey'])"
             :divider="$idx > 0"
         >
-            <x-docs.ui.react-preview
-                :demo="$section['demo']"
-                :code="$section['code']"
-                :title="__('docs/react.pages.common.live_preview')"
-                :center="$section['center'] ?? true"
-                :min-height="$section['minHeight'] ?? '180px'"
-            />
+            @if (!empty($section['previews']))
+                <div class="space-y-6">
+                    @foreach ($section['previews'] as $preview)
+                        <x-docs.ui.react-preview
+                            :demo="$preview['demo']"
+                            :code="$preview['code']"
+                            :title="$preview['title'] ?? __('docs/react.pages.common.live_preview')"
+                            :center="$preview['center'] ?? ($section['center'] ?? true)"
+                            :min-height="$preview['minHeight'] ?? ($section['minHeight'] ?? '180px')"
+                        />
+                    @endforeach
+                </div>
+            @else
+                <x-docs.ui.react-preview
+                    :demo="$section['demo']"
+                    :code="$section['code']"
+                    :title="__('docs/react.pages.common.live_preview')"
+                    :center="$section['center'] ?? true"
+                    :min-height="$section['minHeight'] ?? '180px'"
+                />
+            @endif
         </x-docs.ui.section>
     @endforeach
 

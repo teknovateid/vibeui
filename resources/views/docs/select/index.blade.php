@@ -917,7 +917,7 @@
 use App\Http\Controllers\SelectController;
 
 // routes/web.php atau routes/api.php
-Route::get('/docs/livewire/select/api', [SelectController::class, 'api'])->name('docs.select.api');
+Route::get('/docs/blade/select/api', [SelectController::class, 'api'])->name('docs.select.api');
 PHP;
 
                         $controllerCode = <<<'PHP'

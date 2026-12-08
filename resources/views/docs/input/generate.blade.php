@@ -149,7 +149,7 @@
     description="{{ __('docs/input_sub.generate.sections.availability.desc_text') }}"
     prefix="PROMO-"
     :length="5"
-    check-url="/docs/livewire/input/generate/api/check"
+    check-url="/docs/blade/input/generate/api/check"
     auto-check
     copyable
     name="voucher_check"
@@ -161,7 +161,7 @@
                     :description="__('docs/input_sub.generate.sections.availability.desc_text')"
                     prefix="PROMO-"
                     :length="5"
-                    check-url="/docs/livewire/input/generate/api/check"
+                    check-url="/docs/blade/input/generate/api/check"
                     auto-check
                     copyable
                     name="voucher_check"
@@ -193,7 +193,7 @@
 <\vibe:input.generate
     label="{{ __('docs/input_sub.generate.sections.server.label') }}"
     description="{{ __('docs/input_sub.generate.sections.server.desc_text') }}"
-    url="/docs/livewire/input/generate/api/code"
+    url="/docs/blade/input/generate/api/code"
     method="POST"
     prefix="INV-2026-"
     :length="8"
@@ -206,7 +206,7 @@
                 <vibe:input.generate
                     :label="__('docs/input_sub.generate.sections.server.label')"
                     :description="__('docs/input_sub.generate.sections.server.desc_text')"
-                    url="/docs/livewire/input/generate/api/code"
+                    url="/docs/blade/input/generate/api/code"
                     method="POST"
                     prefix="INV-2026-"
                     :length="8"

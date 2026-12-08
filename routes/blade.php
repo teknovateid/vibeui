@@ -32,7 +32,7 @@ if (app()->environment('local', 'testing')) {
     })->name('dev.login.demo');
 }
 
-Route::prefix('docs/livewire')->name('docs.')->group(function () {
+Route::prefix('docs/blade')->name('docs.')->group(function () {
     Route::view('/', 'docs.index')->name('index');
     Route::view('/instalation', 'docs.instalation.index')->name('instalation.index');
     Route::view('/appearance', 'docs.appearance.index')->name('appearance.index');
@@ -201,7 +201,7 @@ Route::prefix('docs/livewire')->name('docs.')->group(function () {
     Route::view('/accordion', 'docs.accordion.index')->name('accordion.index');
     Route::view('/stepper', 'docs.stepper.index')->name('stepper.index');
     Route::view('/highlight', 'docs.highlight.index')->name('highlight.index');
-    Route::redirect('/highlightjs', '/docs/livewire/highlight')->name('highlightjs.index');
+    Route::redirect('/highlightjs', '/docs/blade/highlight')->name('highlightjs.index');
     Route::view('/clipboard', 'docs.clipboard.index')->name('clipboard.index');
     Route::view('/todo', 'docs.todo.index')->name('todo.index');
 
@@ -238,7 +238,7 @@ Route::prefix('docs/livewire')->name('docs.')->group(function () {
     });
 
     Route::prefix('display')->name('display.')->group(function () {
-        Route::redirect('/', '/docs/livewire/display/qrcode')->name('index');
+        Route::redirect('/', '/docs/blade/display/qrcode')->name('index');
         Route::view('/qrcode', 'docs.display.qrcode')->name('qrcode');
     });
 

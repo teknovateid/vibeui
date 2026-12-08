@@ -119,7 +119,7 @@ test('vibe:form supports onSuccess and onError props', function () {
 });
 
 test('docs form page renders successfully without errors', function () {
-    $response = $this->get('/docs/livewire/form');
+    $response = $this->get('/docs/blade/form');
     $response->assertStatus(200);
 });
 

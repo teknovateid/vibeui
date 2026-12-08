@@ -30,6 +30,37 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 }
 TSX;
 
+    $topbarCode = <<<'TSX'
+import { Link } from '@inertiajs/react';
+import { TopbarLayout, type VibeNavGroup } from 'vibeui';
+
+const groups: VibeNavGroup[] = [
+  {
+    label: 'Main',
+    items: [
+      { label: 'Overview', href: '/', active: true },
+      { label: 'Billing', href: '/billing' },
+    ],
+  },
+];
+
+export function TopbarShell({ children }: { children: React.ReactNode }) {
+  return (
+    <TopbarLayout
+      brand={<span className="font-bold">Teknovate</span>}
+      groups={groups}
+      renderLink={(item, className) => (
+        <Link href={item.href} className={className}>
+          {item.label}
+        </Link>
+      )}
+    >
+      {children}
+    </TopbarLayout>
+  );
+}
+TSX;
+
     $props = [
         ['brand', 'ReactNode', '—', 'Logo or workspace title rendered inside the sidebar/header brand slot.'],
         ['groups', 'VibeNavGroup[]', '—', 'Grouped navigation items with optional badges, icons, and active state.'],
@@ -61,7 +92,10 @@ TSX;
         :title="__('docs/react.pages.layouts.demo_title')"
         :description="__('docs/react.pages.layouts.demo_desc')"
     >
-        <x-docs.ui.react-preview demo="layouts-demo" :code="$layoutCode" :center="false" />
+        <div class="space-y-6">
+            <x-docs.ui.react-preview demo="layout-sidebar" :code="$layoutCode" title="SidebarLayout" :center="false" />
+            <x-docs.ui.react-preview demo="layout-topbar" :code="$topbarCode" title="TopbarLayout" :center="false" />
+        </div>
     </x-docs.ui.section>
 
     <x-docs.ui.section id="layouts-props" :title="__('docs/react.pages.layouts.props_title')" divider>

@@ -10,7 +10,7 @@ return [
 
     'stack' => [
         'label' => 'Documentation Stack',
-        'livewire' => 'Livewire',
+        'blade' => 'Blade',
         'react' => 'React',
     ],
 

@@ -136,8 +136,8 @@ return [
         'overview' => [
             'title' => 'Vibe UI untuk React & Laravel Rust',
             'description' => 'Komponen UI TypeScript ketat dengan token CSS OKLCH Vibe yang seragam—dibangun untuk React 19, Inertia v3, Tailwind CSS v4, dan Vite Plus tanpa ketergantungan runtime PHP atau Livewire.',
-            'callout_title' => 'Pemisahan Ruang Lingkup dari Dokumentasi Livewire',
-            'callout_body' => 'Fitur yang terikat pada Livewire seperti DataTable maupun perancah Autentikasi PHP tetap berada khusus di /docs/livewire. Di sini tersedia komponen React murni berbasis state lokal, endpoint JSON, atau props Inertia v3 dari backend Rust/Axum.',
+            'callout_title' => 'Pemisahan Ruang Lingkup dari Dokumentasi Blade',
+            'callout_body' => 'Fitur yang terikat pada server Laravel Blade/Livewire seperti DataTable, Editor, FilePond, maupun starter Autentikasi PHP tetap berada khusus di /docs/blade. Di sini tersedia komponen React murni berbasis state lokal, endpoint JSON, atau props Inertia v3 dari backend Rust/Axum.',
             'pillars_title' => 'Dirancang untuk Laravel for Rust + Vite Plus',
             'pillars' => [
                 ['title' => 'Alur Kerja Murni NPM', 'desc' => 'Instal vibeui lewat npm atau salin file TSX dengan npx vibeui add tanpa Composer maupun Artisan.'],
@@ -146,7 +146,7 @@ return [
             ],
             'catalog_title' => 'Katalog Komponen Lengkap',
             'cta_install' => 'Baca Panduan Instalasi NPM',
-            'cta_livewire' => 'Buka Dokumentasi Livewire',
+            'cta_blade' => 'Buka Dokumentasi Blade',
         ],
         'installation' => [
             'title' => 'Instalasi (NPM & Laravel Rust)',
@@ -363,8 +363,8 @@ return [
             'title' => 'Pemilih Tanggal & Waktu',
             'description' => 'Komponen kalender tanggal, datetime, rentang tanggal, multi-tanggal, bulan, dan jam yang menyatu dengan token Vibe.',
             'sections' => [
-                'overview' => ['title' => 'Ringkasan & Mode Pemilih', 'desc' => 'Beralih cepat antara mode single, datetime, range, multiple, time, dan month beserta preset.'],
-                'variants' => ['title' => 'Varian Visual', 'desc' => 'Mendukung seluruh enam permukaan pemicu standar Input.'],
+                'overview' => ['title' => 'Ringkasan & Pintasan Preset', 'desc' => 'Pilih tanggal tunggal dengan preset cepat, tombol hapus, serta kontrol nilai penuh.'],
+                'variants' => ['title' => 'Mode Pemilih & Varian Permukaan', 'desc' => 'Pratinjau terpisah untuk mode single, datetime, range, multiple, time, dan month serta gaya trigger input.'],
                 'sizes' => ['title' => 'Skala Ukuran (xs – xl)', 'desc' => 'Selaras tingginya saat dipadukan di dalam formulir sejajar.'],
             ],
         ],
@@ -467,7 +467,8 @@ return [
             'title' => 'Breadcrumb',
             'description' => 'Jejak navigasi aksesibel dengan opsi ikon beranda, empat gaya pemisah, serta lipatan otomatis saat daftar terlalu panjang.',
             'sections' => [
-                'overview' => ['title' => 'Ringkasan & Gaya Pemisah', 'desc' => 'Ubah pemisah antar jejak menggunakan chevron, garis miring, panah, atau titik secara instan.'],
+                'overview' => ['title' => 'Ringkasan & Jejak Navigasi', 'desc' => 'Tampilkan jalur breadcrumb semantik lengkap dengan tautan beranda dan penanda halaman aktif.'],
+                'variants' => ['title' => 'Varian Pemisah', 'desc' => 'Pratinjau tersendiri untuk tiap gaya pemisah: chevron, garis miring (slash), panah (arrow), dan titik (dot).'],
             ],
         ],
         'grid' => [
@@ -612,14 +613,16 @@ return [
             'title' => 'Highlight Kode',
             'description' => 'Penampil potongan kode mendukung delapan tema warna, nomor baris, tombol salin, opsi wrap, serta integrasi opsional highlight.js.',
             'sections' => [
-                'overview' => ['title' => 'Ringkasan: Tema, Nomor Baris & Salin', 'desc' => 'Pratinjau palet Vibe, GitHub Dark/Light, Dracula, Tokyo Night, dan Nord dengan aman.'],
+                'overview' => ['title' => 'Ringkasan: Nomor Baris & Salin', 'desc' => 'Pratinjau penampil kode tema Vibe lengkap dengan penomoran baris dan tombol salin bawaan.'],
+                'variants' => ['title' => 'Varian Tema', 'desc' => 'Pratinjau terpisah untuk palet tema Vibe, GitHub Dark, GitHub Light, Dracula, Tokyo Night, dan Nord.'],
             ],
         ],
         'todo' => [
             'title' => 'Daftar Tugas (Todo)',
             'description' => 'Pengelola tugas interaktif mendukung tampilan daftar checklist maupun papan Kanban kelompok serta callback perubahan.',
             'sections' => [
-                'overview' => ['title' => 'Ringkasan: Mode Daftar & Papan Kanban', 'desc' => 'Tambahkan tugas, tandai selesai, ubah urutan, dan beralih antar tampilan list dan board.'],
+                'overview' => ['title' => 'Ringkasan: Manajemen Checklist', 'desc' => 'Tambahkan tugas, tandai selesai, serta atur ulang urutan item dengan bersih.'],
+                'variants' => ['title' => 'Varian Tata Letak', 'desc' => 'Pratinjau terpisah untuk tampilan daftar checklist (list) dan papan Kanban (board).'],
             ],
         ],
         'qrcode' => [
@@ -642,7 +645,8 @@ return [
             'title' => 'Grafik (Chart)',
             'description' => 'Pembungkus Chart.js v4 terpadu yang otomatis menyesuaikan warna OKLCH Vibe beserta pengamat perubahan mode gelap/terang.',
             'sections' => [
-                'overview' => ['title' => 'Pratinjau Multi-Grafik Interaktif', 'desc' => 'Beralih langsung antara grafik Batang, Garis, dan Donat atau uji kerangka pemuatan di dalam satu pratinjau terpadu.'],
+                'overview' => ['title' => 'Ringkasan & Skeleton Loading', 'desc' => 'Render grafik Chart.js dengan token warna OKLCH otomatis serta status skeleton saat memuat data.'],
+                'variants' => ['title' => 'Varian Jenis Grafik', 'desc' => 'Pratinjau terpisah untuk visualisasi grafik Bar, Line, dan Doughnut.'],
             ],
         ],
     ],

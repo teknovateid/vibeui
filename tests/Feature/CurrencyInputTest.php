@@ -49,7 +49,7 @@ test('currency input normalizes programmatic and vibe:show decimal strings witho
 });
 
 test('docs input currency page renders updated vibe:show compatibility section', function () {
-    $response = $this->get('/docs/livewire/input/currency');
+    $response = $this->get('/docs/blade/input/currency');
 
     $response->assertStatus(200)
         ->assertSee('vibe:form')
@@ -59,11 +59,11 @@ test('docs input currency page renders updated vibe:show compatibility section',
 });
 
 test('docs button show-demo returns decimal min_spent string and docs show includes currency input', function () {
-    $this->get('/docs/livewire/button/show-demo')
+    $this->get('/docs/blade/button/show-demo')
         ->assertStatus(200)
         ->assertJsonPath('min_spent', '300000.00');
 
-    $this->get('/docs/livewire/show')
+    $this->get('/docs/blade/show')
         ->assertStatus(200)
         ->assertSee('name="min_spent"', false);
 });

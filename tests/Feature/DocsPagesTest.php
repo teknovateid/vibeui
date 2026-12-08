@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Storage;
 
 test('docs show page renders successfully', function () {
-    $response = $this->get('/docs/livewire/show');
+    $response = $this->get('/docs/blade/show');
 
     $response->assertStatus(200);
     $response->assertSee('vibe:button.show', false);
@@ -17,7 +17,7 @@ test('docs show page renders successfully', function () {
 });
 
 test('docs button page renders successfully with show and delete sections', function () {
-    $response = $this->get('/docs/livewire/button');
+    $response = $this->get('/docs/blade/button');
 
     $response->assertStatus(200);
     $response->assertSee('vibe:button.show', false);
@@ -26,7 +26,7 @@ test('docs button page renders successfully with show and delete sections', func
 });
 
 test('docs sidebar and classic sidebar layouts use dvh shell and overscroll containment', function () {
-    $response = $this->get('/docs/livewire/show');
+    $response = $this->get('/docs/blade/show');
     $response->assertStatus(200)
         ->assertSee('flex h-dvh overflow-hidden relative', false)
         ->assertSee('min-h-0 overflow-y-auto overscroll-y-contain', false)

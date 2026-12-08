@@ -17,7 +17,7 @@ Use this skill whenever working on the **React + TypeScript** frontend (includin
 1. **Zero PHP, Composer, Artisan, Blade, or Livewire** — Never suggest `composer require`, `php artisan vibe:*`, `<vibe:*>` Blade tags, or Livewire `wire:model` in a Rust/React codebase. Install cleanly with **npm / npx**:
    - Package install: `npm install vibeui clsx tailwind-merge`
    - Optional CLI copy mode: `npx vibeui init` and `npx vibeui add <components|all>`
-2. **Excluded Livewire Features** — `DataTable` and PHP starter `Auth` scaffolding belong solely to `/docs/livewire/*` and are **not** included in `vibeui`. Use `<Table>` + `<TablePagination>` with Inertia props / JSON pagination from your Axum handlers instead.
+2. **Excluded Blade/Livewire Features** — `DataTable`, `Editor`, `FilePond`, and PHP starter `Auth` scaffolding belong solely to `/docs/blade/*` and are **not** included in `vibeui`. Use `<Table>` + `<TablePagination>` with Inertia props / JSON pagination from your Axum handlers instead.
 3. **Never pass a `pill` prop** on `<Button>` or `<Input>` — use Tailwind utility `className="rounded-full"`. Use `variant="secondary"` (never `variant="outline"`) for less-important / supporting React buttons.
 4. **Strict TypeScript (`tsc --noEmit` / `vp check`)** — Keep all props strictly typed (no implicit `any`, no suppressed warnings), and preserve SSR safety (`typeof window !== 'undefined'`, DOM/storage inside `useEffect`) so `npm run build:ssr` / Vite Plus SSR builds succeed cleanly.
 5. **Dual Dark Mode Sync (`useVibeTheme`)** — Vibe UI CSS matches both `<html class="dark">` and `<meta name="color-scheme" content="dark">` (used by Tera `app.html` shells). Use `useVibeTheme()` to toggle both cleanly without FOUC.

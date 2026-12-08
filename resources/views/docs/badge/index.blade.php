@@ -260,7 +260,7 @@
 
         <vibe:preview :title="__('docs/badge.link.preview_title')">
             <vibe:preview.code>
-                <vibe:badge href="/docs/livewire/button" variant="outline">
+                <vibe:badge href="/docs/blade/button" variant="outline">
                     {{ __('docs/badge.link.changelog') }}
                     <x-slot:trailingIcon>
                         <svg class="stroke-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -270,7 +270,7 @@
                 </vibe:badge>
             </vibe:preview.code>
             <div class="flex flex-wrap items-center gap-3">
-                <vibe:badge href="/docs/livewire/button" variant="outline">
+                <vibe:badge href="/docs/blade/button" variant="outline">
                     {{ __('docs/badge.link.changelog') }}
                     <x-slot:trailingIcon>
                         <svg class="stroke-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

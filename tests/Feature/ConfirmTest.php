@@ -10,8 +10,8 @@ use Livewire\Livewire;
 test('livewire confirm password flow and navigation away', function () {
     $user = User::factory()->create();
 
-    // 1. Visit /docs/livewire/settings/security -> redirected to /confirm-password
-    $response = $this->actingAs($user)->get('/docs/livewire/settings/security');
+    // 1. Visit /docs/blade/settings/security -> redirected to /confirm-password
+    $response = $this->actingAs($user)->get('/docs/blade/settings/security');
     $response->assertRedirect('/confirm-password');
 
     // Check session after step 1
@@ -26,30 +26,30 @@ test('livewire confirm password flow and navigation away', function () {
         ->test(ConfirmPassword::class)
         ->set('password', 'password')
         ->call('confirmPassword')
-        ->assertRedirect('/docs/livewire/settings/security');
+        ->assertRedirect('/docs/blade/settings/security');
 
-    // 3. User visits /docs/livewire/settings/security now
-    $response = $this->actingAs($user)->get('/docs/livewire/settings/security');
+    // 3. User visits /docs/blade/settings/security now
+    $response = $this->actingAs($user)->get('/docs/blade/settings/security');
     $response->assertStatus(200);
 
-    // 4. User navigates to /docs/livewire/settings/account
-    $response = $this->actingAs($user)->get('/docs/livewire/settings/account');
+    // 4. User navigates to /docs/blade/settings/account
+    $response = $this->actingAs($user)->get('/docs/blade/settings/account');
     $response->assertStatus(200);
 
-    // 5. User navigates back to /docs/livewire/settings/security -> redirected to confirm
-    $response = $this->actingAs($user)->get('/docs/livewire/settings/security');
+    // 5. User navigates back to /docs/blade/settings/security -> redirected to confirm
+    $response = $this->actingAs($user)->get('/docs/blade/settings/security');
     $response->assertRedirect('/confirm-password');
 
     // 6. User re-confirms via POST endpoint
     $response = $this->actingAs($user)->post('/confirm-password', ['password' => 'password']);
-    $response->assertRedirect('/docs/livewire/settings/security');
+    $response->assertRedirect('/docs/blade/settings/security');
 
     // 7. User visits security now -> 200 OK
-    $response = $this->actingAs($user)->get('/docs/livewire/settings/security');
+    $response = $this->actingAs($user)->get('/docs/blade/settings/security');
     $response->assertStatus(200);
 
     // 8. User navigates directly to passkey (different confirm route) -> must redirect to confirm
-    $response = $this->actingAs($user)->get('/docs/livewire/settings/passkey');
+    $response = $this->actingAs($user)->get('/docs/blade/settings/passkey');
     $response->assertRedirect('/confirm-password');
 });
 
@@ -57,7 +57,7 @@ test('idle timeout middleware sets dynamic headers and redirects dynamically', f
     $user = User::factory()->create();
 
     // 1. Visit idle-protected route -> check dynamic headers
-    $response = $this->actingAs($user)->get('/docs/livewire/settings/login-history');
+    $response = $this->actingAs($user)->get('/docs/blade/settings/login-history');
     $response->assertStatus(200);
     $response->assertHeader('X-Vibe-Idle-Timeout', '10');
     $response->assertHeader('X-Vibe-Confirm-Url', route('password.confirm', [], false));
@@ -93,7 +93,7 @@ test('passkey confirmation authorizes target route and does not wipe state', fun
     $user = User::factory()->create();
 
     // 1. User attempts to access security area
-    $response = $this->actingAs($user)->get('/docs/livewire/settings/security');
+    $response = $this->actingAs($user)->get('/docs/blade/settings/security');
     $response->assertRedirect('/confirm-password');
 
     expect(session('auth.target_route'))->toBe('docs.settings.security');
@@ -109,12 +109,12 @@ test('passkey confirmation authorizes target route and does not wipe state', fun
 
     // Verify session state updated by event listener
     // auth.confirmed_route sekarang selalu menyimpan URL path agar middleware bisa matching
-    expect(session('auth.confirmed_route'))->toBe('docs/livewire/settings/security');
+    expect(session('auth.confirmed_route'))->toBe('docs/blade/settings/security');
     expect(session('auth.is_single_page_confirm'))->toBeTrue();
     expect(session('auth.session_locked'))->toBeNull();
 
     // 4. Redirecting to security area succeeds (200 OK, not redirected back to confirm)
-    $response = $this->actingAs($user)->get('/docs/livewire/settings/security');
+    $response = $this->actingAs($user)->get('/docs/blade/settings/security');
     $response->assertStatus(200);
 });
 
@@ -122,10 +122,10 @@ test('passkey confirmation unlocks session after idle timeout lock', function ()
     $user = User::factory()->create();
 
     // 1. Session gets idle-locked
-    $response = $this->actingAs($user)->get('/confirm-password/idle-lock?intended='.urlencode('/docs/livewire/settings/security'));
+    $response = $this->actingAs($user)->get('/confirm-password/idle-lock?intended='.urlencode('/docs/blade/settings/security'));
     $response->assertRedirect('/confirm-password');
     expect(session('auth.session_locked'))->toBeTrue();
-    expect(session('url.intended'))->toBe('/docs/livewire/settings/security');
+    expect(session('url.intended'))->toBe('/docs/blade/settings/security');
 
     // 2. User confirms with Passkey
     $passkey = new Passkey;
@@ -133,33 +133,33 @@ test('passkey confirmation unlocks session after idle timeout lock', function ()
 
     expect(session('auth.session_locked'))->toBeNull();
     // auth.confirmed_route menyimpan URL path tanpa leading slash (konsisten dengan $routePath di middleware)
-    expect(session('auth.confirmed_route'))->toBe('docs/livewire/settings/security');
+    expect(session('auth.confirmed_route'))->toBe('docs/blade/settings/security');
 
     // 3. User visits security area -> 200 OK
-    $response = $this->actingAs($user)->get('/docs/livewire/settings/security');
+    $response = $this->actingAs($user)->get('/docs/blade/settings/security');
     $response->assertStatus(200);
 });
 
 test('idle timeout persists lock when navigating away and returning to idle-protected routes', function () {
     $user = User::factory()->create();
 
-    // 1. Visit /docs/livewire/settings/login-history (idle protected)
-    $response = $this->actingAs($user)->get('/docs/livewire/settings/login-history');
+    // 1. Visit /docs/blade/settings/login-history (idle protected)
+    $response = $this->actingAs($user)->get('/docs/blade/settings/login-history');
     $response->assertStatus(200);
 
     // 2. Simulate idle lock triggering
-    $response = $this->actingAs($user)->get('/confirm-password/idle-lock?intended='.urlencode('/docs/livewire/settings/login-history'));
+    $response = $this->actingAs($user)->get('/confirm-password/idle-lock?intended='.urlencode('/docs/blade/settings/login-history'));
     $response->assertRedirect(route('password.confirm'));
     expect(session('auth.session_locked'))->toBeTrue();
 
-    // 3. User navigates away to a non-idle page (e.g. /docs/livewire/settings/account)
-    $response = $this->actingAs($user)->get('/docs/livewire/settings/account');
+    // 3. User navigates away to a non-idle page (e.g. /docs/blade/settings/account)
+    $response = $this->actingAs($user)->get('/docs/blade/settings/account');
     $response->assertStatus(200);
     expect(session('auth.session_locked'))->toBeTrue();
 
-    // 4. User navigates back to /docs/livewire/settings/login-history without confirming password
+    // 4. User navigates back to /docs/blade/settings/login-history without confirming password
     // Even if recently active on another page, it MUST redirect back to password confirmation
-    $response = $this->actingAs($user)->get('/docs/livewire/settings/login-history');
+    $response = $this->actingAs($user)->get('/docs/blade/settings/login-history');
     $response->assertRedirect(route('password.confirm'));
     expect(session('status'))->toBe('idle_timeout');
 
@@ -168,35 +168,35 @@ test('idle timeout persists lock when navigating away and returning to idle-prot
         ->test(ConfirmPassword::class)
         ->set('password', 'password')
         ->call('confirmPassword')
-        ->assertRedirect('/docs/livewire/settings/login-history');
+        ->assertRedirect('/docs/blade/settings/login-history');
 
     expect(session('auth.session_locked'))->toBeNull();
 
-    // 6. User can now access /docs/livewire/settings/login-history
-    $response = $this->actingAs($user)->get('/docs/livewire/settings/login-history');
+    // 6. User can now access /docs/blade/settings/login-history
+    $response = $this->actingAs($user)->get('/docs/blade/settings/login-history');
     $response->assertStatus(200);
 });
 
 test('idle timeout middleware locks session on server-side inactivity and prevents re-entering', function () {
     $user = User::factory()->create();
 
-    // 1. Visit /docs/livewire/settings/login-history
-    $this->actingAs($user)->get('/docs/livewire/settings/login-history')->assertStatus(200);
+    // 1. Visit /docs/blade/settings/login-history
+    $this->actingAs($user)->get('/docs/blade/settings/login-history')->assertStatus(200);
 
     // 2. Fast forward inactivity by 15 seconds (timeout is 10s)
     session(['auth.last_activity_time' => time() - 15]);
 
     // 3. Next visit to idle route triggers lock
-    $response = $this->actingAs($user)->get('/docs/livewire/settings/login-history');
+    $response = $this->actingAs($user)->get('/docs/blade/settings/login-history');
     $response->assertRedirect(route('password.confirm'));
     expect(session('auth.session_locked'))->toBeTrue();
 
     // 4. Navigate away to another page
-    $this->actingAs($user)->get('/docs/livewire/settings/account')->assertStatus(200);
+    $this->actingAs($user)->get('/docs/blade/settings/account')->assertStatus(200);
 
     // 5. Navigate back to idle route within 2 seconds
     session(['auth.last_activity_time' => time()]);
-    $response = $this->actingAs($user)->get('/docs/livewire/settings/login-history');
+    $response = $this->actingAs($user)->get('/docs/blade/settings/login-history');
     $response->assertRedirect(route('password.confirm'));
 });
 
@@ -325,23 +325,23 @@ test('confirm on parameterized PUT route via passkey succeeds', function () {
 
 test('docs confirm demo auto-logs in demo user in local/testing and handles confirmation', function () {
     // 1. Visit docs confirm as guest in testing environment -> automatically logs in demo user
-    $response = $this->get('/docs/livewire/auth/confirm');
+    $response = $this->get('/docs/blade/auth/confirm');
     $response->assertStatus(200);
     $this->assertAuthenticated();
 
     // 2. Initial PUT request without confirmed password gets 423
-    $response = $this->putJson('/docs/livewire/auth/confirm/demo-update/42', ['name' => 'Demo User']);
+    $response = $this->putJson('/docs/blade/auth/confirm/demo-update/42', ['name' => 'Demo User']);
     $response->assertStatus(423);
 
     // 3. Confirm password
     $confirmResponse = $this->postJson('/confirm-password', [
         'password' => 'password',
-        'target_url' => '/docs/livewire/auth/confirm/demo-update/42',
+        'target_url' => '/docs/blade/auth/confirm/demo-update/42',
     ]);
     $confirmResponse->assertNoContent();
 
     // 4. Replay PUT request succeeds
-    $response = $this->putJson('/docs/livewire/auth/confirm/demo-update/42', ['name' => 'Alex Rivera']);
+    $response = $this->putJson('/docs/blade/auth/confirm/demo-update/42', ['name' => 'Alex Rivera']);
     $response->assertStatus(200);
     $response->assertJson(['success' => true]);
 });

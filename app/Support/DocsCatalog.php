@@ -11,15 +11,15 @@ class DocsCatalog
      */
     public static function all(): array
     {
-        return self::livewire();
+        return self::blade();
     }
 
     /**
-     * Ordered catalog for Laravel Blade + Livewire documentation (/docs/livewire/*).
+     * Ordered catalog for Laravel Blade documentation (/docs/blade/*).
      *
      * @return array<int, array{route: string, params?: array<string, mixed>, label_key: string, desc_key?: string, group: string, tag?: string}>
      */
-    public static function livewire(): array
+    public static function blade(): array
     {
         return [
             // Get Started
@@ -178,13 +178,23 @@ class DocsCatalog
     }
 
     /**
-     * Resolve catalog list for a given stack ('livewire' or 'react').
+     * Backward-compatible alias for blade().
      *
      * @return array<int, array{route: string, params?: array<string, mixed>, label_key: string, desc_key?: string, group: string, tag?: string}>
      */
-    public static function forStack(string $stack = 'livewire'): array
+    public static function livewire(): array
     {
-        return $stack === 'react' ? self::react() : self::livewire();
+        return self::blade();
+    }
+
+    /**
+     * Resolve catalog list for a given stack ('blade' or 'react').
+     *
+     * @return array<int, array{route: string, params?: array<string, mixed>, label_key: string, desc_key?: string, group: string, tag?: string}>
+     */
+    public static function forStack(string $stack = 'blade'): array
+    {
+        return $stack === 'react' ? self::react() : self::blade();
     }
 
     /**
@@ -195,7 +205,7 @@ class DocsCatalog
     public static function adjacent(?string $routeName = null): array
     {
         $resolvedRoute = $routeName ?: request()->route()?->getName();
-        $items = str_starts_with((string) $resolvedRoute, 'docs.react.') ? self::react() : self::livewire();
+        $items = str_starts_with((string) $resolvedRoute, 'docs.react.') ? self::react() : self::blade();
 
         $aliases = [
             'docs.highlightjs.index' => 'docs.highlight.index',
@@ -226,7 +236,7 @@ class DocsCatalog
      *
      * @return array<string, array<int, array<string, mixed>>>
      */
-    public static function grouped(string $stack = 'livewire'): array
+    public static function grouped(string $stack = 'blade'): array
     {
         $groups = [];
         foreach (self::forStack($stack) as $item) {

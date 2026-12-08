@@ -230,7 +230,7 @@ test('vibe:layout supports --style=topbar --with-assets and vibe:page appends it
 test('docs layouts showcase and live demo routes render cleanly in both id and en locales', function () {
     foreach (['id', 'en'] as $locale) {
         $this->withSession(['locale' => $locale])
-            ->get('/docs/livewire/layouts')
+            ->get('/docs/blade/layouts')
             ->assertStatus(200)
             ->assertSee('sidebar')
             ->assertSee('sidebar-classic')
@@ -238,7 +238,7 @@ test('docs layouts showcase and live demo routes render cleanly in both id and e
 
         foreach (['sidebar', 'sidebar-classic', 'topbar'] as $style) {
             $response = $this->withSession(['locale' => $locale])
-                ->get("/docs/livewire/layouts/demo/{$style}")
+                ->get("/docs/blade/layouts/demo/{$style}")
                 ->assertStatus(200)
                 ->assertSee("layout-{$style}", false);
 

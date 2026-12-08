@@ -26,6 +26,7 @@ import {
     type ControlVariant,
     type DateTimeMode,
     type DynamicFormFieldSchema,
+    type DynamicFormVariant,
     type InputSize,
     type InputVariant,
     type VibeSelectOption,
@@ -707,34 +708,45 @@ export function RangeSizesDemo() {
 }
 
 export function DateTimeOverviewDemo() {
-    const [mode, setMode] = React.useState<DateTimeMode>('single');
     const [val, setVal] = React.useState<string | string[]>('2026-12-09');
 
     return (
-        <div className="w-full max-w-lg space-y-3">
-            <div className="flex flex-wrap gap-1.5">
-                {(['single', 'datetime', 'range', 'multiple', 'time', 'month'] as const).map((m) => (
-                    <Button
-                        key={m}
-                        size="xs"
-                        variant={mode === m ? 'primary' : 'secondary'}
-                        onClick={() => {
-                            setMode(m);
-                            setVal(m === 'range' || m === 'multiple' ? [] : '');
-                        }}
-                    >
-                        {m}
-                    </Button>
-                ))}
-            </div>
+        <div className="w-full max-w-sm">
             <DateTime
-                type={mode}
-                label={`Schedule Picker (${mode})`}
-                presets={mode === 'single' || mode === 'range'}
+                type="single"
+                label="Release Window"
+                presets
                 clearable
                 value={val}
                 onValueChange={setVal}
                 description="Works natively as controlled value/onValueChange or uncontrolled Inertia input."
+            />
+        </div>
+    );
+}
+
+const DATE_MODE_DEFAULTS: Record<DateTimeMode, { label: string; initial: string | string[]; presets?: boolean }> = {
+    single: { label: 'Single Date (type="single")', initial: '2026-12-09', presets: true },
+    datetime: { label: 'Date & Time (type="datetime")', initial: '2026-12-09 14:30' },
+    range: { label: 'Date Range (type="range")', initial: ['2026-12-09', '2026-12-16'], presets: true },
+    multiple: { label: 'Multiple Dates (type="multiple")', initial: ['2026-12-09', '2026-12-12'] },
+    time: { label: 'Time Picker (type="time")', initial: '14:30' },
+    month: { label: 'Month Picker (type="month")', initial: '2026-12' },
+};
+
+export function DateTimeModeDemo({ mode }: { mode: DateTimeMode }) {
+    const cfg = DATE_MODE_DEFAULTS[mode];
+    const [val, setVal] = React.useState<string | string[]>(cfg.initial);
+
+    return (
+        <div className="w-full max-w-sm">
+            <DateTime
+                type={mode}
+                label={cfg.label}
+                presets={cfg.presets}
+                clearable
+                value={val}
+                onValueChange={setVal}
             />
         </div>
     );
@@ -832,19 +844,15 @@ export function DynamicFormOverviewDemo() {
     );
 }
 
-export function DynamicFormVariantsDemo() {
+export function DynamicFormVariantDemo({ variant }: { variant: DynamicFormVariant }) {
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 w-full">
-            {(['card', 'bordered', 'table', 'ghost'] as const).map((v) => (
-                <DynamicForm
-                    key={v}
-                    variant={v}
-                    label={`variant="${v}"`}
-                    fields={[{ name: 'header', label: 'Header', placeholder: 'X-Custom' }]}
-                    defaultItems={[{ id: `${v}-1`, header: 'X-Vibe-Version' }]}
-                    allowReorder={false}
-                />
-            ))}
-        </div>
+        <DynamicForm
+            className="w-full max-w-xl"
+            variant={variant}
+            label={`variant="${variant}"`}
+            fields={[{ name: 'header', label: 'Header', placeholder: 'X-Custom' }]}
+            defaultItems={[{ id: `${variant}-1`, header: 'X-Vibe-Version' }]}
+            allowReorder={false}
+        />
     );
 }

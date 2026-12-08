@@ -6,12 +6,14 @@ use App\Support\DocsCatalog;
 use App\Support\ReactDocsRegistry;
 use Illuminate\Support\Arr;
 
-test('root url keeps serving 200 and legacy /docs routes redirect cleanly to /docs/livewire', function () {
+test('root url keeps serving 200 and legacy /docs routes redirect cleanly to /docs/blade', function () {
     $this->get('/')->assertStatus(200);
 
-    $this->get('/docs')->assertRedirect('/docs/livewire');
-    $this->get('/docs/button')->assertRedirect('/docs/livewire/button');
-    $this->get('/docs/auth/installation')->assertRedirect('/docs/livewire/auth/installation');
+    $this->get('/docs')->assertRedirect('/docs/blade');
+    $this->get('/docs/button')->assertRedirect('/docs/blade/button');
+    $this->get('/docs/auth/installation')->assertRedirect('/docs/blade/auth/installation');
+    $this->get('/docs/livewire')->assertRedirect('/docs/blade');
+    $this->get('/docs/livewire/button')->assertRedirect('/docs/blade/button');
 });
 
 test('all react catalog routes render 200 in en and id locales without translation leaks or Livewire exclusions', function () {
@@ -31,6 +33,7 @@ test('all react catalog routes render 200 in en and id locales without translati
             expect($visible)->not->toMatch('/\bdocs\/[a-z0-9_-]+\.[a-z0-9_.-]+/i');
 
             expect($html)
+                ->not->toContain('/docs/blade/datatable')
                 ->not->toContain('/docs/livewire/datatable')
                 ->not->toContain('/docs/react/datatable')
                 ->not->toContain('/docs/react/auth');
@@ -62,12 +65,19 @@ test('every react component page strictly follows the single-preview-except-vari
             if ($idx > 0) {
                 expect($section['id'])->toBeIn(['variants', 'sizes']);
             }
-            expect($demoIndex)->toContain("'".$section['demo']."':");
+            if (! empty($section['previews'])) {
+                foreach ($section['previews'] as $preview) {
+                    expect($demoIndex)->toContain("'".$preview['demo']."':");
+                }
+            } else {
+                expect($demoIndex)->toContain("'".$section['demo']."':");
+            }
         }
     }
 
-    expect($components['chart']['sections'])->toHaveCount(1);
-    expect($components['chart']['sections'][0]['demo'])->toBe('chart-showcase');
+    expect($components['chart']['sections'])->toHaveCount(2);
+    expect($components['chart']['sections'][0]['demo'])->toBe('chart-overview');
+    expect($components['chart']['sections'][1]['id'])->toBe('variants');
 
     $buttonHtml = $this->get(route('docs.react.button.index'))->assertOk()->getContent();
     expect($buttonHtml)
@@ -78,6 +88,14 @@ test('every react component page strictly follows the single-preview-except-vari
         ->toContain('data-vibe-react-demo="button-variants"')
         ->toContain('data-vibe-react-demo="button-sizes"');
 
+    $tableHtml = $this->get(route('docs.react.table.index'))->assertOk()->getContent();
+    expect($tableHtml)
+        ->toContain('data-vibe-react-demo="table-variant-default"')
+        ->toContain('data-vibe-react-demo="table-variant-striped"')
+        ->toContain('data-vibe-react-demo="table-variant-bordered"')
+        ->toContain('data-vibe-react-demo="table-variant-flush"')
+        ->not->toContain('data-vibe-react-demo="table-variants"');
+
     $modalHtml = $this->get(route('docs.react.modal.index'))->assertOk()->getContent();
     expect($modalHtml)
         ->toContain('data-vibe-react-demo="modal-overview"')
@@ -86,8 +104,17 @@ test('every react component page strictly follows the single-preview-except-vari
 
     $chartHtml = $this->get(route('docs.react.chart.index'))->assertOk()->getContent();
     expect($chartHtml)
-        ->toContain('data-vibe-react-demo="chart-showcase"')
-        ->not->toContain('data-vibe-react-demo="chart-bar"');
+        ->toContain('data-vibe-react-demo="chart-overview"')
+        ->toContain('data-vibe-react-demo="chart-variant-bar"')
+        ->toContain('data-vibe-react-demo="chart-variant-line"')
+        ->toContain('data-vibe-react-demo="chart-variant-doughnut"')
+        ->not->toContain('data-vibe-react-demo="chart-showcase"');
+
+    $layoutsHtml = $this->get(route('docs.react.layouts'))->assertOk()->getContent();
+    expect($layoutsHtml)
+        ->toContain('data-vibe-react-demo="layout-sidebar"')
+        ->toContain('data-vibe-react-demo="layout-topbar"')
+        ->not->toContain('data-vibe-react-demo="layouts-demo"');
 });
 
 test('react docs installation page covers npm/npx and Tera setup without PHP/Composer commands and dialog styling stays gated', function () {
