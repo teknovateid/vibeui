@@ -69,7 +69,7 @@
                     <template x-if="!time24">
                         <vibe:button
                             type="button"
-                            variant="outline"
+                            variant="secondary"
                             size="xs"
                             @click="updateTime('start', 'period', time.period === 'AM' ? 'PM' : 'AM')"
                             class="px-1.5 h-7.5 text-[11px] font-bold rounded-lg"
@@ -157,7 +157,7 @@
                     <template x-if="!time24">
                         <vibe:button
                             type="button"
-                            variant="outline"
+                            variant="secondary"
                             size="xs"
                             @click="updateTime('end', 'period', endTime.period === 'AM' ? 'PM' : 'AM')"
                             class="px-1.5 h-7.5 text-[11px] font-bold rounded-lg"
@@ -252,7 +252,7 @@
                 <template x-if="!time24">
                     <vibe:button
                         type="button"
-                        variant="outline"
+                        variant="secondary"
                         size="xs"
                         @click="updateTime('start', 'period', time.period === 'AM' ? 'PM' : 'AM')"
                         class="px-2 h-8 text-xs font-bold rounded-lg"
@@ -263,7 +263,7 @@
                 {{-- "Now" Button --}}
                 <vibe:button
                     type="button"
-                    variant="outline"
+                    variant="secondary"
                     size="xs"
                     @click="setTimeNow('start')"
                     class="px-2.5 h-8 text-[11px] font-semibold rounded-lg ml-1"

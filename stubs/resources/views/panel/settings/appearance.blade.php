@@ -544,7 +544,7 @@
                             <vibe:card x-show="selectedSurface === 'custom'" x-cloak class="p-4 border border-border/80 bg-muted/30 space-y-4">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <span class="text-sm font-semibold text-foreground">{{ __('vibe/settings.appearance.surface_fg_title') }}</span>
-                                    <vibe:button type="button" variant="outline"  @click="autoAdjustSurfaceForegrounds()">
+                                    <vibe:button type="button" variant="secondary"  @click="autoAdjustSurfaceForegrounds()">
                                         {{ __('vibe/settings.appearance.auto_contrast_btn') }}
                                     </vibe:button>
                                 </div>
@@ -740,7 +740,7 @@
                             <vibe:card x-show="selectedSemantic === 'custom'" x-cloak class="p-4 border border-border/80 bg-muted/30 space-y-3">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <span class="text-sm font-semibold text-foreground">{{ __('vibe/settings.appearance.semantic_custom_title') }}</span>
-                                    <vibe:button type="button" variant="outline"  @click="autoAdjustSemanticFg()">
+                                    <vibe:button type="button" variant="secondary"  @click="autoAdjustSemanticFg()">
                                         {{ __('vibe/settings.appearance.auto_contrast_btn') }}
                                     </vibe:button>
                                 </div>
@@ -818,11 +818,11 @@
                                     <template x-for="st in sidebarStyles" :key="st.id">
                                         <vibe:button 
                                             type="button" 
-                                            variant="outline" 
+                                            variant="secondary" 
                                              
                                             @click="selectSidebarStyle(st.id)"
                                             class="justify-center transition-all"
-                                            x-bind:class="sidebarStyle === st.id ? 'border-border bg-muted text-foreground font-semibold ring-1 ring-primary/40 shadow-2xs' : 'border-border/80 bg-card/50 text-muted-foreground hover:text-foreground hover:bg-muted/40'"
+                                            x-bind:class="sidebarStyle === st.id ? 'border! border-border! bg-muted! text-foreground! font-semibold ring-1 ring-primary/40 shadow-2xs' : 'border! border-border/80! bg-card/50! text-muted-foreground! hover:text-foreground! hover:bg-muted/40!'"
                                             x-text="styleNames[st.id] || st.name"
                                         >
                                         </vibe:button>
@@ -841,7 +841,7 @@
                                         >
                                             <span x-text="formatContrast(currentSidebarResolved.fg, currentSidebarResolved.bg)"></span>
                                         </span>
-                                        <vibe:button type="button" variant="outline"  @click="autoAdjustSidebarFg()">
+                                        <vibe:button type="button" variant="secondary"  @click="autoAdjustSidebarFg()">
                                             {{ __('vibe/settings.appearance.auto_contrast_btn') }}
                                         </vibe:button>
                                     </div>
@@ -990,11 +990,11 @@
                                     <template x-for="st in navStyles" :key="st.id">
                                         <vibe:button 
                                             type="button" 
-                                            variant="outline" 
+                                            variant="secondary" 
                                              
                                             @click="selectNavStyle(st.id)"
                                             class="justify-center transition-all"
-                                            x-bind:class="navStyle === st.id ? 'border-border bg-muted text-foreground font-semibold ring-1 ring-primary/40 shadow-2xs' : 'border-border/80 bg-card/50 text-muted-foreground hover:text-foreground hover:bg-muted/40'"
+                                            x-bind:class="navStyle === st.id ? 'border! border-border! bg-muted! text-foreground! font-semibold ring-1 ring-primary/40 shadow-2xs' : 'border! border-border/80! bg-card/50! text-muted-foreground! hover:text-foreground! hover:bg-muted/40!'"
                                             x-text="styleNames[st.id] || st.name"
                                         >
                                         </vibe:button>
@@ -1225,11 +1225,11 @@
                                     <template x-for="st in headerStyles" :key="st.id">
                                         <vibe:button 
                                             type="button" 
-                                            variant="outline" 
+                                            variant="secondary" 
                                              
                                             @click="selectHeaderStyle(st.id)"
                                             class="justify-center transition-all"
-                                            x-bind:class="headerStyle === st.id ? 'border-border bg-muted text-foreground font-semibold ring-1 ring-primary/40 shadow-2xs' : 'border-border/80 bg-card/50 text-muted-foreground hover:text-foreground hover:bg-muted/40'"
+                                            x-bind:class="headerStyle === st.id ? 'border! border-border! bg-muted! text-foreground! font-semibold ring-1 ring-primary/40 shadow-2xs' : 'border! border-border/80! bg-card/50! text-muted-foreground! hover:text-foreground! hover:bg-muted/40!'"
                                             x-text="styleNames[st.id] || st.name"
                                         >
                                         </vibe:button>
@@ -1248,7 +1248,7 @@
                                         >
                                             <span x-text="formatContrast(currentHeaderResolved.fg, currentHeaderResolved.bg)"></span>
                                         </span>
-                                        <vibe:button type="button" variant="outline"  @click="autoAdjustHeaderFg()">
+                                        <vibe:button type="button" variant="secondary"  @click="autoAdjustHeaderFg()">
                                             {{ __('vibe/settings.appearance.auto_contrast_btn') }}
                                         </vibe:button>
                                     </div>
@@ -1622,11 +1622,11 @@
                                     <template x-for="st in tableStyles" :key="st.id">
                                         <vibe:button 
                                             type="button" 
-                                            variant="outline" 
+                                            variant="secondary" 
                                              
                                             @click="selectTableStyle(st.id)" 
                                             class="justify-center transition-all cursor-pointer"
-                                            x-bind:class="tableStyle === st.id ? 'border-border bg-muted text-foreground font-semibold ring-1 ring-primary/40 shadow-2xs' : 'border-border/80 bg-card/50 text-muted-foreground hover:text-foreground hover:bg-muted/40'"
+                                            x-bind:class="tableStyle === st.id ? 'border! border-border! bg-muted! text-foreground! font-semibold ring-1 ring-primary/40 shadow-2xs' : 'border! border-border/80! bg-card/50! text-muted-foreground! hover:text-foreground! hover:bg-muted/40!'"
                                             x-text="styleNames[st.id] || st.name"
                                         >
                                         </vibe:button>
@@ -1645,7 +1645,7 @@
                                         >
                                             <span x-text="formatContrast(currentTableResolved.fg, currentTableResolved.headerBg)"></span>
                                         </span>
-                                        <vibe:button type="button" variant="outline"  @click="autoAdjustTableFg()">
+                                        <vibe:button type="button" variant="secondary"  @click="autoAdjustTableFg()">
                                             {{ __('vibe/settings.appearance.auto_contrast_btn') }}
                                         </vibe:button>
                                     </div>
@@ -1861,7 +1861,7 @@
                         <div class="flex items-center gap-2 shrink-0 flex-wrap ml-auto">
                             <vibe:button
                                 type="button"
-                                variant="outline"
+                                variant="secondary"
                                 class="cursor-pointer"
                                 @click="resetToDefault()"
                                 x-bind:disabled="isResettingGlobal"
@@ -1875,7 +1875,7 @@
 
                             <vibe:button
                                 type="button"
-                                variant="outline"
+                                variant="secondary"
                                 class="cursor-pointer"
                                 @click="copyCssVariables()"
                             >

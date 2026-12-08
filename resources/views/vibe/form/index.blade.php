@@ -166,7 +166,7 @@
                             <div class="space-y-3 pt-1">
                                 <vibe:button 
                                     type="button" 
-                                    variant="outline" 
+                                    variant="secondary" 
                                     size="md" 
                                     class="w-full justify-center shadow-2xs font-medium cursor-pointer" 
                                     @click="confirmWithPasskey()"
@@ -219,7 +219,7 @@
                             <div class="flex items-center justify-end gap-2.5 pt-2">
                                 <vibe:button 
                                     type="button" 
-                                    variant="outline" 
+                                    variant="secondary" 
                                     size="md" 
                                     @click="closeConfirmPasswordModal()"
                                 >

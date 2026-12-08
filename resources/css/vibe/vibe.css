@@ -439,11 +439,14 @@ textarea:user-invalid {
 
     /* Overridable Surface Radii (layouts override --vibe-component-radius; caller utilities win via @layer) */
     :where(.vibe-badge:is(.vibe-badge-xs, .vibe-badge-sm)) {
-        border-radius: var(--vibe-component-radius, var(--radius-sm, calc(var(--radius, 0.5rem) * 0.5)));
+        border-radius: var(--vibe-badge-radius, var(--radius-sm, calc(var(--radius, 0.5rem) * 0.5)));
+    }
+
+    :where(.vibe-badge) {
+        border-radius: var(--vibe-badge-radius, var(--radius-md, calc(var(--radius, 0.5rem) * 0.75)));
     }
 
     :where(
-        .vibe-badge,
         .vibe-dropdown-menu-panel,
         .vibe-dropdown-items,
         .vibe-dropdown-sub-surface,
@@ -452,8 +455,11 @@ textarea:user-invalid {
         border-radius: var(--vibe-component-radius, var(--radius-md, calc(var(--radius, 0.5rem) * 0.75)));
     }
 
+    :where(.vibe-badge:is(.vibe-badge-lg, .vibe-badge-xl)) {
+        border-radius: var(--vibe-badge-radius, var(--radius-lg, var(--radius, 0.5rem)));
+    }
+
     :where(
-        .vibe-badge:is(.vibe-badge-lg, .vibe-badge-xl),
         .vibe-image,
         .vibe-stepper-step:not(.vibe-stepper-card),
         .vibe-button-group:not(.vibe-button-group-attached)

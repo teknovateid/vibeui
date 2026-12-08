@@ -113,7 +113,7 @@
             {{-- Passwordless Login Options (Passkey & QR Code) --}}
             <div class="space-y-2.5">
                 @if (config('passkeys.enabled', true))
-                    <vibe:button type="button" variant="outline" class="passkey-trigger w-full justify-center shadow-2xs font-medium cursor-pointer" vibe:passkey="{{ $this->redirectAfterLoginUrl() }}" onclick="window.vibeLoginWithPasskey(this, '{{ $this->redirectAfterLoginUrl() }}')">
+                    <vibe:button type="button" variant="secondary" class="passkey-trigger w-full justify-center shadow-2xs font-medium cursor-pointer" vibe:passkey="{{ $this->redirectAfterLoginUrl() }}" onclick="window.vibeLoginWithPasskey(this, '{{ $this->redirectAfterLoginUrl() }}')">
                         <span class="passkey-text inline-flex items-center gap-2">
                             <svg class="size-4 text-primary shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
@@ -141,7 +141,7 @@
                 @if (config('vibe.auth.qr_login.enabled', true))
                     <vibe:button
                         type="button"
-                        variant="outline"
+                        variant="secondary"
                         class="w-full justify-center shadow-2xs font-medium cursor-pointer"
                         wire:click="startQrLogin"
                         wire:target="startQrLogin"
@@ -361,7 +361,7 @@
             <div class="pt-1">
                 <vibe:button
                     type="button"
-                    variant="outline"
+                    variant="secondary"
                     class="w-full justify-center shadow-2xs font-medium cursor-pointer"
                     wire:click="cancelQrLogin"
                 >

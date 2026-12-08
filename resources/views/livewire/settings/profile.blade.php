@@ -124,7 +124,7 @@
                         <span>{{ __('vibe/settings.profile.email_unverified_alert') }}</span>
                         <vibe:button
                             type="button"
-                            variant="outline"
+                            variant="secondary"
                             class="shrink-0 cursor-pointer"
                             wire:click="resendEmailVerification"
                             wire:loading.attr="disabled"

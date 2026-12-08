@@ -20,8 +20,8 @@
     }
 
     :where(body:has(.layout-sidebar)) {
-        --vibe-component-radius: var(--radius-5xl, calc(var(--radius, 0.5rem) * 3));
-        --vibe-component-inner-radius: var(--radius-5xl, calc(var(--radius, 0.5rem) * 3));
+        --vibe-component-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));
+        --vibe-component-inner-radius: var(--radius-md, calc(var(--radius, 0.5rem) * 0.75));
     }
 
     @media (min-width: 768px) {
@@ -150,26 +150,14 @@
         border-radius: min(var(--vibe-nav-item-radius, 0.75rem), calc(var(--vibe-layout-radius) * 0.5));
     }
 
-    /* Universal Component Radius — Add classes inside :not(...) to exempt specific elements */
-    :where(body:has(.layout-sidebar)) :is(.rounded, .rounded-xs, .rounded-sm, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, .rounded-4xl):not(
-        code, kbd, .rounded-none, .rounded-full, .vibe-button-rounded-custom, .vibe-rounded-custom, .vibe-button-link, .vibe-avatar,
-        .vibe-checkbox-box, .vibe-todo-checkbox-box, .vibe-todo-subtask-box, .vibe-select-checkbox, .vibe-phone-flag, .vibe-swipe-fill,
-        .vibe-nav-item, .vibe-nav-group-trigger, .vibe-nav-pin-btn, .vibe-dropdown-item, .vibe-dropdown-sub-trigger, .vibe-context-item,
-        .vibe-context-sub-trigger, .vibe-select-option, [role="option"], .vibe-button-group-attached > *, .vibe-button-group:is(.rounded, [class*="rounded-"]) > *,
-        /* @layer components surface classes (preserves manual class="rounded-*" overrides) */
-        .vibe-card, .vibe-card-alert, .vibe-grid-card, .vibe-modal, .vibe-form-confirm-dialog, .vibe-alert, .vibe-toast, .vibe-toc, .vibe-preview,
-        .vibe-accordion, .vibe-accordion-card, .vibe-table-wrapper, .vibe-datatable-wrapper, .vibe-datatable-filter-popover, .vibe-date-time-panel,
-        .vibe-dropdown-menu, .vibe-dropdown-menu-panel, .vibe-dropdown-sub-surface, .vibe-context-menu, .vibe-select-dropdown, .vibe-highlight,
-        .vibe-qrcode, .vibe-slider, .vibe-dynamic-form-card, .vibe-dynamic-form-empty, .vibe-todo-group, .vibe-todo-empty, .vibe-todo-item,
-        .vibe-prompt-composer, .vibe-stepper-card, .vibe-checkbox-card, .vibe-radio-card, .vibe-chart-skeleton, .vibe-badge, .vibe-image, .vibe-button-group
-    ),
+    /* Scoped Menu Surface & Inner Radii (preserves component rounded-xs..xl hierarchy tied to Appearance --radius) */
     :where(body:has(.layout-sidebar)) :is(:has(> .vibe-dropdown-items), .vibe-dropdown-sub-menu:not(:has(> .ml-3)), .vibe-dropdown-sub-menu > div:not(.ml-3)):not(.vibe-rounded-custom, .rounded-none, .rounded-full) {
         border-radius: var(--vibe-component-radius);
     }
 
     :where(body:has(.layout-sidebar)) .vibe-swipe-fill:not(.rounded-full) {
-        border-start-start-radius: var(--vibe-component-radius);
-        border-end-start-radius: var(--vibe-component-radius);
+        border-start-start-radius: inherit;
+        border-end-start-radius: inherit;
     }
 
     /* Concentric Inner Menu & Flyout Items */
@@ -185,10 +173,10 @@
 
     /* Button Groups */
     :where(body:has(.layout-sidebar)) .vibe-button-group:not(.rounded, [class*="rounded-"]) {
-        &:not(.vibe-button-group-attached, .vibe-button-group-ghost, .vibe-button-group-plain) > :is(.vibe-button, button, a) { border-radius: var(--vibe-component-radius); }
-        &.vibe-button-group-attached:not(.vibe-button-group-vertical) > :first-child { border-start-start-radius: var(--vibe-component-radius); border-end-start-radius: var(--vibe-component-radius); }
-        &.vibe-button-group-attached:not(.vibe-button-group-vertical) > :last-child { border-start-end-radius: var(--vibe-component-radius); border-end-end-radius: var(--vibe-component-radius); }
-        &.vibe-button-group-attached.vibe-button-group-vertical > :first-child { border-start-start-radius: var(--vibe-component-radius); border-start-end-radius: var(--vibe-component-radius); }
-        &.vibe-button-group-attached.vibe-button-group-vertical > :last-child { border-end-start-radius: var(--vibe-component-radius); border-end-end-radius: var(--vibe-component-radius); }
+        &:not(.vibe-button-group-attached, .vibe-button-group-ghost, .vibe-button-group-plain) > :is(.vibe-button, button, a) { border-radius: var(--radius-lg, var(--radius, 0.5rem)); }
+        &.vibe-button-group-attached:not(.vibe-button-group-vertical) > :first-child { border-start-start-radius: var(--radius-lg, var(--radius, 0.5rem)); border-end-start-radius: var(--radius-lg, var(--radius, 0.5rem)); }
+        &.vibe-button-group-attached:not(.vibe-button-group-vertical) > :last-child { border-start-end-radius: var(--radius-lg, var(--radius, 0.5rem)); border-end-end-radius: var(--radius-lg, var(--radius, 0.5rem)); }
+        &.vibe-button-group-attached.vibe-button-group-vertical > :first-child { border-start-start-radius: var(--radius-lg, var(--radius, 0.5rem)); border-start-end-radius: var(--radius-lg, var(--radius, 0.5rem)); }
+        &.vibe-button-group-attached.vibe-button-group-vertical > :last-child { border-end-start-radius: var(--radius-lg, var(--radius, 0.5rem)); border-end-end-radius: var(--radius-lg, var(--radius, 0.5rem)); }
     }
 }

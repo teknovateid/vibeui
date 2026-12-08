@@ -148,7 +148,7 @@
         <div class="grid grid-cols-2 gap-2.5 pt-1">
             <vibe:button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 class="w-full justify-center"
                 wire:click="reject"
                 wire:target="reject,approve"
@@ -267,11 +267,11 @@
                 <vibe:button type="button" wire:click="resetToCodeEntry" variant="primary" class="w-full justify-center shadow-xs">
                     {{ __('auth/qr_login.try_another_code') }}
                 </vibe:button>
-                <vibe:button href="{{ url('/') }}" wire:navigate variant="outline" class="w-full justify-center">
+                <vibe:button href="{{ url('/') }}" wire:navigate variant="secondary" class="w-full justify-center">
                     {{ __('auth/qr_login.back_home') }}
                 </vibe:button>
             @else
-                <vibe:button href="{{ url('/') }}" wire:navigate :variant="$status === 'approved' ? 'primary' : 'outline'" class="w-full justify-center shadow-xs">
+                <vibe:button href="{{ url('/') }}" wire:navigate :variant="$status === 'approved' ? 'primary' : 'secondary'" class="w-full justify-center shadow-xs">
                     {{ __('auth/qr_login.back_home') }}
                 </vibe:button>
                 <p class="text-center text-xs text-muted-foreground pt-1">

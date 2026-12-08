@@ -1,7 +1,7 @@
 @blaze
 
 @props([
-    'variant' => 'outline',
+    'variant' => 'secondary',
     'size' => 'md',
     'icon' => true,
 ])

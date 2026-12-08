@@ -278,7 +278,7 @@
             <div class="pt-2">
                 <vibe:button 
                     type="button" 
-                    variant="outline" 
+                    variant="secondary" 
                     wire:click="toggleMethodSelector" 
                     class="w-full justify-center text-xs font-semibold cursor-pointer shadow-2xs"
                 >

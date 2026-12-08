@@ -47,7 +47,7 @@
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-2 border-t border-border/50">
-                        <vibe:button type="button" variant="outline" class="cursor-pointer" wire:click="$set('confirmingDeletion', false)">
+                        <vibe:button type="button" variant="secondary" class="cursor-pointer" wire:click="$set('confirmingDeletion', false)">
                             {{ __('vibe/settings.security.cancel') }}
                         </vibe:button>
                         <vibe:button type="submit" variant="destructive" class="cursor-pointer" wire:loading.attr="disabled" wire:target="deleteUser">
