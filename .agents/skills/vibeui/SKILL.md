@@ -19,7 +19,7 @@ Use this skill whenever working in a Laravel project powered by Vibe UI to ensur
 4. **Merge custom component classes with `twMerge`** — when publishing or writing custom components, apply `{{ $attributes->twMerge(['class' => '...']) }}` or `@twMerge(...)`.
 5. **Prefer existing `<vibe:*>` primitives and minimal overrides (`ponytail`)** — compose views with built-in components and utilities (`$vibe`, `VibeClipboard`, `VibeFormA11y`) instead of writing custom overlays, form validation scripts, or duplicated CSS/JS.
 6. **Respect modern web semantics & accessibility** — `<vibe:modal>` uses native `<dialog>` top-layer semantics, `<vibe:toast>` renders in Top Layer (`popover="manual"`) with `role="status"`, `<vibe:switch>` enhances native `switch` controls, and Vibe UI forms pair `:user-invalid` with `aria-invalid` / `aria-describedby`. Avoid bypassing native semantics (`tabindex="-1"` on interactive toggles, unsafe `innerHTML`, or non-IME-safe Enter handlers).
-7. **Never edit `vendor/teknovate/vibeui/` directly**: Customize components by publishing them into `resources/` via `php artisan vibe:component <name>` (published views in `resources/views/vibe/` automatically take precedence over package views), or customize theme tokens and defaults in `resources/css/vibe/app.css` and `config/vibe.php`.
+7. **Never edit `vendor/teknovate/vibeui/` directly**: Customize components by publishing them into `resources/` via `php artisan vibe:component <name>` (published views in `resources/views/vibe/` automatically take precedence over package views), customize theme tokens and defaults in `resources/css/vibe/app.css` and `config/vibe.php`, and **edit `resources/js/vibe/shortcut.js` directly** (published via `php artisan vibe:install` or `php artisan vibe:assets --core`) to add, modify, or remove keyboard shortcuts in your project (avoid passing `--force` to `vibe:assets --core` without preserving your `shortcut.js` edits).
 8. **Use class-only styling & `vibe:*` JS hooks**: Never style components or layouts via attribute selectors (`[data-*]`, `[vibe:*]`, `data-[...]`, `group-data-[...]`). Use `vibe-*` component classes (`vibe-card`, `vibe-card-header`, `vibe-card-content`, `vibe-card-footer`, `vibe-sheet`, `vibe-sheet-header`, `vibe-button`, `vibe-modal`, `vibe-tabs`, `vibe-nav`, etc.), layout shell markers (`layout-sidebar`, `sidebar-header`), and semantic state classes (`is-minified`, `is-expanded`, `is-collapsed`, `is-loading`, `scrollbar`) for styling and hierarchical `vibe:<module>:<role>` attributes (e.g., `vibe:loading`, `vibe:clipboard:trigger`, `vibe:show`, `vibe:url`, `vibe:target`, `vibe:scroll`) for JS hooks instead of `data-*`.
 
 ## Workflow
@@ -51,7 +51,18 @@ See [CLI Commands, Middleware, and Theming](./references/cli-and-theming.md) for
   - Directives: `@vibeToast(['type' => 'success', 'title' => 'Saved'])` and `@vibeAlert(['type' => 'success', 'title' => 'Done'])`
   - Events / JS: `$dispatch('toast', { type: 'success', title: '...', message: '...' })` or `$vibe.toast.success('...')` / `$vibe.alert.confirm(...)`
 
-### 3. Verify Changes
+### 3. Customize Keyboard Shortcuts (`resources/js/vibe/shortcut.js`)
+
+Unlike `vendor/teknovate/vibeui/` internals, the published `resources/js/vibe/shortcut.js` file **is meant to be edited directly** inside your Laravel project, or extended dynamically via `window.VibeShortcut`:
+
+- **Add shortcuts permanently (app-wide)**: Append concise definition entries to `SHORTCUT_DEFINITIONS` inside `resources/js/vibe/shortcut.js` (e.g., `{ id: 'pos_checkout', category: 'pos', keys: 'F8', fallbackTitle: 'Checkout', action: () => ... }`).
+- **Add shortcuts dynamically (per-page / module)**: Call `window.VibeShortcut?.add('Mod+Shift+E', () => exportCsv(), 'Export CSV')` or `VibeShortcut.register({ id: '...', category: '...', keys: 'Mod+Enter', available: () => Boolean(...), action: () => ... })`, and group custom sections in the `F1` modal with `VibeShortcut.registerCategory('pos', 'POS Actions')`.
+- **Remove or disable shortcuts**: Delete or comment out any entry in `SHORTCUT_DEFINITIONS` inside `resources/js/vibe/shortcut.js` (e.g., `back`, `forward`, `fullscreen`)—both the key listener and `F1` modal update automatically. At runtime, you can also disable a default by overriding its `id` with `available: () => false`, or skip automatic form submission (`Mod+S`) with `<form vibe:shortcut:ignore>`.
+- **Declarative Blade hooks**: Attach `vibe:shortcut:search="true"`, `vibe:shortcut:add="true"`, `vibe:shortcut:print="true"`, `vibe:shortcut:prev-page="true"`, `vibe:shortcut:next-page="true"`, or `vibe:shortcut:back="true"` on buttons/inputs instead of writing manual DOM listeners.
+
+See [Keyboard Shortcuts Reference](./references/shortcuts.md) for the full `SHORTCUT_DEFINITIONS` schema, key token aliases (`Mod`, `Ctrl`, `Alt`, `Shift`), default bindings table, localization (`window.VibeShortcutI18n`), and `VibeShortcut` runtime API.
+
+### 4. Verify Changes
 
 1. Clear Laravel compiled views and caches after edits:
    ```bash
