@@ -159,7 +159,7 @@
                     x-show="detail"
                     x-cloak
                     type="button"
-                    variant="outline"
+                    variant="secondary"
                     size="sm"
                     @click="$vibe.copy?.(detail?.email, { toast: true })"
                 >
@@ -312,7 +312,7 @@
             <vibe:modal.footer>
                 <vibe:button
                     type="button"
-                    variant="outline"
+                    variant="secondary"
                     size="sm"
                     @click="$vibe.modal('full-spec-edit-modal').close()"
                 >

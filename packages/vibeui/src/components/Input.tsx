@@ -20,7 +20,7 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
     wrapperClassName?: string;
 }
 
-const SIZE_CONFIG: Record<
+export const INPUT_SIZE_CONFIG: Record<
     InputSize,
     {
         heightText: string;
@@ -91,7 +91,7 @@ const SIZE_CONFIG: Record<
     },
 };
 
-function getVariantControlClasses(variant: InputVariant, hasError: boolean): string {
+export function getInputVariantClasses(variant: InputVariant, hasError: boolean): string {
     if (hasError) {
         switch (variant) {
             case 'filled':
@@ -153,7 +153,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
     const resolvedType = isViewable ? (showPassword ? 'text' : 'password') : type;
     const hasLeading = Boolean(leadingIcon || prefix);
     const hasTrailing = Boolean(trailingIcon || suffix || isViewable);
-    const sc = SIZE_CONFIG[size] ?? SIZE_CONFIG.md;
+    const sc = INPUT_SIZE_CONFIG[size] ?? INPUT_SIZE_CONFIG.md;
 
     const leadingPadding = variant === 'flush' ? 'pl-0 pr-1.5' : sc.leadingPad;
     const trailingPadding = variant === 'flush' ? 'pr-0 pl-1.5' : sc.trailingPad;
@@ -178,7 +178,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
                 className={cn(
                     'vibe-input-control relative w-full flex items-center transition-colors duration-150 cursor-text overflow-hidden',
                     variant === 'flush' ? `${sc.heightText} rounded-none px-0` : `${sc.heightText} ${sc.radius}`,
-                    getVariantControlClasses(variant, hasError),
+                    getInputVariantClasses(variant, hasError),
                     disabled && 'opacity-50 pointer-events-none bg-muted/40 cursor-not-allowed',
                     !disabled && readOnly && 'bg-muted/20 cursor-default',
                     className,

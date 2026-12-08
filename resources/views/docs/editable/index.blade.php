@@ -1098,7 +1098,7 @@
     <\vibe:editable id="programmatic-editable" name="note" value="Driven via VibeEditable API" variant="outline" />
 
     <div class="flex gap-2 mt-3">
-        <\vibe:button size="xs" variant="outline" @click="window.VibeEditable?.open(document.getElementById('programmatic-editable'))">open()</\vibe:button>
+        <\vibe:button size="xs" variant="secondary" @click="window.VibeEditable?.open(document.getElementById('programmatic-editable'))">open()</\vibe:button>
         <\vibe:button size="xs" variant="primary" @mousedown.prevent @click="window.VibeEditable?.save()">save()</\vibe:button>
         <\vibe:button size="xs" variant="ghost" @mousedown.prevent @click="window.VibeEditable?.cancel()">cancel()</\vibe:button>
     </div>
@@ -1121,7 +1121,7 @@
                     <vibe:editable id="programmatic-editable-demo" name="programmatic_note" value="Driven via window.VibeEditable" variant="outline" />
 
                     <div class="flex flex-wrap items-center gap-1.5">
-                        <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="window.VibeEditable?.open(document.getElementById('programmatic-editable-demo'))">
+                        <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="window.VibeEditable?.open(document.getElementById('programmatic-editable-demo'))">
                             {{ __('docs/editable.events_api.btn_open') }}
                         </vibe:button>
                         <vibe:button type="button" size="xs" variant="primary" class="rounded-full" @mousedown.prevent @click="window.VibeEditable?.save()">

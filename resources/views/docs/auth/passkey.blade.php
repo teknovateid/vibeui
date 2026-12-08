@@ -25,7 +25,7 @@
             <vibe:button href="/login" variant="primary" size="sm">
                 {{ __('docs/auth.passkey.actions.test_login') }} &rarr;
             </vibe:button>
-            <vibe:button href="{{ route('docs.settings.security') }}" variant="outline" size="sm">
+            <vibe:button href="{{ route('docs.settings.security') }}" variant="secondary" size="sm">
                 {{ __('docs/auth.passkey.actions.security_settings') }}
             </vibe:button>
         </div>
@@ -241,7 +241,7 @@
                                     </vibe:button>
                                 </form>
                             @endif
-                            <vibe:button href="/login" variant="outline" size="xs">
+                            <vibe:button href="/login" variant="secondary" size="xs">
                                 {{ __('docs/auth.passkey.sections.console.open_login_btn') }}
                             </vibe:button>
                         </div>

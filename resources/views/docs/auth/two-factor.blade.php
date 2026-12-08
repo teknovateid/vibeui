@@ -18,7 +18,7 @@
         :description="__('docs/auth.two_factor.description')"
     >
         <div class="flex flex-wrap items-center gap-2">
-            <vibe:button href="{{ route('docs.settings.security') }}" variant="outline" size="sm">
+            <vibe:button href="{{ route('docs.settings.security') }}" variant="secondary" size="sm">
                 {{ __('docs/auth.two_factor.actions.security_settings') }} &rarr;
             </vibe:button>
         </div>
@@ -110,7 +110,7 @@
                 </div>
 
                 <template x-if="step === 3">
-                    <vibe:button type="button" variant="outline" size="xs" @click="resetDemo()" class="cursor-pointer">
+                    <vibe:button type="button" variant="secondary" size="xs" @click="resetDemo()" class="cursor-pointer">
                         {{ __('docs/auth.two_factor.sections.demo.reset_btn') }}
                     </vibe:button>
                 </template>
@@ -143,7 +143,7 @@
                             <label class="text-xs font-semibold text-foreground">{{ __('docs/auth.two_factor.sections.demo.secret_label') }}</label>
                             <div class="flex items-center gap-2">
                                 <code class="px-3 py-2 bg-muted rounded-lg font-mono text-xs text-foreground flex-1 tracking-wider border border-border" x-text="secretKey"></code>
-                                <vibe:button type="button" variant="outline" size="sm" @click="copySecret()" class="cursor-pointer shrink-0">
+                                <vibe:button type="button" variant="secondary" size="sm" @click="copySecret()" class="cursor-pointer shrink-0">
                                     <span x-text="copiedSecret ? {{ Js::from(__('docs/auth.two_factor.sections.demo.copied')) }} : {{ Js::from(__('docs/auth.two_factor.sections.demo.copy_secret')) }}"></span>
                                 </vibe:button>
                             </div>
@@ -188,7 +188,7 @@
                 </div>
 
                 <div class="flex items-center justify-between pt-2">
-                    <vibe:button type="button" variant="outline" size="sm" @click="navigator.clipboard.writeText(recoveryCodes.join('\n')); feedbackType = 'success'; feedback = msgCopiedCodes;" class="cursor-pointer">
+                    <vibe:button type="button" variant="secondary" size="sm" @click="navigator.clipboard.writeText(recoveryCodes.join('\n')); feedbackType = 'success'; feedback = msgCopiedCodes;" class="cursor-pointer">
                         {{ __('docs/auth.two_factor.sections.demo.copy_codes_btn') }}
                     </vibe:button>
                     <vibe:button type="button" variant="primary" size="sm" @click="finishSetup()" class="cursor-pointer">
@@ -253,7 +253,7 @@
         </vibe:highlight>
 
         <div>
-            <vibe:button href="{{ route('docs.input.otp') }}" variant="outline" size="xs">
+            <vibe:button href="{{ route('docs.input.otp') }}" variant="secondary" size="xs">
                 {!! __('docs/auth.two_factor.sections.otp_syntax.otp_docs_btn') !!} &rarr;
             </vibe:button>
         </div>

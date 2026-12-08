@@ -118,7 +118,7 @@ return [
             ['confirmDelete', 'bool', 'false', 'Menampilkan dialog konfirmasi sebelum menghapus baris.'],
             ['confirmDeleteMessage', 'string|null', 'null', 'Teks pesan konfirmasi kustom ketika <code>confirmDelete</code> aktif.'],
             ['addText', 'string|null', 'null', 'Label kustom untuk tombol tambah baris baru.'],
-            ['addButtonVariant', 'string', "'outline'", 'Varian tombol Vibe UI pada tombol Tambah Item.'],
+            ['addButtonVariant', 'string', "'secondary'", 'Varian tombol Vibe UI pada tombol Tambah Item.'],
             ['addButtonSize', 'string', "'sm'", 'Ukuran tombol Vibe UI pada tombol Tambah Item.'],
             ['emptyTitle', 'string|null', 'null', 'Judul status kosong ketika jumlah baris 0 (bila <code>min="0"</code>).'],
             ['emptyDescription', 'string|null', 'null', 'Keterangan status kosong di dalam placeholder card.'],

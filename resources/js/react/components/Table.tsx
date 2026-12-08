@@ -256,7 +256,7 @@ export function TablePagination({
             </div>
             <div className="flex items-center gap-1.5">
                 <Button
-                    variant="outline"
+                    variant="secondary"
                     size="xs"
                     disabled={page <= 1}
                     onClick={() => onPageChange(Math.max(1, page - 1))}
@@ -264,7 +264,7 @@ export function TablePagination({
                     Previous
                 </Button>
                 <Button
-                    variant="outline"
+                    variant="secondary"
                     size="xs"
                     disabled={page >= totalPages}
                     onClick={() => onPageChange(Math.min(totalPages, page + 1))}

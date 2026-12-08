@@ -103,8 +103,8 @@ HTML;
         {$saveBtn}
     </vibe:button>
 
-    <!-- Outline Button -->
-    <vibe:button variant="outline">
+    <!-- Secondary Button -->
+    <vibe:button variant="secondary">
         {$cancelBtn}
     </vibe:button>
 

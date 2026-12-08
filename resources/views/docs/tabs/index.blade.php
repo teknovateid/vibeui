@@ -420,7 +420,7 @@
                                         <vibe:input :label="__('docs/tabs.card.rows_profile_bio')" value="Lead Frontend Engineer & UI Architect" />
 
                                         <div class="flex items-center justify-end gap-2.5 pt-5 border-t border-border mt-6">
-                                            <vibe:button variant="outline" size="sm">{{ __('docs/tabs.card.rows_cancel_btn') }}</vibe:button>
+                                            <vibe:button variant="secondary" size="sm">{{ __('docs/tabs.card.rows_cancel_btn') }}</vibe:button>
                                             <vibe:button size="sm">{{ __('docs/tabs.card.rows_save_btn') }}</vibe:button>
                                         </div>
                                     </vibe:tabs.panel>
@@ -434,7 +434,7 @@
                                         </div>
 
                                         <div class="flex items-center justify-end gap-2.5 pt-5 border-t border-border mt-6">
-                                            <vibe:button variant="outline" size="sm">{{ __('docs/tabs.card.rows_cancel_btn') }}</vibe:button>
+                                            <vibe:button variant="secondary" size="sm">{{ __('docs/tabs.card.rows_cancel_btn') }}</vibe:button>
                                             <vibe:button size="sm">{{ __('docs/tabs.card.rows_password_btn') }}</vibe:button>
                                         </div>
                                     </vibe:tabs.panel>
@@ -519,7 +519,7 @@
                                         <vibe:input :label="__('docs/tabs.card.rows_profile_bio')" value="Lead Frontend Engineer & UI Architect" />
 
                                         <div class="flex items-center justify-end gap-2.5 pt-5 border-t border-border mt-6">
-                                            <vibe:button variant="outline" size="sm">{{ __('docs/tabs.card.rows_cancel_btn') }}</vibe:button>
+                                            <vibe:button variant="secondary" size="sm">{{ __('docs/tabs.card.rows_cancel_btn') }}</vibe:button>
                                             <vibe:button size="sm">{{ __('docs/tabs.card.rows_save_btn') }}</vibe:button>
                                         </div>
                                     </vibe:tabs.panel>
@@ -533,7 +533,7 @@
                                         </div>
 
                                         <div class="flex items-center justify-end gap-2.5 pt-5 border-t border-border mt-6">
-                                            <vibe:button variant="outline" size="sm">{{ __('docs/tabs.card.rows_cancel_btn') }}</vibe:button>
+                                            <vibe:button variant="secondary" size="sm">{{ __('docs/tabs.card.rows_cancel_btn') }}</vibe:button>
                                             <vibe:button size="sm">{{ __('docs/tabs.card.rows_password_btn') }}</vibe:button>
                                         </div>
                                     </vibe:tabs.panel>
@@ -638,7 +638,7 @@
                                         <vibe:tabs.panel name="members" class="p-6 space-y-3">
                                             <div class="flex items-center justify-between pb-3 border-b border-border">
                                                 <span class="text-xs font-medium text-muted-foreground">8 Anggota Aktif</span>
-                                                <vibe:button size="xs" variant="outline">{{ __('docs/tabs.card.cols_invite_btn') }}</vibe:button>
+                                                <vibe:button size="xs" variant="secondary">{{ __('docs/tabs.card.cols_invite_btn') }}</vibe:button>
                                             </div>
                                             <div class="divide-y divide-border/60">
                                                 <div class="flex items-center justify-between py-3 text-xs">
@@ -683,7 +683,7 @@
                                                 </div>
                                             </div>
                                             <div class="flex items-center justify-end pt-5 border-t border-border mt-6">
-                                                <vibe:button size="sm" variant="outline">{{ __('docs/tabs.card.cols_upgrade_btn') }}</vibe:button>
+                                                <vibe:button size="sm" variant="secondary">{{ __('docs/tabs.card.cols_upgrade_btn') }}</vibe:button>
                                             </div>
                                         </vibe:tabs.panel>
                                     </div>
@@ -755,7 +755,7 @@
                                         <vibe:tabs.panel name="members" class="p-6 space-y-3">
                                             <div class="flex items-center justify-between pb-3 border-b border-border">
                                                 <span class="text-xs font-medium text-muted-foreground">8 Anggota Aktif</span>
-                                                <vibe:button size="xs" variant="outline">{{ __('docs/tabs.card.cols_invite_btn') }}</vibe:button>
+                                                <vibe:button size="xs" variant="secondary">{{ __('docs/tabs.card.cols_invite_btn') }}</vibe:button>
                                             </div>
                                             <div class="divide-y divide-border/60">
                                                 <div class="flex items-center justify-between py-3 text-xs">
@@ -800,7 +800,7 @@
                                                 </div>
                                             </div>
                                             <div class="flex items-center justify-end pt-5 border-t border-border mt-6">
-                                                <vibe:button size="sm" variant="outline">{{ __('docs/tabs.card.cols_upgrade_btn') }}</vibe:button>
+                                                <vibe:button size="sm" variant="secondary">{{ __('docs/tabs.card.cols_upgrade_btn') }}</vibe:button>
                                             </div>
                                         </vibe:tabs.panel>
                                     </div>
@@ -1200,13 +1200,13 @@
                         <div class="flex flex-wrap items-center justify-between gap-3 p-3 bg-muted/60 dark:bg-muted/30 rounded-xl border border-border/60 text-xs">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="font-medium text-foreground">Livewire Simulator:</span>
-                                <vibe:button size="xs" variant="outline" @click="$dispatch('change-tab', { id: 'livewire-tabs-demo', tab: 'profile' })">
+                                <vibe:button size="xs" variant="secondary" @click="$dispatch('change-tab', { id: 'livewire-tabs-demo', tab: 'profile' })">
                                     Profile
                                 </vibe:button>
-                                <vibe:button size="xs" variant="outline" @click="$dispatch('change-tab', { id: 'livewire-tabs-demo', tab: 'security' })">
+                                <vibe:button size="xs" variant="secondary" @click="$dispatch('change-tab', { id: 'livewire-tabs-demo', tab: 'security' })">
                                     Security
                                 </vibe:button>
-                                <vibe:button size="xs" variant="outline" @click="$dispatch('change-tab', { id: 'livewire-tabs-demo', tab: 'notifications' })">
+                                <vibe:button size="xs" variant="secondary" @click="$dispatch('change-tab', { id: 'livewire-tabs-demo', tab: 'notifications' })">
                                     Notifications
                                 </vibe:button>
                             </div>
@@ -1334,7 +1334,7 @@
                                         <h4 class="font-bold text-lg text-foreground">{{ __('docs/tabs.custom.floating_reports_title') }}</h4>
                                         <p class="text-sm text-muted-foreground leading-relaxed">{{ __('docs/tabs.custom.floating_reports_desc') }}</p>
                                         <div class="pt-2 flex items-center gap-2">
-                                            <vibe:button size="sm" variant="outline" class="rounded-full text-xs">Unduh PDF</vibe:button>
+                                            <vibe:button size="sm" variant="secondary" class="rounded-full text-xs">Unduh PDF</vibe:button>
                                             <vibe:button size="sm" variant="secondary" class="rounded-full text-xs">Ekspor CSV</vibe:button>
                                         </div>
                                     </vibe:card>
@@ -1387,7 +1387,7 @@
                                         <h4 class="font-bold text-lg text-foreground">{{ __('docs/tabs.custom.floating_reports_title') }}</h4>
                                         <p class="text-sm text-muted-foreground leading-relaxed">{{ __('docs/tabs.custom.floating_reports_desc') }}</p>
                                         <div class="pt-2 flex items-center gap-2">
-                                            <vibe:button size="sm" variant="outline" class="rounded-full text-xs">Unduh PDF</vibe:button>
+                                            <vibe:button size="sm" variant="secondary" class="rounded-full text-xs">Unduh PDF</vibe:button>
                                             <vibe:button size="sm" variant="secondary" class="rounded-full text-xs">Ekspor CSV</vibe:button>
                                         </div>
                                     </vibe:card>
@@ -1654,7 +1654,7 @@
                                         <p class="text-xs text-muted-foreground">{{ __('docs/tabs.custom.sidebar_api_desc') }}</p>
                                         <div class="p-3 bg-muted/40 rounded-xl border border-border font-mono text-xs flex items-center justify-between">
                                             <span>vb_live_9a87f2e1c4b0...</span>
-                                            <vibe:button size="sm" variant="outline">Salin</vibe:button>
+                                            <vibe:button size="sm" variant="secondary">Salin</vibe:button>
                                         </div>
                                     </vibe:card>
                                 </vibe:tabs.panel>
@@ -1756,7 +1756,7 @@
                                         <p class="text-xs text-muted-foreground">{{ __('docs/tabs.custom.sidebar_api_desc') }}</p>
                                         <div class="p-3 bg-muted/40 rounded-xl border border-border font-mono text-xs flex items-center justify-between">
                                             <span>vb_live_9a87f2e1c4b0...</span>
-                                            <vibe:button size="sm" variant="outline">Salin</vibe:button>
+                                            <vibe:button size="sm" variant="secondary">Salin</vibe:button>
                                         </div>
                                     </vibe:card>
                                 </vibe:tabs.panel>

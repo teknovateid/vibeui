@@ -18,7 +18,7 @@ Use this skill whenever working on the **React + TypeScript** frontend (includin
    - Package install: `npm install vibeui clsx tailwind-merge`
    - Optional CLI copy mode: `npx vibeui init` and `npx vibeui add <components|all>`
 2. **Excluded Livewire Features** — `DataTable` and PHP starter `Auth` scaffolding belong solely to `/docs/livewire/*` and are **not** included in `vibeui`. Use `<Table>` + `<TablePagination>` with Inertia props / JSON pagination from your Axum handlers instead.
-3. **Never pass a `pill` prop** on `<Button>` or `<Input>` — use Tailwind utility `className="rounded-full"`.
+3. **Never pass a `pill` prop** on `<Button>` or `<Input>` — use Tailwind utility `className="rounded-full"`. Use `variant="secondary"` (never `variant="outline"`) for less-important / supporting React buttons.
 4. **Strict TypeScript (`tsc --noEmit` / `vp check`)** — Keep all props strictly typed (no implicit `any`, no suppressed warnings), and preserve SSR safety (`typeof window !== 'undefined'`, DOM/storage inside `useEffect`) so `npm run build:ssr` / Vite Plus SSR builds succeed cleanly.
 5. **Dual Dark Mode Sync (`useVibeTheme`)** — Vibe UI CSS matches both `<html class="dark">` and `<meta name="color-scheme" content="dark">` (used by Tera `app.html` shells). Use `useVibeTheme()` to toggle both cleanly without FOUC.
 6. **Accessible Top-Layer Overlays & MWG Compliance**:
@@ -88,3 +88,14 @@ useVibeShortcut([
   { id: 'search', keys: 'mod+k', action: () => openSearch() },
 ]);
 ```
+
+## Full Component Export Catalog (`vibeui`)
+
+All 47 React primitives + 3 utilities + 2 layouts export cleanly from `'vibeui'` (and can also be copied individually via `npx vibeui add <slug>`):
+
+- **Forms & Inputs**: `VibeForm`, `FormSection`, `FormActions`, `normalizeInertiaError`, `Input`, `InputOtp`, `InputCurrency`, `InputNumber`, `InputPhone`, `InputQuantity`, `InputGenerate`, `InputMultiple`, `InputFile`, `Textarea`, `Select`, `Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Switch`, `Range`, `DateTime`, `Editable`, `DynamicForm`
+- **Actions, Navigation & Surfaces**: `Button`, `ButtonGroup`, `Badge`, `Avatar`, `AvatarGroup`, `Swipe`, `Clipboard`, `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `CardAlert`, `Separator`, `Header`, `Nav`, `NavLabel`, `NavGroup`, `NavItem`, `Breadcrumb`, `Grid`, `GridItem`, `GridList`, `Skeleton`, `Empty`
+- **Overlays, Data & Feedback**: `Dropdown`, `DropdownTrigger`, `DropdownMenu`, `DropdownItem`, `DropdownLabel`, `DropdownSeparator`, `ContextMenu`, `ContextMenuTrigger`, `ContextMenuContent`, `ContextMenuItem`, `Modal`, `Sheet`, `ShortcutModal`, `Tabs`, `TabsList`, `TabsTrigger`, `TabsPanels`, `TabsPanel`, `Accordion`, `AccordionItem`, `Stepper`, `Slider`, `VibeImage`, `AlertProvider`, `AlertBanner`, `useVibeAlert`, `ToastProvider`, `useVibeToast`, `useInertiaFlashToast`, `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableEmpty`, `TablePagination`, `Stat`, `Highlight`, `Todo`, `QrCode`, `ShowModal`, `ShowList`, `VibeChart`
+- **Layouts, Theme & Helpers**: `SidebarLayout`, `TopbarLayout`, `useVibeTheme`, `useVibeShortcut`, `useDialogController`, `cn`, `generateQrMatrix`, `parseNumericString`, `formatNumericDisplay`, `applyVibeChartTheme`
+- **Note on `Highlight` & `QrCode`**: `QrCode` is 100% dependency-free ISO/IEC 18004 SVG generation; `Highlight` gracefully renders safe text or uses `window.hljs` / an optional `highlighter` prop (`highlight.js` is declared only as an optional peerDependency).
+

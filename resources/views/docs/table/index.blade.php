@@ -394,7 +394,7 @@
                                     <vibe:table.cell variant="strong">Dani Ramadhan {{ __('docs/table.selection.selected_badge') }}</vibe:table.cell>
                                     <vibe:table.cell variant="muted">Enterprise</vibe:table.cell>
                                     <vibe:table.cell align="right">
-                                        <vibe:button size="xs" variant="outline">{{ __('docs/table.selection.edit') }}</vibe:button>
+                                        <vibe:button size="xs" variant="secondary">{{ __('docs/table.selection.edit') }}</vibe:button>
                                     </vibe:table.cell>
                                 </vibe:table.row>
 
@@ -406,7 +406,7 @@
                                     <vibe:table.cell variant="strong">Eka Wulandari</vibe:table.cell>
                                     <vibe:table.cell variant="muted">Pro</vibe:table.cell>
                                     <vibe:table.cell align="right">
-                                        <vibe:button size="xs" variant="outline">{{ __('docs/table.selection.edit') }}</vibe:button>
+                                        <vibe:button size="xs" variant="secondary">{{ __('docs/table.selection.edit') }}</vibe:button>
                                     </vibe:table.cell>
                                 </vibe:table.row>
                             </vibe:table.rows>
@@ -435,7 +435,7 @@
                                     <vibe:table.cell variant="strong">Dani Ramadhan {{ __('docs/table.selection.selected_badge') }}</vibe:table.cell>
                                     <vibe:table.cell variant="muted">Enterprise</vibe:table.cell>
                                     <vibe:table.cell align="right">
-                                        <vibe:button size="xs" variant="outline">{{ __('docs/table.selection.edit') }}</vibe:button>
+                                        <vibe:button size="xs" variant="secondary">{{ __('docs/table.selection.edit') }}</vibe:button>
                                     </vibe:table.cell>
                                 </vibe:table.row>
 
@@ -446,7 +446,7 @@
                                     <vibe:table.cell variant="strong">Eka Wulandari</vibe:table.cell>
                                     <vibe:table.cell variant="muted">Pro</vibe:table.cell>
                                     <vibe:table.cell align="right">
-                                        <vibe:button size="xs" variant="outline">{{ __('docs/table.selection.edit') }}</vibe:button>
+                                        <vibe:button size="xs" variant="secondary">{{ __('docs/table.selection.edit') }}</vibe:button>
                                     </vibe:table.cell>
                                 </vibe:table.row>
 
@@ -457,7 +457,7 @@
                                     <vibe:table.cell variant="strong">Fajar Nugroho</vibe:table.cell>
                                     <vibe:table.cell variant="muted">Starter</vibe:table.cell>
                                     <vibe:table.cell align="right">
-                                        <vibe:button size="xs" variant="outline">{{ __('docs/table.selection.edit') }}</vibe:button>
+                                        <vibe:button size="xs" variant="secondary">{{ __('docs/table.selection.edit') }}</vibe:button>
                                     </vibe:table.cell>
                                 </vibe:table.row>
 
@@ -468,7 +468,7 @@
                                     <vibe:table.cell variant="strong">Gita Pertiwi</vibe:table.cell>
                                     <vibe:table.cell variant="muted">Enterprise</vibe:table.cell>
                                     <vibe:table.cell align="right">
-                                        <vibe:button size="xs" variant="outline">{{ __('docs/table.selection.edit') }}</vibe:button>
+                                        <vibe:button size="xs" variant="secondary">{{ __('docs/table.selection.edit') }}</vibe:button>
                                     </vibe:table.cell>
                                 </vibe:table.row>
                             </vibe:table.rows>

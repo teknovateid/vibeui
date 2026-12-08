@@ -21,10 +21,10 @@
             <vibe:button href="/login" variant="primary" size="sm">
                 {{ __('docs/auth.index.actions.login_card') }} &rarr;
             </vibe:button>
-            <vibe:button href="/login?layout=split" variant="outline" size="sm">
+            <vibe:button href="/login?layout=split" variant="secondary" size="sm">
                 {{ __('docs/auth.index.actions.login_split') }}
             </vibe:button>
-            <vibe:button href="/login?layout=simple" variant="outline" size="sm">
+            <vibe:button href="/login?layout=simple" variant="secondary" size="sm">
                 {{ __('docs/auth.index.actions.login_simple') }}
             </vibe:button>
             <vibe:button href="/register" variant="ghost" size="sm">

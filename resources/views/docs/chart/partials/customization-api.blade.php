@@ -120,10 +120,10 @@
 @verbatim
 {{-- Toolbar Interaktif + Zoom + Export PNG --}}
 <div class="flex items-center gap-1.5">
-    <\vibe:button size="sm" variant="outline" @click="VibeChart.zoom('#chart-zoom-demo', 1.25)">Zoom +</\vibe:button>
-    <\vibe:button size="sm" variant="outline" @click="VibeChart.zoom('#chart-zoom-demo', 0.8)">Zoom -</\vibe:button>
-    <\vibe:button size="sm" variant="outline" @click="VibeChart.resetZoom('#chart-zoom-demo')">Reset</\vibe:button>
-    <\vibe:button size="sm" variant="outline" @click="VibeChart.download('#chart-zoom-demo', 'traffic-metrics.png')">Export PNG</\vibe:button>
+    <\vibe:button size="sm" variant="secondary" @click="VibeChart.zoom('#chart-zoom-demo', 1.25)">Zoom +</\vibe:button>
+    <\vibe:button size="sm" variant="secondary" @click="VibeChart.zoom('#chart-zoom-demo', 0.8)">Zoom -</\vibe:button>
+    <\vibe:button size="sm" variant="secondary" @click="VibeChart.resetZoom('#chart-zoom-demo')">Reset</\vibe:button>
+    <\vibe:button size="sm" variant="secondary" @click="VibeChart.download('#chart-zoom-demo', 'traffic-metrics.png')">Export PNG</\vibe:button>
 </div>
 
 <\vibe:chart id="chart-zoom-demo" :zoom="[
@@ -349,8 +349,8 @@
                             <vibe:card.description>{!! __('docs/chart.direct_js.card_desc') !!}</vibe:card.description>
                         </div>
                         <div class="flex items-center gap-2">
-                            <vibe:button size="sm" variant="outline" @click="randomizeRadar()">{{ __('docs/chart.direct_js.btn_update') }}</vibe:button>
-                            <vibe:button size="sm" variant="outline" @click="window.VibeChart?.download('#standalone-radar-demo', 'radar-benchmark.png')">{{ __('docs/chart.direct_js.btn_export') }}</vibe:button>
+                            <vibe:button size="sm" variant="secondary" @click="randomizeRadar()">{{ __('docs/chart.direct_js.btn_update') }}</vibe:button>
+                            <vibe:button size="sm" variant="secondary" @click="window.VibeChart?.download('#standalone-radar-demo', 'radar-benchmark.png')">{{ __('docs/chart.direct_js.btn_export') }}</vibe:button>
                         </div>
                     </div>
                 </vibe:card.header>

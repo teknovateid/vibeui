@@ -188,7 +188,7 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
                     </vibe:preview.code>
                     <div class="w-full max-w-md mx-auto grid grid-cols-3 gap-2">
                         @foreach (['top-left' => 'top_left', 'top-center' => 'top_center', 'top-right' => 'top_right', 'bottom-left' => 'bottom_left', 'bottom-center' => 'bottom_center', 'bottom-right' => 'bottom_right'] as $pos => $key)
-                            <vibe:button size="sm" variant="outline" onclick="vibeToast({ position: '{{ $pos }}', type: 'info', title: '{{ __('docs/toast.positions.demo_title') }}', message: '{{ __('docs/toast.positions.demo_msg', ['position' => $pos]) }}' })">
+                            <vibe:button size="sm" variant="secondary" onclick="vibeToast({ position: '{{ $pos }}', type: 'info', title: '{{ __('docs/toast.positions.demo_title') }}', message: '{{ __('docs/toast.positions.demo_msg', ['position' => $pos]) }}' })">
                                 {{ __('docs/toast.positions.items.' . $key) }}
                             </vibe:button>
                         @endforeach
@@ -207,24 +207,24 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
 
                 <vibe:preview :title="__('docs/toast.sound_timeout.sound_preview')">
                     <vibe:preview.code>
-<vibe:button variant="outline" onclick="vibeToast({ type: 'success', title: 'Default Config Sound', message: 'Uses config/vibe.php audio for success.' })">
+<vibe:button variant="secondary" onclick="vibeToast({ type: 'success', title: 'Default Config Sound', message: 'Uses config/vibe.php audio for success.' })">
     {{ __('docs/toast.sound_timeout.chime_btn') }}
 </vibe:button>
 
-<vibe:button variant="outline" onclick="vibeToast({ type: 'info', title: 'Muted Toast', message: 'Silenced with sound: false.', sound: false })">
+<vibe:button variant="secondary" onclick="vibeToast({ type: 'info', title: 'Muted Toast', message: 'Silenced with sound: false.', sound: false })">
     {{ __('docs/toast.sound_timeout.silent_btn') }}
 </vibe:button>
 
-<vibe:button variant="outline" onclick="vibeToast({ type: 'warning', title: 'Sticky Toast', message: 'Sticky notification.', timeout: false })">
+<vibe:button variant="secondary" onclick="vibeToast({ type: 'warning', title: 'Sticky Toast', message: 'Sticky notification.', timeout: false })">
     {{ __('docs/toast.sound_timeout.sticky_btn') }}
 </vibe:button>
 
-<vibe:button variant="outline" onclick="vibeToast({ type: 'info', title: 'Fast Toast', message: '2 seconds duration.', timeout: 2000 })">
+<vibe:button variant="secondary" onclick="vibeToast({ type: 'info', title: 'Fast Toast', message: '2 seconds duration.', timeout: 2000 })">
     {{ __('docs/toast.sound_timeout.fast_btn') }}
 </vibe:button>
                     </vibe:preview.code>
                     <div class="flex flex-wrap items-center justify-center gap-3">
-                        <vibe:button variant="outline" onclick="vibeToast({
+                        <vibe:button variant="secondary" onclick="vibeToast({
                                 type: 'success',
                                 title: 'Audio Chime',
                                 message: 'Audio notification chime.',
@@ -238,7 +238,7 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
                             {{ __('docs/toast.sound_timeout.chime_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="outline" onclick="vibeToast({
+                        <vibe:button variant="secondary" onclick="vibeToast({
                                 type: 'warning',
                                 title: 'Sticky Toast',
                                 message: 'Toast persistent.',
@@ -252,7 +252,7 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
                             {{ __('docs/toast.sound_timeout.sticky_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="outline" onclick="vibeToast({
+                        <vibe:button variant="secondary" onclick="vibeToast({
                                 type: 'info',
                                 title: 'Fast Toast',
                                 message: '2 seconds auto-dismiss.',

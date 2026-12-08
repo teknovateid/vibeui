@@ -55,10 +55,10 @@
                         @foreach (__('docs/typography.families.fonts') as $name => $desc)
                             <vibe:button
                                 size="sm"
-                                :variant="'outline'"
+                                :variant="'secondary'"
                                 @click="activeFont = '{{ $name }}'"
                                 x-bind:aria-pressed="activeFont === '{{ $name }}'"
-                                x-bind:class="activeFont === '{{ $name }}' ? 'border-primary bg-primary/10 text-primary' : ''"
+                                x-bind:class="activeFont === '{{ $name }}' ? 'border-primary! bg-primary/10! text-primary!' : ''"
                             >
                                 {{ $name }}
                             </vibe:button>

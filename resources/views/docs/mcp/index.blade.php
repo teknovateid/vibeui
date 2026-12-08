@@ -104,7 +104,7 @@ BASH;
             <vibe:button href="#hubungkan-client-ai" variant="primary" size="sm">
                 {{ __('docs/mcp.hero_actions.quick_setup') }}
             </vibe:button>
-            <vibe:button href="#kapabilitas-mcp" variant="outline" size="sm">
+            <vibe:button href="#kapabilitas-mcp" variant="secondary" size="sm">
                 {{ __('docs/mcp.hero_actions.tools') }}
             </vibe:button>
             <vibe:button href="#contoh-prompt" variant="ghost" size="sm">

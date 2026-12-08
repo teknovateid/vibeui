@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Support\DocsCatalog;
+use App\Support\ReactDocsRegistry;
 use Illuminate\Support\Arr;
 
 test('root url keeps serving 200 and legacy /docs routes redirect cleanly to /docs/livewire', function () {
@@ -16,7 +17,7 @@ test('root url keeps serving 200 and legacy /docs routes redirect cleanly to /do
 test('all react catalog routes render 200 in en and id locales without translation leaks or Livewire exclusions', function () {
     $catalog = DocsCatalog::react();
 
-    expect(count($catalog))->toBe(23);
+    expect(count($catalog))->toBe(59);
 
     foreach (['en', 'id'] as $locale) {
         foreach ($catalog as $entry) {
@@ -45,7 +46,51 @@ test('all react catalog routes render 200 in en and id locales without translati
     }
 });
 
-test('react docs installation page covers npm/npx and Tera setup without PHP/Composer commands', function () {
+test('every react component page strictly follows the single-preview-except-variant-and-size rule and mounts valid demos', function () {
+    $components = ReactDocsRegistry::allComponents();
+    $demoIndex = file_get_contents(resource_path('js/react/demos/index.tsx'));
+
+    expect(count($components))->toBe(50);
+
+    foreach ($components as $key => $spec) {
+        $sections = $spec['sections'];
+        expect($sections)->not->toBeEmpty()
+            ->and($sections[0]['id'])->toBe('overview')
+            ->and(count($sections))->toBeLessThanOrEqual(3);
+
+        foreach ($sections as $idx => $section) {
+            if ($idx > 0) {
+                expect($section['id'])->toBeIn(['variants', 'sizes']);
+            }
+            expect($demoIndex)->toContain("'".$section['demo']."':");
+        }
+    }
+
+    expect($components['chart']['sections'])->toHaveCount(1);
+    expect($components['chart']['sections'][0]['demo'])->toBe('chart-showcase');
+
+    $buttonHtml = $this->get(route('docs.react.button.index'))->assertOk()->getContent();
+    expect($buttonHtml)
+        ->toContain('id="preview-button-overview-wrapper"')
+        ->toContain('id="preview-button-variants-wrapper"')
+        ->toContain('id="preview-button-sizes-wrapper"')
+        ->toContain('data-vibe-react-demo="button-overview"')
+        ->toContain('data-vibe-react-demo="button-variants"')
+        ->toContain('data-vibe-react-demo="button-sizes"');
+
+    $modalHtml = $this->get(route('docs.react.modal.index'))->assertOk()->getContent();
+    expect($modalHtml)
+        ->toContain('data-vibe-react-demo="modal-overview"')
+        ->toContain('data-vibe-react-demo="modal-variants"')
+        ->toContain('data-vibe-react-demo="modal-sizes"');
+
+    $chartHtml = $this->get(route('docs.react.chart.index'))->assertOk()->getContent();
+    expect($chartHtml)
+        ->toContain('data-vibe-react-demo="chart-showcase"')
+        ->not->toContain('data-vibe-react-demo="chart-bar"');
+});
+
+test('react docs installation page covers npm/npx and Tera setup without PHP/Composer commands and dialog styling stays gated', function () {
     $this->withVite();
 
     $response = $this->get(route('docs.react.installation'));
@@ -56,30 +101,17 @@ test('react docs installation page covers npm/npx and Tera setup without PHP/Com
         ->assertSee('react-docs.tsx', false)
         ->assertDontSee('composer require teknovate/vibeui', false)
         ->assertDontSee('php artisan vibe:install', false);
-});
-
-test('react docs component previews expose island hooks and separate standalone chart cards', function () {
-    $buttonHtml = $this->get(route('docs.react.button.index'))->assertOk()->getContent();
-    expect($buttonHtml)
-        ->toContain('id="preview-button-variants-wrapper"')
-        ->toContain('id="preview-button-sizes-wrapper"')
-        ->toContain('id="preview-button-states-wrapper"')
-        ->toContain('data-vibe-react-demo="button-variants"')
-        ->toContain('data-vibe-react-demo="button-sizes"')
-        ->toContain('data-vibe-react-demo="button-states"');
 
     $alertTsx = file_get_contents(resource_path('js/react/components/Alert.tsx'));
     $sheetTsx = file_get_contents(resource_path('js/react/components/Sheet.tsx'));
+    $sidebarCss = file_get_contents(resource_path('css/vibe/layouts/sidebar.css'));
     expect($alertTsx)
         ->toContain('open:flex open:flex-col')
         ->not->toMatch("/dialog[^>]+className=\\{cn\\([^)]*'[^']*\\bflex flex-col\\b/s");
     expect($sheetTsx)->toContain('open:flex open:flex-col');
-
-    $chartHtml = $this->get(route('docs.react.chart.index'))->assertOk()->getContent();
-    expect($chartHtml)
-        ->toContain('data-vibe-react-demo="chart-bar"')
-        ->toContain('data-vibe-react-demo="chart-line"')
-        ->toContain('data-vibe-react-demo="chart-doughnut"');
+    expect($sidebarCss)
+        ->toContain('--vibe-component-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));')
+        ->not->toContain('--vibe-component-radius: var(--radius-5xl');
 });
 
 test('en and id react docs translation files share identical key parity', function () {
@@ -90,4 +122,26 @@ test('en and id react docs translation files share identical key parity', functi
     sort($idKeys);
 
     expect($idKeys)->toBe($enKeys);
+});
+
+test('functional buttons default to secondary instead of outline across react and blade components', function () {
+    expect(file_get_contents(resource_path('js/react/components/DynamicForm.tsx')))
+        ->toContain('variant="secondary"')
+        ->not->toContain('variant="outline"');
+
+    expect(file_get_contents(resource_path('js/react/components/QrCode.tsx')))
+        ->toContain('variant="secondary"')
+        ->not->toContain('variant="outline"');
+
+    expect(file_get_contents(resource_path('js/react/components/Table.tsx')))
+        ->toContain('variant="secondary"')
+        ->not->toContain('variant="outline"');
+
+    expect(file_get_contents(resource_path('views/vibe/stepper/previous.blade.php')))
+        ->toContain("'variant' => 'secondary'")
+        ->not->toContain("'variant' => 'outline'");
+
+    expect(file_get_contents(resource_path('views/vibe/dynamic-form/index.blade.php')))
+        ->toContain("'addButtonVariant' => 'secondary'")
+        ->not->toContain("'addButtonVariant' => 'outline'");
 });

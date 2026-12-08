@@ -427,7 +427,7 @@
         <vibe:preview vibe:toc:ignore :title="__('docs/context.programmatic.preview_title')" minHeight="200px">
             <vibe:preview.code>
                 <div class="flex gap-3">
-                    <vibe:button variant="outline" @click="$vibe.context('prog-menu').show($event.clientX, $event.clientY, { id: 99, name: '{{ __('docs/context.programmatic.sample_item_name') }}' })">
+                    <vibe:button variant="secondary" @click="$vibe.context('prog-menu').show($event.clientX, $event.clientY, { id: 99, name: '{{ __('docs/context.programmatic.sample_item_name') }}' })">
                         {{ __('docs/context.programmatic.open_btn') }}
                     </vibe:button>
                     <vibe:button variant="ghost" @click="$vibe.contexts.close()">
@@ -449,7 +449,7 @@
                 <vibe:button variant="primary" @click="$vibe.context('prog-menu-demo').show($event.clientX, $event.clientY, { id: 42, name: '{{ __('docs/context.programmatic.sample_item_name') }}' })">
                     {{ __('docs/context.programmatic.open_btn') }}
                 </vibe:button>
-                <vibe:button variant="outline" @click="$vibe.contexts.close()">
+                <vibe:button variant="secondary" @click="$vibe.contexts.close()">
                     {{ __('docs/context.programmatic.close_btn') }}
                 </vibe:button>
             </div>

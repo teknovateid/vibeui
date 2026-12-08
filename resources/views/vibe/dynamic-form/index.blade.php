@@ -16,7 +16,7 @@
     'confirmDelete' => false,
     'confirmDeleteMessage' => null,
     'addText' => null,
-    'addButtonVariant' => 'outline',
+    'addButtonVariant' => 'secondary',
     'addButtonSize' => 'sm',
     'emptyTitle' => null,
     'emptyDescription' => null,

@@ -42,7 +42,7 @@
                     <vibe:preview.code>
 <vibe:dropdown>
     <x-slot:trigger>
-        <vibe:button variant="outline">
+        <vibe:button variant="secondary">
             <span>{{ __('docs/dropdown.basic_usage.trigger_btn') }}</span>
             <svg class="size-4 ml-1 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
         </vibe:button>
@@ -68,7 +68,7 @@
                     <div class="w-full flex justify-center p-6">
                         <vibe:dropdown>
                             <x-slot:trigger>
-                                <vibe:button variant="outline">
+                                <vibe:button variant="secondary">
                                     <span>{{ __('docs/dropdown.basic_usage.trigger_btn') }}</span>
                                     <svg class="size-4 ml-1 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                                 </vibe:button>
@@ -227,7 +227,7 @@
 {{-- 1. Align Left --}}
 <vibe:dropdown>
     <x-slot:trigger>
-        <vibe:button variant="outline">{{ __('docs/dropdown.align_width.align_left') }}</vibe:button>
+        <vibe:button variant="secondary">{{ __('docs/dropdown.align_width.align_left') }}</vibe:button>
     </x-slot:trigger>
     <vibe:dropdown.content align="left" width="56">
         <vibe:dropdown.item>Menu 1</vibe:dropdown.item>
@@ -238,7 +238,7 @@
 {{-- 2. Align Right (Default) --}}
 <vibe:dropdown>
     <x-slot:trigger>
-        <vibe:button variant="outline">{{ __('docs/dropdown.align_width.align_right') }}</vibe:button>
+        <vibe:button variant="secondary">{{ __('docs/dropdown.align_width.align_right') }}</vibe:button>
     </x-slot:trigger>
     <vibe:dropdown.content align="right" width="56">
         <vibe:dropdown.item>Menu 1</vibe:dropdown.item>
@@ -249,7 +249,7 @@
 {{-- 3. Align Top --}}
 <vibe:dropdown>
     <x-slot:trigger>
-        <vibe:button variant="outline">{{ __('docs/dropdown.align_width.align_top') }}</vibe:button>
+        <vibe:button variant="secondary">{{ __('docs/dropdown.align_width.align_top') }}</vibe:button>
     </x-slot:trigger>
     <vibe:dropdown.content align="top" width="56">
         <vibe:dropdown.item>Menu 1</vibe:dropdown.item>
@@ -261,7 +261,7 @@
                         {{-- Align Left --}}
                         <vibe:dropdown>
                             <x-slot:trigger>
-                                <vibe:button variant="outline">
+                                <vibe:button variant="secondary">
                                     <span>{{ __('docs/dropdown.align_width.align_left') }}</span>
                                     <svg class="size-4 ml-1 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
                                 </vibe:button>
@@ -275,7 +275,7 @@
                         {{-- Align Right --}}
                         <vibe:dropdown>
                             <x-slot:trigger>
-                                <vibe:button variant="outline">
+                                <vibe:button variant="secondary">
                                     <span>{{ __('docs/dropdown.align_width.align_right') }}</span>
                                     <svg class="size-4 ml-1 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
                                 </vibe:button>
@@ -289,7 +289,7 @@
                         {{-- Align Top --}}
                         <vibe:dropdown>
                             <x-slot:trigger>
-                                <vibe:button variant="outline">
+                                <vibe:button variant="secondary">
                                     <span>{{ __('docs/dropdown.align_width.align_top') }}</span>
                                     <svg class="size-4 ml-1 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg>
                                 </vibe:button>
@@ -316,7 +316,7 @@
                     <vibe:preview.code>
 <vibe:dropdown>
     <x-slot:trigger>
-        <vibe:button variant="outline">
+        <vibe:button variant="secondary">
             <span>{{ __('docs/dropdown.submenus.trigger_btn') }}</span>
             <svg class="size-4 ml-1 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
         </vibe:button>
@@ -346,7 +346,7 @@
                     <div class="w-full flex justify-center p-6">
                         <vibe:dropdown>
                             <x-slot:trigger>
-                                <vibe:button variant="outline">
+                                <vibe:button variant="secondary">
                                     <span>{{ __('docs/dropdown.submenus.trigger_btn') }}</span>
                                     <svg class="size-4 ml-1 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
                                 </vibe:button>
@@ -387,7 +387,7 @@
                     <vibe:preview.code>
 <vibe:dropdown keyboard>
     <x-slot:trigger>
-        <vibe:button variant="outline">
+        <vibe:button variant="secondary">
             <span>{{ __('docs/dropdown.keyboard_nav.trigger_btn') }}</span>
             <vibe:badge size="sm" variant="secondary" class="ml-1">keyboard</vibe:badge>
         </vibe:button>
@@ -405,7 +405,7 @@
                     <div class="w-full flex justify-center p-6">
                         <vibe:dropdown keyboard>
                             <x-slot:trigger>
-                                <vibe:button variant="outline">
+                                <vibe:button variant="secondary">
                                     <span>{{ __('docs/dropdown.keyboard_nav.trigger_btn') }}</span>
                                     <vibe:badge size="sm" variant="secondary" class="ml-1">keyboard</vibe:badge>
                                 </vibe:button>
@@ -461,7 +461,7 @@
 {{-- 2. Trigger Ikon 3-Titik (Table Row Actions) --}}
 <vibe:dropdown>
     <x-slot:trigger>
-        <vibe:button variant="outline" size="icon" class="size-9 rounded-lg" aria-label="Action Menu">
+        <vibe:button variant="secondary" size="icon" class="size-9 rounded-lg" aria-label="Action Menu">
             <svg class="size-4 text-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
         </vibe:button>
     </x-slot:trigger>
@@ -506,7 +506,7 @@
                         <div class="flex flex-col items-center gap-2">
                             <vibe:dropdown>
                                 <x-slot:trigger>
-                                    <vibe:button variant="outline" size="icon" class="size-9 rounded-lg" aria-label="Action Menu">
+                                    <vibe:button variant="secondary" size="icon" class="size-9 rounded-lg" aria-label="Action Menu">
                                         <svg class="size-4 text-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
                                     </vibe:button>
                                 </x-slot:trigger>
@@ -540,7 +540,7 @@
     <vibe:button variant="primary" size="sm" @click="$vibe.dropdown('remote-demo').toggle()">
         {{ __('docs/dropdown.programmatic.toggle_btn') }}
     </vibe:button>
-    <vibe:button variant="outline" size="sm" @click="$vibe.dropdown('remote-demo').show()">
+    <vibe:button variant="secondary" size="sm" @click="$vibe.dropdown('remote-demo').show()">
         {{ __('docs/dropdown.programmatic.open_btn') }}
     </vibe:button>
     <vibe:button variant="secondary" size="sm" @click="$vibe.dropdowns.close()">
@@ -551,7 +551,7 @@
 {{-- Komponen Dropdown dengan ID --}}
 <vibe:dropdown id="remote-demo">
     <x-slot:trigger>
-        <vibe:button variant="outline" size="sm">
+        <vibe:button variant="secondary" size="sm">
             <span>{{ __('docs/dropdown.programmatic.target_dropdown') }}</span>
             <svg class="size-4 ml-1.5 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
         </vibe:button>
@@ -571,7 +571,7 @@
                             <vibe:button variant="primary" size="sm" @click="$vibe.dropdown('remote-demo').toggle()">
                                 {{ __('docs/dropdown.programmatic.toggle_btn') }}
                             </vibe:button>
-                            <vibe:button variant="outline" size="sm" @click="$vibe.dropdown('remote-demo').show()">
+                            <vibe:button variant="secondary" size="sm" @click="$vibe.dropdown('remote-demo').show()">
                                 {{ __('docs/dropdown.programmatic.open_btn_short') }}
                             </vibe:button>
                             <vibe:button variant="secondary" size="sm" @click="$vibe.dropdowns.close()">
@@ -581,7 +581,7 @@
 
                         <vibe:dropdown id="remote-demo">
                             <x-slot:trigger>
-                                <vibe:button variant="outline" size="sm">
+                                <vibe:button variant="secondary" size="sm">
                                     <span>{{ __('docs/dropdown.programmatic.target_dropdown') }}</span>
                                     <svg class="size-4 ml-1.5 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
                                 </vibe:button>

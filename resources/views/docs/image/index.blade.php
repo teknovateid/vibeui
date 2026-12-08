@@ -616,7 +616,7 @@
                 {{ __('docs/image.compositions.blog_card_desc') }}
             </p>
             <div class="pt-2">
-                <vibe:button size="sm" variant="outline" class="w-full">
+                <vibe:button size="sm" variant="secondary" class="w-full">
                     {{ __('docs/image.compositions.blog_card_btn') }}
                 </vibe:button>
             </div>
@@ -663,7 +663,7 @@
                                         {{ __('docs/image.compositions.blog_card_desc') }}
                                     </p>
                                     <div class="pt-2">
-                                        <vibe:button size="sm" variant="outline" class="w-full">
+                                        <vibe:button size="sm" variant="secondary" class="w-full">
                                             {{ __('docs/image.compositions.blog_card_btn') }}
                                         </vibe:button>
                                     </div>

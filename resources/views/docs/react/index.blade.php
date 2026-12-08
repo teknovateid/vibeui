@@ -22,7 +22,7 @@
             <vibe:button :href="route('docs.react.installation')" variant="primary" size="sm">
                 {{ __('docs/react.pages.overview.cta_install') }}
             </vibe:button>
-            <vibe:button :href="route('docs.index')" :navigate="false" variant="outline" size="sm">
+            <vibe:button :href="route('docs.index')" :navigate="false" variant="secondary" size="sm">
                 {{ __('docs/react.pages.overview.cta_livewire') }}
             </vibe:button>
         </div>

@@ -54,7 +54,7 @@
                                 <p class="text-[11px] text-muted-foreground">{{ __('docs/form.ajax_alert.time_prefix') }} <span class="font-mono" x-text="submittedAt"></span> • <span x-text="Object.keys(submittedData || {}).length"></span> {{ __('docs/form.ajax_alert.fields_suffix') }}</p>
                             </div>
                         </div>
-                        <vibe:button @click="window.dispatchEvent(new CustomEvent('open-modal', { detail: 'form-test-submission-modal' }))" variant="outline" size="sm" class="shrink-0 text-xs">
+                        <vibe:button @click="window.dispatchEvent(new CustomEvent('open-modal', { detail: 'form-test-submission-modal' }))" variant="secondary" size="sm" class="shrink-0 text-xs">
                             {{ __('docs/form.ajax_alert.view_payload_btn') }}
                         </vibe:button>
                     </div>
@@ -131,7 +131,7 @@
                                 <vibe:button type="submit" variant="primary">
                                     {{ __('docs/form.session_storage.submit_btn') }}
                                 </vibe:button>
-                                <vibe:button type="reset" variant="outline">
+                                <vibe:button type="reset" variant="secondary">
                                     {{ __('docs/form.session_storage.clear_btn') }}
                                 </vibe:button>
                             </div>
@@ -169,7 +169,7 @@
                                 <vibe:button type="submit" variant="primary">
                                     {{ __('docs/form.session_storage.submit_btn') }}
                                 </vibe:button>
-                                <vibe:button type="reset" variant="outline">
+                                <vibe:button type="reset" variant="secondary">
                                     {{ __('docs/form.session_storage.clear_btn') }}
                                 </vibe:button>
                             </div>
@@ -199,7 +199,7 @@
                                 <vibe:button type="submit" variant="primary">
                                     {{ __('docs/form.local_storage.submit_btn') }}
                                 </vibe:button>
-                                <vibe:button type="reset" variant="outline">
+                                <vibe:button type="reset" variant="secondary">
                                     {{ __('docs/form.local_storage.reset_btn') }}
                                 </vibe:button>
                             </div>
@@ -221,7 +221,7 @@
                                 <vibe:button type="submit" variant="primary">
                                     {{ __('docs/form.local_storage.submit_btn') }}
                                 </vibe:button>
-                                <vibe:button type="reset" variant="outline">
+                                <vibe:button type="reset" variant="secondary">
                                     {{ __('docs/form.local_storage.reset_btn') }}
                                 </vibe:button>
                             </div>
@@ -277,7 +277,7 @@
                             </div>
 
                             <div class="col-span-1 md:col-span-2 flex items-center justify-end gap-3 pt-2">
-                                <vibe:button type="button" variant="outline">{{ __('docs/form.grid_layout.cancel_btn') }}</vibe:button>
+                                <vibe:button type="button" variant="secondary">{{ __('docs/form.grid_layout.cancel_btn') }}</vibe:button>
                                 <vibe:button type="button" variant="primary">{{ __('docs/form.grid_layout.save_btn') }}</vibe:button>
                             </div>
                         </vibe:form>
@@ -298,7 +298,7 @@
                             </div>
 
                             <div class="col-span-1 md:col-span-2 flex items-center justify-end gap-3 pt-2">
-                                <vibe:button type="reset" variant="outline">{{ __('docs/form.grid_layout.cancel_btn') }}</vibe:button>
+                                <vibe:button type="reset" variant="secondary">{{ __('docs/form.grid_layout.cancel_btn') }}</vibe:button>
                                 <vibe:button type="submit" variant="primary">{{ __('docs/form.grid_layout.save_btn') }}</vibe:button>
                             </div>
                         </vibe:form>
@@ -332,7 +332,7 @@
                             </vibe:card.content>
 
                             <vibe:card.footer class="flex justify-end gap-2">
-                                <vibe:button variant="outline">{{ __('docs/form.card_form.cancel_btn') }}</vibe:button>
+                                <vibe:button variant="secondary">{{ __('docs/form.card_form.cancel_btn') }}</vibe:button>
                                 <vibe:button variant="primary">{{ __('docs/form.card_form.save_changes') }}</vibe:button>
                             </vibe:card.footer>
                         </vibe:card>
@@ -355,7 +355,7 @@
                                 </vibe:card.content>
 
                                 <vibe:card.footer class="flex justify-end gap-2">
-                                    <vibe:button type="reset" variant="outline">{{ __('docs/form.card_form.cancel_btn') }}</vibe:button>
+                                    <vibe:button type="reset" variant="secondary">{{ __('docs/form.card_form.cancel_btn') }}</vibe:button>
                                     <vibe:button type="submit" variant="primary">{{ __('docs/form.card_form.save_changes') }}</vibe:button>
                                 </vibe:card.footer>
                             </vibe:form>

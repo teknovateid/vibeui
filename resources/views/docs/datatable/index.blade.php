@@ -801,7 +801,7 @@
                                 <div x-cloak x-show="selectedItems.length > 0" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
                                     <vibe:button
                                         type="button"
-                                        variant="outline"
+                                        variant="secondary"
                                         size="sm"
                                         wire:click="exportSelected"
                                         wire:loading.attr="disabled"
@@ -817,7 +817,7 @@
                                     </vibe:button>
 
                                     <vibe:button.delete
-                                        variant="outline"
+                                        variant="secondary"
                                         size="sm"
                                         wire:click="deleteSelected"
                                         wire:loading.attr="disabled"

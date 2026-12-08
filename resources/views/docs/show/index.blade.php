@@ -328,7 +328,7 @@
 <\vibe:button.show
     :url="route('docs.button.show-demo')"
     target="user-inline-card"
-    variant="outline"
+    variant="secondary"
 >
     {{ __('docs/show.button_show.trigger_inline_btn') }}
 </\vibe:button.show>
@@ -357,7 +357,7 @@
                             <vibe:button.show
                                 :url="route('docs.button.show-demo')"
                                 target="user-inline-card"
-                                variant="outline"
+                                variant="secondary"
                             >
                                 {{ __('docs/show.button_show.trigger_inline_btn') }}
                             </vibe:button.show>
@@ -626,7 +626,7 @@
                     >
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-mono text-primary" x-text="status"></span>
-                            <vibe:button size="xs" variant="outline" @click="loadData()">
+                            <vibe:button size="xs" variant="secondary" @click="loadData()">
                                 Jalankan VibeShow.populate()
                             </vibe:button>
                         </div>

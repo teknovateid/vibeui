@@ -371,10 +371,12 @@ BLADE);
         ->toContain('@reference "tailwindcss";')
         ->toContain('@reference "../app.css";')
         ->toContain(':where(body:has(.layout-sidebar)) :is(')
-        ->toContain('--vibe-component-radius: var(--radius-5xl, calc(var(--radius, 0.5rem) * 3));')
+        ->toContain('--vibe-component-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));')
+        ->toContain('--vibe-component-inner-radius: var(--radius-md, calc(var(--radius, 0.5rem) * 0.75));')
         ->toContain('--vibe-filepond-radius: var(--vibe-component-radius);')
         ->toContain('--vibe-editor-radius: var(--vibe-component-radius);')
-        ->toContain('@apply rounded-5xl;');
+        ->toContain('@apply rounded-5xl;')
+        ->not->toContain('--vibe-component-radius: var(--radius-5xl');
 
     $modalHtml = Blade::render('<vibe:modal id="arch-modal">Modal Body</vibe:modal>');
     $gridCardHtml = Blade::render('<vibe:grid><vibe:grid.card title="Tile">Tile Body</vibe:grid.card></vibe:grid>');
@@ -748,7 +750,7 @@ test('preview, stepper, shortcut, sheet, and layout shell fixes keep surfaces, t
         ->toContain('header.topbar-header');
 });
 
-test('button group delegates default radii to component layer and receives rounded-5xl in sidebar layout', function () {
+test('button group delegates default radii to component layer and scales cleanly in sidebar layout', function () {
     $groupTag = static function (string $html): string {
         preg_match('/^<div\b(?:"[^"]*"|\'[^\']*\'|[^>])*>/', trim($html), $matches);
 
@@ -791,13 +793,13 @@ test('button group delegates default radii to component layer and receives round
 
     expect($sidebarCss)
         ->toContain(':where(body:has(.layout-sidebar)) :is(')
-        ->toContain('.vibe-button-rounded-custom')
         ->toContain('.vibe-button-group:not(.rounded, [class*="rounded-"])')
         ->toContain('vibe-button-group-plain')
         ->toContain('.vibe-button-group-attached:not(.vibe-button-group-vertical)')
         ->toContain('.vibe-button-group-attached.vibe-button-group-vertical')
-        ->toContain('--vibe-component-radius: var(--radius-5xl, calc(var(--radius, 0.5rem) * 3));')
-        ->toContain('border-radius: var(--vibe-component-radius);');
+        ->toContain('--vibe-component-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));')
+        ->toContain('border-radius: var(--radius-lg, var(--radius, 0.5rem));')
+        ->not->toContain(':is(.rounded, .rounded-xs, .rounded-sm, .rounded-md, .rounded-lg,');
 
     $buttonDefaultHtml = Blade::render('<vibe:button>Default</vibe:button>');
     $buttonOverrideHtml = Blade::render('<vibe:button class="rounded-md">Override</vibe:button>');
@@ -813,7 +815,7 @@ test('button group delegates default radii to component layer and receives round
     expect($buttonLinkHtml)->toContain('vibe-button-link');
 });
 
-test('all Vibe controls, menus, and DataTable elements support rounded-5xl in sidebar layout while preserving explicit overrides', function () {
+test('all Vibe controls, menus, and DataTable elements sync with Appearance radius in sidebar layout without pill hijack', function () {
     $badgeHtml = Blade::render('<vibe:badge>New</vibe:badge>');
     $badgeOverrideHtml = Blade::render('<vibe:badge class="rounded-lg">Custom</vibe:badge>');
     $checkboxCardHtml = Blade::render('<vibe:checkbox name="agree" card="true" label="Agree" />');
@@ -856,16 +858,7 @@ test('all Vibe controls, menus, and DataTable elements support rounded-5xl in si
 
     expect($sidebarCss)
         ->toContain(':where(body:has(.layout-sidebar)) :is(')
-        ->toContain('.vibe-checkbox-card')
-        ->toContain('.vibe-checkbox-box')
-        ->toContain('.vibe-todo-checkbox-box')
-        ->toContain('.vibe-todo-subtask-box')
-        ->toContain('.vibe-select-checkbox')
-        ->toContain('.vibe-phone-flag')
-        ->toContain('.vibe-badge')
-        ->toContain('.vibe-image')
-        ->toContain('.vibe-dropdown-menu-panel')
-        ->toContain('.vibe-dropdown-sub-surface')
-        ->toContain('.vibe-context-menu')
-        ->toContain(':has(> .vibe-dropdown-items)');
+        ->toContain(':has(> .vibe-dropdown-items)')
+        ->toContain('.vibe-swipe-fill:not(.rounded-full)')
+        ->toContain('border-start-start-radius: inherit;');
 });

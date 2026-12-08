@@ -1,0 +1,653 @@
+/* Vibe UI Highlight.js Stylesheet (Multi-Theme Support) */
+
+pre code.hljs {
+    display: block;
+    overflow-x: auto;
+    padding: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    tab-size: 4;
+}
+
+code.hljs {
+    padding: 0;
+    background: transparent;
+    font-family: inherit;
+}
+
+/* ==========================================================================
+   1. VIBE THEME (Adaptive Light & Dark - Default)
+   ========================================================================== */
+
+/* Light Mode */
+.highlight-theme-vibe .hljs,
+.hljs {
+    color: #24292f;
+    background: transparent;
+}
+
+.highlight-theme-vibe .hljs-doctag,
+.highlight-theme-vibe .hljs-keyword,
+.highlight-theme-vibe .hljs-meta .hljs-keyword,
+.highlight-theme-vibe .hljs-template-tag,
+.highlight-theme-vibe .hljs-template-variable,
+.highlight-theme-vibe .hljs-type,
+.highlight-theme-vibe .hljs-variable.language_,
+.hljs-doctag,
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-variable.language_ {
+    color: #cf222e;
+    font-weight: 600;
+}
+
+.highlight-theme-vibe .hljs-title,
+.highlight-theme-vibe .hljs-title.class_,
+.highlight-theme-vibe .hljs-title.class_.inherited__,
+.highlight-theme-vibe .hljs-title.function_,
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-title.function_ {
+    color: #8250df;
+    font-weight: 600;
+}
+
+.highlight-theme-vibe .hljs-attr,
+.highlight-theme-vibe .hljs-attribute,
+.highlight-theme-vibe .hljs-literal,
+.highlight-theme-vibe .hljs-meta,
+.highlight-theme-vibe .hljs-number,
+.highlight-theme-vibe .hljs-operator,
+.highlight-theme-vibe .hljs-variable,
+.highlight-theme-vibe .hljs-selector-attr,
+.highlight-theme-vibe .hljs-selector-class,
+.highlight-theme-vibe .hljs-selector-id,
+.hljs-attr,
+.hljs-attribute,
+.hljs-literal,
+.hljs-meta,
+.hljs-number,
+.hljs-operator,
+.hljs-variable,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+    color: #0550ae;
+}
+
+.highlight-theme-vibe .hljs-regexp,
+.highlight-theme-vibe .hljs-string,
+.highlight-theme-vibe .hljs-meta .hljs-string,
+.hljs-regexp,
+.hljs-string,
+.hljs-meta .hljs-string {
+    color: #0a3069;
+}
+
+.highlight-theme-vibe .hljs-built_in,
+.highlight-theme-vibe .hljs-symbol,
+.hljs-built_in,
+.hljs-symbol {
+    color: #953800;
+}
+
+.highlight-theme-vibe .hljs-comment,
+.highlight-theme-vibe .hljs-code,
+.highlight-theme-vibe .hljs-formula,
+.hljs-comment,
+.hljs-code,
+.hljs-formula {
+    color: #6e7781;
+    font-style: italic;
+}
+
+.highlight-theme-vibe .hljs-name,
+.highlight-theme-vibe .hljs-quote,
+.highlight-theme-vibe .hljs-selector-tag,
+.highlight-theme-vibe .hljs-selector-pseudo,
+.highlight-theme-vibe .hljs-tag,
+.hljs-name,
+.hljs-quote,
+.hljs-selector-tag,
+.hljs-selector-pseudo,
+.hljs-tag {
+    color: #116329;
+}
+
+.highlight-theme-vibe .hljs-subst,
+.hljs-subst {
+    color: #24292f;
+}
+
+.highlight-theme-vibe .hljs-section,
+.hljs-section {
+    color: #0550ae;
+    font-weight: bold;
+}
+
+.highlight-theme-vibe .hljs-bullet,
+.hljs-bullet {
+    color: #f59e0b;
+}
+
+.highlight-theme-vibe .hljs-addition,
+.hljs-addition {
+    color: #1a7f37;
+    background-color: #dafbe1;
+}
+
+.highlight-theme-vibe .hljs-deletion,
+.hljs-deletion {
+    color: #cf222e;
+    background-color: #ffebe9;
+}
+
+/* Adaptive Dark Mode for Vibe Theme */
+.dark .highlight-theme-vibe .hljs {
+    color: #e6edf3;
+    background: transparent;
+}
+
+.dark .highlight-theme-vibe .hljs-doctag,
+.dark .highlight-theme-vibe .hljs-keyword,
+.dark .highlight-theme-vibe .hljs-meta .hljs-keyword,
+.dark .highlight-theme-vibe .hljs-template-tag,
+.dark .highlight-theme-vibe .hljs-template-variable,
+.dark .highlight-theme-vibe .hljs-type,
+.dark .highlight-theme-vibe .hljs-variable.language_ {
+    color: #ff7b72;
+    font-weight: 600;
+}
+
+.dark .highlight-theme-vibe .hljs-title,
+.dark .highlight-theme-vibe .hljs-title.class_,
+.dark .highlight-theme-vibe .hljs-title.class_.inherited__,
+.dark .highlight-theme-vibe .hljs-title.function_ {
+    color: #d2a8ff;
+    font-weight: 600;
+}
+
+.dark .highlight-theme-vibe .hljs-attr,
+.dark .highlight-theme-vibe .hljs-attribute,
+.dark .highlight-theme-vibe .hljs-literal,
+.dark .highlight-theme-vibe .hljs-meta,
+.dark .highlight-theme-vibe .hljs-number,
+.dark .highlight-theme-vibe .hljs-operator,
+.dark .highlight-theme-vibe .hljs-variable,
+.dark .highlight-theme-vibe .hljs-selector-attr,
+.dark .highlight-theme-vibe .hljs-selector-class,
+.dark .highlight-theme-vibe .hljs-selector-id {
+    color: #79c0ff;
+}
+
+.dark .highlight-theme-vibe .hljs-regexp,
+.dark .highlight-theme-vibe .hljs-string,
+.dark .highlight-theme-vibe .hljs-meta .hljs-string {
+    color: #a5d6ff;
+}
+
+.dark .highlight-theme-vibe .hljs-built_in,
+.dark .highlight-theme-vibe .hljs-symbol {
+    color: #ffa657;
+}
+
+.dark .highlight-theme-vibe .hljs-comment,
+.dark .highlight-theme-vibe .hljs-code,
+.dark .highlight-theme-vibe .hljs-formula {
+    color: #8b949e;
+    font-style: italic;
+}
+
+.dark .highlight-theme-vibe .hljs-name,
+.dark .highlight-theme-vibe .hljs-quote,
+.dark .highlight-theme-vibe .hljs-selector-tag,
+.dark .highlight-theme-vibe .hljs-selector-pseudo,
+.dark .highlight-theme-vibe .hljs-tag {
+    color: #7ee787;
+}
+
+.dark .highlight-theme-vibe .hljs-subst {
+    color: #e6edf3;
+}
+
+.dark .highlight-theme-vibe .hljs-section {
+    color: #1f6feb;
+    font-weight: bold;
+}
+
+.dark .highlight-theme-vibe .hljs-bullet {
+    color: #f2cc60;
+}
+
+.dark .highlight-theme-vibe .hljs-addition {
+    color: #aff5b4;
+    background-color: #033a16;
+}
+
+.dark .highlight-theme-vibe .hljs-deletion {
+    color: #ffdcd7;
+    background-color: #67060c;
+}
+
+/* ==========================================================================
+   2. GITHUB DARK THEME
+   ========================================================================== */
+.highlight-theme-github,
+.highlight-theme-github-dark {
+    background-color: #0d1117 !important;
+    border-color: #30363d !important;
+}
+.highlight-theme-github .highlight-header,
+.highlight-theme-github-dark .highlight-header {
+    background-color: #161b22 !important;
+    border-color: #30363d !important;
+    color: #e6edf3 !important;
+}
+.highlight-theme-github .highlight-gutter,
+.highlight-theme-github-dark .highlight-gutter {
+    border-color: #30363d !important;
+    color: #6e7681 !important;
+}
+.highlight-theme-github .hljs,
+.highlight-theme-github-dark .hljs {
+    color: #c9d1d9 !important;
+    background: transparent !important;
+}
+.highlight-theme-github .hljs-keyword,
+.highlight-theme-github .hljs-doctag,
+.highlight-theme-github .hljs-meta .hljs-keyword,
+.highlight-theme-github .hljs-template-tag,
+.highlight-theme-github .hljs-template-variable,
+.highlight-theme-github .hljs-type,
+.highlight-theme-github-dark .hljs-keyword,
+.highlight-theme-github-dark .hljs-doctag,
+.highlight-theme-github-dark .hljs-meta .hljs-keyword,
+.highlight-theme-github-dark .hljs-template-tag,
+.highlight-theme-github-dark .hljs-template-variable,
+.highlight-theme-github-dark .hljs-type {
+    color: #ff7b72 !important;
+    font-weight: 600;
+}
+.highlight-theme-github .hljs-title,
+.highlight-theme-github .hljs-title.class_,
+.highlight-theme-github .hljs-title.function_,
+.highlight-theme-github-dark .hljs-title,
+.highlight-theme-github-dark .hljs-title.class_,
+.highlight-theme-github-dark .hljs-title.function_ {
+    color: #d2a8ff !important;
+    font-weight: 600;
+}
+.highlight-theme-github .hljs-attr,
+.highlight-theme-github .hljs-attribute,
+.highlight-theme-github .hljs-literal,
+.highlight-theme-github .hljs-number,
+.highlight-theme-github .hljs-operator,
+.highlight-theme-github .hljs-variable,
+.highlight-theme-github-dark .hljs-attr,
+.highlight-theme-github-dark .hljs-attribute,
+.highlight-theme-github-dark .hljs-literal,
+.highlight-theme-github-dark .hljs-number,
+.highlight-theme-github-dark .hljs-operator,
+.highlight-theme-github-dark .hljs-variable {
+    color: #79c0ff !important;
+}
+.highlight-theme-github .hljs-string,
+.highlight-theme-github .hljs-regexp,
+.highlight-theme-github .hljs-meta .hljs-string,
+.highlight-theme-github-dark .hljs-string,
+.highlight-theme-github-dark .hljs-regexp,
+.highlight-theme-github-dark .hljs-meta .hljs-string {
+    color: #a5d6ff !important;
+}
+.highlight-theme-github .hljs-built_in,
+.highlight-theme-github .hljs-symbol,
+.highlight-theme-github-dark .hljs-built_in,
+.highlight-theme-github-dark .hljs-symbol {
+    color: #ffa657 !important;
+}
+.highlight-theme-github .hljs-comment,
+.highlight-theme-github .hljs-code,
+.highlight-theme-github-dark .hljs-comment,
+.highlight-theme-github-dark .hljs-code {
+    color: #8b949e !important;
+    font-style: italic;
+}
+.highlight-theme-github .hljs-name,
+.highlight-theme-github .hljs-tag,
+.highlight-theme-github .hljs-selector-tag,
+.highlight-theme-github-dark .hljs-name,
+.highlight-theme-github-dark .hljs-tag,
+.highlight-theme-github-dark .hljs-selector-tag {
+    color: #7ee787 !important;
+}
+
+/* ==========================================================================
+   3. GITHUB LIGHT THEME
+   ========================================================================== */
+.highlight-theme-github-light {
+    background-color: #ffffff !important;
+    border-color: #d0d7de !important;
+}
+.highlight-theme-github-light .highlight-header {
+    background-color: #f6f8fa !important;
+    border-color: #d0d7de !important;
+    color: #24292f !important;
+}
+.highlight-theme-github-light .highlight-gutter {
+    border-color: #d0d7de !important;
+    color: #8c959f !important;
+}
+.highlight-theme-github-light .hljs {
+    color: #24292f !important;
+    background: transparent !important;
+}
+.highlight-theme-github-light .hljs-keyword,
+.highlight-theme-github-light .hljs-type,
+.highlight-theme-github-light .hljs-doctag {
+    color: #cf222e !important;
+    font-weight: 600;
+}
+.highlight-theme-github-light .hljs-title,
+.highlight-theme-github-light .hljs-title.function_,
+.highlight-theme-github-light .hljs-title.class_ {
+    color: #8250df !important;
+    font-weight: 600;
+}
+.highlight-theme-github-light .hljs-attr,
+.highlight-theme-github-light .hljs-number,
+.highlight-theme-github-light .hljs-literal,
+.highlight-theme-github-light .hljs-variable {
+    color: #0550ae !important;
+}
+.highlight-theme-github-light .hljs-string,
+.highlight-theme-github-light .hljs-regexp {
+    color: #0a3069 !important;
+}
+.highlight-theme-github-light .hljs-built_in {
+    color: #953800 !important;
+}
+.highlight-theme-github-light .hljs-comment {
+    color: #6e7781 !important;
+    font-style: italic;
+}
+.highlight-theme-github-light .hljs-name,
+.highlight-theme-github-light .hljs-tag,
+.highlight-theme-github-light .hljs-selector-tag {
+    color: #116329 !important;
+}
+
+/* ==========================================================================
+   4. DRACULA THEME
+   ========================================================================== */
+.highlight-theme-dracula {
+    background-color: #282a36 !important;
+    border-color: #44475a !important;
+}
+.highlight-theme-dracula .highlight-header {
+    background-color: #21222c !important;
+    border-color: #44475a !important;
+    color: #f8f8f2 !important;
+}
+.highlight-theme-dracula .highlight-gutter {
+    border-color: #44475a !important;
+    color: #6272a4 !important;
+}
+.highlight-theme-dracula .hljs {
+    color: #f8f8f2 !important;
+    background: transparent !important;
+}
+.highlight-theme-dracula .hljs-keyword,
+.highlight-theme-dracula .hljs-selector-tag,
+.highlight-theme-dracula .hljs-meta .hljs-keyword,
+.highlight-theme-dracula .hljs-doctag {
+    color: #ff79c6 !important;
+    font-weight: 600;
+}
+.highlight-theme-dracula .hljs-function,
+.highlight-theme-dracula .hljs-title.function_ {
+    color: #50fa7b !important;
+    font-weight: 600;
+}
+.highlight-theme-dracula .hljs-title,
+.highlight-theme-dracula .hljs-title.class_,
+.highlight-theme-dracula .hljs-type,
+.highlight-theme-dracula .hljs-name,
+.highlight-theme-dracula .hljs-tag {
+    color: #8be9fd !important;
+    font-weight: 600;
+}
+.highlight-theme-dracula .hljs-string,
+.highlight-theme-dracula .hljs-meta .hljs-string {
+    color: #f1fa8c !important;
+}
+.highlight-theme-dracula .hljs-number,
+.highlight-theme-dracula .hljs-literal,
+.highlight-theme-dracula .hljs-variable,
+.highlight-theme-dracula .hljs-attr {
+    color: #bd93f9 !important;
+}
+.highlight-theme-dracula .hljs-comment,
+.highlight-theme-dracula .hljs-quote {
+    color: #6272a4 !important;
+    font-style: italic;
+}
+.highlight-theme-dracula .hljs-built_in {
+    color: #8be9fd !important;
+}
+
+/* ==========================================================================
+   5. TOKYO NIGHT THEME
+   ========================================================================== */
+.highlight-theme-tokyo-night {
+    background-color: #1a1b26 !important;
+    border-color: #2f354a !important;
+}
+.highlight-theme-tokyo-night .highlight-header {
+    background-color: #16161e !important;
+    border-color: #2f354a !important;
+    color: #c0caf5 !important;
+}
+.highlight-theme-tokyo-night .highlight-gutter {
+    border-color: #2f354a !important;
+    color: #565f89 !important;
+}
+.highlight-theme-tokyo-night .hljs {
+    color: #a9b1d6 !important;
+    background: transparent !important;
+}
+.highlight-theme-tokyo-night .hljs-keyword,
+.highlight-theme-tokyo-night .hljs-selector-tag {
+    color: #bb9af7 !important;
+    font-weight: 600;
+}
+.highlight-theme-tokyo-night .hljs-title.function_,
+.highlight-theme-tokyo-night .hljs-function {
+    color: #7aa2f7 !important;
+    font-weight: 600;
+}
+.highlight-theme-tokyo-night .hljs-title.class_,
+.highlight-theme-tokyo-night .hljs-type,
+.highlight-theme-tokyo-night .hljs-name,
+.highlight-theme-tokyo-night .hljs-tag {
+    color: #2ac3de !important;
+    font-weight: 600;
+}
+.highlight-theme-tokyo-night .hljs-string {
+    color: #9ece6a !important;
+}
+.highlight-theme-tokyo-night .hljs-number,
+.highlight-theme-tokyo-night .hljs-literal,
+.highlight-theme-tokyo-night .hljs-variable,
+.highlight-theme-tokyo-night .hljs-attr {
+    color: #ff9e64 !important;
+}
+.highlight-theme-tokyo-night .hljs-comment {
+    color: #565f89 !important;
+    font-style: italic;
+}
+.highlight-theme-tokyo-night .hljs-built_in {
+    color: #0db9d7 !important;
+}
+
+/* ==========================================================================
+   6. ATOM ONE DARK THEME
+   ========================================================================== */
+.highlight-theme-atom-one-dark,
+.highlight-theme-one-dark {
+    background-color: #282c34 !important;
+    border-color: #3e4451 !important;
+}
+.highlight-theme-atom-one-dark .highlight-header,
+.highlight-theme-one-dark .highlight-header {
+    background-color: #21252b !important;
+    border-color: #3e4451 !important;
+    color: #abb2bf !important;
+}
+.highlight-theme-atom-one-dark .highlight-gutter,
+.highlight-theme-one-dark .highlight-gutter {
+    border-color: #3e4451 !important;
+    color: #5c6370 !important;
+}
+.highlight-theme-atom-one-dark .hljs,
+.highlight-theme-one-dark .hljs {
+    color: #abb2bf !important;
+    background: transparent !important;
+}
+.highlight-theme-atom-one-dark .hljs-keyword,
+.highlight-theme-one-dark .hljs-keyword {
+    color: #c678dd !important;
+    font-weight: 600;
+}
+.highlight-theme-atom-one-dark .hljs-title.function_,
+.highlight-theme-one-dark .hljs-title.function_ {
+    color: #61afef !important;
+    font-weight: 600;
+}
+.highlight-theme-atom-one-dark .hljs-title.class_,
+.highlight-theme-one-dark .hljs-type {
+    color: #e5c07b !important;
+    font-weight: 600;
+}
+.highlight-theme-atom-one-dark .hljs-name,
+.highlight-theme-atom-one-dark .hljs-tag,
+.highlight-theme-one-dark .hljs-name,
+.highlight-theme-one-dark .hljs-tag {
+    color: #e06c75 !important;
+}
+.highlight-theme-atom-one-dark .hljs-string,
+.highlight-theme-one-dark .hljs-string {
+    color: #98c379 !important;
+}
+.highlight-theme-atom-one-dark .hljs-number,
+.highlight-theme-one-dark .hljs-number {
+    color: #d19a66 !important;
+}
+.highlight-theme-atom-one-dark .hljs-comment,
+.highlight-theme-one-dark .hljs-comment {
+    color: #5c6370 !important;
+    font-style: italic;
+}
+
+/* ==========================================================================
+   7. MONOKAI THEME
+   ========================================================================== */
+.highlight-theme-monokai {
+    background-color: #272822 !important;
+    border-color: #3e3d32 !important;
+}
+.highlight-theme-monokai .highlight-header {
+    background-color: #1e1f1c !important;
+    border-color: #3e3d32 !important;
+    color: #f8f8f2 !important;
+}
+.highlight-theme-monokai .highlight-gutter {
+    border-color: #3e3d32 !important;
+    color: #75715e !important;
+}
+.highlight-theme-monokai .hljs {
+    color: #f8f8f2 !important;
+    background: transparent !important;
+}
+.highlight-theme-monokai .hljs-keyword,
+.highlight-theme-monokai .hljs-selector-tag,
+.highlight-theme-monokai .hljs-name,
+.highlight-theme-monokai .hljs-tag {
+    color: #f92672 !important;
+    font-weight: 600;
+}
+.highlight-theme-monokai .hljs-title.function_,
+.highlight-theme-monokai .hljs-function {
+    color: #a6e22e !important;
+    font-weight: 600;
+}
+.highlight-theme-monokai .hljs-type,
+.highlight-theme-monokai .hljs-title.class_ {
+    color: #66d9ef !important;
+    font-weight: 600;
+}
+.highlight-theme-monokai .hljs-string {
+    color: #e6db74 !important;
+}
+.highlight-theme-monokai .hljs-number,
+.highlight-theme-monokai .hljs-literal,
+.highlight-theme-monokai .hljs-attr {
+    color: #fd971f !important;
+}
+.highlight-theme-monokai .hljs-comment {
+    color: #75715e !important;
+    font-style: italic;
+}
+
+/* ==========================================================================
+   8. NORD THEME
+   ========================================================================== */
+.highlight-theme-nord {
+    background-color: #2e3440 !important;
+    border-color: #434c5e !important;
+}
+.highlight-theme-nord .highlight-header {
+    background-color: #242933 !important;
+    border-color: #434c5e !important;
+    color: #d8dee9 !important;
+}
+.highlight-theme-nord .highlight-gutter {
+    border-color: #434c5e !important;
+    color: #616e88 !important;
+}
+.highlight-theme-nord .hljs {
+    color: #d8dee9 !important;
+    background: transparent !important;
+}
+.highlight-theme-nord .hljs-keyword,
+.highlight-theme-nord .hljs-name,
+.highlight-theme-nord .hljs-tag {
+    color: #81a1c1 !important;
+    font-weight: 600;
+}
+.highlight-theme-nord .hljs-title.function_,
+.highlight-theme-nord .hljs-function {
+    color: #88c0d0 !important;
+    font-weight: 600;
+}
+.highlight-theme-nord .hljs-type,
+.highlight-theme-nord .hljs-title.class_ {
+    color: #8fbcbb !important;
+    font-weight: 600;
+}
+.highlight-theme-nord .hljs-string {
+    color: #a3be8c !important;
+}
+.highlight-theme-nord .hljs-number,
+.highlight-theme-nord .hljs-literal {
+    color: #b48ead !important;
+}
+.highlight-theme-nord .hljs-comment {
+    color: #616e88 !important;
+    font-style: italic;
+}

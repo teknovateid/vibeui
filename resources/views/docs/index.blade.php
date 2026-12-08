@@ -32,7 +32,7 @@
             <vibe:button href="{{ route('docs.instalation.index') }}" variant="primary" size="sm">
                 {{ __('docs/index.actions.start_installing') }}
             </vibe:button>
-            <vibe:button href="{{ route('docs.typography.index') }}" variant="outline" size="sm">
+            <vibe:button href="{{ route('docs.typography.index') }}" variant="secondary" size="sm">
                 {{ __('docs/index.actions.explore_typography') }}
             </vibe:button>
             <vibe:button type="button" variant="ghost" size="sm" @click="$dispatch('open-modal', 'global-search-modal')">
@@ -121,20 +121,20 @@
                 <vibe:button.group variant="ghost" class="flex-wrap gap-1.5 p-0" aria-label="Component Categories">
                     <vibe:button
                         size="xs"
-                        variant="outline"
+                        variant="secondary"
                         @click="group = 'all'"
                         x-bind:aria-pressed="group === 'all'"
-                        x-bind:class="group === 'all' ? 'border-primary bg-primary/10 text-primary' : ''"
+                        x-bind:class="group === 'all' ? 'border-primary! bg-primary/10! text-primary!' : ''"
                     >
                         {{ __('docs/index.catalog.all_label') }} ({{ $catalogItems->count() }})
                     </vibe:button>
                     @foreach (__('docs/index.catalog.groups') as $groupKey => $groupLabel)
                         <vibe:button
                             size="xs"
-                            variant="outline"
+                            variant="secondary"
                             @click="group = '{{ $groupKey }}'"
                             x-bind:aria-pressed="group === '{{ $groupKey }}'"
-                            x-bind:class="group === '{{ $groupKey }}' ? 'border-primary bg-primary/10 text-primary' : ''"
+                            x-bind:class="group === '{{ $groupKey }}' ? 'border-primary! bg-primary/10! text-primary!' : ''"
                         >
                             {{ $groupLabel }}
                         </vibe:button>

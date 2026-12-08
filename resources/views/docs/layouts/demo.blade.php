@@ -15,7 +15,7 @@
                 <h1 class="text-2xl font-bold tracking-tight text-foreground">{{ __('docs/layouts.demo.title') }}</h1>
             </div>
 
-            <vibe:button href="{{ route('docs.layouts.index') }}" variant="outline" size="sm">
+            <vibe:button href="{{ route('docs.layouts.index') }}" variant="secondary" size="sm">
                 {{ __('docs/layouts.demo.back_to_docs') }}
             </vibe:button>
         </div>
@@ -26,7 +26,7 @@
                 @foreach (['sidebar' => 'Modern Sidebar', 'sidebar-classic' => 'Classic Sidebar', 'topbar' => 'Horizontal Topbar'] as $key => $label)
                     <vibe:button
                         href="{{ route('docs.layouts.demo', $key) }}"
-                        :variant="$style === $key ? 'primary' : 'outline'"
+                        :variant="$style === $key ? 'primary' : 'secondary'"
                         size="sm"
                     >
                         {{ $label }}

@@ -14,7 +14,7 @@
 
         <vibe:button
             wire:click="dispatchToSheet"
-            variant="outline"
+            variant="secondary"
             size="sm"
         >
             <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -117,7 +117,7 @@
         </vibe:sheet.content>
 
         <vibe:sheet.footer class="flex justify-end">
-            <vibe:button size="sm" variant="outline" @click="$dispatch('close-sheet', 'demo-livewire-sheet')">
+            <vibe:button size="sm" variant="secondary" @click="$dispatch('close-sheet', 'demo-livewire-sheet')">
                 Tutup Sheet
             </vibe:button>
         </vibe:sheet.footer>

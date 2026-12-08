@@ -1,0 +1,206 @@
+import * as React from 'react';
+import { cn } from '../lib/cn';
+import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
+import { getInputVariantClasses, type InputSize, type InputVariant } from './Input';
+
+export type InputOtpVariant = Extract<InputVariant, 'default' | 'primary' | 'outline' | 'filled'>;
+
+export interface InputOtpProps {
+    id?: string;
+    name?: string;
+    label?: React.ReactNode;
+    description?: React.ReactNode;
+    info?: React.ReactNode;
+    error?: string | boolean | null;
+    length?: number;
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    onComplete?: (value: string) => void;
+    mask?: boolean;
+    alphanumeric?: boolean;
+    separator?: React.ReactNode;
+    separatorAt?: number;
+    size?: InputSize;
+    variant?: InputOtpVariant;
+    useWebOtp?: boolean;
+    disabled?: boolean;
+    readOnly?: boolean;
+    required?: boolean;
+    autoFocus?: boolean;
+    wrapperClassName?: string;
+    className?: string;
+}
+
+const OTP_SIZES: Record<InputSize, string> = {
+    xs: 'size-8 text-xs rounded-md',
+    sm: 'size-9 text-sm rounded-md',
+    md: 'size-10 text-base rounded-lg',
+    lg: 'size-12 text-lg rounded-lg',
+    xl: 'size-14 text-xl rounded-xl',
+};
+
+export function InputOtp({
+    id,
+    name,
+    label,
+    description,
+    info,
+    error,
+    length = 6,
+    value,
+    defaultValue = '',
+    onValueChange,
+    onComplete,
+    mask = false,
+    alphanumeric = false,
+    separator = '—',
+    separatorAt,
+    size = 'md',
+    variant = 'primary',
+    useWebOtp = false,
+    disabled = false,
+    readOnly = false,
+    required = false,
+    autoFocus = false,
+    wrapperClassName,
+    className,
+}: InputOtpProps) {
+    const reactId = React.useId();
+    const baseId = id ?? name ?? `vibe-otp-${reactId}`;
+    const hasError = Boolean(error);
+    const describedBy = buildDescribedBy(baseId, { error, description, info });
+    const [uncontrolled, setUncontrolled] = React.useState(() => defaultValue.slice(0, length));
+    const current = (value !== undefined ? value : uncontrolled).slice(0, length);
+    const inputsRef = React.useRef<Array<HTMLInputElement | null>>([]);
+    const splitIndex = separatorAt ?? (length >= 6 && length % 2 === 0 ? length / 2 : -1);
+
+    const normalize = React.useCallback(
+        (raw: string) => (alphanumeric ? raw.replace(/[^a-zA-Z0-9]/g, '') : raw.replace(/\D/g, '')),
+        [alphanumeric],
+    );
+
+    const commit = React.useCallback(
+        (next: string) => {
+            const clipped = next.slice(0, length);
+            if (value === undefined) setUncontrolled(clipped);
+            onValueChange?.(clipped);
+            if (clipped.length === length) onComplete?.(clipped);
+        },
+        [length, onComplete, onValueChange, value],
+    );
+
+    React.useEffect(() => {
+        if (!useWebOtp || typeof window === 'undefined' || !('OTPCredential' in window) || disabled || readOnly) {
+            return;
+        }
+        const ac = new AbortController();
+        const creds = navigator.credentials as unknown as {
+            get?: (opts: { otp: { transport: string[] }; signal: AbortSignal }) => Promise<{ code?: string } | null>;
+        };
+        creds
+            ?.get?.({ otp: { transport: ['sms'] }, signal: ac.signal })
+            .then((otp) => {
+                if (otp?.code) commit(normalize(otp.code));
+            })
+            .catch(() => {});
+
+        return () => ac.abort();
+    }, [commit, disabled, normalize, readOnly, useWebOtp]);
+
+    const chars = Array.from({ length }, (_, idx) => current[idx] ?? '');
+
+    const setAt = (index: number, char: string) => {
+        const next = chars.slice();
+        next[index] = char;
+        commit(next.join(''));
+    };
+
+    return (
+        <div className={cn('vibe-input-otp w-full', wrapperClassName)}>
+            <FieldLabel
+                htmlFor={`${baseId}-0`}
+                label={label}
+                required={required}
+                description={description}
+                descriptionId={description ? `${baseId}-description` : undefined}
+            />
+            {name ? <input type="hidden" name={name} value={current} /> : null}
+
+            <div className={cn('inline-flex flex-wrap items-center gap-2', className)} role="group" aria-describedby={describedBy}>
+                {chars.map((char, idx) => (
+                    <React.Fragment key={idx}>
+                        {separator && splitIndex > 0 && idx === splitIndex ? (
+                            <span aria-hidden="true" className="text-muted-foreground font-semibold select-none px-0.5">
+                                {separator}
+                            </span>
+                        ) : null}
+                        <input
+                            ref={(el) => {
+                                inputsRef.current[idx] = el;
+                            }}
+                            id={`${baseId}-${idx}`}
+                            type={mask ? 'password' : 'text'}
+                            inputMode={alphanumeric ? 'text' : 'numeric'}
+                            autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+                            maxLength={length}
+                            value={char}
+                            disabled={disabled}
+                            readOnly={readOnly}
+                            required={required && idx === 0}
+                            autoFocus={autoFocus && idx === 0}
+                            aria-label={`Code digit ${idx + 1} of ${length}`}
+                            aria-invalid={hasError ? 'true' : 'false'}
+                            onFocus={(e) => e.currentTarget.select()}
+                            onChange={(e) => {
+                                const cleaned = normalize(e.currentTarget.value);
+                                if (!cleaned) {
+                                    setAt(idx, '');
+                                    return;
+                                }
+                                if (cleaned.length > 1) {
+                                    const next = chars.slice();
+                                    cleaned.split('').forEach((c, offset) => {
+                                        if (idx + offset < length) next[idx + offset] = c;
+                                    });
+                                    commit(next.join(''));
+                                    const focusIdx = Math.min(length - 1, idx + cleaned.length);
+                                    inputsRef.current[focusIdx]?.focus();
+                                    return;
+                                }
+                                setAt(idx, cleaned);
+                                if (idx + 1 < length) inputsRef.current[idx + 1]?.focus();
+                            }}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Backspace') {
+                                    if (char) {
+                                        e.preventDefault();
+                                        setAt(idx, '');
+                                    } else if (idx > 0) {
+                                        e.preventDefault();
+                                        setAt(idx - 1, '');
+                                        inputsRef.current[idx - 1]?.focus();
+                                    }
+                                } else if (e.key === 'ArrowLeft' && idx > 0) {
+                                    e.preventDefault();
+                                    inputsRef.current[idx - 1]?.focus();
+                                } else if (e.key === 'ArrowRight' && idx + 1 < length) {
+                                    e.preventDefault();
+                                    inputsRef.current[idx + 1]?.focus();
+                                }
+                            }}
+                            className={cn(
+                                'text-center font-mono font-semibold tabular-nums transition-colors duration-150 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed',
+                                OTP_SIZES[size] ?? OTP_SIZES.md,
+                                getInputVariantClasses(variant, hasError),
+                                hasError ? 'text-destructive' : 'text-foreground',
+                            )}
+                        />
+                    </React.Fragment>
+                ))}
+            </div>
+
+            <FieldMessage id={baseId} error={error} info={info} />
+        </div>
+    );
+}

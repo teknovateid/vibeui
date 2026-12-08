@@ -35,7 +35,7 @@
     <h4 class="text-sm font-semibold text-foreground mb-1">{{ $title }}</h4>
     <p class="text-xs text-muted-foreground max-w-sm mb-4">{{ $description }}</p>
 
-    <vibe:button type="button" size="sm" variant="outline" @click="addItem()">
+    <vibe:button type="button" size="sm" variant="secondary" @click="addItem()">
         <svg class="size-3.5 mr-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 5v14M5 12h14" />
         </svg>

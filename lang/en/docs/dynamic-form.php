@@ -118,7 +118,7 @@ return [
             ['confirmDelete', 'bool', 'false', 'Prompts for confirmation before deleting a row.'],
             ['confirmDeleteMessage', 'string|null', 'null', 'Custom confirmation text shown when <code>confirmDelete</code> is enabled.'],
             ['addText', 'string|null', 'null', 'Custom button label text for adding a new row.'],
-            ['addButtonVariant', 'string', "'outline'", 'Vibe UI button variant used on the Add Item trigger.'],
+            ['addButtonVariant', 'string', "'secondary'", 'Vibe UI button variant used on the Add Item trigger.'],
             ['addButtonSize', 'string', "'sm'", 'Vibe UI button size preset used on the Add Item trigger.'],
             ['emptyTitle', 'string|null', 'null', 'Heading displayed when 0 rows exist (when <code>min="0"</code>).'],
             ['emptyDescription', 'string|null', 'null', 'Description displayed inside the empty state box.'],

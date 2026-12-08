@@ -222,7 +222,7 @@ vibeAlert({ position: 'bottom-right', type: 'info', message: 'Alert di pojok kan
                                 </vibe:button>
                                 <div></div>
                             @else
-                                <vibe:button size="sm" variant="outline" onclick="vibeAlert({ position: '{{ $pos }}', type: 'info', title: '{{ __('docs/alert.positions.demo_title') }}', message: '{{ __('docs/alert.positions.demo_msg', ['position' => $pos]) }}' })">
+                                <vibe:button size="sm" variant="secondary" onclick="vibeAlert({ position: '{{ $pos }}', type: 'info', title: '{{ __('docs/alert.positions.demo_title') }}', message: '{{ __('docs/alert.positions.demo_msg', ['position' => $pos]) }}' })">
                                     {{ __('docs/alert.positions.items.' . $key) }}
                                 </vibe:button>
                             @endif
@@ -303,7 +303,7 @@ vibeAlert({ type: 'info', title: 'Muted Alert', message: 'Silence this alert exp
 vibeAlert({ type: 'warning', title: 'Sticky Alert', message: 'Persistent alert.', timeout: false });
                     </vibe:preview.code>
                     <div class="flex flex-wrap items-center justify-center gap-3">
-                        <vibe:button variant="outline" onclick="vibeAlert({
+                        <vibe:button variant="secondary" onclick="vibeAlert({
                                 type: 'success',
                                 title: 'Audio Beep',
                                 message: 'Sound played via Web Audio API.',
@@ -317,7 +317,7 @@ vibeAlert({ type: 'warning', title: 'Sticky Alert', message: 'Persistent alert.'
                             {{ __('docs/alert.sound_timeout.sound_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="outline" onclick="vibeAlert({
+                        <vibe:button variant="secondary" onclick="vibeAlert({
                                 type: 'warning',
                                 title: 'Sticky Alert',
                                 message: 'Alert persistent timeout: false.',
@@ -504,7 +504,7 @@ vibeAlert({
                             {{ __('docs/alert.persist.open_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="outline" onclick="vibeAlert.reset('demo-persist-alert'); vibeAlert({ type: 'success', title: 'Reset', message: 'Storage reset.' })">
+                        <vibe:button variant="secondary" onclick="vibeAlert.reset('demo-persist-alert'); vibeAlert({ type: 'success', title: 'Reset', message: 'Storage reset.' })">
                             {{ __('docs/alert.persist.reset_btn') }}
                         </vibe:button>
                     </div>
@@ -667,7 +667,7 @@ vibeAlert({
 </vibe:button>
 
 {{-- 2. Confirmation Dialog --}}
-<vibe:button variant="outline" size="sm" @click="$vibe.alert.confirm({
+<vibe:button variant="secondary" size="sm" @click="$vibe.alert.confirm({
     title: '{{ __('docs/alert.programmatic.confirm_title') }}',
     message: '{{ __('docs/alert.programmatic.confirm_msg') }}',
     confirmButton: {
@@ -720,7 +720,7 @@ vibeAlert({
                             {{ __('docs/alert.programmatic.info_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="outline" size="sm" @click="$vibe.alert.confirm({
+                        <vibe:button variant="secondary" size="sm" @click="$vibe.alert.confirm({
                             title: '{{ __('docs/alert.programmatic.confirm_title') }}',
                             message: '{{ __('docs/alert.programmatic.confirm_msg') }}',
                             confirmButton: {

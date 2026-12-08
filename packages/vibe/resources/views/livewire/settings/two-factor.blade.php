@@ -107,7 +107,7 @@
                     <span>{{ __('vibe/settings.two_factor.recovery_codes_title') }}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <vibe:button type="button" variant="outline" @click="openRecoveryCodes()" ::disabled="loading" class="cursor-pointer">
+                    <vibe:button type="button" variant="secondary" @click="openRecoveryCodes()" ::disabled="loading" class="cursor-pointer">
                         {{ __('vibe/settings.two_factor.view_codes_btn') }}
                     </vibe:button>
                 </div>
@@ -161,7 +161,7 @@
                                 <span class="block mb-1 text-xs text-muted-foreground">{{ __('vibe/settings.two_factor.or_manual_key') }}</span>
                                 <div class="flex items-center gap-1.5">
                                     <code class="flex-1 bg-background px-2.5 py-1 border border-border rounded font-mono text-xs text-foreground truncate tracking-wider select-all" x-text="secretKey"></code>
-                                    <vibe:button type="button" variant="outline" @click="copySecret()" class="cursor-pointer shrink-0">
+                                    <vibe:button type="button" variant="secondary" @click="copySecret()" class="cursor-pointer shrink-0">
                                         <span x-text="copiedSecret ? '{{ __('vibe/settings.two_factor.copied') }}' : '{{ __('vibe/settings.two_factor.copy') }}'"></span>
                                     </vibe:button>
                                 </div>
@@ -202,7 +202,7 @@
 
             <vibe:modal.footer>
                 <div x-show="step === 0" class="flex justify-between items-center w-full">
-                    <vibe:button type="button" variant="outline" @click="$vibe.modal('modal-2fa-totp').close()">
+                    <vibe:button type="button" variant="secondary" @click="$vibe.modal('modal-2fa-totp').close()">
                         {{ __('vibe/settings.two_factor.cancel') }}
                     </vibe:button>
                     <vibe:button type="submit" variant="primary" wire:loading.attr="disabled" class="cursor-pointer">
@@ -212,7 +212,7 @@
                 </div>
 
                 <div x-show="step === 1" x-cloak class="flex justify-between items-center w-full">
-                    <vibe:button type="button" variant="outline" class="cursor-pointer" @click="copyRecoveryCodes()">
+                    <vibe:button type="button" variant="secondary" class="cursor-pointer" @click="copyRecoveryCodes()">
                         {{ __('vibe/settings.two_factor.copy_all') }}
                     </vibe:button>
                     <vibe:button type="button" variant="primary" class="cursor-pointer" @click="$vibe.modal('modal-2fa-totp').close(); $wire.set('step', 0)">
@@ -313,7 +313,7 @@
 
             <vibe:modal.footer>
                 <div x-show="step === 0" class="flex justify-between items-center w-full">
-                    <vibe:button type="button" variant="outline" @click="$vibe.modal('modal-2fa-email').close()">
+                    <vibe:button type="button" variant="secondary" @click="$vibe.modal('modal-2fa-email').close()">
                         {{ __('vibe/settings.two_factor.cancel') }}
                     </vibe:button>
                     <vibe:button type="submit" variant="primary" wire:loading.attr="disabled" class="cursor-pointer">
@@ -323,7 +323,7 @@
                 </div>
 
                 <div x-show="step === 1" x-cloak class="flex justify-between items-center w-full">
-                    <vibe:button type="button" variant="outline" class="cursor-pointer" @click="copyRecoveryCodes()">
+                    <vibe:button type="button" variant="secondary" class="cursor-pointer" @click="copyRecoveryCodes()">
                         {{ __('vibe/settings.two_factor.copy_all') }}
                     </vibe:button>
                     <vibe:button type="button" variant="primary" class="cursor-pointer" @click="$vibe.modal('modal-2fa-email').close(); $wire.set('step', 0)">
@@ -367,7 +367,7 @@
                     {{ __('vibe/settings.two_factor.regenerate_new_codes') }}
                 </vibe:button>
                 <div class="flex items-center gap-2">
-                    <vibe:button type="button" variant="outline" class="cursor-pointer" @click="copyRecoveryCodes()">
+                    <vibe:button type="button" variant="secondary" class="cursor-pointer" @click="copyRecoveryCodes()">
                         {{ __('vibe/settings.two_factor.copy_all') }}
                     </vibe:button>
                     <vibe:button type="button" variant="primary" class="cursor-pointer" @click="$vibe.modal('modal-2fa-recovery').close()">

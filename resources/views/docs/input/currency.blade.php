@@ -201,11 +201,11 @@
         <vibe:preview :title="__('docs/input_sub.currency.sections.vibe_show.preview_title')">
             <vibe:preview.code>
 <\div class="flex flex-wrap gap-2 mb-4">
-    <\vibe:button type="button" size="sm" variant="outline"
+    <\vibe:button type="button" size="sm" variant="secondary"
         @click="$dispatch('vibe:show', { target: 'currency-show-demo', open: false, data: { min_spent: '300000.00', service_fee: '12500.50' } })">
         {{ __('docs/input_sub.currency.sections.vibe_show.btn_1') }}
     </\vibe:button>
-    <\vibe:button type="button" size="sm" variant="outline"
+    <\vibe:button type="button" size="sm" variant="secondary"
         @click="$dispatch('vibe:show', { target: 'currency-show-demo', open: false, data: { min_spent: '2500000.00', service_fee: '0.00' } })">
         {{ __('docs/input_sub.currency.sections.vibe_show.btn_2') }}
     </\vibe:button>
@@ -224,7 +224,7 @@
                     <vibe:button
                         type="button"
                         size="sm"
-                        variant="outline"
+                        variant="secondary"
                         @click="$dispatch('vibe:show', { target: 'currency-show-demo', open: false, data: { min_spent: '300000.00', service_fee: '12500.50' } })"
                     >
                         {{ __('docs/input_sub.currency.sections.vibe_show.btn_1') }}
@@ -232,7 +232,7 @@
                     <vibe:button
                         type="button"
                         size="sm"
-                        variant="outline"
+                        variant="secondary"
                         @click="$dispatch('vibe:show', { target: 'currency-show-demo', open: false, data: { min_spent: '2500000.00', service_fee: '0.00' } })"
                     >
                         {{ __('docs/input_sub.currency.sections.vibe_show.btn_2') }}

@@ -197,7 +197,7 @@
                     </vibe:tabs>
 
                     {{-- Export Button --}}
-                    <vibe:button type="button" variant="outline" size="sm" class="gap-1.5 shadow-2xs cursor-pointer" @click="window.vibeToast ? vibeToast('Laporan penjualan CSV siap diunduh.', { type: 'success', title: 'Export Berhasil' }) : null">
+                    <vibe:button type="button" variant="secondary" size="sm" class="gap-1.5 shadow-2xs cursor-pointer" @click="window.vibeToast ? vibeToast('Laporan penjualan CSV siap diunduh.', { type: 'success', title: 'Export Berhasil' }) : null">
                         <svg class="size-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                             <polyline points="7 10 12 15 17 10" />
@@ -684,7 +684,7 @@
                                 </p>
                             </div>
                         </div>
-                        <vibe:button variant="outline" size="xs" class="shrink-0 text-xs border-destructive/30 text-destructive hover:bg-destructive/10 cursor-pointer" @click="window.vibeToast ? vibeToast('Pesanan pengadaan stok monitor terkirim ke supplier.', { type: 'info' }) : null">
+                        <vibe:button variant="secondary" size="xs" class="shrink-0 text-xs border-destructive/30 text-destructive hover:bg-destructive/10 cursor-pointer" @click="window.vibeToast ? vibeToast('Pesanan pengadaan stok monitor terkirim ke supplier.', { type: 'info' }) : null">
                             {{ __('docs/page/dashboard/index.actions.restock') }}
                         </vibe:button>
                     </vibe:card>
@@ -702,7 +702,7 @@
                                 </p>
                             </div>
                         </div>
-                        <vibe:button variant="outline" size="xs" class="shrink-0 text-xs border-warning/30 text-warning hover:bg-warning/10 cursor-pointer" @click="window.vibeToast ? vibeToast('Pesanan pengadaan stok keyboard terkirim.', { type: 'info' }) : null">
+                        <vibe:button variant="secondary" size="xs" class="shrink-0 text-xs border-warning/30 text-warning hover:bg-warning/10 cursor-pointer" @click="window.vibeToast ? vibeToast('Pesanan pengadaan stok keyboard terkirim.', { type: 'info' }) : null">
                             {{ __('docs/page/dashboard/index.actions.restock') }}
                         </vibe:button>
                     </vibe:card>
@@ -720,7 +720,7 @@
                                 </p>
                             </div>
                         </div>
-                        <vibe:button variant="outline" size="xs" class="shrink-0 text-xs border-warning/30 text-warning hover:bg-warning/10 cursor-pointer" @click="window.vibeToast ? vibeToast('Pesanan pengadaan stok hub terkirim.', { type: 'info' }) : null">
+                        <vibe:button variant="secondary" size="xs" class="shrink-0 text-xs border-warning/30 text-warning hover:bg-warning/10 cursor-pointer" @click="window.vibeToast ? vibeToast('Pesanan pengadaan stok hub terkirim.', { type: 'info' }) : null">
                             {{ __('docs/page/dashboard/index.actions.restock') }}
                         </vibe:button>
                     </vibe:card>

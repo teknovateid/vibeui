@@ -28,14 +28,14 @@
 
             <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-semibold text-foreground">{{ __('docs/input.family_label') }}</span>
-                <vibe:button href="{{ route('docs.input.otp') }}" variant="outline" size="xs">&lt;vibe:input.otp&gt; &rarr;</vibe:button>
-                <vibe:button href="{{ route('docs.input.currency') }}" variant="outline" size="xs">&lt;vibe:input.currency&gt; &rarr;</vibe:button>
-                <vibe:button href="{{ route('docs.input.number') }}" variant="outline" size="xs">&lt;vibe:input.number&gt; &rarr;</vibe:button>
-                <vibe:button href="{{ route('docs.input.phone') }}" variant="outline" size="xs">&lt;vibe:input.phone&gt; &rarr;</vibe:button>
-                <vibe:button href="{{ route('docs.input.quantity') }}" variant="outline" size="xs">&lt;vibe:input.quantity&gt; &rarr;</vibe:button>
-                <vibe:button href="{{ route('docs.input.generate') }}" variant="outline" size="xs">&lt;vibe:input.generate&gt; &rarr;</vibe:button>
-                <vibe:button href="{{ route('docs.input.multiple') }}" variant="outline" size="xs">&lt;vibe:input.multiple&gt; &rarr;</vibe:button>
-                <vibe:button href="{{ route('docs.input.file') }}" variant="outline" size="xs">&lt;vibe:input.file&gt; &rarr;</vibe:button>
+                <vibe:button href="{{ route('docs.input.otp') }}" variant="secondary" size="xs">&lt;vibe:input.otp&gt; &rarr;</vibe:button>
+                <vibe:button href="{{ route('docs.input.currency') }}" variant="secondary" size="xs">&lt;vibe:input.currency&gt; &rarr;</vibe:button>
+                <vibe:button href="{{ route('docs.input.number') }}" variant="secondary" size="xs">&lt;vibe:input.number&gt; &rarr;</vibe:button>
+                <vibe:button href="{{ route('docs.input.phone') }}" variant="secondary" size="xs">&lt;vibe:input.phone&gt; &rarr;</vibe:button>
+                <vibe:button href="{{ route('docs.input.quantity') }}" variant="secondary" size="xs">&lt;vibe:input.quantity&gt; &rarr;</vibe:button>
+                <vibe:button href="{{ route('docs.input.generate') }}" variant="secondary" size="xs">&lt;vibe:input.generate&gt; &rarr;</vibe:button>
+                <vibe:button href="{{ route('docs.input.multiple') }}" variant="secondary" size="xs">&lt;vibe:input.multiple&gt; &rarr;</vibe:button>
+                <vibe:button href="{{ route('docs.input.file') }}" variant="secondary" size="xs">&lt;vibe:input.file&gt; &rarr;</vibe:button>
             </div>
         </div>
     </x-docs.ui.hero>

@@ -240,7 +240,7 @@
         </vibe:card.header>
         <vibe:card.footer class="pt-4 mt-2">
             <vibe:badge variant="outline" size="sm">v2.4.0</vibe:badge>
-            <vibe:button size="sm" variant="outline">{{ __('docs/card.padding.read_more') }}</vibe:button>
+            <vibe:button size="sm" variant="secondary">{{ __('docs/card.padding.read_more') }}</vibe:button>
         </vibe:card.footer>
     </div>
 </vibe:card>
@@ -264,7 +264,7 @@
                                 </vibe:card.header>
                                 <vibe:card.footer class="pt-4 mt-2">
                                     <vibe:badge variant="outline" size="sm">v2.4.0</vibe:badge>
-                                    <vibe:button size="sm" variant="outline">{{ __('docs/card.padding.read_more') }}</vibe:button>
+                                    <vibe:button size="sm" variant="secondary">{{ __('docs/card.padding.read_more') }}</vibe:button>
                                 </vibe:card.footer>
                             </div>
                         </vibe:card>

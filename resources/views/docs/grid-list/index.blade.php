@@ -107,7 +107,7 @@
                                             <p class="text-sm font-medium text-foreground">{{ $client }}</p>
                                         </div>
                                         <div class="flex items-center gap-2 shrink-0">
-                                            <vibe:button variant="outline" size="sm">Detail</vibe:button>
+                                            <vibe:button variant="secondary" size="sm">Detail</vibe:button>
                                             <vibe:button variant="primary" size="sm">Proses</vibe:button>
                                         </div>
                                     </div>
@@ -135,7 +135,7 @@
                                             <p class="text-sm font-medium text-foreground">{{ $client }}</p>
                                         </div>
                                         <div class="flex items-center gap-2 shrink-0">
-                                            <vibe:button variant="outline" size="sm">Detail</vibe:button>
+                                            <vibe:button variant="secondary" size="sm">Detail</vibe:button>
                                             <vibe:button variant="primary" size="sm">Proses</vibe:button>
                                         </div>
                                     </div>
@@ -318,7 +318,7 @@
                                     </div>
 
                                     <div class="pt-1 flex items-center justify-end gap-2">
-                                        <vibe:button variant="outline" size="sm" class="w-full sm:w-auto">
+                                        <vibe:button variant="secondary" size="sm" class="w-full sm:w-auto">
                                             {{ __('docs/grid-list.rich_cards.view_details') }}
                                         </vibe:button>
                                     </div>
@@ -379,7 +379,7 @@
                                     </div>
 
                                     <div class="pt-1 flex items-center justify-end gap-2">
-                                        <vibe:button variant="outline" size="sm" class="w-full sm:w-auto">
+                                        <vibe:button variant="secondary" size="sm" class="w-full sm:w-auto">
                                             {{ __('docs/grid-list.rich_cards.view_details') }}
                                         </vibe:button>
                                     </div>

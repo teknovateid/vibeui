@@ -114,7 +114,7 @@
 
                             <x-slot:button>
                                 <div class="flex items-center gap-2">
-                                    <vibe:button variant="outline" size="sm">
+                                    <vibe:button variant="secondary" size="sm">
                                         {{ __('docs/breadcrumb.button_slot.export') }}
                                     </vibe:button>
                                     <vibe:button variant="primary" size="sm">
@@ -132,7 +132,7 @@
 
                             <x-slot:button>
                                 <div class="flex items-center gap-2">
-                                    <vibe:button variant="outline" size="sm">
+                                    <vibe:button variant="secondary" size="sm">
                                         {{ __('docs/breadcrumb.button_slot.export') }}
                                     </vibe:button>
                                     <vibe:button variant="primary" size="sm">

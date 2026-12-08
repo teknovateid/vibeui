@@ -141,7 +141,7 @@
                         </vibe:button>
 
                         {{-- Trailing Icon --}}
-                        <vibe:button variant="outline">
+                        <vibe:button variant="secondary">
                             {{ __('docs/button.icons.continue') }}
                             <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M5 12h14" />
@@ -180,7 +180,7 @@
                             {{ __('docs/button.icons.download') }}
                         </vibe:button>
 
-                        <vibe:button variant="outline">
+                        <vibe:button variant="secondary">
                             {{ __('docs/button.icons.continue') }}
                             <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M5 12h14" />
@@ -235,7 +235,7 @@
                             <span class="text-[10px] uppercase font-bold tracking-wider">{{ __('docs/button.icons.order') }}</span>
                         </vibe:button>
 
-                        <vibe:button variant="outline" size="sm" class="flex flex-col" title="Payment">
+                        <vibe:button variant="secondary" size="sm" class="flex flex-col" title="Payment">
                             {{-- solar:card-2-line-duotone --}}
                             <svg class="size-10" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
                                 <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5">
@@ -285,7 +285,7 @@
                             <span class="text-[10px] uppercase font-bold tracking-wider">{{ __('docs/button.icons.order') }}</span>
                         </vibe:button>
 
-                        <vibe:button variant="outline" size="sm" class="flex flex-col" title="Payment">
+                        <vibe:button variant="secondary" size="sm" class="flex flex-col" title="Payment">
                             <svg class="size-10 text-success" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
                                 <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5">
                                     <path d="M10 20H14C17.7712 20 19.6569 20 20.8284 18.8284C22 17.6569 22 15.7712 22 12C22 8.22876 22 6.34315 20.8284 5.17157C19.6569 4 17.7712 4 14 4H10C6.22876 4 4.34315 4 3.17157 5.17157C2 6.34315 2 8.22876 2 12C2 15.7712 2 17.6569 3.17157 18.8284C4.34315 20 6.22876 20 10 20Z" />
@@ -335,7 +335,7 @@
                     <vibe:preview.code>
                         <vibe:button class="rounded-full" variant="primary">{{ __('docs/button.pill.popular') }}</vibe:button>
                         <vibe:button class="rounded-full" variant="secondary">{{ __('docs/button.pill.explore') }}</vibe:button>
-                        <vibe:button class="rounded-full" variant="outline">{{ __('docs/button.variants.items.outline') }}</vibe:button>
+                        <vibe:button class="rounded-full" variant="secondary">{{ __('docs/button.variants.items.outline') }}</vibe:button>
 
                         {{-- Circular Icon Button --}}
                         <vibe:button class="rounded-full" size="icon-md" variant="primary" aria-label="Add Item">
@@ -348,7 +348,7 @@
                     <div class="flex flex-wrap items-center gap-3 justify-center">
                         <vibe:button class="rounded-full" variant="primary">{{ __('docs/button.pill.popular') }}</vibe:button>
                         <vibe:button class="rounded-full" variant="secondary">{{ __('docs/button.pill.explore') }}</vibe:button>
-                        <vibe:button class="rounded-full" variant="outline">{{ __('docs/button.variants.items.outline') }}</vibe:button>
+                        <vibe:button class="rounded-full" variant="secondary">{{ __('docs/button.variants.items.outline') }}</vibe:button>
                         <vibe:button class="rounded-full" size="icon-md" variant="primary" aria-label="Add Item">
                             <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M5 12h14" />
@@ -376,7 +376,7 @@
                         </vibe:button>
 
                         {{-- 2. Custom Loading Text (String) --}}
-                        <vibe:button loading="{{ __('docs/button.loading.custom_text_loading') }}" variant="outline">
+                        <vibe:button loading="{{ __('docs/button.loading.custom_text_loading') }}" variant="secondary">
                             {{ __('docs/button.loading.custom_text_btn') }}
                         </vibe:button>
 
@@ -400,7 +400,7 @@
                         <vibe:button loading variant="primary">
                             {{ __('docs/button.loading.saving') }}
                         </vibe:button>
-                        <vibe:button loading="{{ __('docs/button.loading.custom_text_loading') }}" variant="outline">
+                        <vibe:button loading="{{ __('docs/button.loading.custom_text_loading') }}" variant="secondary">
                             {{ __('docs/button.loading.custom_text_btn') }}
                         </vibe:button>
                         <vibe:button loading variant="secondary" size="icon-md" aria-label="Loading action">
@@ -469,7 +469,7 @@
                     <vibe:preview.code>
                         {{-- Disabled Buttons --}}
                         <vibe:button disabled variant="primary">{{ __('docs/button.status.disabled') }}</vibe:button>
-                        <vibe:button disabled variant="outline">{{ __('docs/button.variants.items.outline') }}</vibe:button>
+                        <vibe:button disabled variant="secondary">{{ __('docs/button.variants.items.outline') }}</vibe:button>
                         <vibe:button disabled variant="destructive">{{ __('docs/button.variants.items.destructive') }}</vibe:button>
 
                         {{-- HTML Form Button Types --}}
@@ -478,7 +478,7 @@
                     </vibe:preview.code>
                     <div class="flex flex-wrap items-center gap-3 justify-center">
                         <vibe:button disabled variant="primary">{{ __('docs/button.status.disabled') }}</vibe:button>
-                        <vibe:button disabled variant="outline">{{ __('docs/button.variants.items.outline') }}</vibe:button>
+                        <vibe:button disabled variant="secondary">{{ __('docs/button.variants.items.outline') }}</vibe:button>
                         <vibe:button disabled variant="destructive">{{ __('docs/button.variants.items.destructive') }}</vibe:button>
                         <vibe:button type="submit" variant="primary">{{ __('docs/button.status.submit') }}</vibe:button>
                         <vibe:button type="reset" variant="secondary">{{ __('docs/button.status.reset') }}</vibe:button>
@@ -502,7 +502,7 @@
                             {{ __('docs/button.link.docs') }}
                         </vibe:button>
 
-                        <vibe:button href="/docs/livewire/input" variant="outline">
+                        <vibe:button href="/docs/livewire/input" variant="secondary">
                             Explore Input
                             <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M5 12h14" />
@@ -514,7 +514,7 @@
                         <vibe:button href="/docs/livewire" variant="primary">
                             {{ __('docs/button.link.docs') }}
                         </vibe:button>
-                        <vibe:button href="/docs/livewire/input" variant="outline">
+                        <vibe:button href="/docs/livewire/input" variant="secondary">
                             Explore Input
                             <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M5 12h14" />
@@ -708,16 +708,16 @@
                 <vibe:preview :title="__('docs/button.button_group.preview_pill_title')">
                     <vibe:preview.code>
                         <vibe:button.group :attached="true" class="rounded-full">
-                            <vibe:button variant="outline">{{ __('docs/button.button_group.segmented.daily') }}</vibe:button>
-                            <vibe:button variant="outline">{{ __('docs/button.button_group.segmented.weekly') }}</vibe:button>
-                            <vibe:button variant="outline">{{ __('docs/button.button_group.segmented.monthly') }}</vibe:button>
+                            <vibe:button variant="secondary">{{ __('docs/button.button_group.segmented.daily') }}</vibe:button>
+                            <vibe:button variant="secondary">{{ __('docs/button.button_group.segmented.weekly') }}</vibe:button>
+                            <vibe:button variant="secondary">{{ __('docs/button.button_group.segmented.monthly') }}</vibe:button>
                         </vibe:button.group>
                     </vibe:preview.code>
                     <div class="flex flex-wrap items-center justify-center p-4">
                         <vibe:button.group :attached="true" class="rounded-full">
-                            <vibe:button variant="outline">{{ __('docs/button.button_group.segmented.daily') }}</vibe:button>
-                            <vibe:button variant="outline">{{ __('docs/button.button_group.segmented.weekly') }}</vibe:button>
-                            <vibe:button variant="outline">{{ __('docs/button.button_group.segmented.monthly') }}</vibe:button>
+                            <vibe:button variant="secondary">{{ __('docs/button.button_group.segmented.daily') }}</vibe:button>
+                            <vibe:button variant="secondary">{{ __('docs/button.button_group.segmented.weekly') }}</vibe:button>
+                            <vibe:button variant="secondary">{{ __('docs/button.button_group.segmented.monthly') }}</vibe:button>
                         </vibe:button.group>
                     </div>
                 </vibe:preview>
@@ -896,7 +896,7 @@
 <div class="flex items-center gap-2">
     <\vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" size="icon-xs" variant="ghost" />
     <\vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" size="icon-sm" variant="ghost" />
-    <\vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" size="icon-md" variant="outline" />
+    <\vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" size="icon-md" variant="secondary" />
 </div>
 
 {{-- 2. Tombol dengan Teks Slot Kustom & Varian Beragam --}}
@@ -904,7 +904,7 @@
     <\vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" variant="primary" size="sm">
         Lihat Profil
     </\vibe:button.show>
-    <\vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" variant="outline" size="sm">
+    <\vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" variant="secondary" size="sm">
         Detail Pengguna
     </\vibe:button.show>
 </div>
@@ -915,13 +915,13 @@
                             <span class="text-xs text-muted-foreground mr-1">Icon Sizes:</span>
                             <vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" size="icon-xs" variant="ghost" title="icon-xs" />
                             <vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" size="icon-sm" variant="ghost" title="icon-sm" />
-                            <vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" size="icon-md" variant="outline" title="icon-md" />
+                            <vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" size="icon-md" variant="secondary" title="icon-md" />
                         </div>
                         <div class="flex items-center gap-2">
                             <vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" variant="primary" size="sm">
                                 Lihat Profil
                             </vibe:button.show>
-                            <vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" variant="outline" size="sm">
+                            <vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" variant="secondary" size="sm">
                                 Detail Pengguna
                             </vibe:button.show>
                         </div>
@@ -953,9 +953,9 @@
     {{ __('docs/button.button_delete.trigger_btn') }}
 </\vibe:button.delete>
 
-{{-- 3. Varian Outline Destructive --}}
+{{-- 3. Varian Secondary Destructive --}}
 <\vibe:button.delete
-    variant="outline"
+    variant="secondary"
     action="vibeAlert({ type: 'success', title: 'Data Dihapus', message: 'Item berhasil dihapus dari sistem.' })"
 >
     {{ __('docs/button.button_delete.trigger_btn') }}
@@ -982,7 +982,7 @@
                         </vibe:button.delete>
 
                         <vibe:button.delete
-                            variant="outline"
+                            variant="secondary"
                             action="vibeAlert({ type: 'success', title: 'Data Dihapus', message: 'Item berhasil dihapus dari sistem.' })"
                         >
                             {{ __('docs/button.button_delete.trigger_btn') }}
@@ -1240,7 +1240,7 @@
                                 <vibe:input name="email" label="Email" type="email" placeholder="Masukkan email" />
                                 <vibe:input name="role" label="Peran / Role" placeholder="Role pengguna" />
                                 <div class="flex justify-end gap-2 pt-2">
-                                    <vibe:button type="button" variant="outline" size="sm" @click="$vibe.sheet('demo-edit-sheet').close()">Batal</vibe:button>
+                                    <vibe:button type="button" variant="secondary" size="sm" @click="$vibe.sheet('demo-edit-sheet').close()">Batal</vibe:button>
                                     <vibe:button type="submit" variant="primary" size="sm">Simpan</vibe:button>
                                 </div>
                             </form>
@@ -1259,7 +1259,7 @@
                                 <vibe:input name="name" label="Nama Lengkap" />
                                 <vibe:input name="email" label="Email" type="email" />
                                 <div class="flex justify-end gap-2 pt-2">
-                                    <vibe:button type="button" variant="outline" size="sm" @click="$vibe.modal('demo-edit-modal').close()">Batal</vibe:button>
+                                    <vibe:button type="button" variant="secondary" size="sm" @click="$vibe.modal('demo-edit-modal').close()">Batal</vibe:button>
                                     <vibe:button type="submit" variant="primary" size="sm">Simpan</vibe:button>
                                 </div>
                             </form>
@@ -1309,7 +1309,7 @@
                             <vibe:highlight language="blade" :header="false">
 <\vibe:button.edit
     :href="route('users.edit', $user)"
-    variant="outline"
+    variant="secondary"
 >
     Edit
 </\vibe:button.edit>

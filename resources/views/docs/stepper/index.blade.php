@@ -810,8 +810,8 @@
                                         <div class="p-5 rounded-2xl border border-border/80 bg-card space-y-3">
                                             <p class="text-sm font-medium text-foreground">Bagaimana kemudahan memesan layanan di platform kami?</p>
                                             <div class="flex flex-wrap gap-2">
-                                                <vibe:button size="sm" variant="outline">Sangat Sulit</vibe:button>
-                                                <vibe:button size="sm" variant="outline">Cukup</vibe:button>
+                                                <vibe:button size="sm" variant="secondary">Sangat Sulit</vibe:button>
+                                                <vibe:button size="sm" variant="secondary">Cukup</vibe:button>
                                                 <vibe:button size="sm" variant="primary">Sangat Mudah</vibe:button>
                                             </div>
                                         </div>
@@ -820,8 +820,8 @@
                                         <div class="p-5 rounded-2xl border border-border/80 bg-card space-y-3">
                                             <p class="text-sm font-medium text-foreground">Berapa skor kepuasan Anda terhadap kecepatan tanggapan staf kami?</p>
                                             <div class="flex flex-wrap gap-2">
-                                                <vibe:button size="sm" variant="outline">Kurang</vibe:button>
-                                                <vibe:button size="sm" variant="outline">Baik</vibe:button>
+                                                <vibe:button size="sm" variant="secondary">Kurang</vibe:button>
+                                                <vibe:button size="sm" variant="secondary">Baik</vibe:button>
                                                 <vibe:button size="sm" variant="primary">Sangat Memuaskan</vibe:button>
                                             </div>
                                         </div>
@@ -855,8 +855,8 @@
                                         <div class="p-5 rounded-2xl border border-border/80 bg-card space-y-3">
                                             <p class="text-sm font-medium text-foreground">Bagaimana kemudahan memesan layanan di platform kami?</p>
                                             <div class="flex flex-wrap gap-2">
-                                                <vibe:button size="sm" variant="outline">Sangat Sulit</vibe:button>
-                                                <vibe:button size="sm" variant="outline">Cukup</vibe:button>
+                                                <vibe:button size="sm" variant="secondary">Sangat Sulit</vibe:button>
+                                                <vibe:button size="sm" variant="secondary">Cukup</vibe:button>
                                                 <vibe:button size="sm" variant="primary">Sangat Mudah</vibe:button>
                                             </div>
                                         </div>
@@ -865,8 +865,8 @@
                                         <div class="p-5 rounded-2xl border border-border/80 bg-card space-y-3">
                                             <p class="text-sm font-medium text-foreground">Berapa skor kepuasan Anda terhadap kecepatan tanggapan staf kami?</p>
                                             <div class="flex flex-wrap gap-2">
-                                                <vibe:button size="sm" variant="outline">Kurang</vibe:button>
-                                                <vibe:button size="sm" variant="outline">Baik</vibe:button>
+                                                <vibe:button size="sm" variant="secondary">Kurang</vibe:button>
+                                                <vibe:button size="sm" variant="secondary">Baik</vibe:button>
                                                 <vibe:button size="sm" variant="primary">Sangat Memuaskan</vibe:button>
                                             </div>
                                         </div>

@@ -89,7 +89,7 @@ JS;
             <vibe:button type="button" variant="primary" size="sm" @click="window.VibeShortcut?.openModal()">
                 {{ __('docs/shortcut.hero.open_modal') }}
             </vibe:button>
-            <vibe:button href="#tambah-shortcut" variant="outline" size="sm">
+            <vibe:button href="#tambah-shortcut" variant="secondary" size="sm">
                 {{ __('docs/shortcut.hero.add_guide') }}
             </vibe:button>
             <vibe:button href="#hapus-shortcut" variant="ghost" size="sm">
@@ -117,7 +117,7 @@ JS;
     <\vibe:button type="button" variant="primary" @click="window.VibeShortcut?.openModal()">
         Buka Modal F1
     </\vibe:button>
-    <\vibe:button type="button" variant="outline" @click="window.VibeShortcut?.run('theme')">
+    <\vibe:button type="button" variant="secondary" @click="window.VibeShortcut?.run('theme')">
         Toggle Tema (Mod+D)
     </\vibe:button>
 </div>
@@ -140,7 +140,7 @@ JS;
                         <vibe:button type="button" variant="primary" size="sm" @click="window.VibeShortcut?.openModal()">
                             {{ __('docs/shortcut.overview.btn_open_f1') }}
                         </vibe:button>
-                        <vibe:button type="button" variant="outline" size="sm" @click="window.VibeShortcut?.run('theme')">
+                        <vibe:button type="button" variant="secondary" size="sm" @click="window.VibeShortcut?.run('theme')">
                             {{ __('docs/shortcut.overview.btn_toggle_theme') }}
                         </vibe:button>
                     </vibe:card.content>
@@ -340,7 +340,7 @@ JS;
         <\vibe:button type="button" vibe:shortcut:add="true" variant="primary" @click="onAdd()">
             Add Record (Alt+N)
         </\vibe:button>
-        <\vibe:button type="button" vibe:shortcut:print="true" variant="outline" @click="onPrint()">
+        <\vibe:button type="button" vibe:shortcut:print="true" variant="secondary" @click="onPrint()">
             Print View (Mod+P)
         </\vibe:button>
     </div>
@@ -372,7 +372,7 @@ JS;
                     <vibe:button
                         type="button"
                         vibe:shortcut:print="true"
-                        variant="outline"
+                        variant="secondary"
                         size="sm"
                         @click="window.$vibe?.toast?.info('vibe:shortcut:print', @js(__('docs/shortcut.attributes.print_toast')))"
                     >

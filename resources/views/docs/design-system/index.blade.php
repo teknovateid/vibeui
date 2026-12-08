@@ -28,7 +28,7 @@
     <x-docs.ui.callout variant="info" :title="__('docs/sidebar.nav.typography')">
         <span>{{ __('docs/typography.description') }}</span>
         <div class="mt-2">
-            <vibe:button href="{{ route('docs.typography.index') }}" variant="outline" size="xs">
+            <vibe:button href="{{ route('docs.typography.index') }}" variant="secondary" size="xs">
                 {{ __('docs/sidebar.nav.typography') }} &rarr;
             </vibe:button>
         </div>

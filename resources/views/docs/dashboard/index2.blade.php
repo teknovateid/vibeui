@@ -14,7 +14,7 @@
                 <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">{{ __('docs/sidebar.dashboard_items.orders') }}</h1>
             </div>
 
-            <vibe:button href="{{ route('docs.datatable.index') }}" variant="outline" size="sm">
+            <vibe:button href="{{ route('docs.datatable.index') }}" variant="secondary" size="sm">
                 {{ __('docs/sidebar.nav.datatable') }} &rarr;
             </vibe:button>
         </div>

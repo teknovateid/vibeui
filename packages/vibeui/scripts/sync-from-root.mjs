@@ -29,7 +29,7 @@ fs.copyFileSync(
 );
 
 fs.mkdirSync(stylesTarget, { recursive: true });
-for (const cssFile of ['vibe.css', 'app.css', 'custom-variant.css', 'dialog-top-layer.css', 'animation.css', 'chart.css']) {
+for (const cssFile of ['vibe.css', 'app.css', 'custom-variant.css', 'dialog-top-layer.css', 'animation.css', 'chart.css', 'slider.css', 'highlightjs.css']) {
     const srcCss = path.join(repoRoot, 'resources', 'css', 'vibe', cssFile);
     if (fs.existsSync(srcCss)) {
         fs.copyFileSync(srcCss, path.join(stylesTarget, cssFile));
@@ -45,6 +45,8 @@ fs.writeFileSync(
         '@import "./animation.css";',
         '@import "./dialog-top-layer.css";',
         '@import "./chart.css";',
+        '@import "./slider.css";',
+        '@import "./highlightjs.css";',
         '',
     ].join('\n'),
 );

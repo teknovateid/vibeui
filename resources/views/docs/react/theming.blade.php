@@ -12,7 +12,7 @@ export function ThemeSwitcher() {
           <Button
             key={m}
             size="sm"
-            variant={mode === m ? 'primary' : 'outline'}
+            variant={mode === m ? 'primary' : 'secondary'}
             onClick={() => setMode(m)}
           >
             {m}

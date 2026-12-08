@@ -6,6 +6,9 @@
         ? [
             ['route' => 'docs.react.index', 'match' => 'docs.react.index', 'label' => __('docs/react.nav.overview')],
             ['route' => 'docs.react.installation', 'match' => 'docs.react.installation', 'label' => __('docs/react.nav.installation')],
+            ['route' => 'docs.react.directories', 'match' => 'docs.react.directories', 'label' => __('docs/react.nav.directories')],
+            ['route' => 'docs.react.design_system', 'match' => 'docs.react.design_system', 'label' => __('docs/react.nav.design_system')],
+            ['route' => 'docs.react.typography', 'match' => 'docs.react.typography', 'label' => __('docs/react.nav.typography')],
             ['route' => 'docs.react.theming', 'match' => 'docs.react.theming', 'label' => __('docs/react.nav.theming')],
             ['route' => 'docs.react.layouts', 'match' => 'docs.react.layouts', 'label' => __('docs/react.nav.layouts')],
             ['route' => 'docs.react.shortcut', 'match' => 'docs.react.shortcut', 'label' => __('docs/react.nav.shortcut')],
@@ -37,25 +40,58 @@
             __('docs/react.groups.forms') => [
                 ['route' => 'docs.react.form', 'match' => 'docs.react.form', 'label' => __('docs/react.nav.form')],
                 ['route' => 'docs.react.input.index', 'match' => 'docs.react.input.index', 'label' => __('docs/react.nav.input')],
+                ['route' => 'docs.react.input.otp', 'match' => 'docs.react.input.otp', 'label' => __('docs/react.nav.input-otp')],
+                ['route' => 'docs.react.input.currency', 'match' => 'docs.react.input.currency', 'label' => __('docs/react.nav.input-currency')],
+                ['route' => 'docs.react.input.number', 'match' => 'docs.react.input.number', 'label' => __('docs/react.nav.input-number')],
+                ['route' => 'docs.react.input.phone', 'match' => 'docs.react.input.phone', 'label' => __('docs/react.nav.input-phone')],
+                ['route' => 'docs.react.input.quantity', 'match' => 'docs.react.input.quantity', 'label' => __('docs/react.nav.input-quantity')],
+                ['route' => 'docs.react.input.generate', 'match' => 'docs.react.input.generate', 'label' => __('docs/react.nav.input-generate')],
+                ['route' => 'docs.react.input.multiple', 'match' => 'docs.react.input.multiple', 'label' => __('docs/react.nav.input-multiple')],
+                ['route' => 'docs.react.input.file', 'match' => 'docs.react.input.file', 'label' => __('docs/react.nav.input-file')],
                 ['route' => 'docs.react.textarea.index', 'match' => 'docs.react.textarea.index', 'label' => __('docs/react.nav.textarea')],
                 ['route' => 'docs.react.select.index', 'match' => 'docs.react.select.index', 'label' => __('docs/react.nav.select')],
                 ['route' => 'docs.react.checkbox.index', 'match' => 'docs.react.checkbox.index', 'label' => __('docs/react.nav.checkbox')],
                 ['route' => 'docs.react.radio.index', 'match' => 'docs.react.radio.index', 'label' => __('docs/react.nav.radio')],
                 ['route' => 'docs.react.switch.index', 'match' => 'docs.react.switch.index', 'label' => __('docs/react.nav.switch')],
+                ['route' => 'docs.react.range.index', 'match' => 'docs.react.range.index', 'label' => __('docs/react.nav.range')],
+                ['route' => 'docs.react.date-time.index', 'match' => 'docs.react.date-time.index', 'label' => __('docs/react.nav.date-time')],
+                ['route' => 'docs.react.editable.index', 'match' => 'docs.react.editable.index', 'label' => __('docs/react.nav.editable')],
+                ['route' => 'docs.react.dynamic-form.index', 'match' => 'docs.react.dynamic-form.index', 'label' => __('docs/react.nav.dynamic-form')],
             ],
             __('docs/react.groups.actions') => [
                 ['route' => 'docs.react.button.index', 'match' => 'docs.react.button.index', 'label' => __('docs/react.nav.button')],
                 ['route' => 'docs.react.badge.index', 'match' => 'docs.react.badge.index', 'label' => __('docs/react.nav.badge')],
-                ['route' => 'docs.react.card.index', 'match' => 'docs.react.card.index', 'label' => __('docs/react.nav.card')],
+                ['route' => 'docs.react.avatar.index', 'match' => 'docs.react.avatar.index', 'label' => __('docs/react.nav.avatar')],
+                ['route' => 'docs.react.swipe.index', 'match' => 'docs.react.swipe.index', 'label' => __('docs/react.nav.swipe')],
                 ['route' => 'docs.react.clipboard.index', 'match' => 'docs.react.clipboard.index', 'label' => __('docs/react.nav.clipboard')],
+                ['route' => 'docs.react.card.index', 'match' => 'docs.react.card.index', 'label' => __('docs/react.nav.card')],
+                ['route' => 'docs.react.separator.index', 'match' => 'docs.react.separator.index', 'label' => __('docs/react.nav.separator')],
+                ['route' => 'docs.react.header.index', 'match' => 'docs.react.header.index', 'label' => __('docs/react.nav.header')],
+                ['route' => 'docs.react.nav.index', 'match' => 'docs.react.nav.index', 'label' => __('docs/react.nav.nav')],
+                ['route' => 'docs.react.breadcrumb.index', 'match' => 'docs.react.breadcrumb.index', 'label' => __('docs/react.nav.breadcrumb')],
+                ['route' => 'docs.react.grid.index', 'match' => 'docs.react.grid.index', 'label' => __('docs/react.nav.grid')],
+                ['route' => 'docs.react.grid-list.index', 'match' => 'docs.react.grid-list.index', 'label' => __('docs/react.nav.grid-list')],
+                ['route' => 'docs.react.skeleton.index', 'match' => 'docs.react.skeleton.index', 'label' => __('docs/react.nav.skeleton')],
+                ['route' => 'docs.react.empty.index', 'match' => 'docs.react.empty.index', 'label' => __('docs/react.nav.empty')],
             ],
             __('docs/react.groups.data_nav') => [
-                ['route' => 'docs.react.table.index', 'match' => 'docs.react.table.index', 'label' => __('docs/react.nav.table')],
+                ['route' => 'docs.react.dropdown.index', 'match' => 'docs.react.dropdown.index', 'label' => __('docs/react.nav.dropdown')],
+                ['route' => 'docs.react.context.index', 'match' => 'docs.react.context.index', 'label' => __('docs/react.nav.context')],
                 ['route' => 'docs.react.modal.index', 'match' => 'docs.react.modal.index', 'label' => __('docs/react.nav.modal')],
                 ['route' => 'docs.react.sheet.index', 'match' => 'docs.react.sheet.index', 'label' => __('docs/react.nav.sheet')],
                 ['route' => 'docs.react.tabs.index', 'match' => 'docs.react.tabs.index', 'label' => __('docs/react.nav.tabs')],
+                ['route' => 'docs.react.accordion.index', 'match' => 'docs.react.accordion.index', 'label' => __('docs/react.nav.accordion')],
+                ['route' => 'docs.react.stepper.index', 'match' => 'docs.react.stepper.index', 'label' => __('docs/react.nav.stepper')],
+                ['route' => 'docs.react.slider.index', 'match' => 'docs.react.slider.index', 'label' => __('docs/react.nav.slider')],
+                ['route' => 'docs.react.image.index', 'match' => 'docs.react.image.index', 'label' => __('docs/react.nav.image')],
                 ['route' => 'docs.react.alert.index', 'match' => 'docs.react.alert.index', 'label' => __('docs/react.nav.alert')],
                 ['route' => 'docs.react.toast.index', 'match' => 'docs.react.toast.index', 'label' => __('docs/react.nav.toast')],
+                ['route' => 'docs.react.table.index', 'match' => 'docs.react.table.index', 'label' => __('docs/react.nav.table')],
+                ['route' => 'docs.react.stat.index', 'match' => 'docs.react.stat.index', 'label' => __('docs/react.nav.stat')],
+                ['route' => 'docs.react.highlight.index', 'match' => 'docs.react.highlight.index', 'label' => __('docs/react.nav.highlight')],
+                ['route' => 'docs.react.todo.index', 'match' => 'docs.react.todo.index', 'label' => __('docs/react.nav.todo')],
+                ['route' => 'docs.react.display.qrcode', 'match' => 'docs.react.display.qrcode', 'label' => __('docs/react.nav.qrcode')],
+                ['route' => 'docs.react.show.index', 'match' => 'docs.react.show.index', 'label' => __('docs/react.nav.show')],
                 ['route' => 'docs.react.chart.index', 'match' => 'docs.react.chart.index', 'label' => __('docs/react.nav.chart')],
             ],
         ]
@@ -119,7 +155,7 @@
     ];
 
     $isGetStartedActive = $isReactDocs
-        ? request()->routeIs('docs.react.index', 'docs.react.installation', 'docs.react.theming', 'docs.react.layouts', 'docs.react.shortcut')
+        ? request()->routeIs('docs.react.index', 'docs.react.installation', 'docs.react.directories', 'docs.react.design_system', 'docs.react.typography', 'docs.react.theming', 'docs.react.layouts', 'docs.react.shortcut')
         : request()->routeIs('docs.index', 'docs.instalation.*', 'docs.directories.*', 'docs.layouts.*', 'docs.design-system.*', 'docs.typography.*', 'docs.appearance.*', 'docs.mcp.*', 'docs.shortcut.*');
     $isAuthActive = ! $isReactDocs && request()->routeIs('docs.auth.*');
     $isPagesActive = ! $isReactDocs && request()->routeIs('docs.dashboard.*', 'docs.settings.*');

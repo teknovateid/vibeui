@@ -14,6 +14,7 @@
 4. **Component Guidelines**:
    - Jangan gunakan atribut/prop `pill` pada komponen `<vibe:input>` dan `<vibe:button>`. Untuk gaya pill/membulat penuh, gunakan class utility Tailwind `class="rounded-full"`.
    - Gunakan selalu sintaks tag kustom `<vibe:component>` (bukan `<x-vibe::component>`).
+   - Gunakan `variant="secondary"` untuk semua tombol yang tidak terlalu penting/pendukung pada `<vibe:button>` maupun `<Button>` React, dan jangan pernah menggunakan `variant="outline"` pada tombol fungsional.
 
 5. **Skill Standards (`modern-web-guidance` + `ponytail`)**:
    - **Modern Web Guidance**: Sebelum menambah atau mengubah HTML/CSS/client-side JS komponen, jalankan workflow `modern-web-guidance` (`search` -> `retrieve` -> verifikasi) dari `.agents/skills/modern-web-guidance/SKILL.md`.

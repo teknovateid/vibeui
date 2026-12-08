@@ -180,7 +180,7 @@ CSS;
             <div class="flex items-center gap-2 shrink-0">
                 @isset($headerActions) {{ $headerActions }} @endisset
                 <vibe:button
-                    variant="outline"
+                    variant="secondary"
                     size="xs"
                     @click="$dispatch('toggle-cockpit-inspector')"
                     aria-label="Toggle Inspector"
@@ -494,7 +494,7 @@ JS;
             <vibe:button href="{{ route('docs.layouts.demo', 'sidebar') }}" variant="primary" size="sm">
                 {{ __('docs/layouts.hero_actions.demo') }}
             </vibe:button>
-            <vibe:button href="#buat-layout-kustom" variant="outline" size="sm">
+            <vibe:button href="#buat-layout-kustom" variant="secondary" size="sm">
                 {{ __('docs/layouts.hero_actions.tutorial') }}
             </vibe:button>
             <vibe:button href="#tema-warna-per-layout" variant="ghost" size="sm">
@@ -531,7 +531,7 @@ JS;
                     </div>
                     <div class="pt-2 border-t border-border/60 flex items-center justify-between gap-2">
                         <code class="text-[10px] font-mono text-muted-foreground truncate">layouts/{{ $styleSlug }}.css</code>
-                        <vibe:button href="{{ route('docs.layouts.demo', $styleSlug) }}" variant="outline" size="xs">
+                        <vibe:button href="{{ route('docs.layouts.demo', $styleSlug) }}" variant="secondary" size="xs">
                             {{ __('docs/layouts.sections.architecture.preview_demo') }}
                         </vibe:button>
                     </div>

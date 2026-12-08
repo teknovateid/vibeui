@@ -351,7 +351,7 @@
                                     <vibe:card.title>{{ __('docs/chart.anim_perf.progressive_title') }}</vibe:card.title>
                                     <vibe:card.description>{!! __('docs/chart.anim_perf.progressive_desc') !!}</vibe:card.description>
                                 </div>
-                                <vibe:button size="sm" variant="outline" @click="window.replayProgressiveChart?.()">
+                                <vibe:button size="sm" variant="secondary" @click="window.replayProgressiveChart?.()">
                                     {{ __('docs/chart.anim_perf.btn_replay') }}
                                 </vibe:button>
                             </div>

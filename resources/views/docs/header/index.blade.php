@@ -42,7 +42,7 @@
         <vibe:header.subheading>{{ __('docs/header.basic_usage.subheading') }}</vibe:header.subheading>
     </div>
     <vibe:header.actions>
-        <vibe:button variant="outline" size="sm">{{ __('docs/header.basic_usage.export_btn') }}</vibe:button>
+        <vibe:button variant="secondary" size="sm">{{ __('docs/header.basic_usage.export_btn') }}</vibe:button>
         <vibe:button variant="primary" size="sm">{{ __('docs/header.basic_usage.create_btn') }}</vibe:button>
     </vibe:header.actions>
 </vibe:header>
@@ -55,7 +55,7 @@
                                     <vibe:header.subheading>{{ __('docs/header.basic_usage.subheading') }}</vibe:header.subheading>
                                 </div>
                                 <vibe:header.actions>
-                                    <vibe:button variant="outline" size="sm">{{ __('docs/header.basic_usage.export_btn') }}</vibe:button>
+                                    <vibe:button variant="secondary" size="sm">{{ __('docs/header.basic_usage.export_btn') }}</vibe:button>
                                     <vibe:button variant="primary" size="sm">{{ __('docs/header.basic_usage.create_btn') }}</vibe:button>
                                 </vibe:header.actions>
                             </vibe:header>
@@ -85,7 +85,7 @@
         <vibe:header.subheading class="text-xs">{{ __('docs/header.sizes.small_sub') }}</vibe:header.subheading>
     </div>
     <vibe:header.actions>
-        <vibe:button variant="outline" size="xs">Aksi</vibe:button>
+        <vibe:button variant="secondary" size="xs">Aksi</vibe:button>
     </vibe:header.actions>
 </vibe:header>
 
@@ -96,7 +96,7 @@
         <vibe:header.subheading>{{ __('docs/header.sizes.default_sub') }}</vibe:header.subheading>
     </div>
     <vibe:header.actions>
-        <vibe:button variant="outline" size="sm">Aksi</vibe:button>
+        <vibe:button variant="secondary" size="sm">Aksi</vibe:button>
     </vibe:header.actions>
 </vibe:header>
 
@@ -121,7 +121,7 @@
                                 </div>
                                 <vibe:header.actions>
                                     <vibe:badge variant="outline" size="sm" class="font-mono">size="sm"</vibe:badge>
-                                    <vibe:button variant="outline" size="xs">Aksi</vibe:button>
+                                    <vibe:button variant="secondary" size="xs">Aksi</vibe:button>
                                 </vibe:header.actions>
                             </vibe:header>
                         </vibe:card>
@@ -135,7 +135,7 @@
                                 </div>
                                 <vibe:header.actions>
                                     <vibe:badge variant="outline" size="sm" class="font-mono">size="default"</vibe:badge>
-                                    <vibe:button variant="outline" size="sm">Aksi</vibe:button>
+                                    <vibe:button variant="secondary" size="sm">Aksi</vibe:button>
                                 </vibe:header.actions>
                             </vibe:header>
                         </vibe:card>
@@ -188,7 +188,7 @@
     </div>
     <vibe:header.actions>
         <vibe:badge variant="outline" size="sm">variant="card"</vibe:badge>
-        <vibe:button variant="outline" size="sm">Aksi Sekunder</vibe:button>
+        <vibe:button variant="secondary" size="sm">Aksi Sekunder</vibe:button>
     </vibe:header.actions>
 </vibe:header>
                     </vibe:preview.code>
@@ -367,7 +367,7 @@
         </div>
 
         <vibe:header.actions>
-            <vibe:button variant="outline" size="sm">
+            <vibe:button variant="secondary" size="sm">
                 <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                 {{ __('docs/header.rich_composition.edit_profile') }}
             </vibe:button>
@@ -409,7 +409,7 @@
                                 </div>
 
                                 <vibe:header.actions>
-                                    <vibe:button variant="outline" size="sm">
+                                    <vibe:button variant="secondary" size="sm">
                                         <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                                         {{ __('docs/header.rich_composition.edit_profile') }}
                                     </vibe:button>

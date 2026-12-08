@@ -220,7 +220,7 @@
                         <vibe:card.header>
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-xs font-mono text-muted-foreground">#chart-method3-live</span>
-                                <vibe:button size="sm" variant="outline" @click="randomizeMethod3()">
+                                <vibe:button size="sm" variant="secondary" @click="randomizeMethod3()">
                                     {{ __('docs/chart.methods.banners.btn_randomize') }}
                                 </vibe:button>
                             </div>

@@ -23,7 +23,7 @@
 
         <vibe:button 
             wire:click="logout" 
-            variant="outline" 
+            variant="secondary" 
             class="w-full sm:w-auto justify-center text-muted-foreground hover:text-foreground"
         >
             {{ __('auth/actions.logout') }}

@@ -21,10 +21,10 @@
             <vibe:button href="/login" variant="primary" size="sm">
                 {{ __('docs/auth.installation.actions.card') }} &rarr;
             </vibe:button>
-            <vibe:button href="/login?layout=split" variant="outline" size="sm">
+            <vibe:button href="/login?layout=split" variant="secondary" size="sm">
                 {{ __('docs/auth.installation.actions.split') }}
             </vibe:button>
-            <vibe:button href="/login?layout=simple" variant="outline" size="sm">
+            <vibe:button href="/login?layout=simple" variant="secondary" size="sm">
                 {{ __('docs/auth.installation.actions.simple') }}
             </vibe:button>
             <vibe:button href="/register" variant="ghost" size="sm">
@@ -152,14 +152,14 @@ php artisan vibe:auth --layout=card --login-by=email --force
             <vibe:preview>
                 <div class="w-full max-w-sm space-y-4">
                     <vibe:separator :text="__('docs/auth.installation.sections.components.or_continue')" />
-                    <vibe:button variant="outline" class="w-full justify-center">
+                    <vibe:button variant="secondary" class="w-full justify-center">
                         {{ __('docs/auth.installation.sections.components.continue_google') }}
                     </vibe:button>
                 </div>
 
                 <vibe:preview.code>
 <\vibe:separator text="Or sign in with" />
-<\vibe:button variant="outline" class="w-full justify-center">Continue with Google</\vibe:button>
+<\vibe:button variant="secondary" class="w-full justify-center">Continue with Google</\vibe:button>
                 </vibe:preview.code>
             </vibe:preview>
         </div>

@@ -609,11 +609,11 @@
 <vibe:slider effect="zoom-fade" loop keyboard aspect="video" class="max-w-2xl mx-auto">
     <x-slot:header>
         <div class="flex flex-wrap items-center gap-1.5 mb-3">
-            <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="setEffect('slide')">Slide</vibe:button>
-            <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="setEffect('fade')">Fade</vibe:button>
-            <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="setEffect('zoom-fade')">Zoom Fade</vibe:button>
-            <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="setEffect('slide-up')">Slide Up</vibe:button>
-            <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="setEffect('ken-burns')">Ken Burns</vibe:button>
+            <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="setEffect('slide')">Slide</vibe:button>
+            <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="setEffect('fade')">Fade</vibe:button>
+            <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="setEffect('zoom-fade')">Zoom Fade</vibe:button>
+            <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="setEffect('slide-up')">Slide Up</vibe:button>
+            <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="setEffect('ken-burns')">Ken Burns</vibe:button>
         </div>
     </x-slot:header>
 
@@ -631,10 +631,10 @@
                                 <vibe:button
                                     type="button"
                                     size="xs"
-                                    variant="outline"
+                                    variant="secondary"
                                     class="rounded-full"
                                     @click="setEffect('{{ $fxKey }}')"
-                                    x-bind:class="effect === '{{ $fxKey }}' ? 'border-primary bg-primary text-primary-foreground' : ''"
+                                    x-bind:class="effect === '{{ $fxKey }}' ? 'border-primary! bg-primary! text-primary-foreground!' : ''"
                                 >{{ $fxLabel }}</vibe:button>
                             @endforeach
                         </div>
@@ -912,10 +912,10 @@
     <x-slot:header>
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex flex-wrap items-center gap-1.5">
-                <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="setAutoplay(1500)">1500ms</vibe:button>
-                <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="setAutoplay(3000)">3000ms</vibe:button>
-                <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="setAutoplay(6000)">6000ms</vibe:button>
-                <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="setAutoplay(0)">Off</vibe:button>
+                <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="setAutoplay(1500)">1500ms</vibe:button>
+                <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="setAutoplay(3000)">3000ms</vibe:button>
+                <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="setAutoplay(6000)">6000ms</vibe:button>
+                <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="setAutoplay(0)">Off</vibe:button>
             </div>
             <span class="text-xs font-mono text-muted-foreground" x-text="autoplayInterval > 0 ? (autoplayInterval + 'ms · ' + (isPlaying ? 'Playing' : 'Paused')) : 'Off'"></span>
         </div>
@@ -945,10 +945,10 @@
                                     <vibe:button
                                         type="button"
                                         size="xs"
-                                        variant="outline"
+                                        variant="secondary"
                                         class="rounded-full"
                                         @click="setAutoplay({{ $ms }})"
-                                        x-bind:class="autoplayInterval === {{ $ms }} ? 'border-primary bg-primary text-primary-foreground' : ''"
+                                        x-bind:class="autoplayInterval === {{ $ms }} ? 'border-primary! bg-primary! text-primary-foreground!' : ''"
                                     >{{ $msLabel }}</vibe:button>
                                 @endforeach
                             </div>
@@ -974,9 +974,9 @@
     <x-slot:header>
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex flex-wrap items-center gap-1.5">
-                <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="setDuration(150)">150ms</vibe:button>
-                <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="setDuration(700)">700ms</vibe:button>
-                <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="setDuration('1.2s')">1.2s</vibe:button>
+                <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="setDuration(150)">150ms</vibe:button>
+                <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="setDuration(700)">700ms</vibe:button>
+                <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="setDuration('1.2s')">1.2s</vibe:button>
             </div>
             <span class="text-xs font-mono text-muted-foreground" x-text="'duration: ' + (duration || 'default')"></span>
         </div>
@@ -997,10 +997,10 @@
                                     <vibe:button
                                         type="button"
                                         size="xs"
-                                        variant="outline"
+                                        variant="secondary"
                                         class="rounded-full"
                                         @click="setDuration('{{ $durVal }}')"
-                                        x-bind:class="duration === '{{ $durVal }}' ? 'border-primary bg-primary text-primary-foreground' : ''"
+                                        x-bind:class="duration === '{{ $durVal }}' ? 'border-primary! bg-primary! text-primary-foreground!' : ''"
                                     >{{ $durLabel }}</vibe:button>
                                 @endforeach
                             </div>
@@ -1233,10 +1233,10 @@
         <x-slot:footer>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/60">
                 <div class="flex flex-wrap items-center gap-1.5">
-                    <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="prev()">prev()</vibe:button>
-                    <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="goTo(0)">goTo(0)</vibe:button>
-                    <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="goTo(2)">goTo(2)</vibe:button>
-                    <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="next()">next()</vibe:button>
+                    <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="prev()">prev()</vibe:button>
+                    <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="goTo(0)">goTo(0)</vibe:button>
+                    <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="goTo(2)">goTo(2)</vibe:button>
+                    <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="next()">next()</vibe:button>
                 </div>
                 <vibe:button type="button" size="xs" variant="primary" class="rounded-full" @click="openFullscreen(activeIndex)">openFullscreen(activeIndex)</vibe:button>
             </div>
@@ -1260,10 +1260,10 @@
                         <x-slot:footer>
                             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/60">
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="prev()">prev()</vibe:button>
-                                    <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="goTo(0)">goTo(0)</vibe:button>
-                                    <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="goTo(2)">goTo(2)</vibe:button>
-                                    <vibe:button type="button" size="xs" variant="outline" class="rounded-full" @click="next()">next()</vibe:button>
+                                    <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="prev()">prev()</vibe:button>
+                                    <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="goTo(0)">goTo(0)</vibe:button>
+                                    <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="goTo(2)">goTo(2)</vibe:button>
+                                    <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="next()">next()</vibe:button>
                                 </div>
                                 <vibe:button type="button" size="xs" variant="primary" class="rounded-full" @click="openFullscreen(activeIndex)">openFullscreen(activeIndex)</vibe:button>
                             </div>

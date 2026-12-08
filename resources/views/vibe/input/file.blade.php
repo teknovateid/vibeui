@@ -509,7 +509,7 @@
             {{-- Side controls --}}
             <div class="space-y-2">
                 <div class="flex items-center gap-2 flex-wrap">
-                    <vibe:button type="button" size="xs" variant="outline" @click="$refs.fileInput.click()" :disabled="$isDisabled">
+                    <vibe:button type="button" size="xs" variant="secondary" @click="$refs.fileInput.click()" :disabled="$isDisabled">
                         <svg class="size-3 -ml-0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                         <span>{{ $browseLabel }}</span>
                     </vibe:button>
@@ -587,7 +587,7 @@
             {{-- Side instructions --}}
             <div class="flex-1 min-w-0 space-y-2.5 pt-0.5">
                 <div class="flex items-center gap-2 flex-wrap">
-                    <vibe:button type="button" size="xs" variant="outline" @click="$refs.fileInput.click()" :disabled="$isDisabled">
+                    <vibe:button type="button" size="xs" variant="secondary" @click="$refs.fileInput.click()" :disabled="$isDisabled">
                         <svg class="size-3.5 -ml-0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><polyline points="7 9 12 4 17 9"/><line x1="12" y1="4" x2="12" y2="16"/></svg>
                         <span>{{ $browseLabel }}</span>
                     </vibe:button>

@@ -28,7 +28,7 @@
         @if ($showReset)
             <vibe:button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 @click="($el.closest('.vibe-grid, [vibe\\:grid]')._x_dataStack ? $el.closest('.vibe-grid, [vibe\\:grid]')._x_dataStack[0] : this).resetLayout()"
                 class="gap-1.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"

@@ -25,7 +25,7 @@
             <vibe:button href="/confirm-password" variant="primary" size="sm">
                 {{ __('docs/auth.confirm.actions.try_confirm') }} &rarr;
             </vibe:button>
-            <vibe:button href="{{ route('password.lock') }}" variant="outline" size="sm">
+            <vibe:button href="{{ route('password.lock') }}" variant="secondary" size="sm">
                 {{ __('docs/auth.confirm.actions.lock_sudo') }}
             </vibe:button>
         </div>
@@ -45,7 +45,7 @@
                         {{ $isConfirmed ? __('docs/auth.confirm.banner.sudo_confirmed') : __('docs/auth.confirm.banner.sudo_locked') }}
                     </vibe:badge>
                 </div>
-                <vibe:button href="{{ route('password.lock') }}" variant="outline" size="xs">
+                <vibe:button href="{{ route('password.lock') }}" variant="secondary" size="xs">
                     {{ __('docs/auth.confirm.banner.lock_now') }}
                 </vibe:button>
             </div>
@@ -62,7 +62,7 @@
                                 </vibe:button>
                             </form>
                         @endif
-                        <vibe:button href="/login" variant="outline" size="xs">
+                        <vibe:button href="/login" variant="secondary" size="xs">
                             {{ __('docs/auth.confirm.banner.open_login') }}
                         </vibe:button>
                     </div>
@@ -114,7 +114,7 @@
                 <div x-show="feedback" x-cloak class="p-3 rounded-xl text-xs border" :class="feedbackType === 'success' ? 'bg-success/10 text-success border-success/20' : 'bg-destructive/10 text-destructive border-destructive/20'" x-text="feedback"></div>
 
                 @if (config('passkeys.enabled', true))
-                    <vibe:button type="button" variant="outline" class="w-full justify-center cursor-pointer" @click="feedbackType = 'success'; feedback = {{ Js::from(__('docs/auth.confirm.sections.page_demo.js_verified')) }};">
+                    <vibe:button type="button" variant="secondary" class="w-full justify-center cursor-pointer" @click="feedbackType = 'success'; feedback = {{ Js::from(__('docs/auth.confirm.sections.page_demo.js_verified')) }};">
                         <svg class="size-4 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M2 12a10 10 0 0 1 18-6"/></svg>
                         {{ __('docs/auth.confirm.sections.page_demo.with_passkey') }}
                     </vibe:button>

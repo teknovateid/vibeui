@@ -402,7 +402,7 @@
     {{-- Tombol Reset Eksternal --}}
     <\vibe:button
         size="sm"
-        variant="outline"
+        variant="secondary"
         @click="$dispatch('reset-swipe', 'swipe-custom-reset')"
     >
         {{ __('docs/swipe.reset.btn_reset') }}
@@ -418,7 +418,7 @@
                             </div>
                             <vibe:button
                                 size="xs"
-                                variant="outline"
+                                variant="secondary"
                                 @click="$dispatch('reset-swipe', 'swipe-custom-reset')"
                             >
                                 {{ __('docs/swipe.reset.btn_reset') }}

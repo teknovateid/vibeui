@@ -110,13 +110,13 @@ BASH;
 
     <x-docs.ui.section id="step-3" :title="__('docs/react.pages.installation.step3_title')" :description="__('docs/react.pages.installation.step3_desc')" divider>
         <div class="space-y-4">
-            <vibe:highlight language="css" title="resources/css/app.css" :code="$cssSetupCode" />
-            <vibe:highlight language="html" title="resources/views/app.html (Tera)" :code="$teraShellCode" />
+            <vibe:highlight language="css" title="resources/css/app.css" :lineNumbers="true" :code="$cssSetupCode" />
+            <vibe:highlight language="html" title="resources/views/app.html (Tera)" :lineNumbers="true" :code="$teraShellCode" />
         </div>
     </x-docs.ui.section>
 
     <x-docs.ui.section id="step-4" :title="__('docs/react.pages.installation.step4_title')" :description="__('docs/react.pages.installation.step4_desc')" divider>
-        <vibe:highlight language="tsx" title="resources/js/app.tsx" :code="$appTsxCode" />
+        <vibe:highlight language="tsx" title="resources/js/app.tsx" :lineNumbers="true" :code="$appTsxCode" />
     </x-docs.ui.section>
 
     <x-docs.ui.section id="step-5" :title="__('docs/react.pages.installation.step5_title')" :description="__('docs/react.pages.installation.step5_desc')" divider>

@@ -182,7 +182,7 @@
                                 <h4 class="text-sm font-semibold text-foreground">{{ __('vibe/settings.profile.avatar_title') }}</h4>
                                 <p class="text-xs text-muted-foreground">{{ __('vibe/settings.profile.avatar_desc_gravatar') }}</p>
                                 <div class="flex items-center gap-2 pt-1">
-                                    <vibe:button type="button" variant="outline" class="cursor-pointer">
+                                    <vibe:button type="button" variant="secondary" class="cursor-pointer">
                                         {{ __('vibe/settings.profile.change_photo') }}
                                     </vibe:button>
                                     <vibe:button type="button" variant="ghost" class="text-destructive hover:bg-destructive/10 cursor-pointer">
@@ -247,7 +247,7 @@
                             <div class="space-y-1">
                                 <h4 class="text-sm font-semibold text-foreground">{{ __('vibe/settings.profile.avatar_title') }}</h4>
                                 <div class="flex items-center gap-2">
-                                    <vibe:button type="button" variant="outline" class="cursor-pointer">
+                                    <vibe:button type="button" variant="secondary" class="cursor-pointer">
                                         {{ __('vibe/settings.profile.change_photo') }}
                                     </vibe:button>
                                     <vibe:button type="button" variant="ghost" class="text-destructive hover:bg-destructive/10 cursor-pointer">

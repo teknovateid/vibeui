@@ -67,7 +67,7 @@
                             </vibe:sheet.content>
 
                             <vibe:sheet.footer class="flex items-center justify-end gap-2">
-                                <vibe:button type="button" variant="outline" size="sm" @click="close">
+                                <vibe:button type="button" variant="secondary" size="sm" @click="close">
                                     {{ __('docs/sheet.basic_usage.footer_cancel') }}
                                 </vibe:button>
                                 <vibe:button type="button" variant="primary" size="sm" @click="close">
@@ -121,7 +121,7 @@
                             </vibe:sheet.content>
 
                             <vibe:sheet.footer class="flex items-center justify-end gap-2">
-                                <vibe:button type="button" variant="outline" size="sm" @click="close">
+                                <vibe:button type="button" variant="secondary" size="sm" @click="close">
                                     {{ __('docs/sheet.basic_usage.footer_cancel') }}
                                 </vibe:button>
                                 <vibe:button type="button" variant="primary" size="sm" @click="close">
@@ -167,25 +167,25 @@
 
                     <div class="space-y-4 w-full">
                         <div class="flex flex-wrap items-center justify-center gap-2 p-2">
-                            <vibe:button @click="$dispatch('toggle-sheet', 'demo-pos-left')" variant="outline" size="sm">
+                            <vibe:button @click="$dispatch('toggle-sheet', 'demo-pos-left')" variant="secondary" size="sm">
                                 <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M19 12H5M12 19l-7-7 7-7" />
                                 </svg>
                                 {{ __('docs/sheet.positions.btn_left') }}
                             </vibe:button>
-                            <vibe:button @click="$dispatch('toggle-sheet', 'demo-pos-right')" variant="outline" size="sm">
+                            <vibe:button @click="$dispatch('toggle-sheet', 'demo-pos-right')" variant="secondary" size="sm">
                                 <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M5 12h14M12 5l7 7-7 7" />
                                 </svg>
                                 {{ __('docs/sheet.positions.btn_right') }}
                             </vibe:button>
-                            <vibe:button @click="$dispatch('toggle-sheet', 'demo-pos-top')" variant="outline" size="sm">
+                            <vibe:button @click="$dispatch('toggle-sheet', 'demo-pos-top')" variant="secondary" size="sm">
                                 <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M12 19V5M5 12l7-7 7 7" />
                                 </svg>
                                 {{ __('docs/sheet.positions.btn_top') }}
                             </vibe:button>
-                            <vibe:button @click="$dispatch('toggle-sheet', 'demo-pos-bottom')" variant="outline" size="sm">
+                            <vibe:button @click="$dispatch('toggle-sheet', 'demo-pos-bottom')" variant="secondary" size="sm">
                                 <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M12 5v14M19 12l-7 7-7-7" />
                                 </svg>
@@ -278,7 +278,7 @@
                                 <vibe:button @click="$dispatch('toggle-sheet', 'demo-sheet-sidebar-var')" variant="primary" size="sm">
                                     Toggle Variant Sidebar
                                 </vibe:button>
-                                <vibe:button @click="$dispatch('toggle-sheet', 'demo-sheet-card-var')" variant="outline" size="sm">
+                                <vibe:button @click="$dispatch('toggle-sheet', 'demo-sheet-card-var')" variant="secondary" size="sm">
                                     Toggle Variant Card
                                 </vibe:button>
                             </div>
@@ -445,7 +445,7 @@
                             </vibe:sheet.content>
 
                             <vibe:sheet.footer class="px-5 py-3 flex items-center justify-center">
-                                <vibe:button type="button" variant="outline" size="sm" class="w-full rounded-full" @click="close">
+                                <vibe:button type="button" variant="secondary" size="sm" class="w-full rounded-full" @click="close">
                                     {{ __('docs/sheet.bottom_sheet.btn_cancel') }}
                                 </vibe:button>
                             </vibe:sheet.footer>
@@ -546,7 +546,7 @@
                                 </vibe:sheet.content>
 
                                 <vibe:sheet.footer class="px-5 py-3 flex items-center justify-center">
-                                    <vibe:button type="button" variant="outline" size="sm" class="w-full rounded-full" @click="close">
+                                    <vibe:button type="button" variant="secondary" size="sm" class="w-full rounded-full" @click="close">
                                         {{ __('docs/sheet.bottom_sheet.btn_cancel') }}
                                     </vibe:button>
                                 </vibe:sheet.footer>
@@ -585,7 +585,7 @@
 
                     <div class="space-y-3 w-full">
                         <div class="flex items-center justify-center">
-                            <vibe:button @click="$dispatch('toggle-sheet', 'demo-sheet-minify')" variant="outline" size="sm">
+                            <vibe:button @click="$dispatch('toggle-sheet', 'demo-sheet-minify')" variant="secondary" size="sm">
                                 <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect width="18" height="18" x="3" y="3" rx="2" />
                                     <path d="M9 3v18" />
@@ -740,7 +740,7 @@
                                     </div>
                                 </vibe:sheet.content>
                                 <vibe:sheet.footer class="flex justify-end">
-                                    <vibe:button type="button" variant="outline" size="sm" @click="close">
+                                    <vibe:button type="button" variant="secondary" size="sm" @click="close">
                                         Tutup Drawer
                                     </vibe:button>
                                 </vibe:sheet.footer>
@@ -762,7 +762,7 @@
                 <vibe:preview :title="__('docs/sheet.outside_click.preview_title')">
                     <vibe:preview.code>
                         {{-- 1. Panel Klik Luar Tanpa Backdrop --}}
-                        <vibe:button @click.stop="$dispatch('open-sheet', 'demo-outside-clean')" variant="outline" size="sm">
+                        <vibe:button @click.stop="$dispatch('open-sheet', 'demo-outside-clean')" variant="secondary" size="sm">
                             {{ __('docs/sheet.outside_click.btn_open_clean') }}
                         </vibe:button>
 
@@ -793,7 +793,7 @@
 
                     <div class="space-y-4 w-full" x-data="{ backdropOpen: false }">
                         <div class="flex flex-wrap items-center justify-center gap-3">
-                            <vibe:button @click.stop="$dispatch('toggle-sheet', 'demo-outside-clean')" variant="outline" size="sm">
+                            <vibe:button @click.stop="$dispatch('toggle-sheet', 'demo-outside-clean')" variant="secondary" size="sm">
                                 <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect width="18" height="18" x="3" y="3" rx="2" />
                                     <path d="M15 3v18" />
@@ -838,7 +838,7 @@
                                     </div>
                                 </vibe:sheet.content>
                                 <vibe:sheet.footer class="flex justify-end">
-                                    <vibe:button type="button" variant="outline" size="sm" @click="close">
+                                    <vibe:button type="button" variant="secondary" size="sm" @click="close">
                                         {{ __('docs/sheet.outside_click.btn_close') }}
                                     </vibe:button>
                                 </vibe:sheet.footer>
@@ -866,7 +866,7 @@
                                     </div>
                                 </vibe:sheet.content>
                                 <vibe:sheet.footer class="flex justify-end">
-                                    <vibe:button type="button" variant="outline" size="sm" @click="backdropOpen = false; close()">
+                                    <vibe:button type="button" variant="secondary" size="sm" @click="backdropOpen = false; close()">
                                         {{ __('docs/sheet.outside_click.btn_close') }}
                                     </vibe:button>
                                 </vibe:sheet.footer>
@@ -907,7 +907,7 @@
                         }
                     }">
                         <div class="flex flex-wrap items-center justify-center gap-2">
-                            <vibe:button @click="$dispatch('toggle-sheet', 'demo-sheet-persist')" variant="outline" size="sm">
+                            <vibe:button @click="$dispatch('toggle-sheet', 'demo-sheet-persist')" variant="secondary" size="sm">
                                 {{ __('docs/sheet.persist.btn_toggle') }}
                             </vibe:button>
                             <vibe:button @click="clearStorage" variant="ghost" size="sm" class="text-muted-foreground hover:text-foreground">
@@ -982,7 +982,7 @@
                                 <p class="text-xs text-muted-foreground">{{ __('docs/sheet.animations.locked_hint') }}</p>
                             </vibe:sheet.content>
                             <vibe:sheet.footer>
-                                <vibe:button type="button" variant="outline" size="sm" @click="close">
+                                <vibe:button type="button" variant="secondary" size="sm" @click="close">
                                     {{ __('docs/sheet.animations.btn_close') }}
                                 </vibe:button>
                             </vibe:sheet.footer>
@@ -1010,7 +1010,7 @@
                         }
                     }">
                         @foreach (['slide', 'pop', 'bounce', 'pulse', 'wobble', 'shake'] as $preset)
-                            <vibe:button type="button" variant="outline" size="sm" class="font-mono text-xs" @click="openPreset('{{ $preset }}')">
+                            <vibe:button type="button" variant="secondary" size="sm" class="font-mono text-xs" @click="openPreset('{{ $preset }}')">
                                 {{ $preset }}
                             </vibe:button>
                         @endforeach
@@ -1033,7 +1033,7 @@
                                 </div>
                             </vibe:sheet.content>
                             <vibe:sheet.footer>
-                                <vibe:button type="button" variant="outline" size="sm" @click="close">
+                                <vibe:button type="button" variant="secondary" size="sm" @click="close">
                                     {{ __('docs/sheet.animations.btn_close') }}
                                 </vibe:button>
                             </vibe:sheet.footer>
@@ -1074,7 +1074,7 @@
     <vibe:button variant="primary" size="sm" @click="$vibe.sheet('demo-programmatic-sheet').toggle()">
         {{ __('docs/sheet.programmatic.toggle_btn') }}
     </vibe:button>
-    <vibe:button variant="outline" size="sm" @click="$vibe.sheet('demo-programmatic-sheet').show()">
+    <vibe:button variant="secondary" size="sm" @click="$vibe.sheet('demo-programmatic-sheet').show()">
         {{ __('docs/sheet.programmatic.show_btn') }}
     </vibe:button>
     <vibe:button variant="secondary" size="sm" @click="$vibe.sheets.close()">
@@ -1113,7 +1113,7 @@
                             <vibe:button variant="primary" size="sm" @click="$vibe.sheet('demo-programmatic-sheet').toggle()">
                                 {{ __('docs/sheet.programmatic.toggle_btn_short') }}
                             </vibe:button>
-                            <vibe:button variant="outline" size="sm" @click="$vibe.sheet('demo-programmatic-sheet').show()">
+                            <vibe:button variant="secondary" size="sm" @click="$vibe.sheet('demo-programmatic-sheet').show()">
                                 {{ __('docs/sheet.programmatic.show_btn_short') }}
                             </vibe:button>
                             <vibe:button variant="secondary" size="sm" @click="$vibe.sheets.close()">
