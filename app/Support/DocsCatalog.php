@@ -11,6 +11,16 @@ class DocsCatalog
      */
     public static function all(): array
     {
+        return self::livewire();
+    }
+
+    /**
+     * Ordered catalog for Laravel Blade + Livewire documentation (/docs/livewire/*).
+     *
+     * @return array<int, array{route: string, params?: array<string, mixed>, label_key: string, desc_key?: string, group: string, tag?: string}>
+     */
+    public static function livewire(): array
+    {
         return [
             // Get Started
             ['route' => 'docs.index', 'label_key' => 'docs/sidebar.nav.docs', 'desc_key' => 'docs/search.menu_items.docs.subtitle', 'group' => 'get_started', 'tag' => 'Overview'],
@@ -91,14 +101,65 @@ class DocsCatalog
     }
 
     /**
+     * Ordered catalog for React + TypeScript documentation (/docs/react/*) excluding Livewire-only features.
+     *
+     * @return array<int, array{route: string, params?: array<string, mixed>, label_key: string, desc_key?: string, group: string, tag?: string}>
+     */
+    public static function react(): array
+    {
+        return [
+            // Get Started (React / Laravel Rust)
+            ['route' => 'docs.react.index', 'label_key' => 'docs/react.nav.overview', 'desc_key' => 'docs/react.search.overview', 'group' => 'get_started', 'tag' => 'React 19'],
+            ['route' => 'docs.react.installation', 'label_key' => 'docs/react.nav.installation', 'desc_key' => 'docs/react.search.installation', 'group' => 'get_started', 'tag' => 'npm / npx'],
+            ['route' => 'docs.react.theming', 'label_key' => 'docs/react.nav.theming', 'desc_key' => 'docs/react.search.theming', 'group' => 'get_started', 'tag' => 'useVibeTheme'],
+            ['route' => 'docs.react.layouts', 'label_key' => 'docs/react.nav.layouts', 'desc_key' => 'docs/react.search.layouts', 'group' => 'get_started', 'tag' => 'Sidebar / Topbar'],
+            ['route' => 'docs.react.shortcut', 'label_key' => 'docs/react.nav.shortcut', 'desc_key' => 'docs/react.search.shortcut', 'group' => 'get_started', 'tag' => 'useVibeShortcut'],
+
+            // Forms & Inputs
+            ['route' => 'docs.react.form', 'label_key' => 'docs/react.nav.form', 'desc_key' => 'docs/react.search.form', 'group' => 'forms', 'tag' => '<VibeForm>'],
+            ['route' => 'docs.react.input.index', 'label_key' => 'docs/react.nav.input', 'desc_key' => 'docs/react.search.input', 'group' => 'forms', 'tag' => '<Input>'],
+            ['route' => 'docs.react.textarea.index', 'label_key' => 'docs/react.nav.textarea', 'desc_key' => 'docs/react.search.textarea', 'group' => 'forms', 'tag' => '<Textarea>'],
+            ['route' => 'docs.react.select.index', 'label_key' => 'docs/react.nav.select', 'desc_key' => 'docs/react.search.select', 'group' => 'forms', 'tag' => '<Select>'],
+            ['route' => 'docs.react.checkbox.index', 'label_key' => 'docs/react.nav.checkbox', 'desc_key' => 'docs/react.search.checkbox', 'group' => 'forms', 'tag' => '<Checkbox>'],
+            ['route' => 'docs.react.radio.index', 'label_key' => 'docs/react.nav.radio', 'desc_key' => 'docs/react.search.radio', 'group' => 'forms', 'tag' => '<RadioGroup>'],
+            ['route' => 'docs.react.switch.index', 'label_key' => 'docs/react.nav.switch', 'desc_key' => 'docs/react.search.switch', 'group' => 'forms', 'tag' => '<Switch>'],
+
+            // Actions & Core UI
+            ['route' => 'docs.react.button.index', 'label_key' => 'docs/react.nav.button', 'desc_key' => 'docs/react.search.button', 'group' => 'actions', 'tag' => '<Button>'],
+            ['route' => 'docs.react.badge.index', 'label_key' => 'docs/react.nav.badge', 'desc_key' => 'docs/react.search.badge', 'group' => 'actions', 'tag' => '<Badge>'],
+            ['route' => 'docs.react.card.index', 'label_key' => 'docs/react.nav.card', 'desc_key' => 'docs/react.search.card', 'group' => 'actions', 'tag' => '<Card>'],
+            ['route' => 'docs.react.clipboard.index', 'label_key' => 'docs/react.nav.clipboard', 'desc_key' => 'docs/react.search.clipboard', 'group' => 'actions', 'tag' => '<Clipboard>'],
+
+            // Overlays, Data & Charts
+            ['route' => 'docs.react.table.index', 'label_key' => 'docs/react.nav.table', 'desc_key' => 'docs/react.search.table', 'group' => 'data_nav', 'tag' => '<Table>'],
+            ['route' => 'docs.react.modal.index', 'label_key' => 'docs/react.nav.modal', 'desc_key' => 'docs/react.search.modal', 'group' => 'data_nav', 'tag' => '<Modal>'],
+            ['route' => 'docs.react.sheet.index', 'label_key' => 'docs/react.nav.sheet', 'desc_key' => 'docs/react.search.sheet', 'group' => 'data_nav', 'tag' => '<Sheet>'],
+            ['route' => 'docs.react.tabs.index', 'label_key' => 'docs/react.nav.tabs', 'desc_key' => 'docs/react.search.tabs', 'group' => 'data_nav', 'tag' => '<Tabs>'],
+            ['route' => 'docs.react.alert.index', 'label_key' => 'docs/react.nav.alert', 'desc_key' => 'docs/react.search.alert', 'group' => 'data_nav', 'tag' => '<AlertDialog>'],
+            ['route' => 'docs.react.toast.index', 'label_key' => 'docs/react.nav.toast', 'desc_key' => 'docs/react.search.toast', 'group' => 'data_nav', 'tag' => '<ToastProvider>'],
+            ['route' => 'docs.react.chart.index', 'label_key' => 'docs/react.nav.chart', 'desc_key' => 'docs/react.search.chart', 'group' => 'data_nav', 'tag' => '<VibeChart>'],
+        ];
+    }
+
+    /**
+     * Resolve catalog list for a given stack ('livewire' or 'react').
+     *
+     * @return array<int, array{route: string, params?: array<string, mixed>, label_key: string, desc_key?: string, group: string, tag?: string}>
+     */
+    public static function forStack(string $stack = 'livewire'): array
+    {
+        return $stack === 'react' ? self::react() : self::livewire();
+    }
+
+    /**
      * Resolve previous and next documentation items relative to the current route name.
      *
      * @return array{prev: ?array<string, mixed>, next: ?array<string, mixed>}
      */
     public static function adjacent(?string $routeName = null): array
     {
-        $items = self::all();
         $resolvedRoute = $routeName ?: request()->route()?->getName();
+        $items = str_starts_with((string) $resolvedRoute, 'docs.react.') ? self::react() : self::livewire();
 
         $aliases = [
             'docs.highlightjs.index' => 'docs.highlight.index',
@@ -129,10 +190,10 @@ class DocsCatalog
      *
      * @return array<string, array<int, array<string, mixed>>>
      */
-    public static function grouped(): array
+    public static function grouped(string $stack = 'livewire'): array
     {
         $groups = [];
-        foreach (self::all() as $item) {
+        foreach (self::forStack($stack) as $item) {
             $groups[$item['group']][] = $item;
         }
 

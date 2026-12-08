@@ -134,7 +134,7 @@ test('handles XSS escaping and missing variables in parseTemplate', function () 
 
 
 test('docs editor page renders successfully', function () {
-    $response = $this->get('/docs/editor');
+    $response = $this->get('/docs/livewire/editor');
 
     $response->assertStatus(200);
     $response->assertSee('vibe:editor', false);

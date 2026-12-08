@@ -3,8 +3,8 @@
     :description="__('docs/instalation.description')"
     :breadcrumbs="[
         ['name' => __('docs/common.home'), 'url' => '/'],
-        ['name' => __('docs/common.docs'), 'url' => '/docs'],
-        ['name' => __('docs/instalation.title'), 'url' => '/docs/instalation'],
+        ['name' => __('docs/common.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/instalation.title'), 'url' => route('docs.instalation.index')],
     ]"
     currentRoute="docs.instalation.index"
 >

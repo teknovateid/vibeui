@@ -8,6 +8,12 @@ return [
         'dashboard' => 'Dashboard eCommerce',
     ],
 
+    'stack' => [
+        'label' => 'Stack Dokumentasi',
+        'livewire' => 'Livewire',
+        'react' => 'React',
+    ],
+
     'nav' => [
         'docs' => 'Dokumentasi',
         'instalation' => 'Instalasi',

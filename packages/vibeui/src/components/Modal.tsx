@@ -1,0 +1,178 @@
+import * as React from 'react';
+import { cn } from '../lib/cn';
+import { Button } from './Button';
+import { useDialogController } from '../hooks/useDialogController';
+
+export type ModalSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | '7xl' | 'full';
+export type ModalPosition = 'top' | 'center' | 'bottom';
+export type ModalVariant = 'default' | 'outline' | 'ghost' | 'flat' | 'muted' | 'elevated' | 'container';
+
+export interface ModalProps extends Omit<React.DialogHTMLAttributes<HTMLDialogElement>, 'title'> {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    dismissible?: boolean;
+    showClose?: boolean;
+    size?: ModalSize;
+    position?: ModalPosition;
+    variant?: ModalVariant;
+    title?: React.ReactNode;
+    description?: React.ReactNode;
+    footer?: React.ReactNode;
+}
+
+const MODAL_SIZES: Record<ModalSize, string> = {
+    xs: 'sm:max-w-xs',
+    sm: 'sm:max-w-sm',
+    md: 'sm:max-w-md',
+    lg: 'sm:max-w-lg',
+    xl: 'sm:max-w-xl',
+    '2xl': 'sm:max-w-2xl',
+    '3xl': 'sm:max-w-3xl',
+    '4xl': 'sm:max-w-4xl',
+    '5xl': 'sm:max-w-5xl',
+    '6xl': 'sm:max-w-6xl',
+    '7xl': 'sm:max-w-7xl',
+    full: 'sm:max-w-full',
+};
+
+const MODAL_POSITIONS: Record<ModalPosition, string> = {
+    top: 'mt-16 sm:mt-24 mb-auto mx-auto',
+    center: 'm-auto',
+    bottom: 'mt-auto mb-16 sm:mb-24 mx-auto',
+};
+
+const MODAL_VARIANTS: Record<ModalVariant, string> = {
+    default: 'bg-card border border-border shadow-2xs',
+    outline: 'bg-transparent border border-border shadow-none',
+    ghost: 'bg-transparent border-transparent shadow-none',
+    flat: 'bg-muted/50 border-transparent shadow-none',
+    muted: 'bg-muted/50 border-transparent shadow-none',
+    elevated: 'bg-card border border-border/80 shadow-md',
+    container: 'bg-container text-container-foreground border border-container-border shadow-xs',
+};
+
+export function Modal({
+    id,
+    open,
+    onOpenChange,
+    dismissible = true,
+    showClose = true,
+    size = 'md',
+    position = 'center',
+    variant = 'default',
+    title,
+    description,
+    footer,
+    className,
+    children,
+    ...props
+}: ModalProps) {
+    const reactId = React.useId();
+    const modalId = id ?? `vibe-modal-${reactId}`;
+    const titleId = `${modalId}-title`;
+    const descId = `${modalId}-description`;
+
+    const { dialogRef, shaking, requestClose, dialogEventProps } = useDialogController({
+        open,
+        onOpenChange,
+        dismissible,
+    });
+
+    const dialogAttrs: Record<string, unknown> = {
+        closedby: dismissible ? 'any' : 'none',
+    };
+
+    return (
+        <dialog
+            ref={dialogRef}
+            id={modalId}
+            aria-labelledby={title ? titleId : undefined}
+            aria-describedby={description ? descId : undefined}
+            {...dialogAttrs}
+            {...dialogEventProps}
+            className={cn(
+                'vibe-modal vibe-modal-container relative overflow-hidden text-left shadow-2xl w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto text-card-foreground backdrop:bg-black/60 backdrop:backdrop-blur-xs',
+                MODAL_SIZES[size] ?? MODAL_SIZES.md,
+                MODAL_POSITIONS[position] ?? MODAL_POSITIONS.center,
+                MODAL_VARIANTS[variant] ?? MODAL_VARIANTS.default,
+                dismissible && 'vibe-modal-dismissible',
+                shaking && 'animate-vibe-shake',
+                className,
+            )}
+            {...props}
+        >
+            {showClose ? (
+                <div className="absolute top-4 right-4 z-10">
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={requestClose}
+                        aria-label="Close modal"
+                        className="vibe-modal-close text-muted-foreground hover:text-foreground cursor-pointer rounded-lg"
+                    >
+                        <svg className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M19 5L5 19M19 19L5 5" />
+                        </svg>
+                    </Button>
+                </div>
+            ) : null}
+
+            {(title || description) ? (
+                <ModalHeader>
+                    {title ? <ModalTitle id={titleId}>{title}</ModalTitle> : null}
+                    {description ? <ModalDescription id={descId}>{description}</ModalDescription> : null}
+                </ModalHeader>
+            ) : null}
+
+            {children ? <ModalContent>{children}</ModalContent> : null}
+            {footer ? <ModalFooter>{footer}</ModalFooter> : null}
+        </dialog>
+    );
+}
+
+export function ModalHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+    return (
+        <div
+            className={cn(
+                'vibe-modal-header relative px-6 py-4 flex flex-col gap-1 text-lg font-semibold text-foreground shrink-0 border-b border-border/80',
+                className,
+            )}
+            {...props}
+        />
+    );
+}
+
+export function ModalTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
+    return (
+        <h3 className={cn('text-lg font-semibold leading-none tracking-tight text-foreground pr-8', className)} {...props} />
+    );
+}
+
+export function ModalDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
+    return <p className={cn('text-sm font-normal text-muted-foreground', className)} {...props} />;
+}
+
+export function ModalContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+    return (
+        <div
+            className={cn(
+                'vibe-modal-content p-6 overflow-y-auto max-h-[calc(85vh-130px)] min-h-0 text-sm text-card-foreground space-y-4',
+                className,
+            )}
+            {...props}
+        />
+    );
+}
+
+export function ModalFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+    return (
+        <div
+            className={cn(
+                'vibe-modal-footer px-6 py-4 flex items-center justify-end gap-3 border-t border-border/80 bg-muted/20 shrink-0',
+                className,
+            )}
+            {...props}
+        />
+    );
+}

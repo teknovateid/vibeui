@@ -69,3 +69,6 @@ See [Keyboard Shortcuts Reference](./references/shortcuts.md) for the full `SHOR
    php artisan optimize:clear
    ```
 2. Run relevant Pest / PHPUnit tests (`php artisan test`), and ensure Vite compiles updated CSS/JS/Blade classes (`npm run build` or running `npm run dev`).
+
+> **React / Laravel Rust Stack:** For React 19 + TypeScript + Inertia v3 frontends (without PHP/Livewire/Composer), use the dedicated [Vibe UI React Skill](../vibeui-react/SKILL.md) and `/docs/react` documentation instead.
+

@@ -1,0 +1,35 @@
+/* Vibe UI Chart.js Styling */
+
+@layer components {
+    .vibe-chart {
+        position: relative;
+        inline-size: 100%;
+        min-block-size: 80px;
+    }
+
+    .vibe-chart canvas {
+        inline-size: 100% !important;
+        block-size: 100% !important;
+        display: block;
+    }
+
+    /* Chart Skeleton Loading State */
+    :where(.vibe-chart-skeleton) {
+        border-radius: var(--vibe-component-radius, var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25)));
+    }
+
+    .vibe-chart-skeleton {
+        inline-size: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        padding: 1rem;
+        animation: vibeChartPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+}
+
+@keyframes vibeChartPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+}

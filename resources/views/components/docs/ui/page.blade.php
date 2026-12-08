@@ -13,6 +13,13 @@
 ])
 
 <x-dynamic-component :component="'docs.layouts.' . $layout">
+    @if (request()->routeIs('docs.react.*'))
+        @pushOnce('head', 'vibe-react-docs-vite')
+            @viteReactRefresh
+            @vite(['resources/js/react-docs.tsx'])
+        @endPushOnce
+    @endif
+
     @if ($title)
         <vibe:seo :title="$title" :description="$description" :schema="$schema" :breadcrumbs="$breadcrumbs" />
     @endif

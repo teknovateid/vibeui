@@ -17,7 +17,7 @@
     :description="__('docs/index.description')"
     :breadcrumbs="[
         ['name' => __('docs/index.breadcrumbs.home'), 'url' => '/'],
-        ['name' => __('docs/index.breadcrumbs.docs'), 'url' => '/docs'],
+        ['name' => __('docs/index.breadcrumbs.docs'), 'url' => route('docs.index')],
     ]"
     currentRoute="docs.index"
 >

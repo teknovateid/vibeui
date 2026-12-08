@@ -1,0 +1,44 @@
+{
+  "name": "vibeui",
+  "version": "0.1.0",
+  "description": "Vibe UI React 19 + TypeScript + Tailwind CSS v4 component suite for Laravel Rust, Inertia v3, and Vite Plus applications.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./styles.css": "./styles/index.css",
+    "./tokens.css": "./styles/app.css",
+    "./dialog-top-layer.css": "./styles/dialog-top-layer.css"
+  },
+  "bin": {
+    "vibeui": "./bin/cli.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "styles",
+    "README.md"
+  ],
+  "scripts": {
+    "sync": "node ./scripts/sync-from-root.mjs"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.7.3"
+  },
+  "peerDependencies": {
+    "chart.js": "^4.4.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "chart.js": {
+      "optional": true
+    }
+  }
+}

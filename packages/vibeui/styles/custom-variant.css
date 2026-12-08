@@ -1,0 +1,11 @@
+@custom-variant minified (&:where(.is-minified, .is-minified *));
+@custom-variant expanded (&:where(.is-expanded, .is-expanded *));
+@custom-variant collapsed (&:where(.is-collapsed, .is-collapsed *));
+
+@custom-variant sidebar-minified (:where(:has(#sidebar-menu.is-minified, .vibe-sheet-sidebar.is-minified)) &);
+@custom-variant sidebar-collapsed (:where(:has(#sidebar-menu.is-collapsed, .vibe-sheet-sidebar.is-collapsed)) &);
+@custom-variant sidebar-expanded (:where(:has(#sidebar-menu.is-expanded, .vibe-sheet-sidebar.is-expanded)) &);
+
+@custom-variant select (&:where(:hover, :focus, :focus-visible));
+
+@custom-variant dark (&:where(.dark:not(.light *, .canvas-theme-light *), :where(.dark:not(.light *, .canvas-theme-light *)) *:not(.light, .light *, .canvas-theme-light, .canvas-theme-light *), :root:has(> head > meta[name="color-scheme"][content="dark"]):not(.light, .light *, .canvas-theme-light, .canvas-theme-light *), :where(:root:has(> head > meta[name="color-scheme"][content="dark"]):not(.light, .light *, .canvas-theme-light, .canvas-theme-light *)) *:not(.light, .light *, .canvas-theme-light, .canvas-theme-light *)));

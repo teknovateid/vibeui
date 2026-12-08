@@ -498,11 +498,11 @@
                 <vibe:preview :title="__('docs/button.link.preview_title')">
                     <vibe:preview.code>
                         {{-- Rendered as <a wire:navigate href="..."> --}}
-                        <vibe:button href="/docs" variant="primary">
+                        <vibe:button href="/docs/livewire" variant="primary">
                             {{ __('docs/button.link.docs') }}
                         </vibe:button>
 
-                        <vibe:button href="/docs/input" variant="outline">
+                        <vibe:button href="/docs/livewire/input" variant="outline">
                             Explore Input
                             <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M5 12h14" />
@@ -511,10 +511,10 @@
                         </vibe:button>
                     </vibe:preview.code>
                     <div class="flex flex-wrap items-center gap-3 justify-center">
-                        <vibe:button href="/docs" variant="primary">
+                        <vibe:button href="/docs/livewire" variant="primary">
                             {{ __('docs/button.link.docs') }}
                         </vibe:button>
-                        <vibe:button href="/docs/input" variant="outline">
+                        <vibe:button href="/docs/livewire/input" variant="outline">
                             Explore Input
                             <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M5 12h14" />

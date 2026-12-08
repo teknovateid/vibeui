@@ -40,7 +40,7 @@ test('renders basic tabs with list, tab buttons, and panels', function () {
 });
 
 test('docs todo page renders backend integration tabs section properly', function () {
-    $response = $this->get('/docs/todo');
+    $response = $this->get('/docs/livewire/todo');
 
     $response->assertStatus(200);
     $response->assertSee('vibe-tabs vibe-tabs-variant-', false);

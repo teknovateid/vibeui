@@ -1,0 +1,52 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const pkgRoot = path.resolve(__dirname, '..');
+const repoRoot = path.resolve(pkgRoot, '..', '..');
+
+const srcTarget = path.join(pkgRoot, 'src');
+const stylesTarget = path.join(pkgRoot, 'styles');
+
+const reactSubdirs = ['lib', 'hooks', 'components', 'layouts'];
+
+fs.rmSync(srcTarget, { recursive: true, force: true });
+fs.mkdirSync(srcTarget, { recursive: true });
+
+for (const subdir of reactSubdirs) {
+    fs.cpSync(
+        path.join(repoRoot, 'resources', 'js', 'react', subdir),
+        path.join(srcTarget, subdir),
+        { recursive: true },
+    );
+}
+
+fs.copyFileSync(
+    path.join(repoRoot, 'resources', 'js', 'react', 'index.ts'),
+    path.join(srcTarget, 'index.ts'),
+);
+
+fs.mkdirSync(stylesTarget, { recursive: true });
+for (const cssFile of ['vibe.css', 'app.css', 'custom-variant.css', 'dialog-top-layer.css', 'animation.css', 'chart.css']) {
+    const srcCss = path.join(repoRoot, 'resources', 'css', 'vibe', cssFile);
+    if (fs.existsSync(srcCss)) {
+        fs.copyFileSync(srcCss, path.join(stylesTarget, cssFile));
+    }
+}
+
+fs.writeFileSync(
+    path.join(stylesTarget, 'index.css'),
+    [
+        '@source "../src/**/*.tsx";',
+        '@import "./custom-variant.css";',
+        '@import "./app.css";',
+        '@import "./animation.css";',
+        '@import "./dialog-top-layer.css";',
+        '@import "./chart.css";',
+        '',
+    ].join('\n'),
+);
+
+console.log('Synced vibeui (React) src/ and styles/ from resources/.');

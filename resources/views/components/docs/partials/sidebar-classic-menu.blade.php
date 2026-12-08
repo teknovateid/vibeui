@@ -6,10 +6,15 @@
 ])
 
 <vibe:nav id="sidebar-menu" :variant="$variant" :density="$density" :indicator="$indicator" :pinnable="$pinnable" {{ $attributes->twMerge(['class' => 'gap-2']) }} maxpin="5">
+    <x-docs.partials.stack-switcher />
+
     <vibe:nav.pinned persist />
 
     <div class="h-px bg-border"></div>
 
+    @if (request()->routeIs('docs.react.*'))
+        <x-docs.partials.react-nav-items />
+    @else
     <vibe:nav.label :title="__('docs/sidebar.groups.get_started')" persist>
         <!-- Docs -->
         <vibe:nav.item href="{{ route('docs.index') }}" :active="request()->routeIs('docs.index')">
@@ -682,5 +687,6 @@
             {{ __('docs/page/settings/index.breadcrumb.settings') }}
         </vibe:nav.item>
     </vibe:nav.label>
+    @endif
 
 </vibe:nav>

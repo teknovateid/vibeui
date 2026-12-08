@@ -63,7 +63,7 @@ describe('Vibe DataTable Component & Boot Lifecycle', function () {
     it('renders the /docs/datatable documentation page and Livewire DemoBasicTable component cleanly', function () {
         $this->withVite();
 
-        $response = $this->get('/docs/datatable');
+        $response = $this->get('/docs/livewire/datatable');
 
         $response->assertStatus(200);
         $response->assertSee('datatable.js', false);
@@ -595,7 +595,7 @@ JS;
             ->assertSee('vibe-datatable-striped', false);
 
         $this->withVite();
-        $response = $this->get('/docs/datatable');
+        $response = $this->get('/docs/livewire/datatable');
         $response->assertStatus(200)
             ->assertSee('striped-table', false)
             ->assertSee('DemoStripedTable', false)

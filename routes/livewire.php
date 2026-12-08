@@ -4,13 +4,19 @@ use App\Http\Controllers\DashboardPageController;
 use App\Http\Controllers\EditableController;
 use App\Http\Controllers\FilepondController;
 use App\Http\Controllers\FormController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SelectController;
+use App\Http\Middleware\EnsureDemoUserIsLoggedIn;
+use App\Models\SalesMetric;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 if (app()->environment('local', 'testing')) {
     Route::post('/dev-login-demo', function () {
-        $user = \App\Models\User::firstOrCreate(
+        $user = User::firstOrCreate(
             ['email' => 'demo@vibeui.test'],
             [
                 'name' => 'Demo User',
@@ -20,12 +26,13 @@ if (app()->environment('local', 'testing')) {
                 'email_verified_at' => now(),
             ]
         );
-        \Illuminate\Support\Facades\Auth::login($user);
+        Auth::login($user);
+
         return redirect()->back();
     })->name('dev.login.demo');
 }
 
-Route::prefix('docs')->name('docs.')->group(function () {
+Route::prefix('docs/livewire')->name('docs.')->group(function () {
     Route::view('/', 'docs.index')->name('index');
     Route::view('/instalation', 'docs.instalation.index')->name('instalation.index');
     Route::view('/appearance', 'docs.appearance.index')->name('appearance.index');
@@ -47,7 +54,7 @@ Route::prefix('docs')->name('docs.')->group(function () {
         Route::view('/installation', 'docs.auth.installation')->name('installation');
         Route::get('/confirm', function () {
             if (! Auth::check() && app()->environment('local', 'testing')) {
-                $user = \App\Models\User::firstOrCreate(
+                $user = User::firstOrCreate(
                     ['email' => 'demo@vibeui.test'],
                     [
                         'name' => 'Demo User',
@@ -59,15 +66,17 @@ Route::prefix('docs')->name('docs.')->group(function () {
                 );
                 Auth::login($user);
             }
+
             return view('docs.auth.confirm');
         })->name('confirm');
-        Route::put('/confirm/demo-update/{id}', function (\Illuminate\Http\Request $request, $id) {
+        Route::put('/confirm/demo-update/{id}', function (Request $request, $id) {
             $name = $request->input('name') ?: 'Pengguna Demo';
+
             return response()->json([
                 'success' => true,
                 'message' => "Data pengguna #{$id} ({$name}) berhasil diperbarui setelah konfirmasi sandi/passkey!",
             ]);
-        })->middleware([\App\Http\Middleware\EnsureDemoUserIsLoggedIn::class, 'confirm:60'])->name('confirm.demo_update');
+        })->middleware([EnsureDemoUserIsLoggedIn::class, 'confirm:60'])->name('confirm.demo_update');
         Route::view('/idle', 'docs.auth.idle')->name('idle');
         Route::view('/two-factor', 'docs.auth.two-factor')->name('two-factor');
         Route::view('/passkey', 'docs.auth.passkey')->name('passkey');
@@ -89,28 +98,28 @@ Route::prefix('docs')->name('docs.')->group(function () {
         Route::view('/generate', 'docs.input.generate')->name('generate');
         Route::view('/multiple', 'docs.input.multiple')->name('multiple');
         Route::view('/file', 'docs.input.file')->name('file');
-        Route::post('/generate/api/code', function (\Illuminate\Http\Request $request) {
+        Route::post('/generate/api/code', function (Request $request) {
             $prefix = $request->input('prefix', 'VIBE-');
             $suffix = $request->input('suffix', '');
             $length = max(4, min(32, (int) $request->input('length', 8)));
-            $code = $prefix . strtoupper(\Illuminate\Support\Str::random($length)) . $suffix;
+            $code = $prefix.strtoupper(Str::random($length)).$suffix;
+
             return response()->json([
                 'success' => true,
                 'code' => $code,
-                'created_at' => now()->toIso8601String()
+                'created_at' => now()->toIso8601String(),
             ]);
         })->name('generate.api');
-        Route::match(['get', 'post'], '/generate/api/check', function (\Illuminate\Http\Request $request) {
+        Route::match(['get', 'post'], '/generate/api/check', function (Request $request) {
             $code = strtoupper(trim($request->input('code', '')));
-            // Mocking check: codes containing USED, TAKEN, or TEST are flagged as taken
             $takenList = ['PROMO-USED', 'VIBE-TAKEN', 'TEST-1234', 'DISC-USED', 'TAKEN-999'];
-            $isTaken = in_array($code, $takenList) 
-                || str_contains($code, 'USED') 
+            $isTaken = in_array($code, $takenList)
+                || str_contains($code, 'USED')
                 || str_contains($code, 'TAKEN');
 
             return response()->json([
-                'available' => !$isTaken,
-                'valid' => !$isTaken,
+                'available' => ! $isTaken,
+                'valid' => ! $isTaken,
                 'code' => $code,
                 'message' => $isTaken ? "Kode '{$code}' sudah digunakan oleh pengguna lain!" : "Kode '{$code}' tersedia dan belum terpakai.",
             ]);
@@ -166,7 +175,7 @@ Route::prefix('docs')->name('docs.')->group(function () {
                 ['id' => 101, 'name' => 'MacBook Pro M3 Max', 'price' => 'Rp 38.500.000', 'qty' => 1],
                 ['id' => 102, 'name' => 'Studio Display 27"', 'price' => 'Rp 24.999.000', 'qty' => 1],
                 ['id' => 103, 'name' => 'Magic Keyboard with Touch ID', 'price' => 'Rp 2.450.000', 'qty' => 2],
-            ]
+            ],
         ]);
     })->name('button.show-demo');
     Route::view('/show', 'docs.show.index')->name('show.index');
@@ -192,19 +201,19 @@ Route::prefix('docs')->name('docs.')->group(function () {
     Route::view('/accordion', 'docs.accordion.index')->name('accordion.index');
     Route::view('/stepper', 'docs.stepper.index')->name('stepper.index');
     Route::view('/highlight', 'docs.highlight.index')->name('highlight.index');
-    Route::redirect('/highlightjs', '/docs/highlight')->name('highlightjs.index');
+    Route::redirect('/highlightjs', '/docs/livewire/highlight')->name('highlightjs.index');
     Route::view('/clipboard', 'docs.clipboard.index')->name('clipboard.index');
     Route::view('/todo', 'docs.todo.index')->name('todo.index');
 
     Route::prefix('todo-demo')->name('todo.demo.')->group(function () {
-        Route::post('/reorder', function (\Illuminate\Http\Request $request) {
+        Route::post('/reorder', function (Request $request) {
             return response()->json([
                 'success' => true,
                 'message' => 'Urutan tugas berhasil diperbarui secara realtime via REST API!',
                 'items' => $request->input('todos', []),
             ]);
         })->name('reorder');
-        Route::patch('/{id}/toggle', function ($id, \Illuminate\Http\Request $request) {
+        Route::patch('/{id}/toggle', function ($id, Request $request) {
             return response()->json([
                 'success' => true,
                 'id' => $id,
@@ -212,11 +221,11 @@ Route::prefix('docs')->name('docs.')->group(function () {
                 'message' => "Status tugas #{$id} berhasil diperbarui via API!",
             ]);
         })->name('toggle');
-        Route::post('/add', function (\Illuminate\Http\Request $request) {
+        Route::post('/add', function (Request $request) {
             return response()->json([
                 'success' => true,
                 'item' => [
-                    'id' => 'api-' . time(),
+                    'id' => 'api-'.time(),
                     'title' => $request->input('title', 'Tugas Baru'),
                     'completed' => false,
                     'group' => $request->input('group'),
@@ -229,13 +238,13 @@ Route::prefix('docs')->name('docs.')->group(function () {
     });
 
     Route::prefix('display')->name('display.')->group(function () {
-        Route::redirect('/', '/docs/display/qrcode')->name('index');
+        Route::redirect('/', '/docs/livewire/display/qrcode')->name('index');
         Route::view('/qrcode', 'docs.display.qrcode')->name('qrcode');
     });
 
     Route::get('/chart', function () {
-        $monthlyMetrics = \App\Models\SalesMetric::where('category', 'Semua Kategori')->orderBy('id')->get();
-        $categoryMetrics = \App\Models\SalesMetric::where('month', 'Total')->orderByDesc('revenue')->get();
+        $monthlyMetrics = SalesMetric::where('category', 'Semua Kategori')->orderBy('id')->get();
+        $categoryMetrics = SalesMetric::where('month', 'Total')->orderByDesc('revenue')->get();
 
         return view('docs.chart.index', compact('monthlyMetrics', 'categoryMetrics'));
     })->name('chart.index');
@@ -260,22 +269,12 @@ Route::prefix('docs')->name('docs.')->group(function () {
                 if (! config('passkeys.enabled', true)) {
                     return redirect()->route('docs.settings.security');
                 }
+
                 return view('docs.settings.security');
             })->middleware('confirm')->name('passkey');
 
             Route::view('/login-history', 'docs.settings.login-history')->middleware('idle:10')->name('login-history');
         });
     });
-    Route::get('/search/query', [\App\Http\Controllers\SearchController::class, 'search'])->name('search.query');
+    Route::get('/search/query', [SearchController::class, 'search'])->name('search.query');
 });
-
-
-
-Route::view('/', 'docs.index');
-
-Route::get('/locale/{locale}', function (string $locale) {
-    if (in_array($locale, ['id', 'en'])) {
-        session(['locale' => $locale]);
-    }
-    return redirect()->back();
-})->name('locale.switch');

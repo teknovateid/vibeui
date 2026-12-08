@@ -175,6 +175,7 @@
 
 .dark,
 .light .dark,
+:root:has(> head > meta[name="color-scheme"][content="dark"]):not(.light),
 .canvas-theme-dark {
     --background: #09090b;
     --foreground: #fafafa;

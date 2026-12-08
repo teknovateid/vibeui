@@ -101,14 +101,14 @@ test('vibe clipboard JS engine, CSS rules, and $vibe helper are wired correctly'
 });
 
 test('docs clipboard page renders successfully in English and Indonesian locales', function () {
-    $this->get('/docs/clipboard')
+    $this->get('/docs/livewire/clipboard')
         ->assertStatus(200)
         ->assertSee('vibe:clipboard', false)
         ->assertSee('vibe:clipboard:trigger', false)
         ->assertSee('window.VibeClipboard.copy', false);
 
     $this->withSession(['locale' => 'en'])
-        ->get('/docs/clipboard')
+        ->get('/docs/livewire/clipboard')
         ->assertStatus(200)
         ->assertSee('Copying from Target Elements', false);
 });

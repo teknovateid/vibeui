@@ -117,7 +117,7 @@ return [
 
         /*
         | Pengalihan Setelah Login / Registrasi Berhasil:
-        | Gunakan path seperti '/docs' atau URL tujuan setelah otentikasi.
+        | Gunakan path seperti '/docs/livewire' atau URL tujuan setelah otentikasi.
         */
         'redirect_after_login' => '/',
 

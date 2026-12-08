@@ -322,7 +322,7 @@ test('seo json-ld and alert/confirm-password views neutralize script and attribu
         ->toContain('\u003C/script\u003E')
         ->not->toContain('A</script>');
 
-    session(['url.intended' => "/docs/settings?q=');alert(1);//"]);
+    session(['url.intended' => "/docs/livewire/settings?q=');alert(1);//"]);
     $confirmView = view('auth.confirm-password')->render();
     expect($confirmView)
         ->toContain('this.dataset.intendedUrl')

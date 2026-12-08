@@ -1163,7 +1163,7 @@
             'src' => 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=900&auto=format&fit=crop&q=80',
             'title' => 'Clickable Link Slide',
             'description' => 'Navigates to Vibe Image documentation via href when zoom is disabled.',
-            'href' => '/docs/image',
+            'href' => '/docs/livewire/image',
         ],
         [
             'src' => 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=900&auto=format&fit=crop&q=80',

@@ -1,7 +1,16 @@
 @php
     $titleCase = static fn (string $label): string => \Illuminate\Support\Str::title(mb_strtolower($label));
+    $isReactDocs = request()->routeIs('docs.react.*');
 
-    $getStartedItems = [
+    $getStartedItems = $isReactDocs
+        ? [
+            ['route' => 'docs.react.index', 'match' => 'docs.react.index', 'label' => __('docs/react.nav.overview')],
+            ['route' => 'docs.react.installation', 'match' => 'docs.react.installation', 'label' => __('docs/react.nav.installation')],
+            ['route' => 'docs.react.theming', 'match' => 'docs.react.theming', 'label' => __('docs/react.nav.theming')],
+            ['route' => 'docs.react.layouts', 'match' => 'docs.react.layouts', 'label' => __('docs/react.nav.layouts')],
+            ['route' => 'docs.react.shortcut', 'match' => 'docs.react.shortcut', 'label' => __('docs/react.nav.shortcut')],
+        ]
+        : [
         ['route' => 'docs.index', 'match' => 'docs.index', 'label' => __('docs/sidebar.nav.docs')],
         ['route' => 'docs.instalation.index', 'match' => 'docs.instalation.*', 'label' => __('docs/sidebar.nav.instalation')],
         ['route' => 'docs.directories.index', 'match' => 'docs.directories.*', 'label' => __('docs/sidebar.nav.directories')],
@@ -23,7 +32,34 @@
         ['route' => 'docs.auth.qr-login', 'match' => 'docs.auth.qr-login', 'label' => __('docs/sidebar.nav.auth.qr_login')],
     ];
 
-    $componentColumns = [
+    $componentColumns = $isReactDocs
+        ? [
+            __('docs/react.groups.forms') => [
+                ['route' => 'docs.react.form', 'match' => 'docs.react.form', 'label' => __('docs/react.nav.form')],
+                ['route' => 'docs.react.input.index', 'match' => 'docs.react.input.index', 'label' => __('docs/react.nav.input')],
+                ['route' => 'docs.react.textarea.index', 'match' => 'docs.react.textarea.index', 'label' => __('docs/react.nav.textarea')],
+                ['route' => 'docs.react.select.index', 'match' => 'docs.react.select.index', 'label' => __('docs/react.nav.select')],
+                ['route' => 'docs.react.checkbox.index', 'match' => 'docs.react.checkbox.index', 'label' => __('docs/react.nav.checkbox')],
+                ['route' => 'docs.react.radio.index', 'match' => 'docs.react.radio.index', 'label' => __('docs/react.nav.radio')],
+                ['route' => 'docs.react.switch.index', 'match' => 'docs.react.switch.index', 'label' => __('docs/react.nav.switch')],
+            ],
+            __('docs/react.groups.actions') => [
+                ['route' => 'docs.react.button.index', 'match' => 'docs.react.button.index', 'label' => __('docs/react.nav.button')],
+                ['route' => 'docs.react.badge.index', 'match' => 'docs.react.badge.index', 'label' => __('docs/react.nav.badge')],
+                ['route' => 'docs.react.card.index', 'match' => 'docs.react.card.index', 'label' => __('docs/react.nav.card')],
+                ['route' => 'docs.react.clipboard.index', 'match' => 'docs.react.clipboard.index', 'label' => __('docs/react.nav.clipboard')],
+            ],
+            __('docs/react.groups.data_nav') => [
+                ['route' => 'docs.react.table.index', 'match' => 'docs.react.table.index', 'label' => __('docs/react.nav.table')],
+                ['route' => 'docs.react.modal.index', 'match' => 'docs.react.modal.index', 'label' => __('docs/react.nav.modal')],
+                ['route' => 'docs.react.sheet.index', 'match' => 'docs.react.sheet.index', 'label' => __('docs/react.nav.sheet')],
+                ['route' => 'docs.react.tabs.index', 'match' => 'docs.react.tabs.index', 'label' => __('docs/react.nav.tabs')],
+                ['route' => 'docs.react.alert.index', 'match' => 'docs.react.alert.index', 'label' => __('docs/react.nav.alert')],
+                ['route' => 'docs.react.toast.index', 'match' => 'docs.react.toast.index', 'label' => __('docs/react.nav.toast')],
+                ['route' => 'docs.react.chart.index', 'match' => 'docs.react.chart.index', 'label' => __('docs/react.nav.chart')],
+            ],
+        ]
+        : [
         __('docs/sidebar.topbar_sections.forms') => [
             ['route' => 'docs.form.index', 'match' => 'docs.form.*', 'label' => __('docs/sidebar.nav.form')],
             ['route' => 'docs.input.index', 'match' => 'docs.input.index', 'label' => __('docs/sidebar.nav.input_group.standard')],
@@ -82,15 +118,25 @@
         ],
     ];
 
-    $isGetStartedActive = request()->routeIs('docs.index', 'docs.instalation.*', 'docs.directories.*', 'docs.layouts.*', 'docs.design-system.*', 'docs.typography.*', 'docs.appearance.*', 'docs.mcp.*', 'docs.shortcut.*');
-    $isAuthActive = request()->routeIs('docs.auth.*');
-    $isPagesActive = request()->routeIs('docs.dashboard.*', 'docs.settings.*');
-    $isComponentsActive = ! $isGetStartedActive && ! $isAuthActive && ! $isPagesActive && request()->routeIs('docs.*');
+    $isGetStartedActive = $isReactDocs
+        ? request()->routeIs('docs.react.index', 'docs.react.installation', 'docs.react.theming', 'docs.react.layouts', 'docs.react.shortcut')
+        : request()->routeIs('docs.index', 'docs.instalation.*', 'docs.directories.*', 'docs.layouts.*', 'docs.design-system.*', 'docs.typography.*', 'docs.appearance.*', 'docs.mcp.*', 'docs.shortcut.*');
+    $isAuthActive = ! $isReactDocs && request()->routeIs('docs.auth.*');
+    $isPagesActive = ! $isReactDocs && request()->routeIs('docs.dashboard.*', 'docs.settings.*');
+    $isComponentsActive = $isReactDocs
+        ? ! $isGetStartedActive
+        : (! $isGetStartedActive && ! $isAuthActive && ! $isPagesActive && request()->routeIs('docs.*'));
 @endphp
 
 <li>
-    <a href="{{ route('docs.index') }}" wire:navigate class="topbar-link" @if (request()->routeIs('docs.index')) aria-current="page" @endif>
+    <a href="{{ route($isReactDocs ? 'docs.react.index' : 'docs.index') }}" wire:navigate class="topbar-link" @if (request()->routeIs($isReactDocs ? 'docs.react.index' : 'docs.index')) aria-current="page" @endif>
         {{ __('docs/sidebar.nav.docs') }}
+    </a>
+</li>
+
+<li>
+    <a href="{{ route($isReactDocs ? 'docs.index' : 'docs.react.index') }}" class="topbar-link">
+        {{ $isReactDocs ? __('docs/sidebar.stack.livewire') : __('docs/sidebar.stack.react') }}
     </a>
 </li>
 
@@ -118,6 +164,7 @@
     </ul>
 </li>
 
+@if (! $isReactDocs)
 <li class="topbar-dropdown {{ $isAuthActive ? 'is-active' : '' }}">
     <button
         type="button"
@@ -141,6 +188,7 @@
         @endforeach
     </ul>
 </li>
+@endif
 
 <li class="topbar-dropdown {{ $isComponentsActive ? 'is-active' : '' }}">
     <button
@@ -173,6 +221,7 @@
     </div>
 </li>
 
+@if (! $isReactDocs)
 <li class="topbar-dropdown {{ $isPagesActive ? 'is-active' : '' }}">
     <button
         type="button"
@@ -199,3 +248,4 @@
         </li>
     </ul>
 </li>
+@endif

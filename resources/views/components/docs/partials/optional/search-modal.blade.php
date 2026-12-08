@@ -774,6 +774,19 @@
         ],
     ];
 
+    foreach (\App\Support\DocsCatalog::react() as $reactEntry) {
+        $menuList[] = [
+            'id' => 'menu-' . str_replace('.', '-', $reactEntry['route']),
+            'title' => 'React · ' . __($reactEntry['label_key']),
+            'subtitle' => __($reactEntry['desc_key'] ?? 'docs/react.search.overview'),
+            'category' => $catMenu,
+            'section' => 'React · ' . __('docs/react.groups.' . $reactEntry['group']),
+            'url' => route($reactEntry['route']),
+            'icon' => 'book',
+            'keywords' => 'react tsx typescript inertia laravel rust ' . ($reactEntry['tag'] ?? '') . ' ' . __($reactEntry['label_key']),
+        ];
+    }
+
     $quickActions = [
         [
             'id' => 'action-toggle-theme',
@@ -987,7 +1000,7 @@
             isLoadingDb: false,
             allMenuItems: config.menuItems || [],
             allActionItems: config.actionItems || [],
-            searchApiUrl: config.searchApiUrl || '/docs/search/query',
+            searchApiUrl: config.searchApiUrl || '{{ route('docs.search.query') }}',
             dbResults: [],
             historyItems: [],
             pinnedItems: [],
@@ -1349,7 +1362,9 @@
 
                 // If item has a URL, navigate
                 if (item.url && item.url !== '#') {
-                    if (window.Livewire && window.Livewire.navigate) {
+                    const curIsReact = window.location.pathname.startsWith('/docs/react');
+                    const nextIsReact = String(item.url).includes('/docs/react');
+                    if (curIsReact === nextIsReact && window.Livewire && window.Livewire.navigate) {
                         window.Livewire.navigate(item.url);
                     } else {
                         window.location.href = item.url;

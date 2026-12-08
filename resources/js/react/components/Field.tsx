@@ -1,0 +1,130 @@
+import * as React from 'react';
+import { cn } from '../lib/cn';
+
+export interface FieldLabelProps {
+    htmlFor?: string;
+    label?: React.ReactNode;
+    required?: boolean;
+    description?: React.ReactNode;
+    descriptionId?: string;
+    labelClassName?: string;
+    descriptionClassName?: string;
+}
+
+export function FieldLabel({
+    htmlFor,
+    label,
+    required = false,
+    description,
+    descriptionId,
+    labelClassName,
+    descriptionClassName,
+}: FieldLabelProps) {
+    if (!label && !description) {
+        return null;
+    }
+
+    return (
+        <>
+            {label ? (
+                <label
+                    htmlFor={htmlFor}
+                    className={cn(
+                        'block text-xs font-semibold text-foreground mb-1.5 select-none',
+                        labelClassName,
+                    )}
+                >
+                    {label}
+                    {required ? (
+                        <span className="text-destructive font-bold ml-0.5" aria-hidden="true">
+                            *
+                        </span>
+                    ) : null}
+                </label>
+            ) : null}
+            {description ? (
+                <p
+                    id={descriptionId}
+                    className={cn('mb-1.5 text-xs text-muted-foreground', descriptionClassName)}
+                >
+                    {description}
+                </p>
+            ) : null}
+        </>
+    );
+}
+
+export interface FieldMessageProps {
+    id: string;
+    error?: string | boolean | null;
+    info?: React.ReactNode;
+    marginClassName?: string;
+}
+
+export function FieldMessage({
+    id,
+    error,
+    info,
+    marginClassName = 'mt-1.5',
+}: FieldMessageProps) {
+    const errorMessage = typeof error === 'string' && error.trim() !== '' ? error : null;
+
+    if (errorMessage) {
+        return (
+            <p
+                id={`${id}-error`}
+                role="alert"
+                className={cn(
+                    marginClassName,
+                    'text-xs font-medium text-destructive flex items-center gap-1',
+                )}
+            >
+                <svg
+                    className="size-3.5 shrink-0"
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 8v5M12 16h.01" />
+                </svg>
+                <span>{errorMessage}</span>
+            </p>
+        );
+    }
+
+    if (info) {
+        return (
+            <p id={`${id}-info`} className={cn(marginClassName, 'text-xs text-muted-foreground')}>
+                {info}
+            </p>
+        );
+    }
+
+    return null;
+}
+
+export function buildDescribedBy(
+    id: string,
+    options: { error?: string | boolean | null; description?: React.ReactNode; info?: React.ReactNode },
+): string | undefined {
+    const ids: string[] = [];
+    const hasErrorMessage = typeof options.error === 'string' && options.error.trim() !== '';
+
+    if (hasErrorMessage) {
+        ids.push(`${id}-error`);
+    } else if (options.description) {
+        ids.push(`${id}-description`);
+    }
+
+    if (options.info && !hasErrorMessage) {
+        ids.push(`${id}-info`);
+    }
+
+    return ids.length > 0 ? ids.join(' ') : undefined;
+}
