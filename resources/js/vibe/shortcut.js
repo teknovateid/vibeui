@@ -1,9 +1,9 @@
 /**
  * VibeUI Keyboard Shortcut Engine & Registry
  *
- * Single source of truth for application keyboard shortcuts across Layouts,
- * DataTables, Forms, Modals, and Sheets.
- * Exposes `window.VibeShortcut` for shortcut registration & the F1 help modal.
+ * Add shortcuts quickly via:
+ *   VibeShortcut.add('Mod+Shift+E', () => exportCsv(), 'Export CSV')
+ *   VibeShortcut.register({ id: 'save', keys: ['Mod', 's'], fallbackTitle: 'Save', action: fn })
  */
 
 (function () {
@@ -11,403 +11,209 @@
 
     const SHIFTED_SYMBOLS = new Set(['/', '?', '+', '{', '}', '|', ':', '"', '<', '>', '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '~', '_']);
     const DEFAULT_CATEGORIES = ['global', 'crud'];
+    const INTERACTIVE_NAV_SELECTOR = '[role="tab"], [role="tablist"], [role="slider"], input[type="range"], [role="spinbutton"], [role="combobox"], [role="listbox"], [role="menu"], [role="menuitem"], [role="option"], [role="radio"], [role="treeitem"], [role="toolbar"], [vibe\\:todo\\:item], [vibe\\:swipe], .vibe-image-zoom, [vibe\\:image], video, audio';
+    const SEARCH_SELECTOR = 'input[vibe\\:shortcut\\:search]:not([disabled]), [vibe\\:shortcut\\:search] input:not([disabled]), input.search-data:not([disabled]), .vibe-datatable-root input[wire\\:model*="search"]:not([disabled])';
+    const PREV_PAGE_SELECTOR = '[vibe\\:shortcut\\:prev-page]:not([disabled]):not([aria-disabled="true"]), .vibe-datatable-root button[wire\\:click*="previousPage"]:not([disabled]), .vibe-datatable-root button[wire\\:click*="previousCursor"]:not([disabled]), .vibe-datatable-root [rel="prev"]:not([disabled]):not([aria-disabled="true"])';
+    const NEXT_PAGE_SELECTOR = '[vibe\\:shortcut\\:next-page]:not([disabled]):not([aria-disabled="true"]), .vibe-datatable-root button[wire\\:click*="nextPage"]:not([disabled]), .vibe-datatable-root button[wire\\:click*="nextCursor"]:not([disabled]), .vibe-datatable-root [rel="next"]:not([disabled]):not([aria-disabled="true"])';
+    const ADD_SELECTOR = '[vibe\\:shortcut\\:add]:not([disabled]), .vibe-btn-add:not([disabled])';
+    const PRINT_SELECTOR = '[vibe\\:shortcut\\:print]:not([disabled]), #print-button:not([disabled])';
+    const CODE_KEY_MAP = { Slash: '/', BracketLeft: '[', BracketRight: ']', Space: 'space' };
+    const KEY_LABELS = {
+        control: 'Ctrl', ctrl: 'Ctrl', meta: '⌘', cmd: '⌘', shift: 'Shift', plus: '+', space: 'Space',
+        arrowleft: '←', arrowright: '→', arrowup: '↑', arrowdown: '↓',
+        escape: 'Esc', esc: 'Esc', delete: 'Delete', del: 'Delete', backspace: 'Backspace', enter: 'Enter',
+    };
 
-    function isMacPlatform() {
-        const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-        return /mac|iphone|ipad|ipod/i.test(platform);
-    }
+    const isMacPlatform = () => /mac|iphone|ipad|ipod/i.test(navigator.userAgentData?.platform || navigator.platform || '');
 
-    function getI18n() {
-        return (typeof window !== 'undefined' && window.VibeShortcutI18n) ? window.VibeShortcutI18n : {};
-    }
+    const t = (path, fallback = '') => {
+        const val = path.split('.').reduce((cur, k) => (cur && typeof cur === 'object' && k in cur ? cur[k] : undefined), window.VibeShortcutI18n);
+        return typeof val === 'string' && val.length > 0 ? val : fallback;
+    };
 
-    function t(path, fallback = '') {
-        const parts = path.split('.');
-        let cur = getI18n();
-        for (const p of parts) {
-            if (cur && typeof cur === 'object' && p in cur) {
-                cur = cur[p];
-            } else {
-                return fallback;
-            }
-        }
-        return (typeof cur === 'string' && cur.length > 0) ? cur : fallback;
-    }
-
-    function isVisibleElement(el) {
+    const isVisibleElement = (el) => {
         if (!el || typeof el.getBoundingClientRect !== 'function') return false;
         const style = window.getComputedStyle(el);
-        if (style.display === 'none' || style.visibility === 'hidden') return false;
-        return el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0;
-    }
+        return style.display !== 'none' && style.visibility !== 'hidden' && (el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0);
+    };
 
-    function isInputElement(el) {
-        if (!el) return false;
-        if (el.isContentEditable) return true;
-        const tag = el.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
-        return Boolean(el.closest?.('[contenteditable="true"], [role="textbox"], [role="searchbox"]'));
-    }
-
+    const findVisibleElement = (selector, root = document) => Array.from(root?.querySelectorAll(selector) || []).find(isVisibleElement) || null;
+    const isInputElement = (el) => Boolean(el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.closest?.('[contenteditable="true"], [role="textbox"], [role="searchbox"]')));
     function isInteractiveNavigationTarget(el) {
-        if (!el || typeof el.closest !== 'function') return false;
-        return Boolean(el.closest(
-            '[role="tab"], [role="tablist"], [role="slider"], input[type="range"], [role="spinbutton"], [role="combobox"], [role="listbox"], [role="menu"], [role="menuitem"], [role="option"], [role="radio"], [role="treeitem"], [role="toolbar"], [vibe\\:todo\\:item], [vibe\\:swipe], .vibe-image-zoom, [vibe\\:image], video, audio'
-        ));
+        return Boolean(el?.closest?.(INTERACTIVE_NAV_SELECTOR));
     }
-
-    function isDialogElementOpen(el) {
-        if (!el) return false;
-        if (el.tagName === 'DIALOG') {
-            return Boolean(el.open || el.hasAttribute('open'));
-        }
-        return isVisibleElement(el);
-    }
-
-    function escapeSelectorAttr(value) {
-        if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
-            return CSS.escape(String(value));
-        }
-        return String(value).replace(/["\\]/g, '\\$&');
-    }
+    const isDialogElementOpen = (el) => Boolean(el && (el.tagName === 'DIALOG' ? (el.open || el.hasAttribute('open')) : isVisibleElement(el)));
+    const escapeAttr = (v) => (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(v)) : String(v).replace(/["\\]/g, '\\$&'));
 
     function findSidebarId() {
-        const shell = document.querySelector('.layout-root[vibe\\:sidebar\\:id]');
-        const customId = shell?.getAttribute('vibe:sidebar:id');
-        if (customId && document.getElementById(customId)) {
-            return customId;
-        }
-        if (document.getElementById('sidebar-menu')) {
-            return 'sidebar-menu';
-        }
-        const sheetSidebar = document.querySelector('.vibe-sheet-sidebar[id]');
-        return sheetSidebar?.id || null;
+        const customId = document.querySelector('.layout-root[vibe\\:sidebar\\:id]')?.getAttribute('vibe:sidebar:id');
+        if (customId && document.getElementById(customId)) return customId;
+        if (document.getElementById('sidebar-menu')) return 'sidebar-menu';
+        return document.querySelector('.vibe-sheet-sidebar[id]')?.id || null;
     }
 
-    function findVisibleElement(selector, root = document) {
-        if (!root) return null;
-        const list = root.querySelectorAll(selector);
-        for (const el of list) {
-            if (isVisibleElement(el)) return el;
-        }
-        return null;
-    }
-
-    function getVisibleAlerts() {
+    const getVisibleAlerts = () => {
         const container = document.getElementById('vibe-alert-container');
-        if (!container) return [];
-        return Array.from(container.querySelectorAll('[role="alertdialog"]')).filter(isVisibleElement);
-    }
+        return container ? Array.from(container.querySelectorAll('[role="alertdialog"]')).filter(isVisibleElement) : [];
+    };
 
-    function getOpenModals(excludeShortcutModal = false) {
-        return Array.from(document.querySelectorAll('dialog.vibe-modal[open], dialog.vibe-modal-container[open], dialog[open]:not(.vibe-modal), .vibe-modal-container:not(dialog)'))
-            .filter((el) => {
-                if (excludeShortcutModal && el.id === 'shortcut-list-modal') {
-                    return false;
-                }
-                return isDialogElementOpen(el) && isVisibleElement(el);
-            });
-    }
+    const getOpenModals = (excludeShortcutModal = false) =>
+        Array.from(document.querySelectorAll('dialog.vibe-modal[open], dialog.vibe-modal-container[open], dialog[open]:not(.vibe-modal), .vibe-modal-container:not(dialog)'))
+            .filter((el) => !(excludeShortcutModal && el.id === 'shortcut-list-modal') && isDialogElementOpen(el) && isVisibleElement(el));
 
-    function isShortcutModalOpen() {
+    const isShortcutModalOpen = () => {
         const el = document.getElementById('shortcut-list-modal');
-        if (el && isDialogElementOpen(el)) return true;
-        return !!(window.VibeModal && typeof window.VibeModal.isOpen === 'function' && window.VibeModal.isOpen('shortcut-list-modal'));
-    }
+        return (el && isDialogElementOpen(el)) || Boolean(window.VibeModal?.isOpen?.('shortcut-list-modal'));
+    };
 
-    function getExpandedOverlaySheets() {
-        return Array.from(
-            document.querySelectorAll('.vibe-sheet.is-expanded.vibe-sheet-fixed, .vibe-sheet.is-expanded.vibe-sheet-absolute')
-        ).filter(isVisibleElement);
-    }
+    const getExpandedOverlaySheets = () =>
+        Array.from(document.querySelectorAll('.vibe-sheet.is-expanded.vibe-sheet-fixed, .vibe-sheet.is-expanded.vibe-sheet-absolute')).filter(isVisibleElement);
 
-    function hasOpenDropdownOrPopover() {
-        if (findVisibleElement('[role="menu"], [role="listbox"], .flatpickr-calendar.open')) {
-            return true;
-        }
-        return !!document.querySelector('[role="combobox"][aria-expanded="true"]');
-    }
+    const hasOpenDropdownOrPopover = () =>
+        Boolean(findVisibleElement('[role="menu"], [role="listbox"], .flatpickr-calendar.open') || document.querySelector('[role="combobox"][aria-expanded="true"]'));
 
-    function isBlockingOverlayOpen() {
-        return (
-            getVisibleAlerts().length > 0 ||
-            getOpenModals(true).length > 0 ||
-            getExpandedOverlaySheets().length > 0 ||
-            hasOpenDropdownOrPopover() ||
-            Boolean(window.Alpine?.store?.('vibeLightbox')?.isOpen)
-        );
-    }
+    const isBlockingOverlayOpen = () => Boolean(
+        getVisibleAlerts().length || getOpenModals(true).length || getExpandedOverlaySheets().length ||
+        hasOpenDropdownOrPopover() || Boolean(window.Alpine?.store?.('vibeLightbox')?.isOpen)
+    );
 
     function findFormSubmitControl(form) {
         if (!form) return null;
-        const submitSelector = 'button[type="submit"]:not([disabled]), button:not([type]):not([disabled]), input[type="submit"]:not([disabled])';
-        const insideBtn = findVisibleElement(submitSelector, form);
-        if (insideBtn) return insideBtn;
-        if (form.id) {
-            const fid = escapeSelectorAttr(form.id);
-            return findVisibleElement(`button[form="${fid}"][type="submit"]:not([disabled]), button[form="${fid}"]:not([type]):not([disabled]), input[form="${fid}"][type="submit"]:not([disabled])`);
-        }
-        return null;
+        const inner = findVisibleElement('button[type="submit"]:not([disabled]), button:not([type]):not([disabled]), input[type="submit"]:not([disabled])', form);
+        if (inner || !form.id) return inner;
+        const fid = escapeAttr(form.id);
+        return findVisibleElement(`button[form="${fid}"][type="submit"]:not([disabled]), button[form="${fid}"]:not([type]):not([disabled]), input[form="${fid}"][type="submit"]:not([disabled])`);
     }
 
-    function isPrintableForm(form) {
-        if (!form || form.hasAttribute('vibe:shortcut:ignore')) return false;
-        if (form.getAttribute('role') === 'search') return false;
-        if (!isVisibleElement(form)) return false;
-        if (form.closest('#global-search-modal, #shortcut-list-modal')) return false;
-        return !!findFormSubmitControl(form);
-    }
+    const isPrintableForm = (form) => Boolean(
+        form && !form.hasAttribute('vibe:shortcut:ignore') && form.getAttribute('role') !== 'search' &&
+        isVisibleElement(form) && !form.closest('#global-search-modal, #shortcut-list-modal') && findFormSubmitControl(form)
+    );
 
     function findActiveForm() {
-        const openModals = getOpenModals();
-        for (let i = openModals.length - 1; i >= 0; i--) {
-            if (openModals[i].id === 'shortcut-list-modal' || openModals[i].id === 'global-search-modal') continue;
-            const form = findVisibleElement('form', openModals[i]);
+        for (const container of [...getOpenModals(), ...getExpandedOverlaySheets()].reverse()) {
+            if (container.id === 'shortcut-list-modal' || container.id === 'global-search-modal') continue;
+            const form = findVisibleElement('form', container);
             if (isPrintableForm(form)) return form;
         }
-
-        const openSheets = getExpandedOverlaySheets();
-        for (let i = openSheets.length - 1; i >= 0; i--) {
-            const form = findVisibleElement('form', openSheets[i]);
-            if (isPrintableForm(form)) return form;
-        }
-
-        const activeForm = document.activeElement?.closest?.('form');
-        if (isPrintableForm(activeForm)) return activeForm;
-
-        const pageForms = Array.from(document.querySelectorAll('main form, form')).filter(isPrintableForm);
-        return pageForms[0] || null;
+        const focusedForm = document.activeElement?.closest?.('form');
+        return isPrintableForm(focusedForm) ? focusedForm : Array.from(document.querySelectorAll('main form, form')).find(isPrintableForm) || null;
     }
 
-    function getActiveSearchTarget() {
-        const selector = 'input[vibe\\:shortcut\\:search]:not([disabled]), [vibe\\:shortcut\\:search] input:not([disabled]), input.search-data:not([disabled]), .vibe-datatable-root input[wire\\:model*="search"]:not([disabled])';
-        const activeModal = getOpenModals(true).slice(-1)[0];
-        if (activeModal) {
-            return findVisibleElement(selector, activeModal);
+    const getActiveSearchTarget = () => findVisibleElement(SEARCH_SELECTOR, getOpenModals(true).at(-1) || document);
+    const findActivePrintButton = () => {
+        for (const modal of getOpenModals(true).reverse()) {
+            const btn = findVisibleElement(PRINT_SELECTOR, modal);
+            if (btn) return btn;
         }
-        return findVisibleElement(selector);
-    }
-
-    const PREV_PAGE_SELECTOR = '[vibe\\:shortcut\\:prev-page]:not([disabled]):not([aria-disabled="true"]), .vibe-datatable-root button[wire\\:click*="previousPage"]:not([disabled]), .vibe-datatable-root button[wire\\:click*="previousCursor"]:not([disabled]), .vibe-datatable-root [rel="prev"]:not([disabled]):not([aria-disabled="true"])';
-    const NEXT_PAGE_SELECTOR = '[vibe\\:shortcut\\:next-page]:not([disabled]):not([aria-disabled="true"]), .vibe-datatable-root button[wire\\:click*="nextPage"]:not([disabled]), .vibe-datatable-root button[wire\\:click*="nextCursor"]:not([disabled]), .vibe-datatable-root [rel="next"]:not([disabled]):not([aria-disabled="true"])';
-
-    function findActivePrintButton() {
-        const openModals = getOpenModals(true);
-        for (let i = openModals.length - 1; i >= 0; i--) {
-            const modalPrint = findVisibleElement('[vibe\\:shortcut\\:print]:not([disabled]), #print-button:not([disabled])', openModals[i]);
-            if (modalPrint) return modalPrint;
-        }
-        return findVisibleElement('[vibe\\:shortcut\\:print]:not([disabled]), #print-button:not([disabled])');
-    }
+        return findVisibleElement(PRINT_SELECTOR);
+    };
+    const findBackTarget = () => findVisibleElement('[vibe\\:shortcut\\:back]:not([disabled])') || document.querySelector('[vibe\\:shortcut\\:back][href]');
 
     function navigateBackWithTarget(el) {
         if (!el) return;
-        const tag = el.tagName;
-        if (tag === 'A' && el.href) {
-            if (isVisibleElement(el)) {
-                el.click();
-                return;
-            }
-            if (window.Livewire && typeof window.Livewire.navigate === 'function' && el.hasAttribute('wire:navigate')) {
-                window.Livewire.navigate(el.href);
-            } else {
-                window.location.href = el.href;
-            }
+        if (el.tagName === 'A' && el.href && !isVisibleElement(el)) {
+            window.Livewire?.navigate && el.hasAttribute('wire:navigate') ? window.Livewire.navigate(el.href) : (window.location.href = el.href);
             return;
         }
         el.click();
     }
 
-    function findBackTarget() {
-        const visibleBtn = findVisibleElement('[vibe\\:shortcut\\:back]:not([disabled])');
-        if (visibleBtn) return visibleBtn;
-        return document.querySelector('[vibe\\:shortcut\\:back][href]');
-    }
-
     function canGoHistoryBack() {
         if (window.history.length <= 1) return false;
         if (!document.referrer) return true;
-        try {
-            return new URL(document.referrer).origin === window.location.origin;
-        } catch (e) {
-            return false;
-        }
+        try { return new URL(document.referrer).origin === window.location.origin; } catch { return false; }
     }
 
     function showToast(message, type = 'info', title = null) {
         if (!message) return;
-        if (window.$vibe && window.$vibe.toast && typeof window.$vibe.toast[type] === 'function') {
-            window.$vibe.toast[type](message, title);
-            return;
-        }
-        window.dispatchEvent(new CustomEvent('toast', {
-            detail: { type, title, message },
-        }));
+        if (window.$vibe?.toast?.[type]) return void window.$vibe.toast[type](message, title);
+        window.dispatchEvent(new CustomEvent('toast', { detail: { type, title, message } }));
     }
 
-    function normalizeEventKey(event) {
-        const key = event.key || '';
-        if (key === ' ') return 'space';
-        if (key.length === 1) return key.toLowerCase();
-        return key.toLowerCase();
-    }
+    // ─── Key Parsing, Matching & Formatting ───────────────────────────────────
+    const parseCombo = (combo) => {
+        if (Array.isArray(combo)) return combo;
+        const s = String(combo || '').trim();
+        return s === '+' ? ['+'] : s.split('+').map((part) => part.trim()).filter(Boolean);
+    };
 
     function normalizeEventCode(event) {
         const code = event.code || '';
-        if (!code) return '';
         if (/^Key[A-Z]$/.test(code)) return code.slice(3).toLowerCase();
         if (/^Digit[0-9]$/.test(code)) return code.slice(5);
-        if (code === 'Slash') return '/';
-        if (code === 'BracketLeft') return '[';
-        if (code === 'BracketRight') return ']';
-        if (code === 'Space') return 'space';
-        return '';
+        return CODE_KEY_MAP[code] || '';
     }
 
-    function normalizeToken(token) {
+    const TOKEN_ALIASES = { ctrl: 'control', cmd: 'meta', command: 'meta', esc: 'escape', del: 'delete', plus: '+' };
+    const normalizeToken = (token) => {
         const lower = String(token).toLowerCase();
-        if (lower === 'mod') return isMacPlatform() ? 'meta' : 'control';
-        if (lower === 'ctrl') return 'control';
-        if (lower === 'cmd' || lower === 'command') return 'meta';
-        if (lower === 'esc') return 'escape';
-        if (lower === 'del') return 'delete';
-        return lower;
-    }
+        return lower === 'mod' ? (isMacPlatform() ? 'meta' : 'control') : (TOKEN_ALIASES[lower] || lower);
+    };
 
     function matchesCombo(event, combo) {
-        if (!Array.isArray(combo) || combo.length === 0) return false;
-
-        let reqCtrl = false;
-        let reqMeta = false;
-        let reqAlt = false;
-        let reqShift = false;
-        let targetKey = null;
-
+        if (!Array.isArray(combo) || !combo.length) return false;
+        let ctrl = false, meta = false, alt = false, shift = false, target = null;
         for (const raw of combo) {
-            const norm = normalizeToken(raw);
-            if (norm === 'control') reqCtrl = true;
-            else if (norm === 'meta') reqMeta = true;
-            else if (norm === 'alt') reqAlt = true;
-            else if (norm === 'shift') reqShift = true;
-            else targetKey = norm;
+            const k = normalizeToken(raw);
+            if (k === 'control') ctrl = true;
+            else if (k === 'meta') meta = true;
+            else if (k === 'alt') alt = true;
+            else if (k === 'shift') shift = true;
+            else target = k;
         }
+        if (!target || event.ctrlKey !== ctrl || event.metaKey !== meta || event.altKey !== alt) return false;
+        if (shift ? !event.shiftKey : (event.shiftKey && !SHIFTED_SYMBOLS.has(target))) return false;
 
-        if (!targetKey) return false;
-
-        if (event.ctrlKey !== reqCtrl) return false;
-        if (event.metaKey !== reqMeta) return false;
-        if (event.altKey !== reqAlt) return false;
-
-        if (reqShift) {
-            if (!event.shiftKey) return false;
-        } else if (event.shiftKey && !SHIFTED_SYMBOLS.has(targetKey)) {
-            return false;
-        }
-
-        const pressedKey = normalizeEventKey(event);
-        if (pressedKey === targetKey) return true;
-
-        // macOS Option+letter and non-Latin layouts produce dead/non-ASCII event.key; fall back to physical key code when modifiers are held
-        if (reqAlt || reqCtrl || reqMeta) {
-            const codeKey = normalizeEventCode(event);
-            if (codeKey && codeKey === targetKey) return true;
-        }
-
-        return false;
+        const key = event.key === ' ' ? 'space' : String(event.key || '').toLowerCase();
+        if (key === target) return true;
+        return (alt || ctrl || meta) && normalizeEventCode(event) === target;
     }
 
-    function formatKeyToken(token) {
-        const mac = isMacPlatform();
-        const lower = String(token).toLowerCase();
-        switch (lower) {
-            case 'mod':
-                return mac ? '⌘' : 'Ctrl';
-            case 'control':
-            case 'ctrl':
-                return 'Ctrl';
-            case 'meta':
-            case 'cmd':
-                return '⌘';
-            case 'alt':
-                return mac ? '⌥' : 'Alt';
-            case 'shift':
-                return 'Shift';
-            case 'arrowleft':
-                return '←';
-            case 'arrowright':
-                return '→';
-            case 'arrowup':
-                return '↑';
-            case 'arrowdown':
-                return '↓';
-            case 'escape':
-                return 'Esc';
-            case 'delete':
-                return 'Delete';
-            case 'backspace':
-                return 'Backspace';
-            case 'enter':
-                return 'Enter';
-            default:
-                return String(token).toUpperCase();
-        }
-    }
+    const formatKeyToken = (token) => {
+        const k = String(token).toLowerCase();
+        if (k === 'mod') return isMacPlatform() ? '⌘' : 'Ctrl';
+        if (k === 'alt') return isMacPlatform() ? '⌥' : 'Alt';
+        return KEY_LABELS[k] || String(token).toUpperCase();
+    };
+    const formatComboDisplay = (combo) => (Array.isArray(combo) ? combo.map(formatKeyToken) : []);
 
-    function formatComboDisplay(combo) {
-        if (!Array.isArray(combo)) return [];
-        return combo.map(formatKeyToken);
-    }
-
-    function toggleFullscreenMode() {
-        if (!document.fullscreenElement) {
-            if (document.documentElement.requestFullscreen) {
-                document.documentElement.requestFullscreen().catch(() => {});
-            }
-        } else if (document.exitFullscreen) {
-            document.exitFullscreen().catch(() => {});
-        }
-    }
-
+    // ─── Shortcut Normalization & Default Shortcuts Registry ──────────────────
     const CUSTOM_CATEGORIES = new Map();
 
+    const defineShortcut = (def) => ({
+        id: def.id,
+        category: def.category || 'global',
+        keys: parseCombo(def.keys),
+        altKeys: (def.altKeys || []).map(parseCombo),
+        triggerInInputs: def.triggerInInputs ?? false,
+        allowWhenShortcutModalOpen: Boolean(def.allowWhenShortcutModalOpen),
+        allowRepeat: Boolean(def.allowRepeat),
+        preventDefault: def.preventDefault !== false,
+        canQuickRun: Boolean(def.canQuickRun),
+        fallbackTitle: def.fallbackTitle || def.title || def.id,
+        fallbackDescription: def.fallbackDescription || def.description || '',
+        available: def.available || (() => true),
+        action: typeof def.action === 'function' ? def.action : () => {},
+    });
+
     const SHORTCUT_DEFINITIONS = [
-        // ─── Global & Navigation ─────────────────────────────────────────────
+        // Global & Navigation
         {
-            id: 'help',
-            category: 'global',
-            keys: ['F1'],
-            altKeys: [['?']],
-            triggerInInputs: (event, comboIndex) => comboIndex === 0,
-            allowWhenShortcutModalOpen: true,
-            allowRepeat: false,
-            preventDefault: true,
-            canQuickRun: false,
-            fallbackTitle: 'Keyboard Shortcuts',
-            fallbackDescription: 'Open or close the keyboard shortcuts list modal.',
-            available: () => true,
-            action: () => {
-                toggleShortcutModal();
-            },
+            id: 'help', keys: 'F1', altKeys: ['?'],
+            triggerInInputs: (_, idx) => idx === 0, allowWhenShortcutModalOpen: true,
+            fallbackTitle: 'Keyboard Shortcuts', fallbackDescription: 'Open or close the keyboard shortcuts list modal.',
+            action: () => toggleShortcutModal(),
         },
         {
-            id: 'search',
-            category: 'global',
-            keys: ['Mod', 'k'],
-            altKeys: [['Mod', '/']],
-            triggerInInputs: true,
-            allowWhenShortcutModalOpen: true,
-            allowRepeat: false,
-            preventDefault: true,
-            canQuickRun: true,
-            fallbackTitle: 'Quick Search (Command Palette)',
-            fallbackDescription: 'Open or toggle the global search modal.',
-            available: () => !!document.getElementById('global-search-modal'),
+            id: 'search', keys: 'Mod+k', altKeys: ['Mod+/'],
+            triggerInInputs: true, allowWhenShortcutModalOpen: true, canQuickRun: true,
+            fallbackTitle: 'Quick Search (Command Palette)', fallbackDescription: 'Open or toggle the global search modal.',
+            available: () => Boolean(document.getElementById('global-search-modal')),
             action: () => {
-                if (isShortcutModalOpen()) {
-                    closeShortcutModal();
-                }
-                const searchModalEl = document.getElementById('global-search-modal');
-                if (searchModalEl && isDialogElementOpen(searchModalEl)) {
+                if (isShortcutModalOpen()) closeShortcutModal();
+                const el = document.getElementById('global-search-modal');
+                if (el && isDialogElementOpen(el)) {
                     window.dispatchEvent(new CustomEvent('close-modal', { detail: 'global-search-modal' }));
                     return;
                 }
@@ -415,516 +221,234 @@
             },
         },
         {
-            id: 'sidebar',
-            category: 'global',
-            keys: ['Mod', 'b'],
-            triggerInInputs: false,
-            allowRepeat: false,
-            preventDefault: true,
-            canQuickRun: true,
-            fallbackTitle: 'Toggle Navigation Sidebar',
-            fallbackDescription: 'Show or collapse the main navigation sidebar.',
-            available: () => !!findSidebarId(),
+            id: 'sidebar', keys: 'Mod+b', canQuickRun: true,
+            fallbackTitle: 'Toggle Navigation Sidebar', fallbackDescription: 'Show or collapse the main navigation sidebar.',
+            available: () => Boolean(findSidebarId()),
             action: () => {
-                const sidebarId = findSidebarId();
-                if (!sidebarId) return;
-                if (window.$vibe && typeof window.$vibe.sheet === 'function') {
-                    window.$vibe.sheet(sidebarId).toggle();
-                } else {
-                    window.dispatchEvent(new CustomEvent('toggle-sheet', { detail: sidebarId }));
-                }
+                const id = findSidebarId();
+                if (!id) return;
+                window.$vibe?.sheet ? window.$vibe.sheet(id).toggle() : window.dispatchEvent(new CustomEvent('toggle-sheet', { detail: id }));
             },
         },
         {
-            id: 'theme',
-            category: 'global',
-            keys: ['Mod', 'd'],
-            triggerInInputs: false,
-            allowRepeat: false,
-            preventDefault: true,
-            canQuickRun: true,
-            fallbackTitle: 'Toggle Light / Dark Theme',
-            fallbackDescription: 'Switch between light and dark appearance mode.',
-            available: () => true,
-            action: (event) => {
-                if (window.VibeTheme && typeof window.VibeTheme.toggle === 'function') {
-                    window.VibeTheme.toggle(event);
-                } else {
-                    document.documentElement.classList.toggle('dark');
-                }
-            },
+            id: 'theme', keys: 'Mod+d', canQuickRun: true,
+            fallbackTitle: 'Toggle Light / Dark Theme', fallbackDescription: 'Switch between light and dark appearance mode.',
+            action: (e) => (window.VibeTheme?.toggle ? window.VibeTheme.toggle(e) : document.documentElement.classList.toggle('dark')),
         },
         {
-            id: 'fullscreen',
-            category: 'global',
-            keys: ['F11'],
-            triggerInInputs: true,
-            allowRepeat: false,
-            preventDefault: true,
-            canQuickRun: true,
-            fallbackTitle: 'Toggle Fullscreen Mode',
-            fallbackDescription: 'Enter or exit browser fullscreen mode.',
-            available: () => !!(document.documentElement.requestFullscreen || document.exitFullscreen),
-            action: () => {
-                toggleFullscreenMode();
-            },
+            id: 'fullscreen', keys: 'F11', triggerInInputs: true, canQuickRun: true,
+            fallbackTitle: 'Toggle Fullscreen Mode', fallbackDescription: 'Enter or exit browser fullscreen mode.',
+            available: () => Boolean(document.documentElement.requestFullscreen || document.exitFullscreen),
+            action: () => (!document.fullscreenElement ? document.documentElement.requestFullscreen?.() : document.exitFullscreen?.())?.catch?.(() => {}),
         },
         {
-            id: 'back',
-            category: 'global',
-            keys: ['Backspace'],
-            altKeys: [['Alt', 'ArrowLeft']],
-            triggerInInputs: false,
-            allowRepeat: false,
-            preventDefault: true,
-            canQuickRun: false,
-            fallbackTitle: 'Previous Page (Back)',
-            fallbackDescription: 'Return to the previous page outside text inputs.',
-            available: () => !isBlockingOverlayOpen() && !isInteractiveNavigationTarget(document.activeElement) && (!!findBackTarget() || canGoHistoryBack()),
+            id: 'back', keys: 'Backspace', altKeys: ['Alt+ArrowLeft'],
+            fallbackTitle: 'Previous Page (Back)', fallbackDescription: 'Return to the previous page outside text inputs.',
+            available: () => !isBlockingOverlayOpen() && !isInteractiveNavigationTarget(document.activeElement) && (Boolean(findBackTarget()) || canGoHistoryBack()),
             action: () => {
                 const target = findBackTarget();
-                if (target) {
-                    navigateBackWithTarget(target);
-                    return;
-                }
-                if (canGoHistoryBack()) {
-                    window.history.back();
-                }
+                if (target) navigateBackWithTarget(target);
+                else if (canGoHistoryBack()) window.history.back();
             },
         },
         {
-            id: 'forward',
-            category: 'global',
-            keys: ['Shift', 'Backspace'],
-            altKeys: [['Alt', 'ArrowRight']],
-            triggerInInputs: false,
-            allowRepeat: false,
-            preventDefault: true,
-            canQuickRun: false,
-            fallbackTitle: 'Next Page (Forward)',
-            fallbackDescription: 'Step forward in browser page history.',
+            id: 'forward', keys: 'Shift+Backspace', altKeys: ['Alt+ArrowRight'],
+            fallbackTitle: 'Next Page (Forward)', fallbackDescription: 'Step forward in browser page history.',
             available: () => !isBlockingOverlayOpen() && !isInteractiveNavigationTarget(document.activeElement) && window.history.length > 1,
-            action: () => {
-                window.history.forward();
-            },
+            action: () => window.history.forward(),
         },
         {
-            id: 'close_overlay',
-            category: 'global',
-            keys: ['Escape'],
-            triggerInInputs: true,
-            allowWhenShortcutModalOpen: true,
-            allowRepeat: false,
-            preventDefault: false,
-            canQuickRun: false,
-            fallbackTitle: 'Close Dialog / Modal / Sheet',
-            fallbackDescription: 'Close the active alert, modal, overlay sheet, or blur focused input.',
-            available: () => true,
+            id: 'close_overlay', keys: 'Escape', triggerInInputs: true, allowWhenShortcutModalOpen: true, preventDefault: false,
+            fallbackTitle: 'Close Dialog / Modal / Sheet', fallbackDescription: 'Close the active alert, modal, overlay sheet, or blur focused input.',
             action: (event) => {
-                const alerts = getVisibleAlerts();
-                if (alerts.length > 0) {
-                    const topAlert = alerts[alerts.length - 1];
-                    const cancelBtn = topAlert.querySelector('[vibe\\:alert\\:cancel], .vibe-alert-cancel');
-                    if (cancelBtn && isVisibleElement(cancelBtn)) {
-                        event.preventDefault();
-                        event.stopPropagation();
-                        cancelBtn.click();
-                        return;
-                    }
+                const cancelBtn = getVisibleAlerts().at(-1)?.querySelector('[vibe\\:alert\\:cancel], .vibe-alert-cancel');
+                if (cancelBtn && isVisibleElement(cancelBtn)) {
+                    event.preventDefault(); event.stopPropagation(); cancelBtn.click(); return;
                 }
-
-                if (
-                    getOpenModals(false).length > 0 ||
-                    getExpandedOverlaySheets().length > 0 ||
-                    hasOpenDropdownOrPopover() ||
-                    Boolean(window.Alpine?.store?.('vibeLightbox')?.isOpen)
-                ) {
-                    return;
-                }
-
-                const active = document.activeElement;
-                if (active && isInputElement(active) && typeof active.blur === 'function') {
-                    event.preventDefault();
-                    active.blur();
-                }
+                if (getOpenModals(false).length || getExpandedOverlaySheets().length || hasOpenDropdownOrPopover() || window.Alpine?.store?.('vibeLightbox')?.isOpen) return;
+                if (isInputElement(document.activeElement)) { event.preventDefault(); document.activeElement.blur?.(); }
             },
         },
         {
-            id: 'confirm_alert',
-            category: 'global',
-            keys: ['Enter'],
-            triggerInInputs: true,
-            allowRepeat: false,
-            preventDefault: false,
-            canQuickRun: false,
-            fallbackTitle: 'Confirm Active Alert',
-            fallbackDescription: 'Trigger the primary confirm button on the active alert dialog.',
+            id: 'confirm_alert', keys: 'Enter', triggerInInputs: true, preventDefault: false,
+            fallbackTitle: 'Confirm Active Alert', fallbackDescription: 'Trigger the primary confirm button on the active alert dialog.',
             available: () => getVisibleAlerts().length > 0,
             action: (event) => {
-                const alerts = getVisibleAlerts();
-                if (alerts.length === 0) return;
-
-                if (event.target && event.target.closest && event.target.closest('button, a')) {
-                    return;
-                }
-
-                const topAlert = alerts[alerts.length - 1];
-                const confirmBtn = topAlert.querySelector('[vibe\\:alert\\:confirm], .vibe-alert-confirm');
-                if (confirmBtn && isVisibleElement(confirmBtn)) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    confirmBtn.click();
-                }
+                if (event.target?.closest?.('button, a')) return;
+                const confirmBtn = getVisibleAlerts().at(-1)?.querySelector('[vibe\\:alert\\:confirm], .vibe-alert-confirm');
+                if (confirmBtn && isVisibleElement(confirmBtn)) { event.preventDefault(); event.stopPropagation(); confirmBtn.click(); }
             },
         },
 
-        // ─── Tables, Data & Forms ──────────────────────────────────────────
+        // Tables, Data & Forms
         {
-            id: 'search_data',
-            category: 'crud',
-            keys: ['Mod', 'f'],
-            altKeys: [['/']],
-            triggerInInputs: (event, comboIndex) => comboIndex === 0,
-            allowRepeat: false,
-            preventDefault: true,
-            canQuickRun: true,
-            fallbackTitle: 'Focus Data Table Search',
-            fallbackDescription: 'Move cursor focus to the active search box.',
-            available: () => !!getActiveSearchTarget(),
+            id: 'search_data', category: 'crud', keys: 'Mod+f', altKeys: ['/'],
+            triggerInInputs: (_, idx) => idx === 0, canQuickRun: true,
+            fallbackTitle: 'Focus Data Table Search', fallbackDescription: 'Move cursor focus to the active search box.',
+            available: () => Boolean(getActiveSearchTarget()),
+            action: () => requestAnimationFrame(() => { const el = getActiveSearchTarget(); el?.focus(); el?.select?.(); }),
+        },
+        {
+            id: 'prev_page', category: 'crud', keys: 'ArrowLeft', altKeys: ['['],
+            fallbackTitle: 'Previous Table Page', fallbackDescription: 'Go to the previous page on data table pagination.',
+            available: () => !isBlockingOverlayOpen() && !isInteractiveNavigationTarget(document.activeElement) && Boolean(findVisibleElement(PREV_PAGE_SELECTOR)),
+            action: () => findVisibleElement(PREV_PAGE_SELECTOR)?.click(),
+        },
+        {
+            id: 'next_page', category: 'crud', keys: 'ArrowRight', altKeys: [']'],
+            fallbackTitle: 'Next Table Page', fallbackDescription: 'Go to the next page on data table pagination.',
+            available: () => !isBlockingOverlayOpen() && !isInteractiveNavigationTarget(document.activeElement) && Boolean(findVisibleElement(NEXT_PAGE_SELECTOR)),
+            action: () => findVisibleElement(NEXT_PAGE_SELECTOR)?.click(),
+        },
+        {
+            id: 'add_data', category: 'crud', keys: 'Alt+n', canQuickRun: true,
+            fallbackTitle: 'Add New Record', fallbackDescription: 'Open the create modal, sheet, or page.',
+            available: () => !isBlockingOverlayOpen() && Boolean(findVisibleElement(ADD_SELECTOR)),
+            action: () => findVisibleElement(ADD_SELECTOR)?.click(),
+        },
+        {
+            id: 'save_form', category: 'crud', keys: 'Mod+s', triggerInInputs: true,
+            fallbackTitle: 'Save Active Form', fallbackDescription: 'Submit the currently active form on the page, modal, or sheet.',
+            available: () => Boolean(findActiveForm()),
             action: () => {
-                const input = getActiveSearchTarget();
-                if (input) {
-                    requestAnimationFrame(() => {
-                        input.focus();
-                        if (typeof input.select === 'function') {
-                            input.select();
-                        }
-                    });
-                }
+                const f = findActiveForm();
+                if (!f) return;
+                const btn = findFormSubmitControl(f);
+                btn ? btn.click() : f.requestSubmit?.();
             },
         },
         {
-            id: 'prev_page',
-            category: 'crud',
-            keys: ['ArrowLeft'],
-            altKeys: [['[']],
-            triggerInInputs: false,
-            allowRepeat: false,
-            preventDefault: true,
-            canQuickRun: false,
-            fallbackTitle: 'Previous Table Page',
-            fallbackDescription: 'Go to the previous page on data table pagination.',
-            available: () => !isBlockingOverlayOpen() && !isInteractiveNavigationTarget(document.activeElement) && !!findVisibleElement(PREV_PAGE_SELECTOR),
+            id: 'print', category: 'crud', keys: 'Mod+p',
+            fallbackTitle: 'Print Active View', fallbackDescription: 'Trigger the active print button on the current page or modal.',
+            available: () => Boolean(findActivePrintButton()),
             action: () => {
-                const btn = findVisibleElement(PREV_PAGE_SELECTOR);
+                const btn = findActivePrintButton();
                 if (btn) btn.click();
+                else showToast(t('alerts.no_printable_message', 'No printable action is available on this view.'), 'warning', t('alerts.no_printable_title', 'No Printable Target'));
             },
         },
-        {
-            id: 'next_page',
-            category: 'crud',
-            keys: ['ArrowRight'],
-            altKeys: [[']']],
-            triggerInInputs: false,
-            allowRepeat: false,
-            preventDefault: true,
-            canQuickRun: false,
-            fallbackTitle: 'Next Table Page',
-            fallbackDescription: 'Go to the next page on data table pagination.',
-            available: () => !isBlockingOverlayOpen() && !isInteractiveNavigationTarget(document.activeElement) && !!findVisibleElement(NEXT_PAGE_SELECTOR),
-            action: () => {
-                const btn = findVisibleElement(NEXT_PAGE_SELECTOR);
-                if (btn) btn.click();
-            },
-        },
-        {
-            id: 'add_data',
-            category: 'crud',
-            keys: ['Alt', 'n'],
-            triggerInInputs: false,
-            allowRepeat: false,
-            preventDefault: true,
-            canQuickRun: true,
-            fallbackTitle: 'Add New Record',
-            fallbackDescription: 'Open the create modal, sheet, or page.',
-            available: () => !isBlockingOverlayOpen() && !!findVisibleElement('[vibe\\:shortcut\\:add]:not([disabled]), .vibe-btn-add:not([disabled])'),
-            action: () => {
-                const btn = findVisibleElement('[vibe\\:shortcut\\:add]:not([disabled]), .vibe-btn-add:not([disabled])');
-                if (btn) btn.click();
-            },
-        },
-        {
-            id: 'save_form',
-            category: 'crud',
-            keys: ['Mod', 's'],
-            triggerInInputs: true,
-            allowRepeat: false,
-            preventDefault: true,
-            canQuickRun: false,
-            fallbackTitle: 'Save Active Form',
-            fallbackDescription: 'Submit the currently active form on the page, modal, or sheet.',
-            available: () => !!findActiveForm(),
-            action: () => {
-                const form = findActiveForm();
-                if (!form) return;
-                const submitBtn = findFormSubmitControl(form);
-                if (submitBtn) {
-                    submitBtn.click();
-                } else if (typeof form.requestSubmit === 'function') {
-                    form.requestSubmit();
-                }
-            },
-        },
-        {
-            id: 'print',
-            category: 'crud',
-            keys: ['Mod', 'p'],
-            triggerInInputs: false,
-            allowRepeat: false,
-            preventDefault: true,
-            canQuickRun: false,
-            fallbackTitle: 'Print Active View',
-            fallbackDescription: 'Trigger the active print button on the current page or modal.',
-            available: () => !!findActivePrintButton(),
-            action: () => {
-                const button = findActivePrintButton();
-                if (!button) {
-                    showToast(
-                        t('alerts.no_printable_message', 'No printable action is available on this view.'),
-                        'warning',
-                        t('alerts.no_printable_title', 'No Printable Target')
-                    );
-                    return;
-                }
-                button.click();
-            },
-        },
-    ];
+    ].map(defineShortcut);
+
+    // ─── Built-in F1 Shortcut List Modal ──────────────────────────────────────
+    const el = (tag, cls, text, children = []) => {
+        const node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text !== undefined && text !== null) node.textContent = text;
+        for (const child of children) if (child) node.appendChild(child);
+        return node;
+    };
+
+    const buildKbdGroup = (tokens) => el('span', 'inline-flex items-center gap-1', null, tokens.map((tk) => el('kbd', 'vibe-kbd', tk)));
 
     function renderShortcutListModalContent(dialog) {
         const body = dialog.querySelector('[vibe\\:shortcut\\:modal-body]');
         if (!body || !window.VibeShortcut) return;
 
-        body.replaceChildren();
-        const categories = window.VibeShortcut.getCategories();
         const shortcuts = window.VibeShortcut.getShortcuts();
-
-        categories.forEach((cat) => {
+        const sections = window.VibeShortcut.getCategories().map((cat) => {
             const items = shortcuts.filter((s) => s.category === cat.id);
-            if (items.length === 0) return;
+            if (!items.length) return null;
 
-            const section = document.createElement('section');
-            section.className = 'space-y-2';
+            const rows = items.map((item) => {
+                const badge = !item.available ? el('span', 'vibe-shortcut-badge text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground', t('labels.unavailable', 'Unavailable')) : null;
+                const info = el('div', 'min-w-0 flex-1', null, [
+                    el('div', 'flex items-center gap-2', null, [el('span', 'font-medium text-foreground truncate', item.title), badge]),
+                    item.description ? el('p', 'text-xs text-muted-foreground truncate mt-0.5', item.description) : null,
+                ]);
 
-            const heading = document.createElement('h3');
-            heading.className = 'text-xs font-semibold uppercase tracking-wider text-muted-foreground';
-            heading.textContent = cat.label;
-            section.appendChild(heading);
-
-            const list = document.createElement('div');
-            list.className = 'vibe-shortcut-list divide-y divide-border/70 rounded-lg border border-border/80 bg-background/50 overflow-hidden';
-
-            items.forEach((item) => {
-                const row = document.createElement('div');
-                row.className = 'flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm';
-
-                const info = document.createElement('div');
-                info.className = 'min-w-0 flex-1';
-
-                const titleRow = document.createElement('div');
-                titleRow.className = 'flex items-center gap-2';
-
-                const titleEl = document.createElement('span');
-                titleEl.className = 'font-medium text-foreground truncate';
-                titleEl.textContent = item.title;
-                titleRow.appendChild(titleEl);
-
-                if (!item.available) {
-                    const badge = document.createElement('span');
-                    badge.className = 'vibe-shortcut-badge text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground';
-                    badge.textContent = t('labels.unavailable', 'Unavailable');
-                    titleRow.appendChild(badge);
+                const rightChildren = [buildKbdGroup(item.keys)];
+                if (item.altKeys.length) {
+                    rightChildren.push(el('span', 'text-xs text-muted-foreground', '/'), buildKbdGroup(item.altKeys[0]));
                 }
-
-                info.appendChild(titleRow);
-
-                if (item.description) {
-                    const descEl = document.createElement('p');
-                    descEl.className = 'text-xs text-muted-foreground truncate mt-0.5';
-                    descEl.textContent = item.description;
-                    info.appendChild(descEl);
-                }
-
-                row.appendChild(info);
-
-                const right = document.createElement('div');
-                right.className = 'flex items-center gap-2 shrink-0';
-
-                const buildKbdGroup = (tokens) => {
-                    const wrap = document.createElement('span');
-                    wrap.className = 'inline-flex items-center gap-1';
-                    tokens.forEach((tk) => {
-                        const kbd = document.createElement('kbd');
-                        kbd.className = 'vibe-kbd';
-                        kbd.textContent = tk;
-                        wrap.appendChild(kbd);
-                    });
-                    return wrap;
-                };
-
-                right.appendChild(buildKbdGroup(item.keys));
-                item.altKeys.slice(0, 1).forEach((alt) => {
-                    const sep = document.createElement('span');
-                    sep.className = 'text-xs text-muted-foreground';
-                    sep.textContent = '/';
-                    right.appendChild(sep);
-                    right.appendChild(buildKbdGroup(alt));
-                });
-
                 if (item.canRun) {
-                    const runBtn = document.createElement('button');
+                    const runBtn = el('button', 'vibe-shortcut-run ml-1 px-2 py-1 text-xs font-medium rounded-md border border-border bg-card hover:bg-muted text-foreground cursor-pointer transition-colors', t('labels.run', 'Run'));
                     runBtn.type = 'button';
-                    runBtn.className = 'vibe-shortcut-run ml-1 px-2 py-1 text-xs font-medium rounded-md border border-border bg-card hover:bg-muted text-foreground cursor-pointer transition-colors';
-                    runBtn.textContent = t('labels.run', 'Run');
                     runBtn.addEventListener('click', () => window.VibeShortcut.run(item.id));
-                    right.appendChild(runBtn);
+                    rightChildren.push(runBtn);
                 }
 
-                row.appendChild(right);
-                list.appendChild(row);
+                return el('div', 'flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm', null, [
+                    info, el('div', 'flex items-center gap-2 shrink-0', null, rightChildren),
+                ]);
             });
 
-            section.appendChild(list);
-            body.appendChild(section);
+            return el('section', 'space-y-2', null, [
+                el('h3', 'text-xs font-semibold uppercase tracking-wider text-muted-foreground', cat.label),
+                el('div', 'vibe-shortcut-list divide-y divide-border/70 rounded-lg border border-border/80 bg-background/50 overflow-hidden', null, rows),
+            ]);
         });
+
+        body.replaceChildren(...sections.filter(Boolean));
     }
 
     function ensureBuiltInShortcutModal() {
         let dialog = document.getElementById('shortcut-list-modal');
         if (dialog) return { dialog, isCustom: dialog.getAttribute('vibe:shortcut:builtin') !== 'true' };
 
-        dialog = document.createElement('dialog');
+        const title = el('h2', 'text-base font-semibold text-foreground', t('modal.title', 'Keyboard Shortcuts'));
+        title.id = 'vibe-shortcut-modal-title';
+
+        const closeBtn = el('button', 'vibe-shortcut-close inline-flex items-center justify-center size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer', '✕');
+        closeBtn.type = 'button';
+        closeBtn.setAttribute('aria-label', t('modal.close', 'Close shortcuts modal'));
+        closeBtn.addEventListener('click', closeShortcutModal);
+
+        const body = el('div', 'p-5 space-y-5 overflow-y-auto max-h-[calc(85dvh-5rem)] scrollbar');
+        body.setAttribute('vibe:shortcut:modal-body', 'true');
+
+        dialog = el('dialog', null, null, [
+            el('div', 'flex items-center justify-between gap-3 px-5 py-4 border-b border-border bg-card', null, [
+                el('div', null, null, [title, el('p', 'text-xs text-muted-foreground mt-0.5', t('modal.subtitle', 'Quick keyboard navigation & action commands'))]),
+                closeBtn,
+            ]),
+            body,
+        ]);
         dialog.id = 'shortcut-list-modal';
+        dialog.className = 'vibe-modal vibe-modal-container vibe-modal-dismissible bg-card text-card-foreground border border-border shadow-2xl w-[calc(100%-2rem)] sm:max-w-2xl max-h-[85dvh] overflow-hidden m-auto p-0 backdrop:bg-black/60 backdrop:backdrop-blur-xs';
         dialog.setAttribute('vibe:shortcut:builtin', 'true');
         dialog.setAttribute('closedby', 'any');
         dialog.setAttribute('aria-labelledby', 'vibe-shortcut-modal-title');
-        dialog.className = 'vibe-modal vibe-modal-container vibe-modal-dismissible bg-card text-card-foreground border border-border shadow-2xl w-[calc(100%-2rem)] sm:max-w-2xl max-h-[85dvh] overflow-hidden m-auto p-0 backdrop:bg-black/60 backdrop:backdrop-blur-xs';
-
-        const header = document.createElement('div');
-        header.className = 'flex items-center justify-between gap-3 px-5 py-4 border-b border-border bg-card';
-
-        const titleWrap = document.createElement('div');
-        const title = document.createElement('h2');
-        title.id = 'vibe-shortcut-modal-title';
-        title.className = 'text-base font-semibold text-foreground';
-        title.textContent = t('modal.title', 'Keyboard Shortcuts');
-        titleWrap.appendChild(title);
-
-        const subtitle = document.createElement('p');
-        subtitle.className = 'text-xs text-muted-foreground mt-0.5';
-        subtitle.textContent = t('modal.subtitle', 'Quick keyboard navigation & action commands');
-        titleWrap.appendChild(subtitle);
-        header.appendChild(titleWrap);
-
-        const closeBtn = document.createElement('button');
-        closeBtn.type = 'button';
-        closeBtn.className = 'vibe-shortcut-close inline-flex items-center justify-center size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer';
-        closeBtn.setAttribute('aria-label', t('modal.close', 'Close shortcuts modal'));
-        closeBtn.textContent = '✕';
-        closeBtn.addEventListener('click', () => closeShortcutModal());
-        header.appendChild(closeBtn);
-
-        const body = document.createElement('div');
-        body.setAttribute('vibe:shortcut:modal-body', 'true');
-        body.className = 'p-5 space-y-5 overflow-y-auto max-h-[calc(85dvh-5rem)] scrollbar';
-
-        dialog.appendChild(header);
-        dialog.appendChild(body);
         document.body.appendChild(dialog);
 
-        window.VibeCore?.bindDialogLightDismissFallback?.(dialog, () => closeShortcutModal());
-        dialog.addEventListener('cancel', (e) => {
-            e.preventDefault();
-            closeShortcutModal();
-        });
-
+        window.VibeCore?.bindDialogLightDismissFallback?.(dialog, closeShortcutModal);
+        dialog.addEventListener('cancel', (e) => { e.preventDefault(); closeShortcutModal(); });
         renderShortcutListModalContent(dialog);
         return { dialog, isCustom: false };
     }
 
     function openShortcutModal() {
         const { dialog, isCustom } = ensureBuiltInShortcutModal();
-        if (isCustom) {
-            window.dispatchEvent(new CustomEvent('open-modal', { detail: 'shortcut-list-modal' }));
-            return;
-        }
+        if (isCustom) return void window.dispatchEvent(new CustomEvent('open-modal', { detail: 'shortcut-list-modal' }));
         renderShortcutListModalContent(dialog);
-        if (!dialog.open) {
-            if (typeof dialog.showModal === 'function') dialog.showModal();
-            else dialog.setAttribute('open', '');
-        }
+        if (!dialog.open) dialog.showModal ? dialog.showModal() : dialog.setAttribute('open', '');
     }
 
     function closeShortcutModal() {
         const dialog = document.getElementById('shortcut-list-modal');
         if (!dialog) return;
         if (dialog.getAttribute('vibe:shortcut:builtin') !== 'true') {
-            window.dispatchEvent(new CustomEvent('close-modal', { detail: 'shortcut-list-modal' }));
-            return;
+            return void window.dispatchEvent(new CustomEvent('close-modal', { detail: 'shortcut-list-modal' }));
         }
-        if (dialog.open || dialog.hasAttribute('open')) {
-            if (typeof dialog.close === 'function') dialog.close();
-            else dialog.removeAttribute('open');
-        }
+        if (dialog.open || dialog.hasAttribute('open')) dialog.close ? dialog.close() : dialog.removeAttribute('open');
     }
 
-    function toggleShortcutModal() {
-        if (isShortcutModalOpen()) {
-            closeShortcutModal();
-        } else {
-            openShortcutModal();
-        }
-    }
+    const toggleShortcutModal = () => (isShortcutModalOpen() ? closeShortcutModal() : openShortcutModal());
 
+    // ─── Event Matching & Public API ──────────────────────────────────────────
     function findMatchingShortcut(event) {
-        const isInputFocused = isInputElement(document.activeElement);
-        const shortcutDialogOpen = isShortcutModalOpen();
+        const inInput = isInputElement(document.activeElement);
+        const helpOpen = isShortcutModalOpen();
 
         for (const s of SHORTCUT_DEFINITIONS) {
-            if (shortcutDialogOpen && !s.allowWhenShortcutModalOpen) {
-                continue;
-            }
+            if (helpOpen && !s.allowWhenShortcutModalOpen) continue;
+            const combos = [s.keys, ...s.altKeys];
+            const idx = combos.findIndex((combo) => matchesCombo(event, combo));
+            if (idx === -1) continue;
 
-            const combos = [s.keys, ...(Array.isArray(s.altKeys) ? s.altKeys : [])];
-            let matchedIdx = -1;
-            for (let i = 0; i < combos.length; i++) {
-                if (matchesCombo(event, combos[i])) {
-                    matchedIdx = i;
-                    break;
-                }
-            }
-
-            if (matchedIdx === -1) continue;
-
-            const allowInInputs = typeof s.triggerInInputs === 'function'
-                ? s.triggerInInputs(event, matchedIdx)
-                : Boolean(s.triggerInInputs);
-
-            if (isInputFocused && !allowInInputs) {
-                continue;
-            }
-
-            if (event.repeat && !s.allowRepeat) {
-                continue;
-            }
-
-            if (typeof s.available === 'function' && !s.available(event)) {
-                continue;
-            }
-
+            const allowInInput = typeof s.triggerInInputs === 'function' ? s.triggerInInputs(event, idx) : Boolean(s.triggerInInputs);
+            if ((inInput && !allowInInput) || (event.repeat && !s.allowRepeat) || !s.available(event)) continue;
             return s;
         }
-
         return null;
     }
 
@@ -932,39 +456,37 @@
         if (event.isComposing || event.keyCode === 229) return;
         const matched = findMatchingShortcut(event);
         if (!matched) return;
-
-        if (matched.preventDefault) {
-            event.preventDefault();
-        }
+        if (matched.preventDefault) event.preventDefault();
         matched.action(event);
     }
 
     function handleNavigated() {
         const builtin = document.getElementById('shortcut-list-modal');
-        if (builtin && builtin.getAttribute('vibe:shortcut:builtin') === 'true' && isShortcutModalOpen()) {
-            closeShortcutModal();
+        if (builtin?.getAttribute('vibe:shortcut:builtin') === 'true' && isShortcutModalOpen()) closeShortcutModal();
+        window.dispatchEvent(new CustomEvent('vibe-shortcuts-refresh'));
+    }
+
+    function registerShortcuts(definitionOrList) {
+        for (const raw of Array.isArray(definitionOrList) ? definitionOrList : [definitionOrList]) {
+            if (!raw?.id || (!Array.isArray(raw.keys) && typeof raw.keys !== 'string')) continue;
+            const def = defineShortcut(raw);
+            if (!def.keys.length) continue;
+            const idx = SHORTCUT_DEFINITIONS.findIndex((item) => item.id === def.id);
+            idx >= 0 ? (SHORTCUT_DEFINITIONS[idx] = def) : SHORTCUT_DEFINITIONS.push(def);
         }
         window.dispatchEvent(new CustomEvent('vibe-shortcuts-refresh'));
     }
 
     if (typeof window !== 'undefined') {
-        if (window.__vibeShortcutKeydownHandler) {
-            document.removeEventListener('keydown', window.__vibeShortcutKeydownHandler, false);
-        }
-        if (window.__vibeShortcutNavHandler) {
-            document.removeEventListener('livewire:navigated', window.__vibeShortcutNavHandler, false);
-        }
-        if (window.__vibeShortcutRefreshModalHandler) {
-            window.removeEventListener('vibe-shortcuts-refresh', window.__vibeShortcutRefreshModalHandler, false);
-        }
+        if (window.__vibeShortcutKeydownHandler) document.removeEventListener('keydown', window.__vibeShortcutKeydownHandler, false);
+        if (window.__vibeShortcutNavHandler) document.removeEventListener('livewire:navigated', window.__vibeShortcutNavHandler, false);
+        if (window.__vibeShortcutRefreshModalHandler) window.removeEventListener('vibe-shortcuts-refresh', window.__vibeShortcutRefreshModalHandler, false);
 
         window.__vibeShortcutKeydownHandler = handleKeydown;
         window.__vibeShortcutNavHandler = handleNavigated;
         window.__vibeShortcutRefreshModalHandler = () => {
             const builtin = document.getElementById('shortcut-list-modal');
-            if (builtin && builtin.getAttribute('vibe:shortcut:builtin') === 'true' && builtin.open) {
-                renderShortcutListModalContent(builtin);
-            }
+            if (builtin?.getAttribute('vibe:shortcut:builtin') === 'true' && builtin.open) renderShortcutListModalContent(builtin);
         };
 
         document.addEventListener('keydown', handleKeydown, false);
@@ -973,78 +495,44 @@
 
         window.VibeShortcut = {
             isMac: isMacPlatform,
-
-            registerCategory(id, fallbackLabel) {
-                if (id) CUSTOM_CATEGORIES.set(id, fallbackLabel || id);
-            },
-
-            register(definitionOrList) {
-                const items = Array.isArray(definitionOrList) ? definitionOrList : [definitionOrList];
-                for (const def of items) {
-                    if (!def || !def.id || !Array.isArray(def.keys)) continue;
-                    const idx = SHORTCUT_DEFINITIONS.findIndex((item) => item.id === def.id);
-                    if (idx >= 0) {
-                        SHORTCUT_DEFINITIONS[idx] = def;
-                    } else {
-                        SHORTCUT_DEFINITIONS.push(def);
-                    }
+            registerCategory: (id, fallbackLabel) => id && CUSTOM_CATEGORIES.set(id, fallbackLabel || id),
+            register: registerShortcuts,
+            add(keys, action, optionsOrTitle = {}) {
+                if (keys && typeof keys === 'object' && !Array.isArray(keys)) {
+                    registerShortcuts(keys);
+                    return keys.id;
                 }
-                window.dispatchEvent(new CustomEvent('vibe-shortcuts-refresh'));
+                const opts = typeof optionsOrTitle === 'string' ? { title: optionsOrTitle } : (optionsOrTitle || {});
+                const normalizedKeys = parseCombo(keys);
+                const id = opts.id || `custom:${normalizedKeys.join('+')}`;
+                registerShortcuts({ ...opts, id, keys: normalizedKeys, action });
+                return id;
             },
-
-            getCategories() {
+            getCategories: () => {
                 const ids = [...DEFAULT_CATEGORIES, ...CUSTOM_CATEGORIES.keys()];
-                for (const def of SHORTCUT_DEFINITIONS) {
-                    if (def.category && !ids.includes(def.category)) {
-                        ids.push(def.category);
-                    }
-                }
-                return ids.map((id) => ({
-                    id,
-                    label: t(`categories.${id}`, CUSTOM_CATEGORIES.get(id) || id),
-                }));
+                for (const def of SHORTCUT_DEFINITIONS) if (def.category && !ids.includes(def.category)) ids.push(def.category);
+                return ids.map((id) => ({ id, label: t(`categories.${id}`, CUSTOM_CATEGORIES.get(id) || id) }));
             },
-
-            getShortcuts() {
-                return SHORTCUT_DEFINITIONS.map((s) => {
-                    const isAvailable = typeof s.available === 'function' ? Boolean(s.available()) : true;
-                    return {
-                        id: s.id,
-                        category: s.category,
-                        categoryLabel: t(`categories.${s.category}`, CUSTOM_CATEGORIES.get(s.category) || s.category),
-                        keys: formatComboDisplay(s.keys),
-                        altKeys: Array.isArray(s.altKeys) ? s.altKeys.map(formatComboDisplay) : [],
-                        title: t(`items.${s.id}.title`, s.fallbackTitle || s.id),
-                        description: t(`items.${s.id}.description`, s.fallbackDescription || ''),
-                        available: isAvailable,
-                        canRun: Boolean(s.canQuickRun && isAvailable && s.id !== 'help'),
-                    };
-                });
-            },
-
+            getShortcuts: () => SHORTCUT_DEFINITIONS.map((s) => {
+                const available = Boolean(s.available());
+                return {
+                    id: s.id, category: s.category,
+                    categoryLabel: t(`categories.${s.category}`, CUSTOM_CATEGORIES.get(s.category) || s.category),
+                    keys: formatComboDisplay(s.keys), altKeys: s.altKeys.map(formatComboDisplay),
+                    title: t(`items.${s.id}.title`, s.fallbackTitle), description: t(`items.${s.id}.description`, s.fallbackDescription),
+                    available, canRun: Boolean(s.canQuickRun && available && s.id !== 'help'),
+                };
+            }),
             run(id) {
                 const def = SHORTCUT_DEFINITIONS.find((s) => s.id === id);
-                if (!def) return false;
-                if (typeof def.available === 'function' && !def.available()) return false;
-                if (isShortcutModalOpen()) {
-                    closeShortcutModal();
-                }
+                if (!def || !def.available()) return false;
+                if (isShortcutModalOpen()) closeShortcutModal();
                 def.action(new KeyboardEvent('keydown'));
                 return true;
             },
-
-            openModal() {
-                openShortcutModal();
-            },
-
-            closeModal() {
-                closeShortcutModal();
-            },
-
-            toggleModal() {
-                toggleShortcutModal();
-            },
-
+            openModal: openShortcutModal,
+            closeModal: closeShortcutModal,
+            toggleModal: toggleShortcutModal,
             formatKeys: formatComboDisplay,
         };
 

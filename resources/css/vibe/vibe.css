@@ -1282,3 +1282,47 @@ tbody tr.vibe-row-drag-deselecting {
 .vibe-drag-select-indicator.is-deselect::before {
     background-color: var(--destructive);
 }
+
+/* Accessible Surface-Aware Skeleton Placeholder */
+.vibe-skeleton {
+    --vibe-skeleton-tone: color-mix(in oklab, var(--foreground) 10%, var(--card));
+    --vibe-skeleton-highlight: color-mix(in oklab, var(--foreground) 4%, var(--card));
+}
+
+.vibe-skeleton-item {
+    background-color: var(--vibe-skeleton-tone);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .vibe-skeleton-animated .vibe-skeleton-item,
+    .vibe-skeleton-item.vibe-skeleton-animated {
+        background-image: linear-gradient(
+            110deg,
+            transparent 0%,
+            var(--vibe-skeleton-highlight) 45%,
+            transparent 90%
+        );
+        background-size: 220% 100%;
+        animation: vibe-skeleton-shimmer 1.8s linear infinite;
+    }
+}
+
+@keyframes vibe-skeleton-shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -20% 0;
+    }
+}
+
+@media (forced-colors: active) {
+    .vibe-skeleton {
+        --vibe-skeleton-tone: GrayText;
+        --vibe-skeleton-highlight: GrayText;
+    }
+
+    .vibe-skeleton-item {
+        forced-color-adjust: none;
+    }
+}

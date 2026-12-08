@@ -382,31 +382,43 @@ export function applyVibeTheme(userConfig, isDark = isDarkMode(), ctx = null) {
         }
     }
 
-    // Shorthand prefix & suffix formatter helper for tooltip
+    // Shorthand prefix & suffix formatter helper for tooltip (vertical y, horizontal x, radial r/scalar)
     if ((userTooltip.prefix || userTooltip.suffix || userTooltip.valuePrefix || userTooltip.valueSuffix) && !config.options.plugins.tooltip.callbacks?.label) {
         const prefix = userTooltip.prefix || userTooltip.valuePrefix || '';
         const suffix = userTooltip.suffix || userTooltip.valueSuffix || '';
+        const isHorizontal = config.options?.indexAxis === 'y';
         config.options.plugins.tooltip.callbacks = config.options.plugins.tooltip.callbacks || {};
         config.options.plugins.tooltip.callbacks.label = function(context) {
             let label = context.dataset.label || '';
             if (label) label += ': ';
-            let val = context.parsed.y !== undefined ? context.parsed.y : context.parsed;
+            let val;
+            if (context.parsed !== null && typeof context.parsed === 'object') {
+                val = context.parsed.r !== undefined
+                    ? context.parsed.r
+                    : (isHorizontal ? (context.parsed.x ?? context.parsed.y) : (context.parsed.y ?? context.parsed.x));
+            } else {
+                val = context.parsed ?? context.raw;
+            }
             if (typeof val === 'number') {
                 val = val.toLocaleString('id-ID');
             }
-            return `${label}${prefix}${val}${suffix}`;
+            return `${label}${prefix}${val ?? ''}${suffix}`;
         };
     }
 
-    // Parse external tooltip function if passed as string or window function name
-    if (typeof config.options.plugins.tooltip.external === 'string') {
-        try {
-            const parsedExternal = parseCallbackExpression(config.options.plugins.tooltip.external);
-            if (parsedExternal) {
-                config.options.plugins.tooltip.external = parsedExternal;
+    // Parse serialized callback functions for external tooltip & event hooks
+    for (const [hookPath, targetObj, key] of [
+        ['tooltip.external', config.options.plugins.tooltip, 'external'],
+        ['options.onClick', config.options, 'onClick'],
+        ['options.onHover', config.options, 'onHover'],
+    ]) {
+        if (typeof targetObj[key] === 'string') {
+            try {
+                const parsed = parseCallbackExpression(targetObj[key]);
+                if (parsed) targetObj[key] = parsed;
+            } catch (e) {
+                console.warn(`[VibeChart] Failed to parse ${hookPath} handler:`, e);
             }
-        } catch (e) {
-            console.warn('[VibeChart] Failed to parse tooltip external handler:', e);
         }
     }
 
@@ -449,64 +461,112 @@ export function applyVibeTheme(userConfig, isDark = isDarkMode(), ctx = null) {
         ...config.options.plugins.legend
     };
 
-    // 3. Scales defaults for Cartesian charts (line, bar, scatter)
-    const isCartesian = !['pie', 'doughnut', 'polarArea', 'radar'].includes(config.type);
-    if (isCartesian) {
+    // Title & Subtitle Vibe UI styling
+    for (const [pluginKey, fallbackColor, defaultSize] of [
+        ['title', cardFg, 14],
+        ['subtitle', textColor, 12],
+    ]) {
+        const userPlug = config.options.plugins[pluginKey];
+        if (userPlug) {
+            config.options.plugins[pluginKey] = {
+                ...userPlug,
+                color: userPlug.color ? resolveColor(userPlug.color, isDark) : fallbackColor,
+                font: {
+                    family: fontFamily,
+                    size: defaultSize,
+                    weight: pluginKey === 'title' ? '600' : '400',
+                    ...userPlug.font,
+                },
+            };
+        }
+    }
+
+    // 3. Scales defaults for Cartesian & Radial charts
+    const resolveCartesianScale = (userScale = {}, tickPadding = 6) => {
+        const merged = {
+            ...userScale,
+            grid: {
+                color: borderColor,
+                tickColor: 'transparent',
+                drawBorder: false,
+                lineWidth: 1,
+                ...userScale.grid,
+            },
+            ticks: {
+                color: textColor,
+                font: { family: fontFamily, size: 11 },
+                padding: tickPadding,
+                ...userScale.ticks,
+            },
+            border: {
+                display: false,
+                ...userScale.border,
+            },
+            ...(userScale.title ? {
+                title: {
+                    color: textColor,
+                    font: { family: fontFamily, size: 11, weight: '500' },
+                    ...userScale.title,
+                },
+            } : {}),
+        };
+        if (typeof merged.ticks?.callback === 'string') {
+            try {
+                const parsed = parseCallbackExpression(merged.ticks.callback);
+                if (parsed) merged.ticks.callback = parsed;
+            } catch (e) {
+                console.warn('[VibeChart] Failed to parse scale tick callback:', e);
+            }
+        }
+        return merged;
+    };
+
+    const isRadial = ['radar', 'polarArea'].includes(config.type);
+    const isPieLike = ['pie', 'doughnut'].includes(config.type);
+
+    if (isRadial) {
         config.options.scales = config.options.scales || {};
-
-        config.options.scales.x = {
-            grid: {
-                color: borderColor,
-                tickColor: 'transparent',
-                drawBorder: false,
-                lineWidth: 1,
-                ...config.options.scales.x?.grid
+        const rScale = config.options.scales.r || {};
+        config.options.scales.r = {
+            ...rScale,
+            grid: { color: borderColor, ...rScale.grid },
+            angleLines: { color: borderColor, ...rScale.angleLines },
+            pointLabels: {
+                color: textColor,
+                font: { family: fontFamily, size: 11 },
+                ...rScale.pointLabels,
             },
             ticks: {
                 color: textColor,
-                font: {
-                    family: fontFamily,
-                    size: 11
-                },
-                padding: 6,
-                ...config.options.scales.x?.ticks
+                backdropColor: 'transparent',
+                font: { family: fontFamily, size: 10 },
+                ...rScale.ticks,
             },
-            border: {
-                display: false,
-                ...config.options.scales.x?.border
-            },
-            ...config.options.scales.x
         };
-
-        config.options.scales.y = {
-            grid: {
-                color: borderColor,
-                tickColor: 'transparent',
-                drawBorder: false,
-                lineWidth: 1,
-                ...config.options.scales.y?.grid
-            },
-            ticks: {
-                color: textColor,
-                font: {
-                    family: fontFamily,
-                    size: 11
-                },
-                padding: 8,
-                ...config.options.scales.y?.ticks
-            },
-            border: {
-                display: false,
-                ...config.options.scales.y?.border
-            },
-            ...config.options.scales.y
-        };
+        if (typeof config.options.scales.r.ticks?.callback === 'string') {
+            try {
+                const parsed = parseCallbackExpression(config.options.scales.r.ticks.callback);
+                if (parsed) config.options.scales.r.ticks.callback = parsed;
+            } catch (e) {
+                console.warn('[VibeChart] Failed to parse radial tick callback:', e);
+            }
+        }
+    } else if (!isPieLike) {
+        config.options.scales = config.options.scales || {};
+        config.options.scales.x = resolveCartesianScale(config.options.scales.x, 6);
+        config.options.scales.y = resolveCartesianScale(config.options.scales.y, 8);
+        for (const [axisId, axisCfg] of Object.entries(config.options.scales)) {
+            if (axisId !== 'x' && axisId !== 'y' && axisCfg && typeof axisCfg === 'object') {
+                config.options.scales[axisId] = resolveCartesianScale(axisCfg, 8);
+            }
+        }
     }
 
     // 4. Resolve Colors in Datasets
     if (config.data && Array.isArray(config.data.datasets)) {
         config.data.datasets = config.data.datasets.map((dataset, idx) => {
             const ds = { ...dataset };
+            const dsType = ds.type || config.type;
             const defaultColor = palette[idx % palette.length];
 
             // Resolve Border Color
@@ -516,7 +576,7 @@ export function applyVibeTheme(userConfig, isDark = isDarkMode(), ctx = null) {
                 } else {
                     ds.borderColor = resolveColor(ds.borderColor, isDark);
                 }
-            } else if (config.type === 'line' || config.type === 'bar') {
+            } else if (['line', 'bar', 'radar', 'scatter', 'bubble'].includes(dsType)) {
                 ds.borderColor = defaultColor;
             }
 
@@ -527,28 +587,61 @@ export function applyVibeTheme(userConfig, isDark = isDarkMode(), ctx = null) {
                 } else {
                     ds.backgroundColor = resolveColor(ds.backgroundColor, isDark);
                 }
-            } else if (config.type === 'bar') {
+            } else if (dsType === 'bar') {
                 ds.backgroundColor = resolveColor(ds.borderColor || defaultColor, isDark, 0.85);
-            } else if (config.type === 'line' && ds.fill) {
-                // Subtle area background for line chart if fill=true
+            } else if (dsType === 'line' && ds.fill) {
                 ds.backgroundColor = resolveColor(ds.borderColor || defaultColor, isDark, 0.15);
-            } else if (['pie', 'doughnut'].includes(config.type)) {
+            } else if (dsType === 'radar') {
+                ds.backgroundColor = resolveColor(ds.borderColor || defaultColor, isDark, 0.2);
+            } else if (dsType === 'scatter' || dsType === 'bubble') {
+                ds.backgroundColor = resolveColor(ds.borderColor || defaultColor, isDark, 0.55);
+            } else if (dsType === 'polarArea') {
+                ds.backgroundColor = palette.map(c => resolveColor(c, isDark, 0.72));
+                ds.borderColor = ds.borderColor ?? cardBg;
+                ds.borderWidth = ds.borderWidth ?? 2;
+            } else if (['pie', 'doughnut'].includes(dsType)) {
                 ds.backgroundColor = palette;
-                ds.borderColor = cardBg;
-                ds.borderWidth = 2;
+                ds.borderColor = ds.borderColor ?? cardBg;
+                ds.borderWidth = ds.borderWidth ?? 2;
             }
 
-            // Polish default line styles
-            if (config.type === 'line') {
-                ds.tension = ds.tension !== undefined ? ds.tension : 0.35;
+            // Polish default line & radar styles
+            if (dsType === 'line' || dsType === 'radar') {
+                ds.tension = ds.tension !== undefined ? ds.tension : (dsType === 'line' ? 0.35 : 0);
                 ds.borderWidth = ds.borderWidth !== undefined ? ds.borderWidth : 2.5;
                 ds.pointRadius = ds.pointRadius !== undefined ? ds.pointRadius : 3;
                 ds.pointHoverRadius = ds.pointHoverRadius !== undefined ? ds.pointHoverRadius : 5;
-                ds.pointBackgroundColor = ds.pointBackgroundColor || ds.borderColor;
+                ds.pointBackgroundColor = ds.pointBackgroundColor
+                    ? (Array.isArray(ds.pointBackgroundColor)
+                        ? ds.pointBackgroundColor.map(c => resolveColor(c, isDark))
+                        : resolveColor(ds.pointBackgroundColor, isDark))
+                    : ds.borderColor;
+            }
+
+            // Resolve area boundary fill object tokens (target / above / below)
+            if (ds.fill && typeof ds.fill === 'object') {
+                ds.fill = { ...ds.fill };
+                if (ds.fill.above) ds.fill.above = resolveColor(ds.fill.above, isDark);
+                if (ds.fill.below) ds.fill.below = resolveColor(ds.fill.below, isDark);
+            }
+
+            // Parse line segment callback expressions if serialized as strings
+            if (ds.segment && typeof ds.segment === 'object') {
+                ds.segment = { ...ds.segment };
+                for (const [segKey, segVal] of Object.entries(ds.segment)) {
+                    if (typeof segVal === 'string') {
+                        try {
+                            const parsed = parseCallbackExpression(segVal);
+                            if (parsed) ds.segment[segKey] = parsed;
+                        } catch (e) {
+                            console.warn(`[VibeChart] Failed to parse segment.${segKey}:`, e);
+                        }
+                    }
+                }
             }
 
             // Polish default bar styles
-            if (config.type === 'bar') {
+            if (dsType === 'bar') {
                 ds.borderRadius = ds.borderRadius !== undefined ? ds.borderRadius : 6;
             }
 
@@ -556,7 +649,81 @@ export function applyVibeTheme(userConfig, isDark = isDarkMode(), ctx = null) {
         });
     }
 
+    if (Array.isArray(config.plugins)) {
+        config.plugins = config.plugins.map((plug) => {
+            if (!plug || typeof plug !== 'object') return plug;
+            const copy = { ...plug };
+            for (const hook of ['beforeDraw', 'afterDraw', 'beforeDatasetsDraw', 'afterDatasetsDraw']) {
+                if (typeof copy[hook] === 'string') {
+                    try {
+                        const parsed = parseCallbackExpression(copy[hook]);
+                        if (parsed) copy[hook] = parsed;
+                    } catch (e) {
+                        console.warn(`[VibeChart] Failed to parse plugin ${hook}:`, e);
+                    }
+                }
+            }
+            return copy;
+        });
+    }
+
     return config;
+}
+
+function syncChartInstanceTheme(chartInstance, rawConfig, isDark, canvas) {
+    if (!chartInstance || !rawConfig) return;
+    const updated = applyVibeTheme(rawConfig, isDark, canvas);
+
+    if (updated.data?.datasets && chartInstance.data?.datasets) {
+        chartInstance.data.datasets.forEach((ds, i) => {
+            const src = updated.data.datasets[i];
+            if (!src) return;
+            if (src.borderColor !== undefined) ds.borderColor = src.borderColor;
+            if (src.backgroundColor !== undefined) ds.backgroundColor = src.backgroundColor;
+            if (src.pointBackgroundColor !== undefined) ds.pointBackgroundColor = src.pointBackgroundColor;
+            if (src.fill !== undefined && typeof src.fill === 'object') ds.fill = src.fill;
+        });
+    }
+
+    if (chartInstance.options?.plugins && updated.options?.plugins) {
+        if (updated.options.plugins.tooltip && chartInstance.options.plugins.tooltip) {
+            Object.assign(chartInstance.options.plugins.tooltip, updated.options.plugins.tooltip);
+        }
+        if (updated.options.plugins.legend?.labels && chartInstance.options.plugins.legend?.labels) {
+            chartInstance.options.plugins.legend.labels.color = updated.options.plugins.legend.labels.color;
+        }
+        for (const pKey of ['title', 'subtitle']) {
+            if (updated.options.plugins[pKey] && chartInstance.options.plugins[pKey]) {
+                chartInstance.options.plugins[pKey].color = updated.options.plugins[pKey].color;
+            }
+        }
+    }
+
+    if (chartInstance.options?.scales && updated.options?.scales) {
+        for (const [axisId, nextScale] of Object.entries(updated.options.scales)) {
+            const curScale = chartInstance.options.scales[axisId];
+            if (!curScale || !nextScale) continue;
+            if (nextScale.grid && curScale.grid) curScale.grid.color = nextScale.grid.color;
+            if (nextScale.ticks && curScale.ticks) curScale.ticks.color = nextScale.ticks.color;
+            if (nextScale.title && curScale.title) curScale.title.color = nextScale.title.color;
+            if (nextScale.angleLines && curScale.angleLines) curScale.angleLines.color = nextScale.angleLines.color;
+            if (nextScale.pointLabels && curScale.pointLabels) curScale.pointLabels.color = nextScale.pointLabels.color;
+        }
+    }
+
+    chartInstance.config.options = updated.options;
+
+    try {
+        chartInstance.update('none');
+    } catch {
+        // Ignore transient update errors if chart or canvas is detached
+    }
+}
+
+function resolveChartCanvas(target) {
+    const el = typeof target === 'string' ? document.querySelector(target) : target;
+    if (!el) return null;
+    return el.tagName === 'CANVAS' ? el : el.querySelector('canvas');
 }
 
 /**
@@ -622,6 +789,11 @@ export function vibeChart(initialConfig = {}) {
 
             try {
                 this.chart = new Chart(canvas, finalConfig);
+                this.chart._vibeRawConfig = cloneChartConfig(config);
+                this.chart._vibeSyncConfig = (nextRaw) => {
+                    this.rawConfig = cloneChartConfig(nextRaw);
+                    this.chart._vibeRawConfig = this.rawConfig;
+                };
             } catch (err) {
                 console.error('[VibeChart] Error creating chart instance:', err);
             } finally {
@@ -630,7 +802,9 @@ export function vibeChart(initialConfig = {}) {
         },
 
         updateTheme() {
-            if (!this.chart || !this.rawConfig) return;
+            const activeChart = this.chart || (this.$refs.canvas && window.Chart?.getChart?.(this.$refs.canvas));
+            const raw = activeChart?._vibeRawConfig || this.rawConfig;
+            if (!activeChart || !raw) return;
             const canvas = this.$refs.canvas;
             if (!canvas || !document.body.contains(canvas)) {
                 this.destroy();
@@ -641,53 +815,7 @@ export function vibeChart(initialConfig = {}) {
             if (this._lastDark === isDark) return;
             this._lastDark = isDark;
 
-            const updated = applyVibeTheme(this.rawConfig, isDark, canvas);
-
-            // Safely apply new dataset colors without overwriting options resolver
-            if (updated.data?.datasets && this.chart.data?.datasets) {
-                this.chart.data.datasets.forEach((ds, i) => {
-                    const src = updated.data.datasets[i];
-                    if (src) {
-                        if (src.borderColor !== undefined) ds.borderColor = src.borderColor;
-                        if (src.backgroundColor !== undefined) ds.backgroundColor = src.backgroundColor;
-                        if (src.pointBackgroundColor !== undefined) {
-                            ds.pointBackgroundColor = src.pointBackgroundColor;
-                        }
-                    }
-                });
-            }
-
-            if (this.chart.options?.plugins && updated.options?.plugins) {
-                if (updated.options.plugins.tooltip && this.chart.options.plugins.tooltip) {
-                    Object.assign(this.chart.options.plugins.tooltip, updated.options.plugins.tooltip);
-                }
-                if (updated.options.plugins.legend?.labels && this.chart.options.plugins.legend?.labels) {
-                    this.chart.options.plugins.legend.labels.color = updated.options.plugins.legend.labels.color;
-                }
-            }
-
-            if (this.chart.options?.scales && updated.options?.scales) {
-                if (updated.options.scales.x?.grid && this.chart.options.scales.x?.grid) {
-                    this.chart.options.scales.x.grid.color = updated.options.scales.x.grid.color;
-                }
-                if (updated.options.scales.x?.ticks && this.chart.options.scales.x?.ticks) {
-                    this.chart.options.scales.x.ticks.color = updated.options.scales.x.ticks.color;
-                }
-                if (updated.options.scales.y?.grid && this.chart.options.scales.y?.grid) {
-                    this.chart.options.scales.y.grid.color = updated.options.scales.y.grid.color;
-                }
-                if (updated.options.scales.y?.ticks && this.chart.options.scales.y?.ticks) {
-                    this.chart.options.scales.y.ticks.color = updated.options.scales.y.ticks.color;
-                }
-            }
-
-            this.chart.config.options = updated.options;
-
-            try {
-                this.chart.update('none'); // Update without full disruptive animation
-            } catch (e) {
-                // Ignore update errors if chart or canvas is in transient state
-            }
+            syncChartInstanceTheme(activeChart, raw, isDark, canvas);
         },
 
         setupThemeListener() {
@@ -755,10 +883,8 @@ export const VibeChart = {
     /**
      * Helper to manually instantiate a chart on any canvas element or selector.
      */
-    create(target, config) {
-        const el = typeof target === 'string' ? document.querySelector(target) : target;
-        if (!el) return null;
-        const canvas = el.tagName === 'CANVAS' ? el : el.querySelector('canvas');
+    create(target, config, { attachThemeObserver = true } = {}) {
+        const canvas = resolveChartCanvas(target);
         if (!canvas) {
             console.error('[VibeChart] Target element does not contain a <canvas>');
             return null;
@@ -768,19 +894,26 @@ export const VibeChart = {
         if (window.Chart) {
             const existing = window.Chart.getChart(canvas);
             if (existing) {
+                existing._themeObserver?.disconnect?.();
                 existing.destroy();
             }
         }
 
         const isDark = isDarkMode();
-        const finalConfig = applyVibeTheme(config, isDark, canvas);
+        const rawCopy = cloneChartConfig(config);
+        const finalConfig = applyVibeTheme(rawCopy, isDark, canvas);
 
         let chartInstance = null;
         try {
             chartInstance = new Chart(canvas, finalConfig);
+            chartInstance._vibeRawConfig = rawCopy;
         } catch (err) {
             console.error('[VibeChart] Error creating chart instance:', err);
             return null;
+        }
+
+        if (!attachThemeObserver) {
+            return chartInstance;
         }
 
         // Auto-hook theme changes with cleanup when canvas is detached from DOM
@@ -800,51 +933,7 @@ export const VibeChart = {
             if (darkNow === lastDark) return;
             lastDark = darkNow;
 
-            const updated = applyVibeTheme(config, darkNow, canvas);
-            if (updated.data?.datasets && chartInstance.data?.datasets) {
-                chartInstance.data.datasets.forEach((ds, i) => {
-                    const src = updated.data.datasets[i];
-                    if (src) {
-                        if (src.borderColor !== undefined) ds.borderColor = src.borderColor;
-                        if (src.backgroundColor !== undefined) ds.backgroundColor = src.backgroundColor;
-                        if (src.pointBackgroundColor !== undefined) {
-                            ds.pointBackgroundColor = src.pointBackgroundColor;
-                        }
-                    }
-                });
-            }
-
-            if (chartInstance.options?.plugins && updated.options?.plugins) {
-                if (updated.options.plugins.tooltip && chartInstance.options.plugins.tooltip) {
-                    Object.assign(chartInstance.options.plugins.tooltip, updated.options.plugins.tooltip);
-                }
-                if (updated.options.plugins.legend?.labels && chartInstance.options.plugins.legend?.labels) {
-                    chartInstance.options.plugins.legend.labels.color = updated.options.plugins.legend.labels.color;
-                }
-            }
-
-            if (chartInstance.options?.scales && updated.options?.scales) {
-                if (updated.options.scales.x?.grid && chartInstance.options.scales.x?.grid) {
-                    chartInstance.options.scales.x.grid.color = updated.options.scales.x.grid.color;
-                }
-                if (updated.options.scales.x?.ticks && chartInstance.options.scales.x?.ticks) {
-                    chartInstance.options.scales.x.ticks.color = updated.options.scales.x.ticks.color;
-                }
-                if (updated.options.scales.y?.grid && chartInstance.options.scales.y?.grid) {
-                    chartInstance.options.scales.y.grid.color = updated.options.scales.y.grid.color;
-                }
-                if (updated.options.scales.y?.ticks && chartInstance.options.scales.y?.ticks) {
-                    chartInstance.options.scales.y.ticks.color = updated.options.scales.y.ticks.color;
-                }
-            }
-
-            chartInstance.config.options = updated.options;
-
-            try {
-                chartInstance.update('none');
-            } catch (e) {
-                // Ignore transient update errors
-            }
+            syncChartInstanceTheme(chartInstance, chartInstance._vibeRawConfig || rawCopy, darkNow, canvas);
         });
 
         observer.observe(document.documentElement, {
@@ -858,11 +947,93 @@ export const VibeChart = {
     },
 
     /**
+     * Update an existing chart instance's data, options, or type cleanly with Vibe theme re-resolution.
+     */
+    update(target, nextPayload = {}, mode = 'active') {
+        const canvas = resolveChartCanvas(target);
+        if (!canvas || !window.Chart) return null;
+        const chart = window.Chart.getChart(canvas);
+        if (!chart) return null;
+
+        const base = cloneChartConfig(chart._vibeRawConfig || {
+            type: chart.config.type,
+            data: chart.data,
+            options: chart.options,
+        });
+
+        const nextType = nextPayload.type || base.type;
+        const nextData = nextPayload.data || (
+            (nextPayload.labels || nextPayload.datasets)
+                ? {
+                    labels: nextPayload.labels ?? base.data?.labels ?? [],
+                    datasets: nextPayload.datasets ?? base.data?.datasets ?? [],
+                }
+                : base.data
+        );
+        const nextOptions = nextPayload.options
+            ? { ...(base.options || {}), ...nextPayload.options }
+            : (base.options || {});
+
+        const mergedRaw = {
+            ...base,
+            type: nextType,
+            data: cloneChartConfig(nextData),
+            options: cloneChartConfig(nextOptions),
+        };
+
+        const prevAxis = base.options?.indexAxis || 'x';
+        const nextAxis = nextOptions?.indexAxis || 'x';
+        if ((nextType && nextType !== chart.config.type) || prevAxis !== nextAxis) {
+            const alpineHost = canvas.closest?.('[x-data]');
+            const containerData = alpineHost?._x_dataStack?.[0];
+            const isAlpineManaged = Boolean(containerData?.renderChart);
+            const recreated = this.create(canvas, mergedRaw, { attachThemeObserver: !isAlpineManaged });
+            if (recreated && containerData) {
+                containerData.rawConfig = mergedRaw;
+                containerData.chart = recreated;
+                recreated._vibeSyncConfig = (updatedRaw) => {
+                    containerData.rawConfig = cloneChartConfig(updatedRaw);
+                    recreated._vibeRawConfig = containerData.rawConfig;
+                };
+            }
+            return recreated;
+        }
+
+        const themed = applyVibeTheme(mergedRaw, isDarkMode(), canvas);
+        if (themed.data) {
+            chart.data.labels = themed.data.labels ?? [];
+            chart.data.datasets = themed.data.datasets ?? [];
+        }
+        chart.config.options = themed.options;
+        chart._vibeSyncConfig?.(mergedRaw);
+        chart._vibeRawConfig = mergedRaw;
+        chart.update(mode);
+        return chart;
+    },
+
+    /**
+     * Export the chart canvas as a PNG download.
+     */
+    download(target, filename = 'vibe-chart.png') {
+        const canvas = resolveChartCanvas(target);
+        const chart = canvas && window.Chart ? window.Chart.getChart(canvas) : null;
+        const dataUrl = chart?.toBase64Image?.('image/png', 1) || canvas?.toDataURL?.('image/png');
+        if (!dataUrl || typeof document === 'undefined') return false;
+
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        return true;
+    },
+
+    /**
      * Programmatic zoom in / zoom out on a chart canvas or container selector.
      */
     zoom(target, factor = 1.2) {
-        const el = typeof target === 'string' ? document.querySelector(target) : target;
-        const canvas = el?.tagName === 'CANVAS' ? el : el?.querySelector?.('canvas');
+        const canvas = resolveChartCanvas(target);
         if (canvas && window.Chart) {
             window.Chart.getChart(canvas)?.zoom?.(factor);
         }
@@ -872,8 +1043,7 @@ export const VibeChart = {
      * Reset zoom to default scale.
      */
     resetZoom(target) {
-        const el = typeof target === 'string' ? document.querySelector(target) : target;
-        const canvas = el?.tagName === 'CANVAS' ? el : el?.querySelector?.('canvas');
+        const canvas = resolveChartCanvas(target);
         if (canvas && window.Chart) {
             window.Chart.getChart(canvas)?.resetZoom?.();
         }
@@ -883,8 +1053,7 @@ export const VibeChart = {
      * Pan chart horizontally or vertically.
      */
     pan(target, amount, mode = 'x') {
-        const el = typeof target === 'string' ? document.querySelector(target) : target;
-        const canvas = el?.tagName === 'CANVAS' ? el : el?.querySelector?.('canvas');
+        const canvas = resolveChartCanvas(target);
         if (canvas && window.Chart) {
             window.Chart.getChart(canvas)?.pan?.(amount, undefined, mode);
         }

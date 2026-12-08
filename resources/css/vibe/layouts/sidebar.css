@@ -21,7 +21,7 @@
 
     :where(body:has(.layout-sidebar)) {
         --vibe-component-radius: var(--radius-5xl, calc(var(--radius, 0.5rem) * 3));
-        --vibe-component-inner-radius: calc(var(--vibe-component-radius) - 0.25rem);
+        --vibe-component-inner-radius: var(--radius-5xl, calc(var(--radius, 0.5rem) * 3));
     }
 
     @media (min-width: 768px) {
