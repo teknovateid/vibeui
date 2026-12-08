@@ -8,4 +8,4 @@
 
 @custom-variant select (&:where(:hover, :focus, :focus-visible));
 
-@custom-variant dark (&:where(.dark:not(.light *, .canvas-theme-light *), :where(.dark:not(.light *, .canvas-theme-light *)) *:not(.light, .light *, .canvas-theme-light, .canvas-theme-light *)));
+@custom-variant dark (&:where(.dark:not(.light *, .canvas-theme-light *), :where(.dark:not(.light *, .canvas-theme-light *)) *:not(.light, .light *, .canvas-theme-light, .canvas-theme-light *), :root:has(> head > meta[name="color-scheme"][content="dark"]):not(.light, .light *, .canvas-theme-light, .canvas-theme-light *), :where(:root:has(> head > meta[name="color-scheme"][content="dark"]):not(.light, .light *, .canvas-theme-light, .canvas-theme-light *)) *:not(.light, .light *, .canvas-theme-light, .canvas-theme-light *)));

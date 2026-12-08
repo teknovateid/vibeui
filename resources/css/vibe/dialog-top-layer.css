@@ -1,0 +1,49 @@
+/* Standalone Top-Layer Dialog, Popover, Table & Chart styles for vibeui (React) */
+
+@layer components {
+    dialog:modal {
+        overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+        overflow: hidden;
+        overscroll-behavior: contain;
+    }
+
+    dialog.vibe-modal:not([open]) {
+        display: none;
+    }
+
+    [popover].vibe-toast-popover {
+        inset: auto;
+        margin: 0;
+    }
+
+    dialog.vibe-modal,
+    [popover].vibe-toast-popover {
+        opacity: 0;
+        transition-property: opacity, transform, display, overlay;
+        transition-duration: 0.28s;
+        transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        transition-behavior: allow-discrete;
+    }
+
+    dialog.vibe-modal[open],
+    [popover].vibe-toast-popover:is(:popover-open, .\:popover-open) {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+
+        @starting-style {
+            opacity: 0;
+            transform: scale(0.96) translateY(6px);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        dialog.vibe-modal,
+        dialog.vibe-modal::backdrop,
+        [popover].vibe-toast-popover {
+            transition-duration: 0.1s !important;
+        }
+    }
+}
