@@ -9,6 +9,7 @@
     'height' => 300,
     'sparkline' => false,
     'zoom' => false,
+    'label' => null,
 ])
 
 @php
@@ -57,6 +58,7 @@
     }
 
     $heightStyle = is_numeric($height) ? "min-height: {$height}px; height: {$height}px;" : "min-height: {$height}; height: {$height};";
+    $canvasAriaLabel = $label ?? $attributes->get('aria-label');
 
     $configJson = !empty($finalConfig) ? json_encode($finalConfig, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) : '{}';
 @endphp
@@ -65,7 +67,7 @@
     @vite(['resources/css/vibe/chart.css', 'resources/js/vibe/chart.js'])
 @endPushOnce
 
-<div id="{{ $chartId }}" vibe:chart {{ $attributes->twMerge(['class' => 'vibe-chart relative w-full overflow-hidden transition-all duration-200 select-none']) }} style="{{ $heightStyle }}" x-data="typeof vibeChart !== 'undefined' ? vibeChart({{ $configJson }}) : {
+<div id="{{ $chartId }}" vibe:chart {{ $attributes->except('aria-label')->twMerge(['class' => 'vibe-chart relative w-full overflow-hidden transition-all duration-200 select-none']) }} style="{{ $heightStyle }}" x-data="typeof vibeChart !== 'undefined' ? vibeChart({{ $configJson }}) : {
     chart: null,
     loading: true,
     destroy() {
@@ -107,5 +109,5 @@
     </div>
 
     {{-- HTML5 Canvas Render Target --}}
-    <canvas x-ref="canvas" class="w-full h-full relative z-0"></canvas>
+    <canvas x-ref="canvas" @if($canvasAriaLabel) role="img" aria-label="{{ $canvasAriaLabel }}" @endif class="w-full h-full relative z-0">{{ $slot }}</canvas>
 </div>

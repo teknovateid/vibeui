@@ -6,10 +6,56 @@
     'wrap' => false,
     'titleClass' => null,
     'titleTag' => null,
+    'auto' => false,
+    'items' => [],
+    'homeLabel' => null,
+    'homeUrl' => '/',
+    'routeLabels' => [],
+    'hideNumericIds' => false,
 ])
 
 @php
-    $hasItems = $slot->isNotEmpty();
+    $resolvedItems = is_array($items) ? $items : [];
+
+    if ($auto && $slot->isEmpty() && $resolvedItems === []) {
+        $segments = request()->segments();
+        $resolvedHomeLabel = $homeLabel ?? __('vibe/breadcrumb.home');
+        $resolvedItems[] = [
+            'label' => $resolvedHomeLabel,
+            'href' => $segments === [] ? null : $homeUrl,
+            'active' => $segments === [],
+        ];
+
+        $visibleSegments = [];
+        $accumulated = '';
+        foreach ($segments as $seg) {
+            $accumulated .= '/' . $seg;
+            $isNumericOrUuid = ctype_digit($seg) || preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $seg) === 1;
+            if ($hideNumericIds && $isNumericOrUuid) {
+                continue;
+            }
+            $label = $routeLabels[$seg]
+                ?? $routeLabels[ltrim($accumulated, '/')]
+                ?? $routeLabels[$accumulated]
+                ?? \Illuminate\Support\Str::headline(str_replace(['-', '_'], ' ', $seg));
+            $visibleSegments[] = [
+                'label' => $label,
+                'href' => url($accumulated),
+            ];
+        }
+
+        $totalVisible = count($visibleSegments);
+        foreach ($visibleSegments as $idx => $entry) {
+            $isLast = ($idx === $totalVisible - 1);
+            $resolvedItems[] = [
+                'label' => $entry['label'],
+                'href' => $isLast ? null : $entry['href'],
+                'active' => $isLast,
+            ];
+        }
+    }
+
+    $hasItems = $slot->isNotEmpty() || count($resolvedItems) > 0;
     $hasButton = isset($button) && $button->isNotEmpty();
 @endphp
 
@@ -29,7 +75,17 @@
                 {{ $title === true ? config('app.name') : $title }}
             </{{ $titleTag ?? 'h2' }}>
             <ol class="vibe-breadcrumb-list flex items-center {{ $wrap ? 'flex-wrap' : 'flex-nowrap overflow-x-auto hide-scroll' }} gap-2 sm:gap-2.5 min-w-0">
-                {{ $slot }}
+                @if ($slot->isNotEmpty())
+                    {{ $slot }}
+                @else
+                    @foreach ($resolvedItems as $bcItem)
+                        <vibe:breadcrumb.item
+                            :href="$bcItem['href'] ?? null"
+                            :active="(bool) ($bcItem['active'] ?? false)"
+                            :separator="$separator"
+                        >{{ $bcItem['label'] ?? '' }}</vibe:breadcrumb.item>
+                    @endforeach
+                @endif
             </ol>
         </nav>
         @if ($hasButton)
@@ -66,7 +122,17 @@
 @elseif (!$title && $hasItems)
     <nav aria-label="{{ __('vibe/breadcrumb.breadcrumb') }}" {{ $attributes->twMerge(['class' => 'vibe-breadcrumb inline-flex items-center text-sm font-medium text-muted-foreground min-w-0']) }}>
         <ol class="vibe-breadcrumb-list flex items-center {{ $wrap ? 'flex-wrap' : 'flex-nowrap overflow-x-auto hide-scroll' }} gap-2 sm:gap-2.5 min-w-0">
-            {{ $slot }}
+            @if ($slot->isNotEmpty())
+                {{ $slot }}
+            @else
+                @foreach ($resolvedItems as $bcItem)
+                    <vibe:breadcrumb.item
+                        :href="$bcItem['href'] ?? null"
+                        :active="(bool) ($bcItem['active'] ?? false)"
+                        :separator="$separator"
+                    >{{ $bcItem['label'] ?? '' }}</vibe:breadcrumb.item>
+                @endforeach
+            @endif
         </ol>
     </nav>
 @endif

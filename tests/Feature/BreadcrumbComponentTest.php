@@ -229,3 +229,34 @@ test('breadcrumb standalone title respects titleClass prop', function () {
         ->not->toContain('md:text-2xl');
 });
 
+
+test('breadcrumb auto mode builds trail from current laravel request segments', function () {
+    $request = \Illuminate\Http\Request::create('/docs/users/42', 'GET');
+    app()->instance('request', $request);
+
+    $html = Blade::render(
+        '<vibe:breadcrumb :auto="true" :title="false" :route-labels="[\'docs\' => \'Dokumentasi\']" :hide-numeric-ids="true" />'
+    );
+
+    expect($html)
+        ->toContain('Dokumentasi')
+        ->toContain('href="'.url('/docs').'"')
+        ->toContain('Users')
+        ->toContain('aria-current="page"')
+        ->not->toContain('>42<');
+});
+
+test('breadcrumb items prop renders programmatic array items', function () {
+    $items = [
+        ['label' => 'Dashboard', 'href' => '/dashboard'],
+        ['label' => 'Leads', 'active' => true],
+    ];
+
+    $html = Blade::render('<vibe:breadcrumb title="Leads" :items="$items" />', ['items' => $items]);
+
+    expect($html)
+        ->toContain('Dashboard')
+        ->toContain('href="/dashboard"')
+        ->toContain('Leads')
+        ->toContain('aria-current="page"');
+});

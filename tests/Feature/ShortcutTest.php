@@ -27,6 +27,9 @@ test('shortcut engine fixes search modal dispatch, sidebar double-toggle dedupli
         ->toContain("dialog.vibe-modal[open], dialog.vibe-modal-container[open]")
         ->toContain("Boolean(window.Alpine?.store?.('vibeLightbox')?.isOpen)")
         ->toContain("new CustomEvent('open-modal', { detail: 'global-search-modal' })")
+        ->toContain('add(keys, action, optionsOrTitle = {})')
+        ->toContain('const parseCombo =')
+        ->toContain('btn ? btn.click() : f.requestSubmit?.()')
         ->not->toContain("new CustomEvent('open-search-modal')");
 
     // Search modals avoid recursive @open-modal loops and open reliably via shortcut
