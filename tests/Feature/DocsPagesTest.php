@@ -70,7 +70,8 @@ test('all docs navigation menus and search modal include typography and catalog 
     ] as $view) {
         $normalized = str_replace(['\\\\/', '\\/'], '/', view($view)->render());
         expect($normalized)->toContain($expectedUrl)
-            ->toContain(route('docs.mcp.index'));
+            ->toContain(route('docs.mcp.index'))
+            ->toContain(route('docs.shortcut.index'));
     }
 });
 

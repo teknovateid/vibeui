@@ -10,6 +10,7 @@
         ['route' => 'docs.typography.index', 'match' => 'docs.typography.*', 'label' => __('docs/sidebar.nav.typography')],
         ['route' => 'docs.appearance.index', 'match' => 'docs.appearance.*', 'label' => __('docs/sidebar.nav.appearance')],
         ['route' => 'docs.mcp.index', 'match' => 'docs.mcp.*', 'label' => __('docs/sidebar.nav.mcp')],
+        ['route' => 'docs.shortcut.index', 'match' => 'docs.shortcut.*', 'label' => __('docs/sidebar.nav.shortcut')],
     ];
 
     $authItems = [
@@ -81,7 +82,7 @@
         ],
     ];
 
-    $isGetStartedActive = request()->routeIs('docs.index', 'docs.instalation.*', 'docs.directories.*', 'docs.layouts.*', 'docs.design-system.*', 'docs.typography.*', 'docs.appearance.*', 'docs.mcp.*');
+    $isGetStartedActive = request()->routeIs('docs.index', 'docs.instalation.*', 'docs.directories.*', 'docs.layouts.*', 'docs.design-system.*', 'docs.typography.*', 'docs.appearance.*', 'docs.mcp.*', 'docs.shortcut.*');
     $isAuthActive = request()->routeIs('docs.auth.*');
     $isPagesActive = request()->routeIs('docs.dashboard.*', 'docs.settings.*');
     $isComponentsActive = ! $isGetStartedActive && ! $isAuthActive && ! $isPagesActive && request()->routeIs('docs.*');

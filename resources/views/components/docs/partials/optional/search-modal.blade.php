@@ -100,6 +100,16 @@
             'icon' => 'terminal',
             'keywords' => 'mcp ai model context protocol antigravity cursor claude code desktop windsurf vibe:mcp stdio json-rpc',
         ],
+        [
+            'id' => 'menu-shortcut',
+            'title' => __('docs/sidebar.nav.shortcut') ?: __('docs/search.menu_items.shortcut.title'),
+            'subtitle' => __('docs/search.menu_items.shortcut.subtitle'),
+            'category' => $catMenu,
+            'section' => $navSections['start'],
+            'url' => route('docs.shortcut.index'),
+            'icon' => 'terminal',
+            'keywords' => 'shortcut shortcuts keyboard hotkey pintasan shortcut.js VibeShortcut SHORTCUT_DEFINITIONS vibe:shortcut f1 mod+k',
+        ],
 
         // Authentication
         [

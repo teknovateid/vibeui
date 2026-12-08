@@ -17,6 +17,7 @@ return [
         'typography' => 'Typography',
         'appearance' => 'Appearance',
         'mcp' => 'AI & MCP Server',
+        'shortcut' => 'Keyboard Shortcuts',
         'form' => 'Form',
         'input' => 'Input',
         'input_group' => [

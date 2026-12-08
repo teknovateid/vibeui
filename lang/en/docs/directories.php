@@ -21,6 +21,7 @@ return [
             'css_layouts' => 'Scoped CSS per layout (sidebar, sidebar-classic, topbar, auth-*)',
             'js_highlight' => 'Highlight.js syntax renderer helper',
             'js_theme' => 'Theme manager (Dark / Light mode switcher)',
+            'js_shortcut' => 'Global VibeShortcut engine & SHORTCUT_DEFINITIONS (editable)',
             'js_layouts' => 'Interactive JS per layout & shared VibeLayout core',
             'views' => 'All Vibe UI Blade component templates',
             'routes' => 'Modular application routing files',
@@ -67,6 +68,10 @@ return [
         'highlight_card' => [
             'title' => 'Syntax Highlighter',
             'desc' => 'Lightweight initializer for <code class="font-mono text-foreground">&lt;vibe:highlight&gt;</code> and <code class="font-mono text-foreground">&lt;vibe:preview&gt;</code> with code copying and automatic language detection.',
+        ],
+        'shortcut_card' => [
+            'title' => 'Keyboard Shortcut Engine (Editable)',
+            'desc' => 'Manages global &amp; CRUD shortcuts, declarative <code class="font-mono text-foreground">vibe:shortcut:*</code> attributes, and the <kbd class="vibe-kbd">F1</kbd> modal. Safe to edit directly in your app to add or remove defaults in <code class="font-mono text-foreground">SHORTCUT_DEFINITIONS</code>.',
         ],
     ],
 

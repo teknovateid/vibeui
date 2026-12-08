@@ -60,6 +60,7 @@ class ThemeAndGuideRegistry
         $skill = $this->readSkillFile('SKILL.md');
         $cliAndTheming = $this->readSkillFile('references/cli-and-theming.md');
         $componentsSummary = $this->readSkillFile('references/components.md');
+        $shortcutsGuide = $this->readSkillFile('references/shortcuts.md');
 
         $jsAndOverlays = [
             'directives' => [
@@ -73,6 +74,25 @@ class ThemeAndGuideRegistry
                 '$vibe.alert.confirm(options)',
                 '$vibe.modal(id).open() / .close()',
                 '$vibe.sheet(id).open() / .close() / .toggle()',
+            ],
+            'keyboard_shortcuts' => [
+                'editable_source' => 'resources/js/vibe/shortcut.js (published by vibe:install or vibe:assets --core; safe to edit SHORTCUT_DEFINITIONS to add/remove shortcuts)',
+                'runtime_api' => [
+                    'VibeShortcut.add(keys, action, optionsOrTitle)',
+                    'VibeShortcut.register(definitionOrList)',
+                    'VibeShortcut.registerCategory(id, fallbackLabel)',
+                    'VibeShortcut.openModal() / .closeModal() / .toggleModal()',
+                    'VibeShortcut.run(id)',
+                ],
+                'blade_attributes' => [
+                    'vibe:shortcut:search="true"',
+                    'vibe:shortcut:add="true"',
+                    'vibe:shortcut:print="true"',
+                    'vibe:shortcut:prev-page="true"',
+                    'vibe:shortcut:next-page="true"',
+                    'vibe:shortcut:back="true"',
+                    'vibe:shortcut:ignore',
+                ],
             ],
             'alpine_events' => [
                 "\$dispatch('open-modal', 'id') / \$dispatch('close-modal', 'id')",
@@ -89,7 +109,10 @@ class ThemeAndGuideRegistry
         if ($topicKey === 'cli') {
             return ['topic' => 'cli', 'commands' => $cliCommands, 'reference_markdown' => $cliAndTheming];
         }
-        if (in_array($topicKey, ['js-api', 'overlays', 'forms', 'auth', 'shortcuts'], true)) {
+        if ($topicKey === 'shortcuts') {
+            return ['topic' => 'shortcuts', 'js_and_overlays' => $jsAndOverlays, 'shortcuts_markdown' => $shortcutsGuide, 'skill_markdown' => $skill];
+        }
+        if (in_array($topicKey, ['js-api', 'overlays', 'forms', 'auth'], true)) {
             return ['topic' => $topicKey, 'js_and_overlays' => $jsAndOverlays, 'skill_markdown' => $skill];
         }
 
@@ -100,6 +123,7 @@ class ThemeAndGuideRegistry
             'skill_markdown' => $skill,
             'cli_and_theming_markdown' => $cliAndTheming,
             'components_markdown' => $componentsSummary,
+            'shortcuts_markdown' => $shortcutsGuide,
         ];
     }
 

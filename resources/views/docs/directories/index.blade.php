@@ -41,6 +41,7 @@
                 . "│   ├── js/\n"
                 . "│   │   └── vibe/\n"
                 . "│   │       ├── theme.js              # " . __('docs/directories.overview.tree_comments.js_theme') . "\n"
+                . "│   │       ├── shortcut.js           # " . __('docs/directories.overview.tree_comments.js_shortcut') . "\n"
                 . "│   │       ├── highlightjs.js        # " . __('docs/directories.overview.tree_comments.js_highlight') . "\n"
                 . "│   │       └── layouts/              # " . __('docs/directories.overview.tree_comments.js_layouts') . "\n"
                 . "│   └── views/\n"
@@ -161,6 +162,16 @@
                 </div>
                 <p class="text-xs text-muted-foreground leading-relaxed">
                     {!! __('docs/directories.js_assets.highlight_card.desc') !!}
+                </p>
+            </vibe:card>
+
+            <vibe:card class="space-y-2 md:col-span-2">
+                <div class="flex items-center gap-2">
+                    <span class="p-1.5 rounded-lg bg-muted text-foreground font-mono text-xs font-bold">shortcut.js</span>
+                    <span class="text-sm font-semibold text-foreground">{{ __('docs/directories.js_assets.shortcut_card.title') }}</span>
+                </div>
+                <p class="text-xs text-muted-foreground leading-relaxed">
+                    {!! __('docs/directories.js_assets.shortcut_card.desc') !!}
                 </p>
             </vibe:card>
         </div>

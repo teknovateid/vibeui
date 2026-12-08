@@ -115,6 +115,10 @@ return [
             'title' => 'AI & MCP Server',
             'subtitle' => 'Hubungkan Antigravity, Cursor, Claude Code, dan Windsurf ke Vibe UI melalui Model Context Protocol',
         ],
+        'shortcut' => [
+            'title' => 'Keyboard Shortcuts',
+            'subtitle' => 'Edit resources/js/vibe/shortcut.js untuk tambah/hapus shortcut, VibeShortcut.add(), dan atribut Blade',
+        ],
         'form' => [
             'title' => 'Form',
             'subtitle' => 'Container form, validasi, dan handling input',

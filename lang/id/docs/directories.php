@@ -21,6 +21,7 @@ return [
             'css_layouts' => 'CSS terisolasi per layout (sidebar, sidebar-classic, topbar, auth-*)',
             'js_highlight' => 'Helper renderer sintaks Highlight.js',
             'js_theme' => 'Theme manager (Dark / Light mode switcher)',
+            'js_shortcut' => 'Engine global VibeShortcut & SHORTCUT_DEFINITIONS (boleh diedit)',
             'js_layouts' => 'Skrip JS khusus tiap layout & helper bersama VibeLayout',
             'views' => 'Seluruh template komponen Blade Vibe UI',
             'routes' => 'File routing modular aplikasi',
@@ -67,6 +68,10 @@ return [
         'highlight_card' => [
             'title' => 'Syntax Highlighter',
             'desc' => 'Inisialisasi ringan untuk komponen <code class="font-mono text-foreground">&lt;vibe:highlight&gt;</code> dan <code class="font-mono text-foreground">&lt;vibe:preview&gt;</code> dengan fitur copy code dan auto-detect bahasa.',
+        ],
+        'shortcut_card' => [
+            'title' => 'Engine Keyboard Shortcut (Boleh Diedit)',
+            'desc' => 'Mengelola pintasan global &amp; CRUD, atribut deklaratif <code class="font-mono text-foreground">vibe:shortcut:*</code>, dan modal <kbd class="vibe-kbd">F1</kbd>. File ini dapat diedit langsung di aplikasi Anda untuk menambah atau menghapus entri <code class="font-mono text-foreground">SHORTCUT_DEFINITIONS</code>.',
         ],
     ],
 
