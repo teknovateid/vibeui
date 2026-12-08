@@ -661,7 +661,7 @@ function attachCustomFileIcon(item, blobUrlSet, forceUpdate = false, comp = null
 
                     // Strategy D: Backend proxy download endpoint if available
                     try {
-                        const proxyEndpoint = window.VIBE_FILEPOND_DOWNLOAD_URL || '/docs/livewire/filepond/download';
+                        const proxyEndpoint = window.VIBE_FILEPOND_DOWNLOAD_URL || '/docs/blade/filepond/download';
                         const proxyUrl = `${proxyEndpoint}?url=${encodeURIComponent(remoteUrl)}&name=${encodeURIComponent(dlFilename)}`;
                         const a = document.createElement('a');
                         a.href = proxyUrl;
