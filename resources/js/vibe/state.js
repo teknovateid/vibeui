@@ -158,6 +158,67 @@ const makeOverlayController = (noun, extraInstance = {}, extraStatic = {}) =>
         }
     );
 
+const normalizeToastArgs = (msg, titleOrOpts, opts = {}) => {
+    if (typeof msg === 'string') {
+        if (typeof titleOrOpts === 'object' && titleOrOpts !== null) {
+            return { ...titleOrOpts, message: msg };
+        }
+        return {
+            ...(opts && typeof opts === 'object' ? opts : {}),
+            ...(titleOrOpts ? { title: titleOrOpts } : {}),
+            message: msg,
+        };
+    }
+    const base = msg && typeof msg === 'object' ? { ...msg } : {};
+    return typeof titleOrOpts === 'object' && titleOrOpts !== null ? { ...base, ...titleOrOpts } : base;
+};
+
+const createToastHandle = (id) => ({
+    id,
+    update(next = {}) {
+        const patch = typeof next === 'string' ? { message: next } : (next && typeof next === 'object' ? { ...next } : {});
+        dispatchVibe('update-toast', { ...patch, id });
+        return this;
+    },
+    progress(progress, message, extra = {}) {
+        const patch = typeof message === 'object' && message !== null
+            ? { ...message, progress }
+            : { progress, ...(message !== undefined ? { message } : {}), ...(extra && typeof extra === 'object' ? extra : {}) };
+        dispatchVibe('update-toast', { ...patch, id });
+        return this;
+    },
+    loading(msg, titleOrOpts, opts) {
+        dispatchVibe('update-toast', { ...normalizeToastArgs(msg, titleOrOpts, opts), id, type: 'loading' });
+        return this;
+    },
+    success(msg, titleOrOpts, opts) {
+        dispatchVibe('update-toast', { ...normalizeToastArgs(msg, titleOrOpts, opts), id, type: 'success' });
+        return this;
+    },
+    error(msg, titleOrOpts, opts) {
+        dispatchVibe('update-toast', { ...normalizeToastArgs(msg, titleOrOpts, opts), id, type: 'error' });
+        return this;
+    },
+    warning(msg, titleOrOpts, opts) {
+        dispatchVibe('update-toast', { ...normalizeToastArgs(msg, titleOrOpts, opts), id, type: 'warning' });
+        return this;
+    },
+    info(msg, titleOrOpts, opts) {
+        dispatchVibe('update-toast', { ...normalizeToastArgs(msg, titleOrOpts, opts), id, type: 'info' });
+        return this;
+    },
+    close() {
+        dispatchVibe('close-toast', id);
+    },
+});
+
+const resolveToastOutcome = (entry, value, fallbackMsg) => {
+    const resolved = typeof entry === 'function' ? entry(value) : entry;
+    if (typeof resolved === 'string') return { message: resolved };
+    if (resolved && typeof resolved === 'object') return { ...resolved };
+    return { message: fallbackMsg };
+};
+
 const vibeManager = {
     // MODAL (open-modal / close-modal / toggle-modal)
     modal: makeOverlayController(
@@ -183,17 +244,39 @@ const vibeManager = {
 
     // TOAST
     toast: Object.assign((payload, type = 'info', opts = {}) => {
-        const data = typeof payload === 'string' ? { message: payload, type, ...opts } : { type, ...payload };
+        const data = typeof payload === 'string'
+            ? { ...(opts && typeof opts === 'object' ? opts : {}), message: payload, type }
+            : { type, ...(payload && typeof payload === 'object' ? payload : {}) };
+        if (!data.id) {
+            data.id = `vibe-toast-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+        }
         dispatchVibe('toast', data);
-        return {
-            close() { if (data.id) dispatchVibe('close-toast', data.id); },
-        };
+        return createToastHandle(data.id);
     }, {
-        success: (msg, title, opts) => vibeManager.toast(msg, 'success', { title, ...opts }),
-        error: (msg, title, opts) => vibeManager.toast(msg, 'error', { title, ...opts }),
-        warning: (msg, title, opts) => vibeManager.toast(msg, 'warning', { title, ...opts }),
-        info: (msg, title, opts) => vibeManager.toast(msg, 'info', { title, ...opts }),
+        loading: (msg, titleOrOpts, opts) => vibeManager.toast(normalizeToastArgs(msg, titleOrOpts, opts), 'loading'),
+        success: (msg, titleOrOpts, opts) => vibeManager.toast(normalizeToastArgs(msg, titleOrOpts, opts), 'success'),
+        error: (msg, titleOrOpts, opts) => vibeManager.toast(normalizeToastArgs(msg, titleOrOpts, opts), 'error'),
+        warning: (msg, titleOrOpts, opts) => vibeManager.toast(normalizeToastArgs(msg, titleOrOpts, opts), 'warning'),
+        info: (msg, titleOrOpts, opts) => vibeManager.toast(normalizeToastArgs(msg, titleOrOpts, opts), 'info'),
+        update: (id, next = {}) => createToastHandle(id).update(next),
         close: (id) => dispatchVibe('close-toast', id),
+        promise: (promiseOrFn, messages = {}, opts = {}) => {
+            const loadingPayload = typeof messages.loading === 'string'
+                ? { message: messages.loading }
+                : (messages.loading && typeof messages.loading === 'object' ? { ...messages.loading } : { message: 'Loading' });
+            const handle = vibeManager.toast.loading({ ...(opts && typeof opts === 'object' ? opts : {}), ...loadingPayload });
+            const promise = typeof promiseOrFn === 'function' ? promiseOrFn(handle) : promiseOrFn;
+            return Promise.resolve(promise).then(
+                (res) => {
+                    handle.success(resolveToastOutcome(messages.success, res, 'Success'));
+                    return res;
+                },
+                (err) => {
+                    handle.error(resolveToastOutcome(messages.error, err, err?.message || 'Error'));
+                    throw err;
+                }
+            );
+        },
     }),
     toasts: {
         close() { closeAllOverlay('close-toast'); },
