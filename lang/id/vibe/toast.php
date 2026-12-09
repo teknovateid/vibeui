@@ -6,4 +6,5 @@ return [
     'error' => 'Gagal',
     'warning' => 'Peringatan',
     'info' => 'Informasi',
+    'loading' => 'Memuat',
 ];

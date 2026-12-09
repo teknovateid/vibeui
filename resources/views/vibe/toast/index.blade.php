@@ -66,7 +66,8 @@
             danger: 'bg-card/95 text-card-foreground border border-destructive/30',
             destructive: 'bg-card/95 text-card-foreground border border-destructive/30',
             warning: 'bg-card/95 text-card-foreground border border-warning/30',
-            info: 'bg-card/95 text-card-foreground border border-info/30'
+            info: 'bg-card/95 text-card-foreground border border-info/30',
+            loading: 'bg-card/95 text-card-foreground border border-primary/30'
         },
         iconClasses: {
             success: 'bg-success/15 text-success',
@@ -74,7 +75,8 @@
             danger: 'bg-destructive/15 text-destructive',
             destructive: 'bg-destructive/15 text-destructive',
             warning: 'bg-warning/15 text-warning',
-            info: 'bg-info/15 text-info'
+            info: 'bg-info/15 text-info',
+            loading: 'bg-primary/15 text-primary'
         },
 
         icons: {
@@ -83,7 +85,8 @@
             danger: `<svg class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m14.5 9.5-5 5m0-5 5 5' /></svg>`,
             destructive: `<svg class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m14.5 9.5-5 5m0-5 5 5' /></svg>`,
             warning: `<svg class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><path d='M5.312 10.762C8.23 5.587 9.69 3 12 3c2.31 0 3.77 2.587 6.688 7.762l.364.644c2.425 4.3 3.638 6.45 2.542 8.022C20.498 21 17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572-1.096-1.572.117-3.722 2.542-8.022l.364-.644Z' /><path d='M12 8v5M12 16h.01' /></svg>`,
-            info: `<svg class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='M12 7v6M12 16h.01' /></svg>`
+            info: `<svg class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='M12 7v6M12 16h.01' /></svg>`,
+            loading: `<svg class='size-4 animate-spin' fill='none' viewBox='0 0 24 24' aria-hidden='true'><circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='3'></circle><path class='opacity-75' fill='currentColor' d='M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 0 1 4 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z'></path></svg>`
         },
 
         getActivePosition() {
@@ -191,20 +194,62 @@
             return false;
         },
 
+        normalizeProgress(value) {
+            if (value === true || value === 'indeterminate') return 'indeterminate';
+            if (value === null || value === undefined || value === false || value === '') return null;
+            const num = Number(value);
+            if (!Number.isFinite(num)) return null;
+            return Math.min(100, Math.max(0, Math.round(num)));
+        },
+
+        resolveTimeout(type, rawTimeout) {
+            if (rawTimeout === false || rawTimeout === 0 || rawTimeout === 'false' || rawTimeout === '0') {
+                return false;
+            }
+            if (rawTimeout !== undefined && rawTimeout !== null && rawTimeout !== '') {
+                const parsed = Number(rawTimeout);
+                return Number.isFinite(parsed) && parsed > 0 ? parsed : false;
+            }
+            return type === 'loading' ? false : {{ $timeoutMs }};
+        },
+
+        resolveItemSound(type, rawSound) {
+            if (type === 'loading' && rawSound === undefined) {
+                return false;
+            }
+            return this.resolveSound(rawSound, type || 'info');
+        },
+
+        progressClass(toast) {
+            if (!toast) return '';
+            if (toast.type === 'success') return 'is-success';
+            if (toast.type === 'warning') return 'is-warning';
+            if (toast.type === 'error' || toast.type === 'danger' || toast.type === 'destructive') return 'is-error';
+            if (toast.type === 'info') return 'is-info';
+            return '';
+        },
+
         add(toast) {
+            if (toast && typeof toast === 'object' && toast.id && this.toasts.some(t => t.id === toast.id)) {
+                this.update(toast.id, toast);
+                return;
+            }
+
             const normalized = this.normalizePayload(toast);
             if (!normalized || this.shouldSuppressToast(normalized)) {
                 return;
             }
 
             let id = normalized.id || (Date.now() + Math.random().toString(36).slice(2, 11));
-
-            let s = this.resolveSound(normalized.sound, normalized.type || 'info');
+            let type = normalized.type || 'info';
+            let s = this.resolveItemSound(type, normalized.sound);
+            let timeout = this.resolveTimeout(type, normalized.timeout);
+            let progress = this.normalizeProgress(normalized.progress);
 
             let anim = normalized.animation !== undefined ? normalized.animation : this.globalAnimation;
             if (anim === 'false' || anim === '0' || anim === '') anim = false;
 
-            let item = { ...normalized, id, timer: null, hover: false, sound: s, animation: anim };
+            let item = { ...normalized, id, type, timeout, progress, timer: null, hover: false, sound: s, animation: anim };
 
             this.toasts.unshift(item);
             this.startTimer(item);
@@ -214,6 +259,74 @@
                 let oldest = this.toasts[this.toasts.length - 1];
                 if (!oldest) break;
                 this.remove(oldest.id);
+            }
+        },
+
+        update(id, patch = {}) {
+            if (!id || !patch || typeof patch !== 'object') return;
+            const idx = this.toasts.findIndex(t => t.id === id);
+            if (idx === -1) return;
+
+            const current = this.toasts[idx];
+            this.pauseTimer(current);
+
+            const nextType = patch.type || patch.variant || current.type || 'info';
+            const typeChanged = nextType !== current.type;
+
+            let nextTitle = patch.title !== undefined ? this.cleanText(patch.title) : current.title;
+            let nextMessage = patch.message !== undefined ? this.cleanText(patch.message) : current.message;
+            if (!nextMessage && nextTitle) {
+                nextMessage = nextTitle;
+                nextTitle = '';
+            }
+            if (nextTitle && nextMessage && nextTitle.toLowerCase() === nextMessage.toLowerCase()) {
+                nextTitle = '';
+            }
+            const isError = nextType === 'error' || nextType === 'danger' || nextType === 'destructive';
+            if (this.isCompact && nextMessage.length > 115 && !isError) {
+                nextMessage = `${nextMessage.slice(0, 112).trimEnd()}...`;
+            }
+
+            const nextTimeout = patch.timeout !== undefined
+                ? this.resolveTimeout(nextType, patch.timeout)
+                : (typeChanged ? this.resolveTimeout(nextType, undefined) : current.timeout);
+
+            const nextProgress = patch.progress !== undefined
+                ? this.normalizeProgress(patch.progress)
+                : (typeChanged && nextType !== 'loading' ? null : current.progress);
+
+            const shouldPlaySound = typeChanged || patch.sound !== undefined;
+            const nextSound = shouldPlaySound
+                ? this.resolveItemSound(nextType, patch.sound)
+                : current.sound;
+
+            let nextAnim = patch.animation !== undefined ? patch.animation : current.animation;
+            if (nextAnim === 'false' || nextAnim === '0' || nextAnim === '') nextAnim = false;
+
+            const nextIcon = patch.icon !== undefined ? patch.icon : (typeChanged ? undefined : current.icon);
+
+            const updated = {
+                ...current,
+                ...patch,
+                id,
+                type: nextType,
+                title: nextTitle,
+                message: nextMessage,
+                timeout: nextTimeout,
+                progress: nextProgress,
+                sound: nextSound,
+                animation: nextAnim,
+                icon: nextIcon,
+                timer: null,
+            };
+
+            this.toasts.splice(idx, 1, updated);
+
+            if (!this.expanded) {
+                this.startTimer(updated);
+            }
+            if (shouldPlaySound) {
+                this.playSound(updated);
             }
         },
 
@@ -381,6 +494,13 @@
         let payload = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? d : {message: d, type: 'info'});
         add(payload);
     "
+    x-on:update-toast.window="
+        let d = $event.detail;
+        let payload = Array.isArray(d) ? d[0] : d;
+        if (payload && typeof payload === 'object' && payload.id) {
+            update(payload.id, payload);
+        }
+    "
     x-on:close-toast.window="
         let d = $event.detail;
         let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d);
@@ -466,12 +586,35 @@
 
                 <!-- Konten Ringkas -->
                 <div class="flex-1 flex flex-col min-w-0">
-                    <h4 class="text-[13px] font-semibold leading-snug text-foreground truncate" x-show="toast.title" x-text="toast.title"></h4>
-                    <p
-                        class="leading-snug line-clamp-2"
-                        :class="toast.title ? 'text-xs text-muted-foreground mt-0.5' : 'text-[13px] font-medium text-foreground'"
-                        x-text="toast.message"
-                    ></p>
+                    <div class="flex items-center justify-between gap-2 min-w-0" x-show="toast.title">
+                        <h4 class="text-[13px] font-semibold leading-snug text-foreground truncate" x-text="toast.title"></h4>
+                        <span
+                            x-show="typeof toast.progress === 'number'"
+                            class="text-[11px] font-medium tabular-nums text-muted-foreground shrink-0"
+                            x-text="`${toast.progress}%`"
+                        ></span>
+                    </div>
+                    <div class="flex items-start justify-between gap-2 min-w-0" :class="toast.title ? 'mt-0.5' : ''">
+                        <p
+                            class="leading-snug line-clamp-2 min-w-0 flex-1"
+                            :class="toast.title ? 'text-xs text-muted-foreground' : 'text-[13px] font-medium text-foreground'"
+                            x-text="toast.message"
+                        ></p>
+                        <span
+                            x-show="!toast.title && typeof toast.progress === 'number'"
+                            class="text-[11px] font-medium tabular-nums text-muted-foreground shrink-0 mt-0.5"
+                            x-text="`${toast.progress}%`"
+                        ></span>
+                    </div>
+                    <template x-if="toast.progress !== null && toast.progress !== undefined">
+                        <progress
+                            class="vibe-toast-progress"
+                            :class="progressClass(toast)"
+                            max="100"
+                            :value="typeof toast.progress === 'number' ? toast.progress : null"
+                            :aria-label="toast.progressLabel || toast.title || toast.message || '{{ __('vibe/toast.loading') }}'"
+                        ></progress>
+                    </template>
                 </div>
 
                 <!-- Tombol Close -->
@@ -492,27 +635,124 @@
 
 <script>
     if (typeof window.vibeToast === 'undefined') {
-        window.vibeToast = function(payload, options = {}) {
-            if (typeof payload === 'string') {
-                payload = { ...(options && typeof options === 'object' ? options : {}), message: payload };
-                if (!payload.type) payload.type = 'info';
-            }
+        (() => {
+            const genId = () => `vibe-toast-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
-            let fired = false;
-            let dispatchEvent = () => {
-                if (fired) return;
-                fired = true;
-                window.dispatchEvent(new CustomEvent('toast', { detail: payload }));
+            const normalizeArgs = (msg, titleOrOpts, opts = {}) => {
+                if (typeof msg === 'string') {
+                    if (typeof titleOrOpts === 'object' && titleOrOpts !== null) {
+                        return { ...titleOrOpts, message: msg };
+                    }
+                    return {
+                        ...(opts && typeof opts === 'object' ? opts : {}),
+                        ...(titleOrOpts ? { title: titleOrOpts } : {}),
+                        message: msg,
+                    };
+                }
+                const base = msg && typeof msg === 'object' ? { ...msg } : {};
+                return typeof titleOrOpts === 'object' && titleOrOpts !== null ? { ...base, ...titleOrOpts } : base;
             };
 
-            if (document.readyState === 'loading') {
-                document.addEventListener('alpine:initialized', () => setTimeout(dispatchEvent, 50));
-                document.addEventListener('DOMContentLoaded', () => setTimeout(dispatchEvent, 150));
-            } else if (document.querySelector('.vibe-toast-popover')?._x_dataStack) {
-                dispatchEvent();
-            } else {
-                setTimeout(dispatchEvent, 50);
-            }
-        };
+            const emitToastEvent = (eventName, detail) => {
+                let fired = false;
+                const dispatchEvent = () => {
+                    if (fired) return;
+                    fired = true;
+                    window.dispatchEvent(new CustomEvent(eventName, { detail }));
+                };
+
+                if (document.readyState === 'loading') {
+                    document.addEventListener('alpine:initialized', () => setTimeout(dispatchEvent, 50), { once: true });
+                    document.addEventListener('DOMContentLoaded', () => setTimeout(dispatchEvent, 150), { once: true });
+                } else if (document.querySelector('.vibe-toast-popover')?._x_dataStack) {
+                    dispatchEvent();
+                } else {
+                    setTimeout(dispatchEvent, 50);
+                }
+            };
+
+            const makeHandle = (id) => ({
+                id,
+                update(next = {}) {
+                    const patch = typeof next === 'string' ? { message: next } : (next && typeof next === 'object' ? { ...next } : {});
+                    emitToastEvent('update-toast', { ...patch, id });
+                    return this;
+                },
+                progress(progress, message, extra = {}) {
+                    const patch = typeof message === 'object' && message !== null
+                        ? { ...message, progress }
+                        : { progress, ...(message !== undefined ? { message } : {}), ...(extra && typeof extra === 'object' ? extra : {}) };
+                    emitToastEvent('update-toast', { ...patch, id });
+                    return this;
+                },
+                loading(msg, titleOrOpts, opts) {
+                    emitToastEvent('update-toast', { ...normalizeArgs(msg, titleOrOpts, opts), id, type: 'loading' });
+                    return this;
+                },
+                success(msg, titleOrOpts, opts) {
+                    emitToastEvent('update-toast', { ...normalizeArgs(msg, titleOrOpts, opts), id, type: 'success' });
+                    return this;
+                },
+                error(msg, titleOrOpts, opts) {
+                    emitToastEvent('update-toast', { ...normalizeArgs(msg, titleOrOpts, opts), id, type: 'error' });
+                    return this;
+                },
+                warning(msg, titleOrOpts, opts) {
+                    emitToastEvent('update-toast', { ...normalizeArgs(msg, titleOrOpts, opts), id, type: 'warning' });
+                    return this;
+                },
+                info(msg, titleOrOpts, opts) {
+                    emitToastEvent('update-toast', { ...normalizeArgs(msg, titleOrOpts, opts), id, type: 'info' });
+                    return this;
+                },
+                close() {
+                    emitToastEvent('close-toast', id);
+                },
+            });
+
+            const resolveOutcomePayload = (entry, value, fallbackMsg) => {
+                const resolved = typeof entry === 'function' ? entry(value) : entry;
+                if (typeof resolved === 'string') return { message: resolved };
+                if (resolved && typeof resolved === 'object') return { ...resolved };
+                return { message: fallbackMsg };
+            };
+
+            window.vibeToast = Object.assign(function(payload, options = {}) {
+                if (typeof payload === 'string') {
+                    payload = { ...(options && typeof options === 'object' ? options : {}), message: payload };
+                    if (!payload.type) payload.type = 'info';
+                } else {
+                    payload = payload && typeof payload === 'object' ? { ...payload } : {};
+                }
+                if (!payload.id) payload.id = genId();
+                emitToastEvent('toast', payload);
+                return makeHandle(payload.id);
+            }, {
+                loading: (msg, titleOrOpts, opts) => window.vibeToast({ ...normalizeArgs(msg, titleOrOpts, opts), type: 'loading' }),
+                success: (msg, titleOrOpts, opts) => window.vibeToast({ ...normalizeArgs(msg, titleOrOpts, opts), type: 'success' }),
+                error: (msg, titleOrOpts, opts) => window.vibeToast({ ...normalizeArgs(msg, titleOrOpts, opts), type: 'error' }),
+                warning: (msg, titleOrOpts, opts) => window.vibeToast({ ...normalizeArgs(msg, titleOrOpts, opts), type: 'warning' }),
+                info: (msg, titleOrOpts, opts) => window.vibeToast({ ...normalizeArgs(msg, titleOrOpts, opts), type: 'info' }),
+                update: (id, next = {}) => makeHandle(id).update(next),
+                close: (id) => emitToastEvent('close-toast', id),
+                promise: (promiseOrFn, messages = {}, opts = {}) => {
+                    const loadingPayload = typeof messages.loading === 'string'
+                        ? { message: messages.loading }
+                        : (messages.loading && typeof messages.loading === 'object' ? { ...messages.loading } : { message: @js(__('vibe/toast.loading')) });
+                    const handle = window.vibeToast.loading({ ...(opts && typeof opts === 'object' ? opts : {}), ...loadingPayload });
+                    const promise = typeof promiseOrFn === 'function' ? promiseOrFn(handle) : promiseOrFn;
+                    return Promise.resolve(promise).then(
+                        (res) => {
+                            handle.success(resolveOutcomePayload(messages.success, res, @js(__('vibe/toast.success'))));
+                            return res;
+                        },
+                        (err) => {
+                            handle.error(resolveOutcomePayload(messages.error, err, err?.message || @js(__('vibe/toast.error'))));
+                            throw err;
+                        }
+                    );
+                },
+            });
+        })();
     }
 </script>
