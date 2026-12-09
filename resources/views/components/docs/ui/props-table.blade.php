@@ -15,7 +15,7 @@
     $colWidths = match (true) {
         $colCount <= 2 => ['w-[24%]', 'w-[76%] min-w-[260px]'],
         $colCount === 3 => ['w-[22%]', 'w-[28%]', 'w-[50%] min-w-[260px]'],
-        default => ['w-[18%]', 'w-[32%]', 'w-[12%]', 'w-[38%] min-w-[260px]'],
+        default => ['w-[18%]', 'w-[30%]', 'w-[14%]', 'w-[38%] min-w-[260px]'],
     };
 
     $renderTypeCell = static function (?string $raw): string {
@@ -50,7 +50,7 @@
     };
 @endphp
 
-<vibe:table {{ $attributes->twMerge(['class' => 'w-full min-w-[680px] table-fixed']) }}>
+<vibe:table {{ $attributes->twMerge(['class' => 'w-full min-w-[720px] table-fixed']) }}>
     <vibe:table.header>
         @foreach ($resolvedHeaders as $idx => $heading)
             <vibe:table.column class="{{ $colWidths[$idx] ?? '' }} whitespace-normal">
@@ -70,8 +70,8 @@
                     <vibe:table.cell class="w-[50%] min-w-[260px] align-top text-muted-foreground whitespace-normal break-words">{!! \App\Support\DocsText::inline($row[2] ?? '') !!}</vibe:table.cell>
                 @else
                     <vibe:table.cell class="w-[18%] align-top font-mono font-semibold text-foreground whitespace-normal [overflow-wrap:anywhere]">{{ $row[0] ?? '' }}</vibe:table.cell>
-                    <vibe:table.cell class="w-[32%] align-top whitespace-normal [overflow-wrap:anywhere]">{!! $renderTypeCell($row[1] ?? '') !!}</vibe:table.cell>
-                    <vibe:table.cell class="w-[12%] align-top whitespace-normal [overflow-wrap:anywhere]">{!! $renderDefaultCell($row[2] ?? '') !!}</vibe:table.cell>
+                    <vibe:table.cell class="w-[30%] align-top whitespace-normal [overflow-wrap:anywhere]">{!! $renderTypeCell($row[1] ?? '') !!}</vibe:table.cell>
+                    <vibe:table.cell class="w-[14%] align-top whitespace-normal [overflow-wrap:anywhere]">{!! $renderDefaultCell($row[2] ?? '') !!}</vibe:table.cell>
                     <vibe:table.cell class="w-[38%] min-w-[260px] align-top text-muted-foreground whitespace-normal break-words">{!! \App\Support\DocsText::inline($row[3] ?? '') !!}</vibe:table.cell>
                 @endif
             </vibe:table.row>

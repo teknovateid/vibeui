@@ -16,17 +16,50 @@ test('docs show page renders successfully', function () {
     $response->assertSee('VibeShow.populate', false);
 });
 
-test('docs button page renders successfully with show and delete sections', function () {
+test('docs button page renders standardized sections, uniform subcomponents, one-prop-per-row tables, and full en/id parity', function () {
+    $enLang = require lang_path('en/docs/button.php');
+    $idLang = require lang_path('id/docs/button.php');
+    expect(array_keys(\Illuminate\Support\Arr::dot($enLang)))
+        ->toBe(array_keys(\Illuminate\Support\Arr::dot($idLang)));
+
+    foreach (['button_props', 'group_props', 'show_props', 'edit_props', 'delete_props'] as $tableKey) {
+        foreach ($enLang['api'][$tableKey] as $row) {
+            expect($row)->toHaveCount(4)
+                ->and($row[0])->not->toContain(' / ');
+        }
+        foreach ($idLang['api'][$tableKey] as $row) {
+            expect($row)->toHaveCount(4)
+                ->and($row[0])->not->toContain(' / ');
+        }
+    }
+
     foreach (['en', 'id'] as $locale) {
         $response = $this->withSession(['locale' => $locale])->get('/docs/blade/button');
+        $html = $response->assertStatus(200)->getContent();
 
-        $response->assertStatus(200);
+        $response->assertSee('vibe:button.group', false);
         $response->assertSee('vibe:button.show', false);
         $response->assertSee('vibe:button.edit', false);
         $response->assertSee('vibe:button.delete', false);
         $response->assertSee('vibeConfirmDelete', false);
         $response->assertSee('wire:navigate', false);
         $response->assertSee('docs-heading-anchor', false);
+        $response->assertSee('table-fixed', false);
+        $response->assertSee('min-w-[260px]', false);
+        $response->assertSee('pr-12', false);
+        $response->assertSee('Execution Modes', false);
+
+        // Verify exact section order: Group -> Show -> Edit -> Delete -> API Reference
+        $groupPos = strpos($html, 'id="button-group"');
+        $showPos = strpos($html, 'id="button-show"');
+        $editPos = strpos($html, 'id="button-edit"');
+        $deletePos = strpos($html, 'id="button-delete"');
+        $apiPos = strpos($html, 'id="referensi-props"');
+        expect($groupPos)->not->toBeFalse()
+            ->and($showPos)->toBeGreaterThan($groupPos)
+            ->and($editPos)->toBeGreaterThan($showPos)
+            ->and($deletePos)->toBeGreaterThan($editPos)
+            ->and($apiPos)->toBeGreaterThan($deletePos);
     }
 
     // Reactive Alpine ::loading combined with custom loading text must NOT render pre-locked/disabled

@@ -19,12 +19,12 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             <vibe:badge variant="outline" class="font-mono text-[11px]">{{ __('docs/button.hero.variants') }}</vibe:badge>
-            <span class="text-muted-foreground/40 text-xs">|</span>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">{{ __('docs/button.hero.sizes') }}</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">{{ __('docs/button.hero.features') }}</vibe:badge>
+            <span class="text-muted-foreground/40 text-xs hidden sm:inline">|</span>
             @foreach (['vibe:button.group', 'vibe:button.show', 'vibe:button.edit', 'vibe:button.delete'] as $sub)
                 <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;{{ $sub }}&gt;</vibe:badge>
             @endforeach
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">{{ __('docs/button.hero.features') }}</vibe:badge>
         </div>
     </x-docs.ui.hero>
 

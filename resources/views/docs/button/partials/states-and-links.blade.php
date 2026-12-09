@@ -87,6 +87,7 @@
 <\vibe:button pulse variant="primary">{{ __('docs/button.animation.cta') }}</\vibe:button>
 <\vibe:button animation="shake" variant="destructive">{{ __('docs/button.animation.danger') }}</\vibe:button>
 <\vibe:button animation="pop" variant="secondary">{{ __('docs/button.animation.pop') }}</\vibe:button>
+<\vibe:button animation="wobble" variant="warning">{{ __('docs/button.animation.wobble') }}</\vibe:button>
 
 {{-- Disabled & HTML Form Types --}}
 <\vibe:button disabled variant="primary">{{ __('docs/button.status.disabled') }}</\vibe:button>
@@ -103,6 +104,7 @@
                         <vibe:button pulse variant="primary">{{ __('docs/button.animation.cta') }}</vibe:button>
                         <vibe:button animation="shake" variant="destructive">{{ __('docs/button.animation.danger') }}</vibe:button>
                         <vibe:button animation="pop" variant="secondary">{{ __('docs/button.animation.pop') }}</vibe:button>
+                        <vibe:button animation="wobble" variant="warning">{{ __('docs/button.animation.wobble') }}</vibe:button>
                     </div>
                 </div>
 
@@ -130,7 +132,7 @@
     <svg class="size-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
 </\vibe:button>
 
-<\vibe:button href="/docs/blade" target="_blank" variant="secondary">{{ __('docs/button.states_links.external_docs') }}</\vibe:button>
+<\vibe:button href="/docs/blade" target="_blank" rel="noopener noreferrer" variant="secondary">{{ __('docs/button.states_links.external_docs') }}</\vibe:button>
             </vibe:preview.code>
             <div class="flex flex-wrap items-center justify-center gap-3">
                 <vibe:button href="/docs/blade" variant="primary">{{ __('docs/button.link.docs') }}</vibe:button>

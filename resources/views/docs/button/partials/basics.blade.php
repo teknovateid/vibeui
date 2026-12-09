@@ -27,20 +27,22 @@
 >
     <vibe:preview :title="__('docs/button.variants.preview_title')">
         <vibe:preview.code>
-{{-- All 11 Visual Variants --}}
+{{-- Core Variants --}}
 <\vibe:button variant="default">{{ __('docs/button.variants.items.default') }}</\vibe:button>
 <\vibe:button variant="primary">{{ __('docs/button.variants.items.primary') }}</\vibe:button>
 <\vibe:button variant="secondary">{{ __('docs/button.variants.items.secondary') }}</\vibe:button>
 <\vibe:button variant="outline">{{ __('docs/button.variants.items.outline') }}</\vibe:button>
 <\vibe:button variant="ghost">{{ __('docs/button.variants.items.ghost') }}</\vibe:button>
 <\vibe:button variant="surface">{{ __('docs/button.variants.items.surface') }}</\vibe:button>
+<\vibe:button variant="link">{{ __('docs/button.variants.items.link') }}</\vibe:button>
+
+{{-- Semantic Variants --}}
 <\vibe:button variant="destructive">{{ __('docs/button.variants.items.destructive') }}</\vibe:button>
 <\vibe:button variant="success">{{ __('docs/button.variants.items.success') }}</\vibe:button>
 <\vibe:button variant="warning">{{ __('docs/button.variants.items.warning') }}</\vibe:button>
 <\vibe:button variant="info">{{ __('docs/button.variants.items.info') }}</\vibe:button>
-<\vibe:button variant="link">{{ __('docs/button.variants.items.link') }}</\vibe:button>
 
-{{-- Pill & Circular Icon Buttons --}}
+{{-- Pill Shape (rounded-full) --}}
 <\vibe:button class="rounded-full" variant="primary">{{ __('docs/button.pill.popular') }}</\vibe:button>
 <\vibe:button class="rounded-full" variant="secondary">{{ __('docs/button.pill.explore') }}</\vibe:button>
 <\vibe:button class="rounded-full" size="icon-md" variant="primary" aria-label="{{ __('docs/button.pill.add_item') }}">
@@ -48,10 +50,26 @@
 </\vibe:button>
         </vibe:preview.code>
         <div class="w-full max-w-2xl space-y-5">
-            <div class="flex flex-wrap items-center justify-center gap-2.5">
-                @foreach (['default', 'primary', 'secondary', 'outline', 'ghost', 'surface', 'destructive', 'success', 'warning', 'info', 'link'] as $v)
-                    <vibe:button :variant="$v">{{ __('docs/button.variants.items.' . $v) }}</vibe:button>
-                @endforeach
+            <div class="space-y-2.5">
+                <p class="text-[11px] font-mono uppercase tracking-wider text-muted-foreground text-center">
+                    {{ __('docs/button.variants.core_heading') }}
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-2.5">
+                    @foreach (['default', 'primary', 'secondary', 'outline', 'ghost', 'surface', 'link'] as $v)
+                        <vibe:button :variant="$v">{{ __('docs/button.variants.items.' . $v) }}</vibe:button>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="border-t border-border/60 pt-4 space-y-2.5">
+                <p class="text-[11px] font-mono uppercase tracking-wider text-muted-foreground text-center">
+                    {{ __('docs/button.variants.semantic_heading') }}
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-2.5">
+                    @foreach (['destructive', 'success', 'warning', 'info'] as $v)
+                        <vibe:button :variant="$v">{{ __('docs/button.variants.items.' . $v) }}</vibe:button>
+                    @endforeach
+                </div>
             </div>
 
             <div class="border-t border-border/60 pt-4 space-y-2.5">
@@ -73,7 +91,7 @@
     </vibe:preview>
 </x-docs.ui.section>
 
-{{-- 3. Sizes & Icon Controls --}}
+{{-- 3. Sizes & Icon Buttons --}}
 <x-docs.ui.section
     id="ukuran-ikon"
     :title="__('docs/button.sizes.title')"
@@ -83,7 +101,7 @@
     <div class="space-y-6">
         <vibe:preview :title="__('docs/button.sizes.preview_title')">
             <vibe:preview.code>
-{{-- Text Sizes --}}
+{{-- Text Scales --}}
 <\vibe:button size="xs" variant="primary">Extra Small (xs)</\vibe:button>
 <\vibe:button size="sm" variant="primary">Small (sm)</\vibe:button>
 <\vibe:button size="md" variant="primary">Medium (md)</\vibe:button>
