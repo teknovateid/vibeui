@@ -218,25 +218,25 @@
     {{ $attributes->twMerge(['class' => "vibe-highlight group/highlight relative isolate flex flex-col bg-card text-card-foreground border border-border overflow-hidden shadow-xs {$themeClass}"]) }}
 >
     @if ($showHeader)
-        <div class="vibe-highlight-header flex items-center justify-between px-4 py-2.5 bg-muted/60 border-b border-border text-xs text-muted-foreground">
+        <div class="vibe-highlight-header highlight-header flex items-center justify-between px-4 py-2.5 bg-muted/60 border-b border-border text-xs text-muted-foreground">
             <div class="flex items-center gap-2 min-w-0">
                 @if ($resolvedTitle)
-                    <div class="flex items-center gap-1.5 font-mono text-xs font-semibold text-foreground truncate">
+                    <div class="vibe-highlight-title flex items-center gap-1.5 font-mono text-xs font-semibold truncate">
                         {{-- Icon Rendering --}}
                         @if (isset($iconSlot))
                             {{ $iconSlot }}
                         @elseif (str_starts_with(trim($resolvedIcon), '<svg'))
                             {!! $resolvedIcon !!}
                         @elseif ($resolvedIcon === 'terminal' || $resolvedIcon === 'bash')
-                            <svg class="size-3.5 text-muted-foreground shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <svg class="size-3.5 opacity-75 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M4 17l6-6-6-6M12 19h8"/>
                             </svg>
                         @elseif ($resolvedIcon === 'code')
-                            <svg class="size-3.5 text-muted-foreground shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <svg class="size-3.5 opacity-75 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M17 17l5-5-5-5M7 7l-5 5 5 5"/>
                             </svg>
                         @else
-                            <svg class="size-3.5 text-muted-foreground shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <svg class="size-3.5 opacity-75 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M4 4a2 2 0 0 1 2-2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/>
                                 <path d="M14 2v6h6"/>
                             </svg>
@@ -247,7 +247,7 @@
                 @endif
 
                 @if ($showBadge && $badgeText)
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold font-mono uppercase tracking-wider bg-muted text-foreground border border-border">
+                    <span class="vibe-highlight-badge highlight-badge inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold font-mono uppercase tracking-wider border border-border">
                         {{ $badgeText }}
                     </span>
                 @endif
@@ -259,7 +259,7 @@
                     <button
                         type="button"
                         @click="copyCode($el)"
-                        class="vibe-highlight-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium min-w-16 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus:outline-none cursor-pointer"
+                        class="vibe-highlight-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium min-w-16 transition-colors focus:outline-none cursor-pointer"
                         aria-label="{{ __('vibe/preview.copy') }}"
                     >
                         <span x-show="!copied" class="inline-flex items-center gap-1.5">
@@ -269,7 +269,7 @@
                             </svg>
                             <span>{{ __('vibe/preview.copy') }}</span>
                         </span>
-                        <span x-show="copied" x-cloak class="inline-flex items-center gap-1.5 text-success font-semibold" style="display: none;">
+                        <span x-show="copied" x-cloak class="vibe-highlight-copied inline-flex items-center gap-1.5 font-semibold" style="display: none;">
                             <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M4 12l5 5L20 7"/>
                             </svg>
@@ -286,7 +286,7 @@
             <button
                 type="button"
                 @click="copyCode($el)"
-                class="vibe-highlight-btn inline-flex items-center justify-center size-8 rounded-lg bg-muted/80 backdrop-blur-xs text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-all border border-border shadow-xs focus:outline-none cursor-pointer"
+                class="vibe-highlight-btn vibe-highlight-btn--floating inline-flex items-center justify-center size-8 rounded-lg backdrop-blur-xs text-xs font-medium transition-all border border-border shadow-xs focus:outline-none cursor-pointer"
                 aria-label="{{ __('vibe/preview.copy') }}"
                 title="{{ __('vibe/preview.copy') }}"
             >
@@ -303,7 +303,7 @@
 
     <div class="relative flex min-w-0 overflow-x-auto scrollbar @if($maxHeight) overflow-y-auto @endif" @if($maxHeightStyle) style="{{ $maxHeightStyle }}" @endif>
         @if ($showLines)
-            <div class="vibe-highlight-gutter select-none text-right py-4 pr-3 pl-3.5 font-mono text-xs sm:text-sm text-muted-foreground/70 border-r border-border shrink-0 leading-relaxed">
+            <div class="vibe-highlight-gutter highlight-gutter select-none text-right py-4 pr-3 pl-3.5 font-mono text-xs sm:text-sm text-muted-foreground/70 border-r border-border shrink-0 leading-relaxed">
                 @for ($i = 1; $i <= $lineCount; $i++)
                     <div>{{ $i }}</div>
                 @endfor

@@ -17,14 +17,164 @@ code.hljs {
     font-family: inherit;
 }
 
+/* Shared Highlight Container & Chrome Tokens */
+.vibe-highlight {
+    background-color: var(--hl-bg, var(--card));
+    border-color: var(--hl-border, var(--border));
+    color: var(--hl-fg, var(--card-foreground));
+}
+
+.vibe-highlight .vibe-highlight-header,
+.vibe-highlight .highlight-header {
+    background-color: var(--hl-header-bg, color-mix(in srgb, var(--muted) 60%, var(--card)));
+    border-color: var(--hl-border, var(--border));
+    color: var(--hl-header-fg, var(--foreground));
+}
+
+.vibe-highlight .vibe-highlight-title {
+    color: var(--hl-header-fg, var(--foreground));
+}
+
+.vibe-highlight .vibe-highlight-badge,
+.vibe-highlight .highlight-badge {
+    background-color: var(--hl-badge-bg, var(--muted));
+    border-color: var(--hl-badge-border, var(--border));
+    color: var(--hl-badge-fg, var(--foreground));
+}
+
+.vibe-highlight .vibe-highlight-btn {
+    color: var(--hl-btn-fg, var(--muted-foreground));
+}
+
+.vibe-highlight .vibe-highlight-btn:hover {
+    background-color: var(--hl-btn-hover-bg, var(--muted));
+    color: var(--hl-btn-hover-fg, var(--foreground));
+}
+
+.vibe-highlight .vibe-highlight-btn--floating {
+    background-color: var(--hl-badge-bg, var(--muted));
+    border-color: var(--hl-badge-border, var(--border));
+}
+
+.vibe-highlight .vibe-highlight-copied {
+    color: var(--hl-success-fg, var(--success));
+}
+
+.vibe-highlight .vibe-highlight-gutter,
+.vibe-highlight .highlight-gutter {
+    border-color: var(--hl-border, var(--border));
+    color: var(--hl-gutter-fg, var(--muted-foreground));
+}
+
 /* ==========================================================================
    1. VIBE THEME (Adaptive Light & Dark - Default)
    ========================================================================== */
 
-/* Light Mode */
+.highlight-theme-vibe {
+    color-scheme: light;
+    --hl-bg: var(--card, #ffffff);
+    --hl-border: var(--border, #e4e4e7);
+    --hl-fg: #24292f;
+    --hl-header-bg: #f4f4f5;
+    --hl-header-fg: #18181b;
+    --hl-badge-bg: #e4e4e7;
+    --hl-badge-border: #d4d4d8;
+    --hl-badge-fg: #18181b;
+    --hl-btn-fg: #3f3f46;
+    --hl-btn-hover-bg: #e4e4e7;
+    --hl-btn-hover-fg: #09090b;
+    --hl-success-fg: #15803d;
+    --hl-gutter-fg: #52525b;
+    --hl-syntax-fg: #24292f;
+    --hl-syntax-kw: #cf222e;
+    --hl-syntax-title: #8250df;
+    --hl-syntax-attr: #0550ae;
+    --hl-syntax-str: #0a3069;
+    --hl-syntax-builtin: #953800;
+    --hl-syntax-comment: #57606a;
+    --hl-syntax-tag: #116329;
+    --hl-syntax-subst: #24292f;
+    --hl-syntax-section: #0550ae;
+    --hl-syntax-bullet: #b45309;
+    --hl-syntax-add-fg: #1a7f37;
+    --hl-syntax-add-bg: #dafbe1;
+    --hl-syntax-del-fg: #cf222e;
+    --hl-syntax-del-bg: #ffebe9;
+}
+
+.dark .highlight-theme-vibe,
+.light .dark .highlight-theme-vibe,
+.canvas-theme-dark .highlight-theme-vibe,
+.light .canvas-theme-dark .highlight-theme-vibe,
+:root:has(> head > meta[name="color-scheme"][content="dark"]):not(.light, .light *, .canvas-theme-light, .canvas-theme-light *) .highlight-theme-vibe {
+    color-scheme: dark;
+    --hl-bg: var(--card, #121215);
+    --hl-border: var(--border, #27272a);
+    --hl-fg: #e6edf3;
+    --hl-header-bg: #1c1c21;
+    --hl-header-fg: #fafafa;
+    --hl-badge-bg: #27272a;
+    --hl-badge-border: #3f3f46;
+    --hl-badge-fg: #f4f4f5;
+    --hl-btn-fg: #d4d4d8;
+    --hl-btn-hover-bg: #27272a;
+    --hl-btn-hover-fg: #ffffff;
+    --hl-success-fg: #4ade80;
+    --hl-gutter-fg: #a1a1aa;
+    --hl-syntax-fg: #e6edf3;
+    --hl-syntax-kw: #ff7b72;
+    --hl-syntax-title: #d2a8ff;
+    --hl-syntax-attr: #79c0ff;
+    --hl-syntax-str: #a5d6ff;
+    --hl-syntax-builtin: #ffa657;
+    --hl-syntax-comment: #8b949e;
+    --hl-syntax-tag: #7ee787;
+    --hl-syntax-subst: #e6edf3;
+    --hl-syntax-section: #58a6ff;
+    --hl-syntax-bullet: #f2cc60;
+    --hl-syntax-add-fg: #aff5b4;
+    --hl-syntax-add-bg: #033a16;
+    --hl-syntax-del-fg: #ffdcd7;
+    --hl-syntax-del-bg: #67060c;
+}
+
+.dark .light .highlight-theme-vibe,
+.dark .canvas-theme-light .highlight-theme-vibe,
+.canvas-theme-dark .light .highlight-theme-vibe {
+    color-scheme: light;
+    --hl-bg: var(--card, #ffffff);
+    --hl-border: var(--border, #e4e4e7);
+    --hl-fg: #24292f;
+    --hl-header-bg: #f4f4f5;
+    --hl-header-fg: #18181b;
+    --hl-badge-bg: #e4e4e7;
+    --hl-badge-border: #d4d4d8;
+    --hl-badge-fg: #18181b;
+    --hl-btn-fg: #3f3f46;
+    --hl-btn-hover-bg: #e4e4e7;
+    --hl-btn-hover-fg: #09090b;
+    --hl-success-fg: #15803d;
+    --hl-gutter-fg: #52525b;
+    --hl-syntax-fg: #24292f;
+    --hl-syntax-kw: #cf222e;
+    --hl-syntax-title: #8250df;
+    --hl-syntax-attr: #0550ae;
+    --hl-syntax-str: #0a3069;
+    --hl-syntax-builtin: #953800;
+    --hl-syntax-comment: #57606a;
+    --hl-syntax-tag: #116329;
+    --hl-syntax-subst: #24292f;
+    --hl-syntax-section: #0550ae;
+    --hl-syntax-bullet: #b45309;
+    --hl-syntax-add-fg: #1a7f37;
+    --hl-syntax-add-bg: #dafbe1;
+    --hl-syntax-del-fg: #cf222e;
+    --hl-syntax-del-bg: #ffebe9;
+}
+
 .highlight-theme-vibe .hljs,
 .hljs {
-    color: #24292f;
+    color: var(--hl-syntax-fg, #24292f);
     background: transparent;
 }
 
@@ -42,7 +192,7 @@ code.hljs {
 .hljs-template-variable,
 .hljs-type,
 .hljs-variable.language_ {
-    color: #cf222e;
+    color: var(--hl-syntax-kw, #cf222e);
     font-weight: 600;
 }
 
@@ -54,7 +204,7 @@ code.hljs {
 .hljs-title.class_,
 .hljs-title.class_.inherited__,
 .hljs-title.function_ {
-    color: #8250df;
+    color: var(--hl-syntax-title, #8250df);
     font-weight: 600;
 }
 
@@ -78,7 +228,7 @@ code.hljs {
 .hljs-selector-attr,
 .hljs-selector-class,
 .hljs-selector-id {
-    color: #0550ae;
+    color: var(--hl-syntax-attr, #0550ae);
 }
 
 .highlight-theme-vibe .hljs-regexp,
@@ -87,14 +237,14 @@ code.hljs {
 .hljs-regexp,
 .hljs-string,
 .hljs-meta .hljs-string {
-    color: #0a3069;
+    color: var(--hl-syntax-str, #0a3069);
 }
 
 .highlight-theme-vibe .hljs-built_in,
 .highlight-theme-vibe .hljs-symbol,
 .hljs-built_in,
 .hljs-symbol {
-    color: #953800;
+    color: var(--hl-syntax-builtin, #953800);
 }
 
 .highlight-theme-vibe .hljs-comment,
@@ -103,7 +253,7 @@ code.hljs {
 .hljs-comment,
 .hljs-code,
 .hljs-formula {
-    color: #6e7781;
+    color: var(--hl-syntax-comment, #57606a);
     font-style: italic;
 }
 
@@ -117,122 +267,35 @@ code.hljs {
 .hljs-selector-tag,
 .hljs-selector-pseudo,
 .hljs-tag {
-    color: #116329;
+    color: var(--hl-syntax-tag, #116329);
 }
 
 .highlight-theme-vibe .hljs-subst,
 .hljs-subst {
-    color: #24292f;
+    color: var(--hl-syntax-subst, #24292f);
 }
 
 .highlight-theme-vibe .hljs-section,
 .hljs-section {
-    color: #0550ae;
+    color: var(--hl-syntax-section, #0550ae);
     font-weight: bold;
 }
 
 .highlight-theme-vibe .hljs-bullet,
 .hljs-bullet {
-    color: #f59e0b;
+    color: var(--hl-syntax-bullet, #b45309);
 }
 
 .highlight-theme-vibe .hljs-addition,
 .hljs-addition {
-    color: #1a7f37;
-    background-color: #dafbe1;
+    color: var(--hl-syntax-add-fg, #1a7f37);
+    background-color: var(--hl-syntax-add-bg, #dafbe1);
 }
 
 .highlight-theme-vibe .hljs-deletion,
 .hljs-deletion {
-    color: #cf222e;
-    background-color: #ffebe9;
-}
-
-/* Adaptive Dark Mode for Vibe Theme */
-.dark .highlight-theme-vibe .hljs {
-    color: #e6edf3;
-    background: transparent;
-}
-
-.dark .highlight-theme-vibe .hljs-doctag,
-.dark .highlight-theme-vibe .hljs-keyword,
-.dark .highlight-theme-vibe .hljs-meta .hljs-keyword,
-.dark .highlight-theme-vibe .hljs-template-tag,
-.dark .highlight-theme-vibe .hljs-template-variable,
-.dark .highlight-theme-vibe .hljs-type,
-.dark .highlight-theme-vibe .hljs-variable.language_ {
-    color: #ff7b72;
-    font-weight: 600;
-}
-
-.dark .highlight-theme-vibe .hljs-title,
-.dark .highlight-theme-vibe .hljs-title.class_,
-.dark .highlight-theme-vibe .hljs-title.class_.inherited__,
-.dark .highlight-theme-vibe .hljs-title.function_ {
-    color: #d2a8ff;
-    font-weight: 600;
-}
-
-.dark .highlight-theme-vibe .hljs-attr,
-.dark .highlight-theme-vibe .hljs-attribute,
-.dark .highlight-theme-vibe .hljs-literal,
-.dark .highlight-theme-vibe .hljs-meta,
-.dark .highlight-theme-vibe .hljs-number,
-.dark .highlight-theme-vibe .hljs-operator,
-.dark .highlight-theme-vibe .hljs-variable,
-.dark .highlight-theme-vibe .hljs-selector-attr,
-.dark .highlight-theme-vibe .hljs-selector-class,
-.dark .highlight-theme-vibe .hljs-selector-id {
-    color: #79c0ff;
-}
-
-.dark .highlight-theme-vibe .hljs-regexp,
-.dark .highlight-theme-vibe .hljs-string,
-.dark .highlight-theme-vibe .hljs-meta .hljs-string {
-    color: #a5d6ff;
-}
-
-.dark .highlight-theme-vibe .hljs-built_in,
-.dark .highlight-theme-vibe .hljs-symbol {
-    color: #ffa657;
-}
-
-.dark .highlight-theme-vibe .hljs-comment,
-.dark .highlight-theme-vibe .hljs-code,
-.dark .highlight-theme-vibe .hljs-formula {
-    color: #8b949e;
-    font-style: italic;
-}
-
-.dark .highlight-theme-vibe .hljs-name,
-.dark .highlight-theme-vibe .hljs-quote,
-.dark .highlight-theme-vibe .hljs-selector-tag,
-.dark .highlight-theme-vibe .hljs-selector-pseudo,
-.dark .highlight-theme-vibe .hljs-tag {
-    color: #7ee787;
-}
-
-.dark .highlight-theme-vibe .hljs-subst {
-    color: #e6edf3;
-}
-
-.dark .highlight-theme-vibe .hljs-section {
-    color: #1f6feb;
-    font-weight: bold;
-}
-
-.dark .highlight-theme-vibe .hljs-bullet {
-    color: #f2cc60;
-}
-
-.dark .highlight-theme-vibe .hljs-addition {
-    color: #aff5b4;
-    background-color: #033a16;
-}
-
-.dark .highlight-theme-vibe .hljs-deletion {
-    color: #ffdcd7;
-    background-color: #67060c;
+    color: var(--hl-syntax-del-fg, #cf222e);
+    background-color: var(--hl-syntax-del-bg, #ffebe9);
 }
 
 /* ==========================================================================
@@ -240,19 +303,20 @@ code.hljs {
    ========================================================================== */
 .highlight-theme-github,
 .highlight-theme-github-dark {
-    background-color: #0d1117 !important;
-    border-color: #30363d !important;
-}
-.highlight-theme-github .highlight-header,
-.highlight-theme-github-dark .highlight-header {
-    background-color: #161b22 !important;
-    border-color: #30363d !important;
-    color: #e6edf3 !important;
-}
-.highlight-theme-github .highlight-gutter,
-.highlight-theme-github-dark .highlight-gutter {
-    border-color: #30363d !important;
-    color: #6e7681 !important;
+    color-scheme: only dark;
+    --hl-bg: #0d1117;
+    --hl-border: #30363d;
+    --hl-fg: #c9d1d9;
+    --hl-header-bg: #161b22;
+    --hl-header-fg: #f0f6fc;
+    --hl-badge-bg: #21262d;
+    --hl-badge-border: #30363d;
+    --hl-badge-fg: #e6edf3;
+    --hl-btn-fg: #c9d1d9;
+    --hl-btn-hover-bg: #30363d;
+    --hl-btn-hover-fg: #ffffff;
+    --hl-success-fg: #3fb950;
+    --hl-gutter-fg: #8b949e;
 }
 .highlight-theme-github .hljs,
 .highlight-theme-github-dark .hljs {
@@ -331,17 +395,20 @@ code.hljs {
    3. GITHUB LIGHT THEME
    ========================================================================== */
 .highlight-theme-github-light {
-    background-color: #ffffff !important;
-    border-color: #d0d7de !important;
-}
-.highlight-theme-github-light .highlight-header {
-    background-color: #f6f8fa !important;
-    border-color: #d0d7de !important;
-    color: #24292f !important;
-}
-.highlight-theme-github-light .highlight-gutter {
-    border-color: #d0d7de !important;
-    color: #8c959f !important;
+    color-scheme: only light;
+    --hl-bg: #ffffff;
+    --hl-border: #d0d7de;
+    --hl-fg: #24292f;
+    --hl-header-bg: #f6f8fa;
+    --hl-header-fg: #1f2328;
+    --hl-badge-bg: #eaeef2;
+    --hl-badge-border: #d0d7de;
+    --hl-badge-fg: #1f2328;
+    --hl-btn-fg: #424a53;
+    --hl-btn-hover-bg: #eaeef2;
+    --hl-btn-hover-fg: #1f2328;
+    --hl-success-fg: #116329;
+    --hl-gutter-fg: #57606a;
 }
 .highlight-theme-github-light .hljs {
     color: #24292f !important;
@@ -373,7 +440,7 @@ code.hljs {
     color: #953800 !important;
 }
 .highlight-theme-github-light .hljs-comment {
-    color: #6e7781 !important;
+    color: #57606a !important;
     font-style: italic;
 }
 .highlight-theme-github-light .hljs-name,
@@ -386,17 +453,20 @@ code.hljs {
    4. DRACULA THEME
    ========================================================================== */
 .highlight-theme-dracula {
-    background-color: #282a36 !important;
-    border-color: #44475a !important;
-}
-.highlight-theme-dracula .highlight-header {
-    background-color: #21222c !important;
-    border-color: #44475a !important;
-    color: #f8f8f2 !important;
-}
-.highlight-theme-dracula .highlight-gutter {
-    border-color: #44475a !important;
-    color: #6272a4 !important;
+    color-scheme: only dark;
+    --hl-bg: #282a36;
+    --hl-border: #44475a;
+    --hl-fg: #f8f8f2;
+    --hl-header-bg: #21222c;
+    --hl-header-fg: #f8f8f2;
+    --hl-badge-bg: #343746;
+    --hl-badge-border: #44475a;
+    --hl-badge-fg: #f8f8f2;
+    --hl-btn-fg: #e2e4f0;
+    --hl-btn-hover-bg: #3c3f52;
+    --hl-btn-hover-fg: #ffffff;
+    --hl-success-fg: #50fa7b;
+    --hl-gutter-fg: #8f9bc4;
 }
 .highlight-theme-dracula .hljs {
     color: #f8f8f2 !important;
@@ -434,7 +504,7 @@ code.hljs {
 }
 .highlight-theme-dracula .hljs-comment,
 .highlight-theme-dracula .hljs-quote {
-    color: #6272a4 !important;
+    color: #8f9bc4 !important;
     font-style: italic;
 }
 .highlight-theme-dracula .hljs-built_in {
@@ -445,17 +515,20 @@ code.hljs {
    5. TOKYO NIGHT THEME
    ========================================================================== */
 .highlight-theme-tokyo-night {
-    background-color: #1a1b26 !important;
-    border-color: #2f354a !important;
-}
-.highlight-theme-tokyo-night .highlight-header {
-    background-color: #16161e !important;
-    border-color: #2f354a !important;
-    color: #c0caf5 !important;
-}
-.highlight-theme-tokyo-night .highlight-gutter {
-    border-color: #2f354a !important;
-    color: #565f89 !important;
+    color-scheme: only dark;
+    --hl-bg: #1a1b26;
+    --hl-border: #2f354a;
+    --hl-fg: #a9b1d6;
+    --hl-header-bg: #16161e;
+    --hl-header-fg: #c0caf5;
+    --hl-badge-bg: #24283b;
+    --hl-badge-border: #2f354a;
+    --hl-badge-fg: #c0caf5;
+    --hl-btn-fg: #a9b1d6;
+    --hl-btn-hover-bg: #292e42;
+    --hl-btn-hover-fg: #ffffff;
+    --hl-success-fg: #9ece6a;
+    --hl-gutter-fg: #7982a9;
 }
 .highlight-theme-tokyo-night .hljs {
     color: #a9b1d6 !important;
@@ -488,7 +561,7 @@ code.hljs {
     color: #ff9e64 !important;
 }
 .highlight-theme-tokyo-night .hljs-comment {
-    color: #565f89 !important;
+    color: #7982a9 !important;
     font-style: italic;
 }
 .highlight-theme-tokyo-night .hljs-built_in {
@@ -500,19 +573,20 @@ code.hljs {
    ========================================================================== */
 .highlight-theme-atom-one-dark,
 .highlight-theme-one-dark {
-    background-color: #282c34 !important;
-    border-color: #3e4451 !important;
-}
-.highlight-theme-atom-one-dark .highlight-header,
-.highlight-theme-one-dark .highlight-header {
-    background-color: #21252b !important;
-    border-color: #3e4451 !important;
-    color: #abb2bf !important;
-}
-.highlight-theme-atom-one-dark .highlight-gutter,
-.highlight-theme-one-dark .highlight-gutter {
-    border-color: #3e4451 !important;
-    color: #5c6370 !important;
+    color-scheme: only dark;
+    --hl-bg: #282c34;
+    --hl-border: #3e4451;
+    --hl-fg: #abb2bf;
+    --hl-header-bg: #21252b;
+    --hl-header-fg: #e6e9ef;
+    --hl-badge-bg: #2c313c;
+    --hl-badge-border: #3e4451;
+    --hl-badge-fg: #e6e9ef;
+    --hl-btn-fg: #c8ccd4;
+    --hl-btn-hover-bg: #353b45;
+    --hl-btn-hover-fg: #ffffff;
+    --hl-success-fg: #98c379;
+    --hl-gutter-fg: #848b98;
 }
 .highlight-theme-atom-one-dark .hljs,
 .highlight-theme-one-dark .hljs {
@@ -550,7 +624,7 @@ code.hljs {
 }
 .highlight-theme-atom-one-dark .hljs-comment,
 .highlight-theme-one-dark .hljs-comment {
-    color: #5c6370 !important;
+    color: #848b98 !important;
     font-style: italic;
 }
 
@@ -558,17 +632,20 @@ code.hljs {
    7. MONOKAI THEME
    ========================================================================== */
 .highlight-theme-monokai {
-    background-color: #272822 !important;
-    border-color: #3e3d32 !important;
-}
-.highlight-theme-monokai .highlight-header {
-    background-color: #1e1f1c !important;
-    border-color: #3e3d32 !important;
-    color: #f8f8f2 !important;
-}
-.highlight-theme-monokai .highlight-gutter {
-    border-color: #3e3d32 !important;
-    color: #75715e !important;
+    color-scheme: only dark;
+    --hl-bg: #272822;
+    --hl-border: #3e3d32;
+    --hl-fg: #f8f8f2;
+    --hl-header-bg: #1e1f1c;
+    --hl-header-fg: #f8f8f2;
+    --hl-badge-bg: #36382f;
+    --hl-badge-border: #49483e;
+    --hl-badge-fg: #f8f8f2;
+    --hl-btn-fg: #d8d8cf;
+    --hl-btn-hover-bg: #3e4036;
+    --hl-btn-hover-fg: #ffffff;
+    --hl-success-fg: #a6e22e;
+    --hl-gutter-fg: #9b9682;
 }
 .highlight-theme-monokai .hljs {
     color: #f8f8f2 !important;
@@ -600,7 +677,7 @@ code.hljs {
     color: #fd971f !important;
 }
 .highlight-theme-monokai .hljs-comment {
-    color: #75715e !important;
+    color: #9b9682 !important;
     font-style: italic;
 }
 
@@ -608,17 +685,20 @@ code.hljs {
    8. NORD THEME
    ========================================================================== */
 .highlight-theme-nord {
-    background-color: #2e3440 !important;
-    border-color: #434c5e !important;
-}
-.highlight-theme-nord .highlight-header {
-    background-color: #242933 !important;
-    border-color: #434c5e !important;
-    color: #d8dee9 !important;
-}
-.highlight-theme-nord .highlight-gutter {
-    border-color: #434c5e !important;
-    color: #616e88 !important;
+    color-scheme: only dark;
+    --hl-bg: #2e3440;
+    --hl-border: #434c5e;
+    --hl-fg: #d8dee9;
+    --hl-header-bg: #242933;
+    --hl-header-fg: #eceff4;
+    --hl-badge-bg: #3b4252;
+    --hl-badge-border: #4c566a;
+    --hl-badge-fg: #eceff4;
+    --hl-btn-fg: #d8dee9;
+    --hl-btn-hover-bg: #434c5e;
+    --hl-btn-hover-fg: #ffffff;
+    --hl-success-fg: #a3be8c;
+    --hl-gutter-fg: #8a96ad;
 }
 .highlight-theme-nord .hljs {
     color: #d8dee9 !important;
@@ -648,6 +728,6 @@ code.hljs {
     color: #b48ead !important;
 }
 .highlight-theme-nord .hljs-comment {
-    color: #616e88 !important;
+    color: #8a96ad !important;
     font-style: italic;
 }
