@@ -81,8 +81,19 @@
     $hasWireSubmit = $attributes->has('wire:submit');
     $isLivewireTarget = $hasWireClick || $hasWireTarget || $hasWireSubmit;
 
+    $alpineExpr = $attributes->get('x-bind:loading')
+        ?? $attributes->get('::loading')
+        ?? $attributes->get(':loading')
+        ?? $attributes->get('x-loading')
+        ?? $attributes->get('x-bind:vibe:loading')
+        ?? $attributes->get(':vibe:loading');
+
+    if ($alpineExpr) {
+        $attributes = $attributes->except([':loading', '::loading', 'x-bind:loading', 'x-loading', ':vibe:loading', 'x-bind:vibe:loading']);
+    }
+
     $isLivewireEvent = $isLivewireTarget && ($loading !== false || $attributes->has('loading'));
-    $isStaticLoading = ! $isLivewireEvent && (bool) $loading;
+    $isStaticLoading = ! $isLivewireEvent && ! $alpineExpr && (bool) $loading;
     $isDisabled = $disabled || $isStaticLoading;
 
     $compiledClasses = trim("{$baseClasses} {$sizeClasses} {$variantClasses} {$animationClass}" . ($isStaticLoading ? ' is-loading' : ''));
@@ -95,17 +106,6 @@
 
     $wireTarget = $attributes->get('wire:target')
         ?? ($hasWireClick ? preg_replace('/\(.*$/', '', (string) $attributes->get('wire:click')) : null);
-
-    $alpineExpr = $attributes->get('x-bind:loading')
-        ?? $attributes->get('::loading')
-        ?? $attributes->get(':loading')
-        ?? $attributes->get('x-loading')
-        ?? $attributes->get('x-bind:vibe:loading')
-        ?? $attributes->get(':vibe:loading');
-
-    if ($alpineExpr) {
-        $attributes = $attributes->except([':loading', '::loading', 'x-bind:loading', 'x-loading', ':vibe:loading', 'x-bind:vibe:loading']);
-    }
 
     $target = $attributes->get('target');
     $hasExternalTarget = ! empty($target) && $target !== '_self';

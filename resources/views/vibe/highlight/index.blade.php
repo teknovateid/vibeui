@@ -30,6 +30,15 @@
         }
         $rawCode = $decoded;
     }
+
+    // Decode explicit HTML newline entities passed inside literal Blade code="..." attributes
+    if ($code !== null) {
+        $rawCode = str_ireplace(
+            ['&#10;', '&#010;', '&#x0a;', '&#xa;', '&#13;', '&#013;', '&#x0d;', '&#xd;'],
+            ["\n", "\n", "\n", "\n", "\r", "\r", "\r", "\r"],
+            $rawCode
+        );
+    }
     
     // Normalize compiled <x-vibe:: tags back to custom <vibe: tags for documentation code display
     $rawCode = preg_replace('/<x-vibe::([a-zA-Z0-9\-\.]+)/', '<vibe:$1', $rawCode);
@@ -310,6 +319,6 @@
             </div>
         @endif
 
-        <pre class="flex-1 p-4 font-mono text-xs sm:text-sm leading-relaxed {{ $wrapClass }} focus:outline-none"><code x-ref="codeBlock" vibe:highlight vibe:highlight:raw-code-base64="{{ base64_encode($rawCode) }}" class="vibe-highlight-code hljs @if($resolvedLang) language-{{ $resolvedLang }} @endif">{!! htmlspecialchars($rawCode, ENT_QUOTES, 'UTF-8') !!}</code></pre>
+        <pre class="flex-1 py-4 pl-4 {{ (! $showHeader && $copyable) ? 'pr-12' : 'pr-4' }} font-mono text-xs sm:text-sm leading-relaxed {{ $wrapClass }} focus:outline-none"><code x-ref="codeBlock" vibe:highlight vibe:highlight:raw-code-base64="{{ base64_encode($rawCode) }}" class="vibe-highlight-code hljs @if($resolvedLang) language-{{ $resolvedLang }} @endif">{!! htmlspecialchars($rawCode, ENT_QUOTES, 'UTF-8') !!}</code></pre>
     </div>
 </div>
