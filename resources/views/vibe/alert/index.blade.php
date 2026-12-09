@@ -42,11 +42,13 @@
     },
 
     typeClasses: {
-        success: 'bg-success/15 text-success',
-        error: 'bg-destructive/15 text-destructive',
-        confirm: 'bg-destructive/15 text-destructive',
-        warning: 'bg-warning/15 text-warning',
-        info: 'bg-info/15 text-info'
+        success: 'text-success',
+        error: 'text-destructive',
+        danger: 'text-destructive',
+        destructive: 'text-destructive',
+        confirm: 'text-destructive',
+        warning: 'text-warning',
+        info: 'text-info'
     },
 
     blurClasses: {
@@ -61,11 +63,11 @@
     },
 
     icons: {
-        success: `<svg class='size-8' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' stroke-linejoin='round' d='M8.5 12.5L10.5 14.5L15.5 9.5' /></g></svg>`,
-        error: `<svg class='size-8' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' d='M14.5 9.50002L9.5 14.5M9.49998 9.5L14.5 14.5' /></g></svg>`,
-        confirm: `<svg class='size-8' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' d='M12 7V13' /><path stroke-linecap='round' stroke-linejoin='round' d='M12 16H12.0001' /></g></svg>`,
-        warning: `<svg class='size-8' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><path d='M5.31171 10.7615C8.23007 5.58716 9.68925 3 12 3C14.3107 3 15.7699 5.58716 18.6883 10.7615L19.0519 11.4063C21.4771 15.7061 22.6897 17.856 21.5937 19.428C20.4978 21 17.7864 21 12.3637 21H11.6363C6.21356 21 3.50217 21 2.40626 19.428C1.31034 17.856 2.52291 15.7061 4.94805 11.4063L5.31171 10.7615Z' /><path stroke-linecap='round' d='M12 8V13' /><path stroke-linecap='round' stroke-linejoin='round' d='M12 16H12.0001' /></g></svg>`,
-        info: `<svg class='size-8' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' d='M12 7V13' /><path stroke-linecap='round' stroke-linejoin='round' d='M12 16H12.0001' /></g></svg>`
+        success: `<svg class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' stroke-linejoin='round' d='M8.5 12.5L10.5 14.5L15.5 9.5' /></g></svg>`,
+        error: `<svg class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' d='M14.5 9.50002L9.5 14.5M9.49998 9.5L14.5 14.5' /></g></svg>`,
+        confirm: `<svg class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' d='M12 7V13' /><path stroke-linecap='round' stroke-linejoin='round' d='M12 16H12.0001' /></g></svg>`,
+        warning: `<svg class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><path d='M5.31171 10.7615C8.23007 5.58716 9.68925 3 12 3C14.3107 3 15.7699 5.58716 18.6883 10.7615L19.0519 11.4063C21.4771 15.7061 22.6897 17.856 21.5937 19.428C20.4978 21 17.7864 21 12.3637 21H11.6363C6.21356 21 3.50217 21 2.40626 19.428C1.31034 17.856 2.52291 15.7061 4.94805 11.4063L5.31171 10.7615Z' /><path stroke-linecap='round' d='M12 8V13' /><path stroke-linecap='round' stroke-linejoin='round' d='M12 16H12.0001' /></g></svg>`,
+        info: `<svg class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' d='M12 7V13' /><path stroke-linecap='round' stroke-linejoin='round' d='M12 16H12.0001' /></g></svg>`
     },
 
     getPositionClasses() {
@@ -134,6 +136,40 @@
             return blurVal;
         }
         return this.blurClasses['xs'];
+    },
+
+    isBlurEnabled(alert) {
+        let b = alert?.blur !== undefined ? alert.blur : this.globalBlur;
+        return b !== false && b !== 'none' && b !== 'false' && b !== null && b !== undefined && b !== '';
+    },
+
+    isAlertCentered(alert) {
+        let pos = alert?.position || this.globalPosition;
+        return !pos || pos === 'center';
+    },
+
+    isCenterAmbient(alert) {
+        return this.isBlurEnabled(alert) && this.isAlertCentered(alert);
+    },
+
+    normalizeAlertType(alert) {
+        const type = alert?.type || 'info';
+        if (type === 'danger' || type === 'destructive' || type === 'confirm') return 'error';
+        return ['success', 'error', 'warning', 'info'].includes(type) ? type : 'info';
+    },
+
+    getAmbientClasses(alert) {
+        if (!this.isBlurEnabled(alert)) return '';
+        const toneClass = 'vibe-alert-' + this.normalizeAlertType(alert);
+        return (this.isAlertCentered(alert) ? 'vibe-alert-ambient ' : 'vibe-alert-ambient-subtle ') + toneClass;
+    },
+
+    getIconTypeClass(alert) {
+        return this.typeClasses[alert?.type] || this.typeClasses[this.normalizeAlertType(alert)] || this.typeClasses.info;
+    },
+
+    getAlertIcon(alert) {
+        return this.icons[alert?.type] || this.icons[this.normalizeAlertType(alert)] || this.icons.info;
     },
 
     getAnimationClass(alert) {
@@ -490,9 +526,11 @@
 
     <div class="w-full max-w-88 sm:max-w-md flex flex-col gap-4 pointer-events-none">
         <template x-for="alert in alerts" :key="alert.id">
-            <div :id="'vibe-alert-' + alert.id" role="alertdialog" aria-modal="true" tabindex="-1" :aria-labelledby="'vibe-alert-title-' + alert.id" :aria-describedby="'vibe-alert-desc-' + alert.id" x-init="$nextTick(() => { if (alert.type === 'confirm') $el.focus({ preventScroll: true }); })" :class="['pos-' + (alert.position || globalPosition), getAnimationClass(alert)]" @mouseenter="pauseTimer(alert)" @mouseleave="resumeTimer(alert)" @click.outside="if (alert.ready) { if (canCloseOutside(alert)) { remove(alert.id); } else { shakeAlert(alert); } }" x-transition:enter="transition-all ease-out duration-300" x-transition:enter-start="vibe-alert-start" x-transition:enter-end="opacity-100 transform-none" x-transition:leave="transition-all ease-in duration-200" x-transition:leave-start="opacity-100 transform-none" x-transition:leave-end="vibe-alert-start" class="vibe-alert relative w-full bg-card text-card-foreground select-none shadow-2xl flex flex-col overflow-hidden border border-border pointer-events-auto focus:outline-none focus-visible:outline-none">
+            <div class="relative w-full isolate pointer-events-none" :class="['pos-' + (alert.position || globalPosition)]" x-transition:enter="transition-all ease-out duration-300" x-transition:enter-start="vibe-alert-start" x-transition:enter-end="opacity-100 transform-none" x-transition:leave="transition-all ease-in duration-200" x-transition:leave-start="opacity-100 transform-none" x-transition:leave-end="vibe-alert-start">
+                <div aria-hidden="true" x-show="isCenterAmbient(alert)" class="vibe-alert-ambient-halo pointer-events-none" :class="'vibe-alert-' + normalizeAlertType(alert)"></div>
+                <div :id="'vibe-alert-' + alert.id" role="alertdialog" aria-modal="true" tabindex="-1" :aria-labelledby="'vibe-alert-title-' + alert.id" :aria-describedby="'vibe-alert-desc-' + alert.id" x-init="$nextTick(() => { if (alert.type === 'confirm') $el.focus({ preventScroll: true }); })" :class="[getAnimationClass(alert), getAmbientClasses(alert), { 'shadow-2xl': !isBlurEnabled(alert) }]" @mouseenter="pauseTimer(alert)" @mouseleave="resumeTimer(alert)" @click.outside="if (alert.ready) { if (canCloseOutside(alert)) { remove(alert.id); } else { shakeAlert(alert); } }" class="vibe-alert relative w-full bg-card text-card-foreground select-none flex flex-col overflow-hidden border border-border pointer-events-auto focus:outline-none focus-visible:outline-none">
                 <div class="p-5 sm:p-6 flex flex-col" :class="getAlignClasses(alert)">
-                    <div class="flex size-16 items-center justify-center rounded-full mb-4" :class="typeClasses[alert.type] || typeClasses.info" x-html="alert.icon || icons[alert.type] || icons.info"></div>
+                    <div class="inline-flex items-center justify-center mb-3.5 shrink-0 [&>svg]:size-9" :class="getIconTypeClass(alert)" x-html="alert.icon || getAlertIcon(alert)"></div>
                     <h3 :id="'vibe-alert-title-' + alert.id" class="text-lg font-bold text-foreground tracking-tight" x-text="alert.title || (alert.type === 'error' ? '{{ __('vibe/alert.error') }}' : (alert.type === 'success' ? '{{ __('vibe/alert.success') }}' : '{{ __('vibe/alert.notice') }}'))"></h3>
                     <p :id="'vibe-alert-desc-' + alert.id" class="mt-1.5 text-sm text-muted-foreground leading-relaxed" x-text="alert.message"></p>
                 </div>
@@ -522,6 +560,7 @@
                     ]">
                         <span x-text="alert.confirmButton ? alert.confirmButton.text : ''"></span>
                     </vibe:button>
+                </div>
                 </div>
             </div>
         </template>

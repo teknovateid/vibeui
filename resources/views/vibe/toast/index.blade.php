@@ -61,12 +61,12 @@
         ]),
 
         typeClasses: {
-            success: 'bg-card/95 text-card-foreground border border-border/80',
+            success: 'bg-card/95 text-card-foreground border border-success/30',
             error: 'bg-card/95 text-card-foreground border border-destructive/30',
             danger: 'bg-card/95 text-card-foreground border border-destructive/30',
             destructive: 'bg-card/95 text-card-foreground border border-destructive/30',
             warning: 'bg-card/95 text-card-foreground border border-warning/30',
-            info: 'bg-card/95 text-card-foreground border border-border/80'
+            info: 'bg-card/95 text-card-foreground border border-info/30'
         },
         iconClasses: {
             success: 'bg-success/15 text-success',

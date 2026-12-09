@@ -1003,6 +1003,67 @@ textarea:user-invalid {
     .vibe-button-group.rounded-full:not(.vibe-button-group-attached) > :is(.vibe-button, button, a) {
         border-radius: 9999px;
     }
+
+    /* Ambient Glow for Blurred Alerts */
+    .vibe-alert.vibe-alert-success,
+    .vibe-alert-ambient-halo.vibe-alert-success {
+        --vibe-alert-accent: var(--success);
+    }
+
+    .vibe-alert.vibe-alert-error,
+    .vibe-alert-ambient-halo.vibe-alert-error {
+        --vibe-alert-accent: var(--destructive);
+    }
+
+    .vibe-alert.vibe-alert-warning,
+    .vibe-alert-ambient-halo.vibe-alert-warning {
+        --vibe-alert-accent: var(--warning);
+    }
+
+    .vibe-alert.vibe-alert-info,
+    .vibe-alert-ambient-halo.vibe-alert-info {
+        --vibe-alert-accent: var(--info);
+    }
+
+    .vibe-alert-ambient-halo {
+        position: absolute;
+        inset: -52% -26% -44% -26%;
+        z-index: -1;
+        pointer-events: none;
+        border-radius: 9999px;
+        filter: blur(18px);
+        background: radial-gradient(
+            ellipse 62% 56% at 50% 47%,
+            color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 52%, transparent) 0%,
+            color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 26%, transparent) 42%,
+            color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 9%, transparent) 68%,
+            transparent 88%
+        );
+    }
+
+    .vibe-alert.vibe-alert-ambient {
+        border-color: color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 42%, var(--border));
+        box-shadow:
+            0 0 18px 0 color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 42%, transparent),
+            0 0 38px -2px color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 22%, transparent);
+    }
+
+    .vibe-alert.vibe-alert-ambient-subtle {
+        border-color: color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 34%, var(--border));
+        box-shadow:
+            0 14px 30px -10px rgb(0 0 0 / 0.36),
+            0 0 12px -6px color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 12%, transparent);
+    }
+
+    .vibe-badge code {
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        border: 0;
+        padding: 0;
+        border-radius: 0;
+        text-box: trim-both cap alphabetic;
+    }
 }
 
 /* --------------------------------------------------------------------------
@@ -1042,8 +1103,8 @@ textarea:user-invalid {
     }
 
     .vibe-code-inline,
-    :where(.vibe-prose) :where(:not(pre)) > code,
-    :where(.docs-content) :where(p, li, dd, td, .vibe-card-alert) :where(:not(pre) > code) {
+    :where(.vibe-prose) :where(:not(pre, .vibe-badge, .vibe-badge *)) > code,
+    :where(.docs-content) :where(p, li, dd, td, .vibe-card-alert) :where(:not(pre) > code):not(.vibe-badge *) {
         font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
         font-size: 0.85em;
         font-weight: 500;

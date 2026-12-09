@@ -91,7 +91,7 @@
         {{ $slot }}
     </div>
 
-    <vibe:alert position="top-right" />
+    <vibe:alert position="center" />
     <vibe:toast position="top-right" />
     @isset($overlays)
         {{ $overlays }}
