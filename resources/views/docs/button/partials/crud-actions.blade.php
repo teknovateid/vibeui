@@ -83,12 +83,12 @@
             </div>
         </vibe:preview>
 
-        <div class="space-y-3">
+        <div class="space-y-4">
             <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground">{{ __('docs/button.execution_modes_title') }}</h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-5 md:gap-y-2.5">
-                <div class="grid min-w-0 grid-rows-[auto_1fr] gap-2 md:gap-y-2.5 md:row-span-2 md:grid-rows-subgrid md:pb-3">
+            <div class="space-y-5">
+                <div class="space-y-2">
                     <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/button.button_show.mode_1_desc')) !!}</p>
-                    <vibe:highlight language="blade" :title="__('docs/button.button_show.mode_1_title')" class="h-full">
+                    <vibe:highlight language="blade" :title="__('docs/button.button_show.mode_1_title')">
 <\vibe:button.show
     :url="route('users.show', $user)"
     target="user-detail-modal"
@@ -99,9 +99,9 @@
                     </vibe:highlight>
                 </div>
 
-                <div class="grid min-w-0 grid-rows-[auto_1fr] gap-2 md:gap-y-2.5 md:row-span-2 md:grid-rows-subgrid md:pb-3">
+                <div class="space-y-2">
                     <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/button.button_show.mode_2_desc')) !!}</p>
-                    <vibe:highlight language="blade" :title="__('docs/button.button_show.mode_2_title')" class="h-full">
+                    <vibe:highlight language="blade" :title="__('docs/button.button_show.mode_2_title')">
 <\vibe:button.show
     url="/api/users/summary"
     target="#summary-detail-panel"
@@ -110,9 +110,9 @@
                     </vibe:highlight>
                 </div>
 
-                <div class="grid min-w-0 grid-rows-[auto_1fr] gap-2 md:gap-y-2.5 md:row-span-2 md:grid-rows-subgrid md:pb-3">
+                <div class="space-y-2">
                     <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/button.button_show.mode_3_desc')) !!}</p>
-                    <vibe:highlight language="blade" :title="__('docs/button.button_show.mode_3_title')" class="h-full">
+                    <vibe:highlight language="blade" :title="__('docs/button.button_show.mode_3_title')">
 <\vibe:button.show
     url="/api/reports/detail"
     method="POST"
@@ -122,9 +122,9 @@
                     </vibe:highlight>
                 </div>
 
-                <div class="grid min-w-0 grid-rows-[auto_1fr] gap-2 md:gap-y-2.5 md:row-span-2 md:grid-rows-subgrid md:pb-3">
+                <div class="space-y-2">
                     <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/button.button_show.mode_4_desc')) !!}</p>
-                    <vibe:highlight language="blade" :title="__('docs/button.button_show.mode_4_title')" class="h-full">
+                    <vibe:highlight language="blade" :title="__('docs/button.button_show.mode_4_title')">
 <\vibe:button.show
     :url="route('users.show', $user)"
     target="user-detail-modal"
@@ -251,12 +251,12 @@
             </div>
         </vibe:preview>
 
-        <div class="space-y-3">
+        <div class="space-y-4">
             <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground">{{ __('docs/button.execution_modes_title') }}</h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-5 md:gap-y-2.5">
-                <div class="grid min-w-0 grid-rows-[auto_1fr] gap-2 md:gap-y-2.5 md:row-span-2 md:grid-rows-subgrid md:pb-3">
+            <div class="space-y-5">
+                <div class="space-y-2">
                     <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/button.button_edit.scenario_1_desc')) !!}</p>
-                    <vibe:highlight language="blade" :title="__('docs/button.button_edit.scenario_1_title')" class="h-full">
+                    <vibe:highlight language="blade" :title="__('docs/button.button_edit.scenario_1_title')">
 <\vibe:button.edit
     target="user-sheet"
     :data="$user"
@@ -265,9 +265,9 @@
                     </vibe:highlight>
                 </div>
 
-                <div class="grid min-w-0 grid-rows-[auto_1fr] gap-2 md:gap-y-2.5 md:row-span-2 md:grid-rows-subgrid md:pb-3">
+                <div class="space-y-2">
                     <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/button.button_edit.scenario_2_desc')) !!}</p>
-                    <vibe:highlight language="blade" :title="__('docs/button.button_edit.scenario_2_title')" class="h-full">
+                    <vibe:highlight language="blade" :title="__('docs/button.button_edit.scenario_2_title')">
 <\vibe:button.edit
     target="user-modal"
     url="/api/users/1"
@@ -276,9 +276,9 @@
                     </vibe:highlight>
                 </div>
 
-                <div class="grid min-w-0 grid-rows-[auto_1fr] gap-2 md:gap-y-2.5 md:row-span-2 md:grid-rows-subgrid md:pb-3">
+                <div class="space-y-2">
                     <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/button.button_edit.scenario_3_desc')) !!}</p>
-                    <vibe:highlight language="blade" :title="__('docs/button.button_edit.scenario_3_title')" class="h-full">
+                    <vibe:highlight language="blade" :title="__('docs/button.button_edit.scenario_3_title')">
 <\vibe:button.edit
     wire:click="edit(@{{ $user->id }})"
     size="icon-md"
@@ -286,9 +286,9 @@
                     </vibe:highlight>
                 </div>
 
-                <div class="grid min-w-0 grid-rows-[auto_1fr] gap-2 md:gap-y-2.5 md:row-span-2 md:grid-rows-subgrid md:pb-3">
+                <div class="space-y-2">
                     <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/button.button_edit.scenario_4_desc')) !!}</p>
-                    <vibe:highlight language="blade" :title="__('docs/button.button_edit.scenario_4_title')" class="h-full">
+                    <vibe:highlight language="blade" :title="__('docs/button.button_edit.scenario_4_title')">
 <\vibe:button.edit
     :href="route('users.edit', $user)"
     variant="secondary"
@@ -467,12 +467,12 @@
             </div>
         </vibe:preview>
 
-        <div class="space-y-3">
+        <div class="space-y-4">
             <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground">{{ __('docs/button.execution_modes_title') }}</h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-5 md:gap-y-2.5">
-                <div class="grid min-w-0 grid-rows-[auto_1fr] gap-2 md:gap-y-2.5 md:row-span-2 md:grid-rows-subgrid md:pb-3">
+            <div class="space-y-5">
+                <div class="space-y-2">
                     <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/button.button_delete.method_livewire_desc')) !!}</p>
-                    <vibe:highlight language="blade" :title="__('docs/button.button_delete.method_livewire_title')" class="h-full">
+                    <vibe:highlight language="blade" :title="__('docs/button.button_delete.method_livewire_title')">
 <\vibe:button.delete
     wire:click="deleteRecord(@{{ $item->id }})"
     size="icon-md"
@@ -480,9 +480,9 @@
                     </vibe:highlight>
                 </div>
 
-                <div class="grid min-w-0 grid-rows-[auto_1fr] gap-2 md:gap-y-2.5 md:row-span-2 md:grid-rows-subgrid md:pb-3">
+                <div class="space-y-2">
                     <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/button.button_delete.method_url_desc')) !!}</p>
-                    <vibe:highlight language="blade" :title="__('docs/button.button_delete.method_url_title')" class="h-full">
+                    <vibe:highlight language="blade" :title="__('docs/button.button_delete.method_url_title')">
 <\vibe:button.delete
     :url="route('users.destroy', $user)"
     :ajax="true"
@@ -491,9 +491,9 @@
                     </vibe:highlight>
                 </div>
 
-                <div class="grid min-w-0 grid-rows-[auto_1fr] gap-2 md:gap-y-2.5 md:row-span-2 md:grid-rows-subgrid md:pb-3">
+                <div class="space-y-2">
                     <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/button.button_delete.method_action_desc')) !!}</p>
-                    <vibe:highlight language="blade" :title="__('docs/button.button_delete.method_action_title')" class="h-full">
+                    <vibe:highlight language="blade" :title="__('docs/button.button_delete.method_action_title')">
 <\vibe:button.delete
     action="handleDelete(item.id)"
     variant="destructive"

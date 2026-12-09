@@ -53,7 +53,15 @@ test('docs button page renders standardized sections, uniform subcomponents, one
         $response->assertSee('vibe-highlight-header', false);
         $response->assertDontSee('vibe-highlight-btn--floating', false);
         $response->assertSee('vibe-card-alert', false);
+        $response->assertSee('vibe-badge vibe-badge-sm', false);
+        $response->assertSee('<code>loading</code>', false);
+        $response->assertSee('<code>wire:click</code>', false);
+        $response->assertSee('<code>wire:target</code>', false);
+        $response->assertSee('<code>wire:submit</code>', false);
+        $response->assertSee('<code>disabled</code>', false);
         $response->assertSee('Execution Modes', false);
+        $response->assertDontSee('md:grid-cols-2', false);
+        $response->assertDontSee('grid-rows-subgrid', false);
 
         // Verify exact shadcn-style flow order: Installation -> Usage -> Examples -> Subcomponents -> API Reference
         $installPos = strpos($html, 'id="installation"');
@@ -235,11 +243,41 @@ test('segmented switchers and inline button sets use vibe:button.group consisten
     $vibeCss = \Illuminate\Support\Facades\File::get(resource_path('css/vibe/vibe.css'));
     expect($vibeCss)
         ->toContain('.vibe-button-group-segmented')
-        ->toContain('background-color: var(--muted);');
+        ->toContain('background-color: var(--muted);')
+        ->toContain('.vibe-badge code')
+        ->toContain('background: transparent;')
+        ->toContain(':not(.vibe-badge *)');
 
     $settingsIndexHtml = view('docs.settings.index')->render();
     expect($settingsIndexHtml)
         ->toContain('vibe-button-group')
         ->toContain('bg-muted text-card-foreground')
         ->not->toContain('inline-flex p-1 rounded-xl bg-muted/50 border border-border/60 gap-1');
+});
+
+test('highlight copy buttons use icon-only vibe button without visible copy text', function () {
+    $headerHighlightHtml = Blade::render('<vibe:highlight language="bash" title="Terminal" code="php artisan vibe:component button" />');
+
+    expect($headerHighlightHtml)
+        ->toContain('vibe-highlight-btn')
+        ->toContain('vibe-button')
+        ->toContain('bg-secondary')
+        ->toContain('size-7 p-0 rounded-md')
+        ->toContain('aria-label="Copy Terminal"')
+        ->toContain('aria-hidden="true"')
+        ->toContain('role="status"')
+        ->not->toContain('<span>Copy</span>')
+        ->not->toContain('<span>Copied!</span>');
+
+    $floatingHighlightHtml = Blade::render('<vibe:highlight language="blade" :header="false" :code="$snippet" />', [
+        'snippet' => '<vibe:button>Save</vibe:button>',
+    ]);
+
+    expect($floatingHighlightHtml)
+        ->toContain('vibe-highlight-btn--floating')
+        ->toContain('vibe-button')
+        ->toContain('size-8 p-0 rounded-md')
+        ->toContain('aria-label="Copy BLADE"')
+        ->not->toContain('<span>Copy</span>')
+        ->not->toContain('<span>Copied!</span>');
 });

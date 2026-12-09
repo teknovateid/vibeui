@@ -246,20 +246,23 @@ test('react sidebar mirrors blade component hierarchy, icons, and input group la
         ->toContain('renderIcon($labelKey)');
 });
 
-test('docs inline prose and api tables escape literal html tags, format backticks, and match custom column counts', function () {
+test('docs inline prose and api tables escape literal html tags, format backticks with vibe badge, and match custom column counts', function () {
     expect(\App\Support\DocsText::inline('Accessible `<canvas role="img">` description.'))
-        ->toBe('Accessible <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;canvas role=&quot;img&quot;&gt;</code> description.');
+        ->toContain('vibe-badge vibe-badge-sm')
+        ->toContain('<code>&lt;canvas role=&quot;img&quot;&gt;</code>');
 
     expect(\App\Support\DocsText::inline('Native <dialog>, <label>, <Link>, and <a> stay escaped while <strong>bold</strong> and <a href="#top">links</a> stay rich.'))
         ->toBe('Native &lt;dialog&gt;, &lt;label&gt;, &lt;Link&gt;, and &lt;a&gt; stay escaped while <strong>bold</strong> and <a href="#top">links</a> stay rich.');
 
     expect(\App\Support\DocsText::inline('Preserves `&lt;link rel="preload"&gt;` without double encoding.'))
-        ->toBe('Preserves <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;link rel=&quot;preload&quot;&gt;</code> without double encoding.');
+        ->toContain('vibe-badge vibe-badge-sm')
+        ->toContain('<code>&lt;link rel=&quot;preload&quot;&gt;</code>');
 
     $chartHtml = $this->get(route('docs.react.chart.index'))->assertOk()->getContent();
     expect($chartHtml)
-        ->toContain('&lt;canvas role=&quot;img&quot;&gt;</code> description for screen readers.')
-        ->toContain('<code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">px</code> or CSS unit string')
+        ->toContain('<code>&lt;canvas role=&quot;img&quot;&gt;</code>')
+        ->toContain('<code>px</code>')
+        ->toContain('vibe-badge vibe-badge-sm')
         ->not->toContain('<canvas role="img">')
         ->not->toContain('`px`');
 
@@ -272,7 +275,7 @@ test('docs inline prose and api tables escape literal html tags, format backtick
     expect($cardHtml)
         ->toContain('&lt;h3&gt; headline')
         ->toContain('&lt;p&gt; muted subtitle')
-        ->toContain('<code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">justify-between</code>');
+        ->toContain('<code>justify-between</code>');
 
     // Custom 3-column table rows in React AI Guardrails should not render a blank 4th cell
     $aiHtml = $this->get(route('docs.react.ai'))->assertOk()->getContent();

@@ -26,9 +26,7 @@
 
         if (str_contains($text, ' | ')) {
             $chips = array_map(
-                static fn (string $part): string => '<code class="inline-block px-1.5 py-0.5 rounded bg-muted/80 text-[11px] font-mono text-foreground border border-border/50 leading-snug">'
-                    .e(trim($part))
-                    .'</code>',
+                static fn (string $part): string => \App\Support\DocsText::codeBadge(trim($part)),
                 array_filter(explode(' | ', $text), static fn (string $p): bool => trim($p) !== '')
             );
 
@@ -44,9 +42,7 @@
             return '<span class="text-muted-foreground/60">—</span>';
         }
 
-        return '<code class="inline-block px-1.5 py-0.5 rounded bg-muted/70 text-[11px] font-mono text-foreground/85 border border-border/50 leading-snug break-words">'
-            .e($text)
-            .'</code>';
+        return \App\Support\DocsText::codeBadge($text);
     };
 @endphp
 

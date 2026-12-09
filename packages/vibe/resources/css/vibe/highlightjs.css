@@ -43,16 +43,17 @@ code.hljs {
 }
 
 .vibe-highlight .vibe-highlight-btn {
+    background-color: var(--hl-badge-bg, var(--secondary));
     color: var(--hl-btn-fg, var(--muted-foreground));
 }
 
 .vibe-highlight .vibe-highlight-btn:hover {
-    background-color: var(--hl-btn-hover-bg, var(--muted));
+    background-color: color-mix(in oklab, var(--hl-btn-hover-bg, var(--muted)) 85%, var(--hl-btn-hover-fg, var(--foreground)) 15%);
     color: var(--hl-btn-hover-fg, var(--foreground));
 }
 
 .vibe-highlight .vibe-highlight-btn--floating {
-    background-color: var(--hl-badge-bg, var(--muted));
+    background-color: var(--hl-badge-bg, var(--secondary));
     border-color: var(--hl-badge-border, var(--border));
 }
 

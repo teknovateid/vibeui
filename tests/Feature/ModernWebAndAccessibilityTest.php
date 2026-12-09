@@ -70,7 +70,9 @@ test('toast renders manual popover top-layer container, clears ua inset centerin
         ->toContain('role="status"')
         ->toContain('aria-live="polite"')
         ->toContain('@focusin="onFocusIn()"')
-        ->toContain('@focusout="onFocusOut($event)"');
+        ->toContain('@focusout="onFocusOut($event)"')
+        ->toContain("success: 'bg-card/95 text-card-foreground border border-success/30'")
+        ->toContain("info: 'bg-card/95 text-card-foreground border border-info/30'");
 
     expect(file_get_contents(resource_path('css/vibe/vibe.css')))
         ->toContain('[popover].vibe-toast-popover')

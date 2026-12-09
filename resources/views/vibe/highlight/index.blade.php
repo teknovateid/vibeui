@@ -155,6 +155,10 @@
     
     $lineCount = count($codeLines);
     $showHeader = $header !== null ? (bool) $header : ($resolvedTitle !== null || ($showBadge && $badgeText) || $copyable);
+    $copyTargetLabel = $resolvedTitle ?: ($resolvedLang ? strtoupper($resolvedLang) : '');
+    $copyAriaLabel = $copyTargetLabel !== ''
+        ? __('vibe/preview.copy') . ' ' . $copyTargetLabel
+        : __('vibe/preview.copy');
     
     $maxHeightStyle = $maxHeight ? (is_numeric($maxHeight) ? "max-height: {$maxHeight}px;" : "max-height: {$maxHeight};") : '';
     $wrapClass = $wrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre overflow-x-auto';
@@ -189,7 +193,7 @@
                     button: buttonEl,
                     statusEl: this.$refs.copyStatus,
                     copiedText: @js(__('vibe/preview.copied')),
-                    failedText: @js(__('vibe/preview.copy')),
+                    failedText: @js(__('vibe/clipboard.failed')),
                 });
             } else if (navigator.clipboard) {
                 await navigator.clipboard.writeText(trimmed);
@@ -265,26 +269,25 @@
             <div class="flex items-center gap-2 shrink-0 ml-2">
                 @if ($copyable)
                     <span x-ref="copyStatus" role="status" aria-live="polite" class="sr-only"></span>
-                    <button
+                    <vibe:button
                         type="button"
+                        variant="secondary"
+                        size="icon-xs"
+                        :x-data="false"
                         @click="copyCode($el)"
-                        class="vibe-highlight-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium min-w-16 transition-colors focus:outline-none cursor-pointer"
-                        aria-label="{{ __('vibe/preview.copy') }}"
+                        class="vibe-highlight-btn shadow-none"
+                        :aria-label="$copyAriaLabel"
+                        title="{{ __('vibe/preview.copy') }}"
+                        x-bind:title="copied ? @js(__('vibe/preview.copied')) : @js(__('vibe/preview.copy'))"
                     >
-                        <span x-show="!copied" class="inline-flex items-center gap-1.5">
-                            <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M16 12.9V17.1C16 20.6 14.6 22 11.1 22H6.9C3.4 22 2 20.6 2 17.1V12.9C2 9.4 3.4 8 6.9 8H11.1C14.6 8 16 9.4 16 12.9Z" />
-                                <path d="M22 6.9V11.1C22 14.6 20.6 16 17.1 16H16V12.9C16 9.4 14.6 8 11.1 8H8V6.9C8 3.4 9.4 2 12.9 2H17.1C20.6 2 22 3.4 22 6.9Z" />
-                            </svg>
-                            <span>{{ __('vibe/preview.copy') }}</span>
-                        </span>
-                        <span x-show="copied" x-cloak class="vibe-highlight-copied inline-flex items-center gap-1.5 font-semibold" style="display: none;">
-                            <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M4 12l5 5L20 7"/>
-                            </svg>
-                            <span>{{ __('vibe/preview.copied') }}</span>
-                        </span>
-                    </button>
+                        <svg x-show="!copied" aria-hidden="true" class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 12.9V17.1C16 20.6 14.6 22 11.1 22H6.9C3.4 22 2 20.6 2 17.1V12.9C2 9.4 3.4 8 6.9 8H11.1C14.6 8 16 9.4 16 12.9Z" />
+                            <path d="M22 6.9V11.1C22 14.6 20.6 16 17.1 16H16V12.9C16 9.4 14.6 8 11.1 8H8V6.9C8 3.4 9.4 2 12.9 2H17.1C20.6 2 22 3.4 22 6.9Z" />
+                        </svg>
+                        <svg x-show="copied" x-cloak aria-hidden="true" class="vibe-highlight-copied size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                            <path d="M4 12l5 5L20 7"/>
+                        </svg>
+                    </vibe:button>
                 @endif
             </div>
         </div>
@@ -292,21 +295,25 @@
         {{-- Floating copy button when header is hidden --}}
         <div class="absolute top-2.5 right-2.5 z-10">
             <span x-ref="copyStatus" role="status" aria-live="polite" class="sr-only"></span>
-            <button
+            <vibe:button
                 type="button"
+                variant="secondary"
+                size="icon-sm"
+                :x-data="false"
                 @click="copyCode($el)"
-                class="vibe-highlight-btn vibe-highlight-btn--floating inline-flex items-center justify-center size-8 rounded-lg backdrop-blur-xs text-xs font-medium transition-all border border-border shadow-xs focus:outline-none cursor-pointer"
-                aria-label="{{ __('vibe/preview.copy') }}"
+                class="vibe-highlight-btn vibe-highlight-btn--floating backdrop-blur-xs border border-border shadow-xs"
+                :aria-label="$copyAriaLabel"
                 title="{{ __('vibe/preview.copy') }}"
+                x-bind:title="copied ? @js(__('vibe/preview.copied')) : @js(__('vibe/preview.copy'))"
             >
-                <svg x-show="!copied" class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg x-show="!copied" aria-hidden="true" class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M16 12.9V17.1C16 20.6 14.6 22 11.1 22H6.9C3.4 22 2 20.6 2 17.1V12.9C2 9.4 3.4 8 6.9 8H11.1C14.6 8 16 9.4 16 12.9Z" />
                     <path d="M22 6.9V11.1C22 14.6 20.6 16 17.1 16H16V12.9C16 9.4 14.6 8 11.1 8H8V6.9C8 3.4 9.4 2 12.9 2H17.1C20.6 2 22 3.4 22 6.9Z" />
                 </svg>
-                <svg x-show="copied" x-cloak class="size-4 text-success" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                <svg x-show="copied" x-cloak aria-hidden="true" class="vibe-highlight-copied size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
                     <path d="M4 12l5 5L20 7"/>
                 </svg>
-            </button>
+            </vibe:button>
         </div>
     @endif
 
