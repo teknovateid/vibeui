@@ -20,7 +20,7 @@
         </div>
         @if ($description)
             <p class="text-sm text-muted-foreground leading-relaxed max-w-[68ch]">
-                {!! $description !!}
+                {!! \App\Support\DocsText::inline($description) !!}
             </p>
         @endif
     </div>

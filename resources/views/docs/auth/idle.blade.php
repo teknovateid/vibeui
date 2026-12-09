@@ -88,7 +88,7 @@
                 <p class="text-xs text-muted-foreground max-w-sm mt-1 mb-4">
                     {{ __('docs/auth.idle.sections.demo.overlay_desc_prefix') }}<span x-text="configuredTimeout"></span>{{ __('docs/auth.idle.sections.demo.overlay_desc_suffix') }}
                 </p>
-                <vibe:button type="button" variant="primary" size="sm" @click="unlockSession()" class="cursor-pointer">
+                <vibe:button type="button" variant="primary" @click="unlockSession()" class="cursor-pointer">
                     {{ __('docs/auth.idle.sections.demo.unlock_btn') }}
                 </vibe:button>
             </div>

@@ -18,11 +18,11 @@
         :description="__('docs/input_sub.generate.description')"
     >
         <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="secondary" size="sm" class="font-mono text-[11px]">crypto.getRandomValues</vibe:badge>
-            <vibe:badge variant="secondary" size="sm" class="font-mono text-[11px]">Async Uniqueness Check</vibe:badge>
-            <vibe:badge variant="secondary" size="sm" class="font-mono text-[11px]">Pattern Masking</vibe:badge>
-            <vibe:badge variant="secondary" size="sm" class="font-mono text-[11px]">Copy to Clipboard</vibe:badge>
-            <vibe:badge variant="secondary" size="sm" class="font-mono text-[11px]">Livewire 3 Ready</vibe:badge>
+            <vibe:badge variant="secondary" class="font-mono text-[11px]">crypto.getRandomValues</vibe:badge>
+            <vibe:badge variant="secondary" class="font-mono text-[11px]">Async Uniqueness Check</vibe:badge>
+            <vibe:badge variant="secondary" class="font-mono text-[11px]">Pattern Masking</vibe:badge>
+            <vibe:badge variant="secondary" class="font-mono text-[11px]">Copy to Clipboard</vibe:badge>
+            <vibe:badge variant="secondary" class="font-mono text-[11px]">Livewire 3 Ready</vibe:badge>
         </div>
     </x-docs.ui.hero>
 

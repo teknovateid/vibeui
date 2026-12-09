@@ -17,15 +17,15 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['primary', 'outline', 'filled', 'flush', 'ghost'] as $v)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['searchable', 'multiple', 'min', 'max', 'keyboard'] as $f)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $f }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $f }}</vibe:badge>
             @endforeach
         </div>
     </x-docs.ui.hero>
@@ -93,7 +93,7 @@
                             <vibe:card class="space-y-2">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-xs font-bold text-foreground">{{ __('docs/select.selected_methods.method1_title') }}</span>
-                                    <vibe:badge variant="primary" size="sm" class="font-mono text-[10px]">value="active"</vibe:badge>
+                                    <vibe:badge variant="primary" class="font-mono text-[10px]">value="active"</vibe:badge>
                                 </div>
                                 <vibe:select name="demo_status" :label="__('docs/select.selected_methods.method1_label')" :placeholder="__('docs/select.selected_methods.method1_placeholder')" value="active">
                                     <vibe:select.option value="draft">Draft (Konsep)</vibe:select.option>
@@ -107,7 +107,7 @@
                             <vibe:card class="space-y-2">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-xs font-bold text-foreground">{{ __('docs/select.selected_methods.method2_title') }}</span>
-                                    <vibe:badge variant="success" size="sm" class="font-mono text-[10px]">&lt;option selected&gt;</vibe:badge>
+                                    <vibe:badge variant="success" class="font-mono text-[10px]">&lt;option selected&gt;</vibe:badge>
                                 </div>
                                 <vibe:select name="demo_department" :label="__('docs/select.selected_methods.method2_label')" :placeholder="__('docs/select.selected_methods.method2_placeholder')">
                                     <vibe:select.option value="engineering">Engineering</vibe:select.option>
@@ -147,7 +147,7 @@
                             <vibe:card class="space-y-2">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-xs font-bold text-foreground">{{ __('docs/select.selected_methods.multi_method1_title') }}</span>
-                                    <vibe:badge variant="primary" size="sm" class="font-mono text-[10px]">:value="['react', 'vue']"</vibe:badge>
+                                    <vibe:badge variant="primary" class="font-mono text-[10px]">:value="['react', 'vue']"</vibe:badge>
                                 </div>
                                 <vibe:select name="demo_frontend" :label="__('docs/select.selected_methods.multi_method1_label')" :placeholder="__('docs/select.selected_methods.multi_method1_placeholder')" multiple :value="['react', 'vue']">
                                     <vibe:select.option value="react">React</vibe:select.option>
@@ -162,7 +162,7 @@
                             <vibe:card class="space-y-2">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-xs font-bold text-foreground">{{ __('docs/select.selected_methods.multi_method2_title') }}</span>
-                                    <vibe:badge variant="success" size="sm" class="font-mono text-[10px]">multiple &lt;option selected&gt;</vibe:badge>
+                                    <vibe:badge variant="success" class="font-mono text-[10px]">multiple &lt;option selected&gt;</vibe:badge>
                                 </div>
                                 <vibe:select name="demo_backend" :label="__('docs/select.selected_methods.multi_method2_label')" :placeholder="__('docs/select.selected_methods.multi_method2_placeholder')" multiple>
                                     <vibe:select.option value="php" selected>PHP</vibe:select.option>
@@ -509,7 +509,7 @@
                 <div class="space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <h3 class="text-sm font-semibold text-foreground">{{ __('docs/select.multiple.basic_title') }}</h3>
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[10px]">Tanpa Batasan (Bebas Pilih/Kosongkan)</vibe:badge>
+                        <vibe:badge variant="outline" class="font-mono text-[10px]">Tanpa Batasan (Bebas Pilih/Kosongkan)</vibe:badge>
                     </div>
                     <vibe:preview :title="__('docs/select.multiple.basic_title')" :center="false" minHeight="460px">
                         <vibe:preview.code>
@@ -570,7 +570,7 @@
                 <div class="space-y-2 pt-2">
                     <div class="flex items-center justify-between gap-2">
                         <h3 class="text-sm font-semibold text-foreground">{{ __('docs/select.multiple.limits_title') }}</h3>
-                        <vibe:badge variant="warning" size="sm" class="font-mono text-[10px]">:min="2" & :max="4" (Terkunci Otomatis)</vibe:badge>
+                        <vibe:badge variant="warning" class="font-mono text-[10px]">:min="2" & :max="4" (Terkunci Otomatis)</vibe:badge>
                     </div>
                     <vibe:preview :title="__('docs/select.multiple.limits_title')" :center="false" minHeight="460px">
                         <vibe:preview.code>
@@ -642,7 +642,7 @@
                 <div class="space-y-2 pt-2">
                     <div class="flex items-center justify-between gap-2">
                         <h3 class="text-sm font-semibold text-foreground">Kustomisasi Tampilan Badge & Color Cycle</h3>
-                        <vibe:badge variant="primary" size="sm" class="font-mono text-[10px]">badge-variant="cycle"</vibe:badge>
+                        <vibe:badge variant="primary" class="font-mono text-[10px]">badge-variant="cycle"</vibe:badge>
                     </div>
                     <p class="text-xs text-muted-foreground">
                         Pada mode <code>multiple</code>, Anda dapat mengubah gaya badge opsi terpilih menggunakan prop <code>badge-variant</code> (pilihan: <code>cycle</code>, <code>primary</code>, <code>outline</code>, atau default <code>secondary</code>). Opsi <code>badge-variant="cycle"</code> merotasikan warna badge secara otomatis untuk memudahkan identifikasi visual per item.
@@ -743,7 +743,7 @@
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/select.remote.title') }}</h2>
-                        <vibe:badge variant="primary" size="sm">Baru</vibe:badge>
+                        <vibe:badge variant="primary">Baru</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/select.remote.desc') !!}
@@ -1084,7 +1084,7 @@ BLADE;
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/select.test.title') }}</h2>
-                        <vibe:badge variant="primary" size="sm">Live Controller Test</vibe:badge>
+                        <vibe:badge variant="primary">Live Controller Test</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">{!! __('docs/select.test.desc') !!}</p>
                 </div>

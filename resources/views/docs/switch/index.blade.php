@@ -17,15 +17,15 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['xs', 'sm', 'md (default)', 'lg', 'xl'] as $sz)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $sz }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $sz }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['primary', 'secondary', 'success', 'warning', 'danger', 'info'] as $v)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['labelPlacement', 'disabled', 'error'] as $extra)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $extra }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $extra }}</vibe:badge>
             @endforeach
         </div>
     </x-docs.ui.hero>
@@ -220,7 +220,7 @@
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/switch.test.title') }}</h2>
-                        <vibe:badge variant="primary" size="sm" class="rounded-full">{{ __('docs/switch.test.badge') }}</vibe:badge>
+                        <vibe:badge variant="primary" class="rounded-full">{{ __('docs/switch.test.badge') }}</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/switch.test.desc') !!}

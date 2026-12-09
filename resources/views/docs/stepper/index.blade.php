@@ -16,16 +16,16 @@
         :description="__('docs/stepper.description')"
     >
         <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">default / value</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:linear="true"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">default / value</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:linear="true"</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">orientation="horizontal / vertical"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">orientation="horizontal / vertical"</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">variant="default / cards / dots / progress / pill"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">variant="default / cards / dots / progress / pill"</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">size="sm / md / lg"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">size="sm / md / lg"</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">wire:model</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">wire:model</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -432,7 +432,7 @@
                                                     </div>
                                                     <div class="flex items-center justify-between text-xs">
                                                         <span class="text-muted-foreground">{{ __('docs/stepper.vertical.step4_summary_status') }}</span>
-                                                        <vibe:badge variant="primary" size="sm">{{ __('docs/stepper.vertical.step4_status_ready') }}</vibe:badge>
+                                                        <vibe:badge variant="primary">{{ __('docs/stepper.vertical.step4_status_ready') }}</vibe:badge>
                                                     </div>
                                                 </div>
 
@@ -446,9 +446,9 @@
                                     </vibe:stepper.panels>
 
                                     <vibe:stepper.actions class="pt-4 border-t border-border/60">
-                                        <vibe:stepper.previous size="sm" />
-                                        <vibe:stepper.next size="sm" :hide-on-last="true" />
-                                        <vibe:stepper.finish size="sm" variant="primary">{{ __('docs/stepper.vertical.finish_button') }}</vibe:stepper.finish>
+                                        <vibe:stepper.previous />
+                                        <vibe:stepper.next :hide-on-last="true" />
+                                        <vibe:stepper.finish variant="primary">{{ __('docs/stepper.vertical.finish_button') }}</vibe:stepper.finish>
                                     </vibe:stepper.actions>
                                 </div>
                             </div>
@@ -584,7 +584,7 @@
                                                     </div>
                                                     <div class="flex items-center justify-between text-xs">
                                                         <span class="text-muted-foreground">{{ __('docs/stepper.vertical.step4_summary_status') }}</span>
-                                                        <vibe:badge variant="primary" size="sm">{{ __('docs/stepper.vertical.step4_status_ready') }}</vibe:badge>
+                                                        <vibe:badge variant="primary">{{ __('docs/stepper.vertical.step4_status_ready') }}</vibe:badge>
                                                     </div>
                                                 </div>
 
@@ -598,9 +598,9 @@
                                     </vibe:stepper.panels>
 
                                     <vibe:stepper.actions class="pt-4 border-t border-border/60">
-                                        <vibe:stepper.previous size="sm" />
-                                        <vibe:stepper.next size="sm" :hide-on-last="true" />
-                                        <vibe:stepper.finish size="sm" variant="primary">{{ __('docs/stepper.vertical.finish_button') }}</vibe:stepper.finish>
+                                        <vibe:stepper.previous />
+                                        <vibe:stepper.next :hide-on-last="true" />
+                                        <vibe:stepper.finish variant="primary">{{ __('docs/stepper.vertical.finish_button') }}</vibe:stepper.finish>
                                     </vibe:stepper.actions>
                                 </div>
                             </div>
@@ -652,9 +652,9 @@
                                 </vibe:stepper.panels>
 
                                 <vibe:stepper.actions>
-                                    <vibe:stepper.previous size="sm" />
-                                    <vibe:stepper.next size="sm" :hide-on-last="true" />
-                                    <vibe:stepper.finish size="sm" />
+                                    <vibe:stepper.previous />
+                                    <vibe:stepper.next :hide-on-last="true" />
+                                    <vibe:stepper.finish />
                                 </vibe:stepper.actions>
                             </vibe:stepper>
                         </vibe:preview.code>
@@ -686,9 +686,9 @@
                                 </vibe:stepper.panels>
 
                                 <vibe:stepper.actions>
-                                    <vibe:stepper.previous size="sm" />
-                                    <vibe:stepper.next size="sm" :hide-on-last="true" />
-                                    <vibe:stepper.finish size="sm" />
+                                    <vibe:stepper.previous />
+                                    <vibe:stepper.next :hide-on-last="true" />
+                                    <vibe:stepper.finish />
                                 </vibe:stepper.actions>
                             </vibe:stepper>
                         </div>
@@ -738,9 +738,9 @@
                                 </vibe:stepper.panels>
 
                                 <vibe:stepper.actions>
-                                    <vibe:stepper.previous size="sm" />
-                                    <vibe:stepper.next size="sm" :hide-on-last="true" />
-                                    <vibe:stepper.finish size="sm" />
+                                    <vibe:stepper.previous />
+                                    <vibe:stepper.next :hide-on-last="true" />
+                                    <vibe:stepper.finish />
                                 </vibe:stepper.actions>
                             </vibe:stepper>
                         </vibe:preview.code>
@@ -781,9 +781,9 @@
                                 </vibe:stepper.panels>
 
                                 <vibe:stepper.actions>
-                                    <vibe:stepper.previous size="sm" />
-                                    <vibe:stepper.next size="sm" :hide-on-last="true" />
-                                    <vibe:stepper.finish size="sm" />
+                                    <vibe:stepper.previous />
+                                    <vibe:stepper.next :hide-on-last="true" />
+                                    <vibe:stepper.finish />
                                 </vibe:stepper.actions>
                             </vibe:stepper>
                         </div>
@@ -810,9 +810,9 @@
                                         <div class="p-5 rounded-2xl border border-border/80 bg-card space-y-3">
                                             <p class="text-sm font-medium text-foreground">Bagaimana kemudahan memesan layanan di platform kami?</p>
                                             <div class="flex flex-wrap gap-2">
-                                                <vibe:button size="sm" variant="secondary">Sangat Sulit</vibe:button>
-                                                <vibe:button size="sm" variant="secondary">Cukup</vibe:button>
-                                                <vibe:button size="sm" variant="primary">Sangat Mudah</vibe:button>
+                                                <vibe:button variant="secondary">Sangat Sulit</vibe:button>
+                                                <vibe:button variant="secondary">Cukup</vibe:button>
+                                                <vibe:button variant="primary">Sangat Mudah</vibe:button>
                                             </div>
                                         </div>
                                     </vibe:stepper.panel>
@@ -820,9 +820,9 @@
                                         <div class="p-5 rounded-2xl border border-border/80 bg-card space-y-3">
                                             <p class="text-sm font-medium text-foreground">Berapa skor kepuasan Anda terhadap kecepatan tanggapan staf kami?</p>
                                             <div class="flex flex-wrap gap-2">
-                                                <vibe:button size="sm" variant="secondary">Kurang</vibe:button>
-                                                <vibe:button size="sm" variant="secondary">Baik</vibe:button>
-                                                <vibe:button size="sm" variant="primary">Sangat Memuaskan</vibe:button>
+                                                <vibe:button variant="secondary">Kurang</vibe:button>
+                                                <vibe:button variant="secondary">Baik</vibe:button>
+                                                <vibe:button variant="primary">Sangat Memuaskan</vibe:button>
                                             </div>
                                         </div>
                                     </vibe:stepper.panel>
@@ -835,9 +835,9 @@
                                 </vibe:stepper.panels>
 
                                 <vibe:stepper.actions>
-                                    <vibe:stepper.previous size="sm" />
-                                    <vibe:stepper.next size="sm" :hide-on-last="true" />
-                                    <vibe:stepper.finish size="sm" variant="primary" />
+                                    <vibe:stepper.previous />
+                                    <vibe:stepper.next :hide-on-last="true" />
+                                    <vibe:stepper.finish variant="primary" />
                                 </vibe:stepper.actions>
                             </vibe:stepper>
                         </vibe:preview.code>
@@ -855,9 +855,9 @@
                                         <div class="p-5 rounded-2xl border border-border/80 bg-card space-y-3">
                                             <p class="text-sm font-medium text-foreground">Bagaimana kemudahan memesan layanan di platform kami?</p>
                                             <div class="flex flex-wrap gap-2">
-                                                <vibe:button size="sm" variant="secondary">Sangat Sulit</vibe:button>
-                                                <vibe:button size="sm" variant="secondary">Cukup</vibe:button>
-                                                <vibe:button size="sm" variant="primary">Sangat Mudah</vibe:button>
+                                                <vibe:button variant="secondary">Sangat Sulit</vibe:button>
+                                                <vibe:button variant="secondary">Cukup</vibe:button>
+                                                <vibe:button variant="primary">Sangat Mudah</vibe:button>
                                             </div>
                                         </div>
                                     </vibe:stepper.panel>
@@ -865,9 +865,9 @@
                                         <div class="p-5 rounded-2xl border border-border/80 bg-card space-y-3">
                                             <p class="text-sm font-medium text-foreground">Berapa skor kepuasan Anda terhadap kecepatan tanggapan staf kami?</p>
                                             <div class="flex flex-wrap gap-2">
-                                                <vibe:button size="sm" variant="secondary">Kurang</vibe:button>
-                                                <vibe:button size="sm" variant="secondary">Baik</vibe:button>
-                                                <vibe:button size="sm" variant="primary">Sangat Memuaskan</vibe:button>
+                                                <vibe:button variant="secondary">Kurang</vibe:button>
+                                                <vibe:button variant="secondary">Baik</vibe:button>
+                                                <vibe:button variant="primary">Sangat Memuaskan</vibe:button>
                                             </div>
                                         </div>
                                     </vibe:stepper.panel>
@@ -880,9 +880,9 @@
                                 </vibe:stepper.panels>
 
                                 <vibe:stepper.actions>
-                                    <vibe:stepper.previous size="sm" />
-                                    <vibe:stepper.next size="sm" :hide-on-last="true" />
-                                    <vibe:stepper.finish size="sm" variant="primary" />
+                                    <vibe:stepper.previous />
+                                    <vibe:stepper.next :hide-on-last="true" />
+                                    <vibe:stepper.finish variant="primary" />
                                 </vibe:stepper.actions>
                             </vibe:stepper>
                         </div>
@@ -930,9 +930,9 @@
                                 </vibe:stepper.panels>
 
                                 <vibe:stepper.actions>
-                                    <vibe:stepper.previous size="sm" />
-                                    <vibe:stepper.next size="sm" :hide-on-last="true" />
-                                    <vibe:stepper.finish size="sm" variant="primary" />
+                                    <vibe:stepper.previous />
+                                    <vibe:stepper.next :hide-on-last="true" />
+                                    <vibe:stepper.finish variant="primary" />
                                 </vibe:stepper.actions>
                             </vibe:stepper>
                         </vibe:preview.code>
@@ -971,9 +971,9 @@
                                 </vibe:stepper.panels>
 
                                 <vibe:stepper.actions>
-                                    <vibe:stepper.previous size="sm" />
-                                    <vibe:stepper.next size="sm" :hide-on-last="true" />
-                                    <vibe:stepper.finish size="sm" variant="primary" />
+                                    <vibe:stepper.previous />
+                                    <vibe:stepper.next :hide-on-last="true" />
+                                    <vibe:stepper.finish variant="primary" />
                                 </vibe:stepper.actions>
                             </vibe:stepper>
                         </div>
@@ -1010,7 +1010,7 @@
                                             </div>
                                         </div>
                                         <div class="pt-1">
-                                            <vibe:button variant="destructive" size="sm">Re-Upload Document</vibe:button>
+                                            <vibe:button variant="destructive">Re-Upload Document</vibe:button>
                                         </div>
                                     </div>
                                 </vibe:stepper.panel>
@@ -1037,7 +1037,7 @@
                                             </div>
                                         </div>
                                         <div class="pt-1">
-                                            <vibe:button variant="destructive" size="sm">Re-Upload Document</vibe:button>
+                                            <vibe:button variant="destructive">Re-Upload Document</vibe:button>
                                         </div>
                                     </div>
                                 </vibe:stepper.panel>

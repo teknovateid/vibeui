@@ -116,6 +116,7 @@ class DocsCatalog
             ['route' => 'docs.react.typography', 'label_key' => 'docs/react.nav.typography', 'desc_key' => 'docs/react.search.typography', 'group' => 'get_started', 'tag' => '.vibe-prose'],
             ['route' => 'docs.react.theming', 'label_key' => 'docs/react.nav.theming', 'desc_key' => 'docs/react.search.theming', 'group' => 'get_started', 'tag' => 'useVibeTheme'],
             ['route' => 'docs.react.layouts', 'label_key' => 'docs/react.nav.layouts', 'desc_key' => 'docs/react.search.layouts', 'group' => 'get_started', 'tag' => 'Sidebar / Topbar'],
+            ['route' => 'docs.react.ai', 'label_key' => 'docs/react.nav.ai', 'desc_key' => 'docs/react.search.ai', 'group' => 'get_started', 'tag' => 'AI / Skills'],
             ['route' => 'docs.react.shortcut', 'label_key' => 'docs/react.nav.shortcut', 'desc_key' => 'docs/react.search.shortcut', 'group' => 'get_started', 'tag' => 'useVibeShortcut'],
 
             // Forms & Controls

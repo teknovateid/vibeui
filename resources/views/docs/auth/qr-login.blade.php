@@ -18,10 +18,10 @@
         :description="__('docs/auth.qr_login.description')"
     >
         <div class="flex flex-wrap items-center gap-2">
-            <vibe:button href="/login?method=qrcode" variant="primary" size="sm">
+            <vibe:button href="/login?method=qrcode" variant="primary">
                 {{ __('docs/auth.qr_login.actions.try_qr') }} &rarr;
             </vibe:button>
-            <vibe:button href="{{ route('docs.display.qrcode') }}" variant="secondary" size="sm">
+            <vibe:button href="{{ route('docs.display.qrcode') }}" variant="secondary">
                 {{ __('docs/auth.qr_login.actions.qr_component') }}
             </vibe:button>
         </div>

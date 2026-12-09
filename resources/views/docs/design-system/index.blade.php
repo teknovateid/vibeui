@@ -16,11 +16,11 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['--primary', '--secondary', '--success', '--warning', '--destructive', '--info'] as $t)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $t }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $t }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['match($variant)', 'color-mix()', '/15 opacity', '/90 hover'] as $m)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $m }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $m }}</vibe:badge>
             @endforeach
         </div>
     </x-docs.ui.hero>
@@ -114,7 +114,7 @@
             <vibe:card class="overflow-hidden">
                 <vibe:card.header class="bg-primary text-primary-foreground rounded-none border-b-0 flex-row items-center justify-between gap-3">
                     <span class="font-semibold text-sm">{{ __('docs/design-system.sections.formulas.solid.title') }}</span>
-                    <vibe:badge variant="secondary" size="sm">{{ __('docs/design-system.sections.formulas.solid.badge') }}</vibe:badge>
+                    <vibe:badge variant="secondary">{{ __('docs/design-system.sections.formulas.solid.badge') }}</vibe:badge>
                 </vibe:card.header>
                 <vibe:card.content class="space-y-3">
                     <p class="text-xs text-muted-foreground">{{ __('docs/design-system.sections.formulas.solid.desc') }}</p>
@@ -126,11 +126,11 @@
 'info'    => 'bg-info text-info-foreground hover:bg-info/90'
                     </vibe:highlight>
                     <div class="flex flex-wrap gap-2 pt-1">
-                        <vibe:button variant="primary" size="sm">Primary</vibe:button>
-                        <vibe:button variant="success" size="sm">Success</vibe:button>
-                        <vibe:button variant="warning" size="sm">Warning</vibe:button>
-                        <vibe:button variant="danger" size="sm">Danger</vibe:button>
-                        <vibe:button variant="info" size="sm">Info</vibe:button>
+                        <vibe:button variant="primary">Primary</vibe:button>
+                        <vibe:button variant="success">Success</vibe:button>
+                        <vibe:button variant="warning">Warning</vibe:button>
+                        <vibe:button variant="danger">Danger</vibe:button>
+                        <vibe:button variant="info">Info</vibe:button>
                     </div>
                 </vibe:card.content>
             </vibe:card>
@@ -138,7 +138,7 @@
             <vibe:card class="overflow-hidden">
                 <vibe:card.header class="bg-success/15 text-success border-b border-success/20 rounded-none flex-row items-center justify-between gap-3">
                     <span class="font-semibold text-sm">{{ __('docs/design-system.sections.formulas.soft.title') }}</span>
-                    <vibe:badge variant="success" size="sm">{{ __('docs/design-system.sections.formulas.soft.badge') }}</vibe:badge>
+                    <vibe:badge variant="success">{{ __('docs/design-system.sections.formulas.soft.badge') }}</vibe:badge>
                 </vibe:card.header>
                 <vibe:card.content class="space-y-3">
                     <p class="text-xs text-muted-foreground">{{ __('docs/design-system.sections.formulas.soft.desc') }}</p>
@@ -194,20 +194,20 @@
             <vibe:card>
                 <vibe:card.header class="flex-row items-center justify-between gap-3">
                     <h3 class="text-base font-semibold text-foreground">{{ __('docs/design-system.sections.components.button.title') }}</h3>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[10px]">vibe/button/index.blade.php</vibe:badge>
+                    <vibe:badge variant="outline" class="font-mono text-[10px]">vibe/button/index.blade.php</vibe:badge>
                 </vibe:card.header>
                 <vibe:card.content class="space-y-4">
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-                        <vibe:button variant="primary" size="sm" class="w-full">primary</vibe:button>
-                        <vibe:button variant="secondary" size="sm" class="w-full">secondary</vibe:button>
-                        <vibe:button variant="outline" size="sm" class="w-full">outline</vibe:button>
-                        <vibe:button variant="ghost" size="sm" class="w-full">ghost</vibe:button>
-                        <vibe:button variant="surface" size="sm" class="w-full">surface</vibe:button>
-                        <vibe:button variant="danger" size="sm" class="w-full">danger</vibe:button>
-                        <vibe:button variant="success" size="sm" class="w-full">success</vibe:button>
-                        <vibe:button variant="warning" size="sm" class="w-full">warning</vibe:button>
-                        <vibe:button variant="info" size="sm" class="w-full">info</vibe:button>
-                        <vibe:button variant="link" size="sm" class="w-full">link</vibe:button>
+                        <vibe:button variant="primary" class="w-full">primary</vibe:button>
+                        <vibe:button variant="secondary" class="w-full">secondary</vibe:button>
+                        <vibe:button variant="outline" class="w-full">outline</vibe:button>
+                        <vibe:button variant="ghost" class="w-full">ghost</vibe:button>
+                        <vibe:button variant="surface" class="w-full">surface</vibe:button>
+                        <vibe:button variant="danger" class="w-full">danger</vibe:button>
+                        <vibe:button variant="success" class="w-full">success</vibe:button>
+                        <vibe:button variant="warning" class="w-full">warning</vibe:button>
+                        <vibe:button variant="info" class="w-full">info</vibe:button>
+                        <vibe:button variant="link" class="w-full">link</vibe:button>
                     </div>
                     <vibe:table variant="flush">
                         <vibe:table.header>
@@ -246,7 +246,7 @@
             <vibe:card>
                 <vibe:card.header class="flex-row items-center justify-between gap-3">
                     <h3 class="text-base font-semibold text-foreground">{{ __('docs/design-system.sections.components.badge.title') }}</h3>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[10px]">vibe/badge/index.blade.php</vibe:badge>
+                    <vibe:badge variant="outline" class="font-mono text-[10px]">vibe/badge/index.blade.php</vibe:badge>
                 </vibe:card.header>
                 <vibe:card.content class="space-y-4">
                     <div class="flex flex-wrap gap-2">
@@ -274,7 +274,7 @@
             <vibe:card>
                 <vibe:card.header class="flex-row items-center justify-between gap-3">
                     <h3 class="text-base font-semibold text-foreground">{{ __('docs/design-system.sections.components.switch.title') }}</h3>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[10px]">vibe/switch/index.blade.php</vibe:badge>
+                    <vibe:badge variant="outline" class="font-mono text-[10px]">vibe/switch/index.blade.php</vibe:badge>
                 </vibe:card.header>
                 <vibe:card.content class="space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg">
@@ -302,7 +302,7 @@
             <vibe:card>
                 <vibe:card.header class="flex-row items-center justify-between gap-3">
                     <h3 class="text-base font-semibold text-foreground">{{ __('docs/design-system.sections.components.range.title') }}</h3>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[10px]">vibe/range/index.blade.php</vibe:badge>
+                    <vibe:badge variant="outline" class="font-mono text-[10px]">vibe/range/index.blade.php</vibe:badge>
                 </vibe:card.header>
                 <vibe:card.content class="space-y-4">
                     <div class="w-full max-w-md space-y-4">
@@ -329,7 +329,7 @@
             <vibe:card>
                 <vibe:card.header class="flex-row items-center justify-between gap-3">
                     <h3 class="text-base font-semibold text-foreground">{{ __('docs/design-system.sections.components.form_group.title') }}</h3>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[10px]">{{ __('docs/design-system.sections.components.form_group.badge') }}</vibe:badge>
+                    <vibe:badge variant="outline" class="font-mono text-[10px]">{{ __('docs/design-system.sections.components.form_group.badge') }}</vibe:badge>
                 </vibe:card.header>
                 <vibe:card.content class="space-y-4">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -354,7 +354,7 @@ Readonly => cursor-default
             <vibe:card>
                 <vibe:card.header class="flex-row items-center justify-between gap-3">
                     <h3 class="text-base font-semibold text-foreground">{{ __('docs/design-system.sections.components.dropdown.title') }}</h3>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[10px]">vibe/dropdown/</vibe:badge>
+                    <vibe:badge variant="outline" class="font-mono text-[10px]">vibe/dropdown/</vibe:badge>
                 </vibe:card.header>
                 <vibe:card.content class="space-y-3">
                     <p class="text-xs text-muted-foreground font-semibold">{{ __('docs/design-system.sections.components.dropdown.formula_label') }}</p>
@@ -374,7 +374,7 @@ Readonly => cursor-default
             <vibe:card>
                 <vibe:card.header class="flex-row items-center justify-between gap-3">
                     <h3 class="text-base font-semibold text-foreground">{{ __('docs/design-system.sections.components.modal_sheet.title') }}</h3>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[10px]">vibe/modal/, sheet/</vibe:badge>
+                    <vibe:badge variant="outline" class="font-mono text-[10px]">vibe/modal/, sheet/</vibe:badge>
                 </vibe:card.header>
                 <vibe:card.content class="space-y-3">
                     <p class="text-xs text-muted-foreground font-semibold">{{ __('docs/design-system.sections.components.modal_sheet.formula_label') }}</p>

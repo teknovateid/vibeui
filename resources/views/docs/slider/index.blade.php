@@ -18,20 +18,20 @@
         :description="__('docs/slider.description')"
     >
         <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">cols</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">variant</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">effect</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">duration</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">loop</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">video</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">keyboard</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">fullscreen</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">vibe:image</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">indicators</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">counter</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">autoplay</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">scrim</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">slider-change</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">cols</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">variant</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">effect</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">duration</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">loop</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">video</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">keyboard</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">fullscreen</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">vibe:image</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">indicators</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">counter</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">autoplay</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">scrim</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">slider-change</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -202,7 +202,7 @@
                 </p>
             </div>
             <div class="flex items-center gap-3 pt-2 border-t border-border/60">
-                <vibe:avatar name="Rina Putri" size="sm" />
+                <vibe:avatar name="Rina Putri" />
                 <div>
                     <p class="text-sm font-semibold text-foreground">Rina Putri</p>
                     <p class="text-xs text-muted-foreground">Design Systems Engineer</p>
@@ -223,7 +223,7 @@
             descriptionClass="text-primary-foreground/85"
         >
             <x-slot:actions>
-                <vibe:button variant="secondary" size="sm" class="rounded-full">Explore Docs</vibe:button>
+                <vibe:button variant="secondary" class="rounded-full">Explore Docs</vibe:button>
             </x-slot:actions>
         </vibe:slider.caption>
     </vibe:slider.item>
@@ -256,7 +256,7 @@
                                 </p>
                             </div>
                             <div class="flex items-center gap-3 pt-2 border-t border-border/60">
-                                <vibe:avatar name="Rina Putri" size="sm" />
+                                <vibe:avatar name="Rina Putri" />
                                 <div>
                                     <p class="text-sm font-semibold text-foreground">Rina Putri</p>
                                     <p class="text-xs text-muted-foreground">Design Systems Engineer</p>
@@ -277,7 +277,7 @@
                             descriptionClass="text-primary-foreground/85"
                         >
                             <x-slot:actions>
-                                <vibe:button variant="secondary" size="sm" class="rounded-full">Explore Docs</vibe:button>
+                                <vibe:button variant="secondary" class="rounded-full">Explore Docs</vibe:button>
                             </x-slot:actions>
                         </vibe:slider.caption>
                     </vibe:slider.item>
@@ -358,8 +358,8 @@
                 <p class="text-xs text-muted-foreground">Custom header buttons + thumbnail indicators</p>
             </div>
             <div class="flex items-center gap-2">
-                <vibe:slider.prev variant="outline" size="sm" class="rounded-full">Prev</vibe:slider.prev>
-                <vibe:slider.next variant="primary" size="sm" class="rounded-full">Next</vibe:slider.next>
+                <vibe:slider.prev variant="outline" class="rounded-full">Prev</vibe:slider.prev>
+                <vibe:slider.next variant="primary" class="rounded-full">Next</vibe:slider.next>
                 <vibe:slider.fullscreen variant="ghost" size="icon-sm" class="rounded-full" />
             </div>
         </div>
@@ -384,8 +384,8 @@
                                 <p class="text-xs text-muted-foreground">Custom header buttons + thumbnail indicators</p>
                             </div>
                             <div class="flex items-center gap-2">
-                                <vibe:slider.prev variant="outline" size="sm" class="rounded-full">Prev</vibe:slider.prev>
-                                <vibe:slider.next variant="primary" size="sm" class="rounded-full">Next</vibe:slider.next>
+                                <vibe:slider.prev variant="outline" class="rounded-full">Prev</vibe:slider.prev>
+                                <vibe:slider.next variant="primary" class="rounded-full">Next</vibe:slider.next>
                                 <vibe:slider.fullscreen variant="ghost" size="icon-sm" class="rounded-full" />
                             </div>
                         </div>

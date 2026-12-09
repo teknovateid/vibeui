@@ -1,18 +1,18 @@
 <x-docs.ui.page :title="__('docs/accordion.title')" :description="__('docs/accordion.description')" :breadcrumbs="[['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'], ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')], ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'], ['name' => __('docs/accordion.title'), 'url' => route('docs.accordion.index')]]" currentRoute="docs.accordion.index">
     <x-docs.ui.hero :badge="__('docs/accordion.badge')" :group="__('docs/accordion.group')" :title="__('docs/accordion.title')" :description="__('docs/accordion.description')">
         <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">type="single"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">type="multiple"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">type="single"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">type="multiple"</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">default</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">separated / card</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">flush</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">filled / muted</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">default</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">separated / card</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">flush</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">filled / muted</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">xs / sm / md / lg / xl</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">xs / sm / md / lg / xl</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:collapsible="false"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">chevronPosition="left"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:collapsible="false"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">chevronPosition="left"</vibe:badge>
         </div>
     </x-docs.ui.hero>
 

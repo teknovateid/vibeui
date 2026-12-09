@@ -16,17 +16,17 @@
         :description="__('docs/show.description')"
     >
         <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:button.show&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:show&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:show.each&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:button.show&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:show&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:show.each&gt;</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">vibe:show</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">vibe:show:attr</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">vibe:show:html</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">vibe:show:each</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">$iteration</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">$index</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">.</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">vibe:show</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">vibe:show:attr</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">vibe:show:html</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">vibe:show:each</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">$iteration</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">$index</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">.</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -114,7 +114,7 @@
         <div class="space-y-2 min-w-0">
             <div class="flex items-center gap-2">
                 <h4 class="font-bold text-foreground" vibe:show="user.name">Masum Parvej</h4>
-                <\vibe:badge variant="success" size="sm">Verified Member</\vibe:badge>
+                <\vibe:badge variant="success">Verified Member</\vibe:badge>
             </div>
 
             {{-- 2. Render Konten HTML Mentah (html) --}}
@@ -137,7 +137,7 @@
                             <div class="space-y-2 min-w-0">
                                 <div class="flex items-center gap-2">
                                     <span class="font-bold text-foreground">Masum Parvej</span>
-                                    <vibe:badge variant="success" size="sm">Verified Member</vibe:badge>
+                                    <vibe:badge variant="success">Verified Member</vibe:badge>
                                 </div>
                                 <div class="p-2.5 rounded-lg bg-muted/40 text-xs text-foreground">
                                     Senior <strong>Product Designer</strong> &amp; <em>Frontend Developer</em> at Hugeicons.
@@ -178,7 +178,7 @@
             <div>
                 <div class="flex items-center gap-2">
                     <h3 class="text-lg font-bold text-foreground" vibe:show="name"></h3>
-                    <\vibe:badge variant="success" size="sm" vibe:show="status"></\vibe:badge>
+                    <\vibe:badge variant="success" vibe:show="status"></\vibe:badge>
                 </div>
                 <p class="text-xs text-muted-foreground" vibe:show="email"></p>
             </div>
@@ -241,7 +241,7 @@
                                     <div>
                                         <div class="flex items-center gap-2">
                                             <h3 class="text-lg font-bold text-foreground" vibe:show="name"></h3>
-                                            <vibe:badge variant="success" size="sm" vibe:show="status"></vibe:badge>
+                                            <vibe:badge variant="success" vibe:show="status"></vibe:badge>
                                         </div>
                                         <p class="text-xs text-muted-foreground" vibe:show="email"></p>
                                     </div>
@@ -309,7 +309,7 @@
             <\vibe:avatar vibe:show="avatar" size="lg" />
             <div>
                 <h4 class="font-bold text-sm text-foreground" vibe:show="name"></h4>
-                <\vibe:badge variant="outline" size="sm" vibe:show="role"></\vibe:badge>
+                <\vibe:badge variant="outline" vibe:show="role"></\vibe:badge>
             </div>
         </div>
         <p class="text-xs text-muted-foreground leading-relaxed" vibe:show="bio"></p>
@@ -318,7 +318,7 @@
         <div class="space-y-1.5 pt-2">
             <span class="text-xs font-semibold text-foreground uppercase tracking-wider">Skills:</span>
             <\vibe:show.each key="skills" as="div" class="flex flex-wrap gap-1.5">
-                <\vibe:badge variant="surface" size="sm" vibe:show="."></\vibe:badge>
+                <\vibe:badge variant="surface" vibe:show="."></\vibe:badge>
             </\vibe:show.each>
         </div>
     </\vibe:sheet.content>
@@ -374,7 +374,7 @@
                                     <vibe:avatar vibe:show="avatar" size="lg" />
                                     <div>
                                         <h4 class="font-bold text-sm text-foreground" vibe:show="name"></h4>
-                                        <vibe:badge variant="outline" size="sm" vibe:show="role"></vibe:badge>
+                                        <vibe:badge variant="outline" vibe:show="role"></vibe:badge>
                                     </div>
                                 </div>
                                 <p class="text-xs text-muted-foreground leading-relaxed" vibe:show="bio"></p>
@@ -382,7 +382,7 @@
                                 <div class="space-y-1.5 pt-2">
                                     <span class="text-xs font-semibold text-foreground uppercase tracking-wider">Skills:</span>
                                     <vibe:show.each key="skills" as="div" class="flex flex-wrap gap-1.5">
-                                        <vibe:badge variant="surface" size="sm" vibe:show="."></vibe:badge>
+                                        <vibe:badge variant="surface" vibe:show="."></vibe:badge>
                                     </vibe:show.each>
                                 </div>
                             </vibe:sheet.content>
@@ -475,7 +475,7 @@
 {{-- 2. Looping Primitive Array (vibe:show=".") --}}
 <div class="flex flex-wrap gap-1.5 pt-2">
     <\vibe:show.each key="skills" as="div" class="contents">
-        <\vibe:badge variant="outline" size="sm" vibe:show="."></\vibe:badge>
+        <\vibe:badge variant="outline" vibe:show="."></\vibe:badge>
     </\vibe:show.each>
 </div>
                     </vibe:preview.code>
@@ -511,10 +511,10 @@
                         <vibe:card class="space-y-2">
                             <span class="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Primitive Badges (.):</span>
                             <div class="flex flex-wrap gap-1.5">
-                                <vibe:badge variant="outline" size="sm">Design Systems</vibe:badge>
-                                <vibe:badge variant="outline" size="sm">Tailwind CSS</vibe:badge>
-                                <vibe:badge variant="outline" size="sm">Alpine.js</vibe:badge>
-                                <vibe:badge variant="outline" size="sm">Laravel Blade</vibe:badge>
+                                <vibe:badge variant="outline">Design Systems</vibe:badge>
+                                <vibe:badge variant="outline">Tailwind CSS</vibe:badge>
+                                <vibe:badge variant="outline">Alpine.js</vibe:badge>
+                                <vibe:badge variant="outline">Laravel Blade</vibe:badge>
                             </div>
                         </vibe:card>
                     </div>
@@ -563,7 +563,7 @@
                             </div>
                             <div class="flex items-center gap-3 pt-2 sm:col-span-2">
                                 <vibe:avatar size="md" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150" />
-                                <vibe:badge variant="success" size="sm">Verified Member</vibe:badge>
+                                <vibe:badge variant="success">Verified Member</vibe:badge>
                             </div>
                         </div>
                     </vibe:card>

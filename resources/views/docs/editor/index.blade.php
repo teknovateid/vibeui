@@ -17,14 +17,14 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['standard', 'minimal', 'basic', 'full'] as $p)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">preset="{{ $p }}"</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">preset="{{ $p }}"</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:variables="[...]"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">Vibe::parseTemplate()</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:autoresize="true"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">upload-url="..."</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">wire:model</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:variables="[...]"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">Vibe::parseTemplate()</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:autoresize="true"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">upload-url="..."</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">wire:model</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -62,7 +62,7 @@
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/editor.variables.title') }}</h2>
-                        <vibe:badge variant="secondary" size="sm" class="rounded-full font-mono text-[11px]">Autocomplete</vibe:badge>
+                        <vibe:badge variant="secondary" class="rounded-full font-mono text-[11px]">Autocomplete</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/editor.variables.desc') !!}
@@ -309,7 +309,7 @@ BLADE;
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/editor.parsing.title') }}</h2>
-                        <vibe:badge variant="primary" size="sm" class="rounded-full">{{ __('docs/editor.parsing.badge') }}</vibe:badge>
+                        <vibe:badge variant="primary" class="rounded-full">{{ __('docs/editor.parsing.badge') }}</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/editor.parsing.desc') !!}
@@ -324,7 +324,7 @@ BLADE;
                                 <span class="size-2 rounded-full bg-emerald-500"></span>
                                 {{ __('docs/editor.parsing.method_title') }}
                             </h3>
-                            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">Vibe::parseTemplate()</vibe:badge>
+                            <vibe:badge variant="outline" class="font-mono text-[11px]">Vibe::parseTemplate()</vibe:badge>
                         </div>
                         <p class="text-xs text-muted-foreground leading-relaxed">
                             {!! __('docs/editor.parsing.method_desc') !!}
@@ -337,7 +337,7 @@ BLADE;
                     <div class="rounded-xl border border-border bg-card p-5 space-y-3">
                         <div class="flex items-center gap-2">
                             <h3 class="text-sm font-semibold text-foreground">{{ __('docs/editor.parsing.mailable_title') }}</h3>
-                            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">Laravel Mailable</vibe:badge>
+                            <vibe:badge variant="outline" class="font-mono text-[11px]">Laravel Mailable</vibe:badge>
                         </div>
                         <p class="text-xs text-muted-foreground leading-relaxed">
                             {!! __('docs/editor.parsing.mailable_desc') !!}
@@ -350,7 +350,7 @@ BLADE;
                     <div class="rounded-xl border border-border bg-card p-5 space-y-3">
                         <div class="flex items-center gap-2">
                             <h3 class="text-sm font-semibold text-foreground">{{ __('docs/editor.parsing.manual_title') }}</h3>
-                            <vibe:badge variant="outline" size="sm" class="font-mono text-[10px]">Pure PHP / Regex</vibe:badge>
+                            <vibe:badge variant="outline" class="font-mono text-[10px]">Pure PHP / Regex</vibe:badge>
                         </div>
                         <p class="text-xs text-muted-foreground leading-relaxed">
                             {!! __('docs/editor.parsing.manual_desc') !!}
@@ -467,7 +467,7 @@ BLADE;
                 <div class="rounded-xl border border-border bg-card p-5 space-y-3">
                     <div class="flex items-center gap-2">
                         <h3 class="text-sm font-semibold text-foreground">{{ __('docs/editor.image_upload.controller_title') }}</h3>
-                        <vibe:badge variant="outline" size="sm" class="font-mono text-[10px]">Laravel Route</vibe:badge>
+                        <vibe:badge variant="outline" class="font-mono text-[10px]">Laravel Route</vibe:badge>
                     </div>
                     <p class="text-xs text-muted-foreground">
                         {!! __('docs/editor.image_upload.controller_desc') !!}
@@ -486,7 +486,7 @@ BLADE;
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/editor.livewire.title') }}</h2>
-                        <vibe:badge variant="primary" size="sm" class="rounded-full">Livewire 3</vibe:badge>
+                        <vibe:badge variant="primary" class="rounded-full">Livewire 3</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/editor.livewire.desc') !!}
@@ -560,7 +560,7 @@ BLADE;
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/editor.test.title') }}</h2>
-                        <vibe:badge variant="primary" size="sm" class="rounded-full">{{ __('docs/editor.test.badge') }}</vibe:badge>
+                        <vibe:badge variant="primary" class="rounded-full">{{ __('docs/editor.test.badge') }}</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/editor.test.desc') !!}

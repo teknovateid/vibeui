@@ -225,7 +225,7 @@
             <span class="text-xs font-bold text-primary">Rp 38.000</span>
         </div>
         <div class="w-36">
-            <\vibe:input.quantity size="sm" layout="gap" class="rounded-full" :value="2" :min="1" :max="10" />
+            <\vibe:input.quantity layout="gap" class="rounded-full" :value="2" :min="1" :max="10" />
         </div>
     </div>
 
@@ -235,7 +235,7 @@
             <p class="text-xs text-muted-foreground">{{ __('docs/input_sub.quantity.sections.cart_cases.guest_sub') }}</p>
         </div>
         <div class="w-36">
-            <\vibe:input.quantity size="sm" layout="subtle" unit="{{ __('docs/input_sub.quantity.sections.cart_cases.guest_unit') }}" :value="2" :min="1" :max="8" />
+            <\vibe:input.quantity layout="subtle" unit="{{ __('docs/input_sub.quantity.sections.cart_cases.guest_unit') }}" :value="2" :min="1" :max="8" />
         </div>
     </div>
 </div>
@@ -248,7 +248,7 @@
                         <span class="text-xs font-bold text-primary mt-1 inline-block tabular-nums">Rp 38.000</span>
                     </div>
                     <div class="w-36 shrink-0">
-                        <vibe:input.quantity size="sm" layout="gap" class="rounded-full" :value="2" :min="1" :max="10" />
+                        <vibe:input.quantity layout="gap" class="rounded-full" :value="2" :min="1" :max="10" />
                     </div>
                 </div>
 
@@ -258,7 +258,7 @@
                         <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/input_sub.quantity.sections.cart_cases.guest_sub') }}</p>
                     </div>
                     <div class="w-36 shrink-0">
-                        <vibe:input.quantity size="sm" layout="subtle" :unit="__('docs/input_sub.quantity.sections.cart_cases.guest_unit')" :value="2" :min="1" :max="8" />
+                        <vibe:input.quantity layout="subtle" :unit="__('docs/input_sub.quantity.sections.cart_cases.guest_unit')" :value="2" :min="1" :max="8" />
                     </div>
                 </div>
             </div>

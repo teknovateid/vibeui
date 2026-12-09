@@ -120,10 +120,10 @@
 @verbatim
 {{-- Toolbar Interaktif + Zoom + Export PNG --}}
 <div class="flex items-center gap-1.5">
-    <\vibe:button size="sm" variant="secondary" @click="VibeChart.zoom('#chart-zoom-demo', 1.25)">Zoom +</\vibe:button>
-    <\vibe:button size="sm" variant="secondary" @click="VibeChart.zoom('#chart-zoom-demo', 0.8)">Zoom -</\vibe:button>
-    <\vibe:button size="sm" variant="secondary" @click="VibeChart.resetZoom('#chart-zoom-demo')">Reset</\vibe:button>
-    <\vibe:button size="sm" variant="secondary" @click="VibeChart.download('#chart-zoom-demo', 'traffic-metrics.png')">Export PNG</\vibe:button>
+    <\vibe:button variant="secondary" @click="VibeChart.zoom('#chart-zoom-demo', 1.25)">Zoom +</\vibe:button>
+    <\vibe:button variant="secondary" @click="VibeChart.zoom('#chart-zoom-demo', 0.8)">Zoom -</\vibe:button>
+    <\vibe:button variant="secondary" @click="VibeChart.resetZoom('#chart-zoom-demo')">Reset</\vibe:button>
+    <\vibe:button variant="secondary" @click="VibeChart.download('#chart-zoom-demo', 'traffic-metrics.png')">Export PNG</\vibe:button>
 </div>
 
 <\vibe:chart id="chart-zoom-demo" :zoom="[
@@ -158,7 +158,6 @@
 
                         <div class="flex flex-wrap items-center justify-end gap-2 shrink-0 sm:ml-auto">
                             <vibe:button
-                                size="sm"
                                 variant="plain"
                                 @click="toggleDragMode()"
                                 x-bind:aria-pressed="dragSelectMode"
@@ -168,7 +167,7 @@
                                 <span x-text="dragSelectMode ? @js(__('docs/chart.zoom_pan.mode_select')) : @js(__('docs/chart.zoom_pan.mode_pan'))"></span>
                             </vibe:button>
 
-                            <vibe:button.group variant="surface" size="sm" aria-label="Chart zoom and export controls">
+                            <vibe:button.group variant="surface" aria-label="Chart zoom and export controls">
                                 <vibe:button variant="plain" size="none" @click="window.VibeChart?.zoom('#chart-zoom-demo', 1.25)" class="px-2 py-1 min-h-6 min-w-6 text-xs" aria-label="{{ __('docs/chart.zoom_pan.zoom_in_title') }}" title="{{ __('docs/chart.zoom_pan.zoom_in_title') }}">+</vibe:button>
                                 <vibe:button variant="plain" size="none" @click="window.VibeChart?.zoom('#chart-zoom-demo', 0.8)" class="px-2 py-1 min-h-6 min-w-6 text-xs" aria-label="{{ __('docs/chart.zoom_pan.zoom_out_title') }}" title="{{ __('docs/chart.zoom_pan.zoom_out_title') }}">−</vibe:button>
                                 <vibe:button variant="plain" size="none" @click="window.VibeChart?.resetZoom('#chart-zoom-demo')" class="px-2.5 py-1 min-h-6 text-xs">{{ __('docs/chart.zoom_pan.reset_title') }}</vibe:button>
@@ -349,8 +348,8 @@
                             <vibe:card.description>{!! __('docs/chart.direct_js.card_desc') !!}</vibe:card.description>
                         </div>
                         <div class="flex items-center gap-2">
-                            <vibe:button size="sm" variant="secondary" @click="randomizeRadar()">{{ __('docs/chart.direct_js.btn_update') }}</vibe:button>
-                            <vibe:button size="sm" variant="secondary" @click="window.VibeChart?.download('#standalone-radar-demo', 'radar-benchmark.png')">{{ __('docs/chart.direct_js.btn_export') }}</vibe:button>
+                            <vibe:button variant="secondary" @click="randomizeRadar()">{{ __('docs/chart.direct_js.btn_update') }}</vibe:button>
+                            <vibe:button variant="secondary" @click="window.VibeChart?.download('#standalone-radar-demo', 'radar-benchmark.png')">{{ __('docs/chart.direct_js.btn_export') }}</vibe:button>
                         </div>
                     </div>
                 </vibe:card.header>

@@ -16,12 +16,12 @@
         :description="__('docs/header.description')"
     >
         <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">variant: default | sticky</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">size: sm | default | lg</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">variant: default | sticky</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">size: sm | default | lg</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:header.heading&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:header.subheading&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:header.actions&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:header.heading&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:header.subheading&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:header.actions&gt;</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -42,8 +42,8 @@
         <vibe:header.subheading>{{ __('docs/header.basic_usage.subheading') }}</vibe:header.subheading>
     </div>
     <vibe:header.actions>
-        <vibe:button variant="secondary" size="sm">{{ __('docs/header.basic_usage.export_btn') }}</vibe:button>
-        <vibe:button variant="primary" size="sm">{{ __('docs/header.basic_usage.create_btn') }}</vibe:button>
+        <vibe:button variant="secondary">{{ __('docs/header.basic_usage.export_btn') }}</vibe:button>
+        <vibe:button variant="primary">{{ __('docs/header.basic_usage.create_btn') }}</vibe:button>
     </vibe:header.actions>
 </vibe:header>
                     </vibe:preview.code>
@@ -55,8 +55,8 @@
                                     <vibe:header.subheading>{{ __('docs/header.basic_usage.subheading') }}</vibe:header.subheading>
                                 </div>
                                 <vibe:header.actions>
-                                    <vibe:button variant="secondary" size="sm">{{ __('docs/header.basic_usage.export_btn') }}</vibe:button>
-                                    <vibe:button variant="primary" size="sm">{{ __('docs/header.basic_usage.create_btn') }}</vibe:button>
+                                    <vibe:button variant="secondary">{{ __('docs/header.basic_usage.export_btn') }}</vibe:button>
+                                    <vibe:button variant="primary">{{ __('docs/header.basic_usage.create_btn') }}</vibe:button>
                                 </vibe:header.actions>
                             </vibe:header>
                             <div class="p-6 text-center text-xs text-muted-foreground">
@@ -96,7 +96,7 @@
         <vibe:header.subheading>{{ __('docs/header.sizes.default_sub') }}</vibe:header.subheading>
     </div>
     <vibe:header.actions>
-        <vibe:button variant="secondary" size="sm">Aksi</vibe:button>
+        <vibe:button variant="secondary">Aksi</vibe:button>
     </vibe:header.actions>
 </vibe:header>
 
@@ -120,7 +120,7 @@
                                     <vibe:header.subheading class="text-xs">{{ __('docs/header.sizes.small_sub') }}</vibe:header.subheading>
                                 </div>
                                 <vibe:header.actions>
-                                    <vibe:badge variant="outline" size="sm" class="font-mono">size="sm"</vibe:badge>
+                                    <vibe:badge variant="outline" class="font-mono">size="sm"</vibe:badge>
                                     <vibe:button variant="secondary" size="xs">Aksi</vibe:button>
                                 </vibe:header.actions>
                             </vibe:header>
@@ -134,8 +134,8 @@
                                     <vibe:header.subheading>{{ __('docs/header.sizes.default_sub') }}</vibe:header.subheading>
                                 </div>
                                 <vibe:header.actions>
-                                    <vibe:badge variant="outline" size="sm" class="font-mono">size="default"</vibe:badge>
-                                    <vibe:button variant="secondary" size="sm">Aksi</vibe:button>
+                                    <vibe:badge variant="outline" class="font-mono">size="default"</vibe:badge>
+                                    <vibe:button variant="secondary">Aksi</vibe:button>
                                 </vibe:header.actions>
                             </vibe:header>
                         </vibe:card>
@@ -148,7 +148,7 @@
                                     <vibe:header.subheading class="text-base">{{ __('docs/header.sizes.large_sub') }}</vibe:header.subheading>
                                 </div>
                                 <vibe:header.actions>
-                                    <vibe:badge variant="outline" size="sm" class="font-mono">size="lg"</vibe:badge>
+                                    <vibe:badge variant="outline" class="font-mono">size="lg"</vibe:badge>
                                     <vibe:button variant="primary" size="md">Mulai Sekarang</vibe:button>
                                 </vibe:header.actions>
                             </vibe:header>
@@ -175,8 +175,8 @@
         <vibe:header.subheading>Menggunakan variabel --header dan --header-border</vibe:header.subheading>
     </div>
     <vibe:header.actions>
-        <vibe:badge variant="outline" size="sm">variant="header"</vibe:badge>
-        <vibe:button variant="primary" size="sm">Aksi Utama</vibe:button>
+        <vibe:badge variant="outline">variant="header"</vibe:badge>
+        <vibe:button variant="primary">Aksi Utama</vibe:button>
     </vibe:header.actions>
 </vibe:header>
 
@@ -187,8 +187,8 @@
         <vibe:header.subheading>Menggunakan variabel --card dan --border</vibe:header.subheading>
     </div>
     <vibe:header.actions>
-        <vibe:badge variant="outline" size="sm">variant="card"</vibe:badge>
-        <vibe:button variant="secondary" size="sm">Aksi Sekunder</vibe:button>
+        <vibe:badge variant="outline">variant="card"</vibe:badge>
+        <vibe:button variant="secondary">Aksi Sekunder</vibe:button>
     </vibe:header.actions>
 </vibe:header>
                     </vibe:preview.code>
@@ -196,13 +196,13 @@
                     <div class="w-full p-4 sm:p-6 bg-muted/20 space-y-4">
                         {{-- Variant Header Demo --}}
                         <div class="rounded-xl overflow-hidden shadow-2xs">
-                            <vibe:header variant="header" size="sm">
+                            <vibe:header variant="header">
                                 <div>
                                     <vibe:header.heading class="text-sm font-semibold">Variant Header</vibe:header.heading>
                                     <vibe:header.subheading class="text-[11px]">Variabel: bg-header, text-header-foreground, border-header-border</vibe:header.subheading>
                                 </div>
                                 <vibe:header.actions>
-                                    <vibe:badge variant="outline" size="sm" class="font-mono text-[10px]">variant="header"</vibe:badge>
+                                    <vibe:badge variant="outline" class="font-mono text-[10px]">variant="header"</vibe:badge>
                                     <vibe:button variant="primary" size="xs">Tombol</vibe:button>
                                 </vibe:header.actions>
                             </vibe:header>
@@ -210,13 +210,13 @@
 
                         {{-- Variant Card Demo --}}
                         <div class="rounded-xl overflow-hidden shadow-2xs">
-                            <vibe:header variant="card" size="sm">
+                            <vibe:header variant="card">
                                 <div>
                                     <vibe:header.heading class="text-sm font-semibold">Variant Card (Default)</vibe:header.heading>
                                     <vibe:header.subheading class="text-[11px]">Variabel: bg-card, text-card-foreground, border-border</vibe:header.subheading>
                                 </div>
                                 <vibe:header.actions>
-                                    <vibe:badge variant="outline" size="sm" class="font-mono text-[10px]">variant="card"</vibe:badge>
+                                    <vibe:badge variant="outline" class="font-mono text-[10px]">variant="card"</vibe:badge>
                                     <vibe:button variant="secondary" size="xs">Tombol</vibe:button>
                                 </vibe:header.actions>
                             </vibe:header>
@@ -243,8 +243,8 @@
         <vibe:header.subheading>{{ __('docs/header.sticky.sticky_sub') }}</vibe:header.subheading>
     </div>
     <vibe:header.actions>
-        <vibe:badge variant="warning" size="sm" class="rounded-full">Pending</vibe:badge>
-        <vibe:button variant="primary" size="sm">{{ __('docs/header.sticky.save_btn') }}</vibe:button>
+        <vibe:badge variant="warning" class="rounded-full">Pending</vibe:badge>
+        <vibe:button variant="primary">{{ __('docs/header.sticky.save_btn') }}</vibe:button>
     </vibe:header.actions>
 </vibe:header>
 
@@ -260,7 +260,7 @@
         <vibe:header.subheading class="text-inherit opacity-80">Aktif dengan styling khusus saat di-scroll</vibe:header.subheading>
     </div>
     <vibe:header.actions>
-        <vibe:badge variant="outline" size="sm" class="rounded-full border-current text-inherit">Custom</vibe:badge>
+        <vibe:badge variant="outline" class="rounded-full border-current text-inherit">Custom</vibe:badge>
     </vibe:header.actions>
 </vibe:header>
                     </vibe:preview.code>
@@ -275,7 +275,7 @@
                                         <vibe:header.subheading class="text-[11px]">{{ __('docs/header.sticky.sticky_sub') }}</vibe:header.subheading>
                                     </div>
                                     <vibe:header.actions>
-                                        <vibe:badge variant="warning" size="sm" class="rounded-full">Pending</vibe:badge>
+                                        <vibe:badge variant="warning" class="rounded-full">Pending</vibe:badge>
                                         <vibe:button variant="primary" size="xs">{{ __('docs/header.sticky.save_btn') }}</vibe:button>
                                     </vibe:header.actions>
                                 </vibe:header>
@@ -304,7 +304,7 @@
                                         <vibe:header.subheading class="text-[11px] text-inherit opacity-80">scrolled-class="bg-primary/90 text-primary-foreground..."</vibe:header.subheading>
                                     </div>
                                     <vibe:header.actions>
-                                        <vibe:badge variant="outline" size="sm" class="rounded-full border-current text-inherit">Custom</vibe:badge>
+                                        <vibe:badge variant="outline" class="rounded-full border-current text-inherit">Custom</vibe:badge>
                                     </vibe:header.actions>
                                 </vibe:header>
 
@@ -358,7 +358,7 @@
             <div>
                 <div class="flex items-center gap-2">
                     <vibe:header.heading class="text-xl font-bold">{{ __('docs/header.rich_composition.user_name') }}</vibe:header.heading>
-                    <vibe:badge variant="success" size="sm" class="rounded-full" dot dotPulse>
+                    <vibe:badge variant="success" class="rounded-full" dot dotPulse>
                         {{ __('docs/header.rich_composition.status') }}
                     </vibe:badge>
                 </div>
@@ -367,11 +367,11 @@
         </div>
 
         <vibe:header.actions>
-            <vibe:button variant="secondary" size="sm">
+            <vibe:button variant="secondary">
                 <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                 {{ __('docs/header.rich_composition.edit_profile') }}
             </vibe:button>
-            <vibe:button variant="primary" size="sm">
+            <vibe:button variant="primary">
                 <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 {{ __('docs/header.rich_composition.settings') }}
             </vibe:button>
@@ -400,7 +400,7 @@
                                     <div>
                                         <div class="flex items-center gap-2">
                                             <vibe:header.heading class="text-xl font-bold">{{ __('docs/header.rich_composition.user_name') }}</vibe:header.heading>
-                                            <vibe:badge variant="success" size="sm" class="rounded-full" dot dotPulse>
+                                            <vibe:badge variant="success" class="rounded-full" dot dotPulse>
                                                 {{ __('docs/header.rich_composition.status') }}
                                             </vibe:badge>
                                         </div>
@@ -409,11 +409,11 @@
                                 </div>
 
                                 <vibe:header.actions>
-                                    <vibe:button variant="secondary" size="sm">
+                                    <vibe:button variant="secondary">
                                         <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                                         {{ __('docs/header.rich_composition.edit_profile') }}
                                     </vibe:button>
-                                    <vibe:button variant="primary" size="sm">
+                                    <vibe:button variant="primary">
                                         <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                                         {{ __('docs/header.rich_composition.settings') }}
                                     </vibe:button>

@@ -16,7 +16,7 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (__('docs/appearance.badges') as $badge)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $badge }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $badge }}</vibe:badge>
             @endforeach
         </div>
     </x-docs.ui.hero>
@@ -174,7 +174,7 @@ $themeService->clearCache();
             <vibe:table.rows>
                 @foreach (__('docs/appearance.endpoints.rows') as [$method, $variant, $url, $routeName, $desc])
                     <vibe:table.row>
-                        <vibe:table.cell class="whitespace-nowrap"><vibe:badge size="sm" :variant="$variant">{{ $method }}</vibe:badge></vibe:table.cell>
+                        <vibe:table.cell class="whitespace-nowrap"><vibe:badge :variant="$variant">{{ $method }}</vibe:badge></vibe:table.cell>
                         <vibe:table.cell class="font-mono text-xs text-foreground whitespace-nowrap">{{ $url }}</vibe:table.cell>
                         <vibe:table.cell class="font-mono text-xs text-muted-foreground whitespace-nowrap">{{ $routeName }}</vibe:table.cell>
                         <vibe:table.cell class="text-muted-foreground text-xs">{!! $desc !!}</vibe:table.cell>

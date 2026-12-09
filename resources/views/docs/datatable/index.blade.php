@@ -21,7 +21,7 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['Livewire 3', 'Rappasoft Engine', 'Inline Editable', 'Context Menu', 'Debounced Search', 'Column Search', 'Multi-Sort', 'Bulk Actions', 'Column Selector', 'Popover Filters', 'Footer Aggregates', 'Zebra / Striped', 'Full-Spec Demo'] as $badge)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $badge }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $badge }}</vibe:badge>
             @endforeach
         </div>
     </x-docs.ui.hero>
@@ -802,7 +802,6 @@
                                     <vibe:button
                                         type="button"
                                         variant="secondary"
-                                        size="sm"
                                         wire:click="exportSelected"
                                         wire:loading.attr="disabled"
                                         class="flex-1 sm:flex-none justify-center gap-1.5 font-medium px-3 shadow-2xs"
@@ -818,7 +817,6 @@
 
                                     <vibe:button.delete
                                         variant="secondary"
-                                        size="sm"
                                         wire:click="deleteSelected"
                                         wire:loading.attr="disabled"
                                         class="flex-1 sm:flex-none justify-center gap-1.5 font-medium px-3 text-destructive hover:bg-destructive/10 hover:text-destructive shadow-2xs"
@@ -938,17 +936,17 @@
                                 return [
                                     Column::make('ID', 'id')
                                         ->sortable()
-                                        ->secondaryHeader(fn () => Blade::render('<vibe:input size="sm" wire:model.live.debounce.300ms="searchId" placeholder="{$c('placeholder_id')}" class="w-20" />'))
+                                        ->secondaryHeader(fn () => Blade::render('<vibe:input wire:model.live.debounce.300ms="searchId" placeholder="{$c('placeholder_id')}" class="w-20" />'))
                                         ->html(),
 
                                     Column::make('Name', 'name')
                                         ->sortable()
-                                        ->secondaryHeader(fn () => Blade::render('<vibe:input size="sm" wire:model.live.debounce.300ms="searchName" placeholder="{$c('placeholder_name')}" />'))
+                                        ->secondaryHeader(fn () => Blade::render('<vibe:input wire:model.live.debounce.300ms="searchName" placeholder="{$c('placeholder_name')}" />'))
                                         ->html(),
 
                                     Column::make('Email', 'email')
                                         ->sortable()
-                                        ->secondaryHeader(fn () => Blade::render('<vibe:input size="sm" wire:model.live.debounce.300ms="searchEmail" placeholder="{$c('placeholder_email')}" />'))
+                                        ->secondaryHeader(fn () => Blade::render('<vibe:input wire:model.live.debounce.300ms="searchEmail" placeholder="{$c('placeholder_email')}" />'))
                                         ->html(),
 
                                     Column::make('Created At', 'created_at')
@@ -1037,17 +1035,17 @@
                                 return [
                                     Column::make('ID', 'id')
                                         ->sortable()
-                                        ->footer(fn () => Blade::render('<vibe:input size="sm" wire:model.live.debounce.300ms="searchId" placeholder="{$c('placeholder_id')}" class="w-20" />'))
+                                        ->footer(fn () => Blade::render('<vibe:input wire:model.live.debounce.300ms="searchId" placeholder="{$c('placeholder_id')}" class="w-20" />'))
                                         ->html(),
 
                                     Column::make('Name', 'name')
                                         ->sortable()
-                                        ->footer(fn () => Blade::render('<vibe:input size="sm" wire:model.live.debounce.300ms="searchName" placeholder="{$c('placeholder_name')}" />'))
+                                        ->footer(fn () => Blade::render('<vibe:input wire:model.live.debounce.300ms="searchName" placeholder="{$c('placeholder_name')}" />'))
                                         ->html(),
 
                                     Column::make('Email', 'email')
                                         ->sortable()
-                                        ->footer(fn () => Blade::render('<vibe:input size="sm" wire:model.live.debounce.300ms="searchEmail" placeholder="{$c('placeholder_email')}" />'))
+                                        ->footer(fn () => Blade::render('<vibe:input wire:model.live.debounce.300ms="searchEmail" placeholder="{$c('placeholder_email')}" />'))
                                         ->html(),
 
                                     Column::make('Created At', 'created_at')
@@ -1561,7 +1559,7 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
                         @foreach (__('docs/datatable.full_spec.features') as $featureLabel)
-                            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $featureLabel }}</vibe:badge>
+                            <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $featureLabel }}</vibe:badge>
                         @endforeach
                     </div>
                 </div>

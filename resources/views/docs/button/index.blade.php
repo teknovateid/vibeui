@@ -17,17 +17,17 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['default', 'primary', 'secondary', 'outline', 'ghost', 'surface', 'destructive', 'success', 'warning', 'info', 'link'] as $v)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:button.group&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:button.show&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:button.edit&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:button.delete&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:button.group&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:button.show&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:button.edit&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:button.delete&gt;</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">pulse</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">shake</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">pop</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">pulse</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">shake</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">pop</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -222,7 +222,7 @@
                 <vibe:preview :title="__('docs/button.icons.stacked_title')">
                     <vibe:preview.code>
                         {{-- Tombol Vertikal dengan Solar Icon size-10 & teks --}}
-                        <vibe:button variant="ghost" size="sm" class="flex flex-col" title="Order">
+                        <vibe:button variant="ghost" class="flex flex-col" title="Order">
                             {{-- solar:bag-2-line-duotone --}}
                             <svg class="size-10" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
                                 <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5">
@@ -235,7 +235,7 @@
                             <span class="text-[10px] uppercase font-bold tracking-wider">{{ __('docs/button.icons.order') }}</span>
                         </vibe:button>
 
-                        <vibe:button variant="secondary" size="sm" class="flex flex-col" title="Payment">
+                        <vibe:button variant="secondary" class="flex flex-col" title="Payment">
                             {{-- solar:card-2-line-duotone --}}
                             <svg class="size-10" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
                                 <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5">
@@ -249,7 +249,7 @@
                             <span class="text-[10px] uppercase font-bold tracking-wider">{{ __('docs/button.icons.payment') }}</span>
                         </vibe:button>
 
-                        <vibe:button variant="surface" size="sm" class="flex flex-col" title="Table">
+                        <vibe:button variant="surface" class="flex flex-col" title="Table">
                             {{-- solar:armchair-2-line-duotone --}}
                             <svg class="size-8" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
                                 <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5">
@@ -261,7 +261,7 @@
                             <span class="text-[10px] uppercase font-bold tracking-wider">{{ __('docs/button.icons.table') }}</span>
                         </vibe:button>
 
-                        <vibe:button variant="secondary" size="sm" class="flex flex-col" title="History">
+                        <vibe:button variant="secondary" class="flex flex-col" title="History">
                             {{-- solar:history-line-duotone --}}
                             <svg class="size-8" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
                                 <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
@@ -273,7 +273,7 @@
                         </vibe:button>
                     </vibe:preview.code>
                     <div class="flex flex-wrap items-center gap-4 justify-center">
-                        <vibe:button variant="ghost" size="sm" class="flex flex-col" title="Order">
+                        <vibe:button variant="ghost" class="flex flex-col" title="Order">
                             <svg class="size-10 text-primary" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
                                 <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5">
                                     <path d="M3.74132 20.5545C3.74132 20.5545 3.74132 20.5545 3.74132 20.5545C4.94094 22 7.17365 22 11.6391 22H12.3602C16.8257 22 19.0584 22 20.258 20.5545M3.74132 20.5545C2.5417 19.1091 2.95316 16.9146 3.77608 12.5257C4.3613 9.40452 4.65392 7.84393 5.76481 6.92196M20.258 20.5545C20.258 20.5545 20.258 20.5545 20.258 20.5545C21.4576 19.1091 21.0461 16.9146 20.2232 12.5257C19.638 9.40452 19.3454 7.84393 18.2345 6.92196M18.2345 6.92196C18.2345 6.92196 18.2345 6.92196 18.2345 6.92196C17.1236 6 15.5358 6 12.3602 6H11.6391C8.4635 6 6.87571 6 5.76481 6.92196C5.76481 6.92196 5.76482 6.92196 5.76481 6.92196" />
@@ -285,7 +285,7 @@
                             <span class="text-[10px] uppercase font-bold tracking-wider">{{ __('docs/button.icons.order') }}</span>
                         </vibe:button>
 
-                        <vibe:button variant="secondary" size="sm" class="flex flex-col" title="Payment">
+                        <vibe:button variant="secondary" class="flex flex-col" title="Payment">
                             <svg class="size-10 text-success" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
                                 <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5">
                                     <path d="M10 20H14C17.7712 20 19.6569 20 20.8284 18.8284C22 17.6569 22 15.7712 22 12C22 8.22876 22 6.34315 20.8284 5.17157C19.6569 4 17.7712 4 14 4H10C6.22876 4 4.34315 4 3.17157 5.17157C2 6.34315 2 8.22876 2 12C2 15.7712 2 17.6569 3.17157 18.8284C4.34315 20 6.22876 20 10 20Z" />
@@ -298,7 +298,7 @@
                             <span class="text-[10px] uppercase font-bold tracking-wider">{{ __('docs/button.icons.payment') }}</span>
                         </vibe:button>
 
-                        <vibe:button variant="surface" size="sm" class="flex flex-col" title="Table">
+                        <vibe:button variant="surface" class="flex flex-col" title="Table">
                             <svg class="size-8 text-info" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
                                 <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5">
                                     <path d="M16.5332 18H6.88633C6.82438 18 6.7934 18 6.76531 17.9996C5.26517 17.9786 3.93869 17.1243 3.44197 15.8594C3.43267 15.8357 3.42288 15.8095 3.40329 15.757L2.10028 12.2643C1.68469 11.1504 2.61268 10 3.92689 10C4.7372 10 5.46079 10.4533 5.73699 11.1339L6.83511 13.84C6.93505 14.0863 6.98502 14.2094 7.05744 14.3101C7.22656 14.5452 7.49217 14.7116 7.79716 14.7735C7.92777 14.8 8.07437 14.8 8.36757 14.8H15.3467C15.9158 14.8 16.2004 14.8 16.4383 14.7019C16.5683 14.6484 16.6864 14.5744 16.787 14.4835C16.9713 14.317 17.0683 14.078 17.2623 13.6L18.263 11.1339C18.5392 10.4533 19.2628 10 20.0731 10C21.3873 10 22.3153 11.1504 21.8997 12.2643L20.7803 15.2649C20.5852 15.7879 20.4876 16.0494 20.3588 16.2717C19.8348 17.1756 18.8608 17.8028 17.7354 17.9611C17.4587 18 17.1502 18 16.5332 18Z" />
@@ -309,7 +309,7 @@
                             <span class="text-[10px] uppercase font-bold tracking-wider">{{ __('docs/button.icons.table') }}</span>
                         </vibe:button>
 
-                        <vibe:button variant="secondary" size="sm" class="flex flex-col" title="History">
+                        <vibe:button variant="secondary" class="flex flex-col" title="History">
                             <svg class="size-8 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
                                 <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
                                     <path d="M12 8V12L14.5 14.5" opacity=".5" />
@@ -591,39 +591,39 @@
                     <vibe:preview.code>
                         {{-- Segmented Track Style --}}
                         <vibe:button.group :attached="false" class="p-1 bg-card rounded-xl gap-1 border border-border">
-                            <vibe:button variant="ghost" size="sm" class="bg-muted text-card-foreground shadow-2xs ring-1 ring-border/60 font-semibold">
+                            <vibe:button variant="ghost" class="bg-muted text-card-foreground shadow-2xs ring-1 ring-border/60 font-semibold">
                                 {{ __('docs/button.button_group.padded_active') }}
                             </vibe:button>
-                            <vibe:button variant="ghost" size="sm" class="text-muted-foreground hover:text-card-foreground hover:bg-muted/50">
+                            <vibe:button variant="ghost" class="text-muted-foreground hover:text-card-foreground hover:bg-muted/50">
                                 {{ __('docs/button.button_group.padded_pending') }}
                             </vibe:button>
-                            <vibe:button variant="ghost" size="sm" class="text-muted-foreground hover:text-card-foreground hover:bg-muted/50">
+                            <vibe:button variant="ghost" class="text-muted-foreground hover:text-card-foreground hover:bg-muted/50">
                                 {{ __('docs/button.button_group.padded_completed') }}
                             </vibe:button>
                         </vibe:button.group>
 
                         {{-- Padded Pill Switcher --}}
                         <vibe:button.group :attached="false" class="p-1 bg-muted rounded-full gap-1 border border-border">
-                            <vibe:button variant="primary" size="sm" class="rounded-full">
+                            <vibe:button variant="primary" class="rounded-full">
                                 {{ __('docs/button.button_group.padded_active') }}
                             </vibe:button>
-                            <vibe:button variant="ghost" size="sm" class="rounded-full text-muted-foreground hover:text-foreground">
+                            <vibe:button variant="ghost" class="rounded-full text-muted-foreground hover:text-foreground">
                                 {{ __('docs/button.button_group.padded_pending') }}
                             </vibe:button>
-                            <vibe:button variant="ghost" size="sm" class="rounded-full text-muted-foreground hover:text-foreground">
+                            <vibe:button variant="ghost" class="rounded-full text-muted-foreground hover:text-foreground">
                                 {{ __('docs/button.button_group.padded_completed') }}
                             </vibe:button>
                         </vibe:button.group>
 
                         {{-- Padded Attached Toolbar Panel --}}
                         <vibe:button.group class="p-1.5 bg-muted/60 rounded-xl border border-border">
-                            <vibe:button variant="default" size="sm">
+                            <vibe:button variant="default">
                                 {{ __('docs/button.button_group.segmented.daily') }}
                             </vibe:button>
-                            <vibe:button variant="primary" size="sm">
+                            <vibe:button variant="primary">
                                 {{ __('docs/button.button_group.segmented.weekly') }}
                             </vibe:button>
-                            <vibe:button variant="default" size="sm">
+                            <vibe:button variant="default">
                                 {{ __('docs/button.button_group.segmented.monthly') }}
                             </vibe:button>
                         </vibe:button.group>
@@ -631,39 +631,39 @@
                     <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-6 p-6">
                         {{-- Segmented Track Style --}}
                         <vibe:button.group :attached="false" class="p-1 bg-card rounded-xl gap-1 border border-border">
-                            <vibe:button variant="ghost" size="sm" class="bg-muted text-card-foreground shadow-2xs ring-1 ring-border/60 font-semibold">
+                            <vibe:button variant="ghost" class="bg-muted text-card-foreground shadow-2xs ring-1 ring-border/60 font-semibold">
                                 {{ __('docs/button.button_group.padded_active') }}
                             </vibe:button>
-                            <vibe:button variant="ghost" size="sm" class="text-muted-foreground hover:text-card-foreground hover:bg-muted/50">
+                            <vibe:button variant="ghost" class="text-muted-foreground hover:text-card-foreground hover:bg-muted/50">
                                 {{ __('docs/button.button_group.padded_pending') }}
                             </vibe:button>
-                            <vibe:button variant="ghost" size="sm" class="text-muted-foreground hover:text-card-foreground hover:bg-muted/50">
+                            <vibe:button variant="ghost" class="text-muted-foreground hover:text-card-foreground hover:bg-muted/50">
                                 {{ __('docs/button.button_group.padded_completed') }}
                             </vibe:button>
                         </vibe:button.group>
 
                         {{-- Padded Pill Switcher --}}
                         <vibe:button.group :attached="false" class="p-1 bg-muted rounded-full gap-1 border border-border">
-                            <vibe:button variant="primary" size="sm" class="rounded-full">
+                            <vibe:button variant="primary" class="rounded-full">
                                 {{ __('docs/button.button_group.padded_active') }}
                             </vibe:button>
-                            <vibe:button variant="ghost" size="sm" class="rounded-full text-muted-foreground hover:text-foreground">
+                            <vibe:button variant="ghost" class="rounded-full text-muted-foreground hover:text-foreground">
                                 {{ __('docs/button.button_group.padded_pending') }}
                             </vibe:button>
-                            <vibe:button variant="ghost" size="sm" class="rounded-full text-muted-foreground hover:text-foreground">
+                            <vibe:button variant="ghost" class="rounded-full text-muted-foreground hover:text-foreground">
                                 {{ __('docs/button.button_group.padded_completed') }}
                             </vibe:button>
                         </vibe:button.group>
 
                         {{-- Padded Attached Toolbar Panel --}}
                         <vibe:button.group class="p-1.5 bg-muted/60 rounded-xl border border-border">
-                            <vibe:button variant="default" size="sm">
+                            <vibe:button variant="default">
                                 {{ __('docs/button.button_group.segmented.daily') }}
                             </vibe:button>
-                            <vibe:button variant="primary" size="sm">
+                            <vibe:button variant="primary">
                                 {{ __('docs/button.button_group.segmented.weekly') }}
                             </vibe:button>
-                            <vibe:button variant="default" size="sm">
+                            <vibe:button variant="default">
                                 {{ __('docs/button.button_group.segmented.monthly') }}
                             </vibe:button>
                         </vibe:button.group>
@@ -779,7 +779,7 @@
             <div>
                 <div class="flex items-center gap-2">
                     <h3 class="text-lg font-bold text-foreground" vibe:show="name"></h3>
-                    <\vibe:badge variant="success" size="sm" vibe:show="status"></\vibe:badge>
+                    <\vibe:badge variant="success" vibe:show="status"></\vibe:badge>
                 </div>
                 <p class="text-xs text-muted-foreground" vibe:show="email"></p>
             </div>
@@ -842,7 +842,7 @@
                                     <div>
                                         <div class="flex items-center gap-2">
                                             <h3 class="text-lg font-bold text-foreground" vibe:show="name"></h3>
-                                            <vibe:badge variant="success" size="sm" vibe:show="status"></vibe:badge>
+                                            <vibe:badge variant="success" vibe:show="status"></vibe:badge>
                                         </div>
                                         <p class="text-xs text-muted-foreground" vibe:show="email"></p>
                                     </div>
@@ -901,10 +901,10 @@
 
 {{-- 2. Tombol dengan Teks Slot Kustom & Varian Beragam --}}
 <div class="flex items-center gap-2">
-    <\vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" variant="primary" size="sm">
+    <\vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" variant="primary">
         Lihat Profil
     </\vibe:button.show>
-    <\vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" variant="secondary" size="sm">
+    <\vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" variant="secondary">
         Detail Pengguna
     </\vibe:button.show>
 </div>
@@ -918,10 +918,10 @@
                             <vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" size="icon-md" variant="secondary" title="icon-md" />
                         </div>
                         <div class="flex items-center gap-2">
-                            <vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" variant="primary" size="sm">
+                            <vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" variant="primary">
                                 Lihat Profil
                             </vibe:button.show>
-                            <vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" variant="secondary" size="sm">
+                            <vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" variant="secondary">
                                 Detail Pengguna
                             </vibe:button.show>
                         </div>
@@ -1240,8 +1240,8 @@
                                 <vibe:input name="email" label="Email" type="email" placeholder="Masukkan email" />
                                 <vibe:input name="role" label="Peran / Role" placeholder="Role pengguna" />
                                 <div class="flex justify-end gap-2 pt-2">
-                                    <vibe:button type="button" variant="secondary" size="sm" @click="$vibe.sheet('demo-edit-sheet').close()">Batal</vibe:button>
-                                    <vibe:button type="submit" variant="primary" size="sm">Simpan</vibe:button>
+                                    <vibe:button type="button" variant="secondary" @click="$vibe.sheet('demo-edit-sheet').close()">Batal</vibe:button>
+                                    <vibe:button type="submit" variant="primary">Simpan</vibe:button>
                                 </div>
                             </form>
                         </div>
@@ -1259,8 +1259,8 @@
                                 <vibe:input name="name" label="Nama Lengkap" />
                                 <vibe:input name="email" label="Email" type="email" />
                                 <div class="flex justify-end gap-2 pt-2">
-                                    <vibe:button type="button" variant="secondary" size="sm" @click="$vibe.modal('demo-edit-modal').close()">Batal</vibe:button>
-                                    <vibe:button type="submit" variant="primary" size="sm">Simpan</vibe:button>
+                                    <vibe:button type="button" variant="secondary" @click="$vibe.modal('demo-edit-modal').close()">Batal</vibe:button>
+                                    <vibe:button type="submit" variant="primary">Simpan</vibe:button>
                                 </div>
                             </form>
                         </div>

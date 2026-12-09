@@ -116,14 +116,14 @@
                         <div class="text-xs text-muted-foreground break-all" x-text="detail?.email || ''"></div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
-                        <vibe:badge variant="outline" size="sm" class="rounded-full">
+                        <vibe:badge variant="outline" class="rounded-full">
                             <span x-text="detail?.role_label || ''"></span>
                         </vibe:badge>
                         <span x-show="detail?.is_active">
-                            <vibe:badge variant="success" size="sm" dot class="rounded-full">Aktif</vibe:badge>
+                            <vibe:badge variant="success" dot class="rounded-full">Aktif</vibe:badge>
                         </span>
                         <span x-show="detail && !detail.is_active">
-                            <vibe:badge variant="secondary" size="sm" dot class="rounded-full">Pending</vibe:badge>
+                            <vibe:badge variant="secondary" dot class="rounded-full">Pending</vibe:badge>
                         </span>
                     </div>
                 </div>
@@ -160,7 +160,6 @@
                     x-cloak
                     type="button"
                     variant="secondary"
-                    size="sm"
                     @click="$vibe.copy?.(detail?.email, { toast: true })"
                 >
                     Salin Email
@@ -172,7 +171,6 @@
                     x-cloak
                     type="button"
                     variant="primary"
-                    size="sm"
                     @click="openEdit(detail)"
                 >
                     Edit Data
@@ -180,7 +178,6 @@
                 <vibe:button
                     type="button"
                     variant="ghost"
-                    size="sm"
                     @click="$vibe.modal('full-spec-detail-modal').close()"
                 >
                     Tutup
@@ -258,7 +255,6 @@
                         <vibe:radio.group label="Peran (Role)" orientation="grid" columns="3">
                             <vibe:radio
                                 card
-                                size="sm"
                                 id="full-spec-edit-role-admin"
                                 x-model="edit.role"
                                 @change="delete errors.role"
@@ -268,7 +264,6 @@
                             />
                             <vibe:radio
                                 card
-                                size="sm"
                                 id="full-spec-edit-role-editor"
                                 x-model="edit.role"
                                 @change="delete errors.role"
@@ -278,7 +273,6 @@
                             />
                             <vibe:radio
                                 card
-                                size="sm"
                                 id="full-spec-edit-role-viewer"
                                 x-model="edit.role"
                                 @change="delete errors.role"
@@ -313,7 +307,6 @@
                 <vibe:button
                     type="button"
                     variant="secondary"
-                    size="sm"
                     @click="$vibe.modal('full-spec-edit-modal').close()"
                 >
                     Batal
@@ -321,7 +314,6 @@
                 <vibe:button
                     type="submit"
                     variant="primary"
-                    size="sm"
                     x-bind:disabled="saving"
                 >
                     <span x-show="!saving">Simpan Perubahan</span>

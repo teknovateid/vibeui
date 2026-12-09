@@ -22,10 +22,10 @@
         :description="__('docs/auth.confirm.description')"
     >
         <div class="flex flex-wrap items-center gap-2">
-            <vibe:button href="/confirm-password" variant="primary" size="sm">
+            <vibe:button href="/confirm-password" variant="primary">
                 {{ __('docs/auth.confirm.actions.try_confirm') }} &rarr;
             </vibe:button>
-            <vibe:button href="{{ route('password.lock') }}" variant="secondary" size="sm">
+            <vibe:button href="{{ route('password.lock') }}" variant="secondary">
                 {{ __('docs/auth.confirm.actions.lock_sudo') }}
             </vibe:button>
         </div>
@@ -196,7 +196,7 @@ Route::get('/security/delete-account', DeleteAccountController::class)
                     >{{ __('docs/auth.confirm.sections.modal_demo.field_notes_default') }}</vibe:textarea>
 
                     <div class="pt-1">
-                        <vibe:button type="submit" variant="primary" size="sm" class="cursor-pointer">
+                        <vibe:button type="submit" variant="primary" class="cursor-pointer">
                             {{ __('docs/auth.confirm.sections.modal_demo.submit_btn') }}
                         </vibe:button>
                     </div>

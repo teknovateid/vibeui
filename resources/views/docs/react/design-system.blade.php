@@ -1,39 +1,99 @@
 @php
-    $palette = [
-        ['name' => 'primary', 'bg' => 'bg-primary', 'text' => 'text-primary-foreground', 'token' => '--primary', 'value' => '#18181b / #fafafa (dark)', 'role' => __('docs/design-system.sections.tokens.palette.primary.role')],
-        ['name' => 'secondary', 'bg' => 'bg-secondary', 'text' => 'text-secondary-foreground', 'token' => '--secondary', 'value' => '#f4f4f5 / #27272a (dark)', 'role' => __('docs/design-system.sections.tokens.palette.secondary.role')],
-        ['name' => 'success', 'bg' => 'bg-success', 'text' => 'text-success-foreground', 'token' => '--success', 'value' => '#10b981', 'role' => __('docs/design-system.sections.tokens.palette.success.role')],
-        ['name' => 'warning', 'bg' => 'bg-warning', 'text' => 'text-warning-foreground', 'token' => '--warning', 'value' => '#f59e0b', 'role' => __('docs/design-system.sections.tokens.palette.warning.role')],
-        ['name' => 'destructive', 'bg' => 'bg-destructive', 'text' => 'text-destructive-foreground', 'token' => '--destructive', 'value' => '#ef4444', 'role' => __('docs/design-system.sections.tokens.palette.destructive.role')],
-        ['name' => 'info', 'bg' => 'bg-info', 'text' => 'text-info-foreground', 'token' => '--info', 'value' => '#0ea5e9', 'role' => __('docs/design-system.sections.tokens.palette.info.role')],
-        ['name' => 'muted', 'bg' => 'bg-muted', 'text' => 'text-muted-foreground', 'token' => '--muted', 'value' => '#f4f4f5 / #1f1f23 (dark)', 'role' => __('docs/design-system.sections.tokens.palette.muted.role')],
-    ];
+    $tokensDemoCode = <<<'TSX'
+import { Badge, Button, useVibeTheme } from 'vibeui';
 
-    $overrideCss = <<<'CSS'
+export function TokenPalette() {
+  const { isDark, toggle } = useVibeTheme();
+  return (
+    <div className="space-y-4">
+      <Button size="xs" variant="secondary" onClick={toggle}>
+        Preview {isDark ? 'Light' : 'Dark'} Tokens
+      </Button>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="p-3 rounded-xl bg-primary text-primary-foreground">--primary</div>
+        <div className="p-3 rounded-xl bg-secondary text-secondary-foreground">--secondary</div>
+        <div className="p-3 rounded-xl bg-success text-success-foreground">--success</div>
+        <div className="p-3 rounded-xl bg-destructive text-destructive-foreground">--destructive</div>
+      </div>
+    </div>
+  );
+}
+TSX;
+
+    $surfacesCode = <<<'TSX'
+import { AlertBanner, Badge, Button, Card, CardContent, CardFooter, CardHeader, CardTitle, Input } from 'vibeui';
+
+export function SurfaceAnatomy() {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle>Semantic Card Surface</CardTitle>
+            <Badge variant="success" dot>Active</Badge>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Input label="API Endpoint" defaultValue="https://rust.vibe.test/api" />
+        </CardContent>
+        <CardFooter className="justify-end gap-2">
+          <Button variant="secondary">Cancel</Button>
+          <Button variant="primary">Save Token</Button>
+        </CardFooter>
+      </Card>
+      <AlertBanner variant="info" title="Border & Ring Cascade">
+        Controls share --input borders and --ring focus halos automatically.
+      </AlertBanner>
+    </div>
+  );
+}
+TSX;
+
+    $alphaCode = <<<'TSX'
+export function AlphaModifiers() {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="rounded-xl border border-primary/25 bg-primary/10 p-4 text-primary">bg-primary/10</div>
+      <div className="rounded-xl border border-success/30 bg-success/10 p-4 text-success">bg-success/10</div>
+      <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-destructive">bg-destructive/10</div>
+    </div>
+  );
+}
+TSX;
+
+    $tokensOverride = <<<'CSS'
 @import "tailwindcss";
 @import "vibeui/styles.css";
 
-:root,
-.canvas-theme-light {
-  --primary: oklch(0.55 0.22 260);
-  --primary-foreground: oklch(0.99 0 0);
-  --ring: var(--primary);
+:root {
   --radius: 0.625rem;
+  --primary: oklch(0.55 0.22 255);
+  --primary-foreground: oklch(0.99 0 0);
+  --ring: oklch(0.55 0.22 255 / 0.35);
 }
 
-.dark,
-.canvas-theme-dark {
-  --primary: oklch(0.72 0.18 260);
-  --primary-foreground: oklch(0.14 0.02 260);
+.dark {
+  --primary: oklch(0.72 0.17 255);
+  --primary-foreground: oklch(0.16 0.02 255);
 }
 CSS;
+
+    $tokenTable = [
+        ['--background / --foreground', 'Surface', 'Main canvas background and base text Ink contrast.'],
+        ['--card / --card-foreground', 'Surface', 'Elevated panels, modals, sheets, and table shells.'],
+        ['--primary / --primary-foreground', 'Brand', 'Primary CTAs, active nav pills, and checked switches.'],
+        ['--secondary / --muted', 'Subtle', 'Secondary controls, badges, and muted helper containers.'],
+        ['--border / --input / --ring', 'Stroke', '1px hairlines, form field outlines, and focus halos.'],
+        ['--destructive / --success / --warning / --info', 'Semantic', 'Status badges, toast alerts, and field validation colors.'],
+    ];
 @endphp
 
 <x-docs.ui.page
     :title="__('docs/react.pages.design_system.title')"
     :description="__('docs/react.pages.design_system.description')"
     :breadcrumbs="[
-        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.home'), 'url' => '/'],
+        ['name' => __('docs/common.docs'), 'url' => route('docs.index')],
         ['name' => __('docs/react.pages.group'), 'url' => route('docs.react.index')],
         ['name' => __('docs/react.nav.design_system'), 'url' => route('docs.react.design_system')],
     ]"
@@ -41,44 +101,49 @@ CSS;
 >
     <x-docs.ui.hero
         :badge="__('docs/react.pages.badge')"
+        secondaryBadge="OKLCH"
         :group="__('docs/react.groups.get_started')"
         :title="__('docs/react.pages.design_system.title')"
         :description="__('docs/react.pages.design_system.description')"
-    >
-        <div class="flex flex-wrap gap-1.5">
-            @foreach (['--primary', '--secondary', '--success', '--warning', '--destructive', '--info', '--radius', 'vibeui/styles.css'] as $t)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $t }}</vibe:badge>
-            @endforeach
-        </div>
-    </x-docs.ui.hero>
+    />
 
-    <x-docs.ui.section
-        id="palette-tokens"
-        :title="__('docs/design-system.sections.tokens.title')"
-        :description="__('docs/design-system.sections.tokens.desc')"
-    >
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-            @foreach ($palette as $color)
-                <vibe:card class="overflow-hidden p-0!">
-                    <div class="{{ $color['bg'] }} {{ $color['text'] }} px-4 py-5 flex flex-col gap-1">
-                        <span class="text-xs font-mono font-bold opacity-80">{{ $color['token'] }}</span>
-                        <span class="text-base font-semibold capitalize">{{ $color['name'] }}</span>
-                    </div>
-                    <div class="px-3 py-2.5 space-y-0.5">
-                        <p class="text-[11px] text-muted-foreground font-mono truncate">{{ $color['value'] }}</p>
-                        <p class="text-[11px] text-muted-foreground/70">{{ $color['role'] }}</p>
-                    </div>
-                </vibe:card>
-            @endforeach
+    <x-docs.ui.callout variant="info" :title="__('docs/react.nav.typography')">
+        {{ __('docs/react.pages.design_system.typography_callout') }}
+    </x-docs.ui.callout>
+
+    <x-docs.ui.section id="semantic-tokens" :title="__('docs/react.pages.design_system.tokens_title')" :description="__('docs/react.pages.design_system.tokens_desc')">
+        <div class="space-y-6">
+            <x-docs.ui.react-preview demo="design-system-tokens" :code="$tokensDemoCode" />
+            <x-docs.ui.props-table :headers="['Token Pair', 'Role', 'Usage']" :items="$tokenTable" />
         </div>
     </x-docs.ui.section>
 
-    <x-docs.ui.section
-        id="custom-tokens"
-        :title="__('docs/react.pages.design_system.override_title')"
-        :description="__('docs/react.pages.design_system.override_desc')"
-        divider
-    >
-        <vibe:highlight language="css" title="resources/css/app.css" :lineNumbers="true" :code="$overrideCss" />
+    <x-docs.ui.section id="oklch-scale" :title="__('docs/react.pages.design_system.oklch_title')" :description="__('docs/react.pages.design_system.oklch_desc')" divider>
+        <x-docs.ui.callout variant="info" :title="__('docs/react.pages.design_system.oklch_callout_title')">
+            {{ __('docs/react.pages.design_system.oklch_callout_body') }}
+        </x-docs.ui.callout>
+    </x-docs.ui.section>
+
+    <x-docs.ui.section id="surface-anatomy" :title="__('docs/react.pages.design_system.surfaces_title')" :description="__('docs/react.pages.design_system.surfaces_desc')" divider>
+        <x-docs.ui.react-preview demo="design-system-surfaces" :code="$surfacesCode" />
+    </x-docs.ui.section>
+
+    <x-docs.ui.section id="alpha-mixing" :title="__('docs/react.pages.design_system.alpha_title')" :description="__('docs/react.pages.design_system.alpha_desc')" divider>
+        <x-docs.ui.react-preview demo="design-system-alpha" :code="$alphaCode" />
+    </x-docs.ui.section>
+
+    <x-docs.ui.section id="token-overrides" :title="__('docs/react.pages.design_system.override_title')" :description="__('docs/react.pages.design_system.override_desc')" divider>
+        <vibe:highlight language="css" title="resources/css/app.css" :lineNumbers="true" :code="$tokensOverride" />
+    </x-docs.ui.section>
+
+    <x-docs.ui.section id="guidelines" :title="__('docs/react.pages.design_system.guidelines_title')" :description="__('docs/react.pages.design_system.guidelines_desc')" divider>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <x-docs.ui.callout variant="success" :title="__('docs/react.pages.design_system.dos_title')">
+                {{ __('docs/react.pages.design_system.dos_body') }}
+            </x-docs.ui.callout>
+            <x-docs.ui.callout variant="destructive" :title="__('docs/react.pages.design_system.donts_title')">
+                {{ __('docs/react.pages.design_system.donts_body') }}
+            </x-docs.ui.callout>
+        </div>
     </x-docs.ui.section>
 </x-docs.ui.page>

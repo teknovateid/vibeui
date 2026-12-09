@@ -17,16 +17,16 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['default', 'outline', 'flat', 'elevated', 'ghost'] as $v)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['none', 'sm', 'default', 'lg', 'xl'] as $p)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">p:{{ $p }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">p:{{ $p }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:card.header&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:card.footer&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:card.alert&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:card.header&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:card.footer&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:card.alert&gt;</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -94,10 +94,10 @@
     </vibe:card.content>
 
     <vibe:card.footer>
-        <vibe:button variant="ghost" size="sm">
+        <vibe:button variant="ghost">
             {{ __('docs/card.structured.footer_cancel') }}
         </vibe:button>
-        <vibe:button variant="primary" size="sm">
+        <vibe:button variant="primary">
             {{ __('docs/card.structured.footer_action') }}
         </vibe:button>
     </vibe:card.footer>
@@ -118,10 +118,10 @@
                             </vibe:card.content>
 
                             <vibe:card.footer>
-                                <vibe:button variant="ghost" size="sm">
+                                <vibe:button variant="ghost">
                                     {{ __('docs/card.structured.footer_cancel') }}
                                 </vibe:button>
-                                <vibe:button variant="primary" size="sm">
+                                <vibe:button variant="primary">
                                     {{ __('docs/card.structured.footer_action') }}
                                 </vibe:button>
                             </vibe:card.footer>
@@ -170,7 +170,7 @@
                         <vibe:card variant="default">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-xs font-mono font-medium text-muted-foreground">variant="default"</span>
-                                <vibe:badge size="sm" variant="secondary">Default</vibe:badge>
+                                <vibe:badge variant="secondary">Default</vibe:badge>
                             </div>
                             <h4 class="font-semibold text-sm text-foreground mb-1">{{ __('docs/card.variants.default') }}</h4>
                             <p class="text-xs text-muted-foreground">Border standar dengan bayangan halus.</p>
@@ -179,7 +179,7 @@
                         <vibe:card variant="outline">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-xs font-mono font-medium text-muted-foreground">variant="outline"</span>
-                                <vibe:badge size="sm" variant="outline">Outline</vibe:badge>
+                                <vibe:badge variant="outline">Outline</vibe:badge>
                             </div>
                             <h4 class="font-semibold text-sm text-foreground mb-1">{{ __('docs/card.variants.outline') }}</h4>
                             <p class="text-xs text-muted-foreground">Border bersih tanpa elevasi bayangan.</p>
@@ -188,7 +188,7 @@
                         <vibe:card variant="flat">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-xs font-mono font-medium text-muted-foreground">variant="flat"</span>
-                                <vibe:badge size="sm" variant="secondary">Flat</vibe:badge>
+                                <vibe:badge variant="secondary">Flat</vibe:badge>
                             </div>
                             <h4 class="font-semibold text-sm text-foreground mb-1">{{ __('docs/card.variants.flat') }}</h4>
                             <p class="text-xs text-muted-foreground">{{ __('docs/card.variants_items.flat_desc') }}</p>
@@ -197,7 +197,7 @@
                         <vibe:card variant="elevated">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-xs font-mono font-medium text-muted-foreground">variant="elevated"</span>
-                                <vibe:badge size="sm" variant="primary">Elevated</vibe:badge>
+                                <vibe:badge variant="primary">Elevated</vibe:badge>
                             </div>
                             <h4 class="font-semibold text-sm text-foreground mb-1">{{ __('docs/card.variants.elevated') }}</h4>
                             <p class="text-xs text-muted-foreground">{{ __('docs/card.variants_items.elevated_desc') }}</p>
@@ -206,7 +206,7 @@
                         <vibe:card variant="ghost">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-xs font-mono font-medium text-muted-foreground">variant="ghost"</span>
-                                <vibe:badge size="sm" variant="ghost">Ghost</vibe:badge>
+                                <vibe:badge variant="ghost">Ghost</vibe:badge>
                             </div>
                             <h4 class="font-semibold text-sm text-foreground mb-1">{{ __('docs/card.variants.ghost') }}</h4>
                             <p class="text-xs text-muted-foreground">{{ __('docs/card.variants_items.ghost_desc') }}</p>
@@ -239,8 +239,8 @@
             <vibe:card.description>{{ __('docs/card.padding.banner_desc') }}</vibe:card.description>
         </vibe:card.header>
         <vibe:card.footer class="pt-4 mt-2">
-            <vibe:badge variant="outline" size="sm">v2.4.0</vibe:badge>
-            <vibe:button size="sm" variant="secondary">{{ __('docs/card.padding.read_more') }}</vibe:button>
+            <vibe:badge variant="outline">v2.4.0</vibe:badge>
+            <vibe:button variant="secondary">{{ __('docs/card.padding.read_more') }}</vibe:button>
         </vibe:card.footer>
     </div>
 </vibe:card>
@@ -263,8 +263,8 @@
                                     <vibe:card.description>{{ __('docs/card.padding.banner_desc') }}</vibe:card.description>
                                 </vibe:card.header>
                                 <vibe:card.footer class="pt-4 mt-2">
-                                    <vibe:badge variant="outline" size="sm">v2.4.0</vibe:badge>
-                                    <vibe:button size="sm" variant="secondary">{{ __('docs/card.padding.read_more') }}</vibe:button>
+                                    <vibe:badge variant="outline">v2.4.0</vibe:badge>
+                                    <vibe:button variant="secondary">{{ __('docs/card.padding.read_more') }}</vibe:button>
                                 </vibe:card.footer>
                             </div>
                         </vibe:card>
@@ -288,7 +288,7 @@
     <vibe:card>
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-medium text-muted-foreground">{{ __('docs/card.metrics.total_revenue') }}</span>
-            <vibe:badge variant="success" size="sm" class="rounded-full">{{ __('docs/card.metrics.growth_revenue') }}</vibe:badge>
+            <vibe:badge variant="success" class="rounded-full">{{ __('docs/card.metrics.growth_revenue') }}</vibe:badge>
         </div>
         <p class="font-bold text-2xl text-foreground">{{ __('docs/card.metrics.revenue_val') }}</p>
     </vibe:card>
@@ -297,7 +297,7 @@
     <vibe:card>
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-medium text-muted-foreground">{{ __('docs/card.metrics.active_users') }}</span>
-            <vibe:badge variant="info" size="sm" class="rounded-full">{{ __('docs/card.metrics.growth_users') }}</vibe:badge>
+            <vibe:badge variant="info" class="rounded-full">{{ __('docs/card.metrics.growth_users') }}</vibe:badge>
         </div>
         <p class="font-bold text-2xl text-foreground">{{ __('docs/card.metrics.users_val') }}</p>
     </vibe:card>
@@ -306,7 +306,7 @@
     <vibe:card>
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-medium text-muted-foreground">{{ __('docs/card.metrics.conversion_rate') }}</span>
-            <vibe:badge variant="secondary" size="sm" class="rounded-full">{{ __('docs/card.metrics.growth_conversion') }}</vibe:badge>
+            <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/card.metrics.growth_conversion') }}</vibe:badge>
         </div>
         <p class="font-bold text-2xl text-foreground">{{ __('docs/card.metrics.conversion_val') }}</p>
     </vibe:card>
@@ -316,7 +316,7 @@
                         <vibe:card class="hover:border-primary/40 transition-colors">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-xs font-medium text-muted-foreground">{{ __('docs/card.metrics.total_revenue') }}</span>
-                                <vibe:badge variant="success" size="sm" class="rounded-full">{{ __('docs/card.metrics.growth_revenue') }}</vibe:badge>
+                                <vibe:badge variant="success" class="rounded-full">{{ __('docs/card.metrics.growth_revenue') }}</vibe:badge>
                             </div>
                             <p class="font-bold text-2xl text-foreground">{{ __('docs/card.metrics.revenue_val') }}</p>
                         </vibe:card>
@@ -324,7 +324,7 @@
                         <vibe:card class="hover:border-primary/40 transition-colors">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-xs font-medium text-muted-foreground">{{ __('docs/card.metrics.active_users') }}</span>
-                                <vibe:badge variant="info" size="sm" class="rounded-full">{{ __('docs/card.metrics.growth_users') }}</vibe:badge>
+                                <vibe:badge variant="info" class="rounded-full">{{ __('docs/card.metrics.growth_users') }}</vibe:badge>
                             </div>
                             <p class="font-bold text-2xl text-foreground">{{ __('docs/card.metrics.users_val') }}</p>
                         </vibe:card>
@@ -332,7 +332,7 @@
                         <vibe:card class="hover:border-primary/40 transition-colors">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-xs font-medium text-muted-foreground">{{ __('docs/card.metrics.conversion_rate') }}</span>
-                                <vibe:badge variant="secondary" size="sm" class="rounded-full">{{ __('docs/card.metrics.growth_conversion') }}</vibe:badge>
+                                <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/card.metrics.growth_conversion') }}</vibe:badge>
                             </div>
                             <p class="font-bold text-2xl text-foreground">{{ __('docs/card.metrics.conversion_val') }}</p>
                         </vibe:card>

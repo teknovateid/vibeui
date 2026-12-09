@@ -1,0 +1,246 @@
+<?php
+
+return [
+    'input' => [
+        'title' => 'Input',
+        'description' => 'Accessible single-line input with prefix/suffix addons, leading/trailing icons, password visibility toggle, hints, and Inertia error binding.',
+        'sections' => [
+            'overview' => ['title' => 'Basic Usage & Live Bindings', 'desc' => 'Combine labels, affixes, viewable password toggles, validation messages, and disabled states in one consistent control.'],
+            'variants' => ['title' => 'Visual Variants', 'desc' => 'Six surface variants (default, primary, outline, filled, flush, ghost) matching Vibe OKLCH design tokens.'],
+            'sizes' => ['title' => 'Size Scale (xs – xl)', 'desc' => 'Uniform vertical heights from xs (28px) to xl (44px) matching companion buttons and selects.'],
+            'addons' => ['title' => 'Icons, Affixes & Password Toggle', 'desc' => 'Embed leadingIcon, trailingIcon, inline prefix/suffix boxes, or an accessible viewable toggle button.'],
+            'pill' => ['title' => 'Rounded Pill Style (Tailwind)', 'desc' => 'Never pass a pill prop—apply className="rounded-full" cleanly whenever full-pill search bars are needed.'],
+            'helpers' => ['title' => 'Labels, Required & Helper Notes', 'desc' => 'Display required asterisks, ARIA-bound description helpers, and subtle info hints automatically.'],
+            'validation' => ['title' => 'Validation & Error States', 'desc' => 'Pass error strings or boolean true to trigger destructive borders, aria-invalid, and screen-reader feedback.'],
+            'states' => ['title' => 'Disabled, Read-Only & Controlled States', 'desc' => 'Built-in visual muting and controlled state reactivity without boilerplate wrappers.'],
+            'inertia' => ['title' => 'Inertia v3 useForm & Error Binding', 'desc' => 'Normalize both string and array backend errors seamlessly using normalizeInertiaError(errors, field).'],
+            'form_test' => ['title' => 'Interactive Form Submission Test', 'desc' => 'Edit fields and click Save Account to inspect serialized form submission payloads and toast notifications.'],
+        ],
+        'propGroups' => [
+            'field' => ['title' => 'Shared Field Primitives', 'desc' => 'Reusable label, description, error, and ARIA helper primitives powering all Vibe UI form controls.'],
+        ],
+    ],
+    'input-otp' => [
+        'title' => 'Input OTP',
+        'description' => 'Segmented verification code inputs supporting alphanumeric keys, paste auto-split, masking, separators, and progressive WebOTP hints.',
+        'sections' => [
+            'overview' => ['title' => 'Overview & Verification Codes', 'desc' => 'Arrow/backspace slot navigation with instant full-code clipboard paste handling.'],
+            'variants' => ['title' => 'Slot Surface Variants', 'desc' => 'Switch cleanly between default, primary, outline, and filled OTP boxes.'],
+            'sizes' => ['title' => 'Slot Size Scale (xs – xl)', 'desc' => 'Balanced square dimensions matching standard text fields across form layouts.'],
+            'modes' => ['title' => 'Alphanumeric & Masked PIN Modes', 'desc' => 'Accept alphanumeric license characters or mask confidential security PINs cleanly.'],
+            'states' => ['title' => 'Validation & Disabled States', 'desc' => 'Display destructive slot rings when expired codes or disabled locks apply.'],
+            'form_test' => ['title' => 'Interactive 2FA Verification Test', 'desc' => 'Enter a 6-digit challenge code and submit to inspect the verified OTP payload.'],
+        ],
+    ],
+    'input-currency' => [
+        'title' => 'Input Currency',
+        'description' => 'Locale-aware currency field formatting visual grouping separators while emitting clean decimal numeric values.',
+        'sections' => [
+            'overview' => ['title' => 'Rupiah & Multi-Currency Basics', 'desc' => 'Automatically formats visual thousand separators while syncing parsed numeric floats to state.'],
+            'variants' => ['title' => 'Visual Variants', 'desc' => 'Inherits all six Input surface styles seamlessly.'],
+            'sizes' => ['title' => 'Size Scale (xs – xl)', 'desc' => 'Scales height, font size, and prefix adornment padding uniformly.'],
+            'formats' => ['title' => 'IDR, USD, EUR & Negative Offsets', 'desc' => 'Configure thousandSeparator, decimalSeparator, decimal precision, and allowNegative formatting.'],
+            'callback' => ['title' => 'Live Raw vs Numeric Output Inspector', 'desc' => 'Inspect both the unformatted numeric string and parsed JS float returned by onValueChange.'],
+            'form_test' => ['title' => 'Interactive Invoice Form Test', 'desc' => 'Submit currency inputs cleanly inside VibeForm to send unformatted JSON totals to Axum.'],
+        ],
+        'propGroups' => [
+            'utilities' => ['title' => 'Number Formatting Helpers', 'desc' => 'Pure utility functions exported alongside InputCurrency for backend payload parsing and table display.'],
+        ],
+    ],
+    'input-number' => [
+        'title' => 'Input Number',
+        'description' => 'Formatted numeric field supporting +/- steppers, min/max auto-clamping, decimal precision, keyboard arrows, and negative bounds.',
+        'sections' => [
+            'overview' => ['title' => 'Steppers & Formatted Integers', 'desc' => 'Inline stepper controls paired with suffix units and live numeric state updates.'],
+            'variants' => ['title' => 'Visual Variants', 'desc' => 'Available across default, primary, outline, filled, flush, and ghost styles.'],
+            'sizes' => ['title' => 'Size Scale (xs – xl)', 'desc' => 'Proportional height and stepper button touch targets from xs to xl.'],
+            'precision' => ['title' => 'Decimals, Negatives & Unit Suffixes', 'desc' => 'Accept fractional rates, signed offsets, and contextual physical unit suffixes.'],
+            'bounds' => ['title' => 'Min/Max Clamping & Keyboard Arrows', 'desc' => 'Use ArrowUp/ArrowDown keys or test automatic min/max clamping when focus leaves the field.'],
+            'form_test' => ['title' => 'Interactive Quota Scaling Test', 'desc' => 'Adjust replica limits and submit the bounded numerical form payload.'],
+        ],
+    ],
+    'input-phone' => [
+        'title' => 'Input Phone',
+        'description' => 'International dial-code selector paired with localized masking for ID (+62), US (+1), SG (+65), MY (+60), GB (+44), and JP (+81).',
+        'sections' => [
+            'overview' => ['title' => 'Dial Code & Automatic Masking', 'desc' => 'Pick country codes inline while typing masked national numbers with normalized digit emission.'],
+            'variants' => ['title' => 'Visual Variants', 'desc' => 'Consistent surface styling aligned with standard Input fields.'],
+            'sizes' => ['title' => 'Size Scale (xs – xl)', 'desc' => 'Matching trigger height across form rows from xs to xl.'],
+            'countries' => ['title' => 'Controlled Country Presets', 'desc' => 'Control the active country preset programmatically via country and onCountryChange props.'],
+            'clean' => ['title' => 'Formatted vs Clean Digit Output', 'desc' => 'Compare masked display text alongside raw stripped dial digits returned in callbacks.'],
+            'form_test' => ['title' => 'Interactive Contact Form Test', 'desc' => 'Submit a formatted mobile contact payload via VibeForm.'],
+        ],
+        'propGroups' => [
+            'presets' => ['title' => 'Built-in PhoneCountryPreset List', 'desc' => 'Supported international dial-code masks included zero-dependency.'],
+        ],
+    ],
+    'input-quantity' => [
+        'title' => 'Input Quantity',
+        'description' => 'Stepper counter supporting split, grouped, and stacked layouts alongside bounds, zero locks, and unit labels.',
+        'sections' => [
+            'overview' => ['title' => 'Quantity Counter Overview', 'desc' => 'Fast tactile increment/decrement buttons with direct manual edit bounds enforcement.'],
+            'layouts' => ['title' => 'Arrangement Layouts', 'desc' => 'Dedicated interactive previews for split, grouped, and stacked counter button arrangements.'],
+            'variants' => ['title' => 'Visual Variants', 'desc' => 'Default, primary, outline, filled, and ghost surfaces.'],
+            'sizes' => ['title' => 'Size Scale (xs – xl)', 'desc' => 'Compact table row counters up to generous touch steppers.'],
+            'bounds' => ['title' => 'Step Sizes, allowZero & Validation', 'desc' => 'Configure multi-step increments, allow zero selections, or flag stock limits.'],
+            'form_test' => ['title' => 'Interactive Cart Line Form Test', 'desc' => 'Update item quantity and submit real-time calculated order totals.'],
+        ],
+    ],
+    'input-generate' => [
+        'title' => 'Input Generate',
+        'description' => 'One-click generator creating cryptographic tokens, UUID v4 IDs, pattern masks, or human slugs with integrated copy button.',
+        'sections' => [
+            'overview' => ['title' => 'Overview & Token Generation', 'desc' => 'Generate ready-to-copy client secrets or UUID v4 identifiers with zero external libraries.'],
+            'variants' => ['title' => 'Visual Variants', 'desc' => 'Matches every standard Vibe Input surface style cleanly.'],
+            'sizes' => ['title' => 'Size Scale (xs – xl)', 'desc' => 'Uniform trigger height and integrated action button spacing.'],
+            'modes' => ['title' => 'Generator Modes (UUID, Pattern, Hex, Slug)', 'desc' => 'Switch between cryptographic random tokens, UUIDs, X/9 masks, and human-friendly slugs.'],
+            'affixes' => ['title' => 'Prefixes, Suffixes & Callback Events', 'desc' => 'Prepend environment markers like sk_live_ while listening to regeneration events via onGenerate.'],
+            'form_test' => ['title' => 'Interactive Secret Provisioning Test', 'desc' => 'Generate a secret key and submit it inside an API key provisioning form.'],
+        ],
+    ],
+    'input-multiple' => [
+        'title' => 'Input Multiple',
+        'description' => 'Multi-tag pill container with custom commit delimiters, clipboard paste splitting, duplicate blocking, and max limits.',
+        'sections' => [
+            'overview' => ['title' => 'Overview & Interactive Chips', 'desc' => 'Type entries separated by Enter or commas to commit structured string[] arrays cleanly.'],
+            'variants' => ['title' => 'Visual Variants', 'desc' => 'Full visual consistency with standard Vibe input controls.'],
+            'sizes' => ['title' => 'Size Scale (xs – xl)', 'desc' => 'Auto-wrapping chip spacing scaled proportionally across xs to xl.'],
+            'delimiters' => ['title' => 'Custom Delimiters & Multi-Item Paste', 'desc' => 'Accept comma, semicolon, or newline delimiters automatically when typing or pasting.'],
+            'limits' => ['title' => 'Max Items, Duplicate Guard & Errors', 'desc' => 'Prevent exceeding quotas or inserting duplicate tags with accessible error rings.'],
+            'form_test' => ['title' => 'Interactive CORS Allowlist Test', 'desc' => 'Submit multiple domain origins as a normalized JSON string array.'],
+        ],
+    ],
+    'input-file' => [
+        'title' => 'Input File',
+        'description' => 'Flexible file picker offering inline inputs, dropzone cards, circular avatars, and aspect-locked logo boxes with previews.',
+        'sections' => [
+            'overview' => ['title' => 'Overview & Release Dropzone', 'desc' => 'Drag-and-drop or browse local files while generating safe image thumbnail previews automatically.'],
+            'variants' => ['title' => 'Upload Surface Variants', 'desc' => 'Dedicated interactive previews for default, dropzone, avatar, and logo variants.'],
+            'sizes' => ['title' => 'Size Scale (xs – xl)', 'desc' => 'Scales dropzone padding, button chrome, and circular avatar sizes evenly.'],
+            'multi' => ['title' => 'Existing URL Edit Mode & File Limits', 'desc' => 'Pre-populate stored asset thumbnails on edit screens while enforcing maxFiles and maxSize MB quotas.'],
+            'form_test' => ['title' => 'Interactive Asset Queue Test', 'desc' => 'Pick files and inspect their File metadata (name, size, MIME) upon form submission.'],
+        ],
+    ],
+    'textarea' => [
+        'title' => 'Textarea',
+        'description' => 'Multi-line text field utilizing progressive CSS field-sizing: content auto-resize with live character count badge.',
+        'sections' => [
+            'overview' => ['title' => 'Overview, Auto-Resize & Counter', 'desc' => 'Grows vertically while typing without scroll jitter and tracks remaining characters.'],
+            'variants' => ['title' => 'Visual Variants', 'desc' => 'Available across default, primary, outline, filled, flush, and ghost styles.'],
+            'sizes' => ['title' => 'Size Scale (xs – xl)', 'desc' => 'Balanced vertical rhythm and font sizes matching companion controls.'],
+            'helpers' => ['title' => 'Required, Hints, Errors & Locks', 'desc' => 'Complete FieldLabel, FieldMessage, read-only legal display, and disabled support.'],
+            'form_test' => ['title' => 'Interactive Support Report Test', 'desc' => 'Test auto-expanding textarea validation and JSON submission in VibeForm.'],
+        ],
+    ],
+    'select' => [
+        'title' => 'Select',
+        'description' => 'Searchable single and multi-select listbox supporting grouped options, option descriptions, removable tags, and clear button.',
+        'sections' => [
+            'overview' => ['title' => 'Overview: Single & Clearable Select', 'desc' => 'Keyboard-navigable dropdown with instant client filtering and ARIA listbox semantics.'],
+            'variants' => ['title' => 'Visual Variants', 'desc' => 'Default, primary, outline, filled, flush, and ghost styling aligned with Input.'],
+            'sizes' => ['title' => 'Size Scale (xs – xl)', 'desc' => 'Exact height alignment beside sibling inputs from xs to xl.'],
+            'grouping' => ['title' => 'Grouped Options, Descriptions & Empty States', 'desc' => 'Organize complex catalogs under group labels with helpful subtitle notes and disabled entries.'],
+            'multi_clear' => ['title' => 'Multiple Chips, Max Limit & Clearable', 'desc' => 'Select multiple tags with automatic color rotation, selection ceilings, and one-click reset.'],
+            'states' => ['title' => 'Required, Validation Error & Disabled', 'desc' => 'Consistent FieldMessage validation errors and non-interactive states.'],
+            'form_test' => ['title' => 'Interactive Stack Selection Test', 'desc' => 'Pick runtime frameworks inside VibeForm and submit the resulting selection payload.'],
+        ],
+        'propGroups' => [
+            'option' => ['title' => 'VibeSelectOption Item Shape', 'desc' => 'TypeScript object properties accepted inside the options array.'],
+        ],
+    ],
+    'checkbox' => [
+        'title' => 'Checkbox',
+        'description' => 'Accessible checkboxes with indeterminate parent state, CheckboxGroup legend, card selection tiles, and semantic palettes.',
+        'sections' => [
+            'overview' => ['title' => 'Overview, Groups & Indeterminate State', 'desc' => 'Coordinate parent/child permission lists cleanly with reactive mixed indeterminate indicators.'],
+            'variants' => ['title' => 'Semantic Color Variants', 'desc' => 'Style checked surfaces using primary, secondary, success, warning, danger, or info accents.'],
+            'sizes' => ['title' => 'Size Scale (xs – xl)', 'desc' => 'Proportional checkmarks, box sizes, and helper spacing across five scales.'],
+            'cards' => ['title' => 'Horizontal Orientation & Selectable Cards', 'desc' => 'Render feature upgrades or add-ons as rich clickable card tiles with optional hidden checkmarks.'],
+            'validation' => ['title' => 'Group Validation & Disabled States', 'desc' => 'Display fieldset error banners alongside info hints and disabled read-only permissions.'],
+            'form_test' => ['title' => 'Interactive Permissions Form Test', 'desc' => 'Toggle scope checkboxes and inspect JSON permission booleans on submit.'],
+        ],
+        'propGroups' => [
+            'group' => ['title' => 'CheckboxGroup Props', 'desc' => 'Fieldset container aligning grouped checkboxes horizontally or vertically with shared errors.'],
+        ],
+    ],
+    'radio' => [
+        'title' => 'Radio',
+        'description' => 'Context-driven RadioGroup supporting standard radio buttons, horizontal rows, validation alerts, and clickable card tiles.',
+        'sections' => [
+            'overview' => ['title' => 'Overview & Controlled RadioGroup', 'desc' => 'Single-choice groups synchronized seamlessly via React Context without repeating name props.'],
+            'variants' => ['title' => 'Semantic Color Variants', 'desc' => 'Highlight active ring and center dot across all semantic palette hues.'],
+            'sizes' => ['title' => 'Size Scale (xs – xl)', 'desc' => 'Consistent touch targets and typographic hierarchy across scales.'],
+            'cards' => ['title' => 'Horizontal Rows & Selectable Plan Cards', 'desc' => 'Upgrade multi-option tier pickers to full-card clickable boxes using card and hideIndicator.'],
+            'validation' => ['title' => 'Validation & Individual Option Locks', 'desc' => 'Show fieldset-level selection errors or disable temporarily unavailable items cleanly.'],
+            'form_test' => ['title' => 'Interactive Tier Checkout Test', 'desc' => 'Pick a billing tier and submit inside VibeForm to inspect selected string value.'],
+        ],
+        'propGroups' => [
+            'group' => ['title' => 'RadioGroup Props', 'desc' => 'Context provider orchestrating mutual exclusion, legend captions, and group validation.'],
+        ],
+    ],
+    'switch' => [
+        'title' => 'Switch',
+        'description' => 'Native <input type="checkbox" role="switch"> toggles with label placement modes, custom thumb glyphs, and color accents.',
+        'sections' => [
+            'overview' => ['title' => 'Overview & Feature Settings', 'desc' => 'Native checkbox switch controls preserving standard form semantics and screen-reader announcements.'],
+            'variants' => ['title' => 'Semantic Color Variants', 'desc' => 'Style checked switch tracks across primary, success, warning, danger, secondary, and info.'],
+            'sizes' => ['title' => 'Size Scale (xs – xl)', 'desc' => 'Smooth sliding thumb proportions matched cleanly from compact lists to hero settings.'],
+            'placement' => ['title' => 'Label Placements (Right, Left, Justify)', 'desc' => 'Place text on either side or stretch full-width edge-to-edge for mobile preferences.'],
+            'thumb' => ['title' => 'Thumb Badges, Errors & Disabled', 'desc' => 'Render custom text/icons inside the sliding thumb alongside compliance errors and disabled locks.'],
+            'form_test' => ['title' => 'Interactive Feature Flags Test', 'desc' => 'Toggle preference flags and submit boolean settings via VibeForm.'],
+        ],
+    ],
+    'range' => [
+        'title' => 'Range Slider',
+        'description' => 'Single and dual-thumb sliders with live value readouts, unit affixes, tick marks, strict snapping, and color variants.',
+        'sections' => [
+            'overview' => ['title' => 'Overview: Single & Dual-Thumb', 'desc' => 'Pass scalar numbers for single sliders or 2-element [min, max] tuples for dual-thumb windows.'],
+            'variants' => ['title' => 'Semantic Color Variants', 'desc' => 'Custom CSS highlight bar and thumb accents matching all Vibe semantic colors.'],
+            'sizes' => ['title' => 'Size Scale (xs – xl)', 'desc' => 'Track thickness, thumb diameter, and readout badge scaling cleanly together.'],
+            'marks' => ['title' => 'Custom Marks, Strict Steps & Affixes', 'desc' => 'Render scale markers underneath the bar with currency/percentage prefixes and suffixes.'],
+            'states' => ['title' => 'Validation Errors & Disabled Track', 'desc' => 'Present threshold warnings or locked range limits cleanly.'],
+            'form_test' => ['title' => 'Interactive Capacity Filter Test', 'desc' => 'Adjust utilization tuples and submit JSON window bounds via VibeForm.'],
+        ],
+    ],
+    'date-time' => [
+        'title' => 'Date & Time Picker',
+        'description' => 'Full calendar picker supporting single, datetime, range, multiple, time, and month modes with presets and inline view.',
+        'sections' => [
+            'overview' => ['title' => 'Overview & Quick Presets', 'desc' => 'Popover date input with Today/Tomorrow shortcuts, clearable button, and ISO emission.'],
+            'modes' => ['title' => 'Picker Interaction Modes', 'desc' => 'Dedicated interactive previews for single, datetime, range, multiple, time, and month modes.'],
+            'variants' => ['title' => 'Visual Variants', 'desc' => 'Inherits all Vibe input trigger variants seamlessly.'],
+            'sizes' => ['title' => 'Size Scale (xs – xl)', 'desc' => 'Scales input box trigger height consistently from xs to xl.'],
+            'features' => ['title' => 'Presets, Min/Max Constraints & Inline Mode', 'desc' => 'Lock invalid date windows via minDate/maxDate or embed an always-open calendar using inline={true}.'],
+            'form_test' => ['title' => 'Interactive Release Window Test', 'desc' => 'Choose a deployment datetime and inspect ISO submission inside VibeForm.'],
+        ],
+    ],
+    'editable' => [
+        'title' => 'Editable Inline',
+        'description' => 'In-place click/double-click text, number, date, textarea, and select editors supporting async onSave loading states.',
+        'sections' => [
+            'overview' => ['title' => 'Overview & Action Buttons', 'desc' => 'Toggle cleanly from typography display to live editing with Enter/Escape shortcuts and action triggers.'],
+            'variants' => ['title' => 'Rest-State Variants', 'desc' => 'Use ghost, outline, dashed underline, or flush display styles depending on visual subtlety.'],
+            'sizes' => ['title' => 'Size Scale (xs – xl)', 'desc' => 'Match inline body paragraphs or large card headlines harmoniously.'],
+            'types' => ['title' => 'Text, Email, Number, Date, Textarea & Select', 'desc' => 'Switch underlying input mode automatically via the type prop and options array.'],
+            'triggers' => ['title' => 'Activation Triggers & Async Promise Saving', 'desc' => 'Compare click, dblclick, and explicit edit buttons alongside promise-backed saving spinners.'],
+            'contextual' => ['title' => 'Contextual Card Header & Metadata Usage', 'desc' => 'Compose editable titles, assignees, and due dates directly inside task detail cards.'],
+        ],
+        'propGroups' => [
+            'option' => ['title' => 'EditableOption Item Shape', 'desc' => 'Option objects consumed when type="select" is selected.'],
+        ],
+    ],
+    'dynamic-form' => [
+        'title' => 'Dynamic Form Repeater',
+        'description' => 'Repeatable collection manager supporting declarative fields schemas or custom renderItem JSX with reorder, duplicate, and limits.',
+        'sections' => [
+            'overview' => ['title' => 'Overview: Reorder, Duplicate & Schema', 'desc' => 'Add, clone, move up/down, or delete key/value collections cleanly in React state.'],
+            'variants' => ['title' => 'Container Surface Variants', 'desc' => 'Dedicated previews for card, bordered, table, and ghost repeater layouts.'],
+            'custom_render' => ['title' => 'Custom renderItem JSX Rows', 'desc' => 'Bypass fixed text schemas using renderItem to nest Selects, DateTimes, or custom grids per row.'],
+            'controls' => ['title' => 'Bounds (min/max), Collapsible & Empty States', 'desc' => 'Customize empty state copy, add button wording, collapsible accordions, and item limits.'],
+            'form_test' => ['title' => 'Interactive Webhook Headers Test', 'desc' => 'Manage repeatable HTTP headers and submit the structured array payload in VibeForm.'],
+        ],
+        'propGroups' => [
+            'schema' => ['title' => 'Schema & Item Interfaces', 'desc' => 'Data shapes consumed by DynamicForm fields and controlled items lists.'],
+        ],
+    ],
+];

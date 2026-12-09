@@ -16,17 +16,17 @@
         :description="__('docs/form.description')"
     >
         <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">id</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">save-to-storage</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">storage-type: session</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">storage-type: local</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">id</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">save-to-storage</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">storage-type: session</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">storage-type: local</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">auto-restore</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">auto-restore</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="secondary" size="sm" class="font-mono text-[11px]">:status="true"</vibe:badge>
-            <vibe:badge variant="secondary" size="sm" class="font-mono text-[11px]">delay</vibe:badge>
-            <vibe:badge variant="secondary" size="sm" class="font-mono text-[11px]">onSuccess</vibe:badge>
-            <vibe:badge variant="secondary" size="sm" class="font-mono text-[11px]">redirect-to</vibe:badge>
+            <vibe:badge variant="secondary" class="font-mono text-[11px]">:status="true"</vibe:badge>
+            <vibe:badge variant="secondary" class="font-mono text-[11px]">delay</vibe:badge>
+            <vibe:badge variant="secondary" class="font-mono text-[11px]">onSuccess</vibe:badge>
+            <vibe:badge variant="secondary" class="font-mono text-[11px]">redirect-to</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -54,7 +54,7 @@
                                 <p class="text-[11px] text-muted-foreground">{{ __('docs/form.ajax_alert.time_prefix') }} <span class="font-mono" x-text="submittedAt"></span> • <span x-text="Object.keys(submittedData || {}).length"></span> {{ __('docs/form.ajax_alert.fields_suffix') }}</p>
                             </div>
                         </div>
-                        <vibe:button @click="window.dispatchEvent(new CustomEvent('open-modal', { detail: 'form-test-submission-modal' }))" variant="secondary" size="sm" class="shrink-0 text-xs">
+                        <vibe:button @click="window.dispatchEvent(new CustomEvent('open-modal', { detail: 'form-test-submission-modal' }))" variant="secondary" class="shrink-0 text-xs">
                             {{ __('docs/form.ajax_alert.view_payload_btn') }}
                         </vibe:button>
                     </div>
@@ -148,7 +148,7 @@
                             </span>
                             <div class="space-y-1">
                                 <div class="flex items-center gap-2">
-                                    <vibe:badge variant="outline" size="sm" class="bg-background text-primary border-primary/30">
+                                    <vibe:badge variant="outline" class="bg-background text-primary border-primary/30">
                                         {{ __('docs/form.session_storage.badge') }}
                                     </vibe:badge>
                                     <span class="font-semibold text-xs text-foreground">window.sessionStorage</span>
@@ -586,7 +586,7 @@
 
                 <vibe:preview :title="__('docs/form.post_submit.preview_sheet')">
                     <vibe:preview.code>
-                        <vibe:button variant="primary" size="sm" @click="$vibe.sheet('demo-form-sheet').open()">
+                        <vibe:button variant="primary" @click="$vibe.sheet('demo-form-sheet').open()">
                             {{ __('docs/form.post_submit.sheet_btn') }}
                         </vibe:button>
 
@@ -615,7 +615,7 @@
                         </vibe:sheet>
                     </vibe:preview.code>
                     <div class="p-4 flex justify-center">
-                        <vibe:button variant="primary" size="sm" @click="$vibe.sheet('demo-form-sheet').open()">{{ __('docs/form.post_submit.sheet_btn') }}</vibe:button>
+                        <vibe:button variant="primary" @click="$vibe.sheet('demo-form-sheet').open()">{{ __('docs/form.post_submit.sheet_btn') }}</vibe:button>
                         <vibe:sheet id="demo-form-sheet" class="panel-sheet" position="right" layout="fixed" behavior="collapsible" defaultState="collapsed" :closeOnOutsideClick="true" :defaultSize="400">
                             <vibe:form action="{{ route('docs.form.store') }}" method="POST" :status="true" onSuccess="$vibe.sheet('demo-form-sheet').close(); $vibe.toast.success('Data berhasil disimpan!')">
                                 @csrf

@@ -17,11 +17,11 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['xs', 'sm', 'md (default)', 'lg', 'xl'] as $sz)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $sz }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $sz }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['primary (default)', 'secondary', 'success', 'warning', 'danger', 'info', 'card', 'indeterminate'] as $b)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $b }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $b }}</vibe:badge>
             @endforeach
         </div>
     </x-docs.ui.hero>
@@ -197,7 +197,7 @@
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/checkbox.test.title') }}</h2>
-                        <vibe:badge variant="primary" size="sm">{{ __('docs/checkbox.test.badge') }}</vibe:badge>
+                        <vibe:badge variant="primary">{{ __('docs/checkbox.test.badge') }}</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/checkbox.test.desc') !!}

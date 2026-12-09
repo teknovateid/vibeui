@@ -17,19 +17,19 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['layout:rows', 'layout:cols'] as $l)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $l }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $l }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['pill', 'underline', 'button'] as $v)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">persist</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">fitted</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">persist</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">fitted</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -420,8 +420,8 @@
                                         <vibe:input :label="__('docs/tabs.card.rows_profile_bio')" value="Lead Frontend Engineer & UI Architect" />
 
                                         <div class="flex items-center justify-end gap-2.5 pt-5 border-t border-border mt-6">
-                                            <vibe:button variant="secondary" size="sm">{{ __('docs/tabs.card.rows_cancel_btn') }}</vibe:button>
-                                            <vibe:button size="sm">{{ __('docs/tabs.card.rows_save_btn') }}</vibe:button>
+                                            <vibe:button variant="secondary">{{ __('docs/tabs.card.rows_cancel_btn') }}</vibe:button>
+                                            <vibe:button>{{ __('docs/tabs.card.rows_save_btn') }}</vibe:button>
                                         </div>
                                     </vibe:tabs.panel>
 
@@ -434,8 +434,8 @@
                                         </div>
 
                                         <div class="flex items-center justify-end gap-2.5 pt-5 border-t border-border mt-6">
-                                            <vibe:button variant="secondary" size="sm">{{ __('docs/tabs.card.rows_cancel_btn') }}</vibe:button>
-                                            <vibe:button size="sm">{{ __('docs/tabs.card.rows_password_btn') }}</vibe:button>
+                                            <vibe:button variant="secondary">{{ __('docs/tabs.card.rows_cancel_btn') }}</vibe:button>
+                                            <vibe:button>{{ __('docs/tabs.card.rows_password_btn') }}</vibe:button>
                                         </div>
                                     </vibe:tabs.panel>
 
@@ -458,7 +458,7 @@
                                         </div>
 
                                         <div class="flex items-center justify-end gap-2.5 pt-5 border-t border-border mt-6">
-                                            <vibe:button size="sm">{{ __('docs/tabs.card.rows_save_btn') }}</vibe:button>
+                                            <vibe:button>{{ __('docs/tabs.card.rows_save_btn') }}</vibe:button>
                                         </div>
                                     </vibe:tabs.panel>
                                 </vibe:tabs>
@@ -519,8 +519,8 @@
                                         <vibe:input :label="__('docs/tabs.card.rows_profile_bio')" value="Lead Frontend Engineer & UI Architect" />
 
                                         <div class="flex items-center justify-end gap-2.5 pt-5 border-t border-border mt-6">
-                                            <vibe:button variant="secondary" size="sm">{{ __('docs/tabs.card.rows_cancel_btn') }}</vibe:button>
-                                            <vibe:button size="sm">{{ __('docs/tabs.card.rows_save_btn') }}</vibe:button>
+                                            <vibe:button variant="secondary">{{ __('docs/tabs.card.rows_cancel_btn') }}</vibe:button>
+                                            <vibe:button>{{ __('docs/tabs.card.rows_save_btn') }}</vibe:button>
                                         </div>
                                     </vibe:tabs.panel>
 
@@ -533,8 +533,8 @@
                                         </div>
 
                                         <div class="flex items-center justify-end gap-2.5 pt-5 border-t border-border mt-6">
-                                            <vibe:button variant="secondary" size="sm">{{ __('docs/tabs.card.rows_cancel_btn') }}</vibe:button>
-                                            <vibe:button size="sm">{{ __('docs/tabs.card.rows_password_btn') }}</vibe:button>
+                                            <vibe:button variant="secondary">{{ __('docs/tabs.card.rows_cancel_btn') }}</vibe:button>
+                                            <vibe:button>{{ __('docs/tabs.card.rows_password_btn') }}</vibe:button>
                                         </div>
                                     </vibe:tabs.panel>
 
@@ -557,7 +557,7 @@
                                         </div>
 
                                         <div class="flex items-center justify-end gap-2.5 pt-5 border-t border-border mt-6">
-                                            <vibe:button size="sm">{{ __('docs/tabs.card.rows_save_btn') }}</vibe:button>
+                                            <vibe:button>{{ __('docs/tabs.card.rows_save_btn') }}</vibe:button>
                                         </div>
                                     </vibe:tabs.panel>
                                 </vibe:tabs>
@@ -630,7 +630,7 @@
                                             <vibe:input :label="__('docs/tabs.card.cols_general_desc_field')" value="Divisi riset dan pengembangan teknologi antarmuka modern." />
 
                                             <div class="flex items-center justify-end pt-5 border-t border-border mt-6">
-                                                <vibe:button size="sm">{{ __('docs/tabs.card.cols_save_workspace') }}</vibe:button>
+                                                <vibe:button>{{ __('docs/tabs.card.cols_save_workspace') }}</vibe:button>
                                             </div>
                                         </vibe:tabs.panel>
 
@@ -643,7 +643,7 @@
                                             <div class="divide-y divide-border/60">
                                                 <div class="flex items-center justify-between py-3 text-xs">
                                                     <div class="flex items-center gap-3">
-                                                        <vibe:avatar size="sm" initials="FR" />
+                                                        <vibe:avatar initials="FR" />
                                                         <div>
                                                             <p class="font-medium text-foreground">Fahril Rizqy</p>
                                                             <p class="text-muted-foreground text-[11px]">fahril@teknovate.id</p>
@@ -653,7 +653,7 @@
                                                 </div>
                                                 <div class="flex items-center justify-between py-3 text-xs">
                                                     <div class="flex items-center gap-3">
-                                                        <vibe:avatar size="sm" initials="AL" />
+                                                        <vibe:avatar initials="AL" />
                                                         <div>
                                                             <p class="font-medium text-foreground">Ahmad Luthfi</p>
                                                             <p class="text-muted-foreground text-[11px]">luthfi@teknovate.id</p>
@@ -683,7 +683,7 @@
                                                 </div>
                                             </div>
                                             <div class="flex items-center justify-end pt-5 border-t border-border mt-6">
-                                                <vibe:button size="sm" variant="secondary">{{ __('docs/tabs.card.cols_upgrade_btn') }}</vibe:button>
+                                                <vibe:button variant="secondary">{{ __('docs/tabs.card.cols_upgrade_btn') }}</vibe:button>
                                             </div>
                                         </vibe:tabs.panel>
                                     </div>
@@ -747,7 +747,7 @@
                                             <vibe:input :label="__('docs/tabs.card.cols_general_desc_field')" value="Divisi riset dan pengembangan teknologi antarmuka modern." />
 
                                             <div class="flex items-center justify-end pt-5 border-t border-border mt-6">
-                                                <vibe:button size="sm">{{ __('docs/tabs.card.cols_save_workspace') }}</vibe:button>
+                                                <vibe:button>{{ __('docs/tabs.card.cols_save_workspace') }}</vibe:button>
                                             </div>
                                         </vibe:tabs.panel>
 
@@ -760,7 +760,7 @@
                                             <div class="divide-y divide-border/60">
                                                 <div class="flex items-center justify-between py-3 text-xs">
                                                     <div class="flex items-center gap-3">
-                                                        <vibe:avatar size="sm" initials="FR" />
+                                                        <vibe:avatar initials="FR" />
                                                         <div>
                                                             <p class="font-medium text-foreground">Fahril Rizqy</p>
                                                             <p class="text-muted-foreground text-[11px]">fahril@teknovate.id</p>
@@ -770,7 +770,7 @@
                                                 </div>
                                                 <div class="flex items-center justify-between py-3 text-xs">
                                                     <div class="flex items-center gap-3">
-                                                        <vibe:avatar size="sm" initials="AL" />
+                                                        <vibe:avatar initials="AL" />
                                                         <div>
                                                             <p class="font-medium text-foreground">Ahmad Luthfi</p>
                                                             <p class="text-muted-foreground text-[11px]">luthfi@teknovate.id</p>
@@ -800,7 +800,7 @@
                                                 </div>
                                             </div>
                                             <div class="flex items-center justify-end pt-5 border-t border-border mt-6">
-                                                <vibe:button size="sm" variant="secondary">{{ __('docs/tabs.card.cols_upgrade_btn') }}</vibe:button>
+                                                <vibe:button variant="secondary">{{ __('docs/tabs.card.cols_upgrade_btn') }}</vibe:button>
                                             </div>
                                         </vibe:tabs.panel>
                                     </div>
@@ -1111,7 +1111,7 @@
                         }
                     }">
                         <div class="flex justify-end">
-                            <vibe:button @click="resetStorage" variant="ghost" size="sm" class="text-muted-foreground hover:text-foreground">
+                            <vibe:button @click="resetStorage" variant="ghost" class="text-muted-foreground hover:text-foreground">
                                 <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                                     <path d="M3 3v5h5" />
@@ -1320,7 +1320,7 @@
                                     <vibe:card class="rounded-2xl border border-border/70 shadow-sm p-6 space-y-4">
                                         <div class="flex items-center justify-between">
                                             <span class="text-xs font-medium text-muted-foreground">Aktif Sekarang</span>
-                                            <vibe:badge variant="success" size="sm" class="rounded-full" dot dotPulse>
+                                            <vibe:badge variant="success" class="rounded-full" dot dotPulse>
                                                 Live
                                             </vibe:badge>
                                         </div>
@@ -1334,8 +1334,8 @@
                                         <h4 class="font-bold text-lg text-foreground">{{ __('docs/tabs.custom.floating_reports_title') }}</h4>
                                         <p class="text-sm text-muted-foreground leading-relaxed">{{ __('docs/tabs.custom.floating_reports_desc') }}</p>
                                         <div class="pt-2 flex items-center gap-2">
-                                            <vibe:button size="sm" variant="secondary" class="rounded-full text-xs">Unduh PDF</vibe:button>
-                                            <vibe:button size="sm" variant="secondary" class="rounded-full text-xs">Ekspor CSV</vibe:button>
+                                            <vibe:button variant="secondary" class="rounded-full text-xs">Unduh PDF</vibe:button>
+                                            <vibe:button variant="secondary" class="rounded-full text-xs">Ekspor CSV</vibe:button>
                                         </div>
                                     </vibe:card>
                                 </vibe:tabs.panel>
@@ -1373,7 +1373,7 @@
                                     <vibe:card class="rounded-2xl border border-border/70 shadow-sm p-6 space-y-4">
                                         <div class="flex items-center justify-between">
                                             <span class="text-xs font-medium text-muted-foreground">Aktif Sekarang</span>
-                                            <vibe:badge variant="success" size="sm" class="rounded-full" dot dotPulse>
+                                            <vibe:badge variant="success" class="rounded-full" dot dotPulse>
                                                 Live
                                             </vibe:badge>
                                         </div>
@@ -1387,8 +1387,8 @@
                                         <h4 class="font-bold text-lg text-foreground">{{ __('docs/tabs.custom.floating_reports_title') }}</h4>
                                         <p class="text-sm text-muted-foreground leading-relaxed">{{ __('docs/tabs.custom.floating_reports_desc') }}</p>
                                         <div class="pt-2 flex items-center gap-2">
-                                            <vibe:button size="sm" variant="secondary" class="rounded-full text-xs">Unduh PDF</vibe:button>
-                                            <vibe:button size="sm" variant="secondary" class="rounded-full text-xs">Ekspor CSV</vibe:button>
+                                            <vibe:button variant="secondary" class="rounded-full text-xs">Unduh PDF</vibe:button>
+                                            <vibe:button variant="secondary" class="rounded-full text-xs">Ekspor CSV</vibe:button>
                                         </div>
                                     </vibe:card>
                                 </vibe:tabs.panel>
@@ -1643,7 +1643,7 @@
                                         </div>
                                         <p class="text-xs text-muted-foreground">{{ __('docs/tabs.custom.sidebar_billing_desc') }}</p>
                                         <div class="pt-2">
-                                            <vibe:button size="sm">Perbarui Metode Pembayaran</vibe:button>
+                                            <vibe:button>Perbarui Metode Pembayaran</vibe:button>
                                         </div>
                                     </vibe:card>
                                 </vibe:tabs.panel>
@@ -1654,7 +1654,7 @@
                                         <p class="text-xs text-muted-foreground">{{ __('docs/tabs.custom.sidebar_api_desc') }}</p>
                                         <div class="p-3 bg-muted/40 rounded-xl border border-border font-mono text-xs flex items-center justify-between">
                                             <span>vb_live_9a87f2e1c4b0...</span>
-                                            <vibe:button size="sm" variant="secondary">Salin</vibe:button>
+                                            <vibe:button variant="secondary">Salin</vibe:button>
                                         </div>
                                     </vibe:card>
                                 </vibe:tabs.panel>
@@ -1745,7 +1745,7 @@
                                         </div>
                                         <p class="text-xs text-muted-foreground">{{ __('docs/tabs.custom.sidebar_billing_desc') }}</p>
                                         <div class="pt-2">
-                                            <vibe:button size="sm">Perbarui Metode Pembayaran</vibe:button>
+                                            <vibe:button>Perbarui Metode Pembayaran</vibe:button>
                                         </div>
                                     </vibe:card>
                                 </vibe:tabs.panel>
@@ -1756,7 +1756,7 @@
                                         <p class="text-xs text-muted-foreground">{{ __('docs/tabs.custom.sidebar_api_desc') }}</p>
                                         <div class="p-3 bg-muted/40 rounded-xl border border-border font-mono text-xs flex items-center justify-between">
                                             <span>vb_live_9a87f2e1c4b0...</span>
-                                            <vibe:button size="sm" variant="secondary">Salin</vibe:button>
+                                            <vibe:button variant="secondary">Salin</vibe:button>
                                         </div>
                                     </vibe:card>
                                 </vibe:tabs.panel>

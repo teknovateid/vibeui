@@ -17,15 +17,15 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['right', 'left', 'top', 'bottom-center'] as $a)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">align:{{ $a }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">align:{{ $a }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['48', '56', '64', '80', 'full'] as $w)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">w:{{ $w }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">w:{{ $w }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">keyboard</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:dropdown.sub&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">keyboard</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:dropdown.sub&gt;</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -389,7 +389,7 @@
     <x-slot:trigger>
         <vibe:button variant="secondary">
             <span>{{ __('docs/dropdown.keyboard_nav.trigger_btn') }}</span>
-            <vibe:badge size="sm" variant="secondary" class="ml-1">keyboard</vibe:badge>
+            <vibe:badge variant="secondary" class="ml-1">keyboard</vibe:badge>
         </vibe:button>
     </x-slot:trigger>
 
@@ -407,7 +407,7 @@
                             <x-slot:trigger>
                                 <vibe:button variant="secondary">
                                     <span>{{ __('docs/dropdown.keyboard_nav.trigger_btn') }}</span>
-                                    <vibe:badge size="sm" variant="secondary" class="ml-1">keyboard</vibe:badge>
+                                    <vibe:badge variant="secondary" class="ml-1">keyboard</vibe:badge>
                                 </vibe:button>
                             </x-slot:trigger>
 
@@ -537,13 +537,13 @@
                     <vibe:preview.code>
 {{-- Tombol Kontrol Eksternal --}}
 <div class="flex flex-wrap gap-2 items-center">
-    <vibe:button variant="primary" size="sm" @click="$vibe.dropdown('remote-demo').toggle()">
+    <vibe:button variant="primary" @click="$vibe.dropdown('remote-demo').toggle()">
         {{ __('docs/dropdown.programmatic.toggle_btn') }}
     </vibe:button>
-    <vibe:button variant="secondary" size="sm" @click="$vibe.dropdown('remote-demo').show()">
+    <vibe:button variant="secondary" @click="$vibe.dropdown('remote-demo').show()">
         {{ __('docs/dropdown.programmatic.open_btn') }}
     </vibe:button>
-    <vibe:button variant="secondary" size="sm" @click="$vibe.dropdowns.close()">
+    <vibe:button variant="secondary" @click="$vibe.dropdowns.close()">
         {{ __('docs/dropdown.programmatic.close_all_btn') }}
     </vibe:button>
 </div>
@@ -551,7 +551,7 @@
 {{-- Komponen Dropdown dengan ID --}}
 <vibe:dropdown id="remote-demo">
     <x-slot:trigger>
-        <vibe:button variant="secondary" size="sm">
+        <vibe:button variant="secondary">
             <span>{{ __('docs/dropdown.programmatic.target_dropdown') }}</span>
             <svg class="size-4 ml-1.5 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
         </vibe:button>
@@ -568,20 +568,20 @@
                     </vibe:preview.code>
                     <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-6 p-6">
                         <div class="flex flex-wrap gap-2 items-center justify-center">
-                            <vibe:button variant="primary" size="sm" @click="$vibe.dropdown('remote-demo').toggle()">
+                            <vibe:button variant="primary" @click="$vibe.dropdown('remote-demo').toggle()">
                                 {{ __('docs/dropdown.programmatic.toggle_btn') }}
                             </vibe:button>
-                            <vibe:button variant="secondary" size="sm" @click="$vibe.dropdown('remote-demo').show()">
+                            <vibe:button variant="secondary" @click="$vibe.dropdown('remote-demo').show()">
                                 {{ __('docs/dropdown.programmatic.open_btn_short') }}
                             </vibe:button>
-                            <vibe:button variant="secondary" size="sm" @click="$vibe.dropdowns.close()">
+                            <vibe:button variant="secondary" @click="$vibe.dropdowns.close()">
                                 {{ __('docs/dropdown.programmatic.close_all_btn_short') }}
                             </vibe:button>
                         </div>
 
                         <vibe:dropdown id="remote-demo">
                             <x-slot:trigger>
-                                <vibe:button variant="secondary" size="sm">
+                                <vibe:button variant="secondary">
                                     <span>{{ __('docs/dropdown.programmatic.target_dropdown') }}</span>
                                     <svg class="size-4 ml-1.5 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
                                 </vibe:button>

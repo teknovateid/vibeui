@@ -9,12 +9,12 @@
             <div class="space-y-1">
                 <div class="flex items-center gap-2">
                     <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/sidebar.groups.dashboard') }}</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:datatable&gt;</vibe:badge>
+                    <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:datatable&gt;</vibe:badge>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">{{ __('docs/sidebar.dashboard_items.orders') }}</h1>
             </div>
 
-            <vibe:button href="{{ route('docs.datatable.index') }}" variant="secondary" size="sm">
+            <vibe:button href="{{ route('docs.datatable.index') }}" variant="secondary">
                 {{ __('docs/sidebar.nav.datatable') }} &rarr;
             </vibe:button>
         </div>

@@ -1,0 +1,246 @@
+<?php
+
+return [
+    'input' => [
+        'title' => 'Input',
+        'description' => 'Kolom input satu baris aksesibel dengan tambahan prefix/suffix, ikon depan/belakang, tombol lihat sandi, keterangan, dan pengikat galat Inertia.',
+        'sections' => [
+            'overview' => ['title' => 'Penggunaan Dasar & Binding Langsung', 'desc' => 'Padukan label, awalan/akhiran, tombol sandi terlihat, pesan validasi, serta status nonaktif dalam satu komponen seragam.'],
+            'variants' => ['title' => 'Varian Tampilan', 'desc' => 'Enam varian permukaan (default, primary, outline, filled, flush, ghost) sesuai token OKLCH Vibe.'],
+            'sizes' => ['title' => 'Skala Ukuran (xs – xl)', 'desc' => 'Skala tinggi seragam mulai xs (28px) sampai xl (44px) selaras dengan tombol dan Select.'],
+            'addons' => ['title' => 'Ikon, Addon & Tombol Sandi', 'desc' => 'Tambahkan leadingIcon, trailingIcon, segmen prefix/suffix menyatu, maupun tombol lihat/sembunyikan kata sandi.'],
+            'pill' => ['title' => 'Gaya Pill Membulat (Tailwind)', 'desc' => 'Jangan pernah memakai prop pill—gunakan utilitas className="rounded-full" untuk input pencarian berbentuk pil penuh.'],
+            'helpers' => ['title' => 'Label, Wajib Diisi & Catatan Bantu', 'desc' => 'Tampilkan tanda bintang required, teks bantuan ARIA description, serta info sekunder di bawah kolom input.'],
+            'validation' => ['title' => 'Status Error & Validasi', 'desc' => 'Berikan string pesan atau boolean true untuk menerapkan bingkai destruktif, aria-invalid, serta pengumuman pembaca layar.'],
+            'states' => ['title' => 'Status Nonaktif, Baca-Saja & Reaktif', 'desc' => 'Mendukung tampilan terkunci serta cermin state terkontrol langsung tanpa kode tambahan.'],
+            'inertia' => ['title' => 'Integrasi Inertia v3 useForm & Galat', 'desc' => 'Normalisasikan galat server baik berbentuk string maupun array secara mulus lewat normalizeInertiaError(errors, field).'],
+            'form_test' => ['title' => 'Uji Pengiriman Formulir Interaktif', 'desc' => 'Ubah data lalu tekan Save Account untuk melihat payload formulir dan notifikasi toast.'],
+        ],
+        'propGroups' => [
+            'field' => ['title' => 'Primitif Field Bersama', 'desc' => 'Komponen pembantu label, deskripsi, galat, dan ARIA yang dipakai ulang di semua 18 kontrol formulir.'],
+        ],
+    ],
+    'input-otp' => [
+        'title' => 'Input OTP',
+        'description' => 'Slot kode verifikasi OTP mendukung huruf/angka, tempel clipboard otomatis, masking PIN, separator, serta WebOTP.',
+        'sections' => [
+            'overview' => ['title' => 'Ringkasan & Kode Verifikasi', 'desc' => 'Navigasi panah/backspace antarslot dilengkapi isi otomatis saat menempel kode penuh.'],
+            'variants' => ['title' => 'Varian Permukaan Slot', 'desc' => 'Pilih gaya slot OTP default, primary, outline, atau filled.'],
+            'sizes' => ['title' => 'Skala Ukuran Slot (xs – xl)', 'desc' => 'Dimensi kotak seimbang yang menyatu dengan tinggi kolom Input standar.'],
+            'modes' => ['title' => 'Mode Alfanumerik & PIN Tersembunyi', 'desc' => 'Terima kode lisensi alfanumerik atau samarkan PIN keamanan rahasia dengan titik sandi.'],
+            'states' => ['title' => 'Status Validasi & Nonaktif', 'desc' => 'Tampilkan cincin error destruktif ketika kode kedaluwarsa atau slot terkunci.'],
+            'form_test' => ['title' => 'Uji Verifikasi 2FA Interaktif', 'desc' => 'Isi 6 digit tantangan OTP lalu kirim untuk memeriksa payload kode terverifikasi.'],
+        ],
+    ],
+    'input-currency' => [
+        'title' => 'Input Currency',
+        'description' => 'Input mata uang lokal otomatis memformat pemisah ribuan sekaligus mengembalikan angka numerik bersih ke state.',
+        'sections' => [
+            'overview' => ['title' => 'Dasar Format Rupiah & Multi-Mata Uang', 'desc' => 'Otomatis memformat ribuan secara visual sembari menyinkronkan float numerik bersih ke state.'],
+            'variants' => ['title' => 'Varian Tampilan', 'desc' => 'Mewarisi keenam varian visual Input secara penuh.'],
+            'sizes' => ['title' => 'Skala Ukuran (xs – xl)', 'desc' => 'Menskalakan tinggi kolom, ukuran huruf, dan jarak awalan simbol mata uang.'],
+            'formats' => ['title' => 'IDR, USD, EUR & Saldo Negatif', 'desc' => 'Atur pemisah ribuan, desimal, presisi pecahan, serta opsi angka negatif lewat allowNegative.'],
+            'callback' => ['title' => 'Pemeriksa Output Mentah vs Numerik', 'desc' => 'Amati nilai string mentah maupun float JavaScript bersih yang dikembalikan lewat onValueChange.'],
+            'form_test' => ['title' => 'Uji Formulir Faktur Interaktif', 'desc' => 'Kirim kolom mata uang via VibeForm untuk mengirimkan angka float bersih ke backend Axum.'],
+        ],
+        'propGroups' => [
+            'utilities' => ['title' => 'Utilitas Pemformatan Angka', 'desc' => 'Fungsi murni tambahan bersama InputCurrency untuk mengurai payload dan menampilkan angka.'],
+        ],
+    ],
+    'input-number' => [
+        'title' => 'Input Number',
+        'description' => 'Kolom angka terformat dengan tombol +/- stepper, penjagaan min/max otomatis, angka desimal, panah keyboard, serta nilai negatif.',
+        'sections' => [
+            'overview' => ['title' => 'Stepper & Bilangan Terformat', 'desc' => 'Tombol stepper sejajar dengan satuan akhiran dan pembaruan state angka langsung.'],
+            'variants' => ['title' => 'Varian Tampilan', 'desc' => 'Tersedia dalam gaya default, primary, outline, filled, flush, dan ghost.'],
+            'sizes' => ['title' => 'Skala Ukuran (xs – xl)', 'desc' => 'Tinggi proporsional dan target sentuh stepper dari xs sampai xl.'],
+            'precision' => ['title' => 'Desimal, Negatif & Satuan Akhiran', 'desc' => 'Izinkan persentase pecahan, angka negatif bertanda, serta satuan suffix kontekstual.'],
+            'bounds' => ['title' => 'Penjagaan Min/Max & Panah Keyboard', 'desc' => 'Tekan ArrowUp/ArrowDown atau uji pemangkasan batas otomatis saat fokus meninggalkan input.'],
+            'form_test' => ['title' => 'Uji Formulir Kuota Interaktif', 'desc' => 'Atur batas replika lalu kirimkan payload angka tervalidasi.'],
+        ],
+    ],
+    'input-phone' => [
+        'title' => 'Input Phone',
+        'description' => 'Pemilih kode negara internasional otomatis dengan masking format nomor lokal untuk ID (+62), US (+1), SG (+65), MY (+60), GB (+44), dan JP (+81).',
+        'sections' => [
+            'overview' => ['title' => 'Kode Negara & Masking Otomatis', 'desc' => 'Pilih kode panggil negara di sebelah kiri sambil memformat pola angka nasional secara otomatis.'],
+            'variants' => ['title' => 'Varian Tampilan', 'desc' => 'Tampilan konsisten selaras dengan komponen Input lainnya.'],
+            'sizes' => ['title' => 'Skala Ukuran (xs – xl)', 'desc' => 'Menyamakan tinggi kontrol di baris formulir dari xs ke xl.'],
+            'countries' => ['title' => 'Preset Negara Terkontrol', 'desc' => 'Kendalikan pilihan kode negara secara langsung lewat prop country dan onCountryChange.'],
+            'clean' => ['title' => 'Output Terformat vs Digit Bersih', 'desc' => 'Bandingkan string visual dengan digit nomor bersih yang dikembalikan lewat callback.'],
+            'form_test' => ['title' => 'Uji Formulir Kontak Interaktif', 'desc' => 'Kirimkan payload digit telepon bersih menggunakan VibeForm.'],
+        ],
+        'propGroups' => [
+            'presets' => ['title' => 'Daftar PhoneCountryPreset Bawaan', 'desc' => 'Preset negara beserta pola format telepon yang tersedia langsung tanpa dependensi luar.'],
+        ],
+    ],
+    'input-quantity' => [
+        'title' => 'Input Quantity',
+        'description' => 'Penghitung kuantitas stepper dengan tata letak split, grouped, dan stacked beserta batas min/max, izin nol, serta label unit.',
+        'sections' => [
+            'overview' => ['title' => 'Ringkasan Penghitung Kuantitas', 'desc' => 'Tombol kurang/tambah responsif dilengkapi penjagaan batas otomatis saat mengetik manual.'],
+            'layouts' => ['title' => 'Variasi Tata Letak', 'desc' => 'Pratinjau terpisah untuk masing-masing tata letak tombol split, grouped, dan stacked.'],
+            'variants' => ['title' => 'Varian Tampilan', 'desc' => 'Tersedia dalam gaya default, primary, outline, filled, dan ghost.'],
+            'sizes' => ['title' => 'Skala Ukuran (xs – xl)', 'desc' => 'Dari penghitung baris tabel ringkas hingga stepper sentuh berukuran besar.'],
+            'bounds' => ['title' => 'Ukuran Langkah, allowZero & Validasi', 'desc' => 'Atur kelipatan penambahan langkah, izinkan angka nol, atau tandai batas stok.'],
+            'form_test' => ['title' => 'Uji Baris Keranjang Interaktif', 'desc' => 'Ubah jumlah item lalu kirimkan kalkulasi total pesanan secara langsung.'],
+        ],
+    ],
+    'input-generate' => [
+        'title' => 'Input Generate',
+        'description' => 'Generator sekali klik untuk token kriptografi, UUID v4, pola karakter, maupun slug URL beserta tombol salin bawaan.',
+        'sections' => [
+            'overview' => ['title' => 'Ringkasan & Pembuatan Token', 'desc' => 'Buat kunci rahasia klien atau UUID v4 siap salin tanpa pustaka pihak ketiga.'],
+            'variants' => ['title' => 'Varian Tampilan', 'desc' => 'Menyesuaikan seluruh varian permukaan standar Input Vibe UI.'],
+            'sizes' => ['title' => 'Skala Ukuran (xs – xl)', 'desc' => 'Tinggi seragam beserta jarak tombol pemicu yang pas.'],
+            'modes' => ['title' => 'Mode Generator (UUID, Pola, Hex, Slug)', 'desc' => 'Pilih antara string acak kriptografis, UUID, topeng pola X/9, dan slug URL.'],
+            'affixes' => ['title' => 'Awalan, Akhiran & Callback Event', 'desc' => 'Sisipkan penanda seperti sk_live_ sembari memantau pembuatan ulang via onGenerate.'],
+            'form_test' => ['title' => 'Uji Penyediaan Rahasia API', 'desc' => 'Hasilkan kunci lalu kirimkan lewat formulir konfigurasi API.'],
+        ],
+    ],
+    'input-multiple' => [
+        'title' => 'Input Multiple',
+        'description' => 'Kolom chip banyak tag mendukung pemisah kustom, pemecahan tempel clipboard, tolak duplikat, dan batas jumlah item.',
+        'sections' => [
+            'overview' => ['title' => 'Ringkasan & Chip Tag Interaktif', 'desc' => 'Ketik nilai dengan Enter atau koma untuk menghasilkan array string[] terstruktur secara instan.'],
+            'variants' => ['title' => 'Varian Tampilan', 'desc' => 'Keseragaman penuh mengikuti varian permukaan kolom Input standar.'],
+            'sizes' => ['title' => 'Skala Ukuran (xs – xl)', 'desc' => 'Jarak antar chip dan pembungkus baris ikut menyesuaikan dari xs hingga xl.'],
+            'delimiters' => ['title' => 'Pemisah Kustom & Tempel Sekaligus', 'desc' => 'Kenali karakter koma, titik koma, maupun baris baru saat mengetik atau menempel daftar tag.'],
+            'limits' => ['title' => 'Batas Maksimum, Anti-Duplikat & Error', 'desc' => 'Batasi kuota tag maupun cegah duplikasi otomatis dengan indikator validasi aksesibel.'],
+            'form_test' => ['title' => 'Uji Daftar Origin CORS', 'desc' => 'Kirim beberapa origin domain sebagai array string JSON terstruktur.'],
+        ],
+    ],
+    'input-file' => [
+        'title' => 'Input File',
+        'description' => 'Pemilih berkas fleksibel dalam mode input standar, kartu dropzone, avatar bulat, serta kotak logo berasio kunci disertai pratinjau.',
+        'sections' => [
+            'overview' => ['title' => 'Ringkasan & Dropzone Unggahan', 'desc' => 'Seret dan lepas atau jelajahi berkas lokal sambil membuat thumbnail gambar pratinjau otomatis.'],
+            'variants' => ['title' => 'Varian Tampilan Unggahan', 'desc' => 'Pratinjau terpisah untuk masing-masing varian default, dropzone, avatar, dan logo.'],
+            'sizes' => ['title' => 'Skala Ukuran (xs – xl)', 'desc' => 'Menskalakan ruang dropzone, tombol unggah, dan lingkaran avatar dengan rapi.'],
+            'multi' => ['title' => 'Pratinjau Edit (existingUrl) & Batas File', 'desc' => 'Muat gambar tersimpan pada formulir edit sembari membatasi maxFiles serta maxSize MB.'],
+            'form_test' => ['title' => 'Uji Antrean Berkas Interaktif', 'desc' => 'Pilih berkas dan periksa daftar metadata File (nama, ukuran, MIME) saat submit.'],
+        ],
+    ],
+    'textarea' => [
+        'title' => 'Textarea',
+        'description' => 'Area teks banyak baris memakai CSS field-sizing: content untuk tumbuh otomatis dilengkapi lencana penghitung huruf.',
+        'sections' => [
+            'overview' => ['title' => 'Ringkasan, Tumbuh Otomatis & Penghitung', 'desc' => 'Meluas halus saat mengetik tanpa lonjakan scroll sambil memantau batas panjang kata.'],
+            'variants' => ['title' => 'Varian Tampilan', 'desc' => 'Tersedia untuk gaya default, primary, outline, filled, flush, dan ghost.'],
+            'sizes' => ['title' => 'Skala Ukuran (xs – xl)', 'desc' => 'Ritme padding dan ukuran teks sejalan dengan kolom formulir lain.'],
+            'helpers' => ['title' => 'Wajib Diisi, Keterangan, Galat & Kunci', 'desc' => 'Dukungan penuh FieldLabel, FieldMessage, tampilan baca-saja, serta status nonaktif.'],
+            'form_test' => ['title' => 'Uji Laporan Insiden Interaktif', 'desc' => 'Uji validasi textarea otomatis dan payload JSON melalui VibeForm.'],
+        ],
+    ],
+    'select' => [
+        'title' => 'Select',
+        'description' => 'Dropdown tunggal dan multipilih dengan pencarian cepat, pengelompokan opsi, deskripsi item, tag lepas, dan tombol hapus.',
+        'sections' => [
+            'overview' => ['title' => 'Ringkasan: Tunggal & Pencarian', 'desc' => 'Menu aksesibel berbasis keyboard dengan penyaringan instan dan semantik ARIA listbox.'],
+            'variants' => ['title' => 'Varian Tampilan', 'desc' => 'Gaya default, primary, outline, filled, flush, dan ghost sejajar sempurna dengan Input.'],
+            'sizes' => ['title' => 'Skala Ukuran (xs – xl)', 'desc' => 'Tinggi pemicu konsisten tepat sejajar di samping kontrol input lainnya.'],
+            'grouping' => ['title' => 'Kelompok Opsi, Deskripsi & Pesan Kosong', 'desc' => 'Kelompokkan opsi panjang di bawah header kategori lengkap dengan catatan ringkas dan item nonaktif.'],
+            'multi_clear' => ['title' => 'Multipilih Tag, Batas Maks & Clearable', 'desc' => 'Pilih banyak chip berotasi warna otomatis, batas jumlah tag, serta tombol reset cepat.'],
+            'states' => ['title' => 'Wajib Diisi, Galat Validasi & Nonaktif', 'desc' => 'Feedback validasi FieldMessage yang konsisten serta status nonaktif penuh.'],
+            'form_test' => ['title' => 'Uji Pemilihan Stack Interaktif', 'desc' => 'Pilih framework target di dalam VibeForm lalu lihat payload hasil submit.'],
+        ],
+        'propGroups' => [
+            'option' => ['title' => 'Bentuk Objek VibeSelectOption', 'desc' => 'Properti objek TypeScript yang diterima di dalam array options.'],
+        ],
+    ],
+    'checkbox' => [
+        'title' => 'Checkbox',
+        'description' => 'Kotak centang aksesibel mendukung status indeterminate induk, CheckboxGroup berlegend, kartu pilihan, dan warna semantik.',
+        'sections' => [
+            'overview' => ['title' => 'Ringkasan, Grup & Status Indeterminate', 'desc' => 'Sinkronkan izin bersarang antara kotak Pilih Semua dengan daftar anak secara reaktif.'],
+            'variants' => ['title' => 'Varian Warna Semantik', 'desc' => 'Warnai kotak tercentang memakai varian primary, secondary, success, warning, danger, atau info.'],
+            'sizes' => ['title' => 'Skala Ukuran (xs – xl)', 'desc' => 'Ukuran kotak, ikon centang, dan label proporsional dalam lima tingkat skala.'],
+            'cards' => ['title' => 'Baris Horizontal & Kartu Pilihan', 'desc' => 'Ubah daftar fitur menjadi kartu klik penuh yang kaya dengan opsi sembunyikan ikon centang.'],
+            'validation' => ['title' => 'Validasi Grup & Status Nonaktif', 'desc' => 'Tampilkan pesan galat di bawah fieldset serta info bantu dan kunci perizinan.'],
+            'form_test' => ['title' => 'Uji Matriks Izin Interaktif', 'desc' => 'Centang cakupan API lalu periksa payload boolean JSON saat formulir dikirim.'],
+        ],
+        'propGroups' => [
+            'group' => ['title' => 'Props CheckboxGroup', 'desc' => 'Pembungkus fieldset untuk menyusun daftar kotak centang horizontal atau vertikal dengan pesan error tunggal.'],
+        ],
+    ],
+    'radio' => [
+        'title' => 'Radio',
+        'description' => 'RadioGroup berbasis React Context mendukung tombol radio standar, susunan horizontal, validasi, dan kartu pilihan paket.',
+        'sections' => [
+            'overview' => ['title' => 'Ringkasan & RadioGroup Terkontrol', 'desc' => 'Grup pilihan tunggal tersinkron otomatis via Context tanpa mengulang atribut name.'],
+            'variants' => ['title' => 'Varian Warna Semantik', 'desc' => 'Aksen lingkaran aktif dan titik tengah sesuai seluruh palet semantik Vibe.'],
+            'sizes' => ['title' => 'Skala Ukuran (xs – xl)', 'desc' => 'Target sentuh dan hierarki tipografi seimbang pada setiap skala.'],
+            'cards' => ['title' => 'Baris Horizontal & Kartu Paket', 'desc' => 'Tingkatkan pemilih paket menjadi kartu interaktif penuh memakai prop card dan hideIndicator.'],
+            'validation' => ['title' => 'Validasi & Penguncian Opsi', 'desc' => 'Tampilkan pesan galat wajib pilih pada grup atau kunci opsi individual yang nonaktif.'],
+            'form_test' => ['title' => 'Uji Pemilihan Paket Harga', 'desc' => 'Pilih tingkatan paket lalu kirim lewat VibeForm untuk mengecek nilai terpilih.'],
+        ],
+        'propGroups' => [
+            'group' => ['title' => 'Props RadioGroup', 'desc' => 'Penyedia konteks yang mengoordinasikan nilai terpilih, caption legend, dan pesan validasi grup.'],
+        ],
+    ],
+    'switch' => [
+        'title' => 'Switch',
+        'description' => 'Sakelar native <input type="checkbox" role="switch"> dengan opsi posisi label, konten thumb khusus, dan warna semantik.',
+        'sections' => [
+            'overview' => ['title' => 'Ringkasan & Pengaturan Fitur', 'desc' => 'Kontrol sakelar native mempertahankan semantik formulir dan pengumuman pembaca layar.'],
+            'variants' => ['title' => 'Varian Warna Semantik', 'desc' => 'Warnai jalur aktif sakelar memakai aksen primary, success, warning, danger, secondary, dan info.'],
+            'sizes' => ['title' => 'Skala Ukuran (xs – xl)', 'desc' => 'Geometri jalur dan tombol geser berskala mulus dari daftar padat ke panel pengaturan.'],
+            'placement' => ['title' => 'Posisi Label (Kanan, Kiri, Sejajar)', 'desc' => 'Tempatkan keterangan di kanan, kiri, maupun merentang penuh tepi-ke-tepi untuk antarmuka seluler.'],
+            'thumb' => ['title' => 'Lencana Thumb, Error & Nonaktif', 'desc' => 'Sisipkan huruf/ikon ringkas di dalam thumb bergerak beserta galat kepatuhan dan status nonaktif.'],
+            'form_test' => ['title' => 'Uji Sakelar Fitur Interaktif', 'desc' => 'Aktifkan/nonaktifkan preferensi lalu kirim status boolean lewat VibeForm.'],
+        ],
+    ],
+    'range' => [
+        'title' => 'Range Slider',
+        'description' => 'Penggeser satu atau dua pegangan dilengkapi tampilan nilai langsung, awalan/akhiran satuan, tanda skala, dan varian warna.',
+        'sections' => [
+            'overview' => ['title' => 'Ringkasan: Tunggal & Rentang Ganda', 'desc' => 'Operkan angka tunggal atau tuple dua elemen [min, max] untuk memilih jendela rentang.'],
+            'variants' => ['title' => 'Varian Warna Semantik', 'desc' => 'Jalur aktif CSS kustom mengikuti seluruh warna status Vibe UI.'],
+            'sizes' => ['title' => 'Skala Ukuran (xs – xl)', 'desc' => 'Ketebalan jalur, diameter pegangan, serta ukuran badge angka menskalakan bersama.'],
+            'marks' => ['title' => 'Penanda Skala, Langkah Ketat & Satuan', 'desc' => 'Tampilkan tanda batas skala di bawah jalur lengkap dengan awalan mata uang atau persentase.'],
+            'states' => ['title' => 'Galat Validasi & Jalur Nonaktif', 'desc' => 'Komunikasikan peringatan batas berlebih atau status kuota terkunci secara jelas.'],
+            'form_test' => ['title' => 'Uji Filter Kapasitas Interaktif', 'desc' => 'Sesuaikan rentang pemakaian lalu kirim tuple [min, max] ke backend.'],
+        ],
+    ],
+    'date-time' => [
+        'title' => 'Date & Time Picker',
+        'description' => 'Pemilih kalender lengkap untuk mode single, datetime, range, multiple, time, dan month beserta preset cepat dan tampilan inline.',
+        'sections' => [
+            'overview' => ['title' => 'Ringkasan & Pintasan Preset', 'desc' => 'Input kalender popover dilengkapi pintasan Hari Ini/Besok, tombol reset, serta output string ISO.'],
+            'modes' => ['title' => 'Mode Interaksi Kalender', 'desc' => 'Pratinjau terpisah untuk masing-masing mode single, datetime, range, multiple, time, dan month.'],
+            'variants' => ['title' => 'Varian Tampilan', 'desc' => 'Mewarisi seluruh varian pemicu Input standar Vibe secara penuh.'],
+            'sizes' => ['title' => 'Skala Ukuran (xs – xl)', 'desc' => 'Tinggi kolom pemicu seragam dari xs hingga xl.'],
+            'features' => ['title' => 'Preset, Batas Tanggal Min/Max & Inline', 'desc' => 'Batasi kalender dengan minDate/maxDate atau sematkan kalender selalu terbuka via inline={true}.'],
+            'form_test' => ['title' => 'Uji Penjadwalan Rilis Interaktif', 'desc' => 'Tentukan tanggal dan waktu rilis lalu periksa format ISO saat disubmit.'],
+        ],
+    ],
+    'editable' => [
+        'title' => 'Editable Inline',
+        'description' => 'Suntingan teks, angka, tanggal, textarea, dan select langsung di tempat dengan klik/klik-ganda serta pembaruan asinkron onSave.',
+        'sections' => [
+            'overview' => ['title' => 'Ringkasan & Tombol Aksi', 'desc' => 'Berubah mulus dari teks biasa menjadi input aktif dengan dukungan tombol Enter/Escape.'],
+            'variants' => ['title' => 'Varian Tampilan Diam', 'desc' => 'Pilih gaya ghost, outline, underline putus-putus, maupun flush sesuai konteks.'],
+            'sizes' => ['title' => 'Skala Ukuran (xs – xl)', 'desc' => 'Menyesuaikan ukuran teks isi paragraf hingga judul utama kartu.'],
+            'types' => ['title' => 'Teks, Email, Angka, Tanggal, Textarea & Select', 'desc' => 'Ubah tipe editor seketika memakai prop type beserta array options untuk pilihan select.'],
+            'triggers' => ['title' => 'Pemicu Aktivasi & Simpan Asinkron', 'desc' => 'Bandingkan aktivasi sekali klik, klik ganda, dan tombol khusus lengkap dengan indikator loading.'],
+            'contextual' => ['title' => 'Pemakaian pada Kartu & Metadata', 'desc' => 'Susun judul kartu dan metadata tenggat waktu yang dapat disunting seketika.'],
+        ],
+        'propGroups' => [
+            'option' => ['title' => 'Bentuk Item EditableOption', 'desc' => 'Pasangan nilai dan label yang digunakan saat type="select".'],
+        ],
+    ],
+    'dynamic-form' => [
+        'title' => 'Formulir Dinamis',
+        'description' => 'Pengelola daftar baris formulir dinamis mendukung skema deklaratif maupun JSX renderItem khusus lengkap dengan urut ulang dan duplikasi.',
+        'sections' => [
+            'overview' => ['title' => 'Ringkasan: Urut Ulang, Duplikasi & Skema', 'desc' => 'Tambah, gandakan, geser atas/bawah, atau hapus baris konfigurasi dalam state React.'],
+            'variants' => ['title' => 'Varian Wadah Baris', 'desc' => 'Pratinjau terpisah untuk masing-masing varian card, bordered, table, dan ghost.'],
+            'custom_render' => ['title' => 'Baris JSX Kustom via renderItem', 'desc' => 'Lewati skema statis dengan prop renderItem untuk menanamkan Select, DateTime, atau tata letak grid per baris.'],
+            'controls' => ['title' => 'Batas (min/max), Lipat & Status Kosong', 'desc' => 'Atur pesan kosong kustom, teks tombol tambah, penglipatan kartu, serta batas jumlah baris.'],
+            'form_test' => ['title' => 'Uji Header Webhook Interaktif', 'desc' => 'Kelola baris header HTTP dinamis lalu kirim array terstruktur melalui VibeForm.'],
+        ],
+        'propGroups' => [
+            'schema' => ['title' => 'Antarmuka Skema & Item', 'desc' => 'Tipe data yang diterima oleh fields dan daftar items terkontrol pada DynamicForm.'],
+        ],
+    ],
+];

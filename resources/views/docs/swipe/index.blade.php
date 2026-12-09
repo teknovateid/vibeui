@@ -19,17 +19,17 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['primary', 'success', 'destructive', 'warning', 'info', 'secondary'] as $v)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">@click</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">type="submit"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">wire:click</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">autoReset</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">@click</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">type="submit"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">wire:click</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">autoReset</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -401,7 +401,6 @@
 
     {{-- Tombol Reset Eksternal --}}
     <\vibe:button
-        size="sm"
         variant="secondary"
         @click="$dispatch('reset-swipe', 'swipe-custom-reset')"
     >

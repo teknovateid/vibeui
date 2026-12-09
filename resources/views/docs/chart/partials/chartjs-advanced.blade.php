@@ -351,7 +351,7 @@
                                     <vibe:card.title>{{ __('docs/chart.anim_perf.progressive_title') }}</vibe:card.title>
                                     <vibe:card.description>{!! __('docs/chart.anim_perf.progressive_desc') !!}</vibe:card.description>
                                 </div>
-                                <vibe:button size="sm" variant="secondary" @click="window.replayProgressiveChart?.()">
+                                <vibe:button variant="secondary" @click="window.replayProgressiveChart?.()">
                                     {{ __('docs/chart.anim_perf.btn_replay') }}
                                 </vibe:button>
                             </div>
@@ -405,7 +405,7 @@
                                     <vibe:card.title>{{ __('docs/chart.anim_perf.decimation_title') }}</vibe:card.title>
                                     <vibe:card.description>{!! __('docs/chart.anim_perf.decimation_desc') !!}</vibe:card.description>
                                 </div>
-                                <vibe:badge variant="success" size="sm" class="rounded-full font-mono text-[11px]">parsing: false + lttb</vibe:badge>
+                                <vibe:badge variant="success" class="rounded-full font-mono text-[11px]">parsing: false + lttb</vibe:badge>
                             </div>
                         </vibe:card.header>
                         <vibe:card.content>

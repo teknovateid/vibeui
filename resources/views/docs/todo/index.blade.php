@@ -16,26 +16,26 @@
         :description="__('docs/todo.description')"
     >
         <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">mode="livewire / api / form / local"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">layout="board / list"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:checkbox="false / true"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:lock="false / true"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:lockable="true"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:editable="true"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:quick-add="true"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:searchable="true"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:max="5" (WIP)</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:collapsible="true"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">mode="livewire / api / form / local"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">layout="board / list"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:checkbox="false / true"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:lock="false / true"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:lockable="true"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:editable="true"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:quick-add="true"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:searchable="true"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:max="5" (WIP)</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:collapsible="true"</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.group&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.item&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.header&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.title&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.description&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.content&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.subitem&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.footer&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:todo.input&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:todo.group&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:todo.item&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:todo.header&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:todo.title&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:todo.description&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:todo.content&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:todo.subitem&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:todo.footer&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:todo.input&gt;</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -394,7 +394,7 @@ BLADE;
                             <p class="text-xs text-muted-foreground">
                                 {!! __('docs/todo.form.hint') !!}
                             </p>
-                            <vibe:button type="submit" size="sm" class="rounded-xl">
+                            <vibe:button type="submit" class="rounded-xl">
                                 {{ __('docs/todo.form.submit_btn') }}
                             </vibe:button>
                         </div>
@@ -520,7 +520,7 @@ BLADE;
                         <div class="grid grid-cols-1 gap-4">
                             <div class="space-y-2">
                                 <div class="flex items-center gap-2">
-                                    <vibe:badge variant="primary" size="sm" class="font-mono text-[11px]">:nav-buttons="true"</vibe:badge>
+                                    <vibe:badge variant="primary" class="font-mono text-[11px]">:nav-buttons="true"</vibe:badge>
                                     <span class="text-xs text-muted-foreground">{{ __('docs/todo.nav_buttons.enabled_hint') }}</span>
                                 </div>
                                 <vibe:todo id="demo-nav-enabled" layout="board" mode="local" :nav-buttons="true">
@@ -542,7 +542,7 @@ BLADE;
 
                             <div class="space-y-2 pt-2 border-t border-border/50">
                                 <div class="flex items-center gap-2">
-                                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:nav-buttons="false" (default)</vibe:badge>
+                                    <vibe:badge variant="outline" class="font-mono text-[11px]">:nav-buttons="false" (default)</vibe:badge>
                                     <span class="text-xs text-muted-foreground">{{ __('docs/todo.nav_buttons.disabled_hint') }}</span>
                                 </div>
                                 <vibe:todo id="demo-nav-disabled" layout="board" mode="local" :nav-buttons="false">
@@ -605,7 +605,7 @@ BLADE;
 <vibe:todo layout="list">
     <vibe:todo.item id="t-3">
         <vibe:todo.header :lockable="true">
-            <vibe:badge variant="primary" size="sm">Urgent</vibe:badge>
+            <vibe:badge variant="primary">Urgent</vibe:badge>
         </vibe:todo.header>
         <vibe:todo.content>
             <vibe:todo.title>Tugas Penting dengan Header Lock</vibe:todo.title>
@@ -631,7 +631,7 @@ BLADE;
                         {{-- 1. Unlocked (Default) --}}
                         <div class="space-y-2">
                             <div class="flex items-center gap-2">
-                                <vibe:badge variant="primary" size="sm" class="font-mono text-[11px]">{{ __('docs/todo.lock.unlocked_badge') }}</vibe:badge>
+                                <vibe:badge variant="primary" class="font-mono text-[11px]">{{ __('docs/todo.lock.unlocked_badge') }}</vibe:badge>
                                 <span class="text-xs text-muted-foreground">{{ __('docs/todo.lock.unlocked_desc') }}</span>
                             </div>
                             <vibe:todo id="demo-drag-unlocked" layout="list" mode="local">
@@ -648,7 +648,7 @@ BLADE;
                         {{-- 2. Interactive Lock Button (:lockable="true") --}}
                         <div class="space-y-2 pt-2 border-t border-border/50">
                             <div class="flex items-center gap-2">
-                                <vibe:badge variant="warning" size="sm" class="font-mono text-[11px]">{{ __('docs/todo.lock.lockable_badge') }}</vibe:badge>
+                                <vibe:badge variant="warning" class="font-mono text-[11px]">{{ __('docs/todo.lock.lockable_badge') }}</vibe:badge>
                                 <span class="text-xs text-muted-foreground">{{ __('docs/todo.lock.lockable_desc') }}</span>
                             </div>
                             <vibe:todo id="demo-drag-lockable" layout="list" mode="local">
@@ -666,14 +666,14 @@ BLADE;
                         {{-- 3. Header Lock Button (<vibe:todo.header :lockable="true">) --}}
                         <div class="space-y-2 pt-2 border-t border-border/50">
                             <div class="flex items-center gap-2">
-                                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ __('docs/todo.lock.header_lockable_badge') }}</vibe:badge>
+                                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ __('docs/todo.lock.header_lockable_badge') }}</vibe:badge>
                                 <span class="text-xs text-muted-foreground">{{ __('docs/todo.lock.header_lockable_desc') }}</span>
                             </div>
                             <vibe:todo id="demo-header-lockable" layout="list" mode="local">
                                 <vibe:todo.item id="dh-header-lock">
                                     <vibe:todo.header :lockable="true">
                                         <div class="flex items-center gap-1.5">
-                                            <vibe:badge variant="primary" size="sm" class="rounded-full">Sprint 14</vibe:badge>
+                                            <vibe:badge variant="primary" class="rounded-full">Sprint 14</vibe:badge>
                                             <span class="text-[11px] text-muted-foreground font-mono">TASK-88</span>
                                         </div>
                                     </vibe:todo.header>
@@ -688,7 +688,7 @@ BLADE;
                         {{-- 4. Locked Permanently (:lock="true") --}}
                         <div class="space-y-2 pt-2 border-t border-border/50">
                             <div class="flex items-center gap-2">
-                                <vibe:badge variant="destructive" size="sm" class="font-mono text-[11px]">{{ __('docs/todo.lock.locked_badge') }}</vibe:badge>
+                                <vibe:badge variant="destructive" class="font-mono text-[11px]">{{ __('docs/todo.lock.locked_badge') }}</vibe:badge>
                                 <span class="text-xs text-muted-foreground">{{ __('docs/todo.lock.locked_desc') }}</span>
                             </div>
                             <vibe:todo id="demo-drag-locked" layout="list" mode="local">
@@ -1126,13 +1126,13 @@ BLADE;
             </div>
 
             <div class="flex justify-between mt-2 items-center">
-                <vibe:badge variant="secondary" size="sm">Dine-In</vibe:badge>
-                <vibe:badge size="sm" variant="outline">Prioritas Normal</vibe:badge>
+                <vibe:badge variant="secondary">Dine-In</vibe:badge>
+                <vibe:badge variant="outline">Prioritas Normal</vibe:badge>
             </div>
 
             {{-- Slot Tombol Aksi --}}
             <x-slot:actions>
-                <vibe:button size="sm" variant="primary" class="w-full">
+                <vibe:button variant="primary" class="w-full">
                     Selesai Masak
                 </vibe:button>
             </x-slot:actions>
@@ -1166,13 +1166,13 @@ BLADE;
                                     </div>
 
                                     <div class="flex justify-between mt-2 items-center">
-                                        <vibe:badge variant="secondary" size="sm">Dine-In</vibe:badge>
-                                        <vibe:badge size="sm" variant="outline">Prioritas Normal</vibe:badge>
+                                        <vibe:badge variant="secondary">Dine-In</vibe:badge>
+                                        <vibe:badge variant="outline">Prioritas Normal</vibe:badge>
                                     </div>
 
                                     {{-- Slot Tombol Aksi --}}
                                     <x-slot:actions>
-                                        <vibe:button size="sm" variant="primary" class="w-full">
+                                        <vibe:button variant="primary" class="w-full">
                                             Selesai Masak
                                         </vibe:button>
                                     </x-slot:actions>
@@ -1197,7 +1197,7 @@ BLADE;
         <vibe:todo.item id="task-101" class="p-4 rounded-2xl bg-card border border-border/60 shadow-xs space-y-3">
             {{-- 1. Header Kartu: Priority Badge & Menu Titik 3 --}}
             <vibe:todo.header class="flex items-center justify-between pb-0 border-0">
-                <vibe:badge variant="destructive" size="sm" class="rounded-full px-2.5 py-0.5 bg-red-50 text-red-600 border-red-200 text-xs font-semibold">
+                <vibe:badge variant="destructive" class="rounded-full px-2.5 py-0.5 bg-red-50 text-red-600 border-red-200 text-xs font-semibold">
                     High
                 </vibe:badge>
                 
@@ -1226,16 +1226,16 @@ BLADE;
                         <svg class="size-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                         Due: <strong class="text-foreground">Sep 28</strong>
                     </span>
-                    <vibe:badge variant="secondary" size="sm" class="rounded-full bg-slate-900 text-white font-medium text-[11px]">
+                    <vibe:badge variant="secondary" class="rounded-full bg-slate-900 text-white font-medium text-[11px]">
                         In progress
                     </vibe:badge>
                 </div>
 
                 {{-- Tags --}}
                 <div class="flex items-center gap-1.5 flex-wrap">
-                    <vibe:badge variant="outline" size="sm" class="rounded-full text-[10px] text-info border-info/30 bg-info/10">Design</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="rounded-full text-[10px] text-success border-success/30 bg-success/10">Frontend</vibe:badge>
-                    <vibe:badge variant="outline" size="sm" class="rounded-full text-[10px] text-primary border-primary/30 bg-primary/10">UI/UX</vibe:badge>
+                    <vibe:badge variant="outline" class="rounded-full text-[10px] text-info border-info/30 bg-info/10">Design</vibe:badge>
+                    <vibe:badge variant="outline" class="rounded-full text-[10px] text-success border-success/30 bg-success/10">Frontend</vibe:badge>
+                    <vibe:badge variant="outline" class="rounded-full text-[10px] text-primary border-primary/30 bg-primary/10">UI/UX</vibe:badge>
                 </div>
             </vibe:todo.subitem>
 
@@ -1272,7 +1272,7 @@ BLADE;
                                 <vibe:todo.item id="demo-modern-card" class="p-4 rounded-2xl bg-card border border-border/60 shadow-xs space-y-3">
                                     {{-- 1. Header Kartu: Priority Badge & Menu Titik 3 --}}
                                     <vibe:todo.header class="flex items-center justify-between pb-0 border-0">
-                                        <vibe:badge variant="destructive" size="sm" class="rounded-full px-2.5 py-0.5 bg-red-50 text-red-600 border-red-200 text-xs font-semibold">
+                                        <vibe:badge variant="destructive" class="rounded-full px-2.5 py-0.5 bg-red-50 text-red-600 border-red-200 text-xs font-semibold">
                                             High
                                         </vibe:badge>
                                         
@@ -1301,16 +1301,16 @@ BLADE;
                                                 <svg class="size-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                                                 Due: <strong class="text-foreground">Sep 28</strong>
                                             </span>
-                                            <vibe:badge variant="secondary" size="sm" class="rounded-full bg-slate-900 text-white font-medium text-[11px]">
+                                            <vibe:badge variant="secondary" class="rounded-full bg-slate-900 text-white font-medium text-[11px]">
                                                 In progress
                                             </vibe:badge>
                                         </div>
 
                                         {{-- Tags --}}
                                         <div class="flex items-center gap-1.5 flex-wrap">
-                                            <vibe:badge variant="outline" size="sm" class="rounded-full text-[10px] text-info border-info/30 bg-info/10">Design</vibe:badge>
-                                            <vibe:badge variant="outline" size="sm" class="rounded-full text-[10px] text-success border-success/30 bg-success/10">Frontend</vibe:badge>
-                                            <vibe:badge variant="outline" size="sm" class="rounded-full text-[10px] text-primary border-primary/30 bg-primary/10">UI/UX</vibe:badge>
+                                            <vibe:badge variant="outline" class="rounded-full text-[10px] text-info border-info/30 bg-info/10">Design</vibe:badge>
+                                            <vibe:badge variant="outline" class="rounded-full text-[10px] text-success border-success/30 bg-success/10">Frontend</vibe:badge>
+                                            <vibe:badge variant="outline" class="rounded-full text-[10px] text-primary border-primary/30 bg-primary/10">UI/UX</vibe:badge>
                                         </div>
                                     </vibe:todo.subitem>
 

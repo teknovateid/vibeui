@@ -55,7 +55,7 @@
 
     @if ($description)
         <p class="vibe-lead">
-            {!! $description !!}
+            {!! \App\Support\DocsText::inline($description) !!}
         </p>
     @endif
 

@@ -21,10 +21,10 @@ export interface SheetProps extends Omit<React.DialogHTMLAttributes<HTMLDialogEl
 }
 
 const SHEET_POSITION_CLASSES: Record<SheetPosition, string> = {
-    right: 'inset-y-0 right-0 left-auto h-dvh max-h-dvh border-l rounded-none',
-    left: 'inset-y-0 left-0 right-auto h-dvh max-h-dvh border-r rounded-none',
-    top: 'inset-x-0 top-0 bottom-auto w-full max-w-full border-b rounded-none',
-    bottom: 'inset-x-0 bottom-0 top-auto w-full max-w-full border-t rounded-none',
+    right: 'inset-y-0 right-0 left-auto h-dvh max-h-dvh border-l',
+    left: 'inset-y-0 left-0 right-auto h-dvh max-h-dvh border-r',
+    top: 'inset-x-0 top-0 bottom-auto w-full max-w-full border-b',
+    bottom: 'inset-x-0 bottom-0 top-auto w-full max-w-full border-t',
 };
 
 const SHEET_VARIANT_CLASSES: Record<SheetVariant, string> = {
@@ -102,7 +102,8 @@ export function Sheet({
             {...dialogAttrs}
             {...dialogEventProps}
             className={cn(
-                'vibe-modal vibe-sheet vibe-sheet-fixed group/sheet m-0 fixed open:flex open:flex-col overflow-hidden shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-xs',
+                'vibe-modal vibe-sheet vibe-sheet-fixed group/sheet m-0 fixed open:flex flex-col overflow-hidden shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-xs',
+                `vibe-sheet-${position}`,
                 variant === 'sidebar' && 'vibe-sheet-sidebar',
                 SHEET_VARIANT_CLASSES[variant],
                 SHEET_POSITION_CLASSES[position],

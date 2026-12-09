@@ -17,11 +17,11 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['single', 'range', 'datetime', 'datetime-range', 'time', 'time-range', 'multiple', 'month'] as $dt)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">type="{{ $dt }}"</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">type="{{ $dt }}"</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach ([':presets="true"', 'startName / endName', ':time24="true"', ':inline="true"', ':dualMonth="true"', 'xs / sm / md / lg / xl'] as $extra)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $extra }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $extra }}</vibe:badge>
             @endforeach
         </div>
     </x-docs.ui.hero>
@@ -467,7 +467,7 @@
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/date-time.test.title') }}</h2>
-                        <vibe:badge variant="primary" size="sm">{{ __('docs/date-time.test.badge') }}</vibe:badge>
+                        <vibe:badge variant="primary">{{ __('docs/date-time.test.badge') }}</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/date-time.test.desc') !!}

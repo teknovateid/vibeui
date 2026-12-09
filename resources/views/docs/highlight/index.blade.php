@@ -16,14 +16,14 @@
         :description="__('docs/highlight.description')"
     >
         <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">language</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">title / filename</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">copyable</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">line-numbers</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">language</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">title / filename</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">copyable</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">line-numbers</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">badge</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">max-height</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">wrap</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">badge</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">max-height</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">wrap</vibe:badge>
         </div>
     </x-docs.ui.hero>
 

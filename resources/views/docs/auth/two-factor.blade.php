@@ -18,7 +18,7 @@
         :description="__('docs/auth.two_factor.description')"
     >
         <div class="flex flex-wrap items-center gap-2">
-            <vibe:button href="{{ route('docs.settings.security') }}" variant="secondary" size="sm">
+            <vibe:button href="{{ route('docs.settings.security') }}" variant="secondary">
                 {{ __('docs/auth.two_factor.actions.security_settings') }} &rarr;
             </vibe:button>
         </div>
@@ -143,7 +143,7 @@
                             <label class="text-xs font-semibold text-foreground">{{ __('docs/auth.two_factor.sections.demo.secret_label') }}</label>
                             <div class="flex items-center gap-2">
                                 <code class="px-3 py-2 bg-muted rounded-lg font-mono text-xs text-foreground flex-1 tracking-wider border border-border" x-text="secretKey"></code>
-                                <vibe:button type="button" variant="secondary" size="sm" @click="copySecret()" class="cursor-pointer shrink-0">
+                                <vibe:button type="button" variant="secondary" @click="copySecret()" class="cursor-pointer shrink-0">
                                     <span x-text="copiedSecret ? {{ Js::from(__('docs/auth.two_factor.sections.demo.copied')) }} : {{ Js::from(__('docs/auth.two_factor.sections.demo.copy_secret')) }}"></span>
                                 </vibe:button>
                             </div>
@@ -166,7 +166,7 @@
                             </div>
                         </div>
 
-                        <vibe:button type="button" variant="primary" size="sm" @click="verifyOtp()" ::disabled="loading" class="w-full justify-center cursor-pointer mt-2">
+                        <vibe:button type="button" variant="primary" @click="verifyOtp()" ::disabled="loading" class="w-full justify-center cursor-pointer mt-2">
                             <span x-show="!loading">{{ __('docs/auth.two_factor.sections.demo.verify_btn') }} &rarr;</span>
                             <span x-show="loading" x-cloak>{{ __('docs/auth.two_factor.sections.demo.verifying_btn') }}</span>
                         </vibe:button>
@@ -188,10 +188,10 @@
                 </div>
 
                 <div class="flex items-center justify-between pt-2">
-                    <vibe:button type="button" variant="secondary" size="sm" @click="navigator.clipboard.writeText(recoveryCodes.join('\n')); feedbackType = 'success'; feedback = msgCopiedCodes;" class="cursor-pointer">
+                    <vibe:button type="button" variant="secondary" @click="navigator.clipboard.writeText(recoveryCodes.join('\n')); feedbackType = 'success'; feedback = msgCopiedCodes;" class="cursor-pointer">
                         {{ __('docs/auth.two_factor.sections.demo.copy_codes_btn') }}
                     </vibe:button>
-                    <vibe:button type="button" variant="primary" size="sm" @click="finishSetup()" class="cursor-pointer">
+                    <vibe:button type="button" variant="primary" @click="finishSetup()" class="cursor-pointer">
                         {{ __('docs/auth.two_factor.sections.demo.finish_btn') }} &rarr;
                     </vibe:button>
                 </div>

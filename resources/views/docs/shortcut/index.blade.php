@@ -82,17 +82,17 @@ JS;
     >
         <div class="flex flex-wrap items-center gap-1.5 pb-2">
             @foreach (['resources/js/vibe/shortcut.js', 'SHORTCUT_DEFINITIONS', 'VibeShortcut.add()', 'VibeShortcut.register()', 'F1 Modal', 'vibe:shortcut:*'] as $chip)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $chip }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $chip }}</vibe:badge>
             @endforeach
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <vibe:button type="button" variant="primary" size="sm" @click="window.VibeShortcut?.openModal()">
+            <vibe:button type="button" variant="primary" @click="window.VibeShortcut?.openModal()">
                 {{ __('docs/shortcut.hero.open_modal') }}
             </vibe:button>
-            <vibe:button href="#tambah-shortcut" variant="secondary" size="sm">
+            <vibe:button href="#tambah-shortcut" variant="secondary">
                 {{ __('docs/shortcut.hero.add_guide') }}
             </vibe:button>
-            <vibe:button href="#hapus-shortcut" variant="ghost" size="sm">
+            <vibe:button href="#hapus-shortcut" variant="ghost">
                 {{ __('docs/shortcut.hero.remove_guide') }}
             </vibe:button>
         </div>
@@ -131,16 +131,16 @@ JS;
                                 <vibe:card.title>{{ __('docs/shortcut.overview.card_title') }}</vibe:card.title>
                                 <vibe:card.description>{!! __('docs/shortcut.overview.card_desc') !!}</vibe:card.description>
                             </div>
-                            <vibe:badge variant="outline" size="sm" class="rounded-full font-mono text-[11px]">
+                            <vibe:badge variant="outline" class="rounded-full font-mono text-[11px]">
                                 {{ __('docs/shortcut.overview.btn_show_format') }}
                             </vibe:badge>
                         </div>
                     </vibe:card.header>
                     <vibe:card.content class="flex flex-wrap items-center gap-2.5">
-                        <vibe:button type="button" variant="primary" size="sm" @click="window.VibeShortcut?.openModal()">
+                        <vibe:button type="button" variant="primary" @click="window.VibeShortcut?.openModal()">
                             {{ __('docs/shortcut.overview.btn_open_f1') }}
                         </vibe:button>
-                        <vibe:button type="button" variant="secondary" size="sm" @click="window.VibeShortcut?.run('theme')">
+                        <vibe:button type="button" variant="secondary" @click="window.VibeShortcut?.run('theme')">
                             {{ __('docs/shortcut.overview.btn_toggle_theme') }}
                         </vibe:button>
                     </vibe:card.content>
@@ -169,7 +169,7 @@ JS;
                     <vibe:table.row>
                         <vibe:table.cell class="font-mono text-xs font-semibold text-foreground whitespace-nowrap">{{ $id }}</vibe:table.cell>
                         <vibe:table.cell class="whitespace-nowrap">
-                            <vibe:badge variant="{{ $category === 'global' ? 'secondary' : 'outline' }}" size="sm" class="font-mono text-[11px]">{{ $category }}</vibe:badge>
+                            <vibe:badge variant="{{ $category === 'global' ? 'secondary' : 'outline' }}" class="font-mono text-[11px]">{{ $category }}</vibe:badge>
                         </vibe:table.cell>
                         <vibe:table.cell class="whitespace-nowrap">
                             <span class="inline-flex items-center gap-1">
@@ -214,7 +214,7 @@ JS;
             <vibe:preview.code>
 @verbatim
 <div id="pos-toolbar" class="flex items-center gap-2">
-    <\vibe:button type="button" variant="primary" size="sm" @click="window.VibeShortcut?.run('docs_demo_export')">
+    <\vibe:button type="button" variant="primary" @click="window.VibeShortcut?.run('docs_demo_export')">
         Export Demo (Mod+Shift+Y)
     </\vibe:button>
 </div>
@@ -279,7 +279,7 @@ JS;
                                 <vibe:card.title>{{ __('docs/shortcut.adding.demo_title') }}</vibe:card.title>
                                 <vibe:card.description>{!! __('docs/shortcut.adding.demo_desc') !!}</vibe:card.description>
                             </div>
-                            <vibe:button type="button" variant="primary" size="sm" @click="window.VibeShortcut?.run('docs_demo_export')">
+                            <vibe:button type="button" variant="primary" @click="window.VibeShortcut?.run('docs_demo_export')">
                                 {{ __('docs/shortcut.adding.btn_run_demo') }}
                             </vibe:button>
                         </div>
@@ -347,7 +347,7 @@ JS;
 
     <form vibe:shortcut:ignore @submit.prevent="onManualSubmit()">
         <\vibe:input label="Form excluded from Mod+S" />
-        <\vibe:button type="submit" size="sm" variant="secondary" class="mt-2">Submit</\vibe:button>
+        <\vibe:button type="submit" variant="secondary" class="mt-2">Submit</\vibe:button>
     </form>
 </div>
 @endverbatim
@@ -364,7 +364,6 @@ JS;
                         type="button"
                         vibe:shortcut:add="true"
                         variant="primary"
-                        size="sm"
                         @click="window.$vibe?.toast?.info('vibe:shortcut:add', @js(__('docs/shortcut.attributes.add_toast')))"
                     >
                         {{ __('docs/shortcut.attributes.btn_add') }}
@@ -373,7 +372,6 @@ JS;
                         type="button"
                         vibe:shortcut:print="true"
                         variant="secondary"
-                        size="sm"
                         @click="window.$vibe?.toast?.info('vibe:shortcut:print', @js(__('docs/shortcut.attributes.print_toast')))"
                     >
                         {{ __('docs/shortcut.attributes.btn_print') }}
@@ -391,7 +389,7 @@ JS;
                             :placeholder="__('docs/shortcut.attributes.ignore_placeholder')"
                         />
                     </div>
-                    <vibe:button type="submit" variant="secondary" size="sm">
+                    <vibe:button type="submit" variant="secondary">
                         {{ __('docs/shortcut.attributes.ignore_submit') }}
                     </vibe:button>
                 </form>

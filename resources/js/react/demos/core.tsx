@@ -26,6 +26,7 @@ import {
     TableBody,
     TableCell,
     TableEmpty,
+    TableFooter,
     TableHead,
     TableHeader,
     TablePagination,
@@ -83,9 +84,9 @@ export function ButtonOverviewDemo() {
             </div>
             <div className="flex justify-center">
                 <ButtonGroup variant="attached">
-                    <Button variant="secondary" size="sm">Day</Button>
-                    <Button variant="primary" size="sm">Week</Button>
-                    <Button variant="secondary" size="sm">Month</Button>
+                    <Button variant="secondary">Day</Button>
+                    <Button variant="primary">Week</Button>
+                    <Button variant="secondary">Month</Button>
                 </ButtonGroup>
             </div>
         </div>
@@ -94,7 +95,7 @@ export function ButtonOverviewDemo() {
 
 export function ButtonVariantsDemo() {
     return (
-        <div className="flex flex-wrap items-center justify-center gap-2.5 max-w-2xl">
+        <div className="flex flex-wrap items-center justify-center gap-2.5 w-full max-w-2xl">
             <Button variant="default">Default</Button>
             <Button variant="primary">Primary</Button>
             <Button variant="secondary">Secondary</Button>
@@ -281,7 +282,7 @@ export function ClipboardOverviewDemo() {
                 bubble="right"
             />
             <div className="flex flex-wrap items-center gap-2 pt-1">
-                <Clipboard mode="inline" variant="outline" size="sm" value="npm install vibeui" buttonText="Copy Command" />
+                <Clipboard mode="inline" variant="outline" value="npm install vibeui" buttonText="Copy Command" />
                 <Clipboard mode="inline" variant="ghost" size="icon-sm" value="vibeui@1.0" aria-label="Copy version" />
             </div>
         </div>
@@ -320,7 +321,7 @@ export function CardOverviewDemo() {
                         <CardTitle>Axum Cluster Node</CardTitle>
                         <CardDescription>Zero-allocation Rust worker serving Inertia SSR responses.</CardDescription>
                     </div>
-                    <Badge variant="success" dot size="sm" className="rounded-full">Active</Badge>
+                    <Badge variant="success" dot className="rounded-full">Active</Badge>
                 </div>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -332,8 +333,8 @@ export function CardOverviewDemo() {
                 </p>
             </CardContent>
             <CardFooter className="justify-end gap-2">
-                <Button variant="ghost" size="sm">Logs</Button>
-                <Button variant="primary" size="sm">Scale Up</Button>
+                <Button variant="ghost">Logs</Button>
+                <Button variant="primary">Scale Up</Button>
             </CardFooter>
         </Card>
     );
@@ -438,7 +439,7 @@ export function EmptyOverviewDemo() {
             className="w-full max-w-lg"
             title="No deployments yet"
             description="Push a commit or run cargo build to deploy your first Laravel Rust service."
-            action={<Button variant="primary" size="sm">Create Deployment</Button>}
+            action={<Button variant="primary">Create Deployment</Button>}
         />
     );
 }
@@ -448,7 +449,6 @@ export function EmptyVariantDemo({ variant }: { variant: EmptyVariant }) {
         <div className="w-full max-w-md">
             <Empty
                 variant={variant}
-                size="sm"
                 title={`Variant "${variant}"`}
                 description="Reusable empty state container."
             />
@@ -518,11 +518,10 @@ export function AlertOverviewDemo() {
     return (
         <div className="w-full max-w-lg space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-                <Button size="sm" variant="primary" onClick={() => alert.alert({ type: 'success', title: 'Deployed', message: 'Release artifact published to edge.' }).then(() => setOutcome('Acknowledged'))}>
+                <Button variant="primary" onClick={() => alert.alert({ type: 'success', title: 'Deployed', message: 'Release artifact published to edge.' }).then(() => setOutcome('Acknowledged'))}>
                     Success Alert
                 </Button>
                 <Button
-                    size="sm"
                     variant="destructive"
                     onClick={() =>
                         alert.confirm({ title: 'Revoke API Token?', message: 'Connected Rust workers will stop authenticating.', confirmText: 'Revoke', cancelText: 'Keep' })
@@ -599,8 +598,8 @@ export function ModalOverviewDemo() {
                 description={dismissible ? 'Click backdrop or press Escape to close.' : 'Backdrop click shakes the dialog instead of closing.'}
                 footer={
                     <>
-                        <Button variant="secondary" size="sm" onClick={() => setOpen(false)}>Cancel</Button>
-                        <Button variant="primary" size="sm" onClick={() => setOpen(false)}>Confirm</Button>
+                        <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
+                        <Button variant="primary" onClick={() => setOpen(false)}>Confirm</Button>
                     </>
                 }
             >
@@ -618,7 +617,7 @@ export function ModalVariantsDemo() {
     return (
         <div className="flex flex-wrap items-center justify-center gap-2">
             {(['default', 'outline', 'ghost', 'flat', 'muted', 'elevated', 'container'] as const).map((v) => (
-                <Button key={v} size="sm" variant="secondary" className="capitalize" onClick={() => setVariant(v)}>
+                <Button key={v} variant="secondary" className="capitalize" onClick={() => setVariant(v)}>
                     {v}
                 </Button>
             ))}
@@ -630,7 +629,7 @@ export function ModalVariantsDemo() {
                 variant={variant ?? 'default'}
                 title={`Modal variant="${variant}"`}
                 description="Matches Card surface variants seamlessly."
-                footer={<Button size="sm" onClick={() => setVariant(null)}>Close</Button>}
+                footer={<Button onClick={() => setVariant(null)}>Close</Button>}
             >
                 <p className="text-sm text-muted-foreground">Inspect backdrop border, elevation, and surface contrast.</p>
             </Modal>
@@ -644,7 +643,7 @@ export function ModalSizesDemo() {
     return (
         <div className="flex flex-wrap items-center justify-center gap-2">
             {(['xs', 'sm', 'md', 'lg', 'xl', '2xl', '4xl', 'full'] as const).map((sz) => (
-                <Button key={sz} size="sm" variant="secondary" onClick={() => setSize(sz)}>
+                <Button key={sz} variant="secondary" onClick={() => setSize(sz)}>
                     size=&quot;{sz}&quot;
                 </Button>
             ))}
@@ -656,7 +655,7 @@ export function ModalSizesDemo() {
                 size={size ?? 'md'}
                 title={`Modal size="${size}"`}
                 description="Responsive max-width scale from xs (20rem) to full viewport."
-                footer={<Button size="sm" onClick={() => setSize(null)}>Done</Button>}
+                footer={<Button onClick={() => setSize(null)}>Done</Button>}
             >
                 <p className="text-sm text-muted-foreground">
                     Supports xs, sm, md, lg, xl, 2xl, 3xl, 4xl, 5xl, 6xl, 7xl, and full.
@@ -675,7 +674,6 @@ export function SheetOverviewDemo() {
             {(['right', 'left', 'top', 'bottom'] as const).map((edge) => (
                 <Button
                     key={edge}
-                    size="sm"
                     variant="secondary"
                     className="capitalize"
                     onClick={() => {
@@ -694,8 +692,8 @@ export function SheetOverviewDemo() {
                 description="Edge-anchored Top-Layer drawer with smooth @starting-style animation."
                 footer={
                     <>
-                        <Button variant="secondary" size="sm" onClick={() => setOpen(false)}>Close</Button>
-                        <Button variant="primary" size="sm" onClick={() => setOpen(false)}>Apply Filters</Button>
+                        <Button variant="secondary" onClick={() => setOpen(false)}>Close</Button>
+                        <Button variant="primary" onClick={() => setOpen(false)}>Apply Filters</Button>
                     </>
                 }
             >
@@ -711,7 +709,7 @@ export function SheetVariantsDemo() {
     return (
         <div className="flex flex-wrap items-center justify-center gap-2">
             {(['default', 'card', 'muted', 'sidebar'] as const).map((v) => (
-                <Button key={v} size="sm" variant="secondary" className="capitalize" onClick={() => setVariant(v)}>
+                <Button key={v} variant="secondary" className="capitalize" onClick={() => setVariant(v)}>
                     {v}
                 </Button>
             ))}
@@ -722,7 +720,7 @@ export function SheetVariantsDemo() {
                 }}
                 variant={variant ?? 'default'}
                 title={`Sheet variant="${variant}"`}
-                footer={<Button size="sm" onClick={() => setVariant(null)}>Close</Button>}
+                footer={<Button onClick={() => setVariant(null)}>Close</Button>}
             >
                 <p className="text-sm text-muted-foreground">Surface styling adapted for sidebars, drawers, and inspector panels.</p>
             </Sheet>
@@ -736,7 +734,7 @@ export function SheetSizesDemo() {
     return (
         <div className="flex flex-wrap items-center justify-center gap-2">
             {(['sm', 'md', 'lg', 'xl', '2xl', 'full'] as const).map((sz) => (
-                <Button key={sz} size="sm" variant="secondary" onClick={() => setSize(sz)}>
+                <Button key={sz} variant="secondary" onClick={() => setSize(sz)}>
                     size=&quot;{sz}&quot;
                 </Button>
             ))}
@@ -747,7 +745,7 @@ export function SheetSizesDemo() {
                 }}
                 size={size ?? 'md'}
                 title={`Sheet size="${size}"`}
-                footer={<Button size="sm" onClick={() => setSize(null)}>Close</Button>}
+                footer={<Button onClick={() => setSize(null)}>Close</Button>}
             >
                 <p className="text-sm text-muted-foreground">Supports preset keywords and custom pixel numbers.</p>
             </Sheet>
@@ -790,7 +788,7 @@ export function TabsOverviewDemo() {
 export function TabsVariantDemo({ variant }: { variant: TabsVariant }) {
     return (
         <div className="w-full max-w-xl">
-            <Tabs defaultValue="a" variant={variant} size="sm">
+            <Tabs defaultValue="a" variant={variant}>
                 <TabsList>
                     <TabsTrigger value="a">{variant}: Overview</TabsTrigger>
                     <TabsTrigger value="b">Analytics</TabsTrigger>
@@ -828,16 +826,16 @@ export function ToastOverviewDemo() {
     return (
         <div className="space-y-3 text-center">
             <div className="flex flex-wrap items-center justify-center gap-2">
-                <Button size="sm" variant="success" onClick={() => toast.toast({ type: 'success', title: 'Saved', message: 'Settings synced with Axum.', position })}>
+                <Button variant="success" onClick={() => toast.toast({ type: 'success', title: 'Saved', message: 'Settings synced with Axum.', position })}>
                     Success Toast
                 </Button>
-                <Button size="sm" variant="destructive" onClick={() => toast.toast({ type: 'error', title: 'Request Failed', message: 'Upstream timed out (504).', position })}>
+                <Button variant="destructive" onClick={() => toast.toast({ type: 'error', title: 'Request Failed', message: 'Upstream timed out (504).', position })}>
                     Error Toast
                 </Button>
-                <Button size="sm" variant="warning" onClick={() => toast.toast({ type: 'warning', title: 'Rate Limit', message: '85% quota consumed.', position })}>
+                <Button variant="warning" onClick={() => toast.toast({ type: 'warning', title: 'Rate Limit', message: '85% quota consumed.', position })}>
                     Warning Toast
                 </Button>
-                <Button size="sm" variant="info" onClick={() => toast.toast({ type: 'info', title: 'Queue', message: 'Background job queued.', position })}>
+                <Button variant="info" onClick={() => toast.toast({ type: 'info', title: 'Queue', message: 'Background job queued.', position })}>
                     Info Toast
                 </Button>
             </div>
@@ -890,7 +888,7 @@ export function TableOverviewDemo() {
                                 <TableCell>{row.region}</TableCell>
                                 <TableCell className="font-mono text-xs">{row.latency}</TableCell>
                                 <TableCell>
-                                    <Badge size="sm" variant={row.status === 'Healthy' ? 'success' : 'warning'} dot className="rounded-full">
+                                    <Badge variant={row.status === 'Healthy' ? 'success' : 'warning'} dot className="rounded-full">
                                         {row.status}
                                     </Badge>
                                 </TableCell>
@@ -980,5 +978,634 @@ export function ChartVariantDemo({ kind }: { kind: 'bar' | 'line' | 'doughnut' }
             height={260}
             ariaLabel={`Vibe ${kind} chart`}
         />
+    );
+}
+
+export function ButtonAnimationsDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button variant="primary" animation="pulse">Pulse</Button>
+            <Button variant="secondary" animation="pop">Pop</Button>
+            <Button variant="destructive" animation="shake">Shake</Button>
+            <Button variant="success" animation="wobble">Wobble</Button>
+            <Button variant="primary" pulse>Boolean pulse prop</Button>
+        </div>
+    );
+}
+
+export function ButtonLinksStatesDemo() {
+    const [loading, setLoading] = React.useState(false);
+
+    return (
+        <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+                <Button href="/docs/react/button" variant="link">Anchor Link (href)</Button>
+                <Button variant="primary" className="rounded-full">Rounded Full</Button>
+                <Button
+                    variant="secondary"
+                    loading={loading ? 'Deploying...' : false}
+                    onClick={() => {
+                        setLoading(true);
+                        window.setTimeout(() => setLoading(false), 900);
+                    }}
+                >
+                    Click to Load
+                </Button>
+                <Button variant="secondary" disabled>Disabled Action</Button>
+            </div>
+        </div>
+    );
+}
+
+export function ButtonGroupDemo() {
+    return (
+        <div className="flex flex-wrap items-start justify-center gap-6">
+            <ButtonGroup variant="attached">
+                <Button variant="secondary">Day</Button>
+                <Button variant="primary">Week</Button>
+                <Button variant="secondary">Month</Button>
+            </ButtonGroup>
+            <ButtonGroup orientation="vertical" variant="surface">
+                <Button variant="ghost">Top</Button>
+                <Button variant="ghost">Middle</Button>
+                <Button variant="ghost">Bottom</Button>
+            </ButtonGroup>
+        </div>
+    );
+}
+
+export function BadgeIndicatorsDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <Badge variant="success" dot>Operational</Badge>
+            <Badge variant="success" dot dotPulse>Streaming</Badge>
+            <Badge variant="warning" animation="pulse">Indexing</Badge>
+            <Badge variant="destructive" dot dotPulse>Degraded</Badge>
+        </div>
+    );
+}
+
+export function BadgeAffixesDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <Badge variant="primary" className="rounded-full" prefix="v">2.4.0</Badge>
+            <Badge variant="secondary" suffix="ms">14.2</Badge>
+            <Badge variant="info" href="/docs/react/badge">Clickable Link Badge</Badge>
+        </div>
+    );
+}
+
+export function BadgeDismissDemo() {
+    const [tags, setTags] = React.useState(['React 19', 'Inertia v3', 'Rust Axum', 'Tailwind v4']);
+
+    return (
+        <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+                {tags.map((tag) => (
+                    <Badge
+                        key={tag}
+                        variant="secondary"
+                        className="rounded-full"
+                        onDismiss={() => setTags((prev) => prev.filter((x) => x !== tag))}
+                        dismissLabel={`Remove ${tag}`}
+                    >
+                        {tag}
+                    </Badge>
+                ))}
+            </div>
+            {tags.length < 4 ? (
+                <Button size="xs" variant="secondary" onClick={() => setTags(['React 19', 'Inertia v3', 'Rust Axum', 'Tailwind v4'])}>
+                    Restore Badges
+                </Button>
+            ) : null}
+        </div>
+    );
+}
+
+export function AvatarShapesDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-4">
+            <Avatar name="Fahril Dev" shape="circle" indicator="online" />
+            <Avatar name="Lina Ops" shape="square" indicator="busy" color="info" />
+            <Avatar initials="VX" shape="square" indicator="away" color="warning" />
+            <Avatar src="/invalid-avatar.jpg" name="Broken Src" indicator="offline" />
+        </div>
+    );
+}
+
+export function AvatarGroupDemo() {
+    return (
+        <div className="space-y-4">
+            <AvatarGroup size="md" max={3}>
+                <Avatar name="Alice Ray" color="primary" />
+                <Avatar name="Bob Chen" color="success" />
+                <Avatar name="Cara Lin" color="warning" />
+                <Avatar name="Dan Park" color="info" />
+                <Avatar name="Eva Wu" color="danger" />
+            </AvatarGroup>
+        </div>
+    );
+}
+
+export function SwipeAsyncDemo() {
+    const toast = useVibeToast();
+
+    return (
+        <div className="space-y-4 w-full max-w-md">
+            <Swipe
+                variant="destructive"
+                label="Slide to purge Redis cache"
+                loadingLabel="Purging keys..."
+                confirmedLabel="Cache Cleared"
+                threshold={0.8}
+                autoReset={1400}
+                onConfirm={async () => {
+                    await new Promise((r) => setTimeout(r, 700));
+                    toast.success('Production cache cleared asynchronously.');
+                }}
+            />
+            <Swipe label="Locked Swipe Track" disabled />
+        </div>
+    );
+}
+
+export function ClipboardModesDemo() {
+    const toast = useVibeToast();
+
+    return (
+        <div className="space-y-4 w-full max-w-lg">
+            <Clipboard
+                mode="box"
+                variant="code"
+                label="Publish Command"
+                prefix="$"
+                value="npx vibeui add modal table toast"
+                onCopy={(v) => toast.success(`Copied: ${v}`)}
+            />
+            <Clipboard
+                mode="box"
+                masked
+                label="Webhook Secret"
+                value="whsec_live_9f8a7c6b5e4d"
+                description="Rendered masked until copied cleanly to clipboard."
+            />
+            <div className="flex items-center gap-3">
+                <Clipboard mode="inline" variant="secondary" buttonText="Copy License Key" copiedText="Copied!" value="VIBE-2026-PRO" />
+            </div>
+        </div>
+    );
+}
+
+export function ClipboardBubblesDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3 py-4">
+            <Clipboard mode="inline" variant="secondary" bubble="top" buttonText="Bubble Top" value="top" />
+            <Clipboard mode="inline" variant="secondary" bubble="bottom" buttonText="Bubble Bottom" value="bottom" />
+            <Clipboard mode="inline" variant="secondary" bubble="left" buttonText="Bubble Left" value="left" />
+            <Clipboard mode="inline" variant="secondary" bubble="right" buttonText="Bubble Right" value="right" />
+        </div>
+    );
+}
+
+export function CardAlertDemo() {
+    return (
+        <div className="space-y-3 w-full max-w-xl">
+            <CardAlert variant="info" appearance="subtle" title="Subtle Banner" description="Soft contextual info banner inside cards." />
+            <CardAlert variant="success" appearance="accent-left" title="Accent-Left Success" description="Highlighted left accent rule for deployment events." dismissible />
+            <CardAlert variant="warning" appearance="outline" title="Outline Quota Warning" description="Usage at 85% of monthly compute quota." />
+            <CardAlert variant="destructive" appearance="solid" title="Solid Critical" description="Billing webhook signature verification failed." />
+        </div>
+    );
+}
+
+export function CardCompositionDemo() {
+    return (
+        <Card className="w-full max-w-md mx-auto">
+            <CardHeader>
+                <div className="flex items-center justify-between gap-2">
+                    <CardTitle>Axum Cluster Node</CardTitle>
+                    <Badge variant="success" dot dotPulse>Healthy</Badge>
+                </div>
+                <CardDescription>ap-southeast-1 · Rust 2024 Release Binary</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+                <CardAlert variant="info" appearance="subtle" title="SSR Warmup Active" description="Zero cold starts detected across 4 workers." />
+                <div className="flex justify-between text-xs">
+                    <span className="text-muted-foreground">p99 Latency</span>
+                    <span className="font-mono font-semibold">4.2 ms</span>
+                </div>
+            </CardContent>
+            <CardFooter className="justify-end gap-2">
+                <Button variant="secondary">View Logs</Button>
+                <Button variant="primary">Scale Node</Button>
+            </CardFooter>
+        </Card>
+    );
+}
+
+export function SeparatorContextDemo() {
+    return (
+        <div className="w-full max-w-md space-y-5 rounded-xl border border-border bg-card p-5">
+            <Button className="w-full" variant="secondary">Continue with GitHub SSO</Button>
+            <Separator text="OR CONTINUE WITH EMAIL" />
+            <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground h-6">
+                <span>Terms of Service</span>
+                <Separator orientation="vertical" />
+                <span>Privacy Policy</span>
+                <Separator orientation="vertical" />
+                <span>Security SOC2</span>
+            </div>
+        </div>
+    );
+}
+
+export function SkeletonToggleDemo() {
+    const [ready, setReady] = React.useState(false);
+
+    return (
+        <div className="w-full max-w-md space-y-4">
+            <Button size="xs" variant="secondary" onClick={() => setReady((r) => !r)}>
+                {ready ? 'Reset to Loading' : 'Simulate Data Loaded'}
+            </Button>
+            {ready ? (
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Telemetry Report Ready</CardTitle>
+                        <CardDescription>Loaded cleanly after async Inertia partial reload.</CardDescription>
+                    </CardHeader>
+                </Card>
+            ) : (
+                <div className="space-y-3 rounded-xl border border-border p-4">
+                    <div className="flex items-center gap-3">
+                        <Skeleton variant="avatar" />
+                        <div className="flex-1 space-y-2">
+                            <Skeleton variant="text" width="60%" />
+                            <Skeleton variant="text" width="40%" animated={false} />
+                        </div>
+                    </div>
+                    <Skeleton variant="rect" height="68px" />
+                </div>
+            )}
+        </div>
+    );
+}
+
+export function EmptyCustomDemo() {
+    const toast = useVibeToast();
+
+    return (
+        <Empty
+            variant="card"
+            size="lg"
+            title="No Webhook Endpoints Yet"
+            description="Create a signed endpoint to receive real-time billing events from Axum."
+            icon={
+                <svg className="size-7 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+                </svg>
+            }
+            action={
+                <div className="flex flex-wrap gap-2">
+                    <Button variant="secondary" onClick={() => toast.info('Opened CLI docs')}>
+                        CLI Instructions
+                    </Button>
+                    <Button variant="primary" onClick={() => toast.success('Created endpoint')}>
+                        Add Endpoint
+                    </Button>
+                </div>
+            }
+        />
+    );
+}
+
+export function ModalPositionsDemo() {
+    const [pos, setPos] = React.useState<ModalPosition | null>(null);
+    const [staticOpen, setStaticOpen] = React.useState(false);
+
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+            {(['top', 'center', 'bottom'] as const).map((p) => (
+                <Button key={p} variant="secondary" onClick={() => setPos(p)}>
+                    position=&quot;{p}&quot;
+                </Button>
+            ))}
+            <Button variant="primary" onClick={() => setStaticOpen(true)}>
+                Non-Dismissible (Shake)
+            </Button>
+
+            <Modal
+                open={pos !== null}
+                onOpenChange={(open) => { if (!open) setPos(null); }}
+                position={pos ?? 'center'}
+                title={`Modal position="${pos}"`}
+                description="Rendered in native HTML <dialog> Top Layer."
+                footer={<Button variant="secondary" onClick={() => setPos(null)}>Close</Button>}
+            >
+                <p className="text-sm text-muted-foreground">Aligned cleanly inside viewport with Escape & backdrop dismissal.</p>
+            </Modal>
+
+            <Modal
+                open={staticOpen}
+                onOpenChange={setStaticOpen}
+                dismissible={false}
+                showClose={false}
+                title="Confirm Security Action"
+                description="Clicking backdrop or pressing Escape triggers shake feedback instead of closing."
+                footer={<Button variant="primary" onClick={() => setStaticOpen(false)}>Acknowledge</Button>}
+            >
+                <p className="text-sm text-muted-foreground">Critical confirmations stay anchored until an explicit button is clicked.</p>
+            </Modal>
+        </div>
+    );
+}
+
+export function ModalCompositionDemo() {
+    const [open, setOpen] = React.useState(false);
+
+    return (
+        <div>
+            <Button variant="secondary" onClick={() => setOpen(true)}>
+                Open Scrollable Legal Modal
+            </Button>
+            <Modal
+                open={open}
+                onOpenChange={setOpen}
+                size="lg"
+                title="Data Processing Addendum"
+                description="Subcomponents handle overflow scrolling inside long compliance copy."
+                footer={
+                    <>
+                        <Button variant="secondary" onClick={() => setOpen(false)}>Decline</Button>
+                        <Button variant="primary" onClick={() => setOpen(false)}>Accept Terms</Button>
+                    </>
+                }
+            >
+                <div className="max-h-52 overflow-y-auto space-y-3 pr-1 text-sm text-muted-foreground">
+                    <p>Clause 1 — All tenant records persist encrypted at rest inside PostgreSQL 17 volumes.</p>
+                    <p>Clause 2 — Telemetry retention automatically rotates every 90 calendar days.</p>
+                    <p>Clause 3 — Webhook retries enforce exponential backoff up to 24 hours.</p>
+                    <p>Clause 4 — Audit events emit structured JSON logs with HMAC SHA-256 verification headers.</p>
+                    <p>Clause 5 — Workspace owners may export complete SQL snapshots on demand.</p>
+                </div>
+            </Modal>
+        </div>
+    );
+}
+
+export function SheetEdgesDemo() {
+    const [edge, setEdge] = React.useState<SheetPosition | null>(null);
+    const [lockedOpen, setLockedOpen] = React.useState(false);
+
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+            {(['left', 'right', 'top', 'bottom'] as const).map((pos) => (
+                <Button key={pos} variant="secondary" onClick={() => setEdge(pos)}>
+                    position=&quot;{pos}&quot;
+                </Button>
+            ))}
+            <Button variant="primary" onClick={() => setLockedOpen(true)}>
+                Static Drawer
+            </Button>
+
+            <Sheet
+                open={edge !== null}
+                onOpenChange={(next) => { if (!next) setEdge(null); }}
+                position={edge ?? 'right'}
+                title={`Sheet edge "${edge}"`}
+                description="Top-Layer dialog panel anchored cleanly to viewport edge."
+                footer={<Button variant="secondary" onClick={() => setEdge(null)}>Close</Button>}
+            >
+                <p className="text-sm text-muted-foreground">Swipe/Escape/backdrop dismiss works automatically when dismissible=true.</p>
+            </Sheet>
+
+            <Sheet
+                open={lockedOpen}
+                onOpenChange={setLockedOpen}
+                dismissible={false}
+                showClose={false}
+                title="Unfinished Draft Guard"
+                description="dismissible={false} protects edits from accidental Escape or click-outside."
+                footer={<Button variant="primary" onClick={() => setLockedOpen(false)}>Done Editing</Button>}
+            >
+                <p className="text-sm text-muted-foreground">Close explicitly using footer actions.</p>
+            </Sheet>
+        </div>
+    );
+}
+
+export function TabsFittedControlledDemo() {
+    const [tab, setTab] = React.useState('api');
+
+    return (
+        <div className="w-full max-w-xl space-y-4">
+            <Tabs value={tab} onValueChange={setTab} fitted variant="pill">
+                <TabsList>
+                    <TabsTrigger value="api" badge="v3">API Routes</TabsTrigger>
+                    <TabsTrigger value="webhooks" badge={4} badgeVariant="info">Webhooks</TabsTrigger>
+                    <TabsTrigger value="billing" disabled>Billing (Locked)</TabsTrigger>
+                </TabsList>
+                <TabsPanels>
+                    <TabsPanel value="api" className="text-xs text-muted-foreground">Controlled tab active: api (Home/End/Arrow keys navigate triggers cleanly).</TabsPanel>
+                    <TabsPanel value="webhooks" className="text-xs text-muted-foreground">4 active signed webhook destinations configured.</TabsPanel>
+                    <TabsPanel value="billing">Locked</TabsPanel>
+                </TabsPanels>
+            </Tabs>
+        </div>
+    );
+}
+
+export function AlertPromiseDemo() {
+    const { alert, confirm } = useVibeAlert();
+    const [result, setResult] = React.useState('No dialog resolved yet');
+
+    return (
+        <div className="space-y-4 w-full max-w-xl">
+            <div className="flex flex-wrap items-center gap-2.5">
+                <Button
+                    variant="secondary"
+                    onClick={async () => {
+                        const ok = await alert({
+                            type: 'success',
+                            title: 'Deployment Complete',
+                            message: 'All 4 Axum nodes passed health checks.',
+                            confirmText: 'Nice!',
+                        });
+                        setResult(`alert() resolved: ${String(ok)}`);
+                    }}
+                >
+                    Trigger Async Alert
+                </Button>
+                <Button
+                    variant="destructive"
+                    onClick={async () => {
+                        const confirmed = await confirm({
+                            title: 'Delete Environment?',
+                            message: 'Staging containers and ephemeral volumes will be destroyed.',
+                            confirmText: 'Yes, Destroy',
+                            cancelText: 'Keep Environment',
+                        });
+                        setResult(`confirm() resolved: ${String(confirmed)}`);
+                    }}
+                >
+                    Trigger Destructive Confirm
+                </Button>
+                <Badge variant="outline" className="font-mono text-xs">{result}</Badge>
+            </div>
+            <AlertBanner variant="warning" appearance="outline" title="Maintenance Notice">
+                Scheduled database compaction begins Sunday at 02:00 UTC.
+            </AlertBanner>
+        </div>
+    );
+}
+
+export function ToastOptionsDemo() {
+    const toast = useVibeToast();
+
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <Button
+                variant="secondary"
+                onClick={() => toast.toast({ type: 'info', title: 'Top-Center Toast', message: 'Moved stack temporarily to top-center.', position: 'top-center', timeout: 2500 })}
+            >
+                Position Top-Center
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() => toast.toast({ type: 'warning', title: 'Persistent Notice (timeout: 0)', message: 'Stays mounted until clicked or dismissed.', timeout: 0 })}
+            >
+                Persistent Toast (0ms)
+            </Button>
+            <Button variant="secondary" onClick={() => toast.dismiss()}>
+                Clear All Toasts
+            </Button>
+        </div>
+    );
+}
+
+export function TableStickyEmptyDemo() {
+    const [selectedId, setSelectedId] = React.useState<number | null>(1);
+    const rows = [
+        { id: 1, service: 'auth-edge', region: 'sin-1', status: 'Healthy', latency: '4.1 ms' },
+        { id: 2, service: 'billing-core', region: 'iad-1', status: 'Healthy', latency: '9.8 ms' },
+        { id: 3, service: 'webhook-queue', region: 'fra-1', status: 'Degraded', latency: '48.2 ms' },
+        { id: 4, service: 'pdf-renderer', region: 'sin-1', status: 'Healthy', latency: '19.4 ms' },
+    ];
+
+    return (
+        <Table dense caption="Clickable & selected rows with sticky header and summary footer" wrapperClassName="max-h-56 overflow-y-auto">
+            <TableHeader sticky>
+                <TableRow>
+                    <TableHead>Service</TableHead>
+                    <TableHead>Region</TableHead>
+                    <TableHead align="center">Status</TableHead>
+                    <TableHead align="right">p99 Latency</TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                {rows.map((r) => (
+                    <TableRow key={r.id} clickable selected={selectedId === r.id} onClick={() => setSelectedId(r.id)}>
+                        <TableCell variant="strong" nowrap>{r.service}</TableCell>
+                        <TableCell variant="muted">{r.region}</TableCell>
+                        <TableCell align="center">
+                            <Badge size="xs" variant={r.status === 'Healthy' ? 'success' : 'warning'}>{r.status}</Badge>
+                        </TableCell>
+                        <TableCell align="right" className="font-mono">{r.latency}</TableCell>
+                    </TableRow>
+                ))}
+            </TableBody>
+            <TableFooter>
+                <TableRow>
+                    <TableCell colSpan={3}>Total Services</TableCell>
+                    <TableCell align="right" className="font-mono">4 active</TableCell>
+                </TableRow>
+            </TableFooter>
+        </Table>
+    );
+}
+
+export function TableEmptyDemo() {
+    return (
+        <Table variant="default">
+            <TableHeader>
+                <TableRow>
+                    <TableHead>Invoice ID</TableHead>
+                    <TableHead>Customer</TableHead>
+                    <TableHead align="right">Amount</TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                <TableEmpty colSpan={3} title="No invoices match filters" description="Reset query filters or generate a manual invoice row.">
+                    <Button size="xs" variant="secondary">Clear Filters</Button>
+                </TableEmpty>
+            </TableBody>
+        </Table>
+    );
+}
+
+export function StatTrendsDemo() {
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
+            <Stat
+                label="Monthly Recurring"
+                value="Rp 128,4M"
+                change="+18.4%"
+                trend="up"
+                description="Compared to prior 30d billing cycle"
+            />
+            <Stat
+                label="p99 Error Rate"
+                value="0.04%"
+                change="-0.12%"
+                trend="down"
+                variant="outline"
+                description="Fewer edge 5xx alerts triggered"
+            />
+            <Stat
+                label="Active Seats"
+                value="412"
+                change="0%"
+                trend="neutral"
+                variant="elevated"
+                description="Unchanged since Monday snapshot"
+            />
+        </div>
+    );
+}
+
+export function ChartDatasetDemo() {
+    const [dataset, setDataset] = React.useState<'revenue' | 'latency'>('revenue');
+
+    const config = React.useMemo<ChartConfiguration>(
+        () =>
+            dataset === 'revenue'
+                ? {
+                      type: 'bar',
+                      data: {
+                          labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+                          datasets: [{ label: 'ARR ($k)', data: [42, 68, 91, 128] }],
+                      },
+                  }
+                : {
+                      type: 'line',
+                      data: {
+                          labels: ['Mon', 'Tue', 'Wed', 'Thu'],
+                          datasets: [{ label: 'p99 ms', data: [14.2, 11.8, 12.6, 9.4], tension: 0.35 }],
+                      },
+                  },
+        [dataset],
+    );
+
+    return (
+        <div className="w-full space-y-4">
+            <div className="flex gap-2">
+                <Button size="xs" variant={dataset === 'revenue' ? 'primary' : 'secondary'} onClick={() => setDataset('revenue')}>
+                    Quarterly ARR (Bar)
+                </Button>
+                <Button size="xs" variant={dataset === 'latency' ? 'primary' : 'secondary'} onClick={() => setDataset('latency')}>
+                    API Latency (Line)
+                </Button>
+            </div>
+            <VibeChart config={config} height={240} ariaLabel="Dynamic dataset chart" />
+        </div>
     );
 }

@@ -55,7 +55,7 @@
 
                         <div class="xl:col-span-8 space-y-4 w-full min-w-0">
                             <div x-show="isIpAddress" x-cloak>
-                                <vibe:card.alert variant="warning" size="sm">
+                                <vibe:card.alert variant="warning">
                                     <div class="flex sm:flex-row flex-col justify-between sm:items-center gap-3 w-full">
                                         <span>{!! __('vibe/settings.security.passkey_ip_alert') !!}</span>
                                         <a :href="localhostUrl" class="bg-amber-500 hover:bg-amber-600 px-2.5 py-1 rounded-lg font-medium text-white text-xs transition-colors shrink-0">{!! __('vibe/settings.security.passkey_open_localhost') !!}</a>
@@ -65,12 +65,12 @@
 
                             {{-- Feedback Message --}}
                             <div x-show="feedbackMessage && feedbackType === 'success'" x-cloak>
-                                <vibe:card.alert variant="success" size="sm" title="✓ {{ __('vibe/settings.security.success_title') }}">
+                                <vibe:card.alert variant="success" title="✓ {{ __('vibe/settings.security.success_title') }}">
                                     <span x-text="feedbackMessage"></span>
                                 </vibe:card.alert>
                             </div>
                             <div x-show="feedbackMessage && feedbackType !== 'success'" x-cloak>
-                                <vibe:card.alert variant="destructive" size="sm" title="⚠ {{ __('vibe/settings.security.attention_title') }}">
+                                <vibe:card.alert variant="destructive" title="⚠ {{ __('vibe/settings.security.attention_title') }}">
                                     <span x-text="feedbackMessage"></span>
                                 </vibe:card.alert>
                             </div>

@@ -17,18 +17,18 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as $s)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['circle', 'rounded', 'square'] as $sh)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $sh }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $sh }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['online', 'busy', 'away', 'offline'] as $ind)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $ind }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $ind }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:avatar.group&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:avatar.group&gt;</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -319,7 +319,7 @@
 </vibe:avatar.group>
 
 {{-- 2. Non-overlapping Group (:overlap="false") --}}
-<vibe:avatar.group :overlap="false" size="sm">
+<vibe:avatar.group :overlap="false">
     <vibe:avatar initials="A" color="purple" />
     <vibe:avatar initials="B" color="green" />
     <vibe:avatar initials="C" color="orange" />
@@ -339,7 +339,7 @@
 
                         <div class="flex flex-col items-center gap-3">
                             <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Mode Renggang (:overlap="false")</span>
-                            <vibe:avatar.group :overlap="false" size="sm">
+                            <vibe:avatar.group :overlap="false">
                                 <vibe:avatar initials="MK" color="purple" />
                                 <vibe:avatar initials="RB" color="green" />
                                 <vibe:avatar initials="TL" color="orange" />

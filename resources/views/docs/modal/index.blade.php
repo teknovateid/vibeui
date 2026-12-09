@@ -17,19 +17,19 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['id', 'maxWidth', 'position', 'variant', 'dismissible', 'dismissibleButton', 'animation', 'show', 'persist', 'teleport'] as $p)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $p }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $p }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', 'full'] as $s)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['top', 'center', 'bottom'] as $pos)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $pos }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $pos }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['open-modal', 'close-modal'] as $ev)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $ev }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $ev }}</vibe:badge>
             @endforeach
         </div>
     </x-docs.ui.hero>
@@ -46,7 +46,7 @@
                 <vibe:preview :title="__('docs/modal.basic_usage.preview_title')">
                     <vibe:preview.code>
                         {{-- Tombol pemicu buka modal --}}
-                        <vibe:button @click="$vibe.modal('demo-basic-modal').show()" variant="primary" size="sm">
+                        <vibe:button @click="$vibe.modal('demo-basic-modal').show()" variant="primary">
                             {{ __('docs/modal.basic_usage.btn') }}
                         </vibe:button>
 
@@ -64,10 +64,10 @@
                             </vibe:modal.content>
 
                             <vibe:modal.footer>
-                                <vibe:button type="button" variant="secondary" size="sm" @click="close">
+                                <vibe:button type="button" variant="secondary" @click="close">
                                     {{ __('docs/modal.basic_usage.btn_cancel') }}
                                 </vibe:button>
-                                <vibe:button type="button" variant="primary" size="sm" @click="$vibe.modal('demo-basic-modal').close()">
+                                <vibe:button type="button" variant="primary" @click="$vibe.modal('demo-basic-modal').close()">
                                     {{ __('docs/modal.basic_usage.btn_confirm') }}
                                 </vibe:button>
                             </vibe:modal.footer>
@@ -75,7 +75,7 @@
                     </vibe:preview.code>
 
                     <div class="flex items-center justify-center p-4">
-                        <vibe:button @click="$vibe.modal('demo-basic-modal').show()" variant="primary" size="sm">
+                        <vibe:button @click="$vibe.modal('demo-basic-modal').show()" variant="primary">
                             <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <rect width="18" height="18" x="3" y="3" rx="2" />
                                 <path d="M3 9h18" />
@@ -104,10 +104,10 @@
                             </vibe:modal.content>
 
                             <vibe:modal.footer>
-                                <vibe:button type="button" variant="secondary" size="sm" @click="close">
+                                <vibe:button type="button" variant="secondary" @click="close">
                                     {{ __('docs/modal.basic_usage.btn_cancel') }}
                                 </vibe:button>
-                                <vibe:button type="button" variant="primary" size="sm" @click="close">
+                                <vibe:button type="button" variant="primary" @click="close">
                                     {{ __('docs/modal.basic_usage.btn_confirm') }}
                                 </vibe:button>
                             </vibe:modal.footer>
@@ -137,7 +137,7 @@
                                 <p class="text-sm text-muted-foreground">{{ __('docs/modal.common.sm_content') }}</p>
                             </vibe:modal.content>
                             <vibe:modal.footer>
-                                <vibe:button type="button" variant="secondary" size="sm" @click="close">{{ __('docs/modal.common.btn_close') }}</vibe:button>
+                                <vibe:button type="button" variant="secondary" @click="close">{{ __('docs/modal.common.btn_close') }}</vibe:button>
                             </vibe:modal.footer>
                         </vibe:modal>
 
@@ -151,7 +151,7 @@
                                 <p class="text-sm text-muted-foreground">Konten modal dengan ukuran standar 2xl.</p>
                             </vibe:modal.content>
                             <vibe:modal.footer>
-                                <vibe:button type="button" variant="secondary" size="sm" @click="close">{{ __('docs/modal.common.btn_close') }}</vibe:button>
+                                <vibe:button type="button" variant="secondary" @click="close">{{ __('docs/modal.common.btn_close') }}</vibe:button>
                             </vibe:modal.footer>
                         </vibe:modal>
 
@@ -165,7 +165,7 @@
                                 <p class="text-sm text-muted-foreground">Konten modal dengan ukuran 4xl.</p>
                             </vibe:modal.content>
                             <vibe:modal.footer>
-                                <vibe:button type="button" variant="secondary" size="sm" @click="close">{{ __('docs/modal.common.btn_close') }}</vibe:button>
+                                <vibe:button type="button" variant="secondary" @click="close">{{ __('docs/modal.common.btn_close') }}</vibe:button>
                             </vibe:modal.footer>
                         </vibe:modal>
 
@@ -179,7 +179,7 @@
                                 <p class="text-sm text-muted-foreground">Konten modal dengan ukuran layar penuh.</p>
                             </vibe:modal.content>
                             <vibe:modal.footer>
-                                <vibe:button type="button" variant="secondary" size="sm" @click="close">{{ __('docs/modal.common.btn_close') }}</vibe:button>
+                                <vibe:button type="button" variant="secondary" @click="close">{{ __('docs/modal.common.btn_close') }}</vibe:button>
                             </vibe:modal.footer>
                         </vibe:modal>
                     </vibe:preview.code>
@@ -190,7 +190,7 @@
                         @endphp
 
                         @foreach ($sizeDemos as $s)
-                            <vibe:button @click="$dispatch('open-modal', 'modal-size-{{ $s['key'] }}')" variant="{{ $s['variant'] }}" size="sm">
+                            <vibe:button @click="$dispatch('open-modal', 'modal-size-{{ $s['key'] }}')" variant="{{ $s['variant'] }}">
                                 {{ $s['label'] }}
                             </vibe:button>
 
@@ -212,7 +212,7 @@
                                 </vibe:modal.content>
 
                                 <vibe:modal.footer>
-                                    <vibe:button type="button" variant="secondary" size="sm" @click="close">
+                                    <vibe:button type="button" variant="secondary" @click="close">
                                         {{ __('docs/modal.sizes.btn_close') }}
                                     </vibe:button>
                                 </vibe:modal.footer>
@@ -243,7 +243,7 @@
                                 <p class="text-sm text-muted-foreground">Konten modal dengan position="top".</p>
                             </vibe:modal.content>
                             <vibe:modal.footer>
-                                <vibe:button type="button" variant="secondary" size="sm" @click="close">{{ __('docs/modal.common.btn_close') }}</vibe:button>
+                                <vibe:button type="button" variant="secondary" @click="close">{{ __('docs/modal.common.btn_close') }}</vibe:button>
                             </vibe:modal.footer>
                         </vibe:modal>
 
@@ -257,7 +257,7 @@
                                 <p class="text-sm text-muted-foreground">Konten modal dengan position="center".</p>
                             </vibe:modal.content>
                             <vibe:modal.footer>
-                                <vibe:button type="button" variant="secondary" size="sm" @click="close">{{ __('docs/modal.common.btn_close') }}</vibe:button>
+                                <vibe:button type="button" variant="secondary" @click="close">{{ __('docs/modal.common.btn_close') }}</vibe:button>
                             </vibe:modal.footer>
                         </vibe:modal>
 
@@ -271,7 +271,7 @@
                                 <p class="text-sm text-muted-foreground">Konten modal dengan position="bottom".</p>
                             </vibe:modal.content>
                             <vibe:modal.footer>
-                                <vibe:button type="button" variant="secondary" size="sm" @click="close">{{ __('docs/modal.common.btn_close') }}</vibe:button>
+                                <vibe:button type="button" variant="secondary" @click="close">{{ __('docs/modal.common.btn_close') }}</vibe:button>
                             </vibe:modal.footer>
                         </vibe:modal>
                     </vibe:preview.code>
@@ -282,7 +282,7 @@
                         @endphp
 
                         @foreach ($posDemos as $pos)
-                            <vibe:button @click="$dispatch('open-modal', 'modal-pos-{{ $pos['key'] }}')" variant="secondary" size="sm">
+                            <vibe:button @click="$dispatch('open-modal', 'modal-pos-{{ $pos['key'] }}')" variant="secondary">
                                 {{ $pos['label'] }}
                             </vibe:button>
 
@@ -301,7 +301,7 @@
                                 </vibe:modal.content>
 
                                 <vibe:modal.footer>
-                                    <vibe:button type="button" variant="secondary" size="sm" @click="close">
+                                    <vibe:button type="button" variant="secondary" @click="close">
                                         {{ __('docs/modal.positions.btn_close') }}
                                     </vibe:button>
                                 </vibe:modal.footer>
@@ -322,7 +322,7 @@
 
                 <vibe:preview :title="__('docs/modal.non_dismissible.preview_title')">
                     <vibe:preview.code>
-                        <vibe:button @click="$dispatch('open-modal', 'modal-static-demo')" variant="destructive" size="sm">
+                        <vibe:button @click="$dispatch('open-modal', 'modal-static-demo')" variant="destructive">
                             {{ __('docs/modal.non_dismissible.btn') }}
                         </vibe:button>
 
@@ -347,10 +347,10 @@
                             </vibe:modal.content>
 
                             <vibe:modal.footer>
-                                <vibe:button type="button" variant="secondary" size="sm" @click="close">
+                                <vibe:button type="button" variant="secondary" @click="close">
                                     {{ __('docs/modal.non_dismissible.btn_cancel') }}
                                 </vibe:button>
-                                <vibe:button type="button" variant="destructive" size="sm" @click="close">
+                                <vibe:button type="button" variant="destructive" @click="close">
                                     {{ __('docs/modal.non_dismissible.btn_confirm') }}
                                 </vibe:button>
                             </vibe:modal.footer>
@@ -358,7 +358,7 @@
                     </vibe:preview.code>
 
                     <div class="flex items-center justify-center p-4">
-                        <vibe:button @click="$dispatch('open-modal', 'modal-static-demo')" variant="destructive" size="sm">
+                        <vibe:button @click="$dispatch('open-modal', 'modal-static-demo')" variant="destructive">
                             <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
                                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
@@ -386,10 +386,10 @@
                             </vibe:modal.content>
 
                             <vibe:modal.footer>
-                                <vibe:button type="button" variant="secondary" size="sm" @click="close">
+                                <vibe:button type="button" variant="secondary" @click="close">
                                     {{ __('docs/modal.non_dismissible.btn_cancel') }}
                                 </vibe:button>
-                                <vibe:button type="button" variant="destructive" size="sm" @click="close">
+                                <vibe:button type="button" variant="destructive" @click="close">
                                     {{ __('docs/modal.non_dismissible.btn_confirm') }}
                                 </vibe:button>
                             </vibe:modal.footer>
@@ -409,7 +409,7 @@
 
                 <vibe:preview :title="__('docs/modal.animation.preview_title')">
                     <vibe:preview.code>
-                        <vibe:button @click="$dispatch('open-modal', 'modal-pop-demo')" variant="success" size="sm">
+                        <vibe:button @click="$dispatch('open-modal', 'modal-pop-demo')" variant="success">
                             {{ __('docs/modal.animation.btn') }}
                         </vibe:button>
 
@@ -419,7 +419,7 @@
                                 <p class="text-sm font-normal text-muted-foreground">{{ __('docs/modal.animation.modal_desc') }}</p>
                             </vibe:modal.header>
                             <vibe:modal.footer>
-                                <vibe:button type="button" variant="success" size="sm" @click="close">
+                                <vibe:button type="button" variant="success" @click="close">
                                     {{ __('docs/modal.animation.btn_close') }}
                                 </vibe:button>
                             </vibe:modal.footer>
@@ -427,7 +427,7 @@
                     </vibe:preview.code>
 
                     <div class="flex items-center justify-center p-4">
-                        <vibe:button @click="$dispatch('open-modal', 'modal-pop-demo')" variant="success" size="sm">
+                        <vibe:button @click="$dispatch('open-modal', 'modal-pop-demo')" variant="success">
                             <svg class="size-4 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="12" cy="12" r="10" />
                                 <path d="m9 12 2 2 4-4" />
@@ -447,7 +447,7 @@
                                 <p class="text-sm font-normal text-muted-foreground">{{ __('docs/modal.animation.modal_desc') }}</p>
                             </vibe:modal.header>
                             <vibe:modal.footer>
-                                <vibe:button type="button" variant="success" size="sm" @click="close">
+                                <vibe:button type="button" variant="success" @click="close">
                                     {{ __('docs/modal.animation.btn_close') }}
                                 </vibe:button>
                             </vibe:modal.footer>
@@ -467,7 +467,7 @@
 
                 <vibe:preview :title="__('docs/modal.form_modal.preview_title')">
                     <vibe:preview.code>
-                        <vibe:button @click="$dispatch('open-modal', 'modal-form-demo')" variant="primary" size="sm">
+                        <vibe:button @click="$dispatch('open-modal', 'modal-form-demo')" variant="primary">
                             {{ __('docs/modal.form_modal.btn') }}
                         </vibe:button>
 
@@ -491,10 +491,10 @@
                                 </vibe:modal.content>
 
                                 <vibe:modal.footer>
-                                    <vibe:button type="button" variant="secondary" size="sm" @click="close">
+                                    <vibe:button type="button" variant="secondary" @click="close">
                                         {{ __('docs/modal.form_modal.btn_cancel') }}
                                     </vibe:button>
-                                    <vibe:button type="submit" variant="primary" size="sm">
+                                    <vibe:button type="submit" variant="primary">
                                         {{ __('docs/modal.form_modal.btn_submit') }}
                                     </vibe:button>
                                 </vibe:modal.footer>
@@ -503,7 +503,7 @@
                     </vibe:preview.code>
 
                     <div class="flex items-center justify-center p-4">
-                        <vibe:button @click="$dispatch('open-modal', 'modal-form-demo')" variant="primary" size="sm">
+                        <vibe:button @click="$dispatch('open-modal', 'modal-form-demo')" variant="primary">
                             <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
                                 <circle cx="9" cy="7" r="4" />
@@ -533,10 +533,10 @@
                                 </vibe:modal.content>
 
                                 <vibe:modal.footer>
-                                    <vibe:button type="button" variant="secondary" size="sm" @click="close">
+                                    <vibe:button type="button" variant="secondary" @click="close">
                                         {{ __('docs/modal.form_modal.btn_cancel') }}
                                     </vibe:button>
-                                    <vibe:button type="submit" variant="primary" size="sm">
+                                    <vibe:button type="submit" variant="primary">
                                         {{ __('docs/modal.form_modal.btn_submit') }}
                                     </vibe:button>
                                 </vibe:modal.footer>
@@ -558,7 +558,7 @@
                 <vibe:preview :title="__('docs/modal.persist.preview_title')">
                     <vibe:preview.code>
                         {{-- 1. Modal dengan persistensi status: tetap terbuka saat browser direfresh jika belum ditutup --}}
-                        <vibe:button @click="$dispatch('open-modal', 'modal-persist-demo')" variant="secondary" size="sm">
+                        <vibe:button @click="$dispatch('open-modal', 'modal-persist-demo')" variant="secondary">
                             Buka Modal Persisten
                         </vibe:button>
 
@@ -575,7 +575,7 @@
                             </vibe:modal.content>
 
                             <vibe:modal.footer>
-                                <vibe:button type="button" variant="primary" size="sm" @click="close">
+                                <vibe:button type="button" variant="primary" @click="close">
                                     {{ __('docs/modal.persist.btn_understand') }}
                                 </vibe:button>
                             </vibe:modal.footer>
@@ -591,7 +591,7 @@
                                 <p class="text-sm text-muted-foreground">Setelah ditutup, status tersimpan di LocalStorage dan tidak akan muncul kembali.</p>
                             </vibe:modal.content>
                             <vibe:modal.footer>
-                                <vibe:button type="button" variant="primary" size="sm" @click="close">Mengerti</vibe:button>
+                                <vibe:button type="button" variant="primary" @click="close">Mengerti</vibe:button>
                             </vibe:modal.footer>
                         </vibe:modal>
                     </vibe:preview.code>
@@ -612,7 +612,7 @@
                             }
                         }
                     }">
-                        <vibe:button @click="$dispatch('open-modal', 'modal-persist-demo')" variant="secondary" size="sm">
+                        <vibe:button @click="$dispatch('open-modal', 'modal-persist-demo')" variant="secondary">
                             <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="m3 11 18-5v12L3 14v-3z" />
                                 <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
@@ -620,7 +620,7 @@
                             {{ __('docs/modal.persist.btn') }}
                         </vibe:button>
 
-                        <vibe:button @click="resetPersist" variant="ghost" size="sm" class="text-muted-foreground hover:text-foreground">
+                        <vibe:button @click="resetPersist" variant="ghost" class="text-muted-foreground hover:text-foreground">
                             <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                                 <path d="M3 3v5h5" />
@@ -650,7 +650,7 @@
                             </vibe:modal.content>
 
                             <vibe:modal.footer>
-                                <vibe:button type="button" variant="primary" size="sm" @click="close">
+                                <vibe:button type="button" variant="primary" @click="close">
                                     {{ __('docs/modal.persist.btn_understand') }}
                                 </vibe:button>
                             </vibe:modal.footer>
@@ -722,7 +722,7 @@ class UserManagement extends Component
                         <vibe:highlight language="blade">
 <div>
     {{-- Trigger calling Livewire action --}}
-    <\vibe:button wire:click="openCreateModal" variant="primary" size="sm">
+    <\vibe:button wire:click="openCreateModal" variant="primary">
         Add New User
     </\vibe:button>
 
@@ -740,10 +740,10 @@ class UserManagement extends Component
             </\vibe:modal.content>
 
             <\vibe:modal.footer>
-                <\vibe:button type="button" variant="secondary" size="sm" @click="close">
+                <\vibe:button type="button" variant="secondary" @click="close">
                     Cancel
                 </\vibe:button>
-                <\vibe:button type="submit" variant="primary" size="sm">
+                <\vibe:button type="submit" variant="primary">
                     Save
                 </\vibe:button>
             </\vibe:modal.footer>
@@ -768,13 +768,13 @@ class UserManagement extends Component
                     <vibe:preview.code>
 {{-- Tombol Kontrol Eksternal --}}
 <div class="flex flex-wrap gap-2 items-center">
-    <vibe:button variant="primary" size="sm" @click="$vibe.modal('demo-programmatic-modal').show()">
+    <vibe:button variant="primary" @click="$vibe.modal('demo-programmatic-modal').show()">
         {{ __('docs/modal.programmatic.open_btn') }}
     </vibe:button>
-    <vibe:button variant="secondary" size="sm" @click="$vibe.modal('demo-programmatic-modal').toggle()">
+    <vibe:button variant="secondary" @click="$vibe.modal('demo-programmatic-modal').toggle()">
         {{ __('docs/modal.programmatic.toggle_btn') }}
     </vibe:button>
-    <vibe:button variant="secondary" size="sm" @click="$vibe.modals.close()">
+    <vibe:button variant="secondary" @click="$vibe.modals.close()">
         {{ __('docs/modal.programmatic.close_all_btn') }}
     </vibe:button>
 </div>
@@ -799,10 +799,10 @@ class UserManagement extends Component
     </vibe:modal.content>
 
     <vibe:modal.footer>
-        <vibe:button type="button" variant="secondary" size="sm" @click="$vibe.modal('demo-programmatic-modal').close()">
+        <vibe:button type="button" variant="secondary" @click="$vibe.modal('demo-programmatic-modal').close()">
             {{ __('docs/modal.programmatic.close_btn') }}
         </vibe:button>
-        <vibe:button type="button" variant="primary" size="sm" @click="$vibe.modals.close()">
+        <vibe:button type="button" variant="primary" @click="$vibe.modals.close()">
             {{ __('docs/modal.programmatic.close_all_modal_btn') }}
         </vibe:button>
     </vibe:modal.footer>
@@ -810,13 +810,13 @@ class UserManagement extends Component
                     </vibe:preview.code>
 
                     <div class="flex flex-wrap items-center justify-center gap-3 p-6">
-                        <vibe:button variant="primary" size="sm" @click="$vibe.modal('demo-programmatic-modal').show()">
+                        <vibe:button variant="primary" @click="$vibe.modal('demo-programmatic-modal').show()">
                             {{ __('docs/modal.programmatic.open_btn') }}
                         </vibe:button>
-                        <vibe:button variant="secondary" size="sm" @click="$vibe.modal('demo-programmatic-modal').toggle()">
+                        <vibe:button variant="secondary" @click="$vibe.modal('demo-programmatic-modal').toggle()">
                             {{ __('docs/modal.programmatic.toggle_btn') }}
                         </vibe:button>
-                        <vibe:button variant="secondary" size="sm" @click="$vibe.modals.close()">
+                        <vibe:button variant="secondary" @click="$vibe.modals.close()">
                             {{ __('docs/modal.programmatic.close_all_btn') }}
                         </vibe:button>
 
@@ -844,10 +844,10 @@ class UserManagement extends Component
                             </vibe:modal.content>
 
                             <vibe:modal.footer>
-                                <vibe:button type="button" variant="secondary" size="sm" @click="$vibe.modal('demo-programmatic-modal').close()">
+                                <vibe:button type="button" variant="secondary" @click="$vibe.modal('demo-programmatic-modal').close()">
                                     {{ __('docs/modal.programmatic.close_btn_short') }}
                                 </vibe:button>
-                                <vibe:button type="button" variant="primary" size="sm" @click="$vibe.modals.close()">
+                                <vibe:button type="button" variant="primary" @click="$vibe.modals.close()">
                                     {{ __('docs/modal.programmatic.close_all_modal_btn_short') }}
                                 </vibe:button>
                             </vibe:modal.footer>

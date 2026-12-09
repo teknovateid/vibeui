@@ -17,15 +17,15 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['vibe:form', 'url shorthand', 'livewire', 'controller', 'Enter / Esc', 'flush'] as $tag)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $tag }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $tag }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['vibe:select', 'vibe:date-time', 'vibe:datatable'] as $w)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $w }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $w }}</vibe:badge>
             @endforeach
         </div>
     </x-docs.ui.hero>
@@ -76,7 +76,7 @@
 <\vibe:editable variant="ghost" value="Ghost variant (default)" />
 <\vibe:editable variant="outline" value="Outline variant" />
 <\vibe:editable variant="underline" value="Underline variant" />
-<\vibe:editable variant="flush" size="sm" value="Flush compact (table cell)" />
+<\vibe:editable variant="flush" value="Flush compact (table cell)" />
 
 <\vibe:editable trigger="dblclick" value="Double-click to edit" />
 <\vibe:editable trigger="button" value="Dedicated Edit button trigger" />
@@ -118,7 +118,7 @@
                         <vibe:editable variant="ghost" value="Ghost variant (default)" />
                         <vibe:editable variant="outline" value="Outline variant" />
                         <vibe:editable variant="underline" value="Underline variant" />
-                        <vibe:editable variant="flush" size="sm" value="Flush compact (table cell)" />
+                        <vibe:editable variant="flush" value="Flush compact (table cell)" />
                         <vibe:editable block variant="outline" value="Full-width block editable" />
                     </div>
                 </div>
@@ -188,7 +188,7 @@
     :options="['public' => 'Public', 'team' => 'Team Only', 'private' => 'Private']"
 >
     <\x-slot:display>
-        <\vibe:badge variant="success" size="sm" dot>Public</\vibe:badge>
+        <\vibe:badge variant="success" dot>Public</\vibe:badge>
     </\x-slot:display>
 </\vibe:editable>
 
@@ -226,7 +226,7 @@
                     block
                 >
                     <x-slot:display>
-                        <vibe:badge variant="success" size="sm" dot>Public</vibe:badge>
+                        <vibe:badge variant="success" dot>Public</vibe:badge>
                     </x-slot:display>
                 </vibe:editable>
 
@@ -358,7 +358,6 @@
         wire-save="updateMember"
         :wire-params="[$member['id'], 'name']"
         variant="flush"
-        size="sm"
         block
     />
 </\vibe:table.cell>
@@ -733,22 +732,22 @@
     @@csrf
     <\vibe:editable name="status" value="active" display-value="Active" variant="underline" block>
         <\x-slot:display>
-            <\vibe:badge variant="success" size="sm">Active</\vibe:badge>
+            <\vibe:badge variant="success">Active</\vibe:badge>
         </\x-slot:display>
         <\x-slot:editor>
-            <\vibe:select name="status" size="sm" searchable :options="['draft' => 'Draft', 'active' => 'Active', 'paused' => 'Paused']" value="active" />
+            <\vibe:select name="status" searchable :options="['draft' => 'Draft', 'active' => 'Active', 'paused' => 'Paused']" value="active" />
         </\x-slot:editor>
     </\vibe:editable>
 
     <\vibe:editable name="due_date" value="2026-12-20" variant="underline" block>
         <\x-slot:editor>
-            <\vibe:date-time name="due_date" value="2026-12-20" size="sm" />
+            <\vibe:date-time name="due_date" value="2026-12-20" />
         </\x-slot:editor>
     </\vibe:editable>
 
     <\vibe:editable name="price" value="250000" display-value="Rp 250.000" variant="underline" block>
         <\x-slot:editor>
-            <\vibe:input.currency name="price" value="250000" currency="IDR" size="sm" />
+            <\vibe:input.currency name="price" value="250000" currency="IDR" />
         </\x-slot:editor>
     </\vibe:editable>
 </\vibe:form>
@@ -772,7 +771,6 @@
                     <x-slot:editor>
                         <vibe:select
                             name="status"
-                            size="sm"
                             searchable
                             :options="['draft' => 'Draft', 'active' => 'Active', 'paused' => 'Paused']"
                             value="active"
@@ -789,7 +787,7 @@
                     block
                 >
                     <x-slot:editor>
-                        <vibe:date-time name="due_date" value="2026-12-20" size="sm" />
+                        <vibe:date-time name="due_date" value="2026-12-20" />
                     </x-slot:editor>
                 </vibe:editable>
 
@@ -803,7 +801,7 @@
                     block
                 >
                     <x-slot:editor>
-                        <vibe:input.currency name="price" value="250000" currency="IDR" size="sm" />
+                        <vibe:input.currency name="price" value="250000" currency="IDR" />
                     </x-slot:editor>
                 </vibe:editable>
 
@@ -818,7 +816,7 @@
                     block
                 >
                     <x-slot:editor>
-                        <vibe:textarea name="summary" rows="2" auto-resize size="sm" />
+                        <vibe:textarea name="summary" rows="2" auto-resize />
                     </x-slot:editor>
                 </vibe:editable>
             </vibe:form>
@@ -843,8 +841,8 @@
             </\vibe:card.title>
         </\vibe:card.header>
         <\vibe:card.content class="space-y-3">
-            <\vibe:editable type="select" name="status" value="active" :options="['draft' => 'Draft', 'active' => 'Active', 'paused' => 'Paused']" variant="flush" size="sm" />
-            <\vibe:editable type="textarea" name="summary" :rows="2" value="Cross-channel campaign assets" variant="flush" size="sm" block />
+            <\vibe:editable type="select" name="status" value="active" :options="['draft' => 'Draft', 'active' => 'Active', 'paused' => 'Paused']" variant="flush" />
+            <\vibe:editable type="textarea" name="summary" :rows="2" value="Cross-channel campaign assets" variant="flush" block />
         </\vibe:card.content>
     </\vibe:card>
 </\vibe:form>
@@ -880,7 +878,6 @@
                                 value="active"
                                 :options="['draft' => 'Draft', 'active' => 'Active', 'paused' => 'Paused']"
                                 variant="flush"
-                                size="sm"
                             />
                         </div>
                         <div class="flex items-center justify-between gap-4 text-sm">
@@ -891,10 +888,9 @@
                                 value="12500000"
                                 display-value="Rp 12.500.000"
                                 variant="flush"
-                                size="sm"
                             >
                                 <x-slot:editor>
-                                    <vibe:input.currency name="price" value="12500000" size="sm" />
+                                    <vibe:input.currency name="price" value="12500000" />
                                 </x-slot:editor>
                             </vibe:editable>
                         </div>
@@ -906,7 +902,6 @@
                                 name="due_date"
                                 value="2026-12-28"
                                 variant="flush"
-                                size="sm"
                             />
                         </div>
                         <div class="pt-2 border-t border-border/60">
@@ -917,7 +912,6 @@
                                 :rows="2"
                                 value="Cross-channel campaign assets (buttonless: Enter saves, Shift+Enter adds newline)"
                                 variant="flush"
-                                size="sm"
                                 block
                             />
                         </div>
@@ -940,13 +934,13 @@
     <\vibe:table.rows>
         <\vibe:table.row>
             <\vibe:table.cell>
-                <\vibe:editable :url="route('docs.editable.demo.item', 301)" name="title" value="Landing Page Hero" variant="flush" size="sm" saved-toast block />
+                <\vibe:editable :url="route('docs.editable.demo.item', 301)" name="title" value="Landing Page Hero" variant="flush" saved-toast block />
             </\vibe:table.cell>
             <\vibe:table.cell>
-                <\vibe:editable :url="route('docs.editable.demo.item', 301)" name="summary" :actions="true" value="Explicit Check & X buttons" variant="flush" size="sm" saved-toast block />
+                <\vibe:editable :url="route('docs.editable.demo.item', 301)" name="summary" :actions="true" value="Explicit Check & X buttons" variant="flush" saved-toast block />
             </\vibe:table.cell>
             <\vibe:table.cell>
-                <\vibe:editable :url="route('docs.editable.demo.item', 301)" type="select" name="status" :options="['draft' => 'Draft', 'active' => 'Active', 'paused' => 'Paused']" value="active" variant="flush" size="sm" saved-toast />
+                <\vibe:editable :url="route('docs.editable.demo.item', 301)" type="select" name="status" :options="['draft' => 'Draft', 'active' => 'Active', 'paused' => 'Paused']" value="active" variant="flush" saved-toast />
             </\vibe:table.cell>
         </\vibe:table.row>
     </\vibe:table.rows>
@@ -974,7 +968,6 @@
                                         name="title"
                                         :value="$row['title']"
                                         variant="flush"
-                                        size="sm"
                                         :saved-toast="true"
                                         block
                                     />
@@ -987,7 +980,6 @@
                                         :actions="true"
                                         :value="$row['note']"
                                         variant="flush"
-                                        size="sm"
                                         :saved-toast="true"
                                         block
                                     />
@@ -1001,7 +993,6 @@
                                         :options="['draft' => 'Draft', 'active' => 'Active', 'paused' => 'Paused']"
                                         :value="$row['status']"
                                         variant="flush"
-                                        size="sm"
                                         :saved-toast="true"
                                     />
                                 </vibe:table.cell>
@@ -1013,7 +1004,6 @@
                                         name="due_date"
                                         :value="$row['date']"
                                         variant="flush"
-                                        size="sm"
                                         :saved-toast="true"
                                     />
                                 </vibe:table.cell>
@@ -1063,7 +1053,7 @@
 <\vibe:form :action="route('docs.editable.demo.profile')" method="PATCH" on-success="$vibe.toast.success(data.message)" class="flex flex-wrap items-center gap-3">
     @@csrf
     <\vibe:editable name="display_name" value="Editable Inside Batch Form" variant="outline" />
-    <\vibe:button type="submit" size="sm">Submit Form</\vibe:button>
+    <\vibe:button type="submit">Submit Form</\vibe:button>
 </\vibe:form>
             </vibe:preview.code>
             <vibe:form
@@ -1075,7 +1065,7 @@
             >
                 @csrf
                 <vibe:editable id="local-form-demo" name="display_name" value="Edit locally, submit with button" variant="outline" />
-                <vibe:button type="submit" size="sm">Save Batch Form</vibe:button>
+                <vibe:button type="submit">Save Batch Form</vibe:button>
             </vibe:form>
         </vibe:preview>
     </section>

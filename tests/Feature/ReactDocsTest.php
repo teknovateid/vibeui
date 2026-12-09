@@ -19,7 +19,7 @@ test('root url keeps serving 200 and legacy /docs routes redirect cleanly to /do
 test('all react catalog routes render 200 in en and id locales without translation leaks or Livewire exclusions', function () {
     $catalog = DocsCatalog::react();
 
-    expect(count($catalog))->toBe(59);
+    expect(count($catalog))->toBe(60);
 
     foreach (['en', 'id'] as $locale) {
         foreach ($catalog as $entry) {
@@ -58,26 +58,36 @@ test('every react component page strictly follows the single-preview-except-vari
     foreach ($components as $key => $spec) {
         $sections = $spec['sections'];
         expect($sections)->not->toBeEmpty()
-            ->and($sections[0]['id'])->toBe('overview')
-            ->and(count($sections))->toBeLessThanOrEqual(3);
+            ->and($sections[0]['id'])->toBe('overview');
 
-        foreach ($sections as $idx => $section) {
-            if ($idx > 0) {
-                expect($section['id'])->toBeIn(['variants', 'sizes']);
-            }
+        $seenIds = [];
+        foreach ($sections as $section) {
+            expect($section['id'])->not->toBeIn($seenIds);
+            $seenIds[] = $section['id'];
+
             if (! empty($section['previews'])) {
                 foreach ($section['previews'] as $preview) {
                     expect($demoIndex)->toContain("'".$preview['demo']."':");
                 }
-            } else {
+            } elseif (! empty($section['demo'])) {
                 expect($demoIndex)->toContain("'".$section['demo']."':");
             }
         }
     }
 
-    expect($components['chart']['sections'])->toHaveCount(2);
+    expect($components['input']['sections'])->toHaveCount(10);
+    expect($components['input']['propGroups'][0]['id'])->toBe('field-primitives');
+    expect($components['modal']['sections'])->toHaveCount(5);
+    expect($components['modal']['propGroups'][0]['id'])->toBe('modal-subcomponents');
+    expect($components['table']['sections'])->toHaveCount(4);
+    expect($components['chart']['sections'])->toHaveCount(3);
     expect($components['chart']['sections'][0]['demo'])->toBe('chart-overview');
     expect($components['chart']['sections'][1]['id'])->toBe('variants');
+
+    $aiHtml = $this->get(route('docs.react.ai'))->assertOk()->getContent();
+    expect($aiHtml)
+        ->toContain('vibeui-react')
+        ->not->toContain('php artisan');
 
     $buttonHtml = $this->get(route('docs.react.button.index'))->assertOk()->getContent();
     expect($buttonHtml)
@@ -131,11 +141,18 @@ test('react docs installation page covers npm/npx and Tera setup without PHP/Com
 
     $alertTsx = file_get_contents(resource_path('js/react/components/Alert.tsx'));
     $sheetTsx = file_get_contents(resource_path('js/react/components/Sheet.tsx'));
+    $vibeCss = file_get_contents(resource_path('css/vibe/vibe.css'));
     $sidebarCss = file_get_contents(resource_path('css/vibe/layouts/sidebar.css'));
     expect($alertTsx)
-        ->toContain('open:flex open:flex-col')
-        ->not->toMatch("/dialog[^>]+className=\\{cn\\([^)]*'[^']*\\bflex flex-col\\b/s");
-    expect($sheetTsx)->toContain('open:flex open:flex-col');
+        ->toContain('open:flex flex-col')
+        ->not->toContain('open:flex open:flex-col')
+        ->not->toMatch("/dialog[^>]+className=\\{cn\\([^)]*'[^']*(?<!open:)\\bflex flex-col\\b/s");
+    expect($sheetTsx)
+        ->toContain('open:flex flex-col')
+        ->toContain('`vibe-sheet-${position}`')
+        ->not->toContain('rounded-none')
+        ->not->toContain('open:flex open:flex-col');
+    expect($vibeCss)->toContain(':where(.vibe-sheet)');
     expect($sidebarCss)
         ->toContain('--vibe-component-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));')
         ->not->toContain('--vibe-component-radius: var(--radius-5xl');
@@ -171,4 +188,99 @@ test('functional buttons default to secondary instead of outline across react an
     expect(file_get_contents(resource_path('views/vibe/dynamic-form/index.blade.php')))
         ->toContain("'addButtonVariant' => 'secondary'")
         ->not->toContain("'addButtonVariant' => 'outline'");
+});
+
+test('highlight component maintains dark and light contrast and react previews center content', function () {
+    $highlightCss = file_get_contents(resource_path('css/vibe/highlightjs.css'));
+    $highlightTsx = file_get_contents(resource_path('js/react/components/Highlight.tsx'));
+    $highlightBlade = file_get_contents(resource_path('views/vibe/highlight/index.blade.php'));
+
+    expect($highlightCss)
+        ->toContain('color-scheme: only light;')
+        ->toContain('color-scheme: only dark;')
+        ->toContain('.vibe-highlight-title')
+        ->toContain('.vibe-highlight-badge')
+        ->toContain('.vibe-highlight-btn')
+        ->toContain('--hl-header-fg:')
+        ->toContain('--hl-syntax-section: #58a6ff;');
+
+    expect($highlightTsx)
+        ->toContain('vibe-highlight-title')
+        ->toContain('vibe-highlight-badge')
+        ->toContain('vibe-highlight-btn')
+        ->not->toContain('font-mono text-xs font-semibold text-foreground truncate');
+
+    expect($highlightBlade)
+        ->toContain('vibe-highlight-header highlight-header')
+        ->toContain('vibe-highlight-title')
+        ->toContain('vibe-highlight-badge')
+        ->toContain('vibe-highlight-gutter highlight-gutter')
+        ->not->toContain('text-foreground truncate');
+
+    foreach ([
+        route('docs.react.highlight.index'),
+        route('docs.react.input.index'),
+        route('docs.react.card.index'),
+        route('docs.react.layouts'),
+    ] as $url) {
+        $html = $this->get($url)->assertOk()->getContent();
+        expect($html)->toContain('flex flex-col items-center justify-center');
+    }
+});
+
+test('react sidebar mirrors blade component hierarchy, icons, and input group labels', function () {
+    $html = $this->get(route('docs.react.input.index'))->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('Components')
+        ->toContain('Standard Input')
+        ->toContain('Input Multiple / Tags')
+        ->toContain('Input File / Upload')
+        ->not->toContain('Form &amp; Inertia Adapter');
+
+    // Every top-level component link and group trigger in react-nav-items renders an icon
+    $navItemsSource = file_get_contents(resource_path('views/components/docs/partials/react-nav-items.blade.php'));
+    expect($navItemsSource)
+        ->toContain("__('docs/react.groups.components')")
+        ->toContain("renderIcon('input_group')")
+        ->toContain('renderIcon($labelKey)');
+});
+
+test('docs inline prose and api tables escape literal html tags, format backticks, and match custom column counts', function () {
+    expect(\App\Support\DocsText::inline('Accessible `<canvas role="img">` description.'))
+        ->toBe('Accessible <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;canvas role=&quot;img&quot;&gt;</code> description.');
+
+    expect(\App\Support\DocsText::inline('Native <dialog>, <label>, <Link>, and <a> stay escaped while <strong>bold</strong> and <a href="#top">links</a> stay rich.'))
+        ->toBe('Native &lt;dialog&gt;, &lt;label&gt;, &lt;Link&gt;, and &lt;a&gt; stay escaped while <strong>bold</strong> and <a href="#top">links</a> stay rich.');
+
+    expect(\App\Support\DocsText::inline('Preserves `&lt;link rel="preload"&gt;` without double encoding.'))
+        ->toBe('Preserves <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;link rel=&quot;preload&quot;&gt;</code> without double encoding.');
+
+    $chartHtml = $this->get(route('docs.react.chart.index'))->assertOk()->getContent();
+    expect($chartHtml)
+        ->toContain('&lt;canvas role=&quot;img&quot;&gt;</code> description for screen readers.')
+        ->toContain('<code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">px</code> or CSS unit string')
+        ->not->toContain('<canvas role="img">')
+        ->not->toContain('`px`');
+
+    $inputHtml = $this->get(route('docs.react.input.index'))->assertOk()->getContent();
+    expect($inputHtml)
+        ->toContain('&lt;label&gt;, description, and error messages.')
+        ->toContain('underlying &lt;input&gt; element');
+
+    $cardHtml = $this->get(route('docs.react.card.index'))->assertOk()->getContent();
+    expect($cardHtml)
+        ->toContain('&lt;h3&gt; headline, &lt;p&gt; muted subtitle');
+
+    // Custom 3-column table rows in React AI Guardrails should not render a blank 4th cell
+    $aiHtml = $this->get(route('docs.react.ai'))->assertOk()->getContent();
+    expect($aiHtml)
+        ->toContain('&lt;vibe:input&gt;')
+        ->toContain('&lt;Input&gt;')
+        ->and(preg_match('/<tr\b[^>]*>.*?No Blade tags in JSX.*?<\/tr>/s', $aiHtml, $rowMatch))->toBe(1)
+        ->and(substr_count($rowMatch[0], '<td'))->toBe(3);
+
+    // Trusted Blade formatting tags remain intact
+    $bladeDatatable = $this->get(route('docs.input'))->assertOk()->getContent();
+    expect($bladeDatatable)->toContain('<code');
 });

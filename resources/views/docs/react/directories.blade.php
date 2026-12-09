@@ -1,48 +1,88 @@
 @php
-    $tree = <<<'TEXT'
-laravel-rust-app/
-├── src/
-│   ├── controllers/                 # Axum handlers returning Inertia props & JSON errors
-│   └── main.rs                      # Router, session/CSRF & Inertia SSR server setup
+    $treeCode = <<<'PLAINTEXT'
+project-root/
+├── src/                        # Rust Axum handlers, extractors, Inertia props
 ├── resources/
-│   ├── views/
-│   │   └── app.html                 # Tera root shell (<meta name="color-scheme"> + dark script)
 │   ├── css/
-│   │   ├── app.css                  # @import "tailwindcss"; + @import "vibeui/styles.css";
-│   │   └── vibe/                    # Optional copied tokens when using `npx vibeui init`
-│   │       ├── index.css
-│   │       ├── app.css              # OKLCH light/dark palette tokens & radius scale
-│   │       ├── vibe.css             # Core .vibe-* component rules & .vibe-prose
-│   │       ├── dialog-top-layer.css # <dialog> & [popover] Top-Layer entry/exit transitions
-│   │       ├── slider.css           # Native range & carousel scroll-snap utility rules
-│   │       └── animation.css        # Keyframes (vibe-pop, vibe-shake, vibe-pulse, vibe-wobble)
-│   └── js/
-│       ├── app.tsx                  # Inertia root wrapped in <ToastProvider> + <AlertProvider>
-│       ├── components/
-│       │   └── vibe/                # Editable local TSX files copied via `npx vibeui add`
-│       │       ├── lib/
-│       │       │   ├── cn.ts
-│       │       │   ├── chart-theme.ts
-│       │       │   ├── number-format.ts
-│       │       │   └── qrcode-engine.ts
-│       │       ├── hooks/
-│       │       │   ├── useVibeTheme.ts
-│       │       │   ├── useVibeShortcut.ts
-│       │       │   └── useDialogController.ts
-│       │       ├── layouts/
-│       │       │   ├── SidebarLayout.tsx
-│       │       │   └── TopbarLayout.tsx
-│       │       └── components/      # Button, Input, Select, Modal, Sheet, Table, etc.
-│       └── pages/                   # Inertia TSX pages importing from 'vibeui' or '@/components/vibe'
-└── package.json                     # npm dependencies (vibeui, clsx, tailwind-merge)
-TEXT;
+│   │   ├── app.css             # Tailwind v4 + @import "vibeui/styles.css"
+│   │   └── vibe/               # Optional copied stylesheets (via npx vibeui init)
+│   ├── js/
+│   │   ├── app.tsx             # ToastProvider + AlertProvider wrapping Inertia <App>
+│   │   ├── ssr.tsx             # SSR entrypoint using renderToString()
+│   │   ├── components/
+│   │   │   └── vibe/           # Editable TSX components (when copied via npx vibeui add)
+│   │   ├── layouts/            # Custom AppShell wrappers using SidebarLayout / TopbarLayout
+│   │   └── pages/              # Inertia route pages
+│   └── views/
+│       └── app.html            # Tera root HTML template + anti-FOUC dark-mode script
+├── .agents/
+│   └── skills/vibeui-react/    # Optional AI agent rules & API reference
+├── package.json
+└── vite.config.ts
+PLAINTEXT;
+
+    $npmImport = <<<'TSX'
+import { Button, Input, Modal, Table, TablePagination } from 'vibeui';
+TSX;
+
+    $cliImport = <<<'TSX'
+import { Button } from '@/components/vibe/components/Button';
+import { Modal } from '@/components/vibe/components/Modal';
+TSX;
+
+    $cssTokensSnippet = <<<'CSS'
+@import "tailwindcss";
+@import "vibeui/styles.css";
+
+/* Override default OKLCH palette without forking component TSX */
+:root {
+  --radius: 0.625rem;
+  --primary: oklch(0.55 0.22 255);
+}
+CSS;
+
+    $hooksSnippet = <<<'TSX'
+import {
+  SidebarLayout,
+  TopbarLayout,
+  useVibeTheme,
+  useVibeShortcut,
+  useDialogController,
+  applyVibeChartTheme,
+  cn,
+} from 'vibeui';
+TSX;
+
+    $i18nSnippet = <<<'TSX'
+import { usePage } from '@inertiajs/react';
+import { useInertiaFlashToast } from 'vibeui';
+
+export function AppFlashBridge() {
+  const { props } = usePage<{ flash?: { success?: string; error?: string }; locale?: string }>();
+  useInertiaFlashToast(props.flash);
+  return null;
+}
+TSX;
+
+    $viteTsSnippet = <<<'JSON'
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "jsx": "react-jsx",
+    "strict": true,
+    "moduleResolution": "Bundler",
+    "paths": { "@/*": ["./resources/js/*"] }
+  }
+}
+JSON;
 @endphp
 
 <x-docs.ui.page
     :title="__('docs/react.pages.directories.title')"
     :description="__('docs/react.pages.directories.description')"
     :breadcrumbs="[
-        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.home'), 'url' => '/'],
+        ['name' => __('docs/common.docs'), 'url' => route('docs.index')],
         ['name' => __('docs/react.pages.group'), 'url' => route('docs.react.index')],
         ['name' => __('docs/react.nav.directories'), 'url' => route('docs.react.directories')],
     ]"
@@ -50,51 +90,44 @@ TEXT;
 >
     <x-docs.ui.hero
         :badge="__('docs/react.pages.badge')"
+        secondaryBadge="Structure"
         :group="__('docs/react.groups.get_started')"
         :title="__('docs/react.pages.directories.title')"
         :description="__('docs/react.pages.directories.description')"
-    >
-        <div class="flex flex-wrap gap-1.5">
-            @foreach (['resources/views/app.html', 'resources/css/app.css', 'resources/js/app.tsx', 'npx vibeui add'] as $tag)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $tag }}</vibe:badge>
-            @endforeach
-        </div>
-    </x-docs.ui.hero>
+    />
 
-    <x-docs.ui.section
-        id="project-tree"
-        :title="__('docs/react.pages.directories.tree_title')"
-        :description="__('docs/react.pages.directories.tree_desc')"
-    >
-        <vibe:highlight language="plaintext" title="laravel-rust-app/" :lineNumbers="true" :code="$tree" />
+    <x-docs.ui.section id="workspace-tree" :title="__('docs/react.pages.directories.tree_title')" :description="__('docs/react.pages.directories.tree_desc')">
+        <vibe:highlight language="plaintext" title="Workspace Tree" :code="$treeCode" />
     </x-docs.ui.section>
 
-    <x-docs.ui.section
-        id="import-modes"
-        :title="__('docs/react.pages.directories.modes_title')"
-        :description="__('docs/react.pages.directories.modes_desc')"
-        divider
-    >
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <vibe:card>
-                <vibe:card.header>
-                    <vibe:card.title class="text-base">{{ __('docs/react.pages.directories.npm_title') }}</vibe:card.title>
-                </vibe:card.header>
-                <vibe:card.content class="text-xs text-muted-foreground leading-relaxed space-y-2">
-                    <p>{{ __('docs/react.pages.directories.npm_desc') }}</p>
-                    <code class="block rounded-lg bg-muted p-2.5 font-mono text-foreground">import { Button, Input, Modal } from 'vibeui';</code>
-                </vibe:card.content>
-            </vibe:card>
-
-            <vibe:card>
-                <vibe:card.header>
-                    <vibe:card.title class="text-base">{{ __('docs/react.pages.directories.cli_title') }}</vibe:card.title>
-                </vibe:card.header>
-                <vibe:card.content class="text-xs text-muted-foreground leading-relaxed space-y-2">
-                    <p>{{ __('docs/react.pages.directories.cli_desc') }}</p>
-                    <code class="block rounded-lg bg-muted p-2.5 font-mono text-foreground">npx vibeui init && npx vibeui add button modal</code>
-                </vibe:card.content>
-            </vibe:card>
+    <x-docs.ui.section id="npm-vs-cli" :title="__('docs/react.pages.directories.modes_title')" :description="__('docs/react.pages.directories.modes_desc')" divider>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="space-y-3">
+                <h3 class="text-sm font-semibold">{{ __('docs/react.pages.directories.npm_title') }}</h3>
+                <p class="text-xs text-muted-foreground leading-relaxed">{{ __('docs/react.pages.directories.npm_desc') }}</p>
+                <vibe:highlight language="tsx" title="src/pages/Dashboard.tsx" :code="$npmImport" />
+            </div>
+            <div class="space-y-3">
+                <h3 class="text-sm font-semibold">{{ __('docs/react.pages.directories.cli_title') }}</h3>
+                <p class="text-xs text-muted-foreground leading-relaxed">{{ __('docs/react.pages.directories.cli_desc') }}</p>
+                <vibe:highlight language="tsx" title="resources/js/pages/Dashboard.tsx" :code="$cliImport" />
+            </div>
         </div>
+    </x-docs.ui.section>
+
+    <x-docs.ui.section id="css-tokens" :title="__('docs/react.pages.directories.css_title')" :description="__('docs/react.pages.directories.css_desc')" divider>
+        <vibe:highlight language="css" title="resources/css/app.css" :lineNumbers="true" :code="$cssTokensSnippet" />
+    </x-docs.ui.section>
+
+    <x-docs.ui.section id="hooks-layouts" :title="__('docs/react.pages.directories.hooks_title')" :description="__('docs/react.pages.directories.hooks_desc')" divider>
+        <vibe:highlight language="tsx" title="Shared React Primitives & Helpers" :code="$hooksSnippet" />
+    </x-docs.ui.section>
+
+    <x-docs.ui.section id="tera-localization" :title="__('docs/react.pages.directories.tera_title')" :description="__('docs/react.pages.directories.tera_desc')" divider>
+        <vibe:highlight language="tsx" title="Inertia Shared Flash & Locale" :lineNumbers="true" :code="$i18nSnippet" />
+    </x-docs.ui.section>
+
+    <x-docs.ui.section id="tsconfig-vite" :title="__('docs/react.pages.directories.config_title')" :description="__('docs/react.pages.directories.config_desc')" divider>
+        <vibe:highlight language="json" title="tsconfig.json" :lineNumbers="true" :code="$viteTsSnippet" />
     </x-docs.ui.section>
 </x-docs.ui.page>

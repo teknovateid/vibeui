@@ -16,10 +16,10 @@
         :description="__('docs/breadcrumb.description')"
     >
         <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:breadcrumb&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:breadcrumb.item&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:breadcrumb&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:breadcrumb.item&gt;</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">wire:navigate</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">wire:navigate</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -114,10 +114,10 @@
 
                             <x-slot:button>
                                 <div class="flex items-center gap-2">
-                                    <vibe:button variant="secondary" size="sm">
+                                    <vibe:button variant="secondary">
                                         {{ __('docs/breadcrumb.button_slot.export') }}
                                     </vibe:button>
-                                    <vibe:button variant="primary" size="sm">
+                                    <vibe:button variant="primary">
                                         {{ __('docs/breadcrumb.button_slot.add_user') }}
                                     </vibe:button>
                                 </div>
@@ -132,10 +132,10 @@
 
                             <x-slot:button>
                                 <div class="flex items-center gap-2">
-                                    <vibe:button variant="secondary" size="sm">
+                                    <vibe:button variant="secondary">
                                         {{ __('docs/breadcrumb.button_slot.export') }}
                                     </vibe:button>
-                                    <vibe:button variant="primary" size="sm">
+                                    <vibe:button variant="primary">
                                         {{ __('docs/breadcrumb.button_slot.add_user') }}
                                     </vibe:button>
                                 </div>

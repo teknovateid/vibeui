@@ -220,7 +220,7 @@
                         <vibe:card.header>
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-xs font-mono text-muted-foreground">#chart-method3-live</span>
-                                <vibe:button size="sm" variant="secondary" @click="randomizeMethod3()">
+                                <vibe:button variant="secondary" @click="randomizeMethod3()">
                                     {{ __('docs/chart.methods.banners.btn_randomize') }}
                                 </vibe:button>
                             </div>
@@ -327,7 +327,7 @@
                                     <vibe:card.title>{{ __('docs/chart.database.card_title') }}</vibe:card.title>
                                     <vibe:card.description>{!! __('docs/chart.database.card_desc') !!}</vibe:card.description>
                                 </div>
-                                <vibe:badge size="sm" variant="success" class="rounded-full">
+                                <vibe:badge variant="success" class="rounded-full">
                                     {{ __('docs/chart.database.months_tracked', ['count' => $dbMonthly->count()]) }}
                                 </vibe:badge>
                             </div>

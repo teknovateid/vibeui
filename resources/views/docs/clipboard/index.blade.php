@@ -17,11 +17,11 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['outline', 'ghost', 'primary', 'secondary', 'field', 'code'] as $v)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
             @endforeach
         </div>
     </x-docs.ui.hero>
@@ -191,13 +191,13 @@
 <div class="vibe-copyable rounded-xl border border-border bg-muted/40 p-4 pr-12 font-mono text-xs sm:text-sm">
     <pre id="env-snippet" class="overflow-x-auto" tabindex="0">VIBE_PREFIX=vibe
 VIBE_THEME=system</pre>
-    <\vibe:clipboard target="env-snippet" size="sm" bubble="left" aria-label="Copy environment variables" />
+    <\vibe:clipboard target="env-snippet" bubble="left" aria-label="Copy environment variables" />
 </div>
                     </vibe:preview.code>
                     <div class="vibe-copyable w-full max-w-xl rounded-xl border border-border bg-muted/40 p-4 pr-12 font-mono text-xs sm:text-sm">
                         <pre id="env-snippet-demo" class="overflow-x-auto focus:outline-none" tabindex="0">VIBE_PREFIX=vibe
 VIBE_THEME=system</pre>
-                        <vibe:clipboard target="env-snippet-demo" size="sm" bubble="left" aria-label="Copy environment variables" />
+                        <vibe:clipboard target="env-snippet-demo" bubble="left" aria-label="Copy environment variables" />
                     </div>
                 </vibe:preview>
             </section>

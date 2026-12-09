@@ -508,6 +508,10 @@ textarea:user-invalid {
         border-radius: var(--vibe-component-radius, var(--radius-2xl, calc(var(--radius, 0.5rem) * 1.5)));
     }
 
+    :where(.vibe-sheet) {
+        border-radius: 0;
+    }
+
     /* Breadcrumb Separator */
     .vibe-breadcrumb-list > li:first-child > .vibe-breadcrumb-separator {
         display: none !important;

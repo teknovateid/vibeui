@@ -16,16 +16,16 @@
         :description="__('docs/dynamic-form.description')"
     >
         <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">name="experiences"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">variant="card|table|bordered|ghost"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">min="1" max="10"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">name="experiences"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">variant="card|table|bordered|ghost"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">min="1" max="10"</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:allow-reorder="true"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:allow-duplicate="true"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:collapsible="true"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;x-slot:template&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:schema="[...]"</vibe:badge>
-            <vibe:badge variant="primary" size="sm" class="font-mono text-[11px]">&lt;vibe:select.remote&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:allow-reorder="true"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:allow-duplicate="true"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:collapsible="true"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;x-slot:template&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:schema="[...]"</vibe:badge>
+            <vibe:badge variant="primary" class="font-mono text-[11px]">&lt;vibe:select.remote&gt;</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -259,7 +259,7 @@
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/dynamic-form.select_remote.title') }}</h2>
-                        <vibe:badge variant="primary" size="sm">Baru</vibe:badge>
+                        <vibe:badge variant="primary">Baru</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/dynamic-form.select_remote.desc') !!}
@@ -353,7 +353,7 @@
                                             <vibe:checkbox name="signed_nda" value="1" :label="__('docs/dynamic-form.test_form.signed_nda')" :checked="true" />
                                         </div>
                                     </div>
-                                    <vibe:filepond name="avatar" :label="__('docs/dynamic-form.test_form.avatar')" size="sm" :imagePreview="true" />
+                                    <vibe:filepond name="avatar" :label="__('docs/dynamic-form.test_form.avatar')" :imagePreview="true" />
                                 </div>
                             </vibe:dynamic-form>
 
@@ -411,7 +411,7 @@
                                                 <vibe:checkbox name="signed_nda" value="1" :label="__('docs/dynamic-form.test_form.signed_nda')" :checked="true" />
                                             </div>
                                         </div>
-                                        <vibe:filepond name="avatar" :label="__('docs/dynamic-form.test_form.avatar')" size="sm" :imagePreview="true" />
+                                        <vibe:filepond name="avatar" :label="__('docs/dynamic-form.test_form.avatar')" :imagePreview="true" />
                                     </div>
                                 </vibe:dynamic-form>
                             </vibe:card.content>

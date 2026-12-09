@@ -18,22 +18,22 @@
         :description="__('docs/chart.description')"
     >
         <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:config</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">indexAxis: x / y</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">stacked</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:config</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">indexAxis: x / y</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">stacked</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">logarithmic</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">parsing</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">decimation</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">a11y</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">logarithmic</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">parsing</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">decimation</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">a11y</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">radar / polarArea</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">scatter / bubble</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:sparkline</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:zoom</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">radar / polarArea</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">scatter / bubble</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:sparkline</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:zoom</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">Livewire / Eloquent</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">VibeChart.update / download</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">Livewire / Eloquent</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">VibeChart.update / download</vibe:badge>
         </div>
     </x-docs.ui.hero>
 

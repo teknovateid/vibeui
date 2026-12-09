@@ -487,17 +487,17 @@ JS;
     >
         <div class="flex flex-wrap items-center gap-1.5 pb-2">
             @foreach (['sidebar', 'sidebar-classic', 'topbar', 'auth.card', 'auth.simple', 'auth.split', ':cssVars', '@pushOnce', 'VibeLayout'] as $chip)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $chip }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $chip }}</vibe:badge>
             @endforeach
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <vibe:button href="{{ route('docs.layouts.demo', 'sidebar') }}" variant="primary" size="sm">
+            <vibe:button href="{{ route('docs.layouts.demo', 'sidebar') }}" variant="primary">
                 {{ __('docs/layouts.hero_actions.demo') }}
             </vibe:button>
-            <vibe:button href="#buat-layout-kustom" variant="secondary" size="sm">
+            <vibe:button href="#buat-layout-kustom" variant="secondary">
                 {{ __('docs/layouts.hero_actions.tutorial') }}
             </vibe:button>
-            <vibe:button href="#tema-warna-per-layout" variant="ghost" size="sm">
+            <vibe:button href="#tema-warna-per-layout" variant="ghost">
                 {{ __('docs/layouts.hero_actions.theming') }}
             </vibe:button>
         </div>
@@ -518,7 +518,7 @@ JS;
                 <vibe:card class="flex flex-col justify-between gap-4 p-5">
                     <div class="space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">
+                            <vibe:badge variant="outline" class="font-mono text-[11px]">
                                 {{ __("docs/layouts.sections.architecture.cards.{$cardKey}.tag") }}
                             </vibe:badge>
                         </div>

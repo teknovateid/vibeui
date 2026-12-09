@@ -139,7 +139,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
                 {...({ closedby: state.dismissible ? 'any' : 'none' } as Record<string, unknown>)}
                 {...dialogEventProps}
                 className={cn(
-                    'vibe-modal vibe-alert relative w-[calc(100%-2rem)] max-w-88 sm:max-w-md m-auto bg-card text-card-foreground select-none shadow-2xl open:flex open:flex-col overflow-hidden border border-border backdrop:bg-black/40 backdrop:backdrop-blur-xs',
+                    'vibe-modal vibe-alert relative w-[calc(100%-2rem)] max-w-88 sm:max-w-md m-auto bg-card text-card-foreground select-none shadow-2xl open:flex flex-col overflow-hidden border border-border backdrop:bg-black/40 backdrop:backdrop-blur-xs',
                     shaking && 'animate-vibe-shake',
                 )}
             >

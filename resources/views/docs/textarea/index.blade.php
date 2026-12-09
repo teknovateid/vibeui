@@ -17,13 +17,13 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['primary', 'outline', 'filled', 'flush', 'ghost'] as $v)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="primary" size="sm" class="font-mono text-[11px]">vibe:textarea.prompt</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:autoResize="true"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:showCount="true"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">rows="3"</vibe:badge>
+            <vibe:badge variant="primary" class="font-mono text-[11px]">vibe:textarea.prompt</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:autoResize="true"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:showCount="true"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">rows="3"</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -89,7 +89,7 @@
                 <div class="space-y-1">
                     <div class="flex items-center gap-2 flex-wrap">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/textarea.prompt.title') }}</h2>
-                        <vibe:badge variant="primary" size="sm" class="font-mono rounded-full">{{ __('docs/textarea.prompt.badge') }}</vibe:badge>
+                        <vibe:badge variant="primary" class="font-mono rounded-full">{{ __('docs/textarea.prompt.badge') }}</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/textarea.prompt.desc') !!}
@@ -260,7 +260,7 @@
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/textarea.test.title') }}</h2>
-                        <vibe:badge variant="primary" size="sm" class="rounded-full">{{ __('docs/textarea.test.badge') }}</vibe:badge>
+                        <vibe:badge variant="primary" class="rounded-full">{{ __('docs/textarea.test.badge') }}</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/textarea.test.desc') !!}

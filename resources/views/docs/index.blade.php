@@ -29,13 +29,13 @@
         :description="__('docs/index.hero_desc')"
     >
         <div class="flex flex-wrap items-center gap-2.5 pt-1">
-            <vibe:button href="{{ route('docs.instalation.index') }}" variant="primary" size="sm">
+            <vibe:button href="{{ route('docs.instalation.index') }}" variant="primary">
                 {{ __('docs/index.actions.start_installing') }}
             </vibe:button>
-            <vibe:button href="{{ route('docs.typography.index') }}" variant="secondary" size="sm">
+            <vibe:button href="{{ route('docs.typography.index') }}" variant="secondary">
                 {{ __('docs/index.actions.explore_typography') }}
             </vibe:button>
-            <vibe:button type="button" variant="ghost" size="sm" @click="$dispatch('open-modal', 'global-search-modal')">
+            <vibe:button type="button" variant="ghost" @click="$dispatch('open-modal', 'global-search-modal')">
                 <span>{{ __('docs/index.actions.quick_search') }}</span>
                 <kbd class="vibe-kbd ml-1">Ctrl+K</kbd>
             </vibe:button>
@@ -74,7 +74,7 @@
             @foreach (__('docs/index.foundations.cards') as $card)
                 <a href="{{ route($card['route']) }}" wire:navigate class="group block rounded-xl border border-border bg-card p-5 space-y-2.5 transition-colors hover:border-primary/50 hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-ring">
                     <div class="flex items-center justify-between gap-2">
-                        <vibe:badge variant="secondary" size="sm" class="rounded-full">{{ $card['badge'] }}</vibe:badge>
+                        <vibe:badge variant="secondary" class="rounded-full">{{ $card['badge'] }}</vibe:badge>
                         <svg class="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="m9 18 6-6-6-6" />
                         </svg>
@@ -115,7 +115,6 @@
                     <vibe:input
                         x-model.debounce.120ms="query"
                         :placeholder="__('docs/index.catalog.filter_placeholder')"
-                        size="sm"
                     />
                 </div>
                 <vibe:button.group variant="ghost" class="flex-wrap gap-1.5 p-0" aria-label="Component Categories">

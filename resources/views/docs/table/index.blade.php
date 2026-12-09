@@ -17,11 +17,11 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['default', 'striped', 'bordered', 'flush'] as $v)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['dense', 'hoverable', 'sortable', 'selected'] as $f)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $f }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $f }}</vibe:badge>
             @endforeach
         </div>
     </x-docs.ui.hero>

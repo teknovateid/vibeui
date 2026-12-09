@@ -2,11 +2,18 @@ import * as React from 'react';
 import {
     Badge,
     Button,
+    Card,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
     Checkbox,
     CheckboxGroup,
     DateTime,
     DynamicForm,
     Editable,
+    FormActions,
     Input,
     InputCurrency,
     InputFile,
@@ -22,11 +29,17 @@ import {
     Select,
     Switch,
     Textarea,
+    VibeForm,
+    normalizeInertiaError,
+    useVibeToast,
     type ControlSize,
     type ControlVariant,
     type DateTimeMode,
     type DynamicFormFieldSchema,
+    type DynamicFormItem,
     type DynamicFormVariant,
+    type InputFileVariant,
+    type InputQuantityLayout,
     type InputSize,
     type InputVariant,
     type VibeSelectOption,
@@ -563,7 +576,7 @@ export function CheckboxOverviewDemo() {
 
 export function CheckboxVariantsDemo() {
     return (
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-4">
             {CONTROL_VARIANTS.map((v) => (
                 <Checkbox key={v} variant={v} label={v} defaultChecked />
             ))}
@@ -573,7 +586,7 @@ export function CheckboxVariantsDemo() {
 
 export function CheckboxSizesDemo() {
     return (
-        <div className="flex flex-wrap items-center gap-5">
+        <div className="flex flex-wrap items-center justify-center gap-5">
             {CONTROL_SIZES.map((sz) => (
                 <Checkbox key={sz} size={sz} label={`Size ${sz}`} defaultChecked />
             ))}
@@ -601,7 +614,7 @@ export function RadioOverviewDemo() {
 
 export function RadioVariantsDemo() {
     return (
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-4">
             {CONTROL_VARIANTS.map((v) => (
                 <Radio key={v} name={`radio-variant-${v}`} value={v} variant={v} label={v} defaultChecked />
             ))}
@@ -611,7 +624,7 @@ export function RadioVariantsDemo() {
 
 export function RadioSizesDemo() {
     return (
-        <div className="flex flex-wrap items-center gap-5">
+        <div className="flex flex-wrap items-center justify-center gap-5">
             {CONTROL_SIZES.map((sz) => (
                 <Radio key={sz} name={`radio-size-${sz}`} value={sz} size={sz} label={`Size ${sz}`} defaultChecked />
             ))}
@@ -638,7 +651,7 @@ export function SwitchOverviewDemo() {
 
 export function SwitchVariantsDemo() {
     return (
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-4">
             {CONTROL_VARIANTS.map((v) => (
                 <Switch key={v} variant={v} label={v} defaultChecked />
             ))}
@@ -648,7 +661,7 @@ export function SwitchVariantsDemo() {
 
 export function SwitchSizesDemo() {
     return (
-        <div className="flex flex-wrap items-center gap-5">
+        <div className="flex flex-wrap items-center justify-center gap-5">
             {CONTROL_SIZES.map((sz) => (
                 <Switch key={sz} size={sz} label={`Size ${sz}`} defaultChecked />
             ))}
@@ -854,5 +867,1138 @@ export function DynamicFormVariantDemo({ variant }: { variant: DynamicFormVarian
             defaultItems={[{ id: `${variant}-1`, header: 'X-Vibe-Version' }]}
             allowReorder={false}
         />
+    );
+}
+
+function FormTestCard({
+    title,
+    description,
+    submitLabel = 'Submit Payload',
+    onSubmitPayload,
+    payload,
+    children,
+}: {
+    title: string;
+    description: string;
+    submitLabel?: string;
+    onSubmitPayload: () => void;
+    payload: string | null;
+    children: React.ReactNode;
+}) {
+    return (
+        <VibeForm
+            onSubmit={(e) => {
+                e.preventDefault();
+                onSubmitPayload();
+            }}
+            className="w-full max-w-xl mx-auto"
+        >
+            <Card>
+                <CardHeader>
+                    <CardTitle>{title}</CardTitle>
+                    <CardDescription>{description}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    {children}
+                    {payload ? (
+                        <pre className="rounded-lg border border-border bg-muted/40 p-3 text-xs font-mono text-foreground overflow-x-auto">
+                            {payload}
+                        </pre>
+                    ) : null}
+                </CardContent>
+                <CardFooter>
+                    <FormActions className="w-full pt-0">
+                        <Button type="submit" variant="primary">
+                            {submitLabel}
+                        </Button>
+                    </FormActions>
+                </CardFooter>
+            </Card>
+        </VibeForm>
+    );
+}
+
+export function InputAddonsDemo() {
+    const SearchSvg = (
+        <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+        </svg>
+    );
+    const MailSvg = (
+        <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+            <rect width="20" height="16" x="2" y="4" rx="2" />
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+        </svg>
+    );
+
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+            <Input label="Leading Icon" leadingIcon={SearchSvg} placeholder="Search invoices..." />
+            <Input label="Trailing Icon" trailingIcon={MailSvg} placeholder="you@teknovate.id" />
+            <Input label="Domain Affix" prefix="https://" suffix=".vibeui.dev" defaultValue="acme" />
+            <Input type="password" label="Viewable Password" viewable defaultValue="rust-inertia-2026" />
+        </div>
+    );
+}
+
+export function InputPillDemo() {
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 w-full max-w-3xl">
+            <Input className="rounded-full" variant="default" label="Default Pill" placeholder="Search..." />
+            <Input className="rounded-full" variant="filled" label="Filled Pill" placeholder="Rounded filter..." />
+            <Input className="rounded-full" variant="outline" label="Outline Pill" prefix="@" defaultValue="teknovate" />
+        </div>
+    );
+}
+
+export function InputHelpersDemo() {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+            <Input
+                label="Workspace Slug"
+                required
+                description="Used in public API paths and tenant webhooks."
+                placeholder="acme-cloud"
+            />
+            <Input
+                label="Webhook Callback"
+                info="Optional HMAC-SHA256 header"
+                description="Must respond within 3,000ms with HTTP 2xx."
+                placeholder="https://api.example.com/hooks"
+            />
+        </div>
+    );
+}
+
+export function InputValidationDemo() {
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 w-full max-w-3xl">
+            <Input variant="default" label="Default Error" defaultValue="root" error="Reserved username." />
+            <Input variant="filled" label="Filled Error" defaultValue="http://bad" error="HTTPS is required." />
+            <Input variant="flush" label="Boolean Invalid" defaultValue="invalid" error />
+        </div>
+    );
+}
+
+export function InputStatesDemo() {
+    const [mirror, setMirror] = React.useState('Vibe UI React');
+
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 w-full max-w-3xl">
+            <Input label="Disabled Field" defaultValue="locked-tenant" disabled />
+            <Input label="Read-Only Field" value="prod_eu_central_01" readOnly />
+            <Input
+                label={`Controlled (${mirror.length} chars)`}
+                value={mirror}
+                onChange={(e) => setMirror(e.currentTarget.value)}
+            />
+        </div>
+    );
+}
+
+export function InputInertiaDemo() {
+    const [email, setEmail] = React.useState('team@teknovate.id');
+    const [errors, setErrors] = React.useState<Record<string, string | string[]>>({
+        email: ['This email is already taken on backend.'],
+    });
+
+    return (
+        <div className="w-full max-w-md space-y-3">
+            <Input
+                name="email"
+                type="email"
+                label="Work Email"
+                value={email}
+                onChange={(e) => setEmail(e.currentTarget.value)}
+                error={normalizeInertiaError(errors, 'email')}
+            />
+            <div className="flex gap-2">
+                <Button size="xs" variant="secondary" onClick={() => setErrors({})}>
+                    Clear Errors
+                </Button>
+                <Button
+                    size="xs"
+                    variant="secondary"
+                    onClick={() => setErrors({ email: ['422 Unprocessable Entity from Axum.'] })}
+                >
+                    Trigger 422 Error
+                </Button>
+            </div>
+        </div>
+    );
+}
+
+export function InputFormTestDemo() {
+    const toast = useVibeToast();
+    const [name, setName] = React.useState('Fahril Dev');
+    const [email, setEmail] = React.useState('fahril@teknovate.id');
+    const [website, setWebsite] = React.useState('vibeui.dev');
+    const [payload, setPayload] = React.useState<string | null>(null);
+
+    return (
+        <FormTestCard
+            title="Account Profile Submission"
+            description="Submits multiple bound <Input> controls inside <VibeForm>."
+            submitLabel="Save Account"
+            payload={payload}
+            onSubmitPayload={() => {
+                const json = JSON.stringify({ name, email, website: `https://${website}` }, null, 2);
+                setPayload(json);
+                toast.success('Account payload captured cleanly.');
+            }}
+        >
+            <Input name="name" label="Full Name" required value={name} onChange={(e) => setName(e.currentTarget.value)} />
+            <Input name="email" type="email" label="Email Address" value={email} onChange={(e) => setEmail(e.currentTarget.value)} />
+            <Input name="website" label="Domain" prefix="https://" value={website} onChange={(e) => setWebsite(e.currentTarget.value)} />
+        </FormTestCard>
+    );
+}
+
+export function InputOtpModesDemo() {
+    const [verified, setVerified] = React.useState<string>('Pending');
+
+    return (
+        <div className="space-y-4 w-full max-w-md">
+            <InputOtp
+                label="Alphanumeric License Token"
+                length={6}
+                alphanumeric
+                separator="-"
+                separatorAt={3}
+                defaultValue="VB92KX"
+                onComplete={(val) => setVerified(`Completed: ${val}`)}
+                description={verified}
+            />
+            <InputOtp label="Masked Security PIN" length={4} mask defaultValue="2026" />
+        </div>
+    );
+}
+
+export function InputOtpStatesDemo() {
+    return (
+        <div className="space-y-4 w-full max-w-md">
+            <InputOtp label="Invalid Code" length={4} defaultValue="12" error="OTP code expired. Request a new one." />
+            <InputOtp label="Disabled Slots" length={4} defaultValue="9090" disabled />
+        </div>
+    );
+}
+
+export function InputOtpFormTestDemo() {
+    const toast = useVibeToast();
+    const [otp, setOtp] = React.useState('482910');
+    const [payload, setPayload] = React.useState<string | null>(null);
+
+    return (
+        <FormTestCard
+            title="2FA Challenge Verification"
+            description="Verify segmented 6-digit OTP payload."
+            submitLabel="Verify Code"
+            payload={payload}
+            onSubmitPayload={() => {
+                setPayload(JSON.stringify({ otp }, null, 2));
+                toast.success(`Verified OTP ${otp}`);
+            }}
+        >
+            <InputOtp name="otp" label="Authenticator Code" length={6} separator="–" separatorAt={3} value={otp} onValueChange={setOtp} />
+        </FormTestCard>
+    );
+}
+
+export function InputCurrencyFormatsDemo() {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+            <InputCurrency label="IDR Rupiah" prefix="Rp" thousandSeparator="." decimalSeparator="," precision={0} defaultValue={2500000} />
+            <InputCurrency label="US Dollar" prefix="$" thousandSeparator="," decimalSeparator="." precision={2} defaultValue={1499.95} />
+            <InputCurrency label="Euro Net" prefix="€" thousandSeparator="." decimalSeparator="," precision={2} allowNegative defaultValue={-420.5} />
+            <InputCurrency label="Tax Credit (Required)" prefix="Rp" required error="Amount cannot be zero." defaultValue={0} />
+        </div>
+    );
+}
+
+export function InputCurrencyCallbackDemo() {
+    const [raw, setRaw] = React.useState('1500000.50');
+    const [numeric, setNumeric] = React.useState<number | null>(1500000.5);
+
+    return (
+        <div className="w-full max-w-md space-y-3">
+            <InputCurrency
+                label="Settlement Amount"
+                prefix="$"
+                thousandSeparator=","
+                decimalSeparator="."
+                precision={2}
+                defaultValue={1500000.5}
+                onValueChange={(nextRaw, nextNum) => {
+                    setRaw(nextRaw);
+                    setNumeric(nextNum);
+                }}
+            />
+            <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs font-mono space-y-1">
+                <div>raw string: &quot;{raw}&quot;</div>
+                <div>numeric JS float: {String(numeric)}</div>
+            </div>
+        </div>
+    );
+}
+
+export function InputCurrencyFormTestDemo() {
+    const toast = useVibeToast();
+    const [budget, setBudget] = React.useState<number | null>(4500000);
+    const [payload, setPayload] = React.useState<string | null>(null);
+
+    return (
+        <FormTestCard
+            title="Invoice Line Settlement"
+            description="Submits unformatted numeric value to Axum JSON handler."
+            submitLabel="Create Invoice"
+            payload={payload}
+            onSubmitPayload={() => {
+                setPayload(JSON.stringify({ total_idr: budget }, null, 2));
+                toast.success('Submitted raw currency float.');
+            }}
+        >
+            <InputCurrency
+                name="budget"
+                label="Monthly Cap"
+                prefix="Rp"
+                defaultValue={4500000}
+                onValueChange={(_raw, num) => setBudget(num)}
+            />
+        </FormTestCard>
+    );
+}
+
+export function InputNumberPrecisionDemo() {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+            <InputNumber label="Decimal Rate" precision={2} decimalSeparator="." thousandSeparator="," step={0.25} suffix="%" defaultValue={12.5} stepper />
+            <InputNumber label="Negative Offset" allowNegative min={-100} max={100} defaultValue={-15} stepper />
+            <InputNumber label="Package Weight" suffix="kg" precision={1} decimalSeparator="." defaultValue={24.5} />
+            <InputNumber label="Invalid Count" error="Exceeds regional limit." defaultValue={999} />
+        </div>
+    );
+}
+
+export function InputNumberBoundsDemo() {
+    const [val, setVal] = React.useState<number | null>(25);
+
+    return (
+        <div className="w-full max-w-md space-y-2">
+            <InputNumber
+                label="Worker Pool Threads (min: 2, max: 64, clamp)"
+                min={2}
+                max={64}
+                step={2}
+                clamp
+                stepper
+                keyboard
+                value={val}
+                onValueChange={setVal}
+                description="Press ArrowUp / ArrowDown or edit manually — values clamp automatically."
+            />
+            <Badge variant="outline" className="font-mono">Current: {String(val)}</Badge>
+        </div>
+    );
+}
+
+export function InputNumberFormTestDemo() {
+    const toast = useVibeToast();
+    const [replicas, setReplicas] = React.useState<number | null>(3);
+    const [payload, setPayload] = React.useState<string | null>(null);
+
+    return (
+        <FormTestCard
+            title="Cluster Scaling Limits"
+            description="Submit clamped integer bounds."
+            submitLabel="Apply Scaling"
+            payload={payload}
+            onSubmitPayload={() => {
+                setPayload(JSON.stringify({ replicas }, null, 2));
+                toast.success('Updated replica count.');
+            }}
+        >
+            <InputNumber name="replicas" label="Replicas" min={1} max={16} stepper clamp value={replicas} onValueChange={setReplicas} />
+        </FormTestCard>
+    );
+}
+
+export function InputPhoneCountriesDemo() {
+    const [country, setCountry] = React.useState('SG');
+
+    return (
+        <div className="w-full max-w-md space-y-3">
+            <div className="flex flex-wrap gap-1.5">
+                {(['ID', 'US', 'SG', 'MY', 'GB', 'JP'] as const).map((c) => (
+                    <Button key={c} size="xs" variant={country === c ? 'primary' : 'secondary'} onClick={() => setCountry(c)}>
+                        {c}
+                    </Button>
+                ))}
+            </div>
+            <InputPhone
+                label={`Controlled Country (${country})`}
+                country={country}
+                onCountryChange={setCountry}
+                defaultValue="81234567"
+            />
+        </div>
+    );
+}
+
+export function InputPhoneCleanDemo() {
+    const [formatted, setFormatted] = React.useState('812-3456-7890');
+    const [digits, setDigits] = React.useState('81234567890');
+
+    return (
+        <div className="w-full max-w-md space-y-3">
+            <InputPhone
+                label="Phone Output Inspection"
+                clean
+                defaultValue="81234567890"
+                onValueChange={(fmt, raw) => {
+                    setFormatted(fmt);
+                    setDigits(raw);
+                }}
+            />
+            <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs font-mono space-y-1">
+                <div>formatted: &quot;{formatted}&quot;</div>
+                <div>rawDigits: &quot;{digits}&quot;</div>
+            </div>
+        </div>
+    );
+}
+
+export function InputPhoneFormTestDemo() {
+    const toast = useVibeToast();
+    const [phone, setPhone] = React.useState('6281234567890');
+    const [payload, setPayload] = React.useState<string | null>(null);
+
+    return (
+        <FormTestCard
+            title="Contact Verification"
+            description="Submits normalized dial digits alongside country selection."
+            submitLabel="Send SMS Code"
+            payload={payload}
+            onSubmitPayload={() => {
+                setPayload(JSON.stringify({ phone }, null, 2));
+                toast.success('Verification SMS dispatched.');
+            }}
+        >
+            <InputPhone name="phone" label="Mobile Number" country="ID" defaultValue="81234567890" onValueChange={(_f, raw) => setPhone(raw)} />
+        </FormTestCard>
+    );
+}
+
+export function InputQuantityLayoutDemo({ layout }: { layout: InputQuantityLayout }) {
+    const [qty, setQty] = React.useState(3);
+    return (
+        <div className="w-full max-w-xs">
+            <InputQuantity label={`layout="${layout}"`} layout={layout} unit="units" value={qty} onValueChange={setQty} />
+        </div>
+    );
+}
+
+export function InputQuantityBoundsDemo() {
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-xl">
+            <InputQuantity label="Step by 5 (min 0, allowZero)" min={0} max={50} step={5} allowZero defaultValue={0} />
+            <InputQuantity label="Error State" error="Stock exhausted in warehouse." defaultValue={12} />
+        </div>
+    );
+}
+
+export function InputQuantityFormTestDemo() {
+    const toast = useVibeToast();
+    const [qty, setQty] = React.useState(4);
+    const [payload, setPayload] = React.useState<string | null>(null);
+
+    return (
+        <FormTestCard
+            title="Cart Line Allocation"
+            description={`Estimated subtotal: $${qty * 29}`}
+            submitLabel="Update Cart"
+            payload={payload}
+            onSubmitPayload={() => {
+                setPayload(JSON.stringify({ quantity: qty, subtotal_usd: qty * 29 }, null, 2));
+                toast.success('Updated cart quantity.');
+            }}
+        >
+            <InputQuantity name="qty" label="Seat Licenses" min={1} max={100} unit="seats" value={qty} onValueChange={setQty} />
+        </FormTestCard>
+    );
+}
+
+export function InputGenerateModesDemo() {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+            <InputGenerate label="UUID v4" generator="uuid" defaultValue="550e8400-e29b-41d4-a716-446655440000" />
+            <InputGenerate label="License Pattern" generator="pattern" pattern="VIBE-XXXX-9999" uppercase defaultValue="VIBE-K9P2-4081" />
+            <InputGenerate label="Hex API Token" generator="random" charset="hex" length={16} chunk={4} separator="-" defaultValue="a4f9-91c2-0e4b-77aa" />
+            <InputGenerate label="URL Slug" generator="slug" defaultValue="vibe-rust-release" />
+        </div>
+    );
+}
+
+export function InputGenerateAffixesDemo() {
+    const [generatedCount, setGeneratedCount] = React.useState(0);
+
+    return (
+        <div className="w-full max-w-lg space-y-2">
+            <InputGenerate
+                label="Secret Signing Key"
+                prefix="whsec_"
+                suffix=".live"
+                length={16}
+                copyable
+                onGenerate={() => setGeneratedCount((c) => c + 1)}
+                description={`Regenerated ${generatedCount} times in this session.`}
+            />
+        </div>
+    );
+}
+
+export function InputGenerateFormTestDemo() {
+    const toast = useVibeToast();
+    const [token, setToken] = React.useState('sk_test_4f91b8e2');
+    const [payload, setPayload] = React.useState<string | null>(null);
+
+    return (
+        <FormTestCard
+            title="Provision API Secret"
+            description="Generate, copy, and persist token metadata."
+            submitLabel="Save Key"
+            payload={payload}
+            onSubmitPayload={() => {
+                setPayload(JSON.stringify({ token }, null, 2));
+                toast.success('API secret registered.');
+            }}
+        >
+            <InputGenerate name="token" label="Client Key" prefix="sk_live_" length={16} value={token} onValueChange={setToken} />
+        </FormTestCard>
+    );
+}
+
+export function InputMultipleDelimitersDemo() {
+    return (
+        <div className="w-full max-w-lg space-y-3">
+            <InputMultiple
+                label="Custom Delimiters (Enter, comma, semicolon)"
+                delimiters={['Enter', ',', ';']}
+                separator=";"
+                defaultValue={['alpha@vibe.test', 'beta@vibe.test']}
+                description="Paste comma-separated emails or type ';' to commit pills."
+            />
+        </div>
+    );
+}
+
+export function InputMultipleLimitsDemo() {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+            <InputMultiple label="Max 3 Tags (No Duplicates)" maxItems={3} allowDuplicates={false} defaultValue={['rust', 'react', 'vibeui']} />
+            <InputMultiple label="Invalid Domain Tags" error="Remove wildcard * origin before saving." defaultValue={['https://*', 'https://app.vibe.dev']} />
+        </div>
+    );
+}
+
+export function InputMultipleFormTestDemo() {
+    const toast = useVibeToast();
+    const [origins, setOrigins] = React.useState(['https://vibeui.dev', 'http://localhost:5173']);
+    const [payload, setPayload] = React.useState<string | null>(null);
+
+    return (
+        <FormTestCard
+            title="CORS Allowlist Config"
+            description="Submit tag arrays cleanly."
+            submitLabel="Save Origins"
+            payload={payload}
+            onSubmitPayload={() => {
+                setPayload(JSON.stringify({ allowed_origins: origins }, null, 2));
+                toast.success('Saved CORS allowlist.');
+            }}
+        >
+            <InputMultiple name="origins" label="Allowed Origins" value={origins} onValueChange={setOrigins} />
+        </FormTestCard>
+    );
+}
+
+export function InputFileVariantDemo({ variant }: { variant: InputFileVariant }) {
+    return (
+        <div className="w-full max-w-md">
+            <InputFile
+                variant={variant}
+                aspectRatio={variant === 'logo' ? 'horizontal' : 'auto'}
+                label={`variant="${variant}"`}
+                accept={variant === 'avatar' || variant === 'logo' ? 'image/*' : undefined}
+                description={`Native ${variant} upload interface.`}
+            />
+        </div>
+    );
+}
+
+export function InputFileMultiDemo() {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+            <InputFile
+                variant="logo"
+                aspectRatio="video"
+                label="Cover Video Poster (16:9)"
+                existingUrl="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&q=80"
+                description="Pass existingUrl to pre-populate edit forms."
+            />
+            <InputFile
+                variant="dropzone"
+                label="Multi-file Attachments (max 2MB)"
+                multiple
+                maxFiles={3}
+                maxSize={2}
+                error="One file exceeds maximum quota."
+            />
+        </div>
+    );
+}
+
+export function InputFileFormTestDemo() {
+    const toast = useVibeToast();
+    const [files, setFiles] = React.useState<File[]>([]);
+    const [payload, setPayload] = React.useState<string | null>(null);
+
+    return (
+        <FormTestCard
+            title="Release Asset Upload"
+            description="Inspect selected File objects before uploading FormData."
+            submitLabel="Queue Upload"
+            payload={payload}
+            onSubmitPayload={() => {
+                setPayload(
+                    JSON.stringify(
+                        files.map((f) => ({ name: f.name, size: f.size, type: f.type })),
+                        null,
+                        2,
+                    ),
+                );
+                toast.info(`Prepared ${files.length} file(s) for upload.`);
+            }}
+        >
+            <InputFile name="assets" variant="dropzone" multiple onFilesChange={setFiles} label="Upload Files" />
+        </FormTestCard>
+    );
+}
+
+export function TextareaHelpersDemo() {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+            <Textarea label="Required Summary" required info="Visible on public changelog" placeholder="Write summary..." />
+            <Textarea label="Validation Error" defaultValue="Too short" error="Minimum 20 characters required." />
+            <Textarea label="Read-only Policy" readOnly defaultValue="Read-only legal disclaimer text." />
+            <Textarea label="Disabled Textarea" disabled placeholder="Disabled state" />
+        </div>
+    );
+}
+
+export function TextareaFormTestDemo() {
+    const toast = useVibeToast();
+    const [notes, setNotes] = React.useState('Investigating latency spike on us-east edge worker.');
+    const [payload, setPayload] = React.useState<string | null>(null);
+
+    return (
+        <FormTestCard
+            title="Support Incident Report"
+            description="Auto-resize + live character count form."
+            submitLabel="Submit Incident"
+            payload={payload}
+            onSubmitPayload={() => {
+                setPayload(JSON.stringify({ notes, length: notes.length }, null, 2));
+                toast.success('Incident notes captured.');
+            }}
+        >
+            <Textarea name="notes" label="Incident Description" autoResize showCount maxLength={240} value={notes} onChange={(e) => setNotes(e.currentTarget.value)} />
+        </FormTestCard>
+    );
+}
+
+const GROUPED_SELECT_OPTIONS: VibeSelectOption[] = [
+    { value: 'axum', label: 'Axum Web', description: 'Async Rust HTTP router', group: 'Backend' },
+    { value: 'sqlx', label: 'SQLx Postgres', description: 'Compile-time checked queries', group: 'Backend' },
+    { value: 'react', label: 'React 19', description: 'Inertia v3 SPA runtime', group: 'Frontend' },
+    { value: 'legacy', label: 'Legacy Engine (Deprecated)', group: 'Frontend', disabled: true },
+];
+
+export function SelectGroupingDemo() {
+    const [val, setVal] = React.useState<string | string[]>('axum');
+    return (
+        <div className="w-full max-w-md">
+            <Select
+                label="Grouped & Rich Options"
+                searchable
+                options={GROUPED_SELECT_OPTIONS}
+                value={val}
+                onValueChange={setVal}
+                emptyText="No matching runtime module."
+            />
+        </div>
+    );
+}
+
+export function SelectMultiClearDemo() {
+    const [roles, setRoles] = React.useState<string | string[]>(['rust', 'react']);
+    return (
+        <div className="w-full max-w-md">
+            <Select
+                label="Select up to 3 Capabilities"
+                multiple
+                clearable
+                searchable
+                max={3}
+                options={GROUPED_SELECT_OPTIONS.filter((o) => !o.disabled).concat([
+                    { value: 'rust', label: 'Rust 2024', group: 'Languages' },
+                    { value: 'ts', label: 'TypeScript', group: 'Languages' },
+                ])}
+                value={roles}
+                onValueChange={setRoles}
+            />
+        </div>
+    );
+}
+
+export function SelectStatesDemo() {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+            <Select label="Required Selector" required error="Please pick a deployment region." options={GROUPED_SELECT_OPTIONS} placeholder="Choose region..." />
+            <Select label="Disabled Selector" disabled defaultValue="react" options={GROUPED_SELECT_OPTIONS} />
+        </div>
+    );
+}
+
+export function SelectFormTestDemo() {
+    const toast = useVibeToast();
+    const [stack, setStack] = React.useState<string | string[]>('react');
+    const [payload, setPayload] = React.useState<string | null>(null);
+
+    return (
+        <FormTestCard
+            title="Project Runtime Selection"
+            description="Submits selected value inside VibeForm."
+            submitLabel="Save Runtime"
+            payload={payload}
+            onSubmitPayload={() => {
+                setPayload(JSON.stringify({ stack }, null, 2));
+                toast.success('Saved target runtime.');
+            }}
+        >
+            <Select name="stack" label="Primary Framework" searchable clearable options={GROUPED_SELECT_OPTIONS} value={stack} onValueChange={setStack} />
+        </FormTestCard>
+    );
+}
+
+export function CheckboxCardsDemo() {
+    const [addons, setAddons] = React.useState<string[]>(['ssl']);
+    const toggleAddon = (k: string, checked: boolean) => {
+        setAddons((prev) => (checked ? [...prev, k] : prev.filter((x) => x !== k)));
+    };
+
+    return (
+        <div className="space-y-4 w-full max-w-2xl">
+            <CheckboxGroup legend="Horizontal Notification Channels" orientation="horizontal">
+                <Checkbox label="Email" defaultChecked />
+                <Checkbox label="Slack" defaultChecked />
+                <Checkbox label="Webhook" />
+            </CheckboxGroup>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Checkbox card label="Auto TLS Certificates" description="Provision ZeroSSL on custom domains" checked={addons.includes('ssl')} onCheckedChange={(c) => toggleAddon('ssl', c)} />
+                <Checkbox card hideIndicator label="Dedicated Worker (Hidden Checkmark)" description="Minimal full-border highlight selection" checked={addons.includes('worker')} onCheckedChange={(c) => toggleAddon('worker', c)} />
+            </div>
+        </div>
+    );
+}
+
+export function CheckboxValidationDemo() {
+    return (
+        <CheckboxGroup legend="Required Compliance Acknowledgements" error="Accept at least one compliance agreement.">
+            <Checkbox label="GDPR Data Processing" info="EU tenants" />
+            <Checkbox label="Locked Audit Archive" disabled defaultChecked />
+        </CheckboxGroup>
+    );
+}
+
+export function CheckboxFormTestDemo() {
+    const toast = useVibeToast();
+    const [read, setRead] = React.useState(true);
+    const [write, setWrite] = React.useState(false);
+    const [payload, setPayload] = React.useState<string | null>(null);
+
+    return (
+        <FormTestCard
+            title="API Key Scopes"
+            description="Capture multiple checkbox permissions."
+            submitLabel="Update Scopes"
+            payload={payload}
+            onSubmitPayload={() => {
+                setPayload(JSON.stringify({ read, write }, null, 2));
+                toast.success('Updated API scopes.');
+            }}
+        >
+            <CheckboxGroup legend="Token Scopes">
+                <Checkbox label="Read Resources" checked={read} onCheckedChange={setRead} />
+                <Checkbox label="Mutate State" checked={write} onCheckedChange={setWrite} />
+            </CheckboxGroup>
+        </FormTestCard>
+    );
+}
+
+export function RadioCardsDemo() {
+    const [plan, setPlan] = React.useState('pro');
+
+    return (
+        <div className="space-y-4 w-full max-w-2xl">
+            <RadioGroup legend="Horizontal Preferences" orientation="horizontal" defaultValue="daily">
+                <Radio value="realtime" label="Real-time" />
+                <Radio value="daily" label="Daily Digest" />
+                <Radio value="weekly" label="Weekly" />
+            </RadioGroup>
+            <RadioGroup legend="Selectable Plan Cards" value={plan} onValueChange={setPlan}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <Radio card value="starter" label="Starter" description="Up to 3 team seats" />
+                    <Radio card hideIndicator value="pro" label="Pro Scale (Hide Dot)" description="Unlimited SSR & analytics" />
+                </div>
+            </RadioGroup>
+        </div>
+    );
+}
+
+export function RadioValidationDemo() {
+    return (
+        <RadioGroup legend="Region Placement" error="Select a primary database region.">
+            <Radio value="sin" label="Singapore (ap-southeast-1)" />
+            <Radio value="fra" label="Frankfurt (Maintenance)" disabled />
+        </RadioGroup>
+    );
+}
+
+export function RadioFormTestDemo() {
+    const toast = useVibeToast();
+    const [tier, setTier] = React.useState('growth');
+    const [payload, setPayload] = React.useState<string | null>(null);
+
+    return (
+        <FormTestCard
+            title="Plan Checkout"
+            description="Submit selected RadioGroup tier."
+            submitLabel="Confirm Plan"
+            payload={payload}
+            onSubmitPayload={() => {
+                setPayload(JSON.stringify({ selected_tier: tier }, null, 2));
+                toast.success(`Selected ${tier} plan.`);
+            }}
+        >
+            <RadioGroup value={tier} onValueChange={setTier} legend="Billing Tier">
+                <Radio value="starter" label="Starter ($19/mo)" />
+                <Radio value="growth" label="Growth ($49/mo)" />
+            </RadioGroup>
+        </FormTestCard>
+    );
+}
+
+export function SwitchPlacementDemo() {
+    return (
+        <div className="space-y-4 w-full max-w-md">
+            <Switch label="Right Label (Default)" labelPlacement="right" defaultChecked />
+            <Switch label="Left Label Alignment" labelPlacement="left" defaultChecked />
+            <Switch label="Justified Full-Width Row" description="Ideal for mobile preference lists." labelPlacement="justify" defaultChecked />
+        </div>
+    );
+}
+
+export function SwitchThumbStatesDemo() {
+    return (
+        <div className="space-y-4 w-full max-w-md">
+            <Switch label="Custom Thumb Badge" thumbContent={<span className="text-[8px] font-bold">ON</span>} defaultChecked />
+            <Switch label="Compliance Lock Required" error="Must enable hardware 2FA." />
+            <Switch label="Disabled Toggle" disabled defaultChecked />
+        </div>
+    );
+}
+
+export function SwitchFormTestDemo() {
+    const toast = useVibeToast();
+    const [audit, setAudit] = React.useState(true);
+    const [beta, setBeta] = React.useState(false);
+    const [payload, setPayload] = React.useState<string | null>(null);
+
+    return (
+        <FormTestCard
+            title="Workspace Feature Flags"
+            description="Submits switch boolean toggles."
+            submitLabel="Save Flags"
+            payload={payload}
+            onSubmitPayload={() => {
+                setPayload(JSON.stringify({ audit_logging: audit, beta_ui: beta }, null, 2));
+                toast.success('Feature flags saved.');
+            }}
+        >
+            <Switch name="audit" label="Enable Audit Stream" labelPlacement="justify" checked={audit} onCheckedChange={setAudit} />
+            <Switch name="beta" label="Opt-in UI Previews" labelPlacement="justify" checked={beta} onCheckedChange={setBeta} />
+        </FormTestCard>
+    );
+}
+
+export function RangeMarksAffixesDemo() {
+    const [v1, setV1] = React.useState<number | [number, number]>(60);
+    const [v2, setV2] = React.useState<number | [number, number]>([200, 800]);
+
+    return (
+        <div className="space-y-6 w-full max-w-lg">
+            <Range
+                label="CPU Throttle Limit"
+                min={0}
+                max={100}
+                step={25}
+                valueSuffix="%"
+                marks={['0%', '25%', '50%', '75%', '100%']}
+                strict
+                value={v1}
+                onValueChange={setV1}
+            />
+            <Range
+                label="Monthly Price Window"
+                min={100}
+                max={1000}
+                step={50}
+                valuePrefix="$"
+                marks
+                value={v2}
+                onValueChange={setV2}
+            />
+        </div>
+    );
+}
+
+export function RangeStatesDemo() {
+    return (
+        <div className="space-y-4 w-full max-w-md">
+            <Range label="Invalid Quota Range" defaultValue={95} error="Allocation cannot exceed 90% in shared tier." />
+            <Range label="Locked Quota" defaultValue={50} disabled />
+        </div>
+    );
+}
+
+export function RangeFormTestDemo() {
+    const toast = useVibeToast();
+    const [windowRange, setWindowRange] = React.useState<number | [number, number]>([25, 75]);
+    const [payload, setPayload] = React.useState<string | null>(null);
+
+    return (
+        <FormTestCard
+            title="Concurrency Thresholds"
+            description="Submit single or dual-thumb range tuple."
+            submitLabel="Apply Filter"
+            payload={payload}
+            onSubmitPayload={() => {
+                setPayload(JSON.stringify({ concurrency_range: windowRange }, null, 2));
+                toast.success('Updated threshold filter.');
+            }}
+        >
+            <Range name="concurrency" label="Target Utilization" valueSuffix="%" value={windowRange} onValueChange={setWindowRange} />
+        </FormTestCard>
+    );
+}
+
+export function DateTimeFeaturesDemo() {
+    return (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full max-w-3xl">
+            <DateTime
+                label="Quick Presets & Bounds"
+                type="single"
+                presets
+                clearable
+                minDate="2026-01-01"
+                maxDate="2026-12-31"
+                defaultValue="2026-12-09"
+                description="Pick Today, Tomorrow, or clamp within 2026."
+            />
+            <DateTime
+                label="Inline Embedded Calendar"
+                type="single"
+                inline
+                defaultValue="2026-12-15"
+            />
+        </div>
+    );
+}
+
+export function DateTimeFormTestDemo() {
+    const toast = useVibeToast();
+    const [deployDate, setDeployDate] = React.useState<string | string[]>('2026-12-20 09:00');
+    const [payload, setPayload] = React.useState<string | null>(null);
+
+    return (
+        <FormTestCard
+            title="Schedule Maintenance Window"
+            description="Submits ISO date/datetime value cleanly."
+            submitLabel="Schedule Window"
+            payload={payload}
+            onSubmitPayload={() => {
+                setPayload(JSON.stringify({ deploy_at: deployDate }, null, 2));
+                toast.success('Scheduled deployment window.');
+            }}
+        >
+            <DateTime name="deploy_at" label="Target Release Time" type="datetime" time24 clearable value={deployDate} onValueChange={setDeployDate} />
+        </FormTestCard>
+    );
+}
+
+export function EditableTypesDemo() {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+            <Editable label="Text" type="text" defaultValue="Release v2.4" />
+            <Editable label="Email" type="email" defaultValue="ops@teknovate.id" />
+            <Editable label="Number" type="number" defaultValue="42" />
+            <Editable label="Date" type="date" defaultValue="2026-12-09" />
+            <Editable label="Multiline Textarea" type="textarea" defaultValue="Supports Shift+Enter newlines cleanly." />
+            <Editable
+                label="Select Dropdown"
+                type="select"
+                defaultValue="active"
+                options={[
+                    { value: 'active', label: 'Active' },
+                    { value: 'paused', label: 'Paused' },
+                ]}
+            />
+        </div>
+    );
+}
+
+export function EditableTriggersDemo() {
+    const toast = useVibeToast();
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-3xl">
+            <Editable label="Single Click (Default)" trigger="click" defaultValue="Click once to edit" />
+            <Editable label="Double Click Trigger" trigger="dblclick" variant="outline" defaultValue="Double-click me" />
+            <Editable
+                label="Async Save + Buttons"
+                trigger="button"
+                actions
+                defaultValue="Saves asynchronously"
+                onSave={async (next) => {
+                    await new Promise((r) => setTimeout(r, 350));
+                    toast.success(`Saved: ${next}`);
+                }}
+            />
+        </div>
+    );
+}
+
+export function EditableContextualDemo() {
+    const [title, setTitle] = React.useState('Migrate Axum Auth Middleware');
+    const [owner, setOwner] = React.useState('fahril');
+
+    return (
+        <Card className="w-full max-w-lg">
+            <CardHeader>
+                <CardTitle>
+                    <Editable variant="underline" size="lg" value={title} onValueChange={setTitle} />
+                </CardTitle>
+                <CardDescription>Click any underlined or ghost value to edit directly in context.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 gap-4 text-sm">
+                <Editable
+                    label="Assignee"
+                    type="select"
+                    value={owner}
+                    onValueChange={setOwner}
+                    options={[
+                        { value: 'fahril', label: 'Fahril' },
+                        { value: 'lina', label: 'Lina' },
+                    ]}
+                />
+                <Editable label="Due Date" type="date" defaultValue="2026-12-18" />
+            </CardContent>
+        </Card>
+    );
+}
+
+export function DynamicFormCustomRenderDemo() {
+    const [rules, setRules] = React.useState<DynamicFormItem[]>([
+        { id: 'r-1', method: 'POST', path: '/api/webhooks/stripe' },
+    ]);
+
+    return (
+        <DynamicForm
+            className="w-full max-w-2xl"
+            label="Route Access Policies (renderItem)"
+            items={rules}
+            onItemsChange={setRules}
+            createItem={() => ({ id: `r-${Date.now()}`, method: 'GET', path: '/api/' })}
+            renderItem={(item, idx, updateItem) => (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                    <Select
+                        label={`Rule #${idx + 1} Method`}
+                        value={String(item.method ?? 'GET')}
+                        onValueChange={(v) => updateItem({ method: String(v) })}
+                        options={[
+                            { value: 'GET', label: 'GET' },
+                            { value: 'POST', label: 'POST' },
+                            { value: 'DELETE', label: 'DELETE' },
+                        ]}
+                    />
+                    <div className="sm:col-span-2">
+                        <Input
+                            label="Route Path"
+                            value={String(item.path ?? '')}
+                            onChange={(e) => updateItem({ path: e.currentTarget.value })}
+                        />
+                    </div>
+                </div>
+            )}
+        />
+    );
+}
+
+export function DynamicFormControlsDemo() {
+    return (
+        <DynamicForm
+            className="w-full max-w-xl"
+            label="Collapsible Contacts (min: 0, max: 3)"
+            min={0}
+            max={3}
+            collapsible
+            allowDuplicate
+            allowReorder
+            addText="Add Emergency Contact"
+            emptyTitle="No Contacts Yet"
+            emptyDescription="Remove rows to see the built-in Empty state card."
+            fields={[{ name: 'email', label: 'Notification Email', type: 'email', placeholder: 'oncall@vibe.dev' }]}
+            defaultItems={[]}
+        />
+    );
+}
+
+export function DynamicFormTestDemo() {
+    const toast = useVibeToast();
+    const [items, setItems] = React.useState<DynamicFormItem[]>([
+        { id: 'h-1', header: 'Authorization', value: 'Bearer vibe_tok' },
+    ]);
+    const [payload, setPayload] = React.useState<string | null>(null);
+
+    return (
+        <FormTestCard
+            title="Webhook Custom Headers"
+            description="Submits repeatable items array as JSON."
+            submitLabel="Deploy Webhook"
+            payload={payload}
+            onSubmitPayload={() => {
+                setPayload(JSON.stringify({ headers: items }, null, 2));
+                toast.success(`Submitted ${items.length} header row(s).`);
+            }}
+        >
+            <DynamicForm
+                items={items}
+                onItemsChange={setItems}
+                fields={[
+                    { name: 'header', label: 'Header Name' },
+                    { name: 'value', label: 'Header Value' },
+                ]}
+            />
+        </FormTestCard>
     );
 }

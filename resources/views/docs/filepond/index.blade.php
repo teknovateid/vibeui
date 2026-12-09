@@ -17,7 +17,7 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['multiple', 'avatar', 'imageCrop', 'imageResize', 'presignUrl', 'wire:model', 'encode'] as $feature)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $feature }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $feature }}</vibe:badge>
             @endforeach
         </div>
     </x-docs.ui.hero>
@@ -36,7 +36,7 @@
                         <\vibe:form action="{{ route('docs.filepond.request_test') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                             <\vibe:filepond name="document" label="Unggah Dokumen" />
                             <div class="flex justify-end pt-1">
-                                <\vibe:button type="submit" variant="primary" size="sm">
+                                <\vibe:button type="submit" variant="primary">
                                     {{ __('docs/filepond.buttons.submit_form') }}
                                 </\vibe:button>
                             </div>
@@ -46,7 +46,7 @@
                         <vibe:form action="{{ route('docs.filepond.request_test') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                             <vibe:filepond name="document" label="Unggah Dokumen" />
                             <div class="flex justify-end pt-1">
-                                <vibe:button type="submit" variant="primary" size="sm">
+                                <vibe:button type="submit" variant="primary">
                                     <svg class="size-3.5 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="m22 2-7 20-4-9-9-4Z" />
                                         <path d="M22 2 11 13" />
@@ -73,7 +73,7 @@
                         <\vibe:form action="{{ route('docs.filepond.request_test') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                             <\vibe:filepond name="cv_preview" label="Curriculum Vitae" demo />
                             <div class="flex justify-end pt-1">
-                                <\vibe:button type="submit" variant="primary" size="sm">
+                                <\vibe:button type="submit" variant="primary">
                                     {{ __('docs/filepond.buttons.submit_form') }}
                                 </\vibe:button>
                             </div>
@@ -83,7 +83,7 @@
                         <vibe:form action="{{ route('docs.filepond.request_test') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                             <vibe:filepond name="cv_preview" label="Curriculum Vitae" demo />
                             <div class="flex justify-end pt-1">
-                                <vibe:button type="submit" variant="primary" size="sm">
+                                <vibe:button type="submit" variant="primary">
                                     <svg class="size-3.5 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="m22 2-7 20-4-9-9-4Z" />
                                         <path d="M22 2 11 13" />
@@ -110,7 +110,7 @@
                         <\vibe:form action="{{ route('docs.filepond.request_test') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                             <\vibe:filepond name="photos" label="{{ __('docs/filepond.multiple_preview.label') }}" description="{{ __('docs/filepond.multiple_preview.description') }}" multiple max-files="5" accepted-file-types="image/*" />
                             <div class="flex justify-end pt-1">
-                                <\vibe:button type="submit" variant="primary" size="sm">
+                                <\vibe:button type="submit" variant="primary">
                                     {{ __('docs/filepond.buttons.submit_multiple') }}
                                 </\vibe:button>
                             </div>
@@ -120,7 +120,7 @@
                         <vibe:form action="{{ route('docs.filepond.request_test') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                             <vibe:filepond name="photos" :label="__('docs/filepond.multiple_preview.label')" :description="__('docs/filepond.multiple_preview.description')" multiple max-files="5" accepted-file-types="image/*" />
                             <div class="flex justify-end pt-1">
-                                <vibe:button type="submit" variant="primary" size="sm">
+                                <vibe:button type="submit" variant="primary">
                                     <svg class="size-3.5 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="m22 2-7 20-4-9-9-4Z" />
                                         <path d="M22 2 11 13" />
@@ -147,7 +147,7 @@
                         <\vibe:form action="{{ route('docs.filepond.request_test') }}" method="POST" enctype="multipart/form-data" class="space-y-4 max-w-xs mx-auto text-center">
                             <\vibe:filepond name="avatar" label="{{ __('docs/filepond.avatar_mode.label') }}" description="{{ __('docs/filepond.avatar_mode.description') }}" avatar accepted-file-types="image/png, image/jpeg" />
                             <div class="flex justify-center">
-                                <\vibe:button type="submit" variant="primary" size="sm">
+                                <\vibe:button type="submit" variant="primary">
                                     {{ __('docs/filepond.buttons.submit_avatar') }}
                                 </\vibe:button>
                             </div>
@@ -157,7 +157,7 @@
                         <vibe:form action="{{ route('docs.filepond.request_test') }}" method="POST" enctype="multipart/form-data" class="space-y-4 text-center">
                             <vibe:filepond name="avatar" :label="__('docs/filepond.avatar_mode.label')" :description="__('docs/filepond.avatar_mode.description')" avatar accepted-file-types="image/png, image/jpeg" />
                             <div class="flex justify-center">
-                                <vibe:button type="submit" variant="primary" size="sm">
+                                <vibe:button type="submit" variant="primary">
                                     <svg class="size-3.5 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="m22 2-7 20-4-9-9-4Z" />
                                         <path d="M22 2 11 13" />
@@ -184,7 +184,7 @@
                         <\vibe:form action="{{ route('docs.filepond.request_test') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                             <\vibe:filepond name="attachment" label="{{ __('docs/filepond.validation.label') }}" max-file-size="2MB" accepted-file-types="application/pdf, image/*" info="Maksimal ukuran 2MB per file" />
                             <div class="flex justify-end pt-1">
-                                <\vibe:button type="submit" variant="primary" size="sm">
+                                <\vibe:button type="submit" variant="primary">
                                     {{ __('docs/filepond.compact.submit_btn') }}
                                 </\vibe:button>
                             </div>
@@ -194,7 +194,7 @@
                         <vibe:form action="{{ route('docs.filepond.request_test') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                             <vibe:filepond name="attachment" :label="__('docs/filepond.validation.label')" max-file-size="2MB" accepted-file-types="application/pdf, image/*" info="Maksimal ukuran 2MB per file" />
                             <div class="flex justify-end pt-1">
-                                <vibe:button type="submit" variant="primary" size="sm">
+                                <vibe:button type="submit" variant="primary">
                                     <svg class="size-3.5 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="m22 2-7 20-4-9-9-4Z" />
                                         <path d="M22 2 11 13" />
@@ -221,7 +221,7 @@
                         <\vibe:form action="{{ route('docs.filepond.request_test') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                             <\vibe:filepond name="resume" label="Unggah Berkas Lamaran" title="Tarik & Letakkan Berkas Lamaran (CV)" subtitle="Format PDF, DOCX, atau RTF hingga maksimal 15MB" browse-label="Pilih CV Saya" accepted-file-types="application/pdf, .doc, .docx" max-file-size="15MB" />
                             <div class="flex justify-end pt-1">
-                                <\vibe:button type="submit" variant="primary" size="sm">
+                                <\vibe:button type="submit" variant="primary">
                                     {{ __('docs/filepond.validation.submit_btn') }}
                                 </\vibe:button>
                             </div>
@@ -231,7 +231,7 @@
                         <vibe:form action="{{ route('docs.filepond.request_test') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                             <vibe:filepond name="resume" label="Unggah Berkas Lamaran" title="Tarik & Letakkan Berkas Lamaran (CV)" subtitle="Format PDF, DOCX, atau RTF hingga maksimal 15MB" browse-label="Pilih CV Saya" accepted-file-types="application/pdf, .doc, .docx" max-file-size="15MB" />
                             <div class="flex justify-end pt-1">
-                                <vibe:button type="submit" variant="primary" size="sm">
+                                <vibe:button type="submit" variant="primary">
                                     <svg class="size-3.5 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="m22 2-7 20-4-9-9-4Z" />
                                         <path d="M22 2 11 13" />
@@ -248,7 +248,7 @@
                         <\vibe:form action="{{ route('docs.filepond.request_test') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                             <\vibe:filepond name="quick_attachment" :label="__('docs/filepond.compact.label')" variant="compact" :title="__('docs/filepond.compact.title')" :subtitle="__('docs/filepond.compact.subtitle')" :browse-label="__('docs/filepond.compact.browse_label')" />
                             <div class="flex justify-end pt-1">
-                                <\vibe:button type="submit" variant="primary" size="sm">
+                                <\vibe:button type="submit" variant="primary">
                                     {{ __('docs/filepond.compact.submit_btn') }}
                                 </\vibe:button>
                             </div>
@@ -258,7 +258,7 @@
                         <vibe:form action="{{ route('docs.filepond.request_test') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                             <vibe:filepond name="quick_attachment" :label="__('docs/filepond.compact.label')" variant="compact" :title="__('docs/filepond.compact.title')" :subtitle="__('docs/filepond.compact.subtitle')" :browse-label="__('docs/filepond.compact.browse_label')" />
                             <div class="flex justify-end pt-1">
-                                <vibe:button type="submit" variant="primary" size="sm">
+                                <vibe:button type="submit" variant="primary">
                                     <svg class="size-3.5 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="m22 2-7 20-4-9-9-4Z" />
                                         <path d="M22 2 11 13" />
@@ -280,7 +280,7 @@
                         return el?._x_dataStack?.find(s => s && (s.pond || s.browse));
                     }
                 }" class="space-y-3">
-                    <vibe:filepond id="api-pond" name="api_pond" size="sm" :label="__('docs/filepond.programmatic.label_sm')" demo />
+                    <vibe:filepond id="api-pond" name="api_pond" :label="__('docs/filepond.programmatic.label_sm')" demo />
                     <div class="flex items-center gap-2">
                         <vibe:button type="button" size="xs" variant="secondary" @click="pondRef()?.browse()">
                             {{ __('docs/filepond.programmatic.btn_browse') }}
@@ -307,7 +307,7 @@
                             return el?._x_dataStack?.find(s => s && (s.pond || s.browse));
                         }
                     }">
-                        <vibe:filepond id="api-pond" name="api_pond" size="sm" :label="__('docs/filepond.programmatic.label_sm')" demo />
+                        <vibe:filepond id="api-pond" name="api_pond" :label="__('docs/filepond.programmatic.label_sm')" demo />
                         <div class="flex items-center gap-2 mt-3">
                             <vibe:button type="button" size="xs" variant="secondary" @click="pondRef()?.browse()">
                                 <svg class="size-3.5 mr-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -341,7 +341,7 @@
                         <\vibe:form action="{{ route('docs.filepond.request_test') }}" method="POST" class="space-y-3">
                             <\vibe:filepond protect-upload name="cloud_file" label="{{ __('docs/filepond.presigned.label') }}" description="{{ __('docs/filepond.presigned.description') }}" presign-url="{{ route('docs.filepond.presigned') }}" presign-method="PUT" max-file-size="500MB" />
                             <div class="flex justify-end pt-1">
-                                <\vibe:button type="submit" variant="primary" size="sm">
+                                <\vibe:button type="submit" variant="primary">
                                     {{ __('docs/filepond.presigned.submit_btn_code') }}
                                 </\vibe:button>
                             </div>
@@ -374,7 +374,7 @@
                         <vibe:form action="{{ route('docs.filepond.request_test') }}" method="POST" class="space-y-3">
                             <vibe:filepond protect-upload name="cloud_file" :label="__('docs/filepond.presigned.label')" :description="__('docs/filepond.presigned.description')" presign-url="{{ route('docs.filepond.presigned') }}" max-file-size="500MB" />
                             <div class="flex justify-end pt-1">
-                                <vibe:button type="submit" variant="primary" size="sm">
+                                <vibe:button type="submit" variant="primary">
                                     <svg class="size-3.5 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="m22 2-7 20-4-9-9-4Z" />
                                         <path d="M22 2 11 13" />
@@ -534,7 +534,7 @@
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/filepond.existing_files_section.title') }}</h2>
-                        <vibe:badge variant="primary" size="sm" class="font-mono text-[10px] rounded-full">:files</vibe:badge>
+                        <vibe:badge variant="primary" class="font-mono text-[10px] rounded-full">:files</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/filepond.existing_files_section.desc') !!}
@@ -565,7 +565,7 @@
                                 multiple 
                             />
                             <div class="flex justify-end pt-1">
-                                <\vibe:button type="submit" variant="primary" size="sm">
+                                <\vibe:button type="submit" variant="primary">
                                     {{ __('docs/filepond.existing_files_section.btn_submit') }}
                                 </\vibe:button>
                             </div>
@@ -581,7 +581,7 @@
                                 multiple 
                             />
                             <div class="flex justify-end pt-1">
-                                <vibe:button type="submit" variant="primary" size="sm">
+                                <vibe:button type="submit" variant="primary">
                                     <svg class="size-3.5 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="m22 2-7 20-4-9-9-4Z" />
                                         <path d="M22 2 11 13" />
@@ -604,7 +604,7 @@
                                 :files="$existingAvatar" 
                             />
                             <div class="flex justify-center pt-1">
-                                <\vibe:button type="submit" variant="primary" size="sm">
+                                <\vibe:button type="submit" variant="primary">
                                     {{ __('docs/filepond.existing_files_section.btn_submit') }}
                                 </\vibe:button>
                             </div>
@@ -619,7 +619,7 @@
                                 :files="$existingAvatar" 
                             />
                             <div class="flex justify-center pt-1">
-                                <vibe:button type="submit" variant="primary" size="sm">
+                                <vibe:button type="submit" variant="primary">
                                     <svg class="size-3.5 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="m22 2-7 20-4-9-9-4Z" />
                                         <path d="M22 2 11 13" />
@@ -706,7 +706,7 @@ BLADE;
                                 :files="$existingFiles"
                             />
                             <div class="flex justify-end pt-1">
-                                <\vibe:button type="submit" variant="primary" size="sm">
+                                <\vibe:button type="submit" variant="primary">
                                     {{ __('docs/filepond.reorder_section.submit_btn') }}
                                 </\vibe:button>
                             </div>
@@ -723,7 +723,7 @@ BLADE;
                                 :files="$existingFiles"
                             />
                             <div class="flex justify-end pt-1">
-                                <vibe:button type="submit" variant="primary" size="sm">
+                                <vibe:button type="submit" variant="primary">
                                     <svg class="size-3.5 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="m22 2-7 20-4-9-9-4Z" />
                                         <path d="M22 2 11 13" />

@@ -16,12 +16,12 @@
         :description="__('docs/grid-list.description')"
     >
         <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">id</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">default-layout: list | grid</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">header-slot</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">id</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">default-layout: list | grid</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">header-slot</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">localStorage</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">anti-flicker (zero-FOUC)</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">localStorage</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">anti-flicker (zero-FOUC)</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -45,7 +45,7 @@
                                 <vibe:grid-list.card>
                                     <div class="flex items-center justify-between">
                                         <h4 class="font-semibold text-sm text-foreground">Modul Keamanan #{{ $i }}</h4>
-                                        <vibe:badge variant="outline" size="sm">v1.{{ $i }}</vibe:badge>
+                                        <vibe:badge variant="outline">v1.{{ $i }}</vibe:badge>
                                     </div>
                                     <p class="text-xs text-muted-foreground leading-relaxed mt-1">
                                         Komponen modul microservice untuk otentikasi dan kontrol otorisasi pengguna.
@@ -64,7 +64,7 @@
                                 <vibe:grid-list.card>
                                     <div class="flex items-center justify-between">
                                         <h4 class="font-semibold text-sm text-foreground">Modul Keamanan #{{ $i }}</h4>
-                                        <vibe:badge variant="outline" size="sm">v1.{{ $i }}</vibe:badge>
+                                        <vibe:badge variant="outline">v1.{{ $i }}</vibe:badge>
                                     </div>
                                     <p class="text-xs text-muted-foreground leading-relaxed mt-1">
                                         Komponen modul microservice untuk otentikasi dan kontrol otorisasi pengguna.
@@ -92,7 +92,7 @@
                             <x-slot:header>
                                 <div class="flex items-center gap-2">
                                     <h3 class="text-base font-semibold text-foreground">Antrean Pesanan Masuk</h3>
-                                    <vibe:badge variant="secondary" size="sm">3 Baru</vibe:badge>
+                                    <vibe:badge variant="secondary">3 Baru</vibe:badge>
                                 </div>
                             </x-slot:header>
 
@@ -102,13 +102,13 @@
                                         <div class="space-y-1">
                                             <div class="flex items-center gap-2">
                                                 <span class="font-mono text-xs font-semibold text-primary">{{ $code }}</span>
-                                                <vibe:badge variant="success" size="sm" class="rounded-full">Diproses</vibe:badge>
+                                                <vibe:badge variant="success" class="rounded-full">Diproses</vibe:badge>
                                             </div>
                                             <p class="text-sm font-medium text-foreground">{{ $client }}</p>
                                         </div>
                                         <div class="flex items-center gap-2 shrink-0">
-                                            <vibe:button variant="secondary" size="sm">Detail</vibe:button>
-                                            <vibe:button variant="primary" size="sm">Proses</vibe:button>
+                                            <vibe:button variant="secondary">Detail</vibe:button>
+                                            <vibe:button variant="primary">Proses</vibe:button>
                                         </div>
                                     </div>
                                 </vibe:grid-list.card>
@@ -120,7 +120,7 @@
                             <x-slot:header>
                                 <div class="flex items-center gap-2">
                                     <h3 class="text-base font-semibold text-foreground">Antrean Pesanan Masuk</h3>
-                                    <vibe:badge variant="secondary" size="sm">3 Baru</vibe:badge>
+                                    <vibe:badge variant="secondary">3 Baru</vibe:badge>
                                 </div>
                             </x-slot:header>
 
@@ -130,13 +130,13 @@
                                         <div class="space-y-1">
                                             <div class="flex items-center gap-2">
                                                 <span class="font-mono text-xs font-semibold text-primary">{{ $code }}</span>
-                                                <vibe:badge variant="success" size="sm" class="rounded-full">Diproses</vibe:badge>
+                                                <vibe:badge variant="success" class="rounded-full">Diproses</vibe:badge>
                                             </div>
                                             <p class="text-sm font-medium text-foreground">{{ $client }}</p>
                                         </div>
                                         <div class="flex items-center gap-2 shrink-0">
-                                            <vibe:button variant="secondary" size="sm">Detail</vibe:button>
-                                            <vibe:button variant="primary" size="sm">Proses</vibe:button>
+                                            <vibe:button variant="secondary">Detail</vibe:button>
+                                            <vibe:button variant="primary">Proses</vibe:button>
                                         </div>
                                     </div>
                                 </vibe:grid-list.card>
@@ -162,7 +162,7 @@
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full pr-2">
                                     <div class="flex items-center gap-2.5">
                                         <h3 class="text-base font-semibold text-foreground">{{ __('docs/grid-list.header_slot.header_title') }}</h3>
-                                        <vibe:badge variant="outline" size="sm" class="rounded-full font-mono">
+                                        <vibe:badge variant="outline" class="rounded-full font-mono">
                                             {{ __('docs/grid-list.header_slot.count_badge') }}
                                         </vibe:badge>
                                     </div>
@@ -210,7 +210,7 @@
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full pr-2">
                                     <div class="flex items-center gap-2.5">
                                         <h3 class="text-base font-semibold text-foreground">{{ __('docs/grid-list.header_slot.header_title') }}</h3>
-                                        <vibe:badge variant="outline" size="sm" class="rounded-full font-mono">
+                                        <vibe:badge variant="outline" class="rounded-full font-mono">
                                             {{ __('docs/grid-list.header_slot.count_badge') }}
                                         </vibe:badge>
                                     </div>
@@ -290,11 +290,11 @@
                                                 </div>
                                             </div>
                                             @if ($node['status'] === 'active')
-                                                <vibe:badge variant="success" size="sm" class="rounded-full" dot dotPulse>
+                                                <vibe:badge variant="success" class="rounded-full" dot dotPulse>
                                                     {{ __('docs/grid-list.rich_cards.status_active') }}
                                                 </vibe:badge>
                                             @else
-                                                <vibe:badge variant="warning" size="sm" class="rounded-full" dot>
+                                                <vibe:badge variant="warning" class="rounded-full" dot>
                                                     {{ __('docs/grid-list.rich_cards.status_maintenance') }}
                                                 </vibe:badge>
                                             @endif
@@ -318,7 +318,7 @@
                                     </div>
 
                                     <div class="pt-1 flex items-center justify-end gap-2">
-                                        <vibe:button variant="secondary" size="sm" class="w-full sm:w-auto">
+                                        <vibe:button variant="secondary" class="w-full sm:w-auto">
                                             {{ __('docs/grid-list.rich_cards.view_details') }}
                                         </vibe:button>
                                     </div>
@@ -351,11 +351,11 @@
                                                 </div>
                                             </div>
                                             @if ($node['status'] === 'active')
-                                                <vibe:badge variant="success" size="sm" class="rounded-full" dot dotPulse>
+                                                <vibe:badge variant="success" class="rounded-full" dot dotPulse>
                                                     {{ __('docs/grid-list.rich_cards.status_active') }}
                                                 </vibe:badge>
                                             @else
-                                                <vibe:badge variant="warning" size="sm" class="rounded-full" dot>
+                                                <vibe:badge variant="warning" class="rounded-full" dot>
                                                     {{ __('docs/grid-list.rich_cards.status_maintenance') }}
                                                 </vibe:badge>
                                             @endif
@@ -379,7 +379,7 @@
                                     </div>
 
                                     <div class="pt-1 flex items-center justify-end gap-2">
-                                        <vibe:button variant="secondary" size="sm" class="w-full sm:w-auto">
+                                        <vibe:button variant="secondary" class="w-full sm:w-auto">
                                             {{ __('docs/grid-list.rich_cards.view_details') }}
                                         </vibe:button>
                                     </div>

@@ -97,17 +97,17 @@ BASH;
     >
         <div class="flex flex-wrap items-center gap-1.5 pb-2">
             @foreach (['vibe:mcp', 'vibe:mcp:install', 'stdio JSON-RPC 2.0', '8 Tools', '5 Resources', '2 Prompts', 'validate_blade_snippet'] as $chip)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $chip }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $chip }}</vibe:badge>
             @endforeach
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <vibe:button href="#hubungkan-client-ai" variant="primary" size="sm">
+            <vibe:button href="#hubungkan-client-ai" variant="primary">
                 {{ __('docs/mcp.hero_actions.quick_setup') }}
             </vibe:button>
-            <vibe:button href="#kapabilitas-mcp" variant="secondary" size="sm">
+            <vibe:button href="#kapabilitas-mcp" variant="secondary">
                 {{ __('docs/mcp.hero_actions.tools') }}
             </vibe:button>
-            <vibe:button href="#contoh-prompt" variant="ghost" size="sm">
+            <vibe:button href="#contoh-prompt" variant="ghost">
                 {{ __('docs/mcp.hero_actions.prompts') }}
             </vibe:button>
         </div>

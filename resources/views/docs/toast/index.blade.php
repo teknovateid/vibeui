@@ -17,15 +17,15 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['success', 'error', 'warning', 'info'] as $t)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $t }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $t }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['bottom-right', 'bottom-left', 'top-right', 'top-left', 'top-center', 'bottom-center'] as $p)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $p }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $p }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['sound', 'timeout', 'animation', 'stacked', 'hover-expand'] as $f)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $f }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $f }}</vibe:badge>
             @endforeach
         </div>
     </x-docs.ui.hero>
@@ -42,7 +42,7 @@
                 <vibe:preview :title="__('docs/toast.basic_usage.preview_title')">
                     <vibe:preview.code>
 {{-- 1. Info Toast --}}
-<vibe:button variant="info" size="sm" onclick="vibeToast({
+<vibe:button variant="info" onclick="vibeToast({
     type: 'info',
     title: '{{ __('docs/toast.basic_usage.types.info.title') }}',
     message: '{{ __('docs/toast.basic_usage.types.info.msg') }}'
@@ -51,7 +51,7 @@
 </vibe:button>
 
 {{-- 2. Success Toast --}}
-<vibe:button variant="success" size="sm" onclick="vibeToast({
+<vibe:button variant="success" onclick="vibeToast({
     type: 'success',
     title: '{{ __('docs/toast.basic_usage.types.success.title') }}',
     message: '{{ __('docs/toast.basic_usage.types.success.msg') }}'
@@ -60,7 +60,7 @@
 </vibe:button>
 
 {{-- 3. Warning Toast --}}
-<vibe:button variant="warning" size="sm" onclick="vibeToast({
+<vibe:button variant="warning" onclick="vibeToast({
     type: 'warning',
     title: '{{ __('docs/toast.basic_usage.types.warning.title') }}',
     message: '{{ __('docs/toast.basic_usage.types.warning.msg') }}'
@@ -69,7 +69,7 @@
 </vibe:button>
 
 {{-- 4. Error Toast --}}
-<vibe:button variant="destructive" size="sm" onclick="vibeToast({
+<vibe:button variant="destructive" onclick="vibeToast({
     type: 'error',
     title: '{{ __('docs/toast.basic_usage.types.error.title') }}',
     message: '{{ __('docs/toast.basic_usage.types.error.msg') }}'
@@ -78,7 +78,7 @@
 </vibe:button>
                     </vibe:preview.code>
                     <div class="flex flex-wrap items-center justify-center gap-3">
-                        <vibe:button variant="info" size="sm" onclick="vibeToast({
+                        <vibe:button variant="info" onclick="vibeToast({
                                 type: 'info',
                                 title: '{{ __('docs/toast.basic_usage.types.info.title') }}',
                                 message: '{{ __('docs/toast.basic_usage.types.info.msg') }}'
@@ -91,7 +91,7 @@
                             {{ __('docs/toast.basic_usage.types.info.btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="success" size="sm" onclick="vibeToast({
+                        <vibe:button variant="success" onclick="vibeToast({
                                 type: 'success',
                                 title: '{{ __('docs/toast.basic_usage.types.success.title') }}',
                                 message: '{{ __('docs/toast.basic_usage.types.success.msg') }}'
@@ -103,7 +103,7 @@
                             {{ __('docs/toast.basic_usage.types.success.btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="warning" size="sm" onclick="vibeToast({
+                        <vibe:button variant="warning" onclick="vibeToast({
                                 type: 'warning',
                                 title: '{{ __('docs/toast.basic_usage.types.warning.title') }}',
                                 message: '{{ __('docs/toast.basic_usage.types.warning.msg') }}'
@@ -116,7 +116,7 @@
                             {{ __('docs/toast.basic_usage.types.warning.btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="destructive" size="sm" onclick="vibeToast({
+                        <vibe:button variant="destructive" onclick="vibeToast({
                                 type: 'error',
                                 title: '{{ __('docs/toast.basic_usage.types.error.title') }}',
                                 message: '{{ __('docs/toast.basic_usage.types.error.msg') }}'
@@ -188,7 +188,7 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
                     </vibe:preview.code>
                     <div class="w-full max-w-md mx-auto grid grid-cols-3 gap-2">
                         @foreach (['top-left' => 'top_left', 'top-center' => 'top_center', 'top-right' => 'top_right', 'bottom-left' => 'bottom_left', 'bottom-center' => 'bottom_center', 'bottom-right' => 'bottom_right'] as $pos => $key)
-                            <vibe:button size="sm" variant="secondary" onclick="vibeToast({ position: '{{ $pos }}', type: 'info', title: '{{ __('docs/toast.positions.demo_title') }}', message: '{{ __('docs/toast.positions.demo_msg', ['position' => $pos]) }}' })">
+                            <vibe:button variant="secondary" onclick="vibeToast({ position: '{{ $pos }}', type: 'info', title: '{{ __('docs/toast.positions.demo_title') }}', message: '{{ __('docs/toast.positions.demo_msg', ['position' => $pos]) }}' })">
                                 {{ __('docs/toast.positions.items.' . $key) }}
                             </vibe:button>
                         @endforeach
@@ -280,7 +280,7 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
                 <vibe:preview :title="__('docs/toast.animation.preview_title')">
                     <vibe:preview.code>
 {{-- 1. Pop / Bounce: Membal elastis saat sukses --}}
-<vibe:button variant="success" size="sm" onclick="vibeToast({
+<vibe:button variant="success" onclick="vibeToast({
     type: 'success',
     animation: 'pop',
     title: 'Aksi Berhasil',
@@ -290,7 +290,7 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
 </vibe:button>
 
 {{-- 2. Shake: Getar teredam saat error / gagal --}}
-<vibe:button variant="destructive" size="sm" onclick="vibeToast({
+<vibe:button variant="destructive" onclick="vibeToast({
     type: 'error',
     animation: 'shake',
     title: 'Validasi Gagal',
@@ -300,7 +300,7 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
 </vibe:button>
 
 {{-- 3. Pulse: Denyut cincin untuk peringatan --}}
-<vibe:button variant="warning" size="sm" onclick="vibeToast({
+<vibe:button variant="warning" onclick="vibeToast({
     type: 'warning',
     animation: 'pulse',
     title: 'Peringatan Server',
@@ -310,7 +310,7 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
 </vibe:button>
 
 {{-- 4. Wobble: Goyang halus untuk informasi --}}
-<vibe:button variant="info" size="sm" onclick="vibeToast({
+<vibe:button variant="info" onclick="vibeToast({
     type: 'info',
     animation: 'wobble',
     title: 'Tips Desain',
@@ -321,7 +321,7 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
                     </vibe:preview.code>
 
                     <div class="flex flex-wrap items-center justify-center gap-3 p-4">
-                        <vibe:button variant="success" size="sm" onclick="vibeToast({
+                        <vibe:button variant="success" onclick="vibeToast({
                                 type: 'success',
                                 animation: 'pop',
                                 title: 'Aksi Berhasil',
@@ -334,7 +334,7 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
                             {{ __('docs/toast.animation.pop_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="destructive" size="sm" onclick="vibeToast({
+                        <vibe:button variant="destructive" onclick="vibeToast({
                                 type: 'error',
                                 animation: 'shake',
                                 title: 'Validasi Gagal',
@@ -348,7 +348,7 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
                             {{ __('docs/toast.animation.shake_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="warning" size="sm" onclick="vibeToast({
+                        <vibe:button variant="warning" onclick="vibeToast({
                                 type: 'warning',
                                 animation: 'pulse',
                                 title: 'Peringatan Server',
@@ -362,7 +362,7 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
                             {{ __('docs/toast.animation.pulse_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="info" size="sm" onclick="vibeToast({
+                        <vibe:button variant="info" onclick="vibeToast({
                                 type: 'info',
                                 animation: 'wobble',
                                 title: 'Tips Desain',
@@ -493,30 +493,30 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
                 <vibe:preview :title="__('docs/toast.programmatic.preview_title')">
                     <vibe:preview.code>
 {{-- 1. Shorthand Semantic Methods --}}
-<vibe:button variant="success" size="sm" @click="$vibe.toast.success('{{ __('docs/toast.programmatic.success_msg') }}', '{{ __('docs/toast.programmatic.success_title') }}')">
+<vibe:button variant="success" @click="$vibe.toast.success('{{ __('docs/toast.programmatic.success_msg') }}', '{{ __('docs/toast.programmatic.success_title') }}')">
     {{ __('docs/toast.programmatic.success_btn') }}
 </vibe:button>
 
-<vibe:button variant="destructive" size="sm" @click="$vibe.toast.error('{{ __('docs/toast.programmatic.error_msg') }}', '{{ __('docs/toast.programmatic.error_title') }}')">
+<vibe:button variant="destructive" @click="$vibe.toast.error('{{ __('docs/toast.programmatic.error_msg') }}', '{{ __('docs/toast.programmatic.error_title') }}')">
     {{ __('docs/toast.programmatic.error_btn') }}
 </vibe:button>
 
-<vibe:button variant="warning" size="sm" @click="$vibe.toast.warning('{{ __('docs/toast.programmatic.warning_msg') }}', '{{ __('docs/toast.programmatic.warning_title') }}')">
+<vibe:button variant="warning" @click="$vibe.toast.warning('{{ __('docs/toast.programmatic.warning_msg') }}', '{{ __('docs/toast.programmatic.warning_title') }}')">
     {{ __('docs/toast.programmatic.warning_btn') }}
 </vibe:button>
 
-<vibe:button variant="info" size="sm" @click="$vibe.toast.info('{{ __('docs/toast.programmatic.info_msg') }}', '{{ __('docs/toast.programmatic.info_title') }}')">
+<vibe:button variant="info" @click="$vibe.toast.info('{{ __('docs/toast.programmatic.info_msg') }}', '{{ __('docs/toast.programmatic.info_title') }}')">
     {{ __('docs/toast.programmatic.info_btn') }}
 </vibe:button>
 
 {{-- 2. Tutup Semua Toast Aktif --}}
-<vibe:button variant="secondary" size="sm" @click="$vibe.toasts.close()">
+<vibe:button variant="secondary" @click="$vibe.toasts.close()">
     {{ __('docs/toast.programmatic.close_all_btn') }}
 </vibe:button>
                     </vibe:preview.code>
 
                     <div class="flex flex-wrap items-center justify-center gap-3">
-                        <vibe:button variant="success" size="sm" @click="$vibe.toast.success('{{ __('docs/toast.programmatic.success_msg') }}', '{{ __('docs/toast.programmatic.success_title') }}')">
+                        <vibe:button variant="success" @click="$vibe.toast.success('{{ __('docs/toast.programmatic.success_msg') }}', '{{ __('docs/toast.programmatic.success_title') }}')">
                             <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                                 <polyline points="22 4 12 14.01 9 11.01" />
@@ -524,7 +524,7 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
                             {{ __('docs/toast.programmatic.success_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="destructive" size="sm" @click="$vibe.toast.error('{{ __('docs/toast.programmatic.error_msg') }}', '{{ __('docs/toast.programmatic.error_title') }}')">
+                        <vibe:button variant="destructive" @click="$vibe.toast.error('{{ __('docs/toast.programmatic.error_msg') }}', '{{ __('docs/toast.programmatic.error_title') }}')">
                             <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="12" cy="12" r="10" />
                                 <line x1="15" y1="9" x2="9" y2="15" />
@@ -533,7 +533,7 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
                             {{ __('docs/toast.programmatic.error_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="warning" size="sm" @click="$vibe.toast.warning('{{ __('docs/toast.programmatic.warning_msg') }}', '{{ __('docs/toast.programmatic.warning_title') }}')">
+                        <vibe:button variant="warning" @click="$vibe.toast.warning('{{ __('docs/toast.programmatic.warning_msg') }}', '{{ __('docs/toast.programmatic.warning_title') }}')">
                             <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
                                 <line x1="12" y1="9" x2="12" y2="13" />
@@ -542,7 +542,7 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
                             {{ __('docs/toast.programmatic.warning_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="info" size="sm" @click="$vibe.toast.info('{{ __('docs/toast.programmatic.info_msg') }}', '{{ __('docs/toast.programmatic.info_title') }}')">
+                        <vibe:button variant="info" @click="$vibe.toast.info('{{ __('docs/toast.programmatic.info_msg') }}', '{{ __('docs/toast.programmatic.info_title') }}')">
                             <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="12" cy="12" r="10" />
                                 <line x1="12" y1="16" x2="12" y2="12" />
@@ -551,7 +551,7 @@ vibeToast({ position: 'bottom-left', type: 'info', message: '{{ __('docs/toast.p
                             {{ __('docs/toast.programmatic.info_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="secondary" size="sm" @click="$vibe.toasts.close()">
+                        <vibe:button variant="secondary" @click="$vibe.toasts.close()">
                             <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="18" y1="6" x2="6" y2="18" />
                                 <line x1="6" y1="6" x2="18" y2="18" />

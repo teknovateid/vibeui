@@ -197,7 +197,7 @@
                     </vibe:tabs>
 
                     {{-- Export Button --}}
-                    <vibe:button type="button" variant="secondary" size="sm" class="gap-1.5 shadow-2xs cursor-pointer" @click="window.vibeToast ? vibeToast('Laporan penjualan CSV siap diunduh.', { type: 'success', title: 'Export Berhasil' }) : null">
+                    <vibe:button type="button" variant="secondary" class="gap-1.5 shadow-2xs cursor-pointer" @click="window.vibeToast ? vibeToast('Laporan penjualan CSV siap diunduh.', { type: 'success', title: 'Export Berhasil' }) : null">
                         <svg class="size-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                             <polyline points="7 10 12 15 17 10" />
@@ -207,7 +207,7 @@
                     </vibe:button>
 
                     {{-- Add Product Button (Membuka <vibe:modal>) --}}
-                    <vibe:button type="button" variant="primary" size="sm" class="gap-1.5 shadow-xs cursor-pointer" @click="$dispatch('open-modal', 'add-product-modal')">
+                    <vibe:button type="button" variant="primary" class="gap-1.5 shadow-xs cursor-pointer" @click="$dispatch('open-modal', 'add-product-modal')">
                         <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="12" y1="5" x2="12" y2="19" />
                             <line x1="5" y1="12" x2="19" y2="12" />
@@ -235,7 +235,7 @@
             {{-- 1. Total Revenue Card --}}
             <vibe:grid.card id="kpi-revenue" :title="__('docs/page/dashboard/index.metrics.revenue.title')" :description="__('docs/page/dashboard/index.metrics.revenue.desc')" :colSpan="3" :minColSpan="3">
                 <x-slot:actions>
-                    <vibe:badge variant="success" size="sm" class="size-8 p-0 flex items-center justify-center rounded-lg">
+                    <vibe:badge variant="success" class="size-8 p-0 flex items-center justify-center rounded-lg">
                         <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="12" y1="1" x2="12" y2="23" />
                             <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
@@ -248,7 +248,7 @@
                         <span class="text-2xl font-extrabold tracking-tight text-foreground truncate">
                             Rp 284.950.000
                         </span>
-                        <vibe:badge variant="success" size="sm" class="font-semibold gap-1 shrink-0">
+                        <vibe:badge variant="success" class="font-semibold gap-1 shrink-0">
                             <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="18 15 12 9 6 15" />
                             </svg>
@@ -268,7 +268,7 @@
             {{-- 2. Total Orders Card --}}
             <vibe:grid.card id="kpi-orders" :title="__('docs/page/dashboard/index.metrics.orders.title')" :description="__('docs/page/dashboard/index.metrics.orders.desc')" :colSpan="3" :minColSpan="3">
                 <x-slot:actions>
-                    <vibe:badge variant="info" size="sm" class="size-8 p-0 flex items-center justify-center rounded-lg">
+                    <vibe:badge variant="info" class="size-8 p-0 flex items-center justify-center rounded-lg">
                         <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="9" cy="21" r="1" />
                             <circle cx="20" cy="21" r="1" />
@@ -282,7 +282,7 @@
                         <span class="text-2xl font-extrabold tracking-tight text-foreground">
                             1.842
                         </span>
-                        <vibe:badge variant="info" size="sm" class="font-semibold gap-1 shrink-0">
+                        <vibe:badge variant="info" class="font-semibold gap-1 shrink-0">
                             <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="18 15 12 9 6 15" />
                             </svg>
@@ -302,7 +302,7 @@
             {{-- 3. New Customers Card --}}
             <vibe:grid.card id="kpi-customers" :title="__('docs/page/dashboard/index.metrics.customers.title')" :description="__('docs/page/dashboard/index.metrics.customers.desc')" :colSpan="3" :minColSpan="3">
                 <x-slot:actions>
-                    <vibe:badge variant="secondary" size="sm" class="size-8 p-0 flex items-center justify-center rounded-lg">
+                    <vibe:badge variant="secondary" class="size-8 p-0 flex items-center justify-center rounded-lg">
                         <svg class="size-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
                             <circle cx="9" cy="7" r="4" />
@@ -317,7 +317,7 @@
                         <span class="text-2xl font-extrabold tracking-tight text-foreground">
                             584
                         </span>
-                        <vibe:badge variant="secondary" size="sm" class="font-semibold gap-1 shrink-0">
+                        <vibe:badge variant="secondary" class="font-semibold gap-1 shrink-0">
                             <svg class="size-3 text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="18 15 12 9 6 15" />
                             </svg>
@@ -327,14 +327,14 @@
 
                     {{-- Komponen <vibe:avatar.group> --}}
                     <div class="flex items-center justify-between py-1.5">
-                        <vibe:avatar.group :limit="4" size="sm" :overlap="true">
+                        <vibe:avatar.group :limit="4" :overlap="true">
                             <vibe:avatar initials="FA" color="blue" />
                             <vibe:avatar initials="SN" color="purple" />
                             <vibe:avatar initials="RD" color="green" />
                             <vibe:avatar initials="BW" color="orange" />
                             <vibe:avatar initials="MH" color="pink" />
                         </vibe:avatar.group>
-                        <vibe:badge variant="outline" size="sm" class="text-[10px]">+580 baru</vibe:badge>
+                        <vibe:badge variant="outline" class="text-[10px]">+580 baru</vibe:badge>
                     </div>
 
                     <p class="text-xs text-muted-foreground leading-relaxed truncate">
@@ -346,7 +346,7 @@
             {{-- 4. Average Order Value Card --}}
             <vibe:grid.card id="kpi-aov" :title="__('docs/page/dashboard/index.metrics.avg_order.title')" :description="__('docs/page/dashboard/index.metrics.avg_order.desc')" :colSpan="3" :minColSpan="3">
                 <x-slot:actions>
-                    <vibe:badge variant="warning" size="sm" class="size-8 p-0 flex items-center justify-center rounded-lg">
+                    <vibe:badge variant="warning" class="size-8 p-0 flex items-center justify-center rounded-lg">
                         <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                             <polyline points="14 2 14 8 20 8" />
@@ -361,7 +361,7 @@
                         <span class="text-2xl font-extrabold tracking-tight text-foreground truncate">
                             Rp 154.690
                         </span>
-                        <vibe:badge variant="warning" size="sm" class="font-semibold gap-1 shrink-0">
+                        <vibe:badge variant="warning" class="font-semibold gap-1 shrink-0">
                             <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="18 15 12 9 6 15" />
                             </svg>
@@ -398,11 +398,11 @@
                 <x-slot:actions>
                     <div class="flex items-center gap-3">
                         <div class="hidden sm:flex items-center gap-2 text-xs">
-                            <vibe:badge variant="outline" size="sm" class="gap-1.5 border-transparent bg-transparent">
+                            <vibe:badge variant="outline" class="gap-1.5 border-transparent bg-transparent">
                                 <span class="size-2 rounded-full bg-primary"></span>
                                 {{ __('docs/page/dashboard/index.charts.sales_trend.revenue_legend') }}
                             </vibe:badge>
-                            <vibe:badge variant="outline" size="sm" class="gap-1.5 border-transparent bg-transparent">
+                            <vibe:badge variant="outline" class="gap-1.5 border-transparent bg-transparent">
                                 <span class="size-2 rounded-full bg-success"></span>
                                 {{ __('docs/page/dashboard/index.charts.sales_trend.profit_legend') }}
                             </vibe:badge>
@@ -450,7 +450,7 @@
             {{-- 6. Top Selling Products Widget --}}
             <vibe:grid.card id="widget-top-products" :title="__('docs/page/dashboard/index.products.top_title')" :description="__('docs/page/dashboard/index.products.top_desc')" :colSpan="4" :minColSpan="4">
                 <x-slot:actions>
-                    <vibe:badge variant="secondary" size="sm" class="font-mono text-[11px]">
+                    <vibe:badge variant="secondary" class="font-mono text-[11px]">
                         {{ __('docs/page/dashboard/index.products.badge') }}
                     </vibe:badge>
                 </x-slot:actions>
@@ -459,7 +459,7 @@
                     @foreach ($topProducts as $item)
                         <div class="flex items-center justify-between p-3 px-4 hover:bg-muted/40 transition-colors">
                             <div class="flex items-center gap-3 min-w-0">
-                                <vibe:badge :variant="$item['badge']" size="sm" class="size-9 rounded-lg p-0 flex items-center justify-center font-bold text-xs shrink-0">
+                                <vibe:badge :variant="$item['badge']" class="size-9 rounded-lg p-0 flex items-center justify-center font-bold text-xs shrink-0">
                                     {{ substr($item['name'], 0, 2) }}
                                 </vibe:badge>
                                 <div class="min-w-0">
@@ -469,7 +469,7 @@
                             </div>
                             <div class="text-right shrink-0 pl-2">
                                 <span class="text-xs font-bold text-foreground block">{{ $item['sold'] }} terjual</span>
-                                <vibe:badge :variant="$item['stock'] <= 10 ? 'destructive' : 'outline'" size="sm" class="text-[10px] px-1.5 py-0">
+                                <vibe:badge :variant="$item['stock'] <= 10 ? 'destructive' : 'outline'" class="text-[10px] px-1.5 py-0">
                                     Stok: {{ $item['stock'] }}
                                 </vibe:badge>
                             </div>
@@ -539,19 +539,19 @@
                                     </vibe:table.cell>
                                     <vibe:table.cell class="whitespace-nowrap">
                                         @if ($o['status'] === 'completed')
-                                            <vibe:badge variant="success" size="sm">
+                                            <vibe:badge variant="success">
                                                 {{ __('docs/page/dashboard/index.orders.status.completed') }}
                                             </vibe:badge>
                                         @elseif ($o['status'] === 'processing')
-                                            <vibe:badge variant="info" size="sm">
+                                            <vibe:badge variant="info">
                                                 {{ __('docs/page/dashboard/index.orders.status.processing') }}
                                             </vibe:badge>
                                         @elseif ($o['status'] === 'pending')
-                                            <vibe:badge variant="warning" size="sm">
+                                            <vibe:badge variant="warning">
                                                 {{ __('docs/page/dashboard/index.orders.status.pending') }}
                                             </vibe:badge>
                                         @else
-                                            <vibe:badge variant="danger" size="sm">
+                                            <vibe:badge variant="danger">
                                                 {{ __('docs/page/dashboard/index.orders.status.cancelled') }}
                                             </vibe:badge>
                                         @endif
@@ -600,7 +600,7 @@
                             </span>
                             <span class="text-xl font-bold text-primary">3.84%</span>
                         </div>
-                        <vibe:badge variant="outline" size="sm" class="bg-primary/10 text-primary border-primary/20 font-semibold">
+                        <vibe:badge variant="outline" class="bg-primary/10 text-primary border-primary/20 font-semibold">
                             Optimal
                         </vibe:badge>
                     </vibe:card>
@@ -665,7 +665,7 @@
             {{-- 9. Low Stock Inventory Alerts Widget --}}
             <vibe:grid.card id="widget-inventory-alerts" :title="__('docs/page/dashboard/index.alerts.inventory_title')" :description="__('docs/page/dashboard/index.alerts.inventory_desc')" :colSpan="6" :minColSpan="4">
                 <x-slot:actions>
-                    <vibe:badge variant="danger" size="sm" class="font-medium">
+                    <vibe:badge variant="danger" class="font-medium">
                         3 Perlu Restock
                     </vibe:badge>
                 </x-slot:actions>
@@ -674,7 +674,7 @@
                     {{-- Alert Item 1 menggunakan <vibe:card variant="outline"> --}}
                     <vibe:card variant="outline" class="p-3 border-destructive/25 bg-destructive/5 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
-                            <vibe:badge variant="danger" size="sm" class="size-8 rounded-lg p-0 flex items-center justify-center font-bold text-xs shrink-0">
+                            <vibe:badge variant="danger" class="size-8 rounded-lg p-0 flex items-center justify-center font-bold text-xs shrink-0">
                                 4K
                             </vibe:badge>
                             <div class="min-w-0">
@@ -692,7 +692,7 @@
                     {{-- Alert Item 2 --}}
                     <vibe:card variant="outline" class="p-3 border-warning/25 bg-warning/5 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
-                            <vibe:badge variant="warning" size="sm" class="size-8 rounded-lg p-0 flex items-center justify-center font-bold text-xs shrink-0">
+                            <vibe:badge variant="warning" class="size-8 rounded-lg p-0 flex items-center justify-center font-bold text-xs shrink-0">
                                 KB
                             </vibe:badge>
                             <div class="min-w-0">
@@ -710,7 +710,7 @@
                     {{-- Alert Item 3 --}}
                     <vibe:card variant="outline" class="p-3 border-warning/25 bg-warning/5 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
-                            <vibe:badge variant="warning" size="sm" class="size-8 rounded-lg p-0 flex items-center justify-center font-bold text-xs shrink-0">
+                            <vibe:badge variant="warning" class="size-8 rounded-lg p-0 flex items-center justify-center font-bold text-xs shrink-0">
                                 HB
                             </vibe:badge>
                             <div class="min-w-0">
@@ -731,7 +731,7 @@
             <vibe:grid.card id="widget-store-activity" :title="__('docs/page/dashboard/index.activity.title')" :description="__('docs/page/dashboard/index.activity.desc')" :colSpan="6" :minColSpan="4">
                 <div class="space-y-3">
                     <vibe:card variant="flat" class="p-3 flex items-start gap-3">
-                        <vibe:badge variant="success" size="sm" class="mt-0.5 shrink-0">Terkirim</vibe:badge>
+                        <vibe:badge variant="success" class="mt-0.5 shrink-0">Terkirim</vibe:badge>
                         <div class="min-w-0 flex-1">
                             <p class="text-xs font-semibold text-foreground truncate">
                                 Pesanan #ORD-9842 dikirim via JNE Express
@@ -743,7 +743,7 @@
                     </vibe:card>
 
                     <vibe:card variant="flat" class="p-3 flex items-start gap-3">
-                        <vibe:badge variant="info" size="sm" class="mt-0.5 shrink-0">Lunas</vibe:badge>
+                        <vibe:badge variant="info" class="mt-0.5 shrink-0">Lunas</vibe:badge>
                         <div class="min-w-0 flex-1">
                             <p class="text-xs font-semibold text-foreground truncate">
                                 Pembayaran Rp 6.890.000 berhasil diverifikasi
@@ -755,7 +755,7 @@
                     </vibe:card>
 
                     <vibe:card variant="flat" class="p-3 flex items-start gap-3">
-                        <vibe:badge variant="warning" size="sm" class="mt-0.5 shrink-0">Ulasan</vibe:badge>
+                        <vibe:badge variant="warning" class="mt-0.5 shrink-0">Ulasan</vibe:badge>
                         <div class="min-w-0 flex-1">
                             <p class="text-xs font-semibold text-foreground truncate">
                                 Ulasan Bintang 5 diterima dari Budi Santoso
@@ -767,7 +767,7 @@
                     </vibe:card>
 
                     <vibe:card variant="flat" class="p-3 flex items-start gap-3">
-                        <vibe:badge variant="secondary" size="sm" class="mt-0.5 shrink-0">Sistem</vibe:badge>
+                        <vibe:badge variant="secondary" class="mt-0.5 shrink-0">Sistem</vibe:badge>
                         <div class="min-w-0 flex-1">
                             <p class="text-xs font-semibold text-foreground truncate">
                                 Sinkronisasi katalog marketplace (Tokopedia & Shopee)
@@ -831,7 +831,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold tracking-tight text-foreground">Full Source Code</h2>
-                        <vibe:badge variant="secondary" size="sm" class="font-mono">Blade</vibe:badge>
+                        <vibe:badge variant="secondary" class="font-mono">Blade</vibe:badge>
                     </div>
                     <p class="text-xs sm:text-sm text-muted-foreground mt-0.5">
                         Salin seluruh kode template di bawah ini untuk membuat halaman eCommerce Dashboard lengkap dengan komponen Vibe UI.

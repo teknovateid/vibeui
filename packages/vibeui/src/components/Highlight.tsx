@@ -92,9 +92,9 @@ export function Highlight({
             {showHeader ? (
                 <div className="vibe-highlight-header highlight-header flex items-center justify-between px-4 py-2.5 bg-muted/60 border-b border-border text-xs text-muted-foreground">
                     <div className="flex items-center gap-2 min-w-0">
-                        {title ? <span className="font-mono text-xs font-semibold text-foreground truncate">{title}</span> : null}
+                        {title ? <span className="vibe-highlight-title font-mono text-xs font-semibold truncate">{title}</span> : null}
                         {badge && language ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold font-mono uppercase tracking-wider bg-muted text-foreground border border-border">
+                            <span className="vibe-highlight-badge highlight-badge inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold font-mono uppercase tracking-wider border border-border">
                                 {language}
                             </span>
                         ) : null}
@@ -104,9 +104,9 @@ export function Highlight({
                         <button
                             type="button"
                             onClick={handleCopy}
-                            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer transition-colors"
+                            className="vibe-highlight-btn inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors"
                         >
-                            <span className={cn(copied && 'text-success font-semibold')}>
+                            <span className={cn(copied && 'vibe-highlight-copied font-semibold')}>
                                 {copied ? 'Copied!' : 'Copy'}
                             </span>
                         </button>

@@ -16,10 +16,10 @@
         :description="__('docs/grid.description')"
     >
         <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:grid&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:grid.toolbar&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:grid.card&gt;</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:grid.item&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:grid&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:grid.toolbar&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:grid.card&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:grid.item&gt;</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -51,7 +51,7 @@
                                 <div class="space-y-2">
                                     <div class="flex items-baseline justify-between">
                                         <span class="text-2xl sm:text-3xl font-bold text-foreground">Rp 128.450.000</span>
-                                        <vibe:badge variant="success" size="sm" class="font-medium">
+                                        <vibe:badge variant="success" class="font-medium">
                                             +14.2%
                                         </vibe:badge>
                                     </div>
@@ -64,7 +64,7 @@
                                 <div class="space-y-2">
                                     <div class="flex items-baseline justify-between">
                                         <span class="text-2xl sm:text-3xl font-bold text-foreground">8.942</span>
-                                        <vibe:badge variant="outline" size="sm" class="bg-info/10 text-info border-info/20 font-medium">
+                                        <vibe:badge variant="outline" class="bg-info/10 text-info border-info/20 font-medium">
                                             +8.5%
                                         </vibe:badge>
                                     </div>
@@ -77,7 +77,7 @@
                                 <div class="space-y-2">
                                     <div class="flex items-baseline justify-between">
                                         <span class="text-2xl sm:text-3xl font-bold text-foreground">4.82%</span>
-                                        <vibe:badge variant="outline" size="sm" class="bg-primary/10 text-primary border-primary/20 font-medium">
+                                        <vibe:badge variant="outline" class="bg-primary/10 text-primary border-primary/20 font-medium">
                                             Stabil
                                         </vibe:badge>
                                     </div>
@@ -142,7 +142,7 @@
                                 <div class="space-y-2">
                                     <div class="flex items-baseline justify-between">
                                         <span class="text-2xl sm:text-3xl font-bold text-foreground">Rp 128.450.000</span>
-                                        <vibe:badge variant="success" size="sm" class="font-medium">
+                                        <vibe:badge variant="success" class="font-medium">
                                             +14.2%
                                         </vibe:badge>
                                     </div>
@@ -155,7 +155,7 @@
                                 <div class="space-y-2">
                                     <div class="flex items-baseline justify-between">
                                         <span class="text-2xl sm:text-3xl font-bold text-foreground">8.942</span>
-                                        <vibe:badge variant="outline" size="sm" class="bg-info/10 text-info border-info/20 font-medium">
+                                        <vibe:badge variant="outline" class="bg-info/10 text-info border-info/20 font-medium">
                                             +8.5%
                                         </vibe:badge>
                                     </div>
@@ -168,7 +168,7 @@
                                 <div class="space-y-2">
                                     <div class="flex items-baseline justify-between">
                                         <span class="text-2xl sm:text-3xl font-bold text-foreground">4.82%</span>
-                                        <vibe:badge variant="outline" size="sm" class="bg-primary/10 text-primary border-primary/20 font-medium">
+                                        <vibe:badge variant="outline" class="bg-primary/10 text-primary border-primary/20 font-medium">
                                             Stabil
                                         </vibe:badge>
                                     </div>

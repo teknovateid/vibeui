@@ -2,15 +2,15 @@
     <x-docs.ui.hero :badge="__('docs/badge.badge')" :group="__('docs/badge.group')" :title="__('docs/badge.title')" :description="__('docs/badge.description')">
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['default', 'primary', 'secondary', 'outline', 'ghost', 'destructive', 'success', 'warning', 'info'] as $v)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">pulse</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">pop</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">pulse</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">pop</vibe:badge>
         </div>
     </x-docs.ui.hero>
 

@@ -132,7 +132,7 @@ export function HeaderOverviewDemo() {
             }
             actions={
                 <div className="flex items-center gap-2">
-                    <Badge variant="outline" size="sm" className="font-mono">v1.0</Badge>
+                    <Badge variant="outline" className="font-mono">v1.0</Badge>
                     <Button variant="primary" size="xs">Deploy</Button>
                 </div>
             }
@@ -150,7 +150,6 @@ export function HeaderVariantDemo({ variant }: { variant: HeaderVariant }) {
     return (
         <Header
             variant={variant}
-            size="sm"
             sticky={false}
             className="rounded-lg w-full"
             brand={<span className="font-semibold text-xs capitalize">{variant} Header</span>}
@@ -248,7 +247,7 @@ export function GridListOverviewDemo() {
             className="w-full"
             title="Active Microservices"
             description="Toggle between multi-column cards and dense stacked list rows."
-            badge={<Badge size="sm" variant="success" className="rounded-full">4 Online</Badge>}
+            badge={<Badge variant="success" className="rounded-full">4 Online</Badge>}
             defaultLayout="grid"
         >
             {['axum-edge', 'inertia-bridge', 'vite-ssr', 'pg-pool'].map((svc) => (
@@ -284,7 +283,7 @@ export function AccordionOverviewDemo() {
 export function AccordionVariantDemo({ variant }: { variant: AccordionVariant }) {
     return (
         <div className="w-full max-w-lg">
-            <Accordion variant={variant} size="sm">
+            <Accordion variant={variant}>
                 <AccordionItem title={`variant="${variant}"`} defaultOpen>
                     Smooth animated disclosure panel using modern <code className="font-mono">grid-rows</code> transition.
                 </AccordionItem>
@@ -338,7 +337,7 @@ export function StepperOverviewDemo() {
 export function StepperVariantDemo({ variant }: { variant: StepperVariant }) {
     return (
         <div className="w-full max-w-xl">
-            <Stepper steps={STEPS} defaultStep={1} variant={variant} size="sm" clickable={false} />
+            <Stepper steps={STEPS} defaultStep={1} variant={variant} clickable={false} />
         </div>
     );
 }
@@ -513,7 +512,7 @@ export function ShowOverviewDemo() {
         <div className="w-full max-w-lg space-y-4">
             <ShowList fields={INSPECT_FIELDS} className="rounded-xl border border-border bg-card p-4" />
             <div className="flex justify-center">
-                <Button size="sm" variant="primary" onClick={() => setOpen(true)}>
+                <Button variant="primary" onClick={() => setOpen(true)}>
                     Open ShowModal Inspector
                 </Button>
             </div>
@@ -534,7 +533,7 @@ export function ShowSizesDemo() {
     return (
         <div className="flex flex-wrap items-center justify-center gap-2">
             {(['sm', 'md', 'lg', 'xl', '2xl'] as const).map((sz) => (
-                <Button key={sz} size="sm" variant="secondary" onClick={() => setSize(sz)}>
+                <Button key={sz} variant="secondary" onClick={() => setSize(sz)}>
                     size=&quot;{sz}&quot;
                 </Button>
             ))}
@@ -544,6 +543,342 @@ export function ShowSizesDemo() {
                 size={size ?? 'lg'}
                 title={`ShowModal size="${size}"`}
                 fields={INSPECT_FIELDS}
+            />
+        </div>
+    );
+}
+
+export function HeaderStickyDemo() {
+    return (
+        <div className="w-full max-h-56 overflow-y-auto rounded-xl border border-border bg-background">
+            <Header
+                sticky
+                variant="glass"
+                size="md"
+                brand={<span className="font-bold text-sm">Sticky Glass Header</span>}
+                actions={<Button size="xs" variant="secondary">Docs</Button>}
+            />
+            <div className="p-4 space-y-3 text-xs text-muted-foreground">
+                <p>Scroll inside this preview box to see backdrop blur stick to top-0.</p>
+                <p>Supports sm (48px), md (56px), and lg (64px) bar heights cleanly.</p>
+                <p>Combine brand and actions slots for authentication controls or search buttons.</p>
+                <p>Extra scroll filler row 1 — semantic border stays visible.</p>
+                <p>Extra scroll filler row 2 — glass translucency reveals blurred surface below.</p>
+                <p>Extra scroll filler row 3 — bottom reached.</p>
+            </div>
+        </div>
+    );
+}
+
+export function NavDensityDemo() {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+            <div className="rounded-xl border border-border bg-card p-3">
+                <Nav variant="sidebar" density="compact" indicator>
+                    <NavLabel>Compact Density</NavLabel>
+                    <NavItem href="#overview" active badge="New">Dashboard</NavItem>
+                    <NavItem href="#metrics">Telemetry</NavItem>
+                </Nav>
+            </div>
+            <div className="rounded-xl border border-border bg-card p-3">
+                <Nav variant="line" density="relaxed">
+                    <NavLabel>Relaxed Line Indicator</NavLabel>
+                    <NavItem href="#overview" active>Dashboard</NavItem>
+                    <NavItem href="#metrics">Telemetry</NavItem>
+                </Nav>
+            </div>
+        </div>
+    );
+}
+
+export function NavGroupsDemo() {
+    return (
+        <div className="w-full max-w-xs rounded-xl border border-border bg-sidebar p-3">
+            <Nav variant="sidebar" indicator>
+                <NavLabel>Platform</NavLabel>
+                <NavItem href="#home" active badge="99+">Overview</NavItem>
+                <NavGroup title="Observability" defaultOpen>
+                    <NavItem href="#logs">Access Logs</NavItem>
+                    <NavItem href="#alerts">Alert Rules</NavItem>
+                </NavGroup>
+                <NavGroup title="Administration">
+                    <NavItem href="#team">Team Members</NavItem>
+                </NavGroup>
+            </Nav>
+        </div>
+    );
+}
+
+export function BreadcrumbCollapseDemo() {
+    return (
+        <div className="space-y-4 w-full">
+            <Breadcrumb
+                maxItems={3}
+                separator="chevron"
+                items={[
+                    { label: 'Organization', href: '#org' },
+                    { label: 'Production Cluster', href: '#cluster' },
+                    { label: 'Workloads', href: '#workloads' },
+                    { label: 'Axum Edge API', current: true },
+                ]}
+            />
+            <Breadcrumb
+                showHome={false}
+                separator="slash"
+                items={[
+                    { label: 'Docs', href: '#docs' },
+                    { label: 'React', href: '#react' },
+                    { label: 'Breadcrumb', current: true },
+                ]}
+            />
+        </div>
+    );
+}
+
+export function GridColumnsDemo() {
+    return (
+        <Grid cols={4} gap="3">
+            <GridItem>1 / 4 Column</GridItem>
+            <GridItem>2 / 4 Column</GridItem>
+            <GridItem>3 / 4 Column</GridItem>
+            <GridItem>4 / 4 Column</GridItem>
+        </Grid>
+    );
+}
+
+export function GridBentoDemo() {
+    return (
+        <Grid cols={12} gap="4">
+            <GridItem colSpan={8}>colSpan=8 Primary Workspace Canvas</GridItem>
+            <GridItem colSpan={4}>colSpan=4 Inspector Drawer</GridItem>
+            <GridItem colSpan={6}>colSpan=6 Left Metric</GridItem>
+            <GridItem colSpan={6}>colSpan=6 Right Metric</GridItem>
+        </Grid>
+    );
+}
+
+export function GridListCustomDemo() {
+    return (
+        <GridList
+            title="Cluster Nodes"
+            description="Pre-configured to start in list layout with custom action buttons."
+            badge="3 active"
+            defaultLayout="list"
+            actions={<Button size="xs" variant="secondary">Export CSV</Button>}
+        >
+            <Card>
+                <CardHeader>
+                    <CardTitle className="text-sm">edge-sin-01</CardTitle>
+                    <CardDescription>Singapore · 2 vCPU · 99.99% uptime</CardDescription>
+                </CardHeader>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle className="text-sm">edge-iad-02</CardTitle>
+                    <CardDescription>Virginia · 4 vCPU · 99.98% uptime</CardDescription>
+                </CardHeader>
+            </Card>
+        </GridList>
+    );
+}
+
+export function DropdownControlledDemo() {
+    const [open, setOpen] = React.useState(false);
+
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-4">
+            <Button size="xs" variant="secondary" onClick={() => setOpen((o) => !o)}>
+                Programmatic Toggle ({open ? 'Open' : 'Closed'})
+            </Button>
+            <Dropdown open={open} onOpenChange={setOpen}>
+                <DropdownTrigger className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium bg-card">
+                    End-Aligned Menu ▾
+                </DropdownTrigger>
+                <DropdownMenu align="end" variant="compact">
+                    <DropdownLabel>Deployment Targets</DropdownLabel>
+                    <DropdownItem shortcut="⌘S">Staging Cluster</DropdownItem>
+                    <DropdownItem disabled>Maintenance Window (Disabled)</DropdownItem>
+                    <DropdownSeparator />
+                    <DropdownItem variant="destructive">Drain Node</DropdownItem>
+                </DropdownMenu>
+            </Dropdown>
+        </div>
+    );
+}
+
+export function ContextRowDemo() {
+    const [action, setAction] = React.useState('Right-click any invoice row');
+
+    return (
+        <div className="w-full max-w-md space-y-3">
+            <ContextMenu>
+                <ContextMenuTrigger className="rounded-xl border border-border bg-card px-4 py-3 flex items-center justify-between text-sm cursor-context-menu hover:bg-muted/40 transition-colors">
+                    <span className="font-medium">INV-2026-0091 · Acme Corp</span>
+                    <Badge size="xs" variant="success">Paid</Badge>
+                </ContextMenuTrigger>
+                <ContextMenuContent>
+                    <ContextMenuLabel>Invoice Actions</ContextMenuLabel>
+                    <ContextMenuItem shortcut="⌘P" onClick={() => setAction('Downloaded PDF INV-2026-0091')}>Download PDF</ContextMenuItem>
+                    <ContextMenuItem shortcut="⌘D" onClick={() => setAction('Duplicated INV-2026-0091')}>Duplicate Draft</ContextMenuItem>
+                    <ContextMenuSeparator />
+                    <ContextMenuItem variant="destructive" onClick={() => setAction('Voided INV-2026-0091')}>Void Invoice</ContextMenuItem>
+                </ContextMenuContent>
+            </ContextMenu>
+            <p className="text-xs text-muted-foreground font-mono">Event: {action}</p>
+        </div>
+    );
+}
+
+export function AccordionOptionsDemo() {
+    return (
+        <Accordion type="multiple" variant="card" chevronPosition="left" className="w-full max-w-xl">
+            <AccordionItem title="Left Chevron · Open by Default" defaultOpen>
+                Allows expanding multiple sections simultaneously without closing siblings.
+            </AccordionItem>
+            <AccordionItem title="Secondary Inspectable Section">
+                Keyboard Enter and Space toggle summary disclosure smoothly.
+            </AccordionItem>
+            <AccordionItem title="Locked Maintenance FAQ" disabled>
+                Disabled panels cannot be toggled by users.
+            </AccordionItem>
+        </Accordion>
+    );
+}
+
+const LINEAR_STEPS: StepperStepItem[] = [
+    { title: 'Connect Repo', description: 'Verify SSH permissions' },
+    { title: 'Configure Env', description: 'DATABASE_URL & secrets' },
+    { title: 'Go Live', description: 'Zero-downtime swap' },
+];
+
+export function StepperLinearDemo() {
+    const [step, setStep] = React.useState(1);
+
+    return (
+        <div className="space-y-4 w-full max-w-xl">
+            <Stepper
+                steps={LINEAR_STEPS}
+                step={step}
+                onStepChange={setStep}
+                orientation="vertical"
+                linear
+            />
+            <div className="flex gap-2">
+                <Button size="xs" variant="secondary" disabled={step <= 0} onClick={() => setStep((s) => Math.max(0, s - 1))}>
+                    Previous
+                </Button>
+                <Button size="xs" variant="primary" disabled={step >= LINEAR_STEPS.length - 1} onClick={() => setStep((s) => Math.min(LINEAR_STEPS.length - 1, s + 1))}>
+                    Next Step
+                </Button>
+            </div>
+        </div>
+    );
+}
+
+export function SliderOptionsDemo() {
+    return (
+        <Slider cols={2} gap="sm" variant="card" controls="hover" loop={false} label="Hover-only controls multi-column track">
+            <div className="rounded-lg bg-muted/40 p-6 text-center text-sm font-medium">Slide 1 · Edge Caching</div>
+            <div className="rounded-lg bg-muted/40 p-6 text-center text-sm font-medium">Slide 2 · Instant Purge</div>
+            <div className="rounded-lg bg-muted/40 p-6 text-center text-sm font-medium">Slide 3 · Rust Workers</div>
+        </Slider>
+    );
+}
+
+export function ImageAspectsDemo() {
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-2xl">
+            <VibeImage
+                src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=500&q=80"
+                alt="Abstract square render"
+                aspectRatio="square"
+                zoom
+                caption="Square (Click to Zoom)"
+            />
+            <VibeImage
+                src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&q=80"
+                alt="Code display 16:9"
+                aspectRatio="video"
+                zoom
+                caption="16:9 Video Aspect"
+            />
+            <VibeImage
+                src="/missing-image.png"
+                alt="Broken image fallback"
+                aspectRatio="video"
+                caption="Graceful SVG Fallback"
+            />
+        </div>
+    );
+}
+
+export function HighlightFeaturesDemo() {
+    const sample = `use axum::{routing::get, Json, Router};\npub fn router() -> Router {\n  Router::new().route("/api/health", get(|| async { Json("ok") }))\n}`;
+
+    return (
+        <Highlight
+            code={sample}
+            language="rust"
+            title="src/routes/health.rs"
+            theme="tokyo-night"
+            lineNumbers
+            wrap
+            maxHeight="140px"
+        />
+    );
+}
+
+export function TodoCallbacksDemo() {
+    const [lastEvent, setLastEvent] = React.useState('Interact with tasks to log callbacks');
+
+    return (
+        <div className="space-y-3 w-full max-w-lg">
+            <Todo
+                reorderable={false}
+                placeholder="Type task and press Enter..."
+                onAdd={(title) => setLastEvent(`onAdd("${title}")`)}
+                onToggle={(id, completed) => setLastEvent(`onToggle(${id}, ${String(completed)})`)}
+                onDelete={(id) => setLastEvent(`onDelete(${id})`)}
+            />
+            <p className="text-xs font-mono text-muted-foreground">Callback: {lastEvent}</p>
+        </div>
+    );
+}
+
+export function QrCodeOptionsDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-6">
+            <QrCode value="https://vibeui.dev/docs/react" size={140} level="H" color="#0f172a" background="#f8fafc" label="Level H · Custom Ink" downloadable />
+            <QrCode value="otpauth://totp/VibeUI:dev@teknovate.id?secret=JBSWY3DPEHPK3PXP" size={140} level="Q" copyable label="TOTP Auth URI" />
+        </div>
+    );
+}
+
+export function ShowCustomFooterDemo() {
+    const [open, setOpen] = React.useState(false);
+    const fields: ShowFieldItem[] = [
+        { label: 'Service ID', value: 'svc_rust_prod_09', mono: true },
+        { label: 'Status', value: 'Healthy', badge: true },
+        { label: 'Audit Fingerprint', value: 'sha256:9f84b2c1d8374a9e821c', mono: true, fullWidth: true },
+    ];
+
+    return (
+        <div className="space-y-3 w-full max-w-lg">
+            <ShowList fields={fields} className="rounded-xl border border-border bg-card p-4" />
+            <Button variant="secondary" onClick={() => setOpen(true)}>
+                Open With Custom Footer
+            </Button>
+            <ShowModal
+                open={open}
+                onOpenChange={setOpen}
+                title="Audit Fingerprint Details"
+                fields={fields}
+                footer={
+                    <>
+                        <Button variant="secondary" onClick={() => setOpen(false)}>Close</Button>
+                        <Button variant="primary" onClick={() => setOpen(false)}>Verify Checksum</Button>
+                    </>
+                }
             />
         </div>
     );

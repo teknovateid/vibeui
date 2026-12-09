@@ -16,7 +16,7 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['--font-sans', '.vibe-prose', '.vibe-lead', '.vibe-kbd', '.vibe-code-inline', 'tabular-nums', 'text-balance', 'text-pretty'] as $token)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $token }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $token }}</vibe:badge>
             @endforeach
         </div>
     </x-docs.ui.hero>
@@ -54,7 +54,6 @@
                     <vibe:button.group variant="ghost" class="flex-wrap gap-2 p-0" aria-label="Font Family Selector">
                         @foreach (__('docs/typography.families.fonts') as $name => $desc)
                             <vibe:button
-                                size="sm"
                                 :variant="'secondary'"
                                 @click="activeFont = '{{ $name }}'"
                                 x-bind:aria-pressed="activeFont === '{{ $name }}'"

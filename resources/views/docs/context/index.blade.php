@@ -5,7 +5,7 @@
     <x-docs.ui.hero :badge="__('docs/context.badge')" :group="__('docs/context.group')" :title="__('docs/context.title')" :description="__('docs/context.description')">
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach ($contextTags as $tag)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{!! $tag !!}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{!! $tag !!}</vibe:badge>
             @endforeach
         </div>
     </x-docs.ui.hero>
@@ -167,10 +167,10 @@
                                 <vibe:table.cell class="font-medium text-foreground">{{ $user['name'] }}</vibe:table.cell>
                                 <vibe:table.cell class="text-muted-foreground">{{ $user['email'] }}</vibe:table.cell>
                                 <vibe:table.cell>
-                                    <vibe:badge variant="outline" size="sm">{{ $user['role'] }}</vibe:badge>
+                                    <vibe:badge variant="outline">{{ $user['role'] }}</vibe:badge>
                                 </vibe:table.cell>
                                 <vibe:table.cell>
-                                    <vibe:badge :variant="$user['status'] === 'active' ? 'success' : 'secondary'" size="sm" class="rounded-full">
+                                    <vibe:badge :variant="$user['status'] === 'active' ? 'success' : 'secondary'" class="rounded-full">
                                         {{ $user['status'] === 'active' ? __('docs/context.blade_table.active') : __('docs/context.blade_table.inactive') }}
                                     </vibe:badge>
                                 </vibe:table.cell>

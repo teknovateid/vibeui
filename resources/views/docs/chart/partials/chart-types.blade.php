@@ -1140,7 +1140,7 @@
             <span class="text-xs font-medium text-muted-foreground">Total Pendapatan</span>
             <div class="text-xl font-bold text-foreground">Rp 84.5 Jt</div>
         </div>
-        <\vibe:badge variant="success" size="sm" class="rounded-full">+14.2%</\vibe:badge>
+        <\vibe:badge variant="success" class="rounded-full">+14.2%</\vibe:badge>
     </div>
     <\vibe:chart :sparkline="true" :height="54" :config="[
         'type' => 'line',
@@ -1156,7 +1156,7 @@
                                 <span class="text-xs font-medium text-muted-foreground">{{ __('docs/chart.mixed.sparkline_cards.revenue_title') }}</span>
                                 <div class="text-xl font-bold text-foreground">Rp 84.5 Jt</div>
                             </div>
-                            <vibe:badge variant="success" size="sm" class="rounded-full">+14.2%</vibe:badge>
+                            <vibe:badge variant="success" class="rounded-full">+14.2%</vibe:badge>
                         </div>
                         <vibe:chart id="chart-spark-revenue" :sparkline="true" :height="54" :config="[
                             'type' => 'line',
@@ -1178,7 +1178,7 @@
             <span class="text-xs font-medium text-muted-foreground">Pengguna Baru</span>
             <div class="text-xl font-bold text-foreground">1.482 Sesi</div>
         </div>
-        <\vibe:badge variant="info" size="sm" class="rounded-full">+8.1%</\vibe:badge>
+        <\vibe:badge variant="info" class="rounded-full">+8.1%</\vibe:badge>
     </div>
     <\vibe:chart :sparkline="true" :height="54" :config="[
         'type' => 'bar',
@@ -1194,7 +1194,7 @@
                                 <span class="text-xs font-medium text-muted-foreground">{{ __('docs/chart.mixed.sparkline_cards.users_title') }}</span>
                                 <div class="text-xl font-bold text-foreground">{{ __('docs/chart.mixed.sparkline_cards.users_val') }}</div>
                             </div>
-                            <vibe:badge variant="info" size="sm" class="rounded-full">+8.1%</vibe:badge>
+                            <vibe:badge variant="info" class="rounded-full">+8.1%</vibe:badge>
                         </div>
                         <vibe:chart id="chart-spark-users" :sparkline="true" :height="54" :config="[
                             'type' => 'bar',
@@ -1216,7 +1216,7 @@
             <span class="text-xs font-medium text-muted-foreground">Bounce Rate</span>
             <div class="text-xl font-bold text-foreground">24.8%</div>
         </div>
-        <\vibe:badge variant="destructive" size="sm" class="rounded-full">-2.4%</\vibe:badge>
+        <\vibe:badge variant="destructive" class="rounded-full">-2.4%</\vibe:badge>
     </div>
     <\vibe:chart :sparkline="true" :height="54" :config="[
         'type' => 'line',
@@ -1232,7 +1232,7 @@
                                 <span class="text-xs font-medium text-muted-foreground">{{ __('docs/chart.mixed.sparkline_cards.bounce_title') }}</span>
                                 <div class="text-xl font-bold text-foreground">24.8%</div>
                             </div>
-                            <vibe:badge variant="destructive" size="sm" class="rounded-full">-2.4%</vibe:badge>
+                            <vibe:badge variant="destructive" class="rounded-full">-2.4%</vibe:badge>
                         </div>
                         <vibe:chart id="chart-spark-bounce" :sparkline="true" :height="54" :config="[
                             'type' => 'line',

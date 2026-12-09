@@ -10,6 +10,7 @@ Route::prefix('docs/react')->name('docs.react.')->group(function () {
     Route::view('/typography', 'docs.react.typography')->name('typography');
     Route::view('/theming', 'docs.react.theming')->name('theming');
     Route::view('/layouts', 'docs.react.layouts')->name('layouts');
+    Route::view('/ai', 'docs.react.ai')->name('ai');
     Route::view('/shortcut', 'docs.react.shortcut')->name('shortcut');
     Route::view('/form', 'docs.react.form')->name('form');
 

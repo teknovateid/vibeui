@@ -18,11 +18,11 @@
         <div class="space-y-3">
             <div class="flex flex-wrap items-center gap-1.5">
                 @foreach (['primary', 'outline', 'filled', 'flush', 'ghost'] as $v)
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
+                    <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
                 @endforeach
                 <span class="text-muted-foreground/40 text-xs">|</span>
                 @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
-                    <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
+                    <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
                 @endforeach
             </div>
 
@@ -323,7 +323,7 @@
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/input.test.title') }}</h2>
-                        <vibe:badge variant="primary" size="sm">{{ __('docs/input.test.badge') }}</vibe:badge>
+                        <vibe:badge variant="primary">{{ __('docs/input.test.badge') }}</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/input.test.desc') !!}

@@ -16,19 +16,19 @@
         :description="__('docs/image.description')"
     >
         <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">src</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">zoom / preview</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">previewSrc</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">group</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">&lt;vibe:image.gallery&gt;</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">src</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">zoom / preview</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">previewSrc</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">group</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:image.gallery&gt;</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">initials / name</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">fallback</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">class="aspect-*"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">lazy: true</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">priority: false</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">skeleton: true</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">caption / slot</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">initials / name</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">fallback</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">class="aspect-*"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">lazy: true</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">priority: false</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">skeleton: true</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">caption / slot</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -480,7 +480,7 @@
     <div class="flex items-center justify-between text-xs px-1">
         <span class="font-semibold text-foreground">{{ __('docs/image.caption.slot_title') }}</span>
         <div class="flex items-center gap-2">
-            <vibe:badge variant="outline" size="sm">{{ __('docs/image.caption.slot_tag') }}</vibe:badge>
+            <vibe:badge variant="outline">{{ __('docs/image.caption.slot_tag') }}</vibe:badge>
             <a href="#" class="text-primary hover:underline">{!! __('docs/image.caption.slot_link') !!}</a>
         </div>
     </div>
@@ -505,7 +505,7 @@
                                 <div class="flex items-center justify-between text-xs px-1">
                                     <span class="font-semibold text-foreground">{{ __('docs/image.caption.slot_title') }}</span>
                                     <div class="flex items-center gap-2">
-                                        <vibe:badge variant="outline" size="sm">{{ __('docs/image.caption.slot_tag') }}</vibe:badge>
+                                        <vibe:badge variant="outline">{{ __('docs/image.caption.slot_tag') }}</vibe:badge>
                                         <a href="#" class="text-primary hover:underline">{!! __('docs/image.caption.slot_link') !!}</a>
                                     </div>
                                 </div>
@@ -606,7 +606,7 @@
         />
         <div class="p-5 space-y-3">
             <div class="flex items-center justify-between text-xs text-muted-foreground">
-                <vibe:badge variant="primary" size="sm">{{ __('docs/image.compositions.blog_card_category') }}</vibe:badge>
+                <vibe:badge variant="primary">{{ __('docs/image.compositions.blog_card_category') }}</vibe:badge>
                 <span>{{ __('docs/image.compositions.blog_card_date') }}</span>
             </div>
             <h3 class="text-base font-bold text-foreground group-hover/card:text-primary transition-colors">
@@ -616,7 +616,7 @@
                 {{ __('docs/image.compositions.blog_card_desc') }}
             </p>
             <div class="pt-2">
-                <vibe:button size="sm" variant="secondary" class="w-full">
+                <vibe:button variant="secondary" class="w-full">
                     {{ __('docs/image.compositions.blog_card_btn') }}
                 </vibe:button>
             </div>
@@ -634,7 +634,7 @@
             <p class="text-xs text-muted-foreground">{{ __('docs/image.compositions.profile_card_role') }}</p>
         </div>
         <div class="flex items-center gap-2 w-full pt-1">
-            <vibe:button size="sm" variant="primary" class="w-full">
+            <vibe:button variant="primary" class="w-full">
                 {{ __('docs/image.compositions.profile_card_btn') }}
             </vibe:button>
         </div>
@@ -653,7 +653,7 @@
                                 />
                                 <div class="p-5 space-y-3">
                                     <div class="flex items-center justify-between text-xs text-muted-foreground">
-                                        <vibe:badge variant="primary" size="sm">{{ __('docs/image.compositions.blog_card_category') }}</vibe:badge>
+                                        <vibe:badge variant="primary">{{ __('docs/image.compositions.blog_card_category') }}</vibe:badge>
                                         <span>{{ __('docs/image.compositions.blog_card_date') }}</span>
                                     </div>
                                     <h3 class="text-base font-bold text-foreground group-hover/card:text-primary transition-colors">
@@ -663,7 +663,7 @@
                                         {{ __('docs/image.compositions.blog_card_desc') }}
                                     </p>
                                     <div class="pt-2">
-                                        <vibe:button size="sm" variant="secondary" class="w-full">
+                                        <vibe:button variant="secondary" class="w-full">
                                             {{ __('docs/image.compositions.blog_card_btn') }}
                                         </vibe:button>
                                     </div>
@@ -681,7 +681,7 @@
                                     <p class="text-xs text-muted-foreground">{{ __('docs/image.compositions.profile_card_role') }}</p>
                                 </div>
                                 <div class="flex items-center gap-2 w-full pt-1">
-                                    <vibe:button size="sm" variant="primary" class="w-full">
+                                    <vibe:button variant="primary" class="w-full">
                                         {{ __('docs/image.compositions.profile_card_btn') }}
                                     </vibe:button>
                                 </div>

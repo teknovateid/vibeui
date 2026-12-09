@@ -18,19 +18,19 @@
         :description="__('docs/auth.index.description')"
     >
         <div class="flex flex-wrap items-center gap-2">
-            <vibe:button href="/login" variant="primary" size="sm">
+            <vibe:button href="/login" variant="primary">
                 {{ __('docs/auth.index.actions.login_card') }} &rarr;
             </vibe:button>
-            <vibe:button href="/login?layout=split" variant="secondary" size="sm">
+            <vibe:button href="/login?layout=split" variant="secondary">
                 {{ __('docs/auth.index.actions.login_split') }}
             </vibe:button>
-            <vibe:button href="/login?layout=simple" variant="secondary" size="sm">
+            <vibe:button href="/login?layout=simple" variant="secondary">
                 {{ __('docs/auth.index.actions.login_simple') }}
             </vibe:button>
-            <vibe:button href="/register" variant="ghost" size="sm">
+            <vibe:button href="/register" variant="ghost">
                 {{ __('docs/auth.index.actions.register') }}
             </vibe:button>
-            <vibe:button href="/forgot-password" variant="ghost" size="sm">
+            <vibe:button href="/forgot-password" variant="ghost">
                 {{ __('docs/auth.index.actions.forgot') }}
             </vibe:button>
         </div>

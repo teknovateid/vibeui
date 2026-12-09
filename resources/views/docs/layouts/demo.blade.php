@@ -9,13 +9,13 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1">
                 <div class="flex items-center gap-2">
-                    <vibe:badge variant="primary" size="sm" class="font-mono">{{ $style }}</vibe:badge>
+                    <vibe:badge variant="primary" class="font-mono">{{ $style }}</vibe:badge>
                     <span class="text-xs text-muted-foreground">{{ __('docs/layouts.demo.subtitle', ['style' => $style]) }}</span>
                 </div>
                 <h1 class="text-2xl font-bold tracking-tight text-foreground">{{ __('docs/layouts.demo.title') }}</h1>
             </div>
 
-            <vibe:button href="{{ route('docs.layouts.index') }}" variant="secondary" size="sm">
+            <vibe:button href="{{ route('docs.layouts.index') }}" variant="secondary">
                 {{ __('docs/layouts.demo.back_to_docs') }}
             </vibe:button>
         </div>
@@ -27,7 +27,6 @@
                     <vibe:button
                         href="{{ route('docs.layouts.demo', $key) }}"
                         :variant="$style === $key ? 'primary' : 'secondary'"
-                        size="sm"
                     >
                         {{ $label }}
                     </vibe:button>

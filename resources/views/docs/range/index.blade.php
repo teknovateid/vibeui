@@ -17,26 +17,26 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['xs', 'sm', 'md (default)', 'lg', 'xl'] as $sz)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $sz }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $sz }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['primary', 'secondary', 'success', 'warning', 'danger', 'info'] as $v)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:showValue="true"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">valuePrefix</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">valueSuffix</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:showValue="true"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">valuePrefix</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">valueSuffix</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">step</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:checkpoints="['10 GB', ...]"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">:marks="[2, 4, ...]"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">strict / :strict="false"</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">minLabel / maxLabel</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">step</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:checkpoints="['10 GB', ...]"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">:marks="[2, 4, ...]"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">strict / :strict="false"</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">minLabel / maxLabel</vibe:badge>
             <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">disabled</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">readonly</vibe:badge>
-            <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">error</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">disabled</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">readonly</vibe:badge>
+            <vibe:badge variant="outline" class="font-mono text-[11px]">error</vibe:badge>
         </div>
     </x-docs.ui.hero>
 
@@ -168,7 +168,7 @@
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/range.marks_continuous.title') }}</h2>
-                        <vibe:badge variant="secondary" size="sm" class="text-[10px]">Nilai Antara Aktif</vibe:badge>
+                        <vibe:badge variant="secondary" class="text-[10px]">Nilai Antara Aktif</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/range.marks_continuous.desc') !!}
@@ -191,7 +191,7 @@
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/range.checkpoints.title') }}</h2>
-                        <vibe:badge variant="primary" size="sm" class="text-[10px]">Strict Snap</vibe:badge>
+                        <vibe:badge variant="primary" class="text-[10px]">Strict Snap</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/range.checkpoints.desc') !!}
@@ -214,7 +214,7 @@
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/range.checkpoints_flexible.title') }}</h2>
-                        <vibe:badge variant="success" size="sm" class="text-[10px]">:strict="false"</vibe:badge>
+                        <vibe:badge variant="success" class="text-[10px]">:strict="false"</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/range.checkpoints_flexible.desc') !!}
@@ -329,7 +329,7 @@
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-foreground">{{ __('docs/range.test.title') }}</h2>
-                        <vibe:badge variant="primary" size="sm">{{ __('docs/range.test.badge') }}</vibe:badge>
+                        <vibe:badge variant="primary">{{ __('docs/range.test.badge') }}</vibe:badge>
                     </div>
                     <p class="text-sm text-muted-foreground">
                         {!! __('docs/range.test.desc') !!}

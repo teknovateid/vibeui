@@ -44,7 +44,7 @@
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <span>{{ __('docs/test_modal.form_success_title') }}</span>
-                        <vibe:badge variant="success" size="sm">200 OK • AJAX</vibe:badge>
+                        <vibe:badge variant="success">200 OK • AJAX</vibe:badge>
                     </div>
                     <p class="text-sm font-normal text-muted-foreground">
                         {!! __('docs/test_modal.form_success_desc') !!}
@@ -109,7 +109,7 @@
             <p class="text-[11px] text-muted-foreground">
                 {{ __('docs/test_modal.response_time') }} <span class="font-mono text-foreground font-medium" x-text="submittedAt || '{{ session('submitted_at', '') }}'"></span>
             </p>
-            <vibe:button type="button" variant="primary" size="sm" @click="close">
+            <vibe:button type="button" variant="primary" @click="close">
                 {{ __('docs/test_modal.close_modal') }}
             </vibe:button>
         </vibe:modal.footer>

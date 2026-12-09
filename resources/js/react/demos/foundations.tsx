@@ -12,13 +12,23 @@ import {
     CardTitle,
     Checkbox,
     FormActions,
+    FormSection,
+    Header,
     Input,
+    Nav,
+    NavGroup,
+    NavItem,
+    NavLabel,
     Select,
     Separator,
     ShortcutModal,
     Textarea,
     VibeForm,
+    formatShortcutKeys,
+    isApplePlatform,
     normalizeInertiaError,
+    parseShortcutCombo,
+    useFieldError,
     useVibeShortcut,
     useVibeTheme,
     useVibeToast,
@@ -35,7 +45,6 @@ export function ThemingDemo() {
                     {(['light', 'dark', 'system'] as const).map((m) => (
                         <Button
                             key={m}
-                            size="sm"
                             variant={mode === m ? 'primary' : 'secondary'}
                             onClick={() => setMode(m)}
                             className="capitalize"
@@ -63,8 +72,8 @@ export function TypographyDemo() {
         <div className="w-full max-w-2xl space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                    <Badge variant="outline" size="sm" className="font-mono">Figtree</Badge>
-                    <Badge variant="secondary" size="sm" className="font-mono">tabular-nums</Badge>
+                    <Badge variant="outline" className="font-mono">Figtree</Badge>
+                    <Badge variant="secondary" className="font-mono">tabular-nums</Badge>
                 </div>
                 <Button
                     size="xs"
@@ -126,7 +135,7 @@ export function LayoutVariantDemo({ shell }: { shell: 'sidebar' | 'topbar' }) {
                 <div className="sm:col-span-3 flex flex-col">
                     <div className="h-10 px-4 border-b border-border flex items-center justify-between text-xs text-muted-foreground">
                         <span>Sticky Header + Mobile Sheet Drawer</span>
-                        <Badge size="sm" variant="outline">Inertia Link Ready</Badge>
+                        <Badge variant="outline">Inertia Link Ready</Badge>
                     </div>
                     <div className="p-4 text-xs text-muted-foreground">Main workspace slot</div>
                 </div>
@@ -142,7 +151,7 @@ export function LayoutVariantDemo({ shell }: { shell: 'sidebar' | 'topbar' }) {
                     <span className="px-2 py-1 rounded-md bg-muted font-medium">Overview</span>
                     <span className="text-muted-foreground">Billing</span>
                 </div>
-                <Badge size="sm" variant="secondary" className="rounded-full">v1.0</Badge>
+                <Badge variant="secondary" className="rounded-full">v1.0</Badge>
             </div>
             <div className="p-4 text-xs text-muted-foreground flex-1">Centered max-w-7xl content container</div>
         </div>
@@ -169,7 +178,7 @@ export function ShortcutDemo() {
     return (
         <div className="w-full max-w-lg space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-                <Button size="sm" onClick={() => setOpen(true)}>
+                <Button onClick={() => setOpen(true)}>
                     Open Shortcuts Modal
                 </Button>
                 <Badge variant="outline" className="font-mono text-xs">
@@ -291,6 +300,380 @@ export function FormDemo() {
                     </FormActions>
                 </CardFooter>
             </Card>
+        </VibeForm>
+    );
+}
+
+export function InstallationQuickDemo() {
+    const toast = useVibeToast();
+    const [project, setProject] = React.useState('axum-billing');
+    const [mode, setMode] = React.useState('npm');
+
+    return (
+        <Card className="w-full max-w-md mx-auto">
+            <CardHeader>
+                <CardTitle>First Vibe UI Screen</CardTitle>
+                <CardDescription>Zero PHP runtime required — React 19 + Tailwind CSS v4 ready.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <Input
+                    label="App Slug"
+                    value={project}
+                    onChange={(e) => setProject(e.currentTarget.value)}
+                    prefix="vibe/"
+                />
+                <Select
+                    label="Install Strategy"
+                    value={mode}
+                    onValueChange={(v) => setMode(String(v))}
+                    options={[
+                        { value: 'npm', label: 'NPM Package (import from vibeui)' },
+                        { value: 'cli', label: 'CLI Copy-Paste (npx vibeui add)' },
+                    ]}
+                />
+            </CardContent>
+            <CardFooter className="justify-end gap-2">
+                <Button variant="secondary" onClick={() => setProject('axum-billing')}>
+                    Reset
+                </Button>
+                <Button
+                    variant="primary"
+                    onClick={() => toast.success(`Initialized ${project} via ${mode.toUpperCase()} mode`)}
+                >
+                    Verify Setup
+                </Button>
+            </CardFooter>
+        </Card>
+    );
+}
+
+const TOKEN_SWATCHES = [
+    { name: '--primary', cls: 'bg-primary text-primary-foreground', label: 'Primary' },
+    { name: '--secondary', cls: 'bg-secondary text-secondary-foreground', label: 'Secondary' },
+    { name: '--accent', cls: 'bg-accent text-accent-foreground', label: 'Accent' },
+    { name: '--muted', cls: 'bg-muted text-muted-foreground', label: 'Muted' },
+    { name: '--destructive', cls: 'bg-destructive text-destructive-foreground', label: 'Destructive' },
+    { name: '--success', cls: 'bg-success text-success-foreground', label: 'Success' },
+    { name: '--warning', cls: 'bg-warning text-warning-foreground', label: 'Warning' },
+    { name: '--info', cls: 'bg-info text-info-foreground', label: 'Info' },
+];
+
+export function DesignSystemTokensDemo() {
+    const { isDark, toggle } = useVibeTheme();
+
+    return (
+        <div className="w-full space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap gap-1.5">
+                    <Badge variant="outline" className="font-mono">OKLCH</Badge>
+                    <Badge variant="secondary" className="rounded-full font-mono">@theme inline</Badge>
+                </div>
+                <Button size="xs" variant="secondary" onClick={toggle}>
+                    Preview {isDark ? 'Light' : 'Dark'} Tokens
+                </Button>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {TOKEN_SWATCHES.map((swatch) => (
+                    <div key={swatch.name} className="rounded-xl border border-border overflow-hidden bg-card">
+                        <div className={`h-14 px-3 flex items-center justify-between text-xs font-semibold ${swatch.cls}`}>
+                            <span>{swatch.label}</span>
+                        </div>
+                        <div className="px-3 py-2 font-mono text-[11px] text-muted-foreground">{swatch.name}</div>
+                    </div>
+                ))}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {['rounded-sm', 'rounded-md', 'rounded-lg', 'rounded-2xl'].map((r) => (
+                    <div key={r} className={`border border-border bg-muted/40 p-3 text-center font-mono text-xs ${r}`}>
+                        {r}
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+export function DesignSystemSurfacesDemo() {
+    return (
+        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Card>
+                <CardHeader>
+                    <div className="flex items-center justify-between">
+                        <CardTitle>Semantic Card Surface</CardTitle>
+                        <Badge variant="success" dot>Active</Badge>
+                    </div>
+                    <CardDescription>Uses --card, --card-foreground, and --border tokens automatically.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                    <Input label="API Endpoint" defaultValue="https://rust.vibe.test/api" />
+                </CardContent>
+                <CardFooter className="justify-end gap-2">
+                    <Button variant="secondary">Cancel</Button>
+                    <Button variant="primary">Save Token</Button>
+                </CardFooter>
+            </Card>
+            <div className="space-y-3">
+                <AlertBanner variant="info" title="Border & Ring Cascade">
+                    All controls share <code className="font-mono">--input</code> borders and{' '}
+                    <code className="font-mono">--ring</code> focus halos.
+                </AlertBanner>
+                <AlertBanner variant="warning" title="Theme Inheritance">
+                    Override tokens once in <code className="font-mono">app.css</code> and every React primitive updates live.
+                </AlertBanner>
+            </div>
+        </div>
+    );
+}
+
+export function DesignSystemAlphaDemo() {
+    return (
+        <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="rounded-xl border border-primary/25 bg-primary/10 p-4 space-y-1">
+                <p className="font-mono text-xs font-semibold text-primary">bg-primary/10</p>
+                <p className="text-xs text-muted-foreground">Soft active highlight surface with /25 border contrast.</p>
+            </div>
+            <div className="rounded-xl border border-success/30 bg-success/10 p-4 space-y-1">
+                <p className="font-mono text-xs font-semibold text-success">bg-success/10</p>
+                <p className="text-xs text-muted-foreground">OKLCH transparency keeps lightness uniform in light and dark modes.</p>
+            </div>
+            <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 space-y-1">
+                <p className="font-mono text-xs font-semibold text-destructive">bg-destructive/10</p>
+                <p className="text-xs text-muted-foreground">Consistent semantic alert wash without hard-coded hex opacity hacks.</p>
+            </div>
+        </div>
+    );
+}
+
+export function TypographyScaleDemo() {
+    return (
+        <div className="w-full space-y-4 rounded-xl border border-border bg-card p-5">
+            <div className="flex items-baseline justify-between gap-4 border-b border-border/60 pb-3">
+                <span className="text-3xl font-bold tracking-tight">Heading H1 — 30px</span>
+                <code className="font-mono text-xs text-muted-foreground">text-3xl font-bold tracking-tight</code>
+            </div>
+            <div className="flex items-baseline justify-between gap-4 border-b border-border/60 pb-3">
+                <span className="text-2xl font-semibold tracking-tight">Heading H2 — 24px</span>
+                <code className="font-mono text-xs text-muted-foreground">text-2xl font-semibold</code>
+            </div>
+            <div className="flex items-baseline justify-between gap-4 border-b border-border/60 pb-3">
+                <span className="text-lg font-semibold">Section H3 — 18px</span>
+                <code className="font-mono text-xs text-muted-foreground">text-lg font-semibold</code>
+            </div>
+            <div className="flex items-baseline justify-between gap-4">
+                <span className="text-sm text-muted-foreground">Body / Helper Copy — 14px</span>
+                <code className="font-mono text-xs text-muted-foreground">text-sm text-muted-foreground</code>
+            </div>
+        </div>
+    );
+}
+
+export function TypographyColorsDemo() {
+    return (
+        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-border bg-card p-5 text-sm">
+            <p className="text-foreground font-medium">text-foreground — Primary readable copy</p>
+            <p className="text-muted-foreground">text-muted-foreground — Descriptions & helper captions</p>
+            <p className="text-primary font-medium">text-primary — Links & interactive highlights</p>
+            <p className="text-success font-medium">text-success — Healthy metrics & passing states</p>
+            <p className="text-warning font-medium">text-warning — Caution notices & quotas</p>
+            <p className="text-destructive font-medium">text-destructive — Field errors & irreversible warnings</p>
+        </div>
+    );
+}
+
+export function TypographyProseDemo() {
+    return (
+        <article className="w-full max-w-prose space-y-3 rounded-xl border border-border bg-card p-6">
+            <Badge variant="secondary" className="rounded-full">Editorial Measure (max-w-prose)</Badge>
+            <h2 className="text-xl font-bold tracking-tight text-foreground">Designing Readable Interfaces</h2>
+            <p className="text-sm leading-7 text-muted-foreground">
+                Constraining long-form text to roughly 65 characters prevents eye fatigue when users read API docs,
+                release changelogs, or audit logs inside an Axum + Inertia application.
+            </p>
+            <blockquote className="border-l-2 border-primary pl-4 text-sm italic text-foreground/90">
+                Pair clean geometric headings with tabular numerals so numbers align down every table column.
+            </blockquote>
+        </article>
+    );
+}
+
+export function ThemingSyncDemo() {
+    const { mode, isDark, setMode, toggle } = useVibeTheme();
+    const [domSnapshot, setDomSnapshot] = React.useState({ htmlDark: false, metaContent: 'light dark' });
+
+    React.useEffect(() => {
+        const readSnapshot = () => {
+            const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+            setDomSnapshot({
+                htmlDark: document.documentElement.classList.contains('dark'),
+                metaContent: meta?.content || 'unset',
+            });
+        };
+        readSnapshot();
+        window.addEventListener('vibe-theme-changed', readSnapshot);
+        return () => window.removeEventListener('vibe-theme-changed', readSnapshot);
+    }, [mode, isDark]);
+
+    return (
+        <div className="w-full max-w-xl space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <ButtonGroup>
+                    {(['light', 'dark', 'system'] as const).map((m) => (
+                        <Button key={m} variant={mode === m ? 'primary' : 'secondary'} onClick={() => setMode(m)}>
+                            {m}
+                        </Button>
+                    ))}
+                </ButtonGroup>
+                <Button variant="secondary" onClick={toggle}>
+                    Toggle ({isDark ? 'Dark' : 'Light'})
+                </Button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+                <div className="rounded-lg border border-border bg-card p-3">
+                    <span className="text-muted-foreground block mb-1">html.dark</span>
+                    <span className="font-semibold text-foreground">{String(domSnapshot.htmlDark)}</span>
+                </div>
+                <div className="rounded-lg border border-border bg-card p-3">
+                    <span className="text-muted-foreground block mb-1">meta[name="color-scheme"]</span>
+                    <span className="font-semibold text-foreground">{domSnapshot.metaContent}</span>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export function LayoutCustomShellDemo() {
+    const [section, setSection] = React.useState('overview');
+
+    return (
+        <div className="w-full rounded-xl border border-border overflow-hidden bg-background">
+            <Header
+                variant="bordered"
+                brand={<span className="text-sm font-bold tracking-tight">Studio Cockpit</span>}
+                actions={<Badge variant="secondary" className="rounded-full">Prod v2</Badge>}
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-3 min-h-44">
+                <div className="border-b sm:border-b-0 sm:border-r border-border bg-sidebar p-3">
+                    <Nav variant="sidebar" density="compact">
+                        <NavLabel>Workspace</NavLabel>
+                        <NavItem active={section === 'overview'} onClick={() => setSection('overview')}>
+                            Overview
+                        </NavItem>
+                        <NavGroup title="Telemetry" defaultOpen>
+                            <NavItem active={section === 'traces'} onClick={() => setSection('traces')}>
+                                Live Traces
+                            </NavItem>
+                            <NavItem active={section === 'queues'} onClick={() => setSection('queues')}>
+                                Job Queues
+                            </NavItem>
+                        </NavGroup>
+                    </Nav>
+                </div>
+                <div className="sm:col-span-2 p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Active Panel</p>
+                        <h4 className="text-base font-semibold capitalize mt-0.5">{section}</h4>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                        Compose custom shells directly from Header, Nav, NavGroup, and Sheet when SidebarLayout is too opinionated.
+                    </p>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export function ShortcutFormatDemo() {
+    const [combo, setCombo] = React.useState('mod+shift+k');
+    const formatted = formatShortcutKeys(combo);
+    const parsed = parseShortcutCombo(combo);
+    const apple = isApplePlatform();
+
+    return (
+        <div className="w-full max-w-lg space-y-4">
+            <div className="flex flex-wrap gap-2">
+                {['mod+k', 'mod+shift+k', 'alt+s', 'F1'].map((preset) => (
+                    <Button
+                        key={preset}
+                        size="xs"
+                        variant={combo === preset ? 'primary' : 'secondary'}
+                        onClick={() => setCombo(preset)}
+                    >
+                        {preset}
+                    </Button>
+                ))}
+            </div>
+            <div className="rounded-xl border border-border bg-card p-4 space-y-2.5 text-xs">
+                <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Formatted ({apple ? 'Apple' : 'Windows/Linux'}):</span>
+                    <div className="flex items-center gap-1">
+                        {formatted.map((key, idx) => (
+                            <kbd key={idx} className="px-2 py-0.5 rounded border border-border bg-muted font-mono font-semibold">
+                                {key}
+                            </kbd>
+                        ))}
+                    </div>
+                </div>
+                <div className="flex items-center justify-between font-mono text-muted-foreground">
+                    <span>parseShortcutCombo:</span>
+                    <span>{JSON.stringify(parsed)}</span>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function DeepCompanyInput() {
+    const [company, setCompany] = React.useState('Teknovate Labs');
+    const error = useFieldError('company');
+    return (
+        <Input
+            name="company"
+            label="Organization (via useFieldError)"
+            value={company}
+            onChange={(e) => setCompany(e.currentTarget.value)}
+            error={error}
+            description="Reads errors automatically from VibeForm context without passing error props down."
+        />
+    );
+}
+
+export function FormSectionsDemo() {
+    const [errors, setErrors] = React.useState<Record<string, string | string[]>>({});
+    const [digest, setDigest] = React.useState(true);
+
+    return (
+        <VibeForm
+            errors={errors}
+            onSubmit={(e) => {
+                e.preventDefault();
+                setErrors({ company: ['Organization domain is required for SSO.'] });
+            }}
+            className="w-full rounded-xl border border-border bg-card p-5"
+        >
+            <FormSection
+                title="Tenant Identity"
+                description="Rendered in a responsive two-column FormSection layout."
+            >
+                <DeepCompanyInput />
+            </FormSection>
+            <FormSection
+                title="Notifications"
+                description="Supports Laravel array errors (`string[]`) or Rust scalar error strings automatically."
+            >
+                <Checkbox
+                    label="Receive security advisories"
+                    checked={digest}
+                    onCheckedChange={setDigest}
+                />
+            </FormSection>
+            <FormActions>
+                <Button type="button" variant="secondary" onClick={() => setErrors({})}>
+                    Clear Errors
+                </Button>
+                <Button type="submit" variant="primary">
+                    Test Context Error
+                </Button>
+            </FormActions>
         </VibeForm>
     );
 }

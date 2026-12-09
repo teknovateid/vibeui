@@ -17,15 +17,15 @@
     >
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach (['success', 'error', 'warning', 'info', 'confirm'] as $t)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $t }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $t }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['center', 'top-right', 'top-left', 'bottom-right', 'bottom-left', 'top-center', 'bottom-center'] as $p)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $p }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $p }}</vibe:badge>
             @endforeach
             <span class="text-muted-foreground/40 text-xs">|</span>
             @foreach (['blocking', 'sound', 'timeout', 'buttonLayout'] as $f)
-                <vibe:badge variant="outline" size="sm" class="font-mono text-[11px]">{{ $f }}</vibe:badge>
+                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $f }}</vibe:badge>
             @endforeach
         </div>
     </x-docs.ui.hero>
@@ -42,7 +42,7 @@
                 <vibe:preview :title="__('docs/alert.basic_usage.preview_title')">
                     <vibe:preview.code>
 {{-- 1. Info Alert --}}
-<vibe:button variant="info" size="sm" onclick="vibeAlert({
+<vibe:button variant="info" onclick="vibeAlert({
     type: 'info',
     title: '{{ __('docs/alert.basic_usage.types.info.title') }}',
     message: '{{ __('docs/alert.basic_usage.types.info.msg') }}'
@@ -51,7 +51,7 @@
 </vibe:button>
 
 {{-- 2. Success Alert --}}
-<vibe:button variant="success" size="sm" onclick="vibeAlert({
+<vibe:button variant="success" onclick="vibeAlert({
     type: 'success',
     title: '{{ __('docs/alert.basic_usage.types.success.title') }}',
     message: '{{ __('docs/alert.basic_usage.types.success.msg') }}'
@@ -60,7 +60,7 @@
 </vibe:button>
 
 {{-- 3. Warning Alert --}}
-<vibe:button variant="warning" size="sm" onclick="vibeAlert({
+<vibe:button variant="warning" onclick="vibeAlert({
     type: 'warning',
     title: '{{ __('docs/alert.basic_usage.types.warning.title') }}',
     message: '{{ __('docs/alert.basic_usage.types.warning.msg') }}'
@@ -69,7 +69,7 @@
 </vibe:button>
 
 {{-- 4. Error Alert --}}
-<vibe:button variant="destructive" size="sm" onclick="vibeAlert({
+<vibe:button variant="destructive" onclick="vibeAlert({
     type: 'error',
     title: '{{ __('docs/alert.basic_usage.types.error.title') }}',
     message: '{{ __('docs/alert.basic_usage.types.error.msg') }}'
@@ -78,7 +78,7 @@
 </vibe:button>
                     </vibe:preview.code>
                     <div class="flex flex-wrap items-center justify-center gap-3">
-                        <vibe:button variant="info" size="sm" onclick="vibeAlert({
+                        <vibe:button variant="info" onclick="vibeAlert({
                                 type: 'info',
                                 title: '{{ __('docs/alert.basic_usage.types.info.title') }}',
                                 message: '{{ __('docs/alert.basic_usage.types.info.msg') }}'
@@ -91,7 +91,7 @@
                             {{ __('docs/alert.basic_usage.types.info.btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="success" size="sm" onclick="vibeAlert({
+                        <vibe:button variant="success" onclick="vibeAlert({
                                 type: 'success',
                                 title: '{{ __('docs/alert.basic_usage.types.success.title') }}',
                                 message: '{{ __('docs/alert.basic_usage.types.success.msg') }}'
@@ -103,7 +103,7 @@
                             {{ __('docs/alert.basic_usage.types.success.btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="warning" size="sm" onclick="vibeAlert({
+                        <vibe:button variant="warning" onclick="vibeAlert({
                                 type: 'warning',
                                 title: '{{ __('docs/alert.basic_usage.types.warning.title') }}',
                                 message: '{{ __('docs/alert.basic_usage.types.warning.msg') }}'
@@ -116,7 +116,7 @@
                             {{ __('docs/alert.basic_usage.types.warning.btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="destructive" size="sm" onclick="vibeAlert({
+                        <vibe:button variant="destructive" onclick="vibeAlert({
                                 type: 'error',
                                 title: '{{ __('docs/alert.basic_usage.types.error.title') }}',
                                 message: '{{ __('docs/alert.basic_usage.types.error.msg') }}'
@@ -217,12 +217,12 @@ vibeAlert({ position: 'bottom-right', type: 'info', message: 'Alert di pojok kan
                         @foreach (['top-left' => 'top_left', 'top-center' => 'top_center', 'top-right' => 'top_right', 'center' => 'center', 'bottom-left' => 'bottom_left', 'bottom-center' => 'bottom_center', 'bottom-right' => 'bottom_right'] as $pos => $key)
                             @if ($pos === 'center')
                                 <div></div>
-                                <vibe:button size="sm" variant="primary" onclick="vibeAlert({ position: 'center', type: 'info', title: '{{ __('docs/alert.positions.demo_title') }}', message: '{{ __('docs/alert.positions.demo_msg', ['position' => 'Center']) }}' })">
+                                <vibe:button variant="primary" onclick="vibeAlert({ position: 'center', type: 'info', title: '{{ __('docs/alert.positions.demo_title') }}', message: '{{ __('docs/alert.positions.demo_msg', ['position' => 'Center']) }}' })">
                                     {{ __('docs/alert.positions.items.center') }}
                                 </vibe:button>
                                 <div></div>
                             @else
-                                <vibe:button size="sm" variant="secondary" onclick="vibeAlert({ position: '{{ $pos }}', type: 'info', title: '{{ __('docs/alert.positions.demo_title') }}', message: '{{ __('docs/alert.positions.demo_msg', ['position' => $pos]) }}' })">
+                                <vibe:button variant="secondary" onclick="vibeAlert({ position: '{{ $pos }}', type: 'info', title: '{{ __('docs/alert.positions.demo_title') }}', message: '{{ __('docs/alert.positions.demo_msg', ['position' => $pos]) }}' })">
                                     {{ __('docs/alert.positions.items.' . $key) }}
                                 </vibe:button>
                             @endif
@@ -374,7 +374,7 @@ vibeAlert({
                 <vibe:preview :title="__('docs/alert.animation.preview_title')">
                     <vibe:preview.code>
 {{-- 1. Shake: Efek bergetar saat error/denied/validasi gagal --}}
-<vibe:button variant="destructive" size="sm" onclick="vibeAlert({
+<vibe:button variant="destructive" onclick="vibeAlert({
     type: 'error',
     animation: 'shake',
     title: '{{ __('docs/alert.animation.shake_title') }}',
@@ -384,7 +384,7 @@ vibeAlert({
 </vibe:button>
 
 {{-- 2. Pop / Bounce: Efek membal elastis saat sukses --}}
-<vibe:button variant="success" size="sm" onclick="vibeAlert({
+<vibe:button variant="success" onclick="vibeAlert({
     type: 'success',
     animation: 'pop',
     title: '{{ __('docs/alert.animation.pop_title') }}',
@@ -394,7 +394,7 @@ vibeAlert({
 </vibe:button>
 
 {{-- 3. Pulse: Denyut cincin halus untuk warning --}}
-<vibe:button variant="warning" size="sm" onclick="vibeAlert({
+<vibe:button variant="warning" onclick="vibeAlert({
     type: 'warning',
     animation: 'pulse',
     title: '{{ __('docs/alert.animation.pulse_title') }}',
@@ -404,7 +404,7 @@ vibeAlert({
 </vibe:button>
 
 {{-- 4. Wobble: Goyang ringan untuk info/tips --}}
-<vibe:button variant="info" size="sm" onclick="vibeAlert({
+<vibe:button variant="info" onclick="vibeAlert({
     type: 'info',
     animation: 'wobble',
     title: '{{ __('docs/alert.animation.wobble_title') }}',
@@ -414,7 +414,7 @@ vibeAlert({
 </vibe:button>
                     </vibe:preview.code>
                     <div class="flex flex-wrap items-center justify-center gap-3">
-                        <vibe:button variant="destructive" size="sm" onclick="vibeAlert({
+                        <vibe:button variant="destructive" onclick="vibeAlert({
                                 type: 'error',
                                 animation: 'shake',
                                 title: '{{ __('docs/alert.animation.shake_title') }}',
@@ -428,7 +428,7 @@ vibeAlert({
                             {{ __('docs/alert.animation.shake_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="success" size="sm" onclick="vibeAlert({
+                        <vibe:button variant="success" onclick="vibeAlert({
                                 type: 'success',
                                 animation: 'pop',
                                 title: '{{ __('docs/alert.animation.pop_title') }}',
@@ -441,7 +441,7 @@ vibeAlert({
                             {{ __('docs/alert.animation.pop_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="warning" size="sm" onclick="vibeAlert({
+                        <vibe:button variant="warning" onclick="vibeAlert({
                                 type: 'warning',
                                 animation: 'pulse',
                                 title: '{{ __('docs/alert.animation.pulse_title') }}',
@@ -455,7 +455,7 @@ vibeAlert({
                             {{ __('docs/alert.animation.pulse_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="info" size="sm" onclick="vibeAlert({
+                        <vibe:button variant="info" onclick="vibeAlert({
                                 type: 'info',
                                 animation: 'wobble',
                                 title: '{{ __('docs/alert.animation.wobble_title') }}',
@@ -650,24 +650,24 @@ vibeAlert({
                 <vibe:preview :title="__('docs/alert.programmatic.preview_title')">
                     <vibe:preview.code>
 {{-- 1. Shorthand Semantic Alerts --}}
-<vibe:button variant="success" size="sm" @click="$vibe.alert.success('{{ __('docs/alert.programmatic.success_msg') }}', '{{ __('docs/alert.programmatic.success_title') }}')">
+<vibe:button variant="success" @click="$vibe.alert.success('{{ __('docs/alert.programmatic.success_msg') }}', '{{ __('docs/alert.programmatic.success_title') }}')">
     {{ __('docs/alert.programmatic.success_btn') }}
 </vibe:button>
 
-<vibe:button variant="destructive" size="sm" @click="$vibe.alert.error('{{ __('docs/alert.programmatic.error_msg') }}', '{{ __('docs/alert.programmatic.error_title') }}')">
+<vibe:button variant="destructive" @click="$vibe.alert.error('{{ __('docs/alert.programmatic.error_msg') }}', '{{ __('docs/alert.programmatic.error_title') }}')">
     {{ __('docs/alert.programmatic.error_btn') }}
 </vibe:button>
 
-<vibe:button variant="warning" size="sm" @click="$vibe.alert.warning('{{ __('docs/alert.programmatic.warning_msg') }}', '{{ __('docs/alert.programmatic.warning_title') }}')">
+<vibe:button variant="warning" @click="$vibe.alert.warning('{{ __('docs/alert.programmatic.warning_msg') }}', '{{ __('docs/alert.programmatic.warning_title') }}')">
     {{ __('docs/alert.programmatic.warning_btn') }}
 </vibe:button>
 
-<vibe:button variant="info" size="sm" @click="$vibe.alert.info('{{ __('docs/alert.programmatic.info_msg') }}', '{{ __('docs/alert.programmatic.info_title') }}')">
+<vibe:button variant="info" @click="$vibe.alert.info('{{ __('docs/alert.programmatic.info_msg') }}', '{{ __('docs/alert.programmatic.info_title') }}')">
     {{ __('docs/alert.programmatic.info_btn') }}
 </vibe:button>
 
 {{-- 2. Confirmation Dialog --}}
-<vibe:button variant="secondary" size="sm" @click="$vibe.alert.confirm({
+<vibe:button variant="secondary" @click="$vibe.alert.confirm({
     title: '{{ __('docs/alert.programmatic.confirm_title') }}',
     message: '{{ __('docs/alert.programmatic.confirm_msg') }}',
     confirmButton: {
@@ -679,13 +679,13 @@ vibeAlert({
 </vibe:button>
 
 {{-- 3. Close All Active Alerts --}}
-<vibe:button variant="secondary" size="sm" @click="$vibe.alerts.close()">
+<vibe:button variant="secondary" @click="$vibe.alerts.close()">
     {{ __('docs/alert.programmatic.close_all_btn') }}
 </vibe:button>
                     </vibe:preview.code>
 
                     <div class="flex flex-wrap items-center justify-center gap-3">
-                        <vibe:button variant="success" size="sm" @click="$vibe.alert.success('{{ __('docs/alert.programmatic.success_msg') }}', '{{ __('docs/alert.programmatic.success_title') }}')">
+                        <vibe:button variant="success" @click="$vibe.alert.success('{{ __('docs/alert.programmatic.success_msg') }}', '{{ __('docs/alert.programmatic.success_title') }}')">
                             <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                                 <polyline points="22 4 12 14.01 9 11.01" />
@@ -693,7 +693,7 @@ vibeAlert({
                             {{ __('docs/alert.programmatic.success_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="destructive" size="sm" @click="$vibe.alert.error('{{ __('docs/alert.programmatic.error_msg') }}', '{{ __('docs/alert.programmatic.error_title') }}')">
+                        <vibe:button variant="destructive" @click="$vibe.alert.error('{{ __('docs/alert.programmatic.error_msg') }}', '{{ __('docs/alert.programmatic.error_title') }}')">
                             <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="12" cy="12" r="10" />
                                 <line x1="15" y1="9" x2="9" y2="15" />
@@ -702,7 +702,7 @@ vibeAlert({
                             {{ __('docs/alert.programmatic.error_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="warning" size="sm" @click="$vibe.alert.warning('{{ __('docs/alert.programmatic.warning_msg') }}', '{{ __('docs/alert.programmatic.warning_title') }}')">
+                        <vibe:button variant="warning" @click="$vibe.alert.warning('{{ __('docs/alert.programmatic.warning_msg') }}', '{{ __('docs/alert.programmatic.warning_title') }}')">
                             <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
                                 <line x1="12" y1="9" x2="12" y2="13" />
@@ -711,7 +711,7 @@ vibeAlert({
                             {{ __('docs/alert.programmatic.warning_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="info" size="sm" @click="$vibe.alert.info('{{ __('docs/alert.programmatic.info_msg') }}', '{{ __('docs/alert.programmatic.info_title') }}')">
+                        <vibe:button variant="info" @click="$vibe.alert.info('{{ __('docs/alert.programmatic.info_msg') }}', '{{ __('docs/alert.programmatic.info_title') }}')">
                             <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="12" cy="12" r="10" />
                                 <line x1="12" y1="16" x2="12" y2="12" />
@@ -720,7 +720,7 @@ vibeAlert({
                             {{ __('docs/alert.programmatic.info_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="secondary" size="sm" @click="$vibe.alert.confirm({
+                        <vibe:button variant="secondary" @click="$vibe.alert.confirm({
                             title: '{{ __('docs/alert.programmatic.confirm_title') }}',
                             message: '{{ __('docs/alert.programmatic.confirm_msg') }}',
                             confirmButton: {
@@ -734,7 +734,7 @@ vibeAlert({
                             {{ __('docs/alert.programmatic.confirm_btn') }}
                         </vibe:button>
 
-                        <vibe:button variant="secondary" size="sm" @click="$vibe.alerts.close()">
+                        <vibe:button variant="secondary" @click="$vibe.alerts.close()">
                             <svg class="size-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="18" y1="6" x2="6" y2="18" />
                                 <line x1="6" y1="6" x2="18" y2="18" />

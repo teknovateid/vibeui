@@ -11,6 +11,7 @@
             ['route' => 'docs.react.typography', 'match' => 'docs.react.typography', 'label' => __('docs/react.nav.typography')],
             ['route' => 'docs.react.theming', 'match' => 'docs.react.theming', 'label' => __('docs/react.nav.theming')],
             ['route' => 'docs.react.layouts', 'match' => 'docs.react.layouts', 'label' => __('docs/react.nav.layouts')],
+            ['route' => 'docs.react.ai', 'match' => 'docs.react.ai', 'label' => __('docs/react.nav.ai')],
             ['route' => 'docs.react.shortcut', 'match' => 'docs.react.shortcut', 'label' => __('docs/react.nav.shortcut')],
         ]
         : [
@@ -155,7 +156,7 @@
     ];
 
     $isGetStartedActive = $isReactDocs
-        ? request()->routeIs('docs.react.index', 'docs.react.installation', 'docs.react.directories', 'docs.react.design_system', 'docs.react.typography', 'docs.react.theming', 'docs.react.layouts', 'docs.react.shortcut')
+        ? request()->routeIs('docs.react.index', 'docs.react.installation', 'docs.react.directories', 'docs.react.design_system', 'docs.react.typography', 'docs.react.theming', 'docs.react.layouts', 'docs.react.ai', 'docs.react.shortcut')
         : request()->routeIs('docs.index', 'docs.instalation.*', 'docs.directories.*', 'docs.layouts.*', 'docs.design-system.*', 'docs.typography.*', 'docs.appearance.*', 'docs.mcp.*', 'docs.shortcut.*');
     $isAuthActive = ! $isReactDocs && request()->routeIs('docs.auth.*');
     $isPagesActive = ! $isReactDocs && request()->routeIs('docs.dashboard.*', 'docs.settings.*');

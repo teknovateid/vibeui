@@ -22,10 +22,10 @@
         :description="__('docs/auth.passkey.description')"
     >
         <div class="flex flex-wrap items-center gap-2">
-            <vibe:button href="/login" variant="primary" size="sm">
+            <vibe:button href="/login" variant="primary">
                 {{ __('docs/auth.passkey.actions.test_login') }} &rarr;
             </vibe:button>
-            <vibe:button href="{{ route('docs.settings.security') }}" variant="secondary" size="sm">
+            <vibe:button href="{{ route('docs.settings.security') }}" variant="secondary">
                 {{ __('docs/auth.passkey.actions.security_settings') }}
             </vibe:button>
         </div>
@@ -205,7 +205,6 @@
                                     :label="__('docs/auth.passkey.sections.console.device_name_label')"
                                     x-model="registerName"
                                     :placeholder="__('docs/auth.passkey.sections.console.device_name_placeholder')"
-                                    size="sm"
                                     required
                                 />
                             </div>
@@ -213,7 +212,7 @@
                             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pt-1">
                                 <span class="text-[11px] text-muted-foreground">{{ __('docs/auth.passkey.sections.console.sensor_hint') }}</span>
 
-                                <vibe:button type="submit" variant="primary" size="sm" ::disabled="loading || !registerName" class="shrink-0 cursor-pointer">
+                                <vibe:button type="submit" variant="primary" ::disabled="loading || !registerName" class="shrink-0 cursor-pointer">
                                     <span x-show="!loading">+ {{ __('docs/auth.passkey.sections.console.register_btn') }}</span>
                                     <span x-show="loading" x-cloak x-text="statusText || {{ Js::from(__('docs/auth.passkey.sections.console.processing')) }}"></span>
                                 </vibe:button>
