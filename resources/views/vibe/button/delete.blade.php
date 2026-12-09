@@ -28,7 +28,15 @@
     $wireClick = $attributes->wire('click')->value();
     $buttonAttributes = $attributes->whereDoesntStartWith('wire:click');
     $isGhost = $variant === 'ghost';
-    $isIcon = str_starts_with($size, 'icon-');
+    $hasSlotContent = $slot->isNotEmpty() && trim((string) $slot) !== '';
+    $resolvedSize = (! $hasSlotContent && in_array($size, ['xs', 'sm', 'md', 'lg', 'xl'], true))
+        ? "icon-{$size}"
+        : $size;
+    $iconSizeClass = match ($resolvedSize) {
+        'icon-xs', 'icon-sm' => 'size-3.5',
+        'icon-lg', 'icon-xl', 'icon-2xl', '10', 'icon-10', '12', 'icon-12' => 'size-5',
+        default => 'size-4',
+    };
 
     $encodeAttr = static function ($val): ?string {
         if ($val instanceof \Illuminate\Contracts\Support\Arrayable) {
@@ -64,6 +72,9 @@
         'vibe:confirm:cancel' => $cancelText,
         'x-on:click.stop' => "vibeConfirmDelete(\$el, () => { {$callbackJs} })",
     ];
+    if (! $hasSlotContent && ! $attributes->has('aria-label')) {
+        $mergedData['aria-label'] = $title;
+    }
     if ($ajax) $mergedData['vibe:ajax'] = 'true';
     if (!empty($method) && strtoupper((string) $method) !== 'DELETE') $mergedData['vibe:method'] = strtoupper((string) $method);
     foreach ([
@@ -83,11 +94,11 @@
     $mergedAttributes = $buttonAttributes->merge($mergedData);
 @endphp
 
-<vibe:button :variant="$variant" :size="$size" :attributes="$mergedAttributes">
-    @if ($slot->isNotEmpty())
+<vibe:button :variant="$variant" :size="$resolvedSize" :attributes="$mergedAttributes">
+    @if ($hasSlotContent)
         {{ $slot }}
     @else
-        <svg class="{{ $isIcon ? 'size-3.5' : 'size-4 mr-1.5' }}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="{{ $iconSizeClass }}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9.17 4a3.001 3.001 0 0 1 5.66 0M20.5 6H3.5m15.333 2.5l-.46 6.899c-.177 2.655-.265 3.983-1.13 4.792C16.378 21 15.047 21 12.387 21h-.774c-2.66 0-3.991 0-4.856-.809-.865-.809-.953-2.137-1.13-4.792L5.167 8.5M9.5 11l.5 5m4.5-5l-.5 5" />
         </svg>
     @endif

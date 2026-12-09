@@ -576,6 +576,44 @@ export function initClipboardCommands() {
     });
 }
 
+const VIBE_BUTTON_ANIMATION_CLASSES = [
+    'animate-vibe-shake',
+    'animate-vibe-pop',
+    'animate-vibe-bounce',
+    'animate-vibe-wobble',
+    'animate-vibe-pulse',
+];
+
+export function replayButtonAnimation(button) {
+    if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true' || button.classList.contains('is-loading')) {
+        return false;
+    }
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
+        return false;
+    }
+
+    const activeClasses = VIBE_BUTTON_ANIMATION_CLASSES.filter((cls) => button.classList.contains(cls));
+    if (activeClasses.length === 0) return false;
+
+    button.classList.remove(...activeClasses);
+    void button.offsetWidth;
+    button.classList.add(...activeClasses);
+
+    return true;
+}
+
+export function initButtonAnimations() {
+    if (typeof document === 'undefined' || document._vibeButtonAnimBound) return;
+    document._vibeButtonAnimBound = true;
+
+    document.addEventListener('click', (event) => {
+        const button = event.target?.closest?.('.vibe-button');
+        if (button) {
+            replayButtonAnimation(button);
+        }
+    });
+}
+
 export const VibeClipboard = {
     copy: copyToClipboard,
     copyFromTrigger: triggerClipboardCopy,
@@ -2286,6 +2324,8 @@ export const VibeCore = {
     getStickyHeaderOffset,
     copy: copyToClipboard,
     clipboard: VibeClipboard,
+    replayButtonAnimation,
+    initButtonAnimations,
     bindDialogLightDismissFallback,
     bindLightDismissFallback: bindDialogLightDismissFallback,
     initFormA11y,
@@ -2297,6 +2337,7 @@ if (typeof window !== 'undefined') {
     window.VibeCore = VibeCore;
     window.VibeClipboard = VibeClipboard;
     initClipboardCommands();
+    initButtonAnimations();
     initFormA11y();
 }
 

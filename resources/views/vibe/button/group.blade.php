@@ -5,10 +5,12 @@
     'attached' => false,
     'variant' => 'default', // default, outline, ghost, transparent, surface, attached
     'size' => null, // xs, sm, md, lg, xl
+    'segmented' => false,
 ])
 
 @php
     $isAttached = $attached || in_array($variant, ['attached']);
+    $isSegmented = (bool) $segmented;
     $orientationClass = $orientation === 'vertical' ? 'vibe-button-group-vertical' : 'vibe-button-group-horizontal';
     $variantHook = match ($variant) {
         'ghost', 'transparent' => 'vibe-button-group-ghost',
@@ -19,8 +21,9 @@
     };
     $attachedClass = $isAttached && $variantHook !== 'vibe-button-group-attached' ? 'vibe-button-group-attached' : '';
     $sizeClass = !$isAttached && in_array($size, ['md', 'lg', 'xl'], true) ? "vibe-button-group-{$size}" : '';
+    $segmentedClass = $isSegmented ? 'vibe-button-group-segmented' : '';
 
-    $baseClasses = trim("vibe-button-group {$orientationClass} {$variantHook} {$attachedClass} {$sizeClass} inline-flex items-center select-none");
+    $baseClasses = trim("vibe-button-group {$orientationClass} {$variantHook} {$attachedClass} {$sizeClass} {$segmentedClass} inline-flex items-center select-none");
 
     $layoutClasses = match ($orientation) {
         'vertical' => $isAttached ? 'flex-col -space-y-px' : 'flex-col',
@@ -50,7 +53,8 @@
         };
     }
 
-    $pillClasses = match ($orientation) {
+    $isPill = (bool) preg_match('/(?:^|\s)(?:[a-z0-9-]+:)*rounded-full(?=\s|$)/', (string) $attributes->get('class', ''));
+    $pillClasses = ! $isPill ? '' : match ($orientation) {
         'vertical' => $isAttached
             ? '[&.rounded-full>*:first-child:not(:only-child)]:rounded-t-full! [&.rounded-full>*:last-child:not(:only-child)]:rounded-b-full! [&.rounded-full>*:not(:first-child):not(:last-child)]:rounded-none!'
             : '[&.rounded-full]:rounded-full [&.rounded-full>*]:rounded-full!',

@@ -22,7 +22,15 @@
 
 @php
     $title = $title ?? __('vibe/button.edit_title');
-    $isIcon = str_starts_with($size, 'icon-');
+    $hasSlotContent = $slot->isNotEmpty() && trim((string) $slot) !== '';
+    $resolvedSize = (! $hasSlotContent && in_array($size, ['xs', 'sm', 'md', 'lg', 'xl'], true))
+        ? "icon-{$size}"
+        : $size;
+    $iconSizeClass = match ($resolvedSize) {
+        'icon-xs', 'icon-sm' => 'size-3.5',
+        'icon-lg', 'icon-xl', 'icon-2xl', '10', 'icon-10', '12', 'icon-12' => 'size-5',
+        default => 'size-4',
+    };
     $wireClick = $attributes->wire('click')->value();
     $customClick = trim((string) (
         $attributes->whereStartsWith('x-on:click')->first()
@@ -80,6 +88,9 @@
         'vibe:on-success' => $onSuccess,
         'vibe:on-error' => $onError,
     ];
+    if (! $hasSlotContent && ! $attributes->has('aria-label')) {
+        $mergedData['aria-label'] = $title;
+    }
 
     if (!empty($method) && strtoupper((string) $method) !== 'GET') {
         $mergedData['vibe:method'] = strtoupper((string) $method);
@@ -373,11 +384,11 @@
     </script>
 @endPushOnce
 
-<vibe:button :href="$buttonHref" :variant="$variant" :size="$size" :attributes="$mergedAttributes">
-    @if ($slot->isNotEmpty())
+<vibe:button :href="$buttonHref" :variant="$variant" :size="$resolvedSize" :attributes="$mergedAttributes">
+    @if ($hasSlotContent)
         {{ $slot }}
     @else
-        <svg class="{{ $isIcon ? 'size-3.5' : 'size-4 mr-1.5' }}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="{{ $iconSizeClass }}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
             <path d="m15 5 4 4" />
         </svg>

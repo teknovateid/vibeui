@@ -512,6 +512,50 @@ textarea:user-invalid {
         border-radius: 0;
     }
 
+    /* Concentric Inner Radius Tokens for Segmented Button Groups */
+    :where(.vibe-button-group:not(.vibe-button-group-attached)) {
+        --vibe-group-outer-radius: var(--vibe-component-radius, var(--radius-lg, var(--radius, 0.5rem)));
+        --vibe-group-pad: 0.125rem;
+        --vibe-group-border: 1px;
+        --vibe-group-inner-radius: max(0px, calc(var(--vibe-group-outer-radius) - var(--vibe-group-pad) - var(--vibe-group-border)));
+    }
+
+    :where(.vibe-button-group:is(.vibe-button-group-md, .vibe-button-group-lg):not(.vibe-button-group-attached)) {
+        --vibe-group-outer-radius: var(--vibe-component-radius, var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25)));
+        --vibe-group-pad: 0.25rem;
+    }
+
+    :where(.vibe-button-group.vibe-button-group-lg:not(.vibe-button-group-attached)) {
+        --vibe-group-pad: 0.375rem;
+    }
+
+    :where(.vibe-button-group.vibe-button-group-xl:not(.vibe-button-group-attached)) {
+        --vibe-group-outer-radius: var(--vibe-component-radius, var(--radius-2xl, calc(var(--radius, 0.5rem) * 1.5)));
+        --vibe-group-pad: 0.5rem;
+    }
+
+    :where(.vibe-button-group:is(.vibe-button-group-ghost, .vibe-button-group-plain):not(.vibe-button-group-attached)) {
+        --vibe-group-border: 0px;
+    }
+
+    /* Segmented Button Group States (Single Source of Truth) */
+    :where(.vibe-button-group-segmented) > :is(.vibe-button, button, a) {
+        color: var(--muted-foreground);
+        border: 1px solid transparent;
+    }
+
+    :where(.vibe-button-group-segmented) > :is(.vibe-button, button, a):hover:not(:disabled, [aria-disabled="true"], .is-active, [aria-pressed="true"], [aria-current="page"], [aria-current="true"]) {
+        background-color: var(--muted);
+        color: var(--card-foreground);
+    }
+
+    :where(.vibe-button-group-segmented) > :is(.vibe-button, button, a):is(.is-active, [aria-pressed="true"], [aria-current="page"], [aria-current="true"]) {
+        background-color: var(--muted);
+        color: var(--card-foreground);
+        border-color: color-mix(in oklab, var(--border) 60%, transparent);
+        box-shadow: 0 1px 0 0 rgb(0 0 0 / 0.05);
+    }
+
     /* Breadcrumb Separator */
     .vibe-breadcrumb-list > li:first-child > .vibe-breadcrumb-separator {
         display: none !important;
@@ -943,6 +987,22 @@ textarea:user-invalid {
         }
     }
 
+}
+
+@layer utilities {
+    /* Concentric Inner Item Radius for Unattached Button Groups */
+    :where(.vibe-button-group:not(.rounded, [class*="rounded-"], .vibe-button-group-attached, .vibe-button-group-ghost, .vibe-button-group-plain)) > :is(.vibe-button, button, a):not(.vibe-button-rounded-custom, .rounded-full, .rounded-none) {
+        border-radius: var(--vibe-group-inner-radius, var(--vibe-component-inner-radius, var(--radius-md, calc(var(--radius, 0.5rem) * 0.75))));
+    }
+
+    :where(.vibe-button-group-segmented) > :is(.vibe-button, button, a):is(.is-active, [aria-pressed="true"], [aria-current="page"], [aria-current="true"]) {
+        font-weight: 600;
+    }
+
+    .vibe-button-group.rounded-full:not(.vibe-button-group-attached),
+    .vibe-button-group.rounded-full:not(.vibe-button-group-attached) > :is(.vibe-button, button, a) {
+        border-radius: 9999px;
+    }
 }
 
 /* --------------------------------------------------------------------------
