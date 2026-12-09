@@ -4,33 +4,45 @@ return [
     'title' => 'Button',
     'badge' => 'Komponen',
     'group' => 'Komponen UI',
-    'description' => 'Komponen tombol serbaguna dengan 11 varian visual, 5 ukuran teks, kontrol icon-only, loading spinner, navigasi SPA otomatis lewat wire:navigate, button group, serta pemicu CRUD bawaan.',
+    'description' => 'Menampilkan komponen tombol lengkap dengan varian warna, loading spinner, grup tombol, serta pemicu aksi CRUD.',
 
-    // Hero quick-tag pills
-    'hero' => [
-        'variants' => '11 varian · default..link',
-        'sizes' => 'xs–xl · icon-xs..icon-lg',
-        'features' => 'pulse · shake · pop · wobble · loading · wire:navigate',
+    // Hero Preview
+    'hero_preview' => [
+        'title' => 'Pratinjau Button',
+        'primary_action' => 'Button',
+        'secondary_action' => 'Secondary',
+        'icon_aria' => 'Panah Atas',
     ],
 
-    // Section 1: Basic Usage
-    'basic_usage' => [
-        'title' => 'Penggunaan Dasar',
-        'desc' => 'Gunakan `<vibe:button>` untuk merender tombol aksi standar. Secara default, tombol menggunakan `variant="primary"` dan `size="md"`.',
-        'preview_title' => 'Tombol Dasar',
-        'default_btn' => 'Default (Primary)',
-        'secondary_btn' => 'Secondary',
-        'bordered_btn' => 'Card Surface (default)',
+    // Installation
+    'installation' => [
+        'title' => 'Instalasi',
+        'desc' => 'Tersedia otomatis setelah memasang Vibe UI; publikasikan template Blade komponen ini ke aplikasi bila ingin menyesuaikan kodenya secara langsung:',
+        'cli_title' => 'Terminal',
     ],
 
-    // Section 2: Visual Variants & Pill Shape
+    // Usage
+    'usage' => [
+        'title' => 'Cara Penggunaan',
+        'desc' => 'Gunakan `<vibe:button>` di template Blade mana saja dengan default `variant="primary"` dan `size="md"`.',
+        'blade_title' => 'resources/views/example.blade.php',
+        'label' => 'Button',
+    ],
+
+    // Example 1: Size
+    'sizes' => [
+        'title' => 'Ukuran (Size)',
+        'desc' => 'Gunakan atribut `size` untuk memilih 5 skala ukuran teks (`xs`, `sm`, `md` default, `lg`, `xl`).',
+        'preview_title' => 'Ukuran (Size)',
+    ],
+
+    // Example 2: Variants
     'variants' => [
-        'title' => 'Varian Tampilan & Gaya Pill',
-        'desc' => 'Atur hierarki warna lewat `variant` di kelompok Core dan Semantic, atau tambahkan `class="rounded-full"` untuk tombol pil dan tombol ikon melingkar.',
-        'preview_title' => 'Varian Core, Semantic & Gaya Pill',
+        'title' => 'Varian (Variants)',
+        'desc' => 'Kelompokkan gaya antarmuka utama (Core) dan status semantik (Semantic) lewat 11 preset `variant` bawaan.',
+        'preview_title' => 'Varian',
         'core_heading' => 'Core Variants',
         'semantic_heading' => 'Semantic Variants',
-        'pill_heading' => 'Bentuk Pill (rounded-full)',
         'items' => [
             'default' => 'Default',
             'primary' => 'Primary',
@@ -46,23 +58,13 @@ return [
         ],
     ],
 
-    'pill' => [
-        'popular' => 'Kategori Populer',
-        'explore' => 'Jelajahi',
-        'add_item' => 'Tambah Item',
-    ],
-
-    // Section 3: Sizes & Icon Buttons
-    'sizes' => [
-        'title' => 'Ukuran & Tombol Ikon',
-        'desc' => 'Pilih 5 ukuran teks standar (`xs` 28px, `sm` 32px, `md` 36px default, `lg` 40px, `xl` 44px), skala kotak `icon-xs`–`icon-lg`, atau tombol tile vertikal menggunakan `flex-col`.',
-        'preview_title' => 'Ukuran Teks & Kontrol Ikon',
-        'text_label' => 'Skala Ukuran Teks',
-        'icon_label' => 'Ikon Awal, Akhir & Icon-Only',
-    ],
-
+    // Example 3: Icon & With Icon
     'icons' => [
-        'download' => 'Unduh Berkas',
+        'title' => 'Ikon & Dengan Ikon',
+        'desc' => 'Sisipkan ikon SVG di samping label, gunakan ukuran kotak `icon-xs`–`icon-lg`, atau susun tile vertikal memakai `flex-col`.',
+        'preview_title' => 'Ikon & Dengan Ikon',
+        'inline_label' => 'Inline & Icon-Only',
+        'download' => 'Cabang Baru',
         'continue' => 'Lanjutkan',
         'filter' => 'Filter Data',
         'stacked_preview_title' => 'Tombol Tile Vertikal (flex-col)',
@@ -72,66 +74,70 @@ return [
         'history' => 'Riwayat',
     ],
 
-    // Section 4: Loading State & Livewire Auto-Wiring
+    // Example 4: Rounded / Pill
+    'pill' => [
+        'title' => 'Rounded / Pill',
+        'desc' => 'Tambahkan class Tailwind `class="rounded-full"` untuk tombol pil maupun tombol ikon melingkar.',
+        'preview_title' => 'Rounded / Pill',
+        'popular' => 'Populer',
+        'explore' => 'Jelajahi',
+        'add_item' => 'Tambah Item',
+    ],
+
+    // Example 5: Spinner & Loading
     'loading' => [
-        'title' => 'Status Loading & Auto-Wiring Livewire',
-        'desc' => 'Aktifkan spinner bawaan melalui `loading` (boolean atau teks kustom), binding reaktif Alpine (`::loading="expr"`), maupun deteksi otomatis Livewire pada `wire:click` dan `wire:target`.',
-        'preview_title' => 'Spinner, Alpine Reaktif & Livewire',
+        'title' => 'Spinner & Loading',
+        'desc' => 'Aktifkan spinner bawaan via `loading`, binding reaktif Alpine (`::loading="expr"`), maupun pelacakan otomatis Livewire lewat `wire:click` dan `wire:target`.',
+        'preview_title' => 'Spinner & Loading',
         'interactive_label' => 'Statis & Alpine Reaktif',
-        'livewire_label' => 'Pratinjau Auto-Loading Livewire',
+        'livewire_label' => 'Auto-Wiring Livewire',
         'saving' => 'Menyimpan Data...',
         'alpine_demo_btn' => 'Simulasi Loading (2 Detik)',
         'alpine_demo_busy' => 'Memproses...',
         'custom_text_btn' => 'Simpan Perubahan',
-        'custom_text_loading' => 'Menyimpan ke Server...',
+        'custom_text_loading' => 'Menyimpan...',
+        'sync' => 'Sinkronisasi Aksi',
         'updating_text' => 'Memperbarui...',
         'update_password_btn' => 'Perbarui Sandi',
-        'livewire_note' => 'Menambahkan `loading` bersama `wire:click`, `wire:target`, atau `wire:submit` otomatis mengaktifkan `disabled`, SVG spinner, serta teks loading saat request berjalan.',
+        'livewire_note' => 'Menggabungkan `loading` dengan `wire:click`, `wire:target`, atau `wire:submit` otomatis mengaktifkan `disabled`, ikon spinner, serta teks loading selama request berlangsung.',
     ],
 
-    'livewire' => [
-        'sync' => 'Sinkronisasi Aksi',
-    ],
-
-    // Section 5: Animations, States & Hyperlinks
-    'states_links' => [
-        'title' => 'Animasi, Status & Tautan (Hyperlink)',
-        'desc' => 'Tambahkan efek atensi (`pulse`, `shake`, `pop`, `wobble`), kelola status form (`disabled`, `submit`, `reset`), atau render tautan SPA otomatis lewat `href` dan `wire:navigate`.',
-        'preview_states_title' => 'Animasi Atensi & Status Form',
+    // Example 6: Animations & States
+    'animations_states' => [
+        'title' => 'Animasi & Status',
+        'desc' => 'Tambahkan efek atensi (`pulse`, `shake`, `pop`, `wobble`) — klik tombol untuk memicu ulang animasi — serta kontrol HTML standar (`disabled`, `submit`, `reset`).',
+        'preview_title' => 'Animasi & Status',
         'animations_label' => 'Animasi',
         'states_label' => 'Nonaktif & Tipe Form',
-        'preview_link_title' => 'Tombol Sebagai Link (href & wire:navigate)',
-        'external_docs' => 'Buka Ringkasan (Tab Baru)',
-    ],
-
-    'animation' => [
-        'cta' => 'Mulai Sekarang Gratis',
+        'cta' => 'Mulai Sekarang',
         'danger' => 'Konfirmasi Hapus',
-        'pop' => 'Klaim Diskon 50%',
-        'wobble' => 'Perhatian Penting',
-    ],
-
-    'status' => [
+        'pop' => 'Klaim Promo',
+        'wobble' => 'Perlu Perhatian',
         'disabled' => 'Nonaktif',
         'disabled_secondary' => 'Tidak Tersedia',
         'submit' => 'Kirim Formulir',
         'reset' => 'Reset Form',
     ],
 
-    'link' => [
+    // Example 7: As Link
+    'as_link' => [
+        'title' => 'Sebagai Link',
+        'desc' => 'Teruskan prop `href` untuk merender tag `<a>` bergaya tombol dengan dukungan navigasi SPA otomatis via `wire:navigate`.',
+        'preview_title' => 'Sebagai Link',
         'docs' => 'Panduan Instalasi',
         'explore_input' => 'Jelajahi Input',
+        'external_docs' => 'Buka Docs (Tab Baru)',
     ],
 
-    // Subcomponents Shared Header
+    // Shared Sub-section Heading
     'execution_modes_title' => 'Execution Modes',
 
-    // Section 6: Button Group (<vibe:button.group>)
+    // Subcomponent 1: Button Group (<vibe:button.group>)
     'button_group' => [
         'title' => 'Button Group (<vibe:button.group>)',
-        'desc' => 'Gabungkan beberapa tombol secara kohesif di dalam `<vibe:button.group>` memakai `:attached="true"`, `size` wadah (`xs`–`xl`), `variant`, bentuk pil `rounded-full`, atau `orientation="vertical"`.',
+        'desc' => 'Gabungkan beberapa tombol dengan `:attached="true"`, wadah `size` (`xs`–`xl`), gaya pil `rounded-full`, split button, atau `orientation="vertical"`.',
         'preview_horizontal_title' => 'Grup Attached, Wadah Track & Pill',
-        'preview_layouts_title' => 'Split Button & Grup Vertikal',
+        'preview_layouts_title' => 'Split Action & Grup Vertikal',
         'attached_label' => 'Menempel (:attached="true")',
         'track_label' => 'Wadah Berpadding (size="md")',
         'pill_label' => 'Gaya Pill (rounded-full)',
@@ -165,10 +171,10 @@ return [
         'mode_4_desc' => 'Menata tombol vertikal untuk menu samping atau memisahkan aksi utama dengan chevron opsi:',
     ],
 
-    // Section 7: Data Show Button (<vibe:button.show>)
+    // Subcomponent 2: Data Show (<vibe:button.show>)
     'button_show' => [
         'title' => 'Tombol Show Data (<vibe:button.show>)',
-        'desc' => 'Mengambil JSON dari `url` dan memopulasikan elemen di dalam kontainer `target` (`vibe:show`, `vibe:show:each`, input, select, dan switch) sebelum membuka modal atau sheet.',
+        'desc' => 'Mengambil JSON dari `url` lalu mengisi elemen kontainer `target` (`vibe:show`, `vibe:show:each`, input, select, dan switch) sebelum membuka modal atau sheet.',
         'preview_title' => 'Ambil & Tampilkan Data ke Modal (Teks & Ikon)',
         'text_label' => 'Pemicu Teks',
         'icon_label' => 'Pemicu Ikon Ringkas',
@@ -190,16 +196,16 @@ return [
         'mode_1_desc' => 'Mengambil JSON via `GET` lalu mengisi dan membuka Modal atau Sheet sesuai ID target:',
         'mode_2_title' => '2. Target Kontainer Inline',
         'mode_2_desc' => 'Mengisi panel atau kartu detail langsung di halaman memakai ID atau selector CSS:',
-        'mode_3_title' => '3. Query Params & Header Kustom',
+        'mode_3_title' => '3. Query Params & Body POST',
         'mode_3_desc' => 'Mengirim parameter query, header kustom, atau metode `POST` dengan payload JSON:',
         'mode_4_title' => '4. Pemicu Ikon Baris Tabel',
         'mode_4_desc' => 'Kosongkan isi slot bersama ukuran ikon (`icon-xs`–`icon-md`) untuk menampilkan ikon mata bawaan:',
     ],
 
-    // Section 8: Edit Button (<vibe:button.edit>)
+    // Subcomponent 3: Edit (<vibe:button.edit>)
     'button_edit' => [
         'title' => 'Tombol Edit (<vibe:button.edit>)',
-        'desc' => 'Pemicu aksi edit polimorfik untuk tabel dan CRUD: mendukung injeksi data baris instan (`:data`), fetch API (`url`), pembaruan dinamis `action` form, redirect halaman (`href`), dan isolasi `.stop`.',
+        'desc' => 'Pemicu edit polimorfik untuk tabel dan CRUD dengan injeksi data instan (`:data`), fetch API (`url`), pembaruan dinamis `action` form, redirect halaman (`href`), dan isolasi `.stop`.',
         'preview_instant_title' => 'Target Polimorfik Sheet & Modal dengan :data Instan',
         'trigger_sheet' => 'Edit Pengguna (Sheet Instan)',
         'trigger_modal_icon' => 'Edit Pengguna di Modal',
@@ -227,10 +233,10 @@ return [
         'scenario_4_desc' => 'Mengarahkan ke rute halaman edit mandiri lengkap dengan dukungan SPA `wire:navigate`:',
     ],
 
-    // Section 9: Delete Button (<vibe:button.delete>)
+    // Subcomponent 4: Delete (<vibe:button.delete>)
     'button_delete' => [
         'title' => 'Tombol Hapus (<vibe:button.delete>)',
-        'desc' => 'Proteksi dialog konfirmasi otomatis untuk operasi penghapusan destruktif. Mendukung Livewire (`wire:click`), submit form HTTP `DELETE` (`url`), AJAX, maupun callback JavaScript (`action`).',
+        'desc' => 'Dialog konfirmasi terintegrasi untuk aksi destruktif dengan dukungan Livewire (`wire:click`), rute HTTP `DELETE` (`url`), AJAX, maupun callback JavaScript (`action`).',
         'preview_title' => 'Varian Tombol Hapus & Dialog Konfirmasi Kustom',
         'preview_table_title' => 'Aksi Baris Tabel CRUD',
         'trigger_btn' => 'Hapus Item',
@@ -254,17 +260,15 @@ return [
         'deleted_toast_msg' => 'Pengguna Masum Parvej telah dihapus.',
         'method_livewire_title' => '1. Livewire (wire:click)',
         'method_livewire_desc' => 'Dialog konfirmasi mencegat klik lebih dulu; jika disetujui, aksi Livewire berjalan otomatis:',
-        'method_url_title' => '2. Form HTTP DELETE (url)',
-        'method_url_desc' => 'Otomatis mengirim form POST dengan `_method=DELETE` dan token CSRF ke rute Laravel:',
-        'method_ajax_title' => '3. AJAX Request (:ajax + url)',
-        'method_ajax_desc' => 'Mengirim fetch asinkron setelah konfirmasi disetujui beserta callback `onSuccess` / `onError`:',
-        'method_action_title' => '4. Callback Kustom (action)',
+        'method_url_title' => '2. Form HTTP DELETE (url) atau AJAX',
+        'method_url_desc' => 'Mengirim form `DELETE` berproteksi CSRF atau fetch asinkron dengan `:ajax="true"`:',
+        'method_action_title' => '3. Callback Kustom (action)',
         'method_action_desc' => 'Menjalankan fungsi JavaScript kustom tepat setelah pengguna menyetujui konfirmasi:',
     ],
 
-    // Section 10: API Reference
+    // API Reference
     'api' => [
-        'title' => 'Referensi Props & API',
+        'title' => 'Referensi API',
         'desc' => 'Daftar lengkap prop, subkomponen, dan slot yang terstandarisasi untuk keluarga komponen `<vibe:button>`.',
         'button_title' => '<vibe:button> Props',
         'group_title' => '<vibe:button.group> Props',
@@ -287,6 +291,7 @@ return [
         'group_props' => [
             ['orientation', "'horizontal' | 'vertical'", "'horizontal'", 'Arah penyusunan tombol anak di dalam grup.'],
             ['attached', 'bool', 'false', 'Menyatukan border dan meratakan radius sudut antar tombol yang menempel.'],
+            ['segmented', 'bool', 'false', 'Menerapkan warna hover, status aktif (`is-active` / `aria-pressed`), dan ring inset terpadu langsung dari `<vibe:button.group>`.'],
             ['variant', "'default' | 'outline' | 'surface' | 'ghost' | 'transparent' | 'attached' | 'plain' | 'unstyled'", "'default'", 'Varian warna dan border untuk kontainer luar grup tombol.'],
             ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl' | null", 'null', 'Padding wadah dan jarak antar tombol saat `attached` bernilai `false`.'],
             ['class', 'string | null', 'null', 'Utility Tailwind tambahan lewat `twMerge` (misal `rounded-full` untuk grup berbentuk pill).'],

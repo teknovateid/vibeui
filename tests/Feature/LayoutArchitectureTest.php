@@ -766,6 +766,7 @@ test('button group delegates default radii to component layer and scales cleanly
         ->toContain('vibe-button-group')
         ->toContain('vibe-button-group-horizontal')
         ->toContain('vibe-button-group-surface')
+        ->not->toContain('rounded-')
         ->not->toContain('rounded-lg')
         ->not->toContain('rounded-xl')
         ->not->toContain('rounded-2xl');
@@ -789,16 +790,18 @@ test('button group delegates default radii to component layer and scales cleanly
     expect($vibeCss)
         ->toContain('.vibe-button-group:not(.vibe-button-group-attached)')
         ->toContain('.vibe-button-group:is(.vibe-button-group-md, .vibe-button-group-lg):not(.vibe-button-group-attached)')
-        ->toContain('.vibe-button-group.vibe-button-group-xl:not(.vibe-button-group-attached)');
+        ->toContain('.vibe-button-group.vibe-button-group-xl:not(.vibe-button-group-attached)')
+        ->toContain('--vibe-group-inner-radius: max(0px, calc(var(--vibe-group-outer-radius) - var(--vibe-group-pad) - var(--vibe-group-border)));');
 
     expect($sidebarCss)
         ->toContain(':where(body:has(.layout-sidebar)) :is(')
         ->toContain('.vibe-button-group:not(.rounded, [class*="rounded-"])')
         ->toContain('vibe-button-group-plain')
+        ->toContain('var(--vibe-group-inner-radius, var(--vibe-component-inner-radius))')
         ->toContain('.vibe-button-group-attached:not(.vibe-button-group-vertical)')
         ->toContain('.vibe-button-group-attached.vibe-button-group-vertical')
         ->toContain('--vibe-component-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));')
-        ->toContain('border-radius: var(--radius-lg, var(--radius, 0.5rem));')
+        ->toContain('border-start-start-radius: var(--radius-lg, var(--radius, 0.5rem));')
         ->not->toContain(':is(.rounded, .rounded-xs, .rounded-sm, .rounded-md, .rounded-lg,');
 
     $buttonDefaultHtml = Blade::render('<vibe:button>Default</vibe:button>');

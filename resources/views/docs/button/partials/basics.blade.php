@@ -1,26 +1,31 @@
-{{-- 1. Basic Usage --}}
+{{-- Example 1: Size --}}
 <x-docs.ui.section
-    id="penggunaan-dasar"
-    :title="__('docs/button.basic_usage.title')"
-    :description="__('docs/button.basic_usage.desc')"
+    id="size"
+    :title="__('docs/button.sizes.title')"
+    :description="__('docs/button.sizes.desc')"
+    divider
 >
-    <vibe:preview :title="__('docs/button.basic_usage.preview_title')">
+    <vibe:preview :title="__('docs/button.sizes.preview_title')">
         <vibe:preview.code>
-<\vibe:button>{{ __('docs/button.basic_usage.default_btn') }}</\vibe:button>
-<\vibe:button variant="secondary">{{ __('docs/button.basic_usage.secondary_btn') }}</\vibe:button>
-<\vibe:button variant="default">{{ __('docs/button.basic_usage.bordered_btn') }}</\vibe:button>
+<\vibe:button size="xs">Extra Small (xs)</\vibe:button>
+<\vibe:button size="sm">Small (sm)</\vibe:button>
+<\vibe:button size="md">Medium (md)</\vibe:button>
+<\vibe:button size="lg">Large (lg)</\vibe:button>
+<\vibe:button size="xl">Extra Large (xl)</\vibe:button>
         </vibe:preview.code>
         <div class="flex flex-wrap items-center justify-center gap-3">
-            <vibe:button>{{ __('docs/button.basic_usage.default_btn') }}</vibe:button>
-            <vibe:button variant="secondary">{{ __('docs/button.basic_usage.secondary_btn') }}</vibe:button>
-            <vibe:button variant="default">{{ __('docs/button.basic_usage.bordered_btn') }}</vibe:button>
+            <vibe:button size="xs">Extra Small (xs)</vibe:button>
+            <vibe:button size="sm">Small (sm)</vibe:button>
+            <vibe:button size="md">Medium (md)</vibe:button>
+            <vibe:button size="lg">Large (lg)</vibe:button>
+            <vibe:button size="xl">Extra Large (xl)</vibe:button>
         </div>
     </vibe:preview>
 </x-docs.ui.section>
 
-{{-- 2. Visual Variants & Pill Shape --}}
+{{-- Example 2: Variants --}}
 <x-docs.ui.section
-    id="varian-tampilan"
+    id="variants"
     :title="__('docs/button.variants.title')"
     :description="__('docs/button.variants.desc')"
     divider
@@ -41,13 +46,6 @@
 <\vibe:button variant="success">{{ __('docs/button.variants.items.success') }}</\vibe:button>
 <\vibe:button variant="warning">{{ __('docs/button.variants.items.warning') }}</\vibe:button>
 <\vibe:button variant="info">{{ __('docs/button.variants.items.info') }}</\vibe:button>
-
-{{-- Pill Shape (rounded-full) --}}
-<\vibe:button class="rounded-full" variant="primary">{{ __('docs/button.pill.popular') }}</\vibe:button>
-<\vibe:button class="rounded-full" variant="secondary">{{ __('docs/button.pill.explore') }}</\vibe:button>
-<\vibe:button class="rounded-full" size="icon-md" variant="primary" aria-label="{{ __('docs/button.pill.add_item') }}">
-    <svg class="size-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-</\vibe:button>
         </vibe:preview.code>
         <div class="w-full max-w-2xl space-y-5">
             <div class="space-y-2.5">
@@ -71,46 +69,23 @@
                     @endforeach
                 </div>
             </div>
-
-            <div class="border-t border-border/60 pt-4 space-y-2.5">
-                <p class="text-[11px] font-mono uppercase tracking-wider text-muted-foreground text-center">
-                    {{ __('docs/button.variants.pill_heading') }}
-                </p>
-                <div class="flex flex-wrap items-center justify-center gap-2.5">
-                    <vibe:button class="rounded-full" variant="primary">{{ __('docs/button.pill.popular') }}</vibe:button>
-                    <vibe:button class="rounded-full" variant="secondary">{{ __('docs/button.pill.explore') }}</vibe:button>
-                    <vibe:button class="rounded-full" size="icon-md" variant="primary" :aria-label="__('docs/button.pill.add_item')">
-                        <svg class="size-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M5 12h14" />
-                            <path d="M12 5v14" />
-                        </svg>
-                    </vibe:button>
-                </div>
-            </div>
         </div>
     </vibe:preview>
 </x-docs.ui.section>
 
-{{-- 3. Sizes & Icon Buttons --}}
+{{-- Example 3: Icon & With Icon --}}
 <x-docs.ui.section
-    id="ukuran-ikon"
-    :title="__('docs/button.sizes.title')"
-    :description="__('docs/button.sizes.desc')"
+    id="icon"
+    :title="__('docs/button.icons.title')"
+    :description="__('docs/button.icons.desc')"
     divider
 >
     <div class="space-y-6">
-        <vibe:preview :title="__('docs/button.sizes.preview_title')">
+        <vibe:preview :title="__('docs/button.icons.preview_title')">
             <vibe:preview.code>
-{{-- Text Scales --}}
-<\vibe:button size="xs" variant="primary">Extra Small (xs)</\vibe:button>
-<\vibe:button size="sm" variant="primary">Small (sm)</\vibe:button>
-<\vibe:button size="md" variant="primary">Medium (md)</\vibe:button>
-<\vibe:button size="lg" variant="primary">Large (lg)</\vibe:button>
-<\vibe:button size="xl" variant="primary">Extra Large (xl)</\vibe:button>
-
-{{-- Leading, Trailing & Icon-Only --}}
+{{-- Leading & Trailing Icons --}}
 <\vibe:button variant="primary">
-    <svg class="size-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+    <svg class="size-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
     {{ __('docs/button.icons.download') }}
 </\vibe:button>
 
@@ -119,55 +94,38 @@
     <svg class="size-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
 </\vibe:button>
 
+{{-- Icon-Only Scales --}}
 <\vibe:button size="icon-xs" variant="secondary" aria-label="{{ __('docs/button.icons.filter') }}">...</\vibe:button>
 <\vibe:button size="icon-sm" variant="secondary" aria-label="{{ __('docs/button.icons.filter') }}">...</\vibe:button>
 <\vibe:button size="icon-md" variant="secondary" aria-label="{{ __('docs/button.icons.filter') }}">...</\vibe:button>
 <\vibe:button size="icon-lg" variant="secondary" aria-label="{{ __('docs/button.icons.filter') }}">...</\vibe:button>
             </vibe:preview.code>
-            <div class="w-full max-w-2xl space-y-5">
-                <div class="space-y-2.5">
-                    <p class="text-[11px] font-mono uppercase tracking-wider text-muted-foreground text-center">
-                        {{ __('docs/button.sizes.text_label') }}
-                    </p>
-                    <div class="flex flex-wrap items-center justify-center gap-2.5">
-                        <vibe:button size="xs" variant="primary">Extra Small (xs)</vibe:button>
-                        <vibe:button size="sm" variant="primary">Small (sm)</vibe:button>
-                        <vibe:button size="md" variant="primary">Medium (md)</vibe:button>
-                        <vibe:button size="lg" variant="primary">Large (lg)</vibe:button>
-                        <vibe:button size="xl" variant="primary">Extra Large (xl)</vibe:button>
-                    </div>
-                </div>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <vibe:button variant="primary">
+                    <svg class="size-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="6" x2="6" y1="3" y2="15" />
+                        <circle cx="18" cy="6" r="3" />
+                        <circle cx="6" cy="18" r="3" />
+                        <path d="M18 9a9 9 0 0 1-9 9" />
+                    </svg>
+                    {{ __('docs/button.icons.download') }}
+                </vibe:button>
 
-                <div class="border-t border-border/60 pt-4 space-y-2.5">
-                    <p class="text-[11px] font-mono uppercase tracking-wider text-muted-foreground text-center">
-                        {{ __('docs/button.sizes.icon_label') }}
-                    </p>
-                    <div class="flex flex-wrap items-center justify-center gap-2.5">
-                        <vibe:button variant="primary">
-                            <svg class="size-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M5 12h14" />
-                                <path d="M12 5v14" />
-                            </svg>
-                            {{ __('docs/button.icons.download') }}
-                        </vibe:button>
+                <vibe:button variant="secondary">
+                    {{ __('docs/button.icons.continue') }}
+                    <svg class="size-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                    </svg>
+                </vibe:button>
 
-                        <vibe:button variant="secondary">
-                            {{ __('docs/button.icons.continue') }}
-                            <svg class="size-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M5 12h14" />
-                                <path d="m12 5 7 7-7 7" />
-                            </svg>
-                        </vibe:button>
-
-                        @foreach (['icon-xs' => 'size-3', 'icon-sm' => 'size-3.5', 'icon-md' => 'size-4', 'icon-lg' => 'size-5'] as $iconSize => $svgScale)
-                            <vibe:button :size="$iconSize" variant="secondary" :aria-label="__('docs/button.icons.filter') . ' (' . $iconSize . ')'">
-                                <svg class="{{ $svgScale }}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-                                </svg>
-                            </vibe:button>
-                        @endforeach
-                    </div>
-                </div>
+                @foreach (['icon-xs' => 'size-3', 'icon-sm' => 'size-3.5', 'icon-md' => 'size-4', 'icon-lg' => 'size-5'] as $iconSize => $svgScale)
+                    <vibe:button :size="$iconSize" variant="secondary" :aria-label="__('docs/button.icons.filter') . ' (' . $iconSize . ')'">
+                        <svg class="{{ $svgScale }}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+                        </svg>
+                    </vibe:button>
+                @endforeach
             </div>
         </vibe:preview>
 
@@ -221,4 +179,32 @@
             </div>
         </vibe:preview>
     </div>
+</x-docs.ui.section>
+
+{{-- Example 4: Rounded / Pill --}}
+<x-docs.ui.section
+    id="pill"
+    :title="__('docs/button.pill.title')"
+    :description="__('docs/button.pill.desc')"
+    divider
+>
+    <vibe:preview :title="__('docs/button.pill.preview_title')">
+        <vibe:preview.code>
+<\vibe:button class="rounded-full" variant="primary">{{ __('docs/button.pill.popular') }}</\vibe:button>
+<\vibe:button class="rounded-full" variant="secondary">{{ __('docs/button.pill.explore') }}</\vibe:button>
+<\vibe:button class="rounded-full" size="icon-md" variant="primary" aria-label="{{ __('docs/button.pill.add_item') }}">
+    <svg class="size-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+</\vibe:button>
+        </vibe:preview.code>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+            <vibe:button class="rounded-full" variant="primary">{{ __('docs/button.pill.popular') }}</vibe:button>
+            <vibe:button class="rounded-full" variant="secondary">{{ __('docs/button.pill.explore') }}</vibe:button>
+            <vibe:button class="rounded-full" size="icon-md" variant="primary" :aria-label="__('docs/button.pill.add_item')">
+                <svg class="size-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14" />
+                    <path d="M12 5v14" />
+                </svg>
+            </vibe:button>
+        </div>
+    </vibe:preview>
 </x-docs.ui.section>

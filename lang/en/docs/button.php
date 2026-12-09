@@ -4,33 +4,45 @@ return [
     'title' => 'Button',
     'badge' => 'Component',
     'group' => 'UI Components',
-    'description' => 'Versatile button component with 11 visual variants, 5 text sizes, icon-only controls, loading spinners, automatic link transitions via wire:navigate, button groups, and built-in CRUD triggers.',
+    'description' => 'Displays a button or a component that looks like a button, with variants, loading states, button groups, and CRUD action triggers.',
 
-    // Hero quick-tag pills
-    'hero' => [
-        'variants' => '11 variants · default..link',
-        'sizes' => 'xs–xl · icon-xs..icon-lg',
-        'features' => 'pulse · shake · pop · wobble · loading · wire:navigate',
+    // Hero Preview
+    'hero_preview' => [
+        'title' => 'Button Showcase',
+        'primary_action' => 'Button',
+        'secondary_action' => 'Secondary',
+        'icon_aria' => 'Arrow Up',
     ],
 
-    // Section 1: Basic Usage
-    'basic_usage' => [
-        'title' => 'Basic Usage',
-        'desc' => 'Use `<vibe:button>` to render an action button. By default, buttons render with `variant="primary"` and `size="md"`.',
-        'preview_title' => 'Basic Button',
-        'default_btn' => 'Default (Primary)',
-        'secondary_btn' => 'Secondary',
-        'bordered_btn' => 'Card Surface (default)',
+    // Installation
+    'installation' => [
+        'title' => 'Installation',
+        'desc' => 'Included automatically when installing Vibe UI; publish the editable Blade templates into your app whenever you need custom styling:',
+        'cli_title' => 'Terminal',
     ],
 
-    // Section 2: Visual Variants & Pill Shape
+    // Usage
+    'usage' => [
+        'title' => 'Usage',
+        'desc' => 'Render `<vibe:button>` anywhere in your Blade views. Defaults to `variant="primary"` and `size="md"`.',
+        'blade_title' => 'resources/views/example.blade.php',
+        'label' => 'Button',
+    ],
+
+    // Example 1: Size
+    'sizes' => [
+        'title' => 'Size',
+        'desc' => 'Use the `size` attribute to switch across 5 text scales (`xs`, `sm`, `md` default, `lg`, `xl`).',
+        'preview_title' => 'Size',
+    ],
+
+    // Example 2: Variants
     'variants' => [
-        'title' => 'Visual Variants & Pill Shape',
-        'desc' => 'Configure color hierarchy with `variant` across Core and Semantic presets, or add `class="rounded-full"` for pill and circular buttons.',
-        'preview_title' => 'Core, Semantic & Pill Variants',
+        'title' => 'Variants',
+        'desc' => 'Group core interface styles with semantic status tones across 11 built-in `variant` presets.',
+        'preview_title' => 'Variants',
         'core_heading' => 'Core Variants',
         'semantic_heading' => 'Semantic Variants',
-        'pill_heading' => 'Pill Shape (rounded-full)',
         'items' => [
             'default' => 'Default',
             'primary' => 'Primary',
@@ -46,23 +58,13 @@ return [
         ],
     ],
 
-    'pill' => [
-        'popular' => 'Popular Category',
-        'explore' => 'Explore',
-        'add_item' => 'Add Item',
-    ],
-
-    // Section 3: Sizes & Icon Buttons
-    'sizes' => [
-        'title' => 'Sizes & Icon Buttons',
-        'desc' => 'Choose from 5 text sizes (`xs` 28px, `sm` 32px, `md` 36px default, `lg` 40px, `xl` 44px), square `icon-xs`–`icon-lg` scales, or stacked tile buttons using `flex-col`.',
-        'preview_title' => 'Text Scales & Icon Controls',
-        'text_label' => 'Text Scales',
-        'icon_label' => 'Leading, Trailing & Icon-Only',
-    ],
-
+    // Example 3: Icon & With Icon
     'icons' => [
-        'download' => 'Download File',
+        'title' => 'Icon & With Icon',
+        'desc' => 'Place inline SVG icons beside labels, use dedicated square icon sizes (`icon-xs`–`icon-lg`), or stack tiles vertically with `flex-col`.',
+        'preview_title' => 'Icon & With Icon',
+        'inline_label' => 'Inline & Icon-Only',
+        'download' => 'New Branch',
         'continue' => 'Continue',
         'filter' => 'Filter Data',
         'stacked_preview_title' => 'Vertical Tile Buttons (flex-col)',
@@ -72,65 +74,69 @@ return [
         'history' => 'History',
     ],
 
-    // Section 4: Loading State & Livewire Auto-Wiring
+    // Example 4: Rounded / Pill
+    'pill' => [
+        'title' => 'Rounded / Pill',
+        'desc' => 'Add Tailwind `class="rounded-full"` to render pill buttons or circular icon buttons.',
+        'preview_title' => 'Rounded / Pill',
+        'popular' => 'Popular',
+        'explore' => 'Explore',
+        'add_item' => 'Add Item',
+    ],
+
+    // Example 5: Spinner & Loading
     'loading' => [
-        'title' => 'Loading State & Livewire Auto-Wiring',
-        'desc' => 'Enable built-in spinners via `loading` (boolean or custom copy), reactive Alpine bindings (`::loading="expr"`), or automatic Livewire detection with `wire:click` and `wire:target`.',
-        'preview_title' => 'Spinner, Reactive Alpine & Livewire',
+        'title' => 'Spinner & Loading',
+        'desc' => 'Enable built-in spinners with `loading`, reactive Alpine bindings (`::loading="expr"`), or automatic Livewire request tracking via `wire:click` and `wire:target`.',
+        'preview_title' => 'Spinner & Loading',
         'interactive_label' => 'Static & Reactive Alpine',
-        'livewire_label' => 'Livewire Auto-Loading Previews',
+        'livewire_label' => 'Livewire Auto-Wiring',
         'saving' => 'Saving Data...',
         'alpine_demo_btn' => 'Simulate Loading (2s)',
         'alpine_demo_busy' => 'Processing...',
         'custom_text_btn' => 'Save Changes',
-        'custom_text_loading' => 'Saving to Server...',
+        'custom_text_loading' => 'Saving...',
+        'sync' => 'Sync Action',
         'updating_text' => 'Updating...',
         'update_password_btn' => 'Update Password',
-        'livewire_note' => 'Adding `loading` alongside `wire:click`, `wire:target`, or `wire:submit` automatically toggles `disabled`, the spinner SVG, and custom loading text during the request.',
+        'livewire_note' => 'Combining `loading` with `wire:click`, `wire:target`, or `wire:submit` automatically engages `disabled`, the spinner icon, and loading copy during flight.',
     ],
 
-    'livewire' => [
-        'sync' => 'Sync Action',
-    ],
-
-    // Section 5: Animations, States & Hyperlinks
-    'states_links' => [
-        'title' => 'Animations, States & Hyperlinks',
-        'desc' => 'Add attention cues (`pulse`, `shake`, `pop`, `wobble`), configure native states (`disabled`, `submit`, `reset`), or render SPA hyperlinks automatically via `href` and `wire:navigate`.',
-        'preview_states_title' => 'Attention Animations & Form States',
+    // Example 6: Animations & States
+    'animations_states' => [
+        'title' => 'Animations & States',
+        'desc' => 'Apply attention keyframes (`pulse`, `shake`, `pop`, `wobble`) — click any animated button to replay — or control HTML states (`disabled`, `submit`, `reset`).',
+        'preview_title' => 'Animations & States',
         'animations_label' => 'Animations',
         'states_label' => 'Disabled & Form Types',
-        'preview_link_title' => 'Button as Hyperlink (href & wire:navigate)',
-        'external_docs' => 'Open Overview (New Tab)',
-    ],
-
-    'animation' => [
-        'cta' => 'Get Started Free',
+        'cta' => 'Get Started',
         'danger' => 'Confirm Delete',
-        'pop' => 'Claim 50% Off',
-        'wobble' => 'Pending Notice',
-    ],
-
-    'status' => [
+        'pop' => 'Claim Offer',
+        'wobble' => 'Needs Attention',
         'disabled' => 'Disabled',
         'disabled_secondary' => 'Unavailable',
         'submit' => 'Submit Form',
         'reset' => 'Reset Form',
     ],
 
-    'link' => [
+    // Example 7: As Link
+    'as_link' => [
+        'title' => 'As Link',
+        'desc' => 'Pass `href` to render an accessible `<a>` element styled as a button with automatic `wire:navigate` SPA transitions.',
+        'preview_title' => 'As Link',
         'docs' => 'Installation Guide',
         'explore_input' => 'Explore Input',
+        'external_docs' => 'Open Docs (New Tab)',
     ],
 
-    // Subcomponents Shared Header
+    // Shared Sub-section Heading
     'execution_modes_title' => 'Execution Modes',
 
-    // Section 6: Button Group (<vibe:button.group>)
+    // Subcomponent 1: Button Group (<vibe:button.group>)
     'button_group' => [
         'title' => 'Button Group (<vibe:button.group>)',
-        'desc' => 'Combine related controls inside `<vibe:button.group>` using `:attached="true"`, container `size` (`xs`–`xl`), `variant`, `rounded-full` pills, or `orientation="vertical"`.',
-        'preview_horizontal_title' => 'Attached, Track Container & Pill Groups',
+        'desc' => 'Group multiple buttons cleanly with `:attached="true"`, container `size` tracks (`xs`–`xl`), `rounded-full` pill frames, split buttons, or `orientation="vertical"`.',
+        'preview_horizontal_title' => 'Attached, Container Track & Pill Groups',
         'preview_layouts_title' => 'Split Action & Vertical Group',
         'attached_label' => 'Attached (:attached="true")',
         'track_label' => 'Padded Container (size="md")',
@@ -165,9 +171,9 @@ return [
         'mode_4_desc' => 'Arranges buttons vertically for side menus or pairs an action with a dropdown trigger:',
     ],
 
-    // Section 7: Data Show Button (<vibe:button.show>)
+    // Subcomponent 2: Data Show (<vibe:button.show>)
     'button_show' => [
-        'title' => 'Data Show Button (<vibe:button.show>)',
+        'title' => 'Data Show (<vibe:button.show>)',
         'desc' => 'Fetches JSON from `url` and populates `target` containers (`vibe:show`, `vibe:show:each`, inputs, selects, and switches) before opening the target modal or sheet.',
         'preview_title' => 'Fetch & Populate Modal (Text & Icon Triggers)',
         'text_label' => 'Labeled Triggers',
@@ -190,15 +196,15 @@ return [
         'mode_1_desc' => 'Fetches JSON via `GET` and automatically fills and opens the matching modal or sheet ID:',
         'mode_2_title' => '2. Inline Container Target',
         'mode_2_desc' => 'Populates an inline panel or detail card using a DOM element ID or CSS selector:',
-        'mode_3_title' => '3. Query Params & Custom Headers',
+        'mode_3_title' => '3. Query Params & POST Body',
         'mode_3_desc' => 'Appends structured query parameters, custom headers, or switches to `POST` with a JSON body:',
         'mode_4_title' => '4. Compact Table Row Trigger',
         'mode_4_desc' => 'Omit slot content with an icon size (`icon-xs`–`icon-md`) to render the built-in eye icon:',
     ],
 
-    // Section 8: Edit Button (<vibe:button.edit>)
+    // Subcomponent 3: Edit (<vibe:button.edit>)
     'button_edit' => [
-        'title' => 'Edit Button (<vibe:button.edit>)',
+        'title' => 'Edit (<vibe:button.edit>)',
         'desc' => 'Polymorphic table and CRUD edit trigger supporting instant local row injection (`:data`), AJAX fetch (`url`), dynamic form `action` rewriting, SPA redirects (`href`), and `.stop` event isolation.',
         'preview_instant_title' => 'Polymorphic Sheet & Modal with Instant :data',
         'trigger_sheet' => 'Edit User (Instant Sheet)',
@@ -227,10 +233,10 @@ return [
         'scenario_4_desc' => 'Navigates to a dedicated edit route with automatic `wire:navigate` SPA support:',
     ],
 
-    // Section 9: Delete Button (<vibe:button.delete>)
+    // Subcomponent 4: Delete (<vibe:button.delete>)
     'button_delete' => [
-        'title' => 'Delete Button (<vibe:button.delete>)',
-        'desc' => 'Built-in confirmation protection for destructive actions. Integrates cleanly with Livewire (`wire:click`), HTTP `DELETE` form routes (`url`), AJAX requests, or custom JS (`action`).',
+        'title' => 'Delete (<vibe:button.delete>)',
+        'desc' => 'Built-in confirmation dialog for destructive actions with Livewire (`wire:click`), HTTP `DELETE` routes (`url`), AJAX requests, or custom JS (`action`).',
         'preview_title' => 'Delete Variants & Custom Confirmation Dialog',
         'preview_table_title' => 'CRUD Table Row Actions',
         'trigger_btn' => 'Delete Item',
@@ -254,17 +260,15 @@ return [
         'deleted_toast_msg' => 'User Masum Parvej has been removed.',
         'method_livewire_title' => '1. Livewire (wire:click)',
         'method_livewire_desc' => 'Confirmation runs first; upon confirmation, the Livewire action fires automatically:',
-        'method_url_title' => '2. HTTP DELETE Form (url)',
-        'method_url_desc' => 'Automatically submits a POST form with `_method=DELETE` and CSRF token:',
-        'method_ajax_title' => '3. AJAX Request (:ajax + url)',
-        'method_ajax_desc' => 'Sends an async fetch request after confirmation and triggers `onSuccess` / `onError` callbacks:',
-        'method_action_title' => '4. Custom JS Callback (action)',
+        'method_url_title' => '2. HTTP DELETE Form (url) or AJAX',
+        'method_url_desc' => 'Submits a CSRF-protected `DELETE` form or runs an async AJAX request with `:ajax="true"`:',
+        'method_action_title' => '3. Custom JS Callback (action)',
         'method_action_desc' => 'Executes custom JavaScript callback logic right after confirmation succeeds:',
     ],
 
-    // Section 10: API Reference
+    // API Reference
     'api' => [
-        'title' => 'Props & API Reference',
+        'title' => 'API Reference',
         'desc' => 'Standardized prop, subcomponent, and slot reference for the `<vibe:button>` component family.',
         'button_title' => '<vibe:button> Props',
         'group_title' => '<vibe:button.group> Props',
@@ -287,6 +291,7 @@ return [
         'group_props' => [
             ['orientation', "'horizontal' | 'vertical'", "'horizontal'", 'Axis along which child buttons are arranged inside the group.'],
             ['attached', 'bool', 'false', 'Collapses adjacent borders and inner radii into a joined segmented bar.'],
+            ['segmented', 'bool', 'false', 'Applies unified segmented hover, active (`is-active` / `aria-pressed`), and inset ring styling directly from `<vibe:button.group>`.'],
             ['variant', "'default' | 'outline' | 'surface' | 'ghost' | 'transparent' | 'attached' | 'plain' | 'unstyled'", "'default'", 'Surface and border preset for the outer button group container.'],
             ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl' | null", 'null', 'Container padding and spacing scale when `attached` is `false`.'],
             ['class', 'string | null', 'null', 'Extra Tailwind utilities merged via `twMerge` (e.g. `rounded-full` for pill tracks).'],

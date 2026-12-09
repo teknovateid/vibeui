@@ -1,4 +1,4 @@
-{{-- 6. Button Group (<vibe:button.group>) --}}
+{{-- Subcomponent 1: Button Group (<vibe:button.group>) --}}
 <x-docs.ui.section
     id="button-group"
     :title="__('docs/button.button_group.title')"
@@ -123,33 +123,30 @@
 
         <div class="space-y-3">
             <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground">{{ __('docs/button.execution_modes_title') }}</h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <vibe:card class="space-y-2.5">
-                    <span class="font-bold text-xs text-foreground font-mono block">{{ __('docs/button.button_group.mode_1_title') }}</span>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-5 md:gap-y-2.5">
+                <div class="grid min-w-0 grid-rows-[auto_1fr] gap-2 md:gap-y-2.5 md:row-span-2 md:grid-rows-subgrid md:pb-3">
                     <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/button.button_group.mode_1_desc')) !!}</p>
-                    <vibe:highlight language="blade" :header="false">
+                    <vibe:highlight language="blade" :title="__('docs/button.button_group.mode_1_title')" class="h-full">
 <\vibe:button.group :attached="true">
     <\vibe:button variant="default">{{ __('docs/button.button_group.segmented.daily') }}</\vibe:button>
     <\vibe:button variant="primary">{{ __('docs/button.button_group.segmented.monthly') }}</\vibe:button>
 </\vibe:button.group>
                     </vibe:highlight>
-                </vibe:card>
+                </div>
 
-                <vibe:card class="space-y-2.5">
-                    <span class="font-bold text-xs text-foreground font-mono block">{{ __('docs/button.button_group.mode_2_title') }}</span>
+                <div class="grid min-w-0 grid-rows-[auto_1fr] gap-2 md:gap-y-2.5 md:row-span-2 md:grid-rows-subgrid md:pb-3">
                     <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/button.button_group.mode_2_desc')) !!}</p>
-                    <vibe:highlight language="blade" :header="false">
+                    <vibe:highlight language="blade" :title="__('docs/button.button_group.mode_2_title')" class="h-full">
 <\vibe:button.group variant="surface" size="md">
     <\vibe:button variant="secondary">{{ __('docs/button.button_group.padded_active') }}</\vibe:button>
     <\vibe:button variant="ghost">{{ __('docs/button.button_group.padded_pending') }}</\vibe:button>
 </\vibe:button.group>
                     </vibe:highlight>
-                </vibe:card>
+                </div>
 
-                <vibe:card class="space-y-2.5">
-                    <span class="font-bold text-xs text-foreground font-mono block">{{ __('docs/button.button_group.mode_3_title') }}</span>
+                <div class="grid min-w-0 grid-rows-[auto_1fr] gap-2 md:gap-y-2.5 md:row-span-2 md:grid-rows-subgrid md:pb-3">
                     <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/button.button_group.mode_3_desc')) !!}</p>
-                    <vibe:highlight language="blade" :header="false">
+                    <vibe:highlight language="blade" :title="__('docs/button.button_group.mode_3_title')" class="h-full">
 <\vibe:button.group
     :attached="true"
     class="rounded-full"
@@ -158,12 +155,11 @@
     <\vibe:button variant="secondary">{{ __('docs/button.button_group.segmented.weekly') }}</\vibe:button>
 </\vibe:button.group>
                     </vibe:highlight>
-                </vibe:card>
+                </div>
 
-                <vibe:card class="space-y-2.5">
-                    <span class="font-bold text-xs text-foreground font-mono block">{{ __('docs/button.button_group.mode_4_title') }}</span>
+                <div class="grid min-w-0 grid-rows-[auto_1fr] gap-2 md:gap-y-2.5 md:row-span-2 md:grid-rows-subgrid md:pb-3">
                     <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/button.button_group.mode_4_desc')) !!}</p>
-                    <vibe:highlight language="blade" :header="false">
+                    <vibe:highlight language="blade" :title="__('docs/button.button_group.mode_4_title')" class="h-full">
 <\vibe:button.group
     orientation="vertical"
     :attached="true"
@@ -173,7 +169,7 @@
     <\vibe:button variant="default">{{ __('docs/button.button_group.vertical.reports') }}</\vibe:button>
 </\vibe:button.group>
                     </vibe:highlight>
-                </vibe:card>
+                </div>
             </div>
         </div>
     </div>

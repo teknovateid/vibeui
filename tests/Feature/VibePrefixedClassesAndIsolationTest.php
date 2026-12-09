@@ -84,6 +84,20 @@ test('vibe components emit prefixed vibe-* classes and remove legacy unprefixed 
     }
     assertMissingClassToken($buttonsHtml, 'btn');
 
+    foreach ([
+        '<vibe:button.edit url="/edit/1" />',
+        '<vibe:button.show url="/api/items/1" />',
+        '<vibe:button.delete action="/delete/1" />',
+    ] as $iconTriggerMarkup) {
+        $iconHtml = Blade::render($iconTriggerMarkup);
+        expect($iconHtml)
+            ->toContain('size-9 p-0')
+            ->not->toContain('mr-1.5');
+    }
+
+    $labeledDeleteHtml = Blade::render('<vibe:button.delete action="/delete/1">Delete</vibe:button.delete>');
+    expect($labeledDeleteHtml)->toContain('h-9 px-3.5');
+
     $navAndDisplayHtml = Blade::render(<<<'BLADE'
         <div>
             <vibe:alert />

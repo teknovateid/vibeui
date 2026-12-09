@@ -44,18 +44,42 @@ test('docs button page renders standardized sections, uniform subcomponents, one
         $response->assertSee('vibeConfirmDelete', false);
         $response->assertSee('wire:navigate', false);
         $response->assertSee('docs-heading-anchor', false);
+        $response->assertDontSee('php artisan vibe:install', false);
+        $response->assertSee('php artisan vibe:component button', false);
         $response->assertSee('table-fixed', false);
         $response->assertSee('min-w-[260px]', false);
-        $response->assertSee('pr-12', false);
+        $response->assertSee('w-[34%]', false);
+        $response->assertSee('w-[36%]', false);
+        $response->assertSee('vibe-highlight-header', false);
+        $response->assertDontSee('vibe-highlight-btn--floating', false);
+        $response->assertSee('vibe-card-alert', false);
         $response->assertSee('Execution Modes', false);
 
-        // Verify exact section order: Group -> Show -> Edit -> Delete -> API Reference
+        // Verify exact shadcn-style flow order: Installation -> Usage -> Examples -> Subcomponents -> API Reference
+        $installPos = strpos($html, 'id="installation"');
+        $usagePos = strpos($html, 'id="usage"');
+        $sizePos = strpos($html, 'id="size"');
+        $variantsPos = strpos($html, 'id="variants"');
+        $iconPos = strpos($html, 'id="icon"');
+        $pillPos = strpos($html, 'id="pill"');
+        $loadingPos = strpos($html, 'id="loading"');
+        $animPos = strpos($html, 'id="animations-states"');
+        $linkPos = strpos($html, 'id="as-link"');
         $groupPos = strpos($html, 'id="button-group"');
         $showPos = strpos($html, 'id="button-show"');
         $editPos = strpos($html, 'id="button-edit"');
         $deletePos = strpos($html, 'id="button-delete"');
-        $apiPos = strpos($html, 'id="referensi-props"');
-        expect($groupPos)->not->toBeFalse()
+        $apiPos = strpos($html, 'id="api-reference"');
+        expect($installPos)->not->toBeFalse()
+            ->and($usagePos)->toBeGreaterThan($installPos)
+            ->and($sizePos)->toBeGreaterThan($usagePos)
+            ->and($variantsPos)->toBeGreaterThan($sizePos)
+            ->and($iconPos)->toBeGreaterThan($variantsPos)
+            ->and($pillPos)->toBeGreaterThan($iconPos)
+            ->and($loadingPos)->toBeGreaterThan($pillPos)
+            ->and($animPos)->toBeGreaterThan($loadingPos)
+            ->and($linkPos)->toBeGreaterThan($animPos)
+            ->and($groupPos)->toBeGreaterThan($linkPos)
             ->and($showPos)->toBeGreaterThan($groupPos)
             ->and($editPos)->toBeGreaterThan($showPos)
             ->and($deletePos)->toBeGreaterThan($editPos)
@@ -189,8 +213,12 @@ test('segmented switchers and inline button sets use vibe:button.group consisten
     $previewHtml = Blade::render('<vibe:preview title="Sample"><div>Body</div></vibe:preview>');
     expect($previewHtml)
         ->toContain('vibe-button-group')
+        ->toContain('vibe-button-group-md')
+        ->toContain('vibe-button-group-segmented')
         ->toContain('bg-card')
-        ->toContain('bg-muted shadow-2xs ring-1 ring-border/60 text-card-foreground');
+        ->toContain('is-active')
+        ->not->toContain('vibe-button-rounded-custom')
+        ->not->toContain('[&.rounded-full]');
 
     foreach ([
         route('docs.index'),
@@ -203,6 +231,11 @@ test('segmented switchers and inline button sets use vibe:button.group consisten
             ->assertOk()
             ->assertSee('vibe-button-group', false);
     }
+
+    $vibeCss = \Illuminate\Support\Facades\File::get(resource_path('css/vibe/vibe.css'));
+    expect($vibeCss)
+        ->toContain('.vibe-button-group-segmented')
+        ->toContain('background-color: var(--muted);');
 
     $settingsIndexHtml = view('docs.settings.index')->render();
     expect($settingsIndexHtml)

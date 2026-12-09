@@ -173,7 +173,7 @@
 
     /* Button Groups */
     :where(body:has(.layout-sidebar)) .vibe-button-group:not(.rounded, [class*="rounded-"]) {
-        &:not(.vibe-button-group-attached, .vibe-button-group-ghost, .vibe-button-group-plain) > :is(.vibe-button, button, a) { border-radius: var(--radius-lg, var(--radius, 0.5rem)); }
+        &:not(.vibe-button-group-attached, .vibe-button-group-ghost, .vibe-button-group-plain, .rounded-full) > :is(.vibe-button, button, a):not(.vibe-button-rounded-custom, .rounded-full, .rounded-none) { border-radius: var(--vibe-group-inner-radius, var(--vibe-component-inner-radius)); }
         &.vibe-button-group-attached:not(.vibe-button-group-vertical) > :first-child { border-start-start-radius: var(--radius-lg, var(--radius, 0.5rem)); border-end-start-radius: var(--radius-lg, var(--radius, 0.5rem)); }
         &.vibe-button-group-attached:not(.vibe-button-group-vertical) > :last-child { border-start-end-radius: var(--radius-lg, var(--radius, 0.5rem)); border-end-end-radius: var(--radius-lg, var(--radius, 0.5rem)); }
         &.vibe-button-group-attached.vibe-button-group-vertical > :first-child { border-start-start-radius: var(--radius-lg, var(--radius, 0.5rem)); border-start-end-radius: var(--radius-lg, var(--radius, 0.5rem)); }

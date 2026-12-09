@@ -46,6 +46,22 @@
     }
 }
 
+/* Visible trigger pop without opacity fade-out (ideal for click-replayed buttons) */
+@keyframes vibe-button-pop {
+    0% {
+        transform: scale(0.88);
+    }
+    50% {
+        transform: scale(1.06);
+    }
+    75% {
+        transform: scale(0.97);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
 /* Pulse Ring / Glow (Denyut cincin berkala - warning, live status) */
 @keyframes vibe-pulse-ring {
     0% {
@@ -233,6 +249,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    .vibe-button:is(.animate-vibe-pop, .animate-vibe-bounce) {
+        animation: vibe-button-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
     .vibe-sheet.animate-vibe-pop {
         animation: vibe-sheet-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
     }

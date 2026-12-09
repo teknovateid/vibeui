@@ -553,3 +553,88 @@ JS;
         @unlink($tmpFile);
     }
 });
+
+test('animated vibe buttons replay keyframe classes on click while respecting disabled and reduced motion states', function () {
+    $animCss = file_get_contents(resource_path('css/vibe/animation.css'));
+    expect($animCss)
+        ->toContain('@keyframes vibe-button-pop')
+        ->toContain('.vibe-button:is(.animate-vibe-pop, .animate-vibe-bounce)');
+
+    $nodeBin = trim((string) shell_exec('command -v node 2>/dev/null'));
+    if ($nodeBin === '') {
+        $this->markTestSkipped('Node binary is not available for JS execution verification.');
+    }
+
+    $corePath = realpath(resource_path('js/vibe/core.js'));
+    expect($corePath)->not->toBeFalse();
+
+    $script = <<<'JS'
+import assert from 'node:assert/strict';
+
+const listeners = {};
+let reducedMotion = false;
+globalThis.window = {
+    matchMedia: () => ({ matches: reducedMotion }),
+    addEventListener: () => {},
+};
+globalThis.document = {
+    readyState: 'complete',
+    querySelectorAll: () => [],
+    addEventListener: (evt, cb) => {
+        (listeners[evt] ||= []).push(cb);
+    },
+};
+
+const makeButton = (initialClasses, extra = {}) => {
+    const ops = [];
+    const classes = new Set(initialClasses);
+    let widthReads = 0;
+    return {
+        ...extra,
+        ops,
+        get widthReads() { return widthReads; },
+        get offsetWidth() { widthReads += 1; ops.push('reflow'); return 120; },
+        getAttribute: () => extra['aria-disabled'] ?? null,
+        classList: {
+            contains: (c) => classes.has(c),
+            remove: (...items) => { items.forEach((c) => classes.delete(c)); ops.push('remove:' + items.join(',')); },
+            add: (...items) => { items.forEach((c) => classes.add(c)); ops.push('add:' + items.join(',')); },
+        },
+        closest: (sel) => sel === '.vibe-button' && classes.has('vibe-button') ? null : null,
+    };
+};
+
+const core = await import(process.argv[2]);
+assert.equal(typeof core.replayButtonAnimation, 'function');
+
+// 1. Clicking an animated shake button removes -> flushes layout -> re-adds the animation class
+const shakeBtn = makeButton(['vibe-button', 'animate-vibe-shake']);
+shakeBtn.closest = (sel) => (sel === '.vibe-button' ? shakeBtn : null);
+(listeners.click || []).forEach((cb) => cb({ target: shakeBtn }));
+assert.deepEqual(shakeBtn.ops, ['remove:animate-vibe-shake', 'reflow', 'add:animate-vibe-shake']);
+assert.equal(shakeBtn.classList.contains('animate-vibe-shake'), true);
+
+// 2. Disabled or reduced-motion buttons do not replay animations
+const disabledBtn = makeButton(['vibe-button', 'animate-vibe-wobble'], { disabled: true });
+disabledBtn.closest = (sel) => (sel === '.vibe-button' ? disabledBtn : null);
+(listeners.click || []).forEach((cb) => cb({ target: disabledBtn }));
+assert.deepEqual(disabledBtn.ops, []);
+
+reducedMotion = true;
+const popBtn = makeButton(['vibe-button', 'animate-vibe-pop']);
+popBtn.closest = (sel) => (sel === '.vibe-button' ? popBtn : null);
+(listeners.click || []).forEach((cb) => cb({ target: popBtn }));
+assert.deepEqual(popBtn.ops, []);
+
+console.log('BUTTON_ANIMATION_REPLAY_OK');
+JS;
+
+    $tmpFile = sys_get_temp_dir() . '/vibe_button_anim_test_' . uniqid() . '.mjs';
+    file_put_contents($tmpFile, $script);
+    try {
+        $out = shell_exec(escapeshellarg($nodeBin) . ' ' . escapeshellarg($tmpFile) . ' ' . escapeshellarg($corePath) . ' 2>&1');
+        expect((string) $out)->toContain('BUTTON_ANIMATION_REPLAY_OK');
+    } finally {
+        @unlink($tmpFile);
+    }
+});
