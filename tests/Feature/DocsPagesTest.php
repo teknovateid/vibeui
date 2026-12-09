@@ -17,12 +17,27 @@ test('docs show page renders successfully', function () {
 });
 
 test('docs button page renders successfully with show and delete sections', function () {
-    $response = $this->get('/docs/blade/button');
+    foreach (['en', 'id'] as $locale) {
+        $response = $this->withSession(['locale' => $locale])->get('/docs/blade/button');
 
-    $response->assertStatus(200);
-    $response->assertSee('vibe:button.show', false);
-    $response->assertSee('vibe:button.delete', false);
-    $response->assertSee('vibeConfirmDelete', false);
+        $response->assertStatus(200);
+        $response->assertSee('vibe:button.show', false);
+        $response->assertSee('vibe:button.edit', false);
+        $response->assertSee('vibe:button.delete', false);
+        $response->assertSee('vibeConfirmDelete', false);
+        $response->assertSee('wire:navigate', false);
+        $response->assertSee('docs-heading-anchor', false);
+    }
+
+    // Reactive Alpine ::loading combined with custom loading text must NOT render pre-locked/disabled
+    $reactiveHtml = Blade::render(
+        '<div x-data="{ busy: false }"><vibe:button ::loading="busy" loading="Processing...">Save</vibe:button></div>'
+    );
+    expect($reactiveHtml)
+        ->toContain('Processing...')
+        ->toContain(':disabled="Boolean(busy)"')
+        ->toContain('vibe:loading="false"')
+        ->not->toContain('is-loading"');
 });
 
 test('docs sidebar and classic sidebar layouts use dvh shell and overscroll containment', function () {

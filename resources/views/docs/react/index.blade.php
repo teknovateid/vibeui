@@ -46,7 +46,7 @@
             <vibe:highlight
                 language="bash"
                 title="2. Optional Copy-Paste CLI"
-                code="npx vibeui init&#10;npx vibeui add button input modal table toast"
+                :code='"npx vibeui init\nnpx vibeui add button input modal table toast"'
             />
         </div>
     </x-docs.ui.section>

@@ -270,17 +270,37 @@ test('docs inline prose and api tables escape literal html tags, format backtick
 
     $cardHtml = $this->get(route('docs.react.card.index'))->assertOk()->getContent();
     expect($cardHtml)
-        ->toContain('&lt;h3&gt; headline, &lt;p&gt; muted subtitle');
+        ->toContain('&lt;h3&gt; headline')
+        ->toContain('&lt;p&gt; muted subtitle')
+        ->toContain('<code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">justify-between</code>');
 
     // Custom 3-column table rows in React AI Guardrails should not render a blank 4th cell
     $aiHtml = $this->get(route('docs.react.ai'))->assertOk()->getContent();
     expect($aiHtml)
-        ->toContain('&lt;vibe:input&gt;')
-        ->toContain('&lt;Input&gt;')
-        ->and(preg_match('/<tr\b[^>]*>.*?No Blade tags in JSX.*?<\/tr>/s', $aiHtml, $rowMatch))->toBe(1)
+        ->toContain('Use React &lt;Input&gt;')
+        ->toContain('npx vibeui list / add &lt;slug&gt;')
+        ->and(preg_match('/<tr\b(?:(?!<\/tr>).)*?Framework Scope.*?<\/tr>/s', $aiHtml, $rowMatch))->toBe(1)
         ->and(substr_count($rowMatch[0], '<td'))->toBe(3);
 
     // Trusted Blade formatting tags remain intact
-    $bladeDatatable = $this->get(route('docs.input'))->assertOk()->getContent();
-    expect($bladeDatatable)->toContain('<code');
+    $bladeDatatable = $this->get(route('docs.datatable.index'))->assertOk()->getContent();
+    expect($bladeDatatable)
+        ->toContain('<code class="font-mono text-xs">EditableColumn::make()</code>')
+        ->toContain('Editable Docs</a>');
+});
+
+test('highlight decodes html newline entities in code attributes and renders clean multi-line react cli snippet', function () {
+    $reactIndexHtml = $this->get(route('docs.react.index'))->assertOk()->getContent();
+    expect($reactIndexHtml)
+        ->toContain("npx vibeui init\nnpx vibeui add button input modal table toast")
+        ->not->toContain('&#10;')
+        ->not->toContain('&amp;#10;');
+
+    $renderedAttrHighlight = \Illuminate\Support\Facades\Blade::render(
+        '<vibe:highlight language="bash" code="echo first&#10;echo second" />'
+    );
+    expect($renderedAttrHighlight)
+        ->toContain("echo first\necho second")
+        ->not->toContain('&#10;')
+        ->not->toContain('&amp;#10;');
 });

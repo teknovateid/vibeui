@@ -4,22 +4,30 @@ return [
     'title' => 'Button',
     'badge' => 'Component',
     'group' => 'UI Components',
-    'description' => 'Versatile button component supporting various color variants, 9 sizes (including icon-only), integrated loading spinner, automatic link navigation with wire:navigate, and full Livewire integration.',
+    'description' => 'Versatile button component supporting 11 color variants, 5 text sizes, dedicated icon-only scales, integrated loading spinners, automatic link navigation with wire:navigate, button groups, and built-in CRUD triggers.',
+
+    // Hero summary chips
+    'hero' => [
+        'variants' => 'default · primary · secondary · outline · ghost · surface · semantic · link',
+        'features' => 'pulse · shake · pop · loading · wire:navigate',
+    ],
 
     // Section 1: Basic Usage
     'basic_usage' => [
         'title' => 'Basic Usage',
-        'desc' => 'Use the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:button&gt;</code> tag to render a standard button. By default, buttons use the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">default</code> variant and <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">md</code> size.',
+        'desc' => 'Use the `<vibe:button>` tag to render a standard action button. By default, buttons use the `primary` variant and `md` size.',
         'preview_title' => 'Basic Button',
-        'default_btn' => 'Default Button',
-        'primary_btn' => 'Primary Button',
+        'default_btn' => 'Default (Primary)',
+        'secondary_btn' => 'Secondary',
+        'bordered_btn' => 'Card Surface (default)',
     ],
 
-    // Section 2: Variants
+    // Section 2: Variants & Pill
     'variants' => [
-        'title' => 'Visual Variants',
-        'desc' => 'The <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">variant</code> prop controls the color scheme and visual hierarchy of the button. 11 pre-configured variants are available for diverse UI needs.',
-        'preview_title' => 'Button Visual Variants',
+        'title' => 'Visual Variants & Pill Shape',
+        'desc' => 'The `variant` prop controls the color scheme and visual hierarchy across 11 variants, while Tailwind `class="rounded-full"` switches any button or icon button into a pill shape.',
+        'preview_title' => 'Button Visual Variants & Pill Shape',
+        'pill_heading' => 'Fully Rounded Pill (rounded-full)',
         'items' => [
             'default' => 'Default',
             'primary' => 'Primary',
@@ -35,97 +43,101 @@ return [
         ],
     ],
 
-    // Section 3: Sizes
-    'sizes' => [
-        'title' => 'Sizes',
-        'desc' => '5 standard text-based sizes: <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">xs</code> (28px), <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sm</code> (32px), <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">md</code> (36px, default), <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">lg</code> (40px), and <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">xl</code> (44px).',
-        'preview_title' => 'Text-Based Button Sizes',
+    'pill' => [
+        'title' => 'Pill Style',
+        'desc' => 'Use Tailwind `rounded-full` to create buttons with fully rounded corners.',
+        'popular' => 'Popular Category',
+        'explore' => 'Explore',
+        'add_item' => 'Add Item',
     ],
 
-    // Section 4: Icon Buttons
+    // Section 3: Sizes & Icons
+    'sizes' => [
+        'title' => 'Sizes & Icon Buttons',
+        'desc' => 'Choose from 5 standard text sizes (`xs` 28px, `sm` 32px, `md` 36px default, `lg` 40px, `xl` 44px) or dedicated `icon-xs` to `icon-lg` squares, or stack large icons with `flex-col`.',
+        'preview_title' => 'Text Sizes & Icon Controls',
+        'text_label' => 'Text Scales',
+        'icon_label' => 'Leading, Trailing & Icon-Only',
+    ],
+
     'icons' => [
         'title' => 'Icon Buttons & Alignment',
-        'desc' => 'SVG icons can be placed directly inside slots as leading or trailing elements. For icon-only buttons, use dedicated icon sizes: <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">icon-xs</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">icon-sm</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">icon-md</code>, or <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">icon-lg</code>.',
+        'desc' => 'Insert SVG icons directly before/after labels or use dedicated square icon sizes (`icon-xs`, `icon-sm`, `icon-md`, `icon-lg`) with `aria-label`.',
         'preview_title' => 'Buttons with Icons',
         'download' => 'Download File',
         'continue' => 'Continue',
         'filter' => 'Filter Data',
-        'stacked_title' => 'Vertical / Stacked Buttons (Custom Icon Sizing & Labels)',
-        'stacked_desc' => 'You can create vertical action buttons (such as POS menu tiles, kiosk items, or navigation tabs) by applying <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">flex flex-col</code>. The button component automatically adapts its height (<code class="font-mono text-xs text-foreground">h-auto</code>) and prevents inner SVGs from shrinking (<code class="font-mono text-xs text-foreground">[&_svg]:shrink-0</code>), allowing large icons like <code class="font-mono text-xs text-foreground">size-8</code>, <code class="font-mono text-xs text-foreground">size-10</code>, or <code class="font-mono text-xs text-foreground">size-12</code> to render with crisp dimensions without clipping.',
+        'stacked_title' => 'Vertical / Stacked Tile Buttons',
+        'stacked_desc' => 'Apply `flex flex-col` for vertical kiosk, POS, or sidebar tile buttons. The component automatically adapts height (`h-auto`) and keeps inner SVGs unclipped.',
+        'stacked_preview_title' => 'Vertical Tile Buttons (flex-col)',
         'order' => 'Order',
         'payment' => 'Pay',
         'table' => 'Table',
         'history' => 'History',
     ],
 
-    // Section 5: Pill
-    'pill' => [
-        'title' => 'Pill Style',
-        'desc' => 'Use the Tailwind class <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">rounded-full</code> to create buttons with fully rounded corners, ideal for filter chips, action badges, or circular controls.',
-        'preview_title' => 'Fully Rounded Pill Buttons',
-        'popular' => 'Popular Category',
-        'explore' => 'Explore',
-    ],
-
-    // Section 6: Loading State
+    // Section 4: Loading & Livewire
     'loading' => [
-        'title' => 'Loading State (Realtime Alpine & Livewire)',
-        'desc' => 'The Button component supports responsive realtime loading spinners via the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">loading</code> prop (boolean or custom text), reactive Alpine.js bindings (<code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">::loading="isBusy"</code> or <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">x-loading="isBusy"</code>), and native Livewire auto-wiring.',
-        'preview_title' => 'Loading Spinner & Reactive State',
+        'title' => 'Loading State & Livewire Auto-Wiring',
+        'desc' => 'Enable built-in spinners via `loading` (boolean or custom string), Alpine reactive bindings (`::loading="expr"`), or automatic Livewire detection with `wire:click` and `wire:target`.',
+        'preview_title' => 'Spinner, Reactive Alpine & Livewire',
+        'interactive_label' => 'Static & Reactive Alpine',
+        'livewire_label' => 'Livewire Auto-Loading Previews',
         'saving' => 'Saving Data...',
-        'deleting' => 'Deleting...',
-        'alpine_demo_btn' => 'Click for Loading Simulation (2s)',
-        'alpine_demo_busy' => 'Processing Request...',
+        'alpine_demo_btn' => 'Simulate Loading (2s)',
+        'alpine_demo_busy' => 'Processing...',
         'custom_text_btn' => 'Save Changes',
         'custom_text_loading' => 'Saving to Server...',
+        'updating_text' => 'Updating...',
+        'update_password_btn' => 'Update Password',
+        'livewire_note' => 'Adding `loading` alongside `wire:click`, `wire:target`, or `wire:submit` automatically toggles `disabled`, the spinner SVG, and custom loading copy while the request is in flight.',
     ],
 
-    // Section 7: Animation & Attention
+    'livewire' => [
+        'sync' => 'Sync Action',
+    ],
+
+    // Section 5: Animations, States & Links
+    'states_links' => [
+        'title' => 'Animations, States & Hyperlinks',
+        'desc' => 'Draw attention with `pulse` or `animation` (`shake`, `pop`, `wobble`), manage form actions (`submit`, `reset`, `disabled`), or render SPA hyperlinks automatically via `href` and `wire:navigate`.',
+        'preview_states_title' => 'Attention Animations & Form States',
+        'animations_label' => 'Animations',
+        'states_label' => 'Disabled & Form Types',
+        'preview_link_title' => 'Button as Hyperlink (href & wire:navigate)',
+        'external_docs' => 'Open Overview (New Tab)',
+    ],
+
     'animation' => [
-        'title' => 'Animation & Attention Effects (Pulse & Shake)',
-        'desc' => 'Draw user attention to primary actions or Call-to-Actions (CTA) using the boolean prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">pulse</code> (or <code class="font-mono text-xs text-foreground">animation="pulse"</code>) for a rhythmic glowing radar ring, or use <code class="font-mono text-xs text-foreground">animation="shake"</code> for hazardous actions or validation failure cues.',
-        'preview_title' => 'Buttons with Animation Effects',
         'cta' => 'Get Started Free',
-        'danger' => 'Confirm Delete Data',
+        'danger' => 'Confirm Delete',
         'pop' => 'Claim 50% Off',
     ],
 
-    // Section 8: Status Disabled & Type
     'status' => [
-        'title' => 'Disabled State & Button Type',
-        'desc' => 'Standard HTML attributes like <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">disabled</code> are fully supported with reduced opacity styling and pointer event locking. Use the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">type</code> prop for form actions (<code class="font-mono text-xs text-foreground">submit</code>, <code class="font-mono text-xs text-foreground">button</code>, <code class="font-mono text-xs text-foreground">reset</code>).',
-        'preview_title' => 'Disabled State & Form Actions',
-        'disabled' => 'Disabled Button',
+        'disabled' => 'Disabled',
+        'disabled_secondary' => 'Unavailable',
         'submit' => 'Submit Form',
         'reset' => 'Reset Form',
     ],
 
-    // Section 8: Button as Link
     'link' => [
-        'title' => 'Button as Hyperlink (href)',
-        'desc' => 'Passing an <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">href</code> prop automatically renders the component as an anchor tag <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;a wire:navigate&gt;</code> with full button aesthetics, preserving instant SPA transitions.',
-        'preview_title' => 'Button Functioning as Hyperlink',
-        'docs' => 'Go to Installation Guide',
+        'docs' => 'Installation Guide',
+        'explore_input' => 'Explore Input',
     ],
 
-    // Section 9: Livewire Integration
-    'livewire' => [
-        'title' => 'Livewire Integration (Auto-Wiring Loading)',
-        'desc' => 'The Button component automatically detects Livewire actions like <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">wire:click</code> or <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">wire:target</code> when the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">loading</code> prop is present. The spinner and disabled state engage automatically during requests without needing manual boilerplate.',
-        'preview_title' => 'Livewire Action with Auto-Loading Target',
-        'sync' => 'Sync Livewire Action',
-        'auto_loading_desc' => 'Simply add the <code>loading</code> attribute to your button with <code>wire:click</code>:',
-    ],
-
-    // Section 10: Button Group
+    // Section 6: Button Group
     'button_group' => [
         'title' => 'Button Group',
-        'desc' => 'The <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:button.group&gt;</code> component attaches multiple buttons together into a cohesive visual unit. Inner button corners automatically flatten, borders collapse cleanly without doubling up, and active or focused buttons gracefully elevate their z-index above sibling elements.',
-        'preview_attached_title' => 'Attached Button Group',
-        'preview_padded_title' => 'Button Group with Padding (Padded Container)',
-        'preview_split_title' => 'Split Button with Dropdown',
-        'preview_pill_title' => 'Pill Button Group',
-        'preview_vertical_title' => 'Vertical Button Group',
+        'desc' => 'Combine multiple buttons cleanly with `<vibe:button.group>` using native `:attached="true"`, container `size` (`xs`–`xl`), `variant`, `rounded-full` pills, or `orientation="vertical"`.',
+        'preview_horizontal_title' => 'Attached, Track Container & Pill Groups',
+        'preview_layouts_title' => 'Split Action & Vertical Group',
+        'attached_label' => 'Attached (:attached="true")',
+        'track_label' => 'Padded Container (size="md")',
+        'pill_label' => 'Pill Tracks (rounded-full)',
+        'split_label' => 'Split Dropdown Button',
+        'vertical_label' => 'Vertical Orientation',
+        'more_options' => 'More Save Options',
         'padded_active' => 'Active',
         'padded_pending' => 'Pending',
         'padded_completed' => 'Completed',
@@ -137,98 +149,164 @@ return [
         ],
         'split' => [
             'save' => 'Save Changes',
-            'save_draft' => 'Save as Draft',
-            'save_publish' => 'Save & Publish',
         ],
         'vertical' => [
             'overview' => 'Overview',
             'analytics' => 'Analytics',
             'reports' => 'Reports',
         ],
-        'props_title' => '<vibe:button.group> Props',
-        'props_desc' => 'Listing of attributes and properties accepted by the <code class="font-mono text-xs text-foreground">&lt;vibe:button.group&gt;</code> component.',
     ],
 
-    // Section 11: Button Show & Data Population
+    // Section 7: Button Show
     'button_show' => [
         'title' => 'Data Show Button (<vibe:button.show>)',
-        'desc' => 'The <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:button.show&gt;</code> component fetches data from an AJAX endpoint and automatically populates elements inside the target container using <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:show key="..."&gt;</code>, the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">vibe:show="..."</code> attribute, array looping via <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:show.each key="..."&gt;</code>, and all Vibe UI form components (input, textarea, select, switch, checkbox, radio, etc.).',
-        'preview_title' => 'Fetch & Populate Data (Modal Target)',
-        'sheet_preview_title' => 'Fetch & Populate Data (Sheet / Drawer Target)',
-        'inline_preview_title' => 'Direct Inline Container Population',
+        'desc' => 'Fetches JSON from an `url` endpoint and populates matching fields inside the `target` container (`vibe:show`, `vibe:show:each`, and Vibe inputs/selects/switches) before opening the modal or sheet.',
+        'preview_title' => 'Fetch & Populate Modal (Text & Icon Triggers)',
+        'text_label' => 'Labeled Triggers',
+        'icon_label' => 'Compact Icon Triggers',
         'trigger_btn' => 'Show Demo Data',
-        'trigger_sheet_btn' => 'View in Side Sheet',
-        'trigger_inline_btn' => 'Load into Card',
-        'modal_title' => 'User Details',
+        'trigger_profile' => 'View Profile',
+        'field_name' => 'Full Name',
+        'field_email' => 'Email Address',
+        'field_bio' => 'Short Bio',
+        'field_role' => 'Account Role',
+        'field_active' => 'Active Status',
+        'role_admin' => 'Administrator',
+        'role_user' => 'Regular User',
+        'products_heading' => 'Owned Products',
+        'col_no' => 'No',
+        'col_product' => 'Product Name',
+        'col_price' => 'Price',
+        'empty_products' => 'No products found.',
     ],
 
-    // Section 12: Button Delete & Confirmation
+    // Section 8: Button Delete
     'button_delete' => [
         'title' => 'Delete Button (<vibe:button.delete>)',
-        'desc' => 'The <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:button.delete&gt;</code> component is built specifically for destructive actions, featuring an integrated confirmation dialog. It prevents accidental deletion and supports seamless execution via Livewire (<code class="font-mono text-xs">wire:click</code>), HTTP DELETE form submit (<code class="font-mono text-xs">url</code>), or custom JavaScript callbacks (<code class="font-mono text-xs">action</code>).',
-        'preview_title' => 'Delete Button with Confirmation Dialog',
-        'preview_methods_title' => 'Execution Method Support',
-        'preview_table_title' => 'Table Row Action Example (Icon Mode)',
-        'custom_dialog_title' => 'Customizing Dialog Title, Message, and Action Buttons',
+        'desc' => 'Built-in confirmation protection for destructive actions. Integrates seamlessly with Livewire (`wire:click`), standard Laravel HTTP `DELETE` routes (`url`), AJAX requests, or custom JS (`action`).',
+        'preview_title' => 'Delete Variants & Custom Confirmation Dialog',
+        'preview_table_title' => 'CRUD Table Row Actions',
+        'preview_methods_title' => 'Supported Execution Modes',
         'trigger_btn' => 'Delete Item',
         'trigger_account' => 'Delete Account Permanently',
-        'trigger_icon' => 'Delete',
-        'alert_deleted' => 'Item successfully deleted!',
-        'alert_account_deleted' => 'Account deletion request has been processed.',
-        'props_title' => '<vibe:button.delete> Props',
-        'props_desc' => 'Listing of attributes and properties accepted by the <code class="font-mono text-xs text-foreground">&lt;vibe:button.delete&gt;</code> component.',
+        'deleted_title' => 'Deleted',
+        'deleted_item_msg' => 'Item successfully removed.',
+        'custom_title' => 'Delete User Account?',
+        'custom_message' => 'This action is permanent. All invoices, licenses, and activity logs will be deleted.',
+        'custom_confirm_text' => 'Yes, Delete Account',
+        'custom_cancel_text' => 'Keep Account',
+        'custom_done_title' => 'Confirmed',
+        'custom_done_msg' => 'Account deletion request confirmed.',
         'table_user' => 'User',
         'table_email' => 'Email',
         'table_role' => 'Role',
         'table_action' => 'Action',
         'table_view_title' => 'View Details',
+        'table_edit_title' => 'Edit User',
         'table_delete_title' => 'Delete User',
         'deleted_toast_title' => 'Deleted',
         'deleted_toast_msg' => 'User Masum Parvej has been removed.',
-        'method_livewire_desc' => 'Confirmation dialog intercepts first. Once confirmed, the Livewire action runs automatically:',
-        'method_url_desc' => 'Automatically submits a POST form with DELETE method spoofing and CSRF token to your Laravel route:',
-        'method_action_desc' => 'Executes custom JavaScript callback logic once confirmation succeeds:',
+        'method_livewire_title' => '1. Livewire (wire:click)',
+        'method_livewire_desc' => 'Confirmation runs first; upon confirmation, the Livewire action fires automatically:',
+        'method_url_title' => '2. HTTP DELETE Form (url)',
+        'method_url_desc' => 'Automatically submits a POST form with `_method=DELETE` and CSRF token:',
+        'method_action_title' => '3. Custom Callback (action)',
+        'method_action_desc' => 'Executes custom JavaScript callback logic right after confirmation succeeds:',
     ],
 
-    // Section 13: Button Edit
+    // Section 9: Button Edit
     'button_edit' => [
         'title' => 'Edit Button (<vibe:button.edit>)',
-        'desc' => 'The <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:button.edit&gt;</code> component provides a unified, reactive edit trigger designed especially for tables and CRUD operations. It supports opening polymorphic containers (<code class="font-mono text-xs">target</code> for Sheet or Modal), instant local data population (<code class="font-mono text-xs">:data</code>), API data fetching (<code class="font-mono text-xs">url</code>), direct page navigation (<code class="font-mono text-xs">href</code>), dynamic form action updates (<code class="font-mono text-xs">action</code>), and full Livewire integration (<code class="font-mono text-xs">wire:click</code>) with built-in <code class="font-mono text-xs">click.stop</code> isolation to prevent Datatable row clicks or reloads.',
-        'preview_title' => 'Edit Button with Sheet & Modal Target',
-        'preview_instant_title' => 'Instant Row Data Population (Zero Latency)',
-        'preview_url_title' => 'API Fetch & Populate before Open',
-        'preview_href_title' => 'Direct Page Navigation Mode',
-        'trigger_btn' => 'Edit Data',
-        'trigger_icon' => 'Edit',
-        'props_title' => '<vibe:button.edit> Props',
-        'props_desc' => 'Listing of attributes and properties accepted by the <code class="font-mono text-xs text-foreground">&lt;vibe:button.edit&gt;</code> component.',
-        'scenarios_title' => '<vibe:button.edit> Props — Execution Scenarios',
-        'scenario_1_desc' => 'Populates form controls immediately using row data already present and opens target container with zero HTTP delay:',
-        'scenario_2_desc' => 'Shows loading indicator on button, fetches record JSON via AJAX, populates inputs, and opens target modal/sheet:',
-        'scenario_3_desc' => 'Dispatches backend Livewire method with built-in event isolation (<code class="font-mono text-primary">.stop</code>) to prevent Datatable row clicks:',
-        'scenario_4_desc' => 'Direct hyperlink navigation powered by SPA navigation (<code class="font-mono text-primary">wire:navigate</code>):',
+        'desc' => 'Polymorphic table and CRUD edit trigger supporting instant local row injection (`:data`), AJAX fetch (`url`), dynamic form `action` rewriting, SPA redirects (`href`), and `.stop` event isolation.',
+        'preview_instant_title' => 'Polymorphic Sheet & Modal with Instant :data',
+        'trigger_sheet' => 'Edit User (Instant Sheet)',
+        'trigger_modal_icon' => 'Edit User in Modal',
+        'ready_toast' => 'Edit form populated!',
+        'sheet_title' => 'Edit User (Sheet)',
+        'sheet_desc' => 'Row fields are injected immediately without waiting on an HTTP request.',
+        'modal_title' => 'Edit User (Modal)',
+        'modal_desc' => 'The same polymorphic trigger works seamlessly with Modal targets.',
+        'field_name' => 'Full Name',
+        'field_name_placeholder' => 'Enter full name',
+        'field_email' => 'Email',
+        'field_email_placeholder' => 'Enter email',
+        'field_role' => 'Role',
+        'field_role_placeholder' => 'Role name',
+        'save_btn' => 'Save',
+        'cancel_btn' => 'Cancel',
+        'saved_toast' => 'Changes saved!',
+        'scenarios_title' => 'Execution Modes',
+        'scenario_1_title' => '1. Instant :data + target',
+        'scenario_1_desc' => 'Populates inputs immediately from local row data and opens the Sheet/Modal with zero HTTP latency:',
+        'scenario_2_title' => '2. API Fetch (url) + target',
+        'scenario_2_desc' => 'Displays loading state on button, fetches JSON from endpoint, fills fields, and opens container:',
+        'scenario_3_title' => '3. Livewire (wire:click)',
+        'scenario_3_desc' => 'Calls backend Livewire method with built-in `.stop` isolation to prevent row clicks:',
+        'scenario_4_title' => '4. Page Redirect (href)',
+        'scenario_4_desc' => 'Navigates to a dedicated edit route with automatic `wire:navigate` SPA support:',
     ],
 
-    // Section 13: Props Reference
-    'props' => [
-        'title' => 'Props Reference',
-        'desc' => 'Complete list of attributes and properties supported by the <code class="font-mono text-xs text-foreground">&lt;vibe:button&gt;</code> component.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Type',
-            'default' => 'Default',
-            'desc' => 'Description',
+    // Section 10: API Reference
+    'api' => [
+        'title' => 'Props & API Reference',
+        'desc' => 'Complete attribute, subcomponent, and slot reference for the `<vibe:button>` component family.',
+        'button_title' => '<vibe:button> Props',
+        'group_title' => '<vibe:button.group> Props',
+        'show_title' => '<vibe:button.show> Props',
+        'edit_title' => '<vibe:button.edit> Props',
+        'delete_title' => '<vibe:button.delete> Props',
+        'slots_title' => 'Slots',
+        'button_props' => [
+            ['variant', "'primary' | 'default' | 'secondary' | 'outline' | 'ghost' | 'surface' | 'destructive' | 'success' | 'warning' | 'info' | 'link'", "'primary'", 'Color palette and visual hierarchy preset (`danger` aliases `destructive`).'],
+            ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'icon-xs' | 'icon-sm' | 'icon-md' | 'icon-lg' | 'icon-xl' | 'icon-2xl' | 'auto' | 'none'", "'md'", 'Height, padding, and typography scale; automatically switches to `h-auto` when `flex-col` is applied.'],
+            ['type', "'button' | 'submit' | 'reset'", "'button'", 'Native HTML `<button>` type when `href` is omitted.'],
+            ['href', 'string | null', 'null', 'Renders `<a href>` with button styling and automatic `wire:navigate` when internal.'],
+            ['navigate', 'bool | null', 'null', 'Controls `wire:navigate`; defaults to automatic unless `target` is non-`_self` or explicitly `false`.'],
+            ['loading', 'bool | string', 'false', 'Shows spinner and disables click. Accepts boolean, custom loading text, Alpine (`::loading`), or Livewire targets.'],
+            ['disabled', 'bool', 'false', 'Disables interaction natively and applies disabled opacity styling.'],
+            ['pulse', 'bool', 'false', 'Applies continuous `.animate-vibe-pulse` ring effect for high-emphasis CTAs.'],
+            ['animation', "'pulse' | 'shake' | 'pop' | 'bounce' | 'wobble' | false", 'false', 'Optional visual attention keyframe preset.'],
+            ['class', 'string | null', 'null', 'Additional Tailwind utilities merged via `twMerge` (use `rounded-full` for pills).'],
         ],
-    ],
-
-    // Section 14: Slots Reference
-    'slots' => [
-        'title' => 'Slots',
-        'desc' => 'Listing of slots accepted by the component.',
-        'columns' => [
-            'slot' => 'Slot',
-            'desc' => 'Description',
+        'group_props' => [
+            ['orientation', "'horizontal' | 'vertical'", "'horizontal'", 'Axis along which child buttons are arranged inside the group.'],
+            ['attached', 'bool', 'false', 'Collapses adjacent borders and inner radii into a joined segmented bar.'],
+            ['variant', "'default' | 'outline' | 'surface' | 'ghost' | 'transparent' | 'attached'", "'default'", 'Surface treatment for the group wrapper container.'],
+            ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl' | null", 'null', 'Container padding and spacing scale when `attached` is `false`.'],
+            ['class', 'string | null', 'null', 'Extra Tailwind utilities (e.g. `rounded-full` for pill group containers).'],
+        ],
+        'show_props' => [
+            ['url', 'string | null', 'null', 'JSON endpoint fetched before populating the `target` modal, sheet, or container.'],
+            ['target', 'string | null', 'null', 'ID or CSS selector of target container to populate and open automatically.'],
+            ['method', "'GET' | 'POST'", "'GET'", 'HTTP request method used when fetching details.'],
+            ['headers / params / body', 'array | string', '[] / null', 'Optional request headers, query params, or payload serialized into `vibe:*` hooks.'],
+            ['beforeRequest / credentials / request', 'string | array', 'null / []', 'Custom request hook function name, fetch credentials mode, or `RequestInit` overrides.'],
+            ['variant / size / title', 'string | null', "'ghost' / 'md'", 'Button visual variant, size (icon-only auto-renders eye SVG when slot is empty), and tooltip.'],
+        ],
+        'edit_props' => [
+            ['target', 'string | null', 'null', 'Polymorphic Sheet or Modal ID opened after populating form fields.'],
+            ['data', 'array | object | null', 'null', 'Local row payload injected synchronously without an HTTP fetch.'],
+            ['url', 'string | null', 'null', 'AJAX endpoint fetched to hydrate target inputs before opening the overlay.'],
+            ['action', 'string | null', 'null', 'Target form `action` URL rewritten dynamically before displaying the form.'],
+            ['href', 'string | null', 'null', 'Turns edit button into a direct `<a href>` edit link with `wire:navigate` support.'],
+            ['method / headers / params / request', 'string | array', "'GET' / []", 'HTTP configuration for `url` fetches (`beforeRequest`, `credentials`, custom `headers`).'],
+            ['onSuccess / onError', 'string | null', 'null', 'JavaScript callbacks executed after target opens or if AJAX fetch fails.'],
+            ['resetErrors', 'bool', 'true', 'Clears prior validation error states inside target form before opening.'],
+            ['variant / size / title', 'string | null', "'ghost' / 'md'", 'Button variant, size preset (empty slot defaults to edit icon), and tooltip.'],
+        ],
+        'delete_props' => [
+            ['variant', "'ghost' | 'outline' | 'destructive' | 'danger'", "'ghost'", 'Visual style for the destructive trigger button.'],
+            ['size', 'string', "'md'", 'All `<vibe:button>` size presets (empty slot renders default trash icon).'],
+            ['title / message', 'string | null', 'null', 'Confirmation modal heading and warning body copy (`vibe/button` i18n defaults).'],
+            ['confirmText / cancelText', 'string | null', 'null', 'Custom labels for confirmation and cancel dialog buttons.'],
+            ['url / ajax / method', 'string / bool / string', "null / false / 'DELETE'", 'Submits CSRF-protected HTTP delete form, or AJAX request when `:ajax="true"`.'],
+            ['action / wire:click', 'string | null', 'null', 'JS callback or Livewire action invoked only after the user confirms deletion.'],
+            ['headers / params / credentials / beforeRequest / request', 'array | string', '[] / null', 'Request customization options forwarded when `:ajax="true"` triggers a fetch.'],
+            ['onSuccess / onError', 'string | null', 'null', 'Callbacks run after AJAX delete completion or error response.'],
+            ['class', 'string | null', 'null', 'Extra Tailwind utilities merged via `twMerge` (use `rounded-full` for pill triggers).'],
+        ],
+        'slots' => [
+            ['default ($slot)', 'Primary button label, icons, or stacked icon + label content. When omitted on `<vibe:button.show>`, `<vibe:button.edit>`, or `<vibe:button.delete>`, built-in SVG icons render automatically.'],
         ],
     ],
 ];
-
