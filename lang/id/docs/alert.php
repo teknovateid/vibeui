@@ -6,6 +6,29 @@ return [
     'group' => 'Feedback & Notifikasi',
     'description' => 'Dialog peringatan modal dan non-blocking dengan ambient glow di posisi tengah, backdrop blur yang dapat diatur atau dimatikan, efek suara Web Audio atau mode senyap, alur konfirmasi, serta persistensi storage.',
 
+    // Hero Preview
+    'hero_preview' => [
+        'title' => 'Contoh Alert Dialog',
+        'success_btn' => 'Tampilkan Alert',
+        'confirm_btn' => 'Konfirmasi Aksi',
+        'corner_btn' => 'Notifikasi Pojok',
+        'success_title' => 'Perubahan Diterbitkan',
+        'success_msg' => 'Pengaturan workspace aktif dengan ambient glow dan blur di posisi tengah.',
+        'confirm_title' => 'Arsipkan Proyek?',
+        'confirm_msg' => 'Anggota tidak dapat mengedit hingga proyek dipulihkan kembali.',
+        'confirm_yes' => 'Ya, Arsipkan',
+        'confirm_done' => 'Proyek berhasil diarsipkan.',
+        'corner_title' => 'Sinkronisasi Selesai',
+        'corner_msg' => 'Alert non-blocking di pojok layar tampil tanpa backdrop blur.',
+    ],
+
+    // Installation
+    'installation' => [
+        'title' => 'Instalasi',
+        'desc' => 'Tersedia otomatis setelah memasang Vibe UI; publikasikan template Blade komponen ini ke aplikasi bila ingin menyesuaikan kodenya secara langsung:',
+        'cli_title' => 'Terminal',
+    ],
+
     // Usage
     'usage' => [
         'title' => 'Penggunaan',
@@ -233,15 +256,18 @@ return [
         'events_title' => 'Event Window & Helper Global',
         'events_headers' => ['Helper / Event', 'Payload', 'Deskripsi'],
         'events' => [
-            ['vibeAlert(payload) / alert', 'object | string', 'Helper JS global dan window event untuk memunculkan dialog alert baru.'],
+            ['vibeAlert(payload)', 'object | string', 'Helper JS global untuk memunculkan dialog alert baru (menerima objek opsi atau string pesan).'],
+            ['alert', 'object | string', 'Window / Livewire `CustomEvent` yang dikirim untuk membuka dialog alert.'],
             ['vibeAlert.reset(id?)', 'string?', 'Menghapus status persistensi alert di storage (hapus semua jika `id` tidak diisi).'],
-            ['vibeConfirmDelete(target, cb?)', 'Element | object, function?', 'Membuka dialog `confirm` dari atribut `vibe:confirm:*` atau opsi objek, lalu menjalankan callback saat dikonfirmasi.'],
-            ['$vibe.alert.success(msg, title?)', 'string, string?', 'Shorthand untuk menampilkan dialog alert `success`.'],
-            ['$vibe.alert.error(msg, title?)', 'string, string?', 'Shorthand untuk menampilkan dialog alert `error`.'],
-            ['$vibe.alert.warning(msg, title?)', 'string, string?', 'Shorthand untuk menampilkan dialog alert `warning`.'],
-            ['$vibe.alert.info(msg, title?)', 'string, string?', 'Shorthand untuk menampilkan dialog alert `info`.'],
-            ['$vibe.alert.confirm(options)', 'object', 'Memicu dialog `confirm` interaktif dengan tombol aksi primer dan batal.'],
-            ['$vibe.alert.close(id) / close-alert', 'string', 'Menutup dialog alert aktif sesuai `id`.'],
+            ['vibeConfirmDelete(target, cb?)', 'Element | object', 'Membuka dialog `confirm` dari atribut `vibe:confirm:*` atau opsi objek, lalu menjalankan callback opsional saat dikonfirmasi.'],
+            ['$vibe.alert(payload, type?, opts?)', 'object | string', 'Helper Alpine/window yang dapat dipanggil untuk membuka dialog alert dan mengembalikan handle `{ close }`.'],
+            ['$vibe.alert.success(msg, title?, opts?)', 'string', 'Shorthand untuk menampilkan dialog alert `success` beserta judul dan opsi opsional.'],
+            ['$vibe.alert.error(msg, title?, opts?)', 'string', 'Shorthand untuk menampilkan dialog alert `error` beserta judul dan opsi opsional.'],
+            ['$vibe.alert.warning(msg, title?, opts?)', 'string', 'Shorthand untuk menampilkan dialog alert `warning` beserta judul dan opsi opsional.'],
+            ['$vibe.alert.info(msg, title?, opts?)', 'string', 'Shorthand untuk menampilkan dialog alert `info` beserta judul dan opsi opsional.'],
+            ['$vibe.alert.confirm(options, cb?, title?)', 'object | string', 'Memicu dialog `confirm` interaktif dengan tombol aksi primer dan batal.'],
+            ['$vibe.alert.close(id)', 'string', 'Menutup dialog alert aktif sesuai `id`.'],
+            ['close-alert', "string | '*'", 'Window / Livewire `CustomEvent` yang dikirim untuk menutup alert sesuai `id` (atau `*` untuk semua).'],
             ['$vibe.alerts.close()', "'*'", 'Menutup seluruh dialog alert yang sedang tampil di layar.'],
         ],
     ],
@@ -265,7 +291,7 @@ return [
             ['position', "'center' | 'top-center' | 'bottom-center' | 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left'", 'Inherit', 'Menimpa penempatan khusus alert ini; tipe `confirm` default ke `"center"`.'],
             ['align', "'start' | 'center' | 'end'", 'Inherit', 'Menimpa perataan teks, ikon, dan footer di dalam kartu alert.'],
             ['timeout', 'int | false', 'Inherit', 'Durasi auto-dismiss dalam ms (`false` agar tetap terbuka; selalu `false` untuk `confirm`).'],
-            ['blocking', 'bool | null', 'Auto (blur / confirm)', 'Mengontrol backdrop modal (`false` menonaktifkan overlay gelap walau `blur` aktif; `true` menampilkannya meski `blur: false`).'],
+            ['blocking', 'bool | null', 'Auto', 'Mengontrol backdrop modal (`false` menonaktifkan overlay gelap walau `blur` aktif; `true` menampilkannya meski `blur: false`; otomatis aktif untuk `confirm` atau saat `blur` aktif).'],
             ['blur', "bool | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'none'", 'Inherit (true)', 'Menimpa intensitas blur latar (`false`/`"none"` mematikan blur, halo ambient, serta backdrop blocking default).'],
             ['sound', 'bool | string | null', 'Inherit', 'Menimpa audio per alert: preset (`"chime"`, `"pop"`, `"beep"`), URL/path, `true`, atau `false`/`null`/`"none"` untuk senyap.'],
             ['confirmButton', 'string | object', "{ text: 'Tutup' }", 'Label atau konfigurasi `{ text, action, class }` tombol utama (default `Confirm` terlokalisasi pada `confirm`).'],

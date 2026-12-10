@@ -73,9 +73,9 @@ Place one concise `<vibe:preview>` (Blade) or `<x-docs.ui.react-preview>` (React
       <vibe:highlight language="bash" :title="__('docs/<slug>.installation.cli_title')" code="php artisan vibe:component <slug>" />
   </x-docs.ui.section>
   ```
-  Never place `php artisan vibe:install` on individual component pages; use `php artisan vibe:component <slug>`.
+  Never place `php artisan vibe:install` on individual component pages; always pass the real `resources/views/vibe/<dir>` component name to `php artisan vibe:component <dir>` (e.g., `input` for `<vibe:input.otp>` / `currency` / `phone` / etc., `button` for `<vibe:button.swipe>`, and `display` for `<vibe:display.qrcode>`).
 - **React**:
-  Show `npx vibeui add <slug>` (or `npm install vibeui`) inside `<vibe:highlight language="bash">`. Never include PHP, Composer, Artisan, Blade, or Livewire commands in React docs.
+  Show `npx vibeui add <slug>` (matching `packages/vibeui/bin/cli.mjs`, or `npm install vibeui`) inside `<vibe:highlight language="bash">`. Never include PHP, Composer, Artisan, Blade, or Livewire commands in React docs.
 
 ### Step D — Usage (`id="usage"`)
 One minimal copy-paste `<vibe:highlight>` snippet showing the shortest working call and stating key defaults in the section description.

@@ -3,170 +3,135 @@
 return [
     'title' => 'Image',
     'badge' => 'Component',
-    'group' => 'Media & Display Components',
-    'description' => 'A semantic figure and img component engineered for peak modern web performance. Features an animated shimmer skeleton loader eliminating Cumulative Layout Shift (CLS), native lazy loading, LCP hero image prioritization with automatic rel="preload", graceful error handling (initials fallback, built-in placeholder, and replacement URLs), automated figcaption support, flexible aspect ratios via Tailwind utility classes, as well as integrated detail zoom lightbox modals and gallery group navigation.',
+    'group' => 'Media & Display',
+    'description' => 'Semantic `<figure>` + `<img>` media suite with CLS-preventing shimmer skeleton, LCP `<link rel="preload">` optimization, SVG/initials fallbacks, aspect-ratio isolation, zoom lightbox (`<vibe:image.lightbox>`), and gallery groups.',
 
-    // Section 1: Basic Usage
+    'hero_preview' => [
+        'title' => 'Image Showcase',
+        'alt' => 'Alpine forest lake sunrise',
+        'caption' => 'Click the image to launch the interactive lightbox with zoom, pan, and download.',
+    ],
+
+    'installation' => [
+        'title' => 'Installation',
+        'desc' => 'Included by default with Vibe UI; publish all editable Image templates anytime:',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Usage',
+        'desc' => 'Pass `src` and `alt` to `<vibe:image>`. Add utility aspect classes via `class="aspect-video"` without compressing optional `caption` text.',
+        'blade_title' => 'resources/views/example.blade.php',
+        'alt' => 'Scenic landscape view',
+    ],
+
     'basic_usage' => [
-        'title' => 'Basic Usage',
-        'desc' => 'Use the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:image&gt;</code> component specifying the required <code class="font-mono text-xs text-foreground">src</code> and <code class="font-mono text-xs text-foreground">alt</code> props. It wraps your image in a semantic <code class="font-mono text-xs text-foreground">&lt;figure&gt;</code> container and smoothly fades in once loaded.',
-        'preview_title' => 'Standard Image Presentation',
-        'alt_text' => 'Misty mountain scenic panorama',
+        'title' => 'Basic Rendering & Shimmer Skeleton',
+        'desc' => 'Wraps media in a semantic `<figure>` with smooth opacity fade-in and an animated `skeleton` placeholder enabled by default (`:skeleton="false"` disables it).',
+        'preview_title' => 'Responsive Image with Active Shimmer Skeleton',
+        'alt_text' => 'Misty mountain skyline panorama',
     ],
 
-    // Section 2: Shimmer Skeleton
-    'skeleton' => [
-        'title' => 'Shimmer Skeleton (CLS Prevention)',
-        'desc' => 'Enabled by default (<code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">skeleton="true"</code>), an animated pulse placeholder fills the container while the image is downloading, preventing jarring Cumulative Layout Shifts. Disable it whenever needed via <code class="font-mono text-xs text-foreground">:skeleton="false"</code>.',
-        'preview_title' => 'Image with Active Shimmer Skeleton',
-        'alt_text' => 'Minimalist modern architecture',
-    ],
-
-    // Section 3: LCP & Priority
     'priority' => [
-        'title' => 'LCP Optimization & High Priority (priority)',
-        'desc' => 'For critical above-the-fold assets such as hero banners, set <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">priority="true"</code>. The component automatically injects a <code class="font-mono text-xs text-foreground">&lt;link rel="preload" as="image"&gt;</code> tag into the document <code class="font-mono text-xs text-foreground">&lt;head&gt;</code>, switches loading to eager, and applies <code class="font-mono text-xs text-foreground">fetchpriority="high"</code> for optimal Core Web Vitals.',
-        'preview_title' => 'Hero Banner with Automated Preload',
-        'alt_text' => 'High productivity creator workspace',
-        'caption' => 'Hero Banner: Loaded immediately with fetchpriority="high" and automatic head preloading.',
+        'title' => 'LCP High-Priority Loading (`priority`)',
+        'desc' => 'Add `:priority="true"` strictly for above-the-fold hero imagery to set `fetchpriority="high"`, eager loading, and inject `<link rel="preload" as="image">` into document `<head>`.',
+        'preview_title' => 'Hero Banner with Automated Head Preload',
+        'alt_text' => 'High-productivity developer studio',
+        'caption' => 'Preloaded hero asset with eager fetchpriority="high".',
     ],
 
-    // Section 4: Fallback & Broken Image
     'fallback' => [
-        'title' => 'Broken Image & Automatic Fallbacks',
-        'desc' => 'If an image URL fails to load (404 or network outage), the error state is caught gracefully without breaking page layout. You can supply an automatic initials fallback with the <code class="font-mono text-xs text-foreground">initials</code> or <code class="font-mono text-xs text-foreground">name</code> attributes (just like <code class="font-mono text-xs text-foreground">&lt;vibe:avatar&gt;</code>) with background colors customized via Tailwind classes, a replacement image via <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">fallback</code>, or let it render the elegant built-in SVG placeholder.',
-        'preview_title' => 'Broken Image Error State & Automatic Fallbacks',
-        'broken_label' => 'Built-in SVG Placeholder (Automatic)',
-        'initials_label' => 'Initials Fallback (Colors via Class)',
-        'name_label' => 'Auto Initials from Name Prop',
-        'fallback_label' => 'Alternative Image (URL)',
-        'broken_alt' => 'Product image not found',
-        'custom_url_alt' => 'Abstract artwork fallback illustration',
+        'title' => 'Error Resilience & Fallbacks (`fallback`, `initials`, `name`)',
+        'desc' => 'Broken URLs recover automatically using built-in SVG placeholders, custom `fallback` replacement URLs, `initials`, or auto-derived `name` initials.',
+        'preview_title' => 'Placeholder SVG, Initials & Custom Replacement Fallbacks',
+        'broken_label' => 'Built-in SVG Placeholder',
+        'initials_label' => 'Custom Initials Fallback',
+        'name_label' => 'Derived from Name Prop',
+        'fallback_label' => 'Alternative Fallback URL',
+        'broken_alt' => 'Missing product media',
+        'custom_url_alt' => 'Abstract replacement artwork',
     ],
 
-    // Section 5: Detail & Zoom Lightbox
     'lightbox' => [
-        'title' => 'Image Detail & Zoom Modal (Lightbox)',
-        'desc' => 'Simply pass the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">zoom</code> or <code class="font-mono text-xs text-foreground">preview</code> attribute to <code class="font-mono text-xs text-foreground">&lt;vibe:image&gt;</code> to transform the image into an interactive preview trigger. Users can zoom in/out (up to 300%), pan & drag, download the original image, and dismiss with <kbd class="px-1.5 py-0.5 rounded bg-muted text-[11px] font-mono border border-border">Esc</kbd>. You can also serve higher resolution images inside the modal via <code class="font-mono text-xs text-foreground">previewSrc="..."</code>.',
-        'preview_title' => 'Interactive Image with Zoom & Modal Detail Preview',
-        'single_label' => 'Click to Open Image Detail (Zoom)',
-        'hd_label' => 'Fast Thumbnail + High-Res Modal Preview (previewSrc)',
-        'standalone_label' => 'Standalone Preview (standalone)',
+        'title' => 'Zoom Lightbox & Gallery (`zoom`, `previewSrc`, `<vibe:image.gallery>`)',
+        'desc' => 'Enable `zoom` (or `preview`) for interactive 300% zoom, pan, download, and Escape dismissal; pair `previewSrc` for HD zoom previews or wrap slides inside `<vibe:image.gallery>`.',
+        'preview_title' => 'Zoomable Previews & Linked Lightbox Gallery',
+        'single_label' => 'Zoomable Image (zoom)',
+        'hd_label' => 'Thumbnail + High-Res previewSrc',
+        'standalone_label' => 'Standalone Modal (standalone)',
+        'room_1' => 'Living Room Interior',
+        'room_2' => 'Scandinavian Bedroom',
+        'room_3' => 'Kitchen & Dining Hall',
+        'room_4' => 'Garden Terrace Balcony',
     ],
 
-    // Section 6: Image Gallery & Groups
-    'gallery' => [
-        'title' => 'Image Gallery & Group Navigation (group & gallery)',
-        'desc' => 'Link multiple images into a unified interactive lightbox gallery by adding <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">group="group-name"</code> directly to each <code class="font-mono text-xs text-foreground">&lt;vibe:image zoom&gt;</code>, or wrap a collection of images inside the helper container <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:image.gallery&gt;</code>. The lightbox automatically presents Previous/Next buttons, keyboard arrow navigation, and swipe gestures on touch devices.',
-        'preview_title' => 'Linked Gallery with Navigation Controls & Counter',
-        'room_1' => 'Modern Living Room Interior',
-        'room_2' => 'Scandinavian Minimalist Bedroom',
-        'room_3' => 'Spacious Kitchen & Dining Area',
-        'room_4' => 'Cozy Balcony Garden Oasis',
-    ],
-
-    // Section 7: Aspect Ratios
     'aspect_ratios' => [
-        'title' => 'Aspect Ratios via Utility Classes',
-        'desc' => 'Apply aspect ratios directly using standard Tailwind utility classes in <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">class="..."</code> (such as <code class="font-mono text-xs text-foreground">class="aspect-video"</code>, <code class="font-mono text-xs text-foreground">class="aspect-square"</code>, <code class="font-mono text-xs text-foreground">class="aspect-4/3"</code>, <code class="font-mono text-xs text-foreground">class="aspect-[21/9]"</code>, and responsive variants like <code class="font-mono text-xs text-foreground">sm:aspect-video</code>). The component intelligently isolates the aspect ratio to the inner media frame so your <code class="font-mono text-xs text-foreground">&lt;figcaption&gt;</code> is never squished or distorted.',
-        'preview_title' => 'Aspect Ratio Variations via Tailwind Utility Classes',
-        'ratio_16_9' => '16:9 Ratio (class="aspect-video")',
-        'ratio_1_1' => '1:1 Ratio (class="aspect-square")',
-        'ratio_4_3' => '4:3 Ratio (class="aspect-4/3")',
-        'ratio_21_9' => '21:9 Ultrawide Ratio (class="aspect-21/9")',
-    ],
-
-    // Section 8: Caption
-    'caption' => [
-        'title' => 'Image Captions (caption / figcaption)',
-        'desc' => 'Provide an explanatory caption using the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">caption="..."</code> prop or place rich HTML markup directly inside the component\'s <code class="font-mono text-xs text-foreground">$slot</code>. It renders semantically inside a <code class="font-mono text-xs text-foreground">&lt;figcaption&gt;</code> element.',
-        'preview_title' => 'Image with Semantic Figcaption',
-        'caption_text' => 'Official team celebration during the new Vibe UI design system launch.',
-        'slot_title' => 'Design Team Documentation',
+        'title' => 'Aspect Ratios & Captions',
+        'desc' => 'Supply Tailwind `aspect-*` utilities directly on `class`; aspect bounds stay isolated around media so `caption` props or `$slot` markup render naturally inside `<figcaption>`.',
+        'preview_title' => 'Aspect-Ratio Grid & Rich Figcaption Slot',
+        'ratio_16_9' => '16:9 (`aspect-video`)',
+        'ratio_1_1' => '1:1 (`aspect-square`)',
+        'ratio_4_3' => '4:3 (`aspect-4/3`)',
+        'ratio_21_9' => '21:9 (`aspect-[21/9]`)',
+        'caption_text' => 'Team release milestone celebration.',
+        'slot_title' => 'Design System Media Kit',
         'slot_tag' => 'High Resolution',
-        'slot_link' => 'Download Full Image &rarr;',
     ],
 
-    // Section 9: Image Styling & Object Fit
     'styling' => [
-        'title' => 'Custom Styling & Object Fit (imgClass)',
-        'desc' => 'Use the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">imgClass="..."</code> prop to control internal <code class="font-mono text-xs text-foreground">&lt;img&gt;</code> properties such as <code class="font-mono text-xs text-foreground">object-contain</code>, smooth hover zoom scaling, or expressive visual filters.',
-        'preview_title' => 'Object Fit & Interactive Image Effects',
+        'title' => 'Object Fit & Hover Filters (`imgClass`)',
+        'desc' => 'Pass internal `<img>` utility classes via `imgClass` (`object-contain`, `hover:scale-105`, `grayscale hover:grayscale-0`) without disturbing wrapper geometry.',
+        'preview_title' => 'Custom Inner Image Styling',
         'cover_label' => 'Object Cover (Default)',
-        'contain_label' => 'Object Contain with Background',
-        'zoom_label' => 'Interactive Hover Zoom Effect',
-        'filter_label' => 'Monochrome Filter (Grayscale Hover)',
+        'contain_label' => 'Object Contain (Contained Frame)',
+        'zoom_label' => 'Smooth Hover Scale',
+        'filter_label' => 'Grayscale Reveal on Hover',
     ],
 
-    // Section 10: Compositions
     'compositions' => [
-        'title' => 'Real-World Compositions & Integration',
-        'desc' => 'The <code class="font-mono text-xs text-foreground">&lt;vibe:image&gt;</code> component pairs effortlessly with Card, Badge, and Button components to create captivating blog cards, product showcases, and user profile summaries.',
-        'preview_title' => 'Blog Article Card & Profile Showcase Compositions',
-        'blog_card_category' => 'Web Development',
+        'title' => 'Card & Article Compositions',
+        'desc' => 'Combine `<vibe:image>` cleanly with `<vibe:card>`, `<vibe:badge>`, and `<vibe:button>` for edge-to-edge editorial layouts.',
+        'preview_title' => 'Editorial Card & Profile Card Layouts',
+        'blog_card_category' => 'Engineering',
         'blog_card_date' => 'Oct 26, 2026',
-        'blog_card_title' => 'Crafting High-Performance Interfaces with Vibe UI',
-        'blog_card_desc' => 'A comprehensive guide to optimizing Core Web Vitals, image rendering, and developer ergonomics with Laravel Blade.',
-        'blog_card_btn' => 'Read Article',
+        'blog_card_title' => 'Zero-CLS Media Workflows in Blade',
+        'blog_card_desc' => 'Optimize LCP preload headers, shimmer skeletons, and lightbox modals seamlessly.',
+        'blog_card_btn' => 'Read More',
         'profile_card_name' => 'Dr. Jessica Melinda',
         'profile_card_role' => 'Principal Product Designer',
         'profile_card_btn' => 'View Profile',
     ],
 
-    // Section 11: Best Practices
-    'best_practices' => [
-        'title' => 'Web Vitals & Accessibility Guidelines',
-        'desc' => 'Essential guidelines to maximize performance and accessibility for images in your web applications:',
-        'lcp_title' => '1. When to use priority="true"?',
-        'lcp_desc' => 'Use <code class="font-mono text-xs text-foreground">priority="true"</code> exclusively on the single largest visible above-the-fold image (Hero banner / LCP element). Avoid applying it indiscriminately, as preloading too many assets congests initial bandwidth.',
-        'cls_title' => '2. Always Declare Aspect Ratios or Explicit Dimensions',
-        'cls_desc' => 'Supply utility classes like <code class="font-mono text-xs text-foreground">aspect-video</code>, <code class="font-mono text-xs text-foreground">aspect-square</code>, or <code class="font-mono text-xs text-foreground">size-16</code> so the browser reserves layout space before bytes arrive.',
-        'a11y_title' => '3. Provide Meaningful Alt Text',
-        'a11y_desc' => 'Always provide descriptive <code class="font-mono text-xs text-foreground">alt</code> attributes to assist screen reader users and optimize search engine visibility.',
-    ],
-
-    // Section 12: Props & Slots Reference
-    'props' => [
-        'title' => 'Props & Parameters Reference',
-        'desc' => 'Complete specification of attributes and options supported by <code class="font-mono text-xs text-foreground">&lt;vibe:image&gt;</code> and <code class="font-mono text-xs text-foreground">&lt;vibe:image.gallery&gt;</code>.',
+    'api' => [
+        'title' => 'API Reference',
+        'desc' => 'Props and slots verified directly from `resources/views/vibe/image/*.blade.php`.',
+        'main_title' => '<vibe:image> Props',
         'gallery_title' => '<vibe:image.gallery> Props',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Type',
-            'default' => 'Default',
-            'desc' => 'Description',
+        'slots_title' => 'Slots Reference',
+        'main_props' => [
+            ['src', 'string | null', 'null', 'Primary media URL (`initials` or SVG placeholder renders automatically when absent or broken).'],
+            ['alt', 'string', "''", 'Accessible image description (`defaults` to stripped `name` when omitted).'],
+            ['name', 'string | null', 'null', 'Full name used to compute two-letter fallback initials when image fails or `src` is empty.'],
+            ['initials', 'string | null', 'null', 'Explicit uppercase fallback initials rendered inside fallback card.'],
+            ['fallback', 'string | bool', "`asset('vibe/images/not-found.png')`", "Fallback URL, `'placeholder'` (SVG), `'initials'`, or `false`/`'none'`."],
+            ['lazy', 'bool', 'true', 'Applies native `loading="lazy"` (`priority="true"` overrides to eager).'],
+            ['priority', 'bool', 'false', 'Marks hero media for `fetchpriority="high"` and injects `<link rel="preload" as="image">`.'],
+            ['skeleton', 'bool', 'true', 'Displays animated shimmer placeholder while image bytes download.'],
+            ['caption', 'string | null', 'null', 'Semantic `<figcaption>` text rendered beneath the media frame.'],
+            ['zoom', 'bool', 'false', 'Enables click-to-open interactive `<vibe:image.lightbox>` detail viewer.'],
+            ['preview', 'bool', 'false', 'Alias for `zoom` activating the lightbox detail viewer.'],
+            ['previewSrc', 'string | null', 'null', 'Optional high-resolution image URL opened inside the lightbox modal.'],
+            ['group', 'string | null', "'default'", 'Lightbox gallery group key linking Prev/Next arrow traversal across related images.'],
+            ['standalone', 'bool', 'false', 'Forces single-image lightbox modal isolated from shared groups.'],
+            ['zoomIcon', 'bool', 'true', 'Displays subtle hover zoom lens indicator on zoomable thumbnails.'],
+            ['initialsClass', 'string | null', 'null', 'Extra CSS classes merged onto the fallback initials label.'],
+            ['imgClass', 'string', "'w-full h-full object-cover'", 'Tailwind utility classes forwarded directly to the inner `<img>` element.'],
         ],
-    ],
-
-    'slots' => [
-        'title' => 'Slots Reference',
-        'desc' => 'Content slots supported by <code class="font-mono text-xs text-foreground">&lt;vibe:image&gt;</code>.',
-        'columns' => [
-            'slot' => 'Slot',
-            'desc' => 'Description & Purpose',
+        'gallery_props' => [
+            ['group', 'string', "'default'", 'Shared gallery group key provided via `@aware` to descendant `<vibe:image>` elements.'],
         ],
-        'default_desc' => 'Primary content slot rendered as semantic text or rich HTML inside the <code class="font-mono text-xs text-foreground">&lt;figcaption&gt;</code> element beneath the image. Useful for custom markup like links, icons, or badges.',
-    ],
-
-    'props_items' => [
-        'src' => 'Source URL for the image file to render. Optional when using initials or built-in placeholder.',
-        'alt' => 'Alternative text for screen reader accessibility and SEO fallback.',
-        'name' => 'Full name used to automatically derive initials when the `initials` attribute is omitted (mirrors `<vibe:avatar>`).',
-        'initials' => 'Text initials (e.g. `"JD"`) automatically shown as fallback when image fails to load or when no `src` is provided.',
-        'fallback' => 'Fallback image when primary image fails to load (default: `asset("vibe/images/not-found.png")`). Can be set to a custom URL, `"placeholder"` (SVG), `"initials"`, or `:fallback="false"`.',
-        'lazy' => 'Enables native browser lazy loading (`loading="lazy"` and `fetchpriority="low"`).',
-        'priority' => 'If `true`, disables lazy loading, sets `fetchpriority="high"`, and injects `&lt;link rel="preload"&gt;` into `&lt;head&gt;`.',
-        'skeleton' => 'Displays shimmer pulse placeholder animation while image downloads to avoid Cumulative Layout Shift (CLS).',
-        'caption' => 'Caption text rendered inside semantic `&lt;figcaption&gt;` element.',
-        'zoom' => 'If `true`, enables interactive click-to-preview full image detail modal (lightbox).',
-        'preview' => 'Alternative alias for the `zoom` prop.',
-        'previewSrc' => 'Optional higher-resolution image URL opened in the lightbox modal (when thumbnail is a smaller compressed file).',
-        'group' => 'Gallery group identifier linking Previous/Next navigation between multiple images.',
-        'standalone' => 'If `true`, forces image to open standalone without group navigation even if it shares a group name or sits in a gallery.',
-        'zoomIcon' => 'If `true`, displays a subtle glassmorphism zoom badge overlay on hover.',
-        'initialsClass' => 'Tailwind classes specifically applied to the initials typography inside the fallback.',
-        'imgClass' => 'Tailwind classes applied directly to the internal `&lt;img&gt;` element (e.g. `object-contain`, `scale-105`, `grayscale`).',
-        'class' => 'General Tailwind classes applied to the root `<figure>` container (e.g. dimensions, margin, border, rounded, `aspect-*` ratios, and background `bg-*` / text `text-*` colors).',
-        'gallery_group' => 'Default group identifier applied to all images contained within the gallery container.',
+        'slots' => [
+            ['default ($slot)', 'Rich caption HTML or Blade markup rendered inside the semantic `<figcaption>` beneath the image.'],
+        ],
     ],
 ];

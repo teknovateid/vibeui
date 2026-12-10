@@ -473,23 +473,21 @@ JS;
     :title="__('docs/layouts.title')"
     :description="__('docs/layouts.description')"
     :breadcrumbs="[
-        ['name' => __('docs/common.home'), 'url' => '/'],
-        ['name' => __('docs/common.docs'), 'url' => '/docs'],
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
         ['name' => __('docs/layouts.title'), 'url' => route('docs.layouts.index')],
     ]"
     currentRoute="docs.layouts.index"
 >
     <x-docs.ui.hero
         :badge="__('docs/layouts.badge')"
+        badgeVariant="primary"
+        secondaryBadge="VibeLayout"
         :group="__('docs/layouts.subtitle')"
         :title="__('docs/layouts.title')"
         :description="__('docs/layouts.description')"
+        currentRoute="docs.layouts.index"
     >
-        <div class="flex flex-wrap items-center gap-1.5 pb-2">
-            @foreach (['sidebar', 'sidebar-classic', 'topbar', 'auth.card', 'auth.simple', 'auth.split', ':cssVars', '@pushOnce', 'VibeLayout'] as $chip)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $chip }}</vibe:badge>
-            @endforeach
-        </div>
         <div class="flex flex-wrap items-center gap-2">
             <vibe:button href="{{ route('docs.layouts.demo', 'sidebar') }}" variant="primary">
                 {{ __('docs/layouts.hero_actions.demo') }}
@@ -497,7 +495,7 @@ JS;
             <vibe:button href="#buat-layout-kustom" variant="secondary">
                 {{ __('docs/layouts.hero_actions.tutorial') }}
             </vibe:button>
-            <vibe:button href="#tema-warna-per-layout" variant="ghost">
+            <vibe:button href="#tema-warna-per-layout" variant="secondary">
                 {{ __('docs/layouts.hero_actions.theming') }}
             </vibe:button>
         </div>
@@ -506,6 +504,7 @@ JS;
     {{-- Section 1: Built-in Layouts --}}
     <x-docs.ui.section
         id="layout-variants"
+        divider
         :title="__('docs/layouts.sections.architecture.title')"
         :description="__('docs/layouts.sections.architecture.desc')"
     >
@@ -522,7 +521,7 @@ JS;
                                 {{ __("docs/layouts.sections.architecture.cards.{$cardKey}.tag") }}
                             </vibe:badge>
                         </div>
-                        <h3 class="text-sm font-semibold text-foreground">
+                        <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground">
                             {{ __("docs/layouts.sections.architecture.cards.{$cardKey}.title") }}
                         </h3>
                         <p class="text-xs text-muted-foreground leading-relaxed">
@@ -541,7 +540,7 @@ JS;
 
         <x-docs.ui.callout variant="info" class="mt-2">
             <p class="text-xs text-muted-foreground leading-relaxed">
-                {!! __('docs/layouts.sections.architecture.auth_note') !!}
+                {!! \App\Support\DocsText::inline(__('docs/layouts.sections.architecture.auth_note')) !!}
             </p>
         </x-docs.ui.callout>
     </x-docs.ui.section>
@@ -556,11 +555,11 @@ JS;
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             @foreach (['head', 'body', 'root'] as $layerKey)
                 <vibe:card class="p-4 space-y-2">
-                    <h3 class="text-sm font-semibold text-foreground font-mono">
+                    <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground font-mono">
                         {{ __("docs/layouts.sections.anatomy.layers.{$layerKey}_title") }}
                     </h3>
                     <p class="text-xs text-muted-foreground leading-relaxed">
-                        {!! __("docs/layouts.sections.anatomy.layers.{$layerKey}_desc") !!}
+                        {!! \App\Support\DocsText::inline(__("docs/layouts.sections.anatomy.layers.{$layerKey}_desc")) !!}
                     </p>
                 </vibe:card>
             @endforeach
@@ -571,11 +570,11 @@ JS;
             :title="__('docs/layouts.sections.anatomy.callout_title')"
         >
             <p class="text-xs text-muted-foreground leading-relaxed">
-                {!! __('docs/layouts.sections.anatomy.callout_desc') !!}
+                {!! \App\Support\DocsText::inline(__('docs/layouts.sections.anatomy.callout_desc')) !!}
             </p>
         </x-docs.ui.callout>
 
-        <vibe:highlight language="html" title="resources/views/components/{panel}/layouts/base.blade.php" :code="$anatomyHtml" :lineNumbers="true" />
+        <vibe:highlight language="blade" title="resources/views/components/{panel}/layouts/base.blade.php" :code="$anatomyHtml" :lineNumbers="true" />
     </x-docs.ui.section>
 
     {{-- Section 3: Per-Layout Colors, Fonts & Dark Mode --}}
@@ -593,14 +592,14 @@ JS;
 
             <vibe:tabs.panel name="inline" class="space-y-3 pt-2">
                 <p class="text-xs text-muted-foreground leading-relaxed">
-                    {!! __('docs/layouts.sections.theming.inline_desc') !!}
+                    {!! \App\Support\DocsText::inline(__('docs/layouts.sections.theming.inline_desc')) !!}
                 </p>
-                <vibe:highlight language="html" title=":cssVars — Multi-Palette Per Layout" :code="$inlineVarsSnippet" :lineNumbers="true" />
+                <vibe:highlight language="blade" title=":cssVars — Multi-Palette Per Layout" :code="$inlineVarsSnippet" :lineNumbers="true" />
             </vibe:tabs.panel>
 
             <vibe:tabs.panel name="css" class="space-y-3 pt-2">
                 <p class="text-xs text-muted-foreground leading-relaxed">
-                    {!! __('docs/layouts.sections.theming.css_desc') !!}
+                    {!! \App\Support\DocsText::inline(__('docs/layouts.sections.theming.css_desc')) !!}
                 </p>
                 <vibe:highlight language="css" title="resources/css/vibe/layouts/billing-topbar.css" :code="$scopedCssSnippet" :lineNumbers="true" />
             </vibe:tabs.panel>
@@ -611,28 +610,16 @@ JS;
             :title="__('docs/layouts.sections.theming.warning_title')"
         >
             <p class="text-xs text-muted-foreground leading-relaxed">
-                {!! __('docs/layouts.sections.theming.warning_desc') !!}
+                {!! \App\Support\DocsText::inline(__('docs/layouts.sections.theming.warning_desc')) !!}
             </p>
         </x-docs.ui.callout>
 
-        <div class="space-y-2 pt-2">
+        <div class="space-y-2.5 pt-2">
             <h3 class="text-sm font-semibold text-foreground">{{ __('docs/layouts.sections.theming.tokens_title') }}</h3>
-            <vibe:table>
-                <vibe:table.header>
-                    @foreach (__('docs/layouts.sections.theming.tokens_columns') as $col)
-                        <vibe:table.column>{{ $col }}</vibe:table.column>
-                    @endforeach
-                </vibe:table.header>
-                <vibe:table.rows>
-                    @foreach (__('docs/layouts.sections.theming.tokens_rows') as [$cat, $tokens, $impact])
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-semibold text-foreground whitespace-nowrap">{{ $cat }}</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-primary">{{ $tokens }}</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">{{ $impact }}</vibe:table.cell>
-                        </vibe:table.row>
-                    @endforeach
-                </vibe:table.rows>
-            </vibe:table>
+            <x-docs.ui.props-table
+                :headers="__('docs/layouts.sections.theming.tokens_columns')"
+                :items="__('docs/layouts.sections.theming.tokens_rows')"
+            />
         </div>
     </x-docs.ui.section>
 
@@ -681,14 +668,14 @@ JS;
             :title="__('docs/layouts.sections.custom_tutorial.base_vs_scratch_title')"
         >
             <p class="text-xs text-muted-foreground leading-relaxed">
-                {!! __('docs/layouts.sections.custom_tutorial.base_vs_scratch_desc') !!}
+                {!! \App\Support\DocsText::inline(__('docs/layouts.sections.custom_tutorial.base_vs_scratch_desc')) !!}
             </p>
         </x-docs.ui.callout>
 
         <div class="space-y-6 pt-2">
             <div class="space-y-2">
                 <h3 class="text-sm font-semibold text-foreground">{{ __('docs/layouts.sections.custom_tutorial.step1_title') }}</h3>
-                <vibe:highlight language="html" title="resources/views/components/studio/layouts/cockpit.blade.php" :code="$customBladeSnippet" :lineNumbers="true" />
+                <vibe:highlight language="blade" title="resources/views/components/studio/layouts/cockpit.blade.php" :code="$customBladeSnippet" :lineNumbers="true" />
             </div>
 
             <div class="space-y-2">
@@ -701,11 +688,11 @@ JS;
                 <vibe:highlight language="javascript" title="resources/js/vibe/layouts/studio-cockpit.js" :code="$customJsSnippet" :lineNumbers="true" />
             </div>
 
-            <div class="space-y-2">
+            <div class="space-y-3">
                 <h3 class="text-sm font-semibold text-foreground">{{ __('docs/layouts.sections.custom_tutorial.step4_title') }}</h3>
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="space-y-5">
                     <vibe:highlight language="javascript" title="vite.config.js" :code="$viteConfigSnippet" :lineNumbers="true" />
-                    <vibe:highlight language="html" title="resources/views/studio/index.blade.php" :code="$customUsageSnippet" :lineNumbers="true" />
+                    <vibe:highlight language="blade" title="resources/views/studio/index.blade.php" :code="$customUsageSnippet" :lineNumbers="true" />
                 </div>
             </div>
         </div>
@@ -735,7 +722,7 @@ JS;
         :title="__('docs/layouts.sections.cli.title')"
         :description="__('docs/layouts.sections.cli.desc')"
     >
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="space-y-5">
             <vibe:highlight language="bash" title="Artisan Layout Generator CLI" :code="$cliSnippet" :lineNumbers="true" />
             <vibe:highlight language="plaintext" :title="__('docs/layouts.sections.cli.tree_title')" :code="$cliTreeSnippet" />
         </div>
@@ -752,7 +739,7 @@ JS;
             <x-docs.ui.callout variant="success" :title="__('docs/layouts.sections.checklist.dos_title')">
                 <ul class="list-disc pl-4 space-y-1.5 text-xs text-muted-foreground leading-relaxed">
                     @foreach (__('docs/layouts.sections.checklist.dos') as $item)
-                        <li>{!! $item !!}</li>
+                        <li>{!! \App\Support\DocsText::inline($item) !!}</li>
                     @endforeach
                 </ul>
             </x-docs.ui.callout>
@@ -760,7 +747,7 @@ JS;
             <x-docs.ui.callout variant="destructive" :title="__('docs/layouts.sections.checklist.donts_title')">
                 <ul class="list-disc pl-4 space-y-1.5 text-xs text-muted-foreground leading-relaxed">
                     @foreach (__('docs/layouts.sections.checklist.donts') as $item)
-                        <li>{!! $item !!}</li>
+                        <li>{!! \App\Support\DocsText::inline($item) !!}</li>
                     @endforeach
                 </ul>
             </x-docs.ui.callout>

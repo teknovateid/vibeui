@@ -16,31 +16,91 @@
         :group="__('docs/slider.group')"
         :title="__('docs/slider.title')"
         :description="__('docs/slider.description')"
-    >
-        <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" class="font-mono text-[11px]">cols</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">variant</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">effect</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">duration</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">loop</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">video</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">keyboard</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">fullscreen</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">vibe:image</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">indicators</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">counter</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">autoplay</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">scrim</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">slider-change</vibe:badge>
+        currentRoute="docs.slider.index"
+    />
+
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/slider.hero_preview.title')">
+        <vibe:preview.code>
+<\vibe:slider keyboard fullscreen aspect="video" class="max-w-2xl mx-auto">
+    <\vibe:slider.item
+        src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=900&auto=format&fit=crop&q=80"
+        title="Yosemite Valley"
+        description="Accessible carousel with responsive columns, video slides, and integrated lightbox."
+    />
+    <\vibe:slider.item
+        src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=900&auto=format&fit=crop&q=80"
+        title="Misty Pine Ridge"
+        description="Zero-clone CSS loop parking, touch swipe, and opt-in keyboard navigation."
+    />
+    <\vibe:slider.item
+        src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&auto=format&fit=crop&q=80"
+        title="Focused Workspace"
+        description="Custom controls, indicators, and Alpine programmatic API out of the box."
+    />
+</\vibe:slider>
+        </vibe:preview.code>
+
+        <div class="w-full p-4 sm:p-6">
+            <vibe:slider keyboard fullscreen aspect="video" class="max-w-2xl mx-auto">
+                <vibe:slider.item
+                    src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=900&auto=format&fit=crop&q=80"
+                    title="Yosemite Valley"
+                    description="Accessible carousel with responsive columns, video slides, and integrated lightbox."
+                />
+                <vibe:slider.item
+                    src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=900&auto=format&fit=crop&q=80"
+                    title="Misty Pine Ridge"
+                    description="Zero-clone CSS loop parking, touch swipe, and opt-in keyboard navigation."
+                />
+                <vibe:slider.item
+                    src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&auto=format&fit=crop&q=80"
+                    title="Focused Workspace"
+                    description="Custom controls, indicators, and Alpine programmatic API out of the box."
+                />
+            </vibe:slider>
         </div>
-    </x-docs.ui.hero>
+    </vibe:preview>
+
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/slider.installation.title')"
+        :description="__('docs/slider.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/slider.installation.cli_title')"
+            code="php artisan vibe:component slider"
+        />
+    </x-docs.ui.section>
+
+    {{-- Usage --}}
+    @php
+        $usageSnippet = <<<'BLADE'
+<vibe:slider aspect="video">
+    <vibe:slider.item src="/images/slide-1.jpg" title="First Slide" />
+    <vibe:slider.item src="/images/slide-2.jpg" title="Second Slide" />
+</vibe:slider>
+BLADE;
+    @endphp
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/slider.usage.title')"
+        :description="__('docs/slider.usage.desc')"
+        divider
+    >
+        <vibe:highlight language="blade" :title="__('docs/slider.usage.blade_title')" :code="$usageSnippet" />
+    </x-docs.ui.section>
 
     {{-- 1. Basic Slider & Fullscreen Lightbox --}}
-    <section id="penggunaan-dasar" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/slider.basic.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/slider.basic.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="penggunaan-dasar"
+        :title="__('docs/slider.basic.title')"
+        :description="__('docs/slider.basic.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/slider.basic.preview_title')">
             <vibe:preview.code>
@@ -93,14 +153,15 @@
                 </vibe:slider>
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 2. Multi-Column Responsive Slider --}}
-    <section id="multi-kolom" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/slider.columns.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/slider.columns.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="multi-kolom"
+        :title="__('docs/slider.columns.title')"
+        :description="__('docs/slider.columns.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/slider.columns.preview_title')">
             <vibe:preview.code>
@@ -181,14 +242,15 @@
                 </vibe:slider>
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 3. Text, Overlay & Custom Card Slides --}}
-    <section id="teks-dan-kartu" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/slider.text_cards.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/slider.text_cards.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="teks-dan-kartu"
+        :title="__('docs/slider.text_cards.title')"
+        :description="__('docs/slider.text_cards.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/slider.text_cards.preview_title')">
             <vibe:preview.code>
@@ -339,14 +401,15 @@
                 </vibe:slider>
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 4. Full Button & Indicator Customization --}}
-    <section id="kustomisasi-penuh" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/slider.customization.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/slider.customization.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="kustomisasi-penuh"
+        :title="__('docs/slider.customization.title')"
+        :description="__('docs/slider.customization.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/slider.customization.preview_title')">
             <vibe:preview.code>
@@ -354,11 +417,11 @@
     <x-slot:header>
         <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
             <div>
-                <h3 class="text-base font-semibold text-foreground">Editorial Gallery</h3>
+                <p class="text-base font-semibold text-foreground">Editorial Gallery</p>
                 <p class="text-xs text-muted-foreground">Custom header buttons + thumbnail indicators</p>
             </div>
             <div class="flex items-center gap-2">
-                <vibe:slider.prev variant="outline" class="rounded-full">Prev</vibe:slider.prev>
+                <vibe:slider.prev variant="secondary" class="rounded-full">Prev</vibe:slider.prev>
                 <vibe:slider.next variant="primary" class="rounded-full">Next</vibe:slider.next>
                 <vibe:slider.fullscreen variant="ghost" size="icon-sm" class="rounded-full" />
             </div>
@@ -380,11 +443,11 @@
                     <x-slot:header>
                         <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
                             <div>
-                                <h3 class="text-base font-semibold text-foreground">Editorial Gallery</h3>
+                                <p class="text-base font-semibold text-foreground">Editorial Gallery</p>
                                 <p class="text-xs text-muted-foreground">Custom header buttons + thumbnail indicators</p>
                             </div>
                             <div class="flex items-center gap-2">
-                                <vibe:slider.prev variant="outline" class="rounded-full">Prev</vibe:slider.prev>
+                                <vibe:slider.prev variant="secondary" class="rounded-full">Prev</vibe:slider.prev>
                                 <vibe:slider.next variant="primary" class="rounded-full">Next</vibe:slider.next>
                                 <vibe:slider.fullscreen variant="ghost" size="icon-sm" class="rounded-full" />
                             </div>
@@ -473,14 +536,15 @@
                 ]" aspect="video" class="max-w-2xl mx-auto" />
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 4B. Indicator Positions (Top, Left Side, Right Side) --}}
-    <section id="posisi-indikator" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/slider.indicator_positions.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/slider.indicator_positions.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="posisi-indikator"
+        :title="__('docs/slider.indicator_positions.title')"
+        :description="__('docs/slider.indicator_positions.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/slider.indicator_positions.preview_top')">
             <vibe:preview.code>
@@ -593,14 +657,15 @@
                 ]" class="max-w-2xl mx-auto" />
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 5. Animation Variants Showcase (Separated Previews) --}}
-    <section id="varian-animasi" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/slider.animations.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/slider.animations.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="varian-animasi"
+        :title="__('docs/slider.animations.title')"
+        :description="__('docs/slider.animations.desc')"
+        divider
+    >
 
         {{-- 5A. Stacked Transitions --}}
         <vibe:preview vibe:toc:ignore :title="__('docs/slider.animations.preview_stacked')">
@@ -733,14 +798,15 @@
                 </vibe:slider>
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 6. Video & Mixed Media Slider --}}
-    <section id="slider-video" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/slider.video.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/slider.video.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="slider-video"
+        :title="__('docs/slider.video.title')"
+        :description="__('docs/slider.video.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/slider.video.preview_title')">
             <vibe:preview.code>
@@ -827,14 +893,15 @@
                 </vibe:slider>
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 7. Unlimited Continuous Loop Slider --}}
-    <section id="unlimited-loop" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/slider.unlimited_loop.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/slider.unlimited_loop.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="unlimited-loop"
+        :title="__('docs/slider.unlimited_loop.title')"
+        :description="__('docs/slider.unlimited_loop.desc')"
+        divider
+    >
 
         {{-- 7A. Single-Column CSS Order Parking Loop --}}
         <vibe:preview vibe:toc:ignore :title="__('docs/slider.unlimited_loop.preview_single')">
@@ -886,14 +953,15 @@
                 </vibe:slider>
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 8. Autoslide & Duration Control --}}
-    <section id="autoslide-dan-durasi" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/slider.autoslide.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/slider.autoslide.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="autoslide-dan-durasi"
+        :title="__('docs/slider.autoslide.title')"
+        :description="__('docs/slider.autoslide.desc')"
+        divider
+    >
 
         {{-- 7A. Autoslide & Interval Duration --}}
         <vibe:preview vibe:toc:ignore :title="__('docs/slider.autoslide.preview_interval')">
@@ -1014,14 +1082,15 @@
                 </vibe:slider>
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 8. Keyboard Navigation & Vertical Orientation --}}
-    <section id="keyboard-dan-vertikal" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/slider.keyboard_autoplay.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/slider.keyboard_autoplay.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="keyboard-dan-vertikal"
+        :title="__('docs/slider.keyboard_autoplay.title')"
+        :description="__('docs/slider.keyboard_autoplay.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/slider.keyboard_autoplay.preview_title')">
             <vibe:preview.code>
@@ -1082,39 +1151,40 @@
                 <vibe:table.rows>
                     <vibe:table.row>
                         <vibe:table.cell class="whitespace-nowrap"><kbd class="vibe-kbd">←</kbd> <kbd class="vibe-kbd">→</kbd></vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{!! __('docs/slider.keyboard_autoplay.shortcuts.arrows_h') !!}</vibe:table.cell>
+                        <vibe:table.cell class="text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/slider.keyboard_autoplay.shortcuts.arrows_h')) !!}</vibe:table.cell>
                     </vibe:table.row>
                     <vibe:table.row>
                         <vibe:table.cell class="whitespace-nowrap"><kbd class="vibe-kbd">↑</kbd> <kbd class="vibe-kbd">↓</kbd></vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{!! __('docs/slider.keyboard_autoplay.shortcuts.arrows_v') !!}</vibe:table.cell>
+                        <vibe:table.cell class="text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/slider.keyboard_autoplay.shortcuts.arrows_v')) !!}</vibe:table.cell>
                     </vibe:table.row>
                     <vibe:table.row>
                         <vibe:table.cell class="whitespace-nowrap"><kbd class="vibe-kbd">Home</kbd> / <kbd class="vibe-kbd">End</kbd></vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{!! __('docs/slider.keyboard_autoplay.shortcuts.home_end') !!}</vibe:table.cell>
+                        <vibe:table.cell class="text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/slider.keyboard_autoplay.shortcuts.home_end')) !!}</vibe:table.cell>
                     </vibe:table.row>
                     <vibe:table.row>
                         <vibe:table.cell class="whitespace-nowrap"><kbd class="vibe-kbd">PageUp</kbd> / <kbd class="vibe-kbd">PageDown</kbd></vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{!! __('docs/slider.keyboard_autoplay.shortcuts.page') !!}</vibe:table.cell>
+                        <vibe:table.cell class="text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/slider.keyboard_autoplay.shortcuts.page')) !!}</vibe:table.cell>
                     </vibe:table.row>
                     <vibe:table.row>
                         <vibe:table.cell class="whitespace-nowrap"><kbd class="vibe-kbd">Space</kbd></vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{!! __('docs/slider.keyboard_autoplay.shortcuts.space') !!}</vibe:table.cell>
+                        <vibe:table.cell class="text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/slider.keyboard_autoplay.shortcuts.space')) !!}</vibe:table.cell>
                     </vibe:table.row>
                     <vibe:table.row>
                         <vibe:table.cell class="whitespace-nowrap"><kbd class="vibe-kbd">F</kbd></vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{!! __('docs/slider.keyboard_autoplay.shortcuts.f_key') !!}</vibe:table.cell>
+                        <vibe:table.cell class="text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/slider.keyboard_autoplay.shortcuts.f_key')) !!}</vibe:table.cell>
                     </vibe:table.row>
                 </vibe:table.rows>
             </vibe:table>
         </div>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 9. Surface Variants, Counter, Default Index & :items Shorthand --}}
-    <section id="wadah-dan-shorthand" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/slider.container_shorthand.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/slider.container_shorthand.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="wadah-dan-shorthand"
+        :title="__('docs/slider.container_shorthand.title')"
+        :description="__('docs/slider.container_shorthand.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/slider.container_shorthand.preview_container')">
             <vibe:preview.code>
@@ -1208,14 +1278,15 @@
                 />
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 10. Events & Programmatic Alpine API --}}
-    <section id="event-dan-api" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/slider.events_api.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/slider.events_api.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="event-dan-api"
+        :title="__('docs/slider.events_api.title')"
+        :description="__('docs/slider.events_api.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/slider.events_api.preview_title')">
             <vibe:preview.code>
@@ -1272,195 +1343,42 @@
                 </div>
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 11. Best Practices & Performance --}}
-    <section id="praktik-terbaik" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/slider.best_practices.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/slider.best_practices.desc') !!}</p>
-        </div>
-
+    <x-docs.ui.section
+        id="praktik-terbaik"
+        :title="__('docs/slider.best_practices.title')"
+        :description="__('docs/slider.best_practices.desc')"
+        divider
+    >
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="rounded-xl border border-border bg-card p-4 space-y-2">
                 <div class="flex items-center gap-2 text-primary font-semibold text-sm">
                     <span class="size-2 rounded-full bg-primary"></span>
-                    <h3>{{ __('docs/slider.best_practices.perf_title') }}</h3>
+                    <p>{{ __('docs/slider.best_practices.perf_title') }}</p>
                 </div>
-                <p class="text-xs text-muted-foreground leading-relaxed">{!! __('docs/slider.best_practices.perf_desc') !!}</p>
+                <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/slider.best_practices.perf_desc')) !!}</p>
             </div>
 
             <div class="rounded-xl border border-border bg-card p-4 space-y-2">
                 <div class="flex items-center gap-2 text-success font-semibold text-sm">
                     <span class="size-2 rounded-full bg-success"></span>
-                    <h3>{{ __('docs/slider.best_practices.a11y_title') }}</h3>
+                    <p>{{ __('docs/slider.best_practices.a11y_title') }}</p>
                 </div>
-                <p class="text-xs text-muted-foreground leading-relaxed">{!! __('docs/slider.best_practices.a11y_desc') !!}</p>
+                <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/slider.best_practices.a11y_desc')) !!}</p>
             </div>
 
             <div class="rounded-xl border border-border bg-card p-4 space-y-2">
                 <div class="flex items-center gap-2 text-warning font-semibold text-sm">
                     <span class="size-2 rounded-full bg-warning"></span>
-                    <h3>{{ __('docs/slider.best_practices.motion_title') }}</h3>
+                    <p>{{ __('docs/slider.best_practices.motion_title') }}</p>
                 </div>
-                <p class="text-xs text-muted-foreground leading-relaxed">{!! __('docs/slider.best_practices.motion_desc') !!}</p>
+                <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/slider.best_practices.motion_desc')) !!}</p>
             </div>
         </div>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 12. Complete API Reference --}}
-    <section id="referensi-api" class="space-y-6">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/slider.props.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/slider.props.desc') !!}</p>
-        </div>
-
-        <h3 class="text-sm font-semibold text-foreground">{!! __('docs/slider.props.slider_title') !!}</h3>
-        <x-docs.ui.props-table :caption="__('docs/slider.props.slider_title')" :items="[
-            ['id', 'string|null', 'auto', __('docs/slider.props_items.id')],
-            ['label', 'string|null', 'localized', __('docs/slider.props_items.label')],
-            ['value / default', 'int', '0', __('docs/slider.props_items.value_default')],
-            ['cols', 'int|string|array', '1', __('docs/slider.props_items.cols')],
-            ['gap', 'string', '\'md\'', __('docs/slider.props_items.gap')],
-            ['step', 'int|string', '1', __('docs/slider.props_items.step')],
-            ['orientation', 'string', '\'horizontal\'', __('docs/slider.props_items.orientation')],
-            ['align', 'string', '\'start\'', __('docs/slider.props_items.align')],
-            ['snap', 'string', '\'mandatory\'', __('docs/slider.props_items.snap')],
-            ['peek', 'bool|string', 'false', __('docs/slider.props_items.peek')],
-            ['aspect', 'string|null', 'null', __('docs/slider.props_items.aspect')],
-            ['variant', 'string', '\'default\'', __('docs/slider.props_items.variant')],
-            ['effect', 'string', '\'slide\'', __('docs/slider.props_items.effect')],
-            ['duration', 'int|string|null', 'null', __('docs/slider.props_items.duration')],
-            ['loop', 'bool', 'false', __('docs/slider.props_items.loop')],
-            ['draggable', 'bool', 'true', __('docs/slider.props_items.draggable')],
-            ['autoplay', 'bool|int', 'false', __('docs/slider.props_items.autoplay')],
-            ['pauseOnHover / pauseOnFocus', 'bool', 'true / true', __('docs/slider.props_items.pause_behavior')],
-            ['playButton', 'string|bool', '\'auto\'', __('docs/slider.props_items.play_button')],
-            ['keyboard', 'bool', 'false', __('docs/slider.props_items.keyboard')],
-            ['fullscreen', 'bool', 'false', __('docs/slider.props_items.fullscreen')],
-            ['fullscreenPosition', 'string', '\'media\'', __('docs/slider.props_items.fullscreenPosition')],
-            ['fullscreenSync', 'bool', 'true', __('docs/slider.props_items.fullscreenSync')],
-            ['group', 'string|null', 'slider id', __('docs/slider.props_items.group')],
-            ['zoom', 'bool', 'false', __('docs/slider.props_items.zoom')],
-            ['controls', 'bool|string', '\'hover\'', __('docs/slider.props_items.controls')],
-            ['controlsPosition', 'string', '\'inside\'', __('docs/slider.props_items.controlsPosition')],
-            ['controlsVariant', 'string', '\'surface\'', __('docs/slider.props_items.controlsVariant')],
-            ['controlsSize', 'string|null', 'null', __('docs/slider.props_items.controlsSize')],
-            ['prevLabel / nextLabel', 'string|null', 'localized', __('docs/slider.props_items.prev_next_labels')],
-            ['counter', 'bool', 'false', __('docs/slider.props_items.counter')],
-            ['counterPosition', 'string', '\'auto\'', __('docs/slider.props_items.counterPosition')],
-            ['indicators', 'string|bool', '\'dots\'', __('docs/slider.props_items.indicators')],
-            ['indicatorsPosition', 'string', '\'bottom\'', __('docs/slider.props_items.indicatorsPosition')],
-            ['indicatorVariant', 'string', '\'primary\'', __('docs/slider.props_items.indicatorVariant')],
-            ['items', 'array|null', 'null', __('docs/slider.props_items.items')],
-        ]" />
-
-        <h3 class="text-sm font-semibold text-foreground pt-2">{!! __('docs/slider.props.slider_classes_title') !!}</h3>
-        <x-docs.ui.props-table :caption="__('docs/slider.props.slider_classes_title')" :items="[
-            ['trackClass', 'string|null', 'null', __('docs/slider.props_items.trackClass')],
-            ['viewportClass', 'string|null', 'null', __('docs/slider.props_items.viewportClass')],
-            ['controlsClass', 'string|null', 'null', __('docs/slider.props_items.controlsClass')],
-            ['prevClass / nextClass', 'string|null', 'null', __('docs/slider.props_items.prev_next_class')],
-            ['indicatorsClass / indicatorClass / activeIndicatorClass', 'string|null', 'null', __('docs/slider.props_items.indicators_classes')],
-            ['counterClass / fullscreenClass', 'string|null', 'null', __('docs/slider.props_items.counter_fullscreen_class')],
-        ]" />
-
-        <h3 class="text-sm font-semibold text-foreground pt-2">{!! __('docs/slider.props.item_title') !!}</h3>
-        <x-docs.ui.props-table :caption="__('docs/slider.props.item_title')" :items="[
-            ['src', 'string|null', 'null', __('docs/slider.props_items.item_src')],
-            ['previewSrc', 'string|null', 'null', __('docs/slider.props_items.item_previewSrc')],
-            ['video', 'string|null', 'null', __('docs/slider.props_items.item_video')],
-            ['poster', 'string|null', 'null', __('docs/slider.props_items.item_poster')],
-            ['videoType', 'string|null', 'inferred', __('docs/slider.props_items.item_video_type')],
-            ['autoplayVideo / videoControls / muted / loopVideo', 'bool', 'true / false / true / true', __('docs/slider.props_items.item_video_controls')],
-            ['playsinline', 'bool', 'true', __('docs/slider.props_items.item_video_playsinline')],
-            ['videoWidth / videoHeight', 'int', '1280 / 720', __('docs/slider.props_items.item_video_dims')],
-            ['trackSrc / trackLabel / trackSrclang', 'string|null', 'null / \'Captions\' / \'en\'', __('docs/slider.props_items.item_video_track')],
-            ['alt / fallback', 'string|null', '\'\' / fallback img', __('docs/slider.props_items.item_alt_fallback')],
-            ['lazy / priority / skeleton', 'bool', 'true / false / true', __('docs/slider.props_items.item_loading')],
-            ['zoom', 'bool|null', 'null', __('docs/slider.props_items.item_zoom')],
-            ['fullscreen', 'bool|null', 'null', __('docs/slider.props_items.item_fullscreen')],
-            ['group', 'string|null', 'null', __('docs/slider.props_items.item_group')],
-            ['title / subtitle / description / badge / badgeVariant / caption', 'mixed', 'null / \'primary\'', __('docs/slider.props_items.item_text_fields')],
-            ['textPosition', 'string', '\'overlay-bottom\'', __('docs/slider.props_items.item_textPosition')],
-            ['textAlign', 'string', '\'left\'', __('docs/slider.props_items.item_textAlign')],
-            ['scrim', 'bool', 'false', __('docs/slider.props_items.item_scrim')],
-            ['href / navigate', 'string|bool|null', 'null / true', __('docs/slider.props_items.item_href')],
-            ['label / thumb / aspect', 'string|null', 'null', __('docs/slider.props_items.item_meta')],
-            ['imgClass / videoClass / mediaClass / contentClass / overlayClass / titleClass / descriptionClass', 'string|null', 'null', __('docs/slider.props_items.item_classes')],
-        ]" />
-
-        <h3 class="text-sm font-semibold text-foreground pt-2">{{ __('docs/slider.props.sub_title') }}</h3>
-        <x-docs.ui.props-table :caption="__('docs/slider.props.sub_title')" mode="slots" :headers="[__('docs/common.table.prop'), __('docs/common.table.description')]" :items="[
-            ['<' . 'vibe:slider.item>', __('docs/slider.subcomponents_items.item')],
-            ['<' . 'vibe:slider.caption>', __('docs/slider.subcomponents_items.caption')],
-            ['<' . 'vibe:slider.prev>', __('docs/slider.subcomponents_items.prev')],
-            ['<' . 'vibe:slider.next>', __('docs/slider.subcomponents_items.next')],
-            ['<' . 'vibe:slider.indicators>', __('docs/slider.subcomponents_items.indicators')],
-            ['<' . 'vibe:slider.fullscreen>', __('docs/slider.subcomponents_items.fullscreen')],
-        ]" />
-
-        <h3 class="text-sm font-semibold text-foreground pt-2">{!! __('docs/slider.props.sub_caption_title') !!}</h3>
-        <x-docs.ui.props-table :caption="__('docs/slider.props.sub_caption_title')" :items="[
-            ['title / subtitle / description / badge / badgeVariant', 'mixed', 'null / \'primary\'', __('docs/slider.props_items.item_text_fields')],
-            ['position / align', 'string', '\'card\' / \'left\'', __('docs/slider.props_items.cap_position_align')],
-            ['scrim', 'bool', 'false', __('docs/slider.props_items.cap_scrim')],
-            ['badgeClass / titleClass / descriptionClass / actionsClass', 'string|null', 'null', __('docs/slider.props_items.cap_classes')],
-        ]" />
-
-        <h3 class="text-sm font-semibold text-foreground pt-2">{!! __('docs/slider.props.sub_controls_title') !!}</h3>
-        <x-docs.ui.props-table :caption="__('docs/slider.props.sub_controls_title')" :items="[
-            ['variant / size / label / index (fullscreen)', 'string|int|null', '\'surface\' / null', __('docs/slider.props_items.sub_btn_props')],
-        ]" />
-
-        <h3 class="text-sm font-semibold text-foreground pt-2">{!! __('docs/slider.props.sub_indicators_title') !!}</h3>
-        <x-docs.ui.props-table :caption="__('docs/slider.props.sub_indicators_title')" :items="[
-            ['type / variant / orientation', 'string', '\'dots\' / \'primary\' / \'horizontal\'', __('docs/slider.props_items.sub_ind_type')],
-            ['indicatorClass / activeClass', 'string|null', 'null', __('docs/slider.props_items.sub_ind_classes')],
-        ]" />
-
-        <h3 class="text-sm font-semibold text-foreground pt-2">{!! __('docs/slider.props.slots_title') !!}</h3>
-        <x-docs.ui.props-table :caption="__('docs/slider.props.slots_title')" mode="slots" :items="[
-            ['default ($slot)', __('docs/slider.slots_items.default')],
-            ['header', __('docs/slider.slots_items.header')],
-            ['prev / next', __('docs/slider.slots_items.prev_next')],
-            ['controls', __('docs/slider.slots_items.controls')],
-            ['indicators', __('docs/slider.slots_items.indicators')],
-            ['playButton', __('docs/slider.slots_items.playButton')],
-            ['fullscreenButton', __('docs/slider.slots_items.fullscreenButton')],
-            ['footer', __('docs/slider.slots_items.footer')],
-            ['media (item)', __('docs/slider.slots_items.item_media')],
-            ['overlay (item)', __('docs/slider.slots_items.item_overlay')],
-            ['badge / title / description / actions (item &amp; caption)', __('docs/slider.slots_items.item_text_slots')],
-        ]" />
-
-        <h3 class="text-sm font-semibold text-foreground pt-2">{!! __('docs/slider.props.methods_title') !!}</h3>
-        <x-docs.ui.props-table :caption="__('docs/slider.props.methods_title')" mode="events" :headers="[__('docs/slider.props.headers.member'), __('docs/slider.props.headers.signature'), __('docs/common.table.description')]" :items="[
-            ['prev() / next()', '() => void', __('docs/slider.methods_items.nav')],
-            ['prevPage() / nextPage()', '() => void', __('docs/slider.methods_items.page')],
-            ['goTo(index, options?)', '(int, { instant?, announce?, fromMarker? }) => void', __('docs/slider.methods_items.goTo')],
-            ['setEffect(effect)', '(string) => void', __('docs/slider.methods_items.setEffect')],
-            ['setDuration(value)', '(int|string|null) => void', __('docs/slider.methods_items.setDuration')],
-            ['setAutoplay(ms)', '(int|bool) => void', __('docs/slider.methods_items.setAutoplay')],
-            ['startAutoplay() / stopAutoplay() / toggleAutoplay()', '() => void', __('docs/slider.methods_items.autoplay_toggle')],
-            ['openFullscreen(index?, triggerEl?)', '(int|null, Element|null) => void', __('docs/slider.methods_items.openFullscreen')],
-            ['activeIndex / settledIndex / totalSlides', 'int', __('docs/slider.methods_items.state_indices')],
-            ['canPrev / canNext / isPlaying / autoplayInterval / effect / duration / scrollProgress', 'mixed', __('docs/slider.methods_items.state_flags')],
-        ]" />
-
-        <h3 class="text-sm font-semibold text-foreground pt-2">{{ __('docs/slider.props.events_title') }}</h3>
-        <x-docs.ui.props-table :caption="__('docs/slider.props.events_title')" mode="events" :items="[
-            ['slider-change', '{ id, index, total }', __('docs/slider.events_items.slider_change')],
-        ]" />
-
-        <h3 class="text-sm font-semibold text-foreground pt-2">{{ __('docs/slider.props.css_vars_title') }}</h3>
-        <x-docs.ui.props-table :caption="__('docs/slider.props.css_vars_title')" mode="events" :headers="[__('docs/slider.props.headers.var'), __('docs/slider.props.headers.scope'), __('docs/common.table.description')]" :items="[
-            ['--vibe-slider-cols (-sm..-2xl)', '.vibe-slider-track / 1', __('docs/slider.css_vars_items.cols')],
-            ['--vibe-slider-gap', '.vibe-slider-track / 1rem', __('docs/slider.css_vars_items.gap')],
-            ['--vibe-slider-peek', '.vibe-slider-track / 0px', __('docs/slider.css_vars_items.peek')],
-            ['--vibe-slider-align', '.vibe-slider-track / start', __('docs/slider.css_vars_items.align')],
-            ['--vibe-slider-duration', '.vibe-slider-track / 350ms / 6.5s', __('docs/slider.css_vars_items.duration')],
-            ['--vibe-slider-aspect', '.vibe-slider-media-aspect / null', __('docs/slider.css_vars_items.aspect')],
-        ]" />
-    </section>
+    @include('docs.slider.partials.api-reference')
 </x-docs.ui.page>

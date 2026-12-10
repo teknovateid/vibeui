@@ -3,140 +3,124 @@
 return [
     'title' => 'Card',
     'badge' => 'Komponen',
-    'group' => 'Layout & Container',
-    'description' => 'Komponen kartu serbaguna untuk mengelompokkan konten terkait, metrik analitik, formulir, atau aksi dengan tampilan konsisten, dukungan varian visual (default, outline, flat, elevated, ghost), fleksibilitas padding, dan subkomponen modular (header, title, description, content, footer).',
+    'group' => 'Tata Letak & Kontainer',
+    'description' => 'Kontainer permukaan modular dengan 6 varian, subkomponen semantik (`header`, `title`, `description`, `content`, `footer`), serta spanduk `<vibe:card.alert>`.',
 
-    // Section 1: Basic Usage
-    'basic_usage' => [
-        'title' => 'Penggunaan Dasar',
-        'desc' => 'Gunakan tag <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:card&gt;</code> sebagai pembungkus kontainer utama. Secara default, kartu memiliki sudut membulat (<code class="font-mono text-xs text-foreground">rounded-xl</code>), border halus, bayangan 2xs, dan padding interior standar.',
-        'preview_title' => 'Kartu Dasar',
+    'hero_preview' => [
+        'title' => 'Pratinjau Card',
+        'heading' => 'Workspace Deployment',
+        'subtitle' => 'Tinjau kesehatan klaster dan rilis build ke produksi.',
+        'status' => 'Stabil',
+        'body' => 'Seluruh node edge regional telah tersinkron pada rilis v2.4.0 tanpa lonjakan error.',
+        'cancel' => 'Lihat Log',
+        'confirm' => 'Deploy Pembaruan',
+    ],
+
+    'installation' => [
+        'title' => 'Instalasi',
+        'desc' => 'Sudah tersedia otomatis di Vibe UI; publikasikan seluruh template Card dan Card Alert kapan saja bila ingin diubah:',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Cara Penggunaan',
+        'desc' => 'Bungkus elemen terkait di dalam `<vibe:card>`. Default memakai `variant="default"` dan padding `p-4` (sesuaikan via utility `class` Tailwind seperti `p-0` atau `p-6`).',
+        'blade_title' => 'resources/views/example.blade.php',
         'sample_title' => 'Ringkasan Akun',
-        'sample_desc' => 'Informasi umum mengenai status keanggotaan dan preferensi akun Anda saat ini.',
-        'sample_body' => 'Paket Anda saat ini adalah Pro Plan dengan masa aktif hingga Desember 2026. Semua fitur unggulan telah diaktifkan.',
+        'sample_body' => 'Paket Pro aktif hingga Desember 2026.',
     ],
 
-    // Section 2: Structured Card (Header, Content, Footer)
     'structured' => [
-        'title' => 'Struktur Modular (Header, Content & Footer)',
-        'desc' => 'Untuk tata letak yang rapi dan semantik, manfaatkan subkomponen modular: <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:card.header&gt;</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:card.title&gt;</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:card.description&gt;</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:card.content&gt;</code>, dan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:card.footer&gt;</code>.',
-        'preview_title' => 'Kartu dengan Subkomponen Lengkap',
+        'title' => 'Komposisi Modular',
+        'desc' => 'Susun judul, deskripsi, isi konten, dan footer aksi secara semantik memakai `<vibe:card.header>`, `<vibe:card.title>`, `<vibe:card.description>`, `<vibe:card.content>`, dan `<vibe:card.footer>`.',
+        'preview_title' => 'Subkomponen Header, Content & Footer',
         'title_text' => 'Notifikasi Keamanan',
-        'desc_text' => 'Kelola preferensi autentikasi dua faktor dan peringatan aktivitas masuk.',
-        'content_text' => 'Autentikasi dua faktor (2FA) saat ini telah aktif menggunakan aplikasi authenticator. Sesi masuk baru dari perangkat yang belum dikenali akan membutuhkan verifikasi kode OTP 6 digit.',
+        'badge_active' => 'Aktif',
+        'desc_text' => 'Kelola verifikasi dua faktor serta peringatan aktivitas masuk.',
+        'content_text' => 'Autentikasi dua faktor aktif melalui aplikasi authenticator. Login dari perangkat baru memerlukan kode verifikasi 6 digit.',
         'footer_action' => 'Kelola 2FA',
-        'footer_cancel' => 'Pelajari Selengkapnya',
+        'footer_cancel' => 'Pelajari',
     ],
 
-    // Section 3: Variants
     'variants' => [
-        'title' => 'Varian Visual (Variants)',
-        'desc' => 'Prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">variant</code> mengontrol gaya tampilan kartu: <code class="font-mono text-xs text-foreground">default</code>, <code class="font-mono text-xs text-foreground">outline</code>, <code class="font-mono text-xs text-foreground">flat</code>, <code class="font-mono text-xs text-foreground">elevated</code>, dan <code class="font-mono text-xs text-foreground">ghost</code>.',
-        'preview_title' => 'Pilihan Varian Kartu',
-        'default' => 'Default (Border & Bayangan Halus)',
-        'outline' => 'Outline (Border Bersih & Transparan)',
-        'flat' => 'Flat (Background Muted Tanpa Border)',
-        'elevated' => 'Elevated (Bayangan Lebih Tegas)',
-        'ghost' => 'Ghost (Transparan Sepenuhnya)',
+        'title' => 'Varian (Variants)',
+        'desc' => 'Pilih gaya permukaan kartu: `default`, `outline`, `flat` (`muted`), `elevated`, `container`, atau `ghost`.',
+        'preview_title' => 'Varian Kartu',
+        'default' => 'Default',
+        'default_desc' => 'Permukaan kartu dengan border halus dan bayangan 2xs.',
+        'outline' => 'Outline',
+        'outline_desc' => 'Latar transparan dengan border tipis yang tegas.',
+        'flat' => 'Flat / Muted',
+        'flat_desc' => 'Permukaan latar muted lembut tanpa garis tepi.',
+        'elevated' => 'Elevated',
+        'elevated_desc' => 'Bayangan lebih menonjol untuk area penting.',
+        'container' => 'Container',
+        'container_desc' => 'Menggunakan token latar dan border kontainer tersarang.',
+        'ghost' => 'Ghost',
+        'ghost_desc' => 'Transparan tanpa border untuk pengelompokan tata letak.',
     ],
 
-    // Section 4: Padding
-    'padding' => [
-        'title' => 'Pengaturan Padding (padding)',
-        'desc' => 'Secara default kartu memiliki padding <code class="font-mono text-xs text-foreground">p-6</code>. Gunakan prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">padding="none"</code> (atau <code class="font-mono text-xs text-foreground">"sm"</code>, <code class="font-mono text-xs text-foreground">"lg"</code>, <code class="font-mono text-xs text-foreground">"xl"</code>) saat membuat tata letak tabel penuh atau gambar banner tanpa jarak tepi.',
-        'preview_title' => 'Kartu Tanpa Padding (Edge-to-Edge)',
-        'banner_title' => 'Pembaruan Sistem v2.4 Rilis',
-        'banner_desc' => 'Fitur dashboard analitik real-time dan peningkatan performa query telah tersedia.',
-        'read_more' => 'Baca Catatan Rilis',
+    'edge_to_edge' => [
+        'title' => 'Banner Penuh & Pengaturan Jarak',
+        'desc' => 'Karena `<vibe:card>` menggabungkan class Tailwind lewat `twMerge`, gunakan `class="p-0 overflow-hidden"` untuk media penuh atau `class="p-6"` untuk ruang ekstra.',
+        'preview_title' => 'Kartu Banner dengan class="p-0 overflow-hidden"',
+        'banner_title' => 'Rilis Sistem v2.4',
+        'banner_desc' => 'Analitik kueri langsung dan animasi Top-Layer baru telah aktif.',
+        'read_more' => 'Catatan Rilis',
     ],
 
-    // Section 5: Stat & Metric Cards
-    'metrics' => [
-        'title' => 'Kartu Metrik & Statistik',
-        'desc' => 'Kombinasikan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:card&gt;</code> dengan komponen <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:badge&gt;</code> untuk menyusun kartu dashboard analitik yang informatif dan modern.',
-        'preview_title' => 'Kartu Dashboard & KPI',
-        'total_revenue' => 'Total Pendapatan',
-        'revenue_val' => 'Rp 148.520.000',
-        'active_users' => 'Pengguna Aktif',
-        'users_val' => '24.890',
-        'conversion_rate' => 'Tingkat Konversi',
-        'conversion_val' => '4.85%',
-        'growth_revenue' => '+18.2% bln ini',
-        'growth_users' => '+8.4% bln ini',
-        'growth_conversion' => '+1.2% bln ini',
-    ],
-
-    // Section 6: Card Alert (<vibe:card.alert>)
     'alert' => [
         'title' => 'Card Alert (<vibe:card.alert>)',
-        'desc' => 'Komponen kartu notifikasi terintegrasi dalam keluarga Card untuk menampilkan pesan status, peringatan sistem, atau konfirmasi dengan dukungan varian warna, gaya penampilan (<code class="font-mono text-xs text-foreground">subtle</code>, <code class="font-mono text-xs text-foreground">outline</code>, <code class="font-mono text-xs text-foreground">solid</code>, <code class="font-mono text-xs text-foreground">accent-left</code>), tombol aksi, dan tombol dismiss interaktif.',
-        'preview_title' => 'Varian Card Alert',
+        'desc' => 'Spanduk notifikasi inline dalam keluarga Card dengan 6 warna varian, 4 tampilan (`subtle`, `outline`, `solid`, `accent-left`), 3 ukuran, animasi, tombol tutup, serta slot `#actions`.',
+        'preview_variants_title' => 'Varian Warna Card Alert',
+        'preview_appearances_title' => 'Gaya Tampilan (accent-left, solid, outline) & Animasi',
+        'preview_actions_title' => 'Tombol Tutup & Slot Aksi',
         'info_title' => 'Pembaruan Tersedia',
-        'info_desc' => 'Versi terbaru sistem telah dirilis. Silakan muat ulang halaman untuk memperbarui komponen.',
-        'success_title' => 'Penyimpanan Berhasil',
-        'success_desc' => 'Perubahan profil dan konfigurasi integrasi Anda telah berhasil disimpan ke cloud.',
-        'warning_title' => 'Koneksi API Tidak Stabil',
-        'warning_desc' => 'Layanan webhook sedang mengalami latensi tinggi. Sinkronisasi data mungkin tertunda beberapa saat.',
-        'danger_title' => 'Pembayaran Gagal',
-        'danger_desc' => 'Metode pembayaran utama Anda ditolak oleh penerbit kartu. Harap perbarui kartu kredit Anda.',
-        'accent_preview_title' => 'Gaya Accent-Left & Solid',
-        'dismissible_preview_title' => 'Alert Interaktif & Aksi',
-        'dismissible_title' => 'Tips Keamanan Akun',
-        'dismissible_desc' => 'Aktifkan passkey biometric untuk pengalaman login tanpa kata sandi yang lebih cepat dan aman.',
+        'info_desc' => 'Versi terbaru Vibe UI sudah siap. Muat ulang halaman untuk menerapkan.',
+        'success_title' => 'Berhasil Disimpan',
+        'success_desc' => 'Profil workspace dan konfigurasi webhook telah tersinkronisasi.',
+        'warning_title' => 'Latensi API Meningkat',
+        'warning_desc' => 'Pengiriman webhook mengalami sedikit antrean di server.',
+        'danger_title' => 'Pembayaran Ditolak',
+        'danger_desc' => 'Kartu utama Anda gagal diproses. Silakan perbarui metode bayar.',
+        'shake_title' => 'Peringatan Keamanan Kritis',
+        'shake_desc' => 'Sesi hampir habis — segera simpan perubahan yang terbuka.',
+        'pop_title' => 'Konfigurasi Diterapkan',
+        'pop_desc' => 'Token pembaruan berhasil dikirim ke seluruh node aktif.',
+        'dismissible_title' => 'Aktifkan Passkey Biometrik',
+        'dismissible_desc' => 'Masuk jauh lebih cepat tanpa sandi menggunakan kunci keamanan perangkat.',
         'dismissible_action' => 'Aktifkan Sekarang',
     ],
 
-    // Section 7: Props & Slots
-    'props' => [
-        'title' => 'Referensi Props & Subkomponen',
-        'desc' => 'Daftar lengkap atribut prop dan subkomponen yang dapat digunakan pada keluarga komponen <code class="font-mono text-xs text-foreground">&lt;vibe:card&gt;</code> dan <code class="font-mono text-xs text-foreground">&lt;vibe:card.alert&gt;</code>.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Tipe',
-            'default' => 'Default',
-            'desc' => 'Deskripsi',
+    'api' => [
+        'title' => 'Referensi API',
+        'desc' => 'Daftar prop, subkomponen, dan slot terverifikasi dari `resources/views/vibe/card/*.blade.php`.',
+        'card_title' => '<vibe:card> Props',
+        'alert_title' => '<vibe:card.alert> Props',
+        'slots_title' => 'Subkomponen & Slot Bernama',
+        'card_props' => [
+            ['variant', "'default' | 'outline' | 'flat' | 'muted' | 'elevated' | 'container' | 'ghost'", "'default'", 'Preset warna latar, border, dan elevasi bayangan (`flat` alias `muted`).'],
+            ['class', 'string | null', 'null', 'Class Tailwind digabung via `twMerge` (default termasuk `p-4`; berikan `p-0` atau `p-6`).'],
         ],
-    ],
-
-    'slots' => [
-        'title' => 'Slot yang Tersedia',
-        'columns' => [
-            'slot' => 'Slot / Komponen',
-            'desc' => 'Deskripsi & Kegunaan',
+        'alert_props' => [
+            ['variant', "'default' | 'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'destructive' | 'danger' | 'error'", "'default'", 'Nada warna semantik (`neutral` -> `default`; `danger` & `error` -> `destructive`).'],
+            ['appearance', "'subtle' | 'soft' | 'outline' | 'solid' | 'filled' | 'accent-left' | 'border-left'", "'subtle'", 'Gaya spanduk (`soft` -> `subtle`, `filled` -> `solid`, `border-left` -> `accent-left`).'],
+            ['size', "'sm' | 'md' | 'lg'", "'md'", 'Skala kepadatan padding, ukuran ikon, dan ukuran tipografi.'],
+            ['title', 'string | null', 'null', 'Teks judul opsional (atau sisipkan markup lewat slot `#title`).'],
+            ['description', 'string | null', 'null', 'Teks deskripsi saat `$slot` default tidak diberikan.'],
+            ['icon', 'string | bool | null', 'null', 'String SVG kustom, `false` untuk menyembunyikan ikon, atau `null` untuk ikon varian otomatis.'],
+            ['dismissible', 'bool', 'false', 'Menambahkan tombol tutup Alpine dengan transisi menghilang halus.'],
+            ['rounded', "'none' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full' | null", 'null', 'Override radius sudut (`full` memetakan ke `rounded-3xl`; default mengikuti radius tema).'],
+            ['animation', "'shake' | 'pop' | 'bounce' | 'pulse' | 'wobble' | 'auto' | bool", 'false', 'Animasi perhatian (`auto`/`true` memakai `shake` untuk destructive dan `pop` untuk lainnya).'],
         ],
-    ],
-
-    'variants_items' => [
-        'flat_desc' => 'Latar belakang lembut tanpa garis tepi.',
-        'elevated_desc' => 'Bayangan medium untuk kartu fokus.',
-        'ghost_desc' => 'Transparan sepenuhnya tanpa garis.',
-    ],
-
-    'props_items' => [
-        'variant' => "Gaya visual kartu: `'default'`, `'outline'`, `'flat'`, `'elevated'`, atau `'ghost'`.",
-        'padding' => "Ukuran padding internal: `'none'` (p-0), `'sm'` (p-4), `'lg'` (p-8), `'xl'` (p-10), atau angka kustom. Default: `p-6`.",
-    ],
-
-    'slots_items' => [
-        'header' => 'Kontainer header kartu dengan tata letak flex vertikal dan jarak bottom bawaan.',
-        'title' => 'Elemen judul semantik kartu (<code class="font-mono text-xs text-foreground">&lt;h3&gt;</code>) dengan typography tebal dan rapat.',
-        'description' => 'Elemen deskripsi pendukung judul kartu dengan teks muted.',
-        'content' => 'Kontainer pembungkus isi konten utama kartu.',
-        'footer' => 'Bagian footer kartu yang dilengkapi garis pemisah atas dan penyusunan tombol aksi.',
-    ],
-
-    'alert_props' => [
-        'title' => 'Props <vibe:card.alert>',
-        'items' => [
-            'variant' => "Varian status warna: `'info'`, `'success'`, `'warning'`, `'destructive'` (atau `'danger'`), `'primary'`, atau `'default'`. Default: `'info'`.",
-            'appearance' => "Gaya visual alert: `'subtle'`, `'outline'`, `'solid'`, atau `'accent-left'`. Default: `'subtle'`.",
-            'size' => "Skala ukuran font & padding: `'sm'`, `'md'`, atau `'lg'`. Default: `'md'`.",
-            'title' => 'Teks judul utama alert.',
-            'description' => 'Teks deskripsi pendukung detail alert.',
-            'icon' => 'Ikon SVG atau HTML kustom. Disesuaikan otomatis dengan varian jika dikosongkan. Set `:icon="false"` untuk menyembunyikan.',
-            'dismissible' => 'Boolean untuk mengaktifkan tombol tutup interaktif dengan animasi Alpine.js.',
-            'animation' => "Efek animasi visual kartu alert: `'shake'`, `'pop'`, `'pulse'`, `'wobble'`, `'auto'` (shake pada destructive, pop pada varian lain), atau `false`. Default: `false`.",
-            'rounded' => "Kelas sudut membulat Tailwind: misal `'rounded-xl'`, `'rounded-lg'`. Default: `'rounded-xl'`.",
+        'slots' => [
+            ['<vibe:card.header>', 'Pembungkus header flex vertikal berjarak untuk judul dan deskripsi.'],
+            ['<vibe:card.title>', 'Elemen judul semantik `<h3>` dengan tipografi tebal dan rapat.'],
+            ['<vibe:card.description>', 'Subjudul teks muted yang dipasang di bawah `<vibe:card.title>`.'],
+            ['<vibe:card.content>', 'Pembungkus isi konten utama kartu (`text-sm`).'],
+            ['<vibe:card.footer>', 'Baris footer aksi di bagian bawah kartu.'],
+            ['#title (<vibe:card.alert>)', 'Slot bernama di dalam `<vibe:card.alert>` untuk menggantikan prop `title`.'],
+            ['#actions (<vibe:card.alert>)', 'Slot bernama di dalam `<vibe:card.alert>` untuk tombol aksi sebaris.'],
         ],
     ],
 ];

@@ -3,96 +3,116 @@
 return [
     'title' => 'Grid List',
     'badge' => 'Component',
-    'group' => 'UI Components',
-    'description' => 'An interactive layout toggle component that enables users to effortlessly switch their view between a responsive 3-column Grid and a full-width vertical List. Includes automatic localStorage persistence, zero-FOUC inline hydration preventing layout flickers, and a flexible header slot for search inputs and filters.',
+    'group' => 'Data & Display',
+    'description' => 'Responsive Grid/List view switcher container with zero-FOUC LocalStorage persistence, built-in `<vibe:grid-list.card>` / `.empty` subcomponents, and header/action slots.',
 
-    // Section 1: Basic Usage
+    'hero_preview' => [
+        'title' => 'Grid List Showcase',
+        'header_title' => 'Active Clusters',
+        'badge' => '3 Online',
+        'c1_title' => 'Edge Asia South',
+        'c1_desc' => 'Singapore • 12ms latency • Healthy',
+        'c2_title' => 'Edge Indonesia',
+        'c2_desc' => 'Jakarta • 8ms latency • Healthy',
+        'c3_title' => 'Edge US West',
+        'c3_desc' => 'Oregon • 140ms latency • Healthy',
+    ],
+
+    'installation' => [
+        'title' => 'Installation',
+        'desc' => 'Included by default with Vibe UI; publish all editable Grid List templates anytime:',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Usage',
+        'desc' => 'Wrap `<vibe:grid-list.card>` items inside `<vibe:grid-list>` with a unique `id`. Defaults to `defaultLayout="list"`.',
+        'blade_title' => 'resources/views/example.blade.php',
+        'item_a' => 'Billing Engine',
+        'item_a_desc' => 'Invoices and recurring payouts.',
+        'item_b' => 'Webhook Relay',
+        'item_b_desc' => 'Guaranteed event delivery queue.',
+    ],
+
     'basic_usage' => [
-        'title' => 'Basic Usage',
-        'desc' => 'Enclose your collection of items or cards inside the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:grid-list&gt;</code> component. The layout toggle button group is automatically rendered in the top-right corner.',
-        'preview_title' => 'Basic Item Catalog',
-        'item_title' => 'Project Item',
-        'item_desc' => 'Concise project summary demonstrating responsive grid and list layouts.',
+        'title' => 'Interactive Grid / List Switching',
+        'desc' => 'Toggle between `list` rows and multi-column `grid` cards automatically with built-in `<vibe:button>` controls.',
+        'preview_title' => 'Basic Project Catalog',
+        'item_title' => 'Repository #',
+        'item_desc' => 'Production service repository synced via automated workflows.',
     ],
 
-    // Section 2: Default Layout
     'default_layout' => [
-        'title' => 'Initial Layout Setting (defaultLayout)',
-        'desc' => 'Configure the initial presentation via <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">default-layout="grid"</code> or <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">default-layout="list"</code> (defaults to <code class="font-mono text-xs text-foreground">\'list\'</code>).',
-        'preview_title' => 'Initial List Presentation (default-layout="list")',
+        'title' => 'Default Layout (`defaultLayout`)',
+        'desc' => 'Specify `defaultLayout="grid"` to open in multi-column mode immediately, or `defaultLayout="list"` for compact rows first.',
+        'preview_title' => 'Starting in Grid Mode (`defaultLayout="grid"`)',
     ],
 
-    // Section 3: Header Slot
     'header_slot' => [
-        'title' => 'Custom Header Slot ($header)',
-        'desc' => 'Use the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;x-slot:header&gt;</code> slot to insert a section title, search bar, category filters, or item counters alongside the toggle buttons.',
-        'preview_title' => 'Catalog with Header Search & Filters',
-        'search_placeholder' => 'Search project repositories...',
-        'count_badge' => '6 Active Projects',
-        'header_title' => 'Team Project Repositories',
+        'title' => 'Custom `#header` & `#actions` Slots',
+        'desc' => 'Inject search inputs, status badges, or filter triggers into `#header` and `#actions` right alongside the built-in layout toggle.',
+        'preview_title' => 'Searchable Catalog Header',
+        'search_placeholder' => 'Filter nodes...',
+        'count_badge' => '4 Active',
+        'export_btn' => 'Export',
     ],
 
-    // Section 4: Rich Catalog Cards
     'rich_cards' => [
-        'title' => 'Adaptive Catalog Cards',
-        'desc' => 'Responsive cards smoothly transition between compact vertical columns in Grid mode and spacious horizontal containers in List mode.',
-        'preview_title' => 'Cloud Server & Node Catalog',
+        'title' => 'Card Header, Actions & Empty States',
+        'desc' => 'Compose rich catalog cards with `#actions` and `#footer` slots inside `<vibe:grid-list.card>`, or render centered feedback with `<vibe:grid-list.empty>`.',
+        'preview_title' => 'Server Inventory Cards & Empty Feedback',
         'status_active' => 'Running',
         'status_maintenance' => 'Maintenance',
-        'view_details' => 'View Details',
-        'cpu' => 'vCPU',
-        'ram' => 'RAM',
-        'storage' => 'SSD',
+        'view_details' => 'Inspect',
+        'empty_title' => 'No Matching Nodes',
+        'empty_desc' => 'Clear search criteria or adjust active workspace filters.',
     ],
 
-    // Section 5: Persistence & Anti-Flicker
     'persistence' => [
-        'title' => 'Persistence & Zero-FOUC Hydration',
-        'desc' => 'The component automatically remembers the user\'s last preferred view mode in <code class="font-mono text-xs text-foreground">localStorage</code> under the unique <code class="font-mono text-xs text-foreground">id</code>. A lightweight inline IIFE script applies the layout classes before Alpine initializes, eliminating any Flash of Unstyled Content (FOUC).',
+        'title' => 'Zero-FOUC LocalStorage Persistence',
+        'desc' => 'Each `<vibe:grid-list>` reads persisted view preferences inside a tiny inline script before Alpine paints, completely preventing layout flash on page reloads.',
+        'blade_title' => 'resources/views/catalog.blade.php',
     ],
 
-    // Section 6: Props Reference
-    'props' => [
-        'title' => 'Props & Configuration Reference',
-        'desc' => 'Detailed specification of attributes supported by <code class="font-mono text-xs text-foreground">&lt;vibe:grid-list&gt;</code>.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Type',
-            'default' => 'Default',
-            'desc' => 'Description',
+    'api' => [
+        'title' => 'API Reference',
+        'desc' => 'Props and named slots verified directly from `resources/views/vibe/grid-list/*.blade.php`.',
+        'main_title' => '<vibe:grid-list> Props',
+        'card_title' => '<vibe:grid-list.card> & <vibe:grid-list.item> Props',
+        'empty_title' => '<vibe:grid-list.empty> Props',
+        'slots_title' => 'Named Slots',
+        'main_props' => [
+            ['id', 'string', "'default_page'", 'Unique key separating saved layout mode preferences in LocalStorage.'],
+            ['title', 'string | null', 'null', 'Optional heading displayed top-left inside the header bar.'],
+            ['description', 'string | null', 'null', 'Subtitle copy displayed beneath `title`.'],
+            ['badge', 'string | null', 'null', 'Badge label displayed inline beside the heading title.'],
+            ['badgeVariant', 'string', "'secondary'", 'Color variant passed to the header `<vibe:badge>`.'],
+            ['header', 'string | null', 'null', 'Fallback header string when not providing the named `#header` slot.'],
+            ['actions', 'string | null', 'null', 'Fallback actions string when not providing the `#actions` slot.'],
+            ['defaultLayout', "'list' | 'grid'", "'list'", 'Initial layout mode when no user preference has been stored yet.'],
+            ['gridClasses', 'string', "'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'", 'Tailwind utility classes applied when active layout is `grid`.'],
+            ['listClasses', 'string', "'flex flex-col gap-4'", 'Tailwind utility classes applied when active layout is `list`.'],
+            ['showSwitcher', 'bool', 'true', 'Renders the Grid / List view switcher buttons on the top right.'],
         ],
-    ],
-
-    'classes' => [
-        'title' => 'Built-in Layout CSS Classes',
-        'columns' => [
-            'mode' => 'View Mode',
-            'classes' => 'Applied Tailwind Classes',
-            'desc' => 'Layout Behavior',
+        'card_props' => [
+            ['variant', "'default' | 'outline' | 'ghost' | 'flat' | 'muted' | 'elevated' | 'container'", "'default'", 'Card surface theme preset forwarded cleanly to `<vibe:card>`.'],
+            ['padding', "'none' | 'sm' | 'default' | 'lg'", "'sm'", 'Inner spacing scale applied around card content.'],
+            ['hover', 'bool', 'true', 'Enables subtle elevation and border transitions on hover.'],
+            ['title', 'string | null', 'null', 'Optional automatic header title inside the catalog card.'],
+            ['titleTag', "'h1'..'h6' | 'div' | 'p' | 'span'", "'h4'", 'Heading tag used when `title` is set (`p` avoids adding preview headings to TOC).'],
+            ['description', 'string | null', 'null', 'Optional descriptive subtitle below the card title.'],
         ],
-    ],
-
-    'props_items' => [
-        'grid_list' => [
-            'id' => 'Unique ID to partition layout preference persistence in localStorage.',
-            'defaultLayout' => "Initial fallback display layout if no saved preference exists: `'list'` or `'grid'`.",
-            'title' => 'List title automatically rendered on the top left header.',
-            'description' => 'Brief description rendered beneath the header title.',
-            'badge' => 'Badge text (using `<vibe:badge>`) displayed beside the title.',
-            'badgeVariant' => 'Badge visual variant (e.g. `secondary`, `outline`, `primary`, etc).',
-            'header' => 'Custom slot for header content beside the switcher on the top left.',
-            'actions' => 'Custom slot for additional action buttons placed next to the switcher.',
-            'showSwitcher' => 'Render the interactive Grid / List switcher toggle button (using `<vibe:button>`).',
+        'empty_props' => [
+            ['title', 'string | null', "Localized (`__('vibe/table.no_data')`)", 'Heading rendered inside the centered empty state card.'],
+            ['description', 'string | null', 'null', 'Helpful suggestion text rendered beneath `title`.'],
         ],
-        'card' => [
-            'variant' => 'Card visual variant from `<vibe:card>` (`default`, `outline`, `elevated`, `ghost`, `flat`).',
-            'padding' => 'Card padding size (`none`, `sm`, `lg`, `xl`, default `sm`).',
-            'hover' => 'Add smooth hover transition and elevation effect to the card.',
-            'title' => 'Card title rendered automatically in the card header.',
-            'description' => 'Card description rendered automatically below the title.',
-            'header' => 'Custom slot for top card header content.',
-            'actions' => 'Action button slot in the top right corner of the card.',
-            'footer' => 'Card footer slot with separator line.',
+        'slots' => [
+            ['#header (<vibe:grid-list>)', 'Replaces default top-left heading with custom titles, filters, or search inputs.'],
+            ['#actions (<vibe:grid-list>)', 'Inserts custom controls next to the Grid / List switcher trigger.'],
+            ['#header (<vibe:grid-list.card>)', 'Replaces the card title block with custom thumbnail/header layouts.'],
+            ['#actions (<vibe:grid-list.card>)', 'Renders trailing action triggers in the top-right corner of cards.'],
+            ['#footer (<vibe:grid-list.card>)', 'Renders bottom metadata/action footer strips on cards.'],
+            ['#icon (<vibe:grid-list.empty>)', 'Replaces the default search illustration on empty state screens.'],
         ],
     ],
 ];

@@ -21,11 +21,11 @@ return [
         ],
         'step_4' => [
             'title' => 'Konfigurasi Template Layout Dasar',
-            'desc' => 'Sertakan direktif <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">@vibeStyles</code> pada bagian <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;head&gt;</code> untuk inisialisasi tema dark mode anti-FOUC:',
+            'desc' => 'Sertakan direktif `@vibeStyles` pada bagian `<head>` untuk inisialisasi tema dark mode anti-FOUC:',
         ],
         'step_5' => [
             'title' => 'Mulai Menggunakan Komponen',
-            'desc' => 'Panggil komponen Vibe UI menggunakan sintaks tag ringkas <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:...&gt;</code> langsung di dalam file Blade Anda:',
+            'desc' => 'Panggil komponen Vibe UI menggunakan sintaks tag ringkas `<vibe:...>` langsung di dalam file Blade Anda:',
             'btn_save' => 'Simpan Perubahan',
             'btn_cancel' => 'Batal',
         ],

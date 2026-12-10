@@ -24,9 +24,11 @@
     <x-docs.ui.hero
         :badge="__('docs/index.badge')"
         badgeVariant="primary"
+        secondaryBadge="Blade + Livewire 3"
         :group="__('docs/index.group')"
         :title="__('docs/index.hero_title')"
         :description="__('docs/index.hero_desc')"
+        currentRoute="docs.index"
     >
         <div class="flex flex-wrap items-center gap-2.5 pt-1">
             <vibe:button href="{{ route('docs.instalation.index') }}" variant="primary">
@@ -47,18 +49,19 @@
         :id="__('docs/index.quick_start.id')"
         :title="__('docs/index.quick_start.title')"
         :description="__('docs/index.quick_start.desc')"
+        divider
     >
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="space-y-4">
             @foreach (__('docs/index.quick_start.steps') as $step)
-                <vibe:card class="p-5 flex flex-col justify-between gap-4">
-                    <div class="space-y-2">
+                <vibe:card class="p-5 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2.5">
                         <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-primary/10 text-primary font-mono text-[11px] font-bold">
                             {{ $step['step'] }}
                         </span>
-                        <h3 class="text-sm font-semibold text-foreground">{{ $step['title'] }}</h3>
-                        <p class="text-xs text-muted-foreground leading-relaxed">{{ $step['desc'] }}</p>
+                        <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground">{{ $step['title'] }}</h3>
                     </div>
-                    <vibe:highlight language="bash" :copyable="true" :badge="false" :code="$step['code']" />
+                    <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline($step['desc']) !!}</p>
+                    <vibe:highlight language="bash" :title="$step['step'] . ' — ' . $step['title']" :code="$step['code']" />
                 </vibe:card>
             @endforeach
         </div>
@@ -69,6 +72,7 @@
         :id="__('docs/index.foundations.id')"
         :title="__('docs/index.foundations.title')"
         :description="__('docs/index.foundations.desc')"
+        divider
     >
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             @foreach (__('docs/index.foundations.cards') as $card)
@@ -79,8 +83,8 @@
                             <path d="m9 18 6-6-6-6" />
                         </svg>
                     </div>
-                    <h3 class="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">{{ $card['title'] }}</h3>
-                    <p class="text-xs text-muted-foreground leading-relaxed">{{ $card['desc'] }}</p>
+                    <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">{{ $card['title'] }}</h3>
+                    <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline($card['desc']) !!}</p>
                 </a>
             @endforeach
         </div>
@@ -91,13 +95,15 @@
         :id="__('docs/index.catalog.id')"
         :title="__('docs/index.catalog.title')"
         :description="__('docs/index.catalog.desc')"
+        divider
     >
         <div
             class="space-y-6"
             x-data="{
                 query: '',
                 group: 'all',
-                items: @js($catalogItems),
+                items: {{ \Illuminate\Support\Js::from($catalogItems) }},
+                emptyTemplate: {{ \Illuminate\Support\Js::from(__('docs/index.catalog.empty')) }},
                 get filtered() {
                     const q = this.query.trim().toLowerCase();
                     return this.items.filter(item => {
@@ -117,10 +123,11 @@
                         :placeholder="__('docs/index.catalog.filter_placeholder')"
                     />
                 </div>
-                <vibe:button.group variant="ghost" class="flex-wrap gap-1.5 p-0" aria-label="Component Categories">
+                <vibe:button.group variant="ghost" class="flex-wrap gap-1.5 p-0" :aria-label="__('docs/index.catalog.categories_aria')">
                     <vibe:button
                         size="xs"
                         variant="secondary"
+                        :x-data="false"
                         @click="group = 'all'"
                         x-bind:aria-pressed="group === 'all'"
                         x-bind:class="group === 'all' ? 'border-primary! bg-primary/10! text-primary!' : ''"
@@ -131,6 +138,7 @@
                         <vibe:button
                             size="xs"
                             variant="secondary"
+                            :x-data="false"
                             @click="group = '{{ $groupKey }}'"
                             x-bind:aria-pressed="group === '{{ $groupKey }}'"
                             x-bind:class="group === '{{ $groupKey }}' ? 'border-primary! bg-primary/10! text-primary!' : ''"
@@ -161,7 +169,7 @@
 
             <div x-show="filtered.length === 0" style="display: none;">
                 <x-docs.ui.callout variant="default">
-                    <span x-text="{{ json_encode(__('docs/index.catalog.empty')) }}.replace(':query', query)"></span>
+                    <span x-text="emptyTemplate.replace(':query', query)"></span>
                 </x-docs.ui.callout>
             </div>
         </div>

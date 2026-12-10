@@ -11,567 +11,290 @@
 >
     <x-docs.ui.hero
         :badge="__('docs/card.badge')"
+        badgeVariant="primary"
+        secondaryBadge="vibe:card"
         :group="__('docs/card.group')"
         :title="__('docs/card.title')"
         :description="__('docs/card.description')"
+        currentRoute="docs.card.index"
+    />
+
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/card.hero_preview.title')">
+        <vibe:preview.code>
+<\vibe:card class="max-w-md w-full">
+    <\vibe:card.header>
+        <div class="flex items-center justify-between gap-2">
+            <\vibe:card.title>{{ __('docs/card.hero_preview.heading') }}</\vibe:card.title>
+            <\vibe:badge variant="success" dot dotPulse class="rounded-full">{{ __('docs/card.hero_preview.status') }}</\vibe:badge>
+        </div>
+        <\vibe:card.description>{{ __('docs/card.hero_preview.subtitle') }}</\vibe:card.description>
+    </\vibe:card.header>
+    <\vibe:card.content>{{ __('docs/card.hero_preview.body') }}</\vibe:card.content>
+    <\vibe:card.footer>
+        <\vibe:button variant="secondary">{{ __('docs/card.hero_preview.cancel') }}</\vibe:button>
+        <\vibe:button variant="primary">{{ __('docs/card.hero_preview.confirm') }}</\vibe:button>
+    </\vibe:card.footer>
+</\vibe:card>
+        </vibe:preview.code>
+        <div class="w-full flex justify-center">
+            <vibe:card class="max-w-md w-full">
+                <vibe:card.header>
+                    <div class="flex items-center justify-between gap-2">
+                        <vibe:card.title>{{ __('docs/card.hero_preview.heading') }}</vibe:card.title>
+                        <vibe:badge variant="success" dot dotPulse class="rounded-full">{{ __('docs/card.hero_preview.status') }}</vibe:badge>
+                    </div>
+                    <vibe:card.description>{{ __('docs/card.hero_preview.subtitle') }}</vibe:card.description>
+                </vibe:card.header>
+                <vibe:card.content>{{ __('docs/card.hero_preview.body') }}</vibe:card.content>
+                <vibe:card.footer>
+                    <vibe:button variant="secondary">{{ __('docs/card.hero_preview.cancel') }}</vibe:button>
+                    <vibe:button variant="primary">{{ __('docs/card.hero_preview.confirm') }}</vibe:button>
+                </vibe:card.footer>
+            </vibe:card>
+        </div>
+    </vibe:preview>
+
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/card.installation.title')"
+        :description="__('docs/card.installation.desc')"
+        divider
     >
-        <div class="flex flex-wrap items-center gap-1.5">
-            @foreach (['default', 'outline', 'flat', 'elevated', 'ghost'] as $v)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
-            @endforeach
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            @foreach (['none', 'sm', 'default', 'lg', 'xl'] as $p)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">p:{{ $p }}</vibe:badge>
-            @endforeach
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:card.header&gt;</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:card.footer&gt;</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:card.alert&gt;</vibe:badge>
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/card.installation.cli_title')"
+            code="php artisan vibe:component card"
+        />
+    </x-docs.ui.section>
+
+    {{-- Usage --}}
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/card.usage.title')"
+        :description="__('docs/card.usage.desc')"
+        divider
+    >
+        <vibe:highlight language="blade" :title="__('docs/card.usage.blade_title')">
+<\vibe:card class="max-w-md">
+    <\vibe:card.header>
+        <\vibe:card.title>{{ __('docs/card.usage.sample_title') }}</\vibe:card.title>
+    </\vibe:card.header>
+    <\vibe:card.content>{{ __('docs/card.usage.sample_body') }}</\vibe:card.content>
+</\vibe:card>
+        </vibe:highlight>
+    </x-docs.ui.section>
+
+    {{-- 1. Modular Composition --}}
+    <x-docs.ui.section
+        id="composition"
+        :title="__('docs/card.structured.title')"
+        :description="__('docs/card.structured.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/card.structured.preview_title')">
+            <vibe:preview.code>
+<\vibe:card class="max-w-lg w-full">
+    <\vibe:card.header>
+        <div class="flex items-center justify-between gap-2">
+            <\vibe:card.title>{{ __('docs/card.structured.title_text') }}</\vibe:card.title>
+            <\vibe:badge variant="success" dot dotPulse class="rounded-full">{{ __('docs/card.structured.badge_active') }}</\vibe:badge>
         </div>
-    </x-docs.ui.hero>
-
-            {{-- 1. Basic Usage --}}
-            <section id="penggunaan-dasar" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/card.basic_usage.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/card.basic_usage.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/card.basic_usage.preview_title')">
-                    <vibe:preview.code>
-<vibe:card class="max-w-md">
-    <h3 class="font-semibold text-lg text-foreground mb-1">
-        {{ __('docs/card.basic_usage.sample_title') }}
-    </h3>
-    <p class="text-sm text-muted-foreground mb-4">
-        {{ __('docs/card.basic_usage.sample_desc') }}
-    </p>
-    <div class="text-sm text-card-foreground">
-        {{ __('docs/card.basic_usage.sample_body') }}
-    </div>
-</vibe:card>
-                    </vibe:preview.code>
-                    <div class="w-full flex justify-center p-4">
-                        <vibe:card class="max-w-md w-full">
-                            <h3 class="font-semibold text-lg text-foreground mb-1">
-                                {{ __('docs/card.basic_usage.sample_title') }}
-                            </h3>
-                            <p class="text-sm text-muted-foreground mb-4">
-                                {{ __('docs/card.basic_usage.sample_desc') }}
-                            </p>
-                            <div class="text-sm text-card-foreground leading-relaxed">
-                                {{ __('docs/card.basic_usage.sample_body') }}
-                            </div>
-                        </vibe:card>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 2. Structured Card (Header, Content, Footer) --}}
-            <section id="struktur-modular" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/card.structured.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/card.structured.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/card.structured.preview_title')">
-                    <vibe:preview.code>
-<vibe:card class="max-w-lg">
-    <vibe:card.header>
-        <div class="flex items-center justify-between">
-            <vibe:card.title>{{ __('docs/card.structured.title_text') }}</vibe:card.title>
-            <vibe:badge variant="success" dot dotPulse class="rounded-full">Aktif</vibe:badge>
-        </div>
-        <vibe:card.description>{{ __('docs/card.structured.desc_text') }}</vibe:card.description>
-    </vibe:card.header>
-
-    <vibe:card.content>
+        <\vibe:card.description>{{ __('docs/card.structured.desc_text') }}</\vibe:card.description>
+    </\vibe:card.header>
+    <\vibe:card.content>
         <p class="leading-relaxed">{{ __('docs/card.structured.content_text') }}</p>
-    </vibe:card.content>
+    </\vibe:card.content>
+    <\vibe:card.footer>
+        <\vibe:button variant="secondary">{{ __('docs/card.structured.footer_cancel') }}</\vibe:button>
+        <\vibe:button variant="primary">{{ __('docs/card.structured.footer_action') }}</\vibe:button>
+    </\vibe:card.footer>
+</\vibe:card>
+            </vibe:preview.code>
+            <div class="w-full flex justify-center">
+                <vibe:card class="max-w-lg w-full">
+                    <vibe:card.header>
+                        <div class="flex items-center justify-between gap-2">
+                            <vibe:card.title>{{ __('docs/card.structured.title_text') }}</vibe:card.title>
+                            <vibe:badge variant="success" dot dotPulse class="rounded-full">{{ __('docs/card.structured.badge_active') }}</vibe:badge>
+                        </div>
+                        <vibe:card.description>{{ __('docs/card.structured.desc_text') }}</vibe:card.description>
+                    </vibe:card.header>
+                    <vibe:card.content>
+                        <p class="leading-relaxed">{{ __('docs/card.structured.content_text') }}</p>
+                    </vibe:card.content>
+                    <vibe:card.footer>
+                        <vibe:button variant="secondary">{{ __('docs/card.structured.footer_cancel') }}</vibe:button>
+                        <vibe:button variant="primary">{{ __('docs/card.structured.footer_action') }}</vibe:button>
+                    </vibe:card.footer>
+                </vibe:card>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-    <vibe:card.footer>
-        <vibe:button variant="ghost">
-            {{ __('docs/card.structured.footer_cancel') }}
-        </vibe:button>
-        <vibe:button variant="primary">
-            {{ __('docs/card.structured.footer_action') }}
-        </vibe:button>
-    </vibe:card.footer>
-</vibe:card>
-                    </vibe:preview.code>
-                    <div class="w-full flex justify-center p-4">
-                        <vibe:card class="max-w-lg w-full">
-                            <vibe:card.header>
-                                <div class="flex items-center justify-between">
-                                    <vibe:card.title>{{ __('docs/card.structured.title_text') }}</vibe:card.title>
-                                    <vibe:badge variant="success" dot dotPulse class="rounded-full">Aktif</vibe:badge>
-                                </div>
-                                <vibe:card.description>{{ __('docs/card.structured.desc_text') }}</vibe:card.description>
-                            </vibe:card.header>
+    {{-- 2. Variants --}}
+    <x-docs.ui.section
+        id="variants"
+        :title="__('docs/card.variants.title')"
+        :description="__('docs/card.variants.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/card.variants.preview_title')">
+            <vibe:preview.code>
+<\vibe:card variant="default">...</\vibe:card>
+<\vibe:card variant="outline">...</\vibe:card>
+<\vibe:card variant="flat">...</\vibe:card>
+<\vibe:card variant="elevated">...</\vibe:card>
+<\vibe:card variant="container">...</\vibe:card>
+<\vibe:card variant="ghost">...</\vibe:card>
+            </vibe:preview.code>
+            <div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                @foreach (['default', 'outline', 'flat', 'elevated', 'container', 'ghost'] as $v)
+                    <vibe:card :variant="$v">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-xs font-mono text-muted-foreground">variant="{{ $v }}"</span>
+                            <vibe:badge variant="secondary" size="xs">{{ __('docs/card.variants.' . $v) }}</vibe:badge>
+                        </div>
+                        <p class="text-xs text-muted-foreground">{{ __('docs/card.variants.' . $v . '_desc') }}</p>
+                    </vibe:card>
+                @endforeach
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-                            <vibe:card.content>
-                                <p class="leading-relaxed">{{ __('docs/card.structured.content_text') }}</p>
-                            </vibe:card.content>
-
-                            <vibe:card.footer>
-                                <vibe:button variant="ghost">
-                                    {{ __('docs/card.structured.footer_cancel') }}
-                                </vibe:button>
-                                <vibe:button variant="primary">
-                                    {{ __('docs/card.structured.footer_action') }}
-                                </vibe:button>
-                            </vibe:card.footer>
-                        </vibe:card>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 3. Visual Variants --}}
-            <section id="varian-visual" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/card.variants.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/card.variants.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/card.variants.preview_title')">
-                    <vibe:preview.code>
-{{-- 1. Default Card --}}
-<vibe:card variant="default">
-    <h4 class="font-semibold text-sm">{{ __('docs/card.variants.default') }}</h4>
-</vibe:card>
-
-{{-- 2. Outline Card --}}
-<vibe:card variant="outline">
-    <h4 class="font-semibold text-sm">{{ __('docs/card.variants.outline') }}</h4>
-</vibe:card>
-
-{{-- 3. Flat / Muted Card --}}
-<vibe:card variant="flat">
-    <h4 class="font-semibold text-sm">{{ __('docs/card.variants.flat') }}</h4>
-</vibe:card>
-
-{{-- 4. Elevated Card --}}
-<vibe:card variant="elevated">
-    <h4 class="font-semibold text-sm">{{ __('docs/card.variants.elevated') }}</h4>
-</vibe:card>
-
-{{-- 5. Ghost Card --}}
-<vibe:card variant="ghost">
-    <h4 class="font-semibold text-sm">{{ __('docs/card.variants.ghost') }}</h4>
-</vibe:card>
-                    </vibe:preview.code>
-                    <div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-2">
-                        <vibe:card variant="default">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-xs font-mono font-medium text-muted-foreground">variant="default"</span>
-                                <vibe:badge variant="secondary">Default</vibe:badge>
-                            </div>
-                            <h4 class="font-semibold text-sm text-foreground mb-1">{{ __('docs/card.variants.default') }}</h4>
-                            <p class="text-xs text-muted-foreground">Border standar dengan bayangan halus.</p>
-                        </vibe:card>
-
-                        <vibe:card variant="outline">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-xs font-mono font-medium text-muted-foreground">variant="outline"</span>
-                                <vibe:badge variant="outline">Outline</vibe:badge>
-                            </div>
-                            <h4 class="font-semibold text-sm text-foreground mb-1">{{ __('docs/card.variants.outline') }}</h4>
-                            <p class="text-xs text-muted-foreground">Border bersih tanpa elevasi bayangan.</p>
-                        </vibe:card>
-
-                        <vibe:card variant="flat">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-xs font-mono font-medium text-muted-foreground">variant="flat"</span>
-                                <vibe:badge variant="secondary">Flat</vibe:badge>
-                            </div>
-                            <h4 class="font-semibold text-sm text-foreground mb-1">{{ __('docs/card.variants.flat') }}</h4>
-                            <p class="text-xs text-muted-foreground">{{ __('docs/card.variants_items.flat_desc') }}</p>
-                        </vibe:card>
-
-                        <vibe:card variant="elevated">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-xs font-mono font-medium text-muted-foreground">variant="elevated"</span>
-                                <vibe:badge variant="primary">Elevated</vibe:badge>
-                            </div>
-                            <h4 class="font-semibold text-sm text-foreground mb-1">{{ __('docs/card.variants.elevated') }}</h4>
-                            <p class="text-xs text-muted-foreground">{{ __('docs/card.variants_items.elevated_desc') }}</p>
-                        </vibe:card>
-
-                        <vibe:card variant="ghost">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-xs font-mono font-medium text-muted-foreground">variant="ghost"</span>
-                                <vibe:badge variant="ghost">Ghost</vibe:badge>
-                            </div>
-                            <h4 class="font-semibold text-sm text-foreground mb-1">{{ __('docs/card.variants.ghost') }}</h4>
-                            <p class="text-xs text-muted-foreground">{{ __('docs/card.variants_items.ghost_desc') }}</p>
-                        </vibe:card>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 4. Padding Options --}}
-            <section id="pengaturan-padding" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/card.padding.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/card.padding.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/card.padding.preview_title')">
-                    <vibe:preview.code>
-{{-- Kartu dengan banner gambar (padding="none") --}}
-<vibe:card padding="none" class="max-w-md overflow-hidden">
-    <div class="h-32 bg-linear-to-r from-primary/80 to-primary flex items-center justify-center text-primary-foreground">
-        <svg class="size-10 opacity-80" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-        </svg>
+    {{-- 3. Edge-to-Edge Media & Utility Spacing --}}
+    <x-docs.ui.section
+        id="spacing"
+        :title="__('docs/card.edge_to_edge.title')"
+        :description="__('docs/card.edge_to_edge.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/card.edge_to_edge.preview_title')">
+            <vibe:preview.code>
+<\vibe:card class="max-w-md w-full p-0 overflow-hidden">
+    <div class="h-24 bg-linear-to-r from-primary/90 to-primary/60 flex items-center justify-center text-primary-foreground font-semibold">
+        Vibe UI v2.4
     </div>
-    <div class="p-6">
-        <vibe:card.header class="pb-2">
-            <vibe:card.title>{{ __('docs/card.padding.banner_title') }}</vibe:card.title>
-            <vibe:card.description>{{ __('docs/card.padding.banner_desc') }}</vibe:card.description>
-        </vibe:card.header>
-        <vibe:card.footer class="pt-4 mt-2">
-            <vibe:badge variant="outline">v2.4.0</vibe:badge>
-            <vibe:button variant="secondary">{{ __('docs/card.padding.read_more') }}</vibe:button>
-        </vibe:card.footer>
+    <div class="p-6 space-y-4">
+        <\vibe:card.header>
+            <\vibe:card.title>{{ __('docs/card.edge_to_edge.banner_title') }}</\vibe:card.title>
+            <\vibe:card.description>{{ __('docs/card.edge_to_edge.banner_desc') }}</\vibe:card.description>
+        </\vibe:card.header>
+        <\vibe:card.footer>
+            <\vibe:badge variant="outline">v2.4.0</\vibe:badge>
+            <\vibe:button variant="secondary">{{ __('docs/card.edge_to_edge.read_more') }}</\vibe:button>
+        </\vibe:card.footer>
     </div>
-</vibe:card>
-                    </vibe:preview.code>
-                    <div class="w-full flex justify-center p-4">
-                        <vibe:card padding="none" class="max-w-md w-full overflow-hidden">
-                            <div class="h-28 bg-linear-to-r from-primary/90 to-primary/60 flex items-center justify-center text-primary-foreground">
-                                <div class="flex items-center gap-2">
-                                    <svg class="size-8" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                                        <polyline points="3.29 7 12 12 20.71 7" />
-                                        <line x1="12" y1="22" x2="12" y2="12" />
-                                    </svg>
-                                    <span class="font-bold tracking-tight text-lg">Vibe Ecosystem</span>
-                                </div>
-                            </div>
-                            <div class="p-6">
-                                <vibe:card.header class="pb-2">
-                                    <vibe:card.title>{{ __('docs/card.padding.banner_title') }}</vibe:card.title>
-                                    <vibe:card.description>{{ __('docs/card.padding.banner_desc') }}</vibe:card.description>
-                                </vibe:card.header>
-                                <vibe:card.footer class="pt-4 mt-2">
-                                    <vibe:badge variant="outline">v2.4.0</vibe:badge>
-                                    <vibe:button variant="secondary">{{ __('docs/card.padding.read_more') }}</vibe:button>
-                                </vibe:card.footer>
-                            </div>
-                        </vibe:card>
+</\vibe:card>
+            </vibe:preview.code>
+            <div class="w-full flex justify-center">
+                <vibe:card class="max-w-md w-full p-0 overflow-hidden">
+                    <div class="h-24 bg-linear-to-r from-primary/90 to-primary/60 flex items-center justify-center text-primary-foreground font-semibold tracking-tight">
+                        Vibe UI v2.4
                     </div>
-                </vibe:preview>
-            </section>
+                    <div class="p-6 space-y-4">
+                        <vibe:card.header>
+                            <vibe:card.title>{{ __('docs/card.edge_to_edge.banner_title') }}</vibe:card.title>
+                            <vibe:card.description>{{ __('docs/card.edge_to_edge.banner_desc') }}</vibe:card.description>
+                        </vibe:card.header>
+                        <vibe:card.footer>
+                            <vibe:badge variant="outline">v2.4.0</vibe:badge>
+                            <vibe:button variant="secondary">{{ __('docs/card.edge_to_edge.read_more') }}</vibe:button>
+                        </vibe:card.footer>
+                    </div>
+                </vibe:card>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-            {{-- 5. Stat & Metric Cards --}}
-            <section id="kartu-metrik" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/card.metrics.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/card.metrics.desc') !!}
-                    </p>
+    {{-- 4. Card Alert (<vibe:card.alert>) --}}
+    <x-docs.ui.section
+        id="card-alert"
+        :title="__('docs/card.alert.title')"
+        :description="__('docs/card.alert.desc')"
+        divider
+    >
+        <div class="space-y-6">
+            <vibe:preview :title="__('docs/card.alert.preview_variants_title')">
+                <vibe:preview.code>
+<\vibe:card.alert variant="info" title="{{ __('docs/card.alert.info_title') }}" description="{{ __('docs/card.alert.info_desc') }}" />
+<\vibe:card.alert variant="success" title="{{ __('docs/card.alert.success_title') }}" description="{{ __('docs/card.alert.success_desc') }}" />
+<\vibe:card.alert variant="warning" title="{{ __('docs/card.alert.warning_title') }}" description="{{ __('docs/card.alert.warning_desc') }}" />
+<\vibe:card.alert variant="destructive" title="{{ __('docs/card.alert.danger_title') }}" description="{{ __('docs/card.alert.danger_desc') }}" />
+                </vibe:preview.code>
+                <div class="w-full space-y-3">
+                    <vibe:card.alert variant="info" :title="__('docs/card.alert.info_title')" :description="__('docs/card.alert.info_desc')" />
+                    <vibe:card.alert variant="success" :title="__('docs/card.alert.success_title')" :description="__('docs/card.alert.success_desc')" />
+                    <vibe:card.alert variant="warning" :title="__('docs/card.alert.warning_title')" :description="__('docs/card.alert.warning_desc')" />
+                    <vibe:card.alert variant="destructive" :title="__('docs/card.alert.danger_title')" :description="__('docs/card.alert.danger_desc')" />
                 </div>
+            </vibe:preview>
 
-                <vibe:preview :title="__('docs/card.metrics.preview_title')">
-                    <vibe:preview.code>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-    {{-- Card 1: Revenue --}}
-    <vibe:card>
-        <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-medium text-muted-foreground">{{ __('docs/card.metrics.total_revenue') }}</span>
-            <vibe:badge variant="success" class="rounded-full">{{ __('docs/card.metrics.growth_revenue') }}</vibe:badge>
-        </div>
-        <p class="font-bold text-2xl text-foreground">{{ __('docs/card.metrics.revenue_val') }}</p>
-    </vibe:card>
-
-    {{-- Card 2: Users --}}
-    <vibe:card>
-        <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-medium text-muted-foreground">{{ __('docs/card.metrics.active_users') }}</span>
-            <vibe:badge variant="info" class="rounded-full">{{ __('docs/card.metrics.growth_users') }}</vibe:badge>
-        </div>
-        <p class="font-bold text-2xl text-foreground">{{ __('docs/card.metrics.users_val') }}</p>
-    </vibe:card>
-
-    {{-- Card 3: Conversion --}}
-    <vibe:card>
-        <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-medium text-muted-foreground">{{ __('docs/card.metrics.conversion_rate') }}</span>
-            <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/card.metrics.growth_conversion') }}</vibe:badge>
-        </div>
-        <p class="font-bold text-2xl text-foreground">{{ __('docs/card.metrics.conversion_val') }}</p>
-    </vibe:card>
-</div>
-                    </vibe:preview.code>
-                    <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-4 p-2">
-                        <vibe:card class="hover:border-primary/40 transition-colors">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-xs font-medium text-muted-foreground">{{ __('docs/card.metrics.total_revenue') }}</span>
-                                <vibe:badge variant="success" class="rounded-full">{{ __('docs/card.metrics.growth_revenue') }}</vibe:badge>
-                            </div>
-                            <p class="font-bold text-2xl text-foreground">{{ __('docs/card.metrics.revenue_val') }}</p>
-                        </vibe:card>
-
-                        <vibe:card class="hover:border-primary/40 transition-colors">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-xs font-medium text-muted-foreground">{{ __('docs/card.metrics.active_users') }}</span>
-                                <vibe:badge variant="info" class="rounded-full">{{ __('docs/card.metrics.growth_users') }}</vibe:badge>
-                            </div>
-                            <p class="font-bold text-2xl text-foreground">{{ __('docs/card.metrics.users_val') }}</p>
-                        </vibe:card>
-
-                        <vibe:card class="hover:border-primary/40 transition-colors">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-xs font-medium text-muted-foreground">{{ __('docs/card.metrics.conversion_rate') }}</span>
-                                <vibe:badge variant="secondary" class="rounded-full">{{ __('docs/card.metrics.growth_conversion') }}</vibe:badge>
-                            </div>
-                            <p class="font-bold text-2xl text-foreground">{{ __('docs/card.metrics.conversion_val') }}</p>
-                        </vibe:card>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 6. Card Alert (<vibe:card.alert>) --}}
-            <section id="card-alert" class="space-y-6">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/card.alert.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/card.alert.desc') !!}
-                    </p>
+            <vibe:preview :title="__('docs/card.alert.preview_appearances_title')">
+                <vibe:preview.code>
+<\vibe:card.alert appearance="accent-left" variant="primary" title="{{ __('docs/card.alert.info_title') }}" description="{{ __('docs/card.alert.info_desc') }}" />
+<\vibe:card.alert appearance="solid" variant="destructive" animation="shake" title="{{ __('docs/card.alert.shake_title') }}" description="{{ __('docs/card.alert.shake_desc') }}" />
+<\vibe:card.alert appearance="outline" variant="success" animation="pop" title="{{ __('docs/card.alert.pop_title') }}" description="{{ __('docs/card.alert.pop_desc') }}" />
+                </vibe:preview.code>
+                <div class="w-full space-y-3">
+                    <vibe:card.alert appearance="accent-left" variant="primary" :title="__('docs/card.alert.info_title')" :description="__('docs/card.alert.info_desc')" />
+                    <vibe:card.alert appearance="solid" variant="destructive" animation="shake" :title="__('docs/card.alert.shake_title')" :description="__('docs/card.alert.shake_desc')" />
+                    <vibe:card.alert appearance="outline" variant="success" animation="pop" :title="__('docs/card.alert.pop_title')" :description="__('docs/card.alert.pop_desc')" />
                 </div>
+            </vibe:preview>
 
-                {{-- Alert Variants Showcase --}}
-                <vibe:preview :title="__('docs/card.alert.preview_title')">
-                    <vibe:preview.code>
-{{-- Info (Default) --}}
-<vibe:card.alert variant="info" :title="__('docs/card.alert.info_title')" :description="__('docs/card.alert.info_desc')" />
-
-{{-- Success --}}
-<vibe:card.alert variant="success" :title="__('docs/card.alert.success_title')" :description="__('docs/card.alert.success_desc')" />
-
-{{-- Warning --}}
-<vibe:card.alert variant="warning" :title="__('docs/card.alert.warning_title')" :description="__('docs/card.alert.warning_desc')" />
-
-{{-- Destructive / Danger --}}
-<vibe:card.alert variant="destructive" :title="__('docs/card.alert.danger_title')" :description="__('docs/card.alert.danger_desc')" />
-                    </vibe:preview.code>
-                    <div class="w-full space-y-3 p-2">
-                        <vibe:card.alert variant="info" :title="__('docs/card.alert.info_title')" :description="__('docs/card.alert.info_desc')" />
-                        <vibe:card.alert variant="success" :title="__('docs/card.alert.success_title')" :description="__('docs/card.alert.success_desc')" />
-                        <vibe:card.alert variant="warning" :title="__('docs/card.alert.warning_title')" :description="__('docs/card.alert.warning_desc')" />
-                        <vibe:card.alert variant="destructive" :title="__('docs/card.alert.danger_title')" :description="__('docs/card.alert.danger_desc')" />
-                    </div>
-                </vibe:preview>
-
-                {{-- Alert Appearances (Accent-Left & Solid) --}}
-                <vibe:preview :title="__('docs/card.alert.accent_preview_title')">
-                    <vibe:preview.code>
-{{-- Accent Left --}}
-<vibe:card.alert appearance="accent-left" variant="primary" :title="__('docs/card.alert.info_title')" :description="__('docs/card.alert.info_desc')" />
-
-{{-- Solid Appearance --}}
-<vibe:card.alert appearance="solid" variant="destructive" :title="__('docs/card.alert.danger_title')" :description="__('docs/card.alert.danger_desc')" />
-
-{{-- Outline Appearance --}}
-<vibe:card.alert appearance="outline" variant="success" :title="__('docs/card.alert.success_title')" :description="__('docs/card.alert.success_desc')" />
-                    </vibe:preview.code>
-                    <div class="w-full space-y-3 p-2">
-                        <vibe:card.alert appearance="accent-left" variant="primary" :title="__('docs/card.alert.info_title')" :description="__('docs/card.alert.info_desc')" />
-                        <vibe:card.alert appearance="solid" variant="destructive" :title="__('docs/card.alert.danger_title')" :description="__('docs/card.alert.danger_desc')" />
-                        <vibe:card.alert appearance="outline" variant="success" :title="__('docs/card.alert.success_title')" :description="__('docs/card.alert.success_desc')" />
-                    </div>
-                </vibe:preview>
-
-                {{-- Dismissible & Action Slots --}}
-                <vibe:preview :title="__('docs/card.alert.dismissible_preview_title')">
-                    <vibe:preview.code>
-<vibe:card.alert
+            <vibe:preview :title="__('docs/card.alert.preview_actions_title')">
+                <vibe:preview.code>
+<\vibe:card.alert
     variant="primary"
     dismissible
-    :title="__('docs/card.alert.dismissible_title')"
-    :description="__('docs/card.alert.dismissible_desc')"
+    title="{{ __('docs/card.alert.dismissible_title') }}"
+    description="{{ __('docs/card.alert.dismissible_desc') }}"
 >
     <x-slot:actions>
-        <vibe:button size="xs" variant="primary">
-            {{ __('docs/card.alert.dismissible_action') }}
-        </vibe:button>
+        <\vibe:button variant="primary">{{ __('docs/card.alert.dismissible_action') }}</\vibe:button>
     </x-slot:actions>
-</vibe:card.alert>
-                    </vibe:preview.code>
-                    <div class="w-full p-2">
-                        <vibe:card.alert
-                            variant="primary"
-                            dismissible
-                            :title="__('docs/card.alert.dismissible_title')"
-                            :description="__('docs/card.alert.dismissible_desc')"
-                        >
-                            <x-slot:actions>
-                                <vibe:button size="xs" variant="primary">
-                                    {{ __('docs/card.alert.dismissible_action') }}
-                                </vibe:button>
-                            </x-slot:actions>
-                        </vibe:card.alert>
-                    </div>
-                </vibe:preview>
-
-                {{-- Alert Animations (Shake, Pop, Pulse) --}}
-                <vibe:preview title="Animasi Efek Perhatian (Shake, Pop, Pulse)">
-                    <vibe:preview.code>
-{{-- Shake on Destructive Alert --}}
-<vibe:card.alert
-    variant="destructive"
-    animation="shake"
-    title="Peringatan Kritis"
-    description="Sesi autentikasi Anda hampir berakhir, harap simpan pekerjaan Anda."
-/>
-
-{{-- Pop on Success Alert --}}
-<vibe:card.alert
-    variant="success"
-    animation="pop"
-    title="Data Berhasil Disimpan"
-    description="Perubahan profil Anda telah berhasil diperbarui ke server."
-/>
-
-{{-- Pulse on Info Alert --}}
-<vibe:card.alert
-    variant="info"
-    animation="pulse"
-    title="Pemberitahuan Sistem"
-    description="Pemeliharaan server terjadwal dalam 15 menit ke depan."
-/>
-                    </vibe:preview.code>
-                    <div class="w-full space-y-3 p-2">
-                        <vibe:card.alert
-                            variant="destructive"
-                            animation="shake"
-                            title="Peringatan Kritis"
-                            description="Sesi autentikasi Anda hampir berakhir, harap simpan pekerjaan Anda."
-                        />
-                        <vibe:card.alert
-                            variant="success"
-                            animation="pop"
-                            title="Data Berhasil Disimpan"
-                            description="Perubahan profil Anda telah berhasil diperbarui ke server."
-                        />
-                        <vibe:card.alert
-                            variant="info"
-                            animation="pulse"
-                            title="Pemberitahuan Sistem"
-                            description="Pemeliharaan server terjadwal dalam 15 menit ke depan."
-                        />
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 7. Props & Slots Reference --}}
-            <section id="referensi-props" class="space-y-6">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/card.props.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/card.props.desc') !!}
-                    </p>
+</\vibe:card.alert>
+                </vibe:preview.code>
+                <div class="w-full">
+                    <vibe:card.alert
+                        variant="primary"
+                        dismissible
+                        :title="__('docs/card.alert.dismissible_title')"
+                        :description="__('docs/card.alert.dismissible_desc')"
+                    >
+                        <x-slot:actions>
+                            <vibe:button variant="primary">{{ __('docs/card.alert.dismissible_action') }}</vibe:button>
+                        </x-slot:actions>
+                    </vibe:card.alert>
                 </div>
+            </vibe:preview>
+        </div>
+    </x-docs.ui.section>
 
-                {{-- vibe:card Props --}}
-                <p class="text-sm font-semibold text-foreground">&lt;vibe:card&gt;</p>
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/card.props.columns.prop') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/card.props.columns.type') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/card.props.columns.default') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/card.props.columns.desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        @php
-                            $cardProps = [
-                                ['variant', 'string', "'default'", __('docs/card.props_items.variant')],
-                                ['padding', 'string', "'md' (p-6)", __('docs/card.props_items.padding')],
-                            ];
-                        @endphp
-                        @foreach ($cardProps as [$prop, $type, $default, $desc])
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                <vibe:table.cell class="text-muted-foreground">{!! $desc !!}</vibe:table.cell>
-                            </vibe:table.row>
-                        @endforeach
-                    </vibe:table.rows>
-                </vibe:table>
+    {{-- API Reference --}}
+    <x-docs.ui.section
+        id="api-reference"
+        :title="__('docs/card.api.title')"
+        :description="__('docs/card.api.desc')"
+        divider
+    >
+        <div class="space-y-8">
+            <div class="space-y-2.5">
+                <h3 id="api-card" class="text-base font-semibold text-foreground">{{ __('docs/card.api.card_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/card.api.card_props')" />
+            </div>
 
-                {{-- vibe:card.alert Props --}}
-                <p class="text-sm font-semibold text-foreground pt-4">{{ __('docs/card.alert_props.title') }}</p>
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/card.props.columns.prop') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/card.props.columns.type') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/card.props.columns.default') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/card.props.columns.desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        @php
-                            $cardAlertProps = [
-                                ['variant', 'string', "'info'", __('docs/card.alert_props.items.variant')],
-                                ['appearance', 'string', "'subtle'", __('docs/card.alert_props.items.appearance')],
-                                ['size', 'string', "'md'", __('docs/card.alert_props.items.size')],
-                                ['title', 'string|null', 'null', __('docs/card.alert_props.items.title')],
-                                ['description', 'string|null', 'null', __('docs/card.alert_props.items.description')],
-                                ['icon', 'string|bool|null', 'null', __('docs/card.alert_props.items.icon')],
-                                ['dismissible', 'bool', 'false', __('docs/card.alert_props.items.dismissible')],
-                                ['animation', "'shake'|'pop'|'pulse'|'wobble'|'auto'|false", 'false', __('docs/card.alert_props.items.animation')],
-                                ['rounded', 'string', "'rounded-xl'", __('docs/card.alert_props.items.rounded')],
-                            ];
-                        @endphp
-                        @foreach ($cardAlertProps as [$prop, $type, $default, $desc])
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                <vibe:table.cell class="text-muted-foreground">{!! $desc !!}</vibe:table.cell>
-                            </vibe:table.row>
-                        @endforeach
-                    </vibe:table.rows>
-                </vibe:table>
+            <div class="space-y-2.5">
+                <h3 id="api-card-alert" class="text-base font-semibold text-foreground">{{ __('docs/card.api.alert_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/card.api.alert_props')" />
+            </div>
 
-                {{-- Subkomponen Reference --}}
-                <p class="text-sm font-semibold text-foreground pt-4">{{ __('docs/card.slots.title') }}</p>
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column>{{ __('docs/card.slots.columns.slot') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/card.slots.columns.desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:card.header&gt;</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">{{ __('docs/card.slots_items.header') }}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:card.title&gt;</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">{!! __('docs/card.slots_items.title') !!}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:card.description&gt;</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">{{ __('docs/card.slots_items.description') }}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:card.content&gt;</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">{{ __('docs/card.slots_items.content') }}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:card.footer&gt;</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">{{ __('docs/card.slots_items.footer') }}</vibe:table.cell>
-                        </vibe:table.row>
-                    </vibe:table.rows>
-                </vibe:table>
-            </section>
+            <div class="space-y-2.5">
+                <h3 id="api-slots" class="text-base font-semibold text-foreground">{{ __('docs/card.api.slots_title') }}</h3>
+                <x-docs.ui.props-table mode="slots" :items="__('docs/card.api.slots')" />
+            </div>
+        </div>
+    </x-docs.ui.section>
 </x-docs.ui.page>

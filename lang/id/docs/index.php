@@ -6,7 +6,7 @@ return [
     'badge' => 'Vibe UI v1',
     'group' => 'Laravel 11/12/13 + Tailwind CSS v4',
     'hero_title' => 'Bangun Antarmuka Laravel yang Rapi & Modern',
-    'hero_desc' => 'Library komponen UI terpadu untuk Laravel Blade, Livewire 3, Alpine.js, dan Tailwind CSS v4. Kustomisasi token tema secara fleksibel, gunakan sintaks ringkas <code>&lt;vibe:*&gt;</code>, dan hadirkan UX aksesibel dalam hitungan menit.',
+    'hero_desc' => 'Library komponen UI terpadu untuk Laravel Blade, Livewire 3, Alpine.js, dan Tailwind CSS v4. Kustomisasi token tema secara fleksibel, gunakan sintaks ringkas `<vibe:*>`, dan hadirkan UX aksesibel dalam hitungan menit.',
 
     'breadcrumbs' => [
         'home' => 'Beranda',
@@ -22,7 +22,7 @@ return [
     'quick_start' => [
         'id' => 'quick-start',
         'title' => '1. Mulai Cepat dalam 3 Langkah',
-        'desc' => 'Pasang paket lewat Composer, publikasikan aset dan konfigurasi, lalu panggil komponen dengan sintaks tag <code>&lt;vibe:*&gt;</code>.',
+        'desc' => 'Pasang paket lewat Composer, publikasikan aset dan konfigurasi, lalu panggil komponen dengan sintaks tag `<vibe:*>`.',
         'steps' => [
             [
                 'step' => '01',
@@ -54,7 +54,7 @@ return [
                 'route' => 'docs.instalation.index',
                 'badge' => 'Setup',
                 'title' => 'Instalasi & Konfigurasi Awal',
-                'desc' => 'Pemasangan Composer, integrasi Tailwind CSS v4, serta urutan tag @vibeStyles di head.',
+                'desc' => 'Pemasangan Composer, integrasi Tailwind CSS v4, serta urutan tag `@vibeStyles` di head.',
             ],
             [
                 'route' => 'docs.layouts.index',
@@ -72,7 +72,7 @@ return [
                 'route' => 'docs.typography.index',
                 'badge' => 'Font & Prose',
                 'title' => 'Sistem Tipografi',
-                'desc' => 'Bunny Fonts stack, skala heading/body, utilitas baca .vibe-prose, dan tabular numbers.',
+                'desc' => 'Bunny Fonts stack, skala heading/body, utilitas baca `.vibe-prose`, dan tabular numbers.',
             ],
             [
                 'route' => 'docs.appearance.index',
@@ -94,6 +94,7 @@ return [
         'title' => '3. Katalog Lengkap Komponen',
         'desc' => 'Jelajahi seluruh halaman panduan dan komponen Vibe UI berdasarkan kategori, atau saring secara instan lewat kotak filter.',
         'filter_placeholder' => 'Filter komponen (mis. modal, input, table, auth, chart)...',
+        'categories_aria' => 'Kategori komponen',
         'all_label' => 'Semua',
         'empty' => 'Tidak ada komponen yang cocok dengan ":query". Kosongkan filter atau tekan Ctrl+K.',
         'groups' => [

@@ -11,105 +11,140 @@
 >
     <x-docs.ui.hero
         :badge="__('docs/clipboard.badge')"
+        badgeVariant="primary"
+        secondaryBadge="vibe:clipboard"
         :group="__('docs/clipboard.group')"
         :title="__('docs/clipboard.title')"
         :description="__('docs/clipboard.description')"
-    >
-        <div class="flex flex-wrap items-center gap-1.5">
-            @foreach (['outline', 'ghost', 'primary', 'secondary', 'field', 'code'] as $v)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
-            @endforeach
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
-            @endforeach
+        currentRoute="docs.clipboard.index"
+    />
+
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/clipboard.hero_preview.title')">
+        <vibe:preview.code>
+<\vibe:clipboard
+    variant="code"
+    prefix="$"
+    label="{{ __('docs/clipboard.hero_preview.label') }}"
+    value="php artisan vibe:component clipboard"
+    class="max-w-lg w-full"
+/>
+        </vibe:preview.code>
+        <div class="w-full max-w-lg flex justify-center">
+            <vibe:clipboard
+                variant="code"
+                prefix="$"
+                label="{{ __('docs/clipboard.hero_preview.label') }}"
+                value="php artisan vibe:component clipboard"
+                class="w-full"
+            />
         </div>
-    </x-docs.ui.hero>
+    </vibe:preview>
 
-            {{-- 1. Basic Usage --}}
-            <section id="basic-usage" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/clipboard.basic_usage.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/clipboard.basic_usage.desc') !!}
-                    </p>
-                </div>
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/clipboard.installation.title')"
+        :description="__('docs/clipboard.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/clipboard.installation.cli_title')"
+            code="php artisan vibe:component clipboard"
+        />
+    </x-docs.ui.section>
 
-                <vibe:preview :title="__('docs/clipboard.basic_usage.preview_title')">
-                    <vibe:preview.code>
+    {{-- Usage --}}
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/clipboard.usage.title')"
+        :description="__('docs/clipboard.usage.desc')"
+        divider
+    >
+        <vibe:highlight language="blade" :title="__('docs/clipboard.usage.blade_title')">
 <\vibe:clipboard value="vibe_live_98a7f6e5d4c3b2a1" aria-label="Copy token" />
+        </vibe:highlight>
+    </x-docs.ui.section>
+
+    {{-- 1. Standalone Triggers --}}
+    <x-docs.ui.section
+        id="basic-usage"
+        :title="__('docs/clipboard.basic_usage.title')"
+        :description="__('docs/clipboard.basic_usage.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/clipboard.basic_usage.preview_title')">
+            <vibe:preview.code>
+<\vibe:clipboard value="vibe_live_98a7f6e5d4c3b2a1" variant="secondary" aria-label="Copy token" />
 <\vibe:clipboard value="vibe_live_98a7f6e5d4c3b2a1" variant="primary">{{ __('docs/clipboard.basic_usage.copy_token') }}</\vibe:clipboard>
 <\vibe:clipboard value="https://vibeui.teknovate.co.id" variant="secondary">{{ __('docs/clipboard.basic_usage.copy_url') }}</\vibe:clipboard>
-                    </vibe:preview.code>
-                    <div class="flex flex-wrap items-center gap-3">
-                        <vibe:clipboard value="vibe_live_98a7f6e5d4c3b2a1" aria-label="Copy token" />
-                        <vibe:clipboard value="vibe_live_98a7f6e5d4c3b2a1" variant="primary">{{ __('docs/clipboard.basic_usage.copy_token') }}</vibe:clipboard>
-                        <vibe:clipboard value="https://vibeui.teknovate.co.id" variant="secondary">{{ __('docs/clipboard.basic_usage.copy_url') }}</vibe:clipboard>
-                    </div>
-                </vibe:preview>
-            </section>
+            </vibe:preview.code>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <vibe:clipboard value="vibe_live_98a7f6e5d4c3b2a1" variant="secondary" aria-label="Copy token" />
+                <vibe:clipboard value="vibe_live_98a7f6e5d4c3b2a1" variant="primary">{{ __('docs/clipboard.basic_usage.copy_token') }}</vibe:clipboard>
+                <vibe:clipboard value="https://vibeui.teknovate.co.id" variant="secondary">{{ __('docs/clipboard.basic_usage.copy_url') }}</vibe:clipboard>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-            {{-- 2. Target Element (Invoker Commands) --}}
-            <section id="target-element" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/clipboard.target.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/clipboard.target.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/clipboard.target.preview_title')">
-                    <vibe:preview.code>
+    {{-- 2. Target Element (Invoker Commands) --}}
+    <x-docs.ui.section
+        id="target-element"
+        :title="__('docs/clipboard.target.title')"
+        :description="__('docs/clipboard.target.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/clipboard.target.preview_title')">
+            <vibe:preview.code>
 <div class="flex items-center gap-2">
-    <code id="install-cmd-snippet" class="px-3 py-1.5 rounded-lg bg-muted font-mono text-sm">composer require teknovate/vibeui</code>
-    <\vibe:clipboard target="install-cmd-snippet" aria-label="Copy composer command" />
+    <code id="component-cmd-snippet" class="px-3 py-1.5 rounded-lg bg-muted font-mono text-sm">php artisan vibe:component clipboard</code>
+    <\vibe:clipboard target="component-cmd-snippet" variant="secondary" aria-label="Copy command" />
 </div>
 
-<div class="flex items-end gap-2 mt-4">
+<div class="flex items-center gap-2 mt-4">
     <div class="flex-1">
         <\vibe:input id="webhook-endpoint-input" value="https://api.example.com/webhooks/vibe" readonly />
     </div>
-    <\vibe:clipboard target="webhook-endpoint-input" variant="outline">{{ __('docs/clipboard.target.target_label') }}</\vibe:clipboard>
+    <\vibe:clipboard target="webhook-endpoint-input" variant="secondary">{{ __('docs/clipboard.target.target_label') }}</\vibe:clipboard>
 </div>
-                    </vibe:preview.code>
-                    <div class="w-full max-w-xl space-y-4">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-xs text-muted-foreground">{{ __('docs/clipboard.target.command_note') }}</span>
-                            <code id="install-cmd-snippet" class="px-3 py-1.5 rounded-lg bg-muted font-mono text-xs sm:text-sm text-foreground border border-border">composer require teknovate/vibeui</code>
-                            <vibe:clipboard target="install-cmd-snippet" aria-label="Copy composer command" />
-                        </div>
-
-                        <div class="flex items-center gap-2">
-                            <div class="flex-1 min-w-0">
-                                <vibe:input id="webhook-endpoint-input" value="https://api.example.com/webhooks/vibe" readonly />
-                            </div>
-                            <vibe:clipboard target="webhook-endpoint-input" variant="outline" class="shrink-0">{{ __('docs/clipboard.target.target_label') }}</vibe:clipboard>
-                        </div>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 3. Field & Code Box Variants --}}
-            <section id="field-code" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/clipboard.field_code.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/clipboard.field_code.desc') !!}
-                    </p>
+            </vibe:preview.code>
+            <div class="w-full max-w-xl space-y-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs text-muted-foreground">{{ __('docs/clipboard.target.command_note') }}</span>
+                    <code id="component-cmd-snippet" class="px-3 py-1.5 rounded-lg bg-muted font-mono text-xs sm:text-sm text-foreground border border-border">php artisan vibe:component clipboard</code>
+                    <vibe:clipboard target="component-cmd-snippet" variant="secondary" aria-label="Copy command" />
                 </div>
 
-                <vibe:preview :title="__('docs/clipboard.field_code.preview_title')">
-                    <vibe:preview.code>
+                <div class="flex items-center gap-2">
+                    <div class="flex-1 min-w-0">
+                        <vibe:input id="webhook-endpoint-input" value="https://api.example.com/webhooks/vibe" readonly />
+                    </div>
+                    <vibe:clipboard target="webhook-endpoint-input" variant="secondary" class="shrink-0">{{ __('docs/clipboard.target.target_label') }}</vibe:clipboard>
+                </div>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 3. Field & Code Box Variants --}}
+    <x-docs.ui.section
+        id="field-code"
+        :title="__('docs/clipboard.field_code.title')"
+        :description="__('docs/clipboard.field_code.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/clipboard.field_code.preview_title')">
+            <vibe:preview.code>
 <\vibe:clipboard
     variant="field"
-    :label="__('docs/clipboard.field_code.share_label')"
+    label="{{ __('docs/clipboard.field_code.share_label') }}"
     value="https://vibeui.teknovate.co.id/invite/team-alpha"
 />
 
 <\vibe:clipboard
     variant="field"
-    :label="__('docs/clipboard.field_code.api_label')"
-    :description="__('docs/clipboard.field_code.api_desc')"
+    label="{{ __('docs/clipboard.field_code.api_label') }}"
+    description="{{ __('docs/clipboard.field_code.api_desc') }}"
     value="sk_live_51N9x8K2mPqRsTuVwXyZ"
     masked
 />
@@ -117,137 +152,106 @@
 <\vibe:clipboard
     variant="code"
     prefix="$"
-    value="php artisan vibe:install"
+    value="php artisan vibe:component clipboard"
 />
-                    </vibe:preview.code>
-                    <div class="w-full max-w-xl space-y-5">
-                        <vibe:clipboard
-                            variant="field"
-                            :label="__('docs/clipboard.field_code.share_label')"
-                            value="https://vibeui.teknovate.co.id/invite/team-alpha"
-                        />
+            </vibe:preview.code>
+            <div class="w-full max-w-xl space-y-5">
+                <vibe:clipboard
+                    variant="field"
+                    :label="__('docs/clipboard.field_code.share_label')"
+                    value="https://vibeui.teknovate.co.id/invite/team-alpha"
+                />
 
-                        <vibe:clipboard
-                            variant="field"
-                            :label="__('docs/clipboard.field_code.api_label')"
-                            :description="__('docs/clipboard.field_code.api_desc')"
-                            value="sk_live_51N9x8K2mPqRsTuVwXyZ"
-                            masked
-                        />
+                <vibe:clipboard
+                    variant="field"
+                    :label="__('docs/clipboard.field_code.api_label')"
+                    :description="__('docs/clipboard.field_code.api_desc')"
+                    value="sk_live_51N9x8K2mPqRsTuVwXyZ"
+                    masked
+                />
 
-                        <vibe:clipboard
-                            variant="code"
-                            prefix="$"
-                            value="php artisan vibe:install"
-                        />
-                    </div>
-                </vibe:preview>
-            </section>
+                <vibe:clipboard
+                    variant="code"
+                    prefix="$"
+                    value="php artisan vibe:component clipboard"
+                />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-            {{-- 4. Sizes, Bubbles & Toast --}}
-            <section id="sizes-bubbles" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/clipboard.sizes_bubbles.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/clipboard.sizes_bubbles.desc') !!}
-                    </p>
+    {{-- 4. Sizes, Bubbles & Toast --}}
+    <x-docs.ui.section
+        id="sizes-bubbles"
+        :title="__('docs/clipboard.sizes_bubbles.title')"
+        :description="__('docs/clipboard.sizes_bubbles.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/clipboard.sizes_bubbles.preview_title')">
+            <vibe:preview.code>
+<\vibe:clipboard size="xs" variant="secondary" value="Size xs" aria-label="Copy xs" />
+<\vibe:clipboard size="sm" variant="secondary" value="Size sm" aria-label="Copy sm" />
+<\vibe:clipboard size="md" variant="secondary" value="Size md" aria-label="Copy md" />
+<\vibe:clipboard size="lg" variant="secondary" value="Size lg" aria-label="Copy lg" />
+<\vibe:clipboard size="xl" variant="secondary" value="Size xl" aria-label="Copy xl" />
+
+<\vibe:clipboard value="Notification payload" variant="primary" toast>{{ __('docs/clipboard.sizes_bubbles.with_toast') }}</\vibe:clipboard>
+<\vibe:clipboard value="Right bubble" bubble="right" variant="secondary">{{ __('docs/clipboard.sizes_bubbles.bubble_right') }}</\vibe:clipboard>
+            </vibe:preview.code>
+            <div class="w-full flex flex-col items-center gap-4">
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $sz)
+                        <vibe:clipboard :size="$sz" variant="secondary" value="Size {{ $sz }}" aria-label="Copy {{ $sz }}" />
+                    @endforeach
                 </div>
 
-                <vibe:preview :title="__('docs/clipboard.sizes_bubbles.preview_title')">
-                    <vibe:preview.code>
-@foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $sz)
-    <\vibe:clipboard size="{{ $sz }}" value="Size {{ $sz }}" aria-label="Copy {{ $sz }}" />
-@endforeach
-
-<\vibe:clipboard value="Notification payload" toast>{{ __('docs/clipboard.sizes_bubbles.with_toast') }}</\vibe:clipboard>
-<\vibe:clipboard value="Right bubble" bubble="right">{{ __('docs/clipboard.sizes_bubbles.bubble_right') }}</\vibe:clipboard>
-                    </vibe:preview.code>
-                    <div class="space-y-4 w-full">
-                        <div class="flex flex-wrap items-center gap-3">
-                            @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $sz)
-                                <vibe:clipboard :size="$sz" value="Size {{ $sz }}" aria-label="Copy {{ $sz }}" />
-                            @endforeach
-                        </div>
-
-                        <div class="flex flex-wrap items-center gap-3">
-                            <vibe:clipboard value="Notification payload" toast>{{ __('docs/clipboard.sizes_bubbles.with_toast') }}</vibe:clipboard>
-                            <vibe:clipboard value="Right bubble" bubble="right" variant="secondary">{{ __('docs/clipboard.sizes_bubbles.bubble_right') }}</vibe:clipboard>
-                        </div>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 5. Hover & Keyboard-Accessible Repeated Block --}}
-            <section id="hover-block" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/clipboard.hover_block.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/clipboard.hover_block.desc') !!}
-                    </p>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <vibe:clipboard value="Notification payload" variant="primary" toast>{{ __('docs/clipboard.sizes_bubbles.with_toast') }}</vibe:clipboard>
+                    <vibe:clipboard value="Right bubble" bubble="right" variant="secondary">{{ __('docs/clipboard.sizes_bubbles.bubble_right') }}</vibe:clipboard>
                 </div>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-                <vibe:preview :title="__('docs/clipboard.hover_block.preview_title')">
-                    <vibe:preview.code>
+    {{-- 5. Repeated Copyable Blocks --}}
+    <x-docs.ui.section
+        id="hover-block"
+        :title="__('docs/clipboard.hover_block.title')"
+        :description="__('docs/clipboard.hover_block.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/clipboard.hover_block.preview_title')">
+            <vibe:preview.code>
 <div class="vibe-copyable rounded-xl border border-border bg-muted/40 p-4 pr-12 font-mono text-xs sm:text-sm">
-    <pre id="env-snippet" class="overflow-x-auto" tabindex="0">VIBE_PREFIX=vibe
-VIBE_THEME=system</pre>
-    <\vibe:clipboard target="env-snippet" bubble="left" aria-label="Copy environment variables" />
+    <div id="env-snippet" class="whitespace-pre overflow-x-auto" tabindex="0">VIBE_PREFIX=vibe
+VIBE_THEME=system</div>
+    <\vibe:clipboard target="env-snippet" bubble="left" variant="secondary" aria-label="Copy environment variables" />
 </div>
-                    </vibe:preview.code>
-                    <div class="vibe-copyable w-full max-w-xl rounded-xl border border-border bg-muted/40 p-4 pr-12 font-mono text-xs sm:text-sm">
-                        <pre id="env-snippet-demo" class="overflow-x-auto focus:outline-none" tabindex="0">VIBE_PREFIX=vibe
-VIBE_THEME=system</pre>
-                        <vibe:clipboard target="env-snippet-demo" bubble="left" aria-label="Copy environment variables" />
-                    </div>
-                </vibe:preview>
-            </section>
+            </vibe:preview.code>
+            <div class="vibe-copyable w-full max-w-xl rounded-xl border border-border bg-muted/40 p-4 pr-12 font-mono text-xs sm:text-sm">
+                <div id="env-snippet-demo" class="whitespace-pre overflow-x-auto focus:outline-none" tabindex="0">VIBE_PREFIX=vibe
+VIBE_THEME=system</div>
+                <vibe:clipboard target="env-snippet-demo" bubble="left" variant="secondary" aria-label="Copy environment variables" />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-            {{-- 6. Props & JS API Reference --}}
-            <section id="props-reference" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/clipboard.props.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/clipboard.props.desc') !!}
-                    </p>
-                </div>
+    {{-- API Reference --}}
+    <x-docs.ui.section
+        id="api-reference"
+        :title="__('docs/clipboard.api.title')"
+        :description="__('docs/clipboard.api.desc')"
+        divider
+    >
+        <div class="space-y-8">
+            <div class="space-y-2.5">
+                <h3 id="api-clipboard" class="text-base font-semibold text-foreground">{{ __('docs/clipboard.api.main_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/clipboard.api.main_props')" />
+            </div>
 
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/clipboard.props.columns.prop') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/clipboard.props.columns.type') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/clipboard.props.columns.default') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/clipboard.props.columns.desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        @php
-                            $clipboardProps = [
-                                ['value', 'string|null', 'null', __('docs/clipboard.props_items.value')],
-                                ['target', 'string|null', 'null', __('docs/clipboard.props_items.target')],
-                                ['variant', "'outline'|'ghost'|'primary'|'secondary'|'surface'|'default'|'field'|'code'", "'outline'", __('docs/clipboard.props_items.variant')],
-                                ['size', "'xs'|'sm'|'md'|'lg'|'xl'|'icon-xs'..'icon-xl'", "'md'", __('docs/clipboard.props_items.size')],
-                                ['label', 'string|null', 'null', __('docs/clipboard.props_items.label')],
-                                ['description', 'string|null', 'null', __('docs/clipboard.props_items.description')],
-                                ['copyLabel', 'string|null', 'null', __('docs/clipboard.props_items.copyLabel')],
-                                ['copiedLabel', 'string|null', 'null', __('docs/clipboard.props_items.copiedLabel')],
-                                ['failedLabel', 'string|null', 'null', __('docs/clipboard.props_items.failedLabel')],
-                                ['bubble', "'top'|'bottom'|'left'|'right'|false", "'top'", __('docs/clipboard.props_items.bubble')],
-                                ['duration', 'int', '2000', __('docs/clipboard.props_items.duration')],
-                                ['toast', 'bool|string', 'false', __('docs/clipboard.props_items.toast')],
-                                ['masked', 'bool', 'false', __('docs/clipboard.props_items.masked')],
-                                ['prefix', 'string|null', 'null', __('docs/clipboard.props_items.prefix')],
-                                ['ariaLabel', 'string|null', 'null', __('docs/clipboard.props_items.ariaLabel')],
-                                ['disabled', 'bool', 'false', __('docs/clipboard.props_items.disabled')],
-                            ];
-                        @endphp
-                        @foreach ($clipboardProps as [$prop, $type, $default, $desc])
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                <vibe:table.cell class="text-muted-foreground">{{ $desc }}</vibe:table.cell>
-                            </vibe:table.row>
-                        @endforeach
-                    </vibe:table.rows>
-                </vibe:table>
-            </section>
+            <div class="space-y-2.5">
+                <h3 id="api-events" class="text-base font-semibold text-foreground">{{ __('docs/clipboard.api.events_title') }}</h3>
+                <x-docs.ui.props-table mode="events" :headers="__('docs/clipboard.api.events_headers')" :items="__('docs/clipboard.api.events')" />
+            </div>
+        </div>
+    </x-docs.ui.section>
 </x-docs.ui.page>

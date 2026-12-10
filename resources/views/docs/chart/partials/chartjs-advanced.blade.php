@@ -1,4 +1,14 @@
-{{-- Chart.js v4 Core Concepts & Plugins (every chart in its own standalone <vibe:preview>) --}}
+@php
+    $phpArr = static fn (array $items): string => "['" . implode("', '", array_map(static fn ($v) => str_replace("'", "\\'", (string) $v), $items)) . "']";
+    $phpStr = static fn (string $v): string => "'" . str_replace("'", "\\'", $v) . "'";
+    $objectSeriesRows = [
+        ['bulan' => 'Jan', 'laba' => 18, 'biaya' => 11],
+        ['bulan' => 'Feb', 'laba' => 24, 'biaya' => 14],
+        ['bulan' => 'Mar', 'laba' => 31, 'biaya' => 16],
+        ['bulan' => 'Apr', 'laba' => 29, 'biaya' => 15],
+        ['bulan' => 'Mei', 'laba' => 38, 'biaya' => 19],
+    ];
+@endphp
 
 {{-- A. Scales: Logarithmic & Bounds/Axis Titles --}}
 <x-docs.ui.section id="skala-chartjs" :title="__('docs/chart.scales_adv.title')" :description="__('docs/chart.scales_adv.desc')" :badge="__('docs/chart.scales_adv.badge')" badgeVariant="outline" divider>
@@ -7,13 +17,12 @@
             <h3 id="scale-logarithmic" class="text-base font-semibold text-foreground">{{ __('docs/chart.scales_adv.log_title') }}</h3>
             <vibe:preview vibe:toc:ignore :title="__('docs/chart.scales_adv.log_title')">
                 <vibe:preview.code>
-@verbatim
 <\vibe:chart :config="[
     'type' => 'line',
     'data' => [
         'labels' => ['W1', 'W2', 'W3', 'W4', 'W5', 'W6'],
         'datasets' => [[
-            'label' => 'Total Permintaan API',
+            'label' => {!! $phpStr(__('docs/chart.scales_adv.log_dataset')) !!},
             'data' => [12, 95, 780, 5400, 42000, 310000],
             'borderColor' => 'chart-4',
             'backgroundColor' => 'chart-4/15',
@@ -24,18 +33,17 @@
         'scales' => [
             'y' => [
                 'type' => 'logarithmic',
-                'title' => ['display' => true, 'text' => 'Skala Logaritmik'],
+                'title' => ['display' => true, 'text' => {!! $phpStr(__('docs/chart.scales_adv.log_axis_title')) !!}],
             ],
         ],
     ],
 ]" :height="260" />
-@endverbatim
                 </vibe:preview.code>
                 <div class="w-full p-4 sm:p-6">
                     <vibe:card>
                         <vibe:card.header>
                             <vibe:card.title>{{ __('docs/chart.scales_adv.log_title') }}</vibe:card.title>
-                            <vibe:card.description>{!! __('docs/chart.scales_adv.log_desc') !!}</vibe:card.description>
+                            <vibe:card.description>{!! \App\Support\DocsText::inline(__('docs/chart.scales_adv.log_desc')) !!}</vibe:card.description>
                         </vibe:card.header>
                         <vibe:card.content>
                             <vibe:chart id="chart-scale-logarithmic" :config="[
@@ -69,36 +77,34 @@
             <h3 id="scale-bounds-titles" class="text-base font-semibold text-foreground">{{ __('docs/chart.scales_adv.bounds_title') }}</h3>
             <vibe:preview vibe:toc:ignore :title="__('docs/chart.scales_adv.bounds_title')">
                 <vibe:preview.code>
-@verbatim
 <\vibe:chart :config="[
     'type' => 'line',
     'data' => [
         'labels' => ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00'],
         'datasets' => [[
-            'label' => 'Skor CSAT (%)',
+            'label' => {!! $phpStr(__('docs/chart.scales_adv.bounds_dataset')) !!},
             'data' => [78, 84, 89, 86, 92, 95],
             'borderColor' => 'chart-2',
         ]],
     ],
     'options' => [
         'scales' => [
-            'x' => ['title' => ['display' => true, 'text' => 'Jam Operasional']],
+            'x' => ['title' => ['display' => true, 'text' => {!! $phpStr(__('docs/chart.scales_adv.bounds_x_title')) !!}]],
             'y' => [
                 'suggestedMin' => 60,
                 'suggestedMax' => 100,
                 'ticks' => ['stepSize' => 10],
-                'title' => ['display' => true, 'text' => 'Kepuasan (%)'],
+                'title' => ['display' => true, 'text' => {!! $phpStr(__('docs/chart.scales_adv.bounds_y_title')) !!}],
             ],
         ],
     ],
 ]" :height="250" />
-@endverbatim
                 </vibe:preview.code>
                 <div class="w-full p-4 sm:p-6">
                     <vibe:card>
                         <vibe:card.header>
                             <vibe:card.title>{{ __('docs/chart.scales_adv.bounds_title') }}</vibe:card.title>
-                            <vibe:card.description>{!! __('docs/chart.scales_adv.bounds_desc') !!}</vibe:card.description>
+                            <vibe:card.description>{!! \App\Support\DocsText::inline(__('docs/chart.scales_adv.bounds_desc')) !!}</vibe:card.description>
                         </vibe:card.header>
                         <vibe:card.content>
                             <vibe:chart id="chart-scale-titles-bounds" :config="[
@@ -139,9 +145,7 @@
         <h3 id="parsing-objects" class="text-base font-semibold text-foreground">{{ __('docs/chart.parsing_adv.card_title') }}</h3>
         <vibe:preview vibe:toc:ignore :title="__('docs/chart.parsing_adv.card_title')">
             <vibe:preview.code>
-@verbatim
-@php
-    // Langsung pakai array objek DTO / API tanpa perlu memecah menjadi 2 array terpisah
+@@php
     $rows = [
         ['bulan' => 'Jan', 'laba' => 18, 'biaya' => 11],
         ['bulan' => 'Feb', 'laba' => 24, 'biaya' => 14],
@@ -149,21 +153,21 @@
         ['bulan' => 'Apr', 'laba' => 29, 'biaya' => 15],
         ['bulan' => 'Mei', 'laba' => 38, 'biaya' => 19],
     ];
-@endphp
+@@endphp
 
 <\vibe:chart :config="[
     'type' => 'bar',
     'data' => [
         'datasets' => [
             [
-                'label' => 'Laba Bersih (Jt)',
+                'label' => {!! $phpStr(__('docs/chart.parsing_adv.series_profit')) !!},
                 'data' => $rows,
                 'parsing' => ['xAxisKey' => 'bulan', 'yAxisKey' => 'laba'],
                 'borderColor' => 'chart-2',
                 'backgroundColor' => 'chart-2/80',
             ],
             [
-                'label' => 'Biaya Operasional (Jt)',
+                'label' => {!! $phpStr(__('docs/chart.parsing_adv.series_cost')) !!},
                 'data' => $rows,
                 'parsing' => ['xAxisKey' => 'bulan', 'yAxisKey' => 'biaya'],
                 'borderColor' => 'chart-5',
@@ -172,22 +176,12 @@
         ],
     ],
 ]" :height="250" />
-@endverbatim
             </vibe:preview.code>
             <div class="w-full p-4 sm:p-6">
-                @php
-                    $objectSeriesRows = [
-                        ['bulan' => 'Jan', 'laba' => 18, 'biaya' => 11],
-                        ['bulan' => 'Feb', 'laba' => 24, 'biaya' => 14],
-                        ['bulan' => 'Mar', 'laba' => 31, 'biaya' => 16],
-                        ['bulan' => 'Apr', 'laba' => 29, 'biaya' => 15],
-                        ['bulan' => 'Mei', 'laba' => 38, 'biaya' => 19],
-                    ];
-                @endphp
                 <vibe:card>
                     <vibe:card.header>
                         <vibe:card.title>{{ __('docs/chart.parsing_adv.card_title') }}</vibe:card.title>
-                        <vibe:card.description>{!! __('docs/chart.parsing_adv.card_desc') !!}</vibe:card.description>
+                        <vibe:card.description>{!! \App\Support\DocsText::inline(__('docs/chart.parsing_adv.card_desc')) !!}</vibe:card.description>
                     </vibe:card.header>
                     <vibe:card.content>
                         <vibe:chart id="chart-parsing-objects" :config="[
@@ -225,22 +219,20 @@
             <h3 id="plugins-title-subtitle" class="text-base font-semibold text-foreground">{{ __('docs/chart.plugins_adv.builtin_title') }}</h3>
             <vibe:preview vibe:toc:ignore :title="__('docs/chart.plugins_adv.builtin_title')">
                 <vibe:preview.code>
-@verbatim
 <\vibe:chart :config="[
     'type' => 'line',
     'data' => [
         'labels' => ['Q1', 'Q2', 'Q3', 'Q4'],
-        'datasets' => [['label' => 'Retention (%)', 'data' => [72, 78, 84, 89], 'borderColor' => 'chart-1', 'fill' => true]],
+        'datasets' => [['label' => {!! $phpStr(__('docs/chart.plugins_adv.retention_label')) !!}, 'data' => [72, 78, 84, 89], 'borderColor' => 'chart-1', 'fill' => true]],
     ],
     'options' => [
         'plugins' => [
-            'title' => ['display' => true, 'text' => 'Laporan Retensi Pelanggan 2026', 'align' => 'start'],
-            'subtitle' => ['display' => true, 'text' => 'Sumber: Audit Internal Kuartal I-IV', 'align' => 'start', 'padding' => ['bottom' => 12]],
+            'title' => ['display' => true, 'text' => {!! $phpStr(__('docs/chart.plugins_adv.chart_title_text')) !!}, 'align' => 'start'],
+            'subtitle' => ['display' => true, 'text' => {!! $phpStr(__('docs/chart.plugins_adv.chart_subtitle_text')) !!}, 'align' => 'start', 'padding' => ['bottom' => 12]],
             'legend' => ['position' => 'bottom', 'align' => 'center'],
         ],
     ],
 ]" :height="270" />
-@endverbatim
                 </vibe:preview.code>
                 <div class="w-full p-4 sm:p-6">
                     <vibe:card>
@@ -269,7 +261,6 @@
             <h3 id="plugins-canvas-background" class="text-base font-semibold text-foreground">{{ __('docs/chart.plugins_adv.custom_bg_title') }}</h3>
             <vibe:preview vibe:toc:ignore :title="__('docs/chart.plugins_adv.custom_bg_title')">
                 <vibe:preview.code>
-@verbatim
 <div class="w-full h-64"><canvas id="canvas-plugin-background"></canvas></div>
 <script>
     const canvasBackgroundPlugin = {
@@ -285,17 +276,16 @@
 
     VibeChart.create('#canvas-plugin-background', {
         type: 'bar',
-        data: { labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum'], datasets: [{ label: 'Order', data: [42, 65, 58, 79, 94], borderColor: 'primary', backgroundColor: 'primary/25' }] },
+        data: { labels: {!! $phpArr(__('docs/chart.bar.months_short')) !!}, datasets: [{ label: {!! $phpStr(__('docs/chart.plugins_adv.custom_bg_dataset')) !!}, data: [42, 65, 58, 79, 94, 88], borderColor: 'primary', backgroundColor: 'primary/25' }] },
         plugins: [canvasBackgroundPlugin],
     });
 </script>
-@endverbatim
                 </vibe:preview.code>
                 <div class="w-full p-4 sm:p-6">
                     <vibe:card>
                         <vibe:card.header>
                             <vibe:card.title>{{ __('docs/chart.plugins_adv.custom_bg_title') }}</vibe:card.title>
-                            <vibe:card.description>{!! __('docs/chart.plugins_adv.custom_bg_desc') !!}</vibe:card.description>
+                            <vibe:card.description>{!! \App\Support\DocsText::inline(__('docs/chart.plugins_adv.custom_bg_desc')) !!}</vibe:card.description>
                         </vibe:card.header>
                         <vibe:card.content>
                             <div class="w-full h-64">
@@ -316,7 +306,6 @@
             <h3 id="progressive-line-animation" class="text-base font-semibold text-foreground">{{ __('docs/chart.anim_perf.progressive_title') }}</h3>
             <vibe:preview vibe:toc:ignore :title="__('docs/chart.anim_perf.progressive_title')">
                 <vibe:preview.code>
-@verbatim
 <div class="w-full h-64"><canvas id="canvas-progressive-animation"></canvas></div>
 <script>
     const totalDuration = 2200;
@@ -324,7 +313,7 @@
 
     VibeChart.create('#canvas-progressive-animation', {
         type: 'line',
-        data: { datasets: [{ label: 'Sinyal Real-time', data: points, borderColor: 'chart-1', pointRadius: 0 }] },
+        data: { datasets: [{ label: {!! $phpStr(__('docs/chart.anim_perf.progressive_title')) !!}, data: points, borderColor: 'chart-1', pointRadius: 0 }] },
         options: {
             animation: {
                 x: {
@@ -341,7 +330,6 @@
         },
     });
 </script>
-@endverbatim
                 </vibe:preview.code>
                 <div class="w-full p-4 sm:p-6">
                     <vibe:card>
@@ -349,9 +337,9 @@
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
                                     <vibe:card.title>{{ __('docs/chart.anim_perf.progressive_title') }}</vibe:card.title>
-                                    <vibe:card.description>{!! __('docs/chart.anim_perf.progressive_desc') !!}</vibe:card.description>
+                                    <vibe:card.description>{!! \App\Support\DocsText::inline(__('docs/chart.anim_perf.progressive_desc')) !!}</vibe:card.description>
                                 </div>
-                                <vibe:button variant="secondary" @click="window.replayProgressiveChart?.()">
+                                <vibe:button :x-data="false" variant="secondary" @click="window.replayProgressiveChart?.()">
                                     {{ __('docs/chart.anim_perf.btn_replay') }}
                                 </vibe:button>
                             </div>
@@ -370,14 +358,13 @@
             <h3 id="decimation-lttb" class="text-base font-semibold text-foreground">{{ __('docs/chart.anim_perf.decimation_title') }}</h3>
             <vibe:preview vibe:toc:ignore :title="__('docs/chart.anim_perf.decimation_title')">
                 <vibe:preview.code>
-@verbatim
 <div class="w-full h-64"><canvas id="canvas-decimation-lttb"></canvas></div>
 <script>
     VibeChart.create('#canvas-decimation-lttb', {
         type: 'line',
         data: {
             datasets: [{
-                label: '600 Sampel Telemetri (LTTB)',
+                label: {!! $phpStr(__('docs/chart.anim_perf.decimation_dataset')) !!},
                 data: hugePointsArray, // [{ x: 0, y: ... }, ...]
                 borderColor: 'chart-2',
                 borderWidth: 1.5,
@@ -395,7 +382,6 @@
         },
     });
 </script>
-@endverbatim
                 </vibe:preview.code>
                 <div class="w-full p-4 sm:p-6">
                     <vibe:card>
@@ -403,7 +389,7 @@
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
                                     <vibe:card.title>{{ __('docs/chart.anim_perf.decimation_title') }}</vibe:card.title>
-                                    <vibe:card.description>{!! __('docs/chart.anim_perf.decimation_desc') !!}</vibe:card.description>
+                                    <vibe:card.description>{!! \App\Support\DocsText::inline(__('docs/chart.anim_perf.decimation_desc')) !!}</vibe:card.description>
                                 </div>
                                 <vibe:badge variant="success" class="rounded-full font-mono text-[11px]">parsing: false + lttb</vibe:badge>
                             </div>
@@ -426,32 +412,28 @@
         <h3 id="a11y-fallback" class="text-base font-semibold text-foreground">{{ __('docs/chart.a11y.card_title') }}</h3>
         <vibe:preview vibe:toc:ignore :title="__('docs/chart.a11y.card_title')">
             <vibe:preview.code>
-@verbatim
 <\vibe:chart
     id="chart-a11y-accessible"
-    aria-label="Grafik batang jumlah tiket per prioritas: Kritis 8, Tinggi 19, Sedang 34, Rendah 58"
+    aria-label="{{ __('docs/chart.a11y.aria_label') }}"
     :config="$usageDemoConfig"
     :height="240"
 >
-    {{-- Konten fallback semantik ini hanya dibaca oleh screen reader di dalam <canvas> --}}
     <table>
-        <caption>Ringkasan Tiket Bantuan</caption>
-        <thead><tr><th>Prioritas</th><th>Jumlah</th></tr></thead>
+        <caption>{{ __('docs/chart.a11y.card_title') }}</caption>
+        <thead><tr><th scope="col">{{ __('docs/chart.a11y.col_label') }}</th><th scope="col">{{ __('docs/chart.a11y.col_value') }}</th></tr></thead>
         <tbody>
-            <tr><td>Kritis</td><td>8</td></tr>
-            <tr><td>Tinggi</td><td>19</td></tr>
-            <tr><td>Sedang</td><td>34</td></tr>
-            <tr><td>Rendah</td><td>58</td></tr>
+            @foreach (array_combine(__('docs/chart.usage.demo.labels'), [8, 19, 34, 58]) as $rowLabel => $rowVal)
+            <tr><td>{{ $rowLabel }}</td><td>{{ $rowVal }}</td></tr>
+            @endforeach
         </tbody>
     </table>
 </\vibe:chart>
-@endverbatim
             </vibe:preview.code>
             <div class="w-full p-4 sm:p-6">
                 <vibe:card>
                     <vibe:card.header>
                         <vibe:card.title>{{ __('docs/chart.a11y.card_title') }}</vibe:card.title>
-                        <vibe:card.description>{!! __('docs/chart.a11y.card_desc') !!}</vibe:card.description>
+                        <vibe:card.description>{!! \App\Support\DocsText::inline(__('docs/chart.a11y.card_desc')) !!}</vibe:card.description>
                     </vibe:card.header>
                     <vibe:card.content>
                         <vibe:chart
@@ -495,5 +477,7 @@
         </vibe:preview>
     </div>
 
-    <x-docs.ui.callout variant="info" :title="__('docs/chart.a11y.callout_title')" :description="__('docs/chart.a11y.callout_desc')" />
+    <x-docs.ui.callout variant="info" :title="__('docs/chart.a11y.callout_title')">
+        {!! \App\Support\DocsText::inline(__('docs/chart.a11y.callout_desc')) !!}
+    </x-docs.ui.callout>
 </x-docs.ui.section>

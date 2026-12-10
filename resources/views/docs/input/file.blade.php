@@ -2,8 +2,9 @@
     :title="__('docs/input_sub.file.seo_title')"
     :description="__('docs/input_sub.file.seo_description')"
     :breadcrumbs="[
-        ['name' => __('docs/input_sub.common.home'), 'url' => '/'],
-        ['name' => __('docs/input_sub.common.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
         ['name' => __('docs/input_sub.common.input'), 'url' => route('docs.input.index')],
         ['name' => __('docs/input_sub.file.breadcrumb'), 'url' => route('docs.input.file')],
     ]"
@@ -16,42 +17,92 @@
         :group="__('docs/input_sub.file.sub_badge')"
         :title="__('docs/input_sub.file.title')"
         :description="__('docs/input_sub.file.description')"
+        currentRoute="docs.input.file"
     />
 
-    {{-- 1. Default Inline Variant --}}
-    <x-docs.ui.section
-        id="varian-default"
-        :title="__('docs/input_sub.file.sections.default.title')"
-        :description="__('docs/input_sub.file.sections.default.desc')"
-    >
-        <vibe:preview :title="__('docs/input_sub.file.sections.default.preview_title')">
-            <vibe:preview.code>
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/input_sub.file.hero_preview.title')">
+        <vibe:preview.code>
 <\vibe:input.file
-    label="{{ __('docs/input_sub.file.sections.default.label') }}"
+    label="{{ __('docs/input_sub.file.hero_preview.label') }}"
     name="resume"
     accept=".pdf,.docx"
     max-size="5MB"
-    hint="{{ __('docs/input_sub.file.sections.default.hint') }}"
+    hint="{{ __('docs/input_sub.file.hero_preview.hint') }}"
 />
+        </vibe:preview.code>
+        <div class="w-full max-w-md">
+            <vibe:input.file
+                :label="__('docs/input_sub.file.hero_preview.label')"
+                name="resume_hero"
+                accept=".pdf,.docx"
+                max-size="5MB"
+                :hint="__('docs/input_sub.file.hero_preview.hint')"
+            />
+        </div>
+    </vibe:preview>
+
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/input_sub.common.installation.title')"
+        :description="__('docs/input_sub.common.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/input_sub.common.installation.cli_title')"
+            code="php artisan vibe:component input"
+        />
+    </x-docs.ui.section>
+
+    {{-- Usage --}}
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/input_sub.common.usage.title')"
+        :description="__('docs/input_sub.file.usage.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="blade"
+            :title="__('docs/input_sub.common.usage.blade_title')"
+        >
+<\vibe:input.file name="attachment" />
+        </vibe:highlight>
+    </x-docs.ui.section>
+
+    {{-- Example 1: Size --}}
+    <x-docs.ui.section
+        id="size"
+        :title="__('docs/input_sub.file.sections.size.title')"
+        :description="__('docs/input_sub.file.sections.size.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input_sub.file.sections.size.preview_title')">
+            <vibe:preview.code>
+<\vibe:input.file name="file_xs" size="xs" />
+<\vibe:input.file name="file_sm" size="sm" />
+<\vibe:input.file name="file_md" size="md" />
+<\vibe:input.file name="file_lg" size="lg" />
+<\vibe:input.file name="file_xl" size="xl" />
             </vibe:preview.code>
-            <div class="w-full max-w-md space-y-4">
-                <vibe:input.file
-                    :label="__('docs/input_sub.file.sections.default.label')"
-                    name="resume"
-                    accept=".pdf,.docx"
-                    max-size="5MB"
-                    :hint="__('docs/input_sub.file.sections.default.hint')"
-                />
+            <div class="w-full max-w-md space-y-3">
+                @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $sz)
+                    <div class="space-y-1">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">size="{{ $sz }}"</span>
+                        <vibe:input.file :name="'file_size_' . $sz" :size="$sz" />
+                    </div>
+                @endforeach
             </div>
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 2. Dropzone Variant --}}
+    {{-- Example 2: Dropzone Variant --}}
     <x-docs.ui.section
-        id="varian-dropzone"
+        id="dropzone"
         :title="__('docs/input_sub.file.sections.dropzone.title')"
         :description="__('docs/input_sub.file.sections.dropzone.desc')"
-        :divider="true"
+        divider
     >
         <vibe:preview :title="__('docs/input_sub.file.sections.dropzone.preview_title')">
             <vibe:preview.code>
@@ -64,11 +115,11 @@
     hint="{{ __('docs/input_sub.file.sections.dropzone.hint') }}"
 />
             </vibe:preview.code>
-            <div class="w-full max-w-lg space-y-4">
+            <div class="w-full max-w-lg">
                 <vibe:input.file
                     variant="dropzone"
                     :label="__('docs/input_sub.file.sections.dropzone.label')"
-                    name="attachment"
+                    name="attachment_dropzone"
                     accept="image/*,.pdf"
                     max-size="10MB"
                     :hint="__('docs/input_sub.file.sections.dropzone.hint')"
@@ -77,12 +128,12 @@
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 3. Logo Variant --}}
+    {{-- Example 3: Logo Variant --}}
     <x-docs.ui.section
-        id="varian-logo"
+        id="logo"
         :title="__('docs/input_sub.file.sections.logo.title')"
         :description="__('docs/input_sub.file.sections.logo.desc')"
-        :divider="true"
+        divider
     >
         <vibe:preview :title="__('docs/input_sub.file.sections.logo.preview_title')">
             <vibe:preview.code>
@@ -128,12 +179,12 @@
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 4. Avatar Variant --}}
+    {{-- Example 4: Avatar Variant --}}
     <x-docs.ui.section
-        id="varian-avatar"
+        id="avatar"
         :title="__('docs/input_sub.file.sections.avatar.title')"
         :description="__('docs/input_sub.file.sections.avatar.desc')"
-        :divider="true"
+        divider
     >
         <vibe:preview :title="__('docs/input_sub.file.sections.avatar.preview_title')">
             <vibe:preview.code>
@@ -145,7 +196,7 @@
     max-size="2MB"
 />
             </vibe:preview.code>
-            <div class="w-full max-w-md space-y-4">
+            <div class="w-full max-w-md">
                 <vibe:input.file
                     variant="avatar"
                     :label="__('docs/input_sub.file.sections.avatar.label')"
@@ -157,12 +208,12 @@
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 5. Multi-File --}}
+    {{-- Example 5: Multi-File --}}
     <x-docs.ui.section
-        id="multi-file"
+        id="multiple"
         :title="__('docs/input_sub.file.sections.multiple.title')"
         :description="__('docs/input_sub.file.sections.multiple.desc')"
-        :divider="true"
+        divider
     >
         <vibe:preview :title="__('docs/input_sub.file.sections.multiple.preview_title')">
             <vibe:preview.code>
@@ -176,7 +227,7 @@
     hint="{{ __('docs/input_sub.file.sections.multiple.hint') }}"
 />
             </vibe:preview.code>
-            <div class="w-full max-w-xl space-y-4">
+            <div class="w-full max-w-xl">
                 <vibe:input.file
                     variant="dropzone"
                     :label="__('docs/input_sub.file.sections.multiple.label')"
@@ -190,12 +241,12 @@
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 6. Edit Mode --}}
+    {{-- Example 6: Edit Mode --}}
     <x-docs.ui.section
-        id="mode-edit"
+        id="edit-mode"
         :title="__('docs/input_sub.file.sections.edit.title')"
         :description="__('docs/input_sub.file.sections.edit.desc')"
-        :divider="true"
+        divider
     >
         <vibe:preview :title="__('docs/input_sub.file.sections.edit.preview_title')">
             <vibe:preview.code>
@@ -207,7 +258,7 @@
     hint="{{ __('docs/input_sub.file.sections.edit.hint') }}"
 />
             </vibe:preview.code>
-            <div class="w-full max-w-xl space-y-4">
+            <div class="w-full max-w-xl">
                 <vibe:input.file
                     variant="logo"
                     :label="__('docs/input_sub.file.sections.edit.label')"
@@ -219,14 +270,48 @@
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 7. Livewire 3 --}}
+    {{-- Example 7: Disabled & Error States --}}
     <x-docs.ui.section
-        id="integrasi-livewire"
+        id="states"
+        :title="__('docs/input_sub.file.sections.states.title')"
+        :description="__('docs/input_sub.file.sections.states.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input_sub.file.sections.states.preview_title')">
+            <vibe:preview.code>
+<\vibe:input.file name="locked_file" label="{{ __('docs/input_sub.file.sections.states.disabled_label') }}" disabled />
+
+<\vibe:input.file
+    name="invalid_avatar"
+    variant="avatar"
+    label="{{ __('docs/input_sub.file.sections.states.error_label') }}"
+    error="{{ __('docs/input_sub.file.sections.states.error_msg') }}"
+/>
+            </vibe:preview.code>
+            <div class="w-full max-w-md space-y-5">
+                <vibe:input.file
+                    name="locked_file"
+                    :label="__('docs/input_sub.file.sections.states.disabled_label')"
+                    disabled
+                />
+                <vibe:input.file
+                    name="invalid_avatar"
+                    variant="avatar"
+                    :label="__('docs/input_sub.file.sections.states.error_label')"
+                    :error="__('docs/input_sub.file.sections.states.error_msg')"
+                />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- Example 8: Livewire 3 Integration --}}
+    <x-docs.ui.section
+        id="livewire"
         :title="__('docs/input_sub.file.sections.livewire.title')"
         :description="__('docs/input_sub.file.sections.livewire.desc')"
-        :divider="true"
+        divider
     >
-        <vibe:highlight language="blade">
+        <vibe:highlight language="blade" :title="__('docs/input_sub.file.sections.livewire.blade_title')">
 <\vibe:input.file
     wire:model="avatar"
     variant="avatar"
@@ -243,13 +328,18 @@
         </vibe:highlight>
     </x-docs.ui.section>
 
-    {{-- 8. Props Specification --}}
+    {{-- API Reference --}}
     <x-docs.ui.section
-        id="spesifikasi-props"
-        :title="__('docs/input_sub.file.sections.props.title')"
-        :description="__('docs/input_sub.file.sections.props.desc')"
-        :divider="true"
+        id="api-reference"
+        :title="__('docs/input_sub.common.api.title')"
+        :description="__('docs/input_sub.file.api.desc')"
+        divider
     >
-        <x-docs.ui.props-table :items="__('docs/input_sub.file.props_items')" />
+        <div class="space-y-8">
+            <div class="space-y-2.5">
+                <h3 id="api-input-file" class="text-base font-semibold text-foreground">{{ __('docs/input_sub.file.api.main_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/input_sub.file.api.props')" />
+            </div>
+        </div>
     </x-docs.ui.section>
 </x-docs.ui.page>

@@ -11,33 +11,79 @@
 >
     <x-docs.ui.hero
         :badge="__('docs/select.badge')"
+        badgeVariant="primary"
+        secondaryBadge="vibe:select"
         :group="__('docs/select.group')"
         :title="__('docs/select.title')"
         :description="__('docs/select.description')"
-    >
-        <div class="flex flex-wrap items-center gap-1.5">
-            @foreach (['primary', 'outline', 'filled', 'flush', 'ghost'] as $v)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
-            @endforeach
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
-            @endforeach
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            @foreach (['searchable', 'multiple', 'min', 'max', 'keyboard'] as $f)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $f }}</vibe:badge>
-            @endforeach
-        </div>
-    </x-docs.ui.hero>
+        currentRoute="docs.select.index"
+    />
 
-            {{-- 1. Basic Usage --}}
-            <section id="penggunaan-dasar" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/select.basic_usage.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/select.basic_usage.desc') !!}
-                    </p>
-                </div>
+    @php
+        $selectHeroCode = <<<'BLADE'
+<vibe:select name="framework" label="Primary Framework" placeholder="Select framework...">
+    <vibe:select.option value="laravel">Laravel</vibe:select.option>
+    <vibe:select.option value="react">React</vibe:select.option>
+    <vibe:select.option value="vue">Vue.js</vibe:select.option>
+</vibe:select>
+BLADE;
+
+        $selectUsageCode = <<<'BLADE'
+<vibe:select name="role" label="Account Role" placeholder="Select account role...">
+    <vibe:select.option value="admin">Administrator</vibe:select.option>
+    <vibe:select.option value="editor">Editor</vibe:select.option>
+</vibe:select>
+BLADE;
+    @endphp
+
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/select.hero_preview.title')">
+        <vibe:preview.code :code="$selectHeroCode" />
+        <div class="w-full max-w-sm">
+            <vibe:select name="hero_framework" :label="__('docs/select.hero_preview.label')" :placeholder="__('docs/select.hero_preview.placeholder')" searchable>
+                <vibe:select.option value="laravel">Laravel</vibe:select.option>
+                <vibe:select.option value="react">React</vibe:select.option>
+                <vibe:select.option value="vue">Vue.js</vibe:select.option>
+                <vibe:select.option value="svelte">Svelte</vibe:select.option>
+            </vibe:select>
+        </div>
+    </vibe:preview>
+
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/select.installation.title')"
+        :description="__('docs/select.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/select.installation.cli_title')"
+            code="php artisan vibe:component select"
+        />
+    </x-docs.ui.section>
+
+    {{-- Usage --}}
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/select.usage.title')"
+        :description="__('docs/select.usage.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="blade"
+            :title="__('docs/select.usage.blade_title')"
+            :code="$selectUsageCode"
+        />
+    </x-docs.ui.section>
+
+    {{-- 1. Basic Usage --}}
+    <x-docs.ui.section
+        id="penggunaan-dasar"
+        :title="__('docs/select.basic_usage.title')"
+        :description="__('docs/select.basic_usage.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/select.basic_usage.preview_title')" :center="false" minHeight="340px">
                     <vibe:preview.code>
@@ -57,16 +103,15 @@
                         </vibe:select>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 2. Selected Values (2 Methods: value & selected) --}}
-            <section id="opsi-terpilih" class="space-y-6">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/select.selected_methods.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/select.selected_methods.desc') !!}
-                    </p>
-                </div>
+    {{-- 2. Selected Values (2 Methods: value & selected) --}}
+    <x-docs.ui.section
+        id="opsi-terpilih"
+        :title="__('docs/select.selected_methods.title')"
+        :description="__('docs/select.selected_methods.desc')"
+        divider
+    >
 
                 {{-- A. Single Select --}}
                 <div class="space-y-3">
@@ -100,7 +145,6 @@
                                     <vibe:select.option value="active">Active (Dipublikasikan)</vibe:select.option>
                                     <vibe:select.option value="archived">Archived (Diarsipkan)</vibe:select.option>
                                 </vibe:select>
-                                <p class="text-[11px] text-muted-foreground">Opsi "Active" otomatis terpilih melalui prop <code>value="active"</code>.</p>
                             </vibe:card>
 
                             {{-- Card Metode 2 Single --}}
@@ -114,7 +158,6 @@
                                     <vibe:select.option value="design" selected>Product Design</vibe:select.option>
                                     <vibe:select.option value="marketing">Marketing</vibe:select.option>
                                 </vibe:select>
-                                <p class="text-[11px] text-muted-foreground">Opsi "Product Design" otomatis terpilih melalui atribut <code>selected</code> pada option.</p>
                             </vibe:card>
                         </div>
                     </vibe:preview>
@@ -155,7 +198,6 @@
                                     <vibe:select.option value="svelte">Svelte</vibe:select.option>
                                     <vibe:select.option value="angular">Angular</vibe:select.option>
                                 </vibe:select>
-                                <p class="text-[11px] text-muted-foreground">Opsi "React" dan "Vue.js" terpilih melalui array binding <code>:value="['react', 'vue']"</code>.</p>
                             </vibe:card>
 
                             {{-- Card Metode 2 Multiple --}}
@@ -170,21 +212,19 @@
                                     <vibe:select.option value="nodejs">Node.js</vibe:select.option>
                                     <vibe:select.option value="python">Python</vibe:select.option>
                                 </vibe:select>
-                                <p class="text-[11px] text-muted-foreground">Opsi "PHP" dan "Laravel" otomatis terpilih berkat atribut <code>selected</code> pada masing-masing opsi.</p>
                             </vibe:card>
                         </div>
                     </vibe:preview>
                 </div>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 3. Searchable --}}
-            <section id="pencarian" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/select.searchable.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/select.searchable.desc') !!}
-                    </p>
-                </div>
+    {{-- 3. Searchable --}}
+    <x-docs.ui.section
+        id="pencarian"
+        :title="__('docs/select.searchable.title')"
+        :description="__('docs/select.searchable.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/select.searchable.preview_title')" :center="false" minHeight="380px">
                     <vibe:preview.code>
@@ -210,16 +250,15 @@
                         </vibe:select>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 3. Option Groups --}}
-            <section id="pengelompokan-opsi" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/select.groups.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/select.groups.desc') !!}
-                    </p>
-                </div>
+    {{-- 4. Option Groups --}}
+    <x-docs.ui.section
+        id="pengelompokan-opsi"
+        :title="__('docs/select.groups.title')"
+        :description="__('docs/select.groups.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/select.groups.preview_title')" :center="false" minHeight="400px">
                     <vibe:preview.code>
@@ -253,16 +292,15 @@
                         </vibe:select>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 4. Avatars & Icons --}}
-            <section id="avatar-dan-ikon" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/select.avatars_icons.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/select.avatars_icons.desc') !!}
-                    </p>
-                </div>
+    {{-- 5. Avatars & Icons --}}
+    <x-docs.ui.section
+        id="avatar-dan-ikon"
+        :title="__('docs/select.avatars_icons.title')"
+        :description="__('docs/select.avatars_icons.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/select.avatars_icons.preview_title')" :center="false" minHeight="400px">
                     <vibe:preview.code>
@@ -296,16 +334,15 @@
                         </vibe:select>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 5. Variants --}}
-            <section id="varian-tampilan" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/select.variants.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/select.variants.desc') !!}
-                    </p>
-                </div>
+    {{-- 6. Variants --}}
+    <x-docs.ui.section
+        id="varian-tampilan"
+        :title="__('docs/select.variants.title')"
+        :description="__('docs/select.variants.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/select.variants.preview_title')" :center="false" minHeight="420px">
                     <vibe:preview.code>
@@ -366,16 +403,15 @@
                         </vibe:select>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 6. Sizes --}}
-            <section id="skala-ukuran" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/select.sizes.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/select.sizes.desc') !!}
-                    </p>
-                </div>
+    {{-- 7. Sizes --}}
+    <x-docs.ui.section
+        id="skala-ukuran"
+        :title="__('docs/select.sizes.title')"
+        :description="__('docs/select.sizes.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/select.sizes.preview_title')" :center="false" minHeight="440px">
                     <vibe:preview.code>
@@ -421,16 +457,15 @@
                         </vibe:select>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 7. States --}}
-            <section id="status-dan-validasi" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/select.states.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/select.states.desc') !!}
-                    </p>
-                </div>
+    {{-- 8. States --}}
+    <x-docs.ui.section
+        id="status-dan-validasi"
+        :title="__('docs/select.states.title')"
+        :description="__('docs/select.states.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/select.states.preview_title')" :center="false" minHeight="380px">
                     <vibe:preview.code>
@@ -444,7 +479,7 @@
                         </vibe:select>
 
                         {{-- Individual Disabled Option --}}
-                        <vibe:select name="server_slot" :label="__('docs/select.demo_options.server_label')" :placeholder="__('docs/select.demo_options.server_placeholder')">
+                        <vibe:select name="server_slot" label="{{ __('docs/select.demo_options.server_label') }}" placeholder="{{ __('docs/select.demo_options.server_placeholder') }}">
                             <vibe:select.option value="sg1" description="Latensi rendah, siap pakai">Singapore Node 1</vibe:select.option>
                             <vibe:select.option value="us1" description="Kapasitas penuh (Maintenance)" disabled>US East Node 1 (Disabled)</vibe:select.option>
                         </vibe:select>
@@ -463,16 +498,15 @@
                         </vibe:select>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 8. Keyboard Navigation --}}
-            <section id="navigasi-keyboard" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/select.keyboard.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/select.keyboard.desc') !!}
-                    </p>
-                </div>
+    {{-- 9. Keyboard Navigation --}}
+    <x-docs.ui.section
+        id="navigasi-keyboard"
+        :title="__('docs/select.keyboard.title')"
+        :description="__('docs/select.keyboard.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/select.keyboard.preview_title')" :center="false" minHeight="380px">
                     <vibe:preview.code>
@@ -494,22 +528,21 @@
                         </vibe:select>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 9. Multiple Selection & Limits --}}
-            <section id="pilihan-ganda" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/select.multiple.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/select.multiple.desc') !!}
-                    </p>
-                </div>
+    {{-- 10. Multiple Selection & Limits --}}
+    <x-docs.ui.section
+        id="pilihan-ganda"
+        :title="__('docs/select.multiple.title')"
+        :description="__('docs/select.multiple.desc')"
+        divider
+    >
 
                 {{-- Demo 1: Basic Multiple Select --}}
                 <div class="space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <h3 class="text-sm font-semibold text-foreground">{{ __('docs/select.multiple.basic_title') }}</h3>
-                        <vibe:badge variant="outline" class="font-mono text-[10px]">Tanpa Batasan (Bebas Pilih/Kosongkan)</vibe:badge>
+                        <vibe:badge variant="outline" class="font-mono text-[10px]">{{ __('docs/select.demo_options.no_limits_badge') }}</vibe:badge>
                     </div>
                     <vibe:preview :title="__('docs/select.multiple.basic_title')" :center="false" minHeight="460px">
                         <vibe:preview.code>
@@ -570,7 +603,7 @@
                 <div class="space-y-2 pt-2">
                     <div class="flex items-center justify-between gap-2">
                         <h3 class="text-sm font-semibold text-foreground">{{ __('docs/select.multiple.limits_title') }}</h3>
-                        <vibe:badge variant="warning" class="font-mono text-[10px]">:min="2" & :max="4" (Terkunci Otomatis)</vibe:badge>
+                        <vibe:badge variant="warning" class="font-mono text-[10px]">:min="2" / :max="4"</vibe:badge>
                     </div>
                     <vibe:preview :title="__('docs/select.multiple.limits_title')" :center="false" minHeight="460px">
                         <vibe:preview.code>
@@ -600,11 +633,11 @@
 
                 {{-- Demo 4: Multiple Select dengan Separator POST --}}
                 <div class="space-y-2">
-                    <h3 class="text-sm font-semibold text-foreground">Nilai Form POST Menggunakan Separator (String Comma / Pipe)</h3>
+                    <h3 class="text-sm font-semibold text-foreground">{{ __('docs/select.multiple.separator_title') }}</h3>
                     <p class="text-xs text-muted-foreground">
-                        Tambahkan atribut <code>separator=","</code> atau <code>separator="|"</code> agar saat formulir di-submit, nilai yang dikirim ke controller berupa string yang digabungkan pemisah tersebut alih-alih array <code>name[]</code>.
+                        {!! \App\Support\DocsText::inline(__('docs/select.multiple.separator_desc')) !!}
                     </p>
-                    <vibe:preview title="Multiple Select dengan Separator Koma" :center="false" minHeight="460px">
+                    <vibe:preview :title="__('docs/select.multiple.separator_preview')" :center="false" minHeight="460px">
                         <vibe:preview.code>
 <vibe:select 
     name="tech_tags" 
@@ -641,13 +674,13 @@
                 {{-- Demo 5: Kustomisasi Tampilan Badge & Color Cycle --}}
                 <div class="space-y-2 pt-2">
                     <div class="flex items-center justify-between gap-2">
-                        <h3 class="text-sm font-semibold text-foreground">Kustomisasi Tampilan Badge & Color Cycle</h3>
+                        <h3 class="text-sm font-semibold text-foreground">{{ __('docs/select.multiple.badge_variant_title') }}</h3>
                         <vibe:badge variant="primary" class="font-mono text-[10px]">badge-variant="cycle"</vibe:badge>
                     </div>
                     <p class="text-xs text-muted-foreground">
-                        Pada mode <code>multiple</code>, Anda dapat mengubah gaya badge opsi terpilih menggunakan prop <code>badge-variant</code> (pilihan: <code>cycle</code>, <code>primary</code>, <code>outline</code>, atau default <code>secondary</code>). Opsi <code>badge-variant="cycle"</code> merotasikan warna badge secara otomatis untuk memudahkan identifikasi visual per item.
+                        {!! \App\Support\DocsText::inline(__('docs/select.multiple.badge_variant_desc')) !!}
                     </p>
-                    <vibe:preview title="Rotasi Warna Badge (Color Cycle)" :center="false" minHeight="520px">
+                    <vibe:preview :title="__('docs/select.multiple.badge_variant_preview')" :center="false" minHeight="520px">
                         <vibe:preview.code>
 <div class="space-y-4">
     {{-- Color Cycle --}}
@@ -736,19 +769,15 @@
                         </div>
                     </vibe:preview>
                 </div>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 10. Select Berbasis API (vibe:select.remote) --}}
-            <section id="select-remote" class="space-y-4">
-                <div class="space-y-1">
-                    <div class="flex items-center gap-2">
-                        <h2 class="text-xl font-bold text-foreground">{{ __('docs/select.remote.title') }}</h2>
-                        <vibe:badge variant="primary">Baru</vibe:badge>
-                    </div>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/select.remote.desc') !!}
-                    </p>
-                </div>
+    {{-- 11. Select Berbasis API (vibe:select.remote) --}}
+    <x-docs.ui.section
+        id="select-remote"
+        :title="__('docs/select.remote.title')"
+        :description="__('docs/select.remote.desc')"
+        divider
+    >
 
                 {{-- Demo 1: Basic Remote API Search --}}
                 <div class="space-y-2">
@@ -841,25 +870,25 @@
                 {{-- Demo 4: Multi-Select Remote Edit Mode (Pre-filled Values & Options) --}}
                 <div class="space-y-2">
                     <h3 class="text-sm font-semibold text-foreground">{{ __('docs/select.remote.edit_multiple_title') }}</h3>
-                    <p class="text-xs text-muted-foreground">{!! __('docs/select.remote.edit_multiple_desc') !!}</p>
+                    <p class="text-xs text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/select.remote.edit_multiple_desc')) !!}</p>
                     <vibe:preview :title="__('docs/select.remote.edit_multiple_title')" :center="false" minHeight="520px">
                         <vibe:preview.code>
-                            @php
+                            @@php
                                 $collaborators = [
                                     [
                                         'value' => '13',
                                         'label' => 'Alanna Schimmel',
                                         'description' => 'patsy07@example.org • @qmaggio',
-                                        'icon' => 'https://ui-avatars.com/api/?name=Alanna+Schimmel&background=random&color=fff&size=64'
+                                        'icon' => 'https://ui-avatars.com/api/?name=Alanna+Schimmel&background=random&color=fff&size=64',
                                     ],
                                     [
                                         'value' => '24',
                                         'label' => 'Corene Smith',
                                         'description' => 'lind.misael@example.com • @amelia01',
-                                        'icon' => 'https://ui-avatars.com/api/?name=Corene+Smith&background=random&color=fff&size=64'
-                                    ]
+                                        'icon' => 'https://ui-avatars.com/api/?name=Corene+Smith&background=random&color=fff&size=64',
+                                    ],
                                 ];
-                            @endphp
+                            @@endphp
 
                             <vibe:select.remote
                                 name="project_collaborators[]"
@@ -908,7 +937,7 @@
                     <div class="space-y-1">
                         <h3 class="text-base font-semibold text-foreground">{{ __('docs/select.remote.backend_title') }}</h3>
                         <p class="text-sm text-muted-foreground">
-                            {!! __('docs/select.remote.backend_desc') !!}
+                            {!! \App\Support\DocsText::inline(__('docs/select.remote.backend_desc')) !!}
                         </p>
                     </div>
 
@@ -1027,80 +1056,53 @@ BLADE;
                         <vibe:highlight language="json" title="Response JSON Schema" :code="$schemaCode" />
 
                         <div class="pt-2">
-                            <vibe:table>
-                                <vibe:table.header>
-                                    <vibe:table.column class="whitespace-nowrap">Kunci JSON</vibe:table.column>
-                                    <vibe:table.column class="whitespace-nowrap">Tipe Data</vibe:table.column>
-                                    <vibe:table.column class="whitespace-nowrap">Status</vibe:table.column>
-                                    <vibe:table.column>Deskripsi</vibe:table.column>
-                                </vibe:table.header>
-                                <vibe:table.rows>
-                                    <vibe:table.row>
-                                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">value</vibe:table.cell>
-                                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">string|int</vibe:table.cell>
-                                        <vibe:table.cell class="font-mono text-primary font-semibold whitespace-nowrap">Wajib</vibe:table.cell>
-                                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/select.remote.schema_value') }}</vibe:table.cell>
-                                    </vibe:table.row>
-                                    <vibe:table.row>
-                                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">label</vibe:table.cell>
-                                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">string</vibe:table.cell>
-                                        <vibe:table.cell class="font-mono text-primary font-semibold whitespace-nowrap">Wajib</vibe:table.cell>
-                                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/select.remote.schema_label') }}</vibe:table.cell>
-                                    </vibe:table.row>
-                                    <vibe:table.row>
-                                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">description</vibe:table.cell>
-                                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">string|null</vibe:table.cell>
-                                        <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">Opsional</vibe:table.cell>
-                                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/select.remote.schema_description') }}</vibe:table.cell>
-                                    </vibe:table.row>
-                                    <vibe:table.row>
-                                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">icon</vibe:table.cell>
-                                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">string|null</vibe:table.cell>
-                                        <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">Opsional</vibe:table.cell>
-                                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/select.remote.schema_icon') }}</vibe:table.cell>
-                                    </vibe:table.row>
-                                    <vibe:table.row>
-                                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">disabled</vibe:table.cell>
-                                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">bool</vibe:table.cell>
-                                        <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">Opsional</vibe:table.cell>
-                                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/select.remote.schema_disabled') }}</vibe:table.cell>
-                                    </vibe:table.row>
-                                </vibe:table.rows>
-                            </vibe:table>
+                            <x-docs.ui.props-table
+                                :headers="[
+                                    __('docs/select.remote.schema_col_key'),
+                                    __('docs/select.remote.schema_col_type'),
+                                    __('docs/select.remote.schema_col_status'),
+                                    __('docs/select.props.col_desc'),
+                                ]"
+                                :items="[
+                                    ['value', 'string | int', __('docs/select.remote.schema_required'), __('docs/select.remote.schema_value')],
+                                    ['label', 'string', __('docs/select.remote.schema_required'), __('docs/select.remote.schema_label')],
+                                    ['description', 'string | null', __('docs/select.remote.schema_optional'), __('docs/select.remote.schema_description')],
+                                    ['icon', 'string | null', __('docs/select.remote.schema_optional'), __('docs/select.remote.schema_icon')],
+                                    ['disabled', 'bool', __('docs/select.remote.schema_optional'), __('docs/select.remote.schema_disabled')],
+                                ]"
+                            />
                         </div>
                     </div>
 
                     {{-- 4. Advanced Props --}}
                     <div class="space-y-2 pt-2">
                         <h4 class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{{ __('docs/select.remote.advanced_title') }}</h4>
-                        <p class="text-xs text-muted-foreground">{{ __('docs/select.remote.advanced_desc') }}</p>
-                        <vibe:highlight language="blade" title="Contoh Penggunaan Props Lanjutan" :code="$advancedBladeCode" />
+                        <p class="text-xs text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/select.remote.advanced_desc')) !!}</p>
+                        <vibe:highlight language="blade" :title="__('docs/select.remote.advanced_code_title')" :code="$advancedBladeCode" />
                     </div>
                 </div>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 11. Form Submission Test --}}
-            <section id="pengujian-form" class="space-y-4">
-                <div class="space-y-1">
-                    <div class="flex items-center gap-2">
-                        <h2 class="text-xl font-bold text-foreground">{{ __('docs/select.test.title') }}</h2>
-                        <vibe:badge variant="primary">Live Controller Test</vibe:badge>
-                    </div>
-                    <p class="text-sm text-muted-foreground">{!! __('docs/select.test.desc') !!}</p>
-                </div>
+    {{-- 12. Form Submission Test --}}
+    <x-docs.ui.section
+        id="pengujian-form"
+        :title="__('docs/select.test.title')"
+        :description="__('docs/select.test.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/select.test.preview_title')" :center="false">
                     <vibe:preview.code>
                         <vibe:form action="{{ route('docs.form.store') }}" method="POST" class="w-full max-w-lg mx-auto">
-                            @csrf
+                            @@csrf
                             <vibe:card>
                                 <vibe:card.header>
-                                    <h3 class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/select.test.card_title') }}</h3>
+                                    <p class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/select.test.card_title') }}</p>
                                     <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/select.test.card_desc') }}</p>
                                 </vibe:card.header>
 
                                 <vibe:card.content class="space-y-4">
-                                    <vibe:select name="role" :label="__('docs/select.test.role_label')" :placeholder="__('docs/select.test.role_placeholder')">
+                                    <vibe:select name="role" label="{{ __('docs/select.test.role_label') }}" placeholder="{{ __('docs/select.test.role_placeholder') }}">
                                         <vibe:select.option value="superadmin">{{ __('docs/select.test.role_superadmin') }}</vibe:select.option>
                                         <vibe:select.option value="editor" selected>{{ __('docs/select.test.role_editor') }}</vibe:select.option>
                                         <vibe:select.option value="developer">{{ __('docs/select.test.role_developer') }}</vibe:select.option>
@@ -1108,14 +1110,14 @@ BLADE;
 
                                     <vibe:select.remote name="lead_developer_id" label="Lead Developer (API Remote)" placeholder="Cari dari database pengguna..." :api="route('docs.select.api')" clearable />
 
-                                    <vibe:select name="department" :label="__('docs/select.test.dept_label')" searchable :placeholder="__('docs/select.test.dept_placeholder')">
+                                    <vibe:select name="department" label="{{ __('docs/select.test.dept_label') }}" searchable placeholder="{{ __('docs/select.test.dept_placeholder') }}">
                                         <vibe:select.option value="engineering" selected>{{ __('docs/select.test.dept_engineering') }}</vibe:select.option>
                                         <vibe:select.option value="design">{{ __('docs/select.test.dept_design') }}</vibe:select.option>
                                         <vibe:select.option value="marketing">{{ __('docs/select.test.dept_marketing') }}</vibe:select.option>
                                         <vibe:select.option value="finance">{{ __('docs/select.test.dept_finance') }}</vibe:select.option>
                                     </vibe:select>
 
-                                    <vibe:select name="frameworks" :label="__('docs/select.test.frameworks_label')" multiple searchable :placeholder="__('docs/select.test.frameworks_placeholder')">
+                                    <vibe:select name="frameworks" label="{{ __('docs/select.test.frameworks_label') }}" multiple searchable placeholder="{{ __('docs/select.test.frameworks_placeholder') }}">
                                         <vibe:select.option value="laravel" selected>Laravel Framework</vibe:select.option>
                                         <vibe:select.option value="vue" selected>Vue.js 3</vibe:select.option>
                                         <vibe:select.option value="react">React.js</vibe:select.option>
@@ -1137,7 +1139,7 @@ BLADE;
                         @csrf
                         <vibe:card>
                             <vibe:card.header>
-                                <h3 class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/select.test.card_title') }}</h3>
+                                <p class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/select.test.card_title') }}</p>
                                 <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/select.test.card_desc') }}</p>
                             </vibe:card.header>
 
@@ -1174,139 +1176,10 @@ BLADE;
                         </vibe:card>
                     </vibe:form>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 12. Component Properties Table --}}
-            <section id="properti-komponen" class="space-y-6">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/select.props.title') }}</h2>
-                </div>
-
-                {{-- vibe:select props --}}
-                <div class="space-y-2">
-                    <h3 class="text-sm font-semibold text-foreground">{{ __('docs/select.props.main_title') }}</h3>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column>{{ __('docs/select.props.col_prop') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/select.props.col_type') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/select.props.col_default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/select.props.col_desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $selectProps = [
-        ['name', 'string', 'null', __('docs/select.props_items.name')],
-        ['id', 'string', 'auto', __('docs/select.props_items.id')],
-        ['label', 'string', 'null', __('docs/select.props_items.label')],
-        ['placeholder', 'string', 'Pilih opsi...', __('docs/select.props_items.placeholder')],
-        ['value', 'string|array', 'null', __('docs/select.props_items.value')],
-        ['size', "'xs'|'sm'|'md'|'lg'|'xl'", "'md'", __('docs/select.props_items.size')],
-        ['variant', "'primary'|'outline'|'filled'|'ghost'", "'primary'", __('docs/select.props_items.variant')],
-        ['searchable', 'bool', 'false', __('docs/select.props_items.searchable')],
-        ['keyboard', 'bool', 'false', __('docs/select.props_items.keyboard')],
-        ['multiple', 'bool', 'false', __('docs/select.props_items.multiple')],
-        ['separator', 'string|null', 'null', __('docs/select.props_items.separator')],
-        ['disabled', 'bool', 'false', __('docs/select.props_items.disabled')],
-        ['clearable', 'bool', 'false', __('docs/select.props_items.clearable')],
-        ['max', 'int|null', 'null', __('docs/select.props_items.max')],
-        ['min', 'int|null', 'null', __('docs/select.props_items.min')],
-        ['indicator', 'bool', 'true', __('docs/select.props_items.indicator')],
-        ['description', 'string', 'null', __('docs/select.props_items.description')],
-        ['info', 'string', 'null', __('docs/select.props_items.info')],
-        ['error', 'string|bool', 'null', __('docs/select.props_items.error')],
-        ['errorName', 'string', 'null', __('docs/select.props_items.errorName')],
-        ['wrapperClass', 'string', 'null', __('docs/select.props_items.wrapperClass')],
-        ['badgeVariant', 'string', "'secondary'", __('docs/select.props_items.badgeVariant')],
-        ['colorCycle', 'array', "['info', 'primary', ...]", __('docs/select.props_items.colorCycle')],
-        ['required', 'bool', 'false', __('docs/select.props_items.required')],
-    ];
-                            @endphp
-                            @foreach ($selectProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground">{{ $desc }}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:select.group props --}}
-                <div class="space-y-2">
-                    <h3 class="text-sm font-semibold text-foreground">{{ __('docs/select.props.group_title') }}</h3>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column>{{ __('docs/select.props.col_prop') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/select.props.col_type') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/select.props.col_default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/select.props.col_desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">label</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">string</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">—</vibe:table.cell>
-                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/select.props_items.group_label') }}</vibe:table.cell>
-                            </vibe:table.row>
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:select.option props --}}
-                <div class="space-y-2">
-                    <h3 class="text-sm font-semibold text-foreground">{{ __('docs/select.props.option_title') }}</h3>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column>{{ __('docs/select.props.col_prop') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/select.props.col_type') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/select.props.col_default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/select.props.col_desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $optionProps = [
-        ['value', 'string', '— (Wajib)', __('docs/select.props_items.option_value')],
-        ['disabled', 'bool', 'false', __('docs/select.props_items.option_disabled')],
-        ['selected', 'bool', 'false', __('docs/select.props_items.option_selected')],
-    ];
-                            @endphp
-                            @foreach ($optionProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground">{{ $desc }}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:select.remote props --}}
-                <div class="space-y-2">
-                    <h3 class="text-sm font-semibold text-foreground">{{ __('docs/select.remote.props_title') }}</h3>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/select.props.col_prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/select.props.col_type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/select.props.col_default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/select.props.col_desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @foreach (__('docs/select.remote.remote_props') as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground">{{ $desc }}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-            </section>
+    {{-- 13. Component Properties Table --}}
+    @include('docs.select.partials.api-reference')
 
     <x-slot:overlays>
         {{-- Reusable Modal Pengujian $request->all() --}}

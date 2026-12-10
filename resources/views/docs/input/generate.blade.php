@@ -2,8 +2,9 @@
     :title="__('docs/input_sub.generate.seo_title')"
     :description="__('docs/input_sub.generate.seo_description')"
     :breadcrumbs="[
-        ['name' => __('docs/input_sub.common.home'), 'url' => '/'],
-        ['name' => __('docs/input_sub.common.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
         ['name' => __('docs/input_sub.common.input'), 'url' => route('docs.input.index')],
         ['name' => __('docs/input_sub.generate.breadcrumb'), 'url' => route('docs.input.generate')],
     ]"
@@ -16,54 +17,122 @@
         :group="__('docs/input_sub.generate.sub_badge')"
         :title="__('docs/input_sub.generate.title')"
         :description="__('docs/input_sub.generate.description')"
-    >
-        <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="secondary" class="font-mono text-[11px]">crypto.getRandomValues</vibe:badge>
-            <vibe:badge variant="secondary" class="font-mono text-[11px]">Async Uniqueness Check</vibe:badge>
-            <vibe:badge variant="secondary" class="font-mono text-[11px]">Pattern Masking</vibe:badge>
-            <vibe:badge variant="secondary" class="font-mono text-[11px]">Copy to Clipboard</vibe:badge>
-            <vibe:badge variant="secondary" class="font-mono text-[11px]">Livewire 3 Ready</vibe:badge>
-        </div>
-    </x-docs.ui.hero>
+        currentRoute="docs.input.generate"
+    />
 
-    {{-- 1. Basic Usage --}}
-    <x-docs.ui.section
-        id="penggunaan-dasar"
-        :title="__('docs/input_sub.generate.sections.basic.title')"
-        :description="__('docs/input_sub.generate.sections.basic.desc')"
-    >
-        <vibe:preview :title="__('docs/input_sub.generate.sections.basic.preview_title')">
-            <vibe:preview.code>
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/input_sub.generate.hero_preview.title')">
+        <vibe:preview.code>
 <\vibe:input.generate
-    label="{{ __('docs/input_sub.generate.sections.basic.label') }}"
-    description="{{ __('docs/input_sub.generate.sections.basic.desc_text') }}"
+    label="{{ __('docs/input_sub.generate.hero_preview.label') }}"
+    description="{{ __('docs/input_sub.generate.hero_preview.desc_text') }}"
     prefix="VIBE-"
     :length="6"
-    placeholder="{{ __('docs/input_sub.generate.sections.basic.placeholder') }}"
+    placeholder="{{ __('docs/input_sub.generate.hero_preview.placeholder') }}"
     copyable
     name="referral_code"
 />
+        </vibe:preview.code>
+        <div class="w-full max-w-md">
+            <vibe:input.generate
+                :label="__('docs/input_sub.generate.hero_preview.label')"
+                :description="__('docs/input_sub.generate.hero_preview.desc_text')"
+                prefix="VIBE-"
+                :length="6"
+                :placeholder="__('docs/input_sub.generate.hero_preview.placeholder')"
+                copyable
+                name="referral_code_hero"
+            />
+        </div>
+    </vibe:preview>
+
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/input_sub.common.installation.title')"
+        :description="__('docs/input_sub.common.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/input_sub.common.installation.cli_title')"
+            code="php artisan vibe:component input"
+        />
+    </x-docs.ui.section>
+
+    {{-- Usage --}}
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/input_sub.common.usage.title')"
+        :description="__('docs/input_sub.generate.usage.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="blade"
+            :title="__('docs/input_sub.common.usage.blade_title')"
+        >
+<\vibe:input.generate name="code" prefix="VIBE-" />
+        </vibe:highlight>
+    </x-docs.ui.section>
+
+    {{-- Example 1: Size --}}
+    <x-docs.ui.section
+        id="size"
+        :title="__('docs/input_sub.generate.sections.size.title')"
+        :description="__('docs/input_sub.generate.sections.size.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input_sub.generate.sections.size.preview_title')">
+            <vibe:preview.code>
+<\vibe:input.generate size="xs" prefix="XS-" placeholder="Size XS" />
+<\vibe:input.generate size="sm" prefix="SM-" placeholder="Size SM" />
+<\vibe:input.generate size="md" prefix="MD-" placeholder="Size MD (Default)" />
+<\vibe:input.generate size="lg" prefix="LG-" placeholder="Size LG" />
+<\vibe:input.generate size="xl" prefix="XL-" placeholder="Size XL" />
             </vibe:preview.code>
-            <div class="max-w-md space-y-3">
-                <vibe:input.generate
-                    :label="__('docs/input_sub.generate.sections.basic.label')"
-                    :description="__('docs/input_sub.generate.sections.basic.desc_text')"
-                    prefix="VIBE-"
-                    :length="6"
-                    :placeholder="__('docs/input_sub.generate.sections.basic.placeholder')"
-                    copyable
-                    name="referral_code"
-                />
+            <div class="w-full max-w-md space-y-3">
+                @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $sz)
+                    <div class="space-y-1">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">size="{{ $sz }}"</span>
+                        <vibe:input.generate :name="'gen_size_' . $sz" :size="$sz" :prefix="strtoupper($sz) . '-'" :placeholder="'Size ' . strtoupper($sz)" />
+                    </div>
+                @endforeach
             </div>
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 2. Custom Patterns --}}
+    {{-- Example 2: Variants --}}
     <x-docs.ui.section
-        id="format-pola"
+        id="variants"
+        :title="__('docs/input_sub.generate.sections.variants.title')"
+        :description="__('docs/input_sub.generate.sections.variants.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input_sub.generate.sections.variants.preview_title')">
+            <vibe:preview.code>
+<\vibe:input.generate variant="primary" prefix="PRM-" placeholder="Primary Variant" />
+<\vibe:input.generate variant="outline" prefix="OUT-" placeholder="Outline Variant" />
+<\vibe:input.generate variant="filled" prefix="FLD-" placeholder="Filled Variant" />
+<\vibe:input.generate variant="flush" prefix="FLS-" placeholder="Flush Variant" />
+<\vibe:input.generate variant="ghost" prefix="GHO-" placeholder="Ghost Variant" />
+            </vibe:preview.code>
+            <div class="w-full max-w-md space-y-3">
+                @foreach (['primary' => 'PRM-', 'outline' => 'OUT-', 'filled' => 'FLD-', 'flush' => 'FLS-', 'ghost' => 'GHO-'] as $var => $pre)
+                    <div class="space-y-1">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">variant="{{ $var }}"</span>
+                        <vibe:input.generate :name="'gen_var_' . $var" :variant="$var" :prefix="$pre" :placeholder="ucfirst($var) . ' Variant'" />
+                    </div>
+                @endforeach
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- Example 3: Custom Pattern Masking & Chunking --}}
+    <x-docs.ui.section
+        id="pattern-masking"
         :title="__('docs/input_sub.generate.sections.pattern.title')"
         :description="__('docs/input_sub.generate.sections.pattern.desc')"
-        :divider="true"
+        divider
     >
         <vibe:preview :title="__('docs/input_sub.generate.sections.pattern.preview_title')">
             <vibe:preview.code>
@@ -84,7 +153,7 @@
     name="license_key"
 />
             </vibe:preview.code>
-            <div class="max-w-md space-y-4">
+            <div class="w-full max-w-md space-y-4">
                 <vibe:input.generate
                     :label="__('docs/input_sub.generate.sections.pattern.sku_label')"
                     generator="pattern"
@@ -104,12 +173,12 @@
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 3. UUID v4 --}}
+    {{-- Example 4: UUID v4 --}}
     <x-docs.ui.section
-        id="generasi-uuid"
+        id="uuid"
         :title="__('docs/input_sub.generate.sections.uuid.title')"
         :description="__('docs/input_sub.generate.sections.uuid.desc')"
-        :divider="true"
+        divider
     >
         <vibe:preview :title="__('docs/input_sub.generate.sections.uuid.preview_title')">
             <vibe:preview.code>
@@ -122,7 +191,7 @@
     name="idempotency_key"
 />
             </vibe:preview.code>
-            <div class="max-w-md space-y-3">
+            <div class="w-full max-w-md">
                 <vibe:input.generate
                     :label="__('docs/input_sub.generate.sections.uuid.label')"
                     generator="uuid"
@@ -135,15 +204,16 @@
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 4. API Availability Check --}}
+    {{-- Example 5: Real-Time API Uniqueness Check --}}
     <x-docs.ui.section
-        id="pengecekan-api"
+        id="availability-check"
         :title="__('docs/input_sub.generate.sections.availability.title')"
         :description="__('docs/input_sub.generate.sections.availability.desc')"
-        :divider="true"
+        divider
     >
-        <vibe:preview :title="__('docs/input_sub.generate.sections.availability.preview_title')">
-            <vibe:preview.code>
+        <div class="space-y-4">
+            <vibe:preview :title="__('docs/input_sub.generate.sections.availability.preview_title')">
+                <vibe:preview.code>
 <\vibe:input.generate
     label="{{ __('docs/input_sub.generate.sections.availability.label') }}"
     description="{{ __('docs/input_sub.generate.sections.availability.desc_text') }}"
@@ -154,39 +224,40 @@
     copyable
     name="voucher_check"
 />
-            </vibe:preview.code>
-            <div class="max-w-md space-y-3">
-                <vibe:input.generate
-                    :label="__('docs/input_sub.generate.sections.availability.label')"
-                    :description="__('docs/input_sub.generate.sections.availability.desc_text')"
-                    prefix="PROMO-"
-                    :length="5"
-                    check-url="/docs/blade/input/generate/api/check"
-                    auto-check
-                    copyable
-                    name="voucher_check"
-                />
-            </div>
-        </vibe:preview>
+                </vibe:preview.code>
+                <div class="w-full max-w-md">
+                    <vibe:input.generate
+                        :label="__('docs/input_sub.generate.sections.availability.label')"
+                        :description="__('docs/input_sub.generate.sections.availability.desc_text')"
+                        prefix="PROMO-"
+                        :length="5"
+                        check-url="/docs/blade/input/generate/api/check"
+                        auto-check
+                        copyable
+                        name="voucher_check"
+                    />
+                </div>
+            </vibe:preview>
 
-        <x-docs.ui.callout variant="info" :title="__('docs/input_sub.generate.sections.availability.json_title')">
-            <p class="mb-2 text-xs">{!! __('docs/input_sub.generate.sections.availability.json_desc') !!}</p>
-            <vibe:highlight language="json">
+            <x-docs.ui.callout variant="info" :title="__('docs/input_sub.generate.sections.availability.json_title')">
+                <p class="mb-3 text-xs leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/input_sub.generate.sections.availability.json_desc')) !!}</p>
+                <vibe:highlight language="json" :title="__('docs/input_sub.generate.sections.availability.json_block_title')">
 {
     "available": true,
     "code": "PROMO-7K9W2",
     "message": "Code 'PROMO-7K9W2' is available."
 }
-            </vibe:highlight>
-        </x-docs.ui.callout>
+                </vibe:highlight>
+            </x-docs.ui.callout>
+        </div>
     </x-docs.ui.section>
 
-    {{-- 5. Direct Backend Generation --}}
+    {{-- Example 6: Backend API Generation --}}
     <x-docs.ui.section
-        id="generasi-api"
+        id="server-generation"
         :title="__('docs/input_sub.generate.sections.server.title')"
         :description="__('docs/input_sub.generate.sections.server.desc')"
-        :divider="true"
+        divider
     >
         <vibe:preview :title="__('docs/input_sub.generate.sections.server.preview_title')">
             <vibe:preview.code>
@@ -202,7 +273,7 @@
     name="invoice_number"
 />
             </vibe:preview.code>
-            <div class="max-w-md space-y-3">
+            <div class="w-full max-w-md">
                 <vibe:input.generate
                     :label="__('docs/input_sub.generate.sections.server.label')"
                     :description="__('docs/input_sub.generate.sections.server.desc_text')"
@@ -218,64 +289,28 @@
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 6. Sizes --}}
+    {{-- API Reference --}}
     <x-docs.ui.section
-        id="pilihan-ukuran"
-        :title="__('docs/input_sub.generate.sections.sizes.title')"
-        :description="__('docs/input_sub.generate.sections.sizes.desc')"
-        :divider="true"
+        id="api-reference"
+        :title="__('docs/input_sub.common.api.title')"
+        :description="__('docs/input_sub.generate.api.desc')"
+        divider
     >
-        <vibe:preview :title="__('docs/input_sub.generate.sections.sizes.preview_title')">
-            <vibe:preview.code>
-<\vibe:input.generate size="xs" prefix="XS-" placeholder="Size XS" />
-<\vibe:input.generate size="sm" prefix="SM-" placeholder="Size SM" />
-<\vibe:input.generate size="md" prefix="MD-" placeholder="Size MD (Default)" />
-<\vibe:input.generate size="lg" prefix="LG-" placeholder="Size LG" />
-<\vibe:input.generate size="xl" prefix="XL-" placeholder="Size XL" />
-            </vibe:preview.code>
-            <div class="max-w-md space-y-3">
-                @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $sz)
-                    <div class="space-y-1">
-                        <span class="text-xs text-muted-foreground font-mono">size="{{ $sz }}"</span>
-                        <vibe:input.generate :size="$sz" :prefix="strtoupper($sz) . '-'" :placeholder="'Size ' . strtoupper($sz)" />
-                    </div>
-                @endforeach
+        <div class="space-y-8">
+            <div class="space-y-2.5">
+                <h3 id="api-input-generate" class="text-base font-semibold text-foreground">{{ __('docs/input_sub.generate.api.main_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/input_sub.generate.api.props')" />
             </div>
-        </vibe:preview>
-    </x-docs.ui.section>
 
-    {{-- 7. Variants --}}
-    <x-docs.ui.section
-        id="varian-desain"
-        :title="__('docs/input_sub.generate.sections.variants.title')"
-        :description="__('docs/input_sub.generate.sections.variants.desc')"
-        :divider="true"
-    >
-        <vibe:preview :title="__('docs/input_sub.generate.sections.variants.preview_title')">
-            <vibe:preview.code>
-<\vibe:input.generate variant="primary" prefix="PRM-" placeholder="Primary Variant" />
-<\vibe:input.generate variant="outline" prefix="OUT-" placeholder="Outline Variant" />
-<\vibe:input.generate variant="filled" prefix="FLD-" placeholder="Filled Variant" />
-<\vibe:input.generate variant="flush" prefix="FLS-" placeholder="Flush Variant" />
-            </vibe:preview.code>
-            <div class="max-w-md space-y-3">
-                @foreach (['primary' => 'PRM-', 'outline' => 'OUT-', 'filled' => 'FLD-', 'flush' => 'FLS-'] as $var => $pre)
-                    <div class="space-y-1">
-                        <span class="text-xs text-muted-foreground font-mono">variant="{{ $var }}"</span>
-                        <vibe:input.generate :variant="$var" :prefix="$pre" :placeholder="ucfirst($var) . ' Variant'" />
-                    </div>
-                @endforeach
+            <div class="space-y-2.5">
+                <h3 id="api-slots" class="text-base font-semibold text-foreground">{{ __('docs/input_sub.common.api.slots_title') }}</h3>
+                <x-docs.ui.props-table mode="slots" :items="__('docs/input_sub.generate.api.slots')" />
             </div>
-        </vibe:preview>
-    </x-docs.ui.section>
 
-    {{-- 8. Props Reference --}}
-    <x-docs.ui.section
-        id="referensi-properti"
-        :title="__('docs/input_sub.generate.sections.props.title')"
-        :description="__('docs/input_sub.generate.sections.props.desc')"
-        :divider="true"
-    >
-        <x-docs.ui.props-table :items="__('docs/input_sub.generate.props_items')" />
+            <div class="space-y-2.5">
+                <h3 id="api-events" class="text-base font-semibold text-foreground">{{ __('docs/input_sub.common.api.events_title') }}</h3>
+                <x-docs.ui.props-table mode="events" :items="__('docs/input_sub.generate.api.events')" />
+            </div>
+        </div>
     </x-docs.ui.section>
 </x-docs.ui.page>

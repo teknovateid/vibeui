@@ -129,7 +129,8 @@ test('Livewire DemoTodo component handles reordering, toggling, adding, and dele
 test('docs todo page renders successfully without errors', function () {
     $response = $this->get(route('docs.todo.index'));
     $response->assertStatus(200);
-    $response->assertSee('livewire / api / form / local', false);
+    $response->assertSee('mode="livewire"', false);
+    $response->assertSee('referensi-props', false);
     $response->assertSee('dragOverGroup: null', false);
     $response->assertSee('typeof dragOverGroup !== \'undefined\'', false);
 });

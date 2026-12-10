@@ -3,144 +3,156 @@
 return [
     'title' => 'Nav',
     'badge' => 'Komponen',
-    'group' => 'Komponen UI',
-    'description' => 'Sistem navigasi sidebar yang komprehensif dan modular. Dilengkapi dukungan menu bertingkat (accordion collapsible group), pemisah kategori (section label), sistem pin favorit dinamis dengan persistensi localStorage, pelacak riwayat rute terkini (history), serta integrasi sempurna dengan mode minified sheet lengkap dengan floating flyout tooltip otomatis.',
+    'group' => 'Navigasi & Tata Letak',
+    'description' => 'Sistem navigasi sidebar modular dengan grup accordion berjenjang, pembatas kategori, pin favorit (`<vibe:nav.pinned>`), riwayat kunjungan (`<vibe:nav.history>`), varian gaya, serta menu melayang pada `<vibe:sheet>` mode minify.',
 
-    // Section 1: Basic Usage
-    'basic_usage' => [
-        'title' => 'Penggunaan Dasar',
-        'desc' => 'Gunakan komponen pembungkus <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:nav&gt;</code> bersama item link <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:nav.item&gt;</code>. Setiap item mendukung slot ikon <code class="font-mono text-xs text-foreground">&lt;x-slot:icon&gt;</code>, status aktif melalui <code class="font-mono text-xs text-foreground">:active="true"</code>, serta badge notifikasi atau counter.',
-        'preview_title' => 'Menu Navigasi Sederhana',
+    'hero_preview' => [
+        'title' => 'Pratinjau Nav',
         'dashboard' => 'Dashboard',
         'analytics' => 'Analitik',
-        'messages' => 'Pesan Masuk',
+        'orders' => 'Pesanan',
+        'customers' => 'Pelanggan',
+        'settings_group' => 'Pengaturan',
+        'general' => 'Umum',
+        'security' => 'Keamanan',
+    ],
+
+    'installation' => [
+        'title' => 'Instalasi',
+        'desc' => 'Tersedia bawaan pada Vibe UI; publish seluruh template Nav yang dapat dimodifikasi kapan saja:',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Penggunaan Dasar',
+        'desc' => 'Susun `<vibe:nav.item>`, `<vibe:nav.group>`, dan `<vibe:nav.label>` di dalam `<vibe:nav>`. Ikon dipasang melalui slot `#icon`.',
+        'blade_title' => 'resources/views/example.blade.php',
+        'home' => 'Dashboard',
+        'projects' => 'Proyek',
+    ],
+
+    'basic_usage' => [
+        'title' => 'Item Navigasi, Ikon & Badge',
+        'desc' => 'Buat tautan utama memakai `<vibe:nav.item>` dilengkapi slot `#icon` SVG, penanda rute aktif `:active="true"`, serta badge angka (`badge`, `badgeColor`).',
+        'preview_title' => 'Menu Navigasi Vertikal Sederhana',
+        'dashboard' => 'Dashboard',
+        'analytics' => 'Analitik',
+        'messages' => 'Kotak Masuk',
         'notifications' => 'Notifikasi',
     ],
 
-    // Section 2: Groups
     'groups' => [
-        'title' => 'Kelompok Menu Bertingkat (vibe:nav.group)',
-        'desc' => 'Gunakan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:nav.group&gt;</code> untuk menyusun sub-menu accordion yang dapat diciutkan. Kelompok ini memiliki animasi rotasi chevron halus, otomatis membuka jika salah satu child aktif (<code class="font-mono text-xs text-foreground">:active="true"</code>), dan mendukung persistensi status buka/tutup ke browser menggunakan <code class="font-mono text-xs text-foreground">:persist="true"</code>.',
-        'preview_title' => 'Menu Accordion dengan Sub-item',
+        'title' => 'Grup Lipat (<vibe:nav.group>)',
+        'desc' => 'Susun hierarki tautan di dalam `<vibe:nav.group title="...">`. Grup otomatis terbuka bila ada item aktif di dalamnya dan dapat disimpan dengan `:persist="true"`.',
+        'preview_title' => 'Menu Accordion Bersarang',
         'ecommerce' => 'E-Commerce',
-        'products' => 'Semua Produk',
-        'orders' => 'Pesanan Pelanggan',
-        'customers' => 'Daftar Pembeli',
-        'content' => 'Manajemen Konten',
-        'articles' => 'Artikel Blog',
-        'categories' => 'Kategori Post',
+        'products' => 'Produk',
+        'orders' => 'Pesanan',
+        'customers' => 'Pelanggan',
+        'content' => 'Konten',
+        'articles' => 'Artikel',
+        'categories' => 'Kategori',
     ],
 
-    // Section 3: Labels
     'labels' => [
-        'title' => 'Pemisah Bagian Kategori (vibe:nav.label)',
-        'desc' => 'Bagi struktur navigasi Anda ke dalam kelompok hierarki yang jelas menggunakan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:nav.label&gt;</code>. Label ini memiliki tombol ciut/buka (*collapse/expand*) mandiri untuk menyembunyikan atau menampilkan seluruh bagian menu di bawahnya.',
-        'preview_title' => 'Pengelompokan Navigasi dengan Section Label',
-        'main_section' => 'APLIKASI UTAMA',
-        'system_section' => 'PENGATURAN SISTEM',
-        'users' => 'Pengguna & Hak Akses',
-        'security' => 'Keamanan Akun',
-        'audit' => 'Log Audit Aktivitas',
+        'title' => 'Pembatas Kategori (<vibe:nav.label>)',
+        'desc' => 'Kelompokkan menu menjadi beberapa bagian struktural via `<vibe:nav.label title="...">` lengkap dengan kontrol lipat terpisah per kategori.',
+        'preview_title' => 'Navigasi Bertingkat dengan Label',
+        'main_section' => 'WORKSPACE',
+        'system_section' => 'ADMINISTRASI',
+        'users' => 'Pengguna & Peran',
+        'security' => 'Keamanan',
+        'audit' => 'Log Aktivitas',
     ],
 
-    // Section 4: Pinning
+    'variants' => [
+        'title' => 'Varian Gaya & Kepadatan (`variant`, `density`, `indicator`)',
+        'desc' => 'Sesuaikan gaya aktif lewat `variant` (`sidebar`, `primary`, `subtle`, `line`), kepadatan baris via `density` (`compact`, `default`, `relaxed`), serta garis indikator vertikal `indicator`.',
+        'preview_title' => 'Gaya Line Indicator & Subtle Compact',
+        'line_label' => 'variant="line" indicator',
+        'subtle_label' => 'variant="subtle" density="compact"',
+    ],
+
     'pinning' => [
-        'title' => 'Sistem Pin Menu Favorit (vibe:nav.pinned)',
-        'desc' => 'Aktifkan prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">pinnable</code> pada <code class="font-mono text-xs text-foreground">&lt;vibe:nav&gt;</code> untuk memunculkan ikon pin interaktif pada setiap menu. Tempatkan kontainer <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:nav.pinned&gt;</code> di posisi mana pun yang diinginkan untuk menampung pintasan menu yang disematkan oleh pengguna, tersimpan otomatis di localStorage tanpa FOUC.',
-        'pinned_desc' => 'Komponen <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:nav.pinned&gt;</code> adalah kontainer accordion khusus yang otomatis tersembunyi jika belum ada item yang disematkan. Begitu pengguna mengklik pin pada menu apa pun, klon pintasannya langsung muncul di dalam kontainer ini lengkap dengan counter kapasitas (<code class="font-mono text-xs text-foreground">maxpin</code>) dan tombol lepas pin.',
-        'preview_title' => 'Demonstrasi Pinning Menu Interaktif',
-        'hint' => 'Arahkan kursor ke menu di bawah dan klik ikon Pin di sebelah kanan untuk menyematkannya ke bagian atas!',
-        'pinned_title' => 'Menu Tersemat',
-    ],
-
-    // Section 5: History
-    'history' => [
-        'title' => 'Riwayat Navigasi Terkini (vibe:nav.history)',
-        'desc' => 'Gunakan komponen <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:nav.history&gt;</code> untuk secara otomatis mencatat dan menampilkan daftar halaman terakhir yang dikunjungi pengguna. Sangat praktis diletakkan di footer sidebar untuk akses cepat bolak-balik antar fitur.',
-        'preview_title' => 'Kontainer Riwayat Halaman',
-        'history_title' => 'Riwayat Terkini',
-    ],
-
-    // Section 6: Minified Integration
-    'minified' => [
-        'title' => 'Integrasi Mode Ciut / Minified Sheet',
-        'desc' => 'Komponen Nav dirancang kompatibel dengan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:sheet behavior="minify"&gt;</code>. Saat sidebar diciutkan, teks label otomatis disembunyikan secara mulus, ikon ditengahkan secara presisi, dan kursor yang melayang (*hover*) di atas item atau kelompok menu akan memunculkan flyout popover mengambang (*floating tooltip*) tanpa terpotong batas overflow container.',
-        'preview_title' => 'Perilaku Navigasi pada Lebar Ramping',
-    ],
-
-    // Section 7: Props Reference
-    'props' => [
-        'title' => 'Referensi Props & Subkomponen',
-        'desc' => 'Daftar atribut dan konfigurasi yang disediakan oleh seluruh ekosistem <code class="font-mono text-xs text-foreground">&lt;vibe:nav&gt;</code>.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Tipe',
-            'default' => 'Default',
-            'desc' => 'Deskripsi',
-        ],
-    ],
-
-    'subcomponents' => [
-        'title' => 'Daftar Subkomponen Nav',
-        'columns' => [
-            'component' => 'Komponen',
-            'desc' => 'Peran & Fungsi Utama',
-        ],
-    ],
-
-    'pinning_items' => [
-        'available_features' => 'FITUR TERSEDIA',
+        'title' => 'Sematkan Favorit (<vibe:nav.pinned>)',
+        'desc' => 'Aktifkan `pinnable` (dan batas `:maxpin`) pada `<vibe:nav>` lalu letakkan `<vibe:nav.pinned />` untuk menyalin pintasan favorit pengguna ke LocalStorage tanpa kedipan.',
+        'preview_title' => 'Pintasan Menu yang Dapat Disematkan',
+        'hint' => 'Arahkan kursor pada baris menu di bawah dan klik ikon Pin untuk menyematkan atau melepas item secara langsung.',
+        'pinned_title' => 'Pintasan Tersemat',
+        'available_features' => 'FITUR WORKSPACE',
         'perf_analytics' => 'Analitik Performa',
         'incoming_orders' => 'Pesanan Masuk',
     ],
 
-    'subcomponents_items' => [
-        'root' => 'Kontainer induk navigasi yang mengelola state pinning, floating popover, dan integrasi sheet minified.',
-        'group' => 'Kelompok menu bertingkat (accordion collapsible) yang menampung daftar sub-item navigasi.',
-        'label' => 'Header pemisah kategori bagian dengan kemampuan ciut/buka (*collapse/expand*) mandiri.',
-        'pinned' => 'Wadah dinamis yang menampilkan klon pintasan menu yang telah di-pin oleh pengguna.',
-        'history' => 'Wadah dinamis yang mencatat riwayat rute halaman terakhir yang diakses pengguna.',
+    'history' => [
+        'title' => 'Riwayat Halaman Terkini (<vibe:nav.history>)',
+        'desc' => 'Sisipkan `<vibe:nav.history />` di sidebar untuk menampilkan daftar rute yang baru saja dikunjungi pengguna secara otomatis.',
+        'preview_title' => 'Kontainer Riwayat Navigasi',
+        'history_title' => 'Baru Dikunjungi',
     ],
 
-    'props_items' => [
-        'root' => [
-            'id' => 'ID unik elemen nav untuk menyimpan preferensi di localStorage.',
-            'pinnable' => 'Mengaktifkan tombol sematkan (pin) pada seluruh item navigasi di dalamnya.',
-            'maxpin' => 'Batas maksimal jumlah menu yang dapat disematkan bersamaan.',
-            'collapsed' => 'Menyetel navigasi ke mode ringkas (icon-only).',
+    'minified' => [
+        'title' => 'Integrasi Sheet Mode Minify',
+        'desc' => 'Pasangkan `<vibe:nav>` di dalam `<vibe:sheet behavior="minify">` agar teks otomatis terlipat ke ikon terpusat dengan popup melayang saat hover.',
+        'preview_title' => 'Rel Sidebar Ramping dengan Popup Hover',
+        'toggle_btn' => 'Toggle Sheet Minify',
+    ],
+
+    'api' => [
+        'title' => 'Referensi API',
+        'desc' => 'Props yang diverifikasi langsung dari `resources/views/vibe/nav/*.blade.php`.',
+        'root_title' => 'Props <vibe:nav>',
+        'item_title' => 'Props <vibe:nav.item>',
+        'group_title' => 'Props <vibe:nav.group>',
+        'label_title' => 'Props <vibe:nav.label>',
+        'pinned_history_title' => 'Props <vibe:nav.pinned> & <vibe:nav.history>',
+        'root_props' => [
+            ['id', 'string | null', "'sidebar-menu'", 'Identifier unik untuk memisahkan penyimpanan state pin, grup, dan riwayat di LocalStorage.'],
+            ['collapsed', 'bool', 'false', 'Melipat item menu menjadi tombol ikon ringkas 44x44 terpusat.'],
+            ['pinnable', 'bool', 'false', 'Menampilkan tombol pin/unpin saat hover di setiap item maupun grup navigasi.'],
+            ['maxpin', 'int | null', 'null', 'Batas maksimal jumlah item yang bisa disematkan sekaligus.'],
+            ['variant', "'sidebar' | 'primary' | 'subtle' | 'line' | null", 'null', 'Preset gaya sorotan item aktif (`line` menampilkan garis aksen di samping).'],
+            ['density', "'compact' | 'default' | 'relaxed' | null", 'null', 'Skala tinggi baris dan padding vertikal (`sm`/`lg` tersedia pada level item).'],
+            ['indicator', 'bool', 'false', 'Menampilkan batang indikator vertikal di tepi kiri item yang sedang aktif.'],
         ],
-        'item' => [
-            'href' => 'Target URL tujuan link tautan.',
-            'active' => 'Menandai status menu saat ini aktif dengan styling latar highlight tegas.',
-            'badge' => 'Teks label badge indikator di sebelah kanan (misal counter angka atau status).',
-            'badgeColor' => 'Warna badge: `"success"`, `"info"`, `"destructive"`, `"warning"`, atau default.',
-            'pinnable' => 'Menampilkan tombol pin secara spesifik pada item ini.',
-            'id' => 'ID unik item untuk keperluan persistensi pintasan pin.',
+        'item_props' => [
+            ['href', 'string', "'#'", 'URL tujuan tautan navigasi.'],
+            ['active', 'bool', 'false', 'Menandai rute aktif serta otomatis memperluas `<vibe:nav.group>` pembungkusnya.'],
+            ['badge', 'string | int | null', 'null', 'Angka penghitung atau label badge status di tepi kanan item.'],
+            ['badgeColor', 'string', "'vibe'", 'Varian warna untuk `<vibe:badge>` (`primary`, `success`, `info`, `warning`, `destructive`).'],
+            ['collapsed', 'bool', 'false', 'Memaksa mode ikon terpusat khusus pada item ini.'],
+            ['pinnable', 'bool', 'false', 'Mengaktifkan tombol pin pada item ini meski root tidak mengatur `pinnable`.'],
+            ['variant', 'string | null', 'Diwariskan', 'Menimpa preset gaya visual khusus item ini.'],
+            ['density', "'compact' | 'sm' | 'default' | 'relaxed' | 'lg' | null", 'Diwariskan', 'Menimpa skala kepadatan padding khusus item ini.'],
+            ['indicator', 'bool | null', 'Diwariskan', 'Menyalakan garis indikator aktif khusus untuk item ini.'],
+            ['navigate', 'bool | null', 'null', 'Mengontrol penambahan atribut `wire:navigate` pada tag `<a>`.'],
+            ['id', 'string | null', 'Slug dari slot', 'ID eksplisit untuk pemetaan fitur pin.'],
         ],
-        'pinned' => [
-            'title' => 'Teks judul header accordion wadah pintasan tersemat (default: "Pinned" atau terjemahan).',
-            'open' => 'Status awal apakah wadah daftar pin terbuka atau terlipat.',
-            'persist' => 'Menyimpan status buka/tutup accordion wadah pin ke `localStorage`.',
-            'id' => 'Identifier unik untuk pemetaan persistensi state accordion ke browser.',
+        'group_props' => [
+            ['title', 'string', 'Wajib', 'Label judul pemicu accordion grup menu bersarang.'],
+            ['active', 'bool', 'false', 'Menyoroti grup dan langsung membuka sub-item saat render awal.'],
+            ['open', 'bool', 'false', 'Status awal terbuka apabila tidak ditentukan `active` atau cache.'],
+            ['persist', 'bool', 'false', 'Menyimpan status terbuka/tertutup grup ke LocalStorage berdasarkan `id`.'],
+            ['pinnable', 'bool', 'false', 'Mengizinkan fitur pin di dalam anak grup navigasi.'],
+            ['variant', 'string | null', 'Diwariskan', 'Override gaya visual untuk pemicu grup.'],
+            ['density', 'string | null', 'Diwariskan', 'Override kepadatan baris pemicu grup.'],
+            ['indicator', 'bool | null', 'Diwariskan', 'Garis indikator aktif vertikal di tepi grup.'],
+            ['id', 'string | null', 'Slug dari `title`', 'Kunci unik grup untuk persistensi browser.'],
         ],
-        'group' => [
-            'title' => 'Judul kelompok menu accordion.',
-            'open' => 'Status awal apakah kelompok menu dalam posisi terbuka.',
-            'active' => 'Menandai kelompok aktif dan otomatis membukanya saat halaman dimuat.',
-            'persist' => 'Menyimpan preferensi status buka/tutup kelompok ke `localStorage`.',
-            'pinnable' => 'Mengizinkan seluruh kelompok menu disematkan sebagai pin shortcut.',
-            'id' => 'ID unik kelompok untuk pemetaan persistensi status buka/tutup.',
+        'label_props' => [
+            ['title', 'string', 'Wajib', 'Teks judul pembatas kategori huruf kapital di atas daftar menu.'],
+            ['open', 'bool', 'true', 'Visibilitas awal daftar item di bawah pembatas kategori ini.'],
+            ['persist', 'bool', 'false', 'Menyimpan status lipat/buka kategori ke LocalStorage.'],
+            ['active', 'bool', 'false', 'Menandai sorotan aktif pada judul kategori.'],
+            ['pinnable', 'bool', 'false', 'Dukungan metadata pin pada item di bawah label ini.'],
+            ['pinnedContainer', 'bool', 'false', 'Flag internal kontainer penyimpan item tersemat.'],
+            ['id', 'string | null', 'Slug dari `title`', 'ID eksplisit untuk pemetaan penyimpanan state kategori.'],
         ],
-        'label' => [
-            'title' => 'Teks judul header pemisah kategori bagian.',
-            'open' => 'Status awal apakah daftar item di bawah label ditampilkan.',
-            'persist' => 'Menyimpan preferensi status buka/tutup bagian ke `localStorage`.',
-            'id' => 'ID unik label untuk pemetaan persistensi state.',
-        ],
-        'history' => [
-            'title' => 'Teks judul header wadah riwayat navigasi (default: "History").',
-            'open' => 'Status awal apakah accordion riwayat terbuka atau terlipat.',
-            'persist' => 'Menyimpan preferensi status buka/tutup riwayat ke `localStorage`.',
+        'pinned_history_props' => [
+            ['title', 'string', 'Terlokalisasi', 'Judul accordion pada kontainer `<vibe:nav.pinned>` atau `<vibe:nav.history>`.'],
+            ['open', 'bool', 'true', 'Status awal apakah kontainer pintasan/riwayat langsung terbuka.'],
+            ['persist', 'bool', 'true', 'Menyimpan status terbuka/tertutup bagian tersebut di LocalStorage.'],
+            ['id', 'string | null', "`'_pinned'`", 'Identifier penyimpanan yang didukung pada `<vibe:nav.pinned>`.'],
         ],
     ],
 ];

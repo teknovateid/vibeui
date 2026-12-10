@@ -19,6 +19,73 @@
         currentRoute="docs.toast.index"
     />
 
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/toast.hero_preview.title')">
+        <vibe:preview.code>
+<\vibe:button variant="primary" @click="$vibe.toast.success('{{ __('docs/toast.hero_preview.success_msg') }}', '{{ __('docs/toast.hero_preview.success_title') }}')">
+    {{ __('docs/toast.hero_preview.success_btn') }}
+</\vibe:button>
+
+<\vibe:button variant="secondary" @click="const job = $vibe.toast.loading('{{ __('docs/toast.hero_preview.loading_msg') }}', '{{ __('docs/toast.hero_preview.loading_title') }}', { progress: 15 }); setTimeout(() => job.success('{{ __('docs/toast.hero_preview.done_msg') }}', '{{ __('docs/toast.hero_preview.done_title') }}'), 1200)">
+    {{ __('docs/toast.hero_preview.loading_btn') }}
+</\vibe:button>
+
+<\vibe:button variant="secondary" @click="$vibe.toast.warning('{{ __('docs/toast.hero_preview.warning_msg') }}', '{{ __('docs/toast.hero_preview.warning_title') }}')">
+    {{ __('docs/toast.hero_preview.warning_btn') }}
+</\vibe:button>
+        </vibe:preview.code>
+        @php
+            $heroToastConfig = [
+                'successTitle' => __('docs/toast.hero_preview.success_title'),
+                'successMsg' => __('docs/toast.hero_preview.success_msg'),
+                'loadingTitle' => __('docs/toast.hero_preview.loading_title'),
+                'loadingMsg' => __('docs/toast.hero_preview.loading_msg'),
+                'loadingMidMsg' => __('docs/toast.hero_preview.loading_mid_msg'),
+                'doneTitle' => __('docs/toast.hero_preview.done_title'),
+                'doneMsg' => __('docs/toast.hero_preview.done_msg'),
+                'warningTitle' => __('docs/toast.hero_preview.warning_title'),
+                'warningMsg' => __('docs/toast.hero_preview.warning_msg'),
+            ];
+        @endphp
+        <div
+            x-data="{
+                hero: {{ \Illuminate\Support\Js::from($heroToastConfig) }},
+                runLoadingDemo() {
+                    const handle = $vibe.toast.loading(this.hero.loadingMsg, this.hero.loadingTitle, { progress: 15 });
+                    setTimeout(() => handle.progress(65, this.hero.loadingMidMsg), 500);
+                    setTimeout(() => handle.success(this.hero.doneMsg, this.hero.doneTitle), 1200);
+                },
+            }"
+            class="flex flex-wrap items-center justify-center gap-3"
+        >
+            <vibe:button :x-data="false" variant="primary" @click="$vibe.toast.success(hero.successMsg, hero.successTitle)">
+                {{ __('docs/toast.hero_preview.success_btn') }}
+            </vibe:button>
+
+            <vibe:button :x-data="false" variant="secondary" @click="runLoadingDemo()">
+                {{ __('docs/toast.hero_preview.loading_btn') }}
+            </vibe:button>
+
+            <vibe:button :x-data="false" variant="secondary" @click="$vibe.toast.warning(hero.warningMsg, hero.warningTitle)">
+                {{ __('docs/toast.hero_preview.warning_btn') }}
+            </vibe:button>
+        </div>
+    </vibe:preview>
+
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/toast.installation.title')"
+        :description="__('docs/toast.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/toast.installation.cli_title')"
+            code="php artisan vibe:component toast"
+        />
+    </x-docs.ui.section>
+
     {{-- Usage --}}
     <x-docs.ui.section
         id="usage"
@@ -165,20 +232,20 @@
 </script>
 
 {{-- 3. Indeterminate progress bar before byte size is known --}}
-<\vibe:button variant="secondary" @click="$vibe.toast.loading('Waiting for metadata...', 'Preparing Upload', { progress: 'indeterminate' })">
-    Indeterminate Bar
+<\vibe:button variant="secondary" @click="$vibe.toast.loading('{{ __('docs/toast.loading.indeterminate_bar_msg') }}', '{{ __('docs/toast.loading.indeterminate_bar_title') }}', { progress: 'indeterminate' })">
+    {{ __('docs/toast.loading.bar_indeterminate_btn') }}
 </\vibe:button>
 
 {{-- 4. Automatic Promise lifecycle helper --}}
 <\vibe:button variant="secondary" @click="$vibe.toast.promise(
     (handle) => fetch('/api/sync').then((r) => r.json()),
     {
-        loading: { title: 'Syncing Workspace', message: 'Saving remote configuration...' },
-        success: { title: 'Synced', message: 'Workspace synced cleanly.' },
-        error: { title: 'Sync Error', message: 'Could not save remote configuration.' }
+        loading: { title: '{{ __('docs/toast.loading.promise_loading_title') }}', message: '{{ __('docs/toast.loading.promise_loading_msg') }}' },
+        success: { title: '{{ __('docs/toast.loading.promise_success_title') }}', message: '{{ __('docs/toast.loading.promise_success_msg') }}' },
+        error: { title: '{{ __('docs/toast.loading.promise_error_title') }}', message: '{{ __('docs/toast.loading.promise_error_msg') }}' }
     }
 )">
-    Async Promise Helper
+    {{ __('docs/toast.loading.promise_btn') }}
 </\vibe:button>
                 </vibe:preview.code>
                 @php
@@ -308,7 +375,7 @@
 <\vibe:button variant="secondary" @click="vibeToast({
     position: 'top-center',
     type: 'info',
-    title: 'Top Center',
+    title: '{{ __('docs/toast.stack.positions.top_center') }}',
     message: '{{ __('docs/toast.stack.demo_msg', ['position' => 'top-center']) }}'
 })">
     {{ __('docs/toast.stack.positions.top_center') }}
@@ -364,16 +431,16 @@
         <vibe:preview :title="__('docs/toast.animation_sound.preview_title')">
             <vibe:preview.code>
 {{-- Animation presets --}}
-<\vibe:button variant="success" @click="vibeToast({ type: 'success', animation: 'pop', title: '{{ __('docs/toast.animation_sound.pop_title') }}', message: '{{ __('docs/toast.animation_sound.pop_msg') }}' })">Pop</\vibe:button>
-<\vibe:button variant="destructive" @click="vibeToast({ type: 'error', animation: 'shake', title: '{{ __('docs/toast.animation_sound.shake_title') }}', message: '{{ __('docs/toast.animation_sound.shake_msg') }}' })">Shake</\vibe:button>
+<\vibe:button variant="success" @click="vibeToast({ type: 'success', animation: 'pop', title: '{{ __('docs/toast.animation_sound.pop_title') }}', message: '{{ __('docs/toast.animation_sound.pop_msg') }}' })">{{ __('docs/toast.animation_sound.pop_btn') }}</\vibe:button>
+<\vibe:button variant="destructive" @click="vibeToast({ type: 'error', animation: 'shake', title: '{{ __('docs/toast.animation_sound.shake_title') }}', message: '{{ __('docs/toast.animation_sound.shake_msg') }}' })">{{ __('docs/toast.animation_sound.shake_btn') }}</\vibe:button>
 
 {{-- Web Audio preset, silent mode & sticky timeout --}}
-<\vibe:button variant="secondary" @click="vibeToast({ type: 'info', sound: 'chime', title: '{{ __('docs/toast.animation_sound.chime_title') }}', message: '{{ __('docs/toast.animation_sound.chime_msg') }}' })">Chime</\vibe:button>
-<\vibe:button variant="secondary" @click="vibeToast({ type: 'info', sound: false, title: '{{ __('docs/toast.animation_sound.muted_title') }}', message: '{{ __('docs/toast.animation_sound.muted_msg') }}' })">Muted</\vibe:button>
-<\vibe:button variant="secondary" @click="vibeToast({ type: 'warning', timeout: false, title: '{{ __('docs/toast.animation_sound.sticky_title') }}', message: '{{ __('docs/toast.animation_sound.sticky_msg') }}' })">Sticky</\vibe:button>
+<\vibe:button variant="secondary" @click="vibeToast({ type: 'info', sound: 'chime', title: '{{ __('docs/toast.animation_sound.chime_title') }}', message: '{{ __('docs/toast.animation_sound.chime_msg') }}' })">{{ __('docs/toast.animation_sound.chime_btn') }}</\vibe:button>
+<\vibe:button variant="secondary" @click="vibeToast({ type: 'info', sound: false, title: '{{ __('docs/toast.animation_sound.muted_title') }}', message: '{{ __('docs/toast.animation_sound.muted_msg') }}' })">{{ __('docs/toast.animation_sound.muted_btn') }}</\vibe:button>
+<\vibe:button variant="secondary" @click="vibeToast({ type: 'warning', timeout: false, title: '{{ __('docs/toast.animation_sound.sticky_title') }}', message: '{{ __('docs/toast.animation_sound.sticky_msg') }}' })">{{ __('docs/toast.animation_sound.sticky_btn') }}</\vibe:button>
 
 {{-- Dismiss all active notifications --}}
-<\vibe:button variant="secondary" @click="$vibe.toasts.close()">Close All</\vibe:button>
+<\vibe:button variant="secondary" @click="$vibe.toasts.close()">{{ __('docs/toast.animation_sound.dismiss_all_btn') }}</\vibe:button>
             </vibe:preview.code>
             @php
                 $animSoundDemos = [
@@ -514,11 +581,11 @@ return redirect()->back()->with('toast_success', 'Account settings updated succe
     >
         <vibe:preview :title="__('docs/toast.programmatic.preview_title')">
             <vibe:preview.code>
-<\vibe:button variant="primary" @click="$vibe.toast.loading('{{ __('docs/toast.programmatic.loading_msg') }}', '{{ __('docs/toast.programmatic.loading_title') }}')">Loading</\vibe:button>
-<\vibe:button variant="success" @click="$vibe.toast.success('{{ __('docs/toast.programmatic.success_msg') }}', '{{ __('docs/toast.programmatic.success_title') }}')">Success</\vibe:button>
-<\vibe:button variant="destructive" @click="$vibe.toast.error('{{ __('docs/toast.programmatic.error_msg') }}', '{{ __('docs/toast.programmatic.error_title') }}')">Error</\vibe:button>
-<\vibe:button variant="warning" @click="$vibe.toast.warning('{{ __('docs/toast.programmatic.warning_msg') }}', '{{ __('docs/toast.programmatic.warning_title') }}')">Warning</\vibe:button>
-<\vibe:button variant="info" @click="$vibe.toast.info('{{ __('docs/toast.programmatic.info_msg') }}', '{{ __('docs/toast.programmatic.info_title') }}')">Info</\vibe:button>
+<\vibe:button variant="primary" @click="$vibe.toast.loading('{{ __('docs/toast.programmatic.loading_msg') }}', '{{ __('docs/toast.programmatic.loading_title') }}')">{{ __('docs/toast.programmatic.loading_btn') }}</\vibe:button>
+<\vibe:button variant="success" @click="$vibe.toast.success('{{ __('docs/toast.programmatic.success_msg') }}', '{{ __('docs/toast.programmatic.success_title') }}')">{{ __('docs/toast.programmatic.success_btn') }}</\vibe:button>
+<\vibe:button variant="destructive" @click="$vibe.toast.error('{{ __('docs/toast.programmatic.error_msg') }}', '{{ __('docs/toast.programmatic.error_title') }}')">{{ __('docs/toast.programmatic.error_btn') }}</\vibe:button>
+<\vibe:button variant="warning" @click="$vibe.toast.warning('{{ __('docs/toast.programmatic.warning_msg') }}', '{{ __('docs/toast.programmatic.warning_title') }}')">{{ __('docs/toast.programmatic.warning_btn') }}</\vibe:button>
+<\vibe:button variant="info" @click="$vibe.toast.info('{{ __('docs/toast.programmatic.info_msg') }}', '{{ __('docs/toast.programmatic.info_title') }}')">{{ __('docs/toast.programmatic.info_btn') }}</\vibe:button>
 <\vibe:button variant="secondary" @click="$vibe.toasts.close()">{{ __('docs/toast.programmatic.close_all_btn') }}</\vibe:button>
             </vibe:preview.code>
             @php
@@ -555,7 +622,7 @@ return redirect()->back()->with('toast_success', 'Account settings updated succe
 
     {{-- 7. API Reference --}}
     <x-docs.ui.section
-        id="referensi-props"
+        id="api-reference"
         :title="__('docs/toast.props.title')"
         :description="__('docs/toast.props.desc')"
         divider

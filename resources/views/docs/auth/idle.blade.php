@@ -1,3 +1,30 @@
+@php
+    $idleDemoConfig = [
+        'initLabel' => __('docs/auth.idle.sections.demo.init_label'),
+        'mouseEvent' => __('docs/auth.idle.sections.demo.mouse_event'),
+        'keyEvent' => __('docs/auth.idle.sections.demo.key_event'),
+        'statusLocked' => __('docs/auth.idle.sections.demo.status_locked'),
+        'statusWarning' => __('docs/auth.idle.sections.demo.status_warning'),
+        'statusActive' => __('docs/auth.idle.sections.demo.status_active'),
+        'secondsUnit' => __('docs/auth.idle.sections.demo.seconds_unit'),
+    ];
+
+    $idleMiddlewareCode = "use Illuminate\\Support\\Facades\\Route;\n\n"
+        . "// " . __('docs/auth.idle.sections.middleware.comment') . "\n"
+        . "Route::middleware(['auth', 'idle:600'])->group(function () {\n"
+        . "    Route::get('/settings/login-history', [LoginHistoryController::class, 'index']);\n"
+        . "    Route::get('/finance/dashboard', [FinanceController::class, 'dashboard']);\n"
+        . "});";
+
+    $keepAliveCode = "// " . __('docs/auth.idle.sections.keep_alive.comment') . "\n"
+        . "fetch('/keep-alive', {\n"
+        . "    method: 'GET',\n"
+        . "    headers: {\n"
+        . "        'X-Requested-With': 'XMLHttpRequest'\n"
+        . "    }\n"
+        . "});";
+@endphp
+
 <x-docs.ui.page
     :title="__('docs/auth.idle.seo_title')"
     :description="__('docs/auth.idle.seo_description')"
@@ -16,6 +43,7 @@
         :group="__('docs/auth.common.group')"
         :title="__('docs/auth.idle.title')"
         :description="__('docs/auth.idle.description')"
+        currentRoute="docs.auth.idle"
     />
 
     {{-- 1. Live Interactive Demo: Idle Playground --}}
@@ -27,22 +55,25 @@
         <div
             class="p-6 rounded-2xl border border-border bg-card space-y-6 shadow-xs relative overflow-hidden"
             x-data="{
+                cfg: {{ \Illuminate\Support\Js::from($idleDemoConfig) }},
                 configuredTimeout: 10,
                 remaining: 10,
                 isLocked: false,
-                lastActivity: {{ Js::from(__('docs/auth.idle.sections.demo.init_label')) }},
+                lastActivity: '',
                 activityCount: 0,
                 intervalId: null,
-                mouseLabel: {{ Js::from(__('docs/auth.idle.sections.demo.mouse_event')) }},
-                keyLabel: {{ Js::from(__('docs/auth.idle.sections.demo.key_event')) }},
-                statusLocked: {{ Js::from(__('docs/auth.idle.sections.demo.status_locked')) }},
-                statusWarning: {{ Js::from(__('docs/auth.idle.sections.demo.status_warning')) }},
-                statusActive: {{ Js::from(__('docs/auth.idle.sections.demo.status_active')) }},
-                secondsUnit: {{ Js::from(__('docs/auth.idle.sections.demo.seconds_unit')) }},
 
                 init() {
+                    this.lastActivity = this.cfg.initLabel;
                     this.resetTimer();
                     this.startCountdown();
+                },
+
+                destroy() {
+                    if (this.intervalId) {
+                        clearInterval(this.intervalId);
+                        this.intervalId = null;
+                    }
                 },
 
                 startCountdown() {
@@ -65,6 +96,11 @@
                     this.remaining = this.configuredTimeout;
                 },
 
+                setTimeoutOption(seconds) {
+                    this.configuredTimeout = seconds;
+                    this.resetTimer();
+                },
+
                 resetTimer() {
                     this.remaining = this.configuredTimeout;
                     this.isLocked = false;
@@ -76,19 +112,19 @@
                     this.resetTimer();
                 }
             }"
-            @mousemove.window.debounce.300ms="registerActivity(mouseLabel)"
-            @keydown.window.debounce.300ms="registerActivity(keyLabel)"
+            @mousemove.window.debounce.300ms="registerActivity(cfg.mouseEvent)"
+            @keydown.window.debounce.300ms="registerActivity(cfg.keyEvent)"
         >
             {{-- Lock screen overlay simulation --}}
             <div x-show="isLocked" x-cloak class="absolute inset-0 z-30 bg-background/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
                 <div class="size-14 rounded-2xl bg-destructive/10 text-destructive flex items-center justify-center mb-3">
-                    <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16c0-2.828 0-4.243.879-5.121C3.757 10 5.172 10 8 10h8c2.828 0 4.243 0 5.121.879C22 11.757 22 13.172 22 16c0 2.828 0 4.243-.879 5.121C20.243 22 18.828 22 16 22H8c-2.828 0-4.243 0-5.121-.879C2 20.243 2 18.828 2 16Z"/><circle cx="12" cy="16" r="2"/><path d="M6 10V8a6 6 0 1 1 12 0v2"/></svg>
+                    <svg class="size-7" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16c0-2.828 0-4.243.879-5.121C3.757 10 5.172 10 8 10h8c2.828 0 4.243 0 5.121.879C22 11.757 22 13.172 22 16c0 2.828 0 4.243-.879 5.121C20.243 22 18.828 22 16 22H8c-2.828 0-4.243 0-5.121-.879C2 20.243 2 18.828 2 16Z"/><circle cx="12" cy="16" r="2"/><path d="M6 10V8a6 6 0 1 1 12 0v2"/></svg>
                 </div>
-                <h4 class="text-base font-bold text-foreground">{{ __('docs/auth.idle.sections.demo.overlay_title') }}</h4>
+                <h4 vibe:toc:ignore class="text-base font-bold text-foreground">{{ __('docs/auth.idle.sections.demo.overlay_title') }}</h4>
                 <p class="text-xs text-muted-foreground max-w-sm mt-1 mb-4">
                     {{ __('docs/auth.idle.sections.demo.overlay_desc_prefix') }}<span x-text="configuredTimeout"></span>{{ __('docs/auth.idle.sections.demo.overlay_desc_suffix') }}
                 </p>
-                <vibe:button type="button" variant="primary" @click="unlockSession()" class="cursor-pointer">
+                <vibe:button type="button" :x-data="false" variant="primary" @click="unlockSession()" class="cursor-pointer">
                     {{ __('docs/auth.idle.sections.demo.unlock_btn') }}
                 </vibe:button>
             </div>
@@ -98,11 +134,11 @@
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
                         <span class="size-2.5 rounded-full" :class="isLocked ? 'bg-destructive animate-ping' : (remaining <= 3 ? 'bg-warning animate-pulse' : 'bg-success')"></span>
-                        <h3 class="text-sm font-semibold text-foreground" x-text="isLocked ? statusLocked : (remaining <= 3 ? statusWarning : statusActive)"></h3>
+                        <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground" x-text="isLocked ? cfg.statusLocked : (remaining <= 3 ? cfg.statusWarning : cfg.statusActive)"></h3>
                     </div>
                     <p class="text-xs text-muted-foreground">
                         {{ __('docs/auth.idle.sections.demo.remaining_label') }}
-                        <strong class="text-foreground text-sm tabular-nums" x-text="remaining + ' ' + secondsUnit"></strong>
+                        <strong class="text-foreground text-sm tabular-nums" x-text="remaining + ' ' + cfg.secondsUnit"></strong>
                     </p>
                 </div>
 
@@ -110,7 +146,7 @@
                     <span class="text-xs text-muted-foreground">{{ __('docs/auth.idle.sections.demo.duration_label') }}</span>
                     <vibe:button.group variant="surface" size="md" class="rounded-lg gap-1.5" aria-label="{{ __('docs/auth.idle.sections.demo.duration_label') }}">
                         @foreach ([5, 10, 20] as $timeoutOpt)
-                            <vibe:button variant="plain" size="none" @click="configuredTimeout = {{ $timeoutOpt }}; resetTimer();" x-bind:aria-pressed="configuredTimeout === {{ $timeoutOpt }}" x-bind:class="configuredTimeout === {{ $timeoutOpt }} ? 'bg-muted text-card-foreground font-bold shadow-2xs ring-1 ring-border/60' : 'text-muted-foreground hover:text-card-foreground hover:bg-muted/50'" class="px-2 py-0.5 min-h-6 text-xs rounded transition-all tabular-nums">{{ $timeoutOpt }}s</vibe:button>
+                            <vibe:button :x-data="false" variant="plain" size="none" @click="setTimeoutOption({{ $timeoutOpt }})" x-bind:aria-pressed="configuredTimeout === {{ $timeoutOpt }}" x-bind:class="configuredTimeout === {{ $timeoutOpt }} ? 'bg-muted text-card-foreground font-bold shadow-2xs ring-1 ring-border/60' : 'text-muted-foreground hover:text-card-foreground hover:bg-muted/50'" class="px-2 py-0.5 min-h-6 text-xs rounded transition-all tabular-nums">{{ $timeoutOpt }}s</vibe:button>
                         @endforeach
                     </vibe:button.group>
                 </div>
@@ -146,25 +182,23 @@
         id="middleware-usage"
         :title="__('docs/auth.idle.sections.middleware.title')"
         :description="__('docs/auth.idle.sections.middleware.description')"
-        :divider="true"
+        divider
     >
-        <vibe:highlight language="php">
-use Illuminate\Support\Facades\Route;
+        <div class="space-y-5">
+            <vibe:highlight
+                language="php"
+                :title="__('docs/auth.idle.sections.middleware.code_title')"
+                :code="$idleMiddlewareCode"
+            />
 
-// Lock routes after 600 seconds (10 minutes) of inactivity
-Route::middleware(['auth', 'idle:600'])->group(function () {
-    Route::get('/settings/login-history', [LoginHistoryController::class, 'index']);
-    Route::get('/finance/dashboard', [FinanceController::class, 'dashboard']);
-});
-        </vibe:highlight>
-
-        <x-docs.ui.callout variant="default" :title="__('docs/auth.idle.sections.middleware.how_title')">
-            <ol class="list-decimal list-inside space-y-1 text-xs leading-relaxed">
-                @foreach (__('docs/auth.idle.sections.middleware.steps') as $step)
-                    <li>{!! $step !!}</li>
-                @endforeach
-            </ol>
-        </x-docs.ui.callout>
+            <x-docs.ui.callout variant="default" :title="__('docs/auth.idle.sections.middleware.how_title')">
+                <ol class="list-decimal list-inside space-y-1.5 text-xs leading-relaxed">
+                    @foreach (__('docs/auth.idle.sections.middleware.steps') as $step)
+                        <li>{!! \App\Support\DocsText::inline($step) !!}</li>
+                    @endforeach
+                </ol>
+            </x-docs.ui.callout>
+        </div>
     </x-docs.ui.section>
 
     {{-- 3. Keep-Alive Endpoint --}}
@@ -172,17 +206,25 @@ Route::middleware(['auth', 'idle:600'])->group(function () {
         id="keep-alive"
         :title="__('docs/auth.idle.sections.keep_alive.title')"
         :description="__('docs/auth.idle.sections.keep_alive.description')"
-        :divider="true"
+        divider
     >
-        <vibe:highlight language="javascript">
-// idle.js sends lightweight keep-alive pings while activity is detected
-fetch('/keep-alive', {
-    method: 'POST',
-    headers: {
-        'X-CSRF-TOKEN': csrfToken,
-        'Accept': 'application/json'
-    }
-});
-        </vibe:highlight>
+        <vibe:highlight
+            language="javascript"
+            :title="__('docs/auth.idle.sections.keep_alive.code_title')"
+            :code="$keepAliveCode"
+        />
+    </x-docs.ui.section>
+
+    {{-- 4. Headers, Attributes & Endpoints Reference --}}
+    <x-docs.ui.section
+        id="api-reference"
+        :title="__('docs/auth.idle.sections.api.title')"
+        :description="__('docs/auth.idle.sections.api.description')"
+        divider
+    >
+        <div class="space-y-2.5">
+            <h3 id="api-idle-headers" class="text-base font-semibold text-foreground">{{ __('docs/auth.idle.sections.api.headers_title') }}</h3>
+            <x-docs.ui.props-table :items="__('docs/auth.idle.sections.api.headers_props')" />
+        </div>
     </x-docs.ui.section>
 </x-docs.ui.page>

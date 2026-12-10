@@ -11,670 +11,311 @@
 >
     <x-docs.ui.hero
         :badge="__('docs/nav.badge')"
+        badgeVariant="primary"
+        secondaryBadge="vibe:nav"
         :group="__('docs/nav.group')"
         :title="__('docs/nav.title')"
         :description="__('docs/nav.description')"
-    >
-        <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:nav&gt;</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:nav.item&gt;</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:nav.group&gt;</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:nav.label&gt;</vibe:badge>
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:nav.pinned&gt;</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:nav.history&gt;</vibe:badge>
+        currentRoute="docs.nav.index"
+    />
+
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/nav.hero_preview.title')">
+        <vibe:preview.code>
+<\vibe:nav id="hero-nav" variant="sidebar" class="w-64">
+    <\vibe:nav.item href="#" :active="true">{{ __('docs/nav.hero_preview.dashboard') }}</\vibe:nav.item>
+    <\vibe:nav.item href="#" badge="12" badgeColor="primary">{{ __('docs/nav.hero_preview.analytics') }}</\vibe:nav.item>
+    <\vibe:nav.group title="{{ __('docs/nav.hero_preview.settings_group') }}" :open="true">
+        <\vibe:nav.item href="#">{{ __('docs/nav.hero_preview.general') }}</\vibe:nav.item>
+        <\vibe:nav.item href="#">{{ __('docs/nav.hero_preview.security') }}</\vibe:nav.item>
+    </\vibe:nav.group>
+</\vibe:nav>
+        </vibe:preview.code>
+
+        <div class="w-full max-w-xs border border-border rounded-xl p-3 bg-card">
+            <vibe:nav id="hero-nav-live" variant="sidebar">
+                <vibe:nav.item href="#" :active="true" :navigate="false">
+                    <x-slot:icon><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></x-slot:icon>
+                    {{ __('docs/nav.hero_preview.dashboard') }}
+                </vibe:nav.item>
+                <vibe:nav.item href="#" badge="12" badgeColor="primary" :navigate="false">
+                    <x-slot:icon><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></x-slot:icon>
+                    {{ __('docs/nav.hero_preview.analytics') }}
+                </vibe:nav.item>
+                <vibe:nav.group :title="__('docs/nav.hero_preview.settings_group')" :open="true">
+                    <vibe:nav.item href="#" :navigate="false">{{ __('docs/nav.hero_preview.general') }}</vibe:nav.item>
+                    <vibe:nav.item href="#" :navigate="false">{{ __('docs/nav.hero_preview.security') }}</vibe:nav.item>
+                </vibe:nav.group>
+            </vibe:nav>
         </div>
-    </x-docs.ui.hero>
+    </vibe:preview>
 
-            {{-- 1. Basic Usage --}}
-            <section id="penggunaan-dasar" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/nav.basic_usage.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/nav.basic_usage.desc') !!}
-                    </p>
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/nav.installation.title')"
+        :description="__('docs/nav.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/nav.installation.cli_title')"
+            code="php artisan vibe:component nav"
+        />
+    </x-docs.ui.section>
+
+    {{-- Usage --}}
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/nav.usage.title')"
+        :description="__('docs/nav.usage.desc')"
+        divider
+    >
+        <vibe:highlight language="blade" :title="__('docs/nav.usage.blade_title')">
+<\vibe:nav id="main-sidebar">
+    <\vibe:nav.item href="/dashboard" :active="true">{{ __('docs/nav.usage.home') }}</\vibe:nav.item>
+    <\vibe:nav.item href="/projects">{{ __('docs/nav.usage.projects') }}</\vibe:nav.item>
+</\vibe:nav>
+        </vibe:highlight>
+    </x-docs.ui.section>
+
+    {{-- 1. Basic Usage --}}
+    <x-docs.ui.section
+        id="basic-usage"
+        :title="__('docs/nav.basic_usage.title')"
+        :description="__('docs/nav.basic_usage.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/nav.basic_usage.preview_title')">
+            <vibe:preview.code>
+<\vibe:nav id="basic-nav">
+    <\vibe:nav.item href="#" :active="true">{{ __('docs/nav.basic_usage.dashboard') }}</\vibe:nav.item>
+    <\vibe:nav.item href="#">{{ __('docs/nav.basic_usage.analytics') }}</\vibe:nav.item>
+    <\vibe:nav.item href="#" badge="4" badgeColor="info">{{ __('docs/nav.basic_usage.messages') }}</\vibe:nav.item>
+    <\vibe:nav.item href="#" badge="New" badgeColor="success">{{ __('docs/nav.basic_usage.notifications') }}</\vibe:nav.item>
+</\vibe:nav>
+            </vibe:preview.code>
+
+            <div class="w-full max-w-xs border border-border rounded-xl p-3 bg-card">
+                <vibe:nav id="basic-nav-live">
+                    <vibe:nav.item href="#" :active="true" :navigate="false">{{ __('docs/nav.basic_usage.dashboard') }}</vibe:nav.item>
+                    <vibe:nav.item href="#" :navigate="false">{{ __('docs/nav.basic_usage.analytics') }}</vibe:nav.item>
+                    <vibe:nav.item href="#" badge="4" badgeColor="info" :navigate="false">{{ __('docs/nav.basic_usage.messages') }}</vibe:nav.item>
+                    <vibe:nav.item href="#" badge="New" badgeColor="success" :navigate="false">{{ __('docs/nav.basic_usage.notifications') }}</vibe:nav.item>
+                </vibe:nav>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 2. Collapsible Groups --}}
+    <x-docs.ui.section
+        id="groups"
+        :title="__('docs/nav.groups.title')"
+        :description="__('docs/nav.groups.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/nav.groups.preview_title')">
+            <vibe:preview.code>
+<\vibe:nav id="groups-nav">
+    <\vibe:nav.group title="{{ __('docs/nav.groups.ecommerce') }}" :active="true">
+        <\vibe:nav.item href="#" :active="true">{{ __('docs/nav.groups.products') }}</\vibe:nav.item>
+        <\vibe:nav.item href="#">{{ __('docs/nav.groups.orders') }}</\vibe:nav.item>
+        <\vibe:nav.item href="#">{{ __('docs/nav.groups.customers') }}</\vibe:nav.item>
+    </\vibe:nav.group>
+    <\vibe:nav.group title="{{ __('docs/nav.groups.content') }}">
+        <\vibe:nav.item href="#">{{ __('docs/nav.groups.articles') }}</\vibe:nav.item>
+        <\vibe:nav.item href="#">{{ __('docs/nav.groups.categories') }}</\vibe:nav.item>
+    </\vibe:nav.group>
+</\vibe:nav>
+            </vibe:preview.code>
+
+            <div class="w-full max-w-xs border border-border rounded-xl p-3 bg-card">
+                <vibe:nav id="groups-nav-live">
+                    <vibe:nav.group :title="__('docs/nav.groups.ecommerce')" :active="true">
+                        <vibe:nav.item href="#" :active="true" :navigate="false">{{ __('docs/nav.groups.products') }}</vibe:nav.item>
+                        <vibe:nav.item href="#" :navigate="false">{{ __('docs/nav.groups.orders') }}</vibe:nav.item>
+                        <vibe:nav.item href="#" :navigate="false">{{ __('docs/nav.groups.customers') }}</vibe:nav.item>
+                    </vibe:nav.group>
+                    <vibe:nav.group :title="__('docs/nav.groups.content')">
+                        <vibe:nav.item href="#" :navigate="false">{{ __('docs/nav.groups.articles') }}</vibe:nav.item>
+                        <vibe:nav.item href="#" :navigate="false">{{ __('docs/nav.groups.categories') }}</vibe:nav.item>
+                    </vibe:nav.group>
+                </vibe:nav>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 3. Section Labels --}}
+    <x-docs.ui.section
+        id="labels"
+        :title="__('docs/nav.labels.title')"
+        :description="__('docs/nav.labels.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/nav.labels.preview_title')">
+            <vibe:preview.code>
+<\vibe:nav id="labels-nav">
+    <\vibe:nav.label title="{{ __('docs/nav.labels.main_section') }}">
+        <\vibe:nav.item href="#">{{ __('docs/nav.basic_usage.dashboard') }}</\vibe:nav.item>
+    </\vibe:nav.label>
+    <\vibe:nav.label title="{{ __('docs/nav.labels.system_section') }}">
+        <\vibe:nav.item href="#">{{ __('docs/nav.labels.users') }}</\vibe:nav.item>
+        <\vibe:nav.item href="#">{{ __('docs/nav.labels.security') }}</\vibe:nav.item>
+    </\vibe:nav.label>
+</\vibe:nav>
+            </vibe:preview.code>
+
+            <div class="w-full max-w-xs border border-border rounded-xl p-3 bg-card">
+                <vibe:nav id="labels-nav-live">
+                    <vibe:nav.label :title="__('docs/nav.labels.main_section')">
+                        <vibe:nav.item href="#" :navigate="false">{{ __('docs/nav.basic_usage.dashboard') }}</vibe:nav.item>
+                    </vibe:nav.label>
+                    <vibe:nav.label :title="__('docs/nav.labels.system_section')">
+                        <vibe:nav.item href="#" :navigate="false">{{ __('docs/nav.labels.users') }}</vibe:nav.item>
+                        <vibe:nav.item href="#" :navigate="false">{{ __('docs/nav.labels.security') }}</vibe:nav.item>
+                        <vibe:nav.item href="#" :navigate="false">{{ __('docs/nav.labels.audit') }}</vibe:nav.item>
+                    </vibe:nav.label>
+                </vibe:nav>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 4. Variants & Density --}}
+    <x-docs.ui.section
+        id="variants"
+        :title="__('docs/nav.variants.title')"
+        :description="__('docs/nav.variants.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/nav.variants.preview_title')">
+            <vibe:preview.code>
+<\vibe:nav id="nav-line" variant="line" indicator>...</\vibe:nav>
+<\vibe:nav id="nav-subtle" variant="subtle" density="compact">...</\vibe:nav>
+            </vibe:preview.code>
+
+            <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl">
+                <div class="border border-border rounded-xl p-3 bg-card space-y-2">
+                    <vibe:badge variant="outline" class="font-mono">{{ __('docs/nav.variants.line_label') }}</vibe:badge>
+                    <vibe:nav id="nav-var-line" variant="line" :indicator="true">
+                        <vibe:nav.item href="#" :active="true" variant="line" :indicator="true" :navigate="false">{{ __('docs/nav.hero_preview.dashboard') }}</vibe:nav.item>
+                        <vibe:nav.item href="#" variant="line" :indicator="true" :navigate="false">{{ __('docs/nav.hero_preview.orders') }}</vibe:nav.item>
+                    </vibe:nav>
                 </div>
+                <div class="border border-border rounded-xl p-3 bg-card space-y-2">
+                    <vibe:badge variant="outline" class="font-mono">{{ __('docs/nav.variants.subtle_label') }}</vibe:badge>
+                    <vibe:nav id="nav-var-subtle" variant="subtle" density="compact">
+                        <vibe:nav.item href="#" :active="true" variant="subtle" density="compact" :navigate="false">{{ __('docs/nav.hero_preview.dashboard') }}</vibe:nav.item>
+                        <vibe:nav.item href="#" variant="subtle" density="compact" :navigate="false">{{ __('docs/nav.hero_preview.orders') }}</vibe:nav.item>
+                    </vibe:nav>
+                </div>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-                <vibe:preview vibe:toc:ignore :title="__('docs/nav.basic_usage.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:nav id="nav-basic-demo" class="w-full max-w-xs p-2 rounded-xl border border-border bg-card shadow-2xs">
-                            <vibe:nav.item href="#" :active="true">
-                                <x-slot:icon>
-                                    <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                        <rect width="7" height="9" x="3" y="3" rx="1" />
-                                        <rect width="7" height="5" x="14" y="3" rx="1" />
-                                        <rect width="7" height="9" x="14" y="12" rx="1" />
-                                        <rect width="7" height="5" x="3" y="16" rx="1" />
-                                    </svg>
-                                </x-slot:icon>
-                                {{ __('docs/nav.basic_usage.dashboard') }}
+    {{-- 5. Pinning --}}
+    <x-docs.ui.section
+        id="pinning"
+        :title="__('docs/nav.pinning.title')"
+        :description="__('docs/nav.pinning.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/nav.pinning.preview_title')">
+            <vibe:preview.code>
+<\vibe:nav id="pinnable-nav" pinnable :maxpin="3">
+    <\vibe:nav.pinned title="{{ __('docs/nav.pinning.pinned_title') }}" />
+    <\vibe:nav.label title="{{ __('docs/nav.pinning.available_features') }}">
+        <\vibe:nav.item id="pin-perf" href="#">{{ __('docs/nav.pinning.perf_analytics') }}</\vibe:nav.item>
+        <\vibe:nav.item id="pin-orders" href="#">{{ __('docs/nav.pinning.incoming_orders') }}</\vibe:nav.item>
+    </\vibe:nav.label>
+</\vibe:nav>
+            </vibe:preview.code>
+
+            <div class="w-full max-w-xs space-y-3">
+                <p class="text-xs text-muted-foreground text-center">{{ __('docs/nav.pinning.hint') }}</p>
+                <div class="border border-border rounded-xl p-3 bg-card">
+                    <vibe:nav id="pinnable-nav-live" pinnable :maxpin="3">
+                        <vibe:nav.pinned :title="__('docs/nav.pinning.pinned_title')" />
+                        <vibe:nav.label :title="__('docs/nav.pinning.available_features')">
+                            <vibe:nav.item id="pin-perf-l" href="#" :navigate="false">{{ __('docs/nav.pinning.perf_analytics') }}</vibe:nav.item>
+                            <vibe:nav.item id="pin-orders-l" href="#" :navigate="false">{{ __('docs/nav.pinning.incoming_orders') }}</vibe:nav.item>
+                        </vibe:nav.label>
+                    </vibe:nav>
+                </div>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 6. Minified Sheet Integration --}}
+    <x-docs.ui.section
+        id="minified-sheet"
+        :title="__('docs/nav.minified.title')"
+        :description="__('docs/nav.minified.desc')"
+        divider
+    >
+        <vibe:preview vibe:toc:ignore :title="__('docs/nav.minified.preview_title')" :center="false">
+            <vibe:preview.code>
+<\vibe:sheet id="sidebar-mini" position="left" layout="relative" behavior="minify" :defaultSize="220" :minifiedSize="68">
+    <\vibe:sheet.content class="p-2">
+        <\vibe:nav id="minified-nav">
+            <\vibe:nav.item href="#" :active="true">{{ __('docs/nav.hero_preview.dashboard') }}</\vibe:nav.item>
+            <\vibe:nav.item href="#">{{ __('docs/nav.hero_preview.analytics') }}</\vibe:nav.item>
+        </\vibe:nav>
+    </\vibe:sheet.content>
+</\vibe:sheet>
+            </vibe:preview.code>
+
+            <div class="w-full h-64 border border-border rounded-xl overflow-hidden flex bg-background">
+                <vibe:sheet id="sidebar-mini-live" position="left" layout="relative" variant="sidebar" behavior="minify" :defaultSize="220" :minifiedSize="68" defaultState="expanded">
+                    <vibe:sheet.content class="p-2">
+                        <vibe:nav id="minified-nav-live">
+                            <vibe:nav.item href="#" :active="true" :navigate="false">
+                                <x-slot:icon><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></x-slot:icon>
+                                {{ __('docs/nav.hero_preview.dashboard') }}
                             </vibe:nav.item>
-
-                            <vibe:nav.item href="#">
-                                <x-slot:icon>
-                                    <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                        <path d="M3 3v18h18" />
-                                        <path d="m19 9-5 5-4-4-3 3" />
-                                    </svg>
-                                </x-slot:icon>
-                                {{ __('docs/nav.basic_usage.analytics') }}
-                                <x-slot:badge>Pro</x-slot:badge>
-                            </vibe:nav.item>
-
-                            <vibe:nav.item href="#" badge="8" badgeColor="info">
-                                <x-slot:icon>
-                                    <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                        <rect width="20" height="16" x="2" y="4" rx="2" />
-                                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                                    </svg>
-                                </x-slot:icon>
-                                {{ __('docs/nav.basic_usage.messages') }}
-                            </vibe:nav.item>
-
-                            <vibe:nav.item href="#" badge="Baru" badgeColor="success">
-                                <x-slot:icon>
-                                    <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-                                        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-                                    </svg>
-                                </x-slot:icon>
-                                {{ __('docs/nav.basic_usage.notifications') }}
+                            <vibe:nav.item href="#" :navigate="false">
+                                <x-slot:icon><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></x-slot:icon>
+                                {{ __('docs/nav.hero_preview.analytics') }}
                             </vibe:nav.item>
                         </vibe:nav>
-                    </vibe:preview.code>
-                    <div class="w-full flex justify-center p-4 sm:p-6 bg-muted/20">
-                        <vibe:nav id="nav-basic-demo" class="w-full max-w-xs p-2 rounded-xl border border-border bg-card shadow-2xs space-y-1">
-                            <vibe:nav.item href="#" :active="true">
-                                <x-slot:icon>
-                                    <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                        <rect width="7" height="9" x="3" y="3" rx="1" />
-                                        <rect width="7" height="5" x="14" y="3" rx="1" />
-                                        <rect width="7" height="9" x="14" y="12" rx="1" />
-                                        <rect width="7" height="5" x="3" y="16" rx="1" />
-                                    </svg>
-                                </x-slot:icon>
-                                {{ __('docs/nav.basic_usage.dashboard') }}
-                            </vibe:nav.item>
+                    </vibe:sheet.content>
+                </vibe:sheet>
 
-                            <vibe:nav.item href="#">
-                                <x-slot:icon>
-                                    <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                        <path d="M3 3v18h18" />
-                                        <path d="m19 9-5 5-4-4-3 3" />
-                                    </svg>
-                                </x-slot:icon>
-                                {{ __('docs/nav.basic_usage.analytics') }}
-                                <x-slot:badge>Pro</x-slot:badge>
-                            </vibe:nav.item>
-
-                            <vibe:nav.item href="#" badge="8" badgeColor="info">
-                                <x-slot:icon>
-                                    <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                        <rect width="20" height="16" x="2" y="4" rx="2" />
-                                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                                    </svg>
-                                </x-slot:icon>
-                                {{ __('docs/nav.basic_usage.messages') }}
-                            </vibe:nav.item>
-
-                            <vibe:nav.item href="#" badge="Baru" badgeColor="success">
-                                <x-slot:icon>
-                                    <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-                                        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-                                    </svg>
-                                </x-slot:icon>
-                                {{ __('docs/nav.basic_usage.notifications') }}
-                            </vibe:nav.item>
-                        </vibe:nav>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 2. Collapsible Groups --}}
-            <section id="kelompok-bertingkat" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/nav.groups.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/nav.groups.desc') !!}
-                    </p>
+                <div class="flex-1 p-6 flex items-center justify-center bg-muted/10">
+                    <vibe:button variant="secondary" @click="$dispatch('toggle-sheet', 'sidebar-mini-live')">
+                        {{ __('docs/nav.minified.toggle_btn') }}
+                    </vibe:button>
                 </div>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-                <vibe:preview vibe:toc:ignore :title="__('docs/nav.groups.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:nav id="nav-group-demo" class="w-full max-w-xs p-2 rounded-xl border border-border bg-card shadow-2xs">
-                            {{-- Kelompok Menu yang Terbuka Awal (:open="true") --}}
-                            <vibe:nav.group :title="__('docs/nav.groups.ecommerce')" :open="true">
-                                <x-slot:icon>
-                                    <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-                                        <path d="M3 6h18" />
-                                        <path d="M16 10a4 4 0 0 1-8 0" />
-                                    </svg>
-                                </x-slot:icon>
-                                <vibe:nav.item href="#" :active="true">{{ __('docs/nav.groups.products') }}</vibe:nav.item>
-                                <vibe:nav.item href="#" badge="14" badgeColor="warning">{{ __('docs/nav.groups.orders') }}</vibe:nav.item>
-                                <vibe:nav.item href="#">{{ __('docs/nav.groups.customers') }}</vibe:nav.item>
-                            </vibe:nav.group>
-
-                            {{-- Kelompok Menu Tertutup (:open="false") --}}
-                            <vibe:nav.group :title="__('docs/nav.groups.content')" :open="false">
-                                <x-slot:icon>
-                                    <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
-                                        <path d="M6 6h10" />
-                                        <path d="M6 10h10" />
-                                    </svg>
-                                </x-slot:icon>
-                                <vibe:nav.item href="#">{{ __('docs/nav.groups.articles') }}</vibe:nav.item>
-                                <vibe:nav.item href="#">{{ __('docs/nav.groups.categories') }}</vibe:nav.item>
-                            </vibe:nav.group>
-                        </vibe:nav>
-                    </vibe:preview.code>
-                    <div class="w-full flex justify-center p-4 sm:p-6 bg-muted/20">
-                        <vibe:nav id="nav-group-demo" class="w-full max-w-xs p-2 rounded-xl border border-border bg-card shadow-2xs space-y-1">
-                            <vibe:nav.group :title="__('docs/nav.groups.ecommerce')" :open="true">
-                                <x-slot:icon>
-                                    <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-                                        <path d="M3 6h18" />
-                                        <path d="M16 10a4 4 0 0 1-8 0" />
-                                    </svg>
-                                </x-slot:icon>
-                                <vibe:nav.item href="#" :active="true">{{ __('docs/nav.groups.products') }}</vibe:nav.item>
-                                <vibe:nav.item href="#" badge="14" badgeColor="warning">{{ __('docs/nav.groups.orders') }}</vibe:nav.item>
-                                <vibe:nav.item href="#">{{ __('docs/nav.groups.customers') }}</vibe:nav.item>
-                            </vibe:nav.group>
-
-                            <vibe:nav.group :title="__('docs/nav.groups.content')" :open="false">
-                                <x-slot:icon>
-                                    <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
-                                        <path d="M6 6h10" />
-                                        <path d="M6 10h10" />
-                                    </svg>
-                                </x-slot:icon>
-                                <vibe:nav.item href="#">{{ __('docs/nav.groups.articles') }}</vibe:nav.item>
-                                <vibe:nav.item href="#">{{ __('docs/nav.groups.categories') }}</vibe:nav.item>
-                            </vibe:nav.group>
-                        </vibe:nav>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 3. Section Labels --}}
-            <section id="label-bagian" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/nav.labels.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/nav.labels.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview vibe:toc:ignore :title="__('docs/nav.labels.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:nav id="nav-label-demo" class="w-full max-w-xs p-2 rounded-xl border border-border bg-card shadow-2xs space-y-4">
-                            {{-- Label Kategori 1 --}}
-                            <vibe:nav.label :title="__('docs/nav.labels.main_section')">
-                                <vibe:nav.item href="#" :active="true">
-                                    <x-slot:icon>
-                                        <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
-                                            <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                                        </svg>
-                                    </x-slot:icon>
-                                    {{ __('docs/nav.basic_usage.dashboard') }}
-                                </vibe:nav.item>
-                                <vibe:nav.item href="#">
-                                    <x-slot:icon>
-                                        <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                                            <circle cx="9" cy="7" r="4" />
-                                        </svg>
-                                    </x-slot:icon>
-                                    {{ __('docs/nav.labels.users') }}
-                                </vibe:nav.item>
-                            </vibe:nav.label>
-
-                            {{-- Label Kategori 2 --}}
-                            <vibe:nav.label :title="__('docs/nav.labels.system_section')">
-                                <vibe:nav.item href="#">
-                                    <x-slot:icon>
-                                        <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-                                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                                        </svg>
-                                    </x-slot:icon>
-                                    {{ __('docs/nav.labels.security') }}
-                                </vibe:nav.item>
-                                <vibe:nav.item href="#">
-                                    <x-slot:icon>
-                                        <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                            <polyline points="14 2 14 8 20 8" />
-                                            <line x1="16" y1="13" x2="8" y2="13" />
-                                            <line x1="16" y1="17" x2="8" y2="17" />
-                                        </svg>
-                                    </x-slot:icon>
-                                    {{ __('docs/nav.labels.audit') }}
-                                </vibe:nav.item>
-                            </vibe:nav.label>
-                        </vibe:nav>
-                    </vibe:preview.code>
-                    <div class="w-full flex justify-center p-4 sm:p-6 bg-muted/20">
-                        <vibe:nav id="nav-label-demo" class="w-full max-w-xs p-2 rounded-xl border border-border bg-card shadow-2xs space-y-4">
-                            <vibe:nav.label :title="__('docs/nav.labels.main_section')">
-                                <vibe:nav.item href="#" :active="true">
-                                    <x-slot:icon>
-                                        <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
-                                            <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                                        </svg>
-                                    </x-slot:icon>
-                                    {{ __('docs/nav.basic_usage.dashboard') }}
-                                </vibe:nav.item>
-                                <vibe:nav.item href="#">
-                                    <x-slot:icon>
-                                        <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                                            <circle cx="9" cy="7" r="4" />
-                                        </svg>
-                                    </x-slot:icon>
-                                    {{ __('docs/nav.labels.users') }}
-                                </vibe:nav.item>
-                            </vibe:nav.label>
-
-                            <vibe:nav.label :title="__('docs/nav.labels.system_section')">
-                                <vibe:nav.item href="#">
-                                    <x-slot:icon>
-                                        <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-                                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                                        </svg>
-                                    </x-slot:icon>
-                                    {{ __('docs/nav.labels.security') }}
-                                </vibe:nav.item>
-                                <vibe:nav.item href="#">
-                                    <x-slot:icon>
-                                        <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                            <polyline points="14 2 14 8 20 8" />
-                                            <line x1="16" y1="13" x2="8" y2="13" />
-                                            <line x1="16" y1="17" x2="8" y2="17" />
-                                        </svg>
-                                    </x-slot:icon>
-                                    {{ __('docs/nav.labels.audit') }}
-                                </vibe:nav.item>
-                            </vibe:nav.label>
-                        </vibe:nav>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 4. Pinning System --}}
-            <section id="sistem-pin" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/nav.pinning.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/nav.pinning.desc') !!}
-                    </p>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/nav.pinning.pinned_desc') !!}
-                    </p>
-                </div>
-
-                <div class="p-3 rounded-lg border border-primary/20 bg-primary/5 text-xs text-foreground flex items-center gap-2.5">
-                    <svg class="size-4 text-primary shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M12 11v5m0-8h.01" />
-                    </svg>
-                    <span>{{ __('docs/nav.pinning.hint') }}</span>
-                </div>
-
-                <vibe:preview vibe:toc:ignore :title="__('docs/nav.pinning.preview_title')">
-                    <vibe:preview.code>
-                        {{-- Nav dengan dukungan Pinning diaktifkan (pinnable) dan batas maksimal maxpin="3" --}}
-                        <vibe:nav id="nav-pinned-showcase" pinnable :maxpin="3" class="w-full max-w-xs p-2 rounded-xl border border-border bg-card shadow-2xs space-y-3">
-                            {{-- Komponen Kontainer Penerima Pintasan Tersemat (vibe:nav.pinned) --}}
-                            <vibe:nav.pinned :title="__('docs/nav.pinning.pinned_title')" :open="true" :persist="true" />
-
-                            {{-- Daftar Item Navigasi yang dapat disematkan --}}
-                            <vibe:nav.label :title="__('docs/nav.pinning_items.available_features')">
-                                <vibe:nav.item href="#" id="pin-item-dash">
-                                    <x-slot:icon>
-                                        <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <rect width="7" height="9" x="3" y="3" rx="1" />
-                                            <rect width="7" height="5" x="14" y="3" rx="1" />
-                                            <rect width="7" height="9" x="14" y="12" rx="1" />
-                                            <rect width="7" height="5" x="3" y="16" rx="1" />
-                                        </svg>
-                                    </x-slot:icon>
-                                    Dashboard
-                                </vibe:nav.item>
-
-                                <vibe:nav.item href="#" id="pin-item-analytics">
-                                    <x-slot:icon>
-                                        <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <path d="M3 3v18h18" />
-                                            <path d="m19 9-5 5-4-4-3 3" />
-                                        </svg>
-                                    </x-slot:icon>
-                                    {{ __('docs/nav.pinning_items.perf_analytics') }}
-                                </vibe:nav.item>
-
-                                <vibe:nav.item href="#" id="pin-item-orders">
-                                    <x-slot:icon>
-                                        <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-                                            <path d="M3 6h18" />
-                                            <path d="M16 10a4 4 0 0 1-8 0" />
-                                        </svg>
-                                    </x-slot:icon>
-                                    {{ __('docs/nav.pinning_items.incoming_orders') }}
-                                </vibe:nav.item>
-                            </vibe:nav.label>
-                        </vibe:nav>
-                    </vibe:preview.code>
-                    <div class="w-full flex justify-center p-4 sm:p-6 bg-muted/20">
-                        <vibe:nav id="nav-pinned-showcase" pinnable :maxpin="3" class="w-full max-w-xs p-2 rounded-xl border border-border bg-card shadow-2xs space-y-3">
-                            <vibe:nav.pinned :title="__('docs/nav.pinning.pinned_title')" :open="true" :persist="true" />
-
-                            <vibe:nav.label :title="__('docs/nav.pinning_items.available_features')">
-                                <vibe:nav.item href="#" id="pin-item-dash">
-                                    <x-slot:icon>
-                                        <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <rect width="7" height="9" x="3" y="3" rx="1" />
-                                            <rect width="7" height="5" x="14" y="3" rx="1" />
-                                            <rect width="7" height="9" x="14" y="12" rx="1" />
-                                            <rect width="7" height="5" x="3" y="16" rx="1" />
-                                        </svg>
-                                    </x-slot:icon>
-                                    Dashboard
-                                </vibe:nav.item>
-
-                                <vibe:nav.item href="#" id="pin-item-analytics">
-                                    <x-slot:icon>
-                                        <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <path d="M3 3v18h18" />
-                                            <path d="m19 9-5 5-4-4-3 3" />
-                                        </svg>
-                                    </x-slot:icon>
-                                    {{ __('docs/nav.pinning_items.perf_analytics') }}
-                                </vibe:nav.item>
-
-                                <vibe:nav.item href="#" id="pin-item-orders">
-                                    <x-slot:icon>
-                                        <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-                                            <path d="M3 6h18" />
-                                            <path d="M16 10a4 4 0 0 1-8 0" />
-                                        </svg>
-                                    </x-slot:icon>
-                                    {{ __('docs/nav.pinning_items.incoming_orders') }}
-                                </vibe:nav.item>
-                            </vibe:nav.label>
-                        </vibe:nav>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 5. History --}}
-            <section id="riwayat-rute" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/nav.history.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/nav.history.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview vibe:toc:ignore :title="__('docs/nav.history.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:nav id="nav-history-demo" class="w-full max-w-xs p-2 rounded-xl border border-border bg-card shadow-2xs">
-                            {{-- Kontainer Riwayat Halaman Terkini --}}
-                            <vibe:nav.history :title="__('docs/nav.history.history_title')" :open="true" :persist="true" />
-                        </vibe:nav>
-                    </vibe:preview.code>
-                    <div class="w-full flex justify-center p-4 sm:p-6 bg-muted/20">
-                        <vibe:nav id="nav-history-demo" class="w-full max-w-xs p-2 rounded-xl border border-border bg-card shadow-2xs">
-                            <vibe:nav.history :title="__('docs/nav.history.history_title')" :open="true" :persist="true" />
-                        </vibe:nav>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 6. Props & Subcomponents Reference --}}
-            <section id="referensi-props" class="space-y-8">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/nav.props.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/nav.props.desc') !!}
-                    </p>
-                </div>
-
-                {{-- Subcomponents Catalog Table --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground">{{ __('docs/nav.subcomponents.title') }}</p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/nav.subcomponents.columns.component') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/nav.subcomponents.columns.desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:nav&gt;</vibe:table.cell>
-                                <vibe:table.cell class="text-xs text-muted-foreground">{{ __('docs/nav.subcomponents_items.root') }}</vibe:table.cell>
-                            </vibe:table.row>
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:nav.item&gt;</vibe:table.cell>
-                                <vibe:table.cell class="text-xs text-muted-foreground">Link tautan menu dengan dukungan slot ikon, badge counter/status, pin toggle, dan highlight rute aktif.</vibe:table.cell>
-                            </vibe:table.row>
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:nav.group&gt;</vibe:table.cell>
-                                <vibe:table.cell class="text-xs text-muted-foreground">{{ __('docs/nav.subcomponents_items.group') }}</vibe:table.cell>
-                            </vibe:table.row>
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:nav.label&gt;</vibe:table.cell>
-                                <vibe:table.cell class="text-xs text-muted-foreground">{{ __('docs/nav.subcomponents_items.label') }}</vibe:table.cell>
-                            </vibe:table.row>
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:nav.pinned&gt;</vibe:table.cell>
-                                <vibe:table.cell class="text-xs text-muted-foreground">{{ __('docs/nav.subcomponents_items.pinned') }}</vibe:table.cell>
-                            </vibe:table.row>
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:nav.history&gt;</vibe:table.cell>
-                                <vibe:table.cell class="text-xs text-muted-foreground">{{ __('docs/nav.subcomponents_items.history') }}</vibe:table.cell>
-                            </vibe:table.row>
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:nav Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground">&lt;vibe:nav&gt;</p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/nav.props.columns.prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/nav.props.columns.type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/nav.props.columns.default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/nav.props.columns.desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $navRootProps = [
-        ['id', 'string', "'sidebar-menu'", __('docs/nav.props_items.root.id')],
-        ['pinnable', 'bool', 'false', __('docs/nav.props_items.root.pinnable')],
-        ['maxpin', 'int|null', 'null', __('docs/nav.props_items.root.maxpin')],
-        ['collapsed', 'bool', 'false', __('docs/nav.props_items.root.collapsed')],
-    ];
-                            @endphp
-                            @foreach ($navRootProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:nav.item Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground">&lt;vibe:nav.item&gt;</p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/nav.props.columns.prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/nav.props.columns.type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/nav.props.columns.default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/nav.props.columns.desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $navItemProps = [
-        ['href', 'string', "'#'", __('docs/nav.props_items.item.href')],
-        ['active', 'bool', 'false', __('docs/nav.props_items.item.active')],
-        ['badge', 'string|null', 'null', __('docs/nav.props_items.item.badge')],
-        ['badgeColor', 'string', "'vibe'", __('docs/nav.props_items.item.badgeColor')],
-        ['pinnable', 'bool', 'false', __('docs/nav.props_items.item.pinnable')],
-        ['id', 'string|null', 'slug(label)', __('docs/nav.props_items.item.id')],
-    ];
-                            @endphp
-                            @foreach ($navItemProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:nav.pinned Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground">&lt;vibe:nav.pinned&gt;</p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/nav.props.columns.prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/nav.props.columns.type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/nav.props.columns.default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/nav.props.columns.desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $navPinnedProps = [
-        ['title', 'string', "__('vibe/nav.pinned')", __('docs/nav.props_items.pinned.title')],
-        ['open', 'bool', 'true', __('docs/nav.props_items.pinned.open')],
-        ['persist', 'bool', 'true', __('docs/nav.props_items.pinned.persist')],
-        ['id', 'string|null', "'_pinned'", __('docs/nav.props_items.pinned.id')],
-    ];
-                            @endphp
-                            @foreach ($navPinnedProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:nav.group Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground">&lt;vibe:nav.group&gt;</p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/nav.props.columns.prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/nav.props.columns.type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/nav.props.columns.default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/nav.props.columns.desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $navGroupProps = [
-        ['title', 'string', '— (Wajib)', __('docs/nav.props_items.group.title')],
-        ['open', 'bool', 'false', __('docs/nav.props_items.group.open')],
-        ['active', 'bool', 'false', __('docs/nav.props_items.group.active')],
-        ['persist', 'bool', 'false', __('docs/nav.props_items.group.persist')],
-        ['pinnable', 'bool', 'false', __('docs/nav.props_items.group.pinnable')],
-        ['id', 'string|null', 'slug(title)', __('docs/nav.props_items.group.id')],
-    ];
-                            @endphp
-                            @foreach ($navGroupProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:nav.label Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground">&lt;vibe:nav.label&gt;</p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/nav.props.columns.prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/nav.props.columns.type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/nav.props.columns.default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/nav.props.columns.desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $navLabelProps = [
-        ['title', 'string', '— (Wajib)', __('docs/nav.props_items.label.title')],
-        ['open', 'bool', 'true', __('docs/nav.props_items.label.open')],
-        ['persist', 'bool', 'false', __('docs/nav.props_items.label.persist')],
-        ['id', 'string|null', 'slug(title)', __('docs/nav.props_items.label.id')],
-    ];
-                            @endphp
-                            @foreach ($navLabelProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:nav.history Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground">&lt;vibe:nav.history&gt;</p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/nav.props.columns.prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/nav.props.columns.type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/nav.props.columns.default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/nav.props.columns.desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $navHistoryProps = [
-        ['title', 'string', "__('vibe/nav.history')", __('docs/nav.props_items.history.title')],
-        ['open', 'bool', 'true', __('docs/nav.props_items.history.open')],
-        ['persist', 'bool', 'true', __('docs/nav.props_items.history.persist')],
-    ];
-                            @endphp
-                            @foreach ($navHistoryProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-            </section>
+    {{-- API Reference --}}
+    <x-docs.ui.section
+        id="api-reference"
+        :title="__('docs/nav.api.title')"
+        :description="__('docs/nav.api.desc')"
+    >
+        <div class="space-y-8">
+            <div class="space-y-3">
+                <h3 id="api-nav-root" class="text-base font-semibold text-foreground">{{ __('docs/nav.api.root_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/nav.api.root_props')" />
+            </div>
+            <div class="space-y-3">
+                <h3 id="api-nav-item" class="text-base font-semibold text-foreground">{{ __('docs/nav.api.item_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/nav.api.item_props')" />
+            </div>
+            <div class="space-y-3">
+                <h3 id="api-nav-group" class="text-base font-semibold text-foreground">{{ __('docs/nav.api.group_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/nav.api.group_props')" />
+            </div>
+            <div class="space-y-3">
+                <h3 id="api-nav-label" class="text-base font-semibold text-foreground">{{ __('docs/nav.api.label_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/nav.api.label_props')" />
+            </div>
+            <div class="space-y-3">
+                <h3 id="api-nav-pinned" class="text-base font-semibold text-foreground">{{ __('docs/nav.api.pinned_history_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/nav.api.pinned_history_props')" />
+            </div>
+        </div>
+    </x-docs.ui.section>
 </x-docs.ui.page>

@@ -4,22 +4,34 @@ return [
     'title' => 'Badge',
     'badge' => 'Component',
     'group' => 'UI Components',
-    'description' => 'A versatile badge/label component for presenting status, numeric counts, tags, or categories with multiple color variants, sizes (sm to xl), status dot indicators with pulsing animations, leading & trailing icons, and interactive dismiss buttons.',
+    'description' => 'Versatile status badge supporting 9 visual variants, 5 proportional sizes (`xs`–`xl`), pulsing dots, prefixes/suffixes, animations, dismissible tags, and `wire:navigate` links.',
 
-    // Section 1: Basic Usage
-    'basic_usage' => [
-        'title' => 'Basic Usage',
-        'desc' => 'Use the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:badge&gt;</code> tag to render a standard badge. By default, it uses the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">default</code> variant and <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">md</code> size.',
-        'preview_title' => 'Standard Badge',
-        'default' => 'Standard Badge',
-        'primary' => 'Primary Badge',
+    'hero_preview' => [
+        'title' => 'Badge Showcase',
+        'live' => 'Live Production',
+        'version' => '2.4.0',
+        'tag' => 'Laravel 12',
     ],
 
-    // Section 2: Variants
+    'installation' => [
+        'title' => 'Installation',
+        'desc' => 'Included by default with Vibe UI; publish editable templates whenever custom badge markup is needed:',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Usage',
+        'desc' => 'Render `<vibe:badge>` anywhere in your Blade views. Defaults to `variant="default"` and `size="md"`.',
+        'blade_title' => 'resources/views/example.blade.php',
+        'label' => 'Badge',
+    ],
+
     'variants' => [
-        'title' => 'Visual Variants',
-        'desc' => 'The <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">variant</code> prop controls the color scheme and visual appearance. Colors integrate with Vibe UI theme tokens (<code class="font-mono text-xs text-foreground">success</code>, <code class="font-mono text-xs text-foreground">warning</code>, <code class="font-mono text-xs text-foreground">info</code>, <code class="font-mono text-xs text-foreground">destructive</code>) for dark and light mode consistency.',
-        'preview_title' => 'Badge Color Variants',
+        'title' => 'Variants',
+        'desc' => 'Use `variant` to pair core surface badges (`default`, `primary`, `secondary`, `outline`, `ghost`) with semantic status tones (`destructive`, `success`, `warning`, `info`).',
+        'preview_title' => 'Badge Variants',
+        'core_heading' => 'Core Variants',
+        'semantic_heading' => 'Semantic Variants',
         'items' => [
             'default' => 'Default',
             'primary' => 'Primary',
@@ -33,100 +45,87 @@ return [
         ],
     ],
 
-    // Section 3: Sizes
     'sizes' => [
         'title' => 'Sizes',
-        'desc' => 'Badges come in 4 sizes: <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sm</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">md</code> (default), <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">lg</code>, and <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">xl</code>, scaling heights, paddings, fonts, and icon/dot dimensions proportionately.',
-        'preview_title' => 'Badge Sizes sm to xl',
+        'desc' => 'Use `size` across all 5 scales (`xs`, `sm`, `md` default, `lg`, `xl`), scaling height, padding, font size, dots, and icons proportionally.',
+        'preview_title' => 'Badge Sizes (xs–xl)',
     ],
 
-    // Section 4: Pill Style
     'pill' => [
-        'title' => 'Rounded Pill Style',
-        'desc' => 'In accordance with Vibe UI design guidelines, use the Tailwind utility class <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">class="rounded-full"</code> to achieve fully rounded pill badges without extra attributes.',
-        'preview_title' => 'Pill Badges with rounded-full',
+        'title' => 'Rounded / Pill',
+        'desc' => 'Add Tailwind `class="rounded-full"` for pill-shaped badges without extra component props.',
+        'preview_title' => 'Pill Badges (rounded-full)',
+        'primary' => 'Primary Pill',
+        'secondary' => 'Secondary Pill',
+        'success' => 'Success Pill',
+        'warning' => 'Warning Pill',
     ],
 
-    // Section 5: Dot Status
     'dot' => [
-        'title' => 'Status Dot & Pulse Indicator',
-        'desc' => 'Add the boolean prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">dot</code> to display a status dot. The dot color matches the selected variant. Enable <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">dotPulse</code> for an animated ping radar effect.',
-        'preview_title' => 'Status Dot and Pulse Animation',
+        'title' => 'Status Dot & Pulse',
+        'desc' => 'Enable `dot` to display a semantic indicator dot, and pair with `dotPulse` for a continuous ping animation.',
+        'preview_title' => 'Status Dots & Dot Pulse',
         'online' => 'Online',
         'away' => 'Busy',
         'offline' => 'Offline',
         'maintenance' => 'Maintenance',
     ],
 
-    // Section: Animation & Pulse
     'animation' => [
-        'title' => 'Badge Animations & Pulse Glow',
-        'desc' => 'Use the boolean prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">pulse</code> or <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">animation="pulse"</code> to emit a periodic glowing ring pulse. It also supports <code class="font-mono text-xs text-foreground">animation="pop"</code> for spring bounce entrance effects.',
-        'preview_title' => 'Badge with Pulse & Pop Animations',
-        'live' => '● LIVE STREAM',
+        'title' => 'Badge Animations',
+        'desc' => 'Apply ring glow with `pulse` (`animation="pulse"`) or keyframed motion via `animation` (`"pop"`, `"bounce"`, `"shake"`, `"wobble"`).',
+        'preview_title' => 'Pulse & Keyframe Animations',
+        'live' => 'LIVE STREAM',
         'active' => 'System Online',
         'new_tag' => 'New Feature',
     ],
 
-    // Section 6: Icons and Addons
     'icons_addons' => [
-        'title' => 'Icons & Prefix / Suffix',
-        'desc' => 'Badges support leading icons (<code class="font-mono text-xs text-foreground">icon</code>), trailing icons (<code class="font-mono text-xs text-foreground">trailingIcon</code>), and prefix or suffix texts (<code class="font-mono text-xs text-foreground">prefix</code> / <code class="font-mono text-xs text-foreground">suffix</code>).',
-        'preview_title' => 'Icons & Prefix / Suffix',
+        'title' => 'Icons, Prefix & Suffix',
+        'desc' => 'Pass `#icon` or `#trailingIcon` slots for inline SVGs, or `prefix` and `suffix` strings for monospaced units and versions.',
+        'preview_title' => 'Icons & Text Affixes',
+        'featured' => 'Featured',
+        'verified' => 'Verified',
     ],
 
-    // Section 7: Dismissible
     'dismissible' => [
         'title' => 'Dismissible Badges',
-        'desc' => 'Use the boolean prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">dismissible</code> to show a close icon button allowing users to dismiss or remove the badge interactively.',
-        'preview_title' => 'Dismissible Badge with Close Action',
+        'desc' => 'Enable `dismissible` to attach an accessible close trigger that removes the badge on click.',
+        'preview_title' => 'Interactive Dismissible Chips',
     ],
 
-    // Section 8: Link Badge
     'link' => [
-        'title' => 'Link Badge (href)',
-        'desc' => 'Passing an <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">href</code> prop automatically renders an interactive hyperlink <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;a wire:navigate&gt;</code> with hover states.',
-        'preview_title' => 'Badge as a Link',
-        'changelog' => 'View Changelog v2.0',
+        'title' => 'As Link',
+        'desc' => 'Pass `href` to render an accessible `<a>` hyperlink styled as a badge with automatic `wire:navigate` support.',
+        'preview_title' => 'Link Badge (href)',
+        'changelog' => 'View Changelog v2.4',
     ],
 
-    // Section 9: Props Table
-    'props' => [
-        'title' => 'Props & Slots Reference',
-        'desc' => 'Comprehensive reference of attributes and slots available on <code class="font-mono text-xs text-foreground">&lt;vibe:badge&gt;</code>.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Type',
-            'default' => 'Default',
-            'desc' => 'Description',
+    'api' => [
+        'title' => 'API Reference',
+        'desc' => 'Complete prop and slot definitions verified from `resources/views/vibe/badge/index.blade.php`.',
+        'main_title' => '<vibe:badge> Props',
+        'slots_title' => 'Slots',
+        'main_props' => [
+            ['variant', "'default' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'danger' | 'success' | 'warning' | 'info'", "'default'", 'Color palette and visual style (`danger` aliases `destructive`).'],
+            ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'Height, padding, typography, icon, and dot scale.'],
+            ['icon', 'string | null', 'null', 'Leading icon fallback prop (or use named `#icon` slot).'],
+            ['trailingIcon', 'string | null', 'null', 'Trailing icon fallback prop (or use named `#trailingIcon` slot).'],
+            ['prefix', 'string | null', 'null', 'Text prefix rendered before `$slot` when `#icon` is omitted.'],
+            ['suffix', 'string | null', 'null', 'Text suffix rendered after `$slot` when `#trailingIcon` is omitted.'],
+            ['dot', 'bool', 'false', 'Displays a semantic status indicator dot on the leading side.'],
+            ['dotPulse', 'bool', 'false', 'Adds a continuous ping radar effect to the status dot.'],
+            ['pulse', 'bool', 'false', 'Applies continuous `.animate-vibe-pulse` emphasis animation.'],
+            ['animation', "'pulse' | 'pop' | 'bounce' | 'shake' | 'wobble' | false", 'false', 'Keyframe attention animation preset applied to the badge.'],
+            ['dismissible', 'bool', 'false', 'Renders an accessible close button (`@click.stop`) removing the badge.'],
+            ['href', 'string | null', 'null', 'Renders badge as an `<a href>` anchor with button-like press feedback.'],
+            ['navigate', 'bool | null', 'null', 'Controls `wire:navigate` on link badges; enabled by default for internal links.'],
+            ['class', 'string | null', 'null', 'Extra Tailwind utilities merged via `twMerge` (use `rounded-full` for pills).'],
         ],
-    ],
-    'slots' => [
-        'title' => 'Available Slots',
-        'columns' => [
-            'slot' => 'Slot',
-            'desc' => 'Description',
+        'slots' => [
+            ['default ($slot)', 'Primary text label or inline badge content.'],
+            ['icon', 'Named slot for leading SVG icon on the left side.'],
+            ['trailingIcon', 'Named slot for trailing SVG icon on the right side.'],
         ],
-    ],
-
-    'props_items' => [
-        'variant' => 'Color scheme and visual variant of the badge.',
-        'size' => 'Height, horizontal padding, and typography sizing.',
-        'icon' => 'Leading visual icon placed on the left side.',
-        'trailingIcon' => 'Trailing visual icon placed on the right side.',
-        'prefix' => 'Prefix text before main content slot (e.g. currency symbol).',
-        'suffix' => 'Suffix text after main content slot.',
-        'dot' => 'Display status indicator dot on the left side.',
-        'dotPulse' => 'Add radar ping animation effect to the status dot.',
-        'pulse' => 'Add a periodic glowing ring pulse (.animate-vibe-pulse) around the badge.',
-        'animation' => 'Badge visual animation effect ("pulse", "pop", "bounce", "shake", "wobble", or false). Default: false.',
-        'dismissible' => 'Display interactive dismiss button on the right edge.',
-        'href' => 'When provided, automatically renders badge as an `<a wire:navigate>` hyperlink.',
-        'class' => 'Additional Tailwind classes via `twMerge` (e.g. `rounded-full` for pill style).',
-    ],
-    'slots_items' => [
-        'default' => 'Main text or child element content inside the badge.',
-        'icon' => 'Custom slot for leading SVG icon on the left.',
-        'trailingIcon' => 'Custom slot for trailing SVG icon on the right.',
     ],
 ];

@@ -11,51 +11,80 @@
 >
     <x-docs.ui.hero
         :badge="__('docs/todo.badge')"
+        badgeVariant="primary"
+        secondaryBadge="vibe:todo"
         :group="__('docs/todo.group')"
         :title="__('docs/todo.title')"
         :description="__('docs/todo.description')"
-    >
-        <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" class="font-mono text-[11px]">mode="livewire / api / form / local"</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">layout="board / list"</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">:checkbox="false / true"</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">:lock="false / true"</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">:lockable="true"</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">:editable="true"</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">:quick-add="true"</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">:searchable="true"</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">:max="5" (WIP)</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">:collapsible="true"</vibe:badge>
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:todo.group&gt;</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:todo.item&gt;</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:todo.header&gt;</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:todo.title&gt;</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:todo.description&gt;</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:todo.content&gt;</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:todo.subitem&gt;</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:todo.footer&gt;</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:todo.input&gt;</vibe:badge>
+        currentRoute="docs.todo.index"
+    />
+
+    {{-- Hero Preview --}}
+    @php
+        $heroTodoSnippet = <<<'BLADE'
+<vibe:todo layout="board" mode="local">
+    <vibe:todo.group name="todo" title="To Do" color="blue" :count="1">
+        <vibe:todo.item id="hero-1" group="todo" title="Finalize component API docs" description="Verify every prop against component source files." badge="Docs" badge-variant="primary" />
+    </vibe:todo.group>
+    <vibe:todo.group name="progress" title="In Progress" color="amber" :count="1">
+        <vibe:todo.item id="hero-2" group="progress" title="Audit dark mode contrast" description="Check card borders, badges, and buttons across surfaces." badge="UI" badge-variant="warning" />
+    </vibe:todo.group>
+</vibe:todo>
+BLADE;
+        $usageTodoSnippet = <<<'BLADE'
+<vibe:todo layout="list" mode="local">
+    <vibe:todo.item id="task-1" title="Review pull request" />
+    <vibe:todo.item id="task-2" title="Deploy release notes" />
+</vibe:todo>
+BLADE;
+    @endphp
+    <vibe:preview :title="__('docs/todo.hero_preview.title')" :code="$heroTodoSnippet" :center="false">
+        <div class="w-full">
+            <vibe:todo id="hero-demo-todo" layout="board" mode="local">
+                <vibe:todo.group name="todo" :title="__('docs/todo.hero_preview.col_todo')" color="blue" :count="1">
+                    <vibe:todo.item id="hero-task-1" group="todo" :title="__('docs/todo.hero_preview.task1_title')" :description="__('docs/todo.hero_preview.task1_desc')" badge="Docs" badge-variant="primary" />
+                </vibe:todo.group>
+                <vibe:todo.group name="progress" :title="__('docs/todo.hero_preview.col_progress')" color="amber" :count="1">
+                    <vibe:todo.item id="hero-task-2" group="progress" :title="__('docs/todo.hero_preview.task2_title')" :description="__('docs/todo.hero_preview.task2_desc')" badge="UI" badge-variant="warning" />
+                </vibe:todo.group>
+            </vibe:todo>
         </div>
-    </x-docs.ui.hero>
+    </vibe:preview>
 
-            {{-- 1. Realtime Livewire 3 Kanban Board --}}
-            <section id="livewire-realtime" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/todo.livewire.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/todo.livewire.desc') !!}
-                    </p>
-                </div>
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/todo.installation.title')"
+        :description="__('docs/todo.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/todo.installation.cli_title')"
+            code="php artisan vibe:component todo"
+        />
+    </x-docs.ui.section>
 
-                <div class="p-3.5 rounded-xl border border-primary/20 bg-primary/5 text-xs text-foreground flex items-center gap-3">
-                    <svg class="size-5 text-primary shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="12" y1="16" x2="12" y2="12" />
-                        <line x1="12" y1="8" x2="12.01" y2="8" />
-                    </svg>
-                    <span>{!! __('docs/todo.livewire.tip') !!}</span>
-                </div>
+    {{-- Usage --}}
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/todo.usage.title')"
+        :description="__('docs/todo.usage.desc')"
+        divider
+    >
+        <vibe:highlight language="blade" :title="__('docs/todo.usage.blade_title')" :code="$usageTodoSnippet" />
+    </x-docs.ui.section>
+
+    {{-- 1. Realtime Livewire 3 Kanban Board --}}
+    <x-docs.ui.section
+        id="livewire-realtime"
+        :title="__('docs/todo.livewire.title')"
+        :description="__('docs/todo.livewire.desc')"
+        divider
+    >
+        <x-docs.ui.callout variant="info">
+            {!! \App\Support\DocsText::inline(__('docs/todo.livewire.tip')) !!}
+        </x-docs.ui.callout>
 
                 @php
                     $snippetLivewire = <<<'BLADE'
@@ -124,16 +153,15 @@ BLADE;
                 <vibe:preview :title="__('docs/todo.livewire.preview_title')" :code="$snippetLivewire" :center="false">
                     <livewire:demo-todo />
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 2. REST API Mode Kanban Board --}}
-            <section id="mode-rest-api" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/todo.api.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/todo.api.desc') !!}
-                    </p>
-                </div>
+    {{-- 2. REST API Mode Kanban Board --}}
+    <x-docs.ui.section
+        id="mode-rest-api"
+        :title="__('docs/todo.api.title')"
+        :description="__('docs/todo.api.desc')"
+        divider
+    >
 
                 @php
                     $snippetApi = <<<'BLADE'
@@ -213,16 +241,15 @@ BLADE;
                         </vibe:todo>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 3. Multi-Column Kanban Board with Navigation Buttons --}}
-            <section id="kanban-board" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/todo.kanban.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/todo.kanban.desc') !!}
-                    </p>
-                </div>
+    {{-- 3. Multi-Column Kanban Board with Navigation Buttons --}}
+    <x-docs.ui.section
+        id="kanban-board"
+        :title="__('docs/todo.kanban.title')"
+        :description="__('docs/todo.kanban.desc')"
+        divider
+    >
 
                 @php
                     $snippetKanban = <<<'BLADE'
@@ -326,16 +353,15 @@ BLADE;
                         </vibe:todo>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 4. Form Submit Mode (THE ONLY NON-KANBAN DEMO) --}}
-            <section id="form-submit" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/todo.form.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/todo.form.desc') !!}
-                    </p>
-                </div>
+    {{-- 4. Form Submit Mode (THE ONLY NON-KANBAN DEMO) --}}
+    <x-docs.ui.section
+        id="form-submit"
+        :title="__('docs/todo.form.title')"
+        :description="__('docs/todo.form.desc')"
+        divider
+    >
 
                 @php
                     $snippetForm = <<<'BLADE'
@@ -392,7 +418,7 @@ BLADE;
 
                         <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <p class="text-xs text-muted-foreground">
-                                {!! __('docs/todo.form.hint') !!}
+                                {!! \App\Support\DocsText::inline(__('docs/todo.form.hint')) !!}
                             </p>
                             <vibe:button type="submit" class="rounded-xl">
                                 {{ __('docs/todo.form.submit_btn') }}
@@ -400,16 +426,15 @@ BLADE;
                         </div>
                     </form>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 5. Kanban Board with LocalStorage Persistence --}}
-            <section id="local-persist" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/todo.persist.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/todo.persist.desc') !!}
-                    </p>
-                </div>
+    {{-- 5. Kanban Board with LocalStorage Persistence --}}
+    <x-docs.ui.section
+        id="local-persist"
+        :title="__('docs/todo.persist.title')"
+        :description="__('docs/todo.persist.desc')"
+        divider
+    >
 
                 @php
                     $snippetPersist = <<<'BLADE'
@@ -483,16 +508,15 @@ BLADE;
                         </vibe:todo>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 6. Column Navigation Buttons Control (nav-buttons) --}}
-            <section id="nav-buttons" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/todo.nav_buttons.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/todo.nav_buttons.desc') !!}
-                    </p>
-                </div>
+    {{-- 6. Column Navigation Buttons Control (nav-buttons) --}}
+    <x-docs.ui.section
+        id="nav-buttons"
+        :title="__('docs/todo.nav_buttons.title')"
+        :description="__('docs/todo.nav_buttons.desc')"
+        divider
+    >
 
                 @php
                     $snippetNavButtons = <<<'BLADE'
@@ -564,24 +588,18 @@ BLADE;
                         </div>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 7. Locking Items & Disabling Drag (:lock & :lockable) --}}
-            <section id="card-locking" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/todo.lock.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/todo.lock.desc') !!}
-                    </p>
-                </div>
-
-                <div class="p-3.5 rounded-xl border border-primary/20 bg-primary/5 text-xs text-foreground flex items-center gap-3">
-                    <svg class="size-5 text-primary shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/>
-                        <path d="M12 18h.01"/>
-                    </svg>
-                    <span>{!! __('docs/todo.lock.mobile_hint') !!}</span>
-                </div>
+    {{-- 7. Locking Items & Disabling Drag (:lock & :lockable) --}}
+    <x-docs.ui.section
+        id="card-locking"
+        :title="__('docs/todo.lock.title')"
+        :description="__('docs/todo.lock.desc')"
+        divider
+    >
+        <x-docs.ui.callout variant="info">
+            {!! \App\Support\DocsText::inline(__('docs/todo.lock.mobile_hint')) !!}
+        </x-docs.ui.callout>
 
                 @php
                     $snippetLocking = <<<'BLADE'
@@ -704,16 +722,15 @@ BLADE;
                         </div>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 8. Complete Backend Integration Guide --}}
-            <section id="backend-guide" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/todo.backend.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/todo.backend.desc') !!}
-                    </p>
-                </div>
+    {{-- 8. Complete Backend Integration Guide --}}
+    <x-docs.ui.section
+        id="backend-guide"
+        :title="__('docs/todo.backend.title')"
+        :description="__('docs/todo.backend.desc')"
+        divider
+    >
 
                 @php
                     $livewireCode = <<<'PHP'
@@ -952,8 +969,8 @@ PHP;
                     <vibe:tabs.panel name="livewire">
                         <vibe:card class="p-5 space-y-3">
                             <div class="space-y-1">
-                                <h3 class="text-sm font-semibold text-foreground">{{ __('docs/todo.backend.livewire_card_title') }}</h3>
-                                <p class="text-xs text-muted-foreground leading-relaxed">{!! __('docs/todo.backend.livewire_card_desc') !!}</p>
+                                <p class="text-sm font-semibold text-foreground">{{ __('docs/todo.backend.livewire_card_title') }}</p>
+                                <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/todo.backend.livewire_card_desc')) !!}</p>
                             </div>
                             <vibe:highlight language="php" title="app/Livewire/TaskBoard.php" :code="$livewireCode" :line-numbers="true" />
                         </vibe:card>
@@ -963,8 +980,8 @@ PHP;
                     <vibe:tabs.panel name="api">
                         <vibe:card class="p-5 space-y-3">
                             <div class="space-y-1">
-                                <h3 class="text-sm font-semibold text-foreground">{{ __('docs/todo.backend.api_card_title') }}</h3>
-                                <p class="text-xs text-muted-foreground leading-relaxed">{!! __('docs/todo.backend.api_card_desc') !!}</p>
+                                <p class="text-sm font-semibold text-foreground">{{ __('docs/todo.backend.api_card_title') }}</p>
+                                <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/todo.backend.api_card_desc')) !!}</p>
                             </div>
                             <vibe:highlight language="php" title="app/Http/Controllers/Api/TaskApiController.php" :code="$apiControllerCode" :line-numbers="true" />
                         </vibe:card>
@@ -974,65 +991,62 @@ PHP;
                     <vibe:tabs.panel name="form">
                         <vibe:card class="p-5 space-y-3">
                             <div class="space-y-1">
-                                <h3 class="text-sm font-semibold text-foreground">{{ __('docs/todo.backend.form_card_title') }}</h3>
-                                <p class="text-xs text-muted-foreground leading-relaxed">{!! __('docs/todo.backend.form_card_desc') !!}</p>
+                                <p class="text-sm font-semibold text-foreground">{{ __('docs/todo.backend.form_card_title') }}</p>
+                                <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/todo.backend.form_card_desc')) !!}</p>
                             </div>
                             <vibe:highlight language="php" title="app/Http/Controllers/TaskBatchController.php" :code="$formControllerCode" :line-numbers="true" />
                         </vibe:card>
                     </vibe:tabs.panel>
                 </vibe:tabs>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 9. Anti-FOUC Architecture Detail --}}
-            <section id="anti-fouc" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/todo.anti_fouc.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/todo.anti_fouc.desc') !!}
-                    </p>
+    {{-- 9. Anti-FOUC Architecture Detail --}}
+    <x-docs.ui.section
+        id="anti-fouc"
+        :title="__('docs/todo.anti_fouc.title')"
+        :description="__('docs/todo.anti_fouc.desc')"
+        divider
+    >
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <vibe:card class="p-4 space-y-2 border border-border/80">
+                <div class="size-8 rounded-lg bg-success/10 text-success flex items-center justify-center font-bold text-sm">
+                    1
                 </div>
+                <p class="font-semibold text-sm text-foreground">{{ __('docs/todo.anti_fouc.card1_title') }}</p>
+                <p class="text-xs text-muted-foreground leading-relaxed">
+                    {!! \App\Support\DocsText::inline(__('docs/todo.anti_fouc.card1_desc')) !!}
+                </p>
+            </vibe:card>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <vibe:card class="p-4 space-y-2 border border-border/80">
-                        <div class="size-8 rounded-lg bg-success/10 text-success flex items-center justify-center font-bold text-sm">
-                            1
-                        </div>
-                        <h4 class="font-semibold text-sm text-foreground">{{ __('docs/todo.anti_fouc.card1_title') }}</h4>
-                        <p class="text-xs text-muted-foreground leading-relaxed">
-                            {{ __('docs/todo.anti_fouc.card1_desc') }}
-                        </p>
-                    </vibe:card>
-
-                    <vibe:card class="p-4 space-y-2 border border-border/80">
-                        <div class="size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-sm">
-                            2
-                        </div>
-                        <h4 class="font-semibold text-sm text-foreground">{{ __('docs/todo.anti_fouc.card2_title') }}</h4>
-                        <p class="text-xs text-muted-foreground leading-relaxed">
-                            {{ __('docs/todo.anti_fouc.card2_desc') }}
-                        </p>
-                    </vibe:card>
-
-                    <vibe:card class="p-4 space-y-2 border border-border/80">
-                        <div class="size-8 rounded-lg bg-warning/10 text-warning flex items-center justify-center font-bold text-sm">
-                            3
-                        </div>
-                        <h4 class="font-semibold text-sm text-foreground">{{ __('docs/todo.anti_fouc.card3_title') }}</h4>
-                        <p class="text-xs text-muted-foreground leading-relaxed">
-                            {{ __('docs/todo.anti_fouc.card3_desc') }}
-                        </p>
-                    </vibe:card>
+            <vibe:card class="p-4 space-y-2 border border-border/80">
+                <div class="size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-sm">
+                    2
                 </div>
-            </section>
+                <p class="font-semibold text-sm text-foreground">{{ __('docs/todo.anti_fouc.card2_title') }}</p>
+                <p class="text-xs text-muted-foreground leading-relaxed">
+                    {!! \App\Support\DocsText::inline(__('docs/todo.anti_fouc.card2_desc')) !!}
+                </p>
+            </vibe:card>
 
-            {{-- 10. Fitur Kartu Lanjutan (Inline Edit, Subtasks, Multi-Labels & Assignees) --}}
-            <section id="fitur-kartu" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/todo.card_features.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/todo.card_features.desc') !!}
-                    </p>
+            <vibe:card class="p-4 space-y-2 border border-border/80">
+                <div class="size-8 rounded-lg bg-warning/10 text-warning flex items-center justify-center font-bold text-sm">
+                    3
                 </div>
+                <p class="font-semibold text-sm text-foreground">{{ __('docs/todo.anti_fouc.card3_title') }}</p>
+                <p class="text-xs text-muted-foreground leading-relaxed">
+                    {!! \App\Support\DocsText::inline(__('docs/todo.anti_fouc.card3_desc')) !!}
+                </p>
+            </vibe:card>
+        </div>
+    </x-docs.ui.section>
+
+    {{-- 10. Fitur Kartu Lanjutan (Inline Edit, Subtasks, Multi-Labels & Assignees) --}}
+    <x-docs.ui.section
+        id="fitur-kartu"
+        :title="__('docs/todo.card_features.title')"
+        :description="__('docs/todo.card_features.desc')"
+        divider
+    >
 
                 @php
                     $snippetCardFeatures = <<<'BLADE'
@@ -1065,7 +1079,7 @@ PHP;
 BLADE;
                 @endphp
 
-                <vibe:preview title="Fitur Kartu Lanjutan Interaktif" :code="$snippetCardFeatures" :center="false">
+                <vibe:preview :title="__('docs/todo.card_features.preview_title')" :code="$snippetCardFeatures" :center="false">
                     <div class="w-full space-y-3">
                         <vibe:todo id="demo-card-features" layout="list" :editable="true" mode="local">
                             <vibe:todo.item 
@@ -1096,9 +1110,9 @@ BLADE;
 
                 {{-- Custom Card Content & Action Buttons --}}
                 <div class="space-y-2 pt-4 border-t border-border/40">
-                    <h3 class="text-base font-semibold text-foreground">Desain Bebas Kustom HTML &amp; Slot Aksi Developer</h3>
+                    <h3 id="todo-custom-html" class="text-base font-semibold text-foreground">{{ __('docs/todo.card_features.custom_title') }}</h3>
                     <p class="text-xs text-muted-foreground">
-                        Komponen &lt;vibe:todo.item&gt; dapat langsung diisi dengan markup HTML bebas di dalam tag (seperti kotak catatan pesanan, informasi item, baris badge, atau tombol aksi kustom melalui &lt;x-slot:actions&gt;) agar desain kartu dapat disesuaikan 100% dengan kebutuhan proyek.
+                        {!! \App\Support\DocsText::inline(__('docs/todo.card_features.custom_desc')) !!}
                     </p>
                 </div>
 
@@ -1142,7 +1156,7 @@ BLADE;
 BLADE;
                 @endphp
 
-                <vibe:preview title="Desain Kustom HTML & Slot Aksi Bebas" :code="$snippetCustomHtml" :center="false">
+                <vibe:preview :title="__('docs/todo.card_features.custom_preview_title')" :code="$snippetCustomHtml" :center="false">
                     <div class="w-full max-w-sm mx-auto">
                         <vibe:todo layout="board" mode="local">
                             <vibe:todo.group name="kitchen" title="Dapur Masak" color="amber" :count="1">
@@ -1184,9 +1198,9 @@ BLADE;
 
                 {{-- Modern UI Card with Header, Content, Subitem & Footer --}}
                 <div class="space-y-2 pt-4 border-t border-border/40">
-                    <h3 class="text-base font-semibold text-foreground">Kartu Kanban Modern: Header, Content, Subitem &amp; Footer</h3>
+                    <h3 id="todo-modern-card" class="text-base font-semibold text-foreground">{{ __('docs/todo.card_features.modern_title') }}</h3>
                     <p class="text-xs text-muted-foreground">
-                        Menggabungkan subkomponen &lt;vibe:todo.header&gt;, &lt;vibe:todo.content&gt;, &lt;vibe:todo.subitem&gt;, dan &lt;vibe:todo.footer&gt; untuk membangun kartu tugas modern dengan progress bar persentase, tanggal jatuh tempo, label tags, serta avatar stack penanggung jawab.
+                        {!! \App\Support\DocsText::inline(__('docs/todo.card_features.modern_desc')) !!}
                     </p>
                 </div>
 
@@ -1265,7 +1279,7 @@ BLADE;
 BLADE;
                 @endphp
 
-                <vibe:preview title="Kartu Kanban Desain Sistem Modern" :code="$snippetModernCard" :center="false">
+                <vibe:preview :title="__('docs/todo.card_features.modern_preview_title')" :code="$snippetModernCard" :center="false">
                     <div class="w-full max-w-sm mx-auto">
                         <vibe:todo layout="board" mode="local" :editable="true">
                             <vibe:todo.group name="in_progress" title="IN PROGRESS" :count="1">
@@ -1339,16 +1353,15 @@ BLADE;
                         </vibe:todo>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 11. Superpower Kolom Kanban & Live Search --}}
-            <section id="kolom-superpower" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/todo.kanban_superpower.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {{ __('docs/todo.kanban_superpower.desc') }}
-                    </p>
-                </div>
+    {{-- 11. Superpower Kolom Kanban & Live Search --}}
+    <x-docs.ui.section
+        id="kolom-superpower"
+        :title="__('docs/todo.kanban_superpower.title')"
+        :description="__('docs/todo.kanban_superpower.desc')"
+        divider
+    >
 
                 @php
                     $snippetKanbanSuperpower = <<<'BLADE'
@@ -1400,498 +1413,41 @@ BLADE;
                         </vibe:todo>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 12. JavaScript Events API --}}
-            <section id="events" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/todo.events.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/todo.events.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.events.table_event') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.events.table_detail') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/todo.events.table_desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-primary whitespace-nowrap">vibe:todo-reordered</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-muted-foreground whitespace-nowrap">{ id, changedItemId, fromGroup, toGroup, orderIds, order }</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">{{ __('docs/todo.events.reordered_desc') }}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-primary whitespace-nowrap">vibe:todo-toggled</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-muted-foreground whitespace-nowrap">{ id, itemId, completed }</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">{{ __('docs/todo.events.toggled_desc') }}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-primary whitespace-nowrap">vibe:todo-deleted</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-muted-foreground whitespace-nowrap">{ id, itemId }</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">{{ __('docs/todo.events.deleted_desc') }}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-primary whitespace-nowrap">vibe:todo-added</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-muted-foreground whitespace-nowrap">{ title, group }</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">{{ __('docs/todo.events.added_desc') }}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-primary whitespace-nowrap">vibe:todo-updated</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-muted-foreground whitespace-nowrap">{ id, itemId, title, description, group }</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">{{ __('docs/todo.events.updated_desc') }}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-primary whitespace-nowrap">vibe:todo-lock-toggled</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-muted-foreground whitespace-nowrap">{ id, itemId, locked }</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">{{ __('docs/todo.events.lock_toggled_desc') }}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-primary whitespace-nowrap">vibe:todo-subtask-updated</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-muted-foreground whitespace-nowrap">{ todoId, itemId, subtaskId, completed }</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">{{ __('docs/todo.events.subtask_updated_desc') }}</vibe:table.cell>
-                        </vibe:table.row>
-                    </vibe:table.rows>
-                </vibe:table>
-
-                <div class="rounded-xl border border-border bg-card p-4 space-y-2">
-                    <p class="text-xs font-semibold text-foreground">{{ __('docs/todo.events.listener_example') }}</p>
-                    <vibe:highlight language="javascript">
+    {{-- 12. JavaScript Events API --}}
+    @php
+        $todoEventListenerSnippet = <<<'JS'
 document.addEventListener('vibe:todo-reordered', (e) => {
-    console.log('Item dipindahkan:', e.detail.changedItemId);
-    console.log('Dari kolom:', e.detail.fromGroup, 'ke kolom:', e.detail.toGroup);
-    console.log('Urutan ID terbaru:', e.detail.orderIds);
+    console.log('Moved item:', e.detail.changedItemId);
+    console.log('From column:', e.detail.fromGroup, 'to:', e.detail.toGroup);
+    console.log('Order IDs:', e.detail.orderIds);
 });
-                    </vibe:highlight>
-                </div>
-            </section>
+JS;
+    @endphp
+    <x-docs.ui.section
+        id="events"
+        :title="__('docs/todo.events.title')"
+        :description="__('docs/todo.events.desc')"
+        divider
+    >
+        <x-docs.ui.props-table
+            mode="events"
+            :headers="[__('docs/todo.events.table_event'), __('docs/todo.events.table_detail'), __('docs/todo.events.table_desc')]"
+            :items="[
+                ['vibe:todo-reordered', '{ id, changedItemId, fromGroup, toGroup, orderIds, order }', __('docs/todo.events.reordered_desc')],
+                ['vibe:todo-toggled', '{ id, itemId, completed }', __('docs/todo.events.toggled_desc')],
+                ['vibe:todo-deleted', '{ id, itemId }', __('docs/todo.events.deleted_desc')],
+                ['vibe:todo-added', '{ title, group }', __('docs/todo.events.added_desc')],
+                ['vibe:todo-updated', '{ id, itemId, title, description, group }', __('docs/todo.events.updated_desc')],
+                ['vibe:todo-lock-toggled', '{ id, itemId, locked }', __('docs/todo.events.lock_toggled_desc')],
+                ['vibe:todo-subtask-updated', '{ todoId, itemId, subtaskId, completed }', __('docs/todo.events.subtask_updated_desc')],
+            ]"
+        />
 
-            {{-- 13. Complete Props Reference --}}
-            <section id="referensi-props" class="space-y-8">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/todo.props.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/todo.props.desc') !!}
-                    </p>
-                </div>
+        <vibe:highlight language="javascript" :title="__('docs/todo.events.listener_example')" :code="$todoEventListenerSnippet" />
+    </x-docs.ui.section>
 
-                {{-- vibe:todo Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground flex items-center gap-2">
-                        <span class="font-mono text-primary">&lt;vibe:todo&gt;</span>
-                        <span class="text-xs text-muted-foreground font-normal">(Container Utama)</span>
-                    </p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/todo.props.table_desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $rootProps = [
-                                    ['mode', 'string', "'local'", __('docs/todo.props.todo_mode')],
-                                    ['layout', 'string', "'list'", __('docs/todo.props.todo_layout')],
-                                    ['checkbox', 'bool', 'false', __('docs/todo.props.todo_checkbox')],
-                                    ['lock', 'bool', 'false', __('docs/todo.props.todo_lock')],
-                                    ['lockable', 'bool', 'false', __('docs/todo.props.todo_lockable')],
-                                    ['editable', 'bool', 'false', __('docs/todo.props.todo_editable')],
-                                    ['quick-add', 'bool', 'false', __('docs/todo.props.todo_quick_add')],
-                                    ['searchable', 'bool', 'false', __('docs/todo.props.todo_searchable')],
-                                    ['keyboard-navigation', 'bool', 'true', __('docs/todo.props.todo_keyboard')],
-                                    ['nav-buttons', 'bool', 'false', __('docs/todo.props.todo_nav_buttons')],
-                                    ['reorderable', 'bool', 'true', __('docs/todo.props.todo_reorderable')],
-                                    ['persist', 'bool', 'false', __('docs/todo.props.todo_persist')],
-                                    ['storage-key', 'string|null', 'null', __('docs/todo.props.todo_storage_key')],
-                                    ['expire-hours', 'int', '720', __('docs/todo.props.todo_expire_hours')],
-                                    ['gap', 'string', "'3'", __('docs/todo.props.todo_gap')],
-                                    ['wire-reorder', 'string|null', 'null', __('docs/todo.props.todo_wire_reorder')],
-                                    ['wire-toggle', 'string|null', 'null', __('docs/todo.props.todo_wire_toggle')],
-                                    ['wire-delete', 'string|null', 'null', __('docs/todo.props.todo_wire_delete')],
-                                    ['wire-add', 'string|null', 'null', __('docs/todo.props.todo_wire_add')],
-                                    ['wire-update', 'string|null', 'null', __('docs/todo.props.todo_wire_update')],
-                                    ['endpoint', 'string|null', 'null', __('docs/todo.props.todo_endpoint')],
-                                    ['name', 'string', "'todos'", __('docs/todo.props.todo_name')],
-                                ];
-                            @endphp
-                            @foreach ($rootProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground text-xs">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:todo.group Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground flex items-center gap-2">
-                        <span class="font-mono text-primary">&lt;vibe:todo.group&gt;</span>
-                        <span class="text-xs text-muted-foreground font-normal">(Kolom Status Kanban)</span>
-                    </p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/todo.props.table_desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $groupProps = [
-                                    ['name', 'string', "'default'", __('docs/todo.props.group_name')],
-                                    ['title', 'string|null', 'null', __('docs/todo.props.group_title')],
-                                    ['count', 'int|string|null', 'null', __('docs/todo.props.group_count')],
-                                    ['color', 'string', "'default'", __('docs/todo.props.group_color')],
-                                    ['max / wip-limit', 'int|null', 'null', __('docs/todo.props.group_max')],
-                                    ['collapsible', 'bool', 'false', __('docs/todo.props.group_collapsible')],
-                                    ['collapsed', 'bool', 'false', __('docs/todo.props.group_collapsed')],
-                                    ['quick-add', 'bool|null', 'null', __('docs/todo.props.group_quick_add')],
-                                    ['empty-text', 'string', "'Tarik tugas ke sini'", __('docs/todo.props.group_empty_text')],
-                                ];
-                            @endphp
-                            @foreach ($groupProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground text-xs">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:todo.item Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground flex items-center gap-2">
-                        <span class="font-mono text-primary">&lt;vibe:todo.item&gt;</span>
-                        <span class="text-xs text-muted-foreground font-normal">(Kartu Tugas)</span>
-                    </p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/todo.props.table_desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $itemProps = [
-                                    ['id', 'string|int', 'required', __('docs/todo.props.item_id')],
-                                    ['title', 'string', "''", __('docs/todo.props.item_title')],
-                                    ['description', 'string|null', 'null', __('docs/todo.props.item_description')],
-                                    ['group', 'string|null', 'null', __('docs/todo.props.item_group')],
-                                    ['checkbox', 'bool|null', 'null', __('docs/todo.props.item_checkbox')],
-                                    ['lock', 'bool|null', 'null', __('docs/todo.props.item_lock')],
-                                    ['lockable', 'bool|null', 'null', __('docs/todo.props.item_lockable')],
-                                    ['editable', 'bool|null', 'null', __('docs/todo.props.item_editable')],
-                                    ['labels / tags', 'array|null', 'null', __('docs/todo.props.item_labels')],
-                                    ['assignees', 'array|null', 'null', __('docs/todo.props.item_assignees')],
-                                    ['subtasks', 'array|null', 'null', __('docs/todo.props.item_subtasks')],
-                                    ['nav-buttons', 'bool|null', 'null', __('docs/todo.props.item_nav_buttons')],
-                                    ['completed', 'bool', 'false', __('docs/todo.props.item_completed')],
-                                    ['badge', 'string|null', 'null', __('docs/todo.props.item_badge')],
-                                    ['badge-variant', 'string', "'default'", __('docs/todo.props.item_badge_variant')],
-                                    ['due-date', 'string|null', 'null', __('docs/todo.props.item_due_date')],
-                                    ['variant', 'string', "'default'", __('docs/todo.props.item_variant')],
-                                    ['reorderable', 'bool', 'true', __('docs/todo.props.item_reorderable')],
-                                    ['deletable', 'bool', 'true', __('docs/todo.props.item_deletable')],
-                                    ['update-url', 'string|null', 'null', __('docs/todo.props.todo_endpoint')],
-                                    ['wire-update', 'string|null', 'null', __('docs/todo.props.todo_wire_update')],
-                                    ['slot (default)', 'html|string', 'null', __('docs/todo.props.item_slot')],
-                                    ['x-slot:content', 'html', 'null', __('docs/todo.props.item_slot_content')],
-                                    ['x-slot:actions', 'html', 'null', __('docs/todo.props.item_slot_actions')],
-                                    ['x-slot:header-actions', 'html', 'null', __('docs/todo.props.item_slot_header_actions')],
-                                ];
-                            @endphp
-                            @foreach ($itemProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground text-xs">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:todo.header Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground flex items-center gap-2">
-                        <span class="font-mono text-primary">&lt;vibe:todo.header&gt;</span>
-                        <span class="text-xs text-muted-foreground font-normal">(Subkomponen Header Kartu)</span>
-                    </p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/todo.props.table_desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $headerProps = [
-                                    ['class', 'string|null', 'null', 'Utility class Tailwind CSS untuk kustomisasi wadah header'],
-                                    ['lock / locked', 'bool|null', 'null', __('docs/todo.props.header_lock')],
-                                    ['lockable', 'bool|null', 'null', __('docs/todo.props.header_lockable')],
-                                    ['slot (default)', 'html|string', 'null', __('docs/todo.props.header_slot')],
-                                ];
-                            @endphp
-                            @foreach ($headerProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground text-xs">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:todo.title Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground flex items-center gap-2">
-                        <span class="font-mono text-primary">&lt;vibe:todo.title&gt;</span>
-                        <span class="text-xs text-muted-foreground font-normal">(Subkomponen Judul Kartu)</span>
-                    </p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/todo.props.table_desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $titleProps = [
-                                    ['class', 'string|null', 'null', __('docs/todo.props.title_prop_class')],
-                                    ['editable', 'bool|null', 'null', __('docs/todo.props.title_editable')],
-                                    ['as', 'string', "'div'", 'Tag HTML wrapper judul (div, h3, h4, span)'],
-                                    ['slot (default)', 'html|string', 'required', __('docs/todo.props.title_slot')],
-                                ];
-                            @endphp
-                            @foreach ($titleProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground text-xs">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:todo.description Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground flex items-center gap-2">
-                        <span class="font-mono text-primary">&lt;vibe:todo.description&gt;</span>
-                        <span class="text-xs text-muted-foreground font-normal">(Subkomponen Deskripsi Kartu)</span>
-                    </p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/todo.props.table_desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $descProps = [
-                                    ['class', 'string|null', 'null', __('docs/todo.props.description_prop_class')],
-                                    ['editable', 'bool|null', 'null', __('docs/todo.props.description_editable')],
-                                    ['as', 'string', "'p'", 'Tag HTML wrapper deskripsi (p, span, div)'],
-                                    ['slot (default)', 'html|string', 'required', __('docs/todo.props.description_slot')],
-                                ];
-                            @endphp
-                            @foreach ($descProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground text-xs">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:todo.content Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground flex items-center gap-2">
-                        <span class="font-mono text-primary">&lt;vibe:todo.content&gt;</span>
-                        <span class="text-xs text-muted-foreground font-normal">(Subkomponen Konten Bebas)</span>
-                    </p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/todo.props.table_desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $contentProps = [
-                                    ['class', 'string|null', 'null', 'Utility class Tailwind CSS untuk kustomisasi wadah bodi konten'],
-                                    ['slot (default)', 'html|string', 'null', __('docs/todo.props.content_slot')],
-                                ];
-                            @endphp
-                            @foreach ($contentProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground text-xs">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:todo.subitem Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground flex items-center gap-2">
-                        <span class="font-mono text-primary">&lt;vibe:todo.subitem&gt;</span>
-                        <span class="text-xs text-muted-foreground font-normal">(Container Bebas / Shortcut Subtugas)</span>
-                    </p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/todo.props.table_desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $subitemProps = [
-                                    ['class', 'string|null', 'null', 'Utility class Tailwind CSS untuk kustomisasi wadah subitem'],
-                                    ['total', 'int|null', 'null', __('docs/todo.props.subitem_total')],
-                                    ['completed', 'int', '0', __('docs/todo.props.subitem_completed')],
-                                    ['progress', 'bool', 'true', __('docs/todo.props.subitem_progress')],
-                                    ['percentage', 'bool', 'true', 'Menampilkan persentase progress numerik (misal 75%)'],
-                                    ['color', 'string', "'primary'", __('docs/todo.props.subitem_color')],
-                                    ['title', 'string', "'Subtasks'", __('docs/todo.props.subitem_title')],
-                                    ['slot (default)', 'html|string', 'null', __('docs/todo.props.subitem_slot')],
-                                ];
-                            @endphp
-                            @foreach ($subitemProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground text-xs">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:todo.footer Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground flex items-center gap-2">
-                        <span class="font-mono text-primary">&lt;vibe:todo.footer&gt;</span>
-                        <span class="text-xs text-muted-foreground font-normal">(Subkomponen Footer Kartu)</span>
-                    </p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/todo.props.table_desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $footerProps = [
-                                    ['class', 'string|null', 'null', 'Utility class Tailwind CSS untuk kustomisasi wadah footer kartu'],
-                                    ['slot (default)', 'html|string', 'null', __('docs/todo.props.footer_slot')],
-                                ];
-                            @endphp
-                            @foreach ($footerProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground text-xs">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:todo.subtask Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground flex items-center gap-2">
-                        <span class="font-mono text-primary">&lt;vibe:todo.subtask&gt;</span>
-                        <span class="text-xs text-muted-foreground font-normal">(Subtugas Checklist)</span>
-                    </p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/todo.props.table_desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $subtaskProps = [
-                                    ['id', 'string|int', 'required', __('docs/todo.props.subtask_id')],
-                                    ['title', 'string', "''", __('docs/todo.props.subtask_title')],
-                                    ['completed', 'bool', 'false', __('docs/todo.props.subtask_completed')],
-                                    ['disabled', 'bool', 'false', __('docs/todo.props.subtask_disabled')],
-                                ];
-                            @endphp
-                            @foreach ($subtaskProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground text-xs">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:todo.input Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground flex items-center gap-2">
-                        <span class="font-mono text-primary">&lt;vibe:todo.input&gt;</span>
-                        <span class="text-xs text-muted-foreground font-normal">(Input Cepat Tambah Tugas)</span>
-                    </p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/todo.props.table_default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/todo.props.table_desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $inputProps = [
-                                    ['placeholder', 'string', "'Tulis tugas baru lalu tekan Enter...'", __('docs/todo.props.input_placeholder')],
-                                    ['button-text', 'string', "'Tambah Tugas'", __('docs/todo.props.input_button_text')],
-                                    ['group', 'string|null', 'null', __('docs/todo.props.input_group')],
-                                ];
-                            @endphp
-                            @foreach ($inputProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground text-xs">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-            </section>
+    {{-- 13. Complete Props Reference --}}
+    @include('docs.todo.partials.api-reference')
 </x-docs.ui.page>

@@ -4,73 +4,74 @@ return [
     'title' => 'Highlight',
     'badge' => 'Komponen',
     'group' => 'Komponen UI',
-    'description' => 'Komponen penyorot sintaks kode (code syntax highlighter) berkinerja tinggi berbasis Highlight.js. Mendukung deteksi bahasa cerdas (otomatis mendeteksi perintah terminal Bash dan sintaks Blade), penomoran baris, tombol salin ke clipboard interaktif, judul file atau terminal, pembatasan tinggi scrollable, dan perapian indentasi otomatis.',
+    'description' => 'Blok penyorotan sintaks kode bertenaga Highlight.js dengan deteksi otomatis perintah Bash/CLI, nomor baris anti-seleksi (`lineNumbers`), tombol salin `<vibe:button>` interaktif, header nama berkas, batas tinggi, dan pembungkusan baris.',
 
-    // Section 1: Basic Usage
-    'basic_usage' => [
+    'hero_preview' => [
+        'title' => 'Pratinjau Highlight',
+        'file_title' => 'routes/api.php',
+    ],
+
+    'installation' => [
+        'title' => 'Instalasi',
+        'desc' => 'Tersedia bawaan pada Vibe UI; publish template Highlight yang dapat dimodifikasi kapan saja:',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
         'title' => 'Penggunaan Dasar',
-        'desc' => 'Gunakan tag komponen <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:highlight&gt;</code> dengan menentukan atribut <code class="font-mono text-xs text-foreground">language</code> (misalnya <code class="font-mono text-xs text-foreground">php</code>, <code class="font-mono text-xs text-foreground">javascript</code>, <code class="font-mono text-xs text-foreground">blade</code>, <code class="font-mono text-xs text-foreground">css</code>). Kode dapat dituliskan langsung di dalam slot komponen atau melalui prop <code class="font-mono text-xs text-foreground">code</code>.',
-        'preview_title' => 'Contoh Penyorotan Sintaks PHP & JavaScript',
+        'desc' => 'Tentukan `language` (atau `lang`) dan kirim kode melalui `:code="$snippet"` atau di dalam slot konten default.',
+        'blade_title' => 'resources/views/example.blade.php',
     ],
 
-    // Section 2: Titles & Terminal Commands
+    'basic_usage' => [
+        'title' => 'Penyorotan Sintaks Multi-Bahasa',
+        'desc' => 'Mendukung `php`, `blade`, `javascript`, `typescript`, `bash`, `css`, `json`, `sql`, dan puluhan bahasa Highlight.js lengkap dengan kontras adaptif mode terang/gelap.',
+        'preview_title' => 'Sintaks Layanan PHP & Blade',
+    ],
+
     'titles_terminal' => [
-        'title' => 'Nama File & Deteksi Otomatis Terminal (Bash)',
-        'desc' => 'Gunakan prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">title</code> atau <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">filename</code> untuk menampilkan path file di header. Jika kode diawali perintah CLI seperti <code class="font-mono text-xs text-foreground">php artisan</code>, <code class="font-mono text-xs text-foreground">npm</code>, <code class="font-mono text-xs text-foreground">composer</code>, atau <code class="font-mono text-xs text-foreground">git</code>, komponen secara cerdas mengenali bahasa sebagai <strong>Bash</strong>, memasang ikon terminal, dan memberi judul <strong>Terminal</strong> secara otomatis.',
-        'preview_title' => 'Blok File Kode & Perintah Terminal Otomatis',
+        'title' => 'Judul Berkas & Deteksi Terminal Otomatis',
+        'desc' => 'Isi `title` (atau `filename`) untuk menampilkan path file pada bilah atas, atau biarkan kosong untuk perintah CLI (`php artisan`, `npm`, `composer`, `git`) agar otomatis terdeteksi sebagai **Bash Terminal**.',
+        'preview_title' => 'Judul File & Blok Terminal Otomatis',
     ],
 
-    // Section 3: Line Numbers
     'line_numbers' => [
-        'title' => 'Penomoran Baris (line-numbers)',
-        'desc' => 'Tambahkan prop boolean <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">line-numbers</code> (atau <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">lines</code>) untuk menampilkan kolom nomor baris di sisi kiri. Nomor baris dibuat tidak dapat diseleksi (*unselectable*) agar tidak ikut terarsir saat pengguna menyalin teks secara manual.',
+        'title' => 'Nomor Baris Anti-Seleksi (`lineNumbers`)',
+        'desc' => 'Aktifkan `:lineNumbers="true"` (atau alias `lines`) untuk menampilkan indeks baris di sisi kiri yang otomatis diabaikan saat pengguna menyalin teks.',
         'preview_title' => 'Blok Kode dengan Nomor Baris',
     ],
 
-    // Section 4: Copy Button & Badges
     'copy_and_badges' => [
-        'title' => 'Tombol Salin & Kustomisasi Badge',
-        'desc' => 'Tombol salin ke clipboard aktif secara default (<code class="font-mono text-xs text-foreground">:copyable="true"</code>) dengan umpan balik animasi centang sukses. Jika header dinonaktifkan dengan <code class="font-mono text-xs text-foreground">:header="false"</code>, tombol salin akan tampil melayang (*floating*) di pojok kanan atas. Anda juga dapat mengganti teks badge bahasa dengan teks kustom melalui prop <code class="font-mono text-xs text-foreground">badge</code>.',
-        'preview_title' => 'Tombol Salin Melayang & Badge Kustom',
+        'title' => 'Mode Tanpa Header & Badge Kustom',
+        'desc' => 'Atur `:header="false"` untuk menampilkan tombol salin mengambang saja, matikan tombol via `:copyable="false"`, atau ganti teks badge melalui `badge`.',
+        'preview_title' => 'Tombol Salin Mengambang & Badge Kustom',
     ],
 
-    // Section 5: Height & Wrapping
     'height_wrap' => [
-        'title' => 'Batasan Tinggi (max-height) & Word Wrap',
-        'desc' => 'Untuk kode atau log yang sangat panjang, atur batas tinggi menggunakan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">max-height="220"</code> sehingga kontainer memiliki scroll vertikal mandiri. Gunakan prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">wrap</code> jika Anda ingin baris panjang berpindah ke baris baru (*word-wrap*) alih-alih memunculkan scroll horizontal.',
-        'preview_title' => 'Kode Scrollable dengan Batas Maksimal Tinggi',
+        'title' => 'Batas Tinggi Gulir & Pembungkusan Baris (`maxHeight`, `wrap`)',
+        'desc' => 'Batasi tinggi area kode dengan `maxHeight="200"` agar log panjang tetap rapi di-scroll, atau gunakan `wrap` agar baris panjang otomatis turun tanpa scrollbar horizontal.',
+        'preview_title' => 'Kontainer Gulir & Baris Terbungkus',
     ],
 
-    // Section 6: Props Reference
-    'props' => [
-        'title' => 'Referensi Props & Parameter',
-        'desc' => 'Daftar atribut dan konfigurasi yang didukung oleh komponen <code class="font-mono text-xs text-foreground">&lt;vibe:highlight&gt;</code>.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Tipe',
-            'default' => 'Default',
-            'desc' => 'Deskripsi',
+    'api' => [
+        'title' => 'Referensi API',
+        'desc' => 'Props yang diverifikasi langsung dari `resources/views/vibe/highlight/index.blade.php`.',
+        'main_title' => 'Props <vibe:highlight>',
+        'main_props' => [
+            ['code', 'string | null', 'null', 'String kode sumber yang disorot (menggunakan isi default `$slot` jika kosong).'],
+            ['language', 'string | null', 'Deteksi otomatis', 'Nama bahasa pemrograman (`php`, `blade`, `javascript`, `bash`, `json`, `sql`, `tsx`, dll.).'],
+            ['lang', 'string | null', 'null', 'Alias singkat untuk `language`.'],
+            ['title', 'string | null', 'null', 'Judul atau alamat path berkas yang ditampilkan pada header atas.'],
+            ['filename', 'string | null', 'null', 'Alias semantik untuk `title`.'],
+            ['icon', 'string | null', 'null', 'String SVG kustom menggantikan ikon bahasa/terminal default pada header.'],
+            ['theme', 'string', "'vibe'", 'Skema tema warna sintaks Highlight.js yang diterapkan pada token kode.'],
+            ['copyable', 'bool', 'true', 'Menampilkan tombol salin ikon ke clipboard dengan konfirmasi centang.'],
+            ['lineNumbers', 'bool', 'false', 'Menampilkan nomor baris tidak terseleksi di margin kiri blok kode.'],
+            ['lines', 'bool | null', 'null', 'Alias singkat untuk `lineNumbers`.'],
+            ['wrap', 'bool', 'false', 'Membungkus baris kode panjang agar turun baris otomatis alih-alih menggulir horizontal.'],
+            ['maxHeight', 'int | string | null', 'null', 'Membatasi tinggi vertikal area kode (`220` atau `"300px"`) dengan scroll internal.'],
+            ['header', 'bool | null', 'true', 'Menampilkan bilah header atas (`false` hanya mengambangkan tombol salin di kanan atas).'],
+            ['badge', 'bool | string', 'true', 'Menampilkan badge bahasa di header (`string` menetapkan label teks khusus).'],
         ],
-    ],
-
-    'features' => [
-        'title' => 'Fitur Otomatisasi Cerdas',
-        'columns' => [
-            'feature' => 'Fitur Otomatis',
-            'desc' => 'Perilaku & Mekanisme',
-        ],
-    ],
-
-    'props_items' => [
-        'code' => 'String kode yang ingin disorot. Jika tidak diisi, komponen akan menggunakan isi `$slot`.',
-        'language' => 'Bahasa pemrograman (e.g. `php`, `javascript`, `blade`, `bash`, `html`, `css`, `json`, `sql`).',
-        'title' => 'Judul atau nama file yang ditampilkan di bilah header atas.',
-        'copyable' => 'Menampilkan tombol interaktif salin kode ke clipboard dengan umpan balik visual.',
-        'lineNumbers' => 'Menampilkan penomoran baris unselectable di sisi kiri blok kode.',
-        'badge' => 'Menampilkan badge bahasa di header. Dapat diisi string kustom untuk teks label badge khusus.',
-        'header' => 'Menampilkan bilah header atas. Jika `false`, tombol salin akan tampil melayang di pojok kanan.',
-        'maxHeight' => 'Batasan tinggi vertikal maksimal (misal `220` atau `"300px"`).',
-        'wrap' => 'Jika `true`, menerapkan word-wrap pada baris kode panjang alih-alih scroll horizontal.',
-        'theme' => 'Skema tema warna Highlight.js (default: `vibe`).',
     ],
 ];

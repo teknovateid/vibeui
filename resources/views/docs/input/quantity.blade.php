@@ -2,8 +2,9 @@
     :title="__('docs/input_sub.quantity.seo_title')"
     :description="__('docs/input_sub.quantity.seo_description')"
     :breadcrumbs="[
-        ['name' => __('docs/input_sub.common.home'), 'url' => '/'],
-        ['name' => __('docs/input_sub.common.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
         ['name' => __('docs/input_sub.common.input'), 'url' => route('docs.input.index')],
         ['name' => __('docs/input_sub.quantity.breadcrumb'), 'url' => route('docs.input.quantity')],
     ]"
@@ -16,102 +17,70 @@
         :group="__('docs/input_sub.quantity.sub_badge')"
         :title="__('docs/input_sub.quantity.title')"
         :description="__('docs/input_sub.quantity.description')"
+        currentRoute="docs.input.quantity"
     />
 
-    {{-- 1. Basic Usage --}}
-    <x-docs.ui.section
-        id="penggunaan-dasar"
-        :title="__('docs/input_sub.quantity.sections.basic.title')"
-        :description="__('docs/input_sub.quantity.sections.basic.desc')"
-    >
-        <vibe:preview :title="__('docs/input_sub.quantity.sections.basic.preview_title')">
-            <vibe:preview.code>
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/input_sub.quantity.hero_preview.title')">
+        <vibe:preview.code>
 <\vibe:input.quantity
-    label="{{ __('docs/input_sub.quantity.sections.basic.label') }}"
+    label="{{ __('docs/input_sub.quantity.hero_preview.label') }}"
     name="qty"
     :value="1"
     :min="1"
     :max="99"
-    description="{{ __('docs/input_sub.quantity.sections.basic.desc_text') }}"
+    description="{{ __('docs/input_sub.quantity.hero_preview.desc_text') }}"
 />
-            </vibe:preview.code>
-            <div class="w-full max-w-xs">
-                <vibe:input.quantity
-                    :label="__('docs/input_sub.quantity.sections.basic.label')"
-                    name="qty_demo"
-                    :value="1"
-                    :min="1"
-                    :max="99"
-                    :description="__('docs/input_sub.quantity.sections.basic.desc_text')"
-                />
-            </div>
-        </vibe:preview>
+        </vibe:preview.code>
+        <div class="w-full max-w-xs">
+            <vibe:input.quantity
+                :label="__('docs/input_sub.quantity.hero_preview.label')"
+                name="qty_hero"
+                :value="1"
+                :min="1"
+                :max="99"
+                :description="__('docs/input_sub.quantity.hero_preview.desc_text')"
+            />
+        </div>
+    </vibe:preview>
+
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/input_sub.common.installation.title')"
+        :description="__('docs/input_sub.common.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/input_sub.common.installation.cli_title')"
+            code="php artisan vibe:component input"
+        />
     </x-docs.ui.section>
 
-    {{-- 2. Layout Variations --}}
+    {{-- Usage --}}
     <x-docs.ui.section
-        id="pilihan-layout"
-        :title="__('docs/input_sub.quantity.sections.layouts.title')"
-        :description="__('docs/input_sub.quantity.sections.layouts.desc')"
-        :divider="true"
+        id="usage"
+        :title="__('docs/input_sub.common.usage.title')"
+        :description="__('docs/input_sub.quantity.usage.desc')"
+        divider
     >
-        {{-- A. Gap --}}
-        <div id="layout-gap" class="space-y-3">
-            <h3 class="text-base font-semibold text-foreground">{{ __('docs/input_sub.quantity.sections.layouts.gap_title') }}</h3>
-            <p class="text-sm text-muted-foreground">{!! __('docs/input_sub.quantity.sections.layouts.gap_desc') !!}</p>
-            <vibe:preview :title="__('docs/input_sub.quantity.sections.layouts.gap_preview')">
-                <vibe:preview.code>
-<\vibe:input.quantity label="{{ __('docs/input_sub.quantity.sections.layouts.gap_square') }}" layout="gap" :value="2" :min="1" :max="20" />
-<\vibe:input.quantity label="{{ __('docs/input_sub.quantity.sections.layouts.gap_pill') }}" layout="gap" class="rounded-full" :value="5" :min="1" :max="50" />
-                </vibe:preview.code>
-                <div class="w-full max-w-sm space-y-5">
-                    <vibe:input.quantity :label="__('docs/input_sub.quantity.sections.layouts.gap_square')" layout="gap" :value="2" :min="1" :max="20" />
-                    <vibe:input.quantity :label="__('docs/input_sub.quantity.sections.layouts.gap_pill')" layout="gap" class="rounded-full" :value="5" :min="1" :max="50" />
-                </div>
-            </vibe:preview>
-        </div>
-
-        {{-- B. Subtle --}}
-        <div id="layout-subtle" class="space-y-3 pt-4">
-            <h3 class="text-base font-semibold text-foreground">{{ __('docs/input_sub.quantity.sections.layouts.subtle_title') }}</h3>
-            <p class="text-sm text-muted-foreground">{!! __('docs/input_sub.quantity.sections.layouts.subtle_desc') !!}</p>
-            <vibe:preview :title="__('docs/input_sub.quantity.sections.layouts.subtle_preview')">
-                <vibe:preview.code>
-<\vibe:input.quantity label="{{ __('docs/input_sub.quantity.sections.layouts.subtle_std') }}" layout="subtle" :value="3" :min="1" />
-<\vibe:input.quantity label="{{ __('docs/input_sub.quantity.sections.layouts.subtle_pill') }}" layout="subtle" class="rounded-full" :value="8" :min="1" />
-                </vibe:preview.code>
-                <div class="w-full max-w-sm space-y-5">
-                    <vibe:input.quantity :label="__('docs/input_sub.quantity.sections.layouts.subtle_std')" layout="subtle" :value="3" :min="1" />
-                    <vibe:input.quantity :label="__('docs/input_sub.quantity.sections.layouts.subtle_pill')" layout="subtle" class="rounded-full" :value="8" :min="1" />
-                </div>
-            </vibe:preview>
-        </div>
-
-        {{-- C. Grouped & Stacked --}}
-        <div id="layout-grouped-stacked" class="space-y-3 pt-4">
-            <h3 class="text-base font-semibold text-foreground">{{ __('docs/input_sub.quantity.sections.layouts.grouped_title') }}</h3>
-            <p class="text-sm text-muted-foreground">{!! __('docs/input_sub.quantity.sections.layouts.grouped_desc') !!}</p>
-            <vibe:preview :title="__('docs/input_sub.quantity.sections.layouts.grouped_preview')">
-                <vibe:preview.code>
-<\vibe:input.quantity label="{{ __('docs/input_sub.quantity.sections.layouts.grouped_label') }}" layout="grouped" :value="5" :min="1" />
-<\vibe:input.quantity label="{{ __('docs/input_sub.quantity.sections.layouts.stacked_label') }}" layout="stacked" :value="10" :min="0" />
-                </vibe:preview.code>
-                <div class="w-full max-w-sm space-y-5">
-                    <vibe:input.quantity :label="__('docs/input_sub.quantity.sections.layouts.grouped_label')" layout="grouped" :value="5" :min="1" />
-                    <vibe:input.quantity :label="__('docs/input_sub.quantity.sections.layouts.stacked_label')" layout="stacked" :value="10" :min="0" />
-                </div>
-            </vibe:preview>
-        </div>
+        <vibe:highlight
+            language="blade"
+            :title="__('docs/input_sub.common.usage.blade_title')"
+        >
+<\vibe:input.quantity name="qty" :value="1" :min="1" :max="99" />
+        </vibe:highlight>
     </x-docs.ui.section>
 
-    {{-- 3. Sizes --}}
+    {{-- Example 1: Size --}}
     <x-docs.ui.section
-        id="skala-ukuran"
-        :title="__('docs/input_sub.quantity.sections.sizes.title')"
-        :description="__('docs/input_sub.quantity.sections.sizes.desc')"
-        :divider="true"
+        id="size"
+        :title="__('docs/input_sub.quantity.sections.size.title')"
+        :description="__('docs/input_sub.quantity.sections.size.desc')"
+        divider
     >
-        <vibe:preview :title="__('docs/input_sub.quantity.sections.sizes.preview_title')">
+        <vibe:preview :title="__('docs/input_sub.quantity.sections.size.preview_title')">
             <vibe:preview.code>
 <\vibe:input.quantity size="xs" label="XS (28px)" :value="1" />
 <\vibe:input.quantity size="sm" label="SM (32px)" :value="2" />
@@ -129,12 +98,80 @@
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 4. Units & Steps --}}
+    {{-- Example 2: Variants --}}
     <x-docs.ui.section
-        id="satuan-dan-step"
+        id="variants"
+        :title="__('docs/input_sub.quantity.sections.variants.title')"
+        :description="__('docs/input_sub.quantity.sections.variants.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input_sub.quantity.sections.variants.preview_title')">
+            <vibe:preview.code>
+<\vibe:input.quantity variant="default" :value="2" />
+<\vibe:input.quantity variant="outline" :value="2" />
+<\vibe:input.quantity variant="filled" :value="2" />
+<\vibe:input.quantity variant="ghost" :value="2" />
+            </vibe:preview.code>
+            <div class="w-full max-w-sm space-y-3">
+                @foreach (['default', 'outline', 'filled', 'ghost'] as $var)
+                    <div class="space-y-1">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">variant="{{ $var }}"</span>
+                        <vibe:input.quantity :name="'qty_var_' . $var" :variant="$var" :value="2" />
+                    </div>
+                @endforeach
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- Example 3: Layout Variations --}}
+    <x-docs.ui.section
+        id="layouts"
+        :title="__('docs/input_sub.quantity.sections.layouts.title')"
+        :description="__('docs/input_sub.quantity.sections.layouts.desc')"
+        divider
+    >
+        <div class="space-y-6">
+            <vibe:preview :title="__('docs/input_sub.quantity.sections.layouts.gap_preview')">
+                <vibe:preview.code>
+<\vibe:input.quantity label="{{ __('docs/input_sub.quantity.sections.layouts.gap_square') }}" layout="gap" :value="2" :min="1" :max="20" />
+<\vibe:input.quantity label="{{ __('docs/input_sub.quantity.sections.layouts.gap_pill') }}" layout="gap" class="rounded-full" :value="5" :min="1" :max="50" />
+                </vibe:preview.code>
+                <div class="w-full max-w-sm space-y-5">
+                    <vibe:input.quantity :label="__('docs/input_sub.quantity.sections.layouts.gap_square')" layout="gap" :value="2" :min="1" :max="20" />
+                    <vibe:input.quantity :label="__('docs/input_sub.quantity.sections.layouts.gap_pill')" layout="gap" class="rounded-full" :value="5" :min="1" :max="50" />
+                </div>
+            </vibe:preview>
+
+            <vibe:preview :title="__('docs/input_sub.quantity.sections.layouts.subtle_preview')">
+                <vibe:preview.code>
+<\vibe:input.quantity label="{{ __('docs/input_sub.quantity.sections.layouts.subtle_std') }}" layout="subtle" :value="3" :min="1" />
+<\vibe:input.quantity label="{{ __('docs/input_sub.quantity.sections.layouts.subtle_pill') }}" layout="subtle" class="rounded-full" :value="8" :min="1" />
+                </vibe:preview.code>
+                <div class="w-full max-w-sm space-y-5">
+                    <vibe:input.quantity :label="__('docs/input_sub.quantity.sections.layouts.subtle_std')" layout="subtle" :value="3" :min="1" />
+                    <vibe:input.quantity :label="__('docs/input_sub.quantity.sections.layouts.subtle_pill')" layout="subtle" class="rounded-full" :value="8" :min="1" />
+                </div>
+            </vibe:preview>
+
+            <vibe:preview :title="__('docs/input_sub.quantity.sections.layouts.grouped_preview')">
+                <vibe:preview.code>
+<\vibe:input.quantity label="{{ __('docs/input_sub.quantity.sections.layouts.grouped_label') }}" layout="grouped" :value="5" :min="1" />
+<\vibe:input.quantity label="{{ __('docs/input_sub.quantity.sections.layouts.stacked_label') }}" layout="stacked" :value="10" :min="0" />
+                </vibe:preview.code>
+                <div class="w-full max-w-sm space-y-5">
+                    <vibe:input.quantity :label="__('docs/input_sub.quantity.sections.layouts.grouped_label')" layout="grouped" :value="5" :min="1" />
+                    <vibe:input.quantity :label="__('docs/input_sub.quantity.sections.layouts.stacked_label')" layout="stacked" :value="10" :min="0" />
+                </div>
+            </vibe:preview>
+        </div>
+    </x-docs.ui.section>
+
+    {{-- Example 4: Units & Steps --}}
+    <x-docs.ui.section
+        id="units-and-steps"
         :title="__('docs/input_sub.quantity.sections.units.title')"
         :description="__('docs/input_sub.quantity.sections.units.desc')"
-        :divider="true"
+        divider
     >
         <vibe:preview :title="__('docs/input_sub.quantity.sections.units.preview_title')">
             <vibe:preview.code>
@@ -148,12 +185,12 @@
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 5. Continuous Hold & Keyboard --}}
+    {{-- Example 5: Continuous Hold & Keyboard --}}
     <x-docs.ui.section
-        id="interaksi-kontrol"
+        id="interactions"
         :title="__('docs/input_sub.quantity.sections.interactions.title')"
         :description="__('docs/input_sub.quantity.sections.interactions.desc')"
-        :divider="true"
+        divider
     >
         <vibe:preview :title="__('docs/input_sub.quantity.sections.interactions.preview_title')">
             <vibe:preview.code>
@@ -179,12 +216,12 @@
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 6. Disabled, Readonly & Error --}}
+    {{-- Example 6: Disabled, Readonly & Error --}}
     <x-docs.ui.section
-        id="state-komponen"
+        id="states"
         :title="__('docs/input_sub.quantity.sections.states.title')"
         :description="__('docs/input_sub.quantity.sections.states.desc')"
-        :divider="true"
+        divider
     >
         <vibe:preview :title="__('docs/input_sub.quantity.sections.states.preview_title')">
             <vibe:preview.code>
@@ -208,12 +245,12 @@
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 7. Real-World Cases --}}
+    {{-- Example 7: Real-World Cases --}}
     <x-docs.ui.section
-        id="kasus-cart"
+        id="real-world-examples"
         :title="__('docs/input_sub.quantity.sections.cart_cases.title')"
         :description="__('docs/input_sub.quantity.sections.cart_cases.desc')"
-        :divider="true"
+        divider
     >
         <vibe:preview :title="__('docs/input_sub.quantity.sections.cart_cases.preview_title')">
             <vibe:preview.code>
@@ -243,7 +280,7 @@
             <div class="w-full max-w-md space-y-4">
                 <div class="p-4 bg-card rounded-xl border border-border flex items-center justify-between gap-4 shadow-2xs">
                     <div class="min-w-0">
-                        <h4 class="text-sm font-semibold text-foreground truncate">{{ __('docs/input_sub.quantity.sections.cart_cases.item_title') }}</h4>
+                        <h4 vibe:toc:ignore class="text-sm font-semibold text-foreground truncate">{{ __('docs/input_sub.quantity.sections.cart_cases.item_title') }}</h4>
                         <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/input_sub.quantity.sections.cart_cases.item_sub') }}</p>
                         <span class="text-xs font-bold text-primary mt-1 inline-block tabular-nums">Rp 38.000</span>
                     </div>
@@ -254,7 +291,7 @@
 
                 <div class="p-4 bg-card rounded-xl border border-border flex items-center justify-between gap-4 shadow-2xs">
                     <div class="min-w-0">
-                        <h4 class="text-sm font-semibold text-foreground truncate">{{ __('docs/input_sub.quantity.sections.cart_cases.guest_title') }}</h4>
+                        <h4 vibe:toc:ignore class="text-sm font-semibold text-foreground truncate">{{ __('docs/input_sub.quantity.sections.cart_cases.guest_title') }}</h4>
                         <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/input_sub.quantity.sections.cart_cases.guest_sub') }}</p>
                     </div>
                     <div class="w-36 shrink-0">
@@ -265,13 +302,18 @@
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 8. Props Reference --}}
+    {{-- API Reference --}}
     <x-docs.ui.section
-        id="daftar-props"
-        :title="__('docs/input_sub.quantity.sections.props.title')"
-        :description="__('docs/input_sub.quantity.sections.props.desc')"
-        :divider="true"
+        id="api-reference"
+        :title="__('docs/input_sub.common.api.title')"
+        :description="__('docs/input_sub.quantity.api.desc')"
+        divider
     >
-        <x-docs.ui.props-table :items="__('docs/input_sub.quantity.props_items')" />
+        <div class="space-y-8">
+            <div class="space-y-2.5">
+                <h3 id="api-input-quantity" class="text-base font-semibold text-foreground">{{ __('docs/input_sub.quantity.api.main_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/input_sub.quantity.api.props')" />
+            </div>
+        </div>
     </x-docs.ui.section>
 </x-docs.ui.page>

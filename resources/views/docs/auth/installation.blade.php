@@ -1,3 +1,21 @@
+@php
+    $layoutConfigCode = <<<'PHP'
+// config/vibe.php
+'auth' => [
+    'default_layout' => 'card', // 'card' | 'simple' | 'split'
+],
+PHP;
+
+    $credentialsConfigCode = <<<'PHP'
+// config/vibe.php
+'auth' => [
+    'login_by' => ['email'], // ['email'], ['email', 'username'], ['email', 'username', 'phone']
+    'default_layout' => 'card',
+    'redirect_after_login' => '/',
+],
+PHP;
+@endphp
+
 <x-docs.ui.page
     :title="__('docs/auth.installation.seo_title')"
     :description="__('docs/auth.installation.seo_description')"
@@ -16,6 +34,7 @@
         :group="__('docs/auth.common.group')"
         :title="__('docs/auth.installation.title')"
         :description="__('docs/auth.installation.description')"
+        currentRoute="docs.auth.installation"
     >
         <div class="flex flex-wrap items-center gap-2">
             <vibe:button href="/login" variant="primary">
@@ -27,10 +46,10 @@
             <vibe:button href="/login?layout=simple" variant="secondary">
                 {{ __('docs/auth.installation.actions.simple') }}
             </vibe:button>
-            <vibe:button href="/register" variant="ghost">
+            <vibe:button href="/register" variant="secondary">
                 {{ __('docs/auth.installation.actions.register') }}
             </vibe:button>
-            <vibe:button href="/forgot-password" variant="ghost">
+            <vibe:button href="/forgot-password" variant="secondary">
                 {{ __('docs/auth.installation.actions.forgot') }}
             </vibe:button>
         </div>
@@ -42,24 +61,37 @@
         :title="__('docs/auth.installation.sections.cli.title')"
         :description="__('docs/auth.installation.sections.cli.description')"
     >
-        <vibe:highlight language="bash">
-php artisan vibe:auth
-        </vibe:highlight>
+        <div class="space-y-5">
+            <div class="space-y-2">
+                <p class="text-xs text-muted-foreground leading-relaxed">
+                    {!! \App\Support\DocsText::inline(__('docs/auth.installation.sections.cli.interactive_caption')) !!}
+                </p>
+                <vibe:highlight
+                    language="bash"
+                    :title="__('docs/auth.common.terminal')"
+                    code="php artisan vibe:auth"
+                />
+            </div>
 
-        <p class="text-xs text-muted-foreground">{{ __('docs/auth.installation.sections.cli.non_interactive') }}</p>
+            <div class="space-y-2">
+                <p class="text-xs text-muted-foreground leading-relaxed">
+                    {!! \App\Support\DocsText::inline(__('docs/auth.installation.sections.cli.non_interactive')) !!}
+                </p>
+                <vibe:highlight
+                    language="bash"
+                    :title="__('docs/auth.common.terminal')"
+                    code="php artisan vibe:auth --layout=card --login-by=email --force"
+                />
+            </div>
 
-        <vibe:highlight language="bash">
-php artisan vibe:auth --layout=card --login-by=email --force
-        </vibe:highlight>
-
-        <x-docs.ui.callout variant="default" :title="__('docs/auth.installation.sections.cli.generated_title')">
-            <ul class="list-disc list-inside space-y-1 font-mono text-[11px] leading-relaxed">
-                <li>app/Livewire/Auth/{Login, Register, ForgotPassword, ResetPassword, VerifyEmail, ConfirmPassword, TwoFactorChallenge}.php</li>
-                <li>resources/views/auth/{login, register, forgot-password, reset-password, verify-email, confirm-password, two-factor-challenge}.blade.php</li>
-                <li>resources/views/auth/layouts/{card, simple, split}.blade.php</li>
-                <li>routes/auth.php &amp; config/vibe.php</li>
-            </ul>
-        </x-docs.ui.callout>
+            <x-docs.ui.callout variant="default" :title="__('docs/auth.installation.sections.cli.generated_title')">
+                <ul class="list-disc list-inside space-y-1.5 text-xs leading-relaxed">
+                    @foreach (__('docs/auth.installation.sections.cli.generated_items') as $item)
+                        <li>{!! \App\Support\DocsText::inline($item) !!}</li>
+                    @endforeach
+                </ul>
+            </x-docs.ui.callout>
+        </div>
     </x-docs.ui.section>
 
     {{-- 2. Responsive Layouts --}}
@@ -67,42 +99,31 @@ php artisan vibe:auth --layout=card --login-by=email --force
         id="layout-presets"
         :title="__('docs/auth.installation.sections.layouts.title')"
         :description="__('docs/auth.installation.sections.layouts.description')"
-        :divider="true"
+        divider
     >
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <a href="/login?layout=card" class="group block p-4 rounded-xl border border-border bg-card hover:border-primary/50 transition-colors space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-foreground">{{ __('docs/auth.installation.sections.layouts.cards.card.title') }}</span>
-                    <vibe:badge variant="primary" size="xs" class="rounded-full">{{ __('docs/auth.installation.sections.layouts.cards.card.badge') }}</vibe:badge>
-                </div>
-                <p class="text-xs text-muted-foreground leading-relaxed">{{ __('docs/auth.installation.sections.layouts.cards.card.desc') }}</p>
-            </a>
-
-            <a href="/login?layout=simple" class="group block p-4 rounded-xl border border-border bg-card hover:border-primary/50 transition-colors space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-foreground">{{ __('docs/auth.installation.sections.layouts.cards.simple.title') }}</span>
-                    <vibe:badge variant="outline" size="xs" class="rounded-full">{{ __('docs/auth.installation.sections.layouts.cards.simple.badge') }}</vibe:badge>
-                </div>
-                <p class="text-xs text-muted-foreground leading-relaxed">{{ __('docs/auth.installation.sections.layouts.cards.simple.desc') }}</p>
-            </a>
-
-            <a href="/login?layout=split" class="group block p-4 rounded-xl border border-border bg-card hover:border-primary/50 transition-colors space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-foreground">{{ __('docs/auth.installation.sections.layouts.cards.split.title') }}</span>
-                    <vibe:badge variant="outline" size="xs" class="rounded-full">{{ __('docs/auth.installation.sections.layouts.cards.split.badge') }}</vibe:badge>
-                </div>
-                <p class="text-xs text-muted-foreground leading-relaxed">{{ __('docs/auth.installation.sections.layouts.cards.split.desc') }}</p>
-            </a>
+            @foreach (['card' => 'primary', 'simple' => 'outline', 'split' => 'outline'] as $presetKey => $badgeVariant)
+                <a href="/login?layout={{ $presetKey }}" class="group block p-4 rounded-xl border border-border bg-card hover:border-primary/50 transition-colors space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-foreground">{{ __("docs/auth.installation.sections.layouts.cards.{$presetKey}.title") }}</span>
+                        <vibe:badge :variant="$badgeVariant" size="xs" class="rounded-full">{{ __("docs/auth.installation.sections.layouts.cards.{$presetKey}.badge") }}</vibe:badge>
+                    </div>
+                    <p class="text-xs text-muted-foreground leading-relaxed">{{ __("docs/auth.installation.sections.layouts.cards.{$presetKey}.desc") }}</p>
+                </a>
+            @endforeach
         </div>
 
-        <p class="text-xs text-muted-foreground">{!! __('docs/auth.installation.sections.layouts.config_label') !!}</p>
+        <div class="space-y-2 pt-1">
+            <p class="text-xs text-muted-foreground leading-relaxed">
+                {!! \App\Support\DocsText::inline(__('docs/auth.installation.sections.layouts.config_label')) !!}
+            </p>
 
-        <vibe:highlight language="php">
-// config/vibe.php
-'auth' => [
-    'layout' => env('VIBE_AUTH_LAYOUT', 'card'), // 'card', 'simple', 'split'
-],
-        </vibe:highlight>
+            <vibe:highlight
+                language="php"
+                :title="__('docs/auth.installation.sections.layouts.config_title')"
+                :code="$layoutConfigCode"
+            />
+        </div>
     </x-docs.ui.section>
 
     {{-- 3. Multi-Credential Settings --}}
@@ -110,19 +131,18 @@ php artisan vibe:auth --layout=card --login-by=email --force
         id="login-credentials"
         :title="__('docs/auth.installation.sections.credentials.title')"
         :description="__('docs/auth.installation.sections.credentials.description')"
-        :divider="true"
+        divider
     >
-        <vibe:highlight language="php">
-// config/vibe.php
-'auth' => [
-    'login_by' => env('VIBE_AUTH_LOGIN_BY', 'email'), // 'email', 'username', 'phone', 'any'
-    'redirect_after_login' => '/dashboard',
-    'redirect_after_logout' => '/login',
-],
-        </vibe:highlight>
+        <vibe:highlight
+            language="php"
+            :title="__('docs/auth.installation.sections.credentials.config_title')"
+            :code="$credentialsConfigCode"
+        />
 
         <x-docs.ui.callout variant="info" :title="__('docs/auth.installation.sections.credentials.note_title')">
-            {!! __('docs/auth.installation.sections.credentials.note_body') !!}
+            <p class="text-xs leading-relaxed">
+                {!! \App\Support\DocsText::inline(__('docs/auth.installation.sections.credentials.note_body')) !!}
+            </p>
         </x-docs.ui.callout>
     </x-docs.ui.section>
 
@@ -131,37 +151,55 @@ php artisan vibe:auth --layout=card --login-by=email --force
         id="auth-components"
         :title="__('docs/auth.installation.sections.components.title')"
         :description="__('docs/auth.installation.sections.components.description')"
-        :divider="true"
+        divider
     >
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-            <vibe:preview>
-                <div class="w-full max-w-sm">
-                    <vibe:input
-                        type="password"
-                        :label="__('docs/auth.installation.sections.components.password_label')"
-                        :placeholder="__('docs/auth.installation.sections.components.password_placeholder')"
-                        viewable
-                    />
-                </div>
+        <vibe:preview :title="__('docs/auth.installation.sections.components.preview_title')">
+            <vibe:preview.code>
+<\vibe:input
+    type="password"
+    label="{{ __('docs/auth.installation.sections.components.password_label') }}"
+    placeholder="{{ __('docs/auth.installation.sections.components.password_placeholder') }}"
+    viewable
+/>
 
-                <vibe:preview.code>
-<\vibe:input type="password" label="Password" placeholder="Enter your password..." viewable />
-                </vibe:preview.code>
-            </vibe:preview>
+<\vibe:separator text="{{ __('docs/auth.installation.sections.components.or_continue') }}" />
 
-            <vibe:preview>
-                <div class="w-full max-w-sm space-y-4">
-                    <vibe:separator :text="__('docs/auth.installation.sections.components.or_continue')" />
-                    <vibe:button variant="secondary" class="w-full justify-center">
-                        {{ __('docs/auth.installation.sections.components.continue_google') }}
-                    </vibe:button>
-                </div>
+<\vibe:button variant="secondary" class="w-full justify-center">
+    {{ __('docs/auth.installation.sections.components.continue_google') }}
+</\vibe:button>
+            </vibe:preview.code>
+            <div class="w-full max-w-sm space-y-4">
+                <vibe:input
+                    type="password"
+                    :label="__('docs/auth.installation.sections.components.password_label')"
+                    :placeholder="__('docs/auth.installation.sections.components.password_placeholder')"
+                    viewable
+                />
+                <vibe:separator :text="__('docs/auth.installation.sections.components.or_continue')" />
+                <vibe:button variant="secondary" class="w-full justify-center">
+                    {{ __('docs/auth.installation.sections.components.continue_google') }}
+                </vibe:button>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-                <vibe:preview.code>
-<\vibe:separator text="Or sign in with" />
-<\vibe:button variant="secondary" class="w-full justify-center">Continue with Google</\vibe:button>
-                </vibe:preview.code>
-            </vibe:preview>
+    {{-- 5. CLI & Configuration Reference --}}
+    <x-docs.ui.section
+        id="api-reference"
+        :title="__('docs/auth.installation.api.title')"
+        :description="__('docs/auth.installation.api.desc')"
+        divider
+    >
+        <div class="space-y-8">
+            <div class="space-y-2.5">
+                <h3 id="api-cli-options" class="text-base font-semibold text-foreground">{{ __('docs/auth.installation.api.cli_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/auth.installation.api.cli_options')" />
+            </div>
+
+            <div class="space-y-2.5">
+                <h3 id="api-auth-config" class="text-base font-semibold text-foreground">{{ __('docs/auth.installation.api.config_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/auth.installation.api.config_options')" />
+            </div>
         </div>
     </x-docs.ui.section>
 </x-docs.ui.page>

@@ -11,369 +11,202 @@
 >
     <x-docs.ui.hero
         :badge="__('docs/highlight.badge')"
+        badgeVariant="primary"
+        secondaryBadge="vibe:highlight"
         :group="__('docs/highlight.group')"
         :title="__('docs/highlight.title')"
         :description="__('docs/highlight.description')"
-    >
-        <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" class="font-mono text-[11px]">language</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">title / filename</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">copyable</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">line-numbers</vibe:badge>
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">badge</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">max-height</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">wrap</vibe:badge>
+        currentRoute="docs.highlight.index"
+    />
+
+    @php
+        $heroSnippet = <<<'PHP'
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/v1/projects', [ProjectController::class, 'index']);
+    Route::post('/v1/projects/{project}/deploy', DeployController::class);
+});
+PHP;
+
+        $usageSnippet = <<<'BLADE'
+<vibe:highlight language="php" title="app/Services/Billing.php">
+    public function total(int $amount): int
+    {
+        return $amount * 111 / 100;
+    }
+</vibe:highlight>
+BLADE;
+
+        $jsSnippet = <<<'JS'
+export async function syncDeployment(id) {
+    const res = await fetch(`/api/deployments/${id}`, { method: 'POST' });
+    return res.json();
+}
+JS;
+
+        $lineNumbersSnippet = <<<'PHP'
+namespace App\Actions;
+
+final class GenerateToken
+{
+    public function handle(string $scope): string
+    {
+        return bin2hex(random_bytes(24));
+    }
+}
+PHP;
+
+        $longLogSnippet = implode("\n", [
+            '[2026-08-15 10:00:01] INFO  Starting Vite file sync watcher...',
+            '[2026-08-15 10:00:02] INFO  Indexed 53 component directories cleanly.',
+            '[2026-08-15 10:00:04] INFO  Compiled light + dark semantic token maps.',
+            '[2026-08-15 10:00:06] INFO  Synchronized packages/vibe resources.',
+            '[2026-08-15 10:00:08] INFO  Zero drift detected across EN & ID dictionaries.',
+            '[2026-08-15 10:00:10] INFO  Ready on http://127.0.0.1:8001',
+        ]);
+
+        $wrappedLineSnippet = 'curl -X POST https://api.vibeui.teknovate.co.id/v1/workspaces/production/webhooks -H "Authorization: Bearer vibe_live_token_example_99887766" -d \'{"event":"deploy.finished","status":"success"}\'';
+    @endphp
+
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/highlight.hero_preview.title')" :center="false">
+        <vibe:preview.code>
+<\vibe:highlight language="php" title="{{ __('docs/highlight.hero_preview.file_title') }}" :lineNumbers="true" :code="$routesCode" />
+        </vibe:preview.code>
+
+        <div class="w-full">
+            <vibe:highlight language="php" :title="__('docs/highlight.hero_preview.file_title')" :lineNumbers="true" :code="$heroSnippet" />
         </div>
-    </x-docs.ui.hero>
+    </vibe:preview>
 
-            {{-- 1. Basic Usage --}}
-            <section id="penggunaan-dasar" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/highlight.basic_usage.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/highlight.basic_usage.desc') !!}
-                    </p>
-                </div>
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/highlight.installation.title')"
+        :description="__('docs/highlight.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/highlight.installation.cli_title')"
+            code="php artisan vibe:component highlight"
+        />
+    </x-docs.ui.section>
 
-                <vibe:preview vibe:toc:ignore :title="__('docs/highlight.basic_usage.preview_title')">
-                    <vibe:preview.code>
-<vibe:highlight language="php">
-namespace App\Http\Controllers;
+    {{-- Usage --}}
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/highlight.usage.title')"
+        :description="__('docs/highlight.usage.desc')"
+        divider
+    >
+        <vibe:highlight language="blade" :title="__('docs/highlight.usage.blade_title')" :code="$usageSnippet" />
+    </x-docs.ui.section>
 
-use Illuminate\Http\Request;
+    {{-- 1. Basic Usage --}}
+    <x-docs.ui.section
+        id="basic-usage"
+        :title="__('docs/highlight.basic_usage.title')"
+        :description="__('docs/highlight.basic_usage.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/highlight.basic_usage.preview_title')" :center="false">
+            <vibe:preview.code>
+<\vibe:highlight language="javascript" :code="$jsCode" />
+            </vibe:preview.code>
 
-class ArticleController extends Controller
-{
-    public function show(string $slug)
-    {
-        $article = Article::where('slug', $slug)->firstOrFail();
-        return view('articles.show', compact('article'));
-    }
-}
-</vibe:highlight>
+            <div class="w-full">
+                <vibe:highlight language="javascript" :code="$jsSnippet" />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-<vibe:highlight language="javascript">
-const calculateTotal = (items, taxRate = 0.11) => {
-    const subtotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-    return subtotal + (subtotal * taxRate);
-};
-</vibe:highlight>
-                    </vibe:preview.code>
-                    <div class="w-full p-4 sm:p-6 space-y-4">
-                        <vibe:highlight language="php">
-namespace App\Http\Controllers;
+    {{-- 2. Titles & Auto Terminal --}}
+    <x-docs.ui.section
+        id="titles-terminal"
+        :title="__('docs/highlight.titles_terminal.title')"
+        :description="__('docs/highlight.titles_terminal.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/highlight.titles_terminal.preview_title')" :center="false">
+            <vibe:preview.code>
+<\vibe:highlight code="php artisan vibe:sync --check" />
+<\vibe:highlight filename="resources/js/app.js" language="javascript" :code="$jsCode" />
+            </vibe:preview.code>
 
-use Illuminate\Http\Request;
+            <div class="w-full space-y-4">
+                <vibe:highlight code="php artisan vibe:sync --check" />
+                <vibe:highlight filename="resources/js/app.js" language="javascript" :code="$jsSnippet" />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-class ArticleController extends Controller
-{
-    public function show(string $slug)
-    {
-        $article = Article::where('slug', $slug)->firstOrFail();
-        return view('articles.show', compact('article'));
-    }
-}
-                        </vibe:highlight>
+    {{-- 3. Line Numbers --}}
+    <x-docs.ui.section
+        id="line-numbers"
+        :title="__('docs/highlight.line_numbers.title')"
+        :description="__('docs/highlight.line_numbers.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/highlight.line_numbers.preview_title')" :center="false">
+            <vibe:preview.code>
+<\vibe:highlight language="php" title="app/Actions/GenerateToken.php" :lineNumbers="true" :code="$phpCode" />
+            </vibe:preview.code>
 
-                        <vibe:highlight language="javascript">
-const calculateTotal = (items, taxRate = 0.11) => {
-    const subtotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-    return subtotal + (subtotal * taxRate);
-};
-                        </vibe:highlight>
-                    </div>
-                </vibe:preview>
-            </section>
+            <div class="w-full">
+                <vibe:highlight language="php" title="app/Actions/GenerateToken.php" :lineNumbers="true" :code="$lineNumbersSnippet" />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-            {{-- 2. Titles & Terminal Auto-Detection --}}
-            <section id="nama-file-terminal" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/highlight.titles_terminal.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/highlight.titles_terminal.desc') !!}
-                    </p>
-                </div>
+    {{-- 4. Headerless & Custom Badge --}}
+    <x-docs.ui.section
+        id="copy-and-badges"
+        :title="__('docs/highlight.copy_and_badges.title')"
+        :description="__('docs/highlight.copy_and_badges.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/highlight.copy_and_badges.preview_title')" :center="false">
+            <vibe:preview.code>
+<\vibe:highlight :header="false" language="bash" code="composer require teknovate/vibeui" />
+<\vibe:highlight language="javascript" title="webhook.js" badge="ESM" :code="$jsCode" />
+            </vibe:preview.code>
 
-                <vibe:preview vibe:toc:ignore :title="__('docs/highlight.titles_terminal.preview_title')">
-                    <vibe:preview.code>
-{{-- Header dengan Judul Path File --}}
-<vibe:highlight
-    language="php"
-    title="routes/web.php"
->
-use App\Http\Controllers\DashboardController;
+            <div class="w-full space-y-4">
+                <vibe:highlight :header="false" language="bash" code="composer require teknovate/vibeui" />
+                <vibe:highlight language="javascript" title="webhook.js" badge="ESM" :code="$jsSnippet" />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-});
-</vibe:highlight>
+    {{-- 5. Max Height & Wrap --}}
+    <x-docs.ui.section
+        id="height-wrap"
+        :title="__('docs/highlight.height_wrap.title')"
+        :description="__('docs/highlight.height_wrap.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/highlight.height_wrap.preview_title')" :center="false">
+            <vibe:preview.code>
+<\vibe:highlight language="bash" title="deploy.log" maxHeight="120" :code="$logs" />
+<\vibe:highlight language="bash" title="curl" :wrap="true" :code="$longCurl" />
+            </vibe:preview.code>
 
-{{-- Deteksi Perintah Terminal Otomatis (Otomatis mendeteksi bash & memasang ikon terminal) --}}
-<vibe:highlight>
-php artisan make:model Product -mrc
-composer require livewire/livewire
-npm install && npm run dev
-</vibe:highlight>
-                    </vibe:preview.code>
-                    <div class="w-full p-4 sm:p-6 space-y-4">
-                        <vibe:highlight
-                            language="php"
-                            title="routes/web.php"
-                        >
-use App\Http\Controllers\DashboardController;
+            <div class="w-full space-y-4">
+                <vibe:highlight language="bash" title="deploy.log" maxHeight="120" :code="$longLogSnippet" />
+                <vibe:highlight language="bash" title="webhook-request.sh" :wrap="true" :code="$wrappedLineSnippet" />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-});
-                        </vibe:highlight>
-
-                        <vibe:highlight>
-php artisan make:model Product -mrc
-composer require livewire/livewire
-npm install && npm run dev
-                        </vibe:highlight>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 3. Line Numbers --}}
-            <section id="penomoran-baris" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/highlight.line_numbers.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/highlight.line_numbers.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview vibe:toc:ignore :title="__('docs/highlight.line_numbers.preview_title')">
-                    <vibe:preview.code>
-<vibe:highlight
-    language="php"
-    title="app/Services/PaymentService.php"
-    line-numbers
->
-namespace App\Services;
-
-class PaymentService
-{
-    public function process(Order $order, string $gateway): Transaction
-    {
-        $handler = match ($gateway) {
-            'stripe' => new StripeGateway(),
-            'midtrans' => new MidtransGateway(),
-            default => throw new InvalidGatewayException(),
-        };
-
-        return $handler->charge($order->total);
-    }
-}
-</vibe:highlight>
-                    </vibe:preview.code>
-                    <div class="w-full p-4 sm:p-6">
-                        <vibe:highlight
-                            language="php"
-                            title="app/Services/PaymentService.php"
-                            line-numbers
-                        >
-namespace App\Services;
-
-class PaymentService
-{
-    public function process(Order $order, string $gateway): Transaction
-    {
-        $handler = match ($gateway) {
-            'stripe' => new StripeGateway(),
-            'midtrans' => new MidtransGateway(),
-            default => throw new InvalidGatewayException(),
-        };
-
-        return $handler->charge($order->total);
-    }
-}
-                        </vibe:highlight>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 4. Copy Button & Badges --}}
-            <section id="tombol-salin-badge" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/highlight.copy_and_badges.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/highlight.copy_and_badges.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview vibe:toc:ignore :title="__('docs/highlight.copy_and_badges.preview_title')">
-                    <vibe:preview.code>
-{{-- Tanpa header: Tombol salin tampil melayang (floating) di pojok kanan atas --}}
-<vibe:highlight
-    language="bash"
-    :header="false"
->
-curl -sS https://getcomposer.org/installer | php
-</vibe:highlight>
-
-{{-- Badge Kustom --}}
-<vibe:highlight
-    language="php"
-    title="bootstrap/app.php"
-    badge="LARAVEL 11"
->
-return Application::configure(basePath: dirname(__DIR__))
-    ->withRouting(web: __DIR__.'/../routes/web.php')
-    ->create();
-</vibe:highlight>
-                    </vibe:preview.code>
-                    <div class="w-full p-4 sm:p-6 space-y-4">
-                        <vibe:highlight
-                            language="bash"
-                            :header="false"
-                        >
-curl -sS https://getcomposer.org/installer | php
-                        </vibe:highlight>
-
-                        <vibe:highlight
-                            language="php"
-                            title="bootstrap/app.php"
-                            badge="LARAVEL 11"
-                        >
-return Application::configure(basePath: dirname(__DIR__))
-    ->withRouting(web: __DIR__.'/../routes/web.php')
-    ->create();
-                        </vibe:highlight>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 5. Height Limits & Word Wrap --}}
-            <section id="batas-tinggi-wrap" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/highlight.height_wrap.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/highlight.height_wrap.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview vibe:toc:ignore :title="__('docs/highlight.height_wrap.preview_title')">
-                    <vibe:preview.code>
-{{-- Batasan tinggi vertikal dengan scrollbar: max-height="180" --}}
-<vibe:highlight
-    language="json"
-    title="storage/app/deployment-log.json"
-    :max-height="180"
-    line-numbers
->
-{
-  "status": "success",
-  "deployment_id": "deploy_2026_09_03",
-  "environment": "production",
-  "commit": "8f3b20c81a9",
-  "steps": [
-    { "name": "optimize:clear", "duration": "12ms" },
-    { "name": "config:cache", "duration": "4ms" },
-    { "name": "route:cache", "duration": "8ms" },
-    { "name": "view:cache", "duration": "16ms" }
-  ],
-  "server": "web-cluster-sg-01"
-}
-</vibe:highlight>
-                    </vibe:preview.code>
-                    <div class="w-full p-4 sm:p-6">
-                        <vibe:highlight
-                            language="json"
-                            title="storage/app/deployment-log.json"
-                            :max-height="180"
-                            line-numbers
-                        >
-{
-  "status": "success",
-  "deployment_id": "deploy_2026_09_03",
-  "environment": "production",
-  "commit": "8f3b20c81a9",
-  "steps": [
-    { "name": "optimize:clear", "duration": "12ms" },
-    { "name": "config:cache", "duration": "4ms" },
-    { "name": "route:cache", "duration": "8ms" },
-    { "name": "view:cache", "duration": "16ms" }
-  ],
-  "server": "web-cluster-sg-01"
-}
-                        </vibe:highlight>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 6. Props Reference --}}
-            <section id="referensi-props" class="space-y-6">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/highlight.props.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/highlight.props.desc') !!}
-                    </p>
-                </div>
-
-                {{-- vibe:highlight Props --}}
-                <p class="text-sm font-semibold text-foreground">&lt;vibe:highlight&gt;</p>
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/highlight.props.columns.prop') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/highlight.props.columns.type') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/highlight.props.columns.default') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/highlight.props.columns.desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        @php
-                            $hlProps = [
-                                ['code', 'string|null', 'null', __('docs/highlight.props_items.code')],
-                                ['language / lang', 'string|null', 'null', __('docs/highlight.props_items.language')],
-                                ['title / filename', 'string|null', 'null', __('docs/highlight.props_items.title')],
-                                ['copyable', 'bool', 'true', __('docs/highlight.props_items.copyable')],
-                                ['lineNumbers / lines', 'bool', 'false', __('docs/highlight.props_items.lineNumbers')],
-                                ['badge', 'bool|string', 'true', __('docs/highlight.props_items.badge')],
-                                ['header', 'bool|null', 'null', __('docs/highlight.props_items.header')],
-                                ['maxHeight', 'int|string|null', 'null', __('docs/highlight.props_items.maxHeight')],
-                                ['wrap', 'bool', 'false', __('docs/highlight.props_items.wrap')],
-                                ['theme', 'string', "'vibe'", __('docs/highlight.props_items.theme')],
-                            ];
-                        @endphp
-                        @foreach ($hlProps as [$prop, $type, $default, $desc])
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                <vibe:table.cell class="text-muted-foreground">{!! $desc !!}</vibe:table.cell>
-                            </vibe:table.row>
-                        @endforeach
-                    </vibe:table.rows>
-                </vibe:table>
-
-                {{-- Automated Features Table --}}
-                <p class="text-sm font-semibold text-foreground pt-4">{{ __('docs/highlight.features.title') }}</p>
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/highlight.features.columns.feature') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/highlight.features.columns.desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">Auto-Detect Terminal (CLI)</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">Otomatis mengenali awalan perintah terminal populer seperti <code class="font-mono text-xs text-foreground">php artisan</code>, <code class="font-mono text-xs text-foreground">npm</code>, <code class="font-mono text-xs text-foreground">git</code>, dan memberi judul <strong class="text-foreground">Terminal</strong> beserta ikon shell.</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">Auto-Upgrade Blade</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">Jika bahasa diisi <code class="font-mono text-xs text-foreground">html</code> atau kosong namun terdapat direktif <code class="font-mono text-xs text-foreground">@</code>, <code class="font-mono text-xs text-foreground">@{{ }}</code>, atau tag <code class="font-mono text-xs text-foreground">&lt;vibe:</code>, otomatis dialihkan ke highlighter Blade.</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">Auto-Unindent Indentasi</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">Secara otomatis memangkas spasi indentasi berlebih dari template Blade sehingga tampilan kode selalu rapi sejajar di tepi kiri.</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">Normalisasi Tag Vibe</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">Otomatis mengembalikan tag hasil kompilasi Blade internal <code class="font-mono text-xs text-foreground">&lt;x-vibe::component&gt;</code> menjadi sintaks kustom bersih <code class="font-mono text-xs text-foreground">&lt;vibe:component&gt;</code>.</vibe:table.cell>
-                        </vibe:table.row>
-                    </vibe:table.rows>
-                </vibe:table>
-            </section>
+    {{-- API Reference --}}
+    <x-docs.ui.section
+        id="api-reference"
+        :title="__('docs/highlight.api.title')"
+        :description="__('docs/highlight.api.desc')"
+    >
+        <div class="space-y-3">
+            <h3 id="api-highlight-props" class="text-base font-semibold text-foreground">{{ __('docs/highlight.api.main_title') }}</h3>
+            <x-docs.ui.props-table :items="__('docs/highlight.api.main_props')" />
+        </div>
+    </x-docs.ui.section>
 </x-docs.ui.page>

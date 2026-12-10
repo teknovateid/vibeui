@@ -11,570 +11,161 @@
 >
     <x-docs.ui.hero
         :badge="__('docs/grid.badge')"
+        badgeVariant="primary"
+        secondaryBadge="vibe:grid"
         :group="__('docs/grid.group')"
         :title="__('docs/grid.title')"
         :description="__('docs/grid.description')"
-    >
-        <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:grid&gt;</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:grid.toolbar&gt;</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:grid.card&gt;</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:grid.item&gt;</vibe:badge>
+        currentRoute="docs.grid.index"
+    />
+
+    {{-- Hero Preview --}}
+    <vibe:preview vibe:toc:ignore :title="__('docs/grid.hero_preview.title')" :center="false">
+        <vibe:preview.code>
+<\vibe:grid id="hero-board" :cols="12" gap="4" :persist="true">
+    <\vibe:grid.toolbar title="{{ __('docs/grid.hero_preview.toolbar_title') }}" description="{{ __('docs/grid.hero_preview.toolbar_desc') }}" />
+    <\vibe:grid.card id="hero-users" title="{{ __('docs/grid.cards.user_stats') }}" :colSpan="4">1,240</\vibe:grid.card>
+    <\vibe:grid.card id="hero-orders" title="{{ __('docs/grid.cards.recent_orders') }}" :colSpan="4">#8912</\vibe:grid.card>
+    <\vibe:grid.card id="hero-rev" title="{{ __('docs/grid.cards.metric_revenue') }}" :colSpan="4">$48.2K</\vibe:grid.card>
+</\vibe:grid>
+        </vibe:preview.code>
+
+        <div class="w-full" vibe:toc:ignore>
+            <vibe:grid id="hero-board-live" :cols="12" gap="4" :persist="false">
+                <vibe:grid.toolbar :title="__('docs/grid.hero_preview.toolbar_title')" :description="__('docs/grid.hero_preview.toolbar_desc')" />
+                <vibe:grid.card id="hero-users-l" titleTag="p" :title="__('docs/grid.cards.user_stats')" :colSpan="4">
+                    <p class="text-2xl font-bold text-foreground">1,240</p>
+                    <p class="text-xs text-muted-foreground mt-1">{{ __('docs/grid.cards.user_stats_desc') }}</p>
+                </vibe:grid.card>
+                <vibe:grid.card id="hero-orders-l" titleTag="p" :title="__('docs/grid.cards.recent_orders')" :colSpan="4">
+                    <p class="text-2xl font-bold text-foreground">#8912</p>
+                    <p class="text-xs text-muted-foreground mt-1">{{ __('docs/grid.cards.recent_orders_desc') }}</p>
+                </vibe:grid.card>
+                <vibe:grid.card id="hero-rev-l" titleTag="p" :title="__('docs/grid.cards.metric_revenue')" :colSpan="4">
+                    <p class="text-2xl font-bold text-success">$48.2K</p>
+                    <p class="text-xs text-muted-foreground mt-1">{{ __('docs/grid.cards.metric_growth') }}</p>
+                </vibe:grid.card>
+            </vibe:grid>
         </div>
-    </x-docs.ui.hero>
+    </vibe:preview>
 
-            {{-- 1. Full Interactive Showcase --}}
-            <section id="demo-interaktif" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/grid.showcase.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/grid.showcase.desc') !!}
-                    </p>
-                </div>
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/grid.installation.title')"
+        :description="__('docs/grid.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/grid.installation.cli_title')"
+            code="php artisan vibe:component grid"
+        />
+    </x-docs.ui.section>
 
-                <div class="p-3.5 rounded-xl border border-primary/20 bg-primary/5 text-xs text-foreground flex items-center gap-3">
-                    <svg class="size-5 text-primary shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="12" y1="16" x2="12" y2="12" />
-                        <line x1="12" y1="8" x2="12.01" y2="8" />
-                    </svg>
-                    <span>{{ __('docs/grid.showcase.hint') }}</span>
-                </div>
+    {{-- Usage --}}
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/grid.usage.title')"
+        :description="__('docs/grid.usage.desc')"
+        divider
+    >
+        <vibe:highlight language="blade" :title="__('docs/grid.usage.blade_title')">
+<\vibe:grid id="dashboard-grid" :cols="12" :persist="true">
+    <\vibe:grid.card id="users-card" title="{{ __('docs/grid.usage.card_a') }}" :colSpan="6">...</\vibe:grid.card>
+    <\vibe:grid.card id="revenue-card" title="{{ __('docs/grid.usage.card_b') }}" :colSpan="6">...</\vibe:grid.card>
+</\vibe:grid>
+        </vibe:highlight>
+    </x-docs.ui.section>
 
-                <vibe:preview vibe:toc:ignore :title="__('docs/grid.showcase.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:grid id="dashboard-showcase" :persist="true" :resizable="true" :reorderable="true">
-                            <vibe:grid.toolbar title="{{ __('docs/grid.showcase.toolbar_title') }}" description="{{ __('docs/grid.showcase.toolbar_desc') }}" />
+    {{-- 1. Interactive Showcase --}}
+    <x-docs.ui.section
+        id="showcase"
+        :title="__('docs/grid.showcase.title')"
+        :description="__('docs/grid.showcase.desc')"
+        divider
+    >
+        <vibe:preview vibe:toc:ignore :title="__('docs/grid.showcase.preview_title')" :center="false">
+            <vibe:preview.code>
+<\vibe:grid id="demo-grid-board" :cols="12" gap="4" :persist="true">
+    <\vibe:grid.toolbar title="{{ __('docs/grid.showcase.toolbar_title') }}" description="{{ __('docs/grid.showcase.toolbar_desc') }}" />
+    <\vibe:grid.card id="stats" title="{{ __('docs/grid.cards.user_stats') }}" :colSpan="4" :minColSpan="3" :maxColSpan="8">...</\vibe:grid.card>
+    <\vibe:grid.card id="orders" title="{{ __('docs/grid.cards.recent_orders') }}" :colSpan="4" :minColSpan="3" :maxColSpan="8">...</\vibe:grid.card>
+    <\vibe:grid.card id="latency" title="{{ __('docs/grid.cards.activity_log') }}" :colSpan="4" :minColSpan="3" :maxColSpan="12">...</\vibe:grid.card>
+</\vibe:grid>
+            </vibe:preview.code>
 
-                            {{-- Kartu Metrik 1 (col-span-4) --}}
-                            <vibe:grid.card id="metric-revenue" title="Total Pendapatan" description="Bulan berjalan" :colSpan="4">
-                                <div class="space-y-2">
-                                    <div class="flex items-baseline justify-between">
-                                        <span class="text-2xl sm:text-3xl font-bold text-foreground">Rp 128.450.000</span>
-                                        <vibe:badge variant="success" class="font-medium">
-                                            +14.2%
-                                        </vibe:badge>
-                                    </div>
-                                    <p class="text-xs text-muted-foreground">Meningkat Rp 16.200.000 dibanding bulan lalu</p>
-                                </div>
-                            </vibe:grid.card>
+            <div class="w-full space-y-3" vibe:toc:ignore>
+                <vibe:grid id="demo-grid-showcase-live" :cols="12" gap="4" :persist="true">
+                    <vibe:grid.toolbar :title="__('docs/grid.showcase.toolbar_title')" :description="__('docs/grid.showcase.toolbar_desc')" />
+                    <vibe:grid.card id="sc-stats" titleTag="p" :title="__('docs/grid.cards.user_stats')" :colSpan="4" :minColSpan="3" :maxColSpan="8">
+                        <p class="text-xs text-muted-foreground">{{ __('docs/grid.cards.resize_drag_instruction') }}</p>
+                    </vibe:grid.card>
+                    <vibe:grid.card id="sc-orders" titleTag="p" :title="__('docs/grid.cards.recent_orders')" :colSpan="4" :minColSpan="3" :maxColSpan="8">
+                        <p class="text-xs text-muted-foreground">{{ __('docs/grid.cards.reorder_drag_instruction') }}</p>
+                    </vibe:grid.card>
+                    <vibe:grid.card id="sc-latency" titleTag="p" :title="__('docs/grid.cards.activity_log')" :colSpan="4" :minColSpan="3" :maxColSpan="12">
+                        <p class="text-xs text-muted-foreground">{{ __('docs/grid.cards.resize_flexible_instruction') }}</p>
+                    </vibe:grid.card>
+                </vibe:grid>
+                <p class="text-xs text-muted-foreground">{{ __('docs/grid.showcase.hint') }}</p>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-                            {{-- Kartu Metrik 2 (col-span-4) --}}
-                            <vibe:grid.card id="metric-users" title="Pengguna Aktif" description="Sesi 24 jam terakhir" :colSpan="4">
-                                <div class="space-y-2">
-                                    <div class="flex items-baseline justify-between">
-                                        <span class="text-2xl sm:text-3xl font-bold text-foreground">8.942</span>
-                                        <vibe:badge variant="outline" class="bg-info/10 text-info border-info/20 font-medium">
-                                            +8.5%
-                                        </vibe:badge>
-                                    </div>
-                                    <p class="text-xs text-muted-foreground">{{ __('docs/grid.cards.user_stats_desc') }}</p>
-                                </div>
-                            </vibe:grid.card>
+    {{-- 2. Lock Modes --}}
+    <x-docs.ui.section
+        id="lock-modes"
+        :title="__('docs/grid.lock.title')"
+        :description="__('docs/grid.lock.desc')"
+        divider
+    >
+        <vibe:preview vibe:toc:ignore :title="__('docs/grid.lock.preview_title')" :center="false">
+            <vibe:preview.code>
+<\vibe:grid id="lock-demo" :cols="12" :persist="false" dragHandle="visible">
+    <\vibe:grid.card id="lock-pos" title="{{ __('docs/grid.cards.card_lock_pos') }}" :colSpan="4" :reorderable="false">...</\vibe:grid.card>
+    <\vibe:grid.card id="lock-size" title="{{ __('docs/grid.cards.card_lock_size') }}" :colSpan="4" :resizable="false">...</\vibe:grid.card>
+    <\vibe:grid.card id="lock-both" title="{{ __('docs/grid.cards.card_lock_both') }}" :colSpan="4" :reorderable="false" :resizable="false">...</\vibe:grid.card>
+</\vibe:grid>
+            </vibe:preview.code>
 
-                            {{-- Kartu Metrik 3 (col-span-4) --}}
-                            <vibe:grid.card id="metric-conversion" title="Konversi Penjualan" description="Tingkat checkout" :colSpan="4">
-                                <div class="space-y-2">
-                                    <div class="flex items-baseline justify-between">
-                                        <span class="text-2xl sm:text-3xl font-bold text-foreground">4.82%</span>
-                                        <vibe:badge variant="outline" class="bg-primary/10 text-primary border-primary/20 font-medium">
-                                            Stabil
-                                        </vibe:badge>
-                                    </div>
-                                    <p class="text-xs text-muted-foreground">Target triwulan 5.0% tercapai 96.4%</p>
-                                </div>
-                            </vibe:grid.card>
+            <div class="w-full" vibe:toc:ignore>
+                <vibe:grid id="lock-demo-live" :cols="12" :persist="false" dragHandle="visible">
+                    <vibe:grid.card id="lock-pos-l" titleTag="p" :title="__('docs/grid.cards.card_lock_pos')" :colSpan="4" :reorderable="false">
+                        <p class="text-xs text-muted-foreground">{{ __('docs/grid.cards.lock_pos_desc') }}</p>
+                    </vibe:grid.card>
+                    <vibe:grid.card id="lock-size-l" titleTag="p" :title="__('docs/grid.cards.card_lock_size')" :colSpan="4" :resizable="false">
+                        <p class="text-xs text-muted-foreground">{{ __('docs/grid.cards.lock_size_desc') }}</p>
+                    </vibe:grid.card>
+                    <vibe:grid.card id="lock-both-l" titleTag="p" :title="__('docs/grid.cards.card_lock_both')" :colSpan="4" :reorderable="false" :resizable="false">
+                        <p class="text-xs text-muted-foreground">{{ __('docs/grid.cards.lock_both_desc') }}</p>
+                    </vibe:grid.card>
+                </vibe:grid>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-                            {{-- Kartu Grafik Analytics (col-span-8) --}}
-                            <vibe:grid.card id="widget-analytics" title="Tren Penjualan & Performa" description="Grafik volume transaksi per bulan" :colSpan="8">
-                                <div class="h-44 w-full flex items-end gap-3 pt-4 px-2 pb-2">
-                                    @php
-                                        $bars = [['bln' => 'Jan', 'val' => 45], ['bln' => 'Feb', 'val' => 60], ['bln' => 'Mar', 'val' => 75], ['bln' => 'Apr', 'val' => 50], ['bln' => 'Mei', 'val' => 90], ['bln' => 'Jun', 'val' => 65], ['bln' => 'Jul', 'val' => 85], ['bln' => 'Agu', 'val' => 100]];
-                                    @endphp
-                                    @foreach ($bars as $bar)
-                                        <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group/bar">
-                                            <div class="w-full max-w-9 bg-primary/20 group-hover/bar:bg-primary transition-all rounded-t-md relative" style="height: {{ $bar['val'] }}%">
-                                                <div class="opacity-0 group-hover/bar:opacity-100 absolute -top-7 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-foreground text-background text-[10px] font-mono whitespace-nowrap transition-opacity pointer-events-none">
-                                                    {{ $bar['val'] }}%
-                                                </div>
-                                            </div>
-                                            <span class="text-[11px] text-muted-foreground font-mono">{{ $bar['bln'] }}</span>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </vibe:grid.card>
+    {{-- API Reference --}}
+    <x-docs.ui.section
+        id="api-reference"
+        :title="__('docs/grid.api.title')"
+        :description="__('docs/grid.api.desc')"
+    >
+        <div class="space-y-8">
+            <div class="space-y-3">
+                <h3 id="api-grid-props" class="text-base font-semibold text-foreground">{{ __('docs/grid.api.main_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/grid.api.main_props')" />
+            </div>
 
-                            {{-- Kartu Aktivitas Tim (col-span-4) --}}
-                            <vibe:grid.card id="widget-activity" title="Aktivitas Terkini" description="Pembaruan sistem & log tim" :colSpan="4">
-                                <div class="space-y-3">
-                                    <div class="flex items-start gap-2.5 text-xs">
-                                        <div class="size-2 rounded-full bg-success mt-1.5 shrink-0"></div>
-                                        <div class="min-w-0 flex-1">
-                                            <p class="font-medium text-foreground truncate">Deploy Vibe UI v2.4 Sukses</p>
-                                            <p class="text-[11px] text-muted-foreground">12 menit lalu oleh Fahril</p>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-start gap-2.5 text-xs">
-                                        <div class="size-2 rounded-full bg-info mt-1.5 shrink-0"></div>
-                                        <div class="min-w-0 flex-1">
-                                            <p class="font-medium text-foreground truncate">{{ __('docs/grid.cards.recent_orders_desc') }}</p>
-                                            <p class="text-[11px] text-muted-foreground">34 menit lalu • Sistem</p>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-start gap-2.5 text-xs">
-                                        <div class="size-2 rounded-full bg-warning mt-1.5 shrink-0"></div>
-                                        <div class="min-w-0 flex-1">
-                                            <p class="font-medium text-foreground truncate">Backup database harian</p>
-                                            <p class="text-[11px] text-muted-foreground">2 jam lalu • Otomatis</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </vibe:grid.card>
-                        </vibe:grid>
-                    </vibe:preview.code>
+            <div class="space-y-3">
+                <h3 id="api-grid-card-props" class="text-base font-semibold text-foreground">{{ __('docs/grid.api.card_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/grid.api.card_props')" />
+            </div>
 
-                    <div class="w-full p-2 sm:p-4 bg-muted/20">
-                        <vibe:grid id="dashboard-showcase-demo" :persist="true" :resizable="true" :reorderable="true">
-                            <vibe:grid.toolbar title="{{ __('docs/grid.showcase.toolbar_title') }}" description="{{ __('docs/grid.showcase.toolbar_desc') }}" />
-
-                            {{-- Kartu Metrik 1 (col-span-4) --}}
-                            <vibe:grid.card id="demo-revenue" title="Total Pendapatan" description="Bulan berjalan" :colSpan="4">
-                                <div class="space-y-2">
-                                    <div class="flex items-baseline justify-between">
-                                        <span class="text-2xl sm:text-3xl font-bold text-foreground">Rp 128.450.000</span>
-                                        <vibe:badge variant="success" class="font-medium">
-                                            +14.2%
-                                        </vibe:badge>
-                                    </div>
-                                    <p class="text-xs text-muted-foreground">Meningkat Rp 16.200.000 dibanding bulan lalu</p>
-                                </div>
-                            </vibe:grid.card>
-
-                            {{-- Kartu Metrik 2 (col-span-4) --}}
-                            <vibe:grid.card id="demo-users" title="Pengguna Aktif" description="Sesi 24 jam terakhir" :colSpan="4">
-                                <div class="space-y-2">
-                                    <div class="flex items-baseline justify-between">
-                                        <span class="text-2xl sm:text-3xl font-bold text-foreground">8.942</span>
-                                        <vibe:badge variant="outline" class="bg-info/10 text-info border-info/20 font-medium">
-                                            +8.5%
-                                        </vibe:badge>
-                                    </div>
-                                    <p class="text-xs text-muted-foreground">{{ __('docs/grid.cards.user_stats_desc') }}</p>
-                                </div>
-                            </vibe:grid.card>
-
-                            {{-- Kartu Metrik 3 (col-span-4) --}}
-                            <vibe:grid.card id="demo-conversion" title="Konversi Penjualan" description="Tingkat checkout" :colSpan="4">
-                                <div class="space-y-2">
-                                    <div class="flex items-baseline justify-between">
-                                        <span class="text-2xl sm:text-3xl font-bold text-foreground">4.82%</span>
-                                        <vibe:badge variant="outline" class="bg-primary/10 text-primary border-primary/20 font-medium">
-                                            Stabil
-                                        </vibe:badge>
-                                    </div>
-                                    <p class="text-xs text-muted-foreground">Target triwulan 5.0% tercapai 96.4%</p>
-                                </div>
-                            </vibe:grid.card>
-
-                            {{-- Kartu Grafik Analytics (col-span-8) --}}
-                            <vibe:grid.card id="demo-analytics" title="Tren Penjualan & Performa" description="Grafik volume transaksi per bulan" :colSpan="8">
-                                <div class="h-44 w-full flex items-end gap-3 pt-4 px-2 pb-2">
-                                    @php
-                                        $demoBars = [['bln' => 'Jan', 'val' => 45], ['bln' => 'Feb', 'val' => 60], ['bln' => 'Mar', 'val' => 75], ['bln' => 'Apr', 'val' => 50], ['bln' => 'Mei', 'val' => 90], ['bln' => 'Jun', 'val' => 65], ['bln' => 'Jul', 'val' => 85], ['bln' => 'Agu', 'val' => 100]];
-                                    @endphp
-                                    @foreach ($demoBars as $bar)
-                                        <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group/bar">
-                                            <div class="w-full max-w-9 bg-primary/20 group-hover/bar:bg-primary transition-all rounded-t-md relative" style="height: {{ $bar['val'] }}%">
-                                                <div class="opacity-0 group-hover/bar:opacity-100 absolute -top-7 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-foreground text-background text-[10px] font-mono whitespace-nowrap transition-opacity pointer-events-none">
-                                                    {{ $bar['val'] }}%
-                                                </div>
-                                            </div>
-                                            <span class="text-[11px] text-muted-foreground font-mono">{{ $bar['bln'] }}</span>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </vibe:grid.card>
-
-                            {{-- Kartu Aktivitas Tim (col-span-4) --}}
-                            <vibe:grid.card id="demo-activity" title="Aktivitas Terkini" description="Pembaruan sistem & log tim" :colSpan="4">
-                                 <div class="space-y-3">
-                                     <div class="flex items-start gap-2.5 text-xs">
-                                         <div class="size-2 rounded-full bg-success mt-1.5 shrink-0"></div>
-                                         <div class="min-w-0 flex-1">
-                                             <p class="font-medium text-foreground truncate">Deploy Vibe UI v2.4 Sukses</p>
-                                             <p class="text-[11px] text-muted-foreground">12 menit lalu oleh Fahril</p>
-                                         </div>
-                                     </div>
-                                     <div class="flex items-start gap-2.5 text-xs">
-                                         <div class="size-2 rounded-full bg-info mt-1.5 shrink-0"></div>
-                                         <div class="min-w-0 flex-1">
-                                             <p class="font-medium text-foreground truncate">{{ __('docs/grid.cards.recent_orders_desc') }}</p>
-                                             <p class="text-[11px] text-muted-foreground">34 menit lalu • Sistem</p>
-                                         </div>
-                                     </div>
-                                     <div class="flex items-start gap-2.5 text-xs">
-                                         <div class="size-2 rounded-full bg-warning mt-1.5 shrink-0"></div>
-                                         <div class="min-w-0 flex-1">
-                                             <p class="font-medium text-foreground truncate">Backup database harian</p>
-                                             <p class="text-[11px] text-muted-foreground">2 jam lalu • Otomatis</p>
-                                         </div>
-                                     </div>
-                                 </div>
-                            </vibe:grid.card>
-                        </vibe:grid>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 2. Card Resize --}}
-            <section id="ubah-ukuran-kartu" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/grid.resize.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/grid.resize.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview vibe:toc:ignore :title="__('docs/grid.resize.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:grid id="grid-resize-demo" :resizable="true" :persist="false">
-                            {{-- Kartu dengan lebar awal 6 kolom (50%), minimal 3, maksimal 12 --}}
-                            <vibe:grid.card id="card-stats" title="Statistik Penjualan" :colSpan="6" :minColSpan="3" :maxColSpan="12">
-                                <p class="text-sm text-muted-foreground">{{ __('docs/grid.cards.resize_drag_instruction') }}</p>
-                            </vibe:grid.card>
-
-                            {{-- Kartu kedua dengan lebar awal 6 kolom --}}
-                            <vibe:grid.card id="card-traffic" title="Sumber Trafik" :colSpan="6">
-                                <p class="text-sm text-muted-foreground">Setiap kartu dapat diperlebar atau diperkecil dengan menyeret handel garis di sudut kanan bawah.</p>
-                            </vibe:grid.card>
-                        </vibe:grid>
-                    </vibe:preview.code>
-
-                    <div class="w-full p-2 sm:p-4 bg-muted/20">
-                        <vibe:grid id="grid-resize-preview" :resizable="true" :persist="false">
-                            <vibe:grid.card id="resize-preview-1" title="Statistik Penjualan" :colSpan="6" :minColSpan="3" :maxColSpan="12">
-                                <p class="text-sm text-muted-foreground">{{ __('docs/grid.cards.resize_drag_instruction') }}</p>
-                            </vibe:grid.card>
-                            <vibe:grid.card id="resize-preview-2" title="Sumber Trafik" :colSpan="6">
-                                <p class="text-sm text-muted-foreground">Setiap kartu dapat diperlebar atau diperkecil dengan menyeret handel garis di sudut kanan bawah.</p>
-                            </vibe:grid.card>
-                        </vibe:grid>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 3. Card Reorder --}}
-            <section id="pindah-urutan-kartu" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/grid.reorder.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/grid.reorder.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview vibe:toc:ignore :title="__('docs/grid.reorder.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:grid id="grid-reorder-demo" :reorderable="true" :persist="false">
-                            <vibe:grid.card id="item-a" title="Kartu A (Bisa Digeser)" :colSpan="4">
-                                <p class="text-sm text-muted-foreground">{{ __('docs/grid.cards.reorder_drag_instruction') }}</p>
-                            </vibe:grid.card>
-
-                            <vibe:grid.card id="item-b" title="Kartu B (Bisa Digeser)" :colSpan="4">
-                                <p class="text-sm text-muted-foreground">Tukar posisi kartu ini dengan Kartu A. Kartu C di sebelahnya terkunci dan posisinya tidak dapat ditukar.</p>
-                            </vibe:grid.card>
-
-                            {{-- Kartu C dikunci agar tidak dapat dipindah posisinya --}}
-                            <vibe:grid.card id="item-c" title="Kartu C (Terkunci)" :colSpan="4" :reorderable="false">
-                                <p class="text-sm text-muted-foreground">Kartu ini memiliki :reorderable="false" sehingga posisinya terkunci dan tidak dapat ditukar oleh kartu lain.</p>
-                            </vibe:grid.card>
-                        </vibe:grid>
-                    </vibe:preview.code>
-
-                    <div class="w-full p-2 sm:p-4 bg-muted/20">
-                        <vibe:grid id="grid-reorder-preview" :reorderable="true" :persist="false">
-                            <vibe:grid.card id="reorder-preview-a" title="Kartu A (Bisa Digeser)" :colSpan="4">
-                                <p class="text-sm text-muted-foreground">{{ __('docs/grid.cards.reorder_drag_instruction') }}</p>
-                            </vibe:grid.card>
-                            <vibe:grid.card id="reorder-preview-b" title="Kartu B (Bisa Digeser)" :colSpan="4">
-                                <p class="text-sm text-muted-foreground">Tukar posisi kartu ini dengan Kartu A. Kartu C di sebelahnya terkunci dan posisinya tidak dapat ditukar.</p>
-                            </vibe:grid.card>
-                            <vibe:grid.card id="reorder-preview-c" title="Kartu C (Terkunci)" :colSpan="4" :reorderable="false">
-                                <p class="text-sm text-muted-foreground">Kartu ini memiliki :reorderable="false" sehingga posisinya terkunci dan tidak dapat ditukar oleh kartu lain.</p>
-                            </vibe:grid.card>
-                        </vibe:grid>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 4. Lock Modes --}}
-            <section id="mode-penguncian" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/grid.lock.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/grid.lock.desc') !!}
-                    </p>
-                </div>
-
-                {{-- Lock modes table --}}
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column class="whitespace-nowrap">Mode Kunci</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">Prop yang Diset</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">Bisa Resize?</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">Bisa Dipindah?</vibe:table.column>
-                        <vibe:table.column>Ikon Hover</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-medium text-foreground text-xs">Kunci Posisi</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-primary whitespace-nowrap">:reorderable="false"</vibe:table.cell>
-                            <vibe:table.cell class="text-xs font-semibold text-success">✓ Ya</vibe:table.cell>
-                            <vibe:table.cell class="text-xs font-semibold text-destructive">✗ Tidak</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">Gembok + titik tengah</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-medium text-foreground text-xs">Kunci Ukuran</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-primary whitespace-nowrap">:resizable="false"</vibe:table.cell>
-                            <vibe:table.cell class="text-xs font-semibold text-destructive">✗ Tidak</vibe:table.cell>
-                            <vibe:table.cell class="text-xs font-semibold text-success">✓ Ya</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">Gembok + garis horizontal</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-medium text-foreground text-xs">Kunci Penuh</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-primary whitespace-nowrap">:reorderable="false" :resizable="false"</vibe:table.cell>
-                            <vibe:table.cell class="text-xs font-semibold text-destructive">✗ Tidak</vibe:table.cell>
-                            <vibe:table.cell class="text-xs font-semibold text-destructive">✗ Tidak</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">Gembok solid</vibe:table.cell>
-                        </vibe:table.row>
-                    </vibe:table.rows>
-                </vibe:table>
-
-                <div class="p-3.5 rounded-xl border border-warning/20 bg-warning/10 text-xs text-foreground flex items-center gap-3">
-                    <svg class="size-5 text-warning shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" />
-                    </svg>
-                    <span>{{ __('docs/grid.lock.hint') }}</span>
-                </div>
-
-                <vibe:preview vibe:toc:ignore :title="__('docs/grid.lock.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:grid id="grid-lock-demo" :persist="false">
-                            {{-- Kunci Posisi: bisa resize, tidak bisa dipindah --}}
-                            <vibe:grid.card id="lock-pos" title="Kunci Posisi" description="reorderable=false" :colSpan="4" :reorderable="false">
-                                <div class="space-y-2">
-                                    <p class="text-sm text-muted-foreground">Posisi kartu ini dikunci. Tidak bisa dipindahkan ke posisi lain, namun masih bisa di-resize.</p>
-                                    <code class="block text-xs font-mono bg-muted px-2 py-1 rounded text-foreground">:reorderable="false"</code>
-                                </div>
-                            </vibe:grid.card>
-
-                            {{-- Kunci Ukuran: bisa dipindah, tidak bisa resize --}}
-                            <vibe:grid.card id="lock-size" title="Kunci Ukuran" description="resizable=false" :colSpan="4" :resizable="false">
-                                <div class="space-y-2">
-                                    <p class="text-sm text-muted-foreground">Ukuran kartu ini dikunci. Tidak bisa di-resize, namun masih bisa dipindahkan ke posisi lain.</p>
-                                    <code class="block text-xs font-mono bg-muted px-2 py-1 rounded text-foreground">:resizable="false"</code>
-                                </div>
-                            </vibe:grid.card>
-
-                            {{-- Kunci Penuh: tidak bisa dipindah dan tidak bisa resize --}}
-                            <vibe:grid.card id="lock-both" title="Kunci Penuh" description="reorderable=false, resizable=false" :colSpan="4" :reorderable="false" :resizable="false">
-                                <div class="space-y-2">
-                                    <p class="text-sm text-muted-foreground">Kartu ini terkunci sepenuhnya. Tidak bisa dipindahkan maupun di-resize.</p>
-                                    <code class="block text-xs font-mono bg-muted px-2 py-1 rounded text-foreground">:reorderable="false" :resizable="false"</code>
-                                </div>
-                            </vibe:grid.card>
-                        </vibe:grid>
-                    </vibe:preview.code>
-
-                    <div class="w-full p-2 sm:p-4 bg-muted/20">
-                        <vibe:grid id="grid-lock-preview" :persist="false">
-                            <vibe:grid.card id="lock-preview-pos" title="Kunci Posisi" description="reorderable=false" :colSpan="4" :reorderable="false">
-                                <div class="space-y-2">
-                                    <p class="text-sm text-muted-foreground">Posisi kartu ini dikunci. Tidak bisa dipindahkan ke posisi lain, namun masih bisa di-resize.</p>
-                                    <code class="block text-xs font-mono bg-muted px-2 py-1 rounded text-foreground">:reorderable="false"</code>
-                                </div>
-                            </vibe:grid.card>
-                            <vibe:grid.card id="lock-preview-size" title="Kunci Ukuran" description="resizable=false" :colSpan="4" :resizable="false">
-                                <div class="space-y-2">
-                                    <p class="text-sm text-muted-foreground">Ukuran kartu ini dikunci. Tidak bisa di-resize, namun masih bisa dipindahkan ke posisi lain.</p>
-                                    <code class="block text-xs font-mono bg-muted px-2 py-1 rounded text-foreground">:resizable="false"</code>
-                                </div>
-                            </vibe:grid.card>
-                            <vibe:grid.card id="lock-preview-both" title="Kunci Penuh" description="reorderable=false, resizable=false" :colSpan="4" :reorderable="false" :resizable="false">
-                                <div class="space-y-2">
-                                    <p class="text-sm text-muted-foreground">Kartu ini terkunci sepenuhnya. Tidak bisa dipindahkan maupun di-resize.</p>
-                                    <code class="block text-xs font-mono bg-muted px-2 py-1 rounded text-foreground">:reorderable="false" :resizable="false"</code>
-                                </div>
-                            </vibe:grid.card>
-                        </vibe:grid>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 5. Persistence --}}
-            <section id="persistensi-layout" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/grid.persistence.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/grid.persistence.desc') !!}
-                    </p>
-                </div>
-
-                {{-- Storage info --}}
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <vibe:card class="space-y-1.5">
-                        <p class="text-xs font-semibold text-foreground">Alpine Store Key</p>
-                        <code class="text-xs font-mono text-primary">vibeGrids</code>
-                        <p class="text-[11px] text-muted-foreground">Semua grid tersimpan dalam satu store bersama.</p>
-                    </vibe:card>
-                    <vibe:card class="space-y-1.5">
-                        <p class="text-xs font-semibold text-foreground">localStorage Key</p>
-                        <code class="text-xs font-mono text-primary">vibe-grids</code>
-                        <p class="text-[11px] text-muted-foreground">Key aktual yang tersimpan di browser.</p>
-                    </vibe:card>
-                    <vibe:card class="space-y-1.5">
-                        <p class="text-xs font-semibold text-foreground">Expiry</p>
-                        <code class="text-xs font-mono text-primary">90 hari</code>
-                        <p class="text-[11px] text-muted-foreground">Data otomatis dihapus setelah 90 hari.</p>
-                    </vibe:card>
-                </div>
-            </section>
-
-            {{-- 5. Props Reference --}}
-            <section id="referensi-props" class="space-y-8">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/grid.props.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/grid.props.desc') !!}
-                    </p>
-                </div>
-
-                {{-- Subcomponents Catalog Table --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground">{{ __('docs/grid.subcomponents.title') }}</p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/grid.subcomponents.columns.component') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/grid.subcomponents.columns.desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:grid&gt;</vibe:table.cell>
-                                <vibe:table.cell class="text-xs text-muted-foreground">Kontainer utama dashboard grid yang mengelola state Alpine.js (lebar kolom, drag & drop reorder, dan persistensi localStorage).</vibe:table.cell>
-                            </vibe:table.row>
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:grid.toolbar&gt;</vibe:table.cell>
-                                <vibe:table.cell class="text-xs text-muted-foreground">Toolbar pembungkus judul dashboard, deskripsi, dan tombol aksi "Reset Layout".</vibe:table.cell>
-                            </vibe:table.row>
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:grid.card&gt;</vibe:table.cell>
-                                <vibe:table.cell class="text-xs text-muted-foreground">Komponen widget kartu individual yang dilengkapi drag handle, handel sudut resize, dan menu ukuran cepat.</vibe:table.cell>
-                            </vibe:table.row>
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:grid.item&gt;</vibe:table.cell>
-                                <vibe:table.cell class="text-xs text-muted-foreground">Alias kompatibilitas penuh yang meneruskan seluruh props dan slot langsung ke &lt;vibe:grid.card&gt;.</vibe:table.cell>
-                            </vibe:table.row>
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:grid Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground">&lt;vibe:grid&gt;</p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/grid.props.columns.prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/grid.props.columns.type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/grid.props.columns.default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/grid.props.columns.desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $gridRootProps = [
-        ['id', 'string|null', 'null', __('docs/grid.props_items.root.id')],
-        ['cols', 'int|string', '12', __('docs/grid.props_items.root.cols')],
-        ['gap', 'int|string', '4', __('docs/grid.props_items.root.gap')],
-        ['persist', 'bool', 'false', __('docs/grid.props_items.root.persist')],
-        ['reorderable', 'bool', 'true', __('docs/grid.props_items.root.reorderable')],
-        ['drag-handle', 'string|bool', "'hover'", __('docs/grid.props_items.root.drag_handle')],
-        ['resizable', 'bool', 'true', __('docs/grid.props_items.root.resizable')],
-    ];
-                            @endphp
-                            @foreach ($gridRootProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:grid.card Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground">&lt;vibe:grid.card&gt; / &lt;vibe:grid.item&gt;</p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/grid.props.columns.prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/grid.props.columns.type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/grid.props.columns.default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/grid.props.columns.desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $gridCardProps = [
-        ['id / key', 'string', '— (Wajib)', __('docs/grid.props_items.card.id')],
-        ['colSpan', 'int', '4', __('docs/grid.props_items.card.colSpan')],
-        ['minColSpan', 'int', '2', __('docs/grid.props_items.card.minColSpan')],
-        ['maxColSpan', 'int', '12', __('docs/grid.props_items.card.maxColSpan')],
-        ['reorderable', 'bool', 'true', __('docs/grid.props_items.card.reorderable')],
-        ['drag-handle', 'string|bool', "'hover'", __('docs/grid.props_items.card.drag_handle')],
-        ['resizable', 'bool', 'true', __('docs/grid.props_items.card.resizable')],
-        ['title', 'string|null', 'null', __('docs/grid.props_items.card.title')],
-        ['description', 'string|null', 'null', __('docs/grid.props_items.card.description')],
-    ];
-                            @endphp
-                            @foreach ($gridCardProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-
-                {{-- vibe:grid.toolbar Props --}}
-                <div class="space-y-3">
-                    <p class="text-sm font-semibold text-foreground">&lt;vibe:grid.toolbar&gt;</p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/grid.props.columns.prop') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/grid.props.columns.type') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/grid.props.columns.default') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/grid.props.columns.desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @php
-                                $toolbarProps = [
-        ['title', 'string|null', 'null', __('docs/grid.props_items.toolbar.title')],
-        ['description', 'string|null', 'null', __('docs/grid.props_items.toolbar.description')],
-        ['resetLabel', 'string', "'Reset Layout'", __('docs/grid.props_items.toolbar.resetLabel')],
-    ];
-                            @endphp
-                            @foreach ($toolbarProps as [$prop, $type, $default, $desc])
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground">{!! $desc !!}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-            </section>
+            <div class="space-y-3">
+                <h3 id="api-grid-toolbar-props" class="text-base font-semibold text-foreground">{{ __('docs/grid.api.toolbar_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/grid.api.toolbar_props')" />
+            </div>
+        </div>
+    </x-docs.ui.section>
 </x-docs.ui.page>

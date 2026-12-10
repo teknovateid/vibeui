@@ -4,13 +4,32 @@ return [
     'title' => 'Input',
     'badge' => 'Komponen',
     'group' => 'Form & Input',
-    'family_label' => 'Keluarga Input:',
-    'description' => 'Komponen input teks yang modern dan fleksibel. Mendukung 5 varian tampilan, 4 ukuran, ikon leading/trailing, prefix/suffix teks, state error & disabled, serta integrasi penuh dengan Livewire wire:model.',
+    'family_label' => 'Keluarga Input',
+    'description' => 'Komponen input teks modern dan fleksibel yang mendukung 5 varian tampilan, 5 ukuran, ikon leading/trailing, teks prefix/suffix, status error & disabled, serta binding Livewire wire:model.',
+
+    'hero_preview' => [
+        'title' => 'Pratinjau Input Teks Unggulan',
+        'label' => 'Alamat Email',
+        'placeholder' => 'nama@perusahaan.com',
+        'info' => 'Kami tidak akan pernah membagikan email Anda kepada pihak ketiga.',
+    ],
+
+    'installation' => [
+        'title' => 'Instalasi',
+        'desc' => 'Publikasikan keluarga komponen Input (input teks dasar beserta currency, number, phone, OTP, quantity, generator, multi-tag, dan unggah file) via Artisan CLI.',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Penggunaan Dasar',
+        'desc' => 'Render input teks dengan `<vibe:input>` lengkap bersama label terintegrasi dan dukungan validasi.',
+        'blade_title' => 'Input Minimal',
+    ],
 
     // Section 1: Basic Usage
     'basic_usage' => [
         'title' => 'Penggunaan Dasar',
-        'desc' => 'Gunakan tag <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:input&gt;</code> untuk membuat input dengan label bawaan. Prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">name</code> otomatis tersinkron dengan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">id</code> dan validasi Laravel.',
+        'desc' => 'Gunakan `<vibe:input>` untuk membuat input dengan label terintegrasi. Prop `name` otomatis disinkronkan dengan `id` dan validasi Laravel.',
         'preview_title' => 'Input Dasar',
         'label' => 'Nama Lengkap',
         'placeholder' => 'Masukkan nama lengkap Anda...',
@@ -19,7 +38,7 @@ return [
     // Section 2: Variants
     'variants' => [
         'title' => 'Varian Tampilan',
-        'desc' => 'Prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">variant</code> mengontrol gaya visual input. Tersedia 5 pilihan untuk berbagai konteks desain.',
+        'desc' => 'Prop `variant` mengatur tampilan wadah input dalam 5 gaya visual (`primary`, `outline`, `filled`, `flush`, `ghost`).',
         'preview_title' => 'Varian Tampilan Input',
         'primary' => [
             'label' => 'Primary (Bawaan)',
@@ -46,8 +65,12 @@ return [
     // Section 3: Sizes
     'sizes' => [
         'title' => 'Ukuran',
-        'desc' => 'Tersedia 4 pilihan ukuran: <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sm</code> (32px), <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">md</code> (36px, default), <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">lg</code> (40px), dan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">xl</code> (44px).',
+        'desc' => 'Tersedia 5 pilihan ukuran: `xs` (28px), `sm` (32px), `md` (36px, default), `lg` (40px), dan `xl` (44px).',
         'preview_title' => 'Ukuran Input',
+        'xs' => [
+            'label' => 'Ekstra Kecil (xs)',
+            'placeholder' => 'Tinggi 28px, teks xs...',
+        ],
         'sm' => [
             'label' => 'Kecil (sm)',
             'placeholder' => 'Tinggi 32px, teks xs...',
@@ -69,7 +92,7 @@ return [
     // Section 4: Icons & Addons
     'icons_addons' => [
         'title' => 'Ikon & Addon',
-        'desc' => 'Gunakan slot <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;x-slot:icon&gt;</code> untuk sisi kiri dan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;x-slot:trailingIcon&gt;</code> untuk sisi kanan. Gunakan prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">prefix</code> / <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">suffix</code> untuk teks statis.',
+        'desc' => 'Gunakan `<x-slot:icon>` di sisi kiri dan `<x-slot:trailingIcon>` di sisi kanan, atau isi prop `prefix` / `suffix` untuk teks statis.',
         'preview_title' => 'Ikon & Teks Addon',
         'search' => [
             'label' => 'Pencarian Cepat',
@@ -85,18 +108,18 @@ return [
         ],
     ],
 
-    // Section 5: Pill
+    // Section 5: Rounded / Pill
     'pill' => [
-        'title' => 'Pill Style',
-        'desc' => 'Gunakan class Tailwind <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">rounded-full</code> untuk membuat input dengan sudut membulat penuh, sangat cocok untuk field pencarian.',
-        'preview_title' => 'Input Gaya Membulat Penuh (Pill)',
+        'title' => 'Gaya Pill Membulat',
+        'desc' => 'Gunakan class utility Tailwind `class="rounded-full"` untuk membuat input pencarian membulat penuh.',
+        'preview_title' => 'Input Gaya Membulat Penuh',
         'placeholder' => 'Ketik kata kunci pencarian...',
     ],
 
     // Section 6: Helper & Description
     'helper' => [
         'title' => 'Deskripsi & Teks Bantuan',
-        'desc' => 'Gunakan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">description</code> untuk teks penjelasan di bawah label, dan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">info</code> untuk catatan pembantu di bawah field input.',
+        'desc' => 'Gunakan `description` untuk teks panduan di bawah label dan `info` untuk catatan di bawah kotak input.',
         'preview_title' => 'Deskripsi Label & Teks Bantuan',
         'label' => 'Alamat Surel Resmi',
         'placeholder' => 'nama@perusahaan.com',
@@ -107,7 +130,7 @@ return [
     // Section 7: Error & Validation
     'error' => [
         'title' => 'Error, Validasi & Animasi Shake',
-        'desc' => 'Secara otomatis menampilkan error dari <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">$errors</code> Laravel sesuai <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">name</code> input, atau teruskan pesan string kustom via prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">error</code>. Gunakan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">:animation="true"</code> atau <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">animation="shake"</code> untuk efek getar perhatian saat ada kesalahan validasi.',
+        'desc' => 'Otomatis membaca `$errors` Laravel sesuai `name` (atau `errorName`), atau menerima string pesan via prop `error`. Aktifkan `:animation="true"` atau `animation="shake"` untuk efek getar validasi.',
         'preview_title' => 'Status Kesalahan & Animasi Shake',
         'label' => 'Email Pengguna',
         'placeholder' => 'email-salah@',
@@ -117,7 +140,7 @@ return [
     // Section 8: Status
     'status' => [
         'title' => 'Status: Disabled & Readonly',
-        'desc' => 'Mendukung attribute native HTML seperti <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">disabled</code> dan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">readonly</code> dengan gaya visual otomatis.',
+        'desc' => 'Mendukung atribut HTML `disabled` dan `readonly` dengan tampilan visual aksesibel secara otomatis.',
         'preview_title' => 'Status Disabled & Readonly',
         'disabled_label' => 'Kode Lisensi (Disabled)',
         'readonly_label' => 'Nomor Resi (Readonly)',
@@ -126,16 +149,23 @@ return [
     // Section 9: Livewire
     'livewire' => [
         'title' => 'Integrasi Livewire',
-        'desc' => 'Mendukung directive Livewire seperti <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">wire:model</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">wire:model.live</code>, dan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">wire:model.blur</code> secara transparan.',
+        'desc' => 'Bekerja mulus dengan direktif `wire:model`, `wire:model.live`, dan `wire:model.blur`.',
         'preview_title' => 'Integrasi Livewire Model Binding',
         'label' => 'Filter Data Live',
         'placeholder' => 'Ketik langsung untuk memperbarui...',
     ],
 
-    // Section 10: Props Reference
+    'livewire_demo' => [
+        'email_label' => 'Email',
+        'email_info' => 'Digunakan untuk masuk.',
+        'save_btn' => 'Simpan Perubahan',
+    ],
+
+    // Section 10: API Reference
     'props' => [
-        'title' => 'Referensi Props',
-        'desc' => 'Daftar lengkap properti yang tersedia pada komponen <code class="font-mono text-xs text-foreground">&lt;vibe:input&gt;</code>.',
+        'title' => 'Referensi API',
+        'desc' => 'Daftar lengkap seluruh prop dan slot pada komponen `<vibe:input>`.',
+        'main_title' => 'Prop <vibe:input>',
         'columns' => [
             'prop' => 'Prop',
             'type' => 'Tipe',
@@ -144,54 +174,46 @@ return [
         ],
     ],
 
-    // Section 11: Slots
     'slots' => [
-        'title' => 'Slots',
-        'desc' => 'Daftar slot kustom yang tersedia.',
+        'title' => 'Slot',
+        'desc' => 'Daftar slot bernama yang tersedia pada komponen input.',
         'columns' => [
             'slot' => 'Slot',
             'desc' => 'Deskripsi',
         ],
     ],
 
-    'livewire_demo' => [
-        'email_label' => 'Email',
-        'email_info' => 'Digunakan untuk masuk log.',
-        'save_btn' => 'Simpan Perubahan',
-    ],
-
     'props_items' => [
-        'label' => 'Teks label di atas input.',
-        'id' => 'Atribut id HTML input. Default: name atau uniqid().',
-        'name' => 'Atribut name HTML. Otomatis diekstrak dari wire:model jika dihilangkan.',
-        'type' => 'Tipe input HTML: text, email, password, number, url, tel, dll.',
-        'size' => 'Tinggi dan ukuran teks input.',
-        'variant' => 'Varian gaya visual.',
-        'description' => 'Teks petunjuk kecil di bawah label, sebelum input.',
-        'info' => 'Catatan pembantu di bawah input. Disembunyikan saat ada error.',
-        'error' => 'Pesan error kustom atau boolean untuk memicu status error.',
-        'errorName' => 'Kunci error validasi Laravel jika berbeda dari name (mis. user.phone).',
-        'animation' => 'Efek animasi input ("shake", "pop", "pulse", "wobble", "auto", atau boolean true untuk shake saat error). Default: false.',
-        'prefix' => 'Teks di sisi kiri input (misal "https://", "$").',
-        'suffix' => 'Teks di sisi kanan input (misal ".com", "/bulan").',
-        'icon' => 'Ikon SVG di sisi kiri input (atau gunakan slot <code class="font-mono text-foreground">&lt;x-slot:icon&gt;</code>).',
-        'trailingIcon' => 'Ikon SVG di sisi kanan input (atau gunakan slot <code class="font-mono text-foreground">&lt;x-slot:trailingIcon&gt;</code>).',
-        'viewable' => 'Menampilkan tombol ikon mata untuk toggle lihat/sembunyikan kata sandi saat <code class="font-mono text-foreground">type="password"</code>.',
-        'disabled' => 'Menonaktifkan input dari interaksi dan menerapkan tampilan nonaktif.',
-        'readonly' => 'Mode hanya-baca: teks tetap bisa disalin dan disubmit tetapi tidak bisa diubah.',
-        'class' => 'Kelas tambahan untuk input digabungkan via twMerge (misal "rounded-full" untuk gaya pill).',
-        'wrapperClass' => 'Kelas tambahan untuk div pembungkus terluar.',
+        'label' => 'Teks label yang ditampilkan di atas field input.',
+        'id' => 'Atribut HTML `id` (diambil otomatis dari `name` atau `uniqid()`).',
+        'name' => 'Atribut HTML `name` (otomatis diekstrak dari `wire:model` jika kosong).',
+        'type' => 'Tipe native HTML input (`text`, `email`, `password`, `number`, `url`, `tel`, dll.).',
+        'size' => 'Skala tinggi dan ukuran teks (`xs`, `sm`, `md`, `lg`, `xl`).',
+        'variant' => 'Varian gaya visual (`primary`, `outline`, `filled`, `flush`, `ghost`).',
+        'description' => 'Teks petunjuk singkat di bawah label, tepat di atas kotak input.',
+        'info' => 'Catatan bantuan di bawah field input (otomatis tersembunyi saat ada error).',
+        'error' => 'Pesan error eksplisit atau boolean pemicu status error.',
+        'errorName' => 'Override kunci pencarian `$errors` Laravel bila berbeda dari `name` (mis. `user.phone`).',
+        'animation' => 'Efek animasi keyframe (`shake`, `pop`, `pulse`, `wobble`, `auto`, atau `true` untuk shake saat error).',
+        'prefix' => 'Teks statis di sisi kiri dalam kotak input (mis. `https://`, `$`).',
+        'suffix' => 'Teks statis di sisi kanan dalam kotak input (mis. `.com`, `/bulan`).',
+        'icon' => 'Markup SVG ikon depan atau string (disarankan `<x-slot:icon>`).',
+        'trailingIcon' => 'Markup SVG ikon belakang atau string (disarankan `<x-slot:trailingIcon>`).',
+        'viewable' => 'Menampilkan tombol mata toggle lihat/sembunyikan kata sandi saat `type="password"`.',
+        'disabled' => 'Menonaktifkan interaksi pengguna dan menerapkan gaya nonaktif redup.',
+        'readonly' => 'Menjadikan input hanya-baca namun tetap bisa disalin dan dikirim.',
+        'wrapperClass' => 'Utility class tambahan yang digabungkan ke pembungkus luar input.',
     ],
 
     'slots_items' => [
-        'icon' => 'Ikon SVG di sisi kiri (leading icon). Gunakan <code class="font-mono text-foreground">&lt;x-slot:icon&gt;</code>.',
-        'trailingIcon' => 'Ikon SVG di sisi kanan (trailing icon). Gunakan <code class="font-mono text-foreground">&lt;x-slot:trailingIcon&gt;</code>.',
+        'icon' => 'Ikon SVG di sisi kiri (leading icon) melalui `<x-slot:icon>`.',
+        'trailingIcon' => 'Ikon SVG di sisi kanan (trailing icon) melalui `<x-slot:trailingIcon>`.',
     ],
 
     'test' => [
         'title' => 'Pengujian Form ($request->all())',
         'badge' => 'Live Controller Test',
-        'desc' => 'Uji coba pengiriman nilai berbagai variasi input langsung ke <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">FormController@store</code>. Saat form dikirimkan, modal akan otomatis muncul menampilkan payload <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">$request->all()</code> yang diterima oleh backend.',
+        'desc' => 'Uji pengiriman nilai `<vibe:input>` langsung ke `FormController@store` dan tinjau hasil payload `$request->all()` di dalam modal.',
         'preview_title' => 'Form Testing Sandbox',
         'card_title' => 'Formulir Profil & Data Akun',
         'card_desc' => 'Uji coba pengiriman nilai berbagai variasi input langsung ke backend controller.',

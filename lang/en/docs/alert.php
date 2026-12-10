@@ -6,6 +6,29 @@ return [
     'group' => 'Feedback & Notifications',
     'description' => 'Modal and non-blocking alert dialog with centered ambient glow, configurable backdrop blur, Web Audio feedback or silent mode, confirmation workflows, and storage persistence.',
 
+    // Hero Preview
+    'hero_preview' => [
+        'title' => 'Alert Dialog Showcase',
+        'success_btn' => 'Show Alert',
+        'confirm_btn' => 'Confirm Action',
+        'corner_btn' => 'Corner Notice',
+        'success_title' => 'Changes Published',
+        'success_msg' => 'Your workspace settings are live with centered ambient glow and blur.',
+        'confirm_title' => 'Archive Project?',
+        'confirm_msg' => 'Members will lose write access until the project is restored.',
+        'confirm_yes' => 'Yes, Archive',
+        'confirm_done' => 'Project archived successfully.',
+        'corner_title' => 'Sync Completed',
+        'corner_msg' => 'Non-blocking corner alert rendered without backdrop blur.',
+    ],
+
+    // Installation
+    'installation' => [
+        'title' => 'Installation',
+        'desc' => 'Included automatically when installing Vibe UI; publish the editable Blade template into your app whenever you need custom styling:',
+        'cli_title' => 'Terminal',
+    ],
+
     // Usage
     'usage' => [
         'title' => 'Usage',
@@ -233,15 +256,18 @@ return [
         'events_title' => 'Window Events & Global Helpers',
         'events_headers' => ['Helper / Event', 'Payload', 'Description'],
         'events' => [
-            ['vibeAlert(payload) / alert', 'object | string', 'Global JS helper and window event to trigger a new alert dialog.'],
+            ['vibeAlert(payload)', 'object | string', 'Global JS helper to trigger a new alert dialog (accepts an options object or message string).'],
+            ['alert', 'object | string', 'Window / Livewire `CustomEvent` dispatched to open an alert dialog.'],
             ['vibeAlert.reset(id?)', 'string?', 'Clears persisted alert state in storage (clears all alerts if `id` is omitted).'],
-            ['vibeConfirmDelete(target, cb?)', 'Element | object, function?', 'Opens a `confirm` dialog from DOM `vibe:confirm:*` attributes or options and runs callback on confirm.'],
-            ['$vibe.alert.success(msg, title?)', 'string, string?', 'Shorthand to show a semantic `success` alert dialog.'],
-            ['$vibe.alert.error(msg, title?)', 'string, string?', 'Shorthand to show a semantic `error` alert dialog.'],
-            ['$vibe.alert.warning(msg, title?)', 'string, string?', 'Shorthand to show a semantic `warning` alert dialog.'],
-            ['$vibe.alert.info(msg, title?)', 'string, string?', 'Shorthand to show a semantic `info` alert dialog.'],
-            ['$vibe.alert.confirm(options)', 'object', 'Triggers an interactive `confirm` dialog with primary and secondary buttons.'],
-            ['$vibe.alert.close(id) / close-alert', 'string', 'Closes the active alert matching `id`.'],
+            ['vibeConfirmDelete(target, cb?)', 'Element | object', 'Opens a `confirm` dialog from DOM `vibe:confirm:*` attributes or options and runs the optional callback on confirm.'],
+            ['$vibe.alert(payload, type?, opts?)', 'object | string', 'Callable Alpine/window helper to dispatch an alert dialog and return a `{ close }` handle.'],
+            ['$vibe.alert.success(msg, title?, opts?)', 'string', 'Shorthand to show a semantic `success` alert dialog with optional title and payload options.'],
+            ['$vibe.alert.error(msg, title?, opts?)', 'string', 'Shorthand to show a semantic `error` alert dialog with optional title and payload options.'],
+            ['$vibe.alert.warning(msg, title?, opts?)', 'string', 'Shorthand to show a semantic `warning` alert dialog with optional title and payload options.'],
+            ['$vibe.alert.info(msg, title?, opts?)', 'string', 'Shorthand to show a semantic `info` alert dialog with optional title and payload options.'],
+            ['$vibe.alert.confirm(options, cb?, title?)', 'object | string', 'Triggers an interactive `confirm` dialog with primary and cancel buttons.'],
+            ['$vibe.alert.close(id)', 'string', 'Closes the active alert matching `id`.'],
+            ['close-alert', "string | '*'", 'Window / Livewire `CustomEvent` dispatched to close an alert matching `id` (or `*` for all).'],
             ['$vibe.alerts.close()', "'*'", 'Dismisses all active alert dialogs currently displayed.'],
         ],
     ],
@@ -265,7 +291,7 @@ return [
             ['position', "'center' | 'top-center' | 'bottom-center' | 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left'", 'Inherit', 'Overrides placement for this alert; `confirm` alerts default to `"center"`.'],
             ['align', "'start' | 'center' | 'end'", 'Inherit', 'Overrides text, icon, and footer alignment inside the dialog card.'],
             ['timeout', 'int | false', 'Inherit', 'Auto-dismiss delay in ms (`false` disables auto-close; always `false` for `confirm`).'],
-            ['blocking', 'bool | null', 'Auto (blur / confirm)', 'Controls modal backdrop visibility (`false` omits backdrop scrim even if `blur` is enabled; `true` shows backdrop even with `blur: false`).'],
+            ['blocking', 'bool | null', 'Auto', 'Controls modal backdrop visibility (`false` omits backdrop scrim even if `blur` is enabled; `true` shows backdrop even with `blur: false`; auto-enabled for `confirm` or active `blur`).'],
             ['blur', "bool | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'none'", 'Inherit (true)', 'Overrides backdrop blur (`false`/`"none"` disables blur, halo, and default blocking scrim).'],
             ['sound', 'bool | string | null', 'Inherit', 'Overrides sound per alert: preset (`"chime"`, `"pop"`, `"beep"`), URL/path, `true`, or `false`/`null`/`"none"` to mute.'],
             ['confirmButton', 'string | object', "{ text: 'Close' }", 'Primary button label or `{ text, action, class }` config (defaults to localized `Confirm` for `confirm`).'],

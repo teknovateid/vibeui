@@ -6,7 +6,7 @@ return [
     'badge' => 'Vibe UI v1',
     'group' => 'Laravel 11/12/13 + Tailwind CSS v4',
     'hero_title' => 'Build Polished Laravel Interfaces Faster',
-    'hero_desc' => 'A cohesive UI kit for Laravel Blade, Livewire 3, Alpine.js, and Tailwind CSS v4. Customize theme tokens without build friction, use clean <code>&lt;vibe:*&gt;</code> syntax, and ship accessible layouts in minutes.',
+    'hero_desc' => 'A cohesive UI kit for Laravel Blade, Livewire 3, Alpine.js, and Tailwind CSS v4. Customize theme tokens without build friction, use clean `<vibe:*>` syntax, and ship accessible layouts in minutes.',
 
     'breadcrumbs' => [
         'home' => 'Home',
@@ -22,7 +22,7 @@ return [
     'quick_start' => [
         'id' => 'quick-start',
         'title' => '1. Quick Start in 3 Steps',
-        'desc' => 'Install the package, scaffold assets and authentication, and compose Blade templates with concise <code>&lt;vibe:*&gt;</code> tags.',
+        'desc' => 'Install the package, scaffold assets and authentication, and compose Blade templates with concise `<vibe:*>` tags.',
         'steps' => [
             [
                 'step' => '01',
@@ -54,7 +54,7 @@ return [
                 'route' => 'docs.instalation.index',
                 'badge' => 'Setup',
                 'title' => 'Installation & Base Setup',
-                'desc' => 'Composer setup, Tailwind CSS v4 integration, and required @vibeStyles head order.',
+                'desc' => 'Composer setup, Tailwind CSS v4 integration, and required `@vibeStyles` head order.',
             ],
             [
                 'route' => 'docs.layouts.index',
@@ -72,7 +72,7 @@ return [
                 'route' => 'docs.typography.index',
                 'badge' => 'Fonts & Prose',
                 'title' => 'Typography System',
-                'desc' => 'Bunny Fonts stack, heading/body scale, .vibe-prose readability, and tabular figures.',
+                'desc' => 'Bunny Fonts stack, heading/body scale, `.vibe-prose` readability, and tabular figures.',
             ],
             [
                 'route' => 'docs.appearance.index',
@@ -94,6 +94,7 @@ return [
         'title' => '3. Component Catalog',
         'desc' => 'Browse all documented Vibe UI components grouped by category, or filter instantaneously by component name or tag.',
         'filter_placeholder' => 'Filter components (e.g. modal, input, table, auth, chart)...',
+        'categories_aria' => 'Component categories',
         'all_label' => 'All',
         'empty' => 'No components match ":query". Clear the filter or try Search (Ctrl+K).',
         'groups' => [

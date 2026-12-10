@@ -5,7 +5,7 @@ return [
     'badge' => 'Komponen Form',
     'group' => 'Form & Input',
     'sub_badge' => 'Thousand Separator & Numeric Formatting',
-    'description' => 'Komponen input numerik serbaguna dengan pemisah ribuan otomatis (thousand separator) tanpa prefix mata uang. Secara default mengirimkan angka bersih murni (1500000) ke backend, serta dilengkapi opsi keep-format untuk mempertahankan titik dan koma, dukungan satuan suffix, batasan min/max, dan tombol stepper.',
+    'description' => 'Komponen input numerik serbaguna dengan pemisah ribuan otomatis tanpa prefix mata uang. Mengirimkan angka bersih murni (1500000) ke backend secara default, lengkap dengan opsi keep-format, satuan suffix, batas min/max, dan tombol stepper.',
 
     'breadcrumbs' => [
         'home' => 'Home',
@@ -14,10 +14,28 @@ return [
         'input_number' => 'Input Number',
     ],
 
+    'hero_preview' => [
+        'title' => 'Pratinjau Input Numerik Unggulan',
+        'label' => 'Total Nilai Inventaris',
+        'info' => 'Menampilkan format 1.250.000 sambil mengirim nilai murni 1250000 secara bawaan.',
+    ],
+
+    'installation' => [
+        'title' => 'Instalasi',
+        'desc' => 'Publikasikan paket komponen Input untuk menyertakan `<vibe:input.number>` di proyek Anda.',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Penggunaan Dasar',
+        'desc' => 'Render `<vibe:input.number>` dengan atribut `name` dan opsi pemformatan angka.',
+        'blade_title' => 'Input Angka Dasar',
+    ],
+
     // Section 1: Penggunaan Dasar
     'basic_usage' => [
         'title' => '1. Penggunaan Dasar (Format Ribuan)',
-        'desc' => 'Secara bawaan, komponen langsung memformat angka dengan pemisah ribuan titik (<code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">.</code>) tanpa prefix mata uang:',
+        'desc' => 'Secara bawaan, `<vibe:input.number>` memformat angka dengan pemisah ribuan titik (`.`) tanpa prefix mata uang.',
         'preview_title' => 'Input Angka Ribuan Dasar',
         'label' => 'Jumlah Pengunjung',
         'placeholder' => '0',
@@ -26,7 +44,7 @@ return [
     // Section 2: Data Posting (Clean vs Formatted)
     'data_posting' => [
         'title' => '2. Kontrol Pengiriman Data (Bersih vs Berformat)',
-        'desc' => 'Secara default (<code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">raw=true</code>), data yang dikirimkan ke controller/database saat form di-submit adalah <strong>angka numerik murni tanpa titik maupun koma</strong> (misal <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">1500000</code>). Pasang prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">keep-format</code> (atau <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">:raw="false"</code>) jika Anda ingin mengirim string berformat lengkap dengan pemisahnya (misal <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">1.500.000</code>):',
+        'desc' => 'Secara default (`raw=true`), payload form mengirimkan digit angka murni (`1500000`). Tambahkan `keep-format` (atau `:raw="false"`) bila ingin mengirim string lengkap beserta pemisahnya (`1.500.000`).',
         'preview_title' => 'Perbandingan Pengiriman Data Form POST',
         'clean_card_title' => 'Default: Data Bersih',
         'clean_label' => 'Stok Barang',
@@ -39,7 +57,7 @@ return [
     // Section 3: Satuan Unit (Suffix)
     'suffix' => [
         'title' => '3. Satuan Unit (Suffix)',
-        'desc' => 'Tambahkan prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">suffix</code> untuk menampilkan satuan unit di sisi kanan input seperti <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">kg</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">pcs</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">cm</code>, atau <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">%</code>:',
+        'desc' => 'Tambahkan `suffix` untuk menampilkan indikator satuan seperti `kg`, `pcs`, `cm`, atau `%` di sisi kanan input.',
         'preview_title' => 'Input Angka dengan Satuan Suffix',
         'weight_label' => 'Berat Barang',
         'quantity_label' => 'Jumlah Unit',
@@ -49,7 +67,7 @@ return [
     // Section 4: Desimal & Presisi
     'precision' => [
         'title' => '4. Nilai Desimal & Presisi',
-        'desc' => 'Gunakan prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">precision="2"</code> untuk mendukung angka desimal di belakang koma:',
+        'desc' => 'Gunakan prop `precision="2"` untuk menerima digit desimal setelah `decimalSeparator`.',
         'preview_title' => 'Input Angka Desimal',
         'volume_label' => 'Volume Cairan',
         'volume_placeholder' => '0,00',
@@ -58,7 +76,7 @@ return [
     // Section 5: Stepper Mini
     'stepper' => [
         'title' => '5. Tombol Stepper Mini (+/-) & Batasan Min/Max',
-        'desc' => 'Aktifkan tombol naik/turun mini di sisi kanan dengan prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">stepper</code>, dan batasi rentang angka dengan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">min</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">max</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">step</code>, serta <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">clamp</code>:',
+        'desc' => 'Aktifkan tombol naik/turun via `stepper`, serta batasi rentang angka dengan `min`, `max`, `step`, dan `clamp`.',
         'preview_title' => 'Stepper Mini dengan Batasan Min/Max',
         'box_label' => 'Jumlah Kotak (Min 1, Max 50, Step 5)',
     ],
@@ -66,10 +84,10 @@ return [
     // Section 6: Controller Test
     'controller_test' => [
         'title' => '6. Pengujian Form Submit ke Controller',
-        'desc' => 'Kirim data form di bawah ini ke controller untuk membuktikan secara langsung bagaimana nilai <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">$request->all()</code> diterima di sisi server (bersih vs berformat):',
+        'desc' => 'Kirim form di bawah ke controller untuk menguji langsung nilai `$request->all()` yang diterima server (`raw` vs `keep-format`).',
         'preview_title' => 'Pengujian Form Submit ke Controller',
         'card_title' => 'Pengujian Form Input Number',
-        'card_desc' => 'Kirim data ke controller dan lihat hasil tangkapan $request->all() di modal.',
+        'card_desc' => 'Kirim data ke controller dan lihat hasil tangkapan `$request->all()` di dalam modal.',
         'clean_label' => 'Stok Barang (Default: Data Bersih)',
         'formatted_label' => 'Angka Laporan (keep-format: Membawa Titik & Koma)',
         'order_label' => 'Kuantitas Order (Stepper Min 1, Max 100, Step 5)',
@@ -78,8 +96,9 @@ return [
 
     // Section 7: Props Reference
     'props_table' => [
-        'title' => '7. Referensi Props & Atribut',
-        'desc' => 'Daftar lengkap atribut dan prop yang didukung oleh komponen <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:input.number&gt;</code>:',
+        'title' => '7. Referensi API',
+        'desc' => 'Spesifikasi lengkap prop yang tersedia pada komponen `<vibe:input.number>`.',
+        'main_title' => 'Prop <vibe:input.number>',
         'columns' => [
             'prop' => 'Prop',
             'type' => 'Tipe',
@@ -87,28 +106,36 @@ return [
             'desc' => 'Deskripsi',
         ],
         'items' => [
-            'name' => 'Nama input untuk form submission dan model binding.',
-            'value' => 'Nilai awal input numerik.',
-            'raw' => 'Jika true, mengirimkan angka numerik bersih tanpa titik/koma ke backend.',
-            'keepFormat' => 'Alias untuk raw=false. Jika aktif, mengirimkan string berformat lengkap ke backend.',
-            'prefix' => 'Teks atau simbol awalan di sisi kiri (default null, tanpa prefix Rp).',
-            'suffix' => 'Teks satuan di sisi kanan (misal "kg", "pcs", "%").',
-            'thousandSeparator' => 'Karakter pemisah ribuan.',
-            'decimalSeparator' => 'Karakter pemisah desimal.',
-            'precision' => 'Jumlah digit angka di belakang koma (0 = integer).',
-            'integer' => 'Paksa nilai bulat tanpa pecahan.',
-            'round' => 'Bulatkan nilai ke integer terdekat jika terdapat pecahan.',
-            'allowNegative' => 'Izinkan nilai negatif (tanda minus).',
-            'min' => 'Batas nilai minimum.',
-            'max' => 'Batas nilai maksimum.',
-            'step' => 'Besaran nilai pertambahan/pengurangan stepper atau keyboard arrow.',
-            'clamp' => 'Otomatis sesuaikan angka ke batas min/max saat blur.',
-            'stepper' => 'Tampilkan tombol naik/turun mini di sisi kanan input.',
-            'keyboard' => 'Dukung penekanan tombol panah atas/bawah pada keyboard.',
-            'size' => 'Skala ukuran tinggi dan teks input.',
-            'variant' => 'Variasi gaya visual border dan latar.',
-            'disabled' => 'Menonaktifkan interaksi input.',
-            'readonly' => 'Input hanya dapat dibaca.',
+            'label' => 'Teks label di atas field input numerik.',
+            'id' => 'Atribut HTML `id` (diambil otomatis dari `name` atau `uniqid()`).',
+            'name' => 'Nama input untuk pengiriman form dan binding validasi.',
+            'value' => 'Nilai awal numerik untuk input.',
+            'placeholder' => 'Teks placeholder saat field belum terisi.',
+            'raw' => 'Jika `true`, mengirim angka murni tanpa pemisah ke backend.',
+            'keepFormat' => 'Alias untuk `:raw="false"` yang mempertahankan tanda pemisah saat POST.',
+            'prefix' => 'Simbol atau label awalan opsional di sisi kiri (`null` secara bawaan).',
+            'suffix' => 'Teks satuan opsional di sisi kanan (`kg`, `pcs`, `%`, dll.).',
+            'thousandSeparator' => 'Karakter pemisah pengelompokan ribuan.',
+            'decimalSeparator' => 'Karakter pemisah pecahan desimal.',
+            'precision' => 'Jumlah maksimum digit angka di belakang koma (`0` untuk bilangan bulat).',
+            'integer' => 'Membuang bagian desimal otomatis agar berlaku seperti input bilangan bulat.',
+            'stripDecimals' => 'Alias untuk `integer` guna memotong angka desimal dari nilai awal.',
+            'round' => 'Membulatkan nilai awal desimal ke bilangan bulat terdekat.',
+            'allowNegative' => 'Mengizinkan tanda minus (`-`) untuk angka negatif.',
+            'min' => 'Batas nilai numerik minimum.',
+            'max' => 'Batas nilai numerik maksimum.',
+            'step' => 'Langkah pertambahan/pengurangan per klik stepper atau panah keyboard.',
+            'clamp' => 'Menyesuaikan nilai di luar batas ke `min` / `max` secara otomatis saat blur.',
+            'stepper' => 'Menampilkan tombol tambah/kurang mini di sisi kanan field.',
+            'keyboard' => 'Mendukung tombol panah atas/bawah di keyboard saat terfokus.',
+            'description' => 'Teks penjelasan tambahan tepat di bawah label.',
+            'info' => 'Catatan bantuan di bawah kotak kontrol input.',
+            'error' => 'Pesan error eksplisit atau boolean pemicu state error.',
+            'errorName' => 'Override kunci pencarian `$errors` Laravel bila berbeda dari `name`.',
+            'size' => 'Skala tinggi dan teks kontrol (`xs`, `sm`, `md`, `lg`, `xl`).',
+            'variant' => 'Varian gaya visual (`primary`, `outline`, `filled`, `flush`, `ghost`).',
+            'disabled' => 'Menonaktifkan interaksi input dan tombol stepper.',
+            'readonly' => 'Mode hanya-baca agar angka tidak dapat diubah namun tetap ikut disubmit.',
         ],
     ],
 ];

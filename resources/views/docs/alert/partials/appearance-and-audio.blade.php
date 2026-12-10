@@ -212,9 +212,9 @@ vibeAlert({
     <vibe:preview :title="__('docs/alert.positions.preview_title')">
         <vibe:preview.code>
 {{-- 7 Screen Anchors --}}
-vibeAlert({ position: 'top-right', type: 'info', message: 'Alert at top-right corner.' });
-vibeAlert({ position: 'center', type: 'info', message: 'Alert centered on screen.' });
-vibeAlert({ position: 'bottom-right', type: 'info', message: 'Alert at bottom-right corner.' });
+vibeAlert({ position: 'top-right', type: 'info', message: '{{ __('docs/alert.positions.demo_msg', ['position' => 'top-right']) }}' });
+vibeAlert({ position: 'center', type: 'info', message: '{{ __('docs/alert.positions.demo_msg', ['position' => 'center']) }}' });
+vibeAlert({ position: 'bottom-right', type: 'info', message: '{{ __('docs/alert.positions.demo_msg', ['position' => 'bottom-right']) }}' });
 
 {{-- Body Alignment & Custom Bare Colored Icon --}}
 vibeAlert({

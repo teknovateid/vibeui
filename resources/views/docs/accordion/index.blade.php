@@ -1,618 +1,325 @@
-<x-docs.ui.page :title="__('docs/accordion.title')" :description="__('docs/accordion.description')" :breadcrumbs="[['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'], ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')], ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'], ['name' => __('docs/accordion.title'), 'url' => route('docs.accordion.index')]]" currentRoute="docs.accordion.index">
-    <x-docs.ui.hero :badge="__('docs/accordion.badge')" :group="__('docs/accordion.group')" :title="__('docs/accordion.title')" :description="__('docs/accordion.description')">
-        <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" class="font-mono text-[11px]">type="single"</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">type="multiple"</vibe:badge>
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">default</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">separated / card</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">flush</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">filled / muted</vibe:badge>
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">xs / sm / md / lg / xl</vibe:badge>
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">:collapsible="false"</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">chevronPosition="left"</vibe:badge>
-        </div>
-    </x-docs.ui.hero>
+<x-docs.ui.page
+    :title="__('docs/accordion.title')"
+    :description="__('docs/accordion.description')"
+    :breadcrumbs="[
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
+        ['name' => __('docs/accordion.title'), 'url' => route('docs.accordion.index')],
+    ]"
+    currentRoute="docs.accordion.index"
+>
+    <x-docs.ui.hero
+        :badge="__('docs/accordion.badge')"
+        badgeVariant="primary"
+        secondaryBadge="vibe:accordion"
+        :group="__('docs/accordion.group')"
+        :title="__('docs/accordion.title')"
+        :description="__('docs/accordion.description')"
+        currentRoute="docs.accordion.index"
+    />
 
-    {{-- 1. Basic Usage --}}
-    <section id="penggunaan-dasar" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/accordion.basic_usage.title') }}</h2>
-            <p class="text-sm text-muted-foreground">
-                {!! __('docs/accordion.basic_usage.desc') !!}
-            </p>
-        </div>
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/accordion.hero_preview.title')">
+        <vibe:preview.code>
+<\vibe:accordion selected="q1">
+    <\vibe:accordion.item value="q1" title="{{ __('docs/accordion.hero_preview.q1_title') }}">
+        {{ __('docs/accordion.hero_preview.q1_desc') }}
+    </\vibe:accordion.item>
+    <\vibe:accordion.item value="q2" title="{{ __('docs/accordion.hero_preview.q2_title') }}">
+        {{ __('docs/accordion.hero_preview.q2_desc') }}
+    </\vibe:accordion.item>
+    <\vibe:accordion.item value="q3" title="{{ __('docs/accordion.hero_preview.q3_title') }}">
+        {{ __('docs/accordion.hero_preview.q3_desc') }}
+    </\vibe:accordion.item>
+</\vibe:accordion>
+        </vibe:preview.code>
 
+        <div class="w-full max-w-xl">
+            <vibe:accordion selected="q1">
+                <vibe:accordion.item value="q1" :title="__('docs/accordion.hero_preview.q1_title')">
+                    {!! \App\Support\DocsText::inline(__('docs/accordion.hero_preview.q1_desc')) !!}
+                </vibe:accordion.item>
+                <vibe:accordion.item value="q2" :title="__('docs/accordion.hero_preview.q2_title')">
+                    {!! \App\Support\DocsText::inline(__('docs/accordion.hero_preview.q2_desc')) !!}
+                </vibe:accordion.item>
+                <vibe:accordion.item value="q3" :title="__('docs/accordion.hero_preview.q3_title')">
+                    {!! \App\Support\DocsText::inline(__('docs/accordion.hero_preview.q3_desc')) !!}
+                </vibe:accordion.item>
+            </vibe:accordion>
+        </div>
+    </vibe:preview>
+
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/accordion.installation.title')"
+        :description="__('docs/accordion.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/accordion.installation.cli_title')"
+            code="php artisan vibe:component accordion"
+        />
+    </x-docs.ui.section>
+
+    {{-- Usage --}}
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/accordion.usage.title')"
+        :description="__('docs/accordion.usage.desc')"
+        divider
+    >
+        <vibe:highlight language="blade" :title="__('docs/accordion.usage.blade_title')">
+<\vibe:accordion selected="policy">
+    <\vibe:accordion.item value="policy" title="{{ __('docs/accordion.usage.sample_title') }}">
+        {{ __('docs/accordion.usage.sample_body') }}
+    </\vibe:accordion.item>
+</\vibe:accordion>
+        </vibe:highlight>
+    </x-docs.ui.section>
+
+    {{-- 1. Basic & Granular --}}
+    <x-docs.ui.section
+        id="basic-usage"
+        :title="__('docs/accordion.basic_usage.title')"
+        :description="__('docs/accordion.basic_usage.desc')"
+        divider
+    >
         <vibe:preview :title="__('docs/accordion.basic_usage.preview_title')">
             <vibe:preview.code>
-                <vibe:accordion selected="faq-1">
-                    {{-- Shorthand syntax with title prop --}}
-                    <vibe:accordion.item value="faq-1" title="{{ __('docs/accordion.basic_usage.q1_title') }}">
-                        {{ __('docs/accordion.basic_usage.q1_desc') }}
-                    </vibe:accordion.item>
-
-                    {{-- Granular syntax with heading & content --}}
-                    <vibe:accordion.item value="faq-2">
-                        <vibe:accordion.heading>
-                            {{ __('docs/accordion.basic_usage.q2_title') }}
-                        </vibe:accordion.heading>
-                        <vibe:accordion.content>
-                            {{ __('docs/accordion.basic_usage.q2_desc') }}
-                        </vibe:accordion.content>
-                    </vibe:accordion.item>
-
-                    <vibe:accordion.item value="faq-3" title="{{ __('docs/accordion.basic_usage.q3_title') }}">
-                        {{ __('docs/accordion.basic_usage.q3_desc') }}
-                    </vibe:accordion.item>
-                </vibe:accordion>
+<\vibe:accordion selected="faq-1">
+    <\vibe:accordion.item value="faq-1" title="{{ __('docs/accordion.basic_usage.q1_title') }}">
+        {{ __('docs/accordion.basic_usage.q1_desc') }}
+    </\vibe:accordion.item>
+    <\vibe:accordion.item value="faq-2">
+        <\vibe:accordion.heading>{{ __('docs/accordion.basic_usage.q2_title') }}</\vibe:accordion.heading>
+        <\vibe:accordion.content>{{ __('docs/accordion.basic_usage.q2_desc') }}</\vibe:accordion.content>
+    </\vibe:accordion.item>
+    <\vibe:accordion.item value="faq-3" title="{{ __('docs/accordion.basic_usage.q3_title') }}">
+        {{ __('docs/accordion.basic_usage.q3_desc') }}
+    </\vibe:accordion.item>
+</\vibe:accordion>
             </vibe:preview.code>
 
-            <div class="w-full max-w-2xl mx-auto p-4">
+            <div class="w-full max-w-xl">
                 <vibe:accordion selected="faq-1">
-                    <vibe:accordion.item value="faq-1" title="{{ __('docs/accordion.basic_usage.q1_title') }}">
+                    <vibe:accordion.item value="faq-1" :title="__('docs/accordion.basic_usage.q1_title')">
                         {{ __('docs/accordion.basic_usage.q1_desc') }}
                     </vibe:accordion.item>
-
                     <vibe:accordion.item value="faq-2">
-                        <vibe:accordion.heading>
-                            {{ __('docs/accordion.basic_usage.q2_title') }}
-                        </vibe:accordion.heading>
-                        <vibe:accordion.content>
-                            {{ __('docs/accordion.basic_usage.q2_desc') }}
-                        </vibe:accordion.content>
+                        <vibe:accordion.heading>{{ __('docs/accordion.basic_usage.q2_title') }}</vibe:accordion.heading>
+                        <vibe:accordion.content>{{ __('docs/accordion.basic_usage.q2_desc') }}</vibe:accordion.content>
                     </vibe:accordion.item>
-
-                    <vibe:accordion.item value="faq-3" title="{{ __('docs/accordion.basic_usage.q3_title') }}">
+                    <vibe:accordion.item value="faq-3" :title="__('docs/accordion.basic_usage.q3_title')">
                         {{ __('docs/accordion.basic_usage.q3_desc') }}
                     </vibe:accordion.item>
                 </vibe:accordion>
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
-    {{-- 2. Expansion Mode: Single vs Multiple --}}
-    <section id="mode-ekspansi" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/accordion.types.title') }}</h2>
-            <p class="text-sm text-muted-foreground">
-                {!! __('docs/accordion.types.desc') !!}
-            </p>
-        </div>
-
+    {{-- 2. Single vs Multiple --}}
+    <x-docs.ui.section
+        id="expansion-types"
+        :title="__('docs/accordion.types.title')"
+        :description="__('docs/accordion.types.desc')"
+        divider
+    >
         <vibe:preview :title="__('docs/accordion.types.preview_title')">
             <vibe:preview.code>
-                {{-- Mode multiple: beberapa panel dapat terbuka bersamaan --}}
-                <vibe:accordion type="multiple" :selected="['sec-1', 'sec-2']">
-                    <vibe:accordion.item value="sec-1" title="{{ __('docs/accordion.types.multi_q1') }}">
-                        {{ __('docs/accordion.types.multi_q1_desc') }}
-                    </vibe:accordion.item>
-
-                    <vibe:accordion.item value="sec-2" title="{{ __('docs/accordion.types.multi_q2') }}">
-                        {{ __('docs/accordion.types.multi_q2_desc') }}
-                    </vibe:accordion.item>
-
-                    <vibe:accordion.item value="sec-3" title="{{ __('docs/accordion.types.multi_q3') }}">
-                        {{ __('docs/accordion.types.multi_q3_desc') }}
-                    </vibe:accordion.item>
-                </vibe:accordion>
+<\vibe:accordion type="multiple" :selected="['sec', 'notif']">
+    <\vibe:accordion.item value="sec" title="{{ __('docs/accordion.types.multi_q1') }}">{{ __('docs/accordion.types.multi_q1_desc') }}</\vibe:accordion.item>
+    <\vibe:accordion.item value="notif" title="{{ __('docs/accordion.types.multi_q2') }}">{{ __('docs/accordion.types.multi_q2_desc') }}</\vibe:accordion.item>
+    <\vibe:accordion.item value="api" title="{{ __('docs/accordion.types.multi_q3') }}">{{ __('docs/accordion.types.multi_q3_desc') }}</\vibe:accordion.item>
+</\vibe:accordion>
             </vibe:preview.code>
 
-            <div class="w-full max-w-2xl mx-auto p-4">
-                <vibe:accordion type="multiple" :selected="['sec-1', 'sec-2']">
-                    <vibe:accordion.item value="sec-1" title="{{ __('docs/accordion.types.multi_q1') }}">
-                        {{ __('docs/accordion.types.multi_q1_desc') }}
-                    </vibe:accordion.item>
-
-                    <vibe:accordion.item value="sec-2" title="{{ __('docs/accordion.types.multi_q2') }}">
-                        {{ __('docs/accordion.types.multi_q2_desc') }}
-                    </vibe:accordion.item>
-
-                    <vibe:accordion.item value="sec-3" title="{{ __('docs/accordion.types.multi_q3') }}">
-                        {{ __('docs/accordion.types.multi_q3_desc') }}
-                    </vibe:accordion.item>
+            <div class="w-full max-w-xl">
+                <vibe:accordion type="multiple" :selected="['sec', 'notif']">
+                    <vibe:accordion.item value="sec" :title="__('docs/accordion.types.multi_q1')">{{ __('docs/accordion.types.multi_q1_desc') }}</vibe:accordion.item>
+                    <vibe:accordion.item value="notif" :title="__('docs/accordion.types.multi_q2')">{{ __('docs/accordion.types.multi_q2_desc') }}</vibe:accordion.item>
+                    <vibe:accordion.item value="api" :title="__('docs/accordion.types.multi_q3')">{{ __('docs/accordion.types.multi_q3_desc') }}</vibe:accordion.item>
                 </vibe:accordion>
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
-    {{-- 3. Visual Variants: Separated / Card --}}
-    <section id="varian-tampilan" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/accordion.variants.title') }}</h2>
-            <p class="text-sm text-muted-foreground">
-                {!! __('docs/accordion.variants.desc') !!}
-            </p>
+    {{-- 3. Visual Variants --}}
+    <x-docs.ui.section
+        id="variants"
+        :title="__('docs/accordion.variants.title')"
+        :description="__('docs/accordion.variants.desc')"
+        divider
+    >
+        <div class="space-y-6">
+            <vibe:preview :title="__('docs/accordion.variants.preview_separated_title')">
+                <vibe:preview.code>
+<\vibe:accordion variant="separated" selected="support">
+    <\vibe:accordion.item value="support" title="{{ __('docs/accordion.variants.card_q1') }}">{{ __('docs/accordion.variants.card_q1_desc') }}</\vibe:accordion.item>
+    <\vibe:accordion.item value="sla" title="{{ __('docs/accordion.variants.card_q2') }}">{{ __('docs/accordion.variants.card_q2_desc') }}</\vibe:accordion.item>
+    <\vibe:accordion.item value="backup" title="{{ __('docs/accordion.variants.card_q3') }}">{{ __('docs/accordion.variants.card_q3_desc') }}</\vibe:accordion.item>
+</\vibe:accordion>
+                </vibe:preview.code>
+
+                <div class="w-full max-w-xl">
+                    <vibe:accordion variant="separated" selected="support">
+                        <vibe:accordion.item value="support" :title="__('docs/accordion.variants.card_q1')">{{ __('docs/accordion.variants.card_q1_desc') }}</vibe:accordion.item>
+                        <vibe:accordion.item value="sla" :title="__('docs/accordion.variants.card_q2')">{{ __('docs/accordion.variants.card_q2_desc') }}</vibe:accordion.item>
+                        <vibe:accordion.item value="backup" :title="__('docs/accordion.variants.card_q3')">{{ __('docs/accordion.variants.card_q3_desc') }}</vibe:accordion.item>
+                    </vibe:accordion>
+                </div>
+            </vibe:preview>
+
+            <vibe:preview :title="__('docs/accordion.variants.preview_flush_title')">
+                <vibe:preview.code>
+<\vibe:accordion variant="flush">
+    <\vibe:accordion.item value="f1" title="{{ __('docs/accordion.variants.card_q1') }}">{{ __('docs/accordion.variants.card_q1_desc') }}</\vibe:accordion.item>
+    <\vibe:accordion.item value="f2" title="{{ __('docs/accordion.variants.card_q2') }}">{{ __('docs/accordion.variants.card_q2_desc') }}</\vibe:accordion.item>
+</\vibe:accordion>
+                </vibe:preview.code>
+
+                <div class="w-full max-w-xl">
+                    <vibe:accordion variant="flush">
+                        <vibe:accordion.item value="f1" :title="__('docs/accordion.variants.card_q1')">{{ __('docs/accordion.variants.card_q1_desc') }}</vibe:accordion.item>
+                        <vibe:accordion.item value="f2" :title="__('docs/accordion.variants.card_q2')">{{ __('docs/accordion.variants.card_q2_desc') }}</vibe:accordion.item>
+                    </vibe:accordion>
+                </div>
+            </vibe:preview>
         </div>
+    </x-docs.ui.section>
 
-        <vibe:preview :title="__('docs/accordion.variants.preview_title')">
-            <vibe:preview.code>
-                {{-- Varian separated / card: Tiap item berupa kartu mandiri --}}
-                <vibe:accordion variant="separated" selected="card-1">
-                    <vibe:accordion.item value="card-1" title="{{ __('docs/accordion.variants.card_q1') }}">
-                        {{ __('docs/accordion.variants.card_q1_desc') }}
-                    </vibe:accordion.item>
-
-                    <vibe:accordion.item value="card-2" title="{{ __('docs/accordion.variants.card_q2') }}">
-                        {{ __('docs/accordion.variants.card_q2_desc') }}
-                    </vibe:accordion.item>
-
-                    <vibe:accordion.item value="card-3" title="{{ __('docs/accordion.variants.card_q3') }}">
-                        {{ __('docs/accordion.variants.card_q3_desc') }}
-                    </vibe:accordion.item>
-                </vibe:accordion>
-            </vibe:preview.code>
-
-            <div class="w-full max-w-2xl mx-auto p-4">
-                <vibe:accordion variant="separated" selected="card-1">
-                    <vibe:accordion.item value="card-1" title="{{ __('docs/accordion.variants.card_q1') }}">
-                        {{ __('docs/accordion.variants.card_q1_desc') }}
-                    </vibe:accordion.item>
-
-                    <vibe:accordion.item value="card-2" title="{{ __('docs/accordion.variants.card_q2') }}">
-                        {{ __('docs/accordion.variants.card_q2_desc') }}
-                    </vibe:accordion.item>
-
-                    <vibe:accordion.item value="card-3" title="{{ __('docs/accordion.variants.card_q3') }}">
-                        {{ __('docs/accordion.variants.card_q3_desc') }}
-                    </vibe:accordion.item>
-                </vibe:accordion>
-            </div>
-        </vibe:preview>
-    </section>
-
-    {{-- 4. Flush Variant --}}
-    <section id="varian-flush" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/accordion.flush.title') }}</h2>
-            <p class="text-sm text-muted-foreground">
-                {!! __('docs/accordion.flush.desc') !!}
-            </p>
-        </div>
-
-        <vibe:preview :title="__('docs/accordion.flush.preview_title')">
-            <vibe:preview.code>
-                <vibe:accordion variant="flush" selected="flush-1">
-                    <vibe:accordion.item value="flush-1" title="{{ __('docs/accordion.basic_usage.q1_title') }}">
-                        {{ __('docs/accordion.basic_usage.q1_desc') }}
-                    </vibe:accordion.item>
-
-                    <vibe:accordion.item value="flush-2" title="{{ __('docs/accordion.basic_usage.q2_title') }}">
-                        {{ __('docs/accordion.basic_usage.q2_desc') }}
-                    </vibe:accordion.item>
-                </vibe:accordion>
-            </vibe:preview.code>
-
-            <div class="w-full max-w-2xl mx-auto p-4">
-                <vibe:accordion variant="flush" selected="flush-1">
-                    <vibe:accordion.item value="flush-1" title="{{ __('docs/accordion.basic_usage.q1_title') }}">
-                        {{ __('docs/accordion.basic_usage.q1_desc') }}
-                    </vibe:accordion.item>
-
-                    <vibe:accordion.item value="flush-2" title="{{ __('docs/accordion.basic_usage.q2_title') }}">
-                        {{ __('docs/accordion.basic_usage.q2_desc') }}
-                    </vibe:accordion.item>
-                </vibe:accordion>
-            </div>
-        </vibe:preview>
-    </section>
-
-    {{-- 5. Sizes --}}
-    <section id="pilihan-ukuran" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/accordion.sizes.title') }}</h2>
-            <p class="text-sm text-muted-foreground">
-                {!! __('docs/accordion.sizes.desc') !!}
-            </p>
-        </div>
-
+    {{-- 4. Sizes --}}
+    <x-docs.ui.section
+        id="sizes"
+        :title="__('docs/accordion.sizes.title')"
+        :description="__('docs/accordion.sizes.desc')"
+        divider
+    >
         <vibe:preview :title="__('docs/accordion.sizes.preview_title')">
             <vibe:preview.code>
-                {{-- Extra Small (xs) --}}
-                <vibe:accordion size="xs">
-                    <vibe:accordion.item value="xs-1" title="Extra Small (xs)">
-                        {{ __('docs/accordion.sizes.sample_content') }}
-                    </vibe:accordion.item>
-                </vibe:accordion>
-
-                {{-- Small (sm) --}}
-                <vibe:accordion size="sm">
-                    <vibe:accordion.item value="s-1" title="{{ __('docs/accordion.sizes.size_sm') }}">
-                        {{ __('docs/accordion.sizes.sample_content') }}
-                    </vibe:accordion.item>
-                </vibe:accordion>
-
-                {{-- Medium (md - default) --}}
-                <vibe:accordion size="md" selected="m-1">
-                    <vibe:accordion.item value="m-1" title="{{ __('docs/accordion.sizes.size_md') }}">
-                        {{ __('docs/accordion.sizes.sample_content') }}
-                    </vibe:accordion.item>
-                </vibe:accordion>
-
-                {{-- Large (lg) --}}
-                <vibe:accordion size="lg">
-                    <vibe:accordion.item value="l-1" title="{{ __('docs/accordion.sizes.size_lg') }}">
-                        {{ __('docs/accordion.sizes.sample_content') }}
-                    </vibe:accordion.item>
-                </vibe:accordion>
-
-                {{-- Extra Large (xl) --}}
-                <vibe:accordion size="xl">
-                    <vibe:accordion.item value="xl-1" title="Extra Large (xl)">
-                        {{ __('docs/accordion.sizes.sample_content') }}
-                    </vibe:accordion.item>
-                </vibe:accordion>
+<\vibe:accordion size="sm">...</\vibe:accordion>
+<\vibe:accordion size="md">...</\vibe:accordion>
+<\vibe:accordion size="lg">...</\vibe:accordion>
             </vibe:preview.code>
 
-            <div class="w-full max-w-2xl mx-auto p-4 space-y-6">
-                <div>
-                    <span class="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-2">Size: Extra Small (xs)</span>
-                    <vibe:accordion size="xs">
-                        <vibe:accordion.item value="xs-1" title="Extra Small (xs)">
+            <div class="w-full max-w-xl space-y-4">
+                @foreach ([
+                    'sm' => __('docs/accordion.sizes.size_sm'),
+                    'md' => __('docs/accordion.sizes.size_md'),
+                    'lg' => __('docs/accordion.sizes.size_lg'),
+                ] as $sz => $lbl)
+                    <vibe:accordion size="{{ $sz }}">
+                        <vibe:accordion.item value="{{ $sz }}" :title="$lbl">
                             {{ __('docs/accordion.sizes.sample_content') }}
                         </vibe:accordion.item>
                     </vibe:accordion>
-                </div>
-
-                <div>
-                    <span class="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-2">Size: Small (sm)</span>
-                    <vibe:accordion size="sm">
-                        <vibe:accordion.item value="s-1" title="{{ __('docs/accordion.sizes.size_sm') }}">
-                            {{ __('docs/accordion.sizes.sample_content') }}
-                        </vibe:accordion.item>
-                    </vibe:accordion>
-                </div>
-
-                <div>
-                    <span class="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-2">Size: Medium (md - default)</span>
-                    <vibe:accordion size="md" selected="m-1">
-                        <vibe:accordion.item value="m-1" title="{{ __('docs/accordion.sizes.size_md') }}">
-                            {{ __('docs/accordion.sizes.sample_content') }}
-                        </vibe:accordion.item>
-                    </vibe:accordion>
-                </div>
-
-                <div>
-                    <span class="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-2">Size: Large (lg)</span>
-                    <vibe:accordion size="lg">
-                        <vibe:accordion.item value="l-1" title="{{ __('docs/accordion.sizes.size_lg') }}">
-                            {{ __('docs/accordion.sizes.sample_content') }}
-                        </vibe:accordion.item>
-                    </vibe:accordion>
-                </div>
-
-                <div>
-                    <span class="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-2">Size: Extra Large (xl)</span>
-                    <vibe:accordion size="xl">
-                        <vibe:accordion.item value="xl-1" title="Extra Large (xl)">
-                            {{ __('docs/accordion.sizes.sample_content') }}
-                        </vibe:accordion.item>
-                    </vibe:accordion>
-                </div>
+                @endforeach
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
-    {{-- 6. Icons, Badges & Subtitles --}}
-    <section id="icon-badge" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/accordion.icons_badges.title') }}</h2>
-            <p class="text-sm text-muted-foreground">
-                {!! __('docs/accordion.icons_badges.desc') !!}
-            </p>
-        </div>
-
+    {{-- 5. Icons, Badges & Subtitles --}}
+    <x-docs.ui.section
+        id="icons-badges"
+        :title="__('docs/accordion.icons_badges.title')"
+        :description="__('docs/accordion.icons_badges.desc')"
+        divider
+    >
         <vibe:preview :title="__('docs/accordion.icons_badges.preview_title')">
             <vibe:preview.code>
-                <vibe:accordion selected="feat-1" variant="separated">
-                    {{-- Item dengan Icon, Subtitle, dan Badge --}}
-                    <vibe:accordion.item value="feat-1" title="{{ __('docs/accordion.icons_badges.billing_title') }}" subtitle="{{ __('docs/accordion.icons_badges.billing_sub') }}" badge="Active" badgeVariant="primary">
-                        <x-slot:iconSlot>
-                            <svg class="size-5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect width="20" height="14" x="2" y="5" rx="2" />
-                                <line x1="2" x2="22" y1="10" y2="10" />
-                            </svg>
-                        </x-slot:iconSlot>
-                        {{ __('docs/accordion.icons_badges.billing_desc') }}
-                    </vibe:accordion.item>
-
-                    <vibe:accordion.item value="feat-2" title="{{ __('docs/accordion.icons_badges.team_title') }}" subtitle="{{ __('docs/accordion.icons_badges.team_sub') }}" badge="5 Members" badgeVariant="outline">
-                        <x-slot:iconSlot>
-                            <svg class="size-5 text-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                                <circle cx="9" cy="7" r="4" />
-                                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                            </svg>
-                        </x-slot:iconSlot>
-                        {{ __('docs/accordion.icons_badges.team_desc') }}
-                    </vibe:accordion.item>
-
-                    <vibe:accordion.item value="feat-3" title="{{ __('docs/accordion.icons_badges.api_title') }}" subtitle="{{ __('docs/accordion.icons_badges.api_sub') }}" badge="Secret" badgeVariant="destructive">
-                        <x-slot:iconSlot>
-                            <svg class="size-5 text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="m21 2-2 2m-1.5 1.5L10 13m4-4 2 2m-2-2-4 4-2-2m-4 4-2 2m1.5-1.5L2 21m4-4-2-2" />
-                            </svg>
-                        </x-slot:iconSlot>
-                        {{ __('docs/accordion.icons_badges.api_desc') }}
-                    </vibe:accordion.item>
-                </vibe:accordion>
+<\vibe:accordion variant="separated" selected="billing">
+    <\vibe:accordion.item
+        value="billing"
+        title="{{ __('docs/accordion.icons_badges.billing_title') }}"
+        subtitle="{{ __('docs/accordion.icons_badges.billing_sub') }}"
+        badge="Active"
+        badgeVariant="success"
+    >
+        <x-slot:icon><svg class="size-4" ... /></x-slot:icon>
+        {{ __('docs/accordion.icons_badges.billing_desc') }}
+    </\vibe:accordion.item>
+</\vibe:accordion>
             </vibe:preview.code>
 
-            <div class="w-full max-w-2xl mx-auto p-4">
-                <vibe:accordion selected="feat-1" variant="separated">
-                    <vibe:accordion.item value="feat-1" title="{{ __('docs/accordion.icons_badges.billing_title') }}" subtitle="{{ __('docs/accordion.icons_badges.billing_sub') }}" badge="Active" badgeVariant="primary">
-                        <x-slot:iconSlot>
-                            <svg class="size-5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect width="20" height="14" x="2" y="5" rx="2" />
-                                <line x1="2" x2="22" y1="10" y2="10" />
-                            </svg>
-                        </x-slot:iconSlot>
+            <div class="w-full max-w-xl">
+                <vibe:accordion variant="separated" selected="billing">
+                    <vibe:accordion.item value="billing" :title="__('docs/accordion.icons_badges.billing_title')" :subtitle="__('docs/accordion.icons_badges.billing_sub')" badge="Active" badgeVariant="success">
+                        <x-slot:icon><svg class="size-4 text-primary" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></x-slot:icon>
                         {{ __('docs/accordion.icons_badges.billing_desc') }}
                     </vibe:accordion.item>
-
-                    <vibe:accordion.item value="feat-2" title="{{ __('docs/accordion.icons_badges.team_title') }}" subtitle="{{ __('docs/accordion.icons_badges.team_sub') }}" badge="5 Members" badgeVariant="outline">
-                        <x-slot:iconSlot>
-                            <svg class="size-5 text-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                                <circle cx="9" cy="7" r="4" />
-                                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                            </svg>
-                        </x-slot:iconSlot>
+                    <vibe:accordion.item value="team" :title="__('docs/accordion.icons_badges.team_title')" :subtitle="__('docs/accordion.icons_badges.team_sub')" badge="5 seats">
+                        <x-slot:icon><svg class="size-4 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></x-slot:icon>
                         {{ __('docs/accordion.icons_badges.team_desc') }}
                     </vibe:accordion.item>
-
-                    <vibe:accordion.item value="feat-3" title="{{ __('docs/accordion.icons_badges.api_title') }}" subtitle="{{ __('docs/accordion.icons_badges.api_sub') }}" badge="Secret" badgeVariant="destructive">
-                        <x-slot:iconSlot>
-                            <svg class="size-5 text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="m21 2-2 2m-1.5 1.5L10 13m4-4 2 2m-2-2-4 4-2-2m-4 4-2 2m1.5-1.5L2 21m4-4-2-2" />
-                            </svg>
-                        </x-slot:iconSlot>
+                    <vibe:accordion.item value="api" :title="__('docs/accordion.icons_badges.api_title')" :subtitle="__('docs/accordion.icons_badges.api_sub')" badge="Protected" badgeVariant="warning">
+                        <x-slot:icon><svg class="size-4 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></x-slot:icon>
                         {{ __('docs/accordion.icons_badges.api_desc') }}
                     </vibe:accordion.item>
                 </vibe:accordion>
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
-    {{-- 7. Chevron Customization --}}
-    <section id="posisi-chevron" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/accordion.chevron.title') }}</h2>
-            <p class="text-sm text-muted-foreground">
-                {!! __('docs/accordion.chevron.desc') !!}
-            </p>
-        </div>
-
+    {{-- 6. Chevron & Disabled --}}
+    <x-docs.ui.section
+        id="chevron-and-disabled"
+        :title="__('docs/accordion.chevron.title')"
+        :description="__('docs/accordion.chevron.desc')"
+        divider
+    >
         <vibe:preview :title="__('docs/accordion.chevron.preview_title')">
             <vibe:preview.code>
-                {{-- Chevron di sisi kiri (chevronPosition="left") --}}
-                <vibe:accordion chevronPosition="left" selected="chev-1">
-                    <vibe:accordion.item value="chev-1" title="{{ __('docs/accordion.chevron.q1') }}">
+<\vibe:accordion chevronPosition="left" :collapsible="false" selected="open">
+    <\vibe:accordion.item value="open" title="{{ __('docs/accordion.chevron.q1') }}">
+        {{ __('docs/accordion.chevron.q1_desc') }}
+    </\vibe:accordion.item>
+    <\vibe:accordion.item value="locked" title="{{ __('docs/accordion.chevron.disabled_item') }}" :disabled="true">
+        {{ __('docs/accordion.chevron.disabled_desc') }}
+    </\vibe:accordion.item>
+</\vibe:accordion>
+            </vibe:preview.code>
+
+            <div class="w-full max-w-xl">
+                <vibe:accordion chevronPosition="left" :collapsible="false" selected="open">
+                    <vibe:accordion.item value="open" :title="__('docs/accordion.chevron.q1')">
                         {{ __('docs/accordion.chevron.q1_desc') }}
                     </vibe:accordion.item>
-
-                    <vibe:accordion.item value="chev-2" title="{{ __('docs/accordion.basic_usage.q2_title') }}">
-                        {{ __('docs/accordion.basic_usage.q2_desc') }}
-                    </vibe:accordion.item>
-                </vibe:accordion>
-            </vibe:preview.code>
-
-            <div class="w-full max-w-2xl mx-auto p-4">
-                <vibe:accordion chevronPosition="left" selected="chev-1">
-                    <vibe:accordion.item value="chev-1" title="{{ __('docs/accordion.chevron.q1') }}">
-                        {{ __('docs/accordion.chevron.q1_desc') }}
-                    </vibe:accordion.item>
-
-                    <vibe:accordion.item value="chev-2" title="{{ __('docs/accordion.basic_usage.q2_title') }}">
-                        {{ __('docs/accordion.basic_usage.q2_desc') }}
+                    <vibe:accordion.item value="locked" :title="__('docs/accordion.chevron.disabled_item')" :disabled="true">
+                        {{ __('docs/accordion.chevron.disabled_desc') }}
                     </vibe:accordion.item>
                 </vibe:accordion>
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
-    {{-- 8. Collapsible = False (Always Open) --}}
-    <section id="selalu-terbuka" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/accordion.collapsible.title') }}</h2>
-            <p class="text-sm text-muted-foreground">
-                {!! __('docs/accordion.collapsible.desc') !!}
-            </p>
-        </div>
-
-        <vibe:preview :title="__('docs/accordion.collapsible.preview_title')">
-            <vibe:preview.code>
-                {{-- collapsible="false": Item aktif tidak dapat ditutup, selalu minimal 1 terbuka --}}
-                <vibe:accordion :collapsible="false" selected="c-1">
-                    <vibe:accordion.item value="c-1" title="{{ __('docs/accordion.basic_usage.q1_title') }}">
-                        {{ __('docs/accordion.basic_usage.q1_desc') }}
-                    </vibe:accordion.item>
-
-                    <vibe:accordion.item value="c-2" title="{{ __('docs/accordion.basic_usage.q2_title') }}">
-                        {{ __('docs/accordion.basic_usage.q2_desc') }}
-                    </vibe:accordion.item>
-                </vibe:accordion>
-            </vibe:preview.code>
-
-            <div class="w-full max-w-2xl mx-auto p-4">
-                <vibe:accordion :collapsible="false" selected="c-1">
-                    <vibe:accordion.item value="c-1" title="{{ __('docs/accordion.basic_usage.q1_title') }}">
-                        {{ __('docs/accordion.basic_usage.q1_desc') }}
-                    </vibe:accordion.item>
-
-                    <vibe:accordion.item value="c-2" title="{{ __('docs/accordion.basic_usage.q2_title') }}">
-                        {{ __('docs/accordion.basic_usage.q2_desc') }}
-                    </vibe:accordion.item>
-                </vibe:accordion>
+    {{-- API Reference --}}
+    <x-docs.ui.section
+        id="api-reference"
+        :title="__('docs/accordion.api.title')"
+        :description="__('docs/accordion.api.desc')"
+    >
+        <div class="space-y-8">
+            <div class="space-y-3">
+                <h3 id="api-accordion-props" class="text-base font-semibold text-foreground">{{ __('docs/accordion.api.main_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/accordion.api.main_props')" />
             </div>
-        </vibe:preview>
-    </section>
 
-    {{-- 9. Disabled State --}}
-    <section id="status-disabled" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/accordion.disabled.title') }}</h2>
-            <p class="text-sm text-muted-foreground">
-                {!! __('docs/accordion.disabled.desc') !!}
-            </p>
-        </div>
-
-        <vibe:preview :title="__('docs/accordion.disabled.preview_title')">
-            <vibe:preview.code>
-                <vibe:accordion selected="dis-1">
-                    <vibe:accordion.item value="dis-1" title="{{ __('docs/accordion.disabled.active_item') }}">
-                        {{ __('docs/accordion.disabled.active_desc') }}
-                    </vibe:accordion.item>
-
-                    {{-- Item dinonaktifkan / terkunci --}}
-                    <vibe:accordion.item value="dis-2" :disabled="true" title="{{ __('docs/accordion.disabled.disabled_item') }}">
-                        {{ __('docs/accordion.disabled.disabled_desc') }}
-                    </vibe:accordion.item>
-                </vibe:accordion>
-            </vibe:preview.code>
-
-            <div class="w-full max-w-2xl mx-auto p-4">
-                <vibe:accordion selected="dis-1">
-                    <vibe:accordion.item value="dis-1" title="{{ __('docs/accordion.disabled.active_item') }}">
-                        {{ __('docs/accordion.disabled.active_desc') }}
-                    </vibe:accordion.item>
-
-                    <vibe:accordion.item value="dis-2" :disabled="true" title="{{ __('docs/accordion.disabled.disabled_item') }}">
-                        {{ __('docs/accordion.disabled.disabled_desc') }}
-                    </vibe:accordion.item>
-                </vibe:accordion>
+            <div class="space-y-3">
+                <h3 id="api-accordion-item-props" class="text-base font-semibold text-foreground">{{ __('docs/accordion.api.item_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/accordion.api.item_props')" />
             </div>
-        </vibe:preview>
-    </section>
 
-    {{-- 10. Complete Props Reference --}}
-    <section id="referensi-props" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/accordion.props.title') }}</h2>
-            <p class="text-sm text-muted-foreground">
-                {!! __('docs/accordion.props.desc') !!}
-            </p>
-        </div>
+            <div class="space-y-3">
+                <h3 id="api-accordion-heading-props" class="text-base font-semibold text-foreground">{{ __('docs/accordion.api.heading_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/accordion.api.heading_props')" />
+            </div>
 
-        <div class="space-y-3">
-            <h3 class="text-base font-semibold text-foreground">&lt;vibe:accordion&gt;</h3>
-            <vibe:table>
-                <vibe:table.header>
-                    <vibe:table.column class="whitespace-nowrap">{{ __('docs/accordion.props.columns.prop') }}</vibe:table.column>
-                    <vibe:table.column class="whitespace-nowrap">{{ __('docs/accordion.props.columns.type') }}</vibe:table.column>
-                    <vibe:table.column class="whitespace-nowrap">{{ __('docs/accordion.props.columns.default') }}</vibe:table.column>
-                    <vibe:table.column>{{ __('docs/accordion.props.columns.desc') }}</vibe:table.column>
-                </vibe:table.header>
-                <vibe:table.rows>
-                    <vibe:table.row>
-                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">type</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">'single' | 'multiple'</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-primary whitespace-nowrap">'single'</vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/accordion.props.items.type') }}</vibe:table.cell>
-                    </vibe:table.row>
-                    <vibe:table.row>
-                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">collapsible</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">bool</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-primary whitespace-nowrap">true</vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/accordion.props.items.collapsible') }}</vibe:table.cell>
-                    </vibe:table.row>
-                    <vibe:table.row>
-                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">selected / value / default</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">string | array</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-primary whitespace-nowrap">null</vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/accordion.props.items.selected') }}</vibe:table.cell>
-                    </vibe:table.row>
-                    <vibe:table.row>
-                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">variant</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">string</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-primary whitespace-nowrap">'default'</vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/accordion.props.items.variant') }}</vibe:table.cell>
-                    </vibe:table.row>
-                    <vibe:table.row>
-                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">size</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">'xs' | 'sm' | 'md' | 'lg' | 'xl'</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-primary whitespace-nowrap">'md'</vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/accordion.props.items.size') }}</vibe:table.cell>
-                    </vibe:table.row>
-                    <vibe:table.row>
-                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">chevron</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">bool</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-primary whitespace-nowrap">true</vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/accordion.props.items.chevron') }}</vibe:table.cell>
-                    </vibe:table.row>
-                    <vibe:table.row>
-                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">chevronPosition</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">'right' | 'left'</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-primary whitespace-nowrap">'right'</vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/accordion.props.items.chevronPosition') }}</vibe:table.cell>
-                    </vibe:table.row>
-                    <vibe:table.row>
-                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">disabled</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">bool</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-primary whitespace-nowrap">false</vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/accordion.props.items.disabled') }}</vibe:table.cell>
-                    </vibe:table.row>
-                </vibe:table.rows>
-            </vibe:table>
+            <div class="space-y-3">
+                <h3 id="api-accordion-slots" class="text-base font-semibold text-foreground">{{ __('docs/accordion.api.slots_title') }}</h3>
+                <x-docs.ui.props-table mode="slots" :items="__('docs/accordion.api.slots')" />
+            </div>
         </div>
-
-        <div class="space-y-3 pt-4">
-            <h3 class="text-base font-semibold text-foreground">&lt;vibe:accordion.item&gt;</h3>
-            <vibe:table>
-                <vibe:table.header>
-                    <vibe:table.column class="whitespace-nowrap">{{ __('docs/accordion.props.columns.prop') }}</vibe:table.column>
-                    <vibe:table.column class="whitespace-nowrap">{{ __('docs/accordion.props.columns.type') }}</vibe:table.column>
-                    <vibe:table.column class="whitespace-nowrap">{{ __('docs/accordion.props.columns.default') }}</vibe:table.column>
-                    <vibe:table.column>{{ __('docs/accordion.props.columns.desc') }}</vibe:table.column>
-                </vibe:table.header>
-                <vibe:table.rows>
-                    <vibe:table.row>
-                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">value</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">string</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-primary whitespace-nowrap">uniqid()</vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/accordion.props.items.item_value') }}</vibe:table.cell>
-                    </vibe:table.row>
-                    <vibe:table.row>
-                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">title</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">string</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-primary whitespace-nowrap">null</vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/accordion.props.items.item_title') }}</vibe:table.cell>
-                    </vibe:table.row>
-                    <vibe:table.row>
-                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">subtitle</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">string</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-primary whitespace-nowrap">null</vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/accordion.props.items.item_subtitle') }}</vibe:table.cell>
-                    </vibe:table.row>
-                    <vibe:table.row>
-                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">icon</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">string</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-primary whitespace-nowrap">null</vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/accordion.props.items.item_icon') }}</vibe:table.cell>
-                    </vibe:table.row>
-                    <vibe:table.row>
-                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">badge</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">string</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-primary whitespace-nowrap">null</vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/accordion.props.items.item_badge') }}</vibe:table.cell>
-                    </vibe:table.row>
-                    <vibe:table.row>
-                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">open</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">bool</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-primary whitespace-nowrap">false</vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/accordion.props.items.item_open') }}</vibe:table.cell>
-                    </vibe:table.row>
-                    <vibe:table.row>
-                        <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">disabled</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">bool</vibe:table.cell>
-                        <vibe:table.cell class="font-mono text-primary whitespace-nowrap">false</vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{{ __('docs/accordion.props.items.disabled') }}</vibe:table.cell>
-                    </vibe:table.row>
-                </vibe:table.rows>
-            </vibe:table>
-        </div>
-    </section>
+    </x-docs.ui.section>
 </x-docs.ui.page>

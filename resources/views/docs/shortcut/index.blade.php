@@ -76,23 +76,21 @@ JS;
 >
     <x-docs.ui.hero
         :badge="__('docs/shortcut.badge')"
+        badgeVariant="primary"
+        secondaryBadge="shortcut.js"
         :group="__('docs/shortcut.group')"
         :title="__('docs/shortcut.title')"
         :description="__('docs/shortcut.description')"
+        currentRoute="docs.shortcut.index"
     >
-        <div class="flex flex-wrap items-center gap-1.5 pb-2">
-            @foreach (['resources/js/vibe/shortcut.js', 'SHORTCUT_DEFINITIONS', 'VibeShortcut.add()', 'VibeShortcut.register()', 'F1 Modal', 'vibe:shortcut:*'] as $chip)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $chip }}</vibe:badge>
-            @endforeach
-        </div>
         <div class="flex flex-wrap items-center gap-2">
-            <vibe:button type="button" variant="primary" @click="window.VibeShortcut?.openModal()">
+            <vibe:button type="button" variant="primary" :x-data="false" @click="window.VibeShortcut?.openModal()">
                 {{ __('docs/shortcut.hero.open_modal') }}
             </vibe:button>
             <vibe:button href="#tambah-shortcut" variant="secondary">
                 {{ __('docs/shortcut.hero.add_guide') }}
             </vibe:button>
-            <vibe:button href="#hapus-shortcut" variant="ghost">
+            <vibe:button href="#hapus-shortcut" variant="secondary">
                 {{ __('docs/shortcut.hero.remove_guide') }}
             </vibe:button>
         </div>
@@ -103,12 +101,16 @@ JS;
         id="ringkasan-editable"
         :title="__('docs/shortcut.overview.title')"
         :description="__('docs/shortcut.overview.desc')"
+        divider
     >
         <x-docs.ui.callout
             variant="info"
             :title="__('docs/shortcut.overview.callout_title')"
-            :description="__('docs/shortcut.overview.callout_desc')"
-        />
+        >
+            <p class="text-xs text-muted-foreground leading-relaxed">
+                {!! \App\Support\DocsText::inline(__('docs/shortcut.overview.callout_desc')) !!}
+            </p>
+        </x-docs.ui.callout>
 
         <vibe:preview :title="__('docs/shortcut.overview.preview_title')">
             <vibe:preview.code>
@@ -128,8 +130,8 @@ JS;
                     <vibe:card.header>
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <vibe:card.title>{{ __('docs/shortcut.overview.card_title') }}</vibe:card.title>
-                                <vibe:card.description>{!! __('docs/shortcut.overview.card_desc') !!}</vibe:card.description>
+                                <vibe:card.title vibe:toc:ignore>{{ __('docs/shortcut.overview.card_title') }}</vibe:card.title>
+                                <vibe:card.description>{!! \App\Support\DocsText::inline(__('docs/shortcut.overview.card_desc')) !!}</vibe:card.description>
                             </div>
                             <vibe:badge variant="outline" class="rounded-full font-mono text-[11px]">
                                 {{ __('docs/shortcut.overview.btn_show_format') }}
@@ -137,10 +139,10 @@ JS;
                         </div>
                     </vibe:card.header>
                     <vibe:card.content class="flex flex-wrap items-center gap-2.5">
-                        <vibe:button type="button" variant="primary" @click="window.VibeShortcut?.openModal()">
+                        <vibe:button type="button" variant="primary" :x-data="false" @click="window.VibeShortcut?.openModal()">
                             {{ __('docs/shortcut.overview.btn_open_f1') }}
                         </vibe:button>
-                        <vibe:button type="button" variant="secondary" @click="window.VibeShortcut?.run('theme')">
+                        <vibe:button type="button" variant="secondary" :x-data="false" @click="window.VibeShortcut?.run('theme')">
                             {{ __('docs/shortcut.overview.btn_toggle_theme') }}
                         </vibe:button>
                     </vibe:card.content>
@@ -189,7 +191,7 @@ JS;
                                 <span class="text-muted-foreground text-xs">—</span>
                             @endif
                         </vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground text-xs">{{ $desc }}</vibe:table.cell>
+                        <vibe:table.cell class="text-muted-foreground text-xs">{!! \App\Support\DocsText::inline($desc) !!}</vibe:table.cell>
                     </vibe:table.row>
                 @endforeach
             </vibe:table.rows>
@@ -241,17 +243,25 @@ JS;
 </script>
 @endverbatim
             </vibe:preview.code>
+            @php
+                $addingDemoData = [
+                    'toastTitle' => __('docs/shortcut.adding.toast_title'),
+                    'toastMessage' => __('docs/shortcut.adding.toast_message'),
+                    'demoTitle' => __('docs/shortcut.adding.demo_title'),
+                ];
+            @endphp
             <div
                 id="shortcut-demo-box"
                 class="w-full p-4 sm:p-6"
                 x-data="{
                     count: 0,
+                    demo: {{ \Illuminate\Support\Js::from($addingDemoData) }},
                     init() {
                         const handler = () => {
                             this.count++;
                             window.$vibe?.toast?.success(
-                                @js(__('docs/shortcut.adding.toast_title')),
-                                @js(__('docs/shortcut.adding.toast_message'))
+                                this.demo.toastTitle,
+                                this.demo.toastMessage
                             );
                         };
                         const registerDemo = () => {
@@ -260,8 +270,8 @@ JS;
                             window.VibeShortcut.add('Mod+Shift+Y', handler, {
                                 id: 'docs_demo_export',
                                 category: 'docs_demo',
-                                title: @js(__('docs/shortcut.adding.demo_title')),
-                                description: @js(__('docs/shortcut.adding.toast_message')),
+                                title: this.demo.demoTitle,
+                                description: this.demo.toastMessage,
                                 canQuickRun: true,
                                 triggerInInputs: true,
                                 available: () => Boolean(document.getElementById('shortcut-demo-box')),
@@ -276,10 +286,10 @@ JS;
                     <vibe:card.header>
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <vibe:card.title>{{ __('docs/shortcut.adding.demo_title') }}</vibe:card.title>
-                                <vibe:card.description>{!! __('docs/shortcut.adding.demo_desc') !!}</vibe:card.description>
+                                <vibe:card.title vibe:toc:ignore>{{ __('docs/shortcut.adding.demo_title') }}</vibe:card.title>
+                                <vibe:card.description>{!! \App\Support\DocsText::inline(__('docs/shortcut.adding.demo_desc')) !!}</vibe:card.description>
                             </div>
-                            <vibe:button type="button" variant="primary" @click="window.VibeShortcut?.run('docs_demo_export')">
+                            <vibe:button type="button" variant="primary" :x-data="false" @click="window.VibeShortcut?.run('docs_demo_export')">
                                 {{ __('docs/shortcut.adding.btn_run_demo') }}
                             </vibe:button>
                         </div>
@@ -304,16 +314,16 @@ JS;
         :description="__('docs/shortcut.removing.desc')"
         divider
     >
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="space-y-5">
             <div class="space-y-2.5">
                 <h3 class="text-base font-semibold text-foreground">{{ __('docs/shortcut.removing.direct_title') }}</h3>
-                <p class="text-xs text-muted-foreground leading-relaxed">{!! __('docs/shortcut.removing.direct_desc') !!}</p>
+                <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/shortcut.removing.direct_desc')) !!}</p>
                 <vibe:highlight language="javascript" title="resources/js/vibe/shortcut.js" :code="$directRemoveSnippet" />
             </div>
 
             <div class="space-y-2.5">
                 <h3 class="text-base font-semibold text-foreground">{{ __('docs/shortcut.removing.runtime_title') }}</h3>
-                <p class="text-xs text-muted-foreground leading-relaxed">{!! __('docs/shortcut.removing.runtime_desc') !!}</p>
+                <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/shortcut.removing.runtime_desc')) !!}</p>
                 <vibe:highlight language="javascript" title="Runtime Disable Example" :code="$runtimeDisableSnippet" />
             </div>
         </div>
@@ -352,7 +362,17 @@ JS;
 </div>
 @endverbatim
             </vibe:preview.code>
-            <div class="w-full p-4 sm:p-6 space-y-4">
+            @php
+                $hookToasts = [
+                    'add' => __('docs/shortcut.attributes.add_toast'),
+                    'print' => __('docs/shortcut.attributes.print_toast'),
+                    'ignore' => __('docs/shortcut.attributes.ignore_toast'),
+                ];
+            @endphp
+            <div
+                class="w-full p-4 sm:p-6 space-y-4"
+                x-data="{ toasts: {{ \Illuminate\Support\Js::from($hookToasts) }} }"
+            >
                 <vibe:input
                     vibe:shortcut:search="true"
                     :label="__('docs/shortcut.attributes.search_label')"
@@ -364,7 +384,8 @@ JS;
                         type="button"
                         vibe:shortcut:add="true"
                         variant="primary"
-                        @click="window.$vibe?.toast?.info('vibe:shortcut:add', @js(__('docs/shortcut.attributes.add_toast')))"
+                        :x-data="false"
+                        @click="window.$vibe?.toast?.info('vibe:shortcut:add', toasts.add)"
                     >
                         {{ __('docs/shortcut.attributes.btn_add') }}
                     </vibe:button>
@@ -372,7 +393,8 @@ JS;
                         type="button"
                         vibe:shortcut:print="true"
                         variant="secondary"
-                        @click="window.$vibe?.toast?.info('vibe:shortcut:print', @js(__('docs/shortcut.attributes.print_toast')))"
+                        :x-data="false"
+                        @click="window.$vibe?.toast?.info('vibe:shortcut:print', toasts.print)"
                     >
                         {{ __('docs/shortcut.attributes.btn_print') }}
                     </vibe:button>
@@ -381,7 +403,7 @@ JS;
                 <form
                     vibe:shortcut:ignore
                     class="flex flex-col sm:flex-row sm:items-end gap-2 pt-2 border-t border-border/70"
-                    @submit.prevent="window.$vibe?.toast?.success('vibe:shortcut:ignore', @js(__('docs/shortcut.attributes.ignore_toast')))"
+                    @submit.prevent="window.$vibe?.toast?.success('vibe:shortcut:ignore', toasts.ignore)"
                 >
                     <div class="flex-1 min-w-0">
                         <vibe:input
@@ -398,22 +420,10 @@ JS;
 
         <div class="space-y-2.5">
             <h3 class="text-base font-semibold text-foreground">{{ __('docs/shortcut.attributes.table_title') }}</h3>
-            <vibe:table :caption="__('docs/shortcut.attributes.table_title')">
-                <vibe:table.header>
-                    <vibe:table.column class="whitespace-nowrap">{{ __('docs/shortcut.attributes.col_attr') }}</vibe:table.column>
-                    <vibe:table.column class="whitespace-nowrap">{{ __('docs/shortcut.attributes.col_shortcut') }}</vibe:table.column>
-                    <vibe:table.column>{{ __('docs/shortcut.attributes.col_behavior') }}</vibe:table.column>
-                </vibe:table.header>
-                <vibe:table.rows>
-                    @foreach (__('docs/shortcut.attributes.rows') as [$attr, $combo, $behavior])
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono text-xs font-semibold text-foreground whitespace-nowrap">{{ $attr }}</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-muted-foreground whitespace-nowrap">{{ $combo }}</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground text-xs">{{ $behavior }}</vibe:table.cell>
-                        </vibe:table.row>
-                    @endforeach
-                </vibe:table.rows>
-            </vibe:table>
+            <x-docs.ui.props-table
+                :headers="[__('docs/shortcut.attributes.col_attr'), __('docs/shortcut.attributes.col_shortcut'), __('docs/shortcut.attributes.col_behavior')]"
+                :items="__('docs/shortcut.attributes.rows')"
+            />
         </div>
     </x-docs.ui.section>
 
@@ -446,8 +456,11 @@ JS;
             <x-docs.ui.callout
                 variant="info"
                 :title="__('docs/shortcut.api.callout_title')"
-                :description="__('docs/shortcut.api.callout_desc')"
-            />
+            >
+                <p class="text-xs text-muted-foreground leading-relaxed">
+                    {!! \App\Support\DocsText::inline(__('docs/shortcut.api.callout_desc')) !!}
+                </p>
+            </x-docs.ui.callout>
         </div>
     </x-docs.ui.section>
 </x-docs.ui.page>

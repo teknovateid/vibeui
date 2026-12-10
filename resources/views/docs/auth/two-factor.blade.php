@@ -1,3 +1,29 @@
+@php
+    $twoFactorDemoConfig = [
+        'successPrefix' => __('docs/auth.two_factor.sections.demo.success_prefix'),
+        'errorPrefix' => __('docs/auth.two_factor.sections.demo.error_prefix'),
+        'msgIncomplete' => __('docs/auth.two_factor.sections.demo.js_incomplete'),
+        'msgVerified' => __('docs/auth.two_factor.sections.demo.js_verified'),
+        'msgCopiedCodes' => __('docs/auth.two_factor.sections.demo.js_copied_codes'),
+        'copiedLabel' => __('docs/auth.two_factor.sections.demo.copied'),
+        'copySecretLabel' => __('docs/auth.two_factor.sections.demo.copy_secret'),
+    ];
+
+    $otpChallengeCode = "{{-- " . __('docs/auth.two_factor.sections.otp_syntax.code_comment') . " --}}\n"
+        . "<form wire:submit=\"challenge\" class=\"space-y-5\">\n"
+        . "    <vibe:input.otp\n"
+        . "        id=\"two-factor-otp\"\n"
+        . "        name=\"code\"\n"
+        . "        length=\"6\"\n"
+        . "        wire:model=\"code\"\n"
+        . "        auto-submit\n"
+        . "    />\n\n"
+        . "    <vibe:button type=\"submit\" variant=\"primary\" class=\"w-full justify-center\" wire:target=\"challenge\" loading>\n"
+        . "        " . __('docs/auth.two_factor.sections.otp_syntax.code_submit') . "\n"
+        . "    </vibe:button>\n"
+        . "</form>";
+@endphp
+
 <x-docs.ui.page
     :title="__('docs/auth.two_factor.seo_title')"
     :description="__('docs/auth.two_factor.seo_description')"
@@ -16,6 +42,7 @@
         :group="__('docs/auth.common.group')"
         :title="__('docs/auth.two_factor.title')"
         :description="__('docs/auth.two_factor.description')"
+        currentRoute="docs.auth.two-factor"
     >
         <div class="flex flex-wrap items-center gap-2">
             <vibe:button href="{{ route('docs.settings.security') }}" variant="secondary">
@@ -33,6 +60,7 @@
         <div
             class="p-6 rounded-2xl border border-border bg-card space-y-6 shadow-xs"
             x-data="{
+                cfg: {{ \Illuminate\Support\Js::from($twoFactorDemoConfig) }},
                 step: 1,
                 secretKey: 'JBSWY3DPEHPK3PXP',
                 copiedSecret: false,
@@ -40,11 +68,6 @@
                 feedback: null,
                 feedbackType: 'info',
                 otpCode: '',
-                successPrefix: {{ Js::from(__('docs/auth.two_factor.sections.demo.success_prefix')) }},
-                errorPrefix: {{ Js::from(__('docs/auth.two_factor.sections.demo.error_prefix')) }},
-                msgIncomplete: {{ Js::from(__('docs/auth.two_factor.sections.demo.js_incomplete')) }},
-                msgVerified: {{ Js::from(__('docs/auth.two_factor.sections.demo.js_verified')) }},
-                msgCopiedCodes: {{ Js::from(__('docs/auth.two_factor.sections.demo.js_copied_codes')) }},
                 recoveryCodes: [
                     'a8f9-4b21-9c3e',
                     '7e12-88f0-1a2b',
@@ -57,7 +80,9 @@
                 ],
 
                 copySecret() {
-                    navigator.clipboard.writeText(this.secretKey);
+                    if (navigator.clipboard) {
+                        navigator.clipboard.writeText(this.secretKey);
+                    }
                     this.copiedSecret = true;
                     setTimeout(() => { this.copiedSecret = false; }, 2000);
                 },
@@ -67,7 +92,7 @@
                     const code = this.otpCode || (hidden ? hidden.value : '');
                     if (!code || code.length < 6) {
                         this.feedbackType = 'error';
-                        this.feedback = this.msgIncomplete;
+                        this.feedback = this.cfg.msgIncomplete;
                         return;
                     }
 
@@ -78,8 +103,16 @@
                         this.loading = false;
                         this.step = 2;
                         this.feedbackType = 'success';
-                        this.feedback = this.msgVerified;
+                        this.feedback = this.cfg.msgVerified;
                     }, 800);
+                },
+
+                copyRecoveryCodes() {
+                    if (navigator.clipboard) {
+                        navigator.clipboard.writeText(this.recoveryCodes.join('\n'));
+                    }
+                    this.feedbackType = 'success';
+                    this.feedback = this.cfg.msgCopiedCodes;
                 },
 
                 finishSetup() {
@@ -102,7 +135,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
                 <div class="flex items-center gap-2">
                     <span class="size-2 rounded-full" :class="step === 3 ? 'bg-success' : 'bg-primary animate-pulse'"></span>
-                    <h3 class="text-sm font-semibold text-foreground">
+                    <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground">
                         <span x-show="step === 1">{{ __('docs/auth.two_factor.sections.demo.step1_title') }}</span>
                         <span x-show="step === 2" x-cloak>{{ __('docs/auth.two_factor.sections.demo.step2_title') }}</span>
                         <span x-show="step === 3" x-cloak>{{ __('docs/auth.two_factor.sections.demo.step3_title') }}</span>
@@ -110,7 +143,7 @@
                 </div>
 
                 <template x-if="step === 3">
-                    <vibe:button type="button" variant="secondary" size="xs" @click="resetDemo()" class="cursor-pointer">
+                    <vibe:button type="button" :x-data="false" variant="secondary" size="xs" @click="resetDemo()" class="cursor-pointer">
                         {{ __('docs/auth.two_factor.sections.demo.reset_btn') }}
                     </vibe:button>
                 </template>
@@ -118,7 +151,7 @@
 
             {{-- Feedback Banner --}}
             <div x-show="feedback" x-cloak class="p-3.5 rounded-xl text-xs space-y-1 border" :class="feedbackType === 'success' ? 'bg-success/10 text-success border-success/20' : 'bg-destructive/10 text-destructive border-destructive/20'">
-                <p class="font-semibold" x-text="feedbackType === 'success' ? successPrefix : errorPrefix"></p>
+                <p class="font-semibold" x-text="feedbackType === 'success' ? cfg.successPrefix : cfg.errorPrefix"></p>
                 <p x-text="feedback" class="leading-relaxed"></p>
             </div>
 
@@ -143,8 +176,8 @@
                             <label class="text-xs font-semibold text-foreground">{{ __('docs/auth.two_factor.sections.demo.secret_label') }}</label>
                             <div class="flex items-center gap-2">
                                 <code class="px-3 py-2 bg-muted rounded-lg font-mono text-xs text-foreground flex-1 tracking-wider border border-border" x-text="secretKey"></code>
-                                <vibe:button type="button" variant="secondary" @click="copySecret()" class="cursor-pointer shrink-0">
-                                    <span x-text="copiedSecret ? {{ Js::from(__('docs/auth.two_factor.sections.demo.copied')) }} : {{ Js::from(__('docs/auth.two_factor.sections.demo.copy_secret')) }}"></span>
+                                <vibe:button type="button" :x-data="false" variant="secondary" @click="copySecret()" class="cursor-pointer shrink-0">
+                                    <span x-text="copiedSecret ? cfg.copiedLabel : cfg.copySecretLabel"></span>
                                 </vibe:button>
                             </div>
                             <p class="text-[11px] text-muted-foreground">{{ __('docs/auth.two_factor.sections.demo.secret_hint') }}</p>
@@ -166,7 +199,7 @@
                             </div>
                         </div>
 
-                        <vibe:button type="button" variant="primary" @click="verifyOtp()" ::disabled="loading" class="w-full justify-center cursor-pointer mt-2">
+                        <vibe:button type="button" :x-data="false" variant="primary" @click="verifyOtp()" ::disabled="loading" class="w-full justify-center cursor-pointer mt-2">
                             <span x-show="!loading">{{ __('docs/auth.two_factor.sections.demo.verify_btn') }} &rarr;</span>
                             <span x-show="loading" x-cloak>{{ __('docs/auth.two_factor.sections.demo.verifying_btn') }}</span>
                         </vibe:button>
@@ -188,10 +221,10 @@
                 </div>
 
                 <div class="flex items-center justify-between pt-2">
-                    <vibe:button type="button" variant="secondary" @click="navigator.clipboard.writeText(recoveryCodes.join('\n')); feedbackType = 'success'; feedback = msgCopiedCodes;" class="cursor-pointer">
+                    <vibe:button type="button" :x-data="false" variant="secondary" @click="copyRecoveryCodes()" class="cursor-pointer">
                         {{ __('docs/auth.two_factor.sections.demo.copy_codes_btn') }}
                     </vibe:button>
-                    <vibe:button type="button" variant="primary" @click="finishSetup()" class="cursor-pointer">
+                    <vibe:button type="button" :x-data="false" variant="primary" @click="finishSetup()" class="cursor-pointer">
                         {{ __('docs/auth.two_factor.sections.demo.finish_btn') }} &rarr;
                     </vibe:button>
                 </div>
@@ -200,9 +233,9 @@
             {{-- Step 3: 2FA Active State --}}
             <div x-show="step === 3" x-cloak class="p-6 rounded-xl bg-success/10 border border-success/20 text-center space-y-3">
                 <div class="size-12 rounded-full bg-success text-white flex items-center justify-center mx-auto">
-                    <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.6111L8.92308 17.5L20 6.5"/></svg>
+                    <svg class="size-6" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.6111L8.92308 17.5L20 6.5"/></svg>
                 </div>
-                <h4 class="text-base font-bold text-foreground">{{ __('docs/auth.two_factor.sections.demo.active_title') }}</h4>
+                <h4 vibe:toc:ignore class="text-base font-bold text-foreground">{{ __('docs/auth.two_factor.sections.demo.active_title') }}</h4>
                 <p class="text-xs text-muted-foreground max-w-md mx-auto">
                     {{ __('docs/auth.two_factor.sections.demo.active_desc') }}
                 </p>
@@ -215,14 +248,14 @@
         id="challenge-flow"
         :title="__('docs/auth.two_factor.sections.flow.title')"
         :description="__('docs/auth.two_factor.sections.flow.description')"
-        :divider="true"
+        divider
     >
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             @foreach (__('docs/auth.two_factor.sections.flow.steps') as $index => $step)
                 <div class="p-4 rounded-xl border border-border bg-card space-y-2">
                     <div class="size-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center text-xs font-bold tabular-nums">{{ $index + 1 }}</div>
-                    <h4 class="text-xs font-bold text-foreground">{{ $step['title'] }}</h4>
-                    <p class="text-xs text-muted-foreground leading-relaxed">{!! $step['desc'] !!}</p>
+                    <h4 vibe:toc:ignore class="text-xs font-bold text-foreground">{{ $step['title'] }}</h4>
+                    <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline($step['desc']) !!}</p>
                 </div>
             @endforeach
         </div>
@@ -233,29 +266,33 @@
         id="otp-syntax"
         :title="__('docs/auth.two_factor.sections.otp_syntax.title')"
         :description="__('docs/auth.two_factor.sections.otp_syntax.description')"
-        :divider="true"
+        divider
     >
-        <vibe:highlight language="blade">
-{{-- Two-Factor Challenge form powered by <vibe:input.otp> --}}
-<form wire:submit="verifyTwoFactor" class="space-y-4">
-    <\vibe:input.otp
-        label="6-Digit Verification Code"
-        name="code"
-        length="6"
-        auto-submit
-        wire:model="twoFactorCode"
-    />
+        <div class="space-y-4">
+            <vibe:highlight
+                language="blade"
+                :title="__('docs/auth.two_factor.sections.otp_syntax.code_title')"
+                :code="$otpChallengeCode"
+            />
 
-    <\vibe:button type="submit" variant="primary" class="w-full justify-center">
-        Sign In
-    </\vibe:button>
-</form>
-        </vibe:highlight>
+            <div>
+                <vibe:button href="{{ route('docs.input.otp') }}" variant="secondary">
+                    {{ __('docs/auth.two_factor.sections.otp_syntax.otp_docs_btn') }} &rarr;
+                </vibe:button>
+            </div>
+        </div>
+    </x-docs.ui.section>
 
-        <div>
-            <vibe:button href="{{ route('docs.input.otp') }}" variant="secondary" size="xs">
-                {!! __('docs/auth.two_factor.sections.otp_syntax.otp_docs_btn') !!} &rarr;
-            </vibe:button>
+    {{-- 4. Configuration & Challenge Reference --}}
+    <x-docs.ui.section
+        id="api-reference"
+        :title="__('docs/auth.two_factor.sections.api.title')"
+        :description="__('docs/auth.two_factor.sections.api.description')"
+        divider
+    >
+        <div class="space-y-2.5">
+            <h3 id="api-two-factor" class="text-base font-semibold text-foreground">{{ __('docs/auth.two_factor.sections.api.config_title') }}</h3>
+            <x-docs.ui.props-table :items="__('docs/auth.two_factor.sections.api.config_props')" />
         </div>
     </x-docs.ui.section>
 </x-docs.ui.page>

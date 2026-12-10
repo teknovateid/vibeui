@@ -81,25 +81,23 @@ BASH;
 
 <x-docs.ui.page
     :title="__('docs/mcp.title')"
-    :description="__('docs/mcp.description')"
+    :description="__('docs/mcp.seo_description')"
     :breadcrumbs="[
-        ['name' => __('docs/common.home'), 'url' => '/'],
-        ['name' => __('docs/common.docs'), 'url' => '/docs'],
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
         ['name' => __('docs/mcp.title'), 'url' => route('docs.mcp.index')],
     ]"
     currentRoute="docs.mcp.index"
 >
     <x-docs.ui.hero
         :badge="__('docs/mcp.badge')"
+        badgeVariant="primary"
+        secondaryBadge="php artisan vibe:mcp"
         :group="__('docs/mcp.subtitle')"
         :title="__('docs/mcp.title')"
         :description="__('docs/mcp.description')"
+        currentRoute="docs.mcp.index"
     >
-        <div class="flex flex-wrap items-center gap-1.5 pb-2">
-            @foreach (['vibe:mcp', 'vibe:mcp:install', 'stdio JSON-RPC 2.0', '8 Tools', '5 Resources', '2 Prompts', 'validate_blade_snippet'] as $chip)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $chip }}</vibe:badge>
-            @endforeach
-        </div>
         <div class="flex flex-wrap items-center gap-2">
             <vibe:button href="#hubungkan-client-ai" variant="primary">
                 {{ __('docs/mcp.hero_actions.quick_setup') }}
@@ -107,7 +105,7 @@ BASH;
             <vibe:button href="#kapabilitas-mcp" variant="secondary">
                 {{ __('docs/mcp.hero_actions.tools') }}
             </vibe:button>
-            <vibe:button href="#contoh-prompt" variant="ghost">
+            <vibe:button href="#contoh-prompt" variant="secondary">
                 {{ __('docs/mcp.hero_actions.prompts') }}
             </vibe:button>
         </div>
@@ -116,6 +114,7 @@ BASH;
     {{-- Section 1: Connect an AI Client --}}
     <x-docs.ui.section
         id="hubungkan-client-ai"
+        divider
         :title="__('docs/mcp.sections.setup.title')"
         :description="__('docs/mcp.sections.setup.desc')"
     >
@@ -124,7 +123,7 @@ BASH;
             :title="__('docs/mcp.sections.setup.cli_callout_title')"
         >
             <p class="text-xs text-muted-foreground leading-relaxed">
-                {!! __('docs/mcp.sections.setup.cli_callout_desc') !!}
+                {!! \App\Support\DocsText::inline(__('docs/mcp.sections.setup.cli_callout_desc')) !!}
             </p>
         </x-docs.ui.callout>
 
@@ -144,7 +143,7 @@ BASH;
                             {{ __("docs/mcp.sections.setup.clients.{$clientKey}.path") }}
                         </div>
                         <p class="text-xs text-muted-foreground leading-relaxed">
-                            {!! __("docs/mcp.sections.setup.clients.{$clientKey}.note") !!}
+                            {!! \App\Support\DocsText::inline(__("docs/mcp.sections.setup.clients.{$clientKey}.note")) !!}
                         </p>
                     </vibe:card>
 
@@ -199,11 +198,11 @@ BASH;
             :title="__('docs/mcp.sections.config_security.safety_callout_title')"
         >
             <p class="text-xs text-muted-foreground leading-relaxed">
-                {!! __('docs/mcp.sections.config_security.safety_callout_desc') !!}
+                {!! \App\Support\DocsText::inline(__('docs/mcp.sections.config_security.safety_callout_desc')) !!}
             </p>
         </x-docs.ui.callout>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="space-y-5">
             <div class="space-y-2">
                 <h3 class="text-sm font-semibold text-foreground">
                     {{ __('docs/mcp.sections.config_security.config_title') }}
@@ -233,7 +232,7 @@ BASH;
             </h3>
             <ul class="space-y-2 text-xs text-muted-foreground list-disc pl-5 leading-relaxed">
                 @foreach (__('docs/mcp.sections.prompts_troubleshooting.prompt_examples') as $promptExample)
-                    <li class="text-foreground/90">{{ $promptExample }}</li>
+                    <li class="text-foreground/90">{!! \App\Support\DocsText::inline($promptExample) !!}</li>
                 @endforeach
             </ul>
         </vibe:card>

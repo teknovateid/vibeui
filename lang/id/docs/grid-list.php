@@ -3,96 +3,116 @@
 return [
     'title' => 'Grid List',
     'badge' => 'Komponen',
-    'group' => 'Komponen UI',
-    'description' => 'Komponen layout switcher interaktif yang memungkinkan pengguna beralih tampilan data antara mode Grid (3 kolom responsif) dan mode List (vertikal memanjang) secara instan. Dilengkapi penyimpanan preferensi otomatis ke localStorage, mekanisme anti-kedip (zero-FOUC) sebelum hidrasi, serta slot header fleksibel untuk filter dan pencarian.',
+    'group' => 'Data & Tampilan',
+    'description' => 'Kontainer pengubah tampilan Grid dan List responsif dengan penyimpanan LocalStorage anti-FOUC tanpa kedipan, subkomponen `<vibe:grid-list.card>` / `.empty`, serta slot header dan aksi.',
 
-    // Section 1: Basic Usage
-    'basic_usage' => [
+    'hero_preview' => [
+        'title' => 'Pratinjau Grid List',
+        'header_title' => 'Klaster Aktif',
+        'badge' => '3 Online',
+        'c1_title' => 'Edge Asia Selatan',
+        'c1_desc' => 'Singapura • Latensi 12ms • Sehat',
+        'c2_title' => 'Edge Indonesia',
+        'c2_desc' => 'Jakarta • Latensi 8ms • Sehat',
+        'c3_title' => 'Edge AS Barat',
+        'c3_desc' => 'Oregon • Latensi 140ms • Sehat',
+    ],
+
+    'installation' => [
+        'title' => 'Instalasi',
+        'desc' => 'Tersedia bawaan pada Vibe UI; publish seluruh template Grid List yang dapat dimodifikasi kapan saja:',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
         'title' => 'Penggunaan Dasar',
-        'desc' => 'Bungkus kumpulan elemen atau kartu di dalam komponen <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:grid-list&gt;</code>. Tombol kontrol switcher layout di pojok kanan atas akan dirender secara otomatis.',
-        'preview_title' => 'Katalog Item Sederhana',
-        'item_title' => 'Item Proyek',
-        'item_desc' => 'Deskripsi ringkas proyek untuk demonstrasi tata letak grid dan list.',
+        'desc' => 'Letakkan kartu `<vibe:grid-list.card>` di dalam `<vibe:grid-list>` dengan `id` unik. Default memakai `defaultLayout="list"`.',
+        'blade_title' => 'resources/views/example.blade.php',
+        'item_a' => 'Mesin Tagihan',
+        'item_a_desc' => 'Faktur dan pembayaran berulang.',
+        'item_b' => 'Relay Webhook',
+        'item_b_desc' => 'Antrean pengiriman event terjamin.',
     ],
 
-    // Section 2: Default Layout
+    'basic_usage' => [
+        'title' => 'Pergantian Tampilan Grid / List Interaktif',
+        'desc' => 'Beralih antara baris `list` vertikal dan kartu `grid` multi-kolom secara otomatis memakai tombol `<vibe:button>` bawaan.',
+        'preview_title' => 'Katalog Proyek Dasar',
+        'item_title' => 'Repositori #',
+        'item_desc' => 'Layanan repositori produksi tersinkron melalui alur kerja otomatis.',
+    ],
+
     'default_layout' => [
-        'title' => 'Pengaturan Layout Default (defaultLayout)',
-        'desc' => 'Gunakan prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">default-layout="grid"</code> atau <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">default-layout="list"</code> untuk menentukan tampilan awal saat pengguna pertama kali membuka halaman (default adalah <code class="font-mono text-xs text-foreground">\'list\'</code>).',
-        'preview_title' => 'Tampilan Awal List (default-layout="list")',
+        'title' => 'Tata Letak Awal (`defaultLayout`)',
+        'desc' => 'Atur `defaultLayout="grid"` agar tampilan langsung berbentuk grid multi-kolom sejak awal, atau `defaultLayout="list"` untuk daftar ringkas.',
+        'preview_title' => 'Mode Grid Awal (`defaultLayout="grid"`)',
     ],
 
-    // Section 3: Header Slot
     'header_slot' => [
-        'title' => 'Slot Header Kustom ($header)',
-        'desc' => 'Sematkan slot <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;x-slot:header&gt;</code> untuk menyisipkan judul, kotak pencarian, filter kategori, atau badge jumlah data sejajar dengan tombol toggle grid-list.',
-        'preview_title' => 'Katalog dengan Filter & Pencarian di Header',
-        'search_placeholder' => 'Cari repositori proyek...',
-        'count_badge' => '6 Proyek Aktif',
-        'header_title' => 'Repositori Proyek Tim',
+        'title' => 'Slot Kustom `#header` & `#actions`',
+        'desc' => 'Sisipkan kolom pencarian, badge penghitung, atau tombol aksi di `#header` dan `#actions` tepat di samping pengalih tata letak.',
+        'preview_title' => 'Header Katalog dengan Pencarian',
+        'search_placeholder' => 'Cari node...',
+        'count_badge' => '4 Aktif',
+        'export_btn' => 'Ekspor',
     ],
 
-    // Section 4: Rich Catalog Cards
     'rich_cards' => [
-        'title' => 'Desain Kartu Katalog Responsif',
-        'desc' => 'Tata letak kartu yang dirancang fleksibel dapat beradaptasi indah baik pada mode Grid maupun mode List. Pada mode List, kartu akan melebar penuh dengan informasi yang tersusun rapi.',
-        'preview_title' => 'Katalog Layanan Cloud & Server',
+        'title' => 'Aksi Kartu & Tampilan Kosong',
+        'desc' => 'Susun katalog kaya fitur memakai slot `#actions` dan `#footer` di `<vibe:grid-list.card>`, atau tampilkan keadaan kosong via `<vibe:grid-list.empty>`.',
+        'preview_title' => 'Kartu Inventaris Server & State Kosong',
         'status_active' => 'Berjalan',
         'status_maintenance' => 'Pemeliharaan',
-        'view_details' => 'Lihat Detail',
-        'cpu' => 'vCPU',
-        'ram' => 'RAM',
-        'storage' => 'SSD',
+        'view_details' => 'Detail',
+        'empty_title' => 'Node Tidak Ditemukan',
+        'empty_desc' => 'Bersihkan kata kunci pencarian atau sesuaikan filter workspace aktif.',
     ],
 
-    // Section 5: Persistence & Anti-Flicker
     'persistence' => [
-        'title' => 'Penyimpanan Preferensi & Pencegahan FOUC',
-        'desc' => 'Komponen ini secara otomatis mengingat preferensi layout terakhir pengguna di <code class="font-mono text-xs text-foreground">localStorage</code> berdasarkan atribut <code class="font-mono text-xs text-foreground">id</code> yang unik. Skrip IIFE bawaan dijalankan sebelum render DOM utama untuk memastikan tidak ada efek kedip (*Flash of Unstyled Content*) saat halaman dimuat ulang.',
+        'title' => 'Persistensi LocalStorage Anti-FOUC',
+        'desc' => 'Setiap `<vibe:grid-list>` membaca preferensi tampilan terakhir melalui skrip inline ringan sebelum Alpine di-mount sehingga halaman tidak berkedip saat refresh.',
+        'blade_title' => 'resources/views/catalog.blade.php',
     ],
 
-    // Section 6: Props Reference
-    'props' => [
-        'title' => 'Referensi Props & Parameter',
-        'desc' => 'Daftar atribut dan konfigurasi yang didukung oleh komponen <code class="font-mono text-xs text-foreground">&lt;vibe:grid-list&gt;</code>.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Tipe',
-            'default' => 'Default',
-            'desc' => 'Deskripsi',
+    'api' => [
+        'title' => 'Referensi API',
+        'desc' => 'Props dan named slot yang diverifikasi langsung dari `resources/views/vibe/grid-list/*.blade.php`.',
+        'main_title' => 'Props <vibe:grid-list>',
+        'card_title' => 'Props <vibe:grid-list.card> & <vibe:grid-list.item>',
+        'empty_title' => 'Props <vibe:grid-list.empty>',
+        'slots_title' => 'Named Slot',
+        'main_props' => [
+            ['id', 'string', "'default_page'", 'Kunci unik pemisah preferensi mode tampilan tiap katalog di LocalStorage.'],
+            ['title', 'string | null', 'null', 'Judul opsional di kiri atas bilah header.'],
+            ['description', 'string | null', 'null', 'Keterangan ringkas di bawah `title`.'],
+            ['badge', 'string | null', 'null', 'Label badge status di sebelah judul.'],
+            ['badgeVariant', 'string', "'secondary'", 'Varian warna untuk `<vibe:badge>` header.'],
+            ['header', 'string | null', 'null', 'Teks header cadangan apabila slot `#header` tidak digunakan.'],
+            ['actions', 'string | null', 'null', 'Teks aksi cadangan apabila slot `#actions` tidak digunakan.'],
+            ['defaultLayout', "'list' | 'grid'", "'list'", 'Mode tampilan awal bila belum ada preferensi tersimpan di browser.'],
+            ['gridClasses', 'string', "'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'", 'Kelas utility Tailwind saat mode `grid` aktif.'],
+            ['listClasses', 'string', "'flex flex-col gap-4'", 'Kelas utility Tailwind saat mode `list` aktif.'],
+            ['showSwitcher', 'bool', 'true', 'Menampilkan tombol pengalih tampilan Grid / List di pojok kanan atas.'],
         ],
-    ],
-
-    'classes' => [
-        'title' => 'Kelas Tata Letak Bawaan',
-        'columns' => [
-            'mode' => 'Mode Tampilan',
-            'classes' => 'Kelas Tailwind yang Diterapkan',
-            'desc' => 'Perilaku Tata Letak',
+        'card_props' => [
+            ['variant', "'default' | 'outline' | 'ghost' | 'flat' | 'muted' | 'elevated' | 'container'", "'default'", 'Preset tema permukaan kartu yang diteruskan ke `<vibe:card>`.'],
+            ['padding', "'none' | 'sm' | 'default' | 'lg'", "'sm'", 'Skala jarak ruang dalam di sekeliling konten kartu.'],
+            ['hover', 'bool', 'true', 'Menambahkan efek sorotan dan transisi halus saat kursor diarahkan.'],
+            ['title', 'string | null', 'null', 'Judul otomatis pada header kartu katalog.'],
+            ['titleTag', "'h1'..'h6' | 'div' | 'p' | 'span'", "'h4'", 'Elemen HTML pembungkus `title` (`p` menjaga daftar isi TOC tetap bersih).'],
+            ['description', 'string | null', 'null', 'Keterangan subjudul ringkas di bawah judul kartu.'],
         ],
-    ],
-
-    'props_items' => [
-        'grid_list' => [
-            'id' => 'ID unik untuk membedakan penyimpanan preferensi layout di localStorage.',
-            'defaultLayout' => "Pilihan tampilan awal jika belum ada preferensi tersimpan: `'list'` atau `'grid'`.",
-            'title' => 'Judul daftar yang otomatis ditampilkan di header sebelah kiri.',
-            'description' => 'Deskripsi ringkas di bawah judul header.',
-            'badge' => 'Teks lencana (menggunakan `<vibe:badge>`) di samping judul.',
-            'badgeVariant' => 'Varian lencana badge (misal: `secondary`, `outline`, `primary`, dll).',
-            'header' => 'Slot kustom untuk header di sisi kiri atas sejajar dengan switcher.',
-            'actions' => 'Slot tombol aksi tambahan yang diletakkan di sebelah tombol switcher.',
-            'showSwitcher' => 'Tampilkan tombol toggle Grid / List switcher (menggunakan `<vibe:button>`).',
+        'empty_props' => [
+            ['title', 'string | null', "Terlokalisasi (`__('vibe/table.no_data')`)", 'Judul utama pada kartu pesan kosong rata tengah.'],
+            ['description', 'string | null', 'null', 'Saran atau informasi bantuan di bawah `title`.'],
         ],
-        'card' => [
-            'variant' => 'Varian kartu dari `<vibe:card>` (`default`, `outline`, `elevated`, `ghost`, `flat`).',
-            'padding' => 'Ukuran padding kartu (`none`, `sm`, `lg`, `xl`, default `sm`).',
-            'hover' => 'Menambahkan efek transisi dan elevasi hover pada kartu.',
-            'title' => 'Judul kartu otomatis di header kartu.',
-            'description' => 'Deskripsi kartu otomatis di bawah judul.',
-            'header' => 'Slot kustom untuk bagian atas kartu.',
-            'actions' => 'Slot aksi di sudut kanan atas kartu.',
-            'footer' => 'Slot footer kartu dengan garis pemisah.',
+        'slots' => [
+            ['#header (<vibe:grid-list>)', 'Mengganti judul kiri atas bawaan dengan filter, kotak cari, atau komponen kustom.'],
+            ['#actions (<vibe:grid-list>)', 'Menambahkan tombol aksi tambahan di sebelah tombol pengalih Grid / List.'],
+            ['#header (<vibe:grid-list.card>)', 'Mengganti blok judul bawaan dengan tata letak thumbnail atau avatar khusus.'],
+            ['#actions (<vibe:grid-list.card>)', 'Merender tombol aksi di pojok kanan atas kartu.'],
+            ['#footer (<vibe:grid-list.card>)', 'Menyajikan metadata atau tombol footer di dasar kartu.'],
+            ['#icon (<vibe:grid-list.empty>)', 'Mengganti ikon ilustrasi kaca pembesar bawaan di state kosong.'],
         ],
     ],
 ];

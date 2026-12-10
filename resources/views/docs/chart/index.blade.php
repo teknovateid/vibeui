@@ -1,3 +1,32 @@
+@php
+    $heroPhpArr = static fn (array $items): string => "['" . implode("', '", array_map(static fn ($v) => str_replace("'", "\\'", (string) $v), $items)) . "']";
+    $heroPhpStr = static fn (string $v): string => "'" . str_replace("'", "\\'", $v) . "'";
+    $heroConfig = [
+        'type' => 'line',
+        'data' => [
+            'labels' => __('docs/chart.hero_preview.labels'),
+            'datasets' => [
+                [
+                    'label' => __('docs/chart.hero_preview.dataset_revenue'),
+                    'data' => [42, 56, 51, 68, 82, 96],
+                    'borderColor' => 'chart-1',
+                    'backgroundColor' => 'chart-1/20',
+                    'fill' => true,
+                    'tension' => 0.35,
+                ],
+                [
+                    'label' => __('docs/chart.hero_preview.dataset_target'),
+                    'data' => [45, 52, 58, 64, 74, 85],
+                    'borderColor' => 'chart-3',
+                    'borderDash' => [5, 5],
+                    'fill' => false,
+                    'tension' => 0.35,
+                ],
+            ],
+        ],
+    ];
+@endphp
+
 <x-docs.ui.page
     :title="__('docs/chart.title')"
     :description="__('docs/chart.description')"
@@ -16,26 +45,93 @@
         :group="__('docs/chart.group')"
         :title="__('docs/chart.title')"
         :description="__('docs/chart.description')"
-    >
-        <div class="flex flex-wrap items-center gap-1.5">
-            <vibe:badge variant="outline" class="font-mono text-[11px]">:config</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">indexAxis: x / y</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">stacked</vibe:badge>
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">logarithmic</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">parsing</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">decimation</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">a11y</vibe:badge>
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">radar / polarArea</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">scatter / bubble</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">:sparkline</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">:zoom</vibe:badge>
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">Livewire / Eloquent</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">VibeChart.update / download</vibe:badge>
+        currentRoute="docs.chart.index"
+    />
+
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/chart.hero_preview.title')">
+        <vibe:preview.code>
+<\vibe:card>
+    <\vibe:card.header>
+        <div class="flex items-center justify-between gap-2">
+            <div>
+                <\vibe:card.title>{{ __('docs/chart.hero_preview.card_title') }}</\vibe:card.title>
+                <\vibe:card.description>{{ __('docs/chart.hero_preview.card_desc') }}</\vibe:card.description>
+            </div>
+            <\vibe:badge variant="success" class="rounded-full font-mono text-xs">{{ __('docs/chart.hero_preview.badge_text') }}</\vibe:badge>
         </div>
-    </x-docs.ui.hero>
+    </\vibe:card.header>
+    <\vibe:card.content>
+        <\vibe:chart :config="[
+            'type' => 'line',
+            'data' => [
+                'labels' => {!! $heroPhpArr(__('docs/chart.hero_preview.labels')) !!},
+                'datasets' => [
+                    ['label' => {!! $heroPhpStr(__('docs/chart.hero_preview.dataset_revenue')) !!}, 'data' => [42, 56, 51, 68, 82, 96], 'borderColor' => 'chart-1', 'backgroundColor' => 'chart-1/20', 'fill' => true],
+                    ['label' => {!! $heroPhpStr(__('docs/chart.hero_preview.dataset_target')) !!}, 'data' => [45, 52, 58, 64, 74, 85], 'borderColor' => 'chart-3', 'borderDash' => [5, 5], 'fill' => false],
+                ],
+            ],
+        ]" :height="240" />
+    </\vibe:card.content>
+</\vibe:card>
+        </vibe:preview.code>
+        <div class="w-full max-w-2xl">
+            <vibe:card>
+                <vibe:card.header>
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <vibe:card.title>{{ __('docs/chart.hero_preview.card_title') }}</vibe:card.title>
+                            <vibe:card.description>{{ __('docs/chart.hero_preview.card_desc') }}</vibe:card.description>
+                        </div>
+                        <vibe:badge variant="success" class="rounded-full font-mono text-xs">{{ __('docs/chart.hero_preview.badge_text') }}</vibe:badge>
+                    </div>
+                </vibe:card.header>
+                <vibe:card.content>
+                    <vibe:chart id="chart-hero-showcase" :config="$heroConfig" :height="240" />
+                </vibe:card.content>
+            </vibe:card>
+        </div>
+    </vibe:preview>
+
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/chart.installation.title')"
+        :description="__('docs/chart.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/chart.installation.cli_title')"
+            code="php artisan vibe:component chart"
+        />
+    </x-docs.ui.section>
+
+    {{-- Usage --}}
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/chart.usage_quick.title')"
+        :description="__('docs/chart.usage_quick.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="blade"
+            :title="__('docs/chart.usage_quick.blade_title')"
+        >
+<\vibe:chart
+    type="line"
+    :data="[
+        'labels' => {!! $heroPhpArr(__('docs/chart.usage_quick.labels')) !!},
+        'datasets' => [[
+            'label' => {!! $heroPhpStr(__('docs/chart.usage_quick.dataset_label')) !!},
+            'data' => [24, 38, 34, 49, 61, 74],
+            'borderColor' => 'chart-1',
+            'fill' => true,
+        ]],
+    ]"
+/>
+        </vibe:highlight>
+    </x-docs.ui.section>
 
     @include('docs.chart.partials.getting-started')
     @include('docs.chart.partials.chart-types')

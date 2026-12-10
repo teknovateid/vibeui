@@ -3,124 +3,115 @@
 return [
     'title' => 'Grid',
     'badge' => 'Komponen',
-    'group' => 'Layout & Kontainer',
-    'description' => 'Komponen grid dashboard interaktif berbasis kartu (card / widget). Mendukung pengubahan ukuran kartu (resize) secara langsung via drag handle di sudut kanan bawah kartu, penataan ulang urutan kartu via drag & drop, serta opsi penyimpanan layout otomatis ke browser (Alpine Store / localStorage) agar susunan kartu tidak berubah saat halaman direfresh.',
+    'group' => 'Tata Letak & Kontainer',
+    'description' => 'Grid dasbor interaktif 12 kolom dengan resize sudut kanan-bawah (drag), ubah urutan kartu drag-and-drop, indikator penguncian saat hover, tombol reset toolbar, dan persistensi LocalStorage.',
 
-    // Section 1: Interactive Showcase
+    'hero_preview' => [
+        'title' => 'Pratinjau Dashboard Grid',
+        'toolbar_title' => 'Workspace Telemetri',
+        'toolbar_desc' => 'Seret kartu lewat ikon pegangan atau tarik sudut bawah untuk mengubah lebar kolom.',
+    ],
+
+    'installation' => [
+        'title' => 'Instalasi',
+        'desc' => 'Tersedia bawaan pada Vibe UI; publish seluruh template Grid yang dapat dikustomisasi kapan saja:',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Penggunaan Dasar',
+        'desc' => 'Susun `<vibe:grid.toolbar>` dan kartu `<vibe:grid.card>` di dalam `<vibe:grid>`. Cantumkan `id` unik bila `:persist="true"` aktif.',
+        'blade_title' => 'resources/views/example.blade.php',
+        'card_a' => 'Pengguna Aktif',
+        'card_b' => 'Pendapatan',
+    ],
+
     'showcase' => [
-        'title' => 'Demo Interaktif Card Grid',
-        'desc' => 'Coba langsung fitur interaktif pada dashboard grid di bawah: <strong>geser handel di sudut kanan-bawah kartu</strong> untuk mengubah ukuran kolom secara visual, atau <strong>tarik ikon pegangan (drag handle) di header kartu</strong> untuk memindahkan susunan urutan. Seluruh perubahan akan otomatis tersimpan di localStorage!',
-        'preview_title' => 'Dashboard Widget Grid (Resize, Reorder, & LocalStorage)',
-        'hint' => '💡 Tip: Hover kartu untuk menampilkan ikon. Tarik ⠿ di header untuk menukar posisi kartu, atau tarik ikon resize di sudut kanan bawah untuk memperbesar/memperkecil lebar kartu!',
-        'toolbar_title' => 'Ringkasan Dashboard',
-        'toolbar_desc' => 'Atur posisi dan ukuran widget sesuai kenyamanan tata letak Anda.',
+        'title' => 'Resize Interaktif, Drag-and-Drop & Toolbar',
+        'desc' => 'Tarik ikon pegangan (`⠿`) pada header untuk menukar urutan kartu, atau tarik pegangan pojok kanan-bawah untuk mengubah `colSpan` secara langsung dan menyimpannya ke LocalStorage.',
+        'preview_title' => 'Papan Dasbor Interaktif Lengkap',
+        'toolbar_title' => 'Ringkasan Eksekutif',
+        'toolbar_desc' => 'Atur ulang susunan maupun ukuran widget lalu tekan Reset kapan saja.',
+        'hint' => 'Tips: Arahkan kursor ke kartu untuk melihat pegangan drag dan handle resize.',
     ],
 
-    // Section 2: Card Resize
     'resize' => [
-        'title' => 'Pengubahan Ukuran Kartu (Resize)',
-        'desc' => 'Setiap kartu dapat diubah lebarnya secara fleksibel dalam sistem grid 12 kolom dengan menarik handel di sudut kanan bawah kartu. Gunakan prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">:colSpan="4"</code> untuk ukuran awal, <code class="font-mono text-xs text-foreground">:minColSpan="2"</code> untuk batas minimum, serta <code class="font-mono text-xs text-foreground">:maxColSpan="12"</code> untuk batas maksimum.',
-        'preview_title' => 'Pengaturan Lebar & Batas Ukuran Kartu',
+        'title' => 'Batas Lebar Resize (`colSpan`, `minColSpan`, `maxColSpan`)',
+        'desc' => 'Tentukan lebar kolom awal widget dengan `:colSpan`, batas minimal lewat `:minColSpan`, dan batas maksimal lewat `:maxColSpan`.',
+        'preview_title' => 'Kartu dengan Batasan Lebar Resize',
     ],
 
-    // Section 3: Card Reorder (Drag & Drop)
     'reorder' => [
-        'title' => 'Penataan Ulang Kartu (Drag & Drop)',
-        'desc' => 'Kartu dapat dipindahkan dan ditukar posisinya secara bebas menggunakan drag-and-drop. Ikon drag handle bawaan pada header memudahkan pengguna memindahkan kartu dengan indikator area peletakan visual. Untuk mengunci kartu tertentu agar posisinya tetap, tetapkan <code class="font-mono text-xs text-foreground">:reorderable="false"</code>.',
-        'preview_title' => 'Drag and Drop Reordering Antar Kartu',
+        'title' => 'Susun Ulang Kartu & Widget Tersemat',
+        'desc' => 'Tukar posisi widget bebas, kunci posisi kartu tertentu dengan `:reorderable="false"`, atau atur visibilitas pegangan via `dragHandle="hover|visible|hidden"`.',
+        'preview_title' => 'Kombinasi Kartu Fleksibel & Terkunci',
     ],
 
-    // Section 4: Lock Modes
     'lock' => [
-        'title' => 'Mode Penguncian Kartu (3 Metode)',
-        'desc' => 'Setiap kartu mendukung tiga metode penguncian berbeda melalui kombinasi prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">:resizable</code> dan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">:reorderable</code>. Ikon gembok pada header dan ikon resize di sudut kanan bawah <strong>hanya tampil saat kartu di-hover</strong>, menjaga tampilan tetap bersih saat idle. Tooltip pada ikon gembok menjelaskan secara tepat apa yang dikunci.',
-        'preview_title' => 'Tiga Mode Penguncian: Posisi, Ukuran, dan Keduanya',
-        'hint' => '💡 Hover tiap kartu untuk melihat ikon gembok yang berbeda sesuai mode kuncinya.',
-    ],
-
-    // Section 5: Persistence
-    'persistence' => [
-        'title' => 'Penyimpanan Layout (Alpine Store)',
-        'desc' => 'Dengan menyetel prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">id="dashboard-grid"</code> dan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">:persist="true"</code>, seluruh penataan urutan dan ukuran kartu yang diubah pengguna akan otomatis disimpan ke <strong>Alpine Store <code class="font-mono text-xs">vibeGrids</code></strong> yang dipersist ke localStorage browser dengan expiry 90 hari. Tombol "Reset Layout" pada toolbar memungkinkan pengguna mengembalikan susunan ke posisi semula kapan saja.',
-        'preview_title' => 'Layout Tersimpan Otomatis Tanpa Hilang Saat Refresh',
-    ],
-
-    // Section 6: Props Reference
-    'props' => [
-        'title' => 'Referensi Props & Subkomponen',
-        'desc' => 'Daftar atribut konfigurasi yang didukung oleh komponen <code class="font-mono text-xs text-foreground">&lt;vibe:grid&gt;</code>, <code class="font-mono text-xs text-foreground">&lt;vibe:grid.card&gt;</code>, <code class="font-mono text-xs text-foreground">&lt;vibe:grid.item&gt;</code>, dan <code class="font-mono text-xs text-foreground">&lt;vibe:grid.toolbar&gt;</code>.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Tipe',
-            'default' => 'Default',
-            'desc' => 'Deskripsi',
-        ],
-    ],
-
-    'subcomponents' => [
-        'title' => 'Daftar Subkomponen Grid',
-        'columns' => [
-            'component' => 'Komponen',
-            'desc' => 'Peran & Fungsi Utama',
-        ],
+        'title' => 'Tiga Mode Penguncian Kartu (`resizable` + `reorderable`)',
+        'desc' => 'Padukan `:resizable="false"` dan `:reorderable="false"` untuk mengunci posisi, mengunci ukuran kolom, atau membekukan kartu sepenuhnya.',
+        'preview_title' => 'Terkunci Posisi, Ukuran & Penuh',
     ],
 
     'cards' => [
-        'user_stats' => 'Statistik Pengguna',
-        'user_stats_desc' => '1.240 pengguna baru mendaftar pekan ini',
+        'user_stats' => 'Pertumbuhan Pengguna',
+        'user_stats_desc' => '1.240 workspace baru dibuat minggu ini',
         'recent_orders' => 'Pesanan Terbaru',
-        'recent_orders_desc' => 'Pesanan Baru #8912 diverifikasi',
-        'activity_log' => 'Aktivitas Log',
-        'resize_drag_instruction' => 'Tarik handel di sudut kanan bawah kartu ini untuk mengubah lebarnya.',
-        'resize_flexible_instruction' => 'Setiap kartu dapat diperlebar atau diperkecil dengan menyeret handel resize di sudut kanan-bawah.',
-        'reorder_drag_instruction' => 'Gunakan tombol pegangan di kiri header untuk menyeret kartu ini.',
-        'reorder_swap_instruction' => 'Tukar posisi kartu ini dengan Kartu A. Kartu C di sebelahnya bersifat statis.',
-        'reorder_locked_instruction' => 'Kartu ini memiliki :reorderable="false" sehingga posisinya tidak dapat digeser.',
-        'lock_pos_desc' => 'Posisi kartu ini dikunci. Tidak bisa dipindahkan ke posisi lain, namun masih bisa di-resize lebarnya.',
-        'lock_size_desc' => 'Ukuran kartu ini dikunci. Tidak bisa di-resize, namun masih bisa dipindahkan urutannya.',
-        'lock_both_desc' => 'Posisi dan ukuran kartu ini dikunci sepenuhnya.',
-        'card_a' => 'Kartu A',
-        'card_b' => 'Kartu B',
-        'card_c' => 'Kartu C',
-        'card_fixed' => 'Kartu Tetap (Locked)',
-        'card_lock_pos' => 'Kartu: Kunci Posisi',
-        'card_lock_size' => 'Kartu: Kunci Ukuran',
-        'card_lock_both' => 'Kartu: Kunci Penuh',
-        'metric_revenue' => 'Total Pendapatan',
-        'metric_growth' => '+14.2% dari bulan lalu',
+        'recent_orders_desc' => 'Pesanan #8912 terverifikasi sukses',
+        'activity_log' => 'Latensi Sistem',
+        'metric_revenue' => 'Pendapatan Bulanan',
+        'metric_growth' => '+14,2% dibanding bulan lalu',
+        'resize_drag_instruction' => 'Tarik pegangan sudut kanan-bawah antara 3 hingga 8 kolom.',
+        'resize_flexible_instruction' => 'Dimulai dari 4 kolom; melebar mulus pada grid 12 kolom.',
+        'reorder_drag_instruction' => 'Seret tombol grip pada header untuk menukar posisi kartu.',
+        'reorder_locked_instruction' => 'Kartu tersemat (`:reorderable="false"`): posisi tidak dapat digeser.',
+        'card_a' => 'Kartu A (Bebas)',
+        'card_b' => 'Kartu B (Tersemat)',
+        'card_lock_pos' => 'Posisi Terkunci',
+        'card_lock_size' => 'Ukuran Terkunci',
+        'card_lock_both' => 'Terkunci Penuh',
+        'lock_pos_desc' => 'Urutan terkunci, lebar tetap dapat diubah.',
+        'lock_size_desc' => 'Lebar tetap 4 kolom, posisi bisa dipindah.',
+        'lock_both_desc' => 'Posisi dan lebar sepenuhnya dikunci.',
     ],
 
-    'props_items' => [
-        'root' => [
-            'id' => 'Identifier unik untuk menyimpan konfigurasi susunan kartu di browser localStorage.',
-            'cols' => 'Jumlah kolom sistem grid desktop (default: 12 kolom).',
-            'gap' => 'Spasi jarak antar kartu grid (pilihan: 2, 3, 4, 5, 6).',
-            'persist' => 'Otomatis menyimpan urutan dan ukuran kartu ke Alpine Store dan browser localStorage.',
-            'reorderable' => 'Mengaktifkan atau menonaktifkan fitur drag-and-drop antar kartu secara global.',
-            'drag_handle' => "Mode tampilan indikator titik drag 3x2: 'hover' (tampil saat dihover), 'visible' (selalu tampil), atau 'hidden' / false (sembunyikan).",
-            'resizable' => 'Mengaktifkan atau menonaktifkan fitur resize kolom kartu secara global.',
+    'api' => [
+        'title' => 'Referensi API',
+        'desc' => 'Props dan subkomponen yang diverifikasi langsung dari `resources/views/vibe/grid/*.blade.php`.',
+        'main_title' => 'Props <vibe:grid>',
+        'card_title' => 'Props <vibe:grid.card> & <vibe:grid.item>',
+        'toolbar_title' => 'Props <vibe:grid.toolbar>',
+        'main_props' => [
+            ['id', 'string | null', 'Auto (`vibe-grid-*`)', 'ID unik papan grid untuk menyimpan status susunan di LocalStorage.'],
+            ['cols', 'int', '12', 'Jumlah total kolom grid CSS desktop (`--grid-cols`).'],
+            ['gap', "'2' | '3' | '4' | '6' | '8'", "'4'", 'Preset jarak antarkartu grid (`gap-2` hingga `gap-8`).'],
+            ['responsive', 'bool', 'true', 'Menerapkan aturan susunan responsif (`vibe-grid-responsive`) di layar kecil.'],
+            ['persist', 'bool', 'true', 'Menyimpan urutan dan ukuran `colSpan` tiap kartu ke LocalStorage browser otomatis.'],
+            ['resizable', 'bool', 'true', 'Mengaktifkan penarikan sudut kanan-bawah untuk mengubah ukuran kartu.'],
+            ['reorderable', 'bool', 'true', 'Mengaktifkan fitur seret-dan-lepas urutan antarkartu.'],
+            ['storageKey', 'string | null', 'null', 'Kunci penyimpanan LocalStorage khusus menggantikan ID papan default.'],
+            ['dragHandle', "'hover' | 'visible' | 'hidden' | bool | null", "'hover'", 'Mode visibilitas ikon 6-titik drag header (alias: `dragIndicator`, `handle`).'],
         ],
-        'card' => [
-            'id' => 'Kunci identifikasi unik kartu yang digunakan untuk persistensi susunan.',
-            'colSpan' => 'Lebar kolom awal kartu dalam skala 12 kolom (default: 4).',
-            'minColSpan' => 'Batas minimum lebar kartu saat ditarik/dikecilkan (default: 2).',
-            'maxColSpan' => 'Batas maksimum lebar kartu saat ditarik/diperbesar (default: 12).',
-            'reorderable' => 'Mengontrol apakah kartu ini dapat dipindahkan urutannya via drag-and-drop.',
-            'drag_handle' => "Override mode tampilan titik drag 3x2 per kartu: 'hover', 'visible', atau 'hidden' / false.",
-            'resizable' => 'Mengontrol apakah kartu ini dapat diubah ukuran lebarnya via drag handle.',
-            'title' => 'Judul teks header kartu (dapat juga menggunakan slot title).',
-            'description' => 'Teks keterangan ringkas di bawah judul pada header kartu.',
+        'card_props' => [
+            ['id', 'string | null', 'Auto (`card-*`)', 'Kunci unik identitas kartu untuk pemetaan penyimpanan layout.'],
+            ['key', 'string | null', 'null', 'Alias singkat opsional untuk `id` kartu.'],
+            ['title', 'string | null', 'null', 'Teks judul kartu di header bersama indikator drag & kunci.'],
+            ['titleTag', "'h1'..'h6' | 'div' | 'p' | 'span'", "'h3'", 'Tag HTML judul (`p` mencegah polusi daftar isi TOC).'],
+            ['description', 'string | null', 'null', 'Teks subjudul ringkas di bawah `title`.'],
+            ['colSpan', 'int', '4', 'Lebar awal rentang kolom kartu pada papan grid.'],
+            ['rowSpan', 'int', '1', 'Rentang baris vertikal CSS grid awal (`row-span-*`).'],
+            ['minColSpan', 'int', '2', 'Batas minimal lebar kolom saat diperkecil dengan mouse.'],
+            ['maxColSpan', 'int', '12', 'Batas maksimal lebar kolom saat diperlebar.'],
+            ['resizable', 'bool', 'true', 'Mengizinkan kartu ini diubah ukurannya (`false` menampilkan gembok ukuran).'],
+            ['reorderable', 'bool', 'true', 'Mengizinkan kartu ini digeser (`false` menyematkan posisi).'],
+            ['variant', "'default' | 'outline' | 'flat' | 'elevated'", "'default'", 'Preset tampilan garis batas dan bayangan kartu.'],
+            ['padding', "'none' | 'sm' | 'default' | 'lg'", "'default'", 'Preset kepadatan ruang padding di dalam kartu.'],
+            ['dragHandle', "'hover' | 'visible' | 'hidden' | bool | null", 'Diwariskan', 'Pengaturan per-kartu atas tampilan ikon grip drag (alias: `dragIndicator`, `handle`).'],
         ],
-        'toolbar' => [
-            'title' => 'Judul dashboard atau nama bagian grid.',
-            'description' => 'Teks keterangan pelengkap di bawah judul toolbar.',
-            'resetLabel' => 'Kustomisasi teks pada tombol pemulih susunan layout default.',
-        ],
-        'subcomponents' => [
-            'grid' => 'Komponen induk pembungkus grid yang mengatur CSS grid dan Alpine.js state.',
-            'card' => 'Komponen widget kartu individual yang dilengkapi handel drag dan tombol resize interaktif.',
-            'toolbar' => 'Toolbar atas opsional yang memuat judul dashboard dan tombol Reset Layout bawaan.',
-            'item' => 'Alias atau pembungkus item generik di dalam grid container.',
+        'toolbar_props' => [
+            ['title', 'string | null', 'null', 'Judul seksi toolbar opsional di sisi kiri atas grid.'],
+            ['description', 'string | null', 'null', 'Keterangan pendukung opsional di bawah judul toolbar.'],
+            ['showReset', 'bool', 'true', 'Menampilkan tombol Reset Layout bawaan untuk memulihkan susunan awal.'],
         ],
     ],
 ];

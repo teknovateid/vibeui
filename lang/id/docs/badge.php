@@ -4,22 +4,34 @@ return [
     'title' => 'Badge',
     'badge' => 'Komponen',
     'group' => 'Komponen UI',
-    'description' => 'Komponen label/badge serbaguna untuk menampilkan status, hitungan angka, tag, atau penanda kategori dengan beragam varian warna, ukuran (sm sampai xl), indikator status dot dengan animasi pulse, leading & trailing ikon, serta tombol dismiss interaktif.',
+    'description' => 'Lencana status serbaguna dengan 9 varian visual, 5 skala ukuran proporsional (`xs`–`xl`), titik berdenyut, imbuhan prefix/suffix, animasi, chip dapat ditutup, dan tautan `wire:navigate`.',
 
-    // Section 1: Basic Usage
-    'basic_usage' => [
-        'title' => 'Penggunaan Dasar',
-        'desc' => 'Gunakan tag <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:badge&gt;</code> untuk membuat badge standar. Secara default, badge menggunakan varian <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">default</code> dan ukuran <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">md</code>.',
-        'preview_title' => 'Badge Standar',
-        'default' => 'Badge Standar',
-        'primary' => 'Badge Utama',
+    'hero_preview' => [
+        'title' => 'Pratinjau Badge',
+        'live' => 'Live Production',
+        'version' => '2.4.0',
+        'tag' => 'Laravel 12',
     ],
 
-    // Section 2: Variants
+    'installation' => [
+        'title' => 'Instalasi',
+        'desc' => 'Sudah tersedia otomatis di Vibe UI; publikasikan template Blade komponen ini kapan saja bila butuh penyesuaian langsung:',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Cara Penggunaan',
+        'desc' => 'Render `<vibe:badge>` di view Blade mana saja. Default menggunakan `variant="default"` dan `size="md"`.',
+        'blade_title' => 'resources/views/example.blade.php',
+        'label' => 'Badge',
+    ],
+
     'variants' => [
-        'title' => 'Varian Tampilan',
-        'desc' => 'Prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">variant</code> mengontrol skema warna dan gaya visual badge. Pewarnaan mengintegrasikan token desain Vibe UI (<code class="font-mono text-xs text-foreground">success</code>, <code class="font-mono text-xs text-foreground">warning</code>, <code class="font-mono text-xs text-foreground">info</code>, <code class="font-mono text-xs text-foreground">destructive</code>) untuk konsistensi mode terang dan gelap.',
-        'preview_title' => 'Varian Warna Badge',
+        'title' => 'Varian (Variants)',
+        'desc' => 'Gunakan `variant` untuk memilih gaya dasar (`default`, `primary`, `secondary`, `outline`, `ghost`) maupun status semantik (`destructive`, `success`, `warning`, `info`).',
+        'preview_title' => 'Varian Badge',
+        'core_heading' => 'Core Variants',
+        'semantic_heading' => 'Semantic Variants',
         'items' => [
             'default' => 'Default',
             'primary' => 'Primary',
@@ -33,100 +45,87 @@ return [
         ],
     ],
 
-    // Section 3: Sizes
     'sizes' => [
-        'title' => 'Pilihan Ukuran (Sizes)',
-        'desc' => 'Badge hadir dalam 4 variasi ukuran: <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sm</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">md</code> (default), <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">lg</code>, dan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">xl</code> yang secara proporsional menyesuaikan tinggi, padding, font, dan elemen ikon/dot.',
-        'preview_title' => 'Ukuran Badge sm hingga xl',
+        'title' => 'Ukuran (Sizes)',
+        'desc' => 'Gunakan `size` untuk memilih 5 skala (`xs`, `sm`, `md` default, `lg`, `xl`) yang menskalakan tinggi, padding, huruf, titik, dan ikon secara proporsional.',
+        'preview_title' => 'Ukuran Badge (xs–xl)',
     ],
 
-    // Section 4: Pill Style
     'pill' => [
-        'title' => 'Gaya Membulat Penuh (Pill)',
-        'desc' => 'Sesuai panduan desain Vibe UI, gunakan kelas utility Tailwind <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">class="rounded-full"</code> untuk mengubah sudut badge menjadi membulat penuh tanpa memerlukan atribut tambahan.',
-        'preview_title' => 'Badge Pill dengan rounded-full',
+        'title' => 'Rounded / Pill',
+        'desc' => 'Tambahkan class Tailwind `class="rounded-full"` untuk membuat badge pil tanpa atribut tambahan.',
+        'preview_title' => 'Badge Pill (rounded-full)',
+        'primary' => 'Primary Pill',
+        'secondary' => 'Secondary Pill',
+        'success' => 'Success Pill',
+        'warning' => 'Warning Pill',
     ],
 
-    // Section 5: Dot Status
     'dot' => [
-        'title' => 'Indikator Titik (Status Dot & Pulse)',
-        'desc' => 'Tambahkan prop boolean <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">dot</code> untuk menampilkan titik indikator status. Warna titik otomatis selaras dengan varian yang dipilih. Aktifkan juga <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">dotPulse</code> untuk efek animasi radar/ping.',
-        'preview_title' => 'Status Dot dan Animasi Pulse',
+        'title' => 'Titik Status & Pulse',
+        'desc' => 'Aktifkan `dot` untuk menampilkan titik indikator semantik, dan gabungkan dengan `dotPulse` untuk efek ping radar terus-menerus.',
+        'preview_title' => 'Status Dot & Animasi Pulse',
         'online' => 'Online',
-        'away' => 'Sedang Sibuk',
+        'away' => 'Sibuk',
         'offline' => 'Offline',
         'maintenance' => 'Pemeliharaan',
     ],
 
-    // Section: Animation & Pulse
     'animation' => [
-        'title' => 'Animasi & Pulse Glow Badge',
-        'desc' => 'Gunakan prop boolean <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">pulse</code> atau <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">animation="pulse"</code> untuk memberikan efek denyut cincin bercahaya berkala. Juga mendukung <code class="font-mono text-xs text-foreground">animation="pop"</code> untuk efek kemunculan badge baru yang membal elastis.',
-        'preview_title' => 'Badge dengan Efek Pulse & Pop',
-        'live' => '● LIVE STREAM',
+        'title' => 'Animasi Badge',
+        'desc' => 'Tambahkan efek denyut cincin via `pulse` (`animation="pulse"`) atau keyframe lewat `animation` (`"pop"`, `"bounce"`, `"shake"`, `"wobble"`).',
+        'preview_title' => 'Animasi Pulse & Keyframe',
+        'live' => 'LIVE STREAM',
         'active' => 'Sistem Aktif',
         'new_tag' => 'Fitur Baru',
     ],
 
-    // Section 6: Icons and Addons
     'icons_addons' => [
-        'title' => 'Ikon & Teks Prefix / Suffix',
-        'desc' => 'Badge mendukung penambahan ikon di sisi depan (<code class="font-mono text-xs text-foreground">icon</code>), ikon di sisi belakang (<code class="font-mono text-xs text-foreground">trailingIcon</code>), serta teks awalan/akhiran (<code class="font-mono text-xs text-foreground">prefix</code> / <code class="font-mono text-xs text-foreground">suffix</code>).',
-        'preview_title' => 'Ikon & Prefix / Suffix',
+        'title' => 'Ikon, Prefix & Suffix',
+        'desc' => 'Teruskan slot `#icon` atau `#trailingIcon` untuk SVG kustom, maupun string `prefix` dan `suffix` untuk satuan/versi.',
+        'preview_title' => 'Ikon & Imbuhan Teks',
+        'featured' => 'Unggulan',
+        'verified' => 'Terverifikasi',
     ],
 
-    // Section 7: Dismissible
     'dismissible' => [
-        'title' => 'Badge Interaktif (Dismissible)',
-        'desc' => 'Gunakan prop boolean <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">dismissible</code> untuk menampilkan tombol silang (close) yang dapat diklik pengguna untuk menghapus badge dari DOM secara instan.',
-        'preview_title' => 'Badge dengan Tombol Tutup',
+        'title' => 'Badge Dapat Ditutup',
+        'desc' => 'Aktifkan `dismissible` untuk menampilkan tombol tutup aksesibel yang menghapus badge saat diklik.',
+        'preview_title' => 'Chip Dismissible Interaktif',
     ],
 
-    // Section 8: Link Badge
     'link' => [
-        'title' => 'Badge Berupa Tautan (href)',
-        'desc' => 'Jika prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">href</code> diisi, komponen otomatis dirender sebagai tag hyperlink <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;a wire:navigate&gt;</code> dengan efek hover dan transisi interaktif.',
-        'preview_title' => 'Badge sebagai Link',
-        'changelog' => 'Lihat Changelog v2.0',
+        'title' => 'Sebagai Link',
+        'desc' => 'Teruskan `href` untuk merender elemen tautan `<a>` bergaya badge dengan navigasi SPA otomatis via `wire:navigate`.',
+        'preview_title' => 'Badge Tautan (href)',
+        'changelog' => 'Lihat Changelog v2.4',
     ],
 
-    // Section 9: Props Table
-    'props' => [
-        'title' => 'Referensi Props & Slot',
-        'desc' => 'Daftar lengkap atribut/properti dan slot yang dapat Anda konfigurasikan pada komponen <code class="font-mono text-xs text-foreground">&lt;vibe:badge&gt;</code>.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Tipe',
-            'default' => 'Default',
-            'desc' => 'Keterangan',
+    'api' => [
+        'title' => 'Referensi API',
+        'desc' => 'Daftar lengkap prop dan slot yang diverifikasi langsung dari `resources/views/vibe/badge/index.blade.php`.',
+        'main_title' => '<vibe:badge> Props',
+        'slots_title' => 'Slots',
+        'main_props' => [
+            ['variant', "'default' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'danger' | 'success' | 'warning' | 'info'", "'default'", 'Palet warna dan gaya visual (`danger` adalah alias `destructive`).'],
+            ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'Skala tinggi, padding, tipografi, ikon, dan titik status.'],
+            ['icon', 'string | null', 'null', 'Prop cadangan ikon depan (atau gunakan slot bernama `#icon`).'],
+            ['trailingIcon', 'string | null', 'null', 'Prop cadangan ikon belakang (atau gunakan slot `#trailingIcon`).'],
+            ['prefix', 'string | null', 'null', 'Teks awalan sebelum `$slot` saat `#icon` tidak digunakan.'],
+            ['suffix', 'string | null', 'null', 'Teks akhiran setelah `$slot` saat `#trailingIcon` tidak digunakan.'],
+            ['dot', 'bool', 'false', 'Menampilkan titik indikator status semantik di sisi kiri.'],
+            ['dotPulse', 'bool', 'false', 'Menambahkan animasi ping berdenyut pada titik indikator status.'],
+            ['pulse', 'bool', 'false', 'Menerapkan animasi penekanan berkala `.animate-vibe-pulse`.'],
+            ['animation', "'pulse' | 'pop' | 'bounce' | 'shake' | 'wobble' | false", 'false', 'Preset keyframe animasi atensi pada badge.'],
+            ['dismissible', 'bool', 'false', 'Menampilkan tombol tutup aksesibel (`@click.stop`) untuk menghapus badge.'],
+            ['href', 'string | null', 'null', 'Merender badge sebagai tautan `<a href>` dengan efek klik.'],
+            ['navigate', 'bool | null', 'null', 'Mengontrol `wire:navigate` pada tautan badge; aktif otomatis untuk URL internal.'],
+            ['class', 'string | null', 'null', 'Utility Tailwind tambahan lewat `twMerge` (gunakan `rounded-full` untuk pil).'],
         ],
-    ],
-    'slots' => [
-        'title' => 'Daftar Slot',
-        'columns' => [
-            'slot' => 'Slot',
-            'desc' => 'Keterangan',
+        'slots' => [
+            ['default ($slot)', 'Label teks utama atau konten sebaris di dalam badge.'],
+            ['icon', 'Slot bernama untuk menyisipkan ikon SVG di sisi kiri.'],
+            ['trailingIcon', 'Slot bernama untuk menyisipkan ikon SVG di sisi kanan.'],
         ],
-    ],
-
-    'props_items' => [
-        'variant' => 'Skema warna dan varian visual badge.',
-        'size' => 'Ukuran tinggi, padding horizontal, dan ukuran tipografi badge.',
-        'icon' => 'Ikon visual yang disisipkan di sisi kiri (leading icon).',
-        'trailingIcon' => 'Ikon visual yang disisipkan di sisi kanan (trailing icon).',
-        'prefix' => 'Teks awalan sebelum slot utama (misal simbol mata uang).',
-        'suffix' => 'Teks akhiran setelah slot utama.',
-        'dot' => 'Menampilkan titik indikator status di sisi kiri.',
-        'dotPulse' => 'Menambahkan efek animasi ping radar pada status dot.',
-        'pulse' => 'Menambahkan efek denyut cincin berkala (.animate-vibe-pulse) pada seluruh badge.',
-        'animation' => 'Efek animasi visual badge ("pulse", "pop", "bounce", "shake", "wobble" atau false). Default: false.',
-        'dismissible' => 'Menampilkan tombol hapus interaktif di sisi kanan badge.',
-        'href' => 'Jika diisi, badge otomatis dirender sebagai hyperlink `<a wire:navigate>`.',
-        'class' => 'Kelas Tailwind tambahan via `twMerge` (misal `rounded-full` untuk gaya pill).',
-    ],
-    'slots_items' => [
-        'default' => 'Konten teks atau elemen utama di dalam badge.',
-        'icon' => 'Slot kustom untuk menyisipkan SVG ikon di sisi kiri.',
-        'trailingIcon' => 'Slot kustom untuk menyisipkan SVG ikon di sisi kanan.',
     ],
 ];

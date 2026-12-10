@@ -4,11 +4,30 @@ return [
     'title' => 'Radio',
     'badge' => 'Component',
     'group' => 'Form & Input',
-    'description' => 'A radio button component for selecting a single option from a list of choices. Supports standard circular dot, selectable card variants, various sizes, and grouped layout.',
+    'description' => 'Exclusive single-choice radio control supporting five proportional sizes, semantic accent colors, selectable card tiles, and grouped fieldset layouts.',
+
+    'hero_preview' => [
+        'title' => 'Featured Radio Preview',
+        'plan_label' => 'Deployment Region',
+        'opt1' => 'Singapore (ap-southeast-1)',
+        'opt2' => 'Tokyo (ap-northeast-1)',
+    ],
+
+    'installation' => [
+        'title' => 'Installation',
+        'desc' => 'Publish `<vibe:radio>` and `<vibe:radio.group>` into your application via the Artisan CLI.',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Usage',
+        'desc' => 'Group mutually exclusive `<vibe:radio>` choices inside `<vibe:radio.group>`.',
+        'blade_title' => 'Basic Radio Group',
+    ],
 
     'basic_usage' => [
         'title' => 'Basic Usage',
-        'desc' => 'Use the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:radio&gt;</code> tag inside a <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:radio.group&gt;</code>.',
+        'desc' => 'Use `<vibe:radio>` inside `<vibe:radio.group>` with a shared `name` for single-option selection.',
         'preview_title' => 'Standard Radio Group',
         'plan_label' => 'Subscription Plan',
         'plan_desc' => 'Choose your billing cycle.',
@@ -19,89 +38,40 @@ return [
 
     'sizes' => [
         'title' => 'Sizes',
-        'desc' => 'Available in <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sm</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">md</code>, and <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">lg</code> sizes.',
+        'desc' => 'Available in 5 proportional sizes: `xs`, `sm`, `md` (default), `lg`, and `xl`.',
         'preview_title' => 'Radio Button Sizes',
+        'xs' => 'Extra Small (xs)',
         'sm' => 'Small Size (sm)',
         'md' => 'Medium Size (md - Default)',
         'lg' => 'Large Size (lg)',
+        'xl' => 'Extra Large (xl)',
     ],
 
     'variants' => [
         'title' => 'Semantic Color Variants',
-        'desc' => 'Radio buttons support full semantic color variants: <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">primary</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">secondary</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">success</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">warning</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">danger</code>, and <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">info</code>.',
+        'desc' => 'Radio buttons support semantic accent presets: `primary`, `secondary`, `success`, `warning`, `danger` (`destructive`), and `info`.',
         'preview_title' => 'Radio Color Variants',
     ],
 
     'card' => [
         'title' => 'Radio Card Variant',
-        'desc' => 'Use <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">variant="card"</code> to present options as intuitive selectable cards with <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">bg-muted</code> background. You can also pair with semantic colors via <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">color</code> prop or hide the dot using <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">hide-indicator</code>.',
+        'desc' => 'Use `variant="card"` (or `:card="true"`) to render options as interactive selection tiles, optionally with `color` or `hide-indicator`.',
         'preview_title' => 'Radio Card Selection',
         'card1_title' => 'Developer Plan',
         'card1_desc' => 'Best for personal side-projects and rapid experiments with up to 10k daily requests.',
         'card2_title' => 'Business Plan (Team)',
         'card2_desc' => 'Unlimited team seats, advanced audit logs, dedicated support, and guaranteed 99.9% SLA.',
         'card_hidden_title' => 'Card Without Radio Indicator',
-        'card_hidden_desc' => 'Selectable card tiles without the visual dot indicator using <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">hide-indicator</code>.',
+        'card_hidden_desc' => 'Selectable card tiles without the circular indicator dot using `hide-indicator`.',
         'hidden1_title' => 'Monthly Billing',
         'hidden1_desc' => '$19 billed each month. Cancel anytime.',
         'hidden2_title' => 'Annual Billing',
         'hidden2_desc' => '$15/mo billed annually. Save 20%.',
     ],
 
-    'props' => [
-        'title' => 'Radio Props Reference',
-        'desc' => 'Complete list of properties and attributes available on the <code class="font-mono text-xs text-foreground">&lt;vibe:radio&gt;</code> component.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Type',
-            'default' => 'Default',
-            'desc' => 'Description',
-        ],
-        'items' => [
-            'name' => 'Form input name attribute. Inherited from parent group or set directly.',
-            'id' => 'Unique HTML <code>id</code> for the radio input and <code>label</code> binding.',
-            'value' => 'Form submission value when this radio option is selected.',
-            'label' => 'Primary label text displayed beside the radio button or inside the card.',
-            'description' => 'Optional guidance text displayed beneath the primary label.',
-            'checked' => 'Initial selection status of the radio option.',
-            'size' => 'Visual dimensions of the circular dot and label: <code>\'sm\'</code>, <code>\'md\'</code>, or <code>\'lg\'</code>.',
-            'variant' => 'Visual color or layout variant: <code>\'primary\'</code> (default), <code>\'secondary\'</code>, <code>\'success\'</code>, <code>\'warning\'</code>, <code>\'danger\'</code>, <code>\'info\'</code>, or <code>\'card\'</code>.',
-            'color' => 'Custom color override when using card mode (e.g. <code>color="success"</code>).',
-            'card' => 'Alternative boolean flag to enable card-style layout.',
-            'indicator' => 'Controls visibility of the inner circular radio dot. Set to <code>false</code> for border-only cards.',
-            'hideIndicator' => 'Convenience boolean attribute to hide the circular radio indicator on selectable cards.',
-            'error' => 'Custom error message string or boolean flag to toggle red destructive styling.',
-            'errorName' => 'Laravel validation error key in <code>$errors</code> to track automatically.',
-            'disabled' => 'Native HTML attribute to disable interactions and dim component opacity.',
-            'wrapperClass' => 'Additional custom CSS classes for the outer wrapper element.',
-        ],
-    ],
-
-    'group_props' => [
-        'title' => 'Radio Group Props Reference',
-        'desc' => 'Available configuration properties for the <code class="font-mono text-xs text-foreground">&lt;vibe:radio.group&gt;</code> wrapper.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Type',
-            'default' => 'Default',
-            'desc' => 'Description',
-        ],
-        'items' => [
-            'label' => 'Legend title text for the radio group.',
-            'name' => 'Default input name for child radio options within the group.',
-            'description' => 'Supplementary guidance text displayed beneath the group title.',
-            'orientation' => 'Layout orientation for child radios: <code>\'vertical\'</code>, <code>\'horizontal\'</code>, or <code>\'grid\'</code>.',
-            'columns' => 'Number of grid columns when orientation is set to <code>\'grid\'</code>: <code>2</code>, <code>3</code>, or <code>4</code>.',
-            'required' => 'Appends a required red asterisk indicator (*) to the group legend.',
-            'error' => 'Custom error message string displayed below the entire group.',
-            'errorName' => 'Laravel validation error key in <code>$errors</code> for group-level validation.',
-        ],
-    ],
-
     'test' => [
-        'title' => 'Form Testing ($request->all())',
-        'badge' => 'Live Controller Test',
-        'desc' => 'Test submitting radio button components and radio groups (default & card style) directly to <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">FormController@store</code>. Upon submission, a modal automatically displays the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">$request->all()</code> payload.',
+        'title' => 'Form Submission Test ($request->all())',
+        'desc' => 'Test submitting standard and card radio groups directly to `FormController@store` and inspect the parsed `$request->all()` payload.',
         'preview_title' => 'Form Testing Sandbox',
         'card_title' => 'Subscription & Payment',
         'card_desc' => 'Test submitting standard radio and card radio group values directly to the backend controller.',
@@ -119,5 +89,56 @@ return [
         'pay_qris_label' => 'QRIS & E-Wallet',
         'pay_qris_desc' => 'GoPay, OVO, ShopeePay, Dana',
         'submit_btn' => 'Submit Form & Test $request->all()',
+    ],
+
+    'props' => [
+        'title' => 'API Reference',
+        'desc' => 'Complete specification of props and slots for `<vibe:radio>` and `<vibe:radio.group>`.',
+        'main_title' => '<vibe:radio> Props',
+        'columns' => [
+            'prop' => 'Prop',
+            'type' => 'Type',
+            'default' => 'Default',
+            'desc' => 'Description',
+        ],
+        'items' => [
+            'name' => 'Form input `name` attribute (shared across mutually exclusive options; falls back from `wire:model`).',
+            'id' => 'Unique HTML `id` connecting `<input type="radio">` and `<label>`.',
+            'value' => 'Submitted option value when this radio item is selected.',
+            'label' => 'Primary label text displayed beside the radio dot or inside the card.',
+            'description' => 'Optional helper description rendered beneath the label.',
+            'checked' => 'Pre-select this radio option on initial render.',
+            'size' => 'Circular dot size and label typography scale.',
+            'variant' => 'Visual accent color preset or `card` layout.',
+            'color' => 'Semantic color override applied alongside card mode.',
+            'card' => 'Enable interactive card wrapper layout explicitly.',
+            'indicator' => 'Controls visibility of the circular radio indicator dot (`false` hides it).',
+            'hideIndicator' => 'Convenience boolean flag hiding the circular radio dot on selectable cards.',
+            'error' => 'Explicit validation error message string or boolean trigger.',
+            'errorName' => 'Alternative Laravel `$errors` bag key if different from `name`.',
+            'disabled' => 'Forwarded native HTML attribute disabling interaction and reducing opacity.',
+            'wrapperClass' => 'Extra Tailwind utility classes merged onto the outer wrapper element.',
+        ],
+    ],
+
+    'group_props' => [
+        'title' => '<vibe:radio.group> Props',
+        'items' => [
+            'label' => 'Fieldset `<legend>` heading displayed above the radio group.',
+            'name' => 'Optional group `name` identifier metadata.',
+            'description' => 'Supplementary helper copy rendered beneath the fieldset legend.',
+            'orientation' => 'Child layout direction: `vertical`, `horizontal`, or `grid`.',
+            'columns' => 'Grid column count at desktop breakpoints when `orientation="grid"`.',
+            'required' => 'Append a red required `*` indicator next to the fieldset legend.',
+            'error' => 'Explicit group-level validation error message or boolean flag.',
+            'errorName' => 'Laravel `$errors` bag key tracked automatically for group validation errors.',
+        ],
+    ],
+
+    'slots' => [
+        'title' => 'Slots',
+        'items' => [
+            'default' => 'Fallback inline label content when `label` is omitted, or rich card body markup inside `variant="card"`.',
+        ],
     ],
 ];

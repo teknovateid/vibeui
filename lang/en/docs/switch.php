@@ -4,11 +4,29 @@ return [
     'title' => 'Switch',
     'badge' => 'Component',
     'group' => 'Form & Input',
-    'description' => 'A modern toggle switch component with smooth sliding physics. Ideal for preferences, feature flags, and settings rows with customizable color variants, label placement, thumb icons, and sizes.',
+    'description' => 'Accessible toggle switch component with sliding thumb transitions, six semantic accent colors, five proportional sizes, flexible label placement, and optional thumb icon slot.',
+
+    'hero_preview' => [
+        'title' => 'Featured Switch Preview',
+        'label' => 'Real-time deployment alerts',
+        'desc' => 'Notify the team immediately whenever a production build completes.',
+    ],
+
+    'installation' => [
+        'title' => 'Installation',
+        'desc' => 'Publish `<vibe:switch>` into your project via the Artisan CLI.',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Usage',
+        'desc' => 'Render `<vibe:switch>` as an accessible `role="switch"` toggle bound via `name` or `wire:model`.',
+        'blade_title' => 'Basic Switch',
+    ],
 
     'basic_usage' => [
         'title' => 'Basic Usage',
-        'desc' => 'Use the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:switch&gt;</code> tag to create an interactive toggle.',
+        'desc' => 'Use `<vibe:switch>` with `label` and `description` to toggle preferences or feature flags.',
         'preview_title' => 'Standard Switch',
         'airplane_label' => 'Airplane Mode',
         'airplane_desc' => 'Disable all wireless cellular and bluetooth connections.',
@@ -16,7 +34,7 @@ return [
 
     'variants' => [
         'title' => 'Color Variants',
-        'desc' => 'Available in multiple semantic color variants: <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">primary</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">secondary</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">success</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">warning</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">danger</code>, and <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">info</code>.',
+        'desc' => 'Supports semantic track accents: `primary`, `secondary`, `success`, `warning`, `danger` (`destructive`), and `info`.',
         'preview_title' => 'All Switch Color Variants',
         'primary_label' => 'Primary (Default High Contrast)',
         'secondary_label' => 'Secondary (Subtle Neutral)',
@@ -28,16 +46,18 @@ return [
 
     'sizes' => [
         'title' => 'Sizes',
-        'desc' => 'Available in 3 sizes: <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sm</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">md</code>, and <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">lg</code>.',
+        'desc' => 'Available in 5 proportional sizes: `xs`, `sm`, `md` (default), `lg`, and `xl`.',
         'preview_title' => 'Switch Sizes',
+        'xs' => 'Extra Small (xs)',
         'sm' => 'Small Size (sm)',
         'md' => 'Medium Size (md - Default)',
         'lg' => 'Large Size (lg)',
+        'xl' => 'Extra Large (xl)',
     ],
 
     'placement' => [
         'title' => 'Label Placement (Right, Left & Justify)',
-        'desc' => 'Position the label using the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">labelPlacement</code> prop with options: <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">right</code> (default), <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">left</code>, or <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">justify</code> (iOS/macOS settings row style).',
+        'desc' => 'Configure label alignment via `labelPlacement`: `right` (default), `left`, or `justify` (edge-to-edge settings rows).',
         'preview_title' => 'Label Placement & Settings Row',
         'right_label' => 'Right Label (Default)',
         'left_label' => 'Left Label',
@@ -49,7 +69,7 @@ return [
 
     'icons' => [
         'title' => 'Thumb Icons (Slot)',
-        'desc' => 'You can pass an SVG or icon into the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:switch&gt;</code> default slot to be rendered directly inside the sliding thumb.',
+        'desc' => 'Pass an inline `<svg>` icon inside the `<vibe:switch>` default slot to display it inside the sliding circular thumb.',
         'preview_title' => 'Switch with Thumb Icon',
         'theme_label' => 'Dark Theme',
         'theme_desc' => 'Toggle visual interface between light and dark modes.',
@@ -59,7 +79,7 @@ return [
 
     'states' => [
         'title' => 'Component States (Disabled & Error)',
-        'desc' => 'Switch toggles support disabled states (<code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">disabled</code>) in both OFF and ON positions, as well as form validation error states (<code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">error</code>).',
+        'desc' => 'Supports `disabled` state in both OFF and ON positions as well as Laravel validation `error` highlighting.',
         'preview_title' => 'Disabled & Error States',
         'disabled_off_label' => 'Feature Locked (Disabled OFF)',
         'disabled_off_desc' => 'Requires an active Pro subscription to unlock.',
@@ -70,48 +90,9 @@ return [
         'error_message' => 'You must agree to the terms and conditions to proceed.',
     ],
 
-    'props' => [
-        'title' => 'Props & Attributes Reference',
-        'desc' => 'Complete list of properties and attributes available on the <code class="font-mono text-xs text-foreground">&lt;vibe:switch&gt;</code> component.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Type',
-            'default' => 'Default',
-            'desc' => 'Description',
-        ],
-        'items' => [
-            'name' => 'Form input name attribute. Automatically bound with <code>wire:model</code> if specified.',
-            'id' => 'Unique HTML <code>id</code> for the switch checkbox input and <code>label</code> binding.',
-            'value' => 'Form submission value when the switch is in the active (ON) state.',
-            'label' => 'Primary label text displayed alongside the switch toggle.',
-            'description' => 'Optional guidance text displayed beneath the primary label.',
-            'checked' => 'Initial active (ON) or inactive (OFF) state.',
-            'size' => 'Track dimensions and sliding thumb size: <code>\'sm\'</code>, <code>\'md\'</code>, or <code>\'lg\'</code>.',
-            'variant' => 'Active track background color: <code>\'primary\'</code>, <code>\'secondary\'</code>, <code>\'success\'</code>, <code>\'warning\'</code>, <code>\'danger\'</code>/<code>\'destructive\'</code>, or <code>\'info\'</code>.',
-            'labelPlacement' => 'Label position relative to the toggle: <code>\'right\'</code>, <code>\'left\'</code>, or <code>\'justify\'</code>.',
-            'error' => 'Custom error message string or boolean flag to trigger red destructive styling.',
-            'errorName' => 'Laravel validation error key in <code>$errors</code> to track automatically.',
-            'disabled' => 'Boolean prop or HTML attribute to disable interactions and dim component opacity.',
-            'wrapperClass' => 'Additional custom CSS classes for the outer wrapper element.',
-        ],
-    ],
-
-    'slots' => [
-        'title' => 'Slots',
-        'desc' => 'Custom template slots available for the switch toggle.',
-        'columns' => [
-            'slot' => 'Slot',
-            'desc' => 'Description',
-        ],
-        'items' => [
-            'default' => 'Default slot rendered directly inside the circular sliding thumb (e.g. mini sun/moon icons, lock, checkmark).',
-        ],
-    ],
-
     'test' => [
-        'title' => 'Form Testing ($request->all())',
-        'badge' => 'Live Controller Test',
-        'desc' => 'Test submitting switch components (boolean toggle & feature settings) directly to <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">FormController@store</code>. Upon submission, a modal automatically displays the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">$request->all()</code> payload.',
+        'title' => 'Form Submission Test ($request->all())',
+        'desc' => 'Test submitting `<vibe:switch>` controls directly to `FormController@store` and inspect the parsed `$request->all()` payload.',
         'preview_title' => 'Form Testing Sandbox',
         'card_title' => 'Account & Notification Settings',
         'card_desc' => 'Test submitting boolean toggle switch values directly to the backend controller.',
@@ -124,5 +105,39 @@ return [
         'marketing_label' => 'Marketing Emails & Newsletters',
         'marketing_desc' => 'Get weekly tips and attractive offers',
         'submit_btn' => 'Submit Form & Test $request->all()',
+    ],
+
+    'props' => [
+        'title' => 'API Reference',
+        'desc' => 'Complete specification of props and slots available on `<vibe:switch>`.',
+        'main_title' => '<vibe:switch> Props',
+        'columns' => [
+            'prop' => 'Prop',
+            'type' => 'Type',
+            'default' => 'Default',
+            'desc' => 'Description',
+        ],
+        'items' => [
+            'name' => 'Form input `name` attribute. Automatically resolved from `wire:model` when omitted.',
+            'id' => 'Unique HTML `id` binding `<input type="checkbox" switch>` and `<label>`.',
+            'value' => 'Submitted `value` when toggled ON (defaults to `1` automatically whenever `name` is set and `value` is `null`).',
+            'label' => 'Primary label text displayed beside the switch toggle.',
+            'description' => 'Optional helper description rendered beneath the label.',
+            'checked' => 'Initial active (ON) or inactive (OFF) state.',
+            'size' => 'Track height, thumb width, and label scale.',
+            'variant' => 'Active track accent color preset.',
+            'labelPlacement' => 'Alignment of the label relative to the switch track.',
+            'disabled' => 'Disable toggle interaction and dim visual opacity.',
+            'error' => 'Explicit validation error message string or boolean state trigger.',
+            'errorName' => 'Alternative Laravel `$errors` bag key if different from `name`.',
+            'wrapperClass' => 'Extra Tailwind classes merged onto the outer wrapper element.',
+        ],
+    ],
+
+    'slots' => [
+        'title' => 'Slots',
+        'items' => [
+            'default' => 'Optional SVG icon rendered inside the circular sliding thumb (`[&>svg]:size-[70%]`).',
+        ],
     ],
 ];

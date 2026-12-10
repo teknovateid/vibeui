@@ -2,39 +2,49 @@
     :title="__('docs/typography.seo_title')"
     :description="__('docs/typography.seo_description')"
     :breadcrumbs="[
-        ['name' => __('docs/common.home'), 'url' => '/'],
-        ['name' => __('docs/common.docs'), 'url' => '/docs'],
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
         ['name' => __('docs/typography.title'), 'url' => route('docs.typography.index')],
     ]"
     currentRoute="docs.typography.index"
 >
     <x-docs.ui.hero
         :badge="__('docs/typography.badge')"
+        badgeVariant="primary"
+        secondaryBadge=".vibe-prose"
         :group="__('docs/typography.group')"
         :title="__('docs/typography.title')"
         :description="__('docs/typography.description')"
-    >
-        <div class="flex flex-wrap items-center gap-1.5">
-            @foreach (['--font-sans', '.vibe-prose', '.vibe-lead', '.vibe-kbd', '.vibe-code-inline', 'tabular-nums', 'text-balance', 'text-pretty'] as $token)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $token }}</vibe:badge>
-            @endforeach
-        </div>
-    </x-docs.ui.hero>
+        currentRoute="docs.typography.index"
+    />
 
     {{-- 1. Font Families --}}
     <x-docs.ui.section
         :id="__('docs/typography.families.id')"
         :title="__('docs/typography.families.title')"
         :description="__('docs/typography.families.desc')"
+        divider
     >
+        @php
+            $fontStacks = [
+                'Figtree' => "'Figtree', ui-sans-serif, system-ui, sans-serif",
+                'Inter' => "'Inter', ui-sans-serif, system-ui, sans-serif",
+                'Plus Jakarta Sans' => "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif",
+                'Outfit' => "'Outfit', ui-sans-serif, system-ui, sans-serif",
+            ];
+            $viteFontsSnippet = <<<'JS'
+// vite.config.js (Bunny Fonts integration)
+fonts: [
+    bunny("Figtree", { weights: [400, 500, 600, 700], display: "swap", preload: false }),
+    bunny("Inter", { weights: [400, 500, 600, 700], display: "swap", preload: false }),
+    bunny("Plus Jakarta Sans", { weights: [400, 500, 600, 700], display: "swap", preload: false }),
+    bunny("Outfit", { weights: [400, 500, 600, 700], display: "swap", preload: false }),
+]
+JS;
+        @endphp
         <div x-data="{
             activeFont: 'Figtree',
-            fonts: {
-                'Figtree': `'Figtree', ui-sans-serif, system-ui, sans-serif`,
-                'Inter': `'Inter', ui-sans-serif, system-ui, sans-serif`,
-                'Plus Jakarta Sans': `'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif`,
-                'Outfit': `'Outfit', ui-sans-serif, system-ui, sans-serif`,
-            }
+            fonts: {{ \Illuminate\Support\Js::from($fontStacks) }}
         }">
             <vibe:preview :title="__('docs/typography.families.preview_title')" :center="false">
                 <vibe:preview.code>
@@ -51,10 +61,11 @@
                 </vibe:preview.code>
 
                 <div class="p-4 sm:p-6 space-y-5 w-full">
-                    <vibe:button.group variant="ghost" class="flex-wrap gap-2 p-0" aria-label="Font Family Selector">
+                    <vibe:button.group variant="ghost" class="flex-wrap gap-2 p-0" :aria-label="__('docs/typography.families.selector_aria')">
                         @foreach (__('docs/typography.families.fonts') as $name => $desc)
                             <vibe:button
-                                :variant="'secondary'"
+                                variant="secondary"
+                                :x-data="false"
                                 @click="activeFont = '{{ $name }}'"
                                 x-bind:aria-pressed="activeFont === '{{ $name }}'"
                                 x-bind:class="activeFont === '{{ $name }}' ? 'border-primary! bg-primary/10! text-primary!' : ''"
@@ -101,15 +112,7 @@
             </vibe:preview>
         </div>
 
-        <vibe:highlight language="javascript" :title="__('docs/typography.families.config_title')" :lineNumbers="true">
-// vite.config.js (Bunny Fonts integration)
-fonts: [
-    bunny("Figtree", { weights: [400, 500, 600, 700], display: "swap", preload: false }),
-    bunny("Inter", { weights: [400, 500, 600, 700], display: "swap", preload: false }),
-    bunny("Plus Jakarta Sans", { weights: [400, 500, 600, 700], display: "swap", preload: false }),
-    bunny("Outfit", { weights: [400, 500, 600, 700], display: "swap", preload: false }),
-]
-        </vibe:highlight>
+        <vibe:highlight language="javascript" :title="__('docs/typography.families.config_title')" :lineNumbers="true" :code="$viteFontsSnippet" />
     </x-docs.ui.section>
 
     {{-- 2. Typographic Scale --}}
@@ -117,6 +120,7 @@ fonts: [
         :id="__('docs/typography.scale.id')"
         :title="__('docs/typography.scale.title')"
         :description="__('docs/typography.scale.desc')"
+        divider
     >
         <vibe:preview :title="__('docs/typography.scale.preview_title')" :center="false">
             <vibe:preview.code>
@@ -229,6 +233,7 @@ fonts: [
         :id="__('docs/typography.colors.id')"
         :title="__('docs/typography.colors.title')"
         :description="__('docs/typography.colors.desc')"
+        divider
     >
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             @foreach (__('docs/typography.colors.items') as $item)
@@ -248,30 +253,48 @@ fonts: [
         :id="__('docs/typography.prose.id')"
         :title="__('docs/typography.prose.title')"
         :description="__('docs/typography.prose.desc')"
+        divider
     >
+        @php
+            $proseP1 = __('docs/typography.prose.sample_p1', [
+                'prose_class' => '<code>class="vibe-prose"</code>',
+                'font_token' => '<code>--font-sans</code>',
+                'kbd_ctrl' => '<kbd>Ctrl</kbd>',
+                'kbd_k' => '<kbd>K</kbd>',
+            ]);
+            $proseLi1 = __('docs/typography.prose.sample_list_1', [
+                'line_height' => '<strong>line-height: 1.65</strong>',
+            ]);
+            $proseLi2 = __('docs/typography.prose.sample_list_2', [
+                'semantic_link' => '<a href="#semantic-colors">' . e(__('docs/typography.prose.sample_link_text')) . '</a>',
+            ]);
+            $proseLi3 = __('docs/typography.prose.sample_list_3', [
+                'tabular_class' => '<code>tabular-nums</code>',
+            ]);
+        @endphp
         <vibe:preview :title="__('docs/typography.prose.preview_title')" :center="false">
             <vibe:preview.code>
 <article class="vibe-prose">
     <h2>{{ __('docs/typography.prose.sample_h2') }}</h2>
-    <p>{!! __('docs/typography.prose.sample_p1') !!}</p>
+    <p>{!! $proseP1 !!}</p>
     <blockquote>{{ __('docs/typography.prose.sample_blockquote') }}</blockquote>
     <ul>
-        <li>{!! __('docs/typography.prose.sample_list_1') !!}</li>
-        <li>{!! __('docs/typography.prose.sample_list_2') !!}</li>
-        <li>{!! __('docs/typography.prose.sample_list_3') !!}</li>
+        <li>{!! $proseLi1 !!}</li>
+        <li>{!! $proseLi2 !!}</li>
+        <li>{!! $proseLi3 !!}</li>
     </ul>
 </article>
             </vibe:preview.code>
 
             <div class="p-5 sm:p-8 w-full bg-card">
                 <article class="vibe-prose">
-                    <h2>{{ __('docs/typography.prose.sample_h2') }}</h2>
-                    <p>{!! __('docs/typography.prose.sample_p1') !!}</p>
+                    <h2 vibe:toc:ignore>{{ __('docs/typography.prose.sample_h2') }}</h2>
+                    <p>{!! $proseP1 !!}</p>
                     <blockquote>{{ __('docs/typography.prose.sample_blockquote') }}</blockquote>
                     <ul>
-                        <li>{!! __('docs/typography.prose.sample_list_1') !!}</li>
-                        <li>{!! __('docs/typography.prose.sample_list_2') !!}</li>
-                        <li>{!! __('docs/typography.prose.sample_list_3') !!}</li>
+                        <li>{!! $proseLi1 !!}</li>
+                        <li>{!! $proseLi2 !!}</li>
+                        <li>{!! $proseLi3 !!}</li>
                     </ul>
                 </article>
             </div>
@@ -283,11 +306,12 @@ fonts: [
         :id="__('docs/typography.accessibility.id')"
         :title="__('docs/typography.accessibility.title')"
         :description="__('docs/typography.accessibility.desc')"
+        divider
     >
         <x-docs.ui.callout variant="info" :title="__('docs/typography.accessibility.callout_title')">
             <ul class="mt-2 space-y-1.5 list-disc list-inside text-xs sm:text-sm">
                 @foreach (__('docs/typography.accessibility.callout_items') as $bullet)
-                    <li>{!! $bullet !!}</li>
+                    <li>{!! \App\Support\DocsText::inline($bullet) !!}</li>
                 @endforeach
             </ul>
         </x-docs.ui.callout>
@@ -298,6 +322,7 @@ fonts: [
         :id="__('docs/typography.reference.id')"
         :title="__('docs/typography.reference.title')"
         :description="__('docs/typography.reference.desc')"
+        divider
     >
         <x-docs.ui.props-table
             :headers="__('docs/typography.reference.headers')"

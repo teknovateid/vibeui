@@ -11,769 +11,545 @@
 >
     <x-docs.ui.hero
         :badge="__('docs/dropdown.badge')"
+        badgeVariant="primary"
+        secondaryBadge="vibe:dropdown"
         :group="__('docs/dropdown.group')"
         :title="__('docs/dropdown.title')"
         :description="__('docs/dropdown.description')"
+        currentRoute="docs.dropdown.index"
+    />
+
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/dropdown.hero_preview.title')" minHeight="280px">
+        <vibe:preview.code>
+<\vibe:dropdown>
+    <x-slot:trigger>
+        <\vibe:button variant="secondary">{{ __('docs/dropdown.hero_preview.trigger') }}</\vibe:button>
+    </x-slot:trigger>
+
+    <\vibe:dropdown.content align="left" width="56">
+        <\vibe:dropdown.label>{{ __('docs/dropdown.hero_preview.account_label') }}</\vibe:dropdown.label>
+        <\vibe:dropdown.item>{{ __('docs/dropdown.hero_preview.profile') }}</\vibe:dropdown.item>
+        <\vibe:dropdown.item>{{ __('docs/dropdown.hero_preview.billing') }}</\vibe:dropdown.item>
+        <\vibe:dropdown.sub label="{{ __('docs/dropdown.hero_preview.more_tools') }}">
+            <\vibe:dropdown.item>{{ __('docs/dropdown.hero_preview.api_keys') }}</\vibe:dropdown.item>
+            <\vibe:dropdown.item>{{ __('docs/dropdown.hero_preview.webhooks') }}</\vibe:dropdown.item>
+        </\vibe:dropdown.sub>
+        <\vibe:dropdown.divider />
+        <\vibe:dropdown.item destructive>{{ __('docs/dropdown.hero_preview.logout') }}</\vibe:dropdown.item>
+    </\vibe:dropdown.content>
+</\vibe:dropdown>
+        </vibe:preview.code>
+
+        <div class="flex justify-center">
+            <vibe:dropdown>
+                <x-slot:trigger>
+                    <vibe:button variant="secondary">
+                        <span>{{ __('docs/dropdown.hero_preview.trigger') }}</span>
+                        <svg class="size-4 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                    </vibe:button>
+                </x-slot:trigger>
+
+                <vibe:dropdown.content align="left" width="56">
+                    <vibe:dropdown.label>{{ __('docs/dropdown.hero_preview.account_label') }}</vibe:dropdown.label>
+                    <vibe:dropdown.item>{{ __('docs/dropdown.hero_preview.profile') }}</vibe:dropdown.item>
+                    <vibe:dropdown.item>{{ __('docs/dropdown.hero_preview.billing') }}</vibe:dropdown.item>
+                    <vibe:dropdown.item>{{ __('docs/dropdown.hero_preview.team') }}</vibe:dropdown.item>
+                    <vibe:dropdown.sub :label="__('docs/dropdown.hero_preview.more_tools')">
+                        <vibe:dropdown.item>{{ __('docs/dropdown.hero_preview.api_keys') }}</vibe:dropdown.item>
+                        <vibe:dropdown.item>{{ __('docs/dropdown.hero_preview.webhooks') }}</vibe:dropdown.item>
+                    </vibe:dropdown.sub>
+                    <vibe:dropdown.divider />
+                    <vibe:dropdown.item destructive>{{ __('docs/dropdown.hero_preview.logout') }}</vibe:dropdown.item>
+                </vibe:dropdown.content>
+            </vibe:dropdown>
+        </div>
+    </vibe:preview>
+
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/dropdown.installation.title')"
+        :description="__('docs/dropdown.installation.desc')"
+        divider
     >
-        <div class="flex flex-wrap items-center gap-1.5">
-            @foreach (['right', 'left', 'top', 'bottom-center'] as $a)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">align:{{ $a }}</vibe:badge>
-            @endforeach
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            @foreach (['48', '56', '64', '80', 'full'] as $w)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">w:{{ $w }}</vibe:badge>
-            @endforeach
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">keyboard</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">&lt;vibe:dropdown.sub&gt;</vibe:badge>
-        </div>
-    </x-docs.ui.hero>
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/dropdown.installation.cli_title')"
+            code="php artisan vibe:component dropdown"
+        />
+    </x-docs.ui.section>
 
-            {{-- 1. Basic Usage --}}
-            <section id="penggunaan-dasar" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/dropdown.basic_usage.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/dropdown.basic_usage.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/dropdown.basic_usage.preview_title')" minHeight="240px">
-                    <vibe:preview.code>
-<vibe:dropdown>
+    {{-- Usage --}}
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/dropdown.usage.title')"
+        :description="__('docs/dropdown.usage.desc')"
+        divider
+    >
+        <vibe:highlight language="blade" :title="__('docs/dropdown.usage.blade_title')">
+<\vibe:dropdown>
     <x-slot:trigger>
-        <vibe:button variant="secondary">
-            <span>{{ __('docs/dropdown.basic_usage.trigger_btn') }}</span>
-            <svg class="size-4 ml-1 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-        </vibe:button>
+        <\vibe:button variant="secondary">{{ __('docs/dropdown.usage.trigger') }}</\vibe:button>
     </x-slot:trigger>
 
-    <vibe:dropdown.content align="right" width="56">
-        <vibe:dropdown.item href="/profile">
-            {{ __('docs/dropdown.basic_usage.account') }}
-        </vibe:dropdown.item>
-        <vibe:dropdown.item href="/support">
-            {{ __('docs/dropdown.basic_usage.support') }}
-        </vibe:dropdown.item>
-        <vibe:dropdown.item href="/license">
-            {{ __('docs/dropdown.basic_usage.license') }}
-        </vibe:dropdown.item>
-        <vibe:dropdown.divider />
-        <vibe:dropdown.item destructive>
-            {{ __('docs/dropdown.basic_usage.logout') }}
-        </vibe:dropdown.item>
-    </vibe:dropdown.content>
-</vibe:dropdown>
-                    </vibe:preview.code>
-                    <div class="w-full flex justify-center p-6">
-                        <vibe:dropdown>
-                            <x-slot:trigger>
-                                <vibe:button variant="secondary">
-                                    <span>{{ __('docs/dropdown.basic_usage.trigger_btn') }}</span>
-                                    <svg class="size-4 ml-1 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-                                </vibe:button>
-                            </x-slot:trigger>
+    <\vibe:dropdown.content>
+        <\vibe:dropdown.item>{{ __('docs/dropdown.usage.edit') }}</\vibe:dropdown.item>
+        <\vibe:dropdown.item>{{ __('docs/dropdown.usage.duplicate') }}</\vibe:dropdown.item>
+        <\vibe:dropdown.divider />
+        <\vibe:dropdown.item destructive>{{ __('docs/dropdown.usage.delete') }}</\vibe:dropdown.item>
+    </\vibe:dropdown.content>
+</\vibe:dropdown>
+        </vibe:highlight>
+    </x-docs.ui.section>
 
-                            <vibe:dropdown.content align="right" width="56">
-                                <vibe:dropdown.item href="javascript:void(0)">
-                                    {{ __('docs/dropdown.basic_usage.account') }}
-                                </vibe:dropdown.item>
-                                <vibe:dropdown.item href="javascript:void(0)">
-                                    {{ __('docs/dropdown.basic_usage.support') }}
-                                </vibe:dropdown.item>
-                                <vibe:dropdown.item href="javascript:void(0)">
-                                    {{ __('docs/dropdown.basic_usage.license') }}
-                                </vibe:dropdown.item>
-                                <vibe:dropdown.divider />
-                                <vibe:dropdown.item destructive>
-                                    {{ __('docs/dropdown.basic_usage.logout') }}
-                                </vibe:dropdown.item>
-                            </vibe:dropdown.content>
-                        </vibe:dropdown>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 2. Items, Icons & Shortcuts --}}
-            <section id="label-ikon-shortcut" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/dropdown.items_icons.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/dropdown.items_icons.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/dropdown.items_icons.preview_title')" minHeight="300px">
-                    <vibe:preview.code>
-<vibe:dropdown>
+    {{-- 1. Basic Structure --}}
+    <x-docs.ui.section
+        id="basic-usage"
+        :title="__('docs/dropdown.basic_usage.title')"
+        :description="__('docs/dropdown.basic_usage.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/dropdown.basic_usage.preview_title')" minHeight="240px">
+            <vibe:preview.code>
+<\vibe:dropdown>
     <x-slot:trigger>
-        <vibe:button variant="primary">
-            <span>{{ __('docs/dropdown.items_icons.trigger_btn') }}</span>
-            <svg class="size-4 ml-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-        </vibe:button>
+        <\vibe:button variant="secondary">{{ __('docs/dropdown.basic_usage.btn_options') }}</\vibe:button>
     </x-slot:trigger>
 
-    <vibe:dropdown.content align="right" width="64">
-        <vibe:dropdown.label>{{ __('docs/dropdown.items_icons.header_general') }}</vibe:dropdown.label>
+    <\vibe:dropdown.content>
+        <\vibe:dropdown.item>{{ __('docs/dropdown.basic_usage.edit_doc') }}</\vibe:dropdown.item>
+        <\vibe:dropdown.item>{{ __('docs/dropdown.basic_usage.duplicate') }}</\vibe:dropdown.item>
+        <\vibe:dropdown.item>{{ __('docs/dropdown.basic_usage.share') }}</\vibe:dropdown.item>
+        <\vibe:dropdown.divider />
+        <\vibe:dropdown.item destructive>{{ __('docs/dropdown.basic_usage.delete') }}</\vibe:dropdown.item>
+    </\vibe:dropdown.content>
+</\vibe:dropdown>
+            </vibe:preview.code>
 
-        <vibe:dropdown.item>
-            <div class="flex items-center justify-between w-full">
-                <div class="flex items-center gap-2">
-                    <svg class="size-4 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                    <span>{{ __('docs/dropdown.items_icons.new_file') }}</span>
-                </div>
-                <kbd class="text-[10px] font-mono text-muted-foreground px-1 py-0.5 rounded bg-muted border border-border">⌘N</kbd>
+            <div class="flex justify-center">
+                <vibe:dropdown>
+                    <x-slot:trigger>
+                        <vibe:button variant="secondary">
+                            <span>{{ __('docs/dropdown.basic_usage.btn_options') }}</span>
+                            <svg class="size-4 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                        </vibe:button>
+                    </x-slot:trigger>
+
+                    <vibe:dropdown.content>
+                        <vibe:dropdown.item>{{ __('docs/dropdown.basic_usage.edit_doc') }}</vibe:dropdown.item>
+                        <vibe:dropdown.item>{{ __('docs/dropdown.basic_usage.duplicate') }}</vibe:dropdown.item>
+                        <vibe:dropdown.item>{{ __('docs/dropdown.basic_usage.share') }}</vibe:dropdown.item>
+                        <vibe:dropdown.divider />
+                        <vibe:dropdown.item destructive>{{ __('docs/dropdown.basic_usage.delete') }}</vibe:dropdown.item>
+                    </vibe:dropdown.content>
+                </vibe:dropdown>
             </div>
-        </vibe:dropdown.item>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-        <vibe:dropdown.item>
-            <div class="flex items-center justify-between w-full">
-                <div class="flex items-center gap-2">
-                    <svg class="size-4 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                    <span>{{ __('docs/dropdown.items_icons.copy_link') }}</span>
-                </div>
-                <kbd class="text-[10px] font-mono text-muted-foreground px-1 py-0.5 rounded bg-muted border border-border">⌘C</kbd>
+    {{-- 2. Labels, Icons & Shortcuts --}}
+    <x-docs.ui.section
+        id="icons-shortcuts"
+        :title="__('docs/dropdown.icons_shortcuts.title')"
+        :description="__('docs/dropdown.icons_shortcuts.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/dropdown.icons_shortcuts.preview_title')" minHeight="280px">
+            <vibe:preview.code>
+<\vibe:dropdown>
+    <x-slot:trigger>
+        <\vibe:button variant="secondary">{{ __('docs/dropdown.icons_shortcuts.btn_account') }}</\vibe:button>
+    </x-slot:trigger>
+
+    <\vibe:dropdown.content width="64">
+        <\vibe:dropdown.label>{{ __('docs/dropdown.icons_shortcuts.group_account') }}</\vibe:dropdown.label>
+        <\vibe:dropdown.item class="justify-between">
+            <span>{{ __('docs/dropdown.icons_shortcuts.profile') }}</span>
+            <kbd class="text-[10px] text-muted-foreground font-mono">⌘P</kbd>
+        </\vibe:dropdown.item>
+        <\vibe:dropdown.item class="justify-between">
+            <span>{{ __('docs/dropdown.icons_shortcuts.billing') }}</span>
+            <kbd class="text-[10px] text-muted-foreground font-mono">⌘B</kbd>
+        </\vibe:dropdown.item>
+        <\vibe:dropdown.divider />
+        <\vibe:dropdown.item destructive>{{ __('docs/dropdown.icons_shortcuts.logout') }}</\vibe:dropdown.item>
+    </\vibe:dropdown.content>
+</\vibe:dropdown>
+            </vibe:preview.code>
+
+            <div class="flex justify-center">
+                <vibe:dropdown>
+                    <x-slot:trigger>
+                        <vibe:button variant="secondary">
+                            <svg class="size-4 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            <span>{{ __('docs/dropdown.icons_shortcuts.btn_account') }}</span>
+                        </vibe:button>
+                    </x-slot:trigger>
+
+                    <vibe:dropdown.content width="64">
+                        <vibe:dropdown.label>{{ __('docs/dropdown.icons_shortcuts.group_account') }}</vibe:dropdown.label>
+                        <vibe:dropdown.item class="justify-between" @click="$vibe.toast.info(@js(__('docs/dropdown.icons_shortcuts.toast_profile')))">
+                            <span>{{ __('docs/dropdown.icons_shortcuts.profile') }}</span>
+                            <kbd class="text-[10px] text-muted-foreground font-mono">⌘P</kbd>
+                        </vibe:dropdown.item>
+                        <vibe:dropdown.item class="justify-between" @click="$vibe.toast.info(@js(__('docs/dropdown.icons_shortcuts.toast_billing')))">
+                            <span>{{ __('docs/dropdown.icons_shortcuts.billing') }}</span>
+                            <kbd class="text-[10px] text-muted-foreground font-mono">⌘B</kbd>
+                        </vibe:dropdown.item>
+                        <vibe:dropdown.item class="justify-between" @click="$vibe.toast.info(@js(__('docs/dropdown.icons_shortcuts.toast_settings')))">
+                            <span>{{ __('docs/dropdown.icons_shortcuts.settings') }}</span>
+                            <kbd class="text-[10px] text-muted-foreground font-mono">⌘,</kbd>
+                        </vibe:dropdown.item>
+                        <vibe:dropdown.divider />
+                        <vibe:dropdown.label>{{ __('docs/dropdown.icons_shortcuts.group_support') }}</vibe:dropdown.label>
+                        <vibe:dropdown.item @click="$vibe.toast.info(@js(__('docs/dropdown.icons_shortcuts.toast_docs')))">
+                            {{ __('docs/dropdown.icons_shortcuts.docs') }}
+                        </vibe:dropdown.item>
+                        <vibe:dropdown.divider />
+                        <vibe:dropdown.item destructive class="justify-between" @click="$vibe.toast.error(@js(__('docs/dropdown.icons_shortcuts.toast_logout')))">
+                            <span>{{ __('docs/dropdown.icons_shortcuts.logout') }}</span>
+                            <kbd class="text-[10px] font-mono opacity-75">⇧⌘Q</kbd>
+                        </vibe:dropdown.item>
+                    </vibe:dropdown.content>
+                </vibe:dropdown>
             </div>
-        </vibe:dropdown.item>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-        <vibe:dropdown.item>
-            <div class="flex items-center justify-between w-full">
-                <div class="flex items-center gap-2">
-                    <svg class="size-4 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>
-                    <span>{{ __('docs/dropdown.items_icons.share') }}</span>
-                </div>
+    {{-- 3. Alignment & Width --}}
+    <x-docs.ui.section
+        id="alignment"
+        :title="__('docs/dropdown.alignment.title')"
+        :description="__('docs/dropdown.alignment.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/dropdown.alignment.preview_title')" minHeight="260px">
+            <vibe:preview.code>
+<\vibe:dropdown>
+    <x-slot:trigger><\vibe:button variant="secondary">Align Left</\vibe:button></x-slot:trigger>
+    <\vibe:dropdown.content align="left" width="56">...</\vibe:dropdown.content>
+</\vibe:dropdown>
+
+<\vibe:dropdown>
+    <x-slot:trigger><\vibe:button variant="secondary">Align Right</\vibe:button></x-slot:trigger>
+    <\vibe:dropdown.content align="right" width="64">...</\vibe:dropdown.content>
+</\vibe:dropdown>
+
+<\vibe:dropdown>
+    <x-slot:trigger><\vibe:button variant="secondary">Drop Up (top)</\vibe:button></x-slot:trigger>
+    <\vibe:dropdown.content align="top" width="48">...</\vibe:dropdown.content>
+</\vibe:dropdown>
+            </vibe:preview.code>
+
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <vibe:dropdown>
+                    <x-slot:trigger>
+                        <vibe:button variant="secondary">{{ __('docs/dropdown.alignment.btn_left') }}</vibe:button>
+                    </x-slot:trigger>
+                    <vibe:dropdown.content align="left" width="56">
+                        <vibe:dropdown.label>{{ __('docs/dropdown.alignment.left_label') }}</vibe:dropdown.label>
+                        <vibe:dropdown.item>{{ __('docs/dropdown.alignment.item_one') }}</vibe:dropdown.item>
+                        <vibe:dropdown.item>{{ __('docs/dropdown.alignment.item_two') }}</vibe:dropdown.item>
+                    </vibe:dropdown.content>
+                </vibe:dropdown>
+
+                <vibe:dropdown>
+                    <x-slot:trigger>
+                        <vibe:button variant="secondary">{{ __('docs/dropdown.alignment.btn_right') }}</vibe:button>
+                    </x-slot:trigger>
+                    <vibe:dropdown.content align="right" width="64">
+                        <vibe:dropdown.label>{{ __('docs/dropdown.alignment.right_label') }}</vibe:dropdown.label>
+                        <vibe:dropdown.item>
+                            <div class="flex flex-col text-left py-0.5">
+                                <span class="font-medium text-foreground text-xs">{{ __('docs/dropdown.alignment.notif_title') }}</span>
+                                <span class="text-[11px] text-muted-foreground">{{ __('docs/dropdown.alignment.notif_desc') }}</span>
+                            </div>
+                        </vibe:dropdown.item>
+                        <vibe:dropdown.divider />
+                        <vibe:dropdown.item>{{ __('docs/dropdown.alignment.mark_read') }}</vibe:dropdown.item>
+                        <vibe:dropdown.item>{{ __('docs/dropdown.alignment.view_all') }}</vibe:dropdown.item>
+                    </vibe:dropdown.content>
+                </vibe:dropdown>
+
+                <vibe:dropdown>
+                    <x-slot:trigger>
+                        <vibe:button variant="secondary">{{ __('docs/dropdown.alignment.btn_top') }}</vibe:button>
+                    </x-slot:trigger>
+                    <vibe:dropdown.content align="top" width="48">
+                        <vibe:dropdown.label>{{ __('docs/dropdown.alignment.top_label') }}</vibe:dropdown.label>
+                        <vibe:dropdown.item>{{ __('docs/dropdown.alignment.item_one') }}</vibe:dropdown.item>
+                        <vibe:dropdown.item>{{ __('docs/dropdown.alignment.item_two') }}</vibe:dropdown.item>
+                    </vibe:dropdown.content>
+                </vibe:dropdown>
             </div>
-        </vibe:dropdown.item>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-        <vibe:dropdown.divider />
-        <vibe:dropdown.label>{{ __('docs/dropdown.items_icons.header_danger') }}</vibe:dropdown.label>
+    {{-- 4. Nested Submenus --}}
+    <x-docs.ui.section
+        id="submenus"
+        :title="__('docs/dropdown.submenus.title')"
+        :description="__('docs/dropdown.submenus.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/dropdown.submenus.preview_title')" minHeight="280px">
+            <vibe:preview.code>
+<\vibe:dropdown>
+    <x-slot:trigger>
+        <\vibe:button variant="secondary">{{ __('docs/dropdown.submenus.btn_user_menu') }}</\vibe:button>
+    </x-slot:trigger>
 
-        <vibe:dropdown.item destructive>
-            <div class="flex items-center gap-2">
-                <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                <span>{{ __('docs/dropdown.items_icons.delete') }}</span>
+    <\vibe:dropdown.content width="56">
+        <\vibe:dropdown.item>{{ __('docs/dropdown.submenus.profile') }}</\vibe:dropdown.item>
+
+        {{-- Cascading popout submenu --}}
+        <\vibe:dropdown.sub label="{{ __('docs/dropdown.submenus.invite_label') }}">
+            <\vibe:dropdown.item>{{ __('docs/dropdown.submenus.invite_email') }}</\vibe:dropdown.item>
+            <\vibe:dropdown.item>{{ __('docs/dropdown.submenus.invite_link') }}</\vibe:dropdown.item>
+            <\vibe:dropdown.item>{{ __('docs/dropdown.submenus.share_slack') }}</\vibe:dropdown.item>
+        </\vibe:dropdown.sub>
+
+        {{-- Inline tree submenu --}}
+        <\vibe:dropdown.sub label="{{ __('docs/dropdown.submenus.export_label') }}" position="inline">
+            <\vibe:dropdown.item>{{ __('docs/dropdown.submenus.export_csv') }}</\vibe:dropdown.item>
+            <\vibe:dropdown.item>{{ __('docs/dropdown.submenus.export_pdf') }}</\vibe:dropdown.item>
+        </\vibe:dropdown.sub>
+
+        <\vibe:dropdown.divider />
+        <\vibe:dropdown.item>{{ __('docs/dropdown.submenus.settings') }}</\vibe:dropdown.item>
+    </\vibe:dropdown.content>
+</\vibe:dropdown>
+            </vibe:preview.code>
+
+            <div class="flex justify-center">
+                <vibe:dropdown>
+                    <x-slot:trigger>
+                        <vibe:button variant="secondary">
+                            <span>{{ __('docs/dropdown.submenus.btn_user_menu') }}</span>
+                            <svg class="size-4 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                        </vibe:button>
+                    </x-slot:trigger>
+
+                    <vibe:dropdown.content width="56">
+                        <vibe:dropdown.item>{{ __('docs/dropdown.submenus.profile') }}</vibe:dropdown.item>
+
+                        <vibe:dropdown.sub :label="__('docs/dropdown.submenus.invite_label')">
+                            <vibe:dropdown.item>{{ __('docs/dropdown.submenus.invite_email') }}</vibe:dropdown.item>
+                            <vibe:dropdown.item>{{ __('docs/dropdown.submenus.invite_link') }}</vibe:dropdown.item>
+                            <vibe:dropdown.item>{{ __('docs/dropdown.submenus.share_slack') }}</vibe:dropdown.item>
+                        </vibe:dropdown.sub>
+
+                        <vibe:dropdown.sub :label="__('docs/dropdown.submenus.export_label')" position="inline">
+                            <vibe:dropdown.item>{{ __('docs/dropdown.submenus.export_csv') }}</vibe:dropdown.item>
+                            <vibe:dropdown.item>{{ __('docs/dropdown.submenus.export_pdf') }}</vibe:dropdown.item>
+                        </vibe:dropdown.sub>
+
+                        <vibe:dropdown.divider />
+                        <vibe:dropdown.item>{{ __('docs/dropdown.submenus.settings') }}</vibe:dropdown.item>
+                    </vibe:dropdown.content>
+                </vibe:dropdown>
             </div>
-        </vibe:dropdown.item>
-    </vibe:dropdown.content>
-</vibe:dropdown>
-                    </vibe:preview.code>
-                    <div class="w-full flex justify-center p-6">
-                        <vibe:dropdown>
-                            <x-slot:trigger>
-                                <vibe:button variant="primary">
-                                    <span>{{ __('docs/dropdown.items_icons.trigger_btn') }}</span>
-                                    <svg class="size-4 ml-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-                                </vibe:button>
-                            </x-slot:trigger>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-                            <vibe:dropdown.content align="right" width="64">
-                                <vibe:dropdown.label>{{ __('docs/dropdown.items_icons.header_general') }}</vibe:dropdown.label>
-
-                                <vibe:dropdown.item>
-                                    <div class="flex items-center justify-between w-full">
-                                        <div class="flex items-center gap-2">
-                                            <svg class="size-4 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                            <span>{{ __('docs/dropdown.items_icons.new_file') }}</span>
-                                        </div>
-                                        <kbd class="text-[10px] font-mono text-muted-foreground px-1 py-0.5 rounded bg-muted border border-border">⌘N</kbd>
-                                    </div>
-                                </vibe:dropdown.item>
-
-                                <vibe:dropdown.item>
-                                    <div class="flex items-center justify-between w-full">
-                                        <div class="flex items-center gap-2">
-                                            <svg class="size-4 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                                            <span>{{ __('docs/dropdown.items_icons.copy_link') }}</span>
-                                        </div>
-                                        <kbd class="text-[10px] font-mono text-muted-foreground px-1 py-0.5 rounded bg-muted border border-border">⌘C</kbd>
-                                    </div>
-                                </vibe:dropdown.item>
-
-                                <vibe:dropdown.item>
-                                    <div class="flex items-center justify-between w-full">
-                                        <div class="flex items-center gap-2">
-                                            <svg class="size-4 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>
-                                            <span>{{ __('docs/dropdown.items_icons.share') }}</span>
-                                        </div>
-                                    </div>
-                                </vibe:dropdown.item>
-
-                                <vibe:dropdown.divider />
-                                <vibe:dropdown.label>{{ __('docs/dropdown.items_icons.header_danger') }}</vibe:dropdown.label>
-
-                                <vibe:dropdown.item destructive>
-                                    <div class="flex items-center gap-2">
-                                        <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                                        <span>{{ __('docs/dropdown.items_icons.delete') }}</span>
-                                    </div>
-                                </vibe:dropdown.item>
-                            </vibe:dropdown.content>
-                        </vibe:dropdown>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 3. Alignment & Width --}}
-            <section id="penyelarasan-lebar" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/dropdown.align_width.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/dropdown.align_width.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/dropdown.align_width.preview_title')" minHeight="260px">
-                    <vibe:preview.code>
-{{-- 1. Align Left --}}
-<vibe:dropdown>
+    {{-- 5. Keyboard Navigation --}}
+    <x-docs.ui.section
+        id="keyboard"
+        :title="__('docs/dropdown.keyboard.title')"
+        :description="__('docs/dropdown.keyboard.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/dropdown.keyboard.preview_title')" minHeight="250px">
+            <vibe:preview.code>
+<\vibe:dropdown keyboard>
     <x-slot:trigger>
-        <vibe:button variant="secondary">{{ __('docs/dropdown.align_width.align_left') }}</vibe:button>
-    </x-slot:trigger>
-    <vibe:dropdown.content align="left" width="56">
-        <vibe:dropdown.item>Menu 1</vibe:dropdown.item>
-        <vibe:dropdown.item>Menu 2</vibe:dropdown.item>
-    </vibe:dropdown.content>
-</vibe:dropdown>
-
-{{-- 2. Align Right (Default) --}}
-<vibe:dropdown>
-    <x-slot:trigger>
-        <vibe:button variant="secondary">{{ __('docs/dropdown.align_width.align_right') }}</vibe:button>
-    </x-slot:trigger>
-    <vibe:dropdown.content align="right" width="56">
-        <vibe:dropdown.item>Menu 1</vibe:dropdown.item>
-        <vibe:dropdown.item>Menu 2</vibe:dropdown.item>
-    </vibe:dropdown.content>
-</vibe:dropdown>
-
-{{-- 3. Align Top --}}
-<vibe:dropdown>
-    <x-slot:trigger>
-        <vibe:button variant="secondary">{{ __('docs/dropdown.align_width.align_top') }}</vibe:button>
-    </x-slot:trigger>
-    <vibe:dropdown.content align="top" width="56">
-        <vibe:dropdown.item>Menu 1</vibe:dropdown.item>
-        <vibe:dropdown.item>Menu 2</vibe:dropdown.item>
-    </vibe:dropdown.content>
-</vibe:dropdown>
-                    </vibe:preview.code>
-                    <div class="w-full flex flex-wrap items-center justify-center gap-6 p-6">
-                        {{-- Align Left --}}
-                        <vibe:dropdown>
-                            <x-slot:trigger>
-                                <vibe:button variant="secondary">
-                                    <span>{{ __('docs/dropdown.align_width.align_left') }}</span>
-                                    <svg class="size-4 ml-1 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-                                </vibe:button>
-                            </x-slot:trigger>
-                            <vibe:dropdown.content align="left" width="56">
-                                <vibe:dropdown.item>Opsi Kiri A</vibe:dropdown.item>
-                                <vibe:dropdown.item>Opsi Kiri B</vibe:dropdown.item>
-                            </vibe:dropdown.content>
-                        </vibe:dropdown>
-
-                        {{-- Align Right --}}
-                        <vibe:dropdown>
-                            <x-slot:trigger>
-                                <vibe:button variant="secondary">
-                                    <span>{{ __('docs/dropdown.align_width.align_right') }}</span>
-                                    <svg class="size-4 ml-1 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-                                </vibe:button>
-                            </x-slot:trigger>
-                            <vibe:dropdown.content align="right" width="56">
-                                <vibe:dropdown.item>Opsi Kanan A</vibe:dropdown.item>
-                                <vibe:dropdown.item>Opsi Kanan B</vibe:dropdown.item>
-                            </vibe:dropdown.content>
-                        </vibe:dropdown>
-
-                        {{-- Align Top --}}
-                        <vibe:dropdown>
-                            <x-slot:trigger>
-                                <vibe:button variant="secondary">
-                                    <span>{{ __('docs/dropdown.align_width.align_top') }}</span>
-                                    <svg class="size-4 ml-1 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg>
-                                </vibe:button>
-                            </x-slot:trigger>
-                            <vibe:dropdown.content align="top" width="56">
-                                <vibe:dropdown.item>Opsi Atas A</vibe:dropdown.item>
-                                <vibe:dropdown.item>Opsi Atas B</vibe:dropdown.item>
-                            </vibe:dropdown.content>
-                        </vibe:dropdown>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 4. Nested Submenus --}}
-            <section id="submenu-bertingkat" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/dropdown.submenus.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/dropdown.submenus.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/dropdown.submenus.preview_title')" minHeight="280px">
-                    <vibe:preview.code>
-<vibe:dropdown>
-    <x-slot:trigger>
-        <vibe:button variant="secondary">
-            <span>{{ __('docs/dropdown.submenus.trigger_btn') }}</span>
-            <svg class="size-4 ml-1 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-        </vibe:button>
+        <\vibe:button variant="secondary">{{ __('docs/dropdown.keyboard.btn_open') }}</\vibe:button>
     </x-slot:trigger>
 
-    <vibe:dropdown.content align="right" width="56">
-        <vibe:dropdown.item>{{ __('docs/dropdown.submenus.dashboard') }}</vibe:dropdown.item>
+    <\vibe:dropdown.content width="56">
+        <\vibe:dropdown.label>{{ __('docs/dropdown.keyboard.group_nav') }}</\vibe:dropdown.label>
+        <\vibe:dropdown.item>{{ __('docs/dropdown.keyboard.nav_home') }}</\vibe:dropdown.item>
+        <\vibe:dropdown.item>{{ __('docs/dropdown.keyboard.nav_reports') }}</\vibe:dropdown.item>
+        <\vibe:dropdown.item>{{ __('docs/dropdown.keyboard.nav_audit') }}</\vibe:dropdown.item>
+        <\vibe:dropdown.divider />
+        <\vibe:dropdown.item destructive>{{ __('docs/dropdown.keyboard.nav_danger') }}</\vibe:dropdown.item>
+    </\vibe:dropdown.content>
+</\vibe:dropdown>
+            </vibe:preview.code>
 
-        {{-- Submenu 1: Theme --}}
-        <vibe:dropdown.sub label="{{ __('docs/dropdown.submenus.theme') }}">
-            <vibe:dropdown.item>{{ __('docs/dropdown.submenus.theme_light') }}</vibe:dropdown.item>
-            <vibe:dropdown.item>{{ __('docs/dropdown.submenus.theme_dark') }}</vibe:dropdown.item>
-            <vibe:dropdown.item>{{ __('docs/dropdown.submenus.theme_system') }}</vibe:dropdown.item>
-        </vibe:dropdown.sub>
+            <div class="flex justify-center">
+                <vibe:dropdown keyboard>
+                    <x-slot:trigger>
+                        <vibe:button variant="secondary">{{ __('docs/dropdown.keyboard.btn_open') }}</vibe:button>
+                    </x-slot:trigger>
 
-        {{-- Submenu 2: Language --}}
-        <vibe:dropdown.sub label="{{ __('docs/dropdown.submenus.language') }}">
-            <vibe:dropdown.item>{{ __('docs/dropdown.submenus.lang_id') }}</vibe:dropdown.item>
-            <vibe:dropdown.item>{{ __('docs/dropdown.submenus.lang_en') }}</vibe:dropdown.item>
-        </vibe:dropdown.sub>
+                    <vibe:dropdown.content width="56">
+                        <vibe:dropdown.label>{{ __('docs/dropdown.keyboard.group_nav') }}</vibe:dropdown.label>
+                        <vibe:dropdown.item>{{ __('docs/dropdown.keyboard.nav_home') }}</vibe:dropdown.item>
+                        <vibe:dropdown.item>{{ __('docs/dropdown.keyboard.nav_reports') }}</vibe:dropdown.item>
+                        <vibe:dropdown.item>{{ __('docs/dropdown.keyboard.nav_audit') }}</vibe:dropdown.item>
+                        <vibe:dropdown.divider />
+                        <vibe:dropdown.item destructive>{{ __('docs/dropdown.keyboard.nav_danger') }}</vibe:dropdown.item>
+                    </vibe:dropdown.content>
+                </vibe:dropdown>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-        <vibe:dropdown.divider />
-        <vibe:dropdown.item>{{ __('docs/dropdown.submenus.notifications') }}</vibe:dropdown.item>
-    </vibe:dropdown.content>
-</vibe:dropdown>
-                    </vibe:preview.code>
-                    <div class="w-full flex justify-center p-6">
-                        <vibe:dropdown>
-                            <x-slot:trigger>
-                                <vibe:button variant="secondary">
-                                    <span>{{ __('docs/dropdown.submenus.trigger_btn') }}</span>
-                                    <svg class="size-4 ml-1 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-                                </vibe:button>
-                            </x-slot:trigger>
-
-                            <vibe:dropdown.content align="right" width="56">
-                                <vibe:dropdown.item>{{ __('docs/dropdown.submenus.dashboard') }}</vibe:dropdown.item>
-
-                                <vibe:dropdown.sub label="{{ __('docs/dropdown.submenus.theme') }}">
-                                    <vibe:dropdown.item>{{ __('docs/dropdown.submenus.theme_light') }}</vibe:dropdown.item>
-                                    <vibe:dropdown.item>{{ __('docs/dropdown.submenus.theme_dark') }}</vibe:dropdown.item>
-                                    <vibe:dropdown.item>{{ __('docs/dropdown.submenus.theme_system') }}</vibe:dropdown.item>
-                                </vibe:dropdown.sub>
-
-                                <vibe:dropdown.sub label="{{ __('docs/dropdown.submenus.language') }}">
-                                    <vibe:dropdown.item>{{ __('docs/dropdown.submenus.lang_id') }}</vibe:dropdown.item>
-                                    <vibe:dropdown.item>{{ __('docs/dropdown.submenus.lang_en') }}</vibe:dropdown.item>
-                                </vibe:dropdown.sub>
-
-                                <vibe:dropdown.divider />
-                                <vibe:dropdown.item>{{ __('docs/dropdown.submenus.notifications') }}</vibe:dropdown.item>
-                            </vibe:dropdown.content>
-                        </vibe:dropdown>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 5. Keyboard Navigation --}}
-            <section id="navigasi-keyboard" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/dropdown.keyboard_nav.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/dropdown.keyboard_nav.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/dropdown.keyboard_nav.preview_title')" minHeight="240px">
-                    <vibe:preview.code>
-<vibe:dropdown keyboard>
+    {{-- 6. Custom Triggers --}}
+    <x-docs.ui.section
+        id="custom-triggers"
+        :title="__('docs/dropdown.custom_trigger.title')"
+        :description="__('docs/dropdown.custom_trigger.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/dropdown.custom_trigger.preview_title')" minHeight="250px">
+            <vibe:preview.code>
+<\vibe:dropdown>
     <x-slot:trigger>
-        <vibe:button variant="secondary">
-            <span>{{ __('docs/dropdown.keyboard_nav.trigger_btn') }}</span>
-            <vibe:badge variant="secondary" class="ml-1">keyboard</vibe:badge>
-        </vibe:button>
+        <\vibe:button variant="secondary" size="icon" aria-label="{{ __('docs/dropdown.custom_trigger.more_actions') }}">
+            <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+        </\vibe:button>
     </x-slot:trigger>
 
-    <vibe:dropdown.content align="right" width="56">
-        <vibe:dropdown.item>Item 1 (Tekan Arrow Down)</vibe:dropdown.item>
-        <vibe:dropdown.item>Item 2</vibe:dropdown.item>
-        <vibe:dropdown.item>Item 3</vibe:dropdown.item>
-        <vibe:dropdown.divider />
-        <vibe:dropdown.item>Tutup (Tekan Escape)</vibe:dropdown.item>
-    </vibe:dropdown.content>
-</vibe:dropdown>
-                    </vibe:preview.code>
-                    <div class="w-full flex justify-center p-6">
-                        <vibe:dropdown keyboard>
-                            <x-slot:trigger>
-                                <vibe:button variant="secondary">
-                                    <span>{{ __('docs/dropdown.keyboard_nav.trigger_btn') }}</span>
-                                    <vibe:badge variant="secondary" class="ml-1">keyboard</vibe:badge>
-                                </vibe:button>
-                            </x-slot:trigger>
+    <\vibe:dropdown.content align="right" width="48">
+        <\vibe:dropdown.item>{{ __('docs/dropdown.custom_trigger.view_detail') }}</\vibe:dropdown.item>
+        <\vibe:dropdown.item>{{ __('docs/dropdown.custom_trigger.edit_data') }}</\vibe:dropdown.item>
+        <\vibe:dropdown.divider />
+        <\vibe:dropdown.item destructive>{{ __('docs/dropdown.custom_trigger.delete_data') }}</\vibe:dropdown.item>
+    </\vibe:dropdown.content>
+</\vibe:dropdown>
+            </vibe:preview.code>
 
-                            <vibe:dropdown.content align="right" width="56">
-                                <vibe:dropdown.item>Item 1 (Tekan Arrow Down)</vibe:dropdown.item>
-                                <vibe:dropdown.item>Item 2</vibe:dropdown.item>
-                                <vibe:dropdown.item>Item 3</vibe:dropdown.item>
-                                <vibe:dropdown.divider />
-                                <vibe:dropdown.item>Tutup (Tekan Escape)</vibe:dropdown.item>
-                            </vibe:dropdown.content>
-                        </vibe:dropdown>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 6. Custom Triggers --}}
-            <section id="pemicu-kustom" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/dropdown.custom_trigger.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/dropdown.custom_trigger.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/dropdown.custom_trigger.preview_title')" minHeight="260px">
-                    <vibe:preview.code>
-{{-- 1. Trigger Avatar Pengguna --}}
-<vibe:dropdown>
-    <x-slot:trigger>
-        <div class="flex items-center gap-2 cursor-pointer p-1 rounded-full hover:ring-2 hover:ring-ring transition-all">
-            <vibe:avatar
-                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80"
-                alt="Sarah"
-                indicator="online"
-            />
-        </div>
-    </x-slot:trigger>
-
-    <vibe:dropdown.content align="right" width="56">
-        <div class="px-3 py-2 border-b border-border mb-1">
-            <p class="text-sm font-semibold text-foreground">{{ __('docs/dropdown.custom_trigger.profile_title') }}</p>
-            <p class="text-xs text-muted-foreground">{{ __('docs/dropdown.custom_trigger.profile_role') }}</p>
-        </div>
-        <vibe:dropdown.item>{{ __('docs/dropdown.custom_trigger.view_profile') }}</vibe:dropdown.item>
-        <vibe:dropdown.item>{{ __('docs/dropdown.custom_trigger.billing') }}</vibe:dropdown.item>
-        <vibe:dropdown.divider />
-        <vibe:dropdown.item destructive>{{ __('docs/dropdown.basic_usage.logout') }}</vibe:dropdown.item>
-    </vibe:dropdown.content>
-</vibe:dropdown>
-
-{{-- 2. Trigger Ikon 3-Titik (Table Row Actions) --}}
-<vibe:dropdown>
-    <x-slot:trigger>
-        <vibe:button variant="secondary" size="icon" class="size-9 rounded-lg" aria-label="Action Menu">
-            <svg class="size-4 text-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
-        </vibe:button>
-    </x-slot:trigger>
-
-    <vibe:dropdown.content align="right" width="48">
-        <vibe:dropdown.item>Detail</vibe:dropdown.item>
-        <vibe:dropdown.item>Edit Data</vibe:dropdown.item>
-        <vibe:dropdown.divider />
-        <vibe:dropdown.item destructive>Hapus</vibe:dropdown.item>
-    </vibe:dropdown.content>
-</vibe:dropdown>
-                    </vibe:preview.code>
-                    <div class="w-full flex flex-wrap items-center justify-around gap-12 p-8">
-                        {{-- Avatar Profile Trigger --}}
-                        <div class="flex flex-col items-center gap-2">
-                            <vibe:dropdown>
-                                <x-slot:trigger>
-                                    <div class="flex items-center gap-2 cursor-pointer p-0.5 rounded-full hover:ring-2 hover:ring-ring transition-all">
-                                        <vibe:avatar
-                                            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80"
-                                            alt="Sarah"
-                                            indicator="online"
-                                        />
-                                    </div>
-                                </x-slot:trigger>
-
-                                <vibe:dropdown.content align="left" width="56">
-                                    <div class="px-3 py-2 border-b border-border mb-1">
-                                        <p class="text-sm font-semibold text-foreground">{{ __('docs/dropdown.custom_trigger.profile_title') }}</p>
-                                        <p class="text-xs text-muted-foreground">{{ __('docs/dropdown.custom_trigger.profile_role') }}</p>
-                                    </div>
-                                    <vibe:dropdown.item>{{ __('docs/dropdown.custom_trigger.view_profile') }}</vibe:dropdown.item>
-                                    <vibe:dropdown.item>{{ __('docs/dropdown.custom_trigger.billing') }}</vibe:dropdown.item>
-                                    <vibe:dropdown.divider />
-                                    <vibe:dropdown.item destructive>{{ __('docs/dropdown.basic_usage.logout') }}</vibe:dropdown.item>
-                                </vibe:dropdown.content>
-                            </vibe:dropdown>
-                            <span class="text-xs text-muted-foreground">Avatar Trigger</span>
+            <div class="flex flex-wrap items-center justify-center gap-8">
+                <vibe:dropdown>
+                    <x-slot:trigger>
+                        <div class="flex items-center gap-3 px-3 py-2 rounded-xl border border-border bg-card hover:bg-muted/40 transition-colors cursor-pointer">
+                            <vibe:avatar :name="__('docs/dropdown.custom_trigger.user_name')" size="sm" />
+                            <div class="text-left">
+                                <p class="text-xs font-semibold text-foreground leading-tight">{{ __('docs/dropdown.custom_trigger.user_name') }}</p>
+                                <p class="text-[11px] text-muted-foreground leading-tight">{{ __('docs/dropdown.custom_trigger.user_email') }}</p>
+                            </div>
+                            <svg class="size-4 text-muted-foreground ml-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
                         </div>
+                    </x-slot:trigger>
+                    <vibe:dropdown.content align="left" width="52">
+                        <vibe:dropdown.item>{{ __('docs/dropdown.custom_trigger.my_profile') }}</vibe:dropdown.item>
+                        <vibe:dropdown.item>{{ __('docs/dropdown.custom_trigger.billing') }}</vibe:dropdown.item>
+                        <vibe:dropdown.divider />
+                        <vibe:dropdown.item destructive>{{ __('docs/dropdown.custom_trigger.logout') }}</vibe:dropdown.item>
+                    </vibe:dropdown.content>
+                </vibe:dropdown>
 
-                        {{-- 3-Dot Icon Trigger --}}
-                        <div class="flex flex-col items-center gap-2">
-                            <vibe:dropdown>
-                                <x-slot:trigger>
-                                    <vibe:button variant="secondary" size="icon" class="size-9 rounded-lg" aria-label="Action Menu">
-                                        <svg class="size-4 text-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
-                                    </vibe:button>
-                                </x-slot:trigger>
+                <vibe:dropdown>
+                    <x-slot:trigger>
+                        <vibe:button variant="secondary" size="icon" :aria-label="__('docs/dropdown.custom_trigger.more_actions')">
+                            <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                        </vibe:button>
+                    </x-slot:trigger>
+                    <vibe:dropdown.content align="right" width="48">
+                        <vibe:dropdown.item>{{ __('docs/dropdown.custom_trigger.view_detail') }}</vibe:dropdown.item>
+                        <vibe:dropdown.item>{{ __('docs/dropdown.custom_trigger.edit_data') }}</vibe:dropdown.item>
+                        <vibe:dropdown.divider />
+                        <vibe:dropdown.item destructive>{{ __('docs/dropdown.custom_trigger.delete_data') }}</vibe:dropdown.item>
+                    </vibe:dropdown.content>
+                </vibe:dropdown>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-                                <vibe:dropdown.content align="right" width="48">
-                                    <vibe:dropdown.item>Lihat Detail</vibe:dropdown.item>
-                                    <vibe:dropdown.item>Edit Data</vibe:dropdown.item>
-                                    <vibe:dropdown.divider />
-                                    <vibe:dropdown.item destructive>Hapus Data</vibe:dropdown.item>
-                                </vibe:dropdown.content>
-                            </vibe:dropdown>
-                            <span class="text-xs text-muted-foreground">3-Dot Action Button</span>
-                        </div>
-                    </div>
-                </vibe:preview>
-            </section>
+    {{-- 7. Programmatic Control --}}
+    <x-docs.ui.section
+        id="programmatic"
+        :title="__('docs/dropdown.programmatic.title')"
+        :description="__('docs/dropdown.programmatic.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/dropdown.programmatic.preview_title')" minHeight="260px">
+            <vibe:preview.code>
+<\vibe:button variant="primary" @click="$vibe.dropdown('remote-demo').toggle()">
+    {{ __('docs/dropdown.programmatic.toggle_btn') }}
+</\vibe:button>
+<\vibe:button variant="secondary" @click="$vibe.dropdown('remote-demo').show()">
+    {{ __('docs/dropdown.programmatic.open_btn') }}
+</\vibe:button>
+<\vibe:button variant="secondary" @click="$vibe.dropdowns.close()">
+    {{ __('docs/dropdown.programmatic.close_all_btn') }}
+</\vibe:button>
+            </vibe:preview.code>
 
-            {{-- 7. Programmatic Control ($vibe.dropdown & $vibe.dropdowns) --}}
-            <section id="kontrol-programatik" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/dropdown.programmatic.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/dropdown.programmatic.desc') !!}
-                    </p>
+            <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-6 p-4">
+                <div class="flex flex-wrap gap-2 items-center justify-center">
+                    <vibe:button variant="primary" @click="$vibe.dropdown('remote-demo-live').toggle()">
+                        {{ __('docs/dropdown.programmatic.toggle_btn') }}
+                    </vibe:button>
+                    <vibe:button variant="secondary" @click="$vibe.dropdown('remote-demo-live').show()">
+                        {{ __('docs/dropdown.programmatic.open_btn_short') }}
+                    </vibe:button>
+                    <vibe:button variant="secondary" @click="$vibe.dropdowns.close()">
+                        {{ __('docs/dropdown.programmatic.close_all_btn_short') }}
+                    </vibe:button>
                 </div>
 
-                <vibe:preview :title="__('docs/dropdown.programmatic.preview_title')" minHeight="260px">
-                    <vibe:preview.code>
-{{-- Tombol Kontrol Eksternal --}}
-<div class="flex flex-wrap gap-2 items-center">
-    <vibe:button variant="primary" @click="$vibe.dropdown('remote-demo').toggle()">
-        {{ __('docs/dropdown.programmatic.toggle_btn') }}
-    </vibe:button>
-    <vibe:button variant="secondary" @click="$vibe.dropdown('remote-demo').show()">
-        {{ __('docs/dropdown.programmatic.open_btn') }}
-    </vibe:button>
-    <vibe:button variant="secondary" @click="$vibe.dropdowns.close()">
-        {{ __('docs/dropdown.programmatic.close_all_btn') }}
-    </vibe:button>
-</div>
+                <vibe:dropdown id="remote-demo-live">
+                    <x-slot:trigger>
+                        <vibe:button variant="secondary">
+                            <span>{{ __('docs/dropdown.programmatic.target_dropdown') }}</span>
+                            <svg class="size-4 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                        </vibe:button>
+                    </x-slot:trigger>
 
-{{-- Komponen Dropdown dengan ID --}}
-<vibe:dropdown id="remote-demo">
-    <x-slot:trigger>
-        <vibe:button variant="secondary">
-            <span>{{ __('docs/dropdown.programmatic.target_dropdown') }}</span>
-            <svg class="size-4 ml-1.5 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-        </vibe:button>
-    </x-slot:trigger>
+                    <vibe:dropdown.content align="left" width="56">
+                        <vibe:dropdown.label>{{ __('docs/dropdown.programmatic.quick_actions') }}</vibe:dropdown.label>
+                        <vibe:dropdown.item>{{ __('docs/dropdown.programmatic.edit_profile') }}</vibe:dropdown.item>
+                        <vibe:dropdown.item>{{ __('docs/dropdown.programmatic.account_settings') }}</vibe:dropdown.item>
+                        <vibe:dropdown.divider />
+                        <vibe:dropdown.item destructive @click="$vibe.dropdown('remote-demo-live').close()">
+                            {{ __('docs/dropdown.programmatic.close_dropdown') }}
+                        </vibe:dropdown.item>
+                    </vibe:dropdown.content>
+                </vibe:dropdown>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-    <vibe:dropdown.content align="left" width="56">
-        <vibe:dropdown.label>{{ __('docs/dropdown.programmatic.quick_actions') }}</vibe:dropdown.label>
-        <vibe:dropdown.item>{{ __('docs/dropdown.programmatic.edit_profile') }}</vibe:dropdown.item>
-        <vibe:dropdown.item>{{ __('docs/dropdown.programmatic.account_settings') }}</vibe:dropdown.item>
-        <vibe:dropdown.divider />
-        <vibe:dropdown.item destructive @click="$vibe.dropdown('remote-demo').close()">{{ __('docs/dropdown.programmatic.close_dropdown') }}</vibe:dropdown.item>
-    </vibe:dropdown.content>
-</vibe:dropdown>
-                    </vibe:preview.code>
-                    <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-6 p-6">
-                        <div class="flex flex-wrap gap-2 items-center justify-center">
-                            <vibe:button variant="primary" @click="$vibe.dropdown('remote-demo').toggle()">
-                                {{ __('docs/dropdown.programmatic.toggle_btn') }}
-                            </vibe:button>
-                            <vibe:button variant="secondary" @click="$vibe.dropdown('remote-demo').show()">
-                                {{ __('docs/dropdown.programmatic.open_btn_short') }}
-                            </vibe:button>
-                            <vibe:button variant="secondary" @click="$vibe.dropdowns.close()">
-                                {{ __('docs/dropdown.programmatic.close_all_btn_short') }}
-                            </vibe:button>
-                        </div>
+    {{-- API Reference --}}
+    <x-docs.ui.section
+        id="api-reference"
+        :title="__('docs/dropdown.api.title')"
+        :description="__('docs/dropdown.api.desc')"
+    >
+        <div class="space-y-8">
+            <div class="space-y-3">
+                <h3 id="api-dropdown-props" class="text-base font-semibold text-foreground">{{ __('docs/dropdown.api.main_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/dropdown.api.main_props')" />
+            </div>
 
-                        <vibe:dropdown id="remote-demo">
-                            <x-slot:trigger>
-                                <vibe:button variant="secondary">
-                                    <span>{{ __('docs/dropdown.programmatic.target_dropdown') }}</span>
-                                    <svg class="size-4 ml-1.5 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-                                </vibe:button>
-                            </x-slot:trigger>
+            <div class="space-y-3">
+                <h3 id="api-dropdown-content-props" class="text-base font-semibold text-foreground">{{ __('docs/dropdown.api.content_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/dropdown.api.content_props')" />
+            </div>
 
-                            <vibe:dropdown.content align="left" width="56">
-                                <vibe:dropdown.label>{{ __('docs/dropdown.programmatic.quick_actions') }}</vibe:dropdown.label>
-                                <vibe:dropdown.item>{{ __('docs/dropdown.programmatic.edit_profile') }}</vibe:dropdown.item>
-                                <vibe:dropdown.item>{{ __('docs/dropdown.programmatic.account_settings') }}</vibe:dropdown.item>
-                                <vibe:dropdown.divider />
-                                <vibe:dropdown.item destructive @click="$vibe.dropdown('remote-demo').close()">{{ __('docs/dropdown.programmatic.close_dropdown') }}</vibe:dropdown.item>
-                            </vibe:dropdown.content>
-                        </vibe:dropdown>
-                    </div>
-                </vibe:preview>
-            </section>
+            <div class="space-y-3">
+                <h3 id="api-dropdown-item-props" class="text-base font-semibold text-foreground">{{ __('docs/dropdown.api.item_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/dropdown.api.item_props')" />
+            </div>
 
-            {{-- 8. Props Reference --}}
-            <section id="referensi-props" class="space-y-6">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/dropdown.props.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/dropdown.props.desc') !!}
-                    </p>
-                </div>
+            <div class="space-y-3">
+                <h3 id="api-dropdown-sub-props" class="text-base font-semibold text-foreground">{{ __('docs/dropdown.api.sub_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/dropdown.api.sub_props')" />
+            </div>
 
-                {{-- vibe:dropdown Props --}}
-                <p class="text-sm font-semibold text-foreground">&lt;vibe:dropdown&gt;</p>
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/dropdown.props.columns.prop') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/dropdown.props.columns.type') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/dropdown.props.columns.default') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/dropdown.props.columns.desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        @php
-                            $dropdownProps = [
-                                ['id', 'string|null', 'null', __('docs/dropdown.props_items.dropdown.id')],
-                                ['keyboard', 'bool', 'false', __('docs/dropdown.props_items.dropdown.keyboard')],
-                            ];
-                        @endphp
-                        @foreach ($dropdownProps as [$prop, $type, $default, $desc])
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                <vibe:table.cell class="text-muted-foreground">{!! $desc !!}</vibe:table.cell>
-                            </vibe:table.row>
-                        @endforeach
-                    </vibe:table.rows>
-                </vibe:table>
+            <div class="space-y-3">
+                <h3 id="api-dropdown-slots" class="text-base font-semibold text-foreground">{{ __('docs/dropdown.api.slots_title') }}</h3>
+                <x-docs.ui.props-table mode="slots" :items="__('docs/dropdown.api.slots')" />
+            </div>
 
-                {{-- vibe:dropdown.content Props --}}
-                <p class="text-sm font-semibold text-foreground pt-4">&lt;vibe:dropdown.content&gt;</p>
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/dropdown.props.columns.prop') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/dropdown.props.columns.type') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/dropdown.props.columns.default') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/dropdown.props.columns.desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        @php
-                            $bodyProps = [
-                                ['align', 'string', "'right'", __('docs/dropdown.props_items.body.align')],
-                                ['width', 'string', "'48'", __('docs/dropdown.props_items.body.width')],
-                            ];
-                        @endphp
-                        @foreach ($bodyProps as [$prop, $type, $default, $desc])
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                <vibe:table.cell class="text-muted-foreground">{!! $desc !!}</vibe:table.cell>
-                            </vibe:table.row>
-                        @endforeach
-                    </vibe:table.rows>
-                </vibe:table>
-
-                {{-- vibe:dropdown.item Props --}}
-                <p class="text-sm font-semibold text-foreground pt-4">&lt;vibe:dropdown.item&gt;</p>
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/dropdown.props.columns.prop') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/dropdown.props.columns.type') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/dropdown.props.columns.default') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/dropdown.props.columns.desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        @php
-                            $itemProps = [
-                                ['destructive', 'bool', 'false', __('docs/dropdown.props_items.item.destructive')],
-                                ['variant', 'string', "'default'", __('docs/dropdown.props_items.item.variant')],
-                                ['href', 'string|null', 'null', __('docs/dropdown.props_items.item.href')],
-                                ['type', 'string', "'button'", __('docs/dropdown.props_items.item.type')],
-                            ];
-                        @endphp
-                        @foreach ($itemProps as [$prop, $type, $default, $desc])
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                <vibe:table.cell class="text-muted-foreground">{!! $desc !!}</vibe:table.cell>
-                            </vibe:table.row>
-                        @endforeach
-                    </vibe:table.rows>
-                </vibe:table>
-
-                {{-- vibe:dropdown.sub Props --}}
-                <p class="text-sm font-semibold text-foreground pt-4">&lt;vibe:dropdown.sub&gt;</p>
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/dropdown.props.columns.prop') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/dropdown.props.columns.type') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/dropdown.props.columns.default') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/dropdown.props.columns.desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        @php
-                            $subProps = [
-                                ['label', 'string', "''", __('docs/dropdown.props_items.sub.label')],
-                                ['isOpen', 'bool', 'false', __('docs/dropdown.props_items.sub.isOpen')],
-                                ['position', 'string', "'absolute'", __('docs/dropdown.props_items.sub.position')],
-                            ];
-                        @endphp
-                        @foreach ($subProps as [$prop, $type, $default, $desc])
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                <vibe:table.cell class="text-muted-foreground">{!! $desc !!}</vibe:table.cell>
-                            </vibe:table.row>
-                        @endforeach
-                    </vibe:table.rows>
-                </vibe:table>
-
-                {{-- Subcomponents List --}}
-                <p class="text-sm font-semibold text-foreground pt-4">{{ __('docs/dropdown.slots.title') }}</p>
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column>{{ __('docs/dropdown.slots.columns.slot') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/dropdown.slots.columns.desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;x-slot:trigger&gt;</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">Slot untuk menyematkan elemen pemicu terbukanya menu dropdown (tombol, avatar, teks, dll.).</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:dropdown.content&gt;</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">Kontainer popover yang memuat daftar item menu, dilengkapi bayangan, border, dan transisi animasi.</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:dropdown.label&gt;</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">Elemen judul / penanda kategori di dalam daftar menu dropdown.</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:dropdown.item&gt;</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">Elemen baris aksi individual yang interaktif dan dapat diklik.</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:dropdown.divider&gt;</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">Garis pemisah horizontal tipis untuk mengelompokkan blok menu.</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">&lt;vibe:dropdown.sub&gt;</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">Subkomponen untuk menyematkan submenu bersarang di dalam item dropdown.</vibe:table.cell>
-                        </vibe:table.row>
-                    </vibe:table.rows>
-                </vibe:table>
-
-                {{-- Window Events & $vibe Helper Table --}}
-                <div class="space-y-2 pt-4">
-                    <p class="text-sm font-semibold text-foreground">{{ __('docs/dropdown.props.events_title') }}</p>
-                    <p class="text-xs text-muted-foreground">{!! __('docs/dropdown.props.events_desc') !!}</p>
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/dropdown.props.th_event') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/dropdown.props.th_payload') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/dropdown.props.th_event_desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            @foreach (__('docs/dropdown.props.events') as $event)
-                                <vibe:table.row>
-                                    <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $event['name'] }}</vibe:table.cell>
-                                    <vibe:table.cell class="font-mono text-muted-foreground text-xs whitespace-nowrap">{{ $event['payload'] }}</vibe:table.cell>
-                                    <vibe:table.cell class="text-muted-foreground text-xs">{{ $event['desc'] }}</vibe:table.cell>
-                                </vibe:table.row>
-                            @endforeach
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-            </section>
+            <div class="space-y-3">
+                <h3 id="api-dropdown-events" class="text-base font-semibold text-foreground">{{ __('docs/dropdown.api.events_title') }}</h3>
+                <x-docs.ui.props-table mode="events" :headers="__('docs/dropdown.api.events_headers')" :items="__('docs/dropdown.api.events')" />
+            </div>
+        </div>
+    </x-docs.ui.section>
 </x-docs.ui.page>

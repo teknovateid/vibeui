@@ -19,6 +19,104 @@
         currentRoute="docs.alert.index"
     />
 
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/alert.hero_preview.title')">
+        <vibe:preview.code>
+<\vibe:button variant="primary" @click="vibeAlert({
+    type: 'success',
+    title: '{{ __('docs/alert.hero_preview.success_title') }}',
+    message: '{{ __('docs/alert.hero_preview.success_msg') }}'
+})">
+    {{ __('docs/alert.hero_preview.success_btn') }}
+</\vibe:button>
+
+<\vibe:button variant="secondary" @click="$vibe.alert.confirm({
+    title: '{{ __('docs/alert.hero_preview.confirm_title') }}',
+    message: '{{ __('docs/alert.hero_preview.confirm_msg') }}',
+    confirmButton: {
+        text: '{{ __('docs/alert.hero_preview.confirm_yes') }}',
+        action: () => $vibe.toast.success('{{ __('docs/alert.hero_preview.confirm_done') }}')
+    }
+})">
+    {{ __('docs/alert.hero_preview.confirm_btn') }}
+</\vibe:button>
+
+<\vibe:button variant="secondary" @click="vibeAlert({
+    type: 'info',
+    position: 'top-right',
+    blur: false,
+    title: '{{ __('docs/alert.hero_preview.corner_title') }}',
+    message: '{{ __('docs/alert.hero_preview.corner_msg') }}'
+})">
+    {{ __('docs/alert.hero_preview.corner_btn') }}
+</\vibe:button>
+        </vibe:preview.code>
+        @php
+            $heroAlertDemos = [
+                'success' => [
+                    'type' => 'success',
+                    'title' => __('docs/alert.hero_preview.success_title'),
+                    'message' => __('docs/alert.hero_preview.success_msg'),
+                ],
+                'corner' => [
+                    'type' => 'info',
+                    'position' => 'top-right',
+                    'blur' => false,
+                    'title' => __('docs/alert.hero_preview.corner_title'),
+                    'message' => __('docs/alert.hero_preview.corner_msg'),
+                ],
+                'confirm' => [
+                    'title' => __('docs/alert.hero_preview.confirm_title'),
+                    'message' => __('docs/alert.hero_preview.confirm_msg'),
+                    'yes' => __('docs/alert.hero_preview.confirm_yes'),
+                    'done' => __('docs/alert.hero_preview.confirm_done'),
+                ],
+            ];
+        @endphp
+        <div
+            x-data="{
+                hero: {{ \Illuminate\Support\Js::from($heroAlertDemos) }},
+                openConfirm() {
+                    $vibe.alert.confirm({
+                        title: this.hero.confirm.title,
+                        message: this.hero.confirm.message,
+                        confirmButton: {
+                            text: this.hero.confirm.yes,
+                            action: () => $vibe.toast.success(this.hero.confirm.done),
+                        },
+                    });
+                },
+            }"
+            class="flex flex-wrap items-center justify-center gap-3"
+        >
+            <vibe:button :x-data="false" variant="primary" @click="vibeAlert(hero.success)">
+                {{ __('docs/alert.hero_preview.success_btn') }}
+            </vibe:button>
+
+            <vibe:button :x-data="false" variant="secondary" @click="openConfirm()">
+                {{ __('docs/alert.hero_preview.confirm_btn') }}
+            </vibe:button>
+
+            <vibe:button :x-data="false" variant="secondary" @click="vibeAlert(hero.corner)">
+                {{ __('docs/alert.hero_preview.corner_btn') }}
+            </vibe:button>
+        </div>
+    </vibe:preview>
+
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/alert.installation.title')"
+        :description="__('docs/alert.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/alert.installation.cli_title')"
+            code="php artisan vibe:component alert"
+        />
+    </x-docs.ui.section>
+
     {{-- Usage --}}
     <x-docs.ui.section
         id="usage"

@@ -4,11 +4,29 @@ return [
     'title' => 'Checkbox',
     'badge' => 'Komponen',
     'group' => 'Form & Input',
-    'description' => 'Komponen checkbox yang dapat disesuaikan untuk pemilihan opsi tunggal maupun jamak. Mendukung state checked, unchecked, indeterminate, varian card interaktif, ukuran berbeda, serta checkbox group.',
+    'description' => 'Komponen checkbox yang dapat disesuaikan untuk toggle boolean atau pilihan jamak array, mendukung state indeterminate, varian card interaktif, lima ukuran proporsional, serta tata letak grup.',
+
+    'hero_preview' => [
+        'title' => 'Pratinjau Unggulan Checkbox',
+        'label' => 'Aktifkan pencadangan cloud otomatis',
+        'desc' => 'Enkripsi dan cadangkan berkas workspace setiap 24 jam.',
+    ],
+
+    'installation' => [
+        'title' => 'Instalasi',
+        'desc' => 'Publikasikan `<vibe:checkbox>` dan `<vibe:checkbox.group>` ke proyek Anda melalui Artisan CLI.',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Cara Penggunaan',
+        'desc' => 'Hubungkan checkbox boolean dengan `name`, `label`, serta opsional `checked` atau `wire:model`.',
+        'blade_title' => 'Checkbox Dasar',
+    ],
 
     'basic_usage' => [
         'title' => 'Penggunaan Dasar',
-        'desc' => 'Gunakan tag <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:checkbox&gt;</code> dengan prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">label</code> dan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">name</code>.',
+        'desc' => 'Gunakan `<vibe:checkbox>` dengan prop `label` dan `name` untuk persetujuan form maupun opsi boolean.',
         'preview_title' => 'Checkbox Standar',
         'label' => 'Saya menyetujui syarat dan ketentuan',
         'desc_text' => 'Anda harus menyetujui kebijakan privasi kami sebelum melanjutkan.',
@@ -16,36 +34,38 @@ return [
 
     'indeterminate' => [
         'title' => 'State Indeterminate',
-        'desc' => 'Gunakan prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">indeterminate="true"</code> untuk menampilkan status pemilihan sebagian (misal: "Pilih Semua").',
+        'desc' => 'Berikan `:indeterminate="true"` untuk menampilkan status pemilihan sebagian seperti kotak centang induk "Pilih Semua".',
         'preview_title' => 'Indeterminate Checkbox',
         'label' => 'Pilih semua modul (3 dari 5 terpilih)',
     ],
 
     'sizes' => [
         'title' => 'Ukuran',
-        'desc' => 'Tersedia dalam 3 ukuran: <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sm</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">md</code> (default), dan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">lg</code>.',
+        'desc' => 'Tersedia dalam 5 ukuran proporsional: `xs`, `sm`, `md` (default), `lg`, dan `xl`.',
         'preview_title' => 'Ukuran Checkbox',
+        'xs' => 'Ekstra Kecil (xs)',
         'sm' => 'Ukuran Kecil (sm)',
         'md' => 'Ukuran Sedang (md - Default)',
         'lg' => 'Ukuran Besar (lg)',
+        'xl' => 'Ekstra Besar (xl)',
     ],
 
     'variants' => [
         'title' => 'Varian Warna Semantik',
-        'desc' => 'Checkbox mendukung beragam varian warna semantik: <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">primary</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">secondary</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">success</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">warning</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">danger</code>, dan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">info</code>.',
+        'desc' => 'Mendukung preset aksen semantik: `primary`, `secondary`, `success`, `warning`, `danger` (`destructive`), dan `info`.',
         'preview_title' => 'Varian Warna Checkbox',
     ],
 
     'card' => [
         'title' => 'Varian Card (Pilihan Berbentuk Kartu)',
-        'desc' => 'Gunakan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">variant="card"</code> untuk membuat kartu pilihan interaktif yang elegan dengan latar belakang <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">bg-muted</code>. Anda juga dapat memadukan dengan warna semantik via prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">color</code> atau menyembunyikan kotak centang dengan atribut <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">hide-indicator</code>.',
+        'desc' => 'Gunakan `variant="card"` (atau `:card="true"`) untuk menampilkan kartu pilihan interaktif, opsional bersama `color` atau `hide-indicator`.',
         'preview_title' => 'Checkbox Card',
         'opt1_title' => 'Notifikasi Email',
         'opt1_desc' => 'Terima rangkuman mingguan dan laporan aktivitas sistem langsung ke inbox Anda.',
         'opt2_title' => 'Autentikasi Dua Langkah (2FA)',
         'opt2_desc' => 'Tingkatkan keamanan akun dengan verifikasi kode OTP setiap kali login.',
         'card_hidden_title' => 'Card Tanpa Indikator Checkbox',
-        'card_hidden_desc' => 'Tampilan kartu pilihan yang bersih tanpa kotak centang dengan menambahkan atribut <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">hide-indicator</code>.',
+        'card_hidden_desc' => 'Sembunyikan kotak centang visual pada kartu pilihan dengan atribut `hide-indicator`.',
         'hidden1_title' => 'Paket Pro',
         'hidden1_desc' => 'Analitik tingkat lanjut, dukungan prioritas, dan integrasi custom domain.',
         'hidden2_title' => 'Paket Enterprise',
@@ -53,68 +73,16 @@ return [
     ],
 
     'checkbox_group' => [
-        'title' => 'Checkbox Group',
-        'desc' => 'Gunakan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:checkbox.group&gt;</code> untuk membungkus beberapa checkbox dengan satu label grup dan pesan error terpadu.',
+        'title' => 'Checkbox Group (<vibe:checkbox.group>)',
+        'desc' => 'Bungkus checkbox sejenis di dalam `<vibe:checkbox.group>` untuk legend grup terpadu, tata letak `vertical`/`horizontal`/`grid`, dan pelaporan error validasi.',
         'preview_title' => 'Checkbox Group dengan Layout Grid',
         'group_label' => 'Pilih Keahlian Utama',
         'group_desc' => 'Pilih satu atau lebih teknologi yang Anda kuasai.',
     ],
 
-    'props' => [
-        'title' => 'Referensi Props Checkbox',
-        'desc' => 'Daftar lengkap properti dan atribut konfigurasi untuk komponen <code class="font-mono text-xs text-foreground">&lt;vibe:checkbox&gt;</code>.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Tipe',
-            'default' => 'Default',
-            'desc' => 'Deskripsi',
-        ],
-        'items' => [
-            'name' => 'Nama form input. Otomatis terikat jika menggunakan <code>wire:model</code>.',
-            'id' => 'ID unik elemen HTML input checkbox untuk menghubungkan <code>label</code>.',
-            'value' => 'Nilai yang dikirimkan form saat checkbox dalam kondisi tercentang.',
-            'label' => 'Teks label utama yang tampil di samping checkbox atau di dalam kartu.',
-            'description' => 'Teks bantuan / penjelasan tambahan di bawah label utama.',
-            'checked' => 'Status awal apakah checkbox dalam kondisi terpilih (checked).',
-            'indeterminate' => 'Menampilkan garis minus horizontal untuk status pemilihan sebagian (misal: "Pilih Semua").',
-            'size' => 'Ukuran kotak centang dan teks: <code>\'sm\'</code>, <code>\'md\'</code>, atau <code>\'lg\'</code>.',
-            'variant' => 'Varian warna atau bentuk: <code>\'primary\'</code> (default), <code>\'secondary\'</code>, <code>\'success\'</code>, <code>\'warning\'</code>, <code>\'danger\'</code>, <code>\'info\'</code>, atau <code>\'card\'</code>.',
-            'color' => 'Warna aksen kustom jika menggunakan varian card (misal: <code>color="success"</code>).',
-            'card' => 'Flag boolean alternatif untuk mengaktifkan tampilan kartu (card).',
-            'indicator' => 'Mengontrol visibilitas kotak centang. Set ke <code>false</code> untuk kartu pilihan tanpa kotak centang.',
-            'hideIndicator' => 'Atribut boolean alternatif untuk menyembunyikan kotak centang pada varian card.',
-            'info' => 'Teks catatan bantuan kecil di bawah komponen checkbox.',
-            'error' => 'Pesan error kustom atau flag boolean untuk memicu styling merah destructive.',
-            'errorName' => 'Kunci error Laravel validation dalam <code>$errors</code> untuk deteksi error otomatis.',
-            'disabled' => 'Atribut HTML standar untuk menonaktifkan interaksi dan memudarkan komponen.',
-            'wrapperClass' => 'Kelas CSS tambahan untuk elemen kontainer pembungkus terluar.',
-        ],
-    ],
-
-    'group_props' => [
-        'title' => 'Referensi Props Checkbox Group',
-        'desc' => 'Daftar properti yang tersedia untuk pembungkus <code class="font-mono text-xs text-foreground">&lt;vibe:checkbox.group&gt;</code>.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Tipe',
-            'default' => 'Default',
-            'desc' => 'Deskripsi',
-        ],
-        'items' => [
-            'label' => 'Judul fieldset legend untuk kelompok pilihan checkbox.',
-            'description' => 'Teks penjelasan tambahan di bawah judul grup.',
-            'orientation' => 'Orientasi tata letak checkbox: <code>\'vertical\'</code>, <code>\'horizontal\'</code>, atau <code>\'grid\'</code>.',
-            'columns' => 'Jumlah kolom saat orientasi diset ke <code>\'grid\'</code>: <code>2</code>, <code>3</code>, atau <code>4</code>.',
-            'required' => 'Menambahkan tanda bintang merah (*) sebagai penanda wajib diisi.',
-            'error' => 'Pesan error kustom yang tampil di bawah seluruh kelompok checkbox.',
-            'errorName' => 'Kunci error Laravel validation dalam <code>$errors</code> untuk validasi tingkat grup.',
-        ],
-    ],
-
     'test' => [
         'title' => 'Pengujian Form ($request->all())',
-        'badge' => 'Live Controller Test',
-        'desc' => 'Uji coba pengiriman nilai checkbox tunggal (boolean) dan kelompok checkbox array (<code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">notifications[]</code>) ke <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">FormController@store</code>. Saat disubmit, modal otomatis muncul menampilkan payload <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">$request->all()</code>.',
+        'desc' => 'Uji coba pengiriman checkbox tunggal (boolean) dan kelompok array (`notifications[]`) ke `FormController@store` serta periksa payload `$request->all()`.',
         'preview_title' => 'Form Testing Sandbox',
         'card_title' => 'Pilihan Layanan & Persetujuan',
         'card_desc' => 'Uji coba pengiriman nilai checkbox tunggal (boolean) dan kelompok array ke backend controller.',
@@ -131,5 +99,57 @@ return [
         'addon_support_label' => 'Prioritas Support 24/7',
         'addon_support_desc' => 'Respon tiket di bawah 15 menit',
         'submit_btn' => 'Kirim Form & Uji $request->all()',
+    ],
+
+    'props' => [
+        'title' => 'Referensi API',
+        'desc' => 'Spesifikasi lengkap properti dan slot untuk `<vibe:checkbox>` dan `<vibe:checkbox.group>`.',
+        'main_title' => 'Properti <vibe:checkbox>',
+        'columns' => [
+            'prop' => 'Prop',
+            'type' => 'Tipe',
+            'default' => 'Default',
+            'desc' => 'Deskripsi',
+        ],
+        'items' => [
+            'name' => 'Atribut `name` input form. Otomatis mendeteksi `wire:model` bila `name` tidak ditentukan.',
+            'id' => 'ID unik HTML yang menghubungkan `<input type="checkbox">` dengan `<label>`.',
+            'value' => 'Nilai form yang dikirimkan saat checkbox dalam kondisi tercentang.',
+            'label' => 'Teks label utama di samping kotak centang atau di dalam kartu.',
+            'description' => 'Teks panduan opsional yang tampil di bawah label utama.',
+            'checked' => 'Status centang awal saat checkbox pertama kali dirender.',
+            'indeterminate' => 'Menampilkan garis minus horizontal untuk status pemilihan sebagian.',
+            'size' => 'Ukuran kotak centang, ikon centang, dan tipografi label.',
+            'variant' => 'Preset warna semantik atau tampilan kartu `card`.',
+            'color' => 'Override warna aksen saat menggabungkan tampilan kartu dengan warna semantik (`primary`, `success`, dll.).',
+            'card' => 'Aktifkan gaya kartu pilihan secara eksplisit bersama varian warna semantik.',
+            'indicator' => 'Mengontrol visibilitas kotak indikator centang (`false` untuk kartu pilihan tanpa kotak).',
+            'hideIndicator' => 'Flag boolean praktis untuk menyembunyikan indikator kotak centang.',
+            'info' => 'Catatan bantuan kecil yang tampil di bawah kontrol checkbox.',
+            'error' => 'Pesan error validasi eksplisit atau flag boolean status error.',
+            'errorName' => 'Kunci `$errors` Laravel alternatif jika berbeda dari `name`.',
+            'disabled' => 'Atribut native HTML yang diteruskan ke input untuk menonaktifkan interaksi.',
+            'wrapperClass' => 'Kelas CSS Tailwind tambahan untuk elemen pembungkus terluar.',
+        ],
+    ],
+
+    'group_props' => [
+        'title' => 'Properti <vibe:checkbox.group>',
+        'items' => [
+            'label' => 'Judul `<legend>` fieldset di atas kelompok checkbox.',
+            'description' => 'Teks panduan tambahan yang tampil di bawah legend.',
+            'orientation' => 'Arah tata letak anak: bertumpuk (`vertical`), sebaris (`horizontal`), atau `grid`.',
+            'columns' => 'Jumlah kolom layar lebar saat `orientation="grid"`.',
+            'required' => 'Menambahkan penanda bintang merah `*` pada judul fieldset.',
+            'error' => 'Pesan error tingkat grup eksplisit atau flag boolean error.',
+            'errorName' => 'Kunci `$errors` Laravel untuk melacak error validasi tingkat grup.',
+        ],
+    ],
+
+    'slots' => [
+        'title' => 'Slots',
+        'items' => [
+            'default' => 'Konten label sebaris cadangan saat `label` dikosongkan, atau konten tambahan di dalam mode kartu.',
+        ],
     ],
 ];

@@ -4,97 +4,95 @@ return [
     'title' => 'Avatar',
     'badge' => 'Component',
     'group' => 'UI Components',
-    'description' => 'A versatile avatar component for rendering user profile photos, initials, or fallback silhouettes with multiple sizes (xs to 2xl), shapes (circle, square, rounded), color palettes for initials, presence status indicators (online/busy/away/offline), and stacked avatar grouping with overflow counter badges (+N).',
+    'description' => 'Profile avatar rendering images, auto-extracted `name` initials, deterministic `auto` color hashing, presence indicators, and overlapping `<vibe:avatar.group>` stacks.',
 
-    // Section 1: Basic Usage
+    'hero_preview' => [
+        'title' => 'Avatar Showcase',
+        'team' => 'Core Engineering',
+    ],
+
+    'installation' => [
+        'title' => 'Installation',
+        'desc' => 'Included by default with Vibe UI; publish editable avatar and group templates anytime:',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Usage',
+        'desc' => 'Pass `src` for photos, `name` for auto-extracted initials, explicit `initials`, a custom icon via `$slot`, or omit all for the default silhouette fallback.',
+        'blade_title' => 'resources/views/example.blade.php',
+    ],
+
     'basic_usage' => [
-        'title' => 'Basic Usage & Fallbacks',
-        'desc' => 'The <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:avatar&gt;</code> component gracefully adapts to multiple display modes: profile images via the <code class="font-mono text-xs text-foreground">src</code> prop, initials via the <code class="font-mono text-xs text-foreground">initials</code> prop, custom icons via default slot, or standard silhouette fallback when no source is specified.',
-        'preview_title' => 'Photo, Initials, Custom Icon & Default Silhouette',
+        'title' => 'Fallbacks & Initials',
+        'desc' => 'Gracefully falls back from broken or empty `src` URLs to `initials`, auto-extracted `name` characters, custom slot SVG icons, or the built-in silhouette.',
+        'preview_title' => 'Photo, Auto Name Initials, Custom Icon & Silhouette',
         'image_label' => 'Profile Photo',
-        'initials_label' => 'Initials Fallback',
+        'name_label' => 'Auto Initials (name)',
         'custom_icon_label' => 'Custom Icon Slot',
-        'fallback_label' => 'Default Silhouette',
+        'fallback_label' => 'Silhouette',
     ],
 
-    // Section 2: Sizes
     'sizes' => [
-        'title' => 'Size Options (sizes)',
-        'desc' => '6 proportional sizes are available: <code class="font-mono text-xs text-foreground">xs</code> (24px), <code class="font-mono text-xs text-foreground">sm</code> (32px), <code class="font-mono text-xs text-foreground">md</code> (40px, default), <code class="font-mono text-xs text-foreground">lg</code> (48px), <code class="font-mono text-xs text-foreground">xl</code> (56px), and <code class="font-mono text-xs text-foreground">2xl</code> (64px).',
-        'preview_title' => 'Sizes from xs to 2xl',
+        'title' => 'Sizes',
+        'desc' => 'Switch across 6 proportional dimensions from `xs` (24px) up to `2xl` (64px) with `' . 'md' . '` (40px) as default.',
+        'preview_title' => 'Avatar Sizes (xs–2xl)',
     ],
 
-    // Section 3: Shapes
     'shapes' => [
-        'title' => 'Shape Geometries (shape)',
-        'desc' => 'Use the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">shape</code> prop to configure the avatar outline: <code class="font-mono text-xs text-foreground">circle</code> (default, fully circular), <code class="font-mono text-xs text-foreground">rounded</code> (medium rounded corners), or <code class="font-mono text-xs text-foreground">square</code> (large rounded corners). Presence indicators automatically align to shape corners.',
-        'preview_title' => 'Avatar Shape Options',
-        'circle' => 'Circle (Default)',
-        'rounded' => 'Rounded',
-        'square' => 'Square',
+        'title' => 'Shapes',
+        'desc' => 'Choose `circle` (default `rounded-full`), `rounded` (`rounded-md`), or `square` (`rounded-lg`); status indicators reposition automatically per geometry.',
+        'preview_title' => 'Shape Geometries',
     ],
 
-    // Section 4: Status Indicator
     'indicators' => [
-        'title' => 'Presence Status Indicators (indicator)',
-        'desc' => 'Provide the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">indicator</code> prop to reflect user availability: <code class="font-mono text-xs text-foreground">online</code> (success green), <code class="font-mono text-xs text-foreground">busy</code> (destructive red), <code class="font-mono text-xs text-foreground">away</code> (warning amber), or <code class="font-mono text-xs text-foreground">offline</code> (muted gray). Status dots automatically apply background contrast rings.',
-        'preview_title' => 'Presence Indicators',
+        'title' => 'Status Indicators',
+        'desc' => 'Attach `indicator` (`online`, `busy`, `away`, `offline`) with automatic background contrast ring separation.',
+        'preview_title' => 'Presence Status Dots',
         'online' => 'Online',
-        'busy' => 'Busy / Do Not Disturb',
+        'busy' => 'Busy',
         'away' => 'Away',
         'offline' => 'Offline',
     ],
 
-    // Section 5: Initials Colors
     'colors' => [
-        'title' => 'Initials Color Palette (color)',
-        'desc' => 'For initials-based avatars, pick from curated vibrant color palettes with light and dark mode support: <code class="font-mono text-xs text-foreground">blue</code>, <code class="font-mono text-xs text-foreground">green</code>, <code class="font-mono text-xs text-foreground">red</code>, <code class="font-mono text-xs text-foreground">purple</code>, <code class="font-mono text-xs text-foreground">yellow</code>, <code class="font-mono text-xs text-foreground">pink</code>, and <code class="font-mono text-xs text-foreground">orange</code>.',
-        'preview_title' => 'Initials Color Palette',
+        'title' => 'Initials Colors & Auto Hashing',
+        'desc' => 'Pick from 7 semantic palettes (`blue`, `green`, `red`, `purple`, `yellow`, `pink`, `orange`) or pass `color="auto"` for deterministic CRC32 hashing from `initials`/`alt`.',
+        'preview_title' => 'Initials Palettes & Auto Hash',
     ],
 
-    // Section 6: Avatar Group
     'group_sec' => [
-        'title' => 'Stacked Avatar Groups (Avatar Group)',
-        'desc' => 'Utilize the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:avatar.group&gt;</code> component to display stacked collaborator avatars with separator rings, visual capacity limits (<code class="font-mono text-xs text-foreground">limit</code>), and dynamic overflow counters (<code class="font-mono text-xs text-foreground">+N</code>).',
-        'preview_title' => 'Avatar Group with Overflow Counter',
-        'sample_team' => 'Vibe UI Core Team',
+        'title' => 'Avatar Group (<vibe:avatar.group>)',
+        'desc' => 'Stack team avatars cleanly with `<vibe:avatar.group>`, enforcing shared ring borders, visible `limit`, total overflow badge (`+N`), and `overlap` toggling.',
+        'preview_title' => 'Overlapping Stack & Spaced Row',
+        'sample_team' => 'Overlapping with Overflow (+5)',
+        'spaced_team' => 'Spaced Mode (:overlap="false")',
     ],
 
-    // Section 7: Props Reference
-    'props' => [
-        'title' => 'Props & Slots Reference',
-        'desc' => 'Comprehensive reference of props and slots available for <code class="font-mono text-xs text-foreground">&lt;vibe:avatar&gt;</code> and <code class="font-mono text-xs text-foreground">&lt;vibe:avatar.group&gt;</code>.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Type',
-            'default' => 'Default',
-            'desc' => 'Description',
+    'api' => [
+        'title' => 'API Reference',
+        'desc' => 'Verified props and slots from `resources/views/vibe/avatar/index.blade.php` and `group.blade.php`.',
+        'avatar_title' => '<vibe:avatar> Props',
+        'group_title' => '<vibe:avatar.group> Props',
+        'slots_title' => 'Slots',
+        'avatar_props' => [
+            ['src', 'string | null', 'null', 'Profile photo URL (invalid `/storage` empty paths automatically fall back cleanly).'],
+            ['alt', 'string', "''", 'Accessible image `alt` text (falls back to `name` when omitted).'],
+            ['name', 'string | null', 'null', 'Full name used to extract 2-letter uppercase `initials` and populate `alt` automatically.'],
+            ['initials', 'string | null', 'null', 'Explicit uppercase initials fallback overriding extracted `name` letters.'],
+            ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'", "'md'", 'Avatar width/height scale (24px up to 64px) and matching indicator sizing.'],
+            ['shape', "'circle' | 'rounded' | 'square'", "'circle'", 'Border radius preset: `rounded-full`, `rounded-md`, or `rounded-lg`.'],
+            ['indicator', "'online' | 'busy' | 'away' | 'offline' | null", 'null', 'Presence status dot rendered at bottom-right (circle) or top-right (square/rounded).'],
+            ['color', "'auto' | 'blue' | 'green' | 'red' | 'purple' | 'yellow' | 'pink' | 'orange' | null", 'null', 'Initials background palette (`auto` computes a deterministic hash; `null` uses `bg-secondary`).'],
         ],
-    ],
-
-    'slots' => [
-        'title' => 'Available Slots',
-        'columns' => [
-            'slot' => 'Slot',
-            'desc' => 'Description & Usage',
+        'group_props' => [
+            ['limit', 'int | null', 'null', 'Maximum visible `<vibe:avatar>` elements before hiding remaining items.'],
+            ['total', 'int | null', 'null', 'Explicit total count to display the `+N` overflow badge when `total > limit`.'],
+            ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'", "'md'", 'Shared sizing context applied to group overflow badge (`--avatar-dim`).'],
+            ['overlap', 'bool', 'true', 'Applies `-space-x-3` overlap spacing when `true`, or `gap-2` spacing when `false`.'],
         ],
-    ],
-
-    'props_items' => [
-        'avatar' => [
-            'src' => 'Profile image source URL.',
-            'alt' => 'Image accessibility alt text.',
-            'initials' => 'Fallback initials text (1-3 letters) when image is unavailable.',
-            'size' => "Size options: `'xs'`, `'sm'`, `'md'`, `'lg'`, `'xl'`, or `'2xl'`.",
-            'shape' => "Avatar shape geometry: `'circle'`, `'rounded'`, or `'square'`.",
-            'indicator' => "Online presence status dot: `'online'`, `'busy'`, `'away'`, or `'offline'`.",
-            'color' => "Initials background color palette: `'blue'`, `'green'`, `'red'`, `'purple'`, `'yellow'`, `'pink'`, `'orange'` (default: secondary).",
-        ],
-        'group' => [
-            'limit' => 'Maximum visible avatars rendered before truncation.',
-            'total' => 'Total members count to compute remaining overflow counter badge (+N).',
-            'size' => "Group avatar and badge counter size: `'xs'`, `'sm'`, `'md'`, `'lg'`, `'xl'`, `'2xl'`.",
-            'overlap' => 'If `true`, applies overlapping negative spacing (-space-x-3) with border rings.',
+        'slots' => [
+            ['default ($slot)', 'Custom icon/markup fallback inside `<vibe:avatar>`, or nested `<vibe:avatar>` items inside `<vibe:avatar.group>`.'],
         ],
     ],
 ];

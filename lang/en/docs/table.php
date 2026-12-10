@@ -3,17 +3,35 @@
 return [
     'title' => 'Table',
     'badge' => 'Component',
-    'group' => 'UI Components',
-    'description' => 'Responsive, modular, and elegant data table component. Supports 4 visual variants (default, striped, bordered, flush), dense row density, hover highlights, sortable columns, active row selection, and dedicated empty states.',
+    'group' => 'Data & Navigation',
+    'description' => 'Responsive compound data table suite with 4 visual variants (`default`, `striped`, `bordered`, `flush`), dense mode, sticky headers, sortable columns, Shift+Click / Shift+Drag row selection, and empty states.',
 
-    // Section 1: Basic Usage
-    'basic_usage' => [
-        'title' => 'Basic Usage',
-        'desc' => 'Use the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:table&gt;</code> component alongside header, column, rows, row, and cell compound subcomponents to build structured tables.',
-        'preview_title' => 'Basic Table',
+    'hero_preview' => [
+        'title' => 'Table Showcase',
     ],
 
-    // Columns & Sample Data
+    'installation' => [
+        'title' => 'Installation',
+        'desc' => 'Included by default with Vibe UI; publish all editable Table templates anytime:',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Usage',
+        'desc' => 'Compose `<vibe:table.header>`, `<vibe:table.column>`, `<vibe:table.rows>`, `<vibe:table.row>`, and `<vibe:table.cell>` inside `<vibe:table>`.',
+        'blade_title' => 'resources/views/example.blade.php',
+        'col_name' => 'Name',
+        'col_email' => 'Email',
+        'col_role' => 'Role',
+        'sample_role' => 'Administrator',
+    ],
+
+    'basic_usage' => [
+        'title' => 'Structured Data Rows',
+        'desc' => 'Render clean tabular data pairing aligned columns, semantic status badges, and row actions inside `<vibe:table>`.',
+        'preview_title' => 'Basic Team Roster Table',
+    ],
+
     'columns' => [
         'name' => 'Name',
         'email' => 'Email',
@@ -40,17 +58,14 @@ return [
         ],
     ],
 
-    // Section 2: Variants
     'variants' => [
-        'title' => 'Visual Variants',
-        'desc' => 'The <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">variant</code> prop provides 4 visual styles: <code class="font-mono text-xs text-foreground">default</code> (clean horizontal dividers), <code class="font-mono text-xs text-foreground">striped</code> (zebra rows), <code class="font-mono text-xs text-foreground">bordered</code> (full cell grid boundaries), and <code class="font-mono text-xs text-foreground">flush</code> (frameless presentation).',
+        'title' => 'Visual Variants (`default`, `striped`, `bordered`, `flush`)',
+        'desc' => 'Customize row striping and borders via `variant`: `default` (horizontal dividers), `striped` (alternating row fill), `bordered` (full cell grid borders), or `flush` (borderless container).',
         'preview_title' => 'Table Visual Variants',
-        'items' => [
-            'default' => 'Default (Clean Divider)',
-            'striped' => 'Striped (Zebra Rows)',
-            'bordered' => 'Bordered (Full Grid)',
-            'flush' => 'Flush (Frameless)',
-        ],
+        'default' => 'Default (Clean Divider)',
+        'striped' => 'Striped (Zebra Rows)',
+        'bordered' => 'Bordered (Full Grid)',
+        'flush' => 'Flush (Frameless)',
         'product' => 'Product',
         'category' => 'Category',
         'price' => 'Price',
@@ -59,19 +74,12 @@ return [
         'monitor' => '4K Monitor 27"',
         'cat_accessories' => 'Accessories',
         'cat_display' => 'Display',
-        'feature' => 'Feature',
-        'starter' => 'Starter',
-        'pro' => 'Pro',
-        'unlimited_projects' => 'Unlimited Projects',
-        'custom_domain' => 'Custom Domain',
-        'unlimited' => 'Unlimited',
     ],
 
-    // Section 3: Dense
     'dense' => [
-        'title' => 'Dense Table',
-        'desc' => 'Add the boolean prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">dense</code> to reduce vertical and horizontal cell padding, perfect for high-volume data grids.',
-        'preview_title' => 'Compact Dense Table',
+        'title' => 'Dense Density (`dense`) & Table Footer',
+        'desc' => 'Add `:dense="true"` (`dense`) to tighten cell padding for high-volume datasets, paired with `<vibe:table.footer>` summary totals.',
+        'preview_title' => 'Compact Invoice Ledger',
         'invoice' => 'Invoice #',
         'date' => 'Date',
         'client' => 'Client',
@@ -79,11 +87,10 @@ return [
         'total' => 'Total',
     ],
 
-    // Section 4: Sortable Columns
     'sortable' => [
-        'title' => 'Sortable Columns',
-        'desc' => 'Add the prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sortable</code> to <code class="font-mono text-xs text-foreground">&lt;vibe:table.column&gt;</code>. Combine with <code class="font-mono text-xs text-foreground">:sorted</code> and <code class="font-mono text-xs text-foreground">direction="asc|desc"</code> to display directional sorting indicators.',
-        'preview_title' => 'Sortable Column Headers',
+        'title' => 'Sortable Column Headers (`sortable`)',
+        'desc' => 'Add `sortable` to `<vibe:table.column>` with optional `sorted` and `direction="asc|desc"` to wire client-side click sorting via `table.js`.',
+        'preview_title' => 'Interactive Sortable Headers',
         'department' => 'Department',
         'performance' => 'Performance',
         'dept_engineering' => 'Engineering',
@@ -91,111 +98,82 @@ return [
         'dept_design' => 'Design',
     ],
 
-    // Section 5: Row Selection & Actions
     'selection' => [
-        'title' => 'Row Selection & Actions',
-        'desc' => 'Use <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">selected</code> on <code class="font-mono text-xs text-foreground">&lt;vibe:table.row&gt;</code> to highlight rows, or add <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">selectable</code> to <code class="font-mono text-xs text-foreground">&lt;vibe:table&gt;</code> (with <code class="font-mono text-xs text-foreground">value</code> on each row) to enable <strong>Shift + Click</strong> (single row) and <strong>Shift + Drag</strong> (range) selection with automatic checkbox and <code class="font-mono text-xs text-foreground">vibe-table-selection-change</code> event syncing.',
-        'preview_title' => 'Row Selection & Shift+Click / Shift+Drag Selection',
+        'title' => 'Shift+Click / Shift+Drag Row Selection (`selectable`)',
+        'desc' => 'Add `selectable` on `<vibe:table>` alongside `<vibe:checkbox vibe:table:select-all>` and unique `value` attributes per `<vibe:table.row>` to enable Shift+Click range selection, Shift+Drag box sweeps, and `vibe-table-selection-change` event telemetry.',
+        'preview_title' => 'Selectable Rows & Batch Checkbox Sync',
         'user' => 'User',
         'plan' => 'Plan',
         'action' => 'Action',
         'selected_badge' => '(Selected)',
         'edit' => 'Edit',
-        'shift_hint' => 'Tip: Hold Shift + click a row to toggle 1 item, or Shift + drag across rows to batch-select/deselect.',
+        'shift_hint' => 'Tip: Hold Shift + click or Shift + drag across rows to multi-select/deselect.',
         'selected_count' => 'selected',
         'select_all_rows' => 'Select all rows',
         'select_row' => 'Select :name',
     ],
 
-    // Section 6: Empty State
     'empty_state' => [
-        'title' => 'Empty State',
-        'desc' => 'Render the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:table.empty&gt;</code> subcomponent when records are missing or filter queries yield zero matches.',
-        'preview_title' => 'Empty State Presentation',
+        'title' => 'Empty State (<vibe:table.empty>)',
+        'desc' => 'Render `<vibe:table.empty>` inside `<vibe:table.rows>` to present clean search zero-result messaging and optional CTA triggers.',
+        'preview_title' => 'Empty Dataset Feedback',
         'stock' => 'Stock',
         'empty_title' => 'No Records Found',
-        'empty_desc' => 'There are no items currently available in this dataset or matching the search criteria.',
-        'empty_btn' => 'Add New Record',
+        'empty_desc' => 'Try broadening your search filters or create a new entry.',
         'clear_filters' => 'Clear Filters',
     ],
 
-    // Section 7: Subcomponents Reference
-    'subcomponents' => [
-        'title' => 'Table Subcomponents',
-        'desc' => 'Compound components designed to work cohesively with <code class="font-mono text-xs text-foreground">&lt;vibe:table&gt;</code>.',
-        'columns' => [
-            'component' => 'Component',
-            'tag' => 'HTML Tag',
-            'desc' => 'Description',
+    'api' => [
+        'title' => 'API Reference',
+        'desc' => 'Props, subcomponents, and selection events verified directly from `resources/views/vibe/table/*.blade.php`.',
+        'main_title' => '<vibe:table> Props',
+        'header_title' => '<vibe:table.header> Props',
+        'column_title' => '<vibe:table.column> Props',
+        'row_title' => '<vibe:table.row> Props',
+        'cell_title' => '<vibe:table.cell> Props',
+        'empty_title' => '<vibe:table.empty> Props',
+        'slots_title' => 'Subcomponents & Named Slots',
+        'events_title' => 'Custom Events',
+        'events_headers' => ['Event Name', 'Detail Payload', 'Description'],
+        'main_props' => [
+            ['variant', "'default' | 'striped' | 'bordered' | 'flush'", "'default'", 'Surface border and alternating row stripe style preset.'],
+            ['dense', 'bool', 'false', 'Applies compact vertical and horizontal padding (`py-2 px-3 text-xs`).'],
+            ['hoverable', 'bool', 'true', 'Applies `--table-row-hover` row highlight transition on pointer hover.'],
+            ['caption', 'string | null', 'null', 'Optional accessible `<caption>` text rendered beneath the table.'],
+            ['containerClass', 'string | null', 'null', 'Additional CSS classes appended to the outer `vibe-table-wrapper` container.'],
+            ['selectable', 'bool', 'false', 'Enables Shift+Click & Shift+Drag batch selection synced with `<vibe:checkbox>` rows.'],
         ],
-        'items' => [
-            'table' => 'Main table container with responsive overflow wrapper and subtle styling.',
-            'header' => 'Table header section. Supports sticky header via the <code class="font-mono text-foreground">sticky</code> prop.',
-            'column' => 'Table header column cell. Supports horizontal text alignment and sortable indicators via <code class="font-mono text-foreground">sortable</code>.',
-            'rows' => 'Table body section grouping data rows with horizontal dividers.',
-            'row' => 'Single table row. Supports selected state via <code class="font-mono text-foreground">selected</code> and clickable interactions.',
-            'cell' => 'Individual table data cell with text alignment control (<code class="font-mono text-foreground">align</code>) and typography variants.',
-            'footer' => 'Table footer section for summary rows, totals, or pagination controls.',
-            'empty' => 'Dedicated empty state display rendered when no dataset records exist.',
+        'header_props' => [
+            ['sticky', 'bool', 'false', 'Pins header row (`sticky top-0 bg-table-header z-10`) inside scrollable wrappers.'],
         ],
-    ],
-
-    // Section 8: Props Reference
-    'props' => [
-        'title' => 'Props Reference',
-        'desc' => 'Comprehensive list of attributes and properties accepted across the Table component family.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Type',
-            'default' => 'Default',
-            'desc' => 'Description',
+        'column_props' => [
+            ['align', "'left' | 'center' | 'right'", "'left'", 'Horizontal text alignment inside the `<th>` header cell.'],
+            ['sortable', 'bool', 'false', 'Renders interactive sort toggle button invoking `window.vibeSortTable(this)`.'],
+            ['sorted', 'bool', 'false', 'Marks column as actively sorted (`is-sorted-asc` / `is-sorted-desc`).'],
+            ['direction', "'asc' | 'desc' | null", 'null', 'Initial `aria-sort` direction icon displayed when `sorted` is true.'],
         ],
-        'table' => [
-            'variant' => 'Visual style variant of the table.',
-            'dense' => 'Compact mode with reduced row height and tighter cell padding.',
-            'hoverable' => 'Highlight effect when hovering over table rows.',
-            'caption' => 'Small caption text rendered below the table.',
-            'containerClass' => 'Additional Tailwind classes for the outer wrapper container div.',
-            'selectable' => 'Enables Shift + Click (single row) and Shift + Drag (range) selection, automatic checkbox synchronization, and vibe-table-selection-change events.',
+        'row_props' => [
+            ['selected', 'bool', 'false', 'Applies highlighted primary tint background marking row selection.'],
+            ['clickable', 'bool', 'false', 'Applies `cursor-pointer` and active press feedback on interactive rows.'],
+            ['value', 'string | null', 'null', 'Unique row identifier (`vibe:table:value`) reported by `vibe-table-selection-change`.'],
         ],
-        'column' => [
-            'align' => 'Horizontal content alignment of the column.',
-            'sortable' => 'Marks column as sortable and renders sorting indicator icons.',
-            'sorted' => 'Whether the column is currently active as the sorting target.',
-            'direction' => 'Sorting direction arrow when column is sorted ("asc" or "desc").',
+        'cell_props' => [
+            ['align', "'left' | 'center' | 'right'", "'left'", 'Horizontal text alignment applied to the `<td>` cell.'],
+            ['variant', "'default' | 'strong' | 'muted'", "'default'", 'Text weight and contrast preset (`strong` bold foreground vs `muted`).'],
+            ['nowrap', 'bool', 'false', 'Applies `whitespace-nowrap` preventing cell copy line breaks.'],
         ],
-        'row' => [
-            'selected' => 'Highlights the row with selected state styling.',
-            'clickable' => 'Applies pointer cursor and enhanced hover feedback for interactive rows.',
-            'value' => 'Row identifier emitted in vibe-table-selection-change event details when selectable is active.',
+        'empty_props' => [
+            ['title', 'string', "Localized (`__('vibe/table.no_data')`)", 'Heading message rendered centered inside the empty table row.'],
+            ['description', 'string | null', 'null', 'Optional supporting explanation text below `title`.'],
+            ['colspan', 'int', '100', 'HTML `colspan` attribute spanning all columns across `<vibe:table.empty>`.'],
         ],
-        'cell' => [
-            'align' => 'Horizontal content alignment of the cell.',
-            'variant' => 'Typography styling variant ("default", "strong", "muted").',
-            'colspan' => 'Number of columns that the cell should span across.',
+        'slots' => [
+            ['<vibe:table.rows>', 'Semantic `<tbody>` wrapper applying `divide-table-border` horizontal row borders.'],
+            ['<vibe:table.footer>', 'Semantic `<tfoot>` wrapper styled with `bg-table-footer` summary styling.'],
+            ['#icon (<vibe:table.empty>)', 'Named slot replacing the default magnifying glass illustration inside empty states.'],
+        ],
+        'events' => [
+            ['vibe-table-selection-change', '{ values }', 'Dispatched whenever selectable rows change selection via checkboxes, Shift+Click, or Shift+Drag.'],
         ],
     ],
-
-    // Backward-compatibility aliases
-    'basic_usage_title' => 'Basic Usage',
-    'basic_usage_desc' => 'Use the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:table&gt;</code> component alongside header, column, rows, row, and cell compound subcomponents to build structured tables.',
-    'variants_title' => 'Visual Variants',
-    'variants_desc' => 'The <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">variant</code> prop provides 4 visual styles: <code class="font-mono text-xs text-foreground">default</code> (clean horizontal dividers), <code class="font-mono text-xs text-foreground">striped</code> (zebra rows), <code class="font-mono text-xs text-foreground">bordered</code> (full cell grid boundaries), and <code class="font-mono text-xs text-foreground">flush</code> (frameless presentation).',
-    'dense_title' => 'Dense Table',
-    'dense_desc' => 'Add the boolean prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">dense</code> to reduce vertical and horizontal cell padding, perfect for high-volume data grids.',
-    'sortable_title' => 'Sortable Columns',
-    'sortable_desc' => 'Add the prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sortable</code> to <code class="font-mono text-xs text-foreground">&lt;vibe:table.column&gt;</code>. Combine with <code class="font-mono text-xs text-foreground">:sorted</code> and <code class="font-mono text-xs text-foreground">direction="asc|desc"</code> to display directional sorting indicators.',
-    'selection_title' => 'Row Selection & Actions',
-    'selection_desc' => 'Use the boolean prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">selected</code> on <code class="font-mono text-xs text-foreground">&lt;vibe:table.row&gt;</code> to highlight checked or active table rows with brand accent backgrounds.',
-    'empty_title' => 'Empty State',
-    'empty_desc' => 'Render the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:table.empty&gt;</code> subcomponent when records are missing or filter queries yield zero matches.',
-    'subcomponents_title' => 'Table Subcomponents',
-    'subcomponents_desc' => 'Compound components designed to work cohesively with <code class="font-mono text-xs text-foreground">&lt;vibe:table&gt;</code>.',
-    'props_title' => 'Props Reference',
-    'props_desc' => 'Comprehensive list of attributes and properties accepted across the Table component family.',
-    'table_component' => 'Component',
-    'table_desc' => 'Description',
-    'table_prop' => 'Prop',
-    'table_type' => 'Type',
-    'table_default' => 'Default',
 ];

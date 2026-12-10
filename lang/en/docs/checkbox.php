@@ -4,11 +4,29 @@ return [
     'title' => 'Checkbox',
     'badge' => 'Component',
     'group' => 'Form & Input',
-    'description' => 'A customizable checkbox component for single or multiple option selection. Supports checked, unchecked, indeterminate states, interactive card variants, different sizes, and checkbox groups.',
+    'description' => 'Customizable checkbox component for boolean toggles or multi-select arrays, supporting indeterminate states, selectable card variants, five proportional sizes, and grouped layouts.',
+
+    'hero_preview' => [
+        'title' => 'Featured Checkbox Preview',
+        'label' => 'Enable automatic cloud backups',
+        'desc' => 'Encrypt and snapshot workspace files every 24 hours.',
+    ],
+
+    'installation' => [
+        'title' => 'Installation',
+        'desc' => 'Publish `<vibe:checkbox>` and `<vibe:checkbox.group>` into your application via the Artisan CLI.',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Usage',
+        'desc' => 'Bind boolean checkboxes with `name`, `label`, and optional `checked` or `wire:model`.',
+        'blade_title' => 'Basic Checkbox',
+    ],
 
     'basic_usage' => [
         'title' => 'Basic Usage',
-        'desc' => 'Use the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:checkbox&gt;</code> tag with <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">label</code> and <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">name</code> props.',
+        'desc' => 'Use `<vibe:checkbox>` with `label` and `name` props for standard form agreements and boolean options.',
         'preview_title' => 'Standard Checkbox',
         'label' => 'I agree to the terms and conditions',
         'desc_text' => 'You must agree to our privacy policy before proceeding.',
@@ -16,36 +34,38 @@ return [
 
     'indeterminate' => [
         'title' => 'Indeterminate State',
-        'desc' => 'Use the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">indeterminate="true"</code> prop to represent a partially selected state (e.g. "Select All").',
+        'desc' => 'Pass `:indeterminate="true"` to indicate a mixed or partially selected state such as a parent "Select All" checkbox.',
         'preview_title' => 'Indeterminate Checkbox',
         'label' => 'Select all modules (3 of 5 selected)',
     ],
 
     'sizes' => [
         'title' => 'Sizes',
-        'desc' => 'Available in 3 sizes: <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sm</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">md</code> (default), and <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">lg</code>.',
+        'desc' => 'Available in 5 proportional sizes: `xs`, `sm`, `md` (default), `lg`, and `xl`.',
         'preview_title' => 'Checkbox Sizes',
+        'xs' => 'Extra Small (xs)',
         'sm' => 'Small Size (sm)',
         'md' => 'Medium Size (md - Default)',
         'lg' => 'Large Size (lg)',
+        'xl' => 'Extra Large (xl)',
     ],
 
     'variants' => [
         'title' => 'Semantic Color Variants',
-        'desc' => 'Checkboxes support full semantic color variants: <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">primary</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">secondary</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">success</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">warning</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">danger</code>, and <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">info</code>.',
+        'desc' => 'Supports semantic accent presets: `primary`, `secondary`, `success`, `warning`, `danger` (`destructive`), and `info`.',
         'preview_title' => 'Checkbox Color Variants',
     ],
 
     'card' => [
         'title' => 'Card Variant',
-        'desc' => 'Use <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">variant="card"</code> to create an elegant selectable card with <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">bg-muted</code> background. You can also pair with semantic colors via <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">color</code> prop or hide the checkbox indicator with <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">hide-indicator</code>.',
+        'desc' => 'Use `variant="card"` (or `:card="true"`) to render full selectable cards, optionally paired with `color` or `hide-indicator`.',
         'preview_title' => 'Checkbox Card',
         'opt1_title' => 'Email Notifications',
         'opt1_desc' => 'Receive weekly digests and system activity reports directly to your inbox.',
         'opt2_title' => 'Two-Factor Authentication (2FA)',
         'opt2_desc' => 'Boost account security with one-time verification codes upon each login.',
         'card_hidden_title' => 'Card Without Checkbox Indicator',
-        'card_hidden_desc' => 'Clean selectable card without showing the checkbox box by using <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">hide-indicator</code>.',
+        'card_hidden_desc' => 'Hide the visual box on selectable cards by adding `hide-indicator`.',
         'hidden1_title' => 'Pro Plan',
         'hidden1_desc' => 'Advanced analytics, priority support, and custom domain integration.',
         'hidden2_title' => 'Enterprise Plan',
@@ -53,68 +73,16 @@ return [
     ],
 
     'checkbox_group' => [
-        'title' => 'Checkbox Group',
-        'desc' => 'Use <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:checkbox.group&gt;</code> to wrap multiple checkboxes with a single group label and coordinated error message.',
+        'title' => 'Checkbox Group (<vibe:checkbox.group>)',
+        'desc' => 'Wrap related checkboxes inside `<vibe:checkbox.group>` for unified legend labels, `vertical`/`horizontal`/`grid` layouts, and shared validation error reporting.',
         'preview_title' => 'Checkbox Group with Grid Layout',
         'group_label' => 'Select Key Skills',
         'group_desc' => 'Select one or more technologies you are experienced with.',
     ],
 
-    'props' => [
-        'title' => 'Checkbox Props Reference',
-        'desc' => 'Complete list of properties and attributes available on the <code class="font-mono text-xs text-foreground">&lt;vibe:checkbox&gt;</code> component.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Type',
-            'default' => 'Default',
-            'desc' => 'Description',
-        ],
-        'items' => [
-            'name' => 'Form input name attribute. Automatically bound with <code>wire:model</code> if specified.',
-            'id' => 'Unique HTML <code>id</code> for the checkbox input and <code>label</code> binding.',
-            'value' => 'Form value submitted when the checkbox is checked.',
-            'label' => 'Primary label text displayed alongside the checkbox or inside the card.',
-            'description' => 'Optional guidance text displayed beneath the primary label.',
-            'checked' => 'Initial checked status of the checkbox.',
-            'indeterminate' => 'Renders a horizontal dash representing a partially selected / indeterminate state.',
-            'size' => 'Visual dimensions of the checkbox box and label: <code>\'sm\'</code>, <code>\'md\'</code>, or <code>\'lg\'</code>.',
-            'variant' => 'Visual color or layout variant: <code>\'primary\'</code> (default), <code>\'secondary\'</code>, <code>\'success\'</code>, <code>\'warning\'</code>, <code>\'danger\'</code>, <code>\'info\'</code>, or <code>\'card\'</code>.',
-            'color' => 'Custom color override when using card mode (e.g. <code>color="success"</code>).',
-            'card' => 'Alternative boolean flag to enable card-style layout.',
-            'indicator' => 'Controls visibility of the visual checkbox box. Set to <code>false</code> to create border-only cards.',
-            'hideIndicator' => 'Convenience boolean attribute to hide the checkbox box indicator on selectable cards.',
-            'info' => 'Additional helper note text displayed beneath the checkbox.',
-            'error' => 'Custom error message string or boolean flag to toggle red destructive styling.',
-            'errorName' => 'Laravel validation error key in <code>$errors</code> to track automatically.',
-            'disabled' => 'Native HTML attribute to disable interactions and dim component opacity.',
-            'wrapperClass' => 'Additional custom CSS classes for the outer wrapper element.',
-        ],
-    ],
-
-    'group_props' => [
-        'title' => 'Checkbox Group Props Reference',
-        'desc' => 'Available configuration properties for the <code class="font-mono text-xs text-foreground">&lt;vibe:checkbox.group&gt;</code> wrapper.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Type',
-            'default' => 'Default',
-            'desc' => 'Description',
-        ],
-        'items' => [
-            'label' => 'Legend title text for the checkbox group.',
-            'description' => 'Supplementary guidance text displayed beneath the group title.',
-            'orientation' => 'Layout orientation for child checkboxes: <code>\'vertical\'</code>, <code>\'horizontal\'</code>, or <code>\'grid\'</code>.',
-            'columns' => 'Number of grid columns when orientation is set to <code>\'grid\'</code>: <code>2</code>, <code>3</code>, or <code>4</code>.',
-            'required' => 'Appends a required red asterisk indicator (*) to the group legend.',
-            'error' => 'Custom error message string displayed below the entire group.',
-            'errorName' => 'Laravel validation error key in <code>$errors</code> for group-level validation.',
-        ],
-    ],
-
     'test' => [
-        'title' => 'Form Testing ($request->all())',
-        'badge' => 'Live Controller Test',
-        'desc' => 'Test submitting single boolean checkbox and array checkbox groups (<code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">notifications[]</code>) directly to <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">FormController@store</code>. Upon submission, a modal automatically displays the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">$request->all()</code> payload.',
+        'title' => 'Form Submission Test ($request->all())',
+        'desc' => 'Test submitting single boolean checkboxes and array groups (`notifications[]`) directly to `FormController@store` and inspect the parsed `$request->all()` payload.',
         'preview_title' => 'Form Testing Sandbox',
         'card_title' => 'Services & Agreement Selection',
         'card_desc' => 'Test submitting single boolean checkboxes and array groups directly to the backend controller.',
@@ -131,5 +99,57 @@ return [
         'addon_support_label' => 'Priority 24/7 Support',
         'addon_support_desc' => 'Ticket response within 15 minutes',
         'submit_btn' => 'Submit Form & Test $request->all()',
+    ],
+
+    'props' => [
+        'title' => 'API Reference',
+        'desc' => 'Complete specification of props and slots for `<vibe:checkbox>` and `<vibe:checkbox.group>`.',
+        'main_title' => '<vibe:checkbox> Props',
+        'columns' => [
+            'prop' => 'Prop',
+            'type' => 'Type',
+            'default' => 'Default',
+            'desc' => 'Description',
+        ],
+        'items' => [
+            'name' => 'Form input `name` attribute. Falls back automatically when using `wire:model`.',
+            'id' => 'Unique HTML `id` connecting `<input type="checkbox">` and `<label>`.',
+            'value' => 'Form value submitted when the checkbox is checked.',
+            'label' => 'Primary label text displayed beside the checkbox or inside the card.',
+            'description' => 'Optional guidance copy displayed beneath the primary label.',
+            'checked' => 'Initial checked state of the checkbox.',
+            'indeterminate' => 'Display horizontal indeterminate dash state for mixed selections.',
+            'size' => 'Dimensions of the checkbox box, icon, and typography.',
+            'variant' => 'Visual color accent or `card` layout preset.',
+            'color' => 'Accent color override when combining card layout with semantic hues (`primary`, `success`, etc.).',
+            'card' => 'Enable selectable card styling explicitly alongside semantic variants.',
+            'indicator' => 'Controls visibility of the checkbox indicator box (`false` yields clean selectable tiles).',
+            'hideIndicator' => 'Convenience boolean flag hiding the checkbox indicator box.',
+            'info' => 'Helper note rendered beneath the checkbox control.',
+            'error' => 'Explicit validation error message string or boolean trigger.',
+            'errorName' => 'Alternative Laravel `$errors` bag key if different from `name`.',
+            'disabled' => 'Forwarded native attribute disabling interactions and reducing opacity.',
+            'wrapperClass' => 'Additional Tailwind classes merged onto the outer wrapper element.',
+        ],
+    ],
+
+    'group_props' => [
+        'title' => '<vibe:checkbox.group> Props',
+        'items' => [
+            'label' => 'Fieldset `<legend>` heading displayed above the group.',
+            'description' => 'Supplementary helper copy rendered beneath the legend.',
+            'orientation' => 'Child layout direction: stacked, inline, or responsive multi-column grid.',
+            'columns' => 'Column count at desktop breakpoints when `orientation="grid"`.',
+            'required' => 'Append a red required `*` marker next to the fieldset legend.',
+            'error' => 'Explicit group-level validation error message or boolean flag.',
+            'errorName' => 'Laravel `$errors` bag key tracked automatically for group validation errors.',
+        ],
+    ],
+
+    'slots' => [
+        'title' => 'Slots',
+        'items' => [
+            'default' => 'Fallback inline label content when `label` is omitted, or custom body content inside card mode.',
+        ],
     ],
 ];

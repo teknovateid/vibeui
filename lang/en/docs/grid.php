@@ -4,123 +4,114 @@ return [
     'title' => 'Grid',
     'badge' => 'Component',
     'group' => 'Layout & Containers',
-    'description' => 'An interactive, card-based dashboard grid component. Features smooth card resizing via bottom-right corner drag handles, seamless drag-and-drop card reordering, and browser localStorage persistence so widget layouts and sizes persist across page refreshes.',
+    'description' => 'Interactive 12-column dashboard widget grid with bottom-right corner drag resizing, drag-and-drop card reordering, hover lock badges, toolbar reset controls, and LocalStorage persistence.',
 
-    // Section 1: Interactive Showcase
+    'hero_preview' => [
+        'title' => 'Dashboard Grid Showcase',
+        'toolbar_title' => 'Telemetry Workspace',
+        'toolbar_desc' => 'Drag cards by the grip icon or resize column widths dynamically.',
+    ],
+
+    'installation' => [
+        'title' => 'Installation',
+        'desc' => 'Included by default with Vibe UI; publish all editable Grid templates anytime:',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Usage',
+        'desc' => 'Place `<vibe:grid.toolbar>` and `<vibe:grid.card>` tiles inside `<vibe:grid>`. Set an explicit `id` when `:persist="true"` is enabled.',
+        'blade_title' => 'resources/views/example.blade.php',
+        'card_a' => 'Active Users',
+        'card_b' => 'Revenue',
+    ],
+
     'showcase' => [
-        'title' => 'Interactive Card Grid Showcase',
-        'desc' => 'Experience the interactive capabilities directly on the dashboard grid below: **drag the bottom-right grabber handle** of any card to resize columns, or **drag the grip handle (⠿) in the card header** to rearrange card order. All layout changes are automatically saved to localStorage!',
-        'preview_title' => 'Dashboard Widget Grid (Resize, Reorder, & LocalStorage)',
-        'hint' => '💡 Pro-tip: Drag the ⠿ handle in the header to swap card positions, or drag the bottom-right corner ridges to enlarge or shrink card width!',
-        'toolbar_title' => 'Dashboard Overview',
-        'toolbar_desc' => 'Customize widget positions and sizes to match your preferred workspace layout.',
+        'title' => 'Interactive Resize, Reorder & Toolbar',
+        'desc' => 'Grab the top-left grip indicator (`⠿`) to drag cards across positions, or pull the bottom-right corner resize handle to adjust `colSpan` dynamically with LocalStorage persistence.',
+        'preview_title' => 'Full Interactive Dashboard Board',
+        'toolbar_title' => 'Executive Overview',
+        'toolbar_desc' => 'Rearrange or resize widgets and click Reset Layout anytime.',
+        'hint' => 'Tip: Hover over any widget to reveal drag grip and resize affordances.',
     ],
 
-    // Section 2: Card Resize
     'resize' => [
-        'title' => 'Card Width Resizing (Corner Grabber)',
-        'desc' => 'Each card can be smoothly resized within the responsive 12-column grid system by dragging the handle on the bottom-right corner. Configure initial width with <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">:colSpan="4"</code>, lower boundaries with <code class="font-mono text-xs text-foreground">:minColSpan="2"</code>, and upper limits with <code class="font-mono text-xs text-foreground">:maxColSpan="12"</code>.',
-        'preview_title' => 'Card Width Bounds and Resizing Options',
+        'title' => 'Resizable Width Bounds (`colSpan`, `minColSpan`, `maxColSpan`)',
+        'desc' => 'Control default widget column width via `:colSpan`, minimum width via `:minColSpan`, and ceiling via `:maxColSpan`.',
+        'preview_title' => 'Constrained Resizing Card',
     ],
 
-    // Section 3: Card Reorder (Drag & Drop)
     'reorder' => [
-        'title' => 'Card Reordering (Drag & Drop)',
-        'desc' => 'Cards can be repositioned and swapped freely using drag-and-drop. The integrated drag handle on card headers gives clear tactile feedback and visual drop guide borders. Pinned cards that should never move can be configured with <code class="font-mono text-xs text-foreground">:reorderable="false"</code>.',
-        'preview_title' => 'Drag and Drop Reordering Between Cards',
+        'title' => 'Drag-and-Drop Reordering & Pinned Cards',
+        'desc' => 'Drag tiles between slots, or lock fixed widgets via `:reorderable="false"` and/or adjust handle visibility with `dragHandle="hover|visible|hidden"`.',
+        'preview_title' => 'Movable & Pinned Card Mix',
     ],
 
-    // Section 4: Persistence
-    'persistence' => [
-        'title' => 'Layout Persistence (localStorage)',
-        'desc' => 'By defining <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">id="dashboard-grid"</code> and <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">:persist="true"</code>, all card orders and sizes configured by the user are automatically stored in the browser localStorage. When the page is reloaded, the layout remains intact. The "Reset Layout" toolbar button allows restoring default positions anytime.',
-        'preview_title' => 'Persistent Layout Kept Across Page Refreshes',
-    ],
-
-    // Section 5: Props Reference
-    'props' => [
-        'title' => 'Props & Subcomponents Reference',
-        'desc' => 'Configuration options and attributes supported across `<vibe:grid>`, `<vibe:grid.card>`, `<vibe:grid.item>`, and `<vibe:grid.toolbar>`.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Type',
-            'default' => 'Default',
-            'desc' => 'Description',
-        ],
-    ],
-
-    'subcomponents' => [
-        'title' => 'Grid Subcomponents Catalog',
-        'columns' => [
-            'component' => 'Component',
-            'desc' => 'Role & Responsibility',
-        ],
-    ],
-
-    // Section 4: Lock Modes
     'lock' => [
-        'title' => 'Three Card Locking Modes',
-        'desc' => 'Each card supports three distinct locking methods through combinations of <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">:resizable</code> and <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">:reorderable</code>. Padlock icons in headers and bottom-right corner resize handles <strong>only appear on hover</strong>, keeping cards clean when idle. Padlock tooltips accurately explain what is locked.',
-        'preview_title' => 'Three Locking Modes: Position, Size, and Both',
-        'hint' => '💡 Hover over each card to view contextual lock badges corresponding to their locking modes.',
+        'title' => 'Three Card Lock Modes (`resizable` + `reorderable`)',
+        'desc' => 'Combine `:resizable="false"` and `:reorderable="false"` to lock card position, lock column width, or freeze widgets completely with hover lock indicators.',
+        'preview_title' => 'Position Locked, Size Locked & Full Lock',
     ],
 
     'cards' => [
-        'user_stats' => 'User Statistics',
-        'user_stats_desc' => '1,240 new users registered this week',
+        'user_stats' => 'User Growth',
+        'user_stats_desc' => '1,240 new workspaces created this week',
         'recent_orders' => 'Recent Orders',
-        'recent_orders_desc' => 'New Order #8912 verified',
-        'activity_log' => 'Activity Log',
-        'resize_drag_instruction' => 'Drag the handle in the bottom-right corner of this card to resize its width.',
-        'resize_flexible_instruction' => 'Each card can be widened or narrowed by dragging the resize handle in the bottom-right corner.',
-        'reorder_drag_instruction' => 'Use the grip button on the left of the header to drag this card.',
-        'reorder_swap_instruction' => 'Swap the position of this card with Card A. Card C next to it is static.',
-        'reorder_locked_instruction' => 'This card has :reorderable="false" so its position cannot be moved.',
-        'lock_pos_desc' => 'This card position is locked. It cannot be moved, but its width can still be resized.',
-        'lock_size_desc' => 'This card size is locked. It cannot be resized, but its order can still be rearranged.',
-        'lock_both_desc' => 'Both position and size of this card are fully locked.',
-        'card_a' => 'Card A',
-        'card_b' => 'Card B',
-        'card_c' => 'Card C',
-        'card_fixed' => 'Fixed Card (Locked)',
-        'card_lock_pos' => 'Card: Lock Position',
-        'card_lock_size' => 'Card: Lock Size',
-        'card_lock_both' => 'Card: Full Lock',
-        'metric_revenue' => 'Total Revenue',
-        'metric_growth' => '+14.2% from last month',
+        'recent_orders_desc' => 'Order #8912 fulfilled cleanly',
+        'activity_log' => 'System Latency',
+        'metric_revenue' => 'Monthly Revenue',
+        'metric_growth' => '+14.2% vs trailing month',
+        'resize_drag_instruction' => 'Pull the bottom-right corner grabber to resize between 3 and 8 columns.',
+        'resize_flexible_instruction' => 'Starts at 4 columns; expands cleanly across the 12-column row.',
+        'reorder_drag_instruction' => 'Drag the card header handle to reorder placement.',
+        'reorder_locked_instruction' => 'Pinned card (`:reorderable="false"`): position cannot change.',
+        'card_a' => 'Card A (Movable)',
+        'card_b' => 'Card B (Pinned)',
+        'card_lock_pos' => 'Position Locked',
+        'card_lock_size' => 'Size Locked',
+        'card_lock_both' => 'Fully Locked',
+        'lock_pos_desc' => 'Cannot reorder, width can still resize.',
+        'lock_size_desc' => 'Fixed 4 columns, order can swap.',
+        'lock_both_desc' => 'Both reorder and resize are disabled.',
     ],
 
-    'props_items' => [
-        'root' => [
-            'id' => 'Unique identifier for persisting grid layout configurations in browser localStorage.',
-            'cols' => 'Number of desktop grid system columns (default: 12 columns).',
-            'gap' => 'Spacing gap between grid cards (options: 2, 3, 4, 5, 6).',
-            'persist' => 'Automatically persist card order and dimensions to Alpine Store and browser localStorage.',
-            'reorderable' => 'Globally enable or disable drag-and-drop card reordering.',
-            'drag_handle' => "Visibility mode for the 3x2 drag indicator dots: 'hover' (only on hover), 'visible' (always shown), or 'hidden' / false (hide).",
-            'resizable' => 'Globally enable or disable column width resizing.',
+    'api' => [
+        'title' => 'API Reference',
+        'desc' => 'Props and subcomponents verified from `resources/views/vibe/grid/*.blade.php`.',
+        'main_title' => '<vibe:grid> Props',
+        'card_title' => '<vibe:grid.card> & <vibe:grid.item> Props',
+        'toolbar_title' => '<vibe:grid.toolbar> Props',
+        'main_props' => [
+            ['id', 'string | null', 'Auto (`vibe-grid-*`)', 'Unique board ID used to key LocalStorage persisted card states.'],
+            ['cols', 'int', '12', 'Desktop CSS grid track column count (`--grid-cols`).'],
+            ['gap', "'2' | '3' | '4' | '6' | '8'", "'4'", 'Grid track gap preset (`gap-2` through `gap-8`).'],
+            ['responsive', 'bool', 'true', 'Applies responsive column stacking rules (`vibe-grid-responsive`) on small screens.'],
+            ['persist', 'bool', 'true', 'Automatically saves card order and `colSpan` widths to LocalStorage.'],
+            ['resizable', 'bool', 'true', 'Enables bottom-right corner drag resizing across child grid cards.'],
+            ['reorderable', 'bool', 'true', 'Enables drag-and-drop reordering across child grid cards.'],
+            ['storageKey', 'string | null', 'null', 'Custom LocalStorage key overriding default board ID key.'],
+            ['dragHandle', "'hover' | 'visible' | 'hidden' | bool | null", "'hover'", 'Default visibility behavior for header 6-dot drag indicators (`dragIndicator` / `handle` aliases).'],
         ],
-        'card' => [
-            'id' => 'Unique identification key for the card used for layout persistence.',
-            'colSpan' => 'Initial column width of the card on a 12-column grid scale (default: 4).',
-            'minColSpan' => 'Minimum column width constraint when dragging/reducing (default: 2).',
-            'maxColSpan' => 'Maximum column width constraint when dragging/enlarging (default: 12).',
-            'reorderable' => 'Controls whether this individual card can be reordered via drag-and-drop.',
-            'drag_handle' => "Override visibility mode for the 3x2 drag indicator dots per card: 'hover', 'visible', or 'hidden' / false.",
-            'resizable' => 'Controls whether this individual card can be resized via corner grabber handle.',
-            'title' => 'Card header text title (can also use the title slot).',
-            'description' => 'Short explanatory subtitle below the card title.',
+        'card_props' => [
+            ['id', 'string | null', 'Auto (`card-*`)', 'Unique card key used for layout storage mapping.'],
+            ['key', 'string | null', 'null', 'Optional shorthand alias for card `id`.'],
+            ['title', 'string | null', 'null', 'Card heading text rendered beside drag handle and lock indicators.'],
+            ['titleTag', "'h1'..'h6' | 'div' | 'p' | 'span'", "'h3'", 'HTML heading element rendered for `title` (`p` avoids polluting TOC anchors).'],
+            ['description', 'string | null', 'null', 'Concise subtitle rendered beneath `title`.'],
+            ['colSpan', 'int', '4', 'Default initial column span width inside the parent grid.'],
+            ['rowSpan', 'int', '1', 'Initial CSS grid row span height (`row-span-*`).'],
+            ['minColSpan', 'int', '2', 'Minimum column width allowed during drag resizing.'],
+            ['maxColSpan', 'int', '12', 'Maximum column width allowed during drag resizing.'],
+            ['resizable', 'bool', 'true', 'Allows resizing this card individually (`false` shows size lock indicator).'],
+            ['reorderable', 'bool', 'true', 'Allows dragging this card individually (`false` pins position).'],
+            ['variant', "'default' | 'outline' | 'flat' | 'elevated'", "'default'", 'Visual surface border and shadow preset for the widget card.'],
+            ['padding', "'none' | 'sm' | 'default' | 'lg'", "'default'", 'Inner card spacing density preset.'],
+            ['dragHandle', "'hover' | 'visible' | 'hidden' | bool | null", 'Inherited', 'Per-card override controlling drag grip icon visibility (`dragIndicator` / `handle` aliases).'],
         ],
-        'toolbar' => [
-            'title' => 'Dashboard title or grid section headline.',
-            'description' => 'Optional subtitle hint placed below the toolbar title.',
-            'resetLabel' => 'Custom text for the layout reset button.',
-        ],
-        'subcomponents' => [
-            'grid' => 'Root container managing responsive CSS grid and Alpine.js state.',
-            'card' => 'Individual widget card component with tactile drag handles and interactive resizing.',
-            'toolbar' => 'Optional header toolbar housing section titles and the Reset Layout action.',
-            'item' => 'Generic item container alias within the grid layout.',
+        'toolbar_props' => [
+            ['title', 'string | null', 'null', 'Optional toolbar headline rendered on the left side of the board header.'],
+            ['description', 'string | null', 'null', 'Optional subtitle line beneath the toolbar headline.'],
+            ['showReset', 'bool', 'true', 'Renders the integrated Reset Layout button clearing stored card positions and spans.'],
         ],
     ],
 ];

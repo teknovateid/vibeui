@@ -4,73 +4,74 @@ return [
     'title' => 'Highlight',
     'badge' => 'Component',
     'group' => 'UI Components',
-    'description' => 'A high-performance code syntax highlighting component built upon Highlight.js. Features intelligent language detection (Bash terminal commands and Blade template syntax), unselectable line numbering, interactive clipboard copy with instant feedback, file headers, scrollable height constraints, and automated indentation trimming.',
+    'description' => 'Syntax-highlighted code block powered by Highlight.js with smart Bash/CLI auto-detection, unselectable line numbers (`lineNumbers`), interactive `<vibe:button>` clipboard copy, file headers, height limits, and line wrapping.',
 
-    // Section 1: Basic Usage
+    'hero_preview' => [
+        'title' => 'Highlight Showcase',
+        'file_title' => 'routes/api.php',
+    ],
+
+    'installation' => [
+        'title' => 'Installation',
+        'desc' => 'Included by default with Vibe UI; publish all editable Highlight templates anytime:',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Usage',
+        'desc' => 'Specify `language` (or `lang`) and pass code via `:code="$snippet"` or inside the default slot.',
+        'blade_title' => 'resources/views/example.blade.php',
+    ],
+
     'basic_usage' => [
-        'title' => 'Basic Usage',
-        'desc' => 'Use the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:highlight&gt;</code> component specifying the <code class="font-mono text-xs text-foreground">language</code> prop (e.g. <code class="font-mono text-xs text-foreground">php</code>, <code class="font-mono text-xs text-foreground">javascript</code>, <code class="font-mono text-xs text-foreground">blade</code>, <code class="font-mono text-xs text-foreground">css</code>). Code can be passed directly inside the slot or via the <code class="font-mono text-xs text-foreground">code</code> attribute.',
-        'preview_title' => 'PHP & JavaScript Syntax Highlighting',
+        'title' => 'Multi-Language Syntax Highlighting',
+        'desc' => 'Supports `php`, `blade`, `javascript`, `typescript`, `bash`, `css`, `json`, `sql`, and dozens of Highlight.js grammars with automatic dark/light theme contrast.',
+        'preview_title' => 'PHP Service & Blade Syntax',
     ],
 
-    // Section 2: Titles & Terminal Commands
     'titles_terminal' => [
-        'title' => 'File Titles & Terminal Auto-Detection',
-        'desc' => 'Provide a <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">title</code> or <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">filename</code> to display the filepath in the header. If code begins with common CLI tools like <code class="font-mono text-xs text-foreground">php artisan</code>, <code class="font-mono text-xs text-foreground">npm</code>, <code class="font-mono text-xs text-foreground">composer</code>, or <code class="font-mono text-xs text-foreground">git</code>, the component automatically resolves the language to <strong>Bash</strong>, equips a terminal icon, and assigns the title <strong>Terminal</strong>.',
-        'preview_title' => 'Code Files & Automated Terminal Command Blocks',
+        'title' => 'File Headers & Terminal Auto-Detection',
+        'desc' => 'Pass `title` (or `filename`) to render path bars, or omit titles on CLI commands (`php artisan`, `npm`, `composer`, `git`) to auto-resolve **Bash** + **Terminal** icon badges.',
+        'preview_title' => 'Named File Header & Auto-Detected Terminal Block',
     ],
 
-    // Section 3: Line Numbers
     'line_numbers' => [
-        'title' => 'Line Numbering (line-numbers)',
-        'desc' => 'Include the boolean prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">line-numbers</code> (or <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">lines</code>) to display line numbers along the left margin. The gutter is unselectable so it is never accidentally copied when selecting text manually.',
+        'title' => 'Unselectable Line Numbers (`lineNumbers`)',
+        'desc' => 'Enable `:lineNumbers="true"` (`lines` alias) to display gutter line indices cleanly excluded from mouse selection copy (`select-none`).',
         'preview_title' => 'Code Block with Line Numbers',
     ],
 
-    // Section 4: Copy Button & Badges
     'copy_and_badges' => [
-        'title' => 'Copy Button & Custom Badges',
-        'desc' => 'The copy-to-clipboard button is active by default (<code class="font-mono text-xs text-foreground">:copyable="true"</code>) with an animated checkmark confirmation. When the header is disabled (<code class="font-mono text-xs text-foreground">:header="false"</code>), a floating copy button appears in the top-right corner. You can also customize the language badge text using the <code class="font-mono text-xs text-foreground">badge</code> prop.',
-        'preview_title' => 'Floating Copy Button & Custom Badge Text',
+        'title' => 'Headerless Mode & Custom Badges',
+        'desc' => 'Set `:header="false"` to float only the copy button, toggle copyability via `:copyable="false"`, or pass custom header labels to `badge`.',
+        'preview_title' => 'Floating Copy & Custom Header Badge',
     ],
 
-    // Section 5: Height & Wrapping
     'height_wrap' => [
-        'title' => 'Height Limits (max-height) & Word Wrap',
-        'desc' => 'For long logs or extensive files, restrict vertical space using <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">max-height="220"</code> to produce an internal scroll container. Enable <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">wrap</code> to force long lines to soft-wrap instead of displaying a horizontal scrollbar.',
-        'preview_title' => 'Scrollable Code Container with Max Height',
+        'title' => 'Max Height Scroll & Soft Wrapping (`maxHeight`, `wrap`)',
+        'desc' => 'Constrain vertical height with `maxHeight="200"` for scrollable logs or enable `wrap` to break long single lines softly without horizontal overflow.',
+        'preview_title' => 'Scrollable & Wrapped Blocks',
     ],
 
-    // Section 6: Props Reference
-    'props' => [
-        'title' => 'Props & Parameters Reference',
-        'desc' => 'Complete specification of attributes and configuration options for <code class="font-mono text-xs text-foreground">&lt;vibe:highlight&gt;</code>.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Type',
-            'default' => 'Default',
-            'desc' => 'Description',
+    'api' => [
+        'title' => 'API Reference',
+        'desc' => 'Props verified directly from `resources/views/vibe/highlight/index.blade.php`.',
+        'main_title' => '<vibe:highlight> Props',
+        'main_props' => [
+            ['code', 'string | null', 'null', 'Source string to syntax-highlight cleanly (falls back to default `$slot` when omitted).'],
+            ['language', 'string | null', 'Auto-detected', 'Language identifier (`php`, `blade`, `javascript`, `bash`, `json`, `sql`, `tsx`, etc.).'],
+            ['lang', 'string | null', 'null', 'Shorthand alias for `language`.'],
+            ['title', 'string | null', 'null', 'Header title or relative filepath shown in the top chrome bar.'],
+            ['filename', 'string | null', 'null', 'Semantic alias for `title`.'],
+            ['icon', 'string | null', 'null', 'Custom SVG string overriding default language/terminal icon in header.'],
+            ['theme', 'string', "'vibe'", 'Syntax color theme stylesheet applied to rendered tokens.'],
+            ['copyable', 'bool', 'true', 'Renders interactive copy-to-clipboard icon button with check confirmation feedback.'],
+            ['lineNumbers', 'bool', 'false', 'Renders non-selectable left gutter line numbers beside each code row.'],
+            ['lines', 'bool | null', 'null', 'Shorthand alias for `lineNumbers`.'],
+            ['wrap', 'bool', 'false', 'Soft-wraps overflowing code lines inside container bounds instead of horizontal scroll.'],
+            ['maxHeight', 'int | string | null', 'null', 'Caps vertical code container height (`220` or `"300px"`) with internal scrolling.'],
+            ['header', 'bool | null', 'true', 'Shows top title/badge chrome bar (`false` floats copy trigger at top-right).'],
+            ['badge', 'bool | string', 'true', 'Toggles the header language badge (`string` overrides displayed pill text).'],
         ],
-    ],
-
-    'features' => [
-        'title' => 'Smart Automation Features',
-        'columns' => [
-            'feature' => 'Feature',
-            'desc' => 'Behavior & Mechanism',
-        ],
-    ],
-
-    'props_items' => [
-        'code' => 'Code string to syntax-highlight. If empty, the component uses the `$slot` content.',
-        'language' => 'Programming language (e.g. `php`, `javascript`, `blade`, `bash`, `html`, `css`, `json`, `sql`).',
-        'title' => 'Title or filename rendered on the top header bar.',
-        'copyable' => 'Displays interactive copy button to clipboard with visual checkmark feedback.',
-        'lineNumbers' => 'Displays unselectable line numbers on the left edge of code blocks.',
-        'badge' => 'Displays language badge in header. Can be a custom string for custom label.',
-        'header' => 'Displays top header bar. If `false`, copy button floats on the top right.',
-        'maxHeight' => 'Vertical height constraint (e.g. `220` or `"300px"`).',
-        'wrap' => 'If `true`, wraps long lines of code instead of horizontal scrollbar.',
-        'theme' => 'Highlight.js color theme scheme (default: `vibe`).',
     ],
 ];

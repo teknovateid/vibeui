@@ -2,8 +2,9 @@
     :title="__('docs/input_sub.otp.seo_title')"
     :description="__('docs/input_sub.otp.seo_description')"
     :breadcrumbs="[
-        ['name' => __('docs/input_sub.common.home'), 'url' => '/'],
-        ['name' => __('docs/input_sub.common.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
         ['name' => __('docs/input_sub.common.input'), 'url' => route('docs.input.index')],
         ['name' => __('docs/input_sub.otp.breadcrumb'), 'url' => route('docs.input.otp')],
     ]"
@@ -16,40 +17,116 @@
         :group="__('docs/input_sub.otp.sub_badge')"
         :title="__('docs/input_sub.otp.title')"
         :description="__('docs/input_sub.otp.description')"
+        currentRoute="docs.input.otp"
     />
 
-    {{-- 1. Basic Usage --}}
-    <x-docs.ui.section
-        id="penggunaan-dasar"
-        :title="__('docs/input_sub.otp.sections.basic.title')"
-        :description="__('docs/input_sub.otp.sections.basic.desc')"
-    >
-        <vibe:preview :title="__('docs/input_sub.otp.sections.basic.preview_title')">
-            <vibe:preview.code>
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/input_sub.otp.hero_preview.title')">
+        <vibe:preview.code>
 <\vibe:input.otp
     name="otp_code"
-    label="{{ __('docs/input_sub.otp.sections.basic.label') }}"
+    label="{{ __('docs/input_sub.otp.hero_preview.label') }}"
     length="6"
-    info="{{ __('docs/input_sub.otp.sections.basic.info') }}"
+    separator="-"
+    info="{{ __('docs/input_sub.otp.hero_preview.info') }}"
 />
+        </vibe:preview.code>
+        <div class="flex flex-col items-center justify-center">
+            <vibe:input.otp
+                name="otp_hero"
+                :label="__('docs/input_sub.otp.hero_preview.label')"
+                length="6"
+                separator="-"
+                :info="__('docs/input_sub.otp.hero_preview.info')"
+            />
+        </div>
+    </vibe:preview>
+
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/input_sub.common.installation.title')"
+        :description="__('docs/input_sub.common.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/input_sub.common.installation.cli_title')"
+            code="php artisan vibe:component input"
+        />
+    </x-docs.ui.section>
+
+    {{-- Usage --}}
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/input_sub.common.usage.title')"
+        :description="__('docs/input_sub.otp.usage.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="blade"
+            :title="__('docs/input_sub.common.usage.blade_title')"
+        >
+<\vibe:input.otp name="otp_code" />
+        </vibe:highlight>
+    </x-docs.ui.section>
+
+    {{-- Example 1: Size --}}
+    <x-docs.ui.section
+        id="size"
+        :title="__('docs/input_sub.otp.sections.size.title')"
+        :description="__('docs/input_sub.otp.sections.size.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input_sub.otp.sections.size.preview_title')">
+            <vibe:preview.code>
+<\vibe:input.otp name="otp_xs" length="4" size="xs" />
+<\vibe:input.otp name="otp_sm" length="4" size="sm" />
+<\vibe:input.otp name="otp_md" length="4" size="md" />
+<\vibe:input.otp name="otp_lg" length="4" size="lg" />
+<\vibe:input.otp name="otp_xl" length="4" size="xl" />
             </vibe:preview.code>
-            <div class="space-y-3">
-                <vibe:input.otp
-                    name="otp_demo"
-                    :label="__('docs/input_sub.otp.sections.basic.label')"
-                    length="6"
-                    :info="__('docs/input_sub.otp.sections.basic.info')"
-                />
+            <div class="flex flex-col items-center justify-center gap-5">
+                @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $sz)
+                    <div class="flex flex-col items-center gap-1.5">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">size="{{ $sz }}"</span>
+                        <vibe:input.otp :name="'otp_size_' . $sz" length="4" :size="$sz" />
+                    </div>
+                @endforeach
             </div>
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 2. Masked Security PIN --}}
+    {{-- Example 2: Variants --}}
     <x-docs.ui.section
-        id="mode-pin-mask"
+        id="variants"
+        :title="__('docs/input_sub.otp.sections.variants.title')"
+        :description="__('docs/input_sub.otp.sections.variants.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input_sub.otp.sections.variants.preview_title')">
+            <vibe:preview.code>
+<\vibe:input.otp name="otp_primary" length="4" variant="primary" value="1234" />
+<\vibe:input.otp name="otp_outline" length="4" variant="outline" value="1234" />
+<\vibe:input.otp name="otp_filled" length="4" variant="filled" value="1234" />
+            </vibe:preview.code>
+            <div class="flex flex-wrap items-center justify-center gap-6">
+                @foreach (['primary', 'outline', 'filled'] as $var)
+                    <div class="flex flex-col items-center gap-1.5">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">variant="{{ $var }}"</span>
+                        <vibe:input.otp :name="'otp_var_' . $var" length="4" :variant="$var" value="1234" />
+                    </div>
+                @endforeach
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- Example 3: Masked Security PIN --}}
+    <x-docs.ui.section
+        id="mask"
         :title="__('docs/input_sub.otp.sections.mask.title')"
         :description="__('docs/input_sub.otp.sections.mask.desc')"
-        :divider="true"
+        divider
     >
         <vibe:preview :title="__('docs/input_sub.otp.sections.mask.preview_title')">
             <vibe:preview.code>
@@ -58,9 +135,10 @@
     label="{{ __('docs/input_sub.otp.sections.mask.label') }}"
     length="6"
     mask
+    info="{{ __('docs/input_sub.otp.sections.mask.info') }}"
 />
             </vibe:preview.code>
-            <div class="space-y-3">
+            <div class="flex flex-col items-center justify-center">
                 <vibe:input.otp
                     name="pin_demo"
                     :label="__('docs/input_sub.otp.sections.mask.label')"
@@ -72,71 +150,83 @@
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 3. Sizes --}}
+    {{-- Example 4: Alphanumeric Mode & Separators --}}
     <x-docs.ui.section
-        id="pilihan-ukuran"
-        :title="__('docs/input_sub.otp.sections.sizes.title')"
-        :description="__('docs/input_sub.otp.sections.sizes.desc')"
-        :divider="true"
+        id="alphanumeric"
+        :title="__('docs/input_sub.otp.sections.alphanumeric.title')"
+        :description="__('docs/input_sub.otp.sections.alphanumeric.desc')"
+        divider
     >
-        <vibe:preview :title="__('docs/input_sub.otp.sections.sizes.preview_title')">
+        <vibe:preview :title="__('docs/input_sub.otp.sections.alphanumeric.preview_title')">
             <vibe:preview.code>
-<\vibe:input.otp name="otp_xs" length="4" size="xs" />
-<\vibe:input.otp name="otp_sm" length="4" size="sm" />
-<\vibe:input.otp name="otp_md" length="4" size="md" />
-<\vibe:input.otp name="otp_lg" length="4" size="lg" />
-<\vibe:input.otp name="otp_xl" length="4" size="xl" />
+<\vibe:input.otp
+    name="pairing_code"
+    label="{{ __('docs/input_sub.otp.sections.alphanumeric.label') }}"
+    length="8"
+    alphanumeric
+    separator="-"
+    auto-submit
+/>
             </vibe:preview.code>
-            <div class="space-y-6">
-                @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $sz)
-                    <div class="space-y-1">
-                        <span class="text-xs text-muted-foreground font-mono">{{ __('docs/input_sub.otp.sections.sizes.' . $sz) }}</span>
-                        <vibe:input.otp :name="'otp_' . $sz" length="4" :size="$sz" />
-                    </div>
-                @endforeach
+            <div class="flex flex-col items-center justify-center">
+                <vibe:input.otp
+                    name="pairing_code_demo"
+                    :label="__('docs/input_sub.otp.sections.alphanumeric.label')"
+                    length="8"
+                    alphanumeric
+                    separator="-"
+                />
             </div>
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 4. Form Integration --}}
+    {{-- Example 5: Form, Livewire & <vibe:form> Integration --}}
     <x-docs.ui.section
-        id="dukungan-form"
+        id="form-integration"
         :title="__('docs/input_sub.otp.sections.form_integration.title')"
         :description="__('docs/input_sub.otp.sections.form_integration.desc')"
-        :divider="true"
+        divider
     >
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div class="p-4 rounded-xl border border-border bg-card space-y-2.5">
-                <h3 class="font-bold text-foreground">{{ __('docs/input_sub.otp.sections.form_integration.traditional_title') }}</h3>
-                <p class="text-muted-foreground leading-relaxed">{!! __('docs/input_sub.otp.sections.form_integration.traditional_desc') !!}</p>
-                <vibe:highlight language="blade">
+        <div class="space-y-4">
+            <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground">{{ __('docs/input_sub.common.execution_modes_title') }}</h3>
+            <div class="space-y-5">
+                <div class="space-y-2">
+                    <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/input_sub.otp.sections.form_integration.traditional_desc')) !!}</p>
+                    <vibe:highlight language="blade" :title="__('docs/input_sub.otp.sections.form_integration.traditional_title')">
 <form method="POST" action="/verify">
     @@csrf
     <\vibe:input.otp name="token" length="6" />
-    <\vibe:button type="submit">Submit</\vibe:button>
+    <\vibe:button type="submit" variant="primary">Submit</\vibe:button>
 </form>
-                </vibe:highlight>
-            </div>
+                    </vibe:highlight>
+                </div>
 
-            <div class="p-4 rounded-xl border border-border bg-card space-y-2.5">
-                <h3 class="font-bold text-foreground">{{ __('docs/input_sub.otp.sections.form_integration.vibe_form_title') }}</h3>
-                <p class="text-muted-foreground leading-relaxed">{!! __('docs/input_sub.otp.sections.form_integration.vibe_form_desc') !!}</p>
-                <vibe:highlight language="blade">
-<\vibe:form id="otp-form" action="/verify" save-to-storage>
+                <div class="space-y-2">
+                    <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/input_sub.otp.sections.form_integration.vibe_form_desc')) !!}</p>
+                    <vibe:highlight language="blade" :title="__('docs/input_sub.otp.sections.form_integration.vibe_form_title')">
+<\vibe:form id="otp-form" action="/verify" method="POST" save-to-storage>
     @@csrf
     <\vibe:input.otp name="token" length="6" auto-submit />
 </\vibe:form>
-                </vibe:highlight>
+                    </vibe:highlight>
+                </div>
+
+                <div class="space-y-2">
+                    <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/input_sub.otp.sections.form_integration.livewire_desc')) !!}</p>
+                    <vibe:highlight language="blade" :title="__('docs/input_sub.otp.sections.form_integration.livewire_title')">
+<\vibe:input.otp wire:model="otp" length="6" separator="-" />
+                    </vibe:highlight>
+                </div>
             </div>
         </div>
     </x-docs.ui.section>
 
-    {{-- 5. Live Controller Request Test --}}
+    {{-- Example 6: Live Controller Request Test --}}
     <x-docs.ui.section
-        id="uji-coba-controller"
+        id="controller-test"
         :title="__('docs/input_sub.otp.sections.controller_test.title')"
         :description="__('docs/input_sub.otp.sections.controller_test.desc')"
-        :divider="true"
+        divider
     >
         <vibe:preview :title="__('docs/input_sub.otp.sections.controller_test.preview_title')">
             <vibe:preview.code>
@@ -144,7 +234,7 @@
     @@csrf
     <\vibe:card>
         <\vibe:card.header>
-            <h3 class="text-sm font-semibold text-foreground">{{ __('docs/input_sub.otp.sections.controller_test.card_title') }}</h3>
+            <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground">{{ __('docs/input_sub.otp.sections.controller_test.card_title') }}</h3>
             <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/input_sub.otp.sections.controller_test.card_desc') }}</p>
         </\vibe:card.header>
         <\vibe:card.content class="space-y-4">
@@ -162,7 +252,7 @@
                 @csrf
                 <vibe:card>
                     <vibe:card.header>
-                        <h3 class="text-sm font-semibold text-foreground">{{ __('docs/input_sub.otp.sections.controller_test.card_title') }}</h3>
+                        <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground">{{ __('docs/input_sub.otp.sections.controller_test.card_title') }}</h3>
                         <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/input_sub.otp.sections.controller_test.card_desc') }}</p>
                     </vibe:card.header>
                     <vibe:card.content class="space-y-4">
@@ -177,42 +267,24 @@
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 6. Alphanumeric Mode & Separators --}}
+    {{-- API Reference --}}
     <x-docs.ui.section
-        id="mode-alfanumerik"
-        :title="__('docs/input_sub.otp.sections.alphanumeric.title')"
-        :description="__('docs/input_sub.otp.sections.alphanumeric.desc')"
-        :divider="true"
+        id="api-reference"
+        :title="__('docs/input_sub.common.api.title')"
+        :description="__('docs/input_sub.otp.api.desc')"
+        divider
     >
-        <vibe:preview :title="__('docs/input_sub.otp.sections.alphanumeric.preview_title')">
-            <vibe:preview.code>
-<\vibe:input.otp
-    name="pairing_code"
-    label="{{ __('docs/input_sub.otp.sections.alphanumeric.label') }}"
-    length="8"
-    alphanumeric
-    separator="-"
-    auto-submit
-/>
-            </vibe:preview.code>
-            <vibe:input.otp
-                name="pairing_code_demo"
-                :label="__('docs/input_sub.otp.sections.alphanumeric.label')"
-                length="8"
-                alphanumeric
-                separator="-"
-            />
-        </vibe:preview>
-    </x-docs.ui.section>
+        <div class="space-y-8">
+            <div class="space-y-2.5">
+                <h3 id="api-input-otp" class="text-base font-semibold text-foreground">{{ __('docs/input_sub.otp.api.main_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/input_sub.otp.api.props')" />
+            </div>
 
-    {{-- 7. Props Reference --}}
-    <x-docs.ui.section
-        id="props-reference"
-        :title="__('docs/input_sub.otp.sections.props.title')"
-        :description="__('docs/input_sub.otp.sections.props.desc')"
-        :divider="true"
-    >
-        <x-docs.ui.props-table :items="__('docs/input_sub.otp.props_items')" />
+            <div class="space-y-2.5">
+                <h3 id="api-events" class="text-base font-semibold text-foreground">{{ __('docs/input_sub.common.api.events_title') }}</h3>
+                <x-docs.ui.props-table mode="events" :items="__('docs/input_sub.otp.api.events')" />
+            </div>
+        </div>
     </x-docs.ui.section>
 
     <x-slot:overlays>

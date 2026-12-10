@@ -3,144 +3,156 @@
 return [
     'title' => 'Nav',
     'badge' => 'Component',
-    'group' => 'UI Components',
-    'description' => 'A comprehensive, modular navigation architecture designed for application sidebars and menus. Features multi-level collapsible accordion groups, category section dividers, dynamic pinned items with localStorage persistence, recent route visit history, and seamless minified sheet integration with floating hover flyouts.',
+    'group' => 'Navigation & Layout',
+    'description' => 'Modular sidebar and panel navigation suite with collapsible sub-menus, section category labels, interactive item pinning (`<vibe:nav.pinned>`), visit history (`<vibe:nav.history>`), variants, and minified `<vibe:sheet>` hover flyouts.',
 
-    // Section 1: Basic Usage
-    'basic_usage' => [
-        'title' => 'Basic Usage',
-        'desc' => 'Use the root wrapper <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:nav&gt;</code> alongside link items <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:nav.item&gt;</code>. Each item accommodates an icon slot <code class="font-mono text-xs text-foreground">&lt;x-slot:icon&gt;</code>, active state indicators via <code class="font-mono text-xs text-foreground">:active="true"</code>, and notification count badges.',
-        'preview_title' => 'Simple Navigation Menu',
+    'hero_preview' => [
+        'title' => 'Nav Showcase',
         'dashboard' => 'Dashboard',
         'analytics' => 'Analytics',
-        'messages' => 'Inbox Messages',
+        'orders' => 'Orders',
+        'customers' => 'Customers',
+        'settings_group' => 'Settings',
+        'general' => 'General',
+        'security' => 'Security',
+    ],
+
+    'installation' => [
+        'title' => 'Installation',
+        'desc' => 'Included by default with Vibe UI; publish all editable Nav templates anytime:',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Usage',
+        'desc' => 'Place `<vibe:nav.item>`, `<vibe:nav.group>`, and `<vibe:nav.label>` inside `<vibe:nav>`. Icons drop cleanly into `#icon`.',
+        'blade_title' => 'resources/views/example.blade.php',
+        'home' => 'Dashboard',
+        'projects' => 'Projects',
+    ],
+
+    'basic_usage' => [
+        'title' => 'Navigation Items, Icons & Badges',
+        'desc' => 'Render top-level `<vibe:nav.item>` links with `#icon` SVG slots, `:active="true"` state indicators, and trailing notification badges (`badge`, `badgeColor`).',
+        'preview_title' => 'Simple Vertical Menu',
+        'dashboard' => 'Dashboard',
+        'analytics' => 'Analytics',
+        'messages' => 'Inbox',
         'notifications' => 'Notifications',
     ],
 
-    // Section 2: Groups
     'groups' => [
-        'title' => 'Collapsible Sub-menus (vibe:nav.group)',
-        'desc' => 'Use <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:nav.group&gt;</code> to compose collapsible accordion item trees. Groups feature smooth chevron toggle animations, auto-expand if any child is active (<code class="font-mono text-xs text-foreground">:active="true"</code>), and support localStorage state persistence with <code class="font-mono text-xs text-foreground">:persist="true"</code>.',
-        'preview_title' => 'Accordion Menu with Nested Items',
+        'title' => 'Collapsible Groups (<vibe:nav.group>)',
+        'desc' => 'Nest links inside `<vibe:nav.group title="...">`. Groups auto-expand when active and save toggle states via `:persist="true"`.',
+        'preview_title' => 'Nested Expandable Menu Groups',
         'ecommerce' => 'E-Commerce',
-        'products' => 'All Products',
-        'orders' => 'Customer Orders',
-        'customers' => 'Buyer Directory',
-        'content' => 'Content Hub',
-        'articles' => 'Blog Posts',
+        'products' => 'Products',
+        'orders' => 'Orders',
+        'customers' => 'Customers',
+        'content' => 'Content',
+        'articles' => 'Articles',
         'categories' => 'Categories',
     ],
 
-    // Section 3: Labels
     'labels' => [
-        'title' => 'Section Category Dividers (vibe:nav.label)',
-        'desc' => 'Organize your navigation items into distinct structural tiers using <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:nav.label&gt;</code>. Each label includes an independent collapse/expand control to conceal or reveal entire sections.',
-        'preview_title' => 'Tiered Navigation with Section Labels',
-        'main_section' => 'MAIN APPLICATION',
-        'system_section' => 'SYSTEM PREFERENCES',
-        'users' => 'Users & Permissions',
-        'security' => 'Account Security',
-        'audit' => 'Activity Audit Logs',
+        'title' => 'Collapsible Category Labels (<vibe:nav.label>)',
+        'desc' => 'Group sections under interactive `<vibe:nav.label title="...">` dividers with independent accordion visibility toggles.',
+        'preview_title' => 'Tiered Sections',
+        'main_section' => 'WORKSPACE',
+        'system_section' => 'ADMINISTRATION',
+        'users' => 'Users & Roles',
+        'security' => 'Security',
+        'audit' => 'Audit Logs',
     ],
 
-    // Section 4: Pinning
+    'variants' => [
+        'title' => 'Style Variants & Density (`variant`, `density`, `indicator`)',
+        'desc' => 'Switch styles via `variant` (`sidebar`, `primary`, `subtle`, `line`), control spacing via `density` (`compact`, `default`, `relaxed`), and enable left accent indicators with `indicator`.',
+        'preview_title' => 'Line Indicator & Subtle Compact Styles',
+        'line_label' => 'variant="line" indicator',
+        'subtle_label' => 'variant="subtle" density="compact"',
+    ],
+
     'pinning' => [
-        'title' => 'Favorite Item Pinning (vibe:nav.pinned)',
-        'desc' => 'Enable the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">pinnable</code> prop on <code class="font-mono text-xs text-foreground">&lt;vibe:nav&gt;</code> to render interactive pin buttons on menu items. Place the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:nav.pinned&gt;</code> container anywhere in your layout to house user-pinned shortcuts, stored automatically in localStorage with zero-FOUC.',
-        'pinned_desc' => 'The <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:nav.pinned&gt;</code> component is a dedicated accordion container that remains gracefully hidden until at least one item is pinned. Clicking pin on any menu instantly clones the shortcut into this container with capacity counters (<code class="font-mono text-xs text-foreground">maxpin</code>) and unpin controls.',
-        'preview_title' => 'Interactive Item Pinning Demonstration',
-        'hint' => 'Hover over any menu item below and click the Pin icon on the right to pin it to the top section!',
+        'title' => 'Interactive Pinning (<vibe:nav.pinned>)',
+        'desc' => 'Set `pinnable` and optional `:maxpin` on `<vibe:nav>` and drop `<vibe:nav.pinned />` anywhere to mirror pinned items in LocalStorage without flicker.',
+        'preview_title' => 'Pinnable Navigation Shortcuts',
+        'hint' => 'Hover over menu rows below and click the Pin toggle to pin or unpin items live.',
         'pinned_title' => 'Pinned Shortcuts',
-    ],
-
-    // Section 5: History
-    'history' => [
-        'title' => 'Recent Route Visit History (vibe:nav.history)',
-        'desc' => 'Use <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:nav.history&gt;</code> to automatically capture and display the user\'s most recently visited pages. Perfect for sidebar footers to enable rapid context-switching.',
-        'preview_title' => 'Route History Container',
-        'history_title' => 'Recent History',
-    ],
-
-    // Section 6: Minified Integration
-    'minified' => [
-        'title' => 'Minified Sheet Drawer Integration',
-        'desc' => 'The Nav ecosystem seamlessly pairs with <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:sheet behavior="minify"&gt;</code>. When minimized, text labels collapse smoothly, icons center automatically, and hovering reveals floating flyout popovers that escape container overflow constraints.',
-        'preview_title' => 'Navigation Behavior on Compact Sidebar',
-    ],
-
-    // Section 7: Props Reference
-    'props' => [
-        'title' => 'Props & Subcomponents Reference',
-        'desc' => 'Specification of available configuration options across the <code class="font-mono text-xs text-foreground">&lt;vibe:nav&gt;</code> suite.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Type',
-            'default' => 'Default',
-            'desc' => 'Description',
-        ],
-    ],
-
-    'subcomponents' => [
-        'title' => 'Nav Subcomponents Catalog',
-        'columns' => [
-            'component' => 'Component',
-            'desc' => 'Role & Responsibility',
-        ],
-    ],
-
-    'pinning_items' => [
-        'available_features' => 'AVAILABLE FEATURES',
-        'perf_analytics' => 'Performance Analytics',
+        'available_features' => 'WORKSPACE FEATURES',
+        'perf_analytics' => 'Performance',
         'incoming_orders' => 'Incoming Orders',
     ],
 
-    'subcomponents_items' => [
-        'root' => 'Root navigation container managing pinning state, floating popovers, and minified sheet integration.',
-        'group' => 'Collapsible accordion group hosting sub-navigation items.',
-        'label' => 'Category section header with independent collapse/expand capability.',
-        'pinned' => 'Dynamic container displaying pinned shortcut clones pinned by the user.',
-        'history' => 'Dynamic container recording recent route navigation history accessed by the user.',
+    'history' => [
+        'title' => 'Recent Visit History (<vibe:nav.history>)',
+        'desc' => 'Place `<vibe:nav.history />` inside sidebars to surface recently visited links synced automatically in browser storage.',
+        'preview_title' => 'Recent Navigation History',
+        'history_title' => 'Recently Visited',
     ],
 
-    'props_items' => [
-        'root' => [
-            'id' => 'Unique nav element ID for saving preferences in localStorage.',
-            'pinnable' => 'Enable pin action buttons across all child navigation items.',
-            'maxpin' => 'Maximum number of items that can be pinned simultaneously.',
-            'collapsed' => 'Collapse navigation to compact icon-only mode.',
+    'minified' => [
+        'title' => 'Minified Sheet Integration',
+        'desc' => 'Pair `<vibe:nav>` inside `<vibe:sheet behavior="minify">` so labels collapse cleanly to centered icons with hover popover flyouts.',
+        'preview_title' => 'Minified Rail with Floating Flyouts',
+        'toggle_btn' => 'Toggle Minify Sheet',
+    ],
+
+    'api' => [
+        'title' => 'API Reference',
+        'desc' => 'Props verified directly from `resources/views/vibe/nav/*.blade.php`.',
+        'root_title' => '<vibe:nav> Props',
+        'item_title' => '<vibe:nav.item> Props',
+        'group_title' => '<vibe:nav.group> Props',
+        'label_title' => '<vibe:nav.label> Props',
+        'pinned_history_title' => '<vibe:nav.pinned> & <vibe:nav.history> Props',
+        'root_props' => [
+            ['id', 'string | null', "'sidebar-menu'", 'Unique identifier partitioning LocalStorage pinned/group/history state.'],
+            ['collapsed', 'bool', 'false', 'Collapses items into compact centered 44x44 icon buttons.'],
+            ['pinnable', 'bool', 'false', 'Displays hover pin/unpin buttons beside navigation items and groups.'],
+            ['maxpin', 'int | null', 'null', 'Maximum number of shortcuts users may pin concurrently.'],
+            ['variant', "'sidebar' | 'primary' | 'subtle' | 'line' | null", 'null', 'Active highlight visual treatment preset (`line` attaches side bar indicator).'],
+            ['density', "'compact' | 'default' | 'relaxed' | null", 'null', 'Row height and vertical padding scale (`sm`/`lg` aliases supported on items).'],
+            ['indicator', 'bool', 'false', 'Displays active left vertical bar indicator beside the active route item.'],
         ],
-        'item' => [
-            'href' => 'Target destination URL for the link.',
-            'active' => 'Mark the item as active with bold background styling.',
-            'badge' => 'Indicator badge text on the right (e.g. numeric counter or status).',
-            'badgeColor' => 'Badge color variant: `"success"`, `"info"`, `"destructive"`, `"warning"`, or default.',
-            'pinnable' => 'Display pin button specifically on this item.',
-            'id' => 'Unique item ID for pin shortcut persistence.',
+        'item_props' => [
+            ['href', 'string', "'#'", 'Destination navigation URL.'],
+            ['active', 'bool', 'false', 'Applies active surface styling and notifies ancestor `<vibe:nav.group>` to expand.'],
+            ['badge', 'string | int | null', 'null', 'Trailing counter badge or label chip displayed on the right side.'],
+            ['badgeColor', 'string', "'vibe'", 'Color variant passed to the trailing `<vibe:badge>` (`primary`, `success`, `info`, `warning`, `destructive`).'],
+            ['collapsed', 'bool', 'false', 'Forces centered icon-only geometry on an individual item.'],
+            ['pinnable', 'bool', 'false', 'Enables pin toggle specifically on this item even if root `pinnable` is false.'],
+            ['variant', 'string | null', 'Inherited', 'Per-item style variant override.'],
+            ['density', "'compact' | 'sm' | 'default' | 'relaxed' | 'lg' | null", 'Inherited', 'Per-item vertical padding scale override.'],
+            ['indicator', 'bool | null', 'Inherited', 'Enables vertical accent indicator on this specific item.'],
+            ['navigate', 'bool | null', 'null', 'Controls `wire:navigate` attribute emission on the `<a>` element.'],
+            ['id', 'string | null', 'Slugified slot', 'Explicit ID used for pin shortcut mapping.'],
         ],
-        'pinned' => [
-            'title' => 'Header accordion title for pinned shortcut container (default: "Pinned" or translation).',
-            'open' => 'Initial open/collapsed state of the pinned shortcuts list.',
-            'persist' => 'Persist pinned accordion open/close state to `localStorage`.',
-            'id' => 'Unique identifier for mapping accordion persistence state in the browser.',
+        'group_props' => [
+            ['title', 'string', 'Required', 'Accordion trigger heading label for nested navigation sub-items.'],
+            ['active', 'bool', 'false', 'Highlights parent group and automatically expands children on initial load.'],
+            ['open', 'bool', 'false', 'Initial expanded state when not driven by `active` or stored state.'],
+            ['persist', 'bool', 'false', 'Persists expanded/collapsed state in LocalStorage keyed by `id`.'],
+            ['pinnable', 'bool', 'false', 'Allows pinning child group entries.'],
+            ['variant', 'string | null', 'Inherited', 'Style variant override propagated inside the group.'],
+            ['density', 'string | null', 'Inherited', 'Density scale override propagated to the trigger button.'],
+            ['indicator', 'bool | null', 'Inherited', 'Left active bar indicator toggle for the group trigger.'],
+            ['id', 'string | null', 'Slugified `title`', 'Unique group key used for persistence storage.'],
         ],
-        'group' => [
-            'title' => 'Accordion menu group title.',
-            'open' => 'Initial open status of the menu group.',
-            'active' => 'Mark group as active and expand automatically on initial page load.',
-            'persist' => 'Save group expanded/collapsed preference to `localStorage`.',
-            'pinnable' => 'Allow entire menu group to be pinned as a shortcut.',
-            'id' => 'Unique group ID for persistence state mapping.',
+        'label_props' => [
+            ['title', 'string', 'Required', 'Uppercase category divider text displayed above nested items.'],
+            ['open', 'bool', 'true', 'Initial expanded visibility state of the labeled section.'],
+            ['persist', 'bool', 'false', 'Stores collapsed section visibility preference in LocalStorage.'],
+            ['active', 'bool', 'false', 'Highlights label divider when its section contains active context.'],
+            ['pinnable', 'bool', 'false', 'Enables pin metadata integration for label items.'],
+            ['pinnedContainer', 'bool', 'false', 'Internal flag marking dedicated pinned wrapper behavior.'],
+            ['id', 'string | null', 'Slugified `title`', 'Explicit key used for LocalStorage persistence mapping.'],
         ],
-        'label' => [
-            'title' => 'Header title text for section category separator.',
-            'open' => 'Initial visibility status of items under this section label.',
-            'persist' => 'Save section open/close preference to `localStorage`.',
-            'id' => 'Unique label ID for state persistence mapping.',
-        ],
-        'history' => [
-            'title' => 'Header title text for navigation history container (default: "History").',
-            'open' => 'Initial open/collapsed state of the history accordion.',
-            'persist' => 'Save history container open/collapsed preference to `localStorage`.',
+        'pinned_history_props' => [
+            ['title', 'string', 'Localized', 'Section accordion heading displayed above `<vibe:nav.pinned>` or `<vibe:nav.history>` clones.'],
+            ['open', 'bool', 'true', 'Initial open/collapsed state of the pinned or history section.'],
+            ['persist', 'bool', 'true', 'Persists accordion collapsed state into LocalStorage alongside `<vibe:nav>` state.'],
+            ['id', 'string | null', "`'_pinned'`", 'Section persistence identifier supported on `<vibe:nav.pinned>`.'],
         ],
     ],
 ];

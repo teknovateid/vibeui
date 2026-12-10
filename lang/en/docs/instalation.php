@@ -21,11 +21,11 @@ return [
         ],
         'step_4' => [
             'title' => 'Setup Base Layout Template',
-            'desc' => 'Include the <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">@vibeStyles</code> directive in your <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;head&gt;</code> section for anti-FOUC dark mode initialization:',
+            'desc' => 'Include the `@vibeStyles` directive in your `<head>` section for anti-FOUC dark mode initialization:',
         ],
         'step_5' => [
             'title' => 'Start Using Components',
-            'desc' => 'Invoke Vibe UI components using the concise custom tag syntax <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:...&gt;</code> directly inside your Blade templates:',
+            'desc' => 'Invoke Vibe UI components using the concise custom tag syntax `<vibe:...>` directly inside your Blade templates:',
             'btn_save' => 'Save Changes',
             'btn_cancel' => 'Cancel',
         ],

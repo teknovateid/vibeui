@@ -11,609 +11,583 @@
 >
     <x-docs.ui.hero
         :badge="__('docs/date-time.badge')"
+        badgeVariant="primary"
+        secondaryBadge="vibe:date-time"
         :group="__('docs/date-time.group')"
         :title="__('docs/date-time.title')"
         :description="__('docs/date-time.description')"
-    >
-        <div class="flex flex-wrap items-center gap-1.5">
-            @foreach (['single', 'range', 'datetime', 'datetime-range', 'time', 'time-range', 'multiple', 'month'] as $dt)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">type="{{ $dt }}"</vibe:badge>
-            @endforeach
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            @foreach ([':presets="true"', 'startName / endName', ':time24="true"', ':inline="true"', ':dualMonth="true"', 'xs / sm / md / lg / xl'] as $extra)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $extra }}</vibe:badge>
-            @endforeach
+        currentRoute="docs.date-time.index"
+    />
+
+    @php
+        $dtHeroCode = <<<'BLADE'
+<vibe:date-time
+    type="range"
+    name="campaign_schedule"
+    label="Campaign Schedule"
+    :presets="true"
+    :dualMonth="true"
+    clearable
+/>
+BLADE;
+
+        $dtUsageCode = <<<'BLADE'
+<vibe:date-time name="birth_date" label="Date of Birth" clearable />
+BLADE;
+    @endphp
+
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/date-time.hero_preview.title')">
+        <vibe:preview.code :code="$dtHeroCode" />
+        <div class="w-full max-w-md p-4">
+            <vibe:date-time
+                type="range"
+                name="hero_campaign_schedule"
+                :label="__('docs/date-time.hero_preview.label')"
+                :presets="true"
+                :dualMonth="true"
+                clearable
+            />
         </div>
-    </x-docs.ui.hero>
+    </vibe:preview>
 
-            {{-- 1. Basic Usage (Single Date) --}}
-            <section id="penggunaan-dasar" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/date-time.basic_usage.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/date-time.basic_usage.desc') !!}
-                    </p>
-                </div>
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/date-time.installation.title')"
+        :description="__('docs/date-time.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/date-time.installation.cli_title')"
+            code="php artisan vibe:component date-time"
+        />
+    </x-docs.ui.section>
 
-                <vibe:preview :title="__('docs/date-time.basic_usage.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:date-time name="birth_date" label="{{ __('docs/date-time.basic_usage.birth_label') }}" placeholder="{{ __('docs/date-time.basic_usage.birth_placeholder') }}" :description="__('docs/date-time.basic_usage.birth_desc')" clearable />
-                    </vibe:preview.code>
-                    <div class="max-w-sm mx-auto p-4">
-                        <vibe:date-time name="birth_date" label="{{ __('docs/date-time.basic_usage.birth_label') }}" placeholder="{{ __('docs/date-time.basic_usage.birth_placeholder') }}" :description="__('docs/date-time.basic_usage.birth_desc')" clearable />
-                    </div>
-                </vibe:preview>
-            </section>
+    {{-- Usage --}}
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/date-time.usage.title')"
+        :description="__('docs/date-time.usage.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="blade"
+            :title="__('docs/date-time.usage.blade_title')"
+            :code="$dtUsageCode"
+        />
+    </x-docs.ui.section>
 
-            {{-- 2. Fast-Jump Month & Year Selection --}}
-            <section id="fast-jump" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/date-time.fast_jump.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/date-time.fast_jump.desc') !!}
-                    </p>
-                </div>
+    {{-- 1. Basic Usage (Single Date) --}}
+    <x-docs.ui.section
+        id="penggunaan-dasar"
+        :title="__('docs/date-time.basic_usage.title')"
+        :description="__('docs/date-time.basic_usage.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/date-time.basic_usage.preview_title')">
+            <vibe:preview.code>
+                <vibe:date-time name="birth_date" label="{{ __('docs/date-time.basic_usage.birth_label') }}" placeholder="{{ __('docs/date-time.basic_usage.birth_placeholder') }}" description="{{ __('docs/date-time.basic_usage.birth_desc') }}" clearable />
+            </vibe:preview.code>
+            <div class="w-full max-w-sm p-4">
+                <vibe:date-time name="birth_date" :label="__('docs/date-time.basic_usage.birth_label')" :placeholder="__('docs/date-time.basic_usage.birth_placeholder')" :description="__('docs/date-time.basic_usage.birth_desc')" clearable />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-                <div class="p-3.5 rounded-xl border border-primary/20 bg-primary/5 text-xs text-foreground flex items-center gap-3">
-                    <svg class="size-5 text-primary shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="12" y1="16" x2="12" y2="12" />
-                        <line x1="12" y1="8" x2="12.01" y2="8" />
-                    </svg>
-                    <span><strong>{{ __('docs/date-time.fast_jump.tip_title') }}</strong> {!! __('docs/date-time.fast_jump.tip_desc') !!}</span>
-                </div>
+    {{-- 2. Fast-Jump Month & Year Selection --}}
+    <x-docs.ui.section
+        id="fast-jump"
+        :title="__('docs/date-time.fast_jump.title')"
+        :description="__('docs/date-time.fast_jump.desc')"
+        divider
+    >
+        <x-docs.ui.callout
+            variant="info"
+            :title="__('docs/date-time.fast_jump.tip_title')"
+            :description="__('docs/date-time.fast_jump.tip_desc')"
+        />
 
-                <vibe:preview :title="__('docs/date-time.fast_jump.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:date-time name="archive_date" :label="__('docs/date-time.fast_jump.archive_label')" value="1998-05-21" clearable />
-                    </vibe:preview.code>
-                    <div class="max-w-sm mx-auto p-4">
-                        <vibe:date-time name="archive_date" :label="__('docs/date-time.fast_jump.archive_label')" value="1998-05-21" clearable />
-                    </div>
-                </vibe:preview>
-            </section>
+        <vibe:preview :title="__('docs/date-time.fast_jump.preview_title')">
+            <vibe:preview.code>
+                <vibe:date-time name="archive_date" label="{{ __('docs/date-time.fast_jump.archive_label') }}" value="1998-05-21" clearable />
+            </vibe:preview.code>
+            <div class="w-full max-w-sm p-4">
+                <vibe:date-time name="archive_date" :label="__('docs/date-time.fast_jump.archive_label')" value="1998-05-21" clearable />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-            {{-- 3. Date Range & Presets & Dual Form Output --}}
-            <section id="rentang-tanggal" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/date-time.range_presets.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/date-time.range_presets.desc') !!}
-                    </p>
-                </div>
+    {{-- 3. Date Range & Presets --}}
+    <x-docs.ui.section
+        id="rentang-tanggal"
+        :title="__('docs/date-time.range_presets.title')"
+        :description="__('docs/date-time.range_presets.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/date-time.range_presets.preview_title')">
+            <vibe:preview.code>
+                <vibe:date-time type="range" name="transaction_period" startName="start_date" endName="end_date" label="{{ __('docs/date-time.range_presets.period_label') }}" :presets="true" :dualMonth="true" clearable />
+            </vibe:preview.code>
+            <div class="w-full max-w-md p-4">
+                <vibe:date-time type="range" name="transaction_period" startName="start_date" endName="end_date" :label="__('docs/date-time.range_presets.period_label')" :presets="true" :dualMonth="true" clearable />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-                <vibe:preview :title="__('docs/date-time.range_presets.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:date-time type="range" name="transaction_period" startName="start_date" endName="end_date" label="{{ __('docs/date-time.range_presets.period_label') }}" :presets="true" :dualMonth="true" clearable />
-                    </vibe:preview.code>
-                    <div class="max-w-md mx-auto p-4 space-y-4">
-                        <vibe:date-time type="range" name="transaction_period" startName="start_date" endName="end_date" label="{{ __('docs/date-time.range_presets.period_label') }}" :presets="true" :dualMonth="true" clearable />
-                    </div>
-                </vibe:preview>
-            </section>
+    {{-- 4. DateTime --}}
+    <x-docs.ui.section
+        id="datetime"
+        :title="__('docs/date-time.datetime.title')"
+        :description="__('docs/date-time.datetime.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/date-time.datetime.preview_title')">
+            <vibe:preview.code>
+                <vibe:date-time type="datetime" name="publish_schedule" label="{{ __('docs/date-time.datetime.schedule_label') }}" :time24="true" minuteStep="5" clearable />
+            </vibe:preview.code>
+            <div class="w-full max-w-sm p-4">
+                <vibe:date-time type="datetime" name="publish_schedule" :label="__('docs/date-time.datetime.schedule_label')" :time24="true" minuteStep="5" clearable />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-            {{-- 4. DateTime (Tanggal & Jam) --}}
-            <section id="datetime" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/date-time.datetime.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/date-time.datetime.desc') !!}
-                    </p>
-                </div>
+    {{-- 5. DateTime Range --}}
+    <x-docs.ui.section
+        id="datetime-range"
+        :title="__('docs/date-time.datetime_range.title')"
+        :description="__('docs/date-time.datetime_range.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/date-time.datetime_range.preview_title')">
+            <vibe:preview.code>
+                <vibe:date-time
+                    type="datetime-range"
+                    name="event_schedule"
+                    startName="event_start"
+                    endName="event_end"
+                    label="{{ __('docs/date-time.datetime_range.event_period_label') }}"
+                    startTimeLabel="{{ __('docs/date-time.datetime_range.start_time_label') }}"
+                    endTimeLabel="{{ __('docs/date-time.datetime_range.end_time_label') }}"
+                    :presets="true"
+                    :dualMonth="true"
+                    :time24="true"
+                    clearable
+                />
+            </vibe:preview.code>
+            <div class="w-full max-w-md p-4">
+                <vibe:date-time
+                    type="datetime-range"
+                    name="event_schedule"
+                    startName="event_start"
+                    endName="event_end"
+                    :label="__('docs/date-time.datetime_range.event_period_label')"
+                    :startTimeLabel="__('docs/date-time.datetime_range.start_time_label')"
+                    :endTimeLabel="__('docs/date-time.datetime_range.end_time_label')"
+                    :presets="true"
+                    :dualMonth="true"
+                    :time24="true"
+                    clearable
+                />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-                <vibe:preview :title="__('docs/date-time.datetime.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:date-time type="datetime" name="publish_schedule" label="{{ __('docs/date-time.datetime.schedule_label') }}" :time24="true" minuteStep="5" clearable />
-                    </vibe:preview.code>
-                    <div class="max-w-sm mx-auto p-4">
-                        <vibe:date-time type="datetime" name="publish_schedule" label="{{ __('docs/date-time.datetime.schedule_label') }}" :time24="true" minuteStep="5" clearable />
-                    </div>
-                </vibe:preview>
-            </section>
+    {{-- 6. Time Only --}}
+    <x-docs.ui.section
+        id="pemilih-waktu"
+        :title="__('docs/date-time.time_only.title')"
+        :description="__('docs/date-time.time_only.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/date-time.time_only.preview_title')">
+            <vibe:preview.code>
+                <vibe:date-time type="time" name="opening_time" label="{{ __('docs/date-time.time_only.opening_label') }}" value="08:30" :time24="true" />
 
-            {{-- 5. DateTime Range (Rentang Tanggal & Waktu) --}}
-            <section id="datetime-range" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/date-time.datetime_range.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/date-time.datetime_range.desc') !!}
-                    </p>
-                </div>
+                <vibe:date-time type="time" name="closing_time" label="{{ __('docs/date-time.time_only.closing_label') }}" value="09:00 PM" :time24="false" />
+            </vibe:preview.code>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-lg p-4">
+                <vibe:date-time type="time" name="opening_time" :label="__('docs/date-time.time_only.opening_label')" value="08:30" :time24="true" />
 
-                <vibe:preview :title="__('docs/date-time.datetime_range.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:date-time
-                            type="datetime-range"
-                            name="event_schedule"
-                            startName="event_start"
-                            endName="event_end"
-                            label="{{ __('docs/date-time.datetime_range.event_period_label') }}"
-                            startTimeLabel="{{ __('docs/date-time.datetime_range.start_time_label') }}"
-                            endTimeLabel="{{ __('docs/date-time.datetime_range.end_time_label') }}"
-                            :presets="true"
-                            :dualMonth="true"
-                            :time24="true"
-                            clearable
-                        />
-                    </vibe:preview.code>
-                    <div class="max-w-md mx-auto p-4 space-y-4">
-                        <vibe:date-time
-                            type="datetime-range"
-                            name="event_schedule"
-                            startName="event_start"
-                            endName="event_end"
-                            label="{{ __('docs/date-time.datetime_range.event_period_label') }}"
-                            startTimeLabel="{{ __('docs/date-time.datetime_range.start_time_label') }}"
-                            endTimeLabel="{{ __('docs/date-time.datetime_range.end_time_label') }}"
-                            :presets="true"
-                            :dualMonth="true"
-                            :time24="true"
-                            clearable
-                        />
-                    </div>
-                </vibe:preview>
-            </section>
+                <vibe:date-time type="time" name="closing_time" :label="__('docs/date-time.time_only.closing_label')" value="09:00 PM" :time24="false" />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-            {{-- 5. Time Only (Pemilih Waktu) --}}
-            <section id="pemilih-waktu" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/date-time.time_only.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/date-time.time_only.desc') !!}
-                    </p>
-                </div>
+    {{-- 7. Time Range --}}
+    <x-docs.ui.section
+        id="rentang-waktu"
+        :title="__('docs/date-time.time_range.title')"
+        :description="__('docs/date-time.time_range.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/date-time.time_range.preview_title')">
+            <vibe:preview.code>
+                <vibe:date-time type="time-range" name="working_shift" startName="shift_start" endName="shift_end" label="{{ __('docs/date-time.time_range.shift_label') }}" value="08:00 - 17:00" :time24="true" minuteStep="15" clearable />
+            </vibe:preview.code>
+            <div class="w-full max-w-sm p-4">
+                <vibe:date-time type="time-range" name="working_shift" startName="shift_start" endName="shift_end" :label="__('docs/date-time.time_range.shift_label')" value="08:00 - 17:00" :time24="true" minuteStep="15" clearable />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-                <vibe:preview :title="__('docs/date-time.time_only.preview_title')">
-                    <vibe:preview.code>
-                        {{-- Format 24 Jam --}}
-                        <vibe:date-time type="time" name="opening_time" label="{{ __('docs/date-time.time_only.opening_label') }}" value="08:30" :time24="true" />
+    {{-- 8. Multiple Dates --}}
+    <x-docs.ui.section
+        id="banyak-tanggal"
+        :title="__('docs/date-time.multiple.title')"
+        :description="__('docs/date-time.multiple.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/date-time.multiple.preview_title')">
+            <vibe:preview.code>
+                <vibe:date-time type="multiple" name="leave_days" label="{{ __('docs/date-time.multiple.holidays_label') }}" clearable />
+            </vibe:preview.code>
+            <div class="w-full max-w-sm p-4">
+                <vibe:date-time type="multiple" name="leave_days" :label="__('docs/date-time.multiple.holidays_label')" clearable />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-                        {{-- Format 12 Jam AM/PM --}}
-                        <vibe:date-time type="time" name="closing_time" label="{{ __('docs/date-time.time_only.closing_label') }}" value="09:00 PM" :time24="false" />
-                    </vibe:preview.code>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg mx-auto p-4">
-                        <vibe:date-time type="time" name="opening_time" label="{{ __('docs/date-time.time_only.opening_label') }}" value="08:30" :time24="true" />
+    {{-- 9. Month Only --}}
+    <x-docs.ui.section
+        id="bulan-tahun"
+        :title="__('docs/date-time.month_only.title')"
+        :description="__('docs/date-time.month_only.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/date-time.month_only.preview_title')">
+            <vibe:preview.code>
+                <vibe:date-time type="month" name="payroll_period" label="{{ __('docs/date-time.month_only.payroll_label') }}" value="{{ date('Y-m') }}" clearable />
+            </vibe:preview.code>
+            <div class="w-full max-w-sm p-4">
+                <vibe:date-time type="month" name="payroll_period" :label="__('docs/date-time.month_only.payroll_label')" :value="date('Y-m')" clearable />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-                        <vibe:date-time type="time" name="closing_time" label="{{ __('docs/date-time.time_only.closing_label') }}" value="09:00 PM" :time24="false" />
-                    </div>
-                </vibe:preview>
-            </section>
+    {{-- 10. Date Constraints & Disabled Days --}}
+    <x-docs.ui.section
+        id="batasan-tanggal"
+        :title="__('docs/date-time.constraints.title')"
+        :description="__('docs/date-time.constraints.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/date-time.constraints.preview_title')">
+            <vibe:preview.code>
+                <vibe:date-time
+                    name="appointment_date"
+                    label="{{ __('docs/date-time.constraints.single_label') }}"
+                    description="{{ __('docs/date-time.constraints.single_desc') }}"
+                    :min="now()"
+                    :max="now()->addDays(30)"
+                    :disabledDaysOfWeek="[0, 6]"
+                    clearable
+                />
 
-            {{-- 7. Time Range (Rentang Waktu / Jam Kerja) --}}
-            <section id="rentang-waktu" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/date-time.time_range.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/date-time.time_range.desc') !!}
-                    </p>
-                </div>
+                <vibe:date-time
+                    type="range"
+                    name="rental_period"
+                    label="{{ __('docs/date-time.constraints.range_label') }}"
+                    description="{{ __('docs/date-time.constraints.range_desc') }}"
+                    :min="now()"
+                    :max="now()->addDays(60)"
+                    minRange="2"
+                    maxRange="7"
+                    presets
+                    clearable
+                />
 
-                <vibe:preview :title="__('docs/date-time.time_range.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:date-time type="time-range" name="working_shift" startName="shift_start" endName="shift_end" label="{{ __('docs/date-time.time_range.shift_label') }}" value="08:00 - 17:00" :time24="true" minuteStep="15" clearable />
-                    </vibe:preview.code>
-                    <div class="max-w-sm mx-auto p-4">
-                        <vibe:date-time type="time-range" name="working_shift" startName="shift_start" endName="shift_end" label="{{ __('docs/date-time.time_range.shift_label') }}" value="08:00 - 17:00" :time24="true" minuteStep="15" clearable />
-                    </div>
-                </vibe:preview>
-            </section>
+                <vibe:date-time
+                    type="datetime-range"
+                    name="hall_reservation"
+                    label="{{ __('docs/date-time.constraints.datetime_range_label') }}"
+                    description="{{ __('docs/date-time.constraints.datetime_range_desc') }}"
+                    :min="now()"
+                    :max="now()->addMonths(2)"
+                    minRange="1"
+                    maxRange="5"
+                    :dualMonth="true"
+                    time24
+                    clearable
+                />
+            </vibe:preview.code>
 
-            {{-- 6. Multiple Dates Selection --}}
-            <section id="banyak-tanggal" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/date-time.multiple.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/date-time.multiple.desc') !!}
-                    </p>
-                </div>
+            <div class="space-y-6 w-full max-w-lg p-4">
+                <vibe:date-time
+                    name="appointment_date"
+                    :label="__('docs/date-time.constraints.single_label')"
+                    :description="__('docs/date-time.constraints.single_desc')"
+                    :min="now()"
+                    :max="now()->addDays(30)"
+                    :disabledDaysOfWeek="[0, 6]"
+                    clearable
+                />
 
-                <vibe:preview :title="__('docs/date-time.multiple.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:date-time type="multiple" name="leave_days" label="{{ __('docs/date-time.multiple.holidays_label') }}" clearable />
-                    </vibe:preview.code>
-                    <div class="max-w-sm mx-auto p-4">
-                        <vibe:date-time type="multiple" name="leave_days" label="{{ __('docs/date-time.multiple.holidays_label') }}" clearable />
-                    </div>
-                </vibe:preview>
-            </section>
+                <vibe:date-time
+                    type="range"
+                    name="rental_period"
+                    :label="__('docs/date-time.constraints.range_label')"
+                    :description="__('docs/date-time.constraints.range_desc')"
+                    :min="now()"
+                    :max="now()->addDays(60)"
+                    minRange="2"
+                    maxRange="7"
+                    presets
+                    clearable
+                />
 
-            {{-- 9. Month Only (Bulan & Tahun Saja) --}}
-            <section id="bulan-tahun" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/date-time.month_only.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/date-time.month_only.desc') !!}
-                    </p>
-                </div>
+                <vibe:date-time
+                    type="datetime-range"
+                    name="hall_reservation"
+                    :label="__('docs/date-time.constraints.datetime_range_label')"
+                    :description="__('docs/date-time.constraints.datetime_range_desc')"
+                    :min="now()"
+                    :max="now()->addMonths(2)"
+                    minRange="1"
+                    maxRange="5"
+                    :dualMonth="true"
+                    time24
+                    clearable
+                />
+            </div>
+        </vibe:preview>
 
-                <vibe:preview :title="__('docs/date-time.month_only.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:date-time type="month" name="payroll_period" label="{{ __('docs/date-time.month_only.payroll_label') }}" value="{{ date('Y-m') }}" clearable />
-                    </vibe:preview.code>
-                    <div class="max-w-sm mx-auto p-4">
-                        <vibe:date-time type="month" name="payroll_period" label="{{ __('docs/date-time.month_only.payroll_label') }}" value="{{ date('Y-m') }}" clearable />
-                    </div>
-                </vibe:preview>
-            </section>
+        <div class="space-y-2 pt-2">
+            <div class="space-y-0.5">
+                <h3 class="text-sm font-semibold text-foreground">{{ __('docs/date-time.constraints.formats_title') }}</h3>
+                <p class="text-xs text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/date-time.constraints.formats_desc')) !!}</p>
+            </div>
 
-            {{-- 10. Date Constraints & Disabled Days --}}
-            <section id="batasan-tanggal" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/date-time.constraints.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/date-time.constraints.desc') !!}
-                    </p>
-                </div>
+            <x-docs.ui.props-table
+                :headers="[
+                    __('docs/date-time.constraints.table_col_format'),
+                    __('docs/date-time.constraints.table_col_example'),
+                    __('docs/date-time.constraints.table_col_desc'),
+                ]"
+                :items="[
+                    ['Carbon / DateTime', ':min=&quot;now()&quot; | :max=&quot;now()->addDays(30)&quot;', __('docs/date-time.constraints.format_carbon_desc')],
+                    ['ISO Date String', 'min=&quot;2026-09-01&quot; | max=&quot;2026-12-31&quot;', __('docs/date-time.constraints.format_iso_desc')],
+                    ['Special Keywords', 'min=&quot;today&quot; | min=&quot;now&quot;', __('docs/date-time.constraints.format_keywords_desc')],
+                    ['Integer Day Bounds', 'minRange=&quot;2&quot; | maxRange=&quot;7&quot;', __('docs/date-time.constraints.format_ranges_desc')],
+                ]"
+            />
+        </div>
+    </x-docs.ui.section>
 
-                <vibe:preview :title="__('docs/date-time.constraints.preview_title')">
-                    <vibe:preview.code>
-                        {{-- 1. Single Date: Batas Min, Max & Hari Libur (disabledDaysOfWeek) --}}
-                        <vibe:date-time
-                            name="appointment_date"
-                            label="{{ __('docs/date-time.constraints.single_label') }}"
-                            description="{{ __('docs/date-time.constraints.single_desc') }}"
-                            :min="now()"
-                            :max="now()->addDays(30)"
-                            :disabledDaysOfWeek="[0, 6]"
-                            clearable
-                        />
+    {{-- 11. Sizes & Variants --}}
+    <x-docs.ui.section
+        id="ukuran-varian"
+        :title="__('docs/date-time.sizes_variants.title')"
+        :description="__('docs/date-time.sizes_variants.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/date-time.sizes_variants.preview_title')">
+            <vibe:preview.code>
+                <vibe:date-time size="xs" label="{{ __('docs/date-time.sizes_variants.size_xs') }}" value="{{ date('Y-m-d') }}" clearable />
 
-                        {{-- 2. Date Range: Batas Min, Max, minRange & maxRange --}}
-                        <vibe:date-time
-                            type="range"
-                            name="rental_period"
-                            label="{{ __('docs/date-time.constraints.range_label') }}"
-                            description="{{ __('docs/date-time.constraints.range_desc') }}"
-                            :min="now()"
-                            :max="now()->addDays(60)"
-                            minRange="2"
-                            maxRange="7"
-                            presets
-                            clearable
-                        />
+                <vibe:date-time size="sm" label="{{ __('docs/date-time.sizes_variants.size_sm') }}" value="{{ date('Y-m-d') }}" clearable />
 
-                        {{-- 3. Datetime Range: Batas Min, Max, minRange & maxRange dengan Dual Month & Waktu --}}
-                        <vibe:date-time
-                            type="datetime-range"
-                            name="hall_reservation"
-                            label="{{ __('docs/date-time.constraints.datetime_range_label') }}"
-                            description="{{ __('docs/date-time.constraints.datetime_range_desc') }}"
-                            :min="now()"
-                            :max="now()->addMonths(2)"
-                            minRange="1"
-                            maxRange="5"
-                            :dualMonth="true"
-                            time24
-                            clearable
-                        />
-                    </vibe:preview.code>
+                <vibe:date-time size="md" label="{{ __('docs/date-time.sizes_variants.size_md') }}" value="{{ date('Y-m-d') }}" clearable />
 
-                    <div class="space-y-6 w-full max-w-lg mx-auto p-4">
-                        {{-- 1. Single Date --}}
-                        <vibe:date-time
-                            name="appointment_date"
-                            label="{{ __('docs/date-time.constraints.single_label') }}"
-                            description="{{ __('docs/date-time.constraints.single_desc') }}"
-                            :min="now()"
-                            :max="now()->addDays(30)"
-                            :disabledDaysOfWeek="[0, 6]"
-                            clearable
-                        />
+                <vibe:date-time size="lg" label="{{ __('docs/date-time.sizes_variants.size_lg') }}" value="{{ date('Y-m-d') }}" clearable />
 
-                        {{-- 2. Date Range --}}
-                        <vibe:date-time
-                            type="range"
-                            name="rental_period"
-                            label="{{ __('docs/date-time.constraints.range_label') }}"
-                            description="{{ __('docs/date-time.constraints.range_desc') }}"
-                            :min="now()"
-                            :max="now()->addDays(60)"
-                            minRange="2"
-                            maxRange="7"
-                            presets
-                            clearable
-                        />
+                <vibe:date-time size="xl" variant="outline" label="{{ __('docs/date-time.sizes_variants.size_xl') }}" value="{{ date('Y-m-d') }}" clearable />
+            </vibe:preview.code>
+            <div class="space-y-4 w-full max-w-sm p-4">
+                <vibe:date-time size="xs" :label="__('docs/date-time.sizes_variants.size_xs')" :value="date('Y-m-d')" clearable />
+                <vibe:date-time size="sm" :label="__('docs/date-time.sizes_variants.size_sm')" :value="date('Y-m-d')" clearable />
+                <vibe:date-time size="md" :label="__('docs/date-time.sizes_variants.size_md')" :value="date('Y-m-d')" clearable />
+                <vibe:date-time size="lg" :label="__('docs/date-time.sizes_variants.size_lg')" :value="date('Y-m-d')" clearable />
+                <vibe:date-time size="xl" variant="outline" :label="__('docs/date-time.sizes_variants.size_xl')" :value="date('Y-m-d')" clearable />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-                        {{-- 3. Datetime Range --}}
-                        <vibe:date-time
-                            type="datetime-range"
-                            name="hall_reservation"
-                            label="{{ __('docs/date-time.constraints.datetime_range_label') }}"
-                            description="{{ __('docs/date-time.constraints.datetime_range_desc') }}"
-                            :min="now()"
-                            :max="now()->addMonths(2)"
-                            minRange="1"
-                            maxRange="5"
-                            :dualMonth="true"
-                            time24
-                            clearable
-                        />
-                    </div>
-                </vibe:preview>
+    {{-- 12. Validation & Error States --}}
+    <x-docs.ui.section
+        id="validasi-error"
+        :title="__('docs/date-time.validation.title')"
+        :description="__('docs/date-time.validation.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/date-time.validation.preview_title')">
+            <vibe:preview.code>
+                <vibe:date-time
+                    name="contract_end_date"
+                    label="{{ __('docs/date-time.validation.label') }}"
+                    error="{{ __('docs/date-time.validation.error_message') }}"
+                    required
+                />
+            </vibe:preview.code>
+            <div class="w-full max-w-sm p-4">
+                <vibe:date-time
+                    name="contract_end_date"
+                    :label="__('docs/date-time.validation.label')"
+                    :error="__('docs/date-time.validation.error_message')"
+                    required
+                />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-                {{-- 10.4 Boundary Formats Reference Table --}}
-                <div class="space-y-2 pt-2">
-                    <div class="space-y-0.5">
-                        <h3 class="text-sm font-semibold text-foreground">{{ __('docs/date-time.constraints.formats_title') }}</h3>
-                        <p class="text-xs text-muted-foreground">{{ __('docs/date-time.constraints.formats_desc') }}</p>
-                    </div>
+    {{-- 13. Inline Calendar & Event Markers --}}
+    <x-docs.ui.section
+        id="kalender-inline"
+        :title="__('docs/date-time.inline.title')"
+        :description="__('docs/date-time.inline.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/date-time.inline.preview_title')">
+            <vibe:preview.code>
+                <vibe:date-time :inline="true" name="booking_slot" :markers="[
+                    date('Y-m-12') => 'emerald',
+                    date('Y-m-15') => 'primary',
+                    date('Y-m-22') => 'rose',
+                ]" />
+            </vibe:preview.code>
+            <div class="w-full max-w-md p-4">
+                <vibe:date-time :inline="true" name="booking_slot" :markers="[
+                    date('Y-m-12') => 'emerald',
+                    date('Y-m-15') => 'primary',
+                    date('Y-m-22') => 'rose',
+                ]" />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-                    <vibe:table>
-                        <vibe:table.header>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/date-time.constraints.table_col_format') }}</vibe:table.column>
-                            <vibe:table.column class="whitespace-nowrap">{{ __('docs/date-time.constraints.table_col_example') }}</vibe:table.column>
-                            <vibe:table.column>{{ __('docs/date-time.constraints.table_col_desc') }}</vibe:table.column>
-                        </vibe:table.header>
-                        <vibe:table.rows>
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">Carbon / DateTime</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-primary font-semibold whitespace-nowrap">:min="now()"<br>:max="now()->addDays(30)"</vibe:table.cell>
-                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/date-time.constraints.format_carbon_desc') }}</vibe:table.cell>
-                            </vibe:table.row>
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">ISO Date String</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-primary font-semibold whitespace-nowrap">min="2026-09-01"<br>max="2026-12-31"</vibe:table.cell>
-                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/date-time.constraints.format_iso_desc') }}</vibe:table.cell>
-                            </vibe:table.row>
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">Special Keywords</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-primary font-semibold whitespace-nowrap">min="today"<br>min="now"</vibe:table.cell>
-                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/date-time.constraints.format_keywords_desc') }}</vibe:table.cell>
-                            </vibe:table.row>
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">Integer Day Bounds</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-primary font-semibold whitespace-nowrap">minRange="2"<br>maxRange="7"</vibe:table.cell>
-                                <vibe:table.cell class="text-muted-foreground">{{ __('docs/date-time.constraints.format_ranges_desc') }}</vibe:table.cell>
-                            </vibe:table.row>
-                        </vibe:table.rows>
-                    </vibe:table>
-                </div>
-            </section>
+    {{-- 14. Form Submission Test --}}
+    <x-docs.ui.section
+        id="pengujian-form"
+        :title="__('docs/date-time.test.title')"
+        :description="__('docs/date-time.test.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/date-time.test.preview_title')">
+            <vibe:preview.code>
+                <vibe:form action="{{ route('docs.form.store') }}" method="POST" class="w-full max-w-lg mx-auto">
+                    @@csrf
+                    <vibe:card>
+                        <vibe:card.header>
+                            <p class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/date-time.test.card_title') }}</p>
+                            <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/date-time.test.card_desc') }}</p>
+                        </vibe:card.header>
 
-            {{-- 11. Sizes & Variants --}}
-            <section id="ukuran-varian" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/date-time.sizes_variants.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/date-time.sizes_variants.desc') !!}
-                    </p>
-                </div>
+                        <vibe:card.content class="space-y-4">
+                            <vibe:date-time name="birth_date" label="{{ __('docs/date-time.test.birth_label') }}" placeholder="{{ __('docs/date-time.test.birth_placeholder') }}" clearable />
 
-                <vibe:preview :title="__('docs/date-time.sizes_variants.preview_title')">
-                    <vibe:preview.code>
-                        {{-- Extra Small (xs) --}}
-                        <vibe:date-time size="xs" label="Extra Small (xs - 28px)" value="{{ date('Y-m-d') }}" clearable />
+                            <vibe:date-time type="multiple" name="training_days" label="{{ __('docs/date-time.test.multiple_label') }}" placeholder="{{ __('docs/date-time.test.multiple_placeholder') }}" clearable />
 
-                        {{-- Small (sm) --}}
-                        <vibe:date-time size="sm" label="{{ __('docs/date-time.sizes_variants.size_sm') }}" value="{{ date('Y-m-d') }}" clearable />
+                            <vibe:date-time type="range" name="vacation_period" startName="vacation_start" endName="vacation_end" label="{{ __('docs/date-time.test.range_label') }}" :presets="true" :dualMonth="true" clearable />
 
-                        {{-- Medium (md - default) --}}
-                        <vibe:date-time size="md" label="{{ __('docs/date-time.sizes_variants.size_md') }}" value="{{ date('Y-m-d') }}" clearable />
+                            <vibe:date-time type="datetime" name="consultation_schedule" label="{{ __('docs/date-time.test.datetime_label') }}" :time24="true" minuteStep="15" clearable />
 
-                        {{-- Large (lg) --}}
-                        <vibe:date-time size="lg" label="{{ __('docs/date-time.sizes_variants.size_lg') }}" value="{{ date('Y-m-d') }}" clearable />
+                            <vibe:date-time type="datetime-range" name="event_booking" startName="event_start" endName="event_end" label="{{ __('docs/date-time.test.datetime_range_label') }}" :presets="true" :dualMonth="true" :time24="true" clearable />
 
-                        {{-- Extra Large (xl) with Outline Variant --}}
-                        <vibe:date-time size="xl" variant="outline" label="{{ __('docs/date-time.sizes_variants.size_xl') }}" value="{{ date('Y-m-d') }}" clearable />
-                    </vibe:preview.code>
-                    <div class="space-y-4 max-w-sm mx-auto p-4">
-                        <vibe:date-time size="xs" label="Extra Small (xs - 28px)" value="{{ date('Y-m-d') }}" clearable />
-                        <vibe:date-time size="sm" label="{{ __('docs/date-time.sizes_variants.size_sm') }}" value="{{ date('Y-m-d') }}" clearable />
-                        <vibe:date-time size="md" label="{{ __('docs/date-time.sizes_variants.size_md') }}" value="{{ date('Y-m-d') }}" clearable />
-                        <vibe:date-time size="lg" label="{{ __('docs/date-time.sizes_variants.size_lg') }}" value="{{ date('Y-m-d') }}" clearable />
-                        <vibe:date-time size="xl" variant="outline" label="{{ __('docs/date-time.sizes_variants.size_xl') }}" value="{{ date('Y-m-d') }}" clearable />
-                    </div>
-                </vibe:preview>
-            </section>
+                            <vibe:date-time type="time-range" name="operational_hours" startName="open_time" endName="close_time" label="{{ __('docs/date-time.test.time_range_label') }}" value="09:00 - 18:00" :time24="true" minuteStep="30" clearable />
+                        </vibe:card.content>
 
-            {{-- 12. Validation & Error States --}}
-            <section id="validasi-error" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/date-time.validation.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/date-time.validation.desc') !!}
-                    </p>
-                </div>
+                        <vibe:card.footer>
+                            <vibe:button class="w-full" type="submit" variant="primary">
+                                {{ __('docs/date-time.test.submit_btn') }}
+                            </vibe:button>
+                        </vibe:card.footer>
+                    </vibe:card>
+                </vibe:form>
+            </vibe:preview.code>
 
-                <vibe:preview :title="__('docs/date-time.validation.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:date-time
-                            name="contract_end_date"
-                            label="{{ __('docs/date-time.validation.label') }}"
-                            error="{{ __('docs/date-time.validation.error_message') }}"
-                            required
-                        />
-                    </vibe:preview.code>
-                    <div class="max-w-sm mx-auto p-4">
-                        <vibe:date-time
-                            name="contract_end_date"
-                            label="{{ __('docs/date-time.validation.label') }}"
-                            error="{{ __('docs/date-time.validation.error_message') }}"
-                            required
-                        />
-                    </div>
-                </vibe:preview>
-            </section>
+            <vibe:form action="{{ route('docs.form.store') }}" method="POST" class="w-full max-w-lg mx-auto">
+                @csrf
+                <vibe:card>
+                    <vibe:card.header>
+                        <p class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/date-time.test.card_title') }}</p>
+                        <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/date-time.test.card_desc') }}</p>
+                    </vibe:card.header>
 
-            {{-- 13. Inline Calendar & Event Markers --}}
-            <section id="kalender-inline" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/date-time.inline.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/date-time.inline.desc') !!}
-                    </p>
-                </div>
+                    <vibe:card.content class="space-y-4">
+                        <vibe:date-time name="birth_date" :label="__('docs/date-time.test.birth_label')" :placeholder="__('docs/date-time.test.birth_placeholder')" clearable />
 
-                <vibe:preview :title="__('docs/date-time.inline.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:date-time :inline="true" name="booking_slot" :markers="[
-                            date('Y-m-12') => 'emerald',
-                            date('Y-m-15') => 'primary',
-                            date('Y-m-22') => 'rose',
-                        ]" />
-                    </vibe:preview.code>
-                    <div class="max-w-md mx-auto p-4">
-                        <vibe:date-time :inline="true" name="booking_slot" :markers="[
-                            date('Y-m-12') => 'emerald',
-                            date('Y-m-15') => 'primary',
-                            date('Y-m-22') => 'rose'
-                        ]" />
-                    </div>
-                </vibe:preview>
-            </section>
+                        <vibe:date-time type="multiple" name="training_days" :label="__('docs/date-time.test.multiple_label')" :placeholder="__('docs/date-time.test.multiple_placeholder')" clearable />
 
-            {{-- 8. Form Submission Test --}}
-            <section id="pengujian-form" class="space-y-4">
-                <div class="space-y-1">
-                    <div class="flex items-center gap-2">
-                        <h2 class="text-xl font-bold text-foreground">{{ __('docs/date-time.test.title') }}</h2>
-                        <vibe:badge variant="primary">{{ __('docs/date-time.test.badge') }}</vibe:badge>
-                    </div>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/date-time.test.desc') !!}
-                    </p>
-                </div>
+                        <vibe:date-time type="range" name="vacation_period" startName="vacation_start" endName="vacation_end" :label="__('docs/date-time.test.range_label')" :presets="true" :dualMonth="true" clearable />
 
-                <vibe:preview :title="__('docs/date-time.test.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:form action="{{ route('docs.form.store') }}" method="POST" class="w-full max-w-lg mx-auto">
-                            @csrf
-                            <vibe:card>
-                                <vibe:card.header>
-                                    <h3 class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/date-time.test.card_title') }}</h3>
-                                    <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/date-time.test.card_desc') }}</p>
-                                </vibe:card.header>
+                        <vibe:date-time type="datetime" name="consultation_schedule" :label="__('docs/date-time.test.datetime_label')" :time24="true" minuteStep="15" clearable />
 
-                                 <vibe:card.content class="space-y-4">
-                                    {{-- Single Date --}}
-                                    <vibe:date-time name="birth_date" :label="__('docs/date-time.test.birth_label')" :placeholder="__('docs/date-time.test.birth_placeholder')" clearable />
+                        <vibe:date-time type="datetime-range" name="event_booking" startName="event_start" endName="event_end" :label="__('docs/date-time.test.datetime_range_label')" :presets="true" :dualMonth="true" :time24="true" clearable />
 
-                                    {{-- Multiple Dates --}}
-                                    <vibe:date-time type="multiple" name="training_days" :label="__('docs/date-time.test.multiple_label')" :placeholder="__('docs/date-time.test.multiple_placeholder')" clearable />
+                        <vibe:date-time type="time-range" name="operational_hours" startName="open_time" endName="close_time" :label="__('docs/date-time.test.time_range_label')" value="09:00 - 18:00" :time24="true" minuteStep="30" clearable />
+                    </vibe:card.content>
 
-                                    {{-- Date Range with startName & endName --}}
-                                    <vibe:date-time type="range" name="vacation_period" startName="vacation_start" endName="vacation_end" :label="__('docs/date-time.test.range_label')" :presets="true" :dualMonth="true" clearable />
+                    <vibe:card.footer>
+                        <vibe:button class="w-full" type="submit" variant="primary">
+                            {{ __('docs/date-time.test.submit_btn') }}
+                        </vibe:button>
+                    </vibe:card.footer>
+                </vibe:card>
+            </vibe:form>
+        </vibe:preview>
+    </x-docs.ui.section>
 
-                                    {{-- DateTime --}}
-                                    <vibe:date-time type="datetime" name="consultation_schedule" :label="__('docs/date-time.test.datetime_label')" :time24="true" minuteStep="15" clearable />
-
-                                    {{-- DateTime Range (Dual Date + Dual Time) --}}
-                                    <vibe:date-time type="datetime-range" name="event_booking" startName="event_start" endName="event_end" :label="__('docs/date-time.test.datetime_range_label')" :presets="true" :dualMonth="true" :time24="true" clearable />
-
-                                    {{-- Time Range --}}
-                                    <vibe:date-time type="time-range" name="operational_hours" startName="open_time" endName="close_time" :label="__('docs/date-time.test.time_range_label')" value="09:00 - 18:00" :time24="true" minuteStep="30" clearable />
-                                </vibe:card.content>
-
-                                <vibe:card.footer>
-                                    <vibe:button class="w-full" type="submit" variant="primary">
-                                        {{ __('docs/date-time.test.submit_btn') }}
-                                    </vibe:button>
-                                </vibe:card.footer>
-                            </vibe:card>
-                        </vibe:form>
-                    </vibe:preview.code>
-
-                    <vibe:form action="{{ route('docs.form.store') }}" method="POST" class="w-full max-w-lg mx-auto">
-                        @csrf
-                        <vibe:card>
-                            <vibe:card.header>
-                                <h3 class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/date-time.test.card_title') }}</h3>
-                                <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/date-time.test.card_desc') }}</p>
-                            </vibe:card.header>
-
-                            <vibe:card.content class="space-y-4">
-                                <vibe:date-time name="birth_date" :label="__('docs/date-time.test.birth_label')" :placeholder="__('docs/date-time.test.birth_placeholder')" clearable />
-
-                                <vibe:date-time type="multiple" name="training_days" :label="__('docs/date-time.test.multiple_label')" :placeholder="__('docs/date-time.test.multiple_placeholder')" clearable />
-
-                                <vibe:date-time type="range" name="vacation_period" startName="vacation_start" endName="vacation_end" :label="__('docs/date-time.test.range_label')" :presets="true" :dualMonth="true" clearable />
-
-                                <vibe:date-time type="datetime" name="consultation_schedule" :label="__('docs/date-time.test.datetime_label')" :time24="true" minuteStep="15" clearable />
-
-                                <vibe:date-time type="datetime-range" name="event_booking" startName="event_start" endName="event_end" :label="__('docs/date-time.test.datetime_range_label')" :presets="true" :dualMonth="true" :time24="true" clearable />
-
-                                <vibe:date-time type="time-range" name="operational_hours" startName="open_time" endName="close_time" :label="__('docs/date-time.test.time_range_label')" value="09:00 - 18:00" :time24="true" minuteStep="30" clearable />
-                            </vibe:card.content>
-
-                            <vibe:card.footer>
-                                <vibe:button class="w-full" type="submit" variant="primary">
-                                    {{ __('docs/date-time.test.submit_btn') }}
-                                </vibe:button>
-                            </vibe:card.footer>
-                        </vibe:card>
-                    </vibe:form>
-                </vibe:preview>
-            </section>
-
-            {{-- 9. Props Reference --}}
-            <section id="referensi-props" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/date-time.props.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/date-time.props.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/date-time.props.columns.prop') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/date-time.props.columns.type') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/date-time.props.columns.default') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/date-time.props.columns.desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        @php
-                            $propsList = [
-                                ['type / mode', 'string', "'single'", __('docs/date-time.props_items.type')],
-                                ['name', 'string|null', 'null', __('docs/date-time.props_items.name')],
-                                ['startName', 'string|null', 'null', __('docs/date-time.props_items.startName')],
-                                ['endName', 'string|null', 'null', __('docs/date-time.props_items.endName')],
-                                ['label', 'string|null', 'null', __('docs/date-time.props_items.label')],
-                                ['description', 'string|null', 'null', __('docs/date-time.props_items.description')],
-                                ['placeholder', 'string|null', 'null', __('docs/date-time.props_items.placeholder')],
-                                ['value', 'string|null', 'null', __('docs/date-time.props_items.value')],
-                                ['presets', 'bool|array', 'false', __('docs/date-time.props_items.presets')],
-                                ['time24', 'bool', 'true', __('docs/date-time.props_items.time24')],
-                                ['minuteStep', 'int', '1', __('docs/date-time.props_items.minuteStep')],
-                                ['secondStep', 'int', '1', __('docs/date-time.props_items.secondStep')],
-                                ['showSeconds', 'bool', 'false', __('docs/date-time.props_items.showSeconds')],
-                                ['dualMonth', 'bool', 'false', __('docs/date-time.props_items.dualMonth')],
-                                ['inline', 'bool', 'false', __('docs/date-time.props_items.inline')],
-                                ['clearable', 'bool', 'true', __('docs/date-time.props_items.clearable')],
-                                ['min / minDate', 'string|null', 'null', __('docs/date-time.props_items.minDate')],
-                                ['max / maxDate', 'string|null', 'null', __('docs/date-time.props_items.maxDate')],
-                                ['minRange', 'int|null', 'null', __('docs/date-time.props_items.minRange')],
-                                ['maxRange', 'int|null', 'null', __('docs/date-time.props_items.maxRange')],
-                                ['disabledDates', 'array', '[]', __('docs/date-time.props_items.disabledDates')],
-                                ['disabledDaysOfWeek', 'array', '[]', __('docs/date-time.props_items.disabledDaysOfWeek')],
-                                ['markers', 'array', '[]', __('docs/date-time.props_items.markers')],
-                                ['locale', 'string|null', 'app()->getLocale()', __('docs/date-time.props_items.locale')],
-                                ['firstDayOfWeek', 'int', '1', __('docs/date-time.props_items.firstDayOfWeek')],
-                                ['size', "'xs'|'sm'|'md'|'lg'|'xl'", "'md'", __('docs/date-time.props_items.size')],
-                                ['variant', 'string', "'primary'", __('docs/date-time.props_items.variant')],
-                                ['error', 'string|bool|null', 'null', __('docs/date-time.props_items.error')],
-                                ['required', 'bool', 'false', __('docs/date-time.props_items.required')],
-                                ['disabled', 'bool', 'false', __('docs/date-time.props_items.disabled')],
-                                ['readonly', 'bool', 'false', __('docs/date-time.props_items.readonly')],
-                                ['startTimeLabel', 'string|null', 'null', __('docs/date-time.props_items.startTimeLabel')],
-                                ['endTimeLabel', 'string|null', 'null', __('docs/date-time.props_items.endTimeLabel')],
-                                ['timeLabel', 'string|null', 'null', __('docs/date-time.props_items.timeLabel')],
-                            ];
-                        @endphp
-                        @foreach ($propsList as [$prop, $type, $default, $desc])
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                <vibe:table.cell class="text-muted-foreground">{!! $desc !!}</vibe:table.cell>
-                            </vibe:table.row>
-                        @endforeach
-                    </vibe:table.rows>
-                </vibe:table>
-            </section>
+    {{-- 15. API Reference --}}
+    <x-docs.ui.section
+        id="referensi-props"
+        :title="__('docs/date-time.props.title')"
+        :description="__('docs/date-time.props.desc')"
+        divider
+    >
+        <div class="space-y-3">
+            <h3 id="api-date-time-props" class="text-base font-semibold text-foreground">{{ __('docs/date-time.props.main_title') }}</h3>
+            <x-docs.ui.props-table :items="[
+                ['id', 'string | null', 'auto', __('docs/date-time.props_items.id')],
+                ['type', '\'single\' | \'datetime\' | \'range\' | \'datetime-range\' | \'multiple\' | \'time\' | \'time-range\' | \'month\'', '\'single\'', __('docs/date-time.props_items.type')],
+                ['mode', '\'single\' | \'datetime\' | \'range\' | \'datetime-range\' | \'multiple\' | \'time\' | \'time-range\' | \'month\' | null', 'null', __('docs/date-time.props_items.mode')],
+                ['name', 'string | null', 'null', __('docs/date-time.props_items.name')],
+                ['startName', 'string | null', 'null', __('docs/date-time.props_items.startName')],
+                ['endName', 'string | null', 'null', __('docs/date-time.props_items.endName')],
+                ['label', 'string | null', 'null', __('docs/date-time.props_items.label')],
+                ['description', 'string | null', 'null', __('docs/date-time.props_items.description')],
+                ['placeholder', 'string | null', 'null', __('docs/date-time.props_items.placeholder')],
+                ['startPlaceholder', 'string | null', 'null', __('docs/date-time.props_items.startPlaceholder')],
+                ['endPlaceholder', 'string | null', 'null', __('docs/date-time.props_items.endPlaceholder')],
+                ['startTimeLabel', 'string | null', 'null', __('docs/date-time.props_items.startTimeLabel')],
+                ['endTimeLabel', 'string | null', 'null', __('docs/date-time.props_items.endTimeLabel')],
+                ['timeLabel', 'string | null', 'null', __('docs/date-time.props_items.timeLabel')],
+                ['startLabel', 'string | null', 'null', __('docs/date-time.props_items.startLabel')],
+                ['endLabel', 'string | null', 'null', __('docs/date-time.props_items.endLabel')],
+                ['value', 'string | array | DateTimeInterface | null', 'null', __('docs/date-time.props_items.value')],
+                ['format', 'string | null', 'null', __('docs/date-time.props_items.format')],
+                ['displayFormat', 'string | null', 'null', __('docs/date-time.props_items.displayFormat')],
+                ['time24', 'bool', 'true', __('docs/date-time.props_items.time24')],
+                ['minuteStep', 'int', '1', __('docs/date-time.props_items.minuteStep')],
+                ['secondStep', 'int', '1', __('docs/date-time.props_items.secondStep')],
+                ['showSeconds', 'bool', 'false', __('docs/date-time.props_items.showSeconds')],
+                ['min', 'string | DateTimeInterface | null', 'null', __('docs/date-time.props_items.min')],
+                ['max', 'string | DateTimeInterface | null', 'null', __('docs/date-time.props_items.max')],
+                ['minDate', 'string | DateTimeInterface | null', 'null', __('docs/date-time.props_items.minDate')],
+                ['maxDate', 'string | DateTimeInterface | null', 'null', __('docs/date-time.props_items.maxDate')],
+                ['minRange', 'int | null', 'null', __('docs/date-time.props_items.minRange')],
+                ['maxRange', 'int | null', 'null', __('docs/date-time.props_items.maxRange')],
+                ['disabledDates', 'array', '[]', __('docs/date-time.props_items.disabledDates')],
+                ['disabledDaysOfWeek', 'array', '[]', __('docs/date-time.props_items.disabledDaysOfWeek')],
+                ['markers', 'array', '[]', __('docs/date-time.props_items.markers')],
+                ['locale', 'string | null', 'app()->getLocale()', __('docs/date-time.props_items.locale')],
+                ['firstDayOfWeek', 'int', '1', __('docs/date-time.props_items.firstDayOfWeek')],
+                ['inline', 'bool', 'false', __('docs/date-time.props_items.inline')],
+                ['clearable', 'bool', 'true', __('docs/date-time.props_items.clearable')],
+                ['presets', 'bool | array', 'false', __('docs/date-time.props_items.presets')],
+                ['dualMonth', 'bool', 'false', __('docs/date-time.props_items.dualMonth')],
+                ['size', '\'xs\' | \'sm\' | \'md\' | \'lg\' | \'xl\'', '\'md\'', __('docs/date-time.props_items.size')],
+                ['variant', '\'primary\' | \'outline\'', '\'primary\'', __('docs/date-time.props_items.variant')],
+                ['error', 'string | bool | null', 'null', __('docs/date-time.props_items.error')],
+                ['errorName', 'string | null', 'null', __('docs/date-time.props_items.errorName')],
+                ['required', 'bool', 'false', __('docs/date-time.props_items.required')],
+                ['disabled', 'bool', 'false', __('docs/date-time.props_items.disabled')],
+                ['readonly', 'bool', 'false', __('docs/date-time.props_items.readonly')],
+            ]" />
+        </div>
+    </x-docs.ui.section>
 
     <x-slot:overlays>
-        {{-- Reusable Modal Pengujian $request->all() --}}
         @include('docs.partials.form-test-modal')
     </x-slot:overlays>
 </x-docs.ui.page>

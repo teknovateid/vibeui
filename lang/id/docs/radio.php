@@ -4,11 +4,30 @@ return [
     'title' => 'Radio',
     'badge' => 'Komponen',
     'group' => 'Form & Input',
-    'description' => 'Komponen tombol radio untuk memilih satu opsi dari beberapa pilihan. Mendukung varian lingkaran standar, varian card interaktif, ukuran berbeda, dan navigasi grup.',
+    'description' => 'Kontrol pilihan tunggal (radio) dengan lima ukuran proporsional, varian warna semantik, kartu pilihan interaktif, dan tata letak fieldset terkelompok.',
+
+    'hero_preview' => [
+        'title' => 'Pratinjau Unggulan Radio',
+        'plan_label' => 'Wilayah Deployment',
+        'opt1' => 'Singapura (ap-southeast-1)',
+        'opt2' => 'Tokyo (ap-northeast-1)',
+    ],
+
+    'installation' => [
+        'title' => 'Instalasi',
+        'desc' => 'Publikasikan `<vibe:radio>` dan `<vibe:radio.group>` ke aplikasi Anda melalui Artisan CLI.',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Cara Penggunaan',
+        'desc' => 'Kelompokkan opsi `<vibe:radio>` yang saling eksklusif di dalam `<vibe:radio.group>`.',
+        'blade_title' => 'Radio Group Dasar',
+    ],
 
     'basic_usage' => [
         'title' => 'Penggunaan Dasar',
-        'desc' => 'Gunakan tag <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:radio&gt;</code> di dalam <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:radio.group&gt;</code>.',
+        'desc' => 'Gunakan `<vibe:radio>` di dalam `<vibe:radio.group>` dengan `name` yang sama untuk pemilihan satu opsi.',
         'preview_title' => 'Radio Group Standar',
         'plan_label' => 'Paket Berlangganan',
         'plan_desc' => 'Pilih siklus penagihan akun Anda.',
@@ -19,89 +38,40 @@ return [
 
     'sizes' => [
         'title' => 'Ukuran',
-        'desc' => 'Tersedia dalam ukuran <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">sm</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">md</code>, dan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">lg</code>.',
+        'desc' => 'Tersedia dalam 5 ukuran proporsional: `xs`, `sm`, `md` (default), `lg`, dan `xl`.',
         'preview_title' => 'Ukuran Radio Button',
+        'xs' => 'Ekstra Kecil (xs)',
         'sm' => 'Ukuran Kecil (sm)',
         'md' => 'Ukuran Sedang (md - Default)',
         'lg' => 'Ukuran Besar (lg)',
+        'xl' => 'Ekstra Besar (xl)',
     ],
 
     'variants' => [
         'title' => 'Varian Warna Semantik',
-        'desc' => 'Radio mendukung varian warna semantik: <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">primary</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">secondary</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">success</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">warning</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">danger</code>, dan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">info</code>.',
+        'desc' => 'Radio mendukung preset warna semantik: `primary`, `secondary`, `success`, `warning`, `danger` (`destructive`), dan `info`.',
         'preview_title' => 'Varian Warna Radio',
     ],
 
     'card' => [
         'title' => 'Varian Radio Card',
-        'desc' => 'Gunakan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">variant="card"</code> untuk menampilkan opsi sebagai kartu yang dapat dipilih secara intuitif dengan latar belakang <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">bg-muted</code>. Anda juga dapat memadukan dengan warna semantik via prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">color</code> atau menyembunyikan dot dengan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">hide-indicator</code>.',
+        'desc' => 'Gunakan `variant="card"` (atau `:card="true"`) untuk menampilkan opsi sebagai kartu pilihan interaktif, opsional bersama `color` atau `hide-indicator`.',
         'preview_title' => 'Radio Card Selection',
         'card1_title' => 'Paket Pengembang (Developer)',
         'card1_desc' => 'Cocok untuk proyek pribadi dan eksperimen teknologi dengan batas 10.000 request/hari.',
         'card2_title' => 'Paket Bisnis (Team)',
         'card2_desc' => 'Dukungan tim tak terbatas, integrasi analitik mendalam, dan response time 99.9% SLA.',
         'card_hidden_title' => 'Card Tanpa Indikator Radio',
-        'card_hidden_desc' => 'Kartu pilihan tanpa lingkaran radio menggunakan atribut <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">hide-indicator</code>.',
+        'card_hidden_desc' => 'Kartu pilihan tanpa lingkaran dot radio menggunakan atribut `hide-indicator`.',
         'hidden1_title' => 'Penagihan Bulanan',
         'hidden1_desc' => 'Rp 190.000 ditagih setiap bulan. Batalkan kapan saja.',
         'hidden2_title' => 'Penagihan Tahunan',
         'hidden2_desc' => 'Rp 150.000/bln ditagih tahunan. Hemat 20%.',
     ],
 
-    'props' => [
-        'title' => 'Referensi Props Radio',
-        'desc' => 'Daftar lengkap properti dan atribut konfigurasi untuk komponen <code class="font-mono text-xs text-foreground">&lt;vibe:radio&gt;</code>.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Tipe',
-            'default' => 'Default',
-            'desc' => 'Deskripsi',
-        ],
-        'items' => [
-            'name' => 'Nama form input. Diwariskan dari group atau ditentukan langsung.',
-            'id' => 'ID unik elemen HTML input radio untuk menghubungkan <code>label</code>.',
-            'value' => 'Nilai yang dikirimkan saat opsi radio ini dipilih.',
-            'label' => 'Teks label utama di samping lingkaran radio atau di dalam kartu.',
-            'description' => 'Teks panduan / keterangan tambahan di bawah label utama.',
-            'checked' => 'Status awal apakah opsi radio ini dalam kondisi terpilih.',
-            'size' => 'Ukuran lingkaran radio dan teks: <code>\'sm\'</code>, <code>\'md\'</code>, atau <code>\'lg\'</code>.',
-            'variant' => 'Varian warna atau bentuk: <code>\'primary\'</code> (default), <code>\'secondary\'</code>, <code>\'success\'</code>, <code>\'warning\'</code>, <code>\'danger\'</code>, <code>\'info\'</code>, atau <code>\'card\'</code>.',
-            'color' => 'Warna aksen kustom jika menggunakan varian kartu (misal: <code>color="success"</code>).',
-            'card' => 'Flag boolean alternatif untuk mengaktifkan tampilan kartu (card).',
-            'indicator' => 'Mengontrol visibilitas lingkaran radio. Set ke <code>false</code> untuk kartu pilihan tanpa dot.',
-            'hideIndicator' => 'Atribut boolean alternatif untuk menyembunyikan lingkaran dot radio pada varian card.',
-            'error' => 'Pesan error kustom atau flag boolean untuk memicu styling merah destructive.',
-            'errorName' => 'Kunci error Laravel validation dalam <code>$errors</code> untuk deteksi error otomatis.',
-            'disabled' => 'Atribut HTML standar untuk menonaktifkan interaksi dan memudarkan komponen.',
-            'wrapperClass' => 'Kelas CSS tambahan untuk elemen kontainer pembungkus terluar.',
-        ],
-    ],
-
-    'group_props' => [
-        'title' => 'Referensi Props Radio Group',
-        'desc' => 'Daftar properti yang tersedia untuk pembungkus <code class="font-mono text-xs text-foreground">&lt;vibe:radio.group&gt;</code>.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Tipe',
-            'default' => 'Default',
-            'desc' => 'Deskripsi',
-        ],
-        'items' => [
-            'label' => 'Judul fieldset legend untuk kelompok pilihan radio.',
-            'name' => 'Nama input default yang diterapkan ke seluruh opsi radio di dalam grup.',
-            'description' => 'Teks panduan tambahan di bawah judul grup.',
-            'orientation' => 'Orientasi tata letak radio: <code>\'vertical\'</code>, <code>\'horizontal\'</code>, atau <code>\'grid\'</code>.',
-            'columns' => 'Jumlah kolom saat orientasi diset ke <code>\'grid\'</code>: <code>2</code>, <code>3</code>, atau <code>4</code>.',
-            'required' => 'Menambahkan tanda bintang merah (*) sebagai penanda wajib diisi.',
-            'error' => 'Pesan error kustom yang tampil di bawah seluruh kelompok radio.',
-            'errorName' => 'Kunci error Laravel validation dalam <code>$errors</code> untuk validasi tingkat grup.',
-        ],
-    ],
-
     'test' => [
         'title' => 'Pengujian Form ($request->all())',
-        'badge' => 'Live Controller Test',
-        'desc' => 'Uji coba pengiriman nilai komponen radio dan radio group (default & card style) langsung ke <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">FormController@store</code>. Saat disubmit, modal otomatis muncul menampilkan payload <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">$request->all()</code>.',
+        'desc' => 'Uji coba pengiriman komponen radio standar dan radio card langsung ke `FormController@store` serta periksa payload `$request->all()`.',
         'preview_title' => 'Form Testing Sandbox',
         'card_title' => 'Langganan & Pembayaran',
         'card_desc' => 'Uji coba pengiriman nilai radio standar dan radio group card ke backend controller.',
@@ -119,5 +89,56 @@ return [
         'pay_qris_label' => 'QRIS & E-Wallet',
         'pay_qris_desc' => 'GoPay, OVO, ShopeePay, Dana',
         'submit_btn' => 'Kirim Form & Uji $request->all()',
+    ],
+
+    'props' => [
+        'title' => 'Referensi API',
+        'desc' => 'Spesifikasi lengkap properti dan slot untuk `<vibe:radio>` dan `<vibe:radio.group>`.',
+        'main_title' => 'Properti <vibe:radio>',
+        'columns' => [
+            'prop' => 'Prop',
+            'type' => 'Tipe',
+            'default' => 'Default',
+            'desc' => 'Deskripsi',
+        ],
+        'items' => [
+            'name' => 'Atribut `name` input form (sama untuk seluruh opsi sekelompok; otomatis fallback dari `wire:model`).',
+            'id' => 'ID unik HTML yang menghubungkan `<input type="radio">` dan `<label>`.',
+            'value' => 'Nilai opsi yang dikirimkan saat radio ini dipilih.',
+            'label' => 'Teks label utama di samping lingkaran radio atau di dalam kartu.',
+            'description' => 'Teks panduan opsional yang tampil di bawah label.',
+            'checked' => 'Status awal apakah opsi radio ini dalam kondisi terpilih.',
+            'size' => 'Ukuran lingkaran dot radio dan skala tipografi label.',
+            'variant' => 'Preset warna semantik atau tampilan kartu `card`.',
+            'color' => 'Override warna aksen saat menggabungkan mode kartu dengan warna semantik.',
+            'card' => 'Aktifkan gaya kartu pilihan secara eksplisit.',
+            'indicator' => 'Mengontrol visibilitas dot lingkaran radio (`false` menyembunyikannya).',
+            'hideIndicator' => 'Flag boolean praktis untuk menyembunyikan dot radio pada varian kartu.',
+            'error' => 'Pesan error validasi eksplisit atau flag boolean status error.',
+            'errorName' => 'Kunci `$errors` Laravel alternatif jika berbeda dari `name`.',
+            'disabled' => 'Atribut native HTML yang diteruskan ke input untuk menonaktifkan interaksi.',
+            'wrapperClass' => 'Kelas CSS Tailwind tambahan untuk elemen pembungkus terluar.',
+        ],
+    ],
+
+    'group_props' => [
+        'title' => 'Properti <vibe:radio.group>',
+        'items' => [
+            'label' => 'Judul `<legend>` fieldset di atas kelompok radio.',
+            'name' => 'Metadata `name` opsional untuk identifikasi grup.',
+            'description' => 'Teks panduan tambahan yang tampil di bawah legend fieldset.',
+            'orientation' => 'Arah tata letak anak: `vertical`, `horizontal`, atau `grid`.',
+            'columns' => 'Jumlah kolom layar lebar saat `orientation="grid"`.',
+            'required' => 'Menambahkan penanda bintang merah `*` pada judul fieldset.',
+            'error' => 'Pesan error tingkat grup eksplisit atau flag boolean error.',
+            'errorName' => 'Kunci `$errors` Laravel untuk melacak error validasi tingkat grup.',
+        ],
+    ],
+
+    'slots' => [
+        'title' => 'Slots',
+        'items' => [
+            'default' => 'Konten label sebaris cadangan saat `label` dikosongkan, atau konten kartu pada `variant="card"`.',
+        ],
     ],
 ];

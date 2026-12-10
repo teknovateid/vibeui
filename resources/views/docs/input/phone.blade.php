@@ -2,8 +2,9 @@
     :title="__('docs/input_sub.phone.seo_title')"
     :description="__('docs/input_sub.phone.seo_description')"
     :breadcrumbs="[
-        ['name' => __('docs/input_sub.common.home'), 'url' => '/'],
-        ['name' => __('docs/input_sub.common.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+        ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.index')],
+        ['name' => __('docs/common.breadcrumbs.components'), 'url' => route('docs.index') . '#catalog'],
         ['name' => __('docs/input_sub.common.input'), 'url' => route('docs.input.index')],
         ['name' => __('docs/input_sub.phone.breadcrumb'), 'url' => route('docs.input.phone')],
     ]"
@@ -16,40 +17,116 @@
         :group="__('docs/input_sub.phone.sub_badge')"
         :title="__('docs/input_sub.phone.title')"
         :description="__('docs/input_sub.phone.description')"
+        currentRoute="docs.input.phone"
     />
 
-    {{-- 1. Indonesian Mobile Format --}}
-    <x-docs.ui.section
-        id="format-indonesia"
-        :title="__('docs/input_sub.phone.sections.id_format.title')"
-        :description="__('docs/input_sub.phone.sections.id_format.desc')"
-    >
-        <vibe:preview :title="__('docs/input_sub.phone.sections.id_format.preview_title')">
-            <vibe:preview.code>
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/input_sub.phone.hero_preview.title')">
+        <vibe:preview.code>
 <\vibe:input.phone
-    label="{{ __('docs/input_sub.phone.sections.id_format.label') }}"
+    label="{{ __('docs/input_sub.phone.hero_preview.label') }}"
     name="whatsapp"
     placeholder="+62 812-3456-7890"
-    info="{{ __('docs/input_sub.phone.sections.id_format.info') }}"
+    info="{{ __('docs/input_sub.phone.hero_preview.info') }}"
 />
+        </vibe:preview.code>
+        <div class="w-full max-w-sm">
+            <vibe:input.phone
+                :label="__('docs/input_sub.phone.hero_preview.label')"
+                name="whatsapp_hero"
+                placeholder="+62 812-3456-7890"
+                :info="__('docs/input_sub.phone.hero_preview.info')"
+            />
+        </div>
+    </vibe:preview>
+
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/input_sub.common.installation.title')"
+        :description="__('docs/input_sub.common.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/input_sub.common.installation.cli_title')"
+            code="php artisan vibe:component input"
+        />
+    </x-docs.ui.section>
+
+    {{-- Usage --}}
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/input_sub.common.usage.title')"
+        :description="__('docs/input_sub.phone.usage.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="blade"
+            :title="__('docs/input_sub.common.usage.blade_title')"
+        >
+<\vibe:input.phone name="phone" />
+        </vibe:highlight>
+    </x-docs.ui.section>
+
+    {{-- Example 1: Size --}}
+    <x-docs.ui.section
+        id="size"
+        :title="__('docs/input_sub.phone.sections.size.title')"
+        :description="__('docs/input_sub.phone.sections.size.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input_sub.phone.sections.size.preview_title')">
+            <vibe:preview.code>
+<\vibe:input.phone size="xs" value="081234567890" />
+<\vibe:input.phone size="sm" value="081234567890" />
+<\vibe:input.phone size="md" value="081234567890" />
+<\vibe:input.phone size="lg" value="081234567890" />
+<\vibe:input.phone size="xl" value="081234567890" />
             </vibe:preview.code>
-            <div class="w-full max-w-sm">
-                <vibe:input.phone
-                    :label="__('docs/input_sub.phone.sections.id_format.label')"
-                    name="whatsapp_demo"
-                    placeholder="+62 812-3456-7890"
-                    :info="__('docs/input_sub.phone.sections.id_format.info')"
-                />
+            <div class="w-full max-w-sm space-y-3">
+                @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $sz)
+                    <div class="space-y-1">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">size="{{ $sz }}"</span>
+                        <vibe:input.phone :name="'phone_size_' . $sz" :size="$sz" value="081234567890" />
+                    </div>
+                @endforeach
             </div>
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 2. Landline Format --}}
+    {{-- Example 2: Variants --}}
     <x-docs.ui.section
-        id="format-kantor"
+        id="variants"
+        :title="__('docs/input_sub.phone.sections.variants.title')"
+        :description="__('docs/input_sub.phone.sections.variants.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input_sub.phone.sections.variants.preview_title')">
+            <vibe:preview.code>
+<\vibe:input.phone variant="primary" value="081234567890" />
+<\vibe:input.phone variant="outline" value="081234567890" />
+<\vibe:input.phone variant="filled" value="081234567890" />
+<\vibe:input.phone variant="flush" value="081234567890" />
+<\vibe:input.phone variant="ghost" value="081234567890" />
+            </vibe:preview.code>
+            <div class="w-full max-w-sm space-y-3">
+                @foreach (['primary', 'outline', 'filled', 'flush', 'ghost'] as $var)
+                    <div class="space-y-1">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">variant="{{ $var }}"</span>
+                        <vibe:input.phone :name="'phone_var_' . $var" :variant="$var" value="081234567890" />
+                    </div>
+                @endforeach
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- Example 3: Custom Mask & Area Codes --}}
+    <x-docs.ui.section
+        id="custom-mask"
         :title="__('docs/input_sub.phone.sections.landline.title')"
         :description="__('docs/input_sub.phone.sections.landline.desc')"
-        :divider="true"
+        divider
     >
         <vibe:preview :title="__('docs/input_sub.phone.sections.landline.preview_title')">
             <vibe:preview.code>
@@ -73,12 +150,12 @@
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 3. Clean Digits Extraction --}}
+    {{-- Example 4: Clean Digits Extraction --}}
     <x-docs.ui.section
-        id="clean-value"
+        id="clean-digits"
         :title="__('docs/input_sub.phone.sections.clean.title')"
         :description="__('docs/input_sub.phone.sections.clean.desc')"
-        :divider="true"
+        divider
     >
         <vibe:preview :title="__('docs/input_sub.phone.sections.clean.preview_title')">
             <vibe:preview.code>
@@ -89,11 +166,11 @@
     value="081234567890"
 />
             </vibe:preview.code>
-            <div class="w-full max-w-sm space-y-3" x-data="{ postedVal: '6281234567890', emptyText: {{ Js::from(__('docs/input_sub.phone.sections.clean.empty_val')) }} }">
+            <div class="w-full max-w-sm space-y-3" x-data="{ postedVal: '6281234567890', emptyText: {{ \Illuminate\Support\Js::from(__('docs/input_sub.phone.sections.clean.empty_val')) }} }">
                 <div @phone-change="postedVal = $event.detail">
                     <vibe:input.phone
                         :label="__('docs/input_sub.phone.sections.clean.clean_label')"
-                        name="phone_clean"
+                        name="phone_clean_demo"
                         clean
                         value="081234567890"
                     />
@@ -104,26 +181,29 @@
                 </div>
             </div>
         </vibe:preview>
+    </x-docs.ui.section>
 
-        <div class="space-y-2 pt-2">
-            <h3 class="text-sm font-semibold text-foreground">{{ __('docs/input_sub.phone.sections.clean.local_title') }}</h3>
-            <p class="text-xs text-muted-foreground leading-relaxed">{!! __('docs/input_sub.phone.sections.clean.local_desc') !!}</p>
-        </div>
-
-        <vibe:preview :title="__('docs/input_sub.phone.sections.clean.local_preview_title')">
+    {{-- Example 5: Local Prefix Format (08xx) --}}
+    <x-docs.ui.section
+        id="local-format"
+        :title="__('docs/input_sub.phone.sections.local.title')"
+        :description="__('docs/input_sub.phone.sections.local.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input_sub.phone.sections.local.preview_title')">
             <vibe:preview.code>
 <\vibe:input.phone
-    label="{{ __('docs/input_sub.phone.sections.clean.local_label') }}"
+    label="{{ __('docs/input_sub.phone.sections.local.local_label') }}"
     name="phone_local"
     clean="local"
     value="081234567890"
 />
             </vibe:preview.code>
-            <div class="w-full max-w-sm space-y-3" x-data="{ postedLocal: '081234567890', emptyText: {{ Js::from(__('docs/input_sub.phone.sections.clean.empty_val')) }} }">
+            <div class="w-full max-w-sm space-y-3" x-data="{ postedLocal: '081234567890', emptyText: {{ \Illuminate\Support\Js::from(__('docs/input_sub.phone.sections.clean.empty_val')) }} }">
                 <div @phone-change="postedLocal = $event.detail">
                     <vibe:input.phone
-                        :label="__('docs/input_sub.phone.sections.clean.local_label')"
-                        name="phone_local"
+                        :label="__('docs/input_sub.phone.sections.local.local_label')"
+                        name="phone_local_demo"
                         clean="local"
                         value="081234567890"
                     />
@@ -136,44 +216,46 @@
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 4. Livewire 3 --}}
+    {{-- Example 6: Livewire 3 & <vibe:form> Integration --}}
     <x-docs.ui.section
-        id="livewire"
-        :title="__('docs/input_sub.phone.sections.livewire.title')"
-        :description="__('docs/input_sub.phone.sections.livewire.desc')"
-        :divider="true"
+        id="integration"
+        :title="__('docs/input_sub.phone.sections.integration.title')"
+        :description="__('docs/input_sub.phone.sections.integration.desc')"
+        divider
     >
-        <vibe:highlight language="blade">
-{{-- Blade View --}}
+        <div class="space-y-4">
+            <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground">{{ __('docs/input_sub.common.execution_modes_title') }}</h3>
+            <div class="space-y-5">
+                <div class="space-y-2">
+                    <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/input_sub.phone.sections.integration.blade_desc')) !!}</p>
+                    <vibe:highlight language="blade" :title="__('docs/input_sub.phone.sections.integration.blade_title')">
 <\vibe:input.phone
     wire:model="phone"
     clean
     label="WhatsApp Number"
     placeholder="+62 812-3456-7890"
 />
-        </vibe:highlight>
+                    </vibe:highlight>
+                </div>
 
-        <vibe:highlight language="php">
+                <div class="space-y-2">
+                    <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/input_sub.phone.sections.integration.php_desc')) !!}</p>
+                    <vibe:highlight language="php" :title="__('docs/input_sub.phone.sections.integration.php_title')">
 class ContactForm extends Component
 {
-    public string $phone = ''; // Automatically synced as clean digits e.g. '6281234567890'
+    public string $phone = ''; // Syncs as clean digits, e.g. '6281234567890'
 
-    public function save()
+    public function save(): void
     {
         User::create(['phone' => $this->phone]);
     }
 }
-        </vibe:highlight>
-    </x-docs.ui.section>
+                    </vibe:highlight>
+                </div>
 
-    {{-- 5. Usage inside <vibe:form> --}}
-    <x-docs.ui.section
-        id="dukungan-form"
-        :title="__('docs/input_sub.phone.sections.vibe_form.title')"
-        :description="__('docs/input_sub.phone.sections.vibe_form.desc')"
-        :divider="true"
-    >
-        <vibe:highlight language="blade">
+                <div class="space-y-2">
+                    <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/input_sub.phone.sections.integration.form_desc')) !!}</p>
+                    <vibe:highlight language="blade" :title="__('docs/input_sub.phone.sections.integration.form_title')">
 <\vibe:form id="customer-form" action="/customers" method="POST" save-to-storage>
     @@csrf
 
@@ -185,17 +267,20 @@ class ContactForm extends Component
         required
     />
 
-    <\vibe:button type="submit">Save Contact</\vibe:button>
+    <\vibe:button type="submit" variant="primary">Save Contact</\vibe:button>
 </\vibe:form>
-        </vibe:highlight>
+                    </vibe:highlight>
+                </div>
+            </div>
+        </div>
     </x-docs.ui.section>
 
-    {{-- 6. Controller Test --}}
+    {{-- Example 7: Controller Test --}}
     <x-docs.ui.section
-        id="uji-coba-controller"
+        id="controller-test"
         :title="__('docs/input_sub.phone.sections.controller_test.title')"
         :description="__('docs/input_sub.phone.sections.controller_test.desc')"
-        :divider="true"
+        divider
     >
         <vibe:preview :title="__('docs/input_sub.phone.sections.controller_test.preview_title')">
             <vibe:preview.code>
@@ -203,7 +288,7 @@ class ContactForm extends Component
     @@csrf
     <\vibe:card>
         <\vibe:card.header>
-            <h3 class="text-sm font-semibold text-foreground">{{ __('docs/input_sub.phone.sections.controller_test.card_title') }}</h3>
+            <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground">{{ __('docs/input_sub.phone.sections.controller_test.card_title') }}</h3>
             <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/input_sub.phone.sections.controller_test.card_desc') }}</p>
         </\vibe:card.header>
         <\vibe:card.content class="space-y-4">
@@ -222,7 +307,7 @@ class ContactForm extends Component
                 @csrf
                 <vibe:card>
                     <vibe:card.header>
-                        <h3 class="text-sm font-semibold text-foreground">{{ __('docs/input_sub.phone.sections.controller_test.card_title') }}</h3>
+                        <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground">{{ __('docs/input_sub.phone.sections.controller_test.card_title') }}</h3>
                         <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/input_sub.phone.sections.controller_test.card_desc') }}</p>
                     </vibe:card.header>
                     <vibe:card.content class="space-y-4">
@@ -238,14 +323,24 @@ class ContactForm extends Component
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 7. Props Reference --}}
+    {{-- API Reference --}}
     <x-docs.ui.section
-        id="props-reference"
-        :title="__('docs/input_sub.phone.sections.props.title')"
-        :description="__('docs/input_sub.phone.sections.props.desc')"
-        :divider="true"
+        id="api-reference"
+        :title="__('docs/input_sub.common.api.title')"
+        :description="__('docs/input_sub.phone.api.desc')"
+        divider
     >
-        <x-docs.ui.props-table :items="__('docs/input_sub.phone.props_items')" />
+        <div class="space-y-8">
+            <div class="space-y-2.5">
+                <h3 id="api-input-phone" class="text-base font-semibold text-foreground">{{ __('docs/input_sub.phone.api.main_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/input_sub.phone.api.props')" />
+            </div>
+
+            <div class="space-y-2.5">
+                <h3 id="api-events" class="text-base font-semibold text-foreground">{{ __('docs/input_sub.common.api.events_title') }}</h3>
+                <x-docs.ui.props-table mode="events" :items="__('docs/input_sub.phone.api.events')" />
+            </div>
+        </div>
     </x-docs.ui.section>
 
     <x-slot:overlays>

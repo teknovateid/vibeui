@@ -3,97 +3,96 @@
 return [
     'title' => 'Breadcrumb',
     'badge' => 'Komponen',
-    'group' => 'Navigasi',
-    'description' => 'Komponen navigasi hierarki halaman (remah roti) yang membantu pengguna memahami lokasi mereka saat ini dalam struktur aplikasi, dilengkapi judul halaman bawaan, slot tombol aksi cepat, dukungan wire:navigate, dan pemisah SVG otomatis.',
+    'group' => 'Navigasi & Tata Letak',
+    'description' => 'Navigasi jejak halaman hierarkis dilengkapi judul halaman opsional, slot aksi `#button`, inferensi segmen URL otomatis (`auto`), dukungan `wire:navigate`, dan variasi pemisah SVG.',
 
-    // Section 1: Basic Usage
-    'basic_usage' => [
+    'hero_preview' => [
+        'title' => 'Pratinjau Breadcrumb',
+        'page_title' => 'Ringkasan Proyek',
+        'home' => 'Beranda',
+        'workspace' => 'Workspace',
+        'current' => 'Core UI',
+        'new_btn' => 'Deploy',
+    ],
+
+    'installation' => [
+        'title' => 'Instalasi',
+        'desc' => 'Tersedia bawaan pada Vibe UI; publish template Breadcrumb yang dapat dimodifikasi kapan saja:',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
         'title' => 'Penggunaan Dasar',
-        'desc' => 'Gunakan tag <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:breadcrumb&gt;</code> sebagai pembungkus dan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:breadcrumb.item&gt;</code> untuk setiap tautan remah roti.',
-        'preview_title' => 'Breadcrumb Standar',
+        'desc' => 'Letakkan daftar `<vibe:breadcrumb.item>` di dalam `<vibe:breadcrumb>`. Gunakan `:title="false"` untuk menyembunyikan judul halaman.',
+        'blade_title' => 'resources/views/example.blade.php',
+        'home' => 'Beranda',
+        'docs' => 'Dokumentasi',
+        'current' => 'Breadcrumb',
+    ],
+
+    'basic_usage' => [
+        'title' => 'Jejak Standar & Judul Halaman',
+        'desc' => 'Tambahkan string `title` (serta `titleTag="p|h1|h2"` + `titleClass`) di atas jejak tautan, atau `:title="false"` agar hanya menampilkan tautan.',
+        'preview_title' => 'Dengan & Tanpa Judul Halaman',
+        'heading' => 'Manajemen Pengguna',
         'home' => 'Beranda',
         'products' => 'Produk',
         'category' => 'Elektronik',
-        'item' => 'Smartphone Pro',
+        'item' => 'Workstation Pro',
     ],
 
-    // Section 2: Page Title
-    'title_prop' => [
-        'title' => 'Judul Halaman (title)',
-        'desc' => 'Prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">title</code> menampilkan judul halaman yang tebal di atas daftar breadcrumb. Berikan string untuk judul kustom, atau <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">:title="false"</code> jika Anda hanya menginginkan remah roti tanpa judul.',
-        'preview_title' => 'Pengaturan Judul Halaman',
-        'custom_title' => 'Manajemen Pengguna',
-        'settings' => 'Pengaturan',
-        'users' => 'Daftar Pengguna',
-    ],
-
-    // Section 3: Action Button
     'button_slot' => [
-        'title' => 'Slot Tombol Aksi (button)',
-        'desc' => 'Gunakan slot <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;x-slot:button&gt;</code> untuk menyematkan tombol aksi cepat di sisi kanan header, seperti tombol "Tambah Baru" atau "Simpan".',
-        'preview_title' => 'Breadcrumb dengan Tombol Aksi',
-        'add_user' => 'Tambah Pengguna Baru',
-        'export' => 'Ekspor Data',
+        'title' => 'Tombol Aksi Header (Slot `#button`)',
+        'desc' => 'Sisipkan tombol primer atau sekunder ke `<x-slot:button>` agar sejajar rapi di kanan berhadapan dengan judul halaman.',
+        'preview_title' => 'Judul Breadcrumb dengan Tombol Aksi',
+        'export' => 'Ekspor',
+        'add_user' => 'Tambah Anggota',
     ],
 
-    // Section 4: With Icons
-    'icons' => [
-        'title' => 'Ikon pada Item',
-        'desc' => 'Setiap <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:breadcrumb.item&gt;</code> dapat menyertakan ikon SVG di samping teks tautan untuk memperjelas representasi visual navigasi.',
-        'preview_title' => 'Breadcrumb Berikon',
+    'icons_separators' => [
+        'title' => 'Ikon, Wrap & Pemisah Kustom',
+        'desc' => 'Pilih preset `separator` (`chevron`, `/`/`slash`, `arrow`, `dot`, atau slot kustom), tambahkan ikon SVG pada item, atau aktifkan `wrap` untuk jejak panjang multi-baris.',
+        'preview_title' => 'Ikon Awal & Variasi Pemisah',
         'home' => 'Beranda',
         'orders' => 'Pesanan',
         'invoice' => 'Faktur #INV-2026',
     ],
 
-    // Section 5: Custom Styling
-    'custom_styling' => [
-        'title' => 'Kustomisasi Gaya (Custom Class)',
-        'desc' => 'Anda dapat menambahkan kelas utilitas Tailwind kustom langsung ke <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:breadcrumb.item&gt;</code> (misalnya ukuran teks <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">text-lg</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">text-2xl</code>, atau warna khusus). Gaya digabungkan secara cerdas via <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">twMerge</code>.',
-        'preview_title' => 'Breadcrumb dengan Custom Class',
+    'auto_items' => [
+        'title' => 'Inferensi URL Otomatis & Array Data (`auto` / `items`)',
+        'desc' => 'Bangun breadcrumb otomatis dari URL request saat ini menggunakan `:auto="true"` (`routeLabels`, `hideNumericIds`, `homeUrl`), atau oper array `$items` secara langsung.',
+        'blade_title' => 'resources/views/layouts/app.blade.php',
     ],
 
-    // Section 6: Custom Separator
-    'custom_separator' => [
-        'title' => 'Kustomisasi Pemisah (Separator)',
-        'desc' => 'Pemisah antar item dapat diubah dengan prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">separator</code> pada <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:breadcrumb&gt;</code> atau per item pada <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:breadcrumb.item&gt;</code>. Mendukung preset icon seperti <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">/</code> atau <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">slash</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">chevron</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">arrow</code>, <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">dot</code>, teks kustom, maupun slot <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;x-slot:separator&gt;</code> kustom.',
-        'preview_title' => 'Pilihan Ikon Pemisah',
-    ],
-
-    // Section 7: Props & Slots
-    'props' => [
-        'title' => 'Referensi Props & Slot',
-        'desc' => 'Daftar lengkap atribut dan slot yang tersedia pada komponen <code class="font-mono text-xs text-foreground">&lt;vibe:breadcrumb&gt;</code> dan <code class="font-mono text-xs text-foreground">&lt;vibe:breadcrumb.item&gt;</code>.',
-        'columns' => [
-            'prop' => 'Prop',
-            'type' => 'Tipe',
-            'default' => 'Default',
-            'desc' => 'Keterangan',
+    'api' => [
+        'title' => 'Referensi API',
+        'desc' => 'Props dan named slot yang diverifikasi langsung dari `resources/views/vibe/breadcrumb/*.blade.php`.',
+        'main_title' => 'Props <vibe:breadcrumb>',
+        'item_title' => 'Props <vibe:breadcrumb.item>',
+        'slots_title' => 'Named Slot',
+        'main_props' => [
+            ['title', 'string | bool', "config('app.name')", 'Judul halaman opsional di atas jejak breadcrumb (`false` untuk menyembunyikan).'],
+            ['separator', "'chevron' | '/' | 'slash' | 'arrow' | 'dot' | string", "'chevron'", 'Preset ikon/simbol pemisah bawaan antar-item breadcrumb.'],
+            ['wrap', 'bool', 'false', 'Mengizinkan item breadcrumb turun baris otomatis pada jejak panjang.'],
+            ['titleClass', 'string | null', 'null', 'Class CSS tambahan yang digabung ke elemen judul halaman.'],
+            ['titleTag', "'h1'..'h6' | 'div' | 'p' | null", 'Auto (`h1`)', 'Tag elemen HTML untuk judul `title`.'],
+            ['auto', 'bool', 'false', 'Membuat item breadcrumb otomatis dari `request()->segments()` bila slot kosong.'],
+            ['items', 'array', '[]', "Array `['label', 'href', 'active']` untuk merender daftar secara terprogram."],
+            ['homeLabel', 'string | null', "Terlokalisasi (`__('vibe/breadcrumb.home')`)", 'Label awal untuk rute root saat mode `auto` aktif.'],
+            ['homeUrl', 'string', "'/'", 'URL tautan akar pada mode `auto`.'],
+            ['routeLabels', 'array', '[]', 'Peta penamaan kustom untuk segmen path URL pada mode `auto`.'],
+            ['hideNumericIds', 'bool', 'false', 'Melewati angka ID murni serta UUID dari tampilan segmen `auto`.'],
         ],
-    ],
-    'item_props' => [
-        'title' => 'Props <vibe:breadcrumb.item>',
-    ],
-    'slots' => [
-        'title' => 'Daftar Slot',
-        'columns' => [
-            'slot' => 'Slot',
-            'desc' => 'Keterangan',
+        'item_props' => [
+            ['href', 'string | null', 'null', 'URL tujuan tautan (bila null akan merender elemen `<span>`).'],
+            ['active', 'bool', 'false', 'Menandai item lokasi saat ini dengan teks tebal kontras.'],
+            ['separator', 'string | null', 'Diwariskan', 'Menimpa `separator` induk khusus setelah item ini.'],
+            ['navigate', 'bool | null', 'true', 'Mengontrol navigasi SPA `wire:navigate` (`false` untuk mematikannya).'],
+            ['wrapperClass', 'string | null', 'null', 'Class Tailwind CSS tambahan pada tag pembungkus `<li>`.'],
         ],
-    ],
-
-    'props_items' => [
-        'breadcrumb' => [
-            'title' => 'Judul halaman di atas navigasi remah roti. Berikan `false` untuk menyembunyikannya.',
-            'separator' => 'Ikon/karakter pemisah bawaan seluruh item. Pilihan: `chevron` (default), `/` atau `slash`, `arrow`, `dot`, atau teks kustom.',
-            'class' => 'Kelas Tailwind tambahan yang diterapkan pada container pembungkus.',
-        ],
-        'item' => [
-            'href' => 'URL tujuan. Jika diisi, item dirender sebagai `<a wire:navigate>`. Jika kosong, dirender sebagai `<span>`.',
-            'active' => 'Menandakan halaman aktif saat ini (menerapkan gaya font tebal dan warna kontras).',
-            'separator' => 'Ikon/karakter pemisah khusus untuk item ini (mengabaikan konfigurasi pemisah dari parent).',
-            'class' => 'Kelas Tailwind kustom tambahan yang digabungkan via `twMerge` ke elemen item tautan/teks.',
-            'wrapperClass' => 'Kelas Tailwind tambahan untuk elemen pembungkus `<li>`.',
+        'slots' => [
+            ['#button (<vibe:breadcrumb>)', 'Slot bernama di sebelah kanan judul untuk menempatkan tombol aksi.'],
+            ['#separator (<vibe:breadcrumb> / item)', 'Slot bernama untuk menyisipkan markup atau SVG pemisah khusus.'],
         ],
     ],
 ];

@@ -11,459 +11,418 @@
 >
     <x-docs.ui.hero
         :badge="__('docs/input.badge')"
+        badgeVariant="primary"
+        secondaryBadge="vibe:input"
         :group="__('docs/input.group')"
         :title="__('docs/input.title')"
         :description="__('docs/input.description')"
+        currentRoute="docs.input.index"
+    />
+
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/input.hero_preview.title')">
+        <vibe:preview.code>
+<\vibe:input
+    name="email"
+    type="email"
+    label="{{ __('docs/input.hero_preview.label') }}"
+    placeholder="{{ __('docs/input.hero_preview.placeholder') }}"
+    info="{{ __('docs/input.hero_preview.info') }}"
+/>
+        </vibe:preview.code>
+        <div class="w-full max-w-sm">
+            <vibe:input
+                name="hero_email"
+                type="email"
+                :label="__('docs/input.hero_preview.label')"
+                :placeholder="__('docs/input.hero_preview.placeholder')"
+                :info="__('docs/input.hero_preview.info')"
+            />
+        </div>
+    </vibe:preview>
+
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/input.installation.title')"
+        :description="__('docs/input.installation.desc')"
+        divider
     >
-        <div class="space-y-3">
-            <div class="flex flex-wrap items-center gap-1.5">
-                @foreach (['primary', 'outline', 'filled', 'flush', 'ghost'] as $v)
-                    <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $v }}</vibe:badge>
-                @endforeach
-                <span class="text-muted-foreground/40 text-xs">|</span>
-                @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
-                    <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
-                @endforeach
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/input.installation.cli_title')"
+            code="php artisan vibe:component input"
+        />
+    </x-docs.ui.section>
+
+    {{-- Usage --}}
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/input.usage.title')"
+        :description="__('docs/input.usage.desc')"
+        divider
+    >
+        <vibe:highlight language="blade" :title="__('docs/input.usage.blade_title')">
+<\vibe:input name="email" type="email" label="Email" placeholder="name@example.com" />
+        </vibe:highlight>
+    </x-docs.ui.section>
+
+    {{-- Input Family Navigation --}}
+    <x-docs.ui.section
+        id="input-family"
+        :title="__('docs/input.family_label')"
+        divider
+    >
+        <div class="flex flex-wrap items-center gap-2">
+            <vibe:button href="{{ route('docs.input.otp') }}" variant="secondary">&lt;vibe:input.otp&gt;</vibe:button>
+            <vibe:button href="{{ route('docs.input.currency') }}" variant="secondary">&lt;vibe:input.currency&gt;</vibe:button>
+            <vibe:button href="{{ route('docs.input.number') }}" variant="secondary">&lt;vibe:input.number&gt;</vibe:button>
+            <vibe:button href="{{ route('docs.input.phone') }}" variant="secondary">&lt;vibe:input.phone&gt;</vibe:button>
+            <vibe:button href="{{ route('docs.input.quantity') }}" variant="secondary">&lt;vibe:input.quantity&gt;</vibe:button>
+            <vibe:button href="{{ route('docs.input.generate') }}" variant="secondary">&lt;vibe:input.generate&gt;</vibe:button>
+            <vibe:button href="{{ route('docs.input.multiple') }}" variant="secondary">&lt;vibe:input.multiple&gt;</vibe:button>
+            <vibe:button href="{{ route('docs.input.file') }}" variant="secondary">&lt;vibe:input.file&gt;</vibe:button>
+        </div>
+    </x-docs.ui.section>
+
+    {{-- 1. Basic Usage --}}
+    <x-docs.ui.section
+        id="penggunaan-dasar"
+        :title="__('docs/input.basic_usage.title')"
+        :description="__('docs/input.basic_usage.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input.basic_usage.preview_title')">
+            <vibe:preview.code>
+<\vibe:input name="full_name" label="{{ __('docs/input.basic_usage.label') }}" placeholder="{{ __('docs/input.basic_usage.placeholder') }}" />
+            </vibe:preview.code>
+            <div class="w-full max-w-sm">
+                <vibe:input name="full_name" :label="__('docs/input.basic_usage.label')" :placeholder="__('docs/input.basic_usage.placeholder')" />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 2. Variants --}}
+    <x-docs.ui.section
+        id="varian-tampilan"
+        :title="__('docs/input.variants.title')"
+        :description="__('docs/input.variants.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input.variants.preview_title')">
+            <vibe:preview.code>
+<\vibe:input label="{{ __('docs/input.variants.primary.label') }}" placeholder="{{ __('docs/input.variants.primary.placeholder') }}" />
+<\vibe:input variant="outline" label="{{ __('docs/input.variants.outline.label') }}" placeholder="{{ __('docs/input.variants.outline.placeholder') }}" />
+<\vibe:input variant="filled" label="{{ __('docs/input.variants.filled.label') }}" placeholder="{{ __('docs/input.variants.filled.placeholder') }}" />
+<\vibe:input variant="flush" label="{{ __('docs/input.variants.flush.label') }}" placeholder="{{ __('docs/input.variants.flush.placeholder') }}" />
+<\vibe:input variant="ghost" label="{{ __('docs/input.variants.ghost.label') }}" placeholder="{{ __('docs/input.variants.ghost.placeholder') }}" />
+            </vibe:preview.code>
+            <div class="w-full max-w-sm space-y-4">
+                <vibe:input variant="primary" :label="__('docs/input.variants.primary.label')" :placeholder="__('docs/input.variants.primary.placeholder')" />
+                <vibe:input variant="outline" :label="__('docs/input.variants.outline.label')" :placeholder="__('docs/input.variants.outline.placeholder')" />
+                <vibe:input variant="filled" :label="__('docs/input.variants.filled.label')" :placeholder="__('docs/input.variants.filled.placeholder')" />
+                <vibe:input variant="flush" :label="__('docs/input.variants.flush.label')" :placeholder="__('docs/input.variants.flush.placeholder')" />
+                <vibe:input variant="ghost" :label="__('docs/input.variants.ghost.label')" :placeholder="__('docs/input.variants.ghost.placeholder')" />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 3. Sizes --}}
+    <x-docs.ui.section
+        id="ukuran"
+        :title="__('docs/input.sizes.title')"
+        :description="__('docs/input.sizes.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input.sizes.preview_title')">
+            <vibe:preview.code>
+<\vibe:input size="xs" label="{{ __('docs/input.sizes.xs.label') }}" placeholder="{{ __('docs/input.sizes.xs.placeholder') }}" />
+<\vibe:input size="sm" label="{{ __('docs/input.sizes.sm.label') }}" placeholder="{{ __('docs/input.sizes.sm.placeholder') }}" />
+<\vibe:input size="md" label="{{ __('docs/input.sizes.md.label') }}" placeholder="{{ __('docs/input.sizes.md.placeholder') }}" />
+<\vibe:input size="lg" label="{{ __('docs/input.sizes.lg.label') }}" placeholder="{{ __('docs/input.sizes.lg.placeholder') }}" />
+<\vibe:input size="xl" label="{{ __('docs/input.sizes.xl.label') }}" placeholder="{{ __('docs/input.sizes.xl.placeholder') }}" />
+            </vibe:preview.code>
+            <div class="w-full max-w-sm space-y-4">
+                <vibe:input size="xs" :label="__('docs/input.sizes.xs.label')" :placeholder="__('docs/input.sizes.xs.placeholder')" />
+                <vibe:input size="sm" :label="__('docs/input.sizes.sm.label')" :placeholder="__('docs/input.sizes.sm.placeholder')" />
+                <vibe:input size="md" :label="__('docs/input.sizes.md.label')" :placeholder="__('docs/input.sizes.md.placeholder')" />
+                <vibe:input size="lg" :label="__('docs/input.sizes.lg.label')" :placeholder="__('docs/input.sizes.lg.placeholder')" />
+                <vibe:input size="xl" :label="__('docs/input.sizes.xl.label')" :placeholder="__('docs/input.sizes.xl.placeholder')" />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 4. Icons & Addons --}}
+    <x-docs.ui.section
+        id="ikon-dan-addon"
+        :title="__('docs/input.icons_addons.title')"
+        :description="__('docs/input.icons_addons.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input.icons_addons.preview_title')">
+            <vibe:preview.code>
+<\vibe:input label="{{ __('docs/input.icons_addons.search.label') }}" placeholder="{{ __('docs/input.icons_addons.search.placeholder') }}">
+    <x-slot:icon>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+        </svg>
+    </x-slot:icon>
+</\vibe:input>
+
+<\vibe:input type="email" label="Email" placeholder="name@email.com">
+    <x-slot:trailingIcon>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="16" x="2" y="4" rx="2" />
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+        </svg>
+    </x-slot:trailingIcon>
+</\vibe:input>
+
+<\vibe:input label="{{ __('docs/input.icons_addons.website.label') }}" placeholder="{{ __('docs/input.icons_addons.website.placeholder') }}" prefix="https://" suffix=".com" />
+<\vibe:input label="{{ __('docs/input.icons_addons.price.label') }}" type="number" placeholder="{{ __('docs/input.icons_addons.price.placeholder') }}" prefix="$" suffix="/month" />
+            </vibe:preview.code>
+            <div class="w-full max-w-sm space-y-4">
+                <vibe:input :label="__('docs/input.icons_addons.search.label')" :placeholder="__('docs/input.icons_addons.search.placeholder')">
+                    <x-slot:icon>
+                        <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="m21 21-4.3-4.3" />
+                        </svg>
+                    </x-slot:icon>
+                </vibe:input>
+                <vibe:input type="email" label="Email" placeholder="name@email.com">
+                    <x-slot:trailingIcon>
+                        <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="20" height="16" x="2" y="4" rx="2" />
+                            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                        </svg>
+                    </x-slot:trailingIcon>
+                </vibe:input>
+                <vibe:input :label="__('docs/input.icons_addons.website.label')" :placeholder="__('docs/input.icons_addons.website.placeholder')" prefix="https://" suffix=".com" />
+                <vibe:input :label="__('docs/input.icons_addons.price.label')" type="number" :placeholder="__('docs/input.icons_addons.price.placeholder')" prefix="$" suffix="/month" />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 5. Pill Style --}}
+    <x-docs.ui.section
+        id="pill-style"
+        :title="__('docs/input.pill.title')"
+        :description="__('docs/input.pill.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input.pill.preview_title')">
+            <vibe:preview.code>
+<\vibe:input class="rounded-full" label="Search" placeholder="{{ __('docs/input.pill.placeholder') }}">
+    <x-slot:icon>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+        </svg>
+    </x-slot:icon>
+</\vibe:input>
+
+<\vibe:input class="rounded-full" variant="filled" label="Filled Pill" placeholder="Rounded filled..." />
+<\vibe:input class="rounded-full" variant="outline" label="Outline Pill" placeholder="Rounded outline..." />
+            </vibe:preview.code>
+            <div class="w-full max-w-sm space-y-4">
+                <vibe:input class="rounded-full" label="Search" :placeholder="__('docs/input.pill.placeholder')">
+                    <x-slot:icon>
+                        <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="m21 21-4.3-4.3" />
+                        </svg>
+                    </x-slot:icon>
+                </vibe:input>
+                <vibe:input class="rounded-full" variant="filled" label="Filled Pill" placeholder="Rounded filled..." />
+                <vibe:input class="rounded-full" variant="outline" label="Outline Pill" placeholder="Rounded outline..." />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 6. Helper & Description --}}
+    <x-docs.ui.section
+        id="deskripsi-dan-bantuan"
+        :title="__('docs/input.helper.title')"
+        :description="__('docs/input.helper.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input.helper.preview_title')">
+            <vibe:preview.code>
+<\vibe:input name="email" type="email" label="{{ __('docs/input.helper.label') }}" description="{{ __('docs/input.helper.description') }}" info="{{ __('docs/input.helper.info') }}" placeholder="{{ __('docs/input.helper.placeholder') }}" />
+            </vibe:preview.code>
+            <div class="w-full max-w-sm">
+                <vibe:input name="email" type="email" :label="__('docs/input.helper.label')" :description="__('docs/input.helper.description')" :info="__('docs/input.helper.info')" :placeholder="__('docs/input.helper.placeholder')" />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 7. Error & Validation --}}
+    <x-docs.ui.section
+        id="error-dan-validasi"
+        :title="__('docs/input.error.title')"
+        :description="__('docs/input.error.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input.error.preview_title')">
+            <vibe:preview.code>
+<\vibe:input name="password" type="password" label="Password" value="12345" error="{{ __('docs/input.error.message') }}" animation="shake" />
+<\vibe:input name="phone" label="Phone Number" error="{{ __('docs/input.error.message') }}" placeholder="+1 (555) 000-0000" :animation="true" />
+            </vibe:preview.code>
+            <div class="w-full max-w-sm space-y-4">
+                <vibe:input name="password" type="password" label="Password" value="12345" :error="__('docs/input.error.message')" animation="shake" />
+                <vibe:input name="phone" label="Phone Number" :error="__('docs/input.error.message')" placeholder="+1 (555) 000-0000" :animation="true" />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 8. Status: Disabled & Readonly --}}
+    <x-docs.ui.section
+        id="status-input"
+        :title="__('docs/input.status.title')"
+        :description="__('docs/input.status.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input.status.preview_title')">
+            <vibe:preview.code>
+<\vibe:input label="{{ __('docs/input.status.disabled_label') }}" value="USR-994821" disabled />
+<\vibe:input label="{{ __('docs/input.status.readonly_label') }}" value="VIBE-REF-2025" readonly />
+            </vibe:preview.code>
+            <div class="w-full max-w-sm space-y-4">
+                <vibe:input :label="__('docs/input.status.disabled_label')" value="USR-994821" disabled />
+                <vibe:input :label="__('docs/input.status.readonly_label')" value="VIBE-REF-2025" readonly />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 9. Livewire Integration --}}
+    <x-docs.ui.section
+        id="integrasi-livewire"
+        :title="__('docs/input.livewire.title')"
+        :description="__('docs/input.livewire.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input.livewire.preview_title')">
+            <vibe:preview.code>
+<form wire:submit="save">
+    <\vibe:input wire:model.live="name" label="{{ __('docs/input.livewire.label') }}" placeholder="{{ __('docs/input.livewire.placeholder') }}" />
+    <\vibe:input wire:model="email" type="email" label="Email" placeholder="name@email.com" info="{{ __('docs/input.livewire_demo.email_info') }}" />
+    <\vibe:button type="submit" variant="primary">{{ __('docs/input.livewire_demo.save_btn') }}</\vibe:button>
+</form>
+            </vibe:preview.code>
+            <div class="w-full max-w-sm space-y-4">
+                <vibe:input :label="__('docs/input.livewire.label') . ' (wire:model.live)'" :placeholder="__('docs/input.livewire.placeholder')" />
+                <vibe:input type="email" :label="__('docs/input.livewire_demo.email_label') . ' (wire:model)'" placeholder="name@email.com" :info="__('docs/input.livewire_demo.email_info')" />
+                <vibe:button variant="primary" class="w-full">{{ __('docs/input.livewire_demo.save_btn') }}</vibe:button>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 10. Form Submission Test --}}
+    <x-docs.ui.section
+        id="pengujian-form"
+        :title="__('docs/input.test.title')"
+        :description="__('docs/input.test.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/input.test.preview_title')">
+            <vibe:preview.code>
+<\vibe:form action="{{ route('docs.form.store') }}" method="POST" class="w-full max-w-lg mx-auto">
+    @@csrf
+    <\vibe:card>
+        <\vibe:card.header>
+            <p class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/input.test.card_title') }}</p>
+            <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/input.test.card_desc') }}</p>
+        </\vibe:card.header>
+
+        <\vibe:card.content class="space-y-4">
+            <\vibe:input name="username" label="{{ __('docs/input.test.username_label') }}" placeholder="johndoe" value="johndoe" required />
+            <\vibe:input type="email" name="email" label="{{ __('docs/input.test.email_label') }}" placeholder="john@example.com" value="john@example.com" required />
+            <\vibe:input type="password" name="password" label="{{ __('docs/input.test.password_label') }}" value="secret123" />
+            <\vibe:input name="phone" label="{{ __('docs/input.test.phone_label') }}" prefix="+62" placeholder="812-3456-7890" value="812-9876-5432" />
+            <\vibe:input name="budget" label="{{ __('docs/input.test.budget_label') }}" prefix="Rp" suffix=",00" placeholder="10.000.000" value="25.000.000" />
+        </\vibe:card.content>
+
+        <\vibe:card.footer>
+            <\vibe:button class="w-full" type="submit" variant="primary">
+                {{ __('docs/input.test.submit_btn') }}
+            </\vibe:button>
+        </\vibe:card.footer>
+    </\vibe:card>
+</\vibe:form>
+            </vibe:preview.code>
+
+            <vibe:form action="{{ route('docs.form.store') }}" method="POST" class="w-full max-w-lg mx-auto">
+                @csrf
+                <vibe:card>
+                    <vibe:card.header>
+                        <p class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/input.test.card_title') }}</p>
+                        <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/input.test.card_desc') }}</p>
+                    </vibe:card.header>
+
+                    <vibe:card.content class="space-y-4">
+                        <vibe:input name="username" :label="__('docs/input.test.username_label')" placeholder="johndoe" value="johndoe" required />
+                        <vibe:input type="email" name="email" :label="__('docs/input.test.email_label')" placeholder="john@example.com" value="john@example.com" required />
+                        <vibe:input type="password" name="password" :label="__('docs/input.test.password_label')" value="secret123" />
+                        <vibe:input name="phone" :label="__('docs/input.test.phone_label')" prefix="+62" placeholder="812-3456-7890" value="812-9876-5432" />
+                        <vibe:input name="budget" :label="__('docs/input.test.budget_label')" prefix="Rp" suffix=",00" placeholder="10.000.000" value="25.000.000" />
+                    </vibe:card.content>
+
+                    <vibe:card.footer>
+                        <vibe:button class="w-full" type="submit" variant="primary">
+                            {{ __('docs/input.test.submit_btn') }}
+                        </vibe:button>
+                    </vibe:card.footer>
+                </vibe:card>
+            </vibe:form>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 11. API Reference --}}
+    <x-docs.ui.section
+        id="referensi-props"
+        :title="__('docs/input.props.title')"
+        :description="__('docs/input.props.desc')"
+        :divider="false"
+    >
+        <div class="space-y-8">
+            <div class="space-y-3">
+                <h3 id="api-input-props" class="text-base font-semibold text-foreground">{{ __('docs/input.props.main_title') }}</h3>
+                <x-docs.ui.props-table :items="[
+                    ['label', 'string | null', 'null', __('docs/input.props_items.label')],
+                    ['id', 'string | null', 'auto', __('docs/input.props_items.id')],
+                    ['name', 'string | null', 'null', __('docs/input.props_items.name')],
+                    ['type', 'string', '\'text\'', __('docs/input.props_items.type')],
+                    ['size', '\'xs\' | \'sm\' | \'md\' | \'lg\' | \'xl\'', '\'md\'', __('docs/input.props_items.size')],
+                    ['variant', '\'primary\' | \'outline\' | \'filled\' | \'flush\' | \'ghost\'', '\'primary\'', __('docs/input.props_items.variant')],
+                    ['description', 'string | null', 'null', __('docs/input.props_items.description')],
+                    ['info', 'string | null', 'null', __('docs/input.props_items.info')],
+                    ['error', 'string | bool | null', 'null', __('docs/input.props_items.error')],
+                    ['errorName', 'string | null', 'null', __('docs/input.props_items.errorName')],
+                    ['animation', '\'shake\' | \'pop\' | \'pulse\' | \'wobble\' | \'auto\' | bool', 'false', __('docs/input.props_items.animation')],
+                    ['prefix', 'string | null', 'null', __('docs/input.props_items.prefix')],
+                    ['suffix', 'string | null', 'null', __('docs/input.props_items.suffix')],
+                    ['icon', 'string | slot | null', 'null', __('docs/input.props_items.icon')],
+                    ['trailingIcon', 'string | slot | null', 'null', __('docs/input.props_items.trailingIcon')],
+                    ['viewable', 'bool', 'false', __('docs/input.props_items.viewable')],
+                    ['disabled', 'bool', 'false', __('docs/input.props_items.disabled')],
+                    ['readonly', 'bool', 'false', __('docs/input.props_items.readonly')],
+                    ['wrapperClass', 'string | null', 'null', __('docs/input.props_items.wrapperClass')],
+                ]" />
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-semibold text-foreground">{{ __('docs/input.family_label') }}</span>
-                <vibe:button href="{{ route('docs.input.otp') }}" variant="secondary" size="xs">&lt;vibe:input.otp&gt; &rarr;</vibe:button>
-                <vibe:button href="{{ route('docs.input.currency') }}" variant="secondary" size="xs">&lt;vibe:input.currency&gt; &rarr;</vibe:button>
-                <vibe:button href="{{ route('docs.input.number') }}" variant="secondary" size="xs">&lt;vibe:input.number&gt; &rarr;</vibe:button>
-                <vibe:button href="{{ route('docs.input.phone') }}" variant="secondary" size="xs">&lt;vibe:input.phone&gt; &rarr;</vibe:button>
-                <vibe:button href="{{ route('docs.input.quantity') }}" variant="secondary" size="xs">&lt;vibe:input.quantity&gt; &rarr;</vibe:button>
-                <vibe:button href="{{ route('docs.input.generate') }}" variant="secondary" size="xs">&lt;vibe:input.generate&gt; &rarr;</vibe:button>
-                <vibe:button href="{{ route('docs.input.multiple') }}" variant="secondary" size="xs">&lt;vibe:input.multiple&gt; &rarr;</vibe:button>
-                <vibe:button href="{{ route('docs.input.file') }}" variant="secondary" size="xs">&lt;vibe:input.file&gt; &rarr;</vibe:button>
+            <div class="space-y-3">
+                <h3 id="referensi-slots" class="text-base font-semibold text-foreground">{{ __('docs/input.slots.title') }}</h3>
+                <x-docs.ui.props-table mode="slots" :items="[
+                    ['icon', __('docs/input.slots_items.icon')],
+                    ['trailingIcon', __('docs/input.slots_items.trailingIcon')],
+                ]" />
             </div>
         </div>
-    </x-docs.ui.hero>
-
-            {{-- 1. Basic Usage --}}
-            <section id="penggunaan-dasar" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/input.basic_usage.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/input.basic_usage.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/input.basic_usage.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:input name="full_name" label="{{ __('docs/input.basic_usage.label') }}" placeholder="{{ __('docs/input.basic_usage.placeholder') }}" />
-                    </vibe:preview.code>
-                    <div class="w-full max-w-sm">
-                        <vibe:input name="full_name" :label="__('docs/input.basic_usage.label')" :placeholder="__('docs/input.basic_usage.placeholder')" />
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 2. Variants --}}
-            <section id="varian-tampilan" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/input.variants.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/input.variants.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/input.variants.preview_title')">
-                    <vibe:preview.code>
-                        {{-- primary (default) --}}
-                        <vibe:input label="{{ __('docs/input.variants.primary.label') }}" placeholder="{{ __('docs/input.variants.primary.placeholder') }}" />
-
-                        {{-- outline --}}
-                        <vibe:input variant="outline" label="{{ __('docs/input.variants.outline.label') }}" placeholder="{{ __('docs/input.variants.outline.placeholder') }}" />
-
-                        {{-- filled --}}
-                        <vibe:input variant="filled" label="{{ __('docs/input.variants.filled.label') }}" placeholder="{{ __('docs/input.variants.filled.placeholder') }}" />
-
-                        {{-- flush --}}
-                        <vibe:input variant="flush" label="{{ __('docs/input.variants.flush.label') }}" placeholder="{{ __('docs/input.variants.flush.placeholder') }}" />
-
-                        {{-- ghost --}}
-                        <vibe:input variant="ghost" label="{{ __('docs/input.variants.ghost.label') }}" placeholder="{{ __('docs/input.variants.ghost.placeholder') }}" />
-                    </vibe:preview.code>
-                    <div class="w-full max-w-sm space-y-4">
-                        <vibe:input variant="primary" :label="__('docs/input.variants.primary.label')" :placeholder="__('docs/input.variants.primary.placeholder')" />
-                        <vibe:input variant="outline" :label="__('docs/input.variants.outline.label')" :placeholder="__('docs/input.variants.outline.placeholder')" />
-                        <vibe:input variant="filled" :label="__('docs/input.variants.filled.label')" :placeholder="__('docs/input.variants.filled.placeholder')" />
-                        <vibe:input variant="flush" :label="__('docs/input.variants.flush.label')" :placeholder="__('docs/input.variants.flush.placeholder')" />
-                        <vibe:input variant="ghost" :label="__('docs/input.variants.ghost.label')" :placeholder="__('docs/input.variants.ghost.placeholder')" />
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 3. Sizes --}}
-            <section id="ukuran" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/input.sizes.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/input.sizes.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/input.sizes.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:input size="xs" label="Size XS (28px)" placeholder="Extra small input..." />
-                        <vibe:input size="sm" label="{{ __('docs/input.sizes.sm.label') }}" placeholder="{{ __('docs/input.sizes.sm.placeholder') }}" />
-                        <vibe:input size="md" label="{{ __('docs/input.sizes.md.label') }}" placeholder="{{ __('docs/input.sizes.md.placeholder') }}" />
-                        <vibe:input size="lg" label="{{ __('docs/input.sizes.lg.label') }}" placeholder="{{ __('docs/input.sizes.lg.placeholder') }}" />
-                        <vibe:input size="xl" label="{{ __('docs/input.sizes.xl.label') }}" placeholder="{{ __('docs/input.sizes.xl.placeholder') }}" />
-                    </vibe:preview.code>
-                    <div class="w-full max-w-sm space-y-4">
-                        <vibe:input size="xs" label="Size XS (28px)" placeholder="Extra small input..." />
-                        <vibe:input size="sm" :label="__('docs/input.sizes.sm.label')" :placeholder="__('docs/input.sizes.sm.placeholder')" />
-                        <vibe:input size="md" :label="__('docs/input.sizes.md.label')" :placeholder="__('docs/input.sizes.md.placeholder')" />
-                        <vibe:input size="lg" :label="__('docs/input.sizes.lg.label')" :placeholder="__('docs/input.sizes.lg.placeholder')" />
-                        <vibe:input size="xl" :label="__('docs/input.sizes.xl.label')" :placeholder="__('docs/input.sizes.xl.placeholder')" />
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 4. Icons & Addons --}}
-            <section id="ikon-dan-addon" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/input.icons_addons.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/input.icons_addons.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/input.icons_addons.preview_title')">
-                    <vibe:preview.code>
-                        {{-- Leading icon (slot) --}}
-                        <vibe:input label="{{ __('docs/input.icons_addons.search.label') }}" placeholder="{{ __('docs/input.icons_addons.search.placeholder') }}">
-                            <x-slot:icon>
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="11" cy="11" r="8" />
-                                    <path d="m21 21-4.3-4.3" />
-                                </svg>
-                            </x-slot:icon>
-                        </vibe:input>
-
-                        {{-- Trailing icon (slot) --}}
-                        <vibe:input type="email" label="Email" placeholder="name@email.com">
-                            <x-slot:trailingIcon>
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect width="20" height="16" x="2" y="4" rx="2" />
-                                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                                </svg>
-                            </x-slot:trailingIcon>
-                        </vibe:input>
-
-                        {{-- Prefix text --}}
-                        <vibe:input label="{{ __('docs/input.icons_addons.website.label') }}" placeholder="{{ __('docs/input.icons_addons.website.placeholder') }}" prefix="https://" suffix=".com" />
-
-                        {{-- Suffix text --}}
-                        <vibe:input label="{{ __('docs/input.icons_addons.price.label') }}" type="number" placeholder="{{ __('docs/input.icons_addons.price.placeholder') }}" prefix="$" suffix="/month" />
-                    </vibe:preview.code>
-                    <div class="w-full max-w-sm space-y-4">
-                        <vibe:input :label="__('docs/input.icons_addons.search.label')" :placeholder="__('docs/input.icons_addons.search.placeholder')">
-                            <x-slot:icon>
-                                <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="11" cy="11" r="8" />
-                                    <path d="m21 21-4.3-4.3" />
-                                </svg>
-                            </x-slot:icon>
-                        </vibe:input>
-                        <vibe:input type="email" label="Email" placeholder="name@email.com">
-                            <x-slot:trailingIcon>
-                                <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect width="20" height="16" x="2" y="4" rx="2" />
-                                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                                </svg>
-                            </x-slot:trailingIcon>
-                        </vibe:input>
-                        <vibe:input :label="__('docs/input.icons_addons.website.label')" :placeholder="__('docs/input.icons_addons.website.placeholder')" prefix="https://" suffix=".com" />
-                        <vibe:input :label="__('docs/input.icons_addons.price.label')" type="number" :placeholder="__('docs/input.icons_addons.price.placeholder')" prefix="$" suffix="/month" />
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 5. Pill Style --}}
-            <section id="pill-style" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/input.pill.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/input.pill.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/input.pill.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:input class="rounded-full" label="Search" placeholder="{{ __('docs/input.pill.placeholder') }}">
-                            <x-slot:icon>
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="11" cy="11" r="8" />
-                                    <path d="m21 21-4.3-4.3" />
-                                </svg>
-                            </x-slot:icon>
-                        </vibe:input>
-
-                        <vibe:input class="rounded-full" variant="filled" label="Filled Pill" placeholder="Rounded filled..." />
-                        <vibe:input class="rounded-full" variant="outline" label="Outline Pill" placeholder="Rounded outline..." />
-                    </vibe:preview.code>
-                    <div class="w-full max-w-sm space-y-4">
-                        <vibe:input class="rounded-full" label="Search" :placeholder="__('docs/input.pill.placeholder')">
-                            <x-slot:icon>
-                                <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="11" cy="11" r="8" />
-                                    <path d="m21 21-4.3-4.3" />
-                                </svg>
-                            </x-slot:icon>
-                        </vibe:input>
-                        <vibe:input class="rounded-full" variant="filled" label="Filled Pill" placeholder="Rounded filled..." />
-                        <vibe:input class="rounded-full" variant="outline" label="Outline Pill" placeholder="Rounded outline..." />
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 6. Helper & Description --}}
-            <section id="deskripsi-dan-bantuan" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/input.helper.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/input.helper.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/input.helper.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:input name="email" type="email" label="{{ __('docs/input.helper.label') }}" description="{{ __('docs/input.helper.description') }}" info="{{ __('docs/input.helper.info') }}" placeholder="{{ __('docs/input.helper.placeholder') }}" />
-                    </vibe:preview.code>
-                    <div class="w-full max-w-sm">
-                        <vibe:input name="email" type="email" :label="__('docs/input.helper.label')" :description="__('docs/input.helper.description')" :info="__('docs/input.helper.info')" :placeholder="__('docs/input.helper.placeholder')" />
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 7. Error & Validation --}}
-            <section id="error-dan-validasi" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/input.error.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/input.error.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/input.error.preview_title')">
-                    <vibe:preview.code>
-                        {{-- Error with shake animation --}}
-                        <vibe:input name="password" type="password" label="Password" value="12345" :error="__('docs/input.error.message')" animation="shake" />
-
-                        {{-- Auto shake on error --}}
-                        <vibe:input name="phone" label="Phone Number" :error="__('docs/input.error.message')" placeholder="+1 (555) 000-0000" :animation="true" />
-                    </vibe:preview.code>
-                    <div class="w-full max-w-sm space-y-4">
-                        <vibe:input name="password" type="password" label="Password" value="12345" :error="__('docs/input.error.message')" animation="shake" />
-                        <vibe:input name="phone" label="Phone Number" :error="__('docs/input.error.message')" placeholder="+1 (555) 000-0000" :animation="true" />
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 8. Status: Disabled & Readonly --}}
-            <section id="status-input" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/input.status.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/input.status.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/input.status.preview_title')">
-                    <vibe:preview.code>
-                        {{-- Disabled --}}
-                        <vibe:input label="{{ __('docs/input.status.disabled_label') }}" value="USR-994821" disabled />
-
-                        {{-- Readonly --}}
-                        <vibe:input label="{{ __('docs/input.status.readonly_label') }}" value="VIBE-REF-2025" readonly />
-                    </vibe:preview.code>
-                    <div class="w-full max-w-sm space-y-4">
-                        <vibe:input :label="__('docs/input.status.disabled_label')" value="USR-994821" disabled />
-                        <vibe:input :label="__('docs/input.status.readonly_label')" value="VIBE-REF-2025" readonly />
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 9. Livewire Integration --}}
-            <section id="integrasi-livewire" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/input.livewire.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/input.livewire.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/input.livewire.preview_title')">
-                    <vibe:preview.code>
-                        {{-- In Blade template --}}
-                        <form wire:submit="save">
-                            <vibe:input wire:model.live="name" label="{{ __('docs/input.livewire.label') }}" placeholder="{{ __('docs/input.livewire.placeholder') }}" />
-
-                            <vibe:input wire:model="email" type="email" label="Email" placeholder="name@email.com" info="Used for login." />
-
-                            <vibe:button type="submit" variant="primary">
-                                Save Changes
-                            </vibe:button>
-                        </form>
-                    </vibe:preview.code>
-                    <div class="w-full max-w-sm space-y-4">
-                        <vibe:input :label="__('docs/input.livewire.label').
-                        ' (wire:model.live)'" :placeholder="__('docs/input.livewire.placeholder')" />
-                        <vibe:input type="email" :label="__('docs/input.livewire_demo.email_label') . ' (wire:model)'" placeholder="name@email.com" :info="__('docs/input.livewire_demo.email_info')" />
-                        <vibe:button variant="primary" class="w-full">{{ __('docs/input.livewire_demo.save_btn') }}</vibe:button>
-                    </div>
-                </vibe:preview>
-            </section>
-
-            {{-- 10. Form Submission Test --}}
-            <section id="pengujian-form" class="space-y-4">
-                <div class="space-y-1">
-                    <div class="flex items-center gap-2">
-                        <h2 class="text-xl font-bold text-foreground">{{ __('docs/input.test.title') }}</h2>
-                        <vibe:badge variant="primary">{{ __('docs/input.test.badge') }}</vibe:badge>
-                    </div>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/input.test.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:preview :title="__('docs/input.test.preview_title')">
-                    <vibe:preview.code>
-                        <vibe:form action="{{ route('docs.form.store') }}" method="POST" class="w-full max-w-lg mx-auto">
-                            @csrf
-                            <vibe:card>
-                                <vibe:card.header>
-                                    <h3 class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/input.test.card_title') }}</h3>
-                                    <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/input.test.card_desc') }}</p>
-                                </vibe:card.header>
-
-                                <vibe:card.content class="space-y-4">
-                                    <vibe:input name="username" :label="__('docs/input.test.username_label')" placeholder="johndoe" value="johndoe" required />
-                                    <vibe:input type="email" name="email" :label="__('docs/input.test.email_label')" placeholder="john@example.com" value="john@example.com" required />
-                                    <vibe:input type="password" name="password" :label="__('docs/input.test.password_label')" value="secret123" />
-                                    <vibe:input name="phone" :label="__('docs/input.test.phone_label')" prefix="+62" placeholder="812-3456-7890" value="812-9876-5432" />
-                                    <vibe:input name="budget" :label="__('docs/input.test.budget_label')" prefix="Rp" suffix=",00" placeholder="10.000.000" value="25.000.000" />
-                                </vibe:card.content>
-
-                                <vibe:card.footer>
-                                    <vibe:button class="w-full" type="submit" variant="primary">
-                                        {{ __('docs/input.test.submit_btn') }}
-                                    </vibe:button>
-                                </vibe:card.footer>
-                            </vibe:card>
-                        </vibe:form>
-                    </vibe:preview.code>
-
-                    <vibe:form action="{{ route('docs.form.store') }}" method="POST" class="w-full max-w-lg mx-auto">
-                        @csrf
-                        <vibe:card>
-                            <vibe:card.header>
-                                <h3 class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/input.test.card_title') }}</h3>
-                                <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/input.test.card_desc') }}</p>
-                            </vibe:card.header>
-
-                            <vibe:card.content class="space-y-4">
-                                <vibe:input name="username" :label="__('docs/input.test.username_label')" placeholder="johndoe" value="johndoe" required />
-                                <vibe:input type="email" name="email" :label="__('docs/input.test.email_label')" placeholder="john@example.com" value="john@example.com" required />
-                                <vibe:input type="password" name="password" :label="__('docs/input.test.password_label')" value="secret123" />
-                                <vibe:input name="phone" :label="__('docs/input.test.phone_label')" prefix="+62" placeholder="812-3456-7890" value="812-9876-5432" />
-                                <vibe:input name="budget" :label="__('docs/input.test.budget_label')" prefix="Rp" suffix=",00" placeholder="10.000.000" value="25.000.000" />
-                            </vibe:card.content>
-
-                            <vibe:card.footer>
-                                <vibe:button class="w-full" type="submit" variant="primary">
-                                    {{ __('docs/input.test.submit_btn') }}
-                                </vibe:button>
-                            </vibe:card.footer>
-                        </vibe:card>
-                    </vibe:form>
-                </vibe:preview>
-            </section>
-
-            {{-- 11. Props Reference --}}
-            <section id="referensi-props" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/input.props.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/input.props.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/input.props.columns.prop') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/input.props.columns.type') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/input.props.columns.default') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/input.props.columns.desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        @php
-                            $props = [
-                                ['label', 'string', 'null', __('docs/input.props_items.label')],
-                                ['id', 'string', 'auto', __('docs/input.props_items.id')],
-                                ['name', 'string', 'null', __('docs/input.props_items.name')],
-                                ['type', 'string', "'text'", __('docs/input.props_items.type')],
-                                ['size', "'xs'|'sm'|'md'|'lg'|'xl'", "'md'", __('docs/input.props_items.size')],
-                                ['variant', "'primary'|'outline'|'filled'|'flush'|'ghost'", "'primary'", __('docs/input.props_items.variant')],
-                                ['description', 'string', 'null', __('docs/input.props_items.description')],
-                                ['info', 'string', 'null', __('docs/input.props_items.info')],
-                                ['error', 'string|bool', 'null', __('docs/input.props_items.error')],
-                                ['errorName', 'string', 'null', __('docs/input.props_items.errorName')],
-                                ['animation', "'shake'|'pop'|'pulse'|'wobble'|'auto'|bool", 'false', __('docs/input.props_items.animation')],
-                                ['prefix', 'string', 'null', __('docs/input.props_items.prefix')],
-                                ['suffix', 'string', 'null', __('docs/input.props_items.suffix')],
-                                ['icon', 'string|slot', 'null', __('docs/input.props_items.icon')],
-                                ['trailingIcon', 'string|slot', 'null', __('docs/input.props_items.trailingIcon')],
-                                ['viewable', 'bool', 'false', __('docs/input.props_items.viewable')],
-                                ['disabled', 'bool', 'false', __('docs/input.props_items.disabled')],
-                                ['readonly', 'bool', 'false', __('docs/input.props_items.readonly')],
-                                ['wrapperClass', 'string', 'null', __('docs/input.props_items.wrapperClass')],
-                            ];
-                        @endphp
-                        @foreach ($props as [$prop, $type, $default, $desc])
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                <vibe:table.cell class="text-muted-foreground">{!! $desc !!}</vibe:table.cell>
-                            </vibe:table.row>
-                        @endforeach
-                    </vibe:table.rows>
-                </vibe:table>
-            </section>
-
-            {{-- 12. Slots Reference --}}
-            <section id="referensi-slots" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/input.slots.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/input.slots.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column>{{ __('docs/input.slots.columns.slot') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/input.slots.columns.desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground">icon</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">{!! __('docs/input.slots_items.icon') !!}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground">trailingIcon</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">{!! __('docs/input.slots_items.trailingIcon') !!}</vibe:table.cell>
-                        </vibe:table.row>
-                    </vibe:table.rows>
-                </vibe:table>
-            </section>
+    </x-docs.ui.section>
 
     <x-slot:overlays>
-        {{-- Reusable Modal Pengujian $request->all() --}}
         @include('docs.partials.form-test-modal')
     </x-slot:overlays>
 </x-docs.ui.page>

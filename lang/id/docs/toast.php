@@ -6,6 +6,30 @@ return [
     'group' => 'Umpan Balik & Notifikasi',
     'description' => 'Notifikasi bertumpuk ringan yang dirender di Top Layer tanpa memblokir layar, dengan ekspansi saat hover, dukungan loading dan progres unggahan, preset audio Web Audio, serta handle pembaruan langsung.',
 
+    // Hero Preview
+    'hero_preview' => [
+        'title' => 'Contoh Toast Notification',
+        'success_btn' => 'Tampilkan Toast',
+        'loading_btn' => 'Progres Loading',
+        'warning_btn' => 'Warning Toast',
+        'success_title' => 'Perubahan Disimpan',
+        'success_msg' => 'Konfigurasi workspace Anda telah aktif.',
+        'loading_title' => 'Menerbitkan Aset',
+        'loading_msg' => 'Mengunggah bundel (15%)...',
+        'loading_mid_msg' => 'Memverifikasi checksum (65%)...',
+        'done_title' => 'Publikasi Selesai',
+        'done_msg' => 'Seluruh aset statis berhasil diterbitkan.',
+        'warning_title' => 'Batas Kuota API',
+        'warning_msg' => 'Pemakaian API mencapai 85% dari kuota per jam.',
+    ],
+
+    // Installation
+    'installation' => [
+        'title' => 'Instalasi',
+        'desc' => 'Tersedia otomatis setelah memasang Vibe UI; publikasikan template Blade komponen ini ke aplikasi bila ingin menyesuaikan kodenya secara langsung:',
+        'cli_title' => 'Terminal',
+    ],
+
     // Usage
     'usage' => [
         'title' => 'Penggunaan Dasar',
@@ -179,20 +203,26 @@ return [
 
     // 7. API Reference
     'props' => [
-        'title' => 'Referensi API & Props',
+        'title' => 'Referensi API',
         'desc' => 'Daftar lengkap properti wadah `<vibe:toast>`, opsi payload `vibeToast()` / `$vibe.toast`, serta metode controller handle.',
-        'container_title' => 'Props Wadah (<vibe:toast>)',
+        'container_title' => 'Container Props (<vibe:toast>)',
         'payload_title' => 'Opsi Payload (vibeToast / $vibe.toast)',
         'events_title' => 'Controller Handle, Window Events & Global Helpers',
         'events_headers' => ['Helper / Event', 'Payload', 'Deskripsi'],
         'events' => [
-            ['vibeToast(payload) / toast', 'object | string', 'Menampilkan notifikasi dan mengembalikan controller handle (`{ id, update, progress, loading, success, error, warning, info, close }`).'],
-            ['vibeToast.loading(msg, titleOrOpts?)', 'string | object, ...', 'Membuka toast `loading` persisten dan senyap (`timeout: false`, `sound: false`) serta mengembalikan handle.'],
-            ['handle.progress(percent, msg?)', 'number | true | "indeterminate", string?', 'Memperbarui elemen `<progress>` native dan pesan opsional secara in-place tanpa menduplikasi toast.'],
-            ['handle.update(patch) / update-toast', 'object | string', 'Memperbarui toast aktif berdasarkan `id` (mengubah `type`, `progress`, `title`, `message`, `timeout`, atau `sound`).'],
-            ['$vibe.toast.promise(fnOrPromise, msgs)', 'Promise | (h) => Promise, object', 'Menampilkan `loading`, meneruskan handle ke fungsi asinkron, lalu otomatis transisi ke `success` atau `error`.'],
-            ['$vibe.toast.success / error / warning / info', 'string, (string | object)?, object?', 'Helper shorthand semantik yang mengembalikan controller handle.'],
-            ['vibeToast.close(id) / close-toast', 'string', 'Menutup toast aktif dengan `id` tertentu (`"*"` menutup semua).'],
+            ['vibeToast(payload, options?)', 'object | string', 'Menampilkan notifikasi dan mengembalikan controller handle (`{ id, update, progress, loading, success, error, warning, info, close }`).'],
+            ['toast', 'object | string', 'Window / Livewire `CustomEvent` yang dikirim untuk menampilkan notifikasi toast baru.'],
+            ['vibeToast.loading(msg, titleOrOpts?, opts?)', 'string | object', 'Membuka toast `loading` persisten dan senyap (`timeout: false`, `sound: false`) serta mengembalikan controller handle.'],
+            ['handle.progress(percent, msg?, extra?)', "number | true | 'indeterminate'", 'Memperbarui elemen `<progress>` native dan pesan opsional secara in-place tanpa menduplikasi toast.'],
+            ['handle.update(patch)', 'object | string', 'Memperbarui toast aktif berdasarkan `id` lewat handle (mengubah `type`, `progress`, `title`, `message`, `timeout`, atau `sound`; juga `vibeToast.update(id, patch)`).'],
+            ['update-toast', 'object', 'Window / Livewire `CustomEvent` dengan `{ id, ... }` untuk memperbarui toast aktif secara in-place.'],
+            ['$vibe.toast.promise(fnOrPromise, msgs, opts?)', 'Promise | Function', 'Menampilkan `loading`, meneruskan handle ke fungsi asinkron, lalu otomatis transisi ke `success` atau `error` (`vibeToast.promise` juga tersedia).'],
+            ['$vibe.toast.success(msg, titleOrOpts?, opts?)', 'string | object', 'Helper shorthand semantik untuk menampilkan toast `success` dan mengembalikan handle (juga `vibeToast.success`).'],
+            ['$vibe.toast.error(msg, titleOrOpts?, opts?)', 'string | object', 'Helper shorthand semantik untuk menampilkan toast `error` dan mengembalikan handle (juga `vibeToast.error`).'],
+            ['$vibe.toast.warning(msg, titleOrOpts?, opts?)', 'string | object', 'Helper shorthand semantik untuk menampilkan toast `warning` dan mengembalikan handle (juga `vibeToast.warning`).'],
+            ['$vibe.toast.info(msg, titleOrOpts?, opts?)', 'string | object', 'Helper shorthand semantik untuk menampilkan toast `info` dan mengembalikan handle (juga `vibeToast.info`).'],
+            ['vibeToast.close(id)', 'string', 'Menutup toast aktif dengan `id` tertentu (`"*"` menutup semua; juga `$vibe.toast.close(id)`).'],
+            ['close-toast', "string | '*'", 'Window / Livewire `CustomEvent` untuk menutup toast aktif sesuai `id` (atau `"*"` untuk semua).'],
             ['$vibe.toasts.close()', "'*'", 'Menutup semua notifikasi toast yang sedang aktif sekaligus.'],
         ],
     ],
@@ -208,15 +238,15 @@ return [
             ['compact', 'bool', 'true', 'Menyembunyikan judul generik berulang dan memotong deskripsi panjang non-error dengan rapi.'],
         ],
         'payload' => [
-            ['type', "'info' | 'success' | 'warning' | 'error' | 'danger' | 'destructive' | 'loading'", "'info'", 'Varian semantik notifikasi, warna border, dan ikon (`loading` menampilkan spinner berputar).'],
+            ['type', "'info' | 'success' | 'warning' | 'error' | 'danger' | 'destructive' | 'loading'", "'info'", 'Varian semantik notifikasi, warna border, dan ikon (`loading` menampilkan spinner berputar; prop `variant` juga didukung).'],
             ['title', 'string | null', 'null', 'Judul singkat notifikasi yang tampil di atas pesan utama.'],
             ['message', 'string', '""', 'Teks pesan deskriptif di dalam kartu notifikasi.'],
             ['id', 'string | null', 'Auto-generated', 'Identitas unik untuk pembaruan in-place (`update-toast`) atau menutup toast tertentu.'],
             ['progress', "number | true | 'indeterminate' | null", 'null', 'Menampilkan elemen `<progress>` native: angka `0–100` (beserta label `%`) atau `true`/`"indeterminate"`.'],
             ['progressLabel', 'string | null', 'Auto', 'Atribut `aria-label` aksesibel pada `<progress>` (default memakai `title` atau `message`).'],
             ['position', "'bottom-right' | 'bottom-center' | 'bottom-left' | 'top-right' | 'top-center' | 'top-left'", 'Inherit', 'Mengubah posisi tumpukan sementara selama toast ini masih aktif.'],
-            ['timeout', 'int | false', 'Auto (2800 / false)', 'Durasi tutup otomatis dalam ms (`false` menetap terus; default `false` saat `type` adalah `"loading"`).'],
-            ['sound', 'bool | string | null', 'Auto (Inherit / false)', 'Audio khusus toast ini (`"chime"`, `"pop"`, `"beep"`, URL, atau `false` untuk senyap; default `false` untuk `"loading"`).'],
+            ['timeout', 'int | false', 'Auto', 'Durasi tutup otomatis dalam ms (default `2800`; isi `false` agar menetap dan otomatis `false` saat `type` adalah `"loading"`).'],
+            ['sound', 'bool | string | null', 'Auto', 'Audio khusus toast ini (`"chime"`, `"pop"`, `"beep"`, URL, atau `false` untuk senyap; otomatis `false` untuk `"loading"`).'],
             ['animation', "bool | 'auto' | 'shake' | 'pop' | 'bounce' | 'pulse' | 'wobble'", 'Inherit (false)', 'Preset animasi gerak yang diterapkan pada kartu toast ini saja.'],
             ['icon', 'string | null', 'null', 'Markup SVG kustom untuk menggantikan ikon status atau spinner bawaan.'],
             ['keepTitle', 'bool', 'false', 'Mempertahankan tampilan judul generik (seperti `Berhasil` atau `Tersimpan`) meski dalam mode `compact`.'],
