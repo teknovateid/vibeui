@@ -1,5 +1,8 @@
 @php
     $componentName = "docs.layouts.{$style}";
+    $catalogLayouts = \App\Support\LayoutDocsCatalog::all();
+    $currentLayout = \App\Support\LayoutDocsCatalog::find($style) ?? ($catalogLayouts[0] ?? null);
+    $isEmbed = request()->boolean('embed');
 @endphp
 
 <x-dynamic-component :component="$componentName">
@@ -15,20 +18,22 @@
                 <h1 class="text-2xl font-bold tracking-tight text-foreground">{{ __('docs/layouts.demo.title') }}</h1>
             </div>
 
-            <vibe:button href="{{ route('docs.layouts.index') }}" variant="secondary">
-                {{ __('docs/layouts.demo.back_to_docs') }}
-            </vibe:button>
+            @unless ($isEmbed)
+                <vibe:button href="{{ route('docs.layouts.index') }}" variant="secondary">
+                    {{ __('docs/layouts.demo.back_to_docs') }}
+                </vibe:button>
+            @endunless
         </div>
 
         <vibe:card class="p-5 space-y-4">
             <p class="text-sm text-muted-foreground">{{ __('docs/layouts.demo.switch_hint') }}</p>
             <div class="flex flex-wrap items-center gap-2">
-                @foreach (['sidebar' => 'Modern Sidebar', 'sidebar-classic' => 'Classic Sidebar', 'topbar' => 'Horizontal Topbar'] as $key => $label)
+                @foreach ($catalogLayouts as $item)
                     <vibe:button
-                        href="{{ route('docs.layouts.demo', $key) }}"
-                        :variant="$style === $key ? 'primary' : 'secondary'"
+                        href="{{ route('docs.layouts.demo', array_filter(['style' => $item['slug'], 'embed' => $isEmbed ? 1 : null])) }}"
+                        :variant="$style === $item['slug'] ? 'primary' : 'secondary'"
                     >
-                        {{ $label }}
+                        {{ $item['title'] }}
                     </vibe:button>
                 @endforeach
             </div>
@@ -41,8 +46,12 @@
             </p>
             <div class="pt-2 flex flex-wrap gap-2 text-xs font-mono">
                 <vibe:badge variant="secondary">.layout-{{ $style }}</vibe:badge>
-                <vibe:badge variant="outline">resources/css/vibe/layouts/{{ $style }}.css</vibe:badge>
-                <vibe:badge variant="outline">resources/js/vibe/layouts/{{ $style }}.js</vibe:badge>
+                @if (!empty($currentLayout['css_file']))
+                    <vibe:badge variant="outline">{{ $currentLayout['css_file'] }}</vibe:badge>
+                @endif
+                @if (!empty($currentLayout['js_file']))
+                    <vibe:badge variant="outline">{{ $currentLayout['js_file'] }}</vibe:badge>
+                @endif
             </div>
         </vibe:card>
     </div>

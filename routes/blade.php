@@ -43,8 +43,8 @@ Route::prefix('docs/blade')->name('docs.')->group(function () {
     Route::view('/mcp', 'docs.mcp.index')->name('mcp.index');
     Route::view('/shortcut', 'docs.shortcut.index')->name('shortcut.index');
     Route::get('/layouts/demo/{style?}', function (?string $style = 'sidebar') {
-        $allowed = ['sidebar', 'sidebar-classic', 'topbar'];
-        $resolvedStyle = in_array($style, $allowed, true) ? $style : 'sidebar';
+        $allowed = \App\Support\LayoutDocsCatalog::slugs();
+        $resolvedStyle = in_array($style, $allowed, true) ? $style : ($allowed[0] ?? 'sidebar');
 
         return view('docs.layouts.demo', ['style' => $resolvedStyle]);
     })->name('layouts.demo');

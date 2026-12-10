@@ -632,24 +632,24 @@ test('sidebar layout sticky header keeps identical background color and no glass
         ->not->toContain("color-mix(in oklab, var(--background) 84%, transparent)");
 });
 
-test('docs layouts documentation renders comprehensive customization guides across id and en locales', function () {
+test('docs layouts documentation renders contributor guide and dynamically discovered layouts across id and en locales', function () {
     $enLang = require lang_path('en/docs/layouts.php');
     $idLang = require lang_path('id/docs/layouts.php');
     expect(array_keys(\Illuminate\Support\Arr::dot($enLang)))
         ->toBe(array_keys(\Illuminate\Support\Arr::dot($idLang)));
 
+    expect(\App\Support\LayoutDocsCatalog::slugs())
+        ->toBe(['sidebar', 'sidebar-classic', 'topbar']);
+
     foreach (['id', 'en'] as $locale) {
         $html = $this->withSession(['locale' => $locale])
             ->get(route('docs.layouts.index'))
             ->assertOk()
-            ->assertSee('anatomi-base-layout', false)
-            ->assertSee('tema-warna-per-layout', false)
-            ->assertSee('referensi-props-slots', false)
-            ->assertSee('buat-layout-kustom', false)
-            ->assertSee('js-lifecycle-hooks', false)
-            ->assertSee('generator-cli', false)
-            ->assertSee('checklist-best-practices', false)
-            ->assertSee('layout-cockpit', false)
+            ->assertSee('contributing-layout', false)
+            ->assertSee('available-layouts', false)
+            ->assertSee('layout-sidebar', false)
+            ->assertSee('layout-sidebar-classic', false)
+            ->assertSee('layout-topbar', false)
             ->assertSee('registerLayoutHook', false)
             ->assertSee('syncRootAttributes', false)
             ->getContent();
@@ -659,8 +659,52 @@ test('docs layouts documentation renders comprehensive customization guides acro
             ->toContain('Modern Sidebar')
             ->toContain('Classic Sidebar')
             ->toContain('Horizontal Topbar')
-            ->toContain('x-auth.layouts.')
-            ->not->toContain('docs/layouts.');
+            ->toContain('/docs/blade/layouts/demo/sidebar?embed=1')
+            ->toContain('/docs/blade/layouts/demo/sidebar-classic?embed=1')
+            ->toContain('/docs/blade/layouts/demo/topbar?embed=1')
+            ->toContain('VibeLayoutPreview')
+            ->not->toContain('layout-cockpit')
+            ->not->toContain('x-auth.layouts.')
+            ->not->toContain('docs/layouts.contributing')
+            ->not->toContain('docs/layouts.catalog')
+            ->not->toContain('docs/layouts.previews');
+    }
+
+    foreach (\App\Support\LayoutDocsCatalog::slugs() as $slug) {
+        $this->get(route('docs.layouts.demo', $slug))->assertOk();
+        $embedHtml = $this->get(route('docs.layouts.demo', ['style' => $slug, 'embed' => 1]))
+            ->assertOk()
+            ->getContent();
+
+        expect($embedHtml)->not->toContain('Back to Layout Docs');
+    }
+
+    $topbarBlade = File::get(resource_path('views/components/docs/layouts/topbar.blade.php'));
+    $topbarCss = File::get(resource_path('css/vibe/layouts/topbar.css'));
+    expect($topbarBlade)->toContain('shell-frame relative overflow-x-clip');
+    expect($topbarCss)->toContain('overflow-x: clip;');
+});
+
+test('layout docs catalog automatically discovers newly added layouts while ignoring base', function () {
+    $tempDir = sys_get_temp_dir().'/vibe-layout-discovery-'.uniqid('', true);
+    File::ensureDirectoryExists($tempDir);
+
+    try {
+        File::put($tempDir.'/base.blade.php', '<html>{{ $slot }}</html>');
+        File::put($tempDir.'/sidebar.blade.php', '<div>Sidebar</div>');
+        File::put($tempDir.'/zenith.blade.php', '<div>Zenith</div>');
+
+        $discovered = \App\Support\LayoutDocsCatalog::all($tempDir);
+        expect(array_column($discovered, 'slug'))->toBe(['sidebar', 'zenith']);
+
+        $zenith = $discovered[1];
+        expect($zenith)
+            ->toHaveKey('title', 'Zenith')
+            ->toHaveKey('tag', '.layout-zenith')
+            ->toHaveKey('panel_tag', '<x-panel.layouts.zenith>');
+        expect($zenith['code'])->toContain('<x-panel.layouts.zenith>');
+    } finally {
+        File::deleteDirectory($tempDir);
     }
 });
 

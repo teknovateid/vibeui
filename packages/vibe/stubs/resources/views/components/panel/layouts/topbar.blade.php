@@ -42,7 +42,7 @@
     :cssVars="$resolvedCssVars"
     :bodyClass="$bodyClass"
 >
-    <div class="shell-frame min-h-dvh flex flex-col">
+    <div class="shell-frame relative overflow-x-clip min-h-dvh flex flex-col">
         <header
             class="topbar-header {{ $isHeaderSticky ? 'sticky-header sticky top-0 z-45' : 'relative z-30' }} collapse-mode-{{ $collapseMode }} {{ $hoverPreview ? 'has-hover-preview' : '' }}"
         >
