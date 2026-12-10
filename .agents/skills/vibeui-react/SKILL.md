@@ -24,7 +24,7 @@ Use this skill whenever working on the **React + TypeScript** frontend (includin
 6. **Accessible Top-Layer Overlays & MWG Compliance**:
    - `<Modal>` and `<Sheet>` use native `<dialog>.showModal()`, `closedby="any"|"none"` + `pointerdown`/`pointerup` light-dismiss fallback, and reset `returnValue` before opening.
    - `<ToastProvider>` renders `[popover="manual"]` in the Top Layer, pauses dismissal timers on hover/focus, includes explicit dismiss buttons, and exposes `useInertiaFlashToast(flash)`.
-   - `<Switch>` uses `<input type="checkbox" role="switch">`, `<Tabs>` uses full `Arrow`/`Home`/`End` keyboard navigation with `hidden` inactive panels, and `<VibeChart>` re-themes live on light/dark switches.
+   - `<Switch>` uses `<input type="checkbox" role="switch">`, `<CheckboxGroup>` & `<SwitchGroup>` support coordinated select-all toggles (`checkAll`, `CheckboxGroupAll`, `SwitchGroupAll`), `<Tabs>` uses full `Arrow`/`Home`/`End` keyboard navigation with `hidden` inactive panels, and `<VibeChart>` re-themes live on light/dark switches.
 
 ## Common Usage Patterns
 

@@ -204,7 +204,7 @@ BLADE;
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 6. Checkbox Group --}}
+    {{-- 6. Checkbox Group & Select All --}}
     <x-docs.ui.section
         id="checkbox-group"
         :title="__('docs/checkbox.checkbox_group.title')"
@@ -213,19 +213,69 @@ BLADE;
     >
         <vibe:preview :title="__('docs/checkbox.checkbox_group.preview_title')">
             <vibe:preview.code>
-                <vibe:checkbox.group label="{{ __('docs/checkbox.checkbox_group.group_label') }}" description="{{ __('docs/checkbox.checkbox_group.group_desc') }}" orientation="grid" :columns="2">
+<\vibe:checkbox.group
+    label="{{ __('docs/checkbox.checkbox_group.group_label') }}"
+    description="{{ __('docs/checkbox.checkbox_group.group_desc') }}"
+    check-all
+    check-all-label="{{ __('docs/checkbox.checkbox_group.all_label') }}"
+    orientation="grid"
+    :columns="2"
+>
+    <\vibe:checkbox name="skills[]" value="laravel" label="Laravel & PHP" checked />
+    <\vibe:checkbox name="skills[]" value="tailwind" label="Tailwind CSS v4" checked />
+    <\vibe:checkbox name="skills[]" value="alpine" label="Alpine.js" />
+    <\vibe:checkbox name="skills[]" value="livewire" label="Livewire 3" />
+</\vibe:checkbox.group>
+            </vibe:preview.code>
+            <div class="w-full max-w-lg">
+                <vibe:checkbox.group
+                    :label="__('docs/checkbox.checkbox_group.group_label')"
+                    :description="__('docs/checkbox.checkbox_group.group_desc')"
+                    check-all
+                    :check-all-label="__('docs/checkbox.checkbox_group.all_label')"
+                    orientation="grid"
+                    :columns="2"
+                >
                     <vibe:checkbox name="skills[]" value="laravel" label="Laravel & PHP" checked />
                     <vibe:checkbox name="skills[]" value="tailwind" label="Tailwind CSS v4" checked />
                     <vibe:checkbox name="skills[]" value="alpine" label="Alpine.js" />
                     <vibe:checkbox name="skills[]" value="livewire" label="Livewire 3" />
                 </vibe:checkbox.group>
+            </div>
+        </vibe:preview>
+
+        <div class="space-y-1 pt-2">
+            <h3 class="text-sm font-semibold text-foreground">{{ __('docs/checkbox.checkbox_group.custom_title') }}</h3>
+            <p class="text-xs text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/checkbox.checkbox_group.custom_desc')) !!}</p>
+        </div>
+
+        <vibe:preview :title="__('docs/checkbox.checkbox_group.custom_preview_title')">
+            <vibe:preview.code>
+<\vibe:checkbox.group
+    label="{{ __('docs/checkbox.checkbox_group.perm_group_label') }}"
+    description="{{ __('docs/checkbox.checkbox_group.perm_group_desc') }}"
+>
+    <\vibe:checkbox.all variant="success" label="{{ __('docs/checkbox.checkbox_group.perm_all_label') }}" />
+    <div class="pl-6 space-y-2 border-l border-border/70">
+        <\vibe:checkbox name="scopes[]" value="read" label="{{ __('docs/checkbox.checkbox_group.perm_read') }}" checked />
+        <\vibe:checkbox name="scopes[]" value="write" label="{{ __('docs/checkbox.checkbox_group.perm_write') }}" />
+        <\vibe:checkbox name="scopes[]" value="billing" label="{{ __('docs/checkbox.checkbox_group.perm_billing') }}" />
+        <\vibe:checkbox name="scopes[]" value="audit" label="{{ __('docs/checkbox.checkbox_group.perm_audit') }}" checked disabled />
+    </div>
+</\vibe:checkbox.group>
             </vibe:preview.code>
             <div class="w-full max-w-lg">
-                <vibe:checkbox.group :label="__('docs/checkbox.checkbox_group.group_label')" :description="__('docs/checkbox.checkbox_group.group_desc')" orientation="grid" :columns="2">
-                    <vibe:checkbox name="skills[]" value="laravel" label="Laravel & PHP" checked />
-                    <vibe:checkbox name="skills[]" value="tailwind" label="Tailwind CSS v4" checked />
-                    <vibe:checkbox name="skills[]" value="alpine" label="Alpine.js" />
-                    <vibe:checkbox name="skills[]" value="livewire" label="Livewire 3" />
+                <vibe:checkbox.group
+                    :label="__('docs/checkbox.checkbox_group.perm_group_label')"
+                    :description="__('docs/checkbox.checkbox_group.perm_group_desc')"
+                >
+                    <vibe:checkbox.all variant="success" :label="__('docs/checkbox.checkbox_group.perm_all_label')" />
+                    <div class="pl-6 space-y-2 border-l border-border/70">
+                        <vibe:checkbox name="scopes_demo[]" value="read" :label="__('docs/checkbox.checkbox_group.perm_read')" checked />
+                        <vibe:checkbox name="scopes_demo[]" value="write" :label="__('docs/checkbox.checkbox_group.perm_write')" />
+                        <vibe:checkbox name="scopes_demo[]" value="billing" :label="__('docs/checkbox.checkbox_group.perm_billing')" />
+                        <vibe:checkbox name="scopes_demo[]" value="audit" :label="__('docs/checkbox.checkbox_group.perm_audit')" checked disabled />
+                    </div>
                 </vibe:checkbox.group>
             </div>
         </vibe:preview>
@@ -349,10 +399,24 @@ BLADE;
                     ['label', 'string | null', 'null', __('docs/checkbox.group_props.items.label')],
                     ['description', 'string | null', 'null', __('docs/checkbox.group_props.items.description')],
                     ['orientation', '\'vertical\' | \'horizontal\' | \'grid\'', '\'vertical\'', __('docs/checkbox.group_props.items.orientation')],
-                    ['columns', '2 | 3 | 4', '2', __('docs/checkbox.group_props.items.columns')],
+                    ['columns', '1 | 2 | 3 | 4', '2', __('docs/checkbox.group_props.items.columns')],
                     ['required', 'bool', 'false', __('docs/checkbox.group_props.items.required')],
+                    ['disabled', 'bool', 'false', __('docs/checkbox.group_props.items.disabled')],
+                    ['checkAll', 'bool | string', 'false', __('docs/checkbox.group_props.items.checkAll')],
+                    ['checkAllLabel', 'string | null', 'null', __('docs/checkbox.group_props.items.checkAllLabel')],
+                    ['checkAllDescription', 'string | null', 'null', __('docs/checkbox.group_props.items.checkAllDescription')],
+                    ['variant', '\'primary\' | \'secondary\' | \'success\' | \'warning\' | \'danger\' | \'destructive\' | \'info\'', '\'primary\'', __('docs/checkbox.group_props.items.variant')],
+                    ['size', '\'xs\' | \'sm\' | \'md\' | \'lg\' | \'xl\'', '\'md\'', __('docs/checkbox.group_props.items.size')],
                     ['error', 'string | bool | null', 'null', __('docs/checkbox.group_props.items.error')],
                     ['errorName', 'string | null', 'null', __('docs/checkbox.group_props.items.errorName')],
+                ]" />
+            </div>
+
+            <div class="space-y-3">
+                <h3 id="api-checkbox-all-props" class="text-base font-semibold text-foreground">{{ __('docs/checkbox.all_props.title') }}</h3>
+                <p class="text-xs text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/checkbox.all_props.desc')) !!}</p>
+                <x-docs.ui.props-table :items="[
+                    ['label', 'string | null', '\'Select all\'', __('docs/checkbox.all_props.items.label')],
                 ]" />
             </div>
 

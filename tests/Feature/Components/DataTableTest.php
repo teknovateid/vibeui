@@ -824,4 +824,39 @@ JS;
             }
         }
     });
+
+    it('renders DemoCollapseAlwaysTable with Vibe UI themed collapsing column views and docs section', function () {
+        $enDocs = require lang_path('en/docs/datatable.php');
+        $idDocs = require lang_path('id/docs/datatable.php');
+        expect(array_keys(\Illuminate\Support\Arr::dot($enDocs)))
+            ->toBe(array_keys(\Illuminate\Support\Arr::dot($idDocs)));
+
+        $html = \Livewire\Livewire::test(\App\Livewire\DemoCollapseAlwaysTable::class)
+            ->assertStatus(200)
+            ->html();
+
+        expect($html)
+            ->toContain('collapse_always_table')
+            ->toContain('vibe-datatable-collapse-btn')
+            ->toContain('vibe-datatable-collapsed-row')
+            ->toContain('aria-expanded="open.toString()"')
+            ->toContain('toggle-row-content')
+            ->toContain('Username')
+            ->toContain('Phone')
+            ->toContain('Verification')
+            ->toContain('Joined At')
+            ->not->toContain('dark:bg-gray-800')
+            ->not->toContain('text-green-600');
+
+        $this->withVite();
+        foreach (['en', 'id'] as $locale) {
+            $this->withSession(['locale' => $locale])
+                ->get('/docs/blade/datatable')
+                ->assertStatus(200)
+                ->assertSee('id="kolom-collapse-always"', false)
+                ->assertSee('id="api-collapse-column"', false)
+                ->assertSee('DemoCollapseAlwaysTable', false)
+                ->assertSee('collapseAlways', false);
+        }
+    });
 });

@@ -126,6 +126,13 @@ return [
         'livewire_desc' => 'Kode lengkap `DemoEditableTable` menggunakan `EditableColumn` untuk teks, email, dan select tanpa tombol check/close yang terhubung ke `updateCell()`. Gunakan `->native()` jika ingin kontrol HTML native minimal.',
     ],
 
+    'collapse_always' => [
+        'title' => 'Baris Detail Kolapsibel (collapseAlways)',
+        'desc' => 'Jaga tabel utama tetap ringkas di seluruh ukuran layar dengan melipat kolom sekunder (`Username`, `Phone`, `Verification`, `Joined At`) ke panel detail baris menggunakan `->collapseAlways()`. Klik tombol chevron di sebelah kiri baris untuk membuka rinciannya.',
+        'preview_title' => 'Preview: Baris Detail Kolapsibel (collapseAlways)',
+        'livewire_desc' => 'Kode lengkap `DemoCollapseAlwaysTable` yang menampilkan 4 kolom utama dan memindahkan field sekunder ke drawer detail bertema Vibe di seluruh viewport.',
+    ],
+
     'context_menu' => [
         'title' => 'Context Menu Baris (Klik Kanan)',
         'desc' => 'Pasang satu instance `<vibe:context.menu>` bersama untuk seluruh baris DataTable langsung dari `VibeDataTableComponent`. Aktifkan via `$this->setContextMenuEnabled()` (atau `$this->contextMenu = true`), kirim payload baris lewat `contextData($row)`, dan susun item menu di `contextMenu()`. Lihat detail di <a href=":context_url" class="text-primary underline underline-offset-2 font-medium">Dokumentasi Context Menu</a>.',
@@ -256,7 +263,18 @@ return [
                 'set_search_debounce' => 'Mengatur jeda waktu (dalam milidetik) penundaan query pencarian live agar hemat server.',
                 'set_per_page_accepted' => 'Daftar opsi jumlah data per halaman yang tersedia pada dropdown paginasi.',
                 'set_column_select_status' => 'Mengaktifkan tombol selector untuk menyembunyikan atau menampilkan kolom secara dinamis.',
+                'set_collapsing_columns_enabled' => 'Mengaktifkan bagian detail baris kolapsibel secara eksplisit untuk kolom `collapseAlways()`, `collapseOnTablet()`, dan `collapseOnMobile()` (aktif secara bawaan).',
                 'editable_column' => 'Helper praktis di `VibeDataTableComponent` untuk membuat instance kolom `EditableColumn`.',
+            ],
+        ],
+        'collapse_table' => [
+            'title' => 'Metode Kolom Kolapsibel (`Column`)',
+            'method_col' => 'Metode',
+            'desc_col' => 'Penjelasan',
+            'methods' => [
+                'collapse_always' => 'Selalu menyembunyikan kolom dari baris utama tabel di semua ukuran layar dan memindahkan nilainya ke panel detail yang dapat dibuka per baris.',
+                'collapse_on_tablet' => 'Melipat kolom ke panel detail baris pada ukuran layar di bawah desktop (`< lg`).',
+                'collapse_on_mobile' => 'Melipat kolom ke panel detail baris khusus pada viewport seluler (`< md`).',
             ],
         ],
         'editable_table' => [

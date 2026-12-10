@@ -240,7 +240,92 @@ BLADE;
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 7. Form Testing ($request->all()) --}}
+    {{-- 7. Switch Group & Toggle All --}}
+    <x-docs.ui.section
+        id="switch-group"
+        :title="__('docs/switch.switch_group.title')"
+        :description="__('docs/switch.switch_group.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/switch.switch_group.preview_title')">
+            <vibe:preview.code>
+<\vibe:switch.group
+    label="{{ __('docs/switch.switch_group.group_label') }}"
+    description="{{ __('docs/switch.switch_group.group_desc') }}"
+    check-all
+    check-all-label="{{ __('docs/switch.switch_group.all_label') }}"
+    orientation="grid"
+    :columns="2"
+>
+    <\vibe:switch name="notify_email" label="{{ __('docs/switch.switch_group.email_label') }}" checked />
+    <\vibe:switch name="notify_push" label="{{ __('docs/switch.switch_group.push_label') }}" checked />
+    <\vibe:switch name="notify_sms" label="{{ __('docs/switch.switch_group.sms_label') }}" />
+    <\vibe:switch name="notify_webhook" label="{{ __('docs/switch.switch_group.webhook_label') }}" />
+</\vibe:switch.group>
+            </vibe:preview.code>
+            <div class="w-full max-w-lg">
+                <vibe:switch.group
+                    :label="__('docs/switch.switch_group.group_label')"
+                    :description="__('docs/switch.switch_group.group_desc')"
+                    check-all
+                    :check-all-label="__('docs/switch.switch_group.all_label')"
+                    orientation="grid"
+                    :columns="2"
+                >
+                    <vibe:switch name="notify_email_group" :label="__('docs/switch.switch_group.email_label')" checked />
+                    <vibe:switch name="notify_push_group" :label="__('docs/switch.switch_group.push_label')" checked />
+                    <vibe:switch name="notify_sms_group" :label="__('docs/switch.switch_group.sms_label')" />
+                    <vibe:switch name="notify_webhook_group" :label="__('docs/switch.switch_group.webhook_label')" />
+                </vibe:switch.group>
+            </div>
+        </vibe:preview>
+
+        <div class="space-y-1 pt-2">
+            <h3 class="text-sm font-semibold text-foreground">{{ __('docs/switch.switch_group.custom_title') }}</h3>
+            <p class="text-xs text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/switch.switch_group.custom_desc')) !!}</p>
+        </div>
+
+        <vibe:preview :title="__('docs/switch.switch_group.custom_preview_title')">
+            <vibe:preview.code>
+<\vibe:card class="w-full max-w-lg">
+    <\vibe:switch.group>
+        <div class="pb-3 border-b border-border">
+            <\vibe:switch.all
+                variant="success"
+                labelPlacement="justify"
+                label="{{ __('docs/switch.switch_group.custom_all_label') }}"
+                description="{{ __('docs/switch.switch_group.custom_all_desc') }}"
+            />
+        </div>
+        <div class="divide-y divide-border/70 [&>*]:py-3 [&>*:last-child]:pb-0">
+            <\vibe:switch name="guard_backup" labelPlacement="justify" label="{{ __('docs/switch.switch_group.backup_label') }}" description="{{ __('docs/switch.switch_group.backup_desc') }}" checked />
+            <\vibe:switch name="guard_audit" labelPlacement="justify" label="{{ __('docs/switch.switch_group.audit_label') }}" description="{{ __('docs/switch.switch_group.audit_desc') }}" />
+            <\vibe:switch name="guard_lock" labelPlacement="justify" label="{{ __('docs/switch.switch_group.lock_label') }}" description="{{ __('docs/switch.switch_group.lock_desc') }}" checked disabled />
+        </div>
+    </\vibe:switch.group>
+</\vibe:card>
+            </vibe:preview.code>
+            <vibe:card class="w-full max-w-lg">
+                <vibe:switch.group>
+                    <div class="pb-3 border-b border-border">
+                        <vibe:switch.all
+                            variant="success"
+                            labelPlacement="justify"
+                            :label="__('docs/switch.switch_group.custom_all_label')"
+                            :description="__('docs/switch.switch_group.custom_all_desc')"
+                        />
+                    </div>
+                    <div class="divide-y divide-border/70 [&>*]:py-3 [&>*:last-child]:pb-0">
+                        <vibe:switch name="guard_backup_demo" labelPlacement="justify" :label="__('docs/switch.switch_group.backup_label')" :description="__('docs/switch.switch_group.backup_desc')" checked />
+                        <vibe:switch name="guard_audit_demo" labelPlacement="justify" :label="__('docs/switch.switch_group.audit_label')" :description="__('docs/switch.switch_group.audit_desc')" />
+                        <vibe:switch name="guard_lock_demo" labelPlacement="justify" :label="__('docs/switch.switch_group.lock_label')" :description="__('docs/switch.switch_group.lock_desc')" checked disabled />
+                    </div>
+                </vibe:switch.group>
+            </vibe:card>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 8. Form Testing ($request->all()) --}}
     <x-docs.ui.section
         id="pengujian-form"
         :title="__('docs/switch.test.title')"
@@ -322,6 +407,34 @@ BLADE;
                     ['error', 'string | bool | null', 'null', __('docs/switch.props.items.error')],
                     ['errorName', 'string | null', 'null', __('docs/switch.props.items.errorName')],
                     ['wrapperClass', 'string | null', 'null', __('docs/switch.props.items.wrapperClass')],
+                ]" />
+            </div>
+
+            <div class="space-y-3">
+                <h3 id="api-switch-group-props" class="text-base font-semibold text-foreground">{{ __('docs/switch.group_props.title') }}</h3>
+                <x-docs.ui.props-table :items="[
+                    ['label', 'string | null', 'null', __('docs/switch.group_props.items.label')],
+                    ['description', 'string | null', 'null', __('docs/switch.group_props.items.description')],
+                    ['orientation', '\'vertical\' | \'horizontal\' | \'grid\'', '\'vertical\'', __('docs/switch.group_props.items.orientation')],
+                    ['columns', '1 | 2 | 3 | 4', '2', __('docs/switch.group_props.items.columns')],
+                    ['required', 'bool', 'false', __('docs/switch.group_props.items.required')],
+                    ['disabled', 'bool', 'false', __('docs/switch.group_props.items.disabled')],
+                    ['checkAll', 'bool | string', 'false', __('docs/switch.group_props.items.checkAll')],
+                    ['checkAllLabel', 'string | null', 'null', __('docs/switch.group_props.items.checkAllLabel')],
+                    ['checkAllDescription', 'string | null', 'null', __('docs/switch.group_props.items.checkAllDescription')],
+                    ['variant', '\'primary\' | \'secondary\' | \'success\' | \'warning\' | \'danger\' | \'destructive\' | \'info\'', '\'primary\'', __('docs/switch.group_props.items.variant')],
+                    ['size', '\'xs\' | \'sm\' | \'md\' | \'lg\' | \'xl\'', '\'md\'', __('docs/switch.group_props.items.size')],
+                    ['labelPlacement', '\'right\' | \'left\' | \'justify\'', '\'right\'', __('docs/switch.group_props.items.labelPlacement')],
+                    ['error', 'string | bool | null', 'null', __('docs/switch.group_props.items.error')],
+                    ['errorName', 'string | null', 'null', __('docs/switch.group_props.items.errorName')],
+                ]" />
+            </div>
+
+            <div class="space-y-3">
+                <h3 id="api-switch-all-props" class="text-base font-semibold text-foreground">{{ __('docs/switch.all_props.title') }}</h3>
+                <p class="text-xs text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/switch.all_props.desc')) !!}</p>
+                <x-docs.ui.props-table :items="[
+                    ['label', 'string | null', '\'Select all\'', __('docs/switch.all_props.items.label')],
                 ]" />
             </div>
 

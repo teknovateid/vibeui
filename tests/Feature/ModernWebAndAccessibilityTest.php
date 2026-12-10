@@ -147,3 +147,23 @@ test('vibe component command excludes internal partials directory while partials
     expect(file_get_contents(base_path('packages/vibe/src/Commands/CleanCommand.php')))
         ->toContain("'partials'");
 });
+
+test('switch thumb pairs background tokens with contrasting foreground text classes across light, dark, on, and off states', function () {
+    $primaryHtml = Blade::render('<vibe:switch label="Theme" />');
+    $secondaryHtml = Blade::render('<vibe:switch variant="secondary" label="Neutral" />');
+    $warningHtml = Blade::render('<vibe:switch variant="warning" label="Caution" />');
+
+    expect($primaryHtml)
+        ->toContain('bg-white text-zinc-900 dark:bg-zinc-200 dark:text-zinc-900 dark:peer-checked:bg-primary-foreground dark:peer-checked:text-primary');
+
+    expect($secondaryHtml)
+        ->toContain('bg-white text-zinc-900 dark:bg-zinc-200 dark:text-zinc-900 dark:peer-checked:bg-secondary-foreground dark:peer-checked:text-zinc-900');
+
+    expect($warningHtml)
+        ->toContain('bg-white text-zinc-900 dark:bg-zinc-200 dark:text-zinc-900 dark:peer-checked:bg-warning-foreground dark:peer-checked:text-zinc-100');
+
+    $reactSwitch = file_get_contents(resource_path('js/react/components/Switch.tsx'));
+    expect($reactSwitch)
+        ->toContain('dark:text-zinc-900 dark:peer-checked:bg-primary-foreground dark:peer-checked:text-primary')
+        ->toContain('dark:text-zinc-900 dark:peer-checked:bg-warning-foreground dark:peer-checked:text-zinc-100');
+});

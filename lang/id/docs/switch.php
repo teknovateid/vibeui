@@ -14,7 +14,7 @@ return [
 
     'installation' => [
         'title' => 'Instalasi',
-        'desc' => 'Publikasikan `<vibe:switch>` ke proyek Anda melalui Artisan CLI.',
+        'desc' => 'Publikasikan `<vibe:switch>`, `<vibe:switch.group>`, dan `<vibe:switch.all>` ke proyek Anda melalui Artisan CLI.',
         'cli_title' => 'Terminal',
     ],
 
@@ -90,6 +90,30 @@ return [
         'error_message' => 'Anda wajib menyetujui syarat & ketentuan layanan untuk melanjutkan.',
     ],
 
+    'switch_group' => [
+        'title' => 'Switch Group & Toggle Semua (<vibe:switch.group>)',
+        'desc' => 'Bungkus kumpulan switch di dalam `<vibe:switch.group>` menggunakan `check-all` atau `<vibe:switch.all>` kustom agar satu sakelar induk mengaktifkan atau mematikan semua child switch sekaligus.',
+        'preview_title' => 'Switch Group Interaktif (check-all)',
+        'group_label' => 'Saluran Notifikasi',
+        'group_desc' => 'Aktifkan seluruh saluran sekaligus atau sesuaikan masing-masing kanal pengiriman.',
+        'all_label' => 'Aktifkan semua saluran',
+        'email_label' => 'Notifikasi Email',
+        'push_label' => 'Peringatan Push',
+        'sms_label' => 'Verifikasi SMS',
+        'webhook_label' => 'Event Webhook',
+        'custom_title' => 'Kartu Pengaturan Penuh dengan <vibe:switch.all>',
+        'custom_desc' => 'Gabungkan `<vibe:card>`, `labelPlacement="justify"`, dan `<vibe:switch.all>` untuk daftar pengaturan tepi-ke-tepi dengan satu tombol induk.',
+        'custom_preview_title' => 'Kartu Pengaturan dengan Sakelar Induk',
+        'custom_all_label' => 'Aktifkan semua perlindungan keamanan',
+        'custom_all_desc' => 'Nyalakan atau matikan seluruh proteksi akun opsional dalam sekali klik',
+        'lock_label' => 'Wajib 2FA Perangkat Keras',
+        'lock_desc' => 'Dikelola oleh kebijakan organisasi (terkunci)',
+        'backup_label' => 'Audit Sesi Harian',
+        'backup_desc' => 'Pantau aktivitas login mencurigakan dari perangkat baru',
+        'audit_label' => 'Notifikasi Akses API',
+        'audit_desc' => 'Terima peringatan instan saat token akses baru dibuat',
+    ],
+
     'test' => [
         'title' => 'Pengujian Form ($request->all())',
         'desc' => 'Uji coba pengiriman nilai `<vibe:switch>` langsung ke `FormController@store` serta periksa payload `$request->all()`.',
@@ -109,7 +133,7 @@ return [
 
     'props' => [
         'title' => 'Referensi API',
-        'desc' => 'Spesifikasi lengkap properti dan slot yang tersedia pada `<vibe:switch>`.',
+        'desc' => 'Spesifikasi lengkap properti dan slot yang tersedia pada `<vibe:switch>`, `<vibe:switch.group>`, dan `<vibe:switch.all>`.',
         'main_title' => 'Properti <vibe:switch>',
         'columns' => [
             'prop' => 'Prop',
@@ -131,6 +155,34 @@ return [
             'error' => 'Pesan error validasi eksplisit atau flag boolean status error.',
             'errorName' => 'Kunci `$errors` Laravel alternatif jika berbeda dari `name`.',
             'wrapperClass' => 'Kelas Tailwind tambahan yang digabung ke pembungkus terluar.',
+        ],
+    ],
+
+    'group_props' => [
+        'title' => 'Properti <vibe:switch.group>',
+        'items' => [
+            'label' => 'Judul `<legend>` fieldset di atas kelompok switch.',
+            'description' => 'Teks panduan tambahan yang tampil di bawah legend.',
+            'orientation' => 'Arah tata letak anak: bertumpuk (`vertical`), sebaris (`horizontal`), atau `grid`.',
+            'columns' => 'Jumlah kolom layar lebar saat `orientation="grid"`.',
+            'required' => 'Menambahkan penanda bintang merah `*` pada judul fieldset.',
+            'disabled' => 'Menonaktifkan semua switch beserta sakelar induk di dalam fieldset.',
+            'checkAll' => 'Menampilkan switch aktifkan-semua bawaan di atas anak (isi string untuk mengatur teks labelnya).',
+            'checkAllLabel' => 'Teks label eksplisit untuk switch aktifkan-semua bawaan.',
+            'checkAllDescription' => 'Keterangan bantu opsional di bawah switch aktifkan-semua bawaan.',
+            'variant' => 'Warna track aktif untuk switch induk bawaan.',
+            'size' => 'Ukuran skala untuk switch induk bawaan.',
+            'labelPlacement' => 'Penempatan label untuk switch induk bawaan.',
+            'error' => 'Pesan error tingkat grup eksplisit atau flag boolean error.',
+            'errorName' => 'Kunci `$errors` Laravel untuk melacak error validasi tingkat grup.',
+        ],
+    ],
+
+    'all_props' => [
+        'title' => 'Properti <vibe:switch.all>',
+        'desc' => 'Meneruskan seluruh properti `<vibe:switch>` (`variant`, `size`, `labelPlacement`, `description`, slot ikon thumb) dan otomatis mengikat `data-vibe-group-all="true"` pada `<vibe:switch.group>` terdekat.',
+        'items' => [
+            'label' => 'Teks label untuk switch induk (default `Select all` / `Pilih semua`).',
         ],
     ],
 

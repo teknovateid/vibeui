@@ -854,6 +854,47 @@ export function ClipboardBubbles() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'bank-account',
+                        'titleKey' => 'components.clipboard.sections.bank_account.title',
+                        'descKey' => 'components.clipboard.sections.bank_account.desc',
+                        'demo' => 'clipboard-bank-account',
+                        'code' => <<<'TSX'
+import { Badge, Card, Clipboard, useVibeToast } from 'vibeui';
+
+export function ClipboardBankAccount() {
+  const toast = useVibeToast();
+
+  return (
+    <Card className="w-full max-w-xl p-5 sm:p-6">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Bank Mandiri · Virtual Account</p>
+          <p className="mt-0.5 text-sm font-medium text-foreground">PT Teknovate Digital Indonesia</p>
+        </div>
+        <Badge variant="info">Instant Verification</Badge>
+      </div>
+
+      <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-border/80 bg-muted/40 px-4 py-3.5">
+        <span className="font-mono text-xl sm:text-3xl font-bold tracking-wide tabular-nums text-foreground select-all">
+          8801 2345 6789 0120
+        </span>
+        <Clipboard
+          mode="inline"
+          variant="secondary"
+          bubble="top"
+          buttonText="Copy"
+          copiedText="Copied"
+          value="8801234567890120"
+          className="shrink-0 self-start sm:self-auto"
+          onCopy={() => toast.success('Account number copied to clipboard.')}
+        />
+      </div>
+    </Card>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
                     ['value', 'string', 'required', 'components.clipboard.props.value'],

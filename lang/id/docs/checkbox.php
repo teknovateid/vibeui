@@ -14,7 +14,7 @@ return [
 
     'installation' => [
         'title' => 'Instalasi',
-        'desc' => 'Publikasikan `<vibe:checkbox>` dan `<vibe:checkbox.group>` ke proyek Anda melalui Artisan CLI.',
+        'desc' => 'Publikasikan `<vibe:checkbox>`, `<vibe:checkbox.group>`, dan `<vibe:checkbox.all>` ke proyek Anda melalui Artisan CLI.',
         'cli_title' => 'Terminal',
     ],
 
@@ -73,11 +73,22 @@ return [
     ],
 
     'checkbox_group' => [
-        'title' => 'Checkbox Group (<vibe:checkbox.group>)',
-        'desc' => 'Bungkus checkbox sejenis di dalam `<vibe:checkbox.group>` untuk legend grup terpadu, tata letak `vertical`/`horizontal`/`grid`, dan pelaporan error validasi.',
-        'preview_title' => 'Checkbox Group dengan Layout Grid',
+        'title' => 'Checkbox Group & Pilih Semua (<vibe:checkbox.group>)',
+        'desc' => 'Bungkus checkbox sejenis di dalam `<vibe:checkbox.group>` untuk legend grup terpadu, tata letak `vertical`/`horizontal`/`grid`, dan sinkronisasi centang-semua otomatis (`check-all` atau `<vibe:checkbox.all>`) lengkap dengan status indeterminate.',
+        'preview_title' => 'Grup Centang Semua Interaktif (check-all)',
         'group_label' => 'Pilih Keahlian Utama',
-        'group_desc' => 'Pilih satu atau lebih teknologi yang Anda kuasai.',
+        'group_desc' => 'Centang satu per satu atau gunakan checkbox induk di atas untuk memilih/membatalkan seluruh opsi aktif.',
+        'all_label' => 'Pilih semua keahlian',
+        'custom_title' => 'Kontrol Pilih Semua Kustom (<vibe:checkbox.all>)',
+        'custom_desc' => 'Letakkan `<vibe:checkbox.all>` di mana saja di dalam `<vibe:checkbox.group>` untuk tata letak kustom, mode kartu, atau daftar dengan item terkunci (`disabled`).',
+        'custom_preview_title' => 'Pilih Semua Kustom dengan Opsi Terkunci',
+        'perm_group_label' => 'Cakupan Izin API Key',
+        'perm_group_desc' => 'Izin bertanda disabled tetap aman tidak berubah saat Pilih Semua ditekan.',
+        'perm_all_label' => 'Berikan semua izin opsional',
+        'perm_read' => 'Baca data workspace',
+        'perm_write' => 'Tulis & deploy rilis',
+        'perm_billing' => 'Kelola tagihan & faktur',
+        'perm_audit' => 'Log audit permanen (Wajib)',
     ],
 
     'test' => [
@@ -103,7 +114,7 @@ return [
 
     'props' => [
         'title' => 'Referensi API',
-        'desc' => 'Spesifikasi lengkap properti dan slot untuk `<vibe:checkbox>` dan `<vibe:checkbox.group>`.',
+        'desc' => 'Spesifikasi lengkap properti dan slot untuk `<vibe:checkbox>`, `<vibe:checkbox.group>`, dan `<vibe:checkbox.all>`.',
         'main_title' => 'Properti <vibe:checkbox>',
         'columns' => [
             'prop' => 'Prop',
@@ -141,8 +152,22 @@ return [
             'orientation' => 'Arah tata letak anak: bertumpuk (`vertical`), sebaris (`horizontal`), atau `grid`.',
             'columns' => 'Jumlah kolom layar lebar saat `orientation="grid"`.',
             'required' => 'Menambahkan penanda bintang merah `*` pada judul fieldset.',
+            'disabled' => 'Menonaktifkan semua checkbox beserta kontrol pilih-semua di dalam fieldset.',
+            'checkAll' => 'Menampilkan checkbox pilih-semua bawaan di atas anak (isi string untuk langsung mengatur teks labelnya).',
+            'checkAllLabel' => 'Teks label eksplisit untuk checkbox pilih-semua bawaan.',
+            'checkAllDescription' => 'Keterangan bantu opsional di bawah checkbox pilih-semua bawaan.',
+            'variant' => 'Varian warna semantik untuk checkbox pilih-semua bawaan.',
+            'size' => 'Ukuran skala untuk checkbox pilih-semua bawaan.',
             'error' => 'Pesan error tingkat grup eksplisit atau flag boolean error.',
             'errorName' => 'Kunci `$errors` Laravel untuk melacak error validasi tingkat grup.',
+        ],
+    ],
+
+    'all_props' => [
+        'title' => 'Properti <vibe:checkbox.all>',
+        'desc' => 'Meneruskan seluruh properti gaya `<vibe:checkbox>` (`variant`, `size`, `description`, `card`, dll.) dan otomatis mengikat `data-vibe-group-all="true"` pada `<vibe:checkbox.group>` terdekat.',
+        'items' => [
+            'label' => 'Teks label untuk checkbox induk (default `Select all` / `Pilih semua`).',
         ],
     ],
 

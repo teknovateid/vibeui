@@ -1308,6 +1308,9 @@
             },
             {
               "name": "horizontal"
+            },
+            {
+              "name": "grid"
             }
           ]
         },
@@ -1333,10 +1336,66 @@
           "valueSet": "v"
         },
         {
+          "name": "disabled",
+          "valueSet": "v"
+        },
+        {
+          "name": "checkAll",
+          "valueSet": "v"
+        },
+        {
+          "name": "check-all",
+          "valueSet": "v"
+        },
+        {
+          "name": "checkAllLabel"
+        },
+        {
+          "name": "check-all-label"
+        },
+        {
+          "name": "checkAllDescription"
+        },
+        {
+          "name": "variant"
+        },
+        {
+          "name": "size"
+        },
+        {
           "name": "error"
         },
         {
           "name": "errorName"
+        },
+        {
+          "name": "class"
+        }
+      ]
+    },
+    {
+      "name": "vibe:checkbox.all",
+      "description": "Vibe UI Checkbox All - Master checkbox di dalam <vibe:checkbox.group> untuk memilih/membatalkan seluruh child checkbox.",
+      "attributes": [
+        {
+          "name": "label"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "variant"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "disabled",
+          "valueSet": "v"
+        },
+        {
+          "name": "card",
+          "valueSet": "v"
         },
         {
           "name": "class"
@@ -4431,6 +4490,9 @@
             },
             {
               "name": "left"
+            },
+            {
+              "name": "justify"
             }
           ]
         },
@@ -4446,6 +4508,142 @@
         },
         {
           "name": "wrapperClass"
+        },
+        {
+          "name": "class"
+        }
+      ]
+    },
+    {
+      "name": "vibe:switch.group",
+      "description": "Vibe UI Switch Group - Wadah kumpulan switch dengan dukungan check-all untuk menyalakan/mematikan seluruh child switch.",
+      "attributes": [
+        {
+          "name": "label"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "orientation",
+          "values": [
+            {
+              "name": "vertical"
+            },
+            {
+              "name": "horizontal"
+            },
+            {
+              "name": "grid"
+            }
+          ]
+        },
+        {
+          "name": "columns",
+          "values": [
+            {
+              "name": "1"
+            },
+            {
+              "name": "2"
+            },
+            {
+              "name": "3"
+            },
+            {
+              "name": "4"
+            }
+          ]
+        },
+        {
+          "name": "required",
+          "valueSet": "v"
+        },
+        {
+          "name": "disabled",
+          "valueSet": "v"
+        },
+        {
+          "name": "checkAll",
+          "valueSet": "v"
+        },
+        {
+          "name": "check-all",
+          "valueSet": "v"
+        },
+        {
+          "name": "checkAllLabel"
+        },
+        {
+          "name": "check-all-label"
+        },
+        {
+          "name": "checkAllDescription"
+        },
+        {
+          "name": "variant"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "labelPlacement",
+          "values": [
+            {
+              "name": "right"
+            },
+            {
+              "name": "left"
+            },
+            {
+              "name": "justify"
+            }
+          ]
+        },
+        {
+          "name": "error"
+        },
+        {
+          "name": "errorName"
+        },
+        {
+          "name": "class"
+        }
+      ]
+    },
+    {
+      "name": "vibe:switch.all",
+      "description": "Vibe UI Switch All - Master switch di dalam <vibe:switch.group> untuk mengaktifkan/menonaktifkan seluruh child switch.",
+      "attributes": [
+        {
+          "name": "label"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "variant"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "labelPlacement",
+          "values": [
+            {
+              "name": "right"
+            },
+            {
+              "name": "left"
+            },
+            {
+              "name": "justify"
+            }
+          ]
+        },
+        {
+          "name": "disabled",
+          "valueSet": "v"
         },
         {
           "name": "class"

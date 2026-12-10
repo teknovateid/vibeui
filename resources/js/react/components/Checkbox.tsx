@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 import { FieldMessage, buildDescribedBy } from './Field';
+import { ChoiceGroupBase, useChoiceGroupContext, useChoiceGroupItem, type SharedChoiceGroupProps } from './ChoiceGroup';
 
 export type ControlSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type ControlVariant = 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'destructive' | 'info';
@@ -73,14 +74,32 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
     const reactId = React.useId();
     const checkboxId = id ?? `vibe-checkbox-${reactId}`;
     const innerRef = React.useRef<HTMLInputElement | null>(null);
+    const isGroupAll = Boolean((props as Record<string, unknown>)['data-vibe-group-all']);
 
     React.useImperativeHandle(ref, () => innerRef.current as HTMLInputElement);
 
+    const {
+        resolvedDisabled,
+        resolvedChecked,
+        resolvedIndeterminate,
+        handleChange,
+    } = useChoiceGroupItem({
+        inputRef: innerRef,
+        value: props.value,
+        checkedProp: props.checked,
+        disabled,
+        isGroupAll,
+        onChange,
+        onCheckedChange,
+    });
+
+    const effectiveIndeterminate = resolvedIndeterminate ?? indeterminate;
+
     React.useEffect(() => {
         if (innerRef.current) {
-            innerRef.current.indeterminate = indeterminate;
+            innerRef.current.indeterminate = effectiveIndeterminate;
         }
-    }, [indeterminate]);
+    }, [effectiveIndeterminate, resolvedChecked]);
 
     const hasError = Boolean(error);
     const sc = CHECKBOX_SIZES[size] ?? CHECKBOX_SIZES.md;
@@ -96,15 +115,13 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
             id={checkboxId}
             name={name}
             type="checkbox"
-            disabled={disabled}
+            disabled={resolvedDisabled}
             aria-invalid={hasError ? 'true' : 'false'}
             aria-describedby={describedBy}
-            onChange={(event) => {
-                onChange?.(event);
-                onCheckedChange?.(event.currentTarget.checked);
-            }}
+            onChange={handleChange}
             className="peer sr-only"
             {...props}
+            {...(resolvedChecked !== undefined ? { checked: resolvedChecked } : {})}
         />
     );
 
@@ -173,7 +190,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
                     className={cn(
                         'inline-flex gap-2.5 select-none',
                         description ? 'items-start' : 'items-center',
-                        disabled ? 'cursor-not-allowed opacity-50 pointer-events-none' : 'cursor-pointer',
+                        resolvedDisabled ? 'cursor-not-allowed opacity-50 pointer-events-none' : 'cursor-pointer',
                         className,
                     )}
                 >
@@ -203,29 +220,43 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
     );
 });
 
-export interface CheckboxGroupProps extends React.HTMLAttributes<HTMLFieldSetElement> {
-    legend?: React.ReactNode;
-    error?: string | boolean | null;
-    orientation?: 'vertical' | 'horizontal';
-}
+export type CheckboxGroupAllProps = CheckboxProps;
 
-export function CheckboxGroup({
-    legend,
-    error,
-    orientation = 'vertical',
-    className,
-    children,
-    ...props
-}: CheckboxGroupProps) {
-    const groupId = React.useId();
+export const CheckboxGroupAll = React.forwardRef<HTMLInputElement, CheckboxGroupAllProps>(function CheckboxGroupAll(
+    { label = 'Select all', ...props },
+    ref,
+) {
+    const group = useChoiceGroupContext();
 
     return (
-        <fieldset className={cn('space-y-2', className)} {...props}>
-            {legend ? <legend className="text-xs font-semibold text-foreground mb-2">{legend}</legend> : null}
-            <div className={cn(orientation === 'horizontal' ? 'flex flex-wrap gap-4' : 'flex flex-col gap-2.5')}>
-                {children}
-            </div>
-            <FieldMessage id={groupId} error={error} marginClassName="mt-1.5" />
-        </fieldset>
+        <Checkbox
+            ref={ref}
+            label={label}
+            variant={props.variant ?? group?.variant}
+            size={props.size ?? group?.size}
+            data-vibe-group-all="true"
+            {...props}
+        />
+    );
+});
+
+export type CheckboxGroupProps = SharedChoiceGroupProps;
+
+export function CheckboxGroup(props: CheckboxGroupProps) {
+    return (
+        <ChoiceGroupBase
+            mode="checkbox"
+            baseClassName="vibe-checkbox-group"
+            renderAllControl={({ label, description, variant, size, disabled }) => (
+                <CheckboxGroupAll
+                    label={label}
+                    description={description}
+                    variant={variant}
+                    size={size}
+                    disabled={disabled}
+                />
+            )}
+            {...props}
+        />
     );
 }

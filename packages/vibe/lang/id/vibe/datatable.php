@@ -31,4 +31,6 @@ return [
     'confirm_unselect_message' => 'Apakah Anda yakin ingin membatalkan pilihan pada :count data yang dipilih?',
     'confirm_unselect_confirm' => 'Batalkan Pilihan',
     'confirm_unselect_cancel' => 'Batal',
+    'details' => 'Detail',
+    'toggle_details' => 'Tampilkan detail baris',
 ];

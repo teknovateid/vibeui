@@ -393,7 +393,7 @@
         </vibe:preview>
 
         <x-docs.ui.callout variant="info">
-            {{ __('docs/tabs.persist.reload_tip') }}
+            {!! \App\Support\DocsText::inline(__('docs/tabs.persist.reload_tip')) !!}
         </x-docs.ui.callout>
     </div>
 </x-docs.ui.section>

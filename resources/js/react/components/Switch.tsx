@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 import { FieldMessage, buildDescribedBy } from './Field';
+import { ChoiceGroupBase, useChoiceGroupContext, useChoiceGroupItem, type SharedChoiceGroupProps } from './ChoiceGroup';
 import type { ControlSize, ControlVariant } from './Checkbox';
 
 export interface SwitchProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'type'> {
@@ -34,13 +35,13 @@ const TRACK_COLORS: Record<ControlVariant, string> = {
 };
 
 const THUMB_COLORS: Record<ControlVariant, string> = {
-    primary: 'bg-white dark:bg-zinc-200 dark:peer-checked:bg-primary-foreground shadow-xs',
-    secondary: 'bg-white dark:bg-zinc-200 dark:peer-checked:bg-secondary-foreground shadow-xs',
-    success: 'bg-white dark:bg-zinc-200 dark:peer-checked:bg-primary-foreground shadow-xs',
-    warning: 'bg-white dark:bg-zinc-200 dark:peer-checked:bg-warning-foreground shadow-xs',
-    danger: 'bg-white dark:bg-zinc-200 dark:peer-checked:bg-primary-foreground shadow-xs',
-    destructive: 'bg-white dark:bg-zinc-200 dark:peer-checked:bg-primary-foreground shadow-xs',
-    info: 'bg-white dark:bg-zinc-200 dark:peer-checked:bg-primary-foreground shadow-xs',
+    primary: 'bg-white text-zinc-900 dark:bg-zinc-200 dark:text-zinc-900 dark:peer-checked:bg-primary-foreground dark:peer-checked:text-primary shadow-xs',
+    secondary: 'bg-white text-zinc-900 dark:bg-zinc-200 dark:text-zinc-900 dark:peer-checked:bg-secondary-foreground dark:peer-checked:text-zinc-900 shadow-xs',
+    success: 'bg-white text-zinc-900 dark:bg-zinc-200 dark:text-zinc-900 dark:peer-checked:bg-primary-foreground dark:peer-checked:text-primary shadow-xs',
+    warning: 'bg-white text-zinc-900 dark:bg-zinc-200 dark:text-zinc-900 dark:peer-checked:bg-warning-foreground dark:peer-checked:text-zinc-100 shadow-xs',
+    danger: 'bg-white text-zinc-900 dark:bg-zinc-200 dark:text-zinc-900 dark:peer-checked:bg-primary-foreground dark:peer-checked:text-primary shadow-xs',
+    destructive: 'bg-white text-zinc-900 dark:bg-zinc-200 dark:text-zinc-900 dark:peer-checked:bg-primary-foreground dark:peer-checked:text-primary shadow-xs',
+    info: 'bg-white text-zinc-900 dark:bg-zinc-200 dark:text-zinc-900 dark:peer-checked:bg-primary-foreground dark:peer-checked:text-primary shadow-xs',
 };
 
 export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function Switch(
@@ -65,6 +66,25 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function S
 ) {
     const reactId = React.useId();
     const switchId = id ?? `vibe-switch-${reactId}`;
+    const innerRef = React.useRef<HTMLInputElement | null>(null);
+    const isGroupAll = Boolean((props as Record<string, unknown>)['data-vibe-group-all']);
+
+    React.useImperativeHandle(ref, () => innerRef.current as HTMLInputElement);
+
+    const {
+        resolvedDisabled,
+        resolvedChecked,
+        handleChange,
+    } = useChoiceGroupItem({
+        inputRef: innerRef,
+        value: props.value,
+        checkedProp: props.checked,
+        disabled,
+        isGroupAll,
+        onChange,
+        onCheckedChange,
+    });
+
     const hasError = Boolean(error);
     const sc = SWITCH_SIZES[size] ?? SWITCH_SIZES.md;
     const isJustify = labelPlacement === 'justify';
@@ -88,26 +108,24 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function S
                             : description
                                 ? 'items-start gap-2.5'
                                 : 'items-center gap-2.5',
-                    disabled ? 'cursor-not-allowed opacity-60 pointer-events-none' : 'cursor-pointer',
+                    resolvedDisabled ? 'cursor-not-allowed opacity-60 pointer-events-none' : 'cursor-pointer',
                     className,
                 )}
             >
                 <div className={cn('relative inline-flex items-center shrink-0', !isJustify && !isLeft && description && 'mt-0.5')}>
                     <input
-                        ref={ref}
+                        ref={innerRef}
                         id={switchId}
                         name={name}
                         type="checkbox"
                         role="switch"
-                        disabled={disabled}
+                        disabled={resolvedDisabled}
                         aria-invalid={hasError ? 'true' : 'false'}
                         aria-describedby={describedBy}
-                        onChange={(event) => {
-                            onChange?.(event);
-                            onCheckedChange?.(event.currentTarget.checked);
-                        }}
+                        onChange={handleChange}
                         className="peer sr-only"
                         {...props}
+                        {...(resolvedChecked !== undefined ? { checked: resolvedChecked } : {})}
                     />
                     <span
                         className={cn(
@@ -147,3 +165,46 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function S
         </div>
     );
 });
+
+export type SwitchGroupAllProps = SwitchProps;
+
+export const SwitchGroupAll = React.forwardRef<HTMLInputElement, SwitchGroupAllProps>(function SwitchGroupAll(
+    { label = 'Select all', ...props },
+    ref,
+) {
+    const group = useChoiceGroupContext();
+
+    return (
+        <Switch
+            ref={ref}
+            label={label}
+            variant={props.variant ?? group?.variant}
+            size={props.size ?? group?.size}
+            labelPlacement={props.labelPlacement ?? group?.labelPlacement}
+            data-vibe-group-all="true"
+            {...props}
+        />
+    );
+});
+
+export type SwitchGroupProps = SharedChoiceGroupProps;
+
+export function SwitchGroup(props: SwitchGroupProps) {
+    return (
+        <ChoiceGroupBase
+            mode="switch"
+            baseClassName="vibe-switch-group"
+            renderAllControl={({ label, description, variant, size, labelPlacement, disabled }) => (
+                <SwitchGroupAll
+                    label={label}
+                    description={description}
+                    variant={variant}
+                    size={size}
+                    labelPlacement={labelPlacement}
+                    disabled={disabled}
+                />
+            )}
+            {...props}
+        />
+    );
+}

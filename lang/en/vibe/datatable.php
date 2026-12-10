@@ -31,4 +31,6 @@ return [
     'confirm_unselect_message' => 'Are you sure you want to clear :count selected items?',
     'confirm_unselect_confirm' => 'Deselect',
     'confirm_unselect_cancel' => 'Cancel',
+    'details' => 'Details',
+    'toggle_details' => 'Toggle row details',
 ];

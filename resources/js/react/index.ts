@@ -111,9 +111,26 @@ export {
 } from './components/DynamicForm';
 export { Textarea, type TextareaProps, type TextareaSize, type TextareaVariant } from './components/Textarea';
 export { Select, type SelectProps, type VibeSelectOption } from './components/Select';
-export { Checkbox, CheckboxGroup, type CheckboxProps, type CheckboxGroupProps, type ControlSize, type ControlVariant } from './components/Checkbox';
+export {
+    Checkbox,
+    CheckboxGroup,
+    CheckboxGroupAll,
+    type CheckboxProps,
+    type CheckboxGroupProps,
+    type CheckboxGroupAllProps,
+    type ControlSize,
+    type ControlVariant,
+} from './components/Checkbox';
 export { Radio, RadioGroup, type RadioProps, type RadioGroupProps } from './components/Radio';
-export { Switch, type SwitchProps } from './components/Switch';
+export {
+    Switch,
+    SwitchGroup,
+    SwitchGroupAll,
+    type SwitchProps,
+    type SwitchGroupProps,
+    type SwitchGroupAllProps,
+} from './components/Switch';
+export type { ChoiceGroupOrientation, ChoiceGroupColumns } from './components/ChoiceGroup';
 export {
     Modal,
     ModalHeader,

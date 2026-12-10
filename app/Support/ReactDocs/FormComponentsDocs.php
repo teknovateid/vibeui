@@ -1972,11 +1972,12 @@ import { useState } from 'react';
 import { Checkbox, CheckboxGroup } from 'vibeui';
 
 export function CheckboxOverview() {
-  const [items, setItems] = useState(['read', 'deploy']);
+  const [items, setItems] = useState(['api']);
   return (
-    <CheckboxGroup legend="Token Scopes">
-      <Checkbox label="Select all" indeterminate={items.length === 1} checked={items.length === 2} onCheckedChange={(ok) => setItems(ok ? ['read', 'deploy'] : [])} />
-      <Checkbox label="Read metrics" checked={items.includes('read')} onCheckedChange={() => {}} />
+    <CheckboxGroup legend="Capabilities" checkAll checkAllLabel="Select all modules" value={items} onValueChange={setItems}>
+      <Checkbox value="api" label="Axum REST Endpoints" />
+      <Checkbox value="ssr" label="React Server Rendering" />
+      <Checkbox value="audit" label="Immutable Audit Policy" disabled defaultChecked />
     </CheckboxGroup>
   );
 }
@@ -2051,6 +2052,34 @@ export function CheckboxCards() {
 TSX,
                     ],
                     [
+                        'id' => 'group',
+                        'titleKey' => 'components.checkbox.sections.group.title',
+                        'descKey' => 'components.checkbox.sections.group.desc',
+                        'demo' => 'checkbox-group',
+                        'code' => <<<'TSX'
+import { Checkbox, CheckboxGroup, CheckboxGroupAll } from 'vibeui';
+
+export function CheckboxSelectAllGroup() {
+  return (
+    <div className="space-y-6">
+      <CheckboxGroup label="Key Tech Stack" checkAll checkAllLabel="Select all skills" orientation="grid" columns={2} defaultValue={['laravel', 'tailwind']}>
+        <Checkbox value="laravel" label="Laravel & PHP" />
+        <Checkbox value="tailwind" label="Tailwind CSS v4" />
+        <Checkbox value="react" label="React 19" />
+        <Checkbox value="typescript" label="TypeScript" />
+      </CheckboxGroup>
+
+      <CheckboxGroup label="Custom Select All">
+        <CheckboxGroupAll variant="success" label="Grant all optional scopes" />
+        <Checkbox label="Read workspace data" defaultChecked />
+        <Checkbox label="Immutable audit log" disabled defaultChecked />
+      </CheckboxGroup>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'validation',
                         'titleKey' => 'components.checkbox.sections.validation.title',
                         'descKey' => 'components.checkbox.sections.validation.desc',
@@ -2115,9 +2144,30 @@ TSX,
                         'titleKey' => 'components.checkbox.propGroups.group.title',
                         'descKey' => 'components.checkbox.propGroups.group.desc',
                         'items' => [
+                            ['label', 'ReactNode', '—', 'components.checkbox.propGroups.group.props.label'],
                             ['legend', 'ReactNode', '—', 'components.checkbox.propGroups.group.props.legend'],
-                            ['orientation', "'vertical' | 'horizontal'", "'vertical'", 'components.checkbox.propGroups.group.props.orientation'],
+                            ['description', 'ReactNode', '—', 'components.checkbox.propGroups.group.props.description'],
+                            ['orientation', "'vertical' | 'horizontal' | 'grid'", "'vertical'", 'components.checkbox.propGroups.group.props.orientation'],
+                            ['columns', '1 | 2 | 3 | 4', '2', 'components.checkbox.propGroups.group.props.columns'],
+                            ['required', 'boolean', 'false', 'components.checkbox.propGroups.group.props.required'],
+                            ['disabled', 'boolean', 'false', 'components.checkbox.propGroups.group.props.disabled'],
+                            ['value', 'string[]', '—', 'components.checkbox.propGroups.group.props.value'],
+                            ['defaultValue', 'string[]', '—', 'components.checkbox.propGroups.group.props.defaultValue'],
+                            ['onValueChange', '(values: string[]) => void', '—', 'components.checkbox.propGroups.group.props.onValueChange'],
+                            ['checkAll', 'boolean | string', 'false', 'components.checkbox.propGroups.group.props.checkAll'],
+                            ['checkAllLabel', 'ReactNode', '—', 'components.checkbox.propGroups.group.props.checkAllLabel'],
+                            ['checkAllDescription', 'ReactNode', '—', 'components.checkbox.propGroups.group.props.checkAllDescription'],
+                            ['variant', "'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'destructive' | 'info'", "'primary'", 'components.checkbox.propGroups.group.props.variant'],
+                            ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.checkbox.propGroups.group.props.size'],
                             ['error', 'string | boolean | null', 'null', 'components.checkbox.propGroups.group.props.error'],
+                        ],
+                    ],
+                    [
+                        'id' => 'checkbox-group-all',
+                        'titleKey' => 'components.checkbox.propGroups.all.title',
+                        'descKey' => 'components.checkbox.propGroups.all.desc',
+                        'items' => [
+                            ['label', 'ReactNode', "'Select all'", 'components.checkbox.propGroups.all.props.label'],
                         ],
                     ],
                 ],
@@ -2400,6 +2450,36 @@ export function SwitchThumbStates() {
 TSX,
                     ],
                     [
+                        'id' => 'group',
+                        'titleKey' => 'components.switch.sections.group.title',
+                        'descKey' => 'components.switch.sections.group.desc',
+                        'demo' => 'switch-group',
+                        'code' => <<<'TSX'
+import { Card, Switch, SwitchGroup, SwitchGroupAll } from 'vibeui';
+
+export function SwitchGroupExample() {
+  return (
+    <div className="space-y-6">
+      <SwitchGroup label="Notification Channels" checkAll checkAllLabel="Enable all channels" orientation="grid" columns={2} defaultValue={['email', 'push']}>
+        <Switch value="email" label="Email" />
+        <Switch value="push" label="Push" />
+        <Switch value="sms" label="SMS Alerts" />
+        <Switch value="webhook" label="Webhooks" />
+      </SwitchGroup>
+
+      <Card>
+        <SwitchGroup>
+          <SwitchGroupAll variant="success" labelPlacement="justify" label="Enable all security guards" />
+          <Switch labelPlacement="justify" label="Daily Session Audits" defaultChecked />
+          <Switch labelPlacement="justify" label="API Token Creation" />
+        </SwitchGroup>
+      </Card>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'form-test',
                         'titleKey' => 'components.switch.sections.form_test.title',
                         'descKey' => 'components.switch.sections.form_test.desc',
@@ -2435,6 +2515,40 @@ TSX,
                     ['disabled', 'boolean', 'false', 'components.switch.props.disabled'],
                     ['wrapperClassName', 'string', '—', 'components.switch.props.wrapperClassName'],
                     ['className', 'string', '—', 'components.switch.props.className'],
+                ],
+                'propGroups' => [
+                    [
+                        'id' => 'switch-group',
+                        'titleKey' => 'components.switch.propGroups.group.title',
+                        'descKey' => 'components.switch.propGroups.group.desc',
+                        'items' => [
+                            ['label', 'ReactNode', '—', 'components.switch.propGroups.group.props.label'],
+                            ['legend', 'ReactNode', '—', 'components.switch.propGroups.group.props.legend'],
+                            ['description', 'ReactNode', '—', 'components.switch.propGroups.group.props.description'],
+                            ['orientation', "'vertical' | 'horizontal' | 'grid'", "'vertical'", 'components.switch.propGroups.group.props.orientation'],
+                            ['columns', '1 | 2 | 3 | 4', '2', 'components.switch.propGroups.group.props.columns'],
+                            ['required', 'boolean', 'false', 'components.switch.propGroups.group.props.required'],
+                            ['disabled', 'boolean', 'false', 'components.switch.propGroups.group.props.disabled'],
+                            ['value', 'string[]', '—', 'components.switch.propGroups.group.props.value'],
+                            ['defaultValue', 'string[]', '—', 'components.switch.propGroups.group.props.defaultValue'],
+                            ['onValueChange', '(values: string[]) => void', '—', 'components.switch.propGroups.group.props.onValueChange'],
+                            ['checkAll', 'boolean | string', 'false', 'components.switch.propGroups.group.props.checkAll'],
+                            ['checkAllLabel', 'ReactNode', '—', 'components.switch.propGroups.group.props.checkAllLabel'],
+                            ['checkAllDescription', 'ReactNode', '—', 'components.switch.propGroups.group.props.checkAllDescription'],
+                            ['variant', "'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'destructive' | 'info'", "'primary'", 'components.switch.propGroups.group.props.variant'],
+                            ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.switch.propGroups.group.props.size'],
+                            ['labelPlacement', "'right' | 'left' | 'justify'", "'right'", 'components.switch.propGroups.group.props.labelPlacement'],
+                            ['error', 'string | boolean | null', 'null', 'components.switch.propGroups.group.props.error'],
+                        ],
+                    ],
+                    [
+                        'id' => 'switch-group-all',
+                        'titleKey' => 'components.switch.propGroups.all.title',
+                        'descKey' => 'components.switch.propGroups.all.desc',
+                        'items' => [
+                            ['label', 'ReactNode', "'Select all'", 'components.switch.propGroups.all.props.label'],
+                        ],
+                    ],
                 ],
             ],
 

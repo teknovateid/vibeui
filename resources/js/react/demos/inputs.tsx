@@ -10,6 +10,7 @@ import {
     CardTitle,
     Checkbox,
     CheckboxGroup,
+    CheckboxGroupAll,
     DateTime,
     DynamicForm,
     Editable,
@@ -28,6 +29,8 @@ import {
     Range,
     Select,
     Switch,
+    SwitchGroup,
+    SwitchGroupAll,
     Textarea,
     VibeForm,
     normalizeInertiaError,
@@ -536,35 +539,32 @@ export function SelectSizesDemo() {
 }
 
 export function CheckboxOverviewDemo() {
-    const [allChecked, setAllChecked] = React.useState(false);
-    const [items, setItems] = React.useState({ api: true, ssr: false });
-    const indeterminate = (items.api && !items.ssr) || (!items.api && items.ssr);
+    const [items, setItems] = React.useState<string[]>(['api']);
 
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl">
-            <CheckboxGroup legend="Capabilities (Indeterminate + Group)">
+            <CheckboxGroup
+                legend="Capabilities (Check All + Indeterminate)"
+                checkAll
+                checkAllLabel="Select all modules"
+                value={items}
+                onValueChange={setItems}
+            >
                 <Checkbox
-                    label="Select all modules"
-                    checked={items.api && items.ssr ? true : allChecked}
-                    indeterminate={indeterminate}
-                    onCheckedChange={(checked) => {
-                        setAllChecked(checked);
-                        setItems({ api: checked, ssr: checked });
-                    }}
+                    value="api"
+                    label="Axum REST Endpoints"
+                    description="Serve typed JSON & OpenAPI schemas"
                 />
-                <div className="pl-5 space-y-2">
-                    <Checkbox
-                        label="Axum REST Endpoints"
-                        description="Serve typed JSON & OpenAPI schemas"
-                        checked={items.api}
-                        onCheckedChange={(checked) => setItems((s) => ({ ...s, api: checked }))}
-                    />
-                    <Checkbox
-                        label="React Server Rendering"
-                        checked={items.ssr}
-                        onCheckedChange={(checked) => setItems((s) => ({ ...s, ssr: checked }))}
-                    />
-                </div>
+                <Checkbox
+                    value="ssr"
+                    label="React Server Rendering"
+                />
+                <Checkbox
+                    value="audit"
+                    label="Immutable Audit Policy"
+                    disabled
+                    defaultChecked
+                />
             </CheckboxGroup>
             <div className="space-y-2.5">
                 <Checkbox card label="Card Checkbox — Audit Logs" description="Retain immutable 90-day event history." defaultChecked />
@@ -590,6 +590,39 @@ export function CheckboxSizesDemo() {
             {CONTROL_SIZES.map((sz) => (
                 <Checkbox key={sz} size={sz} label={`Size ${sz}`} defaultChecked />
             ))}
+        </div>
+    );
+}
+
+export function CheckboxGroupCheckAllDemo() {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl">
+            <CheckboxGroup
+                label="Key Tech Stack (checkAll)"
+                description="Built-in checkAll toggles unlocked items in grid layout."
+                checkAll
+                checkAllLabel="Select all skills"
+                orientation="grid"
+                columns={2}
+                defaultValue={['laravel', 'tailwind']}
+            >
+                <Checkbox value="laravel" label="Laravel & PHP" />
+                <Checkbox value="tailwind" label="Tailwind CSS v4" />
+                <Checkbox value="react" label="React 19" />
+                <Checkbox value="typescript" label="TypeScript" />
+            </CheckboxGroup>
+
+            <CheckboxGroup
+                label="Custom Trigger (<CheckboxGroupAll>)"
+                description="Disabled items stay unchanged when toggling all."
+            >
+                <CheckboxGroupAll variant="success" label="Grant all optional scopes" />
+                <div className="pl-6 space-y-2 border-l border-border/70">
+                    <Checkbox label="Read workspace data" defaultChecked />
+                    <Checkbox label="Write & deploy releases" />
+                    <Checkbox label="Immutable audit log (Locked)" disabled defaultChecked />
+                </div>
+            </CheckboxGroup>
         </div>
     );
 }
@@ -1739,6 +1772,45 @@ export function SwitchFormTestDemo() {
             <Switch name="audit" label="Enable Audit Stream" labelPlacement="justify" checked={audit} onCheckedChange={setAudit} />
             <Switch name="beta" label="Opt-in UI Previews" labelPlacement="justify" checked={beta} onCheckedChange={setBeta} />
         </FormTestCard>
+    );
+}
+
+export function SwitchGroupDemo() {
+    return (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full max-w-3xl">
+            <SwitchGroup
+                label="Notification Channels (checkAll)"
+                description="Turn all active delivery channels ON or OFF together."
+                checkAll
+                checkAllLabel="Enable all channels"
+                orientation="grid"
+                columns={2}
+                defaultValue={['email', 'push']}
+            >
+                <Switch value="email" label="Email" />
+                <Switch value="push" label="Push" />
+                <Switch value="sms" label="SMS Alerts" />
+                <Switch value="webhook" label="Webhooks" />
+            </SwitchGroup>
+
+            <Card className="w-full">
+                <SwitchGroup>
+                    <div className="pb-3 border-b border-border">
+                        <SwitchGroupAll
+                            variant="success"
+                            labelPlacement="justify"
+                            label="Enable all security guards"
+                            description="Toggle all optional safeguards in one action"
+                        />
+                    </div>
+                    <div className="divide-y divide-border/70 [&>*]:py-3 [&>*:last-child]:pb-0">
+                        <Switch labelPlacement="justify" label="Daily Session Audits" description="Alert on unfamiliar logins" defaultChecked />
+                        <Switch labelPlacement="justify" label="API Token Creation" description="Notify when keys are created" />
+                        <Switch labelPlacement="justify" label="Hardware 2FA (Locked)" description="Managed by organization" defaultChecked disabled />
+                    </div>
+                </SwitchGroup>
+            </Card>
+        </div>
     );
 }
 

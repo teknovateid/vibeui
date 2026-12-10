@@ -49,16 +49,32 @@ test('all react catalog routes render 200 in en and id locales without translati
     }
 });
 
-test('every react component page strictly follows the single-preview-except-variant-and-size rule and mounts valid demos', function () {
+test('every react component page strictly follows the gold-standard docs structure and mounts valid demos', function () {
     $components = ReactDocsRegistry::allComponents();
     $demoIndex = file_get_contents(resource_path('js/react/demos/index.tsx'));
 
     expect(count($components))->toBe(50);
 
     foreach ($components as $key => $spec) {
+        $heroPreview = $spec['heroPreview'] ?? null;
+        expect($heroPreview)->toBeArray()->not->toBeEmpty()
+            ->and($demoIndex)->toContain("'".$heroPreview['demo']."':");
+
+        expect($spec['installSlug'] ?? null)->toBeString()->not->toBeEmpty()
+            ->and($spec['usage'] ?? null)->toBeArray()->not->toBeEmpty();
+
+        foreach ($spec['props'] ?? [] as $row) {
+            expect((string) ($row[0] ?? ''))->not->toContain(' / ');
+        }
+
+        foreach ($spec['propGroups'] ?? [] as $group) {
+            foreach ($group['items'] ?? [] as $row) {
+                expect((string) ($row[0] ?? ''))->not->toContain(' / ');
+            }
+        }
+
         $sections = $spec['sections'];
-        expect($sections)->not->toBeEmpty()
-            ->and($sections[0]['id'])->toBe('overview');
+        expect($sections)->not->toBeEmpty();
 
         $seenIds = [];
         foreach ($sections as $section) {
@@ -75,14 +91,14 @@ test('every react component page strictly follows the single-preview-except-vari
         }
     }
 
-    expect($components['input']['sections'])->toHaveCount(10);
+    expect($components['input']['sections'])->toHaveCount(9);
     expect($components['input']['propGroups'][0]['id'])->toBe('field-primitives');
-    expect($components['modal']['sections'])->toHaveCount(5);
+    expect($components['modal']['sections'])->toHaveCount(4);
     expect($components['modal']['propGroups'][0]['id'])->toBe('modal-subcomponents');
-    expect($components['table']['sections'])->toHaveCount(4);
-    expect($components['chart']['sections'])->toHaveCount(3);
-    expect($components['chart']['sections'][0]['demo'])->toBe('chart-overview');
-    expect($components['chart']['sections'][1]['id'])->toBe('variants');
+    expect($components['table']['sections'])->toHaveCount(3);
+    expect($components['chart']['heroPreview']['demo'])->toBe('chart-overview');
+    expect($components['chart']['sections'])->toHaveCount(2);
+    expect($components['chart']['sections'][0]['id'])->toBe('variants');
 
     $aiHtml = $this->get(route('docs.react.ai'))->assertOk()->getContent();
     expect($aiHtml)
@@ -91,6 +107,17 @@ test('every react component page strictly follows the single-preview-except-vari
 
     $buttonHtml = $this->get(route('docs.react.button.index'))->assertOk()->getContent();
     expect($buttonHtml)
+        ->toContain('id="installation"')
+        ->toContain('id="usage"')
+        ->toContain('id="size"')
+        ->toContain('id="variants"')
+        ->toContain('id="icon"')
+        ->toContain('id="pill"')
+        ->toContain('id="loading"')
+        ->toContain('id="animations-states"')
+        ->toContain('id="as-link"')
+        ->toContain('id="button-group"')
+        ->toContain('id="api-reference"')
         ->toContain('id="preview-button-overview-wrapper"')
         ->toContain('id="preview-button-variants-wrapper"')
         ->toContain('id="preview-button-sizes-wrapper"')

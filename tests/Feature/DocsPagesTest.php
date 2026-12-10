@@ -281,3 +281,77 @@ test('highlight copy buttons use icon-only vibe button without visible copy text
         ->not->toContain('<span>Copy</span>')
         ->not->toContain('<span>Copied!</span>');
 });
+
+test('clipboard copyable hover trigger overrides utility relative positioning and documents large bank account numbers', function () {
+    $vibeCss = \Illuminate\Support\Facades\File::get(resource_path('css/vibe/vibe.css'));
+    $utilitiesPos = strpos($vibeCss, '@layer utilities {');
+    $utilitiesCss = $utilitiesPos !== false ? substr($vibeCss, $utilitiesPos) : '';
+
+    expect($utilitiesPos)->not->toBeFalse()
+        ->and($vibeCss)->toContain('min-width: 0;')
+        ->and($utilitiesCss)->toContain('.vibe-copyable .vibe-clipboard {')
+        ->and($utilitiesCss)->toContain('position: absolute;')
+        ->and($utilitiesCss)->toContain('inset-block-start: 0.5rem;')
+        ->and($utilitiesCss)->toContain('inset-inline-end: 0.5rem;');
+
+    $enLang = require lang_path('en/docs/clipboard.php');
+    $idLang = require lang_path('id/docs/clipboard.php');
+    expect(array_keys(\Illuminate\Support\Arr::dot($enLang)))
+        ->toBe(array_keys(\Illuminate\Support\Arr::dot($idLang)));
+
+    foreach (['en', 'id'] as $locale) {
+        $bladeResponse = $this->withSession(['locale' => $locale])->get('/docs/blade/clipboard');
+        $bladeResponse->assertStatus(200)
+            ->assertSee('id="hover-block"', false)
+            ->assertSee('id="bank-account"', false)
+            ->assertSee('8801 2345 6789 0120', false)
+            ->assertSee('8801234567890120', false)
+            ->assertSee('tabular-nums', false)
+            ->assertSee('vibe-card', false)
+            ->assertSee('vibe-badge', false);
+
+        $reactResponse = $this->withSession(['locale' => $locale])->get('/docs/react/clipboard');
+        $reactResponse->assertStatus(200)
+            ->assertSee('id="bank-account"', false)
+            ->assertSee('8801 2345 6789 0120', false)
+            ->assertSee('8801234567890120', false);
+    }
+});
+
+test('docs callouts default to subtle appearance with colored icons and formatted inline code badges', function () {
+    $calloutHtml = Blade::render('<x-docs.ui.callout variant="info" title="Usage Tip" description="Use `September` or `2026`." />');
+
+    expect($calloutHtml)
+        ->toContain('bg-info/10 border border-info/20 text-info')
+        ->not->toContain('border-s-4 border-s-info')
+        ->toContain('vibe-badge')
+        ->toContain('<code>September</code>')
+        ->toContain('<code>2026</code>')
+        ->not->toContain('`September`');
+
+    $dateTimeResponse = $this->withSession(['locale' => 'en'])->get('/docs/blade/date-time');
+    $dateTimeResponse->assertStatus(200)
+        ->assertSee('Usage Tip', false)
+        ->assertSee('<code>September</code>', false)
+        ->assertSee('<code>2026</code>', false)
+        ->assertDontSee('`September`', false)
+        ->assertDontSee('border-s-4 border-s-info', false);
+});
+
+test('docs design system palette and formula cards use flush p-0 headers with balanced padding and en/id parity', function () {
+    $enLang = require lang_path('en/docs/design-system.php');
+    $idLang = require lang_path('id/docs/design-system.php');
+    expect(array_keys(\Illuminate\Support\Arr::dot($enLang)))
+        ->toBe(array_keys(\Illuminate\Support\Arr::dot($idLang)));
+
+    foreach (['en', 'id'] as $locale) {
+        $response = $this->withSession(['locale' => $locale])->get('/docs/blade/design-system');
+        $response->assertStatus(200)
+            ->assertSee('vibe-card text-card-foreground bg-card border border-border shadow-2xs p-0 overflow-hidden', false)
+            ->assertSee('bg-primary text-primary-foreground px-4 py-3 border-b-0 flex-row flex-wrap items-center justify-between gap-3', false)
+            ->assertSee('bg-success/15 text-success px-4 py-3 border-b border-success/20 flex-row flex-wrap items-center justify-between gap-3', false)
+            ->assertSee('vibe-card-content text-sm text-card-foreground p-4 space-y-4', false)
+            ->assertDontSee('vibe-card-header flex border-border bg-primary text-primary-foreground rounded-none', false)
+            ->assertDontSee('vibe-card-header flex bg-success/15 text-success border-b border-success/20 rounded-none', false);
+    }
+});

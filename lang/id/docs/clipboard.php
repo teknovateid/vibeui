@@ -62,6 +62,18 @@ return [
         'preview_title' => 'Blok Salin Hover & Fokus Keyboard',
     ],
 
+    'bank_account' => [
+        'title' => 'Nomor Rekening Berukuran Besar',
+        'desc' => 'Padukan tipografi nomor rekening yang besar dan `tabular-nums` (diberi spasi agar mudah dibaca) dengan `value` angka mentah agar mudah ditempel ke aplikasi perbankan.',
+        'preview_title' => 'Kartu Transfer Bank / Virtual Account',
+        'bank_label' => 'Bank Mandiri · Virtual Account',
+        'holder_name' => 'PT Teknovate Digital Indonesia',
+        'badge' => 'Verifikasi Otomatis',
+        'copy_btn' => 'Salin',
+        'copied_btn' => 'Disalin',
+        'toast_copied' => 'Nomor rekening berhasil disalin.',
+    ],
+
     'api' => [
         'title' => 'Referensi API',
         'desc' => 'Daftar prop dan helper JS yang diverifikasi dari `resources/views/vibe/clipboard/index.blade.php` dan `resources/js/vibe/core.js`. Panggil `window.VibeClipboard.copy(text, opts)` atau `$vibe.copy(text)` secara terprogram.',

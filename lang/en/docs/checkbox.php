@@ -14,7 +14,7 @@ return [
 
     'installation' => [
         'title' => 'Installation',
-        'desc' => 'Publish `<vibe:checkbox>` and `<vibe:checkbox.group>` into your application via the Artisan CLI.',
+        'desc' => 'Publish `<vibe:checkbox>`, `<vibe:checkbox.group>`, and `<vibe:checkbox.all>` into your application via the Artisan CLI.',
         'cli_title' => 'Terminal',
     ],
 
@@ -73,11 +73,22 @@ return [
     ],
 
     'checkbox_group' => [
-        'title' => 'Checkbox Group (<vibe:checkbox.group>)',
-        'desc' => 'Wrap related checkboxes inside `<vibe:checkbox.group>` for unified legend labels, `vertical`/`horizontal`/`grid` layouts, and shared validation error reporting.',
-        'preview_title' => 'Checkbox Group with Grid Layout',
+        'title' => 'Checkbox Group & Select All (<vibe:checkbox.group>)',
+        'desc' => 'Wrap related checkboxes inside `<vibe:checkbox.group>` for unified legend labels, `vertical`/`horizontal`/`grid` layouts, and automatic parent check-all synchronization (`check-all` or `<vibe:checkbox.all>`) with tri-state indeterminate feedback.',
+        'preview_title' => 'Interactive Select-All Group (check-all)',
         'group_label' => 'Select Key Skills',
-        'group_desc' => 'Select one or more technologies you are experienced with.',
+        'group_desc' => 'Toggle individual items or use the master checkbox above to check/uncheck all unlocked options.',
+        'all_label' => 'Select all skills',
+        'custom_title' => 'Custom Select-All Control (<vibe:checkbox.all>)',
+        'custom_desc' => 'Place `<vibe:checkbox.all>` anywhere inside `<vibe:checkbox.group>` for custom layouts, card styles, or groups with locked (`disabled`) permissions.',
+        'custom_preview_title' => 'Custom Check-All with Locked Option',
+        'perm_group_label' => 'API Key Scopes',
+        'perm_group_desc' => 'Disabled permissions stay protected when toggling Select All.',
+        'perm_all_label' => 'Grant all optional permissions',
+        'perm_read' => 'Read workspace data',
+        'perm_write' => 'Write & deploy releases',
+        'perm_billing' => 'Manage billing & invoices',
+        'perm_audit' => 'Immutable audit log (Required)',
     ],
 
     'test' => [
@@ -103,7 +114,7 @@ return [
 
     'props' => [
         'title' => 'API Reference',
-        'desc' => 'Complete specification of props and slots for `<vibe:checkbox>` and `<vibe:checkbox.group>`.',
+        'desc' => 'Complete specification of props and slots for `<vibe:checkbox>`, `<vibe:checkbox.group>`, and `<vibe:checkbox.all>`.',
         'main_title' => '<vibe:checkbox> Props',
         'columns' => [
             'prop' => 'Prop',
@@ -141,8 +152,22 @@ return [
             'orientation' => 'Child layout direction: stacked, inline, or responsive multi-column grid.',
             'columns' => 'Column count at desktop breakpoints when `orientation="grid"`.',
             'required' => 'Append a red required `*` marker next to the fieldset legend.',
+            'disabled' => 'Disable all checkboxes and the check-all control inside the fieldset.',
+            'checkAll' => 'Render a built-in master select-all checkbox above children (pass a string to customize its label).',
+            'checkAllLabel' => 'Explicit label text for the built-in select-all checkbox.',
+            'checkAllDescription' => 'Optional helper description rendered beneath the built-in select-all checkbox.',
+            'variant' => 'Color variant passed to the built-in select-all checkbox.',
+            'size' => 'Scale passed to the built-in select-all checkbox.',
             'error' => 'Explicit group-level validation error message or boolean flag.',
             'errorName' => 'Laravel `$errors` bag key tracked automatically for group validation errors.',
+        ],
+    ],
+
+    'all_props' => [
+        'title' => '<vibe:checkbox.all> Props',
+        'desc' => 'Forwards all `<vibe:checkbox>` styling props (`variant`, `size`, `description`, `card`, etc.) and automatically binds `data-vibe-group-all="true"` to the enclosing `<vibe:checkbox.group>`.',
+        'items' => [
+            'label' => 'Label text for the master checkbox (defaults to `Select all` / `Pilih semua`).',
         ],
     ],
 

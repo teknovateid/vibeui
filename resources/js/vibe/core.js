@@ -784,6 +784,179 @@ export function initFormA11y() {
     }, true);
 }
 
+/**
+ * Coordinates check-all / toggle-all controls inside [vibe:choice-group="checkbox|switch"] fieldsets,
+ * synchronizing mixed indeterminate state for checkboxes and native input/change events for Livewire & Alpine.
+ */
+export function initChoiceGroups() {
+    if (
+        typeof window === 'undefined'
+        || typeof document === 'undefined'
+        || typeof document.addEventListener !== 'function'
+        || window.__vibeChoiceGroupsInitialized
+    ) {
+        return;
+    }
+    window.__vibeChoiceGroupsInitialized = true;
+
+    const GROUP_ATTR = 'vibe:choice-group';
+    const GROUP_SELECTOR = '[vibe\\:choice-group]';
+    const ALL_SELECTOR = '[data-vibe-group-all="true"]';
+    const syncingGroups = new WeakSet();
+
+    const isInputDisabled = (el) => {
+        try {
+            return Boolean(el?.disabled || el?.matches?.(':disabled'));
+        } catch {
+            return Boolean(el?.disabled || el?.closest?.('fieldset[disabled]'));
+        }
+    };
+
+    const getGroupParts = (groupEl) => {
+        const mode = groupEl.getAttribute(GROUP_ATTR) === 'switch' ? 'switch' : 'checkbox';
+        const itemSelector = mode === 'switch'
+            ? 'input[type="checkbox"][role="switch"], input[type="checkbox"][switch]'
+            : 'input[type="checkbox"]:not([role="switch"]):not([switch])';
+
+        const scoped = Array.from(groupEl.querySelectorAll(itemSelector))
+            .filter((el) => el.closest(GROUP_SELECTOR) === groupEl);
+
+        const masters = [];
+        const children = [];
+
+        scoped.forEach((el) => {
+            if (el.matches(ALL_SELECTOR)) {
+                masters.push(el);
+            } else {
+                children.push(el);
+            }
+        });
+
+        return { mode, masters, children };
+    };
+
+    const computeAndSyncGroup = (groupEl, emitEvent = false) => {
+        if (!groupEl || typeof groupEl.querySelectorAll !== 'function') return;
+        const { mode, masters, children } = getGroupParts(groupEl);
+        const enabledChildren = children.filter((el) => !isInputDisabled(el));
+        const total = enabledChildren.length;
+        const checkedCount = enabledChildren.filter((el) => el.checked).length;
+        const allChecked = total > 0 && checkedCount === total;
+        const isMixed = total > 0 && checkedCount > 0 && checkedCount < total;
+
+        groupEl.dataset.selectedCount = String(checkedCount);
+        groupEl.dataset.totalCount = String(total);
+        groupEl.dataset.state = allChecked ? 'all' : (isMixed ? 'mixed' : 'none');
+
+        masters.forEach((master) => {
+            master.checked = allChecked;
+            // role="switch" is strictly binary (on/off); mixed indeterminate styling belongs to checkboxes only.
+            master.indeterminate = mode === 'checkbox' ? isMixed : false;
+        });
+
+        if (emitEvent) {
+            groupEl.dispatchEvent(new CustomEvent('vibe:group-change', {
+                bubbles: true,
+                detail: {
+                    mode,
+                    checked: allChecked,
+                    indeterminate: mode === 'checkbox' ? isMixed : false,
+                    selectedValues: children.filter((el) => el.checked && el.value !== undefined).map((el) => el.value),
+                    selectedCount: checkedCount,
+                    totalCount: total,
+                },
+            }));
+        }
+    };
+
+    const applyCheckAll = (groupEl, targetMaster, nextChecked) => {
+        if (!groupEl || syncingGroups.has(groupEl)) return;
+        syncingGroups.add(groupEl);
+        try {
+            const { children } = getGroupParts(groupEl);
+            const enabledChildren = children.filter((el) => !isInputDisabled(el));
+
+            if (targetMaster) {
+                targetMaster.indeterminate = false;
+            }
+
+            enabledChildren.forEach((child) => {
+                if (child.checked !== nextChecked) {
+                    child.checked = nextChecked;
+                    child.dispatchEvent(new Event('input', { bubbles: true }));
+                    child.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+
+            computeAndSyncGroup(groupEl, true);
+        } finally {
+            syncingGroups.delete(groupEl);
+        }
+    };
+
+    const syncAllGroups = (root = document) => {
+        if (!root) return;
+        if (typeof root.matches === 'function' && root.matches(GROUP_SELECTOR)) {
+            computeAndSyncGroup(root);
+        }
+        if (typeof root.querySelectorAll === 'function') {
+            root.querySelectorAll(GROUP_SELECTOR).forEach((el) => computeAndSyncGroup(el));
+        }
+    };
+
+    const startObserver = () => {
+        if (typeof MutationObserver === 'undefined' || !document.body) return;
+        let scheduled = false;
+        const observer = new MutationObserver((mutations) => {
+            if (scheduled) return;
+            const hasRelevant = mutations.some((m) =>
+                Array.from(m.addedNodes).some((node) =>
+                    typeof node?.matches === 'function'
+                    && (node.matches(GROUP_SELECTOR) || node.querySelector?.(GROUP_SELECTOR) || node.closest?.(GROUP_SELECTOR))
+                )
+            );
+            if (!hasRelevant) return;
+            scheduled = true;
+            queueMicrotask(() => {
+                scheduled = false;
+                syncAllGroups();
+            });
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            syncAllGroups();
+            startObserver();
+        }, { once: true });
+    } else {
+        syncAllGroups();
+        startObserver();
+    }
+
+    document.addEventListener('livewire:navigated', () => syncAllGroups());
+
+    document.addEventListener('change', (e) => {
+        const target = e.target;
+        if (!target || typeof target.matches !== 'function' || !target.matches('input[type="checkbox"]')) return;
+        const groupEl = target.closest?.(GROUP_SELECTOR);
+        if (!groupEl || syncingGroups.has(groupEl)) return;
+
+        if (target.matches(ALL_SELECTOR)) {
+            applyCheckAll(groupEl, target, Boolean(target.checked));
+        } else {
+            computeAndSyncGroup(groupEl, true);
+        }
+    });
+
+    document.addEventListener('reset', (e) => {
+        const form = e.target;
+        if (!form || typeof form.querySelectorAll !== 'function') return;
+        setTimeout(() => syncAllGroups(form));
+    }, true);
+}
+
 const FORBIDDEN_XHR_HEADERS = new Set(['host', 'content-length', 'connection', 'origin', 'referer', 'user-agent']);
 const REQUEST_INIT_KEYS = ['mode', 'cache', 'redirect', 'referrer', 'referrerPolicy', 'integrity', 'keepalive', 'priority'];
 
@@ -2329,6 +2502,7 @@ export const VibeCore = {
     bindDialogLightDismissFallback,
     bindLightDismissFallback: bindDialogLightDismissFallback,
     initFormA11y,
+    initChoiceGroups,
     hasOpenBlockingOverlay,
     attachShiftDragRowSelection,
 };
@@ -2339,6 +2513,7 @@ if (typeof window !== 'undefined') {
     initClipboardCommands();
     initButtonAnimations();
     initFormA11y();
+    initChoiceGroups();
 }
 
 export default VibeCore;

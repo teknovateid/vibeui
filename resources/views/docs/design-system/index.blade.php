@@ -49,7 +49,7 @@
                 ];
             @endphp
             @foreach ($palette as $color)
-                <vibe:card class="overflow-hidden">
+                <vibe:card class="p-0 overflow-hidden">
                     <div class="{{ $color['bg'] }} {{ $color['text'] }} px-4 py-5 flex flex-col gap-1">
                         <span class="text-xs font-mono font-bold opacity-80">{{ $color['token'] }}</span>
                         <span class="text-base font-semibold capitalize">{{ $color['name'] }}</span>
@@ -94,12 +94,12 @@
         divider
     >
         <div class="space-y-5">
-            <vibe:card class="overflow-hidden">
-                <vibe:card.header class="bg-primary text-primary-foreground rounded-none border-b-0 flex-row items-center justify-between gap-3">
+            <vibe:card class="p-0 overflow-hidden">
+                <vibe:card.header class="bg-primary text-primary-foreground px-4 py-3 border-b-0 flex-row flex-wrap items-center justify-between gap-3">
                     <span class="font-semibold text-sm">{{ __('docs/design-system.sections.formulas.solid.title') }}</span>
                     <vibe:badge variant="secondary">{{ __('docs/design-system.sections.formulas.solid.badge') }}</vibe:badge>
                 </vibe:card.header>
-                <vibe:card.content class="space-y-4">
+                <vibe:card.content class="p-4 space-y-4">
                     <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/design-system.sections.formulas.solid.desc')) !!}</p>
                     @php
                         $solidFormulaCode = <<<'PHP'
@@ -121,12 +121,12 @@ PHP;
                 </vibe:card.content>
             </vibe:card>
 
-            <vibe:card class="overflow-hidden">
-                <vibe:card.header class="bg-success/15 text-success border-b border-success/20 rounded-none flex-row items-center justify-between gap-3">
+            <vibe:card class="p-0 overflow-hidden">
+                <vibe:card.header class="bg-success/15 text-success px-4 py-3 border-b border-success/20 flex-row flex-wrap items-center justify-between gap-3">
                     <span class="font-semibold text-sm">{{ __('docs/design-system.sections.formulas.soft.title') }}</span>
                     <vibe:badge variant="success">{{ __('docs/design-system.sections.formulas.soft.badge') }}</vibe:badge>
                 </vibe:card.header>
-                <vibe:card.content class="space-y-4">
+                <vibe:card.content class="p-4 space-y-4">
                     <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/design-system.sections.formulas.soft.desc')) !!}</p>
                     @php
                         $softFormulaCode = <<<'PHP'

@@ -126,6 +126,13 @@ return [
         'livewire_desc' => 'Complete `DemoEditableTable` class using `EditableColumn` for text, email, and searchable buttonless select cells connected to `updateCell()`. Pass `->native()` to fall back to minimal native HTML controls.',
     ],
 
+    'collapse_always' => [
+        'title' => 'Collapsible Detail Rows (collapseAlways)',
+        'desc' => 'Keep the primary table compact across all screen widths by collapsing secondary columns (`Username`, `Phone`, `Verification`, `Joined At`) into an expandable detail drawer via `->collapseAlways()`. Click any row chevron button to inspect full details cleanly.',
+        'preview_title' => 'Preview: Collapsible Detail Rows (collapseAlways)',
+        'livewire_desc' => 'Complete `DemoCollapseAlwaysTable` class displaying 4 primary columns while folding secondary fields into the Vibe-themed collapsible detail drawer on every viewport.',
+    ],
+
     'context_menu' => [
         'title' => 'Row Context Menu (Right-Click)',
         'desc' => 'Attach a single shared `<vibe:context.menu>` across every DataTable row directly from `VibeDataTableComponent`. Enable with `$this->setContextMenuEnabled()` (or `$this->contextMenu = true`), customize row payload in `contextData($row)`, and define items in `contextMenu()`. See more in <a href=":context_url" class="text-primary underline underline-offset-2 font-medium">Context Menu Docs</a>.',
@@ -256,7 +263,18 @@ return [
                 'set_search_debounce' => 'Sets debounce delay (in milliseconds) for live search queries.',
                 'set_per_page_accepted' => 'Available options in the pagination per-page dropdown.',
                 'set_column_select_status' => 'Enables interactive selector button to dynamically toggle column visibility.',
+                'set_collapsing_columns_enabled' => 'Explicitly enables expandable row detail sections for `collapseAlways()`, `collapseOnTablet()`, and `collapseOnMobile()` columns (enabled by default).',
                 'editable_column' => 'Shortcut helper in `VibeDataTableComponent` to build an inline `EditableColumn` instance.',
+            ],
+        ],
+        'collapse_table' => [
+            'title' => 'Collapsible Column Methods (`Column`)',
+            'method_col' => 'Method',
+            'desc_col' => 'Description',
+            'methods' => [
+                'collapse_always' => 'Always hides the column from the main table row on every screen width and moves its value inside the expandable row details panel.',
+                'collapse_on_tablet' => 'Collapses the column into the expandable details panel below desktop (`< lg`) breakpoints.',
+                'collapse_on_mobile' => 'Collapses the column into the expandable details panel on small mobile (`< md`) viewports.',
             ],
         ],
         'editable_table' => [

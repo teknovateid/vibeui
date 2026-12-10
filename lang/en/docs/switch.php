@@ -14,7 +14,7 @@ return [
 
     'installation' => [
         'title' => 'Installation',
-        'desc' => 'Publish `<vibe:switch>` into your project via the Artisan CLI.',
+        'desc' => 'Publish `<vibe:switch>`, `<vibe:switch.group>`, and `<vibe:switch.all>` into your project via the Artisan CLI.',
         'cli_title' => 'Terminal',
     ],
 
@@ -90,6 +90,30 @@ return [
         'error_message' => 'You must agree to the terms and conditions to proceed.',
     ],
 
+    'switch_group' => [
+        'title' => 'Switch Group & Toggle All (<vibe:switch.group>)',
+        'desc' => 'Wrap related switches inside `<vibe:switch.group>` with `check-all` or custom `<vibe:switch.all>` triggers so one master switch turns every active child switch ON or OFF together.',
+        'preview_title' => 'Interactive Switch Group (check-all)',
+        'group_label' => 'Notification Channels',
+        'group_desc' => 'Toggle every channel at once or customize each delivery channel individually.',
+        'all_label' => 'Enable all channels',
+        'email_label' => 'Email Notifications',
+        'push_label' => 'Push Alerts',
+        'sms_label' => 'SMS Verification',
+        'webhook_label' => 'Webhook Events',
+        'custom_title' => 'Justified Settings Card with <vibe:switch.all>',
+        'custom_desc' => 'Combine `<vibe:card>`, `labelPlacement="justify"`, and `<vibe:switch.all>` for edge-to-edge settings sections with a master toggle.',
+        'custom_preview_title' => 'Settings Card with Master Switch',
+        'custom_all_label' => 'Enable all security guards',
+        'custom_all_desc' => 'Turn every optional account safeguard on or off in one action',
+        'lock_label' => 'Hardware 2FA Required',
+        'lock_desc' => 'Managed by organization policy (stays locked)',
+        'backup_label' => 'Daily Session Audits',
+        'backup_desc' => 'Monitor suspicious sign-in activity from unfamiliar devices',
+        'audit_label' => 'API Access Alerts',
+        'audit_desc' => 'Receive instant notification when personal tokens are created',
+    ],
+
     'test' => [
         'title' => 'Form Submission Test ($request->all())',
         'desc' => 'Test submitting `<vibe:switch>` controls directly to `FormController@store` and inspect the parsed `$request->all()` payload.',
@@ -109,7 +133,7 @@ return [
 
     'props' => [
         'title' => 'API Reference',
-        'desc' => 'Complete specification of props and slots available on `<vibe:switch>`.',
+        'desc' => 'Complete specification of props and slots available on `<vibe:switch>`, `<vibe:switch.group>`, and `<vibe:switch.all>`.',
         'main_title' => '<vibe:switch> Props',
         'columns' => [
             'prop' => 'Prop',
@@ -131,6 +155,34 @@ return [
             'error' => 'Explicit validation error message string or boolean state trigger.',
             'errorName' => 'Alternative Laravel `$errors` bag key if different from `name`.',
             'wrapperClass' => 'Extra Tailwind classes merged onto the outer wrapper element.',
+        ],
+    ],
+
+    'group_props' => [
+        'title' => '<vibe:switch.group> Props',
+        'items' => [
+            'label' => 'Fieldset `<legend>` heading displayed above the switch group.',
+            'description' => 'Supplementary helper copy rendered beneath the legend.',
+            'orientation' => 'Child layout direction: stacked (`vertical`), inline (`horizontal`), or multi-column `grid`.',
+            'columns' => 'Column count at desktop breakpoints when `orientation="grid"`.',
+            'required' => 'Append a red required `*` marker next to the fieldset legend.',
+            'disabled' => 'Disable all switches and the toggle-all control inside the fieldset.',
+            'checkAll' => 'Render a built-in master switch above children (pass a string to customize its label).',
+            'checkAllLabel' => 'Explicit label text for the built-in toggle-all switch.',
+            'checkAllDescription' => 'Optional helper description rendered beneath the built-in toggle-all switch.',
+            'variant' => 'Active track color passed to the built-in toggle-all switch.',
+            'size' => 'Scale passed to the built-in toggle-all switch.',
+            'labelPlacement' => 'Label placement passed to the built-in toggle-all switch.',
+            'error' => 'Explicit group-level validation error message or boolean flag.',
+            'errorName' => 'Laravel `$errors` bag key tracked automatically for group validation errors.',
+        ],
+    ],
+
+    'all_props' => [
+        'title' => '<vibe:switch.all> Props',
+        'desc' => 'Forwards all `<vibe:switch>` props (`variant`, `size`, `labelPlacement`, `description`, thumb icon slot) and automatically binds `data-vibe-group-all="true"` inside `<vibe:switch.group>`.',
+        'items' => [
+            'label' => 'Label text for the master switch (defaults to `Select all` / `Pilih semua`).',
         ],
     ],
 

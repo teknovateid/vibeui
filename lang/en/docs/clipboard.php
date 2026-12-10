@@ -62,6 +62,18 @@ return [
         'preview_title' => 'Hover & Keyboard-Accessible Block',
     ],
 
+    'bank_account' => [
+        'title' => 'Large Bank Account Number',
+        'desc' => 'Pair prominent `tabular-nums` account typography (spaced for readability) with raw numeric `value` copying so banking apps receive unformatted digits cleanly.',
+        'preview_title' => 'Bank Transfer / Virtual Account Card',
+        'bank_label' => 'Bank Mandiri · Virtual Account',
+        'holder_name' => 'PT Teknovate Digital Indonesia',
+        'badge' => 'Instant Verification',
+        'copy_btn' => 'Copy',
+        'copied_btn' => 'Copied',
+        'toast_copied' => 'Account number copied to clipboard.',
+    ],
+
     'api' => [
         'title' => 'API Reference',
         'desc' => 'Props and JS API helpers verified from `resources/views/vibe/clipboard/index.blade.php` and `resources/js/vibe/core.js`. Call `window.VibeClipboard.copy(text, opts)` or `$vibe.copy(text)` programmatically.',

@@ -235,6 +235,68 @@ VIBE_THEME=system</div>
         </vibe:preview>
     </x-docs.ui.section>
 
+    {{-- 6. Large Bank Account Number --}}
+    <x-docs.ui.section
+        id="bank-account"
+        :title="__('docs/clipboard.bank_account.title')"
+        :description="__('docs/clipboard.bank_account.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/clipboard.bank_account.preview_title')">
+            <vibe:preview.code>
+<\vibe:card class="w-full max-w-xl p-5 sm:p-6">
+    <div class="flex items-start justify-between gap-3">
+        <div>
+            <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">{{ __('docs/clipboard.bank_account.bank_label') }}</p>
+            <p class="mt-0.5 text-sm font-medium text-foreground">{{ __('docs/clipboard.bank_account.holder_name') }}</p>
+        </div>
+        <\vibe:badge variant="info">{{ __('docs/clipboard.bank_account.badge') }}</\vibe:badge>
+    </div>
+
+    <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-border/80 bg-muted/40 px-4 py-3.5">
+        <span class="font-mono text-xl sm:text-3xl font-bold tracking-wide tabular-nums text-foreground select-all">
+            8801 2345 6789 0120
+        </span>
+        <\vibe:clipboard
+            value="8801234567890120"
+            variant="secondary"
+            bubble="top"
+            toast="{{ __('docs/clipboard.bank_account.toast_copied') }}"
+            copy-label="{{ __('docs/clipboard.bank_account.copy_btn') }}"
+            copied-label="{{ __('docs/clipboard.bank_account.copied_btn') }}"
+            class="shrink-0 self-start sm:self-auto"
+        />
+    </div>
+</\vibe:card>
+            </vibe:preview.code>
+
+            <vibe:card class="w-full max-w-xl p-5 sm:p-6">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">{{ __('docs/clipboard.bank_account.bank_label') }}</p>
+                        <p class="mt-0.5 text-sm font-medium text-foreground">{{ __('docs/clipboard.bank_account.holder_name') }}</p>
+                    </div>
+                    <vibe:badge variant="info">{{ __('docs/clipboard.bank_account.badge') }}</vibe:badge>
+                </div>
+
+                <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-border/80 bg-muted/40 px-4 py-3.5">
+                    <span class="font-mono text-xl sm:text-3xl font-bold tracking-wide tabular-nums text-foreground select-all">
+                        8801 2345 6789 0120
+                    </span>
+                    <vibe:clipboard
+                        value="8801234567890120"
+                        variant="secondary"
+                        bubble="top"
+                        :toast="__('docs/clipboard.bank_account.toast_copied')"
+                        :copy-label="__('docs/clipboard.bank_account.copy_btn')"
+                        :copied-label="__('docs/clipboard.bank_account.copied_btn')"
+                        class="shrink-0 self-start sm:self-auto"
+                    />
+                </div>
+            </vibe:card>
+        </vibe:preview>
+    </x-docs.ui.section>
+
     {{-- API Reference --}}
     <x-docs.ui.section
         id="api-reference"

@@ -150,6 +150,7 @@ return [
             'sizes' => ['title' => 'Skala Ukuran (`xs` – `xl`)', 'desc' => 'Tinggi konsisten beserta tombol pemicu yang pas untuk setiap ukuran.'],
             'modes' => ['title' => 'Mode Inline, Token Tersamar & Prefiks Kode', 'desc' => 'Sembunyikan kunci rahasia secara visual memakai `masked={true}` sementara nilai asli tersalin utuh.'],
             'bubbles' => ['title' => 'Arah Gelembung Notifikasi', 'desc' => 'Atur letak tooltip konfirmasi tersalin ke `top`, `bottom`, `left`, maupun `right`.'],
+            'bank_account' => ['title' => 'Nomor Rekening Berukuran Besar', 'desc' => 'Padukan tipografi nomor rekening yang besar dan `tabular-nums` (diberi spasi agar mudah dibaca) dengan `value` angka mentah agar mudah ditempel ke aplikasi perbankan.'],
         ],
         'props' => [
             'value' => 'Teks mentah persis yang disalin ke clipboard lewat `navigator.clipboard` (plus fallback `execCommand`).',

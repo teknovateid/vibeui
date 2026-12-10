@@ -665,6 +665,43 @@ HTML;
                 </div>
     </x-docs.ui.section>
 
+    {{-- Baris Detail Kolapsibel (collapseAlways) --}}
+    <x-docs.ui.section
+        id="kolom-collapse-always"
+        :title="__('docs/datatable.collapse_always.title')"
+        :description="__('docs/datatable.collapse_always.desc')"
+        divider
+    >
+                {{-- Komponen Preview --}}
+                <div id="collapse-always-preview" class="space-y-3">
+                    <h3 vibe:toc:ignore class="toc-ignore text-base font-semibold text-foreground">{{ __('docs/datatable.common.preview_component') }}</h3>
+
+                    @php
+                        $collapseAlwaysComponent = \App\Livewire\DemoCollapseAlwaysTable::class;
+                        $collapseAlwaysBladeCode = <<<HTML
+                        {{-- {$c('blade_call_1')} --}}
+                        <vibe:datatable :component="\\App\\Livewire\\DemoCollapseAlwaysTable::class" />
+                        HTML;
+                        $collapseAlwaysPhpCode = trim((string) preg_replace('/^<\?php\s*/', '', (string) file_get_contents(app_path('Livewire/DemoCollapseAlwaysTable.php'))));
+                    @endphp
+                    <vibe:preview :title="__('docs/datatable.collapse_always.preview_title')" :center="false" :code="$collapseAlwaysBladeCode">
+                        <div class="w-full">
+                            <vibe:datatable :component="$collapseAlwaysComponent" lazy />
+                        </div>
+                    </vibe:preview>
+                </div>
+
+                {{-- Komponen Livewire --}}
+                <div id="collapse-always-livewire" class="space-y-3">
+                    <h3 vibe:toc:ignore class="toc-ignore text-base font-semibold text-foreground">{{ __('docs/datatable.common.livewire_component') }}</h3>
+                    <p class="text-xs text-muted-foreground">
+                        {!! \App\Support\DocsText::inline(__('docs/datatable.collapse_always.livewire_desc')) !!}
+                    </p>
+
+                    <vibe:highlight language="php" title="app/Livewire/DemoCollapseAlwaysTable.php" :lineNumbers="true" :code="$collapseAlwaysPhpCode" />
+                </div>
+    </x-docs.ui.section>
+
     {{-- Context Menu Baris (Klik Kanan) --}}
     <x-docs.ui.section
         id="context-menu"
@@ -1651,7 +1688,22 @@ HTML;
                         ['$this->setSearchDebounce(350)', __('docs/datatable.api_reference.configure_table.methods.set_search_debounce')],
                         ['$this->setPerPageAccepted([10, 25, 50, 100])', __('docs/datatable.api_reference.configure_table.methods.set_per_page_accepted')],
                         ['$this->setColumnSelectStatus(true)', __('docs/datatable.api_reference.configure_table.methods.set_column_select_status')],
+                        ['$this->setCollapsingColumnsEnabled()', __('docs/datatable.api_reference.configure_table.methods.set_collapsing_columns_enabled')],
                         ['$this->editableColumn(\'Name\', \'name\')', __('docs/datatable.api_reference.configure_table.methods.editable_column')],
+                    ]"
+                />
+            </div>
+
+            {{-- Metode Kolom Kolapsibel --}}
+            <div id="api-collapse-column" class="space-y-3">
+                <h3 class="text-base font-semibold text-foreground">{!! \App\Support\DocsText::inline(__('docs/datatable.api_reference.collapse_table.title')) !!}</h3>
+                <x-docs.ui.props-table
+                    mode="slots"
+                    :headers="[__('docs/datatable.api_reference.collapse_table.method_col'), __('docs/datatable.api_reference.collapse_table.desc_col')]"
+                    :items="[
+                        ['->collapseAlways()', __('docs/datatable.api_reference.collapse_table.methods.collapse_always')],
+                        ['->collapseOnTablet()', __('docs/datatable.api_reference.collapse_table.methods.collapse_on_tablet')],
+                        ['->collapseOnMobile()', __('docs/datatable.api_reference.collapse_table.methods.collapse_on_mobile')],
                     ]"
                 />
             </div>

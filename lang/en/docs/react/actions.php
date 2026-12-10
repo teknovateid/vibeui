@@ -150,6 +150,7 @@ return [
             'sizes' => ['title' => 'Size Scale (`xs` – `xl`)', 'desc' => 'Consistent height and button trigger scale from `xs` to `xl`.'],
             'modes' => ['title' => 'Inline Buttons, Masked Secrets & Code Prefixes', 'desc' => 'Conceal sensitive API tokens visually with `masked={true}` while copying real values silently.'],
             'bubbles' => ['title' => 'Confirmation Bubble Directions', 'desc' => 'Configure `top`, `bottom`, `left`, or `right` floating copy feedback pills.'],
+            'bank_account' => ['title' => 'Large Bank Account Number', 'desc' => 'Pair prominent `tabular-nums` account typography (spaced for readability) with raw numeric `value` copying so banking apps receive unformatted digits cleanly.'],
         ],
         'props' => [
             'value' => 'Exact raw text string copied silently via `navigator.clipboard` (with `execCommand` fallback).',
