@@ -20,6 +20,7 @@ export interface DateTimeProps {
     minDate?: string;
     maxDate?: string;
     clearable?: boolean;
+    defaultOpen?: boolean;
     presets?: boolean;
     inline?: boolean;
     time24?: boolean;
@@ -64,6 +65,7 @@ export function DateTime({
     minDate,
     maxDate,
     clearable = true,
+    defaultOpen = false,
     presets = false,
     inline = false,
     size = 'md',
@@ -81,7 +83,7 @@ export function DateTime({
     const describedBy = buildDescribedBy(inputId, { error, description, info });
     const rootRef = React.useRef<HTMLDivElement | null>(null);
 
-    const [open, setOpen] = React.useState(inline);
+    const [open, setOpen] = React.useState(inline || defaultOpen);
     const [uncontrolled, setUncontrolled] = React.useState<string | string[]>(defaultValue);
     const current = value !== undefined ? value : uncontrolled;
 

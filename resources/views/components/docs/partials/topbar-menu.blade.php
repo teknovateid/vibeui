@@ -88,6 +88,7 @@
                 ['route' => 'docs.react.alert.index', 'match' => 'docs.react.alert.index', 'label' => __('docs/react.nav.alert')],
                 ['route' => 'docs.react.toast.index', 'match' => 'docs.react.toast.index', 'label' => __('docs/react.nav.toast')],
                 ['route' => 'docs.react.table.index', 'match' => 'docs.react.table.index', 'label' => __('docs/react.nav.table')],
+                ['route' => 'docs.react.datatable.index', 'match' => 'docs.react.datatable.index', 'label' => __('docs/react.nav.datatable')],
                 ['route' => 'docs.react.stat.index', 'match' => 'docs.react.stat.index', 'label' => __('docs/react.nav.stat')],
                 ['route' => 'docs.react.highlight.index', 'match' => 'docs.react.highlight.index', 'label' => __('docs/react.nav.highlight')],
                 ['route' => 'docs.react.todo.index', 'match' => 'docs.react.todo.index', 'label' => __('docs/react.nav.todo')],

@@ -63,6 +63,7 @@ Route::prefix('docs/react')->name('docs.react.')->group(function () {
     Route::view('/alert', 'docs.react.component', ['pageKey' => 'alert'])->name('alert.index');
     Route::view('/toast', 'docs.react.component', ['pageKey' => 'toast'])->name('toast.index');
     Route::view('/table', 'docs.react.component', ['pageKey' => 'table'])->name('table.index');
+    Route::view('/datatable', 'docs.react.component', ['pageKey' => 'datatable'])->name('datatable.index');
     Route::view('/stat', 'docs.react.component', ['pageKey' => 'stat'])->name('stat.index');
     Route::view('/highlight', 'docs.react.component', ['pageKey' => 'highlight'])->name('highlight.index');
     Route::view('/todo', 'docs.react.component', ['pageKey' => 'todo'])->name('todo.index');

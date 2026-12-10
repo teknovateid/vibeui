@@ -341,6 +341,10 @@ export function useVibeToast(): ToastContextValue {
     return ctx;
 }
 
+export function useOptionalVibeToast(): ToastContextValue | null {
+    return React.useContext(ToastContext);
+}
+
 export interface InertiaFlashPayload {
     toast_success?: string | null;
     toast_error?: string | null;

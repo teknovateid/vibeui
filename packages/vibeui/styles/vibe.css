@@ -512,6 +512,50 @@ textarea:user-invalid {
         border-radius: 0;
     }
 
+    /* Concentric Inner Radius Tokens for Segmented Button Groups */
+    :where(.vibe-button-group:not(.vibe-button-group-attached)) {
+        --vibe-group-outer-radius: var(--vibe-component-radius, var(--radius-lg, var(--radius, 0.5rem)));
+        --vibe-group-pad: 0.125rem;
+        --vibe-group-border: 1px;
+        --vibe-group-inner-radius: max(0px, calc(var(--vibe-group-outer-radius) - var(--vibe-group-pad) - var(--vibe-group-border)));
+    }
+
+    :where(.vibe-button-group:is(.vibe-button-group-md, .vibe-button-group-lg):not(.vibe-button-group-attached)) {
+        --vibe-group-outer-radius: var(--vibe-component-radius, var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25)));
+        --vibe-group-pad: 0.25rem;
+    }
+
+    :where(.vibe-button-group.vibe-button-group-lg:not(.vibe-button-group-attached)) {
+        --vibe-group-pad: 0.375rem;
+    }
+
+    :where(.vibe-button-group.vibe-button-group-xl:not(.vibe-button-group-attached)) {
+        --vibe-group-outer-radius: var(--vibe-component-radius, var(--radius-2xl, calc(var(--radius, 0.5rem) * 1.5)));
+        --vibe-group-pad: 0.5rem;
+    }
+
+    :where(.vibe-button-group:is(.vibe-button-group-ghost, .vibe-button-group-plain):not(.vibe-button-group-attached)) {
+        --vibe-group-border: 0px;
+    }
+
+    /* Segmented Button Group States (Single Source of Truth) */
+    :where(.vibe-button-group-segmented) > :is(.vibe-button, button, a) {
+        color: var(--muted-foreground);
+        border: 1px solid transparent;
+    }
+
+    :where(.vibe-button-group-segmented) > :is(.vibe-button, button, a):hover:not(:disabled, [aria-disabled="true"], .is-active, [aria-pressed="true"], [aria-current="page"], [aria-current="true"]) {
+        background-color: var(--muted);
+        color: var(--card-foreground);
+    }
+
+    :where(.vibe-button-group-segmented) > :is(.vibe-button, button, a):is(.is-active, [aria-pressed="true"], [aria-current="page"], [aria-current="true"]) {
+        background-color: var(--muted);
+        color: var(--card-foreground);
+        border-color: color-mix(in oklab, var(--border) 60%, transparent);
+        box-shadow: 0 1px 0 0 rgb(0 0 0 / 0.05);
+    }
+
     /* Breadcrumb Separator */
     .vibe-breadcrumb-list > li:first-child > .vibe-breadcrumb-separator {
         display: none !important;
@@ -613,6 +657,69 @@ textarea:user-invalid {
         margin: 0;
     }
 
+    progress.vibe-toast-progress {
+        --progress-bar-radius: 9999px;
+        --progress-bar-track: color-mix(in oklab, var(--muted-foreground) 20%, transparent);
+        --progress-bar-fill: var(--primary);
+        --progress-bar-indeterminate-size: 35%;
+        --progress-bar-indeterminate-animation-duration: 1.4s;
+
+        appearance: none;
+        -webkit-appearance: none;
+        display: block;
+        width: 100%;
+        height: 0.25rem;
+        margin-top: 0.4375rem;
+        border: 0 solid;
+        border-radius: var(--progress-bar-radius);
+        background: var(--progress-bar-track);
+        overflow: clip;
+        container-type: inline-size;
+    }
+
+    progress.vibe-toast-progress.is-success { --progress-bar-fill: var(--success); }
+    progress.vibe-toast-progress.is-warning { --progress-bar-fill: var(--warning); }
+    progress.vibe-toast-progress.is-error { --progress-bar-fill: var(--destructive); }
+    progress.vibe-toast-progress.is-info { --progress-bar-fill: var(--info); }
+
+    progress.vibe-toast-progress::-webkit-progress-bar {
+        background: transparent;
+    }
+
+    progress.vibe-toast-progress::-webkit-progress-value {
+        background: var(--progress-bar-fill);
+        border-radius: var(--progress-bar-radius);
+        transition: inline-size 0.25s ease;
+        animation: var(--progress-bar-animation, revert-rule);
+    }
+
+    progress.vibe-toast-progress::-moz-progress-bar {
+        background: var(--progress-bar-fill);
+        border-radius: var(--progress-bar-radius);
+        transition: inline-size 0.25s ease;
+        animation: var(--progress-bar-animation, revert-rule);
+    }
+
+    progress.vibe-toast-progress:indeterminate {
+        --progress-bar-animation: var(
+            --progress-bar-indeterminate-animation,
+            vibe-toast-progress-indeterminate var(--progress-bar-indeterminate-animation-duration) infinite linear
+        );
+    }
+
+    progress.vibe-toast-progress:dir(rtl):indeterminate {
+        --progress-bar-indeterminate-animation: vibe-toast-progress-indeterminate var(--progress-bar-indeterminate-animation-duration) infinite linear reverse;
+    }
+
+    @keyframes vibe-toast-progress-indeterminate {
+        from, to {
+            inline-size: var(--progress-bar-indeterminate-size);
+            margin-right: auto;
+        }
+        from { translate: -100%; }
+        to { translate: 100cqi; }
+    }
+
     dialog.vibe-modal::backdrop {
         background-color: rgba(0, 0, 0, 0.5);
         backdrop-filter: blur(4px);
@@ -687,6 +794,14 @@ textarea:user-invalid {
         .vibe-sheet-body > div,
         .vibe-sheet-backdrop {
             transition-duration: 0.1s !important;
+        }
+
+        .vibe-toast-icon svg.animate-spin {
+            animation-duration: 6s !important;
+        }
+
+        progress.vibe-toast-progress {
+            --progress-bar-indeterminate-animation-duration: 10s;
         }
     }
 
@@ -903,7 +1018,13 @@ textarea:user-invalid {
     .vibe-copyable {
         display: flex;
         align-items: flex-start;
+        justify-content: space-between;
         gap: 0.5rem;
+    }
+
+    .vibe-copyable > :not(.vibe-clipboard) {
+        flex: 1 1 0%;
+        min-width: 0;
     }
 
     .vibe-copyable .vibe-clipboard {
@@ -912,18 +1033,6 @@ textarea:user-invalid {
     }
 
     @media (hover: hover) {
-        .vibe-copyable {
-            display: block;
-            position: relative;
-        }
-
-        .vibe-copyable .vibe-clipboard {
-            position: absolute;
-            inset-block-start: 0.5rem;
-            inset-inline-end: 0.5rem;
-            z-index: 10;
-        }
-
         .vibe-copyable .vibe-clipboard-trigger {
             opacity: 0;
             transition: opacity 150ms ease;
@@ -943,6 +1052,98 @@ textarea:user-invalid {
         }
     }
 
+}
+
+@layer utilities {
+    /* Hover-revealed Floating Copy Trigger (must live in @layer utilities to override .relative on .vibe-clipboard) */
+    @media (hover: hover) {
+        .vibe-copyable {
+            display: block;
+            position: relative;
+        }
+
+        .vibe-copyable .vibe-clipboard {
+            position: absolute;
+            inset-block-start: 0.5rem;
+            inset-inline-end: 0.5rem;
+            z-index: 10;
+        }
+    }
+
+    /* Concentric Inner Item Radius for Unattached Button Groups */
+    :where(.vibe-button-group:not(.rounded, [class*="rounded-"], .vibe-button-group-attached, .vibe-button-group-ghost, .vibe-button-group-plain)) > :is(.vibe-button, button, a):not(.vibe-button-rounded-custom, .rounded-full, .rounded-none) {
+        border-radius: var(--vibe-group-inner-radius, var(--vibe-component-inner-radius, var(--radius-md, calc(var(--radius, 0.5rem) * 0.75))));
+    }
+
+    :where(.vibe-button-group-segmented) > :is(.vibe-button, button, a):is(.is-active, [aria-pressed="true"], [aria-current="page"], [aria-current="true"]) {
+        font-weight: 600;
+    }
+
+    .vibe-button-group.rounded-full:not(.vibe-button-group-attached),
+    .vibe-button-group.rounded-full:not(.vibe-button-group-attached) > :is(.vibe-button, button, a) {
+        border-radius: 9999px;
+    }
+
+    /* Ambient Glow for Blurred Alerts */
+    .vibe-alert.vibe-alert-success,
+    .vibe-alert-ambient-halo.vibe-alert-success {
+        --vibe-alert-accent: var(--success);
+    }
+
+    .vibe-alert.vibe-alert-error,
+    .vibe-alert-ambient-halo.vibe-alert-error {
+        --vibe-alert-accent: var(--destructive);
+    }
+
+    .vibe-alert.vibe-alert-warning,
+    .vibe-alert-ambient-halo.vibe-alert-warning {
+        --vibe-alert-accent: var(--warning);
+    }
+
+    .vibe-alert.vibe-alert-info,
+    .vibe-alert-ambient-halo.vibe-alert-info {
+        --vibe-alert-accent: var(--info);
+    }
+
+    .vibe-alert-ambient-halo {
+        position: absolute;
+        inset: -52% -26% -44% -26%;
+        z-index: -1;
+        pointer-events: none;
+        border-radius: 9999px;
+        filter: blur(18px);
+        background: radial-gradient(
+            ellipse 62% 56% at 50% 47%,
+            color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 52%, transparent) 0%,
+            color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 26%, transparent) 42%,
+            color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 9%, transparent) 68%,
+            transparent 88%
+        );
+    }
+
+    .vibe-alert.vibe-alert-ambient {
+        border-color: color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 42%, var(--border));
+        box-shadow:
+            0 0 18px 0 color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 42%, transparent),
+            0 0 38px -2px color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 22%, transparent);
+    }
+
+    .vibe-alert.vibe-alert-ambient-subtle {
+        border-color: color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 34%, var(--border));
+        box-shadow:
+            0 14px 30px -10px rgb(0 0 0 / 0.36),
+            0 0 12px -6px color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 12%, transparent);
+    }
+
+    .vibe-badge code {
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        border: 0;
+        padding: 0;
+        border-radius: 0;
+        text-box: trim-both cap alphabetic;
+    }
 }
 
 /* --------------------------------------------------------------------------
@@ -982,8 +1183,8 @@ textarea:user-invalid {
     }
 
     .vibe-code-inline,
-    :where(.vibe-prose) :where(:not(pre)) > code,
-    :where(.docs-content) :where(p, li, dd, td, .vibe-card-alert) :where(:not(pre) > code) {
+    :where(.vibe-prose) :where(:not(pre, .vibe-badge, .vibe-badge *)) > code,
+    :where(.docs-content) :where(p, li, dd, td, .vibe-card-alert) :where(:not(pre) > code):not(.vibe-badge *) {
         font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
         font-size: 0.85em;
         font-weight: 500;
@@ -1144,6 +1345,27 @@ textarea:user-invalid {
     .vibe-datatable-striped tbody > tr:nth-child(even):not(:hover, .is-selected) {
         background-color: color-mix(in oklab, var(--muted) 40%, transparent);
     }
+
+    .vibe-datatable-dragging {
+        opacity: 0.55;
+    }
+
+    .vibe-datatable-highlight-top {
+        background-image: linear-gradient(to bottom, var(--primary) 2px, transparent 2px);
+    }
+
+    .vibe-datatable-highlight-bottom {
+        background-image: linear-gradient(to top, var(--primary) 2px, transparent 2px);
+    }
+
+    .vibe-visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
 }
 
 .vibe-editable.is-editing > .vibe-editable-trigger,
@@ -1232,23 +1454,29 @@ table tbody tr.vibe-row-drag-deselecting {
 
 .vibe-table tbody tr.is-selected:not(.vibe-row-drag-deselecting),
 table[vibe\:datatable\:drag-select] tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting),
-table[vibe\:datatable\:drag-select]:not(:has(td.vibe-datatable-bulk-cell)) tbody tr:has(td input[type="checkbox"]:not([role="switch"]):checked):not(.vibe-row-drag-deselecting) {
+table[vibe\:datatable\:drag-select]:not(:has(td.vibe-datatable-bulk-cell)) tbody tr:has(td input[type="checkbox"]:not([role="switch"]):checked):not(.vibe-row-drag-deselecting),
+table.vibe-datatable-drag-select tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting),
+table.vibe-datatable-drag-select:not(:has(td.vibe-datatable-bulk-cell)) tbody tr:has(td input[type="checkbox"]:not([role="switch"]):checked):not(.vibe-row-drag-deselecting) {
     background-color: color-mix(in oklab, var(--primary) 11%, transparent);
 }
 
 .vibe-table tbody tr.is-selected:not(.vibe-row-drag-deselecting):hover,
 table[vibe\:datatable\:drag-select] tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting):hover,
-table[vibe\:datatable\:drag-select]:not(:has(td.vibe-datatable-bulk-cell)) tbody tr:has(td input[type="checkbox"]:not([role="switch"]):checked):not(.vibe-row-drag-deselecting):hover {
+table[vibe\:datatable\:drag-select]:not(:has(td.vibe-datatable-bulk-cell)) tbody tr:has(td input[type="checkbox"]:not([role="switch"]):checked):not(.vibe-row-drag-deselecting):hover,
+table.vibe-datatable-drag-select tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting):hover,
+table.vibe-datatable-drag-select:not(:has(td.vibe-datatable-bulk-cell)) tbody tr:has(td input[type="checkbox"]:not([role="switch"]):checked):not(.vibe-row-drag-deselecting):hover {
     background-color: color-mix(in oklab, var(--primary) 15%, transparent);
 }
 
 .vibe-table tbody tr.vibe-row-drag-selecting,
-table[vibe\:datatable\:drag-select] tbody tr.vibe-row-drag-selecting {
+table[vibe\:datatable\:drag-select] tbody tr.vibe-row-drag-selecting,
+table.vibe-datatable-drag-select tbody tr.vibe-row-drag-selecting {
     background-color: color-mix(in oklab, var(--primary) 22%, transparent);
 }
 
 .vibe-table tbody tr.vibe-row-drag-selecting:hover,
-table[vibe\:datatable\:drag-select] tbody tr.vibe-row-drag-selecting:hover {
+table[vibe\:datatable\:drag-select] tbody tr.vibe-row-drag-selecting:hover,
+table.vibe-datatable-drag-select tbody tr.vibe-row-drag-selecting:hover {
     background-color: color-mix(in oklab, var(--primary) 24%, transparent);
 }
 

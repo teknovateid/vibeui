@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Support\ReactDocs\ActionSurfaceComponentsDocs;
+use App\Support\ReactDocs\DataTableComponentDocs;
 use App\Support\ReactDocs\FormComponentsDocs;
 use App\Support\ReactDocs\OverlayDataComponentsDocs;
 
@@ -33,6 +34,7 @@ class ReactDocsRegistry
             FormComponentsDocs::all(),
             ActionSurfaceComponentsDocs::all(),
             OverlayDataComponentsDocs::all(),
+            ['datatable' => DataTableComponentDocs::spec()],
         );
     }
 }

@@ -169,6 +169,7 @@ class DocsCatalog
             ['route' => 'docs.react.alert.index', 'label_key' => 'docs/react.nav.alert', 'desc_key' => 'docs/react.search.alert', 'group' => 'data_nav', 'tag' => '<AlertProvider>'],
             ['route' => 'docs.react.toast.index', 'label_key' => 'docs/react.nav.toast', 'desc_key' => 'docs/react.search.toast', 'group' => 'data_nav', 'tag' => '<ToastProvider>'],
             ['route' => 'docs.react.table.index', 'label_key' => 'docs/react.nav.table', 'desc_key' => 'docs/react.search.table', 'group' => 'data_nav', 'tag' => '<Table>'],
+            ['route' => 'docs.react.datatable.index', 'label_key' => 'docs/react.nav.datatable', 'desc_key' => 'docs/react.search.datatable', 'group' => 'data_nav', 'tag' => '<DataTable>'],
             ['route' => 'docs.react.stat.index', 'label_key' => 'docs/react.nav.stat', 'desc_key' => 'docs/react.search.stat', 'group' => 'data_nav', 'tag' => '<Stat>'],
             ['route' => 'docs.react.highlight.index', 'label_key' => 'docs/react.nav.highlight', 'desc_key' => 'docs/react.search.highlight', 'group' => 'data_nav', 'tag' => '<Highlight>'],
             ['route' => 'docs.react.todo.index', 'label_key' => 'docs/react.nav.todo', 'desc_key' => 'docs/react.search.todo', 'group' => 'data_nav', 'tag' => '<Todo>'],

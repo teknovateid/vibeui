@@ -19,7 +19,7 @@ test('root url keeps serving 200 and legacy /docs routes redirect cleanly to /do
 test('all react catalog routes render 200 in en and id locales without translation leaks or Livewire exclusions', function () {
     $catalog = DocsCatalog::react();
 
-    expect(count($catalog))->toBe(60);
+    expect(count($catalog))->toBe(61);
 
     foreach (['en', 'id'] as $locale) {
         foreach ($catalog as $entry) {
@@ -35,7 +35,6 @@ test('all react catalog routes render 200 in en and id locales without translati
             expect($html)
                 ->not->toContain('/docs/blade/datatable')
                 ->not->toContain('/docs/livewire/datatable')
-                ->not->toContain('/docs/react/datatable')
                 ->not->toContain('/docs/react/auth');
 
             $adjacent = DocsCatalog::adjacent($entry['route']);
@@ -53,7 +52,7 @@ test('every react component page strictly follows the gold-standard docs structu
     $components = ReactDocsRegistry::allComponents();
     $demoIndex = file_get_contents(resource_path('js/react/demos/index.tsx'));
 
-    expect(count($components))->toBe(50);
+    expect(count($components))->toBe(51);
 
     foreach ($components as $key => $spec) {
         $heroPreview = $spec['heroPreview'] ?? null;

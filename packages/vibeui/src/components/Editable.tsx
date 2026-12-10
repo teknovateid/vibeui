@@ -1,10 +1,13 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
+import { Button } from './Button';
+import { DateTime } from './DateTime';
 import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
 import type { InputSize } from './Input';
+import { Select } from './Select';
 
 export type EditableVariant = 'ghost' | 'outline' | 'underline' | 'flush';
-export type EditableType = 'text' | 'email' | 'url' | 'tel' | 'number' | 'date' | 'textarea' | 'select';
+export type EditableType = 'text' | 'email' | 'url' | 'tel' | 'number' | 'date' | 'datetime' | 'time' | 'textarea' | 'select';
 export type EditableTrigger = 'click' | 'dblclick' | 'button';
 
 export interface EditableOption {
@@ -24,6 +27,11 @@ export interface EditableProps {
     onSave?: (value: string) => void | Promise<void>;
     type?: EditableType;
     options?: EditableOption[];
+    native?: boolean;
+    searchable?: boolean;
+    clearable?: boolean;
+    block?: boolean;
+    formatDisplay?: (value: string) => React.ReactNode;
     placeholder?: string;
     emptyText?: string;
     variant?: EditableVariant;
@@ -65,6 +73,11 @@ export function Editable({
     onSave,
     type = 'text',
     options = [],
+    native = true,
+    searchable = false,
+    clearable = false,
+    block = false,
+    formatDisplay,
     placeholder = 'Enter value...',
     emptyText = 'Click to edit',
     variant = 'ghost',
@@ -80,39 +93,74 @@ export function Editable({
 }: EditableProps) {
     const reactId = React.useId();
     const fieldId = id ?? name ?? `vibe-editable-${reactId}`;
-    const hasError = Boolean(error);
-    const describedBy = buildDescribedBy(fieldId, { error, description });
+    const [internalError, setInternalError] = React.useState<string | null>(null);
+    const resolvedError = error ?? internalError;
+    const hasError = Boolean(resolvedError);
+    const describedBy = buildDescribedBy(fieldId, { error: resolvedError, description });
 
     const [uncontrolled, setUncontrolled] = React.useState(defaultValue);
     const current = value !== undefined ? value : uncontrolled;
     const [editing, setEditing] = React.useState(false);
     const [draft, setDraft] = React.useState(current);
     const [saving, setSaving] = React.useState(false);
+    const editorContainerRef = React.useRef<HTMLDivElement | null>(null);
 
     React.useEffect(() => {
         if (!editing) setDraft(current);
     }, [current, editing]);
 
-    const commit = async () => {
-        if (draft === current) {
+    const commit = React.useCallback(async (nextValue?: string) => {
+        const targetValue = nextValue !== undefined ? nextValue : draft;
+        if (targetValue === current) {
+            setInternalError(null);
             setEditing(false);
             return;
         }
+        setInternalError(null);
         setSaving(true);
         try {
-            await onSave?.(draft);
-            if (value === undefined) setUncontrolled(draft);
-            onValueChange?.(draft);
+            await onSave?.(targetValue);
+            if (value === undefined) setUncontrolled(targetValue);
+            onValueChange?.(targetValue);
             setEditing(false);
+        } catch (err) {
+            setInternalError(err instanceof Error ? err.message : String(err || 'Validation failed.'));
         } finally {
             setSaving(false);
         }
-    };
+    }, [current, draft, onSave, onValueChange, value]);
 
-    const cancel = () => {
+    const cancel = React.useCallback(() => {
         setDraft(current);
+        setInternalError(null);
         setEditing(false);
-    };
+    }, [current]);
+
+    const isRichPicker = !native && (type === 'select' || type === 'date' || type === 'datetime' || type === 'time');
+
+    React.useEffect(() => {
+        if (!editing || !isRichPicker) return;
+        const onPointerDownOutside = (event: MouseEvent) => {
+            if (editorContainerRef.current && !editorContainerRef.current.contains(event.target as Node)) {
+                if (saveOnBlur && !actions) {
+                    void commit();
+                } else {
+                    cancel();
+                }
+            }
+        };
+        const onEscape = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                cancel();
+            }
+        };
+        document.addEventListener('mousedown', onPointerDownOutside);
+        document.addEventListener('keydown', onEscape);
+        return () => {
+            document.removeEventListener('mousedown', onPointerDownOutside);
+            document.removeEventListener('keydown', onEscape);
+        };
+    }, [actions, cancel, commit, editing, isRichPicker, saveOnBlur]);
 
     const displayText =
         type === 'select'
@@ -121,13 +169,16 @@ export function Editable({
 
     const beginEdit = () => {
         if (!disabled && !readOnly) {
+            setInternalError(null);
             setDraft(current);
             setEditing(true);
         }
     };
 
+    const renderedIdle = formatDisplay ? formatDisplay(current) : (displayText || emptyText);
+
     return (
-        <div className={cn('vibe-editable w-full space-y-1', wrapperClassName)}>
+        <div className={cn('vibe-editable space-y-1', block ? 'w-full' : 'inline-block min-w-0 max-w-full w-full', wrapperClassName)}>
             <FieldLabel
                 htmlFor={fieldId}
                 label={label}
@@ -158,8 +209,8 @@ export function Editable({
                         className,
                     )}
                 >
-                    <span className={cn('truncate', !displayText && 'text-muted-foreground italic')}>
-                        {displayText || emptyText}
+                    <span className={cn('truncate', !displayText && !formatDisplay && 'text-muted-foreground italic')}>
+                        {renderedIdle}
                     </span>
                     {!disabled && !readOnly ? (
                         <button
@@ -181,7 +232,7 @@ export function Editable({
                     ) : null}
                 </div>
             ) : (
-                <div className="flex flex-wrap items-center gap-2">
+                <div ref={editorContainerRef} className="vibe-editable-editor flex flex-wrap items-center gap-2">
                     {type === 'textarea' ? (
                         <textarea
                             id={fieldId}
@@ -191,14 +242,47 @@ export function Editable({
                             disabled={saving}
                             placeholder={placeholder}
                             aria-describedby={describedBy}
-                            onChange={(e) => setDraft(e.currentTarget.value)}
+                            onChange={(e) => {
+                                setInternalError(null);
+                                setDraft(e.currentTarget.value);
+                            }}
                             onBlur={() => saveOnBlur && !actions && void commit()}
-                            onKeyDown={(e) => e.key === 'Escape' && cancel()}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Escape') {
+                                    cancel();
+                                } else if (e.key === 'Enter' && !e.shiftKey && submitOnEnter && !e.nativeEvent.isComposing) {
+                                    e.preventDefault();
+                                    void commit();
+                                }
+                            }}
                             className={cn(
                                 'flex-1 min-w-44 border border-primary bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20',
                                 EDITABLE_SIZES[size] ?? EDITABLE_SIZES.md,
                             )}
                         />
+                    ) : type === 'select' && !native ? (
+                        <div className="vibe-editable-control-wrap flex-1 min-w-36">
+                            <Select
+                                id={fieldId}
+                                value={draft}
+                                options={options}
+                                searchable={searchable}
+                                clearable={clearable}
+                                defaultOpen
+                                size={size}
+                                disabled={saving}
+                                error={resolvedError}
+                                placeholder={placeholder}
+                                onValueChange={(next) => {
+                                    const nextStr = typeof next === 'string' ? next : (next[0] ?? '');
+                                    setDraft(nextStr);
+                                    setInternalError(null);
+                                    if (!actions) {
+                                        void commit(nextStr);
+                                    }
+                                }}
+                            />
+                        </div>
                     ) : type === 'select' ? (
                         <select
                             id={fieldId}
@@ -208,14 +292,13 @@ export function Editable({
                             onChange={(e) => {
                                 const next = e.currentTarget.value;
                                 setDraft(next);
+                                setInternalError(null);
                                 if (!actions) {
-                                    if (value === undefined) setUncontrolled(next);
-                                    onValueChange?.(next);
-                                    void onSave?.(next);
-                                    setEditing(false);
+                                    void commit(next);
                                 }
                             }}
-                            onBlur={() => saveOnBlur && !actions && setEditing(false)}
+                            onBlur={() => saveOnBlur && !actions && cancel()}
+                            onKeyDown={(e) => e.key === 'Escape' && cancel()}
                             className={cn(
                                 'flex-1 border border-primary bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20',
                                 EDITABLE_SIZES[size] ?? EDITABLE_SIZES.md,
@@ -227,20 +310,45 @@ export function Editable({
                                 </option>
                             ))}
                         </select>
+                    ) : (type === 'date' || type === 'datetime' || type === 'time') && !native ? (
+                        <div className="vibe-editable-control-wrap flex-1 min-w-40">
+                            <DateTime
+                                id={fieldId}
+                                type={type === 'date' ? 'single' : type}
+                                value={draft}
+                                size={size}
+                                clearable={clearable}
+                                defaultOpen
+                                disabled={saving}
+                                error={resolvedError}
+                                placeholder={placeholder}
+                                onValueChange={(next) => {
+                                    const nextStr = typeof next === 'string' ? next : (next[0] ?? '');
+                                    setDraft(nextStr);
+                                    setInternalError(null);
+                                    if (!actions && type === 'date') {
+                                        void commit(nextStr);
+                                    }
+                                }}
+                            />
+                        </div>
                     ) : (
                         <input
                             id={fieldId}
                             autoFocus
-                            type={type}
+                            type={type === 'datetime' ? 'datetime-local' : type}
                             value={draft}
                             disabled={saving}
                             placeholder={placeholder}
                             aria-describedby={describedBy}
-                            onChange={(e) => setDraft(e.currentTarget.value)}
+                            onChange={(e) => {
+                                setInternalError(null);
+                                setDraft(e.currentTarget.value);
+                            }}
                             onBlur={() => saveOnBlur && !actions && void commit()}
                             onKeyDown={(e) => {
                                 if (e.key === 'Escape') cancel();
-                                if (e.key === 'Enter' && submitOnEnter) {
+                                if (e.key === 'Enter' && submitOnEnter && !e.nativeEvent.isComposing) {
                                     e.preventDefault();
                                     void commit();
                                 }
@@ -254,28 +362,31 @@ export function Editable({
 
                     {actions ? (
                         <div className="inline-flex items-center gap-1">
-                            <button
+                            <Button
                                 type="button"
+                                variant="primary"
+                                size="xs"
                                 disabled={saving}
+                                loading={saving}
                                 onClick={() => void commit()}
-                                className="rounded-md bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground cursor-pointer disabled:opacity-50"
                             >
-                                {saving ? '...' : 'Save'}
-                            </button>
-                            <button
+                                Save
+                            </Button>
+                            <Button
                                 type="button"
+                                variant="secondary"
+                                size="xs"
                                 disabled={saving}
                                 onClick={cancel}
-                                className="rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer"
                             >
                                 Cancel
-                            </button>
+                            </Button>
                         </div>
                     ) : null}
                 </div>
             )}
 
-            <FieldMessage id={fieldId} error={error} />
+            <FieldMessage id={fieldId} error={resolvedError} />
         </div>
     );
 }

@@ -29,6 +29,7 @@ export interface SelectProps {
     multiple?: boolean;
     searchable?: boolean;
     clearable?: boolean;
+    defaultOpen?: boolean;
     disabled?: boolean;
     size?: InputSize;
     variant?: InputVariant;
@@ -99,6 +100,7 @@ export function Select({
     multiple = false,
     searchable = false,
     clearable = false,
+    defaultOpen = false,
     disabled = false,
     size = 'md',
     variant = 'default',
@@ -122,7 +124,7 @@ export function Select({
         [currentValue],
     );
 
-    const [open, setOpen] = React.useState(false);
+    const [open, setOpen] = React.useState(defaultOpen);
     const [search, setSearch] = React.useState('');
     const [activeIndex, setActiveIndex] = React.useState(0);
     const rootRef = React.useRef<HTMLDivElement | null>(null);

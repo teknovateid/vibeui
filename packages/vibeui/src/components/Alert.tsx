@@ -188,6 +188,10 @@ export function useVibeAlert(): AlertContextValue {
     return ctx;
 }
 
+export function useOptionalVibeAlert(): AlertContextValue | null {
+    return React.useContext(AlertContext);
+}
+
 export interface AlertBannerProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
     variant?: Exclude<AlertType, 'confirm'>;
     appearance?: CardAlertAppearance;

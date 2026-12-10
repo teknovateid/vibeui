@@ -111,9 +111,26 @@ export {
 } from './components/DynamicForm';
 export { Textarea, type TextareaProps, type TextareaSize, type TextareaVariant } from './components/Textarea';
 export { Select, type SelectProps, type VibeSelectOption } from './components/Select';
-export { Checkbox, CheckboxGroup, type CheckboxProps, type CheckboxGroupProps, type ControlSize, type ControlVariant } from './components/Checkbox';
+export {
+    Checkbox,
+    CheckboxGroup,
+    CheckboxGroupAll,
+    type CheckboxProps,
+    type CheckboxGroupProps,
+    type CheckboxGroupAllProps,
+    type ControlSize,
+    type ControlVariant,
+} from './components/Checkbox';
 export { Radio, RadioGroup, type RadioProps, type RadioGroupProps } from './components/Radio';
-export { Switch, type SwitchProps } from './components/Switch';
+export {
+    Switch,
+    SwitchGroup,
+    SwitchGroupAll,
+    type SwitchProps,
+    type SwitchGroupProps,
+    type SwitchGroupAllProps,
+} from './components/Switch';
+export type { ChoiceGroupOrientation, ChoiceGroupColumns } from './components/ChoiceGroup';
 export {
     Modal,
     ModalHeader,
@@ -131,6 +148,7 @@ export {
     AlertProvider,
     AlertBanner,
     useVibeAlert,
+    useOptionalVibeAlert,
     type AlertOptions,
     type AlertType,
     type AlertBannerProps,
@@ -138,6 +156,7 @@ export {
 export {
     ToastProvider,
     useVibeToast,
+    useOptionalVibeToast,
     useInertiaFlashToast,
     type ToastInput,
     type ToastPosition,
@@ -191,6 +210,41 @@ export {
     type TableEmptyProps,
     type TablePaginationProps,
 } from './components/Table';
+export { DataTable } from './components/DataTable';
+export { applyDataTableQuery, useDataTableState, type DataTableQueryResult, type UseDataTableStateOptions } from './components/datatable/query-engine';
+export { computeDragRangeSelection, type ComputeDragRangeOptions, type ComputeDragRangeResult } from './components/datatable/useShiftDragRowSelection';
+export type {
+    DataTableProps,
+    DataTableColumn,
+    DataTableColumnSearchConfig,
+    DataTableColumnSlotContext,
+    DataTableEditableConfig,
+    DataTableEditableType,
+    DataTableFilter,
+    DataTableFilterLayout,
+    DataTableFilterOption,
+    DataTableFilterValue,
+    DataTableSelectFilter,
+    DataTableMultiSelectFilter,
+    DataTableTextFilter,
+    DataTableDateFilter,
+    DataTableDateRangeFilter,
+    DataTableNumberRangeFilter,
+    DataTableBooleanFilter,
+    DataTableBulkAction,
+    DataTableBulkActionHelpers,
+    DataTableConfirmConfig,
+    DataTableContextMenuEntry,
+    DataTableConfigurableSlots,
+    DataTableLabels,
+    DataTableMode,
+    DataTablePaginationMethod,
+    DataTableSortDirection,
+    DataTableSortRule,
+    DataTableState,
+    DataTableVariant,
+    DataTableCollapseMode,
+} from './components/datatable/types';
 export { VibeChart, type VibeChartProps } from './components/Chart';
 export {
     Clipboard,
