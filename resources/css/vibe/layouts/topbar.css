@@ -28,6 +28,7 @@
 @layer base {
     :where(.layout-topbar) {
         background-color: var(--background);
+        overflow-x: clip;
     }
 
     @supports not selector(:popover-open) {
