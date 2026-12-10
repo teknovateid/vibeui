@@ -467,6 +467,99 @@ window.addEventListener('vibe-theme-changed', (event) => {
     console.log('Mode aktif:', event.detail);
 });
 JS;
+
+    $heroLayoutSnippet = <<<'BLADE'
+{{-- 1. Modern Inset Sidebar --}}
+<x-panel.layouts.sidebar shell="inset" :sidebarPersist="true">
+    <x-slot:brand>Vibe Cloud</x-slot:brand>
+    {{ $slot }}
+</x-panel.layouts.sidebar>
+
+{{-- 2. Classic Flush Admin Sidebar --}}
+<x-panel.layouts.sidebar-classic shell="flush" navVariant="line" navDensity="compact">
+    {{ $slot }}
+</x-panel.layouts.sidebar-classic>
+
+{{-- 3. Responsive Horizontal Topbar --}}
+<x-panel.layouts.topbar :sticky="true" collapseMode="auto">
+    {{ $slot }}
+</x-panel.layouts.topbar>
+BLADE;
+
+    $sidebarExampleSnippet = <<<'BLADE'
+<x-panel.layouts.sidebar
+    shell="inset"
+    sidebarBehavior="minify"
+    :sidebarSize="260"
+    :sidebarResizable="true"
+>
+    <x-slot:brand>Vibe Cloud</x-slot:brand>
+    <x-slot:headerActions>
+        <vibe:button variant="secondary" size="xs">Deploy</vibe:button>
+    </x-slot:headerActions>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <vibe:stat label="MRR Growth" value="$48.2k" trend="up" delta="+14.2%" />
+        <vibe:stat label="Active Teams" value="1,284" />
+        <vibe:stat label="SLA Uptime" value="99.98%" />
+    </div>
+</x-panel.layouts.sidebar>
+BLADE;
+
+    $classicExampleSnippet = <<<'BLADE'
+<x-panel.layouts.sidebar-classic
+    shell="flush"
+    headerVariant="default"
+    :sticky="false"
+    navVariant="line"
+    navDensity="compact"
+    :navIndicator="true"
+>
+    <x-slot:brand>Admin Core</x-slot:brand>
+    <vibe:card>
+        <vibe:card.header>
+            <vibe:card.title>Classic Admin Workspace</vibe:card.title>
+        </vibe:card.header>
+        <vibe:card.content>{{ $slot }}</vibe:card.content>
+    </vibe:card>
+</x-panel.layouts.sidebar-classic>
+BLADE;
+
+    $topbarExampleSnippet = <<<'BLADE'
+<x-panel.layouts.topbar
+    :sticky="true"
+    collapseMode="auto"
+    :hoverPreview="true"
+    containerMaxWidth="1600px"
+>
+    <x-slot:brand>Vibe Cloud</x-slot:brand>
+    <x-slot:subHeader>
+        <span class="text-xs text-muted-foreground">Environment: Production</span>
+    </x-slot:subHeader>
+
+    {{ $slot }}
+
+    <x-slot:footer>© {{ date('Y') }} Vibe UI Portal</x-slot:footer>
+</x-panel.layouts.topbar>
+BLADE;
+
+    $authLayoutsSnippet = <<<'BLADE'
+{{-- Option 1: Elevated Glass / Card Auth --}}
+<x-auth.layouts.card surface="elevated" backdropPattern="radial" title="Sign in">
+    {{ $slot }}
+</x-auth.layouts.card>
+
+{{-- Option 2: Minimal Centered Auth --}}
+<x-auth.layouts.simple backdropPattern="none" maxWidth="24rem" title="Sign in">
+    {{ $slot }}
+</x-auth.layouts.simple>
+
+{{-- Option 3: Split Screen Branding + Form --}}
+<x-auth.layouts.split mediaPosition="left" :ambientGlow="true" title="Sign in">
+    <x-slot:branding>Isolated Auth Chrome</x-slot:branding>
+    {{ $slot }}
+</x-auth.layouts.split>
+BLADE;
 @endphp
 
 <x-docs.ui.page
@@ -501,40 +594,388 @@ JS;
         </div>
     </x-docs.ui.hero>
 
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/layouts.previews.hero_title')" :center="false" minHeight="320" class="w-full">
+        <vibe:preview.code filename="resources/views/layouts/panel.blade.php" :code="$heroLayoutSnippet" />
+        <div
+            class="w-full space-y-4"
+            x-data="{
+                shell: 'sidebar',
+                minified: false,
+                nav: 'overview',
+                demoUrls: {
+                    sidebar: '{{ route('docs.layouts.demo', 'sidebar') }}',
+                    classic: '{{ route('docs.layouts.demo', 'sidebar-classic') }}',
+                    topbar: '{{ route('docs.layouts.demo', 'topbar') }}'
+                }
+            }"
+        >
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <vibe:button.group variant="surface" size="sm" :segmented="true" :aria-label="__('docs/layouts.previews.shell_switcher_aria')">
+                    <vibe:button size="xs" variant="plain" :x-data="false" @click="shell = 'sidebar'" x-bind:class="{ 'is-active': shell === 'sidebar' }" x-bind:aria-pressed="shell === 'sidebar'">
+                        Modern Sidebar
+                    </vibe:button>
+                    <vibe:button size="xs" variant="plain" :x-data="false" @click="shell = 'classic'" x-bind:class="{ 'is-active': shell === 'classic' }" x-bind:aria-pressed="shell === 'classic'">
+                        Classic Sidebar
+                    </vibe:button>
+                    <vibe:button size="xs" variant="plain" :x-data="false" @click="shell = 'topbar'" x-bind:class="{ 'is-active': shell === 'topbar' }" x-bind:aria-pressed="shell === 'topbar'">
+                        Horizontal Topbar
+                    </vibe:button>
+                </vibe:button.group>
+
+                <div class="flex items-center gap-2">
+                    <vibe:button
+                        size="xs"
+                        variant="secondary"
+                        :x-data="false"
+                        x-show="shell !== 'topbar'"
+                        @click="minified = !minified"
+                    >
+                        <span x-text="minified ? '{{ __('docs/layouts.previews.expand_toggle') }}' : '{{ __('docs/layouts.previews.minify_toggle') }}'"></span>
+                    </vibe:button>
+                    <vibe:button size="xs" variant="secondary" :x-data="false" x-bind:href="demoUrls[shell]">
+                        {{ __('docs/layouts.sections.architecture.preview_demo') }}
+                    </vibe:button>
+                </div>
+            </div>
+
+            {{-- Live Miniature Adaptive Layout Frame --}}
+            <div
+                class="w-full overflow-hidden border border-border transition-all duration-200"
+                :class="shell === 'classic' ? 'rounded-none bg-background' : 'rounded-xl bg-sidebar/60 dark:bg-sidebar/40'"
+            >
+                {{-- Topbar Chrome when shell === 'topbar' --}}
+                <template x-if="shell === 'topbar'">
+                    <div class="flex flex-col min-h-60 bg-background">
+                        <header class="h-12 px-4 border-b border-border bg-card flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-4 min-w-0">
+                                <span class="font-bold text-xs tracking-tight text-foreground shrink-0">{{ __('docs/layouts.previews.brand_vibe') }}</span>
+                                <nav class="hidden @md:flex items-center gap-1 text-xs">
+                                    @foreach (['overview' => 'nav_overview', 'analytics' => 'nav_analytics', 'billing' => 'nav_billing', 'settings' => 'nav_settings'] as $k => $lbl)
+                                        <vibe:button
+                                            size="xs"
+                                            variant="ghost"
+                                            :x-data="false"
+                                            @click="nav = '{{ $k }}'"
+                                            x-bind:class="nav === '{{ $k }}' ? 'bg-primary text-primary-foreground font-medium' : 'text-muted-foreground'"
+                                        >
+                                            {{ __("docs/layouts.previews.{$lbl}") }}
+                                        </vibe:button>
+                                    @endforeach
+                                </nav>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <vibe:badge variant="secondary" size="xs" class="rounded-full @md:hidden">{{ __('docs/layouts.previews.overflow_drawer') }}</vibe:badge>
+                                <span class="size-6 rounded-full bg-primary/15 text-primary text-[10px] font-bold flex items-center justify-center">VA</span>
+                            </div>
+                        </header>
+                        <div class="flex-1 p-4 sm:p-5 max-w-4xl w-full mx-auto space-y-3">
+                            <div class="grid grid-cols-1 @sm:grid-cols-3 gap-3">
+                                <div class="rounded-lg border border-border bg-card p-3">
+                                    <div class="text-[11px] text-muted-foreground">{{ __('docs/layouts.previews.kpi_revenue') }}</div>
+                                    <div class="text-base font-bold text-foreground mt-0.5 tabular-nums">$48.2k</div>
+                                </div>
+                                <div class="rounded-lg border border-border bg-card p-3">
+                                    <div class="text-[11px] text-muted-foreground">{{ __('docs/layouts.previews.kpi_users') }}</div>
+                                    <div class="text-base font-bold text-foreground mt-0.5 tabular-nums">1,284</div>
+                                </div>
+                                <div class="rounded-lg border border-border bg-card p-3">
+                                    <div class="text-[11px] text-muted-foreground">{{ __('docs/layouts.previews.kpi_uptime') }}</div>
+                                    <div class="text-base font-bold text-foreground mt-0.5 tabular-nums">99.98%</div>
+                                </div>
+                            </div>
+                            <div class="rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground">
+                                {{ __('docs/layouts.previews.workspace_ready') }} (<span class="font-mono text-foreground" x-text="nav"></span>)
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                {{-- Sidebar / Classic Shell --}}
+                <template x-if="shell !== 'topbar'">
+                    <div
+                        class="flex flex-col @md:flex-row min-h-60 transition-all duration-200"
+                        :class="shell === 'sidebar' ? 'p-0 @md:p-2 gap-2' : 'bg-background'"
+                    >
+                        <aside
+                            class="hidden @md:flex flex-col justify-between transition-all duration-200 shrink-0"
+                            :class="[
+                                minified ? 'w-14 items-center px-2 py-3' : 'w-48 p-3',
+                                shell === 'classic' ? 'border-r border-border bg-card' : 'bg-transparent'
+                            ]"
+                        >
+                            <div class="space-y-3 w-full">
+                                <div class="flex items-center gap-2 px-1.5" :class="minified ? 'justify-center' : ''">
+                                    <span class="size-6 rounded-md bg-primary text-primary-foreground text-[11px] font-bold flex items-center justify-center shrink-0">V</span>
+                                    <span x-show="!minified" class="text-xs font-bold tracking-tight text-foreground truncate" x-text="shell === 'classic' ? '{{ __('docs/layouts.previews.brand_admin') }}' : '{{ __('docs/layouts.previews.brand_vibe') }}'"></span>
+                                </div>
+                                <nav class="space-y-1">
+                                    @foreach (['overview' => 'nav_overview', 'analytics' => 'nav_analytics', 'projects' => 'nav_projects', 'settings' => 'nav_settings'] as $k => $lbl)
+                                        <button
+                                            type="button"
+                                            @click="nav = '{{ $k }}'"
+                                            class="w-full flex items-center gap-2 text-xs transition-colors cursor-pointer"
+                                            :class="[
+                                                minified ? 'justify-center px-1.5 py-2' : (shell === 'classic' ? 'px-2.5 py-1.5' : 'px-2.5 py-2 rounded-lg'),
+                                                nav === '{{ $k }}'
+                                                    ? (shell === 'classic' ? 'bg-primary/10 text-primary font-semibold border-l-2 border-primary' : 'bg-primary text-primary-foreground font-medium shadow-2xs')
+                                                    : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
+                                            ]"
+                                        >
+                                            <span class="size-1.5 rounded-full bg-current shrink-0"></span>
+                                            <span x-show="!minified" class="truncate">{{ __("docs/layouts.previews.{$lbl}") }}</span>
+                                        </button>
+                                    @endforeach
+                                </nav>
+                            </div>
+                            <div x-show="!minified" class="pt-2 border-t border-border/60 text-[11px] text-muted-foreground truncate">
+                                <span x-text="shell === 'classic' ? 'shell=&quot;flush&quot;' : 'shell=&quot;inset&quot;'"></span>
+                            </div>
+                        </aside>
+
+                        <main
+                            class="flex-1 flex flex-col min-w-0 bg-background"
+                            :class="shell === 'sidebar' ? '@md:rounded-xl @md:border @md:border-border shadow-2xs' : ''"
+                        >
+                            <header
+                                class="h-11 px-4 flex items-center justify-between gap-2"
+                                :class="shell === 'classic' ? 'border-b border-border bg-card/70' : ''"
+                            >
+                                <div class="flex items-center gap-2">
+                                    <span class="@md:hidden size-6 rounded bg-muted flex items-center justify-center text-xs">≡</span>
+                                    <span class="text-xs font-semibold text-foreground capitalize" x-text="nav"></span>
+                                </div>
+                                <vibe:badge variant="secondary" size="xs" class="rounded-full font-mono" x-text="shell === 'classic' ? 'sidebar-classic' : 'sidebar'"></vibe:badge>
+                            </header>
+                            <div class="p-4 space-y-3 flex-1">
+                                <div class="grid grid-cols-1 @sm:grid-cols-2 gap-3">
+                                    <div class="border border-border bg-card p-3" :class="shell === 'classic' ? 'rounded-none' : 'rounded-lg'">
+                                        <div class="text-[11px] text-muted-foreground">{{ __('docs/layouts.previews.kpi_revenue') }}</div>
+                                        <div class="text-sm font-bold text-foreground mt-0.5 tabular-nums">$48.2k</div>
+                                    </div>
+                                    <div class="border border-border bg-card p-3" :class="shell === 'classic' ? 'rounded-none' : 'rounded-lg'">
+                                        <div class="text-[11px] text-muted-foreground">{{ __('docs/layouts.previews.kpi_users') }}</div>
+                                        <div class="text-sm font-bold text-foreground mt-0.5 tabular-nums">1,284</div>
+                                    </div>
+                                </div>
+                                <div class="border border-dashed border-border p-3 text-xs text-muted-foreground" :class="shell === 'classic' ? 'rounded-none' : 'rounded-lg'">
+                                    {{ __('docs/layouts.previews.workspace_ready') }}
+                                </div>
+                            </div>
+                        </main>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </vibe:preview>
+
     {{-- Section 1: Built-in Layouts --}}
     <x-docs.ui.section
         id="layout-variants"
+        divider
         :title="__('docs/layouts.sections.architecture.title')"
         :description="__('docs/layouts.sections.architecture.desc')"
     >
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            @foreach ([
-                'sidebar' => 'sidebar',
-                'sidebar_classic' => 'sidebar-classic',
-                'topbar' => 'topbar',
-            ] as $cardKey => $styleSlug)
-                <vibe:card class="flex flex-col justify-between gap-4 p-5">
-                    <div class="space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <vibe:badge variant="outline" class="font-mono text-[11px]">
-                                {{ __("docs/layouts.sections.architecture.cards.{$cardKey}.tag") }}
-                            </vibe:badge>
+        <div class="space-y-6">
+            {{-- 1A. Modern Sidebar Preview --}}
+            <vibe:preview :title="__('docs/layouts.sections.architecture.cards.sidebar.title')" :center="false" minHeight="260">
+                <vibe:preview.code filename="resources/views/dashboard/index.blade.php" :code="$sidebarExampleSnippet" />
+                <div class="w-full space-y-3" x-data="{ minified: false, activeNav: 'overview' }">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-xs text-muted-foreground">{{ __('docs/layouts.sections.architecture.cards.sidebar.desc') }}</p>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <vibe:button size="xs" variant="secondary" :x-data="false" @click="minified = !minified">
+                                <span x-text="minified ? '{{ __('docs/layouts.previews.expand_toggle') }}' : '{{ __('docs/layouts.previews.minify_toggle') }}'"></span>
+                            </vibe:button>
+                            <vibe:button href="{{ route('docs.layouts.demo', 'sidebar') }}" variant="secondary" size="xs">
+                                {{ __('docs/layouts.sections.architecture.preview_demo') }}
+                            </vibe:button>
                         </div>
-                        <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground">
-                            {{ __("docs/layouts.sections.architecture.cards.{$cardKey}.title") }}
-                        </h3>
-                        <p class="text-xs text-muted-foreground leading-relaxed">
-                            {{ __("docs/layouts.sections.architecture.cards.{$cardKey}.desc") }}
-                        </p>
                     </div>
-                    <div class="pt-2 border-t border-border/60 flex items-center justify-between gap-2">
-                        <code class="text-[10px] font-mono text-muted-foreground truncate">layouts/{{ $styleSlug }}.css</code>
-                        <vibe:button href="{{ route('docs.layouts.demo', $styleSlug) }}" variant="secondary" size="xs">
+                    <div class="rounded-xl border border-border bg-sidebar/60 dark:bg-sidebar/40 p-2 flex flex-col @md:flex-row gap-2 min-h-48 overflow-hidden">
+                        <aside class="hidden @md:flex flex-col justify-between transition-all duration-200 p-2 shrink-0" :class="minified ? 'w-12 items-center' : 'w-44'">
+                            <div class="space-y-2.5 w-full">
+                                <div class="flex items-center gap-2 px-1" :class="minified ? 'justify-center' : ''">
+                                    <span class="size-6 rounded-lg bg-primary text-primary-foreground text-[11px] font-bold flex items-center justify-center shrink-0">VC</span>
+                                    <span x-show="!minified" class="text-xs font-semibold truncate">{{ __('docs/layouts.previews.brand_vibe') }}</span>
+                                </div>
+                                <nav class="space-y-1">
+                                    @foreach (['overview' => 'nav_overview', 'analytics' => 'nav_analytics', 'billing' => 'nav_billing'] as $k => $lbl)
+                                        <button
+                                            type="button"
+                                            @click="activeNav = '{{ $k }}'"
+                                            class="w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs transition-colors cursor-pointer"
+                                            :class="[
+                                                minified ? 'justify-center' : '',
+                                                activeNav === '{{ $k }}' ? 'bg-primary text-primary-foreground font-medium shadow-2xs' : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
+                                            ]"
+                                        >
+                                            <span class="size-1.5 rounded-full bg-current shrink-0"></span>
+                                            <span x-show="!minified" class="truncate">{{ __("docs/layouts.previews.{$lbl}") }}</span>
+                                        </button>
+                                    @endforeach
+                                </nav>
+                            </div>
+                        </aside>
+                        <div class="flex-1 rounded-xl border border-border bg-card p-4 flex flex-col justify-between gap-3 shadow-2xs">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-semibold capitalize" x-text="activeNav"></span>
+                                <vibe:badge variant="secondary" size="xs" class="rounded-full font-mono">shell="inset"</vibe:badge>
+                            </div>
+                            <div class="grid grid-cols-1 @sm:grid-cols-3 gap-2.5 text-xs">
+                                <div class="rounded-lg border border-border/80 bg-background p-2.5">
+                                    <div class="text-muted-foreground">{{ __('docs/layouts.previews.kpi_revenue') }}</div>
+                                    <div class="font-bold text-sm mt-0.5 tabular-nums">$48.2k</div>
+                                </div>
+                                <div class="rounded-lg border border-border/80 bg-background p-2.5">
+                                    <div class="text-muted-foreground">{{ __('docs/layouts.previews.kpi_users') }}</div>
+                                    <div class="font-bold text-sm mt-0.5 tabular-nums">1,284</div>
+                                </div>
+                                <div class="rounded-lg border border-border/80 bg-background p-2.5">
+                                    <div class="text-muted-foreground">{{ __('docs/layouts.previews.kpi_uptime') }}</div>
+                                    <div class="font-bold text-sm mt-0.5 tabular-nums">99.98%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </vibe:preview>
+
+            {{-- 1B. Classic Sidebar Preview --}}
+            <vibe:preview :title="__('docs/layouts.sections.architecture.cards.sidebar_classic.title')" :center="false" minHeight="250">
+                <vibe:preview.code filename="resources/views/admin/index.blade.php" :code="$classicExampleSnippet" />
+                <div class="w-full space-y-3" x-data="{ activeNav: 'overview' }">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-xs text-muted-foreground">{{ __('docs/layouts.sections.architecture.cards.sidebar_classic.desc') }}</p>
+                        <vibe:button href="{{ route('docs.layouts.demo', 'sidebar-classic') }}" variant="secondary" size="xs">
                             {{ __('docs/layouts.sections.architecture.preview_demo') }}
                         </vibe:button>
                     </div>
-                </vibe:card>
-            @endforeach
+                    <div class="border border-border bg-background flex flex-col @md:flex-row min-h-44 overflow-hidden">
+                        <aside class="hidden @md:flex w-44 flex-col border-r border-border bg-card p-2.5 space-y-2 shrink-0">
+                            <div class="text-xs font-bold px-2 py-1 border-b border-border/70">{{ __('docs/layouts.previews.brand_admin') }}</div>
+                            <nav class="space-y-0.5">
+                                @foreach (['overview' => 'nav_overview', 'projects' => 'nav_projects', 'settings' => 'nav_settings'] as $k => $lbl)
+                                    <button
+                                        type="button"
+                                        @click="activeNav = '{{ $k }}'"
+                                        class="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-left transition-colors cursor-pointer"
+                                        :class="activeNav === '{{ $k }}' ? 'border-l-2 border-primary bg-primary/10 text-primary font-semibold' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'"
+                                    >
+                                        <span class="truncate">{{ __("docs/layouts.previews.{$lbl}") }}</span>
+                                    </button>
+                                @endforeach
+                            </nav>
+                        </aside>
+                        <div class="flex-1 flex flex-col min-w-0">
+                            <div class="h-10 px-4 border-b border-border bg-card/60 flex items-center justify-between text-xs">
+                                <span class="font-medium capitalize" x-text="activeNav"></span>
+                                <vibe:badge variant="outline" size="xs" class="font-mono">shell="flush"</vibe:badge>
+                            </div>
+                            <div class="p-4 text-xs text-muted-foreground flex-1">
+                                {{ __('docs/layouts.previews.workspace_ready') }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </vibe:preview>
+
+            {{-- 1C. Horizontal Topbar Preview --}}
+            <vibe:preview :title="__('docs/layouts.sections.architecture.cards.topbar.title')" :center="false" minHeight="250">
+                <vibe:preview.code filename="resources/views/portal/index.blade.php" :code="$topbarExampleSnippet" />
+                <div class="w-full space-y-3" x-data="{ tabNav: 'overview' }">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-xs text-muted-foreground">{{ __('docs/layouts.sections.architecture.cards.topbar.desc') }}</p>
+                        <vibe:button href="{{ route('docs.layouts.demo', 'topbar') }}" variant="secondary" size="xs">
+                            {{ __('docs/layouts.sections.architecture.preview_demo') }}
+                        </vibe:button>
+                    </div>
+                    <div class="rounded-xl border border-border bg-background flex flex-col min-h-44 overflow-hidden">
+                        <header class="h-11 px-4 border-b border-border bg-card flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="text-xs font-bold shrink-0">{{ __('docs/layouts.previews.brand_vibe') }}</span>
+                                <nav class="hidden @md:flex items-center gap-1">
+                                    @foreach (['overview' => 'nav_overview', 'analytics' => 'nav_analytics', 'billing' => 'nav_billing'] as $k => $lbl)
+                                        <vibe:button
+                                            size="xs"
+                                            variant="ghost"
+                                            :x-data="false"
+                                            @click="tabNav = '{{ $k }}'"
+                                            x-bind:class="tabNav === '{{ $k }}' ? 'bg-muted text-foreground font-semibold' : 'text-muted-foreground'"
+                                        >
+                                            {{ __("docs/layouts.previews.{$lbl}") }}
+                                        </vibe:button>
+                                    @endforeach
+                                </nav>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <vibe:badge variant="secondary" size="xs" class="rounded-full @md:hidden">{{ __('docs/layouts.previews.overflow_drawer') }}</vibe:badge>
+                                <vibe:badge variant="outline" size="xs" class="font-mono">collapseMode="auto"</vibe:badge>
+                            </div>
+                        </header>
+                        <div class="px-4 py-1.5 border-b border-border/60 bg-muted/30 text-[11px] text-muted-foreground flex items-center justify-between">
+                            <span>x-slot:subHeader</span>
+                            <span class="font-mono capitalize" x-text="tabNav"></span>
+                        </div>
+                        <div class="p-4 max-w-2xl w-full mx-auto text-xs text-muted-foreground flex-1">
+                            {{ __('docs/layouts.previews.workspace_ready') }}
+                        </div>
+                    </div>
+                </div>
+            </vibe:preview>
+
+            {{-- 1D. Auth Layouts Preview --}}
+            <vibe:preview :title="__('docs/layouts.previews.auth_title')" :center="false" minHeight="270">
+                <vibe:preview.code filename="resources/views/auth/login.blade.php" :code="$authLayoutsSnippet" />
+                <div class="w-full space-y-4" x-data="{ authStyle: 'card' }">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <vibe:button.group variant="surface" size="sm" :segmented="true">
+                            @foreach (['card', 'simple', 'split'] as $mode)
+                                <vibe:button size="xs" variant="plain" :x-data="false" @click="authStyle = '{{ $mode }}'" x-bind:class="{ 'is-active': authStyle === '{{ $mode }}' }" x-bind:aria-pressed="authStyle === '{{ $mode }}'">
+                                    {{ __("docs/layouts.previews.auth_modes.{$mode}") }}
+                                </vibe:button>
+                            @endforeach
+                        </vibe:button.group>
+                        <vibe:badge variant="outline" size="xs" class="font-mono" x-text="'<x-auth.layouts.' + authStyle + '>'"></vibe:badge>
+                    </div>
+
+                    <div class="rounded-xl border border-border bg-muted/20 overflow-hidden min-h-48 flex items-stretch justify-center p-4" :class="authStyle === 'split' ? 'p-0' : ''">
+                        <template x-if="authStyle !== 'split'">
+                            <div
+                                class="w-full max-w-xs mx-auto flex flex-col justify-center gap-3 transition-all"
+                                :class="authStyle === 'card' ? 'rounded-xl border border-border bg-card p-4 shadow-sm' : 'p-2'"
+                            >
+                                <div>
+                                    <div class="text-xs font-bold text-foreground">{{ __('docs/layouts.previews.auth_signin_heading') }}</div>
+                                    <div class="text-[11px] text-muted-foreground">{{ __('docs/layouts.previews.auth_signin_sub') }}</div>
+                                </div>
+                                <div class="space-y-2 text-[11px]">
+                                    <div class="rounded-lg border border-input bg-background px-2.5 py-1.5 text-muted-foreground">{{ __('docs/layouts.previews.auth_email') }}</div>
+                                    <div class="rounded-lg border border-input bg-background px-2.5 py-1.5 text-muted-foreground">{{ __('docs/layouts.previews.auth_password') }}</div>
+                                    <vibe:button size="xs" variant="primary" :x-data="false" class="w-full justify-center">{{ __('docs/layouts.previews.auth_submit') }}</vibe:button>
+                                </div>
+                            </div>
+                        </template>
+
+                        <template x-if="authStyle === 'split'">
+                            <div class="w-full grid grid-cols-1 @md:grid-cols-2 min-h-48">
+                                <div class="bg-primary/10 dark:bg-primary/15 border-b @md:border-b-0 @md:border-r border-border p-5 flex flex-col justify-between">
+                                    <vibe:badge variant="primary" size="xs" class="rounded-full w-fit">ambientGlow</vibe:badge>
+                                    <div class="space-y-1">
+                                        <div class="text-sm font-bold text-foreground">{{ __('docs/layouts.previews.auth_brand_headline') }}</div>
+                                        <p class="text-[11px] text-muted-foreground leading-relaxed">{{ __('docs/layouts.previews.auth_brand_sub') }}</p>
+                                    </div>
+                                </div>
+                                <div class="bg-card p-5 flex flex-col justify-center gap-2.5">
+                                    <div class="text-xs font-bold text-foreground">{{ __('docs/layouts.previews.auth_signin_heading') }}</div>
+                                    <div class="rounded-lg border border-input bg-background px-2.5 py-1.5 text-[11px] text-muted-foreground">{{ __('docs/layouts.previews.auth_email') }}</div>
+                                    <vibe:button size="xs" variant="primary" :x-data="false" class="w-full justify-center">{{ __('docs/layouts.previews.auth_submit') }}</vibe:button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </vibe:preview>
         </div>
 
         <x-docs.ui.callout variant="info" class="mt-2">
@@ -583,26 +1024,88 @@ JS;
         :title="__('docs/layouts.sections.theming.title')"
         :description="__('docs/layouts.sections.theming.desc')"
     >
-        <vibe:tabs default="inline" layout="rows" variant="underline">
-            <vibe:tabs.list>
-                <vibe:tabs.tab name="inline">{{ __('docs/layouts.sections.theming.tab_inline') }}</vibe:tabs.tab>
-                <vibe:tabs.tab name="css">{{ __('docs/layouts.sections.theming.tab_css') }}</vibe:tabs.tab>
-            </vibe:tabs.list>
+        <div class="space-y-6">
+            {{-- Approach A: Inline :cssVars Live Comparison Preview --}}
+            <vibe:preview :title="__('docs/layouts.sections.theming.tab_inline')" :center="false" minHeight="250">
+                <vibe:preview.code filename="resources/views/components/{panel}/layouts/*.blade.php" :code="$inlineVarsSnippet" />
+                <div class="w-full space-y-3">
+                    <p class="text-xs text-muted-foreground leading-relaxed">
+                        {!! \App\Support\DocsText::inline(__('docs/layouts.sections.theming.inline_desc')) !!}
+                    </p>
+                    <div class="grid grid-cols-1 @md:grid-cols-2 gap-4">
+                        {{-- Scoped Panel A Preview (#ffffff + #09090b) --}}
+                        <div
+                            class="p-4 border flex flex-col justify-between gap-3"
+                            style="background-color: #ffffff; color: #09090b; border-color: #e4e4e7; border-radius: 1rem;"
+                        >
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold">{{ __('docs/layouts.previews.theming_panel_a_title') }}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-medium" style="background-color: #f4f4f5; color: #09090b;">
+                                    {{ __('docs/layouts.previews.theming_panel_a_badge') }}
+                                </span>
+                            </div>
+                            <div class="p-3 border text-xs space-y-1.5" style="background-color: #fafafa; border-color: #e4e4e7; border-radius: 0.75rem;">
+                                <div class="font-medium text-xs" style="color: #09090b;">panel="marketing"</div>
+                                <div class="text-[11px]" style="color: #71717a;">{{ __('docs/layouts.previews.theming_panel_a_desc') }}</div>
+                            </div>
+                            <button type="button" class="inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium rounded-lg w-fit" style="background-color: #09090b; color: #ffffff;">
+                                {{ __('docs/layouts.previews.theming_panel_a_btn') }}
+                            </button>
+                        </div>
 
-            <vibe:tabs.panel name="inline" class="space-y-3 pt-2">
-                <p class="text-xs text-muted-foreground leading-relaxed">
-                    {!! \App\Support\DocsText::inline(__('docs/layouts.sections.theming.inline_desc')) !!}
-                </p>
-                <vibe:highlight language="blade" title=":cssVars — Multi-Palette Per Layout" :code="$inlineVarsSnippet" :lineNumbers="true" />
-            </vibe:tabs.panel>
+                        {{-- Scoped Panel B Preview (#f4f4f5 + #2563eb) --}}
+                        <div
+                            class="p-4 border flex flex-col justify-between gap-3"
+                            style="background-color: #f4f4f5; color: #09090b; border-color: #d4d4d8; border-radius: 0.875rem;"
+                        >
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold">{{ __('docs/layouts.previews.theming_panel_b_title') }}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-medium" style="background-color: #dbeafe; color: #1d4ed8;">
+                                    {{ __('docs/layouts.previews.theming_panel_b_badge') }}
+                                </span>
+                            </div>
+                            <div class="p-3 border text-xs space-y-1.5" style="background-color: #ffffff; border-color: #e4e4e7; border-radius: 0.75rem;">
+                                <div class="font-medium text-xs" style="color: #09090b;">panel="billing"</div>
+                                <div class="text-[11px]" style="color: #52525b;">{{ __('docs/layouts.previews.theming_panel_b_desc') }}</div>
+                            </div>
+                            <button type="button" class="inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium rounded-lg w-fit" style="background-color: #2563eb; color: #ffffff;">
+                                {{ __('docs/layouts.previews.theming_panel_b_btn') }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </vibe:preview>
 
-            <vibe:tabs.panel name="css" class="space-y-3 pt-2">
-                <p class="text-xs text-muted-foreground leading-relaxed">
-                    {!! \App\Support\DocsText::inline(__('docs/layouts.sections.theming.css_desc')) !!}
-                </p>
-                <vibe:highlight language="css" title="resources/css/vibe/layouts/billing-topbar.css" :code="$scopedCssSnippet" :lineNumbers="true" />
-            </vibe:tabs.panel>
-        </vibe:tabs>
+            {{-- Approach B: Scoped CSS + Light/Dark Palette Preview --}}
+            <vibe:preview :title="__('docs/layouts.sections.theming.tab_css')" language="css" :center="false" minHeight="230">
+                <vibe:preview.code language="css" filename="resources/css/vibe/layouts/billing-topbar.css" :code="$scopedCssSnippet" />
+                <div class="w-full space-y-3">
+                    <p class="text-xs text-muted-foreground leading-relaxed">
+                        {!! \App\Support\DocsText::inline(__('docs/layouts.sections.theming.css_desc')) !!}
+                    </p>
+                    <div class="grid grid-cols-1 @md:grid-cols-2 gap-4">
+                        <div class="rounded-2xl border p-4 space-y-2.5" style="background-color: #f4f4f5; color: #09090b; border-color: #e4e4e7;">
+                            <div class="flex items-center justify-between text-xs font-semibold">
+                                <span>{{ __('docs/layouts.previews.theming_light_mode') }}</span>
+                                <span class="font-mono text-[10px]" style="color: #2563eb;">#2563eb</span>
+                            </div>
+                            <div class="rounded-xl border p-3 text-[11px]" style="background-color: #ffffff; border-color: #e4e4e7; color: #52525b;">
+                                rounded-2xl scoped under <code class="font-mono">.layout-topbar.panel-billing</code>
+                            </div>
+                        </div>
+                        <div class="rounded-2xl border p-4 space-y-2.5" style="background-color: #0b1120; color: #f8fafc; border-color: #1e293b;">
+                            <div class="flex items-center justify-between text-xs font-semibold">
+                                <span>{{ __('docs/layouts.previews.theming_dark_mode') }}</span>
+                                <span class="font-mono text-[10px]" style="color: #38bdf8;">#38bdf8</span>
+                            </div>
+                            <div class="rounded-xl border p-3 text-[11px]" style="background-color: #111827; border-color: #1e293b; color: #cbd5e1;">
+                                Midnight slate tokens scoped under <code class="font-mono">.dark .panel-billing</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </vibe:preview>
+        </div>
 
         <x-docs.ui.callout
             variant="warning"
@@ -670,6 +1173,97 @@ JS;
                 {!! \App\Support\DocsText::inline(__('docs/layouts.sections.custom_tutorial.base_vs_scratch_desc')) !!}
             </p>
         </x-docs.ui.callout>
+
+        {{-- Live Preview of Custom Studio Cockpit 3-Pane IDE Shell --}}
+        <vibe:preview :title="__('docs/layouts.previews.cockpit_title')" :center="false" minHeight="310">
+            <vibe:preview.code filename="resources/views/studio/index.blade.php" :code="$customUsageSnippet" />
+            <div
+                class="w-full rounded-xl border border-border overflow-hidden bg-background text-foreground shadow-2xs"
+                x-data="{ inspectorOpen: true, activePane: 'canvas', zoom: '100%' }"
+            >
+                <div class="grid grid-cols-1 @lg:grid-cols-[4rem_minmax(0,1fr)_auto] min-h-64">
+                    {{-- Left Indigo Icon Rail (Desktop @lg+) --}}
+                    <aside class="hidden @lg:flex flex-col items-center justify-between py-3 border-r border-border bg-primary/5 dark:bg-primary/10">
+                        <span class="size-8 rounded-lg bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">ST</span>
+                        <nav class="flex flex-col gap-1.5">
+                            @foreach (['canvas' => 'C', 'layers' => 'L', 'terminal' => 'T'] as $paneKey => $mono)
+                                <button
+                                    type="button"
+                                    @click="activePane = '{{ $paneKey }}'"
+                                    class="size-8 rounded-lg text-xs font-mono font-semibold flex items-center justify-center transition-colors cursor-pointer"
+                                    :class="activePane === '{{ $paneKey }}' ? 'bg-primary text-primary-foreground shadow-2xs' : 'text-muted-foreground hover:bg-muted hover:text-foreground'"
+                                >
+                                    {{ $mono }}
+                                </button>
+                            @endforeach
+                        </nav>
+                        <span class="size-2 rounded-full bg-success" title="Live"></span>
+                    </aside>
+
+                    {{-- Main Column: Command Header + Workspace --}}
+                    <div class="flex flex-col min-w-0">
+                        <header class="h-12 px-4 border-b border-border bg-card/85 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-xs font-semibold truncate">{{ __('docs/layouts.previews.cockpit_editor') }}</span>
+                                <vibe:badge variant="primary" size="xs" class="rounded-full">{{ __('docs/layouts.previews.cockpit_live') }}</vibe:badge>
+                            </div>
+                            <vibe:button
+                                size="xs"
+                                variant="secondary"
+                                :x-data="false"
+                                @click="inspectorOpen = !inspectorOpen"
+                                x-bind:aria-pressed="inspectorOpen"
+                            >
+                                <span>{{ __('docs/layouts.previews.cockpit_inspector') }}</span>
+                                <kbd class="vibe-kbd ml-1">⌘I</kbd>
+                            </vibe:button>
+                        </header>
+
+                        <main class="p-4 space-y-3 flex-1">
+                            <div class="text-[11px] text-muted-foreground">
+                                {{ __('docs/layouts.previews.cockpit_active_tool') }}
+                                <span class="font-mono font-semibold text-foreground capitalize" x-text="activePane"></span>
+                                (<span class="font-mono" x-text="zoom"></span>)
+                            </div>
+                            <div class="grid grid-cols-1 @sm:grid-cols-2 gap-3">
+                                <div class="rounded-xl border border-border bg-card p-3.5 text-xs font-medium">
+                                    {{ __('docs/layouts.previews.cockpit_canvas_left') }}
+                                </div>
+                                <div class="rounded-xl border border-border bg-card p-3.5 text-xs font-medium">
+                                    {{ __('docs/layouts.previews.cockpit_preview_right') }}
+                                </div>
+                            </div>
+                        </main>
+
+                        {{-- Bottom Mobile Dock (< @lg viewports) --}}
+                        <nav class="flex @lg:hidden items-center justify-around py-2 px-3 border-t border-border bg-card text-xs">
+                            @foreach (['canvas' => 'Canvas', 'layers' => 'Layers', 'terminal' => 'Console'] as $paneKey => $lbl)
+                                <button
+                                    type="button"
+                                    @click="activePane = '{{ $paneKey }}'"
+                                    class="px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer"
+                                    :class="activePane === '{{ $paneKey }}' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'"
+                                >
+                                    {{ $lbl }}
+                                </button>
+                            @endforeach
+                        </nav>
+                    </div>
+
+                    {{-- Right Inspector Drawer --}}
+                    <aside
+                        x-show="inspectorOpen"
+                        x-transition
+                        class="w-full @lg:w-56 border-t @lg:border-t-0 @lg:border-l border-border bg-card p-3.5 space-y-3 shrink-0"
+                    >
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                            {{ __('docs/layouts.previews.cockpit_properties') }}
+                        </div>
+                        <vibe:input name="cockpit_zoom_preview" size="sm" :label="__('docs/layouts.previews.cockpit_zoom')" x-model="zoom" />
+                    </aside>
+                </div>
+            </div>
+        </vibe:preview>
 
         <div class="space-y-6 pt-2">
             <div class="space-y-2">

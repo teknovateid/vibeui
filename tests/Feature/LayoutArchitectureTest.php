@@ -633,8 +633,13 @@ test('sidebar layout sticky header keeps identical background color and no glass
 });
 
 test('docs layouts documentation renders comprehensive customization guides across id and en locales', function () {
+    $enLang = require lang_path('en/docs/layouts.php');
+    $idLang = require lang_path('id/docs/layouts.php');
+    expect(array_keys(\Illuminate\Support\Arr::dot($enLang)))
+        ->toBe(array_keys(\Illuminate\Support\Arr::dot($idLang)));
+
     foreach (['id', 'en'] as $locale) {
-        $this->withSession(['locale' => $locale])
+        $html = $this->withSession(['locale' => $locale])
             ->get(route('docs.layouts.index'))
             ->assertOk()
             ->assertSee('anatomi-base-layout', false)
@@ -646,7 +651,16 @@ test('docs layouts documentation renders comprehensive customization guides acro
             ->assertSee('checklist-best-practices', false)
             ->assertSee('layout-cockpit', false)
             ->assertSee('registerLayoutHook', false)
-            ->assertSee('syncRootAttributes', false);
+            ->assertSee('syncRootAttributes', false)
+            ->getContent();
+
+        expect($html)
+            ->toContain('vibe-preview')
+            ->toContain('Modern Sidebar')
+            ->toContain('Classic Sidebar')
+            ->toContain('Horizontal Topbar')
+            ->toContain('x-auth.layouts.')
+            ->not->toContain('docs/layouts.');
     }
 });
 
