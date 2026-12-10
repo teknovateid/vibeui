@@ -5,6 +5,7 @@ return [
     'confirm_btn' => 'Konfirmasi',
     'error_title' => 'Terjadi Kesalahan',
     'notice_title' => 'Pemberitahuan',
+    'select_all' => 'Pilih semua',
     'passkey' => [
         'default_device' => 'Perangkat Saya',
         'ip_address_notice' => 'WebAuthn (Passkey) mewajibkan nama domain. Saat masih dalam tahap pengembangan (development), silakan gunakan localhost alih-alih alamat IP 127.0.0.1 (misal: :url).',

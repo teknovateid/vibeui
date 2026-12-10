@@ -5,6 +5,7 @@ return [
     'confirm_btn' => 'Confirm',
     'error_title' => 'An Error Occurred',
     'notice_title' => 'Notice',
+    'select_all' => 'Select all',
     'passkey' => [
         'default_device' => 'My Device',
         'ip_address_notice' => 'WebAuthn (Passkey) requires a valid domain name. During local development, please use localhost instead of IP address 127.0.0.1 (e.g. :url).',

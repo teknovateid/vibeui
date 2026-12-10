@@ -1018,7 +1018,13 @@ textarea:user-invalid {
     .vibe-copyable {
         display: flex;
         align-items: flex-start;
+        justify-content: space-between;
         gap: 0.5rem;
+    }
+
+    .vibe-copyable > :not(.vibe-clipboard) {
+        flex: 1 1 0%;
+        min-width: 0;
     }
 
     .vibe-copyable .vibe-clipboard {
@@ -1027,18 +1033,6 @@ textarea:user-invalid {
     }
 
     @media (hover: hover) {
-        .vibe-copyable {
-            display: block;
-            position: relative;
-        }
-
-        .vibe-copyable .vibe-clipboard {
-            position: absolute;
-            inset-block-start: 0.5rem;
-            inset-inline-end: 0.5rem;
-            z-index: 10;
-        }
-
         .vibe-copyable .vibe-clipboard-trigger {
             opacity: 0;
             transition: opacity 150ms ease;
@@ -1061,6 +1055,21 @@ textarea:user-invalid {
 }
 
 @layer utilities {
+    /* Hover-revealed Floating Copy Trigger (must live in @layer utilities to override .relative on .vibe-clipboard) */
+    @media (hover: hover) {
+        .vibe-copyable {
+            display: block;
+            position: relative;
+        }
+
+        .vibe-copyable .vibe-clipboard {
+            position: absolute;
+            inset-block-start: 0.5rem;
+            inset-inline-end: 0.5rem;
+            z-index: 10;
+        }
+    }
+
     /* Concentric Inner Item Radius for Unattached Button Groups */
     :where(.vibe-button-group:not(.rounded, [class*="rounded-"], .vibe-button-group-attached, .vibe-button-group-ghost, .vibe-button-group-plain)) > :is(.vibe-button, button, a):not(.vibe-button-rounded-custom, .rounded-full, .rounded-none) {
         border-radius: var(--vibe-group-inner-radius, var(--vibe-component-inner-radius, var(--radius-md, calc(var(--radius, 0.5rem) * 0.75))));

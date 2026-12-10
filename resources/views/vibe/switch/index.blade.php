@@ -55,11 +55,11 @@
             : 'bg-input border-border/70 peer-checked:bg-primary peer-checked:border-primary hover:brightness-98 dark:hover:brightness-110',
     };
 
-    // Thumb colors
+    // Thumb colors (always pair thumb bg with explicit foreground contrast for thumb slot icons)
     $thumbColors = match ($variant) {
-        'warning' => 'bg-white dark:bg-zinc-200 dark:peer-checked:bg-warning-foreground shadow-xs',
-        'secondary' => 'bg-white dark:bg-zinc-200 dark:peer-checked:bg-secondary-foreground shadow-xs',
-        default => 'bg-white dark:bg-zinc-200 dark:peer-checked:bg-primary-foreground shadow-xs',
+        'warning' => 'bg-white text-zinc-900 dark:bg-zinc-200 dark:text-zinc-900 dark:peer-checked:bg-warning-foreground dark:peer-checked:text-zinc-100 shadow-xs',
+        'secondary' => 'bg-white text-zinc-900 dark:bg-zinc-200 dark:text-zinc-900 dark:peer-checked:bg-secondary-foreground dark:peer-checked:text-zinc-900 shadow-xs',
+        default => 'bg-white text-zinc-900 dark:bg-zinc-200 dark:text-zinc-900 dark:peer-checked:bg-primary-foreground dark:peer-checked:text-primary shadow-xs',
     };
 
     $isJustify = $labelPlacement === 'justify';
