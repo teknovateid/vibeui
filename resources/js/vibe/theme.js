@@ -35,12 +35,17 @@ function applyInitialOverride() {
         const isLocked = globalTheme && globalTheme.is_locked;
         const storageMode = window.VIBE_THEME_STORAGE_MODE || 'hybrid';
 
+        const styleId = `${VIBE_PREFIX}-theme-override`;
+        let style = document.getElementById(styleId);
+        const ssrGlobalCss = style?.textContent?.trim() ? style.textContent : null;
+        const resolvedGlobalCss = globalTheme?.css || ssrGlobalCss;
+
         let activeCss = null;
         let activeTokens = null;
 
         if (storageMode === 'global_only' || (isLocked && storageMode !== 'local_only')) {
             if (globalTheme) {
-                activeCss = globalTheme.css;
+                activeCss = resolvedGlobalCss;
                 activeTokens = globalTheme.tokens || null;
             }
         } else {
@@ -53,13 +58,11 @@ function applyInitialOverride() {
                 }
             }
             if (!activeCss && !activeTokens?.customHex && storageMode !== 'local_only' && globalTheme) {
-                activeCss = globalTheme.css;
+                activeCss = resolvedGlobalCss;
                 activeTokens = globalTheme.tokens || null;
             }
         }
 
-        const styleId = `${VIBE_PREFIX}-theme-override`;
-        let style = document.getElementById(styleId);
         if (activeCss) {
             if (!style) {
                 style = document.createElement('style');

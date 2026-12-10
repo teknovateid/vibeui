@@ -35,7 +35,7 @@ return [
             'preview' => [
                 'step' => '04',
                 'title' => 'Opsional: Custom Preview & Metadata',
-                'desc' => 'Opsional tambahkan partial `resources/views/docs/layouts/previews/{slug}.blade.php` serta key `catalog.{slug}` di `lang/*/docs/layouts.php`. Tanpa keduanya, `LayoutDocsCatalog` tetap membuatkan preview live & contoh kode otomatis.',
+                'desc' => 'Opsional tambahkan partial `resources/views/docs/layouts/previews/{slug}.blade.php` serta key `catalog.{slug}` di `lang/*/docs/layouts.php`. Tanpa keduanya, `LayoutDocsCatalog` tetap membuatkan preview live dan tab source code layout (`Blade` / `CSS` / `JS`) secara otomatis.',
             ],
         ],
         'callout_title' => 'Kontrak Isolasi & Auto-Discovery',

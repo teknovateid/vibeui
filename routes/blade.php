@@ -46,6 +46,10 @@ Route::prefix('docs/blade')->name('docs.')->group(function () {
         $allowed = \App\Support\LayoutDocsCatalog::slugs();
         $resolvedStyle = in_array($style, $allowed, true) ? $style : ($allowed[0] ?? 'sidebar');
 
+        if (request()->boolean('embed') && app()->bound('debugbar')) {
+            app('debugbar')->disable();
+        }
+
         return view('docs.layouts.demo', ['style' => $resolvedStyle]);
     })->name('layouts.demo');
 

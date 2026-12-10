@@ -659,10 +659,18 @@ test('docs layouts documentation renders contributor guide and dynamically disco
             ->toContain('Modern Sidebar')
             ->toContain('Classic Sidebar')
             ->toContain('Horizontal Topbar')
+            ->toContain('resources/views/components/docs/layouts/sidebar.blade.php')
+            ->toContain('resources/views/components/docs/layouts/sidebar-classic.blade.php')
+            ->toContain('resources/views/components/docs/layouts/topbar.blade.php')
+            ->toContain('resources/css/vibe/layouts/sidebar.css')
+            ->toContain('resources/js/vibe/layouts/sidebar.js')
             ->toContain('/docs/blade/layouts/demo/sidebar?embed=1')
             ->toContain('/docs/blade/layouts/demo/sidebar-classic?embed=1')
             ->toContain('/docs/blade/layouts/demo/topbar?embed=1')
             ->toContain('VibeLayoutPreview')
+            ->toContain('frameHeight')
+            ->toContain('stageHeight')
+            ->not->toContain('MRR Growth')
             ->not->toContain('layout-cockpit')
             ->not->toContain('x-auth.layouts.')
             ->not->toContain('docs/layouts.contributing')
@@ -671,13 +679,25 @@ test('docs layouts documentation renders contributor guide and dynamically disco
     }
 
     foreach (\App\Support\LayoutDocsCatalog::slugs() as $slug) {
-        $this->get(route('docs.layouts.demo', $slug))->assertOk();
+        $demoHtml = $this->get(route('docs.layouts.demo', $slug))->assertOk()->getContent();
         $embedHtml = $this->get(route('docs.layouts.demo', ['style' => $slug, 'embed' => 1]))
             ->assertOk()
             ->getContent();
 
-        expect($embedHtml)->not->toContain('Back to Layout Docs');
+        expect($demoHtml)
+            ->toContain('layout-demo-showcase')
+            ->toContain('data-layout-demo-tokens="true"');
+
+        expect($embedHtml)
+            ->toContain('layout-demo-showcase')
+            ->toContain('data-layout-demo-tokens="true"')
+            ->not->toContain('Back to Layout Docs');
     }
+
+    $themeJs = File::get(resource_path('js/vibe/theme.js'));
+    expect($themeJs)
+        ->toContain('const ssrGlobalCss = style?.textContent?.trim() ? style.textContent : null;')
+        ->toContain('const resolvedGlobalCss = globalTheme?.css || ssrGlobalCss;');
 
     $topbarBlade = File::get(resource_path('views/components/docs/layouts/topbar.blade.php'));
     $topbarCss = File::get(resource_path('css/vibe/layouts/topbar.css'));
@@ -702,7 +722,8 @@ test('layout docs catalog automatically discovers newly added layouts while igno
             ->toHaveKey('title', 'Zenith')
             ->toHaveKey('tag', '.layout-zenith')
             ->toHaveKey('panel_tag', '<x-panel.layouts.zenith>');
-        expect($zenith['code'])->toContain('<x-panel.layouts.zenith>');
+        expect($zenith['code'])->toBe('<div>Zenith</div>');
+        expect($zenith['blade_code'])->toBe('<div>Zenith</div>');
     } finally {
         File::deleteDirectory($tempDir);
     }

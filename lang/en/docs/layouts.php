@@ -35,7 +35,7 @@ return [
             'preview' => [
                 'step' => '04',
                 'title' => 'Optional Custom Preview & Metadata',
-                'desc' => 'Optional: add `resources/views/docs/layouts/previews/{slug}.blade.php` and a `catalog.{slug}` entry in `lang/*/docs/layouts.php`. Without them, `LayoutDocsCatalog` auto-generates a live iframe preview and usage snippet.',
+                'desc' => 'Optional: add `resources/views/docs/layouts/previews/{slug}.blade.php` and a `catalog.{slug}` entry in `lang/*/docs/layouts.php`. Without them, `LayoutDocsCatalog` auto-generates a live iframe preview and layout source code tabs (`Blade` / `CSS` / `JS`).',
             ],
         ],
         'callout_title' => 'Isolation & Discovery Contract',

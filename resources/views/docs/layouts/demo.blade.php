@@ -5,7 +5,53 @@
     $isEmbed = request()->boolean('embed');
 @endphp
 
-<x-dynamic-component :component="$componentName">
+@push('head')
+<style data-layout-demo-tokens="true">
+    html:not(.dark) body.layout-demo-showcase .layout-root.layout-sidebar-classic,
+    html.light:not(.dark) body.layout-demo-showcase .layout-root.layout-sidebar-classic {
+        --sidebar-border: #e4e4e7 !important;
+        --color-sidebar-border: #e4e4e7 !important;
+        --header-border: #e4e4e7 !important;
+        --color-header-border: #e4e4e7 !important;
+        --nav-active-bg: #e4e4e7 !important;
+        --nav-active-fg: #09090b !important;
+        --nav-indicator: #18181b !important;
+        --color-nav-indicator: #18181b !important;
+    }
+
+    html.dark body.layout-demo-showcase .layout-root.layout-sidebar-classic {
+        --sidebar-border: #27272a !important;
+        --color-sidebar-border: #27272a !important;
+        --header-border: #27272a !important;
+        --color-header-border: #27272a !important;
+        --nav-active-bg: #27272a !important;
+        --nav-active-fg: #fafafa !important;
+        --nav-indicator: #fafafa !important;
+        --color-nav-indicator: #fafafa !important;
+    }
+
+    html:is(.dark, :not(.dark)) body.layout-demo-showcase .layout-root.layout-sidebar-classic .vibe-sheet-sidebar {
+        border-color: var(--sidebar-border) !important;
+    }
+
+    html:not(.dark) body.layout-demo-showcase .layout-root.layout-topbar,
+    html.light:not(.dark) body.layout-demo-showcase .layout-root.layout-topbar {
+        --sidebar-border: #e4e4e7 !important;
+        --color-sidebar-border: #e4e4e7 !important;
+        --nav-indicator: #18181b !important;
+        --color-nav-indicator: #18181b !important;
+    }
+
+    html.dark body.layout-demo-showcase .layout-root.layout-topbar {
+        --sidebar-border: #27272a !important;
+        --color-sidebar-border: #27272a !important;
+        --nav-indicator: #fafafa !important;
+        --color-nav-indicator: #fafafa !important;
+    }
+</style>
+@endpush
+
+<x-dynamic-component :component="$componentName" bodyClass="layout-demo-showcase">
     <vibe:seo :title="__('docs/layouts.demo.title') . ' — ' . $style" :description="__('docs/layouts.demo.sample_card_desc')" />
 
     <div class="mx-auto w-full max-w-5xl space-y-6">

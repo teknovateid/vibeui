@@ -34,9 +34,13 @@ class LayoutDocsCatalog
      *     desc: string,
      *     panel_tag: string,
      *     component: string,
+     *     blade_file: string,
      *     css_file: string|null,
      *     js_file: string|null,
      *     preview_view: string|null,
+     *     blade_code: string,
+     *     css_code: string|null,
+     *     js_code: string|null,
      *     code: string
      * }>
      */
@@ -62,7 +66,7 @@ class LayoutDocsCatalog
             })
             ->values();
 
-        return $slugs->map(static function (string $slug): array {
+        return $slugs->map(static function (string $slug) use ($directory): array {
             $titleKey = "docs/layouts.catalog.{$slug}.title";
             $tagKey = "docs/layouts.catalog.{$slug}.tag";
             $descKey = "docs/layouts.catalog.{$slug}.desc";
@@ -73,8 +77,17 @@ class LayoutDocsCatalog
                 ? (string) __($descKey)
                 : (string) __('docs/layouts.catalog_fallback_desc', ['slug' => $slug]);
 
+            $bladeAbs = rtrim($directory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . "{$slug}.blade.php";
+            $basePrefix = rtrim(base_path(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+            $bladeFile = str_starts_with($bladeAbs, $basePrefix)
+                ? str_replace(DIRECTORY_SEPARATOR, '/', substr($bladeAbs, strlen($basePrefix)))
+                : "resources/views/components/docs/layouts/{$slug}.blade.php";
+            $bladeCode = File::exists($bladeAbs) ? (string) File::get($bladeAbs) : '';
+
             $cssRel = "resources/css/vibe/layouts/{$slug}.css";
             $jsRel = "resources/js/vibe/layouts/{$slug}.js";
+            $hasCss = File::exists(base_path($cssRel));
+            $hasJs = File::exists(base_path($jsRel));
             $previewView = "docs.layouts.previews.{$slug}";
 
             return [
@@ -84,10 +97,14 @@ class LayoutDocsCatalog
                 'desc' => $desc,
                 'panel_tag' => "<x-panel.layouts.{$slug}>",
                 'component' => "docs.layouts.{$slug}",
-                'css_file' => File::exists(base_path($cssRel)) ? $cssRel : null,
-                'js_file' => File::exists(base_path($jsRel)) ? $jsRel : null,
+                'blade_file' => $bladeFile,
+                'css_file' => $hasCss ? $cssRel : null,
+                'js_file' => $hasJs ? $jsRel : null,
                 'preview_view' => View::exists($previewView) ? $previewView : null,
-                'code' => self::usageSnippet($slug, $title),
+                'blade_code' => $bladeCode,
+                'css_code' => $hasCss ? (string) File::get(base_path($cssRel)) : null,
+                'js_code' => $hasJs ? (string) File::get(base_path($jsRel)) : null,
+                'code' => $bladeCode,
             ];
         })->all();
     }
@@ -116,77 +133,5 @@ class LayoutDocsCatalog
         }
 
         return null;
-    }
-
-    private static function usageSnippet(string $slug, string $title): string
-    {
-        return match ($slug) {
-            'sidebar' => <<<'BLADE'
-<x-panel.layouts.sidebar
-    shell="inset"
-    sidebarBehavior="minify"
-    :sidebarSize="260"
-    :sidebarResizable="true"
->
-    <x-slot:brand>Vibe Cloud</x-slot:brand>
-    <x-slot:headerActions>
-        <vibe:button variant="secondary" size="xs">Deploy</vibe:button>
-    </x-slot:headerActions>
-
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <vibe:stat label="MRR Growth" value="$48.2k" trend="up" delta="+14.2%" />
-        <vibe:stat label="Active Teams" value="1,284" />
-        <vibe:stat label="SLA Uptime" value="99.98%" />
-    </div>
-</x-panel.layouts.sidebar>
-BLADE,
-            'sidebar-classic' => <<<'BLADE'
-<x-panel.layouts.sidebar-classic
-    shell="flush"
-    headerVariant="default"
-    :sticky="false"
-    navVariant="line"
-    navDensity="compact"
-    :navIndicator="true"
->
-    <x-slot:brand>Admin Core</x-slot:brand>
-    <vibe:card>
-        <vibe:card.header>
-            <vibe:card.title>Classic Admin Workspace</vibe:card.title>
-        </vibe:card.header>
-        <vibe:card.content>{{ $slot }}</vibe:card.content>
-    </vibe:card>
-</x-panel.layouts.sidebar-classic>
-BLADE,
-            'topbar' => <<<'BLADE'
-<x-panel.layouts.topbar
-    :sticky="true"
-    collapseMode="auto"
-    :hoverPreview="true"
-    containerMaxWidth="1600px"
->
-    <x-slot:brand>Vibe Cloud</x-slot:brand>
-    <x-slot:subHeader>
-        <span class="text-xs text-muted-foreground">Environment: Production</span>
-    </x-slot:subHeader>
-
-    {{ $slot }}
-
-    <x-slot:footer>© {{ date('Y') }} Vibe UI Portal</x-slot:footer>
-</x-panel.layouts.topbar>
-BLADE,
-            default => <<<BLADE
-<x-panel.layouts.{$slug}>
-    <x-slot:brand>{$title}</x-slot:brand>
-
-    <vibe:card>
-        <vibe:card.header>
-            <vibe:card.title>{$title}</vibe:card.title>
-        </vibe:card.header>
-        <vibe:card.content>{{ \$slot }}</vibe:card.content>
-    </vibe:card>
-</x-panel.layouts.{$slug}>
-BLADE,
-        };
     }
 }

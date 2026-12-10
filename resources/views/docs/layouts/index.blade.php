@@ -55,9 +55,11 @@ window.VibeLayoutPreview = {
             const doc = frame?.contentDocument;
             const root = doc?.documentElement;
             if (!root) return;
+            const rootEl = document.documentElement;
             const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const docDark = document.documentElement.classList.contains('dark');
-            const isDark = mode === 'dark' ? true : (mode === 'light' ? false : (docDark || prefersDark));
+            const docDark = rootEl.classList.contains('dark');
+            const docLight = rootEl.classList.contains('light');
+            const isDark = mode === 'dark' ? true : (mode === 'light' ? false : (docDark || (!docLight && prefersDark)));
             root.classList.toggle('dark', isDark);
             root.classList.toggle('light', !isDark);
             const meta = doc.querySelector('meta[name="color-scheme"]');
@@ -70,10 +72,18 @@ window.VibeLayoutPreview = {
         if (viewport === '375px') return 375;
         return 1240;
     },
+    frameHeight(viewport) {
+        if (viewport === '768px') return 760;
+        if (viewport === '375px') return 680;
+        return 880;
+    },
     scaleRatio(containerWidth, viewport) {
         const targetW = this.frameWidth(viewport);
         if (!containerWidth || containerWidth <= 0) return 1;
         return containerWidth < targetW ? (containerWidth / targetW) : 1;
+    },
+    stageHeight(containerWidth, viewport) {
+        return Math.round(this.frameHeight(viewport) * this.scaleRatio(containerWidth, viewport));
     }
 };
 </script>
@@ -189,25 +199,66 @@ window.VibeLayoutPreview = {
                                 <a href="#layout-{{ $layout['slug'] }}" class="docs-heading-anchor" aria-label="{{ __('docs/common.copy_link') }}: {{ $layout['title'] }}" title="#layout-{{ $layout['slug'] }}">#</a>
                             </div>
 
-                            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+                            <div class="flex flex-wrap items-center gap-1.5">
                                 @if ($layout['css_file'])
-                                    <vibe:badge variant="outline" size="xs">{{ basename($layout['css_file']) }}</vibe:badge>
+                                    <vibe:badge variant="outline" size="xs" class="font-mono text-[11px]">{{ basename($layout['css_file']) }}</vibe:badge>
                                 @endif
                                 @if ($layout['js_file'])
-                                    <vibe:badge variant="outline" size="xs">{{ basename($layout['js_file']) }}</vibe:badge>
+                                    <vibe:badge variant="outline" size="xs" class="font-mono text-[11px]">{{ basename($layout['js_file']) }}</vibe:badge>
                                 @endif
+                                <vibe:button href="{{ route('docs.layouts.demo', $layout['slug']) }}" variant="secondary" size="xs" class="shrink-0">
+                                    {{ __('docs/layouts.catalog_section.preview_demo') }}
+                                </vibe:button>
                             </div>
                         </div>
 
-                        <vibe:preview :id="'preview-layout-' . $layout['slug']" :title="$layout['title']" :center="false" minHeight="320">
-                            <vibe:preview.code filename="resources/views/dashboard/index.blade.php" :code="$layout['code']" />
+                        <p class="text-sm text-muted-foreground">{{ $layout['desc'] }}</p>
+
+                        <vibe:preview :id="'preview-layout-' . $layout['slug']" :title="$layout['title']" :center="false" minHeight="560">
+                            <x-slot:codeSlot>
+                                @if ($layout['css_code'] || $layout['js_code'])
+                                    <div class="vibe-preview-code w-full border-t border-border">
+                                        <vibe:tabs :id="'layout-code-tabs-' . $layout['slug']" default="blade" layout="rows" variant="underline" class="gap-0">
+                                            <vibe:tabs.list class="px-4 bg-muted/20">
+                                                <vibe:tabs.tab name="blade">{{ basename($layout['blade_file']) }}</vibe:tabs.tab>
+                                                @if ($layout['css_code'])
+                                                    <vibe:tabs.tab name="css">{{ basename($layout['css_file']) }}</vibe:tabs.tab>
+                                                @endif
+                                                @if ($layout['js_code'])
+                                                    <vibe:tabs.tab name="js">{{ basename($layout['js_file']) }}</vibe:tabs.tab>
+                                                @endif
+                                            </vibe:tabs.list>
+
+                                            <vibe:tabs.panel name="blade">
+                                                <vibe:highlight language="blade" :title="$layout['blade_file']" :code="$layout['blade_code']" :lineNumbers="true" maxHeight="560px" class="rounded-none! border-none! shadow-none!" />
+                                            </vibe:tabs.panel>
+
+                                            @if ($layout['css_code'])
+                                                <vibe:tabs.panel name="css">
+                                                    <vibe:highlight language="css" :title="$layout['css_file']" :code="$layout['css_code']" :lineNumbers="true" maxHeight="560px" class="rounded-none! border-none! shadow-none!" />
+                                                </vibe:tabs.panel>
+                                            @endif
+
+                                            @if ($layout['js_code'])
+                                                <vibe:tabs.panel name="js">
+                                                    <vibe:highlight language="javascript" :title="$layout['js_file']" :code="$layout['js_code']" :lineNumbers="true" maxHeight="560px" class="rounded-none! border-none! shadow-none!" />
+                                                </vibe:tabs.panel>
+                                            @endif
+                                        </vibe:tabs>
+                                    </div>
+                                @else
+                                    <div class="vibe-preview-code relative w-full border-t border-border">
+                                        <vibe:highlight language="blade" :title="$layout['blade_file']" :code="$layout['blade_code']" :lineNumbers="true" maxHeight="560px" class="rounded-none! border-none! shadow-none!" />
+                                    </div>
+                                @endif
+                            </x-slot:codeSlot>
 
                             @if ($layout['preview_view'])
                                 @include($layout['preview_view'], ['layout' => $layout])
                             @else
                                 <div
-                                    class="w-full space-y-3"
-                                    x-data="{ containerW: 860, baseH: 560 }"
+                                    class="w-full"
+                                    x-data="{ containerW: 860 }"
                                     x-init="
                                         const updateW = () => { containerW = $refs.stage ? $refs.stage.clientWidth : 860; };
                                         updateW();
@@ -221,18 +272,11 @@ window.VibeLayoutPreview = {
                                     "
                                     x-effect="window.VibeLayoutPreview?.syncTheme($refs.frame, canvasTheme)"
                                 >
-                                    <div class="flex flex-wrap items-center justify-between gap-2">
-                                        <p class="text-xs text-muted-foreground">{{ $layout['desc'] }}</p>
-                                        <vibe:button href="{{ route('docs.layouts.demo', $layout['slug']) }}" variant="secondary" size="xs" class="shrink-0">
-                                            {{ __('docs/layouts.catalog_section.preview_demo') }}
-                                        </vibe:button>
-                                    </div>
-
                                     <div
                                         x-ref="stage"
                                         class="relative w-full overflow-hidden rounded-xl border border-border bg-background shadow-2xs"
-                                        style="height: 400px;"
-                                        :style="`height: ${Math.round(baseH * (window.VibeLayoutPreview ? window.VibeLayoutPreview.scaleRatio(containerW, viewport) : 1))}px`"
+                                        style="height: 580px;"
+                                        :style="`height: ${window.VibeLayoutPreview ? window.VibeLayoutPreview.stageHeight(containerW, viewport) : 580}px`"
                                     >
                                         <iframe
                                             x-ref="frame"
@@ -241,8 +285,8 @@ window.VibeLayoutPreview = {
                                             loading="lazy"
                                             @load="window.VibeLayoutPreview?.syncTheme($el, canvasTheme)"
                                             class="border-0 block origin-top-left"
-                                            style="width: 100%; height: 560px;"
-                                            :style="window.VibeLayoutPreview ? `width: ${window.VibeLayoutPreview.frameWidth(viewport)}px; height: ${baseH}px; transform: scale(${window.VibeLayoutPreview.scaleRatio(containerW, viewport)});` : 'width: 100%; height: 560px;'"
+                                            style="width: 100%; height: 880px;"
+                                            :style="window.VibeLayoutPreview ? `width: ${window.VibeLayoutPreview.frameWidth(viewport)}px; height: ${window.VibeLayoutPreview.frameHeight(viewport)}px; transform: scale(${window.VibeLayoutPreview.scaleRatio(containerW, viewport)});` : 'width: 100%; height: 880px;'"
                                         ></iframe>
                                     </div>
                                 </div>
