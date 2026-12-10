@@ -682,11 +682,14 @@ export function TokenPalette() {
       <Button size="xs" variant="secondary" onClick={toggle}>
         Preview {isDark ? 'Light' : 'Dark'} Tokens
       </Button>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         <div className="p-3 rounded-xl bg-primary text-primary-foreground">--primary</div>
         <div className="p-3 rounded-xl bg-secondary text-secondary-foreground">--secondary</div>
         <div className="p-3 rounded-xl bg-success text-success-foreground">--success</div>
+        <div className="p-3 rounded-xl bg-warning text-warning-foreground">--warning</div>
         <div className="p-3 rounded-xl bg-destructive text-destructive-foreground">--destructive</div>
+        <div className="p-3 rounded-xl bg-info text-info-foreground">--info</div>
+        <div className="p-3 rounded-xl bg-muted text-muted-foreground">--muted</div>
       </div>
     </div>
   );

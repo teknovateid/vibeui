@@ -210,6 +210,12 @@ test('every react component page strictly follows the gold-standard docs structu
         ->and($liveLayoutDemos[1]['iframeUrl'])->toBe('/docs/react/layouts/demo/topbar?embed=1')
         ->and($liveLayoutDemos[0]['codeTabs'][1]['code'])->toContain('export function SidebarLayout')
         ->and($liveLayoutDemos[1]['codeTabs'][1]['code'])->toContain('export function TopbarLayout');
+
+    $designPayload = extractReactDocsPayload($this->get(route('docs.react.design_system'))->assertOk()->getContent());
+    $designJson = json_encode($designPayload['page'], JSON_THROW_ON_ERROR);
+    expect($designJson)
+        ->not->toContain('--accent')
+        ->not->toContain('bg-accent');
 });
 
 test('react docs installation page covers npm/npx and Tera setup without PHP/Composer commands and dialog styling stays gated', function () {

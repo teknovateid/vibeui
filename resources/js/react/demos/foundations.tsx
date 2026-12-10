@@ -348,14 +348,13 @@ export function InstallationQuickDemo() {
 }
 
 const TOKEN_SWATCHES = [
-    { name: '--primary', cls: 'bg-primary text-primary-foreground', label: 'Primary' },
-    { name: '--secondary', cls: 'bg-secondary text-secondary-foreground', label: 'Secondary' },
-    { name: '--accent', cls: 'bg-accent text-accent-foreground', label: 'Accent' },
-    { name: '--muted', cls: 'bg-muted text-muted-foreground', label: 'Muted' },
-    { name: '--destructive', cls: 'bg-destructive text-destructive-foreground', label: 'Destructive' },
-    { name: '--success', cls: 'bg-success text-success-foreground', label: 'Success' },
-    { name: '--warning', cls: 'bg-warning text-warning-foreground', label: 'Warning' },
-    { name: '--info', cls: 'bg-info text-info-foreground', label: 'Info' },
+    { name: '--primary', cls: 'bg-primary text-primary-foreground', label: 'Primary', value: '#18181b / #fafafa (dark)', role: 'Primary action, default foreground' },
+    { name: '--secondary', cls: 'bg-secondary text-secondary-foreground', label: 'Secondary', value: '#f4f4f5 / #27272a (dark)', role: 'Secondary action, muted surface' },
+    { name: '--success', cls: 'bg-success text-success-foreground', label: 'Success', value: '#10b981', role: 'Confirmation, completed, saved' },
+    { name: '--warning', cls: 'bg-warning text-warning-foreground', label: 'Warning', value: '#f59e0b', role: 'Warning, threshold caution' },
+    { name: '--destructive', cls: 'bg-destructive text-destructive-foreground', label: 'Destructive', value: '#ef4444', role: 'Error, danger, delete' },
+    { name: '--info', cls: 'bg-info text-info-foreground', label: 'Info', value: '#0ea5e9', role: 'Information, help, system notice' },
+    { name: '--muted', cls: 'bg-muted text-muted-foreground', label: 'Muted', value: '#f4f4f5 / #1f1f23 (dark)', role: 'Secondary text, placeholder' },
 ];
 
 export function DesignSystemTokensDemo() {
@@ -365,20 +364,24 @@ export function DesignSystemTokensDemo() {
         <div className="w-full space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-1.5">
-                    <Badge variant="outline" className="font-mono">OKLCH</Badge>
+                    <Badge variant="outline" className="font-mono">CSS Tokens</Badge>
                     <Badge variant="secondary" className="rounded-full font-mono">@theme inline</Badge>
                 </div>
                 <Button size="xs" variant="secondary" onClick={toggle}>
                     Preview {isDark ? 'Light' : 'Dark'} Tokens
                 </Button>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                 {TOKEN_SWATCHES.map((swatch) => (
-                    <div key={swatch.name} className="rounded-xl border border-border overflow-hidden bg-card">
-                        <div className={`h-14 px-3 flex items-center justify-between text-xs font-semibold ${swatch.cls}`}>
-                            <span>{swatch.label}</span>
+                    <div key={swatch.name} className="vibe-card border border-border bg-card shadow-2xs p-0 overflow-hidden">
+                        <div className={`${swatch.cls} px-4 py-5 flex flex-col gap-1`}>
+                            <span className="text-xs font-mono font-bold opacity-80">{swatch.name}</span>
+                            <span className="text-base font-semibold">{swatch.label}</span>
                         </div>
-                        <div className="px-3 py-2 font-mono text-[11px] text-muted-foreground">{swatch.name}</div>
+                        <div className="px-3 py-2.5 space-y-0.5">
+                            <p className="text-[11px] text-muted-foreground font-mono truncate">{swatch.value}</p>
+                            <p className="text-[11px] text-muted-foreground/70">{swatch.role}</p>
+                        </div>
                     </div>
                 ))}
             </div>

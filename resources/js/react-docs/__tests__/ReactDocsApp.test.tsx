@@ -480,6 +480,7 @@ describe('ReactDocsApp SPA navigation & interactive UI', () => {
         const DataTableDemo = REACT_DEMO_REGISTRY['datatable-overview'];
         const ClipboardBankDemo = REACT_DEMO_REGISTRY['clipboard-bank-account'];
         const CustomShellDemo = REACT_DEMO_REGISTRY['layout-custom'];
+        const TokensDemo = REACT_DEMO_REGISTRY['design-system-tokens'];
 
         const { container } = render(
             <ToastProvider>
@@ -487,6 +488,7 @@ describe('ReactDocsApp SPA navigation & interactive UI', () => {
                     <DataTableDemo />
                     <ClipboardBankDemo />
                     <CustomShellDemo />
+                    <TokensDemo />
                 </AlertProvider>
             </ToastProvider>,
         );
@@ -494,5 +496,8 @@ describe('ReactDocsApp SPA navigation & interactive UI', () => {
         expect(container.querySelector('table')).not.toBeNull();
         expect(screen.getByText('8801 2345 6789 0120')).toBeInTheDocument();
         expect(screen.getByText('Studio Cockpit')).toBeInTheDocument();
+        expect(screen.getByText('--primary')).toBeInTheDocument();
+        expect(screen.getByText('--muted')).toBeInTheDocument();
+        expect(screen.queryByText('--accent')).toBeNull();
     });
 });
