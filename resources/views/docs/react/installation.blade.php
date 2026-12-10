@@ -120,13 +120,6 @@ TSX;
 npx tsc --noEmit
 npm run build:ssr
 BASH;
-
-    $cliRef = [
-        ['npx vibeui init', '—', 'Copies Vibe CSS stylesheets (`app.css`, `tokens.css`) and `cn` helper into your workspace.'],
-        ['npx vibeui add <slug...>', '--dir, --styles-dir, --force', 'Copies target React components plus their required hooks and lib helpers into your repo.'],
-        ['npx vibeui add all', '--dir, --force', 'Installs every React component, hook, and layout locally for full source ownership.'],
-        ['npx vibeui list', '—', 'Prints all valid component and layout slugs supported by the generator CLI.'],
-    ];
 @endphp
 
 <x-docs.ui.page
@@ -142,25 +135,27 @@ BASH;
 >
     <x-docs.ui.hero
         :badge="__('docs/react.pages.badge')"
+        badgeVariant="primary"
         secondaryBadge="npm / npx"
         :group="__('docs/react.groups.get_started')"
         :title="__('docs/react.pages.installation.title')"
         :description="__('docs/react.pages.installation.description')"
+        currentRoute="docs.react.installation"
     />
 
     <x-docs.ui.callout variant="info" :title="__('docs/react.pages.installation.callout_title')">
-        {{ __('docs/react.pages.installation.callout_body') }}
+        {!! \App\Support\DocsText::inline(__('docs/react.pages.installation.callout_body')) !!}
     </x-docs.ui.callout>
 
-    <x-docs.ui.section id="step-1" :title="__('docs/react.pages.installation.step1_title')" :description="__('docs/react.pages.installation.step1_desc')">
+    <x-docs.ui.section id="step-1" :title="__('docs/react.pages.installation.step1_title')" :description="__('docs/react.pages.installation.step1_desc')" divider>
         <div class="space-y-4">
             <vibe:highlight language="bash" title="Terminal" :code="$installCmd" />
-            <vibe:highlight language="bash" title="Optional Peer Packages" :code="$optionalPeers" />
+            <vibe:highlight language="bash" :title="__('docs/react.pages.installation.step1_optional_title')" :code="$optionalPeers" />
         </div>
     </x-docs.ui.section>
 
     <x-docs.ui.section id="step-2" :title="__('docs/react.pages.installation.step2_title')" :description="__('docs/react.pages.installation.step2_desc')" divider>
-        <vibe:highlight language="bash" title="vibeui CLI" :code="$cliCommands" />
+        <vibe:highlight language="bash" :title="__('docs/react.pages.installation.step2_cli_title')" :code="$cliCommands" />
     </x-docs.ui.section>
 
     <x-docs.ui.section id="step-3" :title="__('docs/react.pages.installation.step3_title')" :description="__('docs/react.pages.installation.step3_desc')" divider>
@@ -181,11 +176,11 @@ BASH;
                 :code="$firstPageCode"
                 :title="__('docs/react.pages.installation.preview_title')"
             />
-            <vibe:highlight language="bash" title="Typecheck & SSR Build" :code="$verifyCmd" />
+            <vibe:highlight language="bash" :title="__('docs/react.pages.installation.step5_verify_title')" :code="$verifyCmd" />
         </div>
     </x-docs.ui.section>
 
     <x-docs.ui.section id="cli-reference" :title="__('docs/react.pages.installation.cli_title')" :description="__('docs/react.pages.installation.cli_desc')" divider>
-        <x-docs.ui.props-table :headers="['Command', 'Flags', 'Behavior']" :items="$cliRef" />
+        <x-docs.ui.props-table :headers="__('docs/react.pages.installation.cli_headers')" :items="__('docs/react.pages.installation.cli_rows')" />
     </x-docs.ui.section>
 </x-docs.ui.page>

@@ -76,13 +76,14 @@
          x-transition:leave-start="opacity-100 translate-y-0 scale-100"
          x-transition:leave-end="opacity-0 translate-y-4 scale-95"
          class="fixed bottom-6 right-6 z-40">
-        <button type="button"
+        <vibe:button type="button"
+                variant="primary"
                 @click="window.dispatchEvent(new CustomEvent('open-modal', { detail: '{{ $modalId }}' }))"
-                class="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-primary text-primary-foreground font-semibold text-xs shadow-xl hover:bg-primary/90 transition-all cursor-pointer border border-primary-foreground/20 hover:scale-105 active:scale-95">
+                class="rounded-full shadow-xl border border-primary-foreground/20 hover:scale-105">
             <span class="flex size-2 rounded-full bg-success animate-pulse"></span>
             <span>{{ __('docs/test_modal.filepond_pill') }}</span>
-            <span class="px-1.5 py-0.5 rounded-full bg-primary-foreground/20 text-[10px] font-mono font-bold" x-text="`${Object.keys(submittedData || {}).length} keys`"></span>
-        </button>
+            <vibe:badge variant="secondary" size="xs" class="rounded-full font-mono" x-text="`${Object.keys(submittedData || {}).length} keys`"></vibe:badge>
+        </vibe:button>
     </div>
 
     {{-- Modal Hasil Testing --}}
@@ -102,7 +103,7 @@
                         <vibe:badge variant="primary">200 OK • FilepondController</vibe:badge>
                     </div>
                     <p class="text-sm font-normal text-muted-foreground">
-                        {!! __('docs/test_modal.filepond_success_desc') !!}
+                        {!! \App\Support\DocsText::inline(__('docs/test_modal.filepond_success_desc')) !!}
                     </p>
                 </div>
             </div>
@@ -113,7 +114,7 @@
                 <div class="py-8 text-center space-y-2 rounded-xl border border-dashed border-border bg-muted/20">
                     <p class="text-sm font-semibold text-foreground">{{ __('docs/test_modal.empty_title') }}</p>
                     <p class="text-xs text-muted-foreground max-w-sm mx-auto">
-                        {!! __('docs/test_modal.filepond_empty_desc') !!}
+                        {!! \App\Support\DocsText::inline(__('docs/test_modal.filepond_empty_desc')) !!}
                     </p>
                 </div>
             </template>
@@ -140,16 +141,17 @@
                             </button>
                         </div>
 
-                        <button x-show="activeTab === 'json'"
+                        <vibe:button x-show="activeTab === 'json'"
                                 type="button"
-                                @click="copyJson()"
-                                class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md bg-muted text-muted-foreground hover:text-foreground transition-all cursor-pointer">
+                                variant="secondary"
+                                size="xs"
+                                @click="copyJson()">
                             <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M6 11c0-2.828 0-4.243.879-5.121C7.757 5 9.172 5 12 5h3c2.828 0 4.243 0 5.121.879C21 6.757 21 8.172 21 11v5c0 2.828 0 4.243-.879 5.121C19.243 22 17.828 22 15 22h-3c-2.828 0-4.243 0-5.121-.879C6 20.243 6 18.828 6 16v-5Z" />
                                 <path d="M6 19c-1.657 0-3-1.343-3-3V10c0-3.771 0-5.657 1.172-6.828C5.343 2 7.229 2 11 2h4c1.657 0 3 1.343 3 3" />
                             </svg>
                             <span x-text="copied ? '{{ __('docs/test_modal.copied') }}' : '{{ __('docs/test_modal.copy_json') }}'"></span>
-                        </button>
+                        </vibe:button>
                     </div>
 
                     {{-- Tab 1: File Summary Cards --}}
@@ -162,7 +164,7 @@
                             <div class="space-y-0.5">
                                 <p class="font-semibold text-foreground">{{ __('docs/test_modal.filepond_flow_success_title') }}</p>
                                 <p class="text-muted-foreground text-[11px] leading-relaxed">
-                                    {!! __('docs/test_modal.filepond_flow_success_desc') !!}
+                                    {!! \App\Support\DocsText::inline(__('docs/test_modal.filepond_flow_success_desc')) !!}
                                 </p>
                             </div>
                         </div>
@@ -177,15 +179,16 @@
                                                   :class="item.isS3 ? 'bg-success/15 text-success border border-success/30' : 'bg-muted text-muted-foreground border border-border'"
                                                   x-text="item.type"></span>
                                         </div>
-                                        <button type="button"
-                                                @click="copyText(item.value)"
-                                                class="text-[11px] text-muted-foreground hover:text-primary transition-colors cursor-pointer flex items-center gap-1">
+                                        <vibe:button type="button"
+                                                variant="secondary"
+                                                size="xs"
+                                                @click="copyText(item.value)">
                                             <svg class="size-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                                 <path d="M6 11c0-2.828 0-4.243.879-5.121C7.757 5 9.172 5 12 5h3c2.828 0 4.243 0 5.121.879C21 6.757 21 8.172 21 11v5c0 2.828 0 4.243-.879 5.121C19.243 22 17.828 22 15 22h-3c-2.828 0-4.243 0-5.121-.879C6 20.243 6 18.828 6 16v-5Z" />
                                                 <path d="M6 19c-1.657 0-3-1.343-3-3V10c0-3.771 0-5.657 1.172-6.828C5.343 2 7.229 2 11 2h4c1.657 0 3 1.343 3 3" />
                                             </svg>
                                             {{ __('docs/test_modal.copy') }}
-                                        </button>
+                                        </vibe:button>
                                     </div>
                                     <div class="font-mono text-xs p-2 rounded-lg bg-background border border-border text-muted-foreground break-all select-all font-medium" x-text="item.value"></div>
                                 </div>

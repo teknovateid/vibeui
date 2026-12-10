@@ -11,31 +11,79 @@
 >
     <x-docs.ui.hero
         :badge="__('docs/editor.badge')"
+        badgeVariant="primary"
+        secondaryBadge="vibe:editor"
         :group="__('docs/editor.group')"
         :title="__('docs/editor.title')"
         :description="__('docs/editor.description')"
-    >
-        <div class="flex flex-wrap items-center gap-1.5">
-            @foreach (['standard', 'minimal', 'basic', 'full'] as $p)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">preset="{{ $p }}"</vibe:badge>
-            @endforeach
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">:variables="[...]"</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">Vibe::parseTemplate()</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">:autoresize="true"</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">upload-url="..."</vibe:badge>
-            <vibe:badge variant="outline" class="font-mono text-[11px]">wire:model</vibe:badge>
-        </div>
-    </x-docs.ui.hero>
+        currentRoute="docs.editor.index"
+    />
 
-            {{-- 1. Basic Usage --}}
-            <section id="penggunaan-dasar" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/editor.basic_usage.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/editor.basic_usage.desc') !!}
-                    </p>
-                </div>
+    @php
+        $editorHeroCode = <<<'BLADE'
+<vibe:editor
+    name="announcement"
+    label="Announcement Draft"
+    placeholder="Compose your announcement here..."
+    preset="basic"
+    :height="220"
+/>
+BLADE;
+
+        $editorUsageCode = <<<'BLADE'
+<vibe:editor name="article_body" label="Article Content" />
+BLADE;
+    @endphp
+
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/editor.hero_preview.title')">
+        <vibe:preview.code :code="$editorHeroCode" />
+        <div class="w-full">
+            <vibe:editor
+                name="hero_announcement"
+                :label="__('docs/editor.hero_preview.label')"
+                :placeholder="__('docs/editor.hero_preview.placeholder')"
+                preset="basic"
+                :height="220"
+            />
+        </div>
+    </vibe:preview>
+
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/editor.installation.title')"
+        :description="__('docs/editor.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/editor.installation.cli_title')"
+            code="php artisan vibe:component editor"
+        />
+    </x-docs.ui.section>
+
+    {{-- Usage --}}
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/editor.usage.title')"
+        :description="__('docs/editor.usage.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="blade"
+            :title="__('docs/editor.usage.blade_title')"
+            :code="$editorUsageCode"
+        />
+    </x-docs.ui.section>
+
+    {{-- 1. Basic Usage --}}
+    <x-docs.ui.section
+        id="penggunaan-dasar"
+        :title="__('docs/editor.basic_usage.title')"
+        :description="__('docs/editor.basic_usage.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/editor.basic_usage.preview_title')">
                     <vibe:preview.code>
@@ -55,19 +103,15 @@
                         />
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 2. Variable Autocomplete & Dropdown --}}
-            <section id="variabel-autocomplete" class="space-y-4">
-                <div class="space-y-1">
-                    <div class="flex items-center gap-2">
-                        <h2 class="text-xl font-bold text-foreground">{{ __('docs/editor.variables.title') }}</h2>
-                        <vibe:badge variant="secondary" class="rounded-full font-mono text-[11px]">Autocomplete</vibe:badge>
-                    </div>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/editor.variables.desc') !!}
-                    </p>
-                </div>
+    {{-- 2. Variable Autocomplete & Dropdown --}}
+    <x-docs.ui.section
+        id="variabel-autocomplete"
+        :title="__('docs/editor.variables.title')"
+        :description="__('docs/editor.variables.desc')"
+        divider
+    >
 
                 @php
                     $demoVariables = [
@@ -270,12 +314,6 @@ BLADE;
 
                 <vibe:preview :title="__('docs/editor.variables.preview_title')">
                     <vibe:preview.code>
-                        {{-- Data Array Variabel --}}
-                        <div class="text-xs text-muted-foreground mb-2">Definisi data variabel di controller / komponen:</div>
-                        <vibe:highlight language="php" title="Variabel Controller" :code="$sampleVarsCode" />
-
-                        {{-- Tag vibe:editor --}}
-                        <div class="text-xs text-muted-foreground mt-4 mb-2">Penggunaan tag komponen:</div>
                         <\vibe:editor 
                             name="notification_template" 
                             label="{{ __('docs/editor.variables.label') }}" 
@@ -285,7 +323,6 @@ BLADE;
                         >
                             <p>Halo <span class="editor-variable mceNonEditable" contenteditable="false" vibe:editor:variable="user.name">&#123;&#123; user.name &#125;&#125;</span>,</p>
                             <p>Terima kasih telah berbelanja di <strong><span class="editor-variable mceNonEditable" contenteditable="false" vibe:editor:variable="company.name">&#123;&#123; company.name &#125;&#125;</span></strong>. Pesanan Anda dengan nomor <strong><span class="editor-variable mceNonEditable" contenteditable="false" vibe:editor:variable="order.number">&#123;&#123; order.number &#125;&#125;</span></strong> sebesar <strong><span class="editor-variable mceNonEditable" contenteditable="false" vibe:editor:variable="order.amount">&#123;&#123; order.amount &#125;&#125;</span></strong> saat ini berstatus <strong><span class="editor-variable mceNonEditable" contenteditable="false" vibe:editor:variable="order.status">&#123;&#123; order.status &#125;&#125;</span></strong>.</p>
-                            <p>Ketik tanda <code>&#123;&#123;</code> untuk mencoba menyisipkan variabel baru lainnya!</p>
                         </\vibe:editor>
                     </vibe:preview.code>
                     <div class="w-full">
@@ -302,19 +339,21 @@ BLADE;
                         </vibe:editor>
                     </div>
                 </vibe:preview>
-            </section>
 
-            {{-- 3. Backend Template Parsing --}}
-            <section id="parsing-template" class="space-y-4">
-                <div class="space-y-1">
-                    <div class="flex items-center gap-2">
-                        <h2 class="text-xl font-bold text-foreground">{{ __('docs/editor.parsing.title') }}</h2>
-                        <vibe:badge variant="primary" class="rounded-full">{{ __('docs/editor.parsing.badge') }}</vibe:badge>
-                    </div>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/editor.parsing.desc') !!}
-                    </p>
+                <div class="space-y-2 pt-2">
+                    <h3 class="text-sm font-semibold text-foreground">{{ __('docs/editor.variables.structure_title') }}</h3>
+                    <p class="text-xs text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/editor.variables.structure_desc')) !!}</p>
+                    <vibe:highlight language="php" :title="__('docs/editor.variables.sample_code_title')" :code="$sampleVarsCode" />
                 </div>
+    </x-docs.ui.section>
+
+    {{-- 3. Backend Template Parsing --}}
+    <x-docs.ui.section
+        id="parsing-template"
+        :title="__('docs/editor.parsing.title')"
+        :description="__('docs/editor.parsing.desc')"
+        divider
+    >
 
                 <div class="space-y-4">
                     {{-- 1. Built-in Vibe Helper --}}
@@ -327,7 +366,7 @@ BLADE;
                             <vibe:badge variant="outline" class="font-mono text-[11px]">Vibe::parseTemplate()</vibe:badge>
                         </div>
                         <p class="text-xs text-muted-foreground leading-relaxed">
-                            {!! __('docs/editor.parsing.method_desc') !!}
+                            {!! \App\Support\DocsText::inline(__('docs/editor.parsing.method_desc')) !!}
                         </p>
 
                         <vibe:highlight language="php" title="Controller / Service Integration" :code="$vibeParseSnippet" />
@@ -340,7 +379,7 @@ BLADE;
                             <vibe:badge variant="outline" class="font-mono text-[11px]">Laravel Mailable</vibe:badge>
                         </div>
                         <p class="text-xs text-muted-foreground leading-relaxed">
-                            {!! __('docs/editor.parsing.mailable_desc') !!}
+                            {!! \App\Support\DocsText::inline(__('docs/editor.parsing.mailable_desc')) !!}
                         </p>
 
                         <vibe:highlight language="php" title="app/Mail/OrderConfirmationMail.php" :code="$mailableSnippet" />
@@ -353,28 +392,27 @@ BLADE;
                             <vibe:badge variant="outline" class="font-mono text-[10px]">Pure PHP / Regex</vibe:badge>
                         </div>
                         <p class="text-xs text-muted-foreground leading-relaxed">
-                            {!! __('docs/editor.parsing.manual_desc') !!}
+                            {!! \App\Support\DocsText::inline(__('docs/editor.parsing.manual_desc')) !!}
                         </p>
 
                         <vibe:highlight language="php" title="Custom Regex Parser" :code="$manualRegexSnippet" />
                     </div>
                 </div>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 4. Toolbar Presets --}}
-            <section id="preset-toolbar" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/editor.presets.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/editor.presets.desc') !!}
-                    </p>
-                    <ul class="list-disc list-inside text-xs text-muted-foreground space-y-1 pt-1">
-                        <li>{!! __('docs/editor.presets.items.minimal') !!}</li>
-                        <li>{!! __('docs/editor.presets.items.basic') !!}</li>
-                        <li>{!! __('docs/editor.presets.items.standard') !!}</li>
-                        <li>{!! __('docs/editor.presets.items.full') !!}</li>
-                    </ul>
-                </div>
+    {{-- 4. Toolbar Presets --}}
+    <x-docs.ui.section
+        id="preset-toolbar"
+        :title="__('docs/editor.presets.title')"
+        :description="__('docs/editor.presets.desc')"
+        divider
+    >
+        <ul class="list-disc list-inside text-xs text-muted-foreground space-y-1">
+            <li>{!! \App\Support\DocsText::inline(__('docs/editor.presets.items.minimal')) !!}</li>
+            <li>{!! \App\Support\DocsText::inline(__('docs/editor.presets.items.basic')) !!}</li>
+            <li>{!! \App\Support\DocsText::inline(__('docs/editor.presets.items.standard')) !!}</li>
+            <li>{!! \App\Support\DocsText::inline(__('docs/editor.presets.items.full')) !!}</li>
+        </ul>
 
                 <vibe:preview :title="__('docs/editor.presets.preview_title')">
                     <vibe:preview.code>
@@ -389,16 +427,15 @@ BLADE;
                         <vibe:editor name="full_doc" :label="__('docs/editor.presets.full_label')" preset="full" :menubar="true" :height="360" />
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 4. Custom Toolbar & Plugins --}}
-            <section id="custom-toolbar" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/editor.custom_toolbar.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/editor.custom_toolbar.desc') !!}
-                    </p>
-                </div>
+    {{-- 5. Custom Toolbar & Plugins --}}
+    <x-docs.ui.section
+        id="custom-toolbar"
+        :title="__('docs/editor.custom_toolbar.title')"
+        :description="__('docs/editor.custom_toolbar.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/editor.custom_toolbar.preview_title')">
                     <vibe:preview.code>
@@ -420,16 +457,15 @@ BLADE;
                         />
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 5. Autoresize Mode --}}
-            <section id="autoresize" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/editor.autoresize.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/editor.autoresize.desc') !!}
-                    </p>
-                </div>
+    {{-- 6. Autoresize Mode --}}
+    <x-docs.ui.section
+        id="autoresize"
+        :title="__('docs/editor.autoresize.title')"
+        :description="__('docs/editor.autoresize.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/editor.autoresize.preview_title')">
                     <vibe:preview.code>
@@ -453,16 +489,15 @@ BLADE;
                         />
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 6. Image Upload Integration --}}
-            <section id="unggah-gambar" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/editor.image_upload.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/editor.image_upload.desc') !!}
-                    </p>
-                </div>
+    {{-- 7. Image Upload Integration --}}
+    <x-docs.ui.section
+        id="unggah-gambar"
+        :title="__('docs/editor.image_upload.title')"
+        :description="__('docs/editor.image_upload.desc')"
+        divider
+    >
 
                 <div class="rounded-xl border border-border bg-card p-5 space-y-3">
                     <div class="flex items-center gap-2">
@@ -470,50 +505,45 @@ BLADE;
                         <vibe:badge variant="outline" class="font-mono text-[10px]">Laravel Route</vibe:badge>
                     </div>
                     <p class="text-xs text-muted-foreground">
-                        {!! __('docs/editor.image_upload.controller_desc') !!}
+                        {!! \App\Support\DocsText::inline(__('docs/editor.image_upload.controller_desc')) !!}
                     </p>
                     <vibe:highlight language="php" title="routes/api.php" :code="$uploadApiSnippet" />
 
                     <div class="pt-2">
-                        <div class="text-xs font-medium text-foreground mb-1">Penggunaan di template Blade:</div>
+                        <div class="text-xs font-medium text-foreground mb-1">{{ __('docs/editor.image_upload.blade_usage_label') }}</div>
                         <vibe:highlight language="blade" :code="$uploadBladeSnippet" />
                     </div>
                 </div>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 7. Livewire v3 Integration --}}
-            <section id="livewire" class="space-y-4">
-                <div class="space-y-1">
-                    <div class="flex items-center gap-2">
-                        <h2 class="text-xl font-bold text-foreground">{{ __('docs/editor.livewire.title') }}</h2>
-                        <vibe:badge variant="primary" class="rounded-full">Livewire 3</vibe:badge>
-                    </div>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/editor.livewire.desc') !!}
-                    </p>
-                </div>
+    {{-- 8. Livewire v3 Integration --}}
+    <x-docs.ui.section
+        id="livewire"
+        :title="__('docs/editor.livewire.title')"
+        :description="__('docs/editor.livewire.desc')"
+        divider
+    >
 
                 <div class="rounded-xl border border-border bg-card p-5 space-y-4">
                     <div class="space-y-1.5">
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-muted-foreground">1. Komponen Livewire (PHP Class)</h4>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-muted-foreground">{{ __('docs/editor.livewire.class_step') }}</h4>
                         <vibe:highlight language="php" title="app/Livewire/ArticleForm.php" :code="$livewireClassSnippet" />
                     </div>
 
                     <div class="space-y-1.5">
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-muted-foreground">2. Template Blade Livewire</h4>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-muted-foreground">{{ __('docs/editor.livewire.blade_step') }}</h4>
                         <vibe:highlight language="blade" title="resources/views/livewire/article-form.blade.php" :code="$livewireBladeSnippet" />
                     </div>
                 </div>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 8. Interaction States (Readonly, Disabled, Error) --}}
-            <section id="status-interaksi" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/editor.states.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/editor.states.desc') !!}
-                    </p>
-                </div>
+    {{-- 9. Interaction States (Readonly, Disabled, Error) --}}
+    <x-docs.ui.section
+        id="status-interaksi"
+        :title="__('docs/editor.states.title')"
+        :description="__('docs/editor.states.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/editor.states.preview_title')">
                     <vibe:preview.code>
@@ -531,7 +561,7 @@ BLADE;
                         <\vibe:editor 
                             name="summary" 
                             label="{{ __('docs/editor.states.error_label') }}" 
-                            error="Bagian ringkasan artikel wajib diisi minimal 100 karakter." 
+                            error="{{ __('docs/editor.states.error_msg') }}" 
                             :height="180" 
                         />
                     </vibe:preview.code>
@@ -548,32 +578,28 @@ BLADE;
                         <vibe:editor 
                             name="summary" 
                             :label="__('docs/editor.states.error_label')" 
-                            error="Bagian ringkasan artikel wajib diisi minimal 100 karakter." 
+                            :error="__('docs/editor.states.error_msg')" 
                             :height="180" 
                         />
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 9. Form Testing ($request->all()) --}}
-            <section id="pengujian-form" class="space-y-4">
-                <div class="space-y-1">
-                    <div class="flex items-center gap-2">
-                        <h2 class="text-xl font-bold text-foreground">{{ __('docs/editor.test.title') }}</h2>
-                        <vibe:badge variant="primary" class="rounded-full">{{ __('docs/editor.test.badge') }}</vibe:badge>
-                    </div>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/editor.test.desc') !!}
-                    </p>
-                </div>
+    {{-- 10. Form Testing ($request->all()) --}}
+    <x-docs.ui.section
+        id="pengujian-form"
+        :title="__('docs/editor.test.title')"
+        :description="__('docs/editor.test.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/editor.test.preview_title')">
                     <vibe:preview.code>
                         <vibe:form action="{{ route('docs.form.store') }}" method="POST" class="w-full max-w-2xl mx-auto">
-                            @csrf
+                            @@csrf
                             <vibe:card>
                                 <vibe:card.header>
-                                    <h3 class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/editor.test.card_title') }}</h3>
+                                    <p class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/editor.test.card_title') }}</p>
                                     <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/editor.test.card_desc') }}</p>
                                 </vibe:card.header>
 
@@ -600,7 +626,7 @@ BLADE;
                         @csrf
                         <vibe:card>
                             <vibe:card.header>
-                                <h3 class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/editor.test.card_title') }}</h3>
+                                <p class="text-sm sm:text-base font-semibold text-foreground">{{ __('docs/editor.test.card_title') }}</p>
                                 <p class="text-xs text-muted-foreground mt-0.5">{{ __('docs/editor.test.card_desc') }}</p>
                             </vibe:card.header>
 
@@ -622,130 +648,10 @@ BLADE;
                         </vibe:card>
                     </vibe:form>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 10. Props Reference --}}
-            <section id="referensi-props" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/editor.props.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/editor.props.desc') !!}
-                    </p>
-                </div>
-
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/editor.props.columns.prop') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/editor.props.columns.type') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/editor.props.columns.default') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/editor.props.columns.desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        @php
-                            $editorProps = [
-                                ['name', 'string', 'null', __('docs/editor.props.items.name')],
-                                ['id', 'string', 'auto', __('docs/editor.props.items.id')],
-                                ['label', 'string', 'null', __('docs/editor.props.items.label')],
-                                ['description', 'string', 'null', __('docs/editor.props.items.description')],
-                                ['placeholder', 'string', 'null', __('docs/editor.props.items.placeholder')],
-                                ['preset', "'minimal'|'basic'|'standard'|'full'", "'standard'", __('docs/editor.props.items.preset')],
-                                ['variables', 'array', '[]', __('docs/editor.props.items.variables')],
-                                ['variableStyle', "'badge'|'raw'", "'badge'", __('docs/editor.props.items.variableStyle')],
-                                ['variablePrefix', 'string', "'{{ '", __('docs/editor.props.items.variablePrefix')],
-                                ['variableSuffix', 'string', "' }}'", __('docs/editor.props.items.variableSuffix')],
-                                ['variableButtonLabel', 'string', "'Variabel'", __('docs/editor.props.items.variableButtonLabel')],
-                                ['height', 'int|string', '350', __('docs/editor.props.items.height')],
-                                ['minHeight', 'int', '200', __('docs/editor.props.items.minHeight')],
-                                ['maxHeight', 'int', 'null', __('docs/editor.props.items.maxHeight')],
-                                ['autoresize', 'bool', 'false', __('docs/editor.props.items.autoresize')],
-                                ['menubar', 'bool|string', 'false', __('docs/editor.props.items.menubar')],
-                                ['toolbar', 'string', 'null', __('docs/editor.props.items.toolbar')],
-                                ['toolbarMode', 'string', "'sliding'", __('docs/editor.props.items.toolbarMode')],
-                                ['toolbarSticky', 'bool', 'false', __('docs/editor.props.items.toolbarSticky')],
-                                ['toolbarStickyOffset', 'int', '0', __('docs/editor.props.items.toolbarStickyOffset')],
-                                ['plugins', 'array|string', 'null', __('docs/editor.props.items.plugins')],
-                                ['uploadUrl', 'string', 'null', __('docs/editor.props.items.uploadUrl')],
-                                ['uploadParam', 'string', "'file'", __('docs/editor.props.items.uploadParam')],
-                                ['statusbar', 'bool', 'true', __('docs/editor.props.items.statusbar')],
-                                ['readonly', 'bool', 'false', __('docs/editor.props.items.readonly')],
-                                ['disabled', 'bool', 'false', __('docs/editor.props.items.disabled')],
-                                ['required', 'bool', 'false', __('docs/editor.props.items.required')],
-                                ['error', 'string|bool', 'null', __('docs/editor.props.items.error')],
-                                ['errorName', 'string', 'null', __('docs/editor.props.items.errorName')],
-                                ['info', 'string', 'null', __('docs/editor.props.items.info')],
-                                ['wrapperClass', 'string', 'null', __('docs/editor.props.items.wrapperClass')],
-                            ];
-                        @endphp
-                        @foreach ($editorProps as [$prop, $type, $default, $desc])
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                <vibe:table.cell class="text-muted-foreground">{!! $desc !!}</vibe:table.cell>
-                            </vibe:table.row>
-                        @endforeach
-                    </vibe:table.rows>
-                </vibe:table>
-            </section>
-
-            {{-- 11. Slots Reference --}}
-            <section id="referensi-slots" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/editor.slots.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">{{ __('docs/editor.slots.desc') }}</p>
-                </div>
-
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/editor.slots.columns.name') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/editor.slots.columns.desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">default</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">{!! __('docs/editor.slots.items.default') !!}</vibe:table.cell>
-                        </vibe:table.row>
-                    </vibe:table.rows>
-                </vibe:table>
-            </section>
-
-            {{-- 12. Events & JS Integration --}}
-            <section id="events-javascript" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/editor.events.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">{{ __('docs/editor.events.desc') }}</p>
-                </div>
-
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/editor.events.columns.event') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/editor.events.columns.target') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/editor.events.columns.desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">change</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground whitespace-nowrap">{!! __('docs/editor.events.items.change') !!}</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">{!! __('docs/editor.events.items.change_desc') !!}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">input</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground whitespace-nowrap">{!! __('docs/editor.events.items.input') !!}</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">{!! __('docs/editor.events.items.input_desc') !!}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">vibe-editor-ready</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground whitespace-nowrap">{!! __('docs/editor.events.items.ready') !!}</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">{!! __('docs/editor.events.items.ready_desc') !!}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">tinymce.get(id)</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground whitespace-nowrap">{!! __('docs/editor.events.items.tinymce_get') !!}</vibe:table.cell>
-                            <vibe:table.cell class="text-muted-foreground">{!! __('docs/editor.events.items.tinymce_get_desc') !!}</vibe:table.cell>
-                        </vibe:table.row>
-                    </vibe:table.rows>
-                </vibe:table>
-            </section>
+    {{-- 11. API Reference --}}
+    @include('docs.editor.partials.api-reference')
 
     <x-slot:overlays>
         {{-- Reusable Modal Pengujian $request->all() --}}

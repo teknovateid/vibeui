@@ -10,10 +10,12 @@
 >
     <x-docs.ui.hero
         :badge="__('docs/react.pages.badge')"
+        badgeVariant="primary"
         secondaryBadge="vibeui"
         :group="__('docs/react.pages.group')"
         :title="__('docs/react.pages.overview.title')"
         :description="__('docs/react.pages.overview.description')"
+        currentRoute="docs.react.index"
     >
         <div class="flex flex-wrap gap-2.5 pt-2">
             <vibe:button href="{{ route('docs.react.installation') }}" variant="primary">
@@ -29,23 +31,24 @@
     </x-docs.ui.hero>
 
     <x-docs.ui.callout variant="info" :title="__('docs/react.pages.overview.callout_title')">
-        {{ __('docs/react.pages.overview.callout_body') }}
+        {!! \App\Support\DocsText::inline(__('docs/react.pages.overview.callout_body')) !!}
     </x-docs.ui.callout>
 
     <x-docs.ui.section
         id="quick-start"
         :title="__('docs/react.pages.overview.quick_start_title')"
         :description="__('docs/react.pages.overview.quick_start_desc')"
+        divider
     >
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <vibe:highlight
                 language="bash"
-                title="1. NPM Package Install"
+                :title="__('docs/react.pages.overview.install_tab_npm')"
                 code="npm install vibeui clsx tailwind-merge"
             />
             <vibe:highlight
                 language="bash"
-                title="2. Optional Copy-Paste CLI"
+                :title="__('docs/react.pages.overview.install_tab_cli')"
                 :code='"npx vibeui init\nnpx vibeui add button input modal table toast"'
             />
         </div>
@@ -63,7 +66,7 @@
                         <vibe:card.title class="text-base">{{ $pillar['title'] }}</vibe:card.title>
                     </vibe:card.header>
                     <vibe:card.content class="text-sm text-muted-foreground leading-relaxed">
-                        {{ $pillar['desc'] }}
+                        {!! \App\Support\DocsText::inline($pillar['desc']) !!}
                     </vibe:card.content>
                 </vibe:card>
             @endforeach

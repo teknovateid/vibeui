@@ -90,26 +90,28 @@ JSON;
 >
     <x-docs.ui.hero
         :badge="__('docs/react.pages.badge')"
+        badgeVariant="primary"
         secondaryBadge="Structure"
         :group="__('docs/react.groups.get_started')"
         :title="__('docs/react.pages.directories.title')"
         :description="__('docs/react.pages.directories.description')"
+        currentRoute="docs.react.directories"
     />
 
-    <x-docs.ui.section id="workspace-tree" :title="__('docs/react.pages.directories.tree_title')" :description="__('docs/react.pages.directories.tree_desc')">
-        <vibe:highlight language="plaintext" title="Workspace Tree" :code="$treeCode" />
+    <x-docs.ui.section id="workspace-tree" :title="__('docs/react.pages.directories.tree_title')" :description="__('docs/react.pages.directories.tree_desc')" divider>
+        <vibe:highlight language="plaintext" :title="__('docs/react.pages.directories.tree_code_title')" :code="$treeCode" />
     </x-docs.ui.section>
 
     <x-docs.ui.section id="npm-vs-cli" :title="__('docs/react.pages.directories.modes_title')" :description="__('docs/react.pages.directories.modes_desc')" divider>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="space-y-3">
-                <h3 class="text-sm font-semibold">{{ __('docs/react.pages.directories.npm_title') }}</h3>
-                <p class="text-xs text-muted-foreground leading-relaxed">{{ __('docs/react.pages.directories.npm_desc') }}</p>
+                <h3 vibe:toc:ignore class="text-sm font-semibold">{{ __('docs/react.pages.directories.npm_title') }}</h3>
+                <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/react.pages.directories.npm_desc')) !!}</p>
                 <vibe:highlight language="tsx" title="src/pages/Dashboard.tsx" :code="$npmImport" />
             </div>
             <div class="space-y-3">
-                <h3 class="text-sm font-semibold">{{ __('docs/react.pages.directories.cli_title') }}</h3>
-                <p class="text-xs text-muted-foreground leading-relaxed">{{ __('docs/react.pages.directories.cli_desc') }}</p>
+                <h3 vibe:toc:ignore class="text-sm font-semibold">{{ __('docs/react.pages.directories.cli_title') }}</h3>
+                <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/react.pages.directories.cli_desc')) !!}</p>
                 <vibe:highlight language="tsx" title="resources/js/pages/Dashboard.tsx" :code="$cliImport" />
             </div>
         </div>
@@ -120,11 +122,11 @@ JSON;
     </x-docs.ui.section>
 
     <x-docs.ui.section id="hooks-layouts" :title="__('docs/react.pages.directories.hooks_title')" :description="__('docs/react.pages.directories.hooks_desc')" divider>
-        <vibe:highlight language="tsx" title="Shared React Primitives & Helpers" :code="$hooksSnippet" />
+        <vibe:highlight language="tsx" :title="__('docs/react.pages.directories.hooks_code_title')" :code="$hooksSnippet" />
     </x-docs.ui.section>
 
     <x-docs.ui.section id="tera-localization" :title="__('docs/react.pages.directories.tera_title')" :description="__('docs/react.pages.directories.tera_desc')" divider>
-        <vibe:highlight language="tsx" title="Inertia Shared Flash & Locale" :lineNumbers="true" :code="$i18nSnippet" />
+        <vibe:highlight language="tsx" :title="__('docs/react.pages.directories.tera_code_title')" :lineNumbers="true" :code="$i18nSnippet" />
     </x-docs.ui.section>
 
     <x-docs.ui.section id="tsconfig-vite" :title="__('docs/react.pages.directories.config_title')" :description="__('docs/react.pages.directories.config_desc')" divider>

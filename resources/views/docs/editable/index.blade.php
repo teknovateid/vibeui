@@ -11,31 +11,81 @@
 >
     <x-docs.ui.hero
         :badge="__('docs/editable.badge')"
+        badgeVariant="primary"
+        secondaryBadge="vibe:editable"
         :group="__('docs/editable.group')"
         :title="__('docs/editable.title')"
         :description="__('docs/editable.description')"
-    >
-        <div class="flex flex-wrap items-center gap-1.5">
-            @foreach (['vibe:form', 'url shorthand', 'livewire', 'controller', 'Enter / Esc', 'flush'] as $tag)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $tag }}</vibe:badge>
-            @endforeach
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $s }}</vibe:badge>
-            @endforeach
-            <span class="text-muted-foreground/40 text-xs">|</span>
-            @foreach (['vibe:select', 'vibe:date-time', 'vibe:datatable'] as $w)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $w }}</vibe:badge>
-            @endforeach
+        currentRoute="docs.editable.index"
+    />
+
+    @php
+        $editableHeroCode = <<<'BLADE'
+<vibe:editable
+    label="Project Title"
+    name="project_title"
+    value="Vibe UI Design System"
+    variant="outline"
+    saved-toast
+/>
+BLADE;
+
+        $editableUsageCode = <<<'BLADE'
+<vibe:editable name="title" value="Vibe UI Design System" />
+BLADE;
+    @endphp
+
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/editable.hero_preview.title')">
+        <vibe:preview.code :code="$editableHeroCode" />
+        <div class="w-full max-w-md">
+            <vibe:editable
+                id="demo-editable-hero"
+                :label="__('docs/editable.hero_preview.label')"
+                name="hero_project_title"
+                :value="__('docs/editable.hero_preview.value')"
+                variant="outline"
+                saved-toast
+                block
+            />
         </div>
-    </x-docs.ui.hero>
+    </vibe:preview>
+
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/editable.installation.title')"
+        :description="__('docs/editable.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/editable.installation.cli_title')"
+            code="php artisan vibe:component editable"
+        />
+    </x-docs.ui.section>
+
+    {{-- Usage --}}
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/editable.usage.title')"
+        :description="__('docs/editable.usage.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="blade"
+            :title="__('docs/editable.usage.blade_title')"
+            :code="$editableUsageCode"
+        />
+    </x-docs.ui.section>
 
     {{-- 1. Basic Usage --}}
-    <section id="basic-usage" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/editable.basic.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/editable.basic.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="basic-usage"
+        :title="__('docs/editable.basic.title')"
+        :description="__('docs/editable.basic.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/editable.basic.preview')">
             <vibe:preview.code>
@@ -62,14 +112,15 @@
                 </div>
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 2. Variants, Sizes & Triggers --}}
-    <section id="variants-sizes" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/editable.variants.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/editable.variants.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="variants-sizes"
+        :title="__('docs/editable.variants.title')"
+        :description="__('docs/editable.variants.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/editable.variants.preview')">
             <vibe:preview.code>
@@ -150,14 +201,15 @@
                 </div>
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 3. Labels, Prefix/Suffix, Custom Display Slot & Locked States --}}
-    <section id="labels-slots" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/editable.labels_slots.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/editable.labels_slots.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="labels-slots"
+        :title="__('docs/editable.labels_slots.title')"
+        :description="__('docs/editable.labels_slots.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/editable.labels_slots.preview')">
             <vibe:preview.code>
@@ -234,14 +286,15 @@
                 <vibe:editable label="Disabled Field" value="vk_live_locked" variant="outline" disabled block />
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 4. Built-in Types --}}
-    <section id="field-types" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/editable.types.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/editable.types.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="field-types"
+        :title="__('docs/editable.types.title')"
+        :description="__('docs/editable.types.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/editable.types.preview')">
             <vibe:preview.code>
@@ -313,37 +366,29 @@
                 </div>
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 5. Keyboard Shortcuts, Blur Rules & Validation Errors --}}
-    <section id="keyboard-errors" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/editable.keyboard_errors.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/editable.keyboard_errors.desc') !!}</p>
-        </div>
-
-        <vibe:table>
-            <vibe:table.header>
-                <vibe:table.column class="whitespace-nowrap">{{ __('docs/editable.keyboard_errors.shortcuts_title') }}</vibe:table.column>
-                <vibe:table.column>{{ __('docs/common.table.description') }}</vibe:table.column>
-            </vibe:table.header>
-            <vibe:table.rows>
-                @foreach (__('docs/editable.keyboard_errors.shortcuts') as [$keyLabel, $keyDesc])
-                    <vibe:table.row>
-                        <vibe:table.cell class="font-mono font-semibold text-foreground whitespace-nowrap">{{ $keyLabel }}</vibe:table.cell>
-                        <vibe:table.cell class="text-muted-foreground">{{ $keyDesc }}</vibe:table.cell>
-                    </vibe:table.row>
-                @endforeach
-            </vibe:table.rows>
-        </vibe:table>
-    </section>
+    <x-docs.ui.section
+        id="keyboard-errors"
+        :title="__('docs/editable.keyboard_errors.title')"
+        :description="__('docs/editable.keyboard_errors.desc')"
+        divider
+    >
+        <x-docs.ui.props-table
+            mode="slots"
+            :headers="[__('docs/editable.keyboard_errors.shortcuts_title'), __('docs/common.table.description')]"
+            :items="__('docs/editable.keyboard_errors.shortcuts')"
+        />
+    </x-docs.ui.section>
 
     {{-- 6. Livewire 3 Integration --}}
-    <section id="livewire-mode" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/editable.livewire.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/editable.livewire.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="livewire-mode"
+        :title="__('docs/editable.livewire.title')"
+        :description="__('docs/editable.livewire.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/editable.livewire.preview')">
             <vibe:preview.code>
@@ -364,14 +409,15 @@
             </vibe:preview.code>
             <livewire:demo-editable />
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 7. REST API Integration --}}
-    <section id="api-mode" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/editable.api.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/editable.api.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="api-mode"
+        :title="__('docs/editable.api.title')"
+        :description="__('docs/editable.api.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/editable.api.preview')">
             <vibe:preview.code>
@@ -419,14 +465,15 @@
                 />
             </vibe:form>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 8. Backend Guide: Controller, Routes, Livewire & DataTable --}}
-    <section id="backend-controller" class="space-y-5">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/editable.backend_controller.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/editable.backend_controller.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="backend-controller"
+        :title="__('docs/editable.backend_controller.title')"
+        :description="__('docs/editable.backend_controller.desc')"
+        divider
+    >
 
         @php
             $editableControllerCode = <<<'PHP'
@@ -680,28 +727,28 @@
             <vibe:tabs.panels>
                 <vibe:tabs.panel name="controller">
                     <div class="space-y-3 pt-1">
-                        <p class="text-xs text-muted-foreground">{!! __('docs/editable.backend_controller.controller_desc') !!}</p>
+                        <p class="text-xs text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/editable.backend_controller.controller_desc')) !!}</p>
                         <vibe:highlight language="php" :title="__('docs/editable.backend_controller.controller_title')" :lineNumbers="true" :code="$editableControllerCode" />
                     </div>
                 </vibe:tabs.panel>
 
                 <vibe:tabs.panel name="routes">
                     <div class="space-y-3 pt-1">
-                        <p class="text-xs text-muted-foreground">{!! __('docs/editable.backend_controller.routes_desc') !!}</p>
+                        <p class="text-xs text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/editable.backend_controller.routes_desc')) !!}</p>
                         <vibe:highlight language="php" :title="__('docs/editable.backend_controller.routes_title')" :lineNumbers="true" :code="$editableRoutesCode" />
                     </div>
                 </vibe:tabs.panel>
 
                 <vibe:tabs.panel name="livewire">
                     <div class="space-y-3 pt-1">
-                        <p class="text-xs text-muted-foreground">{!! __('docs/editable.backend_controller.livewire_desc') !!}</p>
+                        <p class="text-xs text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/editable.backend_controller.livewire_desc')) !!}</p>
                         <vibe:highlight language="php" :title="__('docs/editable.backend_controller.livewire_title')" :lineNumbers="true" :code="$livewireClassCode" />
                     </div>
                 </vibe:tabs.panel>
 
                 <vibe:tabs.panel name="datatable">
                     <div class="space-y-3 pt-1">
-                        <p class="text-xs text-muted-foreground">{!! __('docs/editable.backend_controller.datatable_desc') !!}</p>
+                        <p class="text-xs text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/editable.backend_controller.datatable_desc')) !!}</p>
                         <vibe:highlight language="php" :title="__('docs/editable.backend_controller.datatable_title')" :lineNumbers="true" :code="$datatableClassCode" />
                     </div>
                 </vibe:tabs.panel>
@@ -710,21 +757,22 @@
 
         <div class="space-y-2 pt-2">
             <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground">{{ __('docs/editable.backend_controller.contract_title') }}</h3>
-            <p class="text-xs text-muted-foreground">{!! __('docs/editable.backend_controller.contract_desc') !!}</p>
+            <p class="text-xs text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/editable.backend_controller.contract_desc')) !!}</p>
             <x-docs.ui.props-table
                 mode="events"
                 :headers="__('docs/editable.backend_controller.contract_headers')"
                 :items="__('docs/editable.backend_controller.contract_rows')"
             />
         </div>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 9. Slotted Vibe Components --}}
-    <section id="vibe-components" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/editable.widgets.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/editable.widgets.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="vibe-components"
+        :title="__('docs/editable.widgets.title')"
+        :description="__('docs/editable.widgets.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/editable.widgets.preview')">
             <vibe:preview.code>
@@ -821,14 +869,15 @@
                 </vibe:editable>
             </vibe:form>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 10. Card Demo (REST API) --}}
-    <section id="card-demo" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/editable.card_demo.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/editable.card_demo.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="card-demo"
+        :title="__('docs/editable.card_demo.title')"
+        :description="__('docs/editable.card_demo.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/editable.card_demo.preview')">
             <vibe:preview.code>
@@ -919,14 +968,15 @@
                 </vibe:card>
             </vibe:form>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 11. Table Demo (REST API via <vibe:form> per cell) --}}
-    <section id="table-demo" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/editable.table_demo.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/editable.table_demo.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="table-demo"
+        :title="__('docs/editable.table_demo.title')"
+        :description="__('docs/editable.table_demo.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/editable.table_demo.preview')">
             <vibe:preview.code>
@@ -1013,14 +1063,15 @@
                 </vibe:table>
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 12. Live Interactive DataTable --}}
-    <section id="datatable-demo" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/editable.datatable_guide.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/editable.datatable_guide.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="datatable-demo"
+        :title="__('docs/editable.datatable_guide.title')"
+        :description="__('docs/editable.datatable_guide.desc')"
+        divider
+    >
 
         @php
             $datatableSnippet = <<<'BLADE'
@@ -1039,14 +1090,15 @@
                 <vibe:datatable :component="\App\Livewire\DemoEditableTable::class" />
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 13. Local Form Mode --}}
-    <section id="local-form" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/editable.local_form.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/editable.local_form.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="local-form"
+        :title="__('docs/editable.local_form.title')"
+        :description="__('docs/editable.local_form.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/editable.local_form.preview')">
             <vibe:preview.code>
@@ -1068,14 +1120,15 @@
                 <vibe:button type="submit">Save Batch Form</vibe:button>
             </vibe:form>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 14. DOM Events & Programmatic JS API --}}
-    <section id="events-api" class="space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/editable.events_api.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/editable.events_api.desc') !!}</p>
-        </div>
+    <x-docs.ui.section
+        id="events-api"
+        :title="__('docs/editable.events_api.title')"
+        :description="__('docs/editable.events_api.desc')"
+        divider
+    >
 
         <vibe:preview vibe:toc:ignore :title="__('docs/editable.events_api.preview')">
             <vibe:preview.code>
@@ -1088,9 +1141,9 @@
     <\vibe:editable id="programmatic-editable" name="note" value="Driven via VibeEditable API" variant="outline" />
 
     <div class="flex gap-2 mt-3">
-        <\vibe:button size="xs" variant="secondary" @click="window.VibeEditable?.open(document.getElementById('programmatic-editable'))">open()</\vibe:button>
-        <\vibe:button size="xs" variant="primary" @mousedown.prevent @click="window.VibeEditable?.save()">save()</\vibe:button>
-        <\vibe:button size="xs" variant="ghost" @mousedown.prevent @click="window.VibeEditable?.cancel()">cancel()</\vibe:button>
+        <\vibe:button variant="secondary" @click="window.VibeEditable?.open(document.getElementById('programmatic-editable'))">open()</\vibe:button>
+        <\vibe:button variant="primary" @mousedown.prevent @click="window.VibeEditable?.save()">save()</\vibe:button>
+        <\vibe:button variant="ghost" @mousedown.prevent @click="window.VibeEditable?.cancel()">cancel()</\vibe:button>
     </div>
 </div>
             </vibe:preview.code>
@@ -1111,101 +1164,121 @@
                     <vibe:editable id="programmatic-editable-demo" name="programmatic_note" value="Driven via window.VibeEditable" variant="outline" />
 
                     <div class="flex flex-wrap items-center gap-1.5">
-                        <vibe:button type="button" size="xs" variant="secondary" class="rounded-full" @click="window.VibeEditable?.open(document.getElementById('programmatic-editable-demo'))">
+                        <vibe:button type="button" variant="secondary" class="rounded-full" @click="window.VibeEditable?.open(document.getElementById('programmatic-editable-demo'))">
                             {{ __('docs/editable.events_api.btn_open') }}
                         </vibe:button>
-                        <vibe:button type="button" size="xs" variant="primary" class="rounded-full" @mousedown.prevent @click="window.VibeEditable?.save()">
+                        <vibe:button type="button" variant="primary" class="rounded-full" @mousedown.prevent @click="window.VibeEditable?.save()">
                             {{ __('docs/editable.events_api.btn_save') }}
                         </vibe:button>
-                        <vibe:button type="button" size="xs" variant="ghost" class="rounded-full" @mousedown.prevent @click="window.VibeEditable?.cancel()">
+                        <vibe:button type="button" variant="ghost" class="rounded-full" @mousedown.prevent @click="window.VibeEditable?.cancel()">
                             {{ __('docs/editable.events_api.btn_cancel') }}
                         </vibe:button>
                     </div>
                 </div>
             </div>
         </vibe:preview>
-    </section>
+    </x-docs.ui.section>
 
     {{-- 15. Complete API Reference --}}
-    <section id="props-reference" class="space-y-6">
-        <div class="space-y-1">
-            <h2 class="text-xl font-bold text-foreground">{{ __('docs/editable.props.title') }}</h2>
-            <p class="text-sm text-muted-foreground">{!! __('docs/editable.props.desc') !!}</p>
+    <x-docs.ui.section
+        id="props-reference"
+        :title="__('docs/editable.props.title')"
+        :description="__('docs/editable.props.desc')"
+        divider
+    >
+        <div class="space-y-8">
+            <div class="space-y-3">
+                <h3 id="api-editable-core" class="text-base font-semibold text-foreground">{!! \App\Support\DocsText::inline(__('docs/editable.props.core_title')) !!}</h3>
+                <x-docs.ui.props-table :items="[
+                    ['id', 'string | null', 'auto', __('docs/editable.props_items.id')],
+                    ['name', 'string', '\'value\'', __('docs/editable.props_items.name')],
+                    ['value', 'string | int | array | null', 'null', __('docs/editable.props_items.value')],
+                    ['displayValue', 'string | null', 'null', __('docs/editable.props_items.displayValue')],
+                    ['type', '\'text\' | \'email\' | \'url\' | \'tel\' | \'number\' | \'date\' | \'datetime\' | \'time\' | \'textarea\' | \'select\'', '\'text\'', __('docs/editable.props_items.type')],
+                    ['options', 'array', '[]', __('docs/editable.props_items.options')],
+                    ['searchable', 'bool', 'false', __('docs/editable.props_items.searchable')],
+                    ['clearable', 'bool', 'false', __('docs/editable.props_items.clearable')],
+                    ['native', 'bool', 'false', __('docs/editable.props_items.native')],
+                    ['label', 'string | null', 'null', __('docs/editable.props_items.label')],
+                    ['description', 'string | null', 'null', __('docs/editable.props_items.description')],
+                    ['placeholder', 'string | null', 'null', __('docs/editable.props_items.placeholder')],
+                    ['emptyText', 'string | null', 'localized', __('docs/editable.props_items.emptyText')],
+                    ['variant', '\'ghost\' | \'outline\' | \'underline\' | \'flush\'', '\'ghost\'', __('docs/editable.props_items.variant')],
+                    ['size', '\'xs\' | \'sm\' | \'md\' | \'lg\' | \'xl\'', '\'md\'', __('docs/editable.props_items.size')],
+                    ['trigger', '\'click\' | \'dblclick\' | \'button\'', '\'click\'', __('docs/editable.props_items.trigger')],
+                    ['icon', 'slot | Htmlable | null', 'null', __('docs/editable.props_items.icon')],
+                    ['showEditIcon', 'bool | \'hover\'', 'true', __('docs/editable.props_items.showEditIcon')],
+                    ['block', 'bool', 'false', __('docs/editable.props_items.block')],
+                    ['wrapperClass', 'string | null', 'null', __('docs/editable.props_items.wrapperClass')],
+                ]" />
+            </div>
+
+            <div class="space-y-3">
+                <h3 id="api-editable-behavior" class="text-base font-semibold text-foreground">{!! \App\Support\DocsText::inline(__('docs/editable.props.behavior_title')) !!}</h3>
+                <x-docs.ui.props-table :items="[
+                    ['actions', 'bool', 'false', __('docs/editable.props_items.actions')],
+                    ['actionLayout', '\'auto\' | \'inline\' | \'below\'', '\'auto\'', __('docs/editable.props_items.actionLayout')],
+                    ['editLabel', 'string | null', 'localized', __('docs/editable.props_items.editLabel')],
+                    ['saveLabel', 'string | null', 'localized', __('docs/editable.props_items.saveLabel')],
+                    ['cancelLabel', 'string | null', 'localized', __('docs/editable.props_items.cancelLabel')],
+                    ['saveOnBlur', 'bool | \'auto\'', '\'auto\'', __('docs/editable.props_items.saveOnBlur')],
+                    ['saveOnChange', 'bool | \'auto\'', '\'auto\'', __('docs/editable.props_items.saveOnChange')],
+                    ['submitOnEnter', 'bool', 'true', __('docs/editable.props_items.submitOnEnter')],
+                    ['autoResize', 'bool', 'true', __('docs/editable.props_items.autoResize')],
+                    ['rows', 'int', '3', __('docs/editable.props_items.rows')],
+                    ['disabled', 'bool', 'false', __('docs/editable.props_items.disabled')],
+                    ['readonly', 'bool', 'false', __('docs/editable.props_items.readonly')],
+                    ['required', 'bool', 'false', __('docs/editable.props_items.required')],
+                    ['error', 'string | bool | null', 'null', __('docs/editable.props_items.error')],
+                    ['errorName', 'string | null', 'null', __('docs/editable.props_items.errorName')],
+                    ['savedToast', 'bool | string', 'false', __('docs/editable.props_items.savedToast')],
+                ]" />
+            </div>
+
+            <div class="space-y-3">
+                <h3 id="api-editable-backend" class="text-base font-semibold text-foreground">{!! \App\Support\DocsText::inline(__('docs/editable.props.backend_title')) !!}</h3>
+                <x-docs.ui.props-table :items="[
+                    ['url', 'string | null', 'null', __('docs/editable.props_items.url')],
+                    ['method', 'string', '\'PATCH\'', __('docs/editable.props_items.method')],
+                    ['wireSave', 'string | null', 'null', __('docs/editable.props_items.wireSave')],
+                    ['wireParams', 'array | string', '[]', __('docs/editable.props_items.wireParams')],
+                    ['template', 'string | null', 'null', __('docs/editable.props_items.template')],
+                ]" />
+            </div>
+
+            <div class="space-y-3">
+                <h3 id="api-editable-slots" class="text-base font-semibold text-foreground">{!! \App\Support\DocsText::inline(__('docs/editable.props.slots_title')) !!}</h3>
+                <x-docs.ui.props-table mode="slots" :items="[
+                    ['display', __('docs/editable.slots_items.display')],
+                    ['editor', __('docs/editable.slots_items.editor')],
+                    ['icon', __('docs/editable.slots_items.icon')],
+                    ['prefix', __('docs/editable.slots_items.prefix')],
+                    ['suffix', __('docs/editable.slots_items.suffix')],
+                ]" />
+            </div>
+
+            <div class="space-y-3">
+                <h3 id="api-editable-events" class="text-base font-semibold text-foreground">{!! \App\Support\DocsText::inline(__('docs/editable.props.events_title')) !!}</h3>
+                <x-docs.ui.props-table mode="events" :items="[
+                    ['vibe:editable:edit', '{ id, name, value }', __('docs/editable.events_items.edit')],
+                    ['vibe:editable:save', '{ id, name, value, previousValue }', __('docs/editable.events_items.save')],
+                    ['vibe:editable:saved', '{ id, name, value, display, data, response }', __('docs/editable.events_items.saved')],
+                    ['vibe:editable:cancel', '{ id, value }', __('docs/editable.events_items.cancel')],
+                    ['vibe:editable:error', '{ id, name, message, error, response }', __('docs/editable.events_items.error')],
+                ]" />
+            </div>
+
+            <div class="space-y-3">
+                <h3 id="api-editable-methods" class="text-base font-semibold text-foreground">{!! \App\Support\DocsText::inline(__('docs/editable.props.methods_title')) !!}</h3>
+                <x-docs.ui.props-table mode="events" :headers="__('docs/editable.props.method_headers')" :items="[
+                    ['VibeEditable.open(host)', '(HTMLElement) => session | null', __('docs/editable.methods_items.open')],
+                    ['VibeEditable.save(session?, opts?)', '(Session?, { fromBlur? }) => Promise<void>', __('docs/editable.methods_items.save')],
+                    ['VibeEditable.cancel(session?, opts?)', '(Session?, { restoreFocus? }) => void', __('docs/editable.methods_items.cancel')],
+                    ['VibeEditable.getActiveSession()', '() => Session | null', __('docs/editable.methods_items.getActiveSession')],
+                    ['VibeEditable.syncWireModels()', '() => void', __('docs/editable.methods_items.syncWireModels')],
+                    ['VibeEditable.destroy()', '() => void', __('docs/editable.methods_items.destroy')],
+                ]" />
+            </div>
         </div>
-
-        <h3 class="text-sm font-semibold text-foreground">{{ __('docs/editable.props.core_title') }}</h3>
-        <x-docs.ui.props-table :items="[
-            ['id', 'string|null', 'auto', __('docs/editable.props_items.id')],
-            ['name', 'string', '\'value\'', __('docs/editable.props_items.name')],
-            ['value', 'string|int|array|null', 'null', __('docs/editable.props_items.value')],
-            ['displayValue', 'string|null', 'null', __('docs/editable.props_items.displayValue')],
-            ['type', 'string', '\'text\'', __('docs/editable.props_items.type')],
-            ['options', 'array', '[]', __('docs/editable.props_items.options')],
-            ['searchable', 'bool', 'false', __('docs/editable.props_items.searchable')],
-            ['clearable', 'bool', 'false', __('docs/editable.props_items.clearable')],
-            ['native', 'bool', 'false', __('docs/editable.props_items.native')],
-            ['label', 'string|null', 'null', __('docs/editable.props_items.label')],
-            ['description', 'string|null', 'null', __('docs/editable.props_items.description')],
-            ['placeholder', 'string|null', 'null', __('docs/editable.props_items.placeholder')],
-            ['emptyText', 'string|null', 'localized', __('docs/editable.props_items.emptyText')],
-            ['variant', '\'ghost\'|\'outline\'|\'underline\'|\'flush\'', '\'ghost\'', __('docs/editable.props_items.variant')],
-            ['size', '\'xs\'|\'sm\'|\'md\'|\'lg\'|\'xl\'', '\'md\'', __('docs/editable.props_items.size')],
-            ['trigger', '\'click\'|\'dblclick\'|\'button\'', '\'click\'', __('docs/editable.props_items.trigger')],
-            ['icon', 'slot|Htmlable|null', 'null', __('docs/editable.props_items.icon')],
-            ['showEditIcon', 'bool|\'hover\'', 'true', __('docs/editable.props_items.showEditIcon')],
-            ['block', 'bool', 'false', __('docs/editable.props_items.block')],
-            ['wrapperClass', 'string|null', 'null', __('docs/editable.props_items.wrapperClass')],
-        ]" />
-
-        <h3 class="text-sm font-semibold text-foreground pt-2">{{ __('docs/editable.props.behavior_title') }}</h3>
-        <x-docs.ui.props-table :items="[
-            ['actions', 'bool', 'false', __('docs/editable.props_items.actions')],
-            ['actionLayout', '\'auto\'|\'inline\'|\'below\'', '\'auto\'', __('docs/editable.props_items.actionLayout')],
-            ['editLabel / saveLabel / cancelLabel', 'string|null', 'localized', __('docs/editable.props_items.editLabel') . ' / ' . __('docs/editable.props_items.saveLabel') . ' / ' . __('docs/editable.props_items.cancelLabel')],
-            ['saveOnBlur', 'bool|\'auto\'', '\'auto\'', __('docs/editable.props_items.saveOnBlur')],
-            ['saveOnChange', 'bool|\'auto\'', '\'auto\'', __('docs/editable.props_items.saveOnChange')],
-            ['submitOnEnter', 'bool', 'true', __('docs/editable.props_items.submitOnEnter')],
-            ['autoResize', 'bool', 'true', __('docs/editable.props_items.autoResize')],
-            ['rows', 'int', '3', __('docs/editable.props_items.rows')],
-            ['disabled / readonly / required', 'bool', 'false', __('docs/editable.props_items.disabled_group')],
-            ['error / errorName', 'string|bool|null', 'null', __('docs/editable.props_items.error_group')],
-            ['savedToast', 'bool|string', 'false', __('docs/editable.props_items.savedToast')],
-        ]" />
-
-        <h3 class="text-sm font-semibold text-foreground pt-2">{{ __('docs/editable.props.backend_title') }}</h3>
-        <x-docs.ui.props-table :items="[
-            ['url', 'string|null', 'null', __('docs/editable.props_items.url')],
-            ['method', 'string', '\'PATCH\'', __('docs/editable.props_items.method')],
-            ['wireSave', 'string|null', 'null', __('docs/editable.props_items.wireSave')],
-            ['wireParams', 'array', '[]', __('docs/editable.props_items.wireParams')],
-        ]" />
-
-        <h3 class="text-sm font-semibold text-foreground pt-2">{{ __('docs/editable.props.slots_title') }}</h3>
-        <x-docs.ui.props-table mode="slots" :items="[
-            ['display', __('docs/editable.slots_items.display')],
-            ['editor', __('docs/editable.slots_items.editor')],
-            ['icon', __('docs/editable.slots_items.icon')],
-            ['prefix', __('docs/editable.slots_items.prefix')],
-            ['suffix', __('docs/editable.slots_items.suffix')],
-        ]" />
-
-        <h3 class="text-sm font-semibold text-foreground pt-2">{{ __('docs/editable.props.events_title') }}</h3>
-        <x-docs.ui.props-table mode="events" :items="[
-            ['vibe:editable:edit', '{ id, name, value }', __('docs/editable.events_items.edit')],
-            ['vibe:editable:save', '{ id, name, value, previousValue }', __('docs/editable.events_items.save')],
-            ['vibe:editable:saved / editable-saved', '{ id, name, value, display, data, response }', __('docs/editable.events_items.saved')],
-            ['vibe:editable:cancel', '{ id, value }', __('docs/editable.events_items.cancel')],
-            ['vibe:editable:error / editable-error', '{ id, name, message, error, response }', __('docs/editable.events_items.error')],
-        ]" />
-
-        <h3 class="text-sm font-semibold text-foreground pt-2">{{ __('docs/editable.props.methods_title') }}</h3>
-        <x-docs.ui.props-table mode="events" :headers="__('docs/editable.props.method_headers')" :items="[
-            ['VibeEditable.open(host)', '(HTMLElement) => session|null', __('docs/editable.methods_items.open')],
-            ['VibeEditable.save(session?, opts?)', '(Session?, { fromBlur? }) => Promise<void>', __('docs/editable.methods_items.save')],
-            ['VibeEditable.cancel(session?, opts?)', '(Session?, { restoreFocus? }) => void', __('docs/editable.methods_items.cancel')],
-            ['VibeEditable.getActiveSession()', '() => Session|null', __('docs/editable.methods_items.getActiveSession')],
-            ['VibeEditable.syncWireModels()', '() => void', __('docs/editable.methods_items.syncWireModels')],
-            ['VibeEditable.destroy()', '() => void', __('docs/editable.methods_items.destroy')],
-        ]" />
-    </section>
+    </x-docs.ui.section>
 </x-docs.ui.page>

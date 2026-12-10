@@ -77,15 +77,6 @@ TSX;
   --primary-foreground: oklch(0.16 0.02 255);
 }
 CSS;
-
-    $tokenTable = [
-        ['--background / --foreground', 'Surface', 'Main canvas background and base text Ink contrast.'],
-        ['--card / --card-foreground', 'Surface', 'Elevated panels, modals, sheets, and table shells.'],
-        ['--primary / --primary-foreground', 'Brand', 'Primary CTAs, active nav pills, and checked switches.'],
-        ['--secondary / --muted', 'Subtle', 'Secondary controls, badges, and muted helper containers.'],
-        ['--border / --input / --ring', 'Stroke', '1px hairlines, form field outlines, and focus halos.'],
-        ['--destructive / --success / --warning / --info', 'Semantic', 'Status badges, toast alerts, and field validation colors.'],
-    ];
 @endphp
 
 <x-docs.ui.page
@@ -101,26 +92,28 @@ CSS;
 >
     <x-docs.ui.hero
         :badge="__('docs/react.pages.badge')"
+        badgeVariant="primary"
         secondaryBadge="OKLCH"
         :group="__('docs/react.groups.get_started')"
         :title="__('docs/react.pages.design_system.title')"
         :description="__('docs/react.pages.design_system.description')"
+        currentRoute="docs.react.design_system"
     />
 
     <x-docs.ui.callout variant="info" :title="__('docs/react.nav.typography')">
-        {{ __('docs/react.pages.design_system.typography_callout') }}
+        {!! \App\Support\DocsText::inline(__('docs/react.pages.design_system.typography_callout')) !!}
     </x-docs.ui.callout>
 
-    <x-docs.ui.section id="semantic-tokens" :title="__('docs/react.pages.design_system.tokens_title')" :description="__('docs/react.pages.design_system.tokens_desc')">
+    <x-docs.ui.section id="semantic-tokens" :title="__('docs/react.pages.design_system.tokens_title')" :description="__('docs/react.pages.design_system.tokens_desc')" divider>
         <div class="space-y-6">
             <x-docs.ui.react-preview demo="design-system-tokens" :code="$tokensDemoCode" />
-            <x-docs.ui.props-table :headers="['Token Pair', 'Role', 'Usage']" :items="$tokenTable" />
+            <x-docs.ui.props-table :headers="__('docs/react.pages.design_system.tokens_headers')" :items="__('docs/react.pages.design_system.tokens_rows')" />
         </div>
     </x-docs.ui.section>
 
     <x-docs.ui.section id="oklch-scale" :title="__('docs/react.pages.design_system.oklch_title')" :description="__('docs/react.pages.design_system.oklch_desc')" divider>
         <x-docs.ui.callout variant="info" :title="__('docs/react.pages.design_system.oklch_callout_title')">
-            {{ __('docs/react.pages.design_system.oklch_callout_body') }}
+            {!! \App\Support\DocsText::inline(__('docs/react.pages.design_system.oklch_callout_body')) !!}
         </x-docs.ui.callout>
     </x-docs.ui.section>
 
@@ -139,10 +132,10 @@ CSS;
     <x-docs.ui.section id="guidelines" :title="__('docs/react.pages.design_system.guidelines_title')" :description="__('docs/react.pages.design_system.guidelines_desc')" divider>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <x-docs.ui.callout variant="success" :title="__('docs/react.pages.design_system.dos_title')">
-                {{ __('docs/react.pages.design_system.dos_body') }}
+                {!! \App\Support\DocsText::inline(__('docs/react.pages.design_system.dos_body')) !!}
             </x-docs.ui.callout>
             <x-docs.ui.callout variant="destructive" :title="__('docs/react.pages.design_system.donts_title')">
-                {{ __('docs/react.pages.design_system.donts_body') }}
+                {!! \App\Support\DocsText::inline(__('docs/react.pages.design_system.donts_body')) !!}
             </x-docs.ui.callout>
         </div>
     </x-docs.ui.section>

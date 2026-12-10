@@ -58,33 +58,6 @@ useVibeShortcut([
   },
 ]);
 TSX;
-
-    $hookBindings = [
-        ['id', 'string', 'required', 'Unique identifier used when updating or debugging registered bindings.'],
-        ['keys', 'string | string[]', 'required', 'Primary key combo ("mod+k", "mod+shift+n", "Escape", "F1").'],
-        ['altKeys', 'Array<string | string[]>', '—', 'Secondary key combinations mapped to the same handler.'],
-        ['triggerInInputs', 'boolean | ((event, comboIndex) => boolean)', 'false', 'Allows firing inside input/textarea/contenteditable or conditionally per combo.'],
-        ['allowRepeat', 'boolean', 'false', 'Re-runs action when key is held down continuously.'],
-        ['preventDefault', 'boolean', 'true', 'Prevents default browser bindings (such as Ctrl+S / Cmd+K).'],
-        ['available', '() => boolean', '—', 'Predicate evaluated before running the callback.'],
-        ['action', '(event: KeyboardEvent) => void', 'required', 'Handler invoked when shortcut matches cleanly.'],
-    ];
-
-    $modalProps = [
-        ['open / onOpenChange', 'boolean / (open: boolean) => void', '—', 'Controlled dialog state (works uncontrolled when omitted).'],
-        ['shortcuts', 'ShortcutItem[]', 'required', 'Array of { id, label, combo, group? } rendered inside the help list.'],
-        ['toggleCombo', 'string', "'F1'", 'Global shortcut toggled even inside form inputs to open or close the modal.'],
-        ['title / description', 'string', 'defaults provided', 'Header copy shown at the top of the native <dialog> Modal.'],
-        ['onChangeCombo', '(id: string, nextCombo: string) => void', '—', 'Enables inline "Record" buttons to capture new custom key combos.'],
-        ['onResetDefaults', '() => void', '—', 'Displays "Reset defaults" footer action when provided.'],
-    ];
-
-    $helperRows = [
-        ['formatShortcutKeys(combo)', 'string[]', 'Formats cross-platform keycaps ("mod" becomes ⌘ on macOS / Ctrl elsewhere).'],
-        ['parseShortcutCombo(combo)', 'string[]', 'Splits key combination strings cleanly while preserving literal "+".'],
-        ['matchesShortcutCombo(event, combo)', 'boolean', 'Matches physical KeyboardEvent modifiers and keys including shifted symbols.'],
-        ['isApplePlatform()', 'boolean', 'SSR-safe check for Apple operating systems.'],
-    ];
 @endphp
 
 <x-docs.ui.page
@@ -100,17 +73,19 @@ TSX;
 >
     <x-docs.ui.hero
         :badge="__('docs/react.pages.badge')"
+        badgeVariant="primary"
         secondaryBadge="useVibeShortcut"
         :group="__('docs/react.groups.get_started')"
         :title="__('docs/react.pages.shortcut.title')"
         :description="__('docs/react.pages.shortcut.description')"
+        currentRoute="docs.react.shortcut"
     />
 
     <x-docs.ui.callout variant="info" :title="__('docs/react.pages.shortcut.callout_title')">
-        {{ __('docs/react.pages.shortcut.callout_body') }}
+        {!! \App\Support\DocsText::inline(__('docs/react.pages.shortcut.callout_body')) !!}
     </x-docs.ui.callout>
 
-    <x-docs.ui.section id="overview" :title="__('docs/react.pages.shortcut.demo_title')" :description="__('docs/react.pages.shortcut.demo_desc')">
+    <x-docs.ui.section id="overview" :title="__('docs/react.pages.shortcut.demo_title')" :description="__('docs/react.pages.shortcut.demo_desc')" divider>
         <x-docs.ui.react-preview demo="shortcut-demo" :code="$demoCode" />
     </x-docs.ui.section>
 
@@ -119,18 +94,25 @@ TSX;
     </x-docs.ui.section>
 
     <x-docs.ui.section id="scoped-inputs" :title="__('docs/react.pages.shortcut.scoped_title')" :description="__('docs/react.pages.shortcut.scoped_desc')" divider>
-        <vibe:highlight language="tsx" title="Scoped Input & Modal Guard" :lineNumbers="true" :code="$scopedInputsCode" />
+        <vibe:highlight language="tsx" :title="__('docs/react.pages.shortcut.scoped_code_title')" :lineNumbers="true" :code="$scopedInputsCode" />
     </x-docs.ui.section>
 
-    <x-docs.ui.section id="shortcut-props" :title="__('docs/react.pages.shortcut.props_title')" divider>
-        <x-docs.ui.props-table :items="$hookBindings" />
-    </x-docs.ui.section>
+    <x-docs.ui.section id="api-reference" :title="__('docs/react.pages.shortcut.api_title')" :description="__('docs/react.pages.shortcut.api_desc')" divider>
+        <div class="space-y-8">
+            <div class="space-y-2.5">
+                <h3 id="shortcut-props" class="text-base font-semibold text-foreground">{!! \App\Support\DocsText::inline(__('docs/react.pages.shortcut.props_title')) !!}</h3>
+                <x-docs.ui.props-table :items="__('docs/react.pages.shortcut.hook_rows')" />
+            </div>
 
-    <x-docs.ui.section id="modal-props" :title="__('docs/react.pages.shortcut.modal_props_title')" divider>
-        <x-docs.ui.props-table :items="$modalProps" />
-    </x-docs.ui.section>
+            <div class="space-y-2.5">
+                <h3 id="modal-props" class="text-base font-semibold text-foreground">{!! \App\Support\DocsText::inline(__('docs/react.pages.shortcut.modal_props_title')) !!}</h3>
+                <x-docs.ui.props-table :items="__('docs/react.pages.shortcut.modal_rows')" />
+            </div>
 
-    <x-docs.ui.section id="helpers" :title="__('docs/react.pages.shortcut.helpers_title')" divider>
-        <x-docs.ui.props-table :headers="['Helper', 'Return Type', 'Description']" :items="$helperRows" />
+            <div class="space-y-2.5">
+                <h3 id="helpers" class="text-base font-semibold text-foreground">{!! \App\Support\DocsText::inline(__('docs/react.pages.shortcut.helpers_title')) !!}</h3>
+                <x-docs.ui.props-table :headers="__('docs/react.pages.shortcut.helpers_headers')" :items="__('docs/react.pages.shortcut.helpers_rows')" />
+            </div>
+        </div>
     </x-docs.ui.section>
 </x-docs.ui.page>

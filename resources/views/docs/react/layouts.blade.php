@@ -113,30 +113,6 @@ export function StudioShell() {
   );
 }
 TSX;
-
-    $sidebarProps = [
-        ['brand', 'ReactNode', 'required', 'Logo or wordmark rendered inside the sidebar header and mobile drawer.'],
-        ['groups', 'VibeNavGroup[]', 'required', 'Grouped sections of VibeNavItem items rendered cleanly with badges and icons.'],
-        ['headerActions', 'ReactNode', '—', 'Right-aligned toolbar actions next to the responsive Sheet trigger and dark-mode toggle.'],
-        ['sidebarFooter', 'ReactNode', '—', 'Pinned footer area below the scrollable sidebar navigation list.'],
-        ['renderLink', '(item: VibeNavItem, className: string) => ReactNode', '<a> tag', 'Pluggable router wrapper (e.g. Inertia <Link href={item.href}>) preserving active styling.'],
-        ['className', 'string', '—', 'Additional container classes merged cleanly with Tailwind Merge.'],
-    ];
-
-    $topbarProps = [
-        ['brand', 'ReactNode', 'required', 'Brand logo displayed on the left side of the sticky backdrop-blurred header.'],
-        ['items', 'VibeNavItem[]', 'required', 'Top-level horizontal links automatically collapsing into a mobile left Sheet drawer.'],
-        ['actions', 'ReactNode', '—', 'Optional action buttons placed immediately left of the built-in theme toggle button.'],
-        ['renderLink', '(item: VibeNavItem, className: string) => ReactNode', '<a> tag', 'Renders Inertia <Link> or framework router links inside both desktop nav and mobile drawer.'],
-    ];
-
-    $navTypes = [
-        ['VibeNavItem.label', 'string', 'required', 'Visible navigation item caption.'],
-        ['VibeNavItem.href', 'string', 'required', 'Target path used for routing and React list keys.'],
-        ['VibeNavItem.active', 'boolean', 'false', 'Applies primary pill styling and aria-current="page".'],
-        ['VibeNavItem.badge', 'string', '—', 'Compact monospaced pill displayed on the right edge of the item.'],
-        ['VibeNavItem.icon', 'ReactNode', '—', '16px icon node automatically sized inside the nav row.'],
-    ];
 @endphp
 
 <x-docs.ui.page
@@ -152,13 +128,15 @@ TSX;
 >
     <x-docs.ui.hero
         :badge="__('docs/react.pages.badge')"
+        badgeVariant="primary"
         secondaryBadge="Sidebar / Topbar"
         :group="__('docs/react.groups.get_started')"
         :title="__('docs/react.pages.layouts.title')"
         :description="__('docs/react.pages.layouts.description')"
+        currentRoute="docs.react.layouts"
     />
 
-    <x-docs.ui.section id="shells" :title="__('docs/react.pages.layouts.demo_title')" :description="__('docs/react.pages.layouts.demo_desc')">
+    <x-docs.ui.section id="shells" :title="__('docs/react.pages.layouts.demo_title')" :description="__('docs/react.pages.layouts.demo_desc')" divider>
         <div class="space-y-6">
             <x-docs.ui.react-preview demo="layout-sidebar" title="SidebarLayout Shell" :code="$sidebarCode" />
             <x-docs.ui.react-preview demo="layout-topbar" title="TopbarLayout Shell" :code="$topbarCode" />
@@ -176,23 +154,30 @@ TSX;
     <x-docs.ui.section id="guidelines" :title="__('docs/react.pages.layouts.guidelines_title')" divider>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <x-docs.ui.callout variant="success" :title="__('docs/react.pages.layouts.dos_title')">
-                {{ __('docs/react.pages.layouts.dos_body') }}
+                {!! \App\Support\DocsText::inline(__('docs/react.pages.layouts.dos_body')) !!}
             </x-docs.ui.callout>
             <x-docs.ui.callout variant="destructive" :title="__('docs/react.pages.layouts.donts_title')">
-                {{ __('docs/react.pages.layouts.donts_body') }}
+                {!! \App\Support\DocsText::inline(__('docs/react.pages.layouts.donts_body')) !!}
             </x-docs.ui.callout>
         </div>
     </x-docs.ui.section>
 
-    <x-docs.ui.section id="layouts-props" :title="__('docs/react.pages.layouts.props_title')" divider>
-        <x-docs.ui.props-table :items="$sidebarProps" />
-    </x-docs.ui.section>
+    <x-docs.ui.section id="api-reference" :title="__('docs/react.pages.layouts.api_title')" :description="__('docs/react.pages.layouts.api_desc')" divider>
+        <div class="space-y-8">
+            <div class="space-y-2.5">
+                <h3 id="layouts-props" class="text-base font-semibold text-foreground">{!! \App\Support\DocsText::inline(__('docs/react.pages.layouts.props_title')) !!}</h3>
+                <x-docs.ui.props-table :items="__('docs/react.pages.layouts.sidebar_rows')" />
+            </div>
 
-    <x-docs.ui.section id="topbar-props" :title="__('docs/react.pages.layouts.topbar_props_title')" divider>
-        <x-docs.ui.props-table :items="$topbarProps" />
-    </x-docs.ui.section>
+            <div class="space-y-2.5">
+                <h3 id="topbar-props" class="text-base font-semibold text-foreground">{!! \App\Support\DocsText::inline(__('docs/react.pages.layouts.topbar_props_title')) !!}</h3>
+                <x-docs.ui.props-table :items="__('docs/react.pages.layouts.topbar_rows')" />
+            </div>
 
-    <x-docs.ui.section id="nav-types" :title="__('docs/react.pages.layouts.nav_types_title')" divider>
-        <x-docs.ui.props-table :items="$navTypes" />
+            <div class="space-y-2.5">
+                <h3 id="nav-types" class="text-base font-semibold text-foreground">{!! \App\Support\DocsText::inline(__('docs/react.pages.layouts.nav_types_title')) !!}</h3>
+                <x-docs.ui.props-table :items="__('docs/react.pages.layouts.nav_types_rows')" />
+            </div>
+        </div>
     </x-docs.ui.section>
 </x-docs.ui.page>

@@ -67,14 +67,6 @@ TSX;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 CSS;
-
-    $utilityClasses = [
-        ['font-sans / font-mono', 'Typeface', 'Switches cleanly between UI sans-serif and code/metric monospace families.'],
-        ['tabular-nums', 'Metrics', 'Aligns fixed-width currency, KPI Stat numbers, and table digits vertically.'],
-        ['tracking-tight', 'Headings', 'Tight optical letter-spacing paired with bold display and card headings.'],
-        ['max-w-prose', 'Editorial', 'Limits line length (~65ch) for high readability inside release notes and articles.'],
-        ['text-muted-foreground', 'Hierarchy', 'WCAG-calibrated subtle label/caption gray across both light and dark modes.'],
-    ];
 @endphp
 
 <x-docs.ui.page
@@ -90,13 +82,15 @@ CSS;
 >
     <x-docs.ui.hero
         :badge="__('docs/react.pages.badge')"
+        badgeVariant="primary"
         secondaryBadge="Figtree · Mono"
         :group="__('docs/react.groups.get_started')"
         :title="__('docs/react.pages.typography.title')"
         :description="__('docs/react.pages.typography.description')"
+        currentRoute="docs.react.typography"
     />
 
-    <x-docs.ui.section id="families" :title="__('docs/react.pages.typography.families_title')" :description="__('docs/react.pages.typography.families_desc')">
+    <x-docs.ui.section id="families" :title="__('docs/react.pages.typography.families_title')" :description="__('docs/react.pages.typography.families_desc')" divider>
         <div class="space-y-6">
             <x-docs.ui.react-preview demo="typography-demo" :code="$fontCode" />
             <vibe:highlight language="css" title="resources/css/app.css (@theme)" :code="$fontThemeCss" />
@@ -117,11 +111,11 @@ CSS;
 
     <x-docs.ui.section id="accessibility" :title="__('docs/react.pages.typography.a11y_title')" :description="__('docs/react.pages.typography.a11y_desc')" divider>
         <x-docs.ui.callout variant="info" :title="__('docs/react.pages.typography.a11y_callout_title')">
-            {{ __('docs/react.pages.typography.a11y_callout_body') }}
+            {!! \App\Support\DocsText::inline(__('docs/react.pages.typography.a11y_callout_body')) !!}
         </x-docs.ui.callout>
     </x-docs.ui.section>
 
     <x-docs.ui.section id="classes" :title="__('docs/react.pages.typography.classes_title')" :description="__('docs/react.pages.typography.classes_desc')" divider>
-        <x-docs.ui.props-table :headers="['Utility / Token', 'Category', 'Usage']" :items="$utilityClasses" />
+        <x-docs.ui.props-table :headers="__('docs/react.pages.typography.classes_headers')" :items="__('docs/react.pages.typography.classes_rows')" />
     </x-docs.ui.section>
 </x-docs.ui.page>

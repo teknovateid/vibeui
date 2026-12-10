@@ -13,14 +13,11 @@ class FormComponentsDocs
             'input' => [
                 'route' => 'docs.react.input.index',
                 'groupKey' => 'forms',
-                'badges' => ['variant', 'size', 'viewable', 'prefix / suffix', 'leadingIcon / trailingIcon', 'error'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.input.sections.overview.title',
-                        'descKey' => 'components.input.sections.overview.desc',
-                        'demo' => 'input-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Input>',
+                'installSlug' => 'input',
+                'heroPreview' => [
+                    'demo' => 'input-overview',
+                    'code' => <<<'TSX'
 import { useState } from 'react';
 import { Input } from 'vibeui';
 
@@ -52,7 +49,18 @@ export function InputOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'usage' => [
+                    'descKey' => 'components.input.usage.desc',
+                    'code' => <<<'TSX'
+import { Input } from 'vibeui';
+
+export function Example() {
+  return <Input label="Workspace Name" placeholder="acme-cloud" />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.input.sections.variants.title',
@@ -246,37 +254,39 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['id', 'string', 'React.useId()', 'Unique DOM ID automatically linking <label>, description, and error messages.'],
-                    ['name', 'string', '—', 'Form field name submitted in FormData / Inertia requests.'],
-                    ['type', 'string', "'text'", 'Native HTML input type (text, email, password, url, search, etc.).'],
-                    ['value / defaultValue', 'string | number | readonly string[]', '—', 'Controlled or uncontrolled input value.'],
-                    ['placeholder', 'string', '—', 'Placeholder hint displayed when input value is empty.'],
-                    ['label', 'ReactNode', '—', 'Accessible <label> linked automatically via htmlFor.'],
-                    ['required', 'boolean', 'false', 'Renders red required asterisk and forwards HTML required validation.'],
-                    ['description', 'ReactNode', '—', 'Helper text below the input bound via aria-describedby.'],
-                    ['info', 'ReactNode', '—', 'Secondary inline hint badge/text positioned below the control.'],
-                    ['error', 'string | boolean | null', 'null', 'Applies destructive border/ring tokens, aria-invalid="true", and validation message.'],
-                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'default'", 'Surface and focus style matching Vibe OKLCH tokens.'],
-                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'Height, horizontal padding, border radius, and font scale.'],
-                    ['leadingIcon', 'ReactNode', '—', 'Icon node fixed cleanly inside the leading edge of the field.'],
-                    ['trailingIcon', 'ReactNode', '—', 'Icon node fixed inside the trailing edge (hidden when password toggle renders).'],
-                    ['prefix', 'ReactNode', '—', 'Joined inline affix segment immediately before the input element.'],
-                    ['suffix', 'ReactNode', '—', 'Joined inline affix segment immediately after the input element.'],
-                    ['viewable', 'boolean', 'false', 'Adds an accessible show/hide password toggle button when type="password".'],
-                    ['disabled / readOnly', 'boolean', 'false', 'Standard native HTML disabled and readOnly states.'],
-                    ['wrapperClassName', 'string', '—', 'Extra Tailwind utility classes applied to the outer field container.'],
-                    ['className', 'string', '—', 'Additional classes merged onto the underlying <input> element (use rounded-full for pills).'],
+                    ['id', 'string', 'React.useId()', 'components.input.props.id'],
+                    ['name', 'string', '—', 'components.input.props.name'],
+                    ['type', 'string', "'text'", 'components.input.props.type'],
+                    ['value', 'string | number | readonly string[]', '—', 'components.input.props.value'],
+                    ['defaultValue', 'string | number | readonly string[]', '—', 'components.input.props.defaultValue'],
+                    ['placeholder', 'string', '—', 'components.input.props.placeholder'],
+                    ['label', 'ReactNode', '—', 'components.input.props.label'],
+                    ['required', 'boolean', 'false', 'components.input.props.required'],
+                    ['description', 'ReactNode', '—', 'components.input.props.description'],
+                    ['info', 'ReactNode', '—', 'components.input.props.info'],
+                    ['error', 'string | boolean | null', 'null', 'components.input.props.error'],
+                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'default'", 'components.input.props.variant'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input.props.size'],
+                    ['leadingIcon', 'ReactNode', '—', 'components.input.props.leadingIcon'],
+                    ['trailingIcon', 'ReactNode', '—', 'components.input.props.trailingIcon'],
+                    ['prefix', 'ReactNode', '—', 'components.input.props.prefix'],
+                    ['suffix', 'ReactNode', '—', 'components.input.props.suffix'],
+                    ['viewable', 'boolean', 'false', 'components.input.props.viewable'],
+                    ['disabled', 'boolean', 'false', 'components.input.props.disabled'],
+                    ['readOnly', 'boolean', 'false', 'components.input.props.readOnly'],
+                    ['wrapperClassName', 'string', '—', 'components.input.props.wrapperClassName'],
+                    ['className', 'string', '—', 'components.input.props.className'],
                 ],
                 'propGroups' => [
                     [
                         'id' => 'field-primitives',
                         'titleKey' => 'components.input.propGroups.field.title',
                         'descKey' => 'components.input.propGroups.field.desc',
-                        'headers' => ['Primitive', 'Signature', 'Purpose'],
+                        'headersKey' => 'components.input.propGroups.field.headers',
                         'items' => [
-                            ['FieldLabel', '{ htmlFor, label, required, description, descriptionId }', 'Shared label & description header reused across all 18 form controls.'],
-                            ['FieldMessage', '{ id, error, info, marginClassName }', 'Shared accessible error / info message slot linked via aria-describedby.'],
-                            ['buildDescribedBy', '(descriptionId, messageId, custom?) => string | undefined', 'Merges description and validation IDs safely for screen readers.'],
+                            ['FieldLabel', '{ htmlFor, label, required, description, descriptionId }', 'components.input.propGroups.field.items.FieldLabel'],
+                            ['FieldMessage', '{ id, error, info, marginClassName }', 'components.input.propGroups.field.items.FieldMessage'],
+                            ['buildDescribedBy', '(id, { error, description, info }) => string | undefined', 'components.input.propGroups.field.items.buildDescribedBy'],
                         ],
                     ],
                 ],
@@ -285,14 +295,11 @@ TSX,
             'input-otp' => [
                 'route' => 'docs.react.input.otp',
                 'groupKey' => 'forms',
-                'badges' => ['length', 'mask', 'alphanumeric', 'separator', 'useWebOtp', 'onComplete'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.input-otp.sections.overview.title',
-                        'descKey' => 'components.input-otp.sections.overview.desc',
-                        'demo' => 'input-otp-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<InputOtp>',
+                'installSlug' => 'input-otp',
+                'heroPreview' => [
+                    'demo' => 'input-otp-overview',
+                    'code' => <<<'TSX'
 import { useState } from 'react';
 import { InputOtp } from 'vibeui';
 
@@ -316,7 +323,18 @@ export function OtpOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'usage' => [
+                    'descKey' => 'components.input-otp.usage.desc',
+                    'code' => <<<'TSX'
+import { InputOtp } from 'vibeui';
+
+export function Example() {
+  return <InputOtp label="Verification Code" length={6} onComplete={(code) => console.log(code)} />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.input-otp.sections.variants.title',
@@ -428,38 +446,41 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['id', 'string', 'React.useId()', 'Unique base ID linked to hidden input and screen-reader field labels.'],
-                    ['name', 'string', '—', 'Submits aggregated OTP characters via hidden <input name>.'],
-                    ['label / description / info', 'ReactNode', '—', 'Standard field label, bottom description, and hint note.'],
-                    ['error', 'string | boolean | null', 'null', 'Highlights all OTP slots with destructive ring & error message.'],
-                    ['length', 'number', '6', 'Number of individual digit/character slots rendered.'],
-                    ['value / defaultValue', 'string', "''", 'Controlled or uncontrolled concatenated OTP string.'],
-                    ['onValueChange', '(value: string) => void', '—', 'Fires whenever any slot changes or a full code is pasted.'],
-                    ['onComplete', '(value: string) => void', '—', 'Fires immediately once entered length reaches `length`.'],
-                    ['mask', 'boolean', 'false', 'Renders password dot masking (type="password") inside slots.'],
-                    ['alphanumeric', 'boolean', 'false', 'Allows A–Z letters alongside 0–9 digits instead of numeric-only filtering.'],
-                    ['separator', 'ReactNode', '—', 'Divider element (e.g. "–" or "-") placed after `separatorAt`.'],
-                    ['separatorAt', 'number', 'Math.floor(length / 2)', 'Zero-based slot index after which `separator` is rendered.'],
-                    ['variant', "'default' | 'primary' | 'outline' | 'filled'", "'default'", 'Surface style of individual OTP slot boxes.'],
-                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'Slot dimensions (32px xs up to 56px xl) and typography scale.'],
-                    ['useWebOtp', 'boolean', 'false', 'Enables progressive WebOTP API SMS autofill when supported.'],
-                    ['autoFocus', 'boolean', 'false', 'Focuses the first empty slot automatically on mount.'],
-                    ['disabled / readOnly / required', 'boolean', 'false', 'Prevents editing or marks required validation state.'],
-                    ['wrapperClassName / className', 'string', '—', 'Custom Tailwind classes for outer wrapper or inner slot grid.'],
+                    ['id', 'string', 'React.useId()', 'components.input-otp.props.id'],
+                    ['name', 'string', '—', 'components.input-otp.props.name'],
+                    ['label', 'ReactNode', '—', 'components.input-otp.props.label'],
+                    ['description', 'ReactNode', '—', 'components.input-otp.props.description'],
+                    ['info', 'ReactNode', '—', 'components.input-otp.props.info'],
+                    ['error', 'string | boolean | null', 'null', 'components.input-otp.props.error'],
+                    ['length', 'number', '6', 'components.input-otp.props.length'],
+                    ['value', 'string', '—', 'components.input-otp.props.value'],
+                    ['defaultValue', 'string', "''", 'components.input-otp.props.defaultValue'],
+                    ['onValueChange', '(value: string) => void', '—', 'components.input-otp.props.onValueChange'],
+                    ['onComplete', '(value: string) => void', '—', 'components.input-otp.props.onComplete'],
+                    ['mask', 'boolean', 'false', 'components.input-otp.props.mask'],
+                    ['alphanumeric', 'boolean', 'false', 'components.input-otp.props.alphanumeric'],
+                    ['separator', 'ReactNode', "'—'", 'components.input-otp.props.separator'],
+                    ['separatorAt', 'number', 'length / 2 (if even >= 6)', 'components.input-otp.props.separatorAt'],
+                    ['variant', "'default' | 'primary' | 'outline' | 'filled'", "'primary'", 'components.input-otp.props.variant'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input-otp.props.size'],
+                    ['useWebOtp', 'boolean', 'false', 'components.input-otp.props.useWebOtp'],
+                    ['autoFocus', 'boolean', 'false', 'components.input-otp.props.autoFocus'],
+                    ['disabled', 'boolean', 'false', 'components.input-otp.props.disabled'],
+                    ['readOnly', 'boolean', 'false', 'components.input-otp.props.readOnly'],
+                    ['required', 'boolean', 'false', 'components.input-otp.props.required'],
+                    ['wrapperClassName', 'string', '—', 'components.input-otp.props.wrapperClassName'],
+                    ['className', 'string', '—', 'components.input-otp.props.className'],
                 ],
             ],
 
             'input-currency' => [
                 'route' => 'docs.react.input.currency',
                 'groupKey' => 'forms',
-                'badges' => ['prefix', 'thousandSeparator', 'decimalSeparator', 'precision', 'allowNegative', 'onValueChange'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.input-currency.sections.overview.title',
-                        'descKey' => 'components.input-currency.sections.overview.desc',
-                        'demo' => 'input-currency-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<InputCurrency>',
+                'installSlug' => 'input-currency',
+                'heroPreview' => [
+                    'demo' => 'input-currency-overview',
+                    'code' => <<<'TSX'
 import { useState } from 'react';
 import { InputCurrency } from 'vibeui';
 
@@ -479,7 +500,18 @@ export function CurrencyOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'usage' => [
+                    'descKey' => 'components.input-currency.usage.desc',
+                    'code' => <<<'TSX'
+import { InputCurrency } from 'vibeui';
+
+export function Example() {
+  return <InputCurrency name="budget" label="Monthly Budget" defaultValue={2500000} />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.input-currency.sections.variants.title',
@@ -593,26 +625,35 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['prefix', 'ReactNode', "'Rp'", 'Default currency symbol affixed cleanly before the number value.'],
-                    ['thousandSeparator', 'string', "'.'", 'Character grouping thousands visually inside the text field.'],
-                    ['decimalSeparator', 'string', "','", 'Character separating integer from fractional digits.'],
-                    ['precision', 'number', '0', 'Maximum fractional decimal digits preserved during parsing and display.'],
-                    ['allowNegative', 'boolean', 'false', 'Permits leading "-" sign for refunds, offsets, or balances.'],
-                    ['value / defaultValue', 'string | number | null', "''", 'Numeric float or string synced cleanly with formatted display.'],
-                    ['onValueChange', '(raw: string, numeric: number | null) => void', '—', 'Returns clean unformatted raw decimal string plus parsed JS float.'],
-                    ['placeholder', 'string', "'0'", 'Empty placeholder rendered inside the input.'],
-                    ['label / description / info / error', 'ReactNode / string | boolean | null', '—', 'Inherited from Input for complete accessibility and validation.'],
-                    ['variant / size', 'InputVariant / InputSize', "'default' / 'md'", 'Inherits all 6 variants and 5 height scales from <Input>.'],
+                    ['name', 'string', '—', 'components.input-currency.props.name'],
+                    ['prefix', 'ReactNode', "'Rp'", 'components.input-currency.props.prefix'],
+                    ['thousandSeparator', 'string', "'.'", 'components.input-currency.props.thousandSeparator'],
+                    ['decimalSeparator', 'string', "','", 'components.input-currency.props.decimalSeparator'],
+                    ['precision', 'number', '0', 'components.input-currency.props.precision'],
+                    ['allowNegative', 'boolean', 'false', 'components.input-currency.props.allowNegative'],
+                    ['value', 'string | number | null', '—', 'components.input-currency.props.value'],
+                    ['defaultValue', 'string | number | null', "''", 'components.input-currency.props.defaultValue'],
+                    ['onValueChange', '(raw: string, numeric: number | null) => void', '—', 'components.input-currency.props.onValueChange'],
+                    ['placeholder', 'string', "'0'", 'components.input-currency.props.placeholder'],
+                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'default'", 'components.input-currency.props.variant'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input-currency.props.size'],
+                    ['label', 'ReactNode', '—', 'components.input-currency.props.label'],
+                    ['description', 'ReactNode', '—', 'components.input-currency.props.description'],
+                    ['info', 'ReactNode', '—', 'components.input-currency.props.info'],
+                    ['error', 'string | boolean | null', 'null', 'components.input-currency.props.error'],
+                    ['disabled', 'boolean', 'false', 'components.input-currency.props.disabled'],
+                    ['readOnly', 'boolean', 'false', 'components.input-currency.props.readOnly'],
+                    ['required', 'boolean', 'false', 'components.input-currency.props.required'],
                 ],
                 'propGroups' => [
                     [
                         'id' => 'number-utilities',
                         'titleKey' => 'components.input-currency.propGroups.utilities.title',
                         'descKey' => 'components.input-currency.propGroups.utilities.desc',
-                        'headers' => ['Helper', 'Signature', 'Purpose'],
+                        'headersKey' => 'components.input-currency.propGroups.utilities.headers',
                         'items' => [
-                            ['parseNumericString', '(rawInput, opts) => { raw: string; numeric: number | null }', 'Strips thousand separators and normalizes decimal input safely.'],
-                            ['formatNumericDisplay', '(val, opts) => string', 'Formats numbers or raw strings using target locale separators and precision.'],
+                            ['parseNumericString', '(rawInput, opts) => { raw: string; numeric: number | null }', 'components.input-currency.propGroups.utilities.items.parseNumericString'],
+                            ['formatNumericDisplay', '(val, opts) => string', 'components.input-currency.propGroups.utilities.items.formatNumericDisplay'],
                         ],
                     ],
                 ],
@@ -621,14 +662,11 @@ TSX,
             'input-number' => [
                 'route' => 'docs.react.input.number',
                 'groupKey' => 'forms',
-                'badges' => ['min / max / step', 'clamp', 'stepper', 'keyboard', 'precision', 'suffix'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.input-number.sections.overview.title',
-                        'descKey' => 'components.input-number.sections.overview.desc',
-                        'demo' => 'input-number-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<InputNumber>',
+                'installSlug' => 'input-number',
+                'heroPreview' => [
+                    'demo' => 'input-number-overview',
+                    'code' => <<<'TSX'
 import { useState } from 'react';
 import { InputNumber } from 'vibeui';
 
@@ -648,7 +686,18 @@ export function NumberOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'usage' => [
+                    'descKey' => 'components.input-number.usage.desc',
+                    'code' => <<<'TSX'
+import { InputNumber } from 'vibeui';
+
+export function Example() {
+  return <InputNumber label="Replicas" min={1} max={16} stepper defaultValue={3} />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.input-number.sections.variants.title',
@@ -746,31 +795,43 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['value / defaultValue', 'number | string | null', "''", 'Controlled or initial numerical value.'],
-                    ['onValueChange', '(value: number | null) => void', '—', 'Fires with parsed JS float or null whenever cleared.'],
-                    ['min / max', 'number', '—', 'Lower and upper boundaries enforced by steppers and blur/clamp handlers.'],
-                    ['step', 'number', '1', 'Increment / decrement delta for stepper buttons and arrow keys.'],
-                    ['clamp', 'boolean', 'false', 'Forces out-of-range manual entry into [min, max] when blurred.'],
-                    ['stepper', 'boolean', 'false', 'Renders inline trailing minus/plus buttons scaled to field height.'],
-                    ['keyboard', 'boolean', 'true', 'Enables ArrowUp / ArrowDown increment & decrement shortcuts.'],
-                    ['precision', 'number', '0', 'Decimal precision allowed during typing and display formatting.'],
-                    ['allowNegative', 'boolean', 'false', 'Enables leading minus sign for negative numbers.'],
-                    ['thousandSeparator / decimalSeparator', 'string', "'.' / ','", 'Locale separators shared with formatted output.'],
-                    ['prefix / suffix / variant / size / error', 'Inherited InputProps', '—', 'Full surface, affix, and accessible FieldMessage compatibility.'],
+                    ['name', 'string', '—', 'components.input-number.props.name'],
+                    ['value', 'number | string | null', '—', 'components.input-number.props.value'],
+                    ['defaultValue', 'number | string | null', "''", 'components.input-number.props.defaultValue'],
+                    ['onValueChange', '(value: number | null) => void', '—', 'components.input-number.props.onValueChange'],
+                    ['min', 'number', '—', 'components.input-number.props.min'],
+                    ['max', 'number', '—', 'components.input-number.props.max'],
+                    ['step', 'number', '1', 'components.input-number.props.step'],
+                    ['clamp', 'boolean', 'false', 'components.input-number.props.clamp'],
+                    ['stepper', 'boolean', 'false', 'components.input-number.props.stepper'],
+                    ['keyboard', 'boolean', 'true', 'components.input-number.props.keyboard'],
+                    ['precision', 'number', '0', 'components.input-number.props.precision'],
+                    ['allowNegative', 'boolean', 'false', 'components.input-number.props.allowNegative'],
+                    ['thousandSeparator', 'string', "'.'", 'components.input-number.props.thousandSeparator'],
+                    ['decimalSeparator', 'string', "','", 'components.input-number.props.decimalSeparator'],
+                    ['prefix', 'ReactNode', '—', 'components.input-number.props.prefix'],
+                    ['suffix', 'ReactNode', '—', 'components.input-number.props.suffix'],
+                    ['placeholder', 'string', "'0'", 'components.input-number.props.placeholder'],
+                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'default'", 'components.input-number.props.variant'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input-number.props.size'],
+                    ['label', 'ReactNode', '—', 'components.input-number.props.label'],
+                    ['description', 'ReactNode', '—', 'components.input-number.props.description'],
+                    ['info', 'ReactNode', '—', 'components.input-number.props.info'],
+                    ['error', 'string | boolean | null', 'null', 'components.input-number.props.error'],
+                    ['disabled', 'boolean', 'false', 'components.input-number.props.disabled'],
+                    ['readOnly', 'boolean', 'false', 'components.input-number.props.readOnly'],
+                    ['required', 'boolean', 'false', 'components.input-number.props.required'],
                 ],
             ],
 
             'input-phone' => [
                 'route' => 'docs.react.input.phone',
                 'groupKey' => 'forms',
-                'badges' => ['country', 'onCountryChange', 'clean', 'ID +62 / US +1 / SG +65 / JP +81'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.input-phone.sections.overview.title',
-                        'descKey' => 'components.input-phone.sections.overview.desc',
-                        'demo' => 'input-phone-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<InputPhone>',
+                'installSlug' => 'input-phone',
+                'heroPreview' => [
+                    'demo' => 'input-phone-overview',
+                    'code' => <<<'TSX'
 import { useState } from 'react';
 import { InputPhone } from 'vibeui';
 
@@ -779,7 +840,18 @@ export function PhoneOverview() {
   return <InputPhone label="WhatsApp / Mobile" country="ID" defaultValue={digits} onValueChange={(_fmt, raw) => setDigits(raw)} />;
 }
 TSX,
-                    ],
+                ],
+                'usage' => [
+                    'descKey' => 'components.input-phone.usage.desc',
+                    'code' => <<<'TSX'
+import { InputPhone } from 'vibeui';
+
+export function Example() {
+  return <InputPhone name="phone" label="Phone Number" country="ID" />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.input-phone.sections.variants.title',
@@ -877,21 +949,32 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['country', 'string', "'ID'", 'Controlled ISO country code selecting dial prefix and mask template.'],
-                    ['onCountryChange', '(countryCode: string) => void', '—', 'Fired whenever user switches country dial code selector.'],
-                    ['value / defaultValue', 'string', "''", 'Controlled or initial local phone digits / formatted string.'],
-                    ['onValueChange', '(formatted: string, rawDigits: string) => void', '—', 'Returns both visual masked phone string and normalized clean digits.'],
-                    ['clean', 'boolean', 'false', 'Strips visual separators in hidden form output when submitting Forms.'],
-                    ['size / variant', 'InputSize / InputVariant', "'md' / 'default'", 'Consistent field height and surface tokens.'],
-                    ['label / description / info / error', 'ReactNode / string | boolean | null', '—', 'Accessible field labeling and validation feedback.'],
-                    ['disabled / readOnly / required', 'boolean', 'false', 'Standard form input states.'],
+                    ['id', 'string', 'React.useId()', 'components.input-phone.props.id'],
+                    ['name', 'string', '—', 'components.input-phone.props.name'],
+                    ['country', 'string', "'ID'", 'components.input-phone.props.country'],
+                    ['onCountryChange', '(countryCode: string) => void', '—', 'components.input-phone.props.onCountryChange'],
+                    ['value', 'string', '—', 'components.input-phone.props.value'],
+                    ['defaultValue', 'string', "''", 'components.input-phone.props.defaultValue'],
+                    ['onValueChange', '(formatted: string, rawDigits: string) => void', '—', 'components.input-phone.props.onValueChange'],
+                    ['clean', 'boolean', 'false', 'components.input-phone.props.clean'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input-phone.props.size'],
+                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'primary'", 'components.input-phone.props.variant'],
+                    ['label', 'ReactNode', '—', 'components.input-phone.props.label'],
+                    ['description', 'ReactNode', '—', 'components.input-phone.props.description'],
+                    ['info', 'ReactNode', '—', 'components.input-phone.props.info'],
+                    ['error', 'string | boolean | null', 'null', 'components.input-phone.props.error'],
+                    ['disabled', 'boolean', 'false', 'components.input-phone.props.disabled'],
+                    ['readOnly', 'boolean', 'false', 'components.input-phone.props.readOnly'],
+                    ['required', 'boolean', 'false', 'components.input-phone.props.required'],
+                    ['wrapperClassName', 'string', '—', 'components.input-phone.props.wrapperClassName'],
+                    ['className', 'string', '—', 'components.input-phone.props.className'],
                 ],
                 'propGroups' => [
                     [
                         'id' => 'country-presets',
                         'titleKey' => 'components.input-phone.propGroups.presets.title',
                         'descKey' => 'components.input-phone.propGroups.presets.desc',
-                        'headers' => ['Code', 'Dial', 'Mask Pattern'],
+                        'headersKey' => 'components.input-phone.propGroups.presets.headers',
                         'items' => [
                             ['ID (Indonesia)', '+62', '###-####-####'],
                             ['US (United States)', '+1', '(###) ###-####'],
@@ -907,14 +990,11 @@ TSX,
             'input-quantity' => [
                 'route' => 'docs.react.input.quantity',
                 'groupKey' => 'forms',
-                'badges' => ['layout: split|grouped|stacked', 'unit', 'allowZero', 'min / max / step'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.input-quantity.sections.overview.title',
-                        'descKey' => 'components.input-quantity.sections.overview.desc',
-                        'demo' => 'input-quantity-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<InputQuantity>',
+                'installSlug' => 'input-quantity',
+                'heroPreview' => [
+                    'demo' => 'input-quantity-overview',
+                    'code' => <<<'TSX'
 import { useState } from 'react';
 import { InputQuantity } from 'vibeui';
 
@@ -923,7 +1003,18 @@ export function QuantityOverview() {
   return <InputQuantity label="Seat Licenses" layout="split" unit="seats" min={1} max={20} value={qty} onValueChange={setQty} />;
 }
 TSX,
-                    ],
+                ],
+                'usage' => [
+                    'descKey' => 'components.input-quantity.usage.desc',
+                    'code' => <<<'TSX'
+import { InputQuantity } from 'vibeui';
+
+export function Example() {
+  return <InputQuantity label="Quantity" min={1} max={50} defaultValue={2} />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'layouts',
                         'titleKey' => 'components.input-quantity.sections.layouts.title',
@@ -1027,30 +1118,38 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['layout', "'split' | 'grouped' | 'stacked'", "'split'", 'Controls arrangement of decrement button, center readout, and increment button.'],
-                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'ghost'", "'default'", 'Surface border and fill variant matching Input tokens.'],
-                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'Height and square stepper button proportions.'],
-                    ['value / defaultValue', 'number', '1', 'Controlled or initial integer quantity.'],
-                    ['onValueChange', '(value: number) => void', '—', 'Invoked immediately when stepping or editing directly.'],
-                    ['min / max / step', 'number', '1 / undefined / 1', 'Enforces floor/ceiling bounds and step increment size.'],
-                    ['allowZero', 'boolean', 'false', 'Permits decrementing down to 0 when min=0.'],
-                    ['unit', 'string', '—', 'Optional trailing unit suffix displayed inside the center value cell.'],
-                    ['label / description / info / error', 'ReactNode / string | boolean | null', '—', 'Accessible labeling and validation UI.'],
-                    ['disabled / readOnly', 'boolean', 'false', 'Disables stepper triggers and direct input typing.'],
+                    ['id', 'string', 'React.useId()', 'components.input-quantity.props.id'],
+                    ['name', 'string', '—', 'components.input-quantity.props.name'],
+                    ['layout', "'split' | 'grouped' | 'stacked'", "'split'", 'components.input-quantity.props.layout'],
+                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'ghost'", "'default'", 'components.input-quantity.props.variant'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input-quantity.props.size'],
+                    ['value', 'number', '—', 'components.input-quantity.props.value'],
+                    ['defaultValue', 'number', '1', 'components.input-quantity.props.defaultValue'],
+                    ['onValueChange', '(value: number) => void', '—', 'components.input-quantity.props.onValueChange'],
+                    ['min', 'number', '0', 'components.input-quantity.props.min'],
+                    ['max', 'number', '—', 'components.input-quantity.props.max'],
+                    ['step', 'number', '1', 'components.input-quantity.props.step'],
+                    ['allowZero', 'boolean', 'true', 'components.input-quantity.props.allowZero'],
+                    ['unit', 'string', '—', 'components.input-quantity.props.unit'],
+                    ['label', 'ReactNode', '—', 'components.input-quantity.props.label'],
+                    ['description', 'ReactNode', '—', 'components.input-quantity.props.description'],
+                    ['info', 'ReactNode', '—', 'components.input-quantity.props.info'],
+                    ['error', 'string | boolean | null', 'null', 'components.input-quantity.props.error'],
+                    ['disabled', 'boolean', 'false', 'components.input-quantity.props.disabled'],
+                    ['readOnly', 'boolean', 'false', 'components.input-quantity.props.readOnly'],
+                    ['wrapperClassName', 'string', '—', 'components.input-quantity.props.wrapperClassName'],
+                    ['className', 'string', '—', 'components.input-quantity.props.className'],
                 ],
             ],
 
             'input-generate' => [
                 'route' => 'docs.react.input.generate',
                 'groupKey' => 'forms',
-                'badges' => ['random', 'uuid', 'pattern', 'slug', 'copyable', 'onGenerate'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.input-generate.sections.overview.title',
-                        'descKey' => 'components.input-generate.sections.overview.desc',
-                        'demo' => 'input-generate-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<InputGenerate>',
+                'installSlug' => 'input-generate',
+                'heroPreview' => [
+                    'demo' => 'input-generate-overview',
+                    'code' => <<<'TSX'
 import { InputGenerate } from 'vibeui';
 
 export function GenerateOverview() {
@@ -1062,7 +1161,18 @@ export function GenerateOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'usage' => [
+                    'descKey' => 'components.input-generate.usage.desc',
+                    'code' => <<<'TSX'
+import { InputGenerate } from 'vibeui';
+
+export function Example() {
+  return <InputGenerate label="API Key" prefix="sk_live_" length={16} copyable />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.input-generate.sections.variants.title',
@@ -1112,7 +1222,7 @@ export function GenerateModes() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <InputGenerate label="UUID v4" generator="uuid" />
-      <InputGenerate label="License Pattern" generator="pattern" pattern="VIBE-XXXX-9999" uppercase />
+      <InputGenerate label="License Pattern" generator="pattern" pattern="VIBE-@#@#-####" uppercase />
       <InputGenerate label="Hex Token" generator="random" charset="hex" length={16} chunk={4} separator="-" />
       <InputGenerate label="URL Slug" generator="slug" />
     </div>
@@ -1167,30 +1277,43 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['generator', "'random' | 'uuid' | 'pattern' | 'slug' | 'none'", "'random'", 'Algorithm triggered by the regenerate action button.'],
-                    ['length', 'number', '16', 'Character count generated when generator is random.'],
-                    ['charset', "'alphanumeric' | 'numeric' | 'alphabetic' | 'uppercase' | 'lowercase' | 'hex' | string", "'alphanumeric'", 'Preset charset name or custom allowed character pool.'],
-                    ['pattern', 'string', '—', 'Template mask where X=letter, 9=digit, *=any (when generator="pattern").'],
-                    ['prefix / suffix', 'string', '—', 'Prepended or appended strings baked onto generated values.'],
-                    ['chunk / separator', 'number / string', '0 / ""', 'Splits generated body into readable chunks (e.g. 4-char blocks).'],
-                    ['uppercase', 'boolean', 'false', 'Forces generated body characters to uppercase.'],
-                    ['copyable', 'boolean', 'true', 'Includes one-click clipboard copy button beside the generator trigger.'],
-                    ['onValueChange / onGenerate', '(value: string) => void', '—', 'Notified on user typing or explicit regeneration.'],
-                    ['size / variant / error / label', 'InputSize / InputVariant / ReactNode', "'md' / 'default'", 'Consistent field chrome and validation handling.'],
+                    ['id', 'string', 'React.useId()', 'components.input-generate.props.id'],
+                    ['name', 'string', '—', 'components.input-generate.props.name'],
+                    ['generator', "'random' | 'uuid' | 'pattern' | 'slug' | 'none'", "'random'", 'components.input-generate.props.generator'],
+                    ['length', 'number', '10', 'components.input-generate.props.length'],
+                    ['charset', "'alphanumeric' | 'numeric' | 'alphabetic' | 'uppercase' | 'lowercase' | 'hex' | string", "'uppercase'", 'components.input-generate.props.charset'],
+                    ['pattern', 'string', '—', 'components.input-generate.props.pattern'],
+                    ['prefix', 'string', '—', 'components.input-generate.props.prefix'],
+                    ['suffix', 'string', '—', 'components.input-generate.props.suffix'],
+                    ['chunk', 'number', '—', 'components.input-generate.props.chunk'],
+                    ['separator', 'string', "'-'", 'components.input-generate.props.separator'],
+                    ['uppercase', 'boolean', 'true', 'components.input-generate.props.uppercase'],
+                    ['copyable', 'boolean', 'true', 'components.input-generate.props.copyable'],
+                    ['value', 'string', '—', 'components.input-generate.props.value'],
+                    ['defaultValue', 'string', "''", 'components.input-generate.props.defaultValue'],
+                    ['onValueChange', '(value: string) => void', '—', 'components.input-generate.props.onValueChange'],
+                    ['onGenerate', '(value: string) => void', '—', 'components.input-generate.props.onGenerate'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input-generate.props.size'],
+                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'primary'", 'components.input-generate.props.variant'],
+                    ['label', 'ReactNode', '—', 'components.input-generate.props.label'],
+                    ['description', 'ReactNode', '—', 'components.input-generate.props.description'],
+                    ['info', 'ReactNode', '—', 'components.input-generate.props.info'],
+                    ['error', 'string | boolean | null', 'null', 'components.input-generate.props.error'],
+                    ['disabled', 'boolean', 'false', 'components.input-generate.props.disabled'],
+                    ['readOnly', 'boolean', 'false', 'components.input-generate.props.readOnly'],
+                    ['wrapperClassName', 'string', '—', 'components.input-generate.props.wrapperClassName'],
+                    ['className', 'string', '—', 'components.input-generate.props.className'],
                 ],
             ],
 
             'input-multiple' => [
                 'route' => 'docs.react.input.multiple',
                 'groupKey' => 'forms',
-                'badges' => ['tags / chips', 'delimiters', 'paste split', 'maxItems', 'allowDuplicates'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.input-multiple.sections.overview.title',
-                        'descKey' => 'components.input-multiple.sections.overview.desc',
-                        'demo' => 'input-multiple-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<InputMultiple>',
+                'installSlug' => 'input-multiple',
+                'heroPreview' => [
+                    'demo' => 'input-multiple-overview',
+                    'code' => <<<'TSX'
 import { useState } from 'react';
 import { InputMultiple } from 'vibeui';
 
@@ -1199,7 +1322,18 @@ export function MultipleOverview() {
   return <InputMultiple label="Repository Topics" value={tags} onValueChange={setTags} />;
 }
 TSX,
-                    ],
+                ],
+                'usage' => [
+                    'descKey' => 'components.input-multiple.usage.desc',
+                    'code' => <<<'TSX'
+import { InputMultiple } from 'vibeui';
+
+export function Example() {
+  return <InputMultiple label="Tags" defaultValue={['laravel', 'react']} />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.input-multiple.sections.variants.title',
@@ -1300,29 +1434,37 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['value / defaultValue', 'string[]', '[]', 'Controlled or initial list of tag chip values.'],
-                    ['onValueChange', '(tags: string[]) => void', '—', 'Fired whenever tags are added, pasted, or dismissed.'],
-                    ['delimiters', 'string[]', "['Enter', ',']", 'Keyboard keys that commit the active typed string into a tag pill.'],
-                    ['separator', 'string', "','", 'Character splitting multi-item clipboard paste & joining hidden form string.'],
-                    ['maxItems', 'number', '—', 'Caps total number of chips allowed.'],
-                    ['allowDuplicates', 'boolean', 'false', 'Allows identical strings to appear twice when true.'],
-                    ['placeholder', 'string', "'Add tag...'", 'Input prompt rendered when no tags are entered yet.'],
-                    ['variant / size', 'InputVariant / InputSize', "'default' / 'md'", 'Adjusts container styling and chip pill scale cleanly.'],
-                    ['disabled / readOnly / error / label', 'boolean / string / ReactNode', '—', 'Native field validation, hints, and lock states.'],
+                    ['id', 'string', 'React.useId()', 'components.input-multiple.props.id'],
+                    ['name', 'string', '—', 'components.input-multiple.props.name'],
+                    ['value', 'string[]', '—', 'components.input-multiple.props.value'],
+                    ['defaultValue', 'string[]', '[]', 'components.input-multiple.props.defaultValue'],
+                    ['onValueChange', '(tags: string[]) => void', '—', 'components.input-multiple.props.onValueChange'],
+                    ['delimiters', 'string[]', "[',', 'Enter', ';']", 'components.input-multiple.props.delimiters'],
+                    ['separator', 'string', "','", 'components.input-multiple.props.separator'],
+                    ['maxItems', 'number', '—', 'components.input-multiple.props.maxItems'],
+                    ['allowDuplicates', 'boolean', 'false', 'components.input-multiple.props.allowDuplicates'],
+                    ['placeholder', 'string', "'Type & press Enter...'", 'components.input-multiple.props.placeholder'],
+                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'primary'", 'components.input-multiple.props.variant'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input-multiple.props.size'],
+                    ['label', 'ReactNode', '—', 'components.input-multiple.props.label'],
+                    ['description', 'ReactNode', '—', 'components.input-multiple.props.description'],
+                    ['info', 'ReactNode', '—', 'components.input-multiple.props.info'],
+                    ['error', 'string | boolean | null', 'null', 'components.input-multiple.props.error'],
+                    ['disabled', 'boolean', 'false', 'components.input-multiple.props.disabled'],
+                    ['readOnly', 'boolean', 'false', 'components.input-multiple.props.readOnly'],
+                    ['wrapperClassName', 'string', '—', 'components.input-multiple.props.wrapperClassName'],
+                    ['className', 'string', '—', 'components.input-multiple.props.className'],
                 ],
             ],
 
             'input-file' => [
                 'route' => 'docs.react.input.file',
                 'groupKey' => 'forms',
-                'badges' => ['default | dropzone | avatar | logo', 'multiple', 'maxFiles / maxSize', 'aspectRatio', 'existingUrl'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.input-file.sections.overview.title',
-                        'descKey' => 'components.input-file.sections.overview.desc',
-                        'demo' => 'input-file-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<InputFile>',
+                'installSlug' => 'input-file',
+                'heroPreview' => [
+                    'demo' => 'input-file-overview',
+                    'code' => <<<'TSX'
 import { InputFile } from 'vibeui';
 
 export function FileOverview() {
@@ -1339,7 +1481,18 @@ export function FileOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'usage' => [
+                    'descKey' => 'components.input-file.usage.desc',
+                    'code' => <<<'TSX'
+import { InputFile } from 'vibeui';
+
+export function Example() {
+  return <InputFile name="avatar" label="Profile Photo" variant="avatar" accept="image/*" />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.input-file.sections.variants.title',
@@ -1429,31 +1582,40 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['variant', "'default' | 'dropzone' | 'avatar' | 'logo'", "'default'", 'Switches visual presentation from native input to dropzone/circular avatar/brand box.'],
-                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'Scales padding, icon targets, and preview dimensions.'],
-                    ['aspectRatio', "'auto' | 'horizontal' | 'square' | 'video'", "'auto'", 'Locks preview container proportions for logo/banner/avatar modes.'],
-                    ['accept', 'string', '—', 'Standard MIME or file extension filter passed to native file input.'],
-                    ['multiple', 'boolean', 'false', 'Allows selecting or dropping multiple files simultaneously.'],
-                    ['maxFiles / maxSize', 'number', '— / —', 'Caps maximum file count and individual file size limit in MB.'],
-                    ['preview', 'boolean', 'true', 'Generates safe object-URL image previews automatically and revokes on unmount.'],
-                    ['browseText / dropText', 'string', 'defaults', 'Customizes localized dropzone and button prompts.'],
-                    ['existingUrl', 'string', '—', 'Displays an already uploaded image URL cleanly on edit pages.'],
-                    ['onFilesChange', '(files: File[]) => void', '—', 'Delivers selected File array ready for Inertia FormData upload.'],
-                    ['disabled / readOnly / required / error', 'boolean / string / ReactNode', '—', 'Accessibility labels and validation states.'],
+                    ['id', 'string', 'React.useId()', 'components.input-file.props.id'],
+                    ['name', 'string', '—', 'components.input-file.props.name'],
+                    ['variant', "'default' | 'dropzone' | 'avatar' | 'logo'", "'default'", 'components.input-file.props.variant'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input-file.props.size'],
+                    ['aspectRatio', "'auto' | 'horizontal' | 'square' | 'video'", "'auto'", 'components.input-file.props.aspectRatio'],
+                    ['accept', 'string', '—', 'components.input-file.props.accept'],
+                    ['multiple', 'boolean', 'false', 'components.input-file.props.multiple'],
+                    ['maxFiles', 'number', '—', 'components.input-file.props.maxFiles'],
+                    ['maxSize', 'number', '—', 'components.input-file.props.maxSize'],
+                    ['preview', 'boolean', 'true', 'components.input-file.props.preview'],
+                    ['browseText', 'string', "'Choose file'", 'components.input-file.props.browseText'],
+                    ['dropText', 'string', "'Drop files here or click to browse'", 'components.input-file.props.dropText'],
+                    ['existingUrl', 'string', '—', 'components.input-file.props.existingUrl'],
+                    ['onFilesChange', '(files: File[]) => void', '—', 'components.input-file.props.onFilesChange'],
+                    ['label', 'ReactNode', '—', 'components.input-file.props.label'],
+                    ['description', 'ReactNode', '—', 'components.input-file.props.description'],
+                    ['info', 'ReactNode', '—', 'components.input-file.props.info'],
+                    ['error', 'string | boolean | null', 'null', 'components.input-file.props.error'],
+                    ['disabled', 'boolean', 'false', 'components.input-file.props.disabled'],
+                    ['readOnly', 'boolean', 'false', 'components.input-file.props.readOnly'],
+                    ['required', 'boolean', 'false', 'components.input-file.props.required'],
+                    ['wrapperClassName', 'string', '—', 'components.input-file.props.wrapperClassName'],
+                    ['className', 'string', '—', 'components.input-file.props.className'],
                 ],
             ],
 
             'textarea' => [
                 'route' => 'docs.react.textarea.index',
                 'groupKey' => 'forms',
-                'badges' => ['autoResize', 'showCount', 'maxLength', 'variant', 'size'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.textarea.sections.overview.title',
-                        'descKey' => 'components.textarea.sections.overview.desc',
-                        'demo' => 'textarea-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Textarea>',
+                'installSlug' => 'textarea',
+                'heroPreview' => [
+                    'demo' => 'textarea-overview',
+                    'code' => <<<'TSX'
 import { useState } from 'react';
 import { Textarea } from 'vibeui';
 
@@ -1471,7 +1633,18 @@ export function TextareaOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'usage' => [
+                    'descKey' => 'components.textarea.usage.desc',
+                    'code' => <<<'TSX'
+import { Textarea } from 'vibeui';
+
+export function Example() {
+  return <Textarea label="Notes" placeholder="Describe the change..." autoResize />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.textarea.sections.variants.title',
@@ -1554,28 +1727,34 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['autoResize', 'boolean', 'false', 'Applies modern CSS field-sizing: content with height fallback so input expands vertically while typing.'],
-                    ['showCount', 'boolean', 'false', 'Displays live typed character counter (plus maxLength quota when set).'],
-                    ['maxLength', 'number', '—', 'Native HTML limit plus live denominator readout inside counter badge.'],
-                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'default'", 'Surface and focus style matching Input.'],
-                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'Text scale, padding, and corner radius.'],
-                    ['label / description / info / error', 'ReactNode / string | boolean | null', '—', 'Accessible labeling, hints, and error ring feedback.'],
-                    ['disabled / readOnly / required / rows', 'boolean / number', '—', 'All standard native <textarea> attributes inherited cleanly.'],
-                    ['wrapperClassName / className', 'string', '—', 'Container and element Tailwind class overrides.'],
+                    ['id', 'string', 'React.useId()', 'components.textarea.props.id'],
+                    ['name', 'string', '—', 'components.textarea.props.name'],
+                    ['autoResize', 'boolean', 'false', 'components.textarea.props.autoResize'],
+                    ['showCount', 'boolean', 'false', 'components.textarea.props.showCount'],
+                    ['maxLength', 'number', '—', 'components.textarea.props.maxLength'],
+                    ['rows', 'number', '3', 'components.textarea.props.rows'],
+                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'default'", 'components.textarea.props.variant'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.textarea.props.size'],
+                    ['label', 'ReactNode', '—', 'components.textarea.props.label'],
+                    ['description', 'ReactNode', '—', 'components.textarea.props.description'],
+                    ['info', 'ReactNode', '—', 'components.textarea.props.info'],
+                    ['error', 'string | boolean | null', 'null', 'components.textarea.props.error'],
+                    ['required', 'boolean', 'false', 'components.textarea.props.required'],
+                    ['disabled', 'boolean', 'false', 'components.textarea.props.disabled'],
+                    ['readOnly', 'boolean', 'false', 'components.textarea.props.readOnly'],
+                    ['wrapperClassName', 'string', '—', 'components.textarea.props.wrapperClassName'],
+                    ['className', 'string', '—', 'components.textarea.props.className'],
                 ],
             ],
 
             'select' => [
                 'route' => 'docs.react.select.index',
                 'groupKey' => 'forms',
-                'badges' => ['searchable', 'multiple', 'clearable', 'max', 'group / description', 'ARIA listbox'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.select.sections.overview.title',
-                        'descKey' => 'components.select.sections.overview.desc',
-                        'demo' => 'select-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Select>',
+                'installSlug' => 'select',
+                'heroPreview' => [
+                    'demo' => 'select-overview',
+                    'code' => <<<'TSX'
 import { useState } from 'react';
 import { Select } from 'vibeui';
 
@@ -1596,7 +1775,26 @@ export function SelectOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'usage' => [
+                    'descKey' => 'components.select.usage.desc',
+                    'code' => <<<'TSX'
+import { Select } from 'vibeui';
+
+export function Example() {
+  return (
+    <Select
+      label="Role"
+      options={[
+        { value: 'admin', label: 'Administrator' },
+        { value: 'member', label: 'Member' },
+      ]}
+    />
+  );
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.select.sections.variants.title',
@@ -1721,29 +1919,42 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['options', 'VibeSelectOption[]', 'required', 'List of selectable items with optional description, group, and disabled keys.'],
-                    ['value / defaultValue', 'string | string[]', '—', 'Controlled or initial selected value (array when multiple is enabled).'],
-                    ['onValueChange', '(value: string | string[]) => void', '—', 'Emits updated string or tag array on option selection or clear.'],
-                    ['multiple', 'boolean', 'false', 'Renders colored removable chips inside the trigger box.'],
-                    ['searchable', 'boolean', 'false', 'Inserts live instant search filter bar inside the listbox menu.'],
-                    ['clearable', 'boolean', 'false', 'Adds one-click reset button beside chevron icon when value exists.'],
-                    ['max', 'number', '—', 'Caps total items when `multiple` is enabled.'],
-                    ['placeholder / searchPlaceholder / emptyText', 'string', 'defaults', 'Localized strings for empty trigger, filter field, and empty search results.'],
-                    ['variant / size', 'InputVariant / InputSize', "'default' / 'md'", 'Shares trigger heights seamlessly alongside Input fields.'],
-                    ['disabled / required / error / label / description / info', 'boolean / string / ReactNode', '—', 'Standard ARIA field labeling and validation error styling.'],
+                    ['id', 'string', 'React.useId()', 'components.select.props.id'],
+                    ['name', 'string', '—', 'components.select.props.name'],
+                    ['options', 'VibeSelectOption[]', 'required', 'components.select.props.options'],
+                    ['value', 'string | string[]', '—', 'components.select.props.value'],
+                    ['defaultValue', 'string | string[]', "'' / []", 'components.select.props.defaultValue'],
+                    ['onValueChange', '(value: string | string[]) => void', '—', 'components.select.props.onValueChange'],
+                    ['multiple', 'boolean', 'false', 'components.select.props.multiple'],
+                    ['searchable', 'boolean', 'false', 'components.select.props.searchable'],
+                    ['clearable', 'boolean', 'false', 'components.select.props.clearable'],
+                    ['max', 'number', '—', 'components.select.props.max'],
+                    ['placeholder', 'string', "'Select an option...'", 'components.select.props.placeholder'],
+                    ['searchPlaceholder', 'string', "'Search...'", 'components.select.props.searchPlaceholder'],
+                    ['emptyText', 'string', "'No matching options found.'", 'components.select.props.emptyText'],
+                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'default'", 'components.select.props.variant'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.select.props.size'],
+                    ['label', 'ReactNode', '—', 'components.select.props.label'],
+                    ['description', 'ReactNode', '—', 'components.select.props.description'],
+                    ['info', 'ReactNode', '—', 'components.select.props.info'],
+                    ['error', 'string | boolean | null', 'null', 'components.select.props.error'],
+                    ['required', 'boolean', 'false', 'components.select.props.required'],
+                    ['disabled', 'boolean', 'false', 'components.select.props.disabled'],
+                    ['wrapperClassName', 'string', '—', 'components.select.props.wrapperClassName'],
+                    ['className', 'string', '—', 'components.select.props.className'],
                 ],
                 'propGroups' => [
                     [
                         'id' => 'select-option-shape',
                         'titleKey' => 'components.select.propGroups.option.title',
                         'descKey' => 'components.select.propGroups.option.desc',
-                        'headers' => ['Key', 'Type', 'Notes'],
+                        'headersKey' => 'components.select.propGroups.option.headers',
                         'items' => [
-                            ['value', 'string', 'Unique identifier returned in onValueChange and hidden form fields.'],
-                            ['label', 'string', 'Primary display text matched automatically by searchable filter.'],
-                            ['description', 'string?', 'Subtle secondary helper line rendered underneath the option title.'],
-                            ['group', 'string?', 'Automatically groups items under categorized headers inside the menu.'],
-                            ['disabled', 'boolean?', 'Prevents focus selection and dims option row cleanly.'],
+                            ['value', 'string', 'components.select.propGroups.option.items.value'],
+                            ['label', 'string', 'components.select.propGroups.option.items.label'],
+                            ['description', 'string?', 'components.select.propGroups.option.items.description'],
+                            ['group', 'string?', 'components.select.propGroups.option.items.group'],
+                            ['disabled', 'boolean?', 'components.select.propGroups.option.items.disabled'],
                         ],
                     ],
                 ],
@@ -1752,14 +1963,11 @@ TSX,
             'checkbox' => [
                 'route' => 'docs.react.checkbox.index',
                 'groupKey' => 'forms',
-                'badges' => ['indeterminate', 'card', 'hideIndicator', 'CheckboxGroup', 'variant', 'size'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.checkbox.sections.overview.title',
-                        'descKey' => 'components.checkbox.sections.overview.desc',
-                        'demo' => 'checkbox-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Checkbox>',
+                'installSlug' => 'checkbox',
+                'heroPreview' => [
+                    'demo' => 'checkbox-overview',
+                    'code' => <<<'TSX'
 import { useState } from 'react';
 import { Checkbox, CheckboxGroup } from 'vibeui';
 
@@ -1773,7 +1981,18 @@ export function CheckboxOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'usage' => [
+                    'descKey' => 'components.checkbox.usage.desc',
+                    'code' => <<<'TSX'
+import { Checkbox } from 'vibeui';
+
+export function Example() {
+  return <Checkbox label="Accept terms and service policy" defaultChecked />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.checkbox.sections.variants.title',
@@ -1876,15 +2095,19 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['label / description / info', 'ReactNode', '—', 'Clickable label, secondary description copy, and inline info hint.'],
-                    ['error', 'string | boolean | null', 'null', 'Destructive border styling and FieldMessage readout.'],
-                    ['variant', "'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'destructive' | 'info'", "'primary'", 'Semantic checked highlight palette.'],
-                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'Scales box geometry and label typography cleanly.'],
-                    ['card', 'boolean', 'false', 'Wraps checkbox + label/description inside an interactive selectable card tile.'],
-                    ['hideIndicator', 'boolean', 'false', 'Omits the checkmark glyph in card mode, highlighting purely via card ring.'],
-                    ['indeterminate', 'boolean', 'false', 'Syncs native HTMLInputElement.indeterminate visual dash and ARIA state.'],
-                    ['onCheckedChange', '(checked: boolean) => void', '—', 'Clean boolean convenience callback alongside standard React onChange.'],
-                    ['wrapperClassName', 'string', '—', 'Extra classes applied to the outer container element.'],
+                    ['label', 'ReactNode', '—', 'components.checkbox.props.label'],
+                    ['description', 'ReactNode', '—', 'components.checkbox.props.description'],
+                    ['info', 'ReactNode', '—', 'components.checkbox.props.info'],
+                    ['error', 'string | boolean | null', 'null', 'components.checkbox.props.error'],
+                    ['variant', "'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'destructive' | 'info'", "'primary'", 'components.checkbox.props.variant'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.checkbox.props.size'],
+                    ['card', 'boolean', 'false', 'components.checkbox.props.card'],
+                    ['hideIndicator', 'boolean', 'false', 'components.checkbox.props.hideIndicator'],
+                    ['indeterminate', 'boolean', 'false', 'components.checkbox.props.indeterminate'],
+                    ['onCheckedChange', '(checked: boolean) => void', '—', 'components.checkbox.props.onCheckedChange'],
+                    ['disabled', 'boolean', 'false', 'components.checkbox.props.disabled'],
+                    ['wrapperClassName', 'string', '—', 'components.checkbox.props.wrapperClassName'],
+                    ['className', 'string', '—', 'components.checkbox.props.className'],
                 ],
                 'propGroups' => [
                     [
@@ -1892,9 +2115,9 @@ TSX,
                         'titleKey' => 'components.checkbox.propGroups.group.title',
                         'descKey' => 'components.checkbox.propGroups.group.desc',
                         'items' => [
-                            ['legend', 'ReactNode', '—', 'Fieldset <legend> heading wrapping all grouped checkboxes.'],
-                            ['orientation', "'vertical' | 'horizontal'", "'vertical'", 'Arranges items cleanly in column stacks or wrapping horizontal rows.'],
-                            ['error', 'string | boolean | null', 'null', 'Displays shared group validation alert below the <fieldset>.'],
+                            ['legend', 'ReactNode', '—', 'components.checkbox.propGroups.group.props.legend'],
+                            ['orientation', "'vertical' | 'horizontal'", "'vertical'", 'components.checkbox.propGroups.group.props.orientation'],
+                            ['error', 'string | boolean | null', 'null', 'components.checkbox.propGroups.group.props.error'],
                         ],
                     ],
                 ],
@@ -1903,14 +2126,11 @@ TSX,
             'radio' => [
                 'route' => 'docs.react.radio.index',
                 'groupKey' => 'forms',
-                'badges' => ['RadioGroup', 'card', 'hideIndicator', 'orientation', 'variant', 'size'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.radio.sections.overview.title',
-                        'descKey' => 'components.radio.sections.overview.desc',
-                        'demo' => 'radio-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Radio>',
+                'installSlug' => 'radio',
+                'heroPreview' => [
+                    'demo' => 'radio-overview',
+                    'code' => <<<'TSX'
 import { useState } from 'react';
 import { Radio, RadioGroup } from 'vibeui';
 
@@ -1924,7 +2144,23 @@ export function RadioOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'usage' => [
+                    'descKey' => 'components.radio.usage.desc',
+                    'code' => <<<'TSX'
+import { Radio, RadioGroup } from 'vibeui';
+
+export function Example() {
+  return (
+    <RadioGroup legend="Plan" defaultValue="pro">
+      <Radio value="starter" label="Starter" />
+      <Radio value="pro" label="Pro" />
+    </RadioGroup>
+  );
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.radio.sections.variants.title',
@@ -2029,13 +2265,16 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['label / description / info', 'ReactNode', '—', 'Descriptive text and label bound to the native radio input.'],
-                    ['error', 'string | boolean | null', 'null', 'Destructive validation styling for standalone Radio buttons.'],
-                    ['variant', "'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'destructive' | 'info'", "'primary'", 'Active dot & border accent token.'],
-                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'Proportional outer circle and inner indicator dot sizes.'],
-                    ['card', 'boolean', 'false', 'Transforms radio item into a bordered card tile.'],
-                    ['hideIndicator', 'boolean', 'false', 'Hides radio dot cleanly when `card` is active.'],
-                    ['wrapperClassName', 'string', '—', 'Extra classes merged onto the item container.'],
+                    ['label', 'ReactNode', '—', 'components.radio.props.label'],
+                    ['description', 'ReactNode', '—', 'components.radio.props.description'],
+                    ['info', 'ReactNode', '—', 'components.radio.props.info'],
+                    ['error', 'string | boolean | null', 'null', 'components.radio.props.error'],
+                    ['variant', "'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'destructive' | 'info'", "'primary'", 'components.radio.props.variant'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.radio.props.size'],
+                    ['card', 'boolean', 'false', 'components.radio.props.card'],
+                    ['hideIndicator', 'boolean', 'false', 'components.radio.props.hideIndicator'],
+                    ['wrapperClassName', 'string', '—', 'components.radio.props.wrapperClassName'],
+                    ['className', 'string', '—', 'components.radio.props.className'],
                 ],
                 'propGroups' => [
                     [
@@ -2043,12 +2282,14 @@ TSX,
                         'titleKey' => 'components.radio.propGroups.group.title',
                         'descKey' => 'components.radio.propGroups.group.desc',
                         'items' => [
-                            ['name', 'string', 'auto-generated', 'Shared HTML name group coordinating mutually exclusive radios.'],
-                            ['value / defaultValue', 'string', '—', 'Controlled or initial checked Radio value via React Context.'],
-                            ['onValueChange', '(value: string) => void', '—', 'Invoked cleanly whenever any child Radio transitions to checked.'],
-                            ['legend', 'ReactNode', '—', 'Accessible <fieldset> heading caption.'],
-                            ['orientation', "'vertical' | 'horizontal'", "'vertical'", 'Layout direction for option items.'],
-                            ['error / disabled', 'string / boolean', 'null / false', 'Shared validation feedback and cascading disabled state.'],
+                            ['name', 'string', 'auto-generated', 'components.radio.propGroups.group.props.name'],
+                            ['value', 'string', '—', 'components.radio.propGroups.group.props.value'],
+                            ['defaultValue', 'string', '—', 'components.radio.propGroups.group.props.defaultValue'],
+                            ['onValueChange', '(value: string) => void', '—', 'components.radio.propGroups.group.props.onValueChange'],
+                            ['legend', 'ReactNode', '—', 'components.radio.propGroups.group.props.legend'],
+                            ['orientation', "'vertical' | 'horizontal'", "'vertical'", 'components.radio.propGroups.group.props.orientation'],
+                            ['error', 'string | boolean | null', 'null', 'components.radio.propGroups.group.props.error'],
+                            ['disabled', 'boolean', 'false', 'components.radio.propGroups.group.props.disabled'],
                         ],
                     ],
                 ],
@@ -2057,14 +2298,11 @@ TSX,
             'switch' => [
                 'route' => 'docs.react.switch.index',
                 'groupKey' => 'forms',
-                'badges' => ['role="switch"', 'labelPlacement', 'thumbContent', 'variant', 'size'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.switch.sections.overview.title',
-                        'descKey' => 'components.switch.sections.overview.desc',
-                        'demo' => 'switch-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Switch>',
+                'installSlug' => 'switch',
+                'heroPreview' => [
+                    'demo' => 'switch-overview',
+                    'code' => <<<'TSX'
 import { useState } from 'react';
 import { Switch } from 'vibeui';
 
@@ -2073,7 +2311,18 @@ export function SwitchOverview() {
   return <Switch label="Enforce WebAuthn" description="Require security keys for admin actions." checked={mfa} onCheckedChange={setMfa} />;
 }
 TSX,
-                    ],
+                ],
+                'usage' => [
+                    'descKey' => 'components.switch.usage.desc',
+                    'code' => <<<'TSX'
+import { Switch } from 'vibeui';
+
+export function Example() {
+  return <Switch label="Email notifications" defaultChecked />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.switch.sections.variants.title',
@@ -2175,27 +2424,28 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['label / description / error', 'ReactNode / string | boolean | null', '—', 'Accessible text, helper description, and validation state.'],
-                    ['labelPlacement', "'right' | 'left' | 'justify'", "'right'", 'Positions track left, right, or edge-to-edge full-width justified.'],
-                    ['thumbContent', 'ReactNode', '—', 'Compact icon or badge text rendered centered inside the sliding thumb.'],
-                    ['variant', "'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'destructive' | 'info'", "'primary'", 'Active switch track fill token.'],
-                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'Track width/height and proportional thumb travel distance.'],
-                    ['onCheckedChange', '(checked: boolean) => void', '—', 'Clean boolean convenience callback alongside standard checked/onChange.'],
-                    ['disabled / wrapperClassName', 'boolean / string', 'false', 'Natively disables interaction with dimmed visual styling.'],
+                    ['label', 'ReactNode', '—', 'components.switch.props.label'],
+                    ['description', 'ReactNode', '—', 'components.switch.props.description'],
+                    ['error', 'string | boolean | null', 'null', 'components.switch.props.error'],
+                    ['labelPlacement', "'right' | 'left' | 'justify'", "'right'", 'components.switch.props.labelPlacement'],
+                    ['thumbContent', 'ReactNode', '—', 'components.switch.props.thumbContent'],
+                    ['variant', "'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'destructive' | 'info'", "'primary'", 'components.switch.props.variant'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.switch.props.size'],
+                    ['onCheckedChange', '(checked: boolean) => void', '—', 'components.switch.props.onCheckedChange'],
+                    ['disabled', 'boolean', 'false', 'components.switch.props.disabled'],
+                    ['wrapperClassName', 'string', '—', 'components.switch.props.wrapperClassName'],
+                    ['className', 'string', '—', 'components.switch.props.className'],
                 ],
             ],
 
             'range' => [
                 'route' => 'docs.react.range.index',
                 'groupKey' => 'forms',
-                'badges' => ['single & dual-thumb', 'marks', 'strict', 'valuePrefix / valueSuffix', 'variant', 'size'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.range.sections.overview.title',
-                        'descKey' => 'components.range.sections.overview.desc',
-                        'demo' => 'range-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Range>',
+                'installSlug' => 'range',
+                'heroPreview' => [
+                    'demo' => 'range-overview',
+                    'code' => <<<'TSX'
 import { useState } from 'react';
 import { Range } from 'vibeui';
 
@@ -2204,7 +2454,18 @@ export function RangeOverview() {
   return <Range label="Price Window" min={0} max={1000} step={50} valuePrefix="$" value={priceWindow} onValueChange={setPriceWindow} />;
 }
 TSX,
-                    ],
+                ],
+                'usage' => [
+                    'descKey' => 'components.range.usage.desc',
+                    'code' => <<<'TSX'
+import { Range } from 'vibeui';
+
+export function Example() {
+  return <Range label="Volume" min={0} max={100} defaultValue={65} valueSuffix="%" />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.range.sections.variants.title',
@@ -2260,7 +2521,6 @@ export function RangeMarks() {
       step={25}
       valueSuffix="%"
       marks={['0%', '25%', '50%', '75%', '100%']}
-      strict
       defaultValue={50}
     />
   );
@@ -2310,29 +2570,39 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['min / max / step', 'number', '0 / 100 / 1', 'Numerical bounds and step resolution across thumb stops.'],
-                    ['value / defaultValue', 'number | [number, number]', '50', 'Scalar triggers single thumb; 2-element tuple switches to dual-thumb range slider.'],
-                    ['onValueChange', '(value: number | [number, number]) => void', '—', 'Live slider callback yielding updated number or [min, max] tuple.'],
-                    ['showValue', 'boolean', 'true', 'Displays live formatted numeric readout next to field label.'],
-                    ['valuePrefix / valueSuffix', 'string', '"" / ""', 'Units rendered cleanly around readout badge (e.g. $, %, km).'],
-                    ['marks', 'boolean | string[]', 'false', 'Draws tick labels beneath track automatically or with custom mark captions.'],
-                    ['strict', 'boolean', 'false', 'Locks sliding increments strictly onto discrete step positions.'],
-                    ['variant / size', 'ControlVariant / ControlSize', "'primary' / 'md'", 'Active track hue and thumb dimensions.'],
-                    ['disabled / error / label / description / info', 'boolean / string / ReactNode', '—', 'Standard accessibility and error messaging.'],
+                    ['id', 'string', 'React.useId()', 'components.range.props.id'],
+                    ['name', 'string', '—', 'components.range.props.name'],
+                    ['min', 'number', '0', 'components.range.props.min'],
+                    ['max', 'number', '100', 'components.range.props.max'],
+                    ['step', 'number', '1', 'components.range.props.step'],
+                    ['value', 'number | [number, number]', '—', 'components.range.props.value'],
+                    ['defaultValue', 'number | [number, number]', '50', 'components.range.props.defaultValue'],
+                    ['onValueChange', '(value: number | [number, number]) => void', '—', 'components.range.props.onValueChange'],
+                    ['showValue', 'boolean', 'true', 'components.range.props.showValue'],
+                    ['valuePrefix', 'string', "''", 'components.range.props.valuePrefix'],
+                    ['valueSuffix', 'string', "''", 'components.range.props.valueSuffix'],
+                    ['marks', 'boolean | string[]', 'false', 'components.range.props.marks'],
+                    ['strict', 'boolean', 'false', 'components.range.props.strict'],
+                    ['variant', "'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'destructive' | 'info'", "'primary'", 'components.range.props.variant'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.range.props.size'],
+                    ['label', 'ReactNode', '—', 'components.range.props.label'],
+                    ['description', 'ReactNode', '—', 'components.range.props.description'],
+                    ['info', 'ReactNode', '—', 'components.range.props.info'],
+                    ['error', 'string | boolean | null', 'null', 'components.range.props.error'],
+                    ['disabled', 'boolean', 'false', 'components.range.props.disabled'],
+                    ['wrapperClassName', 'string', '—', 'components.range.props.wrapperClassName'],
+                    ['className', 'string', '—', 'components.range.props.className'],
                 ],
             ],
 
             'date-time' => [
                 'route' => 'docs.react.date-time.index',
                 'groupKey' => 'forms',
-                'badges' => ['single | datetime | range | multiple | time | month', 'presets', 'inline', 'clearable', 'minDate / maxDate'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.date-time.sections.overview.title',
-                        'descKey' => 'components.date-time.sections.overview.desc',
-                        'demo' => 'date-time-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<DateTime>',
+                'installSlug' => 'date-time',
+                'heroPreview' => [
+                    'demo' => 'date-time-overview',
+                    'code' => <<<'TSX'
 import { useState } from 'react';
 import { DateTime } from 'vibeui';
 
@@ -2341,7 +2611,18 @@ export function DateTimeOverview() {
   return <DateTime label="Release Date" type="single" presets clearable value={date} onValueChange={setDate} />;
 }
 TSX,
-                    ],
+                ],
+                'usage' => [
+                    'descKey' => 'components.date-time.usage.desc',
+                    'code' => <<<'TSX'
+import { DateTime } from 'vibeui';
+
+export function Example() {
+  return <DateTime name="publish_at" label="Publish Date" presets />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'modes',
                         'titleKey' => 'components.date-time.sections.modes.title',
@@ -2436,29 +2717,41 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['type', "'single' | 'datetime' | 'range' | 'multiple' | 'time' | 'month'", "'single'", 'Picker interaction mode returning ISO strings or arrays.'],
-                    ['value / defaultValue', 'string | string[]', '—', 'Single ISO string or array for range/multiple selection.'],
-                    ['onValueChange', '(value: string | string[]) => void', '—', 'Fires whenever selection completes or clears.'],
-                    ['minDate / maxDate', 'string', '—', 'ISO date strings locking navigation outside permitted bounds.'],
-                    ['clearable', 'boolean', 'false', 'Adds one-click clear button inside trigger box.'],
-                    ['presets', 'boolean', 'false', 'Shows quick Today/Tomorrow/This Week shortcut buttons.'],
-                    ['inline', 'boolean', 'false', 'Renders calendar panel statically inline rather than in a popover.'],
-                    ['time24', 'boolean', 'true', 'Uses 24-hour clock format for datetime & time modes.'],
-                    ['variant / size / error / label / disabled / readOnly', 'InputVariant / InputSize / ReactNode', '—', 'Inherits shared Vibe input field tokens cleanly.'],
+                    ['id', 'string', 'React.useId()', 'components.date-time.props.id'],
+                    ['name', 'string', '—', 'components.date-time.props.name'],
+                    ['type', "'single' | 'datetime' | 'range' | 'multiple' | 'time' | 'month'", "'single'", 'components.date-time.props.type'],
+                    ['value', 'string | string[]', '—', 'components.date-time.props.value'],
+                    ['defaultValue', 'string | string[]', "''", 'components.date-time.props.defaultValue'],
+                    ['onValueChange', '(value: string | string[]) => void', '—', 'components.date-time.props.onValueChange'],
+                    ['placeholder', 'string', '—', 'components.date-time.props.placeholder'],
+                    ['minDate', 'string', '—', 'components.date-time.props.minDate'],
+                    ['maxDate', 'string', '—', 'components.date-time.props.maxDate'],
+                    ['clearable', 'boolean', 'true', 'components.date-time.props.clearable'],
+                    ['presets', 'boolean', 'false', 'components.date-time.props.presets'],
+                    ['inline', 'boolean', 'false', 'components.date-time.props.inline'],
+                    ['time24', 'boolean', 'true', 'components.date-time.props.time24'],
+                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'primary'", 'components.date-time.props.variant'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.date-time.props.size'],
+                    ['label', 'ReactNode', '—', 'components.date-time.props.label'],
+                    ['description', 'ReactNode', '—', 'components.date-time.props.description'],
+                    ['info', 'ReactNode', '—', 'components.date-time.props.info'],
+                    ['error', 'string | boolean | null', 'null', 'components.date-time.props.error'],
+                    ['disabled', 'boolean', 'false', 'components.date-time.props.disabled'],
+                    ['readOnly', 'boolean', 'false', 'components.date-time.props.readOnly'],
+                    ['required', 'boolean', 'false', 'components.date-time.props.required'],
+                    ['wrapperClassName', 'string', '—', 'components.date-time.props.wrapperClassName'],
+                    ['className', 'string', '—', 'components.date-time.props.className'],
                 ],
             ],
 
             'editable' => [
                 'route' => 'docs.react.editable.index',
                 'groupKey' => 'forms',
-                'badges' => ['click | dblclick | button', 'select / textarea / text', 'onSave', 'actions', 'variant', 'size'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.editable.sections.overview.title',
-                        'descKey' => 'components.editable.sections.overview.desc',
-                        'demo' => 'editable-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Editable>',
+                'installSlug' => 'editable',
+                'heroPreview' => [
+                    'demo' => 'editable-overview',
+                    'code' => <<<'TSX'
 import { useState } from 'react';
 import { Editable } from 'vibeui';
 
@@ -2467,7 +2760,18 @@ export function EditableOverview() {
   return <Editable label="Heading" value={title} onValueChange={setTitle} actions />;
 }
 TSX,
-                    ],
+                ],
+                'usage' => [
+                    'descKey' => 'components.editable.usage.desc',
+                    'code' => <<<'TSX'
+import { Editable } from 'vibeui';
+
+export function Example() {
+  return <Editable label="Title" defaultValue="Click to rename" actions />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.editable.sections.variants.title',
@@ -2570,26 +2874,39 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['type', "'text' | 'email' | 'url' | 'tel' | 'number' | 'date' | 'textarea' | 'select'", "'text'", 'Active inline editor input element when unlocked.'],
-                    ['options', 'EditableOption[]', '—', 'Option list ({ value, label }) required when type="select".'],
-                    ['variant', "'ghost' | 'outline' | 'underline' | 'flush'", "'ghost'", 'Rest-state border styling indicating click-to-edit affordance.'],
-                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'Height and text proportions seamlessly matching headings or forms.'],
-                    ['trigger', "'click' | 'dblclick' | 'button'", "'click'", 'User interaction required to switch from display text into edit input.'],
-                    ['actions', 'boolean', 'false', 'Renders explicit Save (Check) and Cancel (X) buttons beside the input.'],
-                    ['saveOnBlur / submitOnEnter', 'boolean', 'true / true', 'Commits edits automatically on blur or Enter (Shift+Enter inserts newline in textarea).'],
-                    ['onValueChange / onSave', '(value: string) => void / Promise<void>', '—', 'Sync or async save hooks displaying saving spinner automatically.'],
-                    ['emptyText / placeholder', 'string', 'defaults', 'Fallback display caption shown when value is empty.'],
-                    ['disabled / readOnly / error / label / description', 'boolean / string / ReactNode', '—', 'Full FieldMessage validation and non-editable states.'],
+                    ['id', 'string', 'React.useId()', 'components.editable.props.id'],
+                    ['name', 'string', '—', 'components.editable.props.name'],
+                    ['value', 'string', '—', 'components.editable.props.value'],
+                    ['defaultValue', 'string', "''", 'components.editable.props.defaultValue'],
+                    ['onValueChange', '(value: string) => void', '—', 'components.editable.props.onValueChange'],
+                    ['onSave', '(value: string) => void | Promise<void>', '—', 'components.editable.props.onSave'],
+                    ['type', "'text' | 'email' | 'url' | 'tel' | 'number' | 'date' | 'textarea' | 'select'", "'text'", 'components.editable.props.type'],
+                    ['options', 'EditableOption[]', '[]', 'components.editable.props.options'],
+                    ['variant', "'ghost' | 'outline' | 'underline' | 'flush'", "'ghost'", 'components.editable.props.variant'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.editable.props.size'],
+                    ['trigger', "'click' | 'dblclick' | 'button'", "'click'", 'components.editable.props.trigger'],
+                    ['actions', 'boolean', 'false', 'components.editable.props.actions'],
+                    ['saveOnBlur', 'boolean', 'true', 'components.editable.props.saveOnBlur'],
+                    ['submitOnEnter', 'boolean', 'true', 'components.editable.props.submitOnEnter'],
+                    ['placeholder', 'string', "'Enter value...'", 'components.editable.props.placeholder'],
+                    ['emptyText', 'string', "'Click to edit'", 'components.editable.props.emptyText'],
+                    ['label', 'ReactNode', '—', 'components.editable.props.label'],
+                    ['description', 'ReactNode', '—', 'components.editable.props.description'],
+                    ['error', 'string | boolean | null', 'null', 'components.editable.props.error'],
+                    ['disabled', 'boolean', 'false', 'components.editable.props.disabled'],
+                    ['readOnly', 'boolean', 'false', 'components.editable.props.readOnly'],
+                    ['wrapperClassName', 'string', '—', 'components.editable.props.wrapperClassName'],
+                    ['className', 'string', '—', 'components.editable.props.className'],
                 ],
                 'propGroups' => [
                     [
                         'id' => 'editable-option',
                         'titleKey' => 'components.editable.propGroups.option.title',
                         'descKey' => 'components.editable.propGroups.option.desc',
-                        'headers' => ['Property', 'Type', 'Notes'],
+                        'headersKey' => 'components.editable.propGroups.option.headers',
                         'items' => [
-                            ['value', 'string', 'Stored value committed via onValueChange / onSave.'],
-                            ['label', 'string', 'Human-readable string displayed in rest mode.'],
+                            ['value', 'string', 'components.editable.propGroups.option.items.value'],
+                            ['label', 'string', 'components.editable.propGroups.option.items.label'],
                         ],
                     ],
                 ],
@@ -2598,14 +2915,11 @@ TSX,
             'dynamic-form' => [
                 'route' => 'docs.react.dynamic-form.index',
                 'groupKey' => 'forms',
-                'badges' => ['fields schema', 'renderItem', 'allowReorder', 'allowDuplicate', 'variant', 'min / max'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.dynamic-form.sections.overview.title',
-                        'descKey' => 'components.dynamic-form.sections.overview.desc',
-                        'demo' => 'dynamic-form-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<DynamicForm>',
+                'installSlug' => 'dynamic-form',
+                'heroPreview' => [
+                    'demo' => 'dynamic-form-overview',
+                    'code' => <<<'TSX'
 import { DynamicForm } from 'vibeui';
 
 export function DynamicOverview() {
@@ -2620,7 +2934,23 @@ export function DynamicOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'usage' => [
+                    'descKey' => 'components.dynamic-form.usage.desc',
+                    'code' => <<<'TSX'
+import { DynamicForm } from 'vibeui';
+
+export function Example() {
+  return (
+    <DynamicForm
+      label="Environment Variables"
+      fields={[{ name: 'key', label: 'Key' }, { name: 'value', label: 'Value' }]}
+    />
+  );
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.dynamic-form.sections.variants.title',
@@ -2707,29 +3037,37 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['items / defaultItems', 'DynamicFormItem[]', '—', 'Controlled or initial list of repeater rows keyed cleanly by unique `id`.'],
-                    ['onItemsChange', '(items: DynamicFormItem[]) => void', '—', 'Emits updated row array whenever items change, reorder, duplicate, or delete.'],
-                    ['fields', 'DynamicFormFieldSchema[]', 'Key/Value schema', 'Declarative field blueprint rendering Vibe Input rows automatically.'],
-                    ['renderItem', '(item, index, updateItem) => ReactNode', '—', 'Full custom JSX render prop supporting Select, DateTime, Switch, or nested grids.'],
-                    ['createItem', '() => DynamicFormItem', 'uuid factory', 'Custom factory executed when pressing the Add Row CTA button.'],
-                    ['min / max', 'number', '0 / undefined', 'Disables delete below min or add/duplicate above max.'],
-                    ['allowReorder / allowDuplicate', 'boolean', 'true / false', 'Shows up/down reorder chevrons or duplicate-row action button.'],
-                    ['collapsible', 'boolean', 'false', 'Permits collapsing/expanding individual repeater cards cleanly.'],
-                    ['variant', "'card' | 'bordered' | 'table' | 'ghost'", "'card'", 'Row frame styling for cards vs compact table lines.'],
-                    ['addText / emptyTitle / emptyDescription', 'string', 'defaults', 'Customized CTA caption and empty-list messaging when count === 0.'],
-                    ['label / description / error', 'ReactNode / string | boolean | null', '—', 'Fieldset heading and repeatable group validation alert.'],
+                    ['items', 'DynamicFormItem[]', '—', 'components.dynamic-form.props.items'],
+                    ['defaultItems', 'DynamicFormItem[]', '[{ id }]', 'components.dynamic-form.props.defaultItems'],
+                    ['onItemsChange', '(items: DynamicFormItem[]) => void', '—', 'components.dynamic-form.props.onItemsChange'],
+                    ['fields', 'DynamicFormFieldSchema[]', 'Key/Value schema', 'components.dynamic-form.props.fields'],
+                    ['renderItem', '(item, index, updateItem) => ReactNode', '—', 'components.dynamic-form.props.renderItem'],
+                    ['createItem', '() => DynamicFormItem', 'auto id factory', 'components.dynamic-form.props.createItem'],
+                    ['min', 'number', '0', 'components.dynamic-form.props.min'],
+                    ['max', 'number', '—', 'components.dynamic-form.props.max'],
+                    ['allowReorder', 'boolean', 'true', 'components.dynamic-form.props.allowReorder'],
+                    ['allowDuplicate', 'boolean', 'true', 'components.dynamic-form.props.allowDuplicate'],
+                    ['collapsible', 'boolean', 'false', 'components.dynamic-form.props.collapsible'],
+                    ['variant', "'card' | 'bordered' | 'table' | 'ghost'", "'card'", 'components.dynamic-form.props.variant'],
+                    ['addText', 'string', "'Add row'", 'components.dynamic-form.props.addText'],
+                    ['emptyTitle', 'string', "'No entries yet'", 'components.dynamic-form.props.emptyTitle'],
+                    ['emptyDescription', 'string', "'Add a new item to start building this collection.'", 'components.dynamic-form.props.emptyDescription'],
+                    ['label', 'ReactNode', '—', 'components.dynamic-form.props.label'],
+                    ['description', 'ReactNode', '—', 'components.dynamic-form.props.description'],
+                    ['error', 'string | boolean | null', 'null', 'components.dynamic-form.props.error'],
+                    ['className', 'string', '—', 'components.dynamic-form.props.className'],
                 ],
                 'propGroups' => [
                     [
                         'id' => 'dynamic-schema',
                         'titleKey' => 'components.dynamic-form.propGroups.schema.title',
                         'descKey' => 'components.dynamic-form.propGroups.schema.desc',
-                        'headers' => ['Interface / Key', 'Type', 'Notes'],
+                        'headersKey' => 'components.dynamic-form.propGroups.schema.headers',
                         'items' => [
-                            ['DynamicFormFieldSchema.name', 'string', 'Property key written into each DynamicFormItem row object.'],
-                            ['DynamicFormFieldSchema.label', 'string', 'Visible label displayed above the generated Input.'],
-                            ['DynamicFormFieldSchema.type', "'text' | 'email' | 'number' | 'url'", "'text'", 'HTML input type applied to auto-generated field.'],
-                            ['DynamicFormItem.id', 'string', 'Required stable React key preserved across reorders and removals.'],
+                            ['DynamicFormFieldSchema.name', 'string', 'components.dynamic-form.propGroups.schema.items.schema_name'],
+                            ['DynamicFormFieldSchema.label', 'string', 'components.dynamic-form.propGroups.schema.items.schema_label'],
+                            ['DynamicFormFieldSchema.type', "'text' | 'email' | 'number' | 'url'", 'components.dynamic-form.propGroups.schema.items.schema_type'],
+                            ['DynamicFormItem.id', 'string', 'components.dynamic-form.propGroups.schema.items.item_id'],
                         ],
                     ],
                 ],

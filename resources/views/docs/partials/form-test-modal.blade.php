@@ -24,11 +24,11 @@
 }" @open-modal.window="if ($event.detail === 'form-submission-modal' && '{{ $modalId }}' !== 'form-submission-modal') $dispatch('open-modal', '{{ $modalId }}')">
     {{-- Floating Pill Trigger (Muncul saat sudah pernah ada pengiriman form) --}}
     <div x-show="submittedData && Object.keys(submittedData).length > 0" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 translate-y-4 scale-95" class="fixed bottom-6 right-6 z-40">
-        <button type="button" @click="window.dispatchEvent(new CustomEvent('open-modal', { detail: '{{ $modalId }}' }))" class="flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-primary text-primary-foreground font-semibold text-xs shadow-xl hover:bg-primary/90 transition-all cursor-pointer border border-primary-foreground/20 hover:scale-105 active:scale-95">
+        <vibe:button type="button" variant="primary" @click="window.dispatchEvent(new CustomEvent('open-modal', { detail: '{{ $modalId }}' }))" class="rounded-full shadow-xl border border-primary-foreground/20 hover:scale-105">
             <span class="flex size-2 rounded-full bg-success animate-pulse"></span>
             <span>{{ __('docs/test_modal.controller_pill') }}</span>
-            <span class="px-1.5 py-0.5 rounded-full bg-primary-foreground/20 text-[10px] font-mono font-bold" x-text="`${Object.keys(submittedData || {}).length} keys`"></span>
-        </button>
+            <vibe:badge variant="secondary" size="xs" class="rounded-full font-mono" x-text="`${Object.keys(submittedData || {}).length} keys`"></vibe:badge>
+        </vibe:button>
     </div>
 
     {{-- Modal Hasil Testing --}}
@@ -47,7 +47,7 @@
                         <vibe:badge variant="success">200 OK • AJAX</vibe:badge>
                     </div>
                     <p class="text-sm font-normal text-muted-foreground">
-                        {!! __('docs/test_modal.form_success_desc') !!}
+                        {!! \App\Support\DocsText::inline(__('docs/test_modal.form_success_desc')) !!}
                     </p>
                 </div>
             </div>
@@ -58,7 +58,7 @@
                 <div class="py-8 text-center space-y-2 rounded-xl border border-dashed border-border bg-muted/20">
                     <p class="text-sm font-semibold text-foreground">{{ __('docs/test_modal.empty_title') }}</p>
                     <p class="text-xs text-muted-foreground max-w-sm mx-auto">
-                        {!! __('docs/test_modal.form_empty_desc') !!}
+                        {!! \App\Support\DocsText::inline(__('docs/test_modal.form_empty_desc')) !!}
                     </p>
                 </div>
             </template>

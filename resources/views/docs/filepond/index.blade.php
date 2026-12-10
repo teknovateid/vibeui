@@ -11,25 +11,77 @@
 >
     <x-docs.ui.hero
         :badge="__('docs/filepond.badge')"
+        badgeVariant="primary"
+        secondaryBadge="vibe:filepond"
         :group="__('docs/filepond.group')"
         :title="__('docs/filepond.title')"
         :description="__('docs/filepond.description')"
-    >
-        <div class="flex flex-wrap items-center gap-1.5">
-            @foreach (['multiple', 'avatar', 'imageCrop', 'imageResize', 'presignUrl', 'wire:model', 'encode'] as $feature)
-                <vibe:badge variant="outline" class="font-mono text-[11px]">{{ $feature }}</vibe:badge>
-            @endforeach
-        </div>
-    </x-docs.ui.hero>
+        currentRoute="docs.filepond.index"
+    />
 
-            {{-- 1. Basic Usage --}}
-            <section id="penggunaan-dasar" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/filepond.basic_usage.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/filepond.basic_usage.desc') !!}
-                    </p>
-                </div>
+    @php
+        $filepondHeroCode = <<<'BLADE'
+<vibe:filepond
+    name="attachments[]"
+    label="Project Attachments"
+    description="Drag and drop files or browse from your device."
+    multiple
+/>
+BLADE;
+
+        $filepondUsageCode = <<<'BLADE'
+<vibe:filepond name="document" label="Upload Document" />
+BLADE;
+    @endphp
+
+    {{-- Hero Preview --}}
+    <vibe:preview :title="__('docs/filepond.hero_preview.title')">
+        <vibe:preview.code :code="$filepondHeroCode" />
+        <div class="w-full max-w-lg">
+            <vibe:filepond
+                name="hero_attachments"
+                :label="__('docs/filepond.hero_preview.label')"
+                :description="__('docs/filepond.hero_preview.description')"
+                multiple
+            />
+        </div>
+    </vibe:preview>
+
+    {{-- Installation --}}
+    <x-docs.ui.section
+        id="installation"
+        :title="__('docs/filepond.installation.title')"
+        :description="__('docs/filepond.installation.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="bash"
+            :title="__('docs/filepond.installation.cli_title')"
+            code="php artisan vibe:component filepond"
+        />
+    </x-docs.ui.section>
+
+    {{-- Usage --}}
+    <x-docs.ui.section
+        id="usage"
+        :title="__('docs/filepond.usage.title')"
+        :description="__('docs/filepond.usage.desc')"
+        divider
+    >
+        <vibe:highlight
+            language="blade"
+            :title="__('docs/filepond.usage.blade_title')"
+            :code="$filepondUsageCode"
+        />
+    </x-docs.ui.section>
+
+    {{-- 1. Basic Usage --}}
+    <x-docs.ui.section
+        id="penggunaan-dasar"
+        :title="__('docs/filepond.basic_usage.title')"
+        :description="__('docs/filepond.basic_usage.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/filepond.basic_usage.preview_title')">
                     <vibe:preview.code>
@@ -57,16 +109,15 @@
                         </vibe:form>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 2. Tampilan Berkas Terunggah (Uploaded File Card) --}}
-            <section id="tampilan-berkas" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/filepond.card_preview.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        Ketika berkas dipilih atau diunggah pengguna, berkas ditampilkan dalam bentuk kartu modern terpisah di bawah dropzone. Kartu dilengkapi ikon berkas terlipat, badge format berwarna (<code class="text-xs font-mono text-primary font-semibold">PDF</code> merah, <code class="text-xs font-mono text-primary font-semibold">DOCX</code> biru, <code class="text-xs font-mono text-primary font-semibold">ZIP</code> ungu, dll.), ukuran berkas, serta tombol hapus melingkar.
-                    </p>
-                </div>
+    {{-- 2. Tampilan Berkas Terunggah (Uploaded File Card) --}}
+    <x-docs.ui.section
+        id="tampilan-berkas"
+        :title="__('docs/filepond.card_preview.title')"
+        :description="__('docs/filepond.card_preview.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/filepond.card_preview.preview_title') . ' (my-cv.pdf)'">
                     <vibe:preview.code>
@@ -94,16 +145,15 @@
                         </vibe:form>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 3. Multiple Files & Image Preview --}}
-            <section id="multiple-preview" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/filepond.multiple_preview.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/filepond.multiple_preview.desc') !!}
-                    </p>
-                </div>
+    {{-- 3. Multiple Files & Image Preview --}}
+    <x-docs.ui.section
+        id="multiple-preview"
+        :title="__('docs/filepond.multiple_preview.title')"
+        :description="__('docs/filepond.multiple_preview.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/filepond.multiple_preview.preview_title')">
                     <vibe:preview.code>
@@ -131,16 +181,15 @@
                         </vibe:form>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 4. Avatar / Circular Mode --}}
-            <section id="avatar-mode" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/filepond.avatar_mode.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/filepond.avatar_mode.desc') !!}
-                    </p>
-                </div>
+    {{-- 4. Avatar / Circular Mode --}}
+    <x-docs.ui.section
+        id="avatar-mode"
+        :title="__('docs/filepond.avatar_mode.title')"
+        :description="__('docs/filepond.avatar_mode.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/filepond.avatar_mode.preview_title')">
                     <vibe:preview.code>
@@ -168,16 +217,15 @@
                         </vibe:form>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 5. Validation --}}
-            <section id="validasi-berkas" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/filepond.validation.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/filepond.validation.desc') !!}
-                    </p>
-                </div>
+    {{-- 5. Validation --}}
+    <x-docs.ui.section
+        id="validasi-berkas"
+        :title="__('docs/filepond.validation.title')"
+        :description="__('docs/filepond.validation.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/filepond.validation.preview_title')">
                     <vibe:preview.code>
@@ -205,16 +253,15 @@
                         </vibe:form>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 6. Kustomisasi Tampilan & Konten --}}
-            <section id="kustomisasi-dropzone" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/filepond.custom_header.heading') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/filepond.custom_header.desc') !!}
-                    </p>
-                </div>
+    {{-- 6. Kustomisasi Tampilan & Konten --}}
+    <x-docs.ui.section
+        id="kustomisasi-dropzone"
+        :title="__('docs/filepond.custom_header.heading')"
+        :description="__('docs/filepond.custom_header.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/filepond.custom_header.preview_title')">
                     <vibe:preview.code>
@@ -246,7 +293,7 @@
                 <vibe:preview :title="__('docs/filepond.compact.preview_title')">
                     <vibe:preview.code>
                         <\vibe:form action="{{ route('docs.filepond.request_test') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
-                            <\vibe:filepond name="quick_attachment" :label="__('docs/filepond.compact.label')" variant="compact" :title="__('docs/filepond.compact.title')" :subtitle="__('docs/filepond.compact.subtitle')" :browse-label="__('docs/filepond.compact.browse_label')" />
+                            <\vibe:filepond name="quick_attachment" label="{{ __('docs/filepond.compact.label') }}" variant="compact" title="{{ __('docs/filepond.compact.title') }}" subtitle="{{ __('docs/filepond.compact.subtitle') }}" browse-label="{{ __('docs/filepond.compact.browse_label') }}" />
                             <div class="flex justify-end pt-1">
                                 <\vibe:button type="submit" variant="primary">
                                     {{ __('docs/filepond.compact.submit_btn') }}
@@ -269,36 +316,18 @@
                         </vibe:form>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 7. Kontrol Programatis & Pilihan Ukuran --}}
-            @php
-                $demoProgrammaticCode = <<<'BLADE'
-                <div x-data="{
-                    pondRef() {
-                        var el = document.getElementById('api-pond-container') || document.getElementById('api-pond')?.closest('.filepond-field, [vibe\\:filepond]');
-                        return el?._x_dataStack?.find(s => s && (s.pond || s.browse));
-                    }
-                }" class="space-y-3">
-                    <vibe:filepond id="api-pond" name="api_pond" :label="__('docs/filepond.programmatic.label_sm')" demo />
-                    <div class="flex items-center gap-2">
-                        <vibe:button type="button" size="xs" variant="secondary" @click="pondRef()?.browse()">
-                            {{ __('docs/filepond.programmatic.btn_browse') }}
-                        </vibe:button>
-                        <vibe:button type="button" size="xs" variant="destructive" @click="pondRef()?.clear()">
-                            {{ __('docs/filepond.programmatic.btn_clear') }}
-                        </vibe:button>
-                    </div>
-                </div>
-                BLADE;
-            @endphp
-            <section id="kontrol-programatis" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/filepond.programmatic.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/filepond.programmatic.desc') !!}
-                    </p>
-                </div>
+    {{-- 7. Kontrol Programatis & Pilihan Ukuran --}}
+    @php
+        $demoProgrammaticCode = "<div x-data=\"{\n    pondRef() {\n        var el = document.getElementById('api-pond-container') || document.getElementById('api-pond')?.closest('.filepond-field, [vibe\\\\:filepond]');\n        return el?._x_dataStack?.find(s => s && (s.pond || s.browse));\n    }\n}\" class=\"space-y-3\">\n    <vibe:filepond id=\"api-pond\" name=\"api_pond\" label=\"Small Dropzone\" size=\"sm\" />\n    <div class=\"flex items-center gap-2\">\n        <vibe:button type=\"button\" variant=\"secondary\" @click=\"pondRef()?.browse()\">\n            Open File Picker\n        </vibe:button>\n        <vibe:button type=\"button\" variant=\"destructive\" @click=\"pondRef()?.clear()\">\n            Clear Files\n        </vibe:button>\n    </div>\n</div>";
+    @endphp
+    <x-docs.ui.section
+        id="kontrol-programatis"
+        :title="__('docs/filepond.programmatic.title')"
+        :description="__('docs/filepond.programmatic.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/filepond.programmatic.preview_title')" :code="$demoProgrammaticCode">
                     <div class="w-full max-w-lg" x-data="{
@@ -307,15 +336,15 @@
                             return el?._x_dataStack?.find(s => s && (s.pond || s.browse));
                         }
                     }">
-                        <vibe:filepond id="api-pond" name="api_pond" :label="__('docs/filepond.programmatic.label_sm')" demo />
+                        <vibe:filepond id="api-pond" name="api_pond" :label="__('docs/filepond.programmatic.label_sm')" size="sm" demo />
                         <div class="flex items-center gap-2 mt-3">
-                            <vibe:button type="button" size="xs" variant="secondary" @click="pondRef()?.browse()">
+                            <vibe:button type="button" variant="secondary" @click="pondRef()?.browse()">
                                 <svg class="size-3.5 mr-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
                                 </svg>
                                 {{ __('docs/filepond.programmatic.btn_browse') }}
                             </vibe:button>
-                            <vibe:button type="button" size="xs" variant="destructive" @click="pondRef()?.clear()">
+                            <vibe:button type="button" variant="destructive" @click="pondRef()?.clear()">
                                 <svg class="size-3.5 mr-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
                                 </svg>
@@ -324,16 +353,15 @@
                         </div>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 8. Presigned URL Direct-to-Cloud Upload (S3, Cloudflare R2, MinIO) --}}
-            <section id="presigned-url" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/filepond.presigned.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/filepond.presigned.desc') !!}
-                    </p>
-                </div>
+    {{-- 8. Presigned URL Direct-to-Cloud Upload (S3, Cloudflare R2, MinIO) --}}
+    <x-docs.ui.section
+        id="presigned-url"
+        :title="__('docs/filepond.presigned.title')"
+        :description="__('docs/filepond.presigned.desc')"
+        divider
+    >
 
                 <vibe:preview :title="__('docs/filepond.presigned.preview_title')">
                     <vibe:preview.code>
@@ -527,31 +555,21 @@
     }
                     </vibe:highlight>
                 </vibe:card>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 8.1. Preloaded / Existing Files (Form Edit - File Exist) --}}
-            <section id="berkas-tersimpan" class="space-y-4">
-                <div class="space-y-1">
-                    <div class="flex items-center gap-2">
-                        <h2 class="text-xl font-bold text-foreground">{{ __('docs/filepond.existing_files_section.title') }}</h2>
-                        <vibe:badge variant="primary" class="font-mono text-[10px] rounded-full">:files</vibe:badge>
-                    </div>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/filepond.existing_files_section.desc') !!}
-                    </p>
-                </div>
+    {{-- 9. Preloaded / Existing Files (Form Edit - File Exist) --}}
+    <x-docs.ui.section
+        id="berkas-tersimpan"
+        :title="__('docs/filepond.existing_files_section.title')"
+        :description="__('docs/filepond.existing_files_section.desc')"
+        divider
+    >
 
-                <div class="p-3.5 rounded-xl border border-primary/20 bg-primary/5 flex items-start gap-3 text-xs text-muted-foreground leading-relaxed">
-                    <svg class="size-4.5 text-primary shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="12" y1="16" x2="12" y2="12" />
-                        <line x1="12" y1="8" x2="12.01" y2="8" />
-                    </svg>
-                    <div>
-                        <strong class="text-foreground font-semibold">Otomatis Terintegrasi dengan Form Submit:</strong>
-                        {{ __('docs/filepond.existing_files_section.info_keys') }}
-                    </div>
-                </div>
+                <x-docs.ui.callout
+                    variant="info"
+                    :title="__('docs/filepond.existing_files_section.info_keys_title')"
+                    :description="__('docs/filepond.existing_files_section.info_keys')"
+                />
 
                 {{-- Demo 1: Multiple Existing Files (S3 PDF & Image) --}}
                 <vibe:preview :title="__('docs/filepond.existing_files_section.preview_multiple_title')">
@@ -636,7 +654,7 @@
                     <div class="space-y-1">
                         <h3 class="text-sm font-bold text-foreground">{{ __('docs/filepond.existing_files_section.eloquent_title') }}</h3>
                         <p class="text-xs text-muted-foreground">
-                            {!! __('docs/filepond.existing_files_section.eloquent_desc') !!}
+                            {!! \App\Support\DocsText::inline(__('docs/filepond.existing_files_section.eloquent_desc')) !!}
                         </p>
                     </div>
 
@@ -668,31 +686,21 @@ BLADE;
                     @endphp
                     <vibe:highlight language="blade" :code="$editFormBladeCode" />
                 </vibe:card>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- Reorder Berkas --}}
-            <section id="reorder-berkas" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/filepond.reorder_section.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/filepond.reorder_section.desc') !!}
-                    </p>
-                </div>
+    {{-- 10. Reorder Berkas --}}
+    <x-docs.ui.section
+        id="reorder-berkas"
+        :title="__('docs/filepond.reorder_section.title')"
+        :description="__('docs/filepond.reorder_section.desc')"
+        divider
+    >
 
-                {{-- Alert / Banner: Tantangan Superglobal & Solusi Vibe UI --}}
-                <div class="p-4 rounded-xl border border-primary/20 bg-primary/5 flex items-start gap-3.5 text-xs leading-relaxed">
-                    <div class="p-2 rounded-lg bg-primary/10 text-primary shrink-0 mt-0.5">
-                        <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10" />
-                            <path d="M12 16v-4" />
-                            <path d="M12 8h.01" />
-                        </svg>
-                    </div>
-                    <div class="space-y-1">
-                        <strong class="text-foreground font-semibold block text-sm">{{ __('docs/filepond.reorder_section.concept_title') }}</strong>
-                        <p class="text-muted-foreground">{!! __('docs/filepond.reorder_section.concept_desc') !!}</p>
-                    </div>
-                </div>
+                <x-docs.ui.callout
+                    variant="info"
+                    :title="__('docs/filepond.reorder_section.concept_title')"
+                    :description="__('docs/filepond.reorder_section.concept_desc')"
+                />
 
                 <vibe:preview :title="__('docs/filepond.reorder_section.preview_title')">
                     <vibe:preview.code>
@@ -1002,7 +1010,7 @@ PHP;
                         <vibe:card class="p-5 space-y-3">
                             <div class="space-y-1">
                                 <h3 class="text-sm font-semibold text-foreground">{{ __('docs/filepond.reorder_section.controller_card_title') }}</h3>
-                                <p class="text-xs text-muted-foreground leading-relaxed">{!! __('docs/filepond.reorder_section.controller_card_desc') !!}</p>
+                                <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/filepond.reorder_section.controller_card_desc')) !!}</p>
                             </div>
                             <vibe:highlight language="php" :code="$reorderControllerCode" />
                         </vibe:card>
@@ -1013,7 +1021,7 @@ PHP;
                         <vibe:card class="p-5 space-y-4">
                             <div class="space-y-1">
                                 <h3 class="text-sm font-semibold text-foreground">{{ __('docs/filepond.reorder_section.trait_card_title') }}</h3>
-                                <p class="text-xs text-muted-foreground leading-relaxed">{!! __('docs/filepond.reorder_section.trait_card_desc') !!}</p>
+                                <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/filepond.reorder_section.trait_card_desc')) !!}</p>
                             </div>
                             <vibe:highlight language="php" :code="$reorderTraitCode" />
 
@@ -1034,7 +1042,7 @@ PHP;
                         <vibe:card class="p-5 space-y-3">
                             <div class="space-y-1">
                                 <h3 class="text-sm font-semibold text-foreground">{{ __('docs/filepond.reorder_section.validation_card_title') }}</h3>
-                                <p class="text-xs text-muted-foreground leading-relaxed">{!! __('docs/filepond.reorder_section.validation_card_desc') !!}</p>
+                                <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/filepond.reorder_section.validation_card_desc')) !!}</p>
                             </div>
                             <vibe:highlight language="php" :code="$reorderValidationCode" />
                         </vibe:card>
@@ -1045,7 +1053,7 @@ PHP;
                         <vibe:card class="p-5 space-y-3">
                             <div class="space-y-1">
                                 <h3 class="text-sm font-semibold text-foreground">{{ __('docs/filepond.reorder_section.blade_card_title') }}</h3>
-                                <p class="text-xs text-muted-foreground leading-relaxed">{!! __('docs/filepond.reorder_section.blade_card_desc') !!}</p>
+                                <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/filepond.reorder_section.blade_card_desc')) !!}</p>
                             </div>
                             <vibe:highlight language="blade" :code="$reorderBladeCode" />
                         </vibe:card>
@@ -1056,7 +1064,7 @@ PHP;
                         <vibe:card class="p-5 space-y-4">
                             <div class="space-y-1">
                                 <h3 class="text-sm font-semibold text-foreground">{{ __('docs/filepond.reorder_section.migration_card_title') }}</h3>
-                                <p class="text-xs text-muted-foreground leading-relaxed">{!! __('docs/filepond.reorder_section.migration_card_desc') !!}</p>
+                                <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/filepond.reorder_section.migration_card_desc')) !!}</p>
                             </div>
                             <vibe:highlight language="php" :code="$reorderMigrationCode" />
 
@@ -1072,33 +1080,26 @@ PHP;
                         </vibe:card>
                     </vibe:tabs.panel>
                 </vibe:tabs>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 6. Form Submission & Backend Controller --}}
-            <section id="form-controller" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/filepond.form_controller.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/filepond.form_controller.desc') !!}
-                    </p>
-                </div>
+    {{-- 11. Form Submission & Backend Controller --}}
+    <x-docs.ui.section
+        id="form-controller"
+        :title="__('docs/filepond.form_controller.title')"
+        :description="__('docs/filepond.form_controller.desc')"
+        divider
+    >
 
-                {{-- Alert Proteksi Upload Berlangsung --}}
-                <div class="p-3.5 rounded-xl border border-warning/30 bg-warning/5 flex items-start gap-3 text-xs text-muted-foreground leading-relaxed">
-                    <svg class="size-4 text-warning shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-                        <path d="m9 12 2 2 4-4" />
-                    </svg>
-                    <div>
-                        <strong class="text-foreground font-semibold">{{ __('docs/filepond.form_controller.protect_title') }} (<code class="font-mono text-[11px] text-warning">protect-upload="true"</code>):</strong>
-                        {{ __('docs/filepond.form_controller.protect_desc') }}
-                    </div>
-                </div>
+                <x-docs.ui.callout
+                    variant="warning"
+                    :title="__('docs/filepond.form_controller.protect_title')"
+                    :description="__('docs/filepond.form_controller.protect_desc')"
+                />
 
                 <vibe:preview :title="__('docs/filepond.form_controller.preview_title')">
                     <vibe:preview.code>
                         <\vibe:form action="{{ route('docs.filepond.request_test') }}" method="POST" enctype="multipart/form-data" class="space-y-4 max-w-lg">
-                            <\vibe:filepond name="dokumen_test" :label="__('docs/filepond.form_controller.doc_label')" max-file-size="5MB" />
+                            <\vibe:filepond name="dokumen_test" label="{{ __('docs/filepond.form_controller.doc_label') }}" max-file-size="5MB" />
 
                             <div class="flex justify-end pt-2">
                                 <\vibe:button type="submit" variant="primary">
@@ -1123,16 +1124,15 @@ PHP;
                         </vibe:form>
                     </div>
                 </vibe:preview>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 7. Livewire Integration --}}
-            <section id="integrasi-livewire" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/filepond.livewire.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/filepond.livewire.desc') !!}
-                    </p>
-                </div>
+    {{-- 12. Livewire Integration --}}
+    <x-docs.ui.section
+        id="integrasi-livewire"
+        :title="__('docs/filepond.livewire.title')"
+        :description="__('docs/filepond.livewire.desc')"
+        divider
+    >
 
                 <vibe:card class="space-y-4">
                     <vibe:highlight language="php">
@@ -1179,77 +1179,45 @@ PHP;
                                 accepted-file-types="image/*"
                             />
 
-                            <vibe:button type="submit" class="mt-4">{{ __('docs/filepond.livewire.btn_save') }}</vibe:button>
+                            <vibe:button type="submit" class="mt-4">Save Gallery</vibe:button>
                         </form>
                         BLADE;
                     @endphp
                     <vibe:highlight language="blade" :code="$livewireBladeCode" />
                 </vibe:card>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 8. Manajemen Event & Pelacakan Berkas (vibe-filepond) --}}
-            <section id="event-filepond" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/filepond.events.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">
-                        {!! __('docs/filepond.events.desc') !!}
-                    </p>
-                </div>
+    {{-- 13. Manajemen Event & Pelacakan Berkas (vibe-filepond) --}}
+    <x-docs.ui.section
+        id="event-filepond"
+        :title="__('docs/filepond.events.title')"
+        :description="__('docs/filepond.events.desc')"
+        divider
+    >
 
                 {{-- Tabel Event & Aksi --}}
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/filepond.events.table.columns.event') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/filepond.events.table.columns.target') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/filepond.events.table.columns.desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-primary whitespace-nowrap">add</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-muted-foreground whitespace-nowrap">Window & Element</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">{{ __('docs/filepond.events.table.items.add') }}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-primary whitespace-nowrap">start</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-muted-foreground whitespace-nowrap">Window & Element</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">{{ __('docs/filepond.events.table.items.start') }}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-primary whitespace-nowrap">progress</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-muted-foreground whitespace-nowrap">Window & Element</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">{!! __('docs/filepond.events.table.items.progress') !!}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-primary whitespace-nowrap">success</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-muted-foreground whitespace-nowrap">Window & Element</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">{!! __('docs/filepond.events.table.items.success') !!}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-primary whitespace-nowrap">revert</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-muted-foreground whitespace-nowrap">Window & Element</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">{!! __('docs/filepond.events.table.items.revert') !!}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-primary whitespace-nowrap">abort</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-muted-foreground whitespace-nowrap">Window & Element</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">{!! __('docs/filepond.events.table.items.abort') !!}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-primary whitespace-nowrap">remove</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-muted-foreground whitespace-nowrap">Window & Element</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">{{ __('docs/filepond.events.table.items.remove') }}</vibe:table.cell>
-                        </vibe:table.row>
-                        <vibe:table.row>
-                            <vibe:table.cell class="font-mono font-bold text-primary whitespace-nowrap">error</vibe:table.cell>
-                            <vibe:table.cell class="font-mono text-xs text-muted-foreground whitespace-nowrap">Window & Element</vibe:table.cell>
-                            <vibe:table.cell class="text-xs text-muted-foreground">{{ __('docs/filepond.events.table.items.error') }}</vibe:table.cell>
-                        </vibe:table.row>
-                    </vibe:table.rows>
-                </vibe:table>
+                <x-docs.ui.props-table
+                    mode="events"
+                    :headers="[
+                        __('docs/filepond.events.table.columns.event'),
+                        __('docs/filepond.events.table.columns.target'),
+                        __('docs/filepond.events.table.columns.desc'),
+                    ]"
+                    :items="[
+                        ['add', 'Window & Element', __('docs/filepond.events.table.items.add')],
+                        ['start', 'Window & Element', __('docs/filepond.events.table.items.start')],
+                        ['progress', 'Window & Element', __('docs/filepond.events.table.items.progress')],
+                        ['success', 'Window & Element', __('docs/filepond.events.table.items.success')],
+                        ['revert', 'Window & Element', __('docs/filepond.events.table.items.revert')],
+                        ['abort', 'Window & Element', __('docs/filepond.events.table.items.abort')],
+                        ['remove', 'Window & Element', __('docs/filepond.events.table.items.remove')],
+                        ['error', 'Window & Element', __('docs/filepond.events.table.items.error')],
+                    ]"
+                />
 
                 {{-- Card Struktur Payload Event --}}
                 <div class="space-y-3">
-                    <h3 class="text-base font-semibold text-foreground">{{ __('docs/filepond.events.payload_title') }} (<code class="font-mono text-xs text-primary">$event.detail</code>)</h3>
+                    <h3 class="text-base font-semibold text-foreground">{!! \App\Support\DocsText::inline(__('docs/filepond.events.payload_title')) !!}</h3>
                     <p class="text-xs text-muted-foreground">
                         {{ __('docs/filepond.events.payload_desc') }}
                     </p>
@@ -1515,7 +1483,7 @@ $demoLiveMonitorCode = <<<'BLADE'
 }" @vibe-filepond.window="handleEvent($event.detail)">
 
     {{-- Dropzone dengan simulasi upload untuk uji coba event --}}
-    <vibe:filepond id="demo-event-pond" name="demo_event" :label="__('docs/filepond.events.drop_label')" :presign-url="route('docs.filepond.presigned')" presign-method="PUT"/>
+    <vibe:filepond id="demo-event-pond" name="demo_event" label="Select File to Test Events" :presign-url="route('docs.filepond.presigned')" presign-method="PUT"/>
 
     {{-- Kartu Status Real-Time & Progress Bar --}}
     <div class="p-4 rounded-xl border border-border bg-card/60 space-y-3">
@@ -1605,16 +1573,16 @@ BLADE;
                                 <span class="size-2 rounded-full bg-primary inline-block"></span>
                                 {{ __('docs/filepond.patterns.pattern_a_title') }}
                             </div>
-                            <p class="text-muted-foreground text-[11px]">Dengarkan satu event <code class="font-mono text-primary font-semibold">vibe-filepond</code> lalu filter ID komponen:</p>
+                            <p class="text-muted-foreground text-[11px]">{!! \App\Support\DocsText::inline(__('docs/filepond.patterns.pattern_a_desc')) !!}</p>
                             <vibe:highlight language="blade" :code="$eventPatternACode" />
                         </vibe:card>
 
                         <vibe:card class="space-y-2 p-4 text-xs">
                             <div class="font-bold text-foreground flex items-center gap-1.5">
                                 <span class="size-2 rounded-full bg-success inline-block"></span>
-                                Pola B: Event Berdasarkan Aksi Tertentu
+                                {{ __('docs/filepond.patterns.pattern_b_title') }}
                             </div>
-                            <p class="text-muted-foreground text-[11px]">Dengarkan hanya jenis event tertentu dengan akhiran <code class="font-mono text-success font-semibold">:{action}</code>:</p>
+                            <p class="text-muted-foreground text-[11px]">{!! \App\Support\DocsText::inline(__('docs/filepond.patterns.pattern_b_desc')) !!}</p>
                             <vibe:highlight language="blade" :code="$eventPatternBCode" />
                         </vibe:card>
 
@@ -1623,7 +1591,7 @@ BLADE;
                                 <span class="size-2 rounded-full bg-warning inline-block"></span>
                                 {{ __('docs/filepond.patterns.pattern_c_title') }}
                             </div>
-                            <p class="text-muted-foreground text-[11px]">Langsung pasang listener shorthand pada tag <code class="font-mono text-warning font-semibold">&lt;vibe:filepond&gt;</code> tanpa modifier window:</p>
+                            <p class="text-muted-foreground text-[11px]">{!! \App\Support\DocsText::inline(__('docs/filepond.patterns.pattern_c_desc')) !!}</p>
                             <vibe:highlight language="blade" :code="$eventPatternCCode" />
                         </vibe:card>
 
@@ -1632,7 +1600,7 @@ BLADE;
                                 <span class="size-2 rounded-full bg-accent inline-block"></span>
                                 {{ __('docs/filepond.patterns.pattern_d_title') }}
                             </div>
-                            <p class="text-muted-foreground text-[11px]">{!! __('docs/filepond.patterns.pattern_d_desc') !!}</p>
+                            <p class="text-muted-foreground text-[11px]">{!! \App\Support\DocsText::inline(__('docs/filepond.patterns.pattern_d_desc')) !!}</p>
                             <vibe:highlight language="javascript" :code="$eventPatternDCode" />
                         </vibe:card>
                     </div>
@@ -1646,7 +1614,7 @@ BLADE;
                     <vibe:card class="space-y-3 p-4 text-xs border-l-4 border-l-destructive">
                         <div class="font-bold text-foreground text-sm">{{ __('docs/filepond.events.recipe_1_title') }}</div>
                         <p class="text-muted-foreground leading-relaxed">
-                            {!! __('docs/filepond.events.recipe_1_desc') !!}
+                            {!! \App\Support\DocsText::inline(__('docs/filepond.events.recipe_1_desc')) !!}
                         </p>
                         <vibe:highlight language="blade" :code="$recipe1Code" />
                     </vibe:card>
@@ -1655,7 +1623,7 @@ BLADE;
                     <vibe:card class="space-y-3 p-4 text-xs border-l-4 border-l-primary">
                         <div class="font-bold text-foreground text-sm">{{ __('docs/filepond.events.recipe_2_title') }}</div>
                         <p class="text-muted-foreground leading-relaxed">
-                            {!! __('docs/filepond.events.recipe_2_desc') !!}
+                            {!! \App\Support\DocsText::inline(__('docs/filepond.events.recipe_2_desc')) !!}
                         </p>
                         <vibe:highlight language="blade" :code="$recipe2Code" />
                     </vibe:card>
@@ -1664,7 +1632,7 @@ BLADE;
                     <vibe:card class="space-y-3 p-4 text-xs border-l-4 border-l-success">
                         <div class="font-bold text-foreground text-sm">{{ __('docs/filepond.events.recipe_3_title') }}</div>
                         <p class="text-muted-foreground leading-relaxed">
-                            {!! __('docs/filepond.events.recipe_3_desc') !!}
+                            {!! \App\Support\DocsText::inline(__('docs/filepond.events.recipe_3_desc')) !!}
                         </p>
                         <vibe:highlight language="blade" :code="$recipe3Code" />
                     </vibe:card>
@@ -1812,71 +1780,16 @@ BLADE;
                                 </div>
 
                                 <div class="text-[10px] text-muted-foreground/80 italic border-t border-border/40 pt-2">
-                                    {!! __('docs/filepond.events.tip') !!}
+                                    {!! \App\Support\DocsText::inline(__('docs/filepond.events.tip')) !!}
                                 </div>
                             </div>
                         </div>
                     </vibe:preview>
                 </div>
-            </section>
+    </x-docs.ui.section>
 
-            {{-- 12. Props Reference Table --}}
-            <section id="referensi-props" class="space-y-4">
-                <div class="space-y-1">
-                    <h2 class="text-xl font-bold text-foreground">{{ __('docs/filepond.props.title') }}</h2>
-                    <p class="text-sm text-muted-foreground">{{ __('docs/filepond.props.desc') }}</p>
-                </div>
-
-                <vibe:table>
-                    <vibe:table.header>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/filepond.props.columns.prop') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/filepond.props.columns.type') }}</vibe:table.column>
-                        <vibe:table.column class="whitespace-nowrap">{{ __('docs/filepond.props.columns.default') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/filepond.props.columns.desc') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <vibe:table.rows>
-                        @php
-                            $filepondProps = [
-                            ['name', 'string', 'null', __('docs/filepond.props.items.name')],
-                            ['size', 'string', '"md"', __('docs/filepond.props.items.size')],
-                            ['title', 'string', 'null', __('docs/filepond.props.items.title')],
-                            ['subtitle', 'string', 'null', __('docs/filepond.props.items.subtitle')],
-                            ['browse-label', 'string', 'null', __('docs/filepond.props.items.browse_label')],
-                            ['icon', 'string', '"cloud"', __('docs/filepond.props.items.icon')],
-                            ['variant', 'string', '"default"', __('docs/filepond.props.items.variant')],
-                            ['dashed', 'bool', 'true', __('docs/filepond.props.items.dashed')],
-                            ['drop-height', 'string', 'null', __('docs/filepond.props.items.drop_height')],
-                            ['multiple', 'bool', 'false', __('docs/filepond.props.items.multiple')],
-                            ['max-files', 'int', 'null', __('docs/filepond.props.items.max_files')],
-                            ['max-file-size', 'string', 'null', __('docs/filepond.props.items.max_file_size')],
-                            ['accepted-file-types', 'string | array', 'null', __('docs/filepond.props.items.accepted_file_types')],
-                            ['avatar', 'bool', 'false', __('docs/filepond.props.items.avatar')],
-                            ['image-crop', 'bool', 'false', __('docs/filepond.props.items.image_crop')],
-                            ['image-crop-aspect-ratio', 'string', 'null', __('docs/filepond.props.items.image_crop_aspect_ratio')],
-                            ['presign-url', 'string', 'null', __('docs/filepond.props.items.presign_url')],
-                            ['presign-method', 'string', '"PUT"', __('docs/filepond.props.items.presign_method')],
-                            ['encode', 'bool', 'false', __('docs/filepond.props.items.encode')],
-                            ['files', 'string | array', '[]', __('docs/filepond.props.items.existing_files')],
-                            ['existing-files', 'string | array', '[]', __('docs/filepond.props.items.existing_files')],
-                            ['protect-upload', 'bool', 'false', __('docs/filepond.props.items.protect_upload')],
-                            ['protect-title', 'string', 'null', __('docs/filepond.props.items.protect_title')],
-                            ['protect-message', 'string', 'null', __('docs/filepond.props.items.protect_message')],
-                            ['reorder', 'bool', 'false', __('docs/filepond.props.items.reorder')],
-                            ['status', 'bool | string', '"toast"', __('docs/filepond.props.items.status')],
-                            ['on-error', 'string', 'null', __('docs/filepond.props.items.on_error')],
-                        ];
-                        @endphp
-                        @foreach ($filepondProps as [$prop, $type, $default, $desc])
-                            <vibe:table.row>
-                                <vibe:table.cell class="font-mono font-bold text-foreground whitespace-nowrap">{{ $prop }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground whitespace-nowrap">{{ $type }}</vibe:table.cell>
-                                <vibe:table.cell class="font-mono text-muted-foreground/70 whitespace-nowrap">{{ $default }}</vibe:table.cell>
-                                <vibe:table.cell class="text-muted-foreground text-xs">{!! $desc !!}</vibe:table.cell>
-                            </vibe:table.row>
-                        @endforeach
-                    </vibe:table.rows>
-                </vibe:table>
-            </section>
+    {{-- 14. API Reference --}}
+    @include('docs.filepond.partials.api-reference')
 
     <x-slot:overlays>
         {{-- Reusable Modal Pengujian $request->all() untuk FilePond --}}

@@ -60,56 +60,146 @@ function PlusIcon() {
     );
 }
 
-export function ButtonOverviewDemo() {
-    const [loading, setLoading] = React.useState(false);
-
+function ArrowUpIcon() {
     return (
-        <div className="space-y-4 w-full max-w-xl">
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
-                <Button
-                    variant="primary"
-                    loading={loading ? 'Deploying...' : false}
-                    onClick={() => {
-                        setLoading(true);
-                        window.setTimeout(() => setLoading(false), 1200);
-                    }}
-                >
-                    Trigger Loading
-                </Button>
-                <Button variant="secondary"><PlusIcon /><span>With Leading Icon</span></Button>
-                <Button variant="primary" className="rounded-full">Rounded Full</Button>
-                <Button disabled variant="secondary">Disabled</Button>
-                <Button href="#overview" variant="link">Anchor Link</Button>
-                <Button variant="ghost" size="icon-md" aria-label="Add item"><PlusIcon /></Button>
-            </div>
-            <div className="flex justify-center">
-                <ButtonGroup variant="attached">
-                    <Button variant="secondary">Day</Button>
-                    <Button variant="primary">Week</Button>
-                    <Button variant="secondary">Month</Button>
-                </ButtonGroup>
-            </div>
+        <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m5 12 7-7 7 7" />
+            <path d="M12 19V5" />
+        </svg>
+    );
+}
+
+function DownloadIcon() {
+    return (
+        <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" x2="12" y1="15" y2="3" />
+        </svg>
+    );
+}
+
+function ArrowRightIcon() {
+    return (
+        <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+        </svg>
+    );
+}
+
+export function ButtonOverviewDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button variant="primary">Button</Button>
+            <Button variant="secondary">Secondary</Button>
+            <Button variant="secondary" size="icon-md" aria-label="Scroll to top">
+                <ArrowUpIcon />
+            </Button>
         </div>
     );
 }
 
 export function ButtonVariantsDemo() {
     return (
-        <div className="flex flex-wrap items-center justify-center gap-2.5 w-full max-w-2xl">
-            <Button variant="default">Default</Button>
-            <Button variant="primary">Primary</Button>
-            <Button variant="secondary">Secondary</Button>
-            <Button variant="outline">Outline</Button>
-            <Button variant="ghost">Ghost</Button>
-            <Button variant="surface">Surface</Button>
-            <Button variant="destructive">Destructive</Button>
-            <Button variant="danger">Danger</Button>
-            <Button variant="success">Success</Button>
-            <Button variant="warning">Warning</Button>
-            <Button variant="info">Info</Button>
-            <Button variant="link">Link</Button>
-            <Button variant="tab">Tab</Button>
-            <Button variant="plain">Plain</Button>
+        <div className="w-full max-w-2xl space-y-5">
+            <div className="space-y-2.5">
+                <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground text-center">
+                    Core Variants
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                    <Button variant="default">Default</Button>
+                    <Button variant="primary">Primary</Button>
+                    <Button variant="secondary">Secondary</Button>
+                    <Button variant="outline">Outline</Button>
+                    <Button variant="ghost">Ghost</Button>
+                    <Button variant="surface">Surface</Button>
+                    <Button variant="link">Link</Button>
+                    <Button variant="tab">Tab</Button>
+                    <Button variant="plain">Plain</Button>
+                    <Button variant="unstyled">Unstyled</Button>
+                </div>
+            </div>
+
+            <div className="border-t border-border/60 pt-4 space-y-2.5">
+                <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground text-center">
+                    Semantic Variants
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                    <Button variant="destructive">Destructive</Button>
+                    <Button variant="danger">Danger</Button>
+                    <Button variant="success">Success</Button>
+                    <Button variant="warning">Warning</Button>
+                    <Button variant="info">Info</Button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export function ButtonIconsDemo() {
+    return (
+        <div className="w-full max-w-2xl space-y-5">
+            <div className="flex flex-wrap items-center justify-center gap-3">
+                <Button variant="primary">
+                    <DownloadIcon />
+                    <span>Download</span>
+                </Button>
+                <Button variant="secondary">
+                    <span>Continue</span>
+                    <ArrowRightIcon />
+                </Button>
+                {(['icon-xs', 'icon-sm', 'icon-md', 'icon-lg', 'icon-xl'] as const).map((sz) => (
+                    <Button key={sz} size={sz} variant="secondary" aria-label={sz}>
+                        <PlusIcon />
+                    </Button>
+                ))}
+            </div>
+            <div className="border-t border-border/60 pt-4 flex flex-wrap items-center justify-center gap-3">
+                <Button variant="secondary" className="flex-col min-w-24">
+                    <DownloadIcon />
+                    <span className="text-xs">Upload File</span>
+                </Button>
+                <Button variant="primary" className="flex-col min-w-24">
+                    <ArrowUpIcon />
+                    <span className="text-xs">Deploy App</span>
+                </Button>
+            </div>
+        </div>
+    );
+}
+
+export function ButtonPillDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button variant="primary" className="rounded-full">Get Started</Button>
+            <Button variant="secondary" className="rounded-full">Learn More</Button>
+            <Button variant="surface" className="rounded-full">Filter Tag</Button>
+            <Button variant="secondary" size="icon-md" className="rounded-full" aria-label="Add">
+                <PlusIcon />
+            </Button>
+        </div>
+    );
+}
+
+export function ButtonLoadingDemo() {
+    const [isProcessing, setIsProcessing] = React.useState(false);
+
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button loading variant="primary">Saving...</Button>
+            <Button loading="Deploying..." variant="secondary">Deploy App</Button>
+            <Button loading variant="secondary" size="icon-md" aria-label="Loading spinner" />
+            <Button
+                variant="primary"
+                loading={isProcessing ? 'Deploying...' : false}
+                onClick={() => {
+                    setIsProcessing(true);
+                    window.setTimeout(() => setIsProcessing(false), 1800);
+                }}
+            >
+                Click to Deploy
+            </Button>
         </div>
     );
 }
@@ -282,7 +372,7 @@ export function ClipboardOverviewDemo() {
                 bubble="right"
             />
             <div className="flex flex-wrap items-center gap-2 pt-1">
-                <Clipboard mode="inline" variant="outline" value="npm install vibeui" buttonText="Copy Command" />
+                <Clipboard mode="inline" variant="secondary" value="npm install vibeui" buttonText="Copy Command" />
                 <Clipboard mode="inline" variant="ghost" size="icon-sm" value="vibeui@1.0" aria-label="Copy version" />
             </div>
         </div>
@@ -982,54 +1072,94 @@ export function ChartVariantDemo({ kind }: { kind: 'bar' | 'line' | 'doughnut' }
 }
 
 export function ButtonAnimationsDemo() {
-    return (
-        <div className="flex flex-wrap items-center justify-center gap-3">
-            <Button variant="primary" animation="pulse">Pulse</Button>
-            <Button variant="secondary" animation="pop">Pop</Button>
-            <Button variant="destructive" animation="shake">Shake</Button>
-            <Button variant="success" animation="wobble">Wobble</Button>
-            <Button variant="primary" pulse>Boolean pulse prop</Button>
-        </div>
-    );
-}
-
-export function ButtonLinksStatesDemo() {
-    const [loading, setLoading] = React.useState(false);
+    const [active, setActive] = React.useState<'pop' | 'shake' | 'wobble' | null>(null);
+    const replay = (anim: 'pop' | 'shake' | 'wobble') => {
+        setActive(null);
+        window.requestAnimationFrame(() => setActive(anim));
+    };
 
     return (
-        <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-                <Button href="/docs/react/button" variant="link">Anchor Link (href)</Button>
-                <Button variant="primary" className="rounded-full">Rounded Full</Button>
-                <Button
-                    variant="secondary"
-                    loading={loading ? 'Deploying...' : false}
-                    onClick={() => {
-                        setLoading(true);
-                        window.setTimeout(() => setLoading(false), 900);
-                    }}
-                >
-                    Click to Load
-                </Button>
-                <Button variant="secondary" disabled>Disabled Action</Button>
+        <div className="w-full max-w-2xl space-y-5">
+            <div className="space-y-2.5">
+                <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground text-center">
+                    Click to Replay / Continuous Pulse
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                    <Button variant="primary" pulse>Continuous Pulse</Button>
+                    <Button variant="secondary" animation={active === 'pop' ? 'pop' : false} onClick={() => replay('pop')}>
+                        Click Pop
+                    </Button>
+                    <Button variant="destructive" animation={active === 'shake' ? 'shake' : false} onClick={() => replay('shake')}>
+                        Click Shake
+                    </Button>
+                    <Button variant="warning" animation={active === 'wobble' ? 'wobble' : false} onClick={() => replay('wobble')}>
+                        Click Wobble
+                    </Button>
+                </div>
+            </div>
+
+            <div className="border-t border-border/60 pt-4 space-y-2.5">
+                <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground text-center">
+                    Disabled &amp; Native Form Types
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                    <Button disabled variant="primary">Disabled Primary</Button>
+                    <Button disabled variant="secondary">Disabled Secondary</Button>
+                    <Button type="submit" variant="primary">Submit Form</Button>
+                    <Button type="reset" variant="secondary">Reset Form</Button>
+                </div>
             </div>
         </div>
     );
 }
 
-export function ButtonGroupDemo() {
+export function ButtonLinksStatesDemo() {
     return (
-        <div className="flex flex-wrap items-start justify-center gap-6">
-            <ButtonGroup variant="attached">
-                <Button variant="secondary">Day</Button>
-                <Button variant="primary">Week</Button>
-                <Button variant="secondary">Month</Button>
-            </ButtonGroup>
-            <ButtonGroup orientation="vertical" variant="surface">
-                <Button variant="ghost">Top</Button>
-                <Button variant="ghost">Middle</Button>
-                <Button variant="ghost">Bottom</Button>
-            </ButtonGroup>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button href="/docs/react" variant="primary">Dashboard Link</Button>
+            <Button href="#as-link" variant="secondary">Jump Anchor</Button>
+            <Button href="/docs/react/installation" variant="link">Text Hyperlink</Button>
+        </div>
+    );
+}
+
+export function ButtonGroupDemo() {
+    const [period, setPeriod] = React.useState<'day' | 'week' | 'month'>('week');
+
+    return (
+        <div className="w-full max-w-2xl space-y-5">
+            <div className="flex flex-wrap items-center justify-center gap-4">
+                <ButtonGroup variant="attached">
+                    {(['day', 'week', 'month'] as const).map((item) => (
+                        <Button
+                            key={item}
+                            variant={period === item ? 'primary' : 'secondary'}
+                            className="capitalize"
+                            onClick={() => setPeriod(item)}
+                        >
+                            {item}
+                        </Button>
+                    ))}
+                </ButtonGroup>
+
+                <ButtonGroup variant="surface" size="md">
+                    <Button variant="secondary">Active</Button>
+                    <Button variant="ghost">Pending</Button>
+                </ButtonGroup>
+
+                <ButtonGroup variant="attached" className="rounded-full">
+                    <Button variant="secondary">Prev</Button>
+                    <Button variant="primary">Next</Button>
+                </ButtonGroup>
+            </div>
+
+            <div className="border-t border-border/60 pt-4 flex flex-wrap items-center justify-center gap-6">
+                <ButtonGroup orientation="vertical" variant="attached" className="w-40">
+                    <Button variant="default">Overview</Button>
+                    <Button variant="default">Reports</Button>
+                    <Button variant="default">Settings</Button>
+                </ButtonGroup>
+            </div>
         </div>
     );
 }

@@ -55,14 +55,6 @@ useEffect(() => {
   return () => window.removeEventListener('vibe-theme-changed', onTheme);
 }, []);
 TSX;
-
-    $apiProps = [
-        ['mode', "'light' | 'dark' | 'system'", "'system'", 'Active persisted theme preference stored under vibe-theme & color-scheme.'],
-        ['isDark', 'boolean', 'false', 'Resolved effective boolean state after evaluating system prefers-color-scheme.'],
-        ['setMode', '(mode: VibeColorMode) => void', '—', 'Updates html.dark, meta[name="color-scheme"], localStorage, and vibe-theme-changed event.'],
-        ['toggle', '() => void', '—', 'Switches cleanly between explicit light and dark modes.'],
-        ['applyVibeColorMode', '(mode: VibeColorMode) => boolean', '—', 'Standalone imperative helper returning the resolved isDark boolean.'],
-    ];
 @endphp
 
 <x-docs.ui.page
@@ -78,13 +70,15 @@ TSX;
 >
     <x-docs.ui.hero
         :badge="__('docs/react.pages.badge')"
+        badgeVariant="primary"
         secondaryBadge="useVibeTheme"
         :group="__('docs/react.groups.get_started')"
         :title="__('docs/react.pages.theming.title')"
         :description="__('docs/react.pages.theming.description')"
+        currentRoute="docs.react.theming"
     />
 
-    <x-docs.ui.section id="switcher" :title="__('docs/react.pages.theming.demo_title')" :description="__('docs/react.pages.theming.demo_desc')">
+    <x-docs.ui.section id="switcher" :title="__('docs/react.pages.theming.demo_title')" :description="__('docs/react.pages.theming.demo_desc')" divider>
         <x-docs.ui.react-preview demo="theming-demo" :code="$themeDemoCode" />
     </x-docs.ui.section>
 
@@ -97,10 +91,13 @@ TSX;
     </x-docs.ui.section>
 
     <x-docs.ui.section id="listeners" :title="__('docs/react.pages.theming.listeners_title')" :description="__('docs/react.pages.theming.listeners_desc')" divider>
-        <vibe:highlight language="tsx" title="Listening to vibe-theme-changed" :lineNumbers="true" :code="$chartThemeCode" />
+        <vibe:highlight language="tsx" :title="__('docs/react.pages.theming.listeners_code_title')" :lineNumbers="true" :code="$chartThemeCode" />
     </x-docs.ui.section>
 
-    <x-docs.ui.section id="theming-api" :title="__('docs/react.pages.theming.props_title')" divider>
-        <x-docs.ui.props-table :headers="['Member', 'Signature', 'Default', 'Description']" :items="$apiProps" />
+    <x-docs.ui.section id="api-reference" :title="__('docs/react.pages.common.api_title')" :description="__('docs/react.pages.theming.api_desc')" divider>
+        <div class="space-y-2.5">
+            <h3 id="theming-api" class="text-base font-semibold text-foreground">{!! \App\Support\DocsText::inline(__('docs/react.pages.theming.props_title')) !!}</h3>
+            <x-docs.ui.props-table :headers="__('docs/react.pages.theming.api_headers')" :items="__('docs/react.pages.theming.api_rows')" />
+        </div>
     </x-docs.ui.section>
 </x-docs.ui.page>

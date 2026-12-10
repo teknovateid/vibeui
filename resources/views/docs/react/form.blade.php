@@ -98,22 +98,6 @@ Json(json!({
     }
 }))
 RUST;
-
-    $propsRows = [
-        ['VibeForm.errors', 'Record<string, string | string[] | undefined>', '{}', 'Provided directly from Inertia useForm().errors or custom API validation state.'],
-        ['VibeForm.processing', 'boolean', 'false', 'Blocks duplicate submits, marks aria-busy="true", and integrates with loading buttons.'],
-        ['VibeForm.onSubmit', '(event: FormEvent) => void', '—', 'Custom submission handler; guarded automatically when processing is true.'],
-        ['FormSection.title / description', 'ReactNode', '—', 'Two-column responsive fieldset header paired with right-side inputs.'],
-        ['FormActions', 'HTMLAttributes<HTMLDivElement>', '—', 'Right-aligned flex row with wrapping gap spacing for Cancel / Submit actions.'],
-        ['normalizeInertiaError', '(errors, field) => string | undefined', '—', 'Normalizes scalar strings and string[] validation arrays safely.'],
-        ['useFormErrors / useFieldError', 'Hooks', '—', 'Consume errors anywhere inside nested VibeForm subtrees without prop drilling.'],
-    ];
-
-    $fieldRows = [
-        ['FieldLabel', 'htmlFor, label, required, description, descriptionId', 'Shared accessible label + asterisk + helper typography rendered by all form inputs.'],
-        ['FieldMessage', 'id, error, info, marginClassName', 'Unified error alert / secondary info text node linked via aria-describedby.'],
-        ['buildDescribedBy', '(descriptionId, messageId, custom?) => string | undefined', 'Builds space-delimited ARIA describedby attribute cleanly when helpers exist.'],
-    ];
 @endphp
 
 <x-docs.ui.page
@@ -129,20 +113,22 @@ RUST;
 >
     <x-docs.ui.hero
         :badge="__('docs/react.pages.badge')"
+        badgeVariant="primary"
         secondaryBadge="<VibeForm>"
         :group="__('docs/react.groups.forms')"
         :title="__('docs/react.pages.form.title')"
         :description="__('docs/react.pages.form.description')"
+        currentRoute="docs.react.form"
     />
 
-    <x-docs.ui.section id="inertia-flow" :title="__('docs/react.pages.form.demo_title')" :description="__('docs/react.pages.form.demo_desc')">
+    <x-docs.ui.section id="inertia-flow" :title="__('docs/react.pages.form.demo_title')" :description="__('docs/react.pages.form.demo_desc')" divider>
         <x-docs.ui.react-preview demo="form-demo" :code="$formCode" />
     </x-docs.ui.section>
 
     <x-docs.ui.section id="sections-context" :title="__('docs/react.pages.form.sections_title')" :description="__('docs/react.pages.form.sections_desc')" divider>
         <div class="space-y-6">
             <x-docs.ui.react-preview demo="form-sections" :code="$sectionsCode" />
-            <vibe:highlight language="rust" title="Axum Validation Error Shape" :code="$rustValidationCode" />
+            <vibe:highlight language="rust" :title="__('docs/react.pages.form.sections_code_title')" :code="$rustValidationCode" />
         </div>
     </x-docs.ui.section>
 
@@ -166,11 +152,17 @@ RUST;
         </div>
     </x-docs.ui.section>
 
-    <x-docs.ui.section id="form-props" :title="__('docs/react.pages.form.props_title')" divider>
-        <x-docs.ui.props-table :items="$propsRows" />
-    </x-docs.ui.section>
+    <x-docs.ui.section id="api-reference" :title="__('docs/react.pages.form.api_title')" :description="__('docs/react.pages.form.api_desc')" divider>
+        <div class="space-y-8">
+            <div class="space-y-2.5">
+                <h3 id="form-props" class="text-base font-semibold text-foreground">{!! \App\Support\DocsText::inline(__('docs/react.pages.form.props_title')) !!}</h3>
+                <x-docs.ui.props-table :items="__('docs/react.pages.form.props_rows')" />
+            </div>
 
-    <x-docs.ui.section id="field-helpers" :title="__('docs/react.pages.form.field_helpers_title')" divider>
-        <x-docs.ui.props-table :headers="['Primitive', 'Signature / Props', 'Purpose']" :items="$fieldRows" />
+            <div class="space-y-2.5">
+                <h3 id="field-helpers" class="text-base font-semibold text-foreground">{!! \App\Support\DocsText::inline(__('docs/react.pages.form.field_helpers_title')) !!}</h3>
+                <x-docs.ui.props-table :headers="__('docs/react.pages.form.field_helpers_headers')" :items="__('docs/react.pages.form.field_helpers_rows')" />
+            </div>
+        </div>
     </x-docs.ui.section>
 </x-docs.ui.page>

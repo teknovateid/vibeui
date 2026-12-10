@@ -2,8 +2,8 @@
 
 return [
     'title' => 'DataTable',
-    'badge' => 'Komponen Enterprise',
-    'group' => 'Komponen UI',
+    'badge' => 'Komponen',
+    'group' => 'Data & Navigasi',
     'description' => 'Tabel data server-side berperforma tinggi bertenaga Rappasoft yang didesain ulang sepenuhnya menggunakan token tema Vibe UI. Dilengkapi pencarian debounced, sorting multi-kolom, seleksi visibilitas kolom, aksi massal (bulk actions), filter per-kolom, baris footer agregasi, mode bergaris (bordered) & zebra/striped, serta navigasi paginasi elegan.',
 
     'common' => [
@@ -11,6 +11,22 @@ return [
         'livewire_component' => 'Komponen Livewire',
         'home' => 'Beranda',
         'docs' => 'Dokumentasi',
+    ],
+
+    'hero_preview' => [
+        'title' => 'Pratinjau Unggulan DataTable',
+    ],
+
+    'installation' => [
+        'title' => 'Instalasi',
+        'desc' => 'Publikasikan `<vibe:datatable>`, `VibeDataTableComponent`, `EditableColumn`, serta tampilan tema Rappasoft melalui Artisan CLI.',
+        'cli_title' => 'Terminal',
+    ],
+
+    'usage' => [
+        'title' => 'Cara Penggunaan',
+        'desc' => 'Render subclass `VibeDataTableComponent` mana saja melalui tag `<vibe:datatable :component="..." />`.',
+        'blade_title' => 'DataTable Dasar',
     ],
 
     'code' => [
@@ -72,76 +88,76 @@ return [
 
     'basic_usage' => [
         'title' => 'Basic Usage',
-        'desc' => 'Contoh implementasi dasar DataTable dengan mewarisi <code class="font-mono text-xs">VibeDataTableComponent</code>. Mendukung pengurutan kolom klik header dan pencarian debounced live secara otomatis.',
+        'desc' => 'Contoh implementasi dasar DataTable dengan mewarisi `VibeDataTableComponent`. Mendukung pengurutan kolom klik header dan pencarian debounced live secara otomatis.',
         'preview_title' => 'Preview: Basic DataTable',
         'livewire_title' => 'Komponen Livewire',
-        'livewire_desc' => 'Kode PHP class lengkap menggunakan <code class="font-mono text-xs">parent::configure()</code> dan pendefinisian query model via <code class="font-mono text-xs">builder()</code>.',
+        'livewire_desc' => 'Kode PHP class lengkap menggunakan `parent::configure()` dan pendefinisian query model via `builder()`.',
     ],
 
     'bordered' => [
         'title' => 'Bordered Table',
-        'desc' => 'Menampilkan garis batas pembatas (borders) vertikal dan horizontal pada setiap sel header (<code class="font-mono text-xs">&lt;th&gt;</code>) dan data (<code class="font-mono text-xs">&lt;td&gt;</code>). Dapat diaktifkan secara instan cukup dengan menambahkan <code class="font-mono text-xs">class="border"</code> atau atribut <code class="font-mono text-xs">bordered</code> pada tag Blade, maupun melalui method <code class="font-mono text-xs">$this-&gt;setBorderedEnabled()</code> di PHP class.',
+        'desc' => 'Menampilkan garis batas pembatas (borders) vertikal dan horizontal pada setiap sel header (`<th>`) dan data (`<td>`). Dapat diaktifkan secara instan dengan `class="border"` atau atribut `bordered` pada tag Blade, maupun `$this->setBorderedEnabled()` di PHP class.',
         'preview_title' => 'Preview: Bordered DataTable',
         'livewire_title' => 'Komponen Livewire',
-        'livewire_desc' => 'Kode PHP class lengkap menggunakan method <code class="font-mono text-xs">setBorderedEnabled()</code> atau <code class="font-mono text-xs">setBorderedStatus(true)</code> di dalam <code class="font-mono text-xs">configure()</code>.',
+        'livewire_desc' => 'Kode PHP class lengkap menggunakan method `setBorderedEnabled()` atau `setBorderedStatus(true)` di dalam `configure()`.',
     ],
 
     'striped' => [
         'title' => 'Zebra / Striped Table',
-        'desc' => 'Memberikan warna latar selang-seling pada setiap baris genap (<code class="font-mono text-xs">&lt;tbody&gt; &lt;tr:nth-child(even)&gt;</code>) agar tabel berkolom lebar lebih mudah dibaca horizontal, sambil tetap menjaga highlight saat hover dan seleksi baris. Aktifkan dari Blade via <code class="font-mono text-xs">variant="zebra"</code> / <code class="font-mono text-xs">variant="striped"</code>, atribut boolean <code class="font-mono text-xs">striped</code> / <code class="font-mono text-xs">zebra</code>, atau <code class="font-mono text-xs">class="striped"</code>; atau dari PHP class via <code class="font-mono text-xs">$this-&gt;setVariant(\'zebra\')</code>, <code class="font-mono text-xs">$this-&gt;setStripedEnabled()</code>, maupun <code class="font-mono text-xs">$this-&gt;setZebraEnabled()</code>. Bisa digabungkan dengan <code class="font-mono text-xs">bordered</code>.',
+        'desc' => 'Memberikan warna latar selang-seling pada setiap baris genap (`<tbody>` `tr:nth-child(even)`) agar tabel berkolom lebar lebih mudah dibaca sambil tetap menjaga highlight hover dan seleksi baris. Aktifkan via <code class="font-mono text-xs">variant="zebra"</code> / <code class="font-mono text-xs">variant="striped"</code>, atribut boolean `striped` / `zebra`, `class="striped"`, atau via `$this->setVariant(\'zebra\')`, `$this->setStripedEnabled()`, maupun `$this->setZebraEnabled()`. Bisa digabungkan dengan `bordered`.',
         'preview_title' => 'Preview: Zebra / Striped DataTable',
         'livewire_title' => 'Komponen Livewire',
-        'livewire_desc' => 'Kode PHP class lengkap menggunakan method <code class="font-mono text-xs">setVariant(\'zebra\')</code> (atau <code class="font-mono text-xs">setStripedEnabled()</code> / <code class="font-mono text-xs">setZebraEnabled()</code>) di dalam <code class="font-mono text-xs">configure()</code>.',
+        'livewire_desc' => 'Kode PHP class lengkap menggunakan `setVariant(\'zebra\')` (`setStripedEnabled()` / `setZebraEnabled()`) di dalam `configure()`.',
     ],
 
     'columns' => [
         'title' => 'Kustomisasi Kolom & Tombol Aksi',
-        'desc' => 'Menampilkan data terformat (seperti badge avatar atau tanggal) dan tombol aksi (Edit, Hapus) pada setiap baris data menggunakan method <code class="font-mono text-xs">format()</code> dan <code class="font-mono text-xs">html()</code>.',
+        'desc' => 'Menampilkan data terformat (seperti badge avatar atau tanggal) dan tombol aksi (Edit, Hapus) pada setiap baris data menggunakan method `format()` dan `html()`.',
         'preview_title' => 'Preview: Kolom Kustom & Tombol Aksi',
         'livewire_title' => 'Komponen Livewire',
-        'livewire_desc' => 'Kode PHP class lengkap dengan kolom badge kustom dan tombol aksi baris menggunakan <code class="font-mono text-xs">&lt;vibe:button&gt;</code>.',
+        'livewire_desc' => 'Kode PHP class lengkap dengan kolom badge kustom dan tombol aksi baris menggunakan `<vibe:button>`.',
     ],
 
     'editable_columns' => [
         'title' => 'Kolom Editable Inline (EditableColumn)',
-        'desc' => 'Ubah sel DataTable langsung menjadi input, dropdown select, atau pemilih tanggal interaktif sekali klik menggunakan <code class="font-mono text-xs">EditableColumn::make()</code> (atau <code class="font-mono text-xs">$this-&gt;editableColumn()</code>). Template editor dibagikan sekali per kolom agar tabel tetap ringan. Lihat referensi lengkap di <a href="' . ':editable_url' . '" class="text-primary underline underline-offset-2 font-medium">Dokumentasi Editable</a>.',
+        'desc' => 'Ubah sel DataTable langsung menjadi input, dropdown select, atau pemilih tanggal interaktif sekali klik menggunakan <code class="font-mono text-xs">EditableColumn::make()</code> (atau `$this->editableColumn()`). Template editor dibagikan sekali per kolom agar tabel tetap ringan. Lihat referensi lengkap di <a href=":editable_url" class="text-primary underline underline-offset-2 font-medium">Dokumentasi Editable</a>.',
         'preview_title' => 'Preview: DataTable Editable Inline',
         'livewire_title' => 'Komponen Livewire',
-        'livewire_desc' => 'Kode lengkap <code class="font-mono text-xs">DemoEditableTable</code> menggunakan <code class="font-mono text-xs">EditableColumn</code> untuk teks, email, dan select tanpa tombol check/close yang terhubung ke <code class="font-mono text-xs">updateCell()</code>. Gunakan <code class="font-mono text-xs">-&gt;native()</code> jika ingin kontrol HTML native minimal.',
+        'livewire_desc' => 'Kode lengkap `DemoEditableTable` menggunakan `EditableColumn` untuk teks, email, dan select tanpa tombol check/close yang terhubung ke `updateCell()`. Gunakan `->native()` jika ingin kontrol HTML native minimal.',
     ],
 
     'context_menu' => [
         'title' => 'Context Menu Baris (Klik Kanan)',
-        'desc' => 'Pasang satu instance <code class="font-mono text-xs">&lt;vibe:context.menu&gt;</code> bersama untuk seluruh baris DataTable langsung dari <code class="font-mono text-xs">VibeDataTableComponent</code>. Aktifkan via <code class="font-mono text-xs">$this-&gt;setContextMenuEnabled()</code> (atau <code class="font-mono text-xs">$this-&gt;contextMenu = true</code>), kirim payload baris lewat <code class="font-mono text-xs">contextData($row)</code>, dan susun item menu di <code class="font-mono text-xs">contextMenu()</code>. Lihat detail di <a href=":context_url" class="text-primary underline underline-offset-2 font-medium">Dokumentasi Context Menu</a>.',
+        'desc' => 'Pasang satu instance `<vibe:context.menu>` bersama untuk seluruh baris DataTable langsung dari `VibeDataTableComponent`. Aktifkan via `$this->setContextMenuEnabled()` (atau `$this->contextMenu = true`), kirim payload baris lewat `contextData($row)`, dan susun item menu di `contextMenu()`. Lihat detail di <a href=":context_url" class="text-primary underline underline-offset-2 font-medium">Dokumentasi Context Menu</a>.',
         'preview_title' => 'Preview: Klik Kanan pada Baris Tabel',
         'livewire_title' => 'Komponen Livewire',
-        'livewire_desc' => 'Kode lengkap <code class="font-mono text-xs">DemoContextMenuTable</code> yang mendefinisikan <code class="font-mono text-xs">contextData($row)</code> dan <code class="font-mono text-xs">contextMenu()</code> untuk aksi klik kanan termasuk konfirmasi hapus.',
+        'livewire_desc' => 'Kode lengkap `DemoContextMenuTable` yang mendefinisikan `contextData($row)` dan `contextMenu()` untuk aksi klik kanan termasuk konfirmasi hapus.',
     ],
 
     'bulk_actions' => [
         'title' => 'Aksi Massal (Bulk Actions)',
-        'desc' => 'Memungkinkan pengguna memilih beberapa atau seluruh baris data menggunakan checkbox—maupun menahan <strong>Shift + Click</strong> (1 baris) atau <strong>Shift + Drag</strong> (banyak baris) untuk memilih/membatalkan langsung di baris—lalu mengeksekusi aksi massal seperti ekspor CSV atau hapus data serentak. Secara bawaan aksi massal otomatis ditampilkan sebagai <strong>Button Group</strong> yang rapi.',
+        'desc' => 'Memungkinkan pengguna memilih beberapa atau seluruh baris data menggunakan checkbox—maupun menahan **Shift + Click** (1 baris) atau **Shift + Drag** (banyak baris)—lalu mengeksekusi aksi massal seperti ekspor CSV atau hapus data serentak. Secara bawaan aksi massal otomatis ditampilkan sebagai **Button Group** yang rapi.',
         'preview_title' => 'Preview: Aksi Massal (Bulk Actions)',
         'livewire_title' => 'Komponen Livewire',
-        'livewire_desc' => 'Kode PHP class lengkap dengan pendefinisian <code class="font-mono text-xs">setBulkActions()</code> dan method handler aksi massal.',
+        'livewire_desc' => 'Kode PHP class lengkap dengan pendefinisian `setBulkActions()` dan method handler aksi massal.',
         'custom_title' => 'Kustomisasi Tampilan Aksi Massal (bulkActionsView)',
-        'custom_desc' => 'Secara bawaan, Vibe UI merender aksi massal sebagai Button Group dengan <code class="font-mono text-xs">&lt;vibe:button.group&gt;</code> dan tombol <code class="font-mono text-xs">&lt;vibe:button.delete&gt;</code> untuk aksi penghapusan. Jika Anda membutuhkan tata letak kustom, tombol tambahan, atau komponen aksi lain, cukup override method <code class="font-mono text-xs">bulkActionsView(): ?string</code> pada class DataTable Anda (serupa dengan method <code class="font-mono text-xs">contextMenu()</code> atau <code class="font-mono text-xs">placeholder()</code>).',
+        'custom_desc' => 'Secara bawaan, Vibe UI merender aksi massal sebagai Button Group dengan `<vibe:button.group>` dan tombol `<vibe:button.delete>` untuk aksi penghapusan. Override method `bulkActionsView(): ?string` pada class DataTable Anda (serupa `contextMenu()` atau `placeholder()`) jika ingin tata letak kustom.',
     ],
 
     'column_search' => [
         'title' => 'Pencarian di Setiap Kolom',
-        'desc' => 'Memasang input pencarian langsung di bawah judul masing-masing kolom menggunakan fitur <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">secondaryHeader</code>, memungkinkan pengguna memfilter baris berdasarkan kolom ID, nama, atau email secara independen.',
+        'desc' => 'Memasang input pencarian langsung di bawah judul masing-masing kolom menggunakan fitur `secondaryHeader`, memungkinkan pengguna memfilter baris berdasarkan kolom ID, nama, atau email secara independen.',
         'preview_title' => 'Preview: Pencarian di Setiap Kolom',
         'livewire_title' => 'Komponen Livewire',
-        'livewire_desc' => 'Kode PHP lengkap dengan public properties terikat, pengaktifan <code class="font-mono text-xs">setSecondaryHeaderStatus(true)</code>, dan query bersyarat <code class="font-mono text-xs">when()</code>.',
+        'livewire_desc' => 'Kode PHP lengkap dengan public properties terikat, pengaktifan `setSecondaryHeaderStatus(true)`, dan query bersyarat `when()`.',
     ],
 
     'footer_column_search' => [
         'title' => 'Pencarian di Setiap Kolom (Footer)',
-        'desc' => 'Menempatkan input pencarian per kolom di bagian bawah tabel (<code class="font-mono text-xs">&lt;tfoot&gt;</code>) alih-alih di bawah header. Cocok untuk tabel dengan data banyak di mana pengguna ingin menyaring data dari dasar tabel menggunakan fitur <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">-&gt;footer(...)</code> dan <code class="font-mono text-xs">$this-&gt;setFooterStatus(true)</code>.',
+        'desc' => 'Menempatkan input pencarian per kolom di bagian bawah tabel (`<tfoot>`) menggunakan fitur `->footer(...)` dan `$this->setFooterStatus(true)`.',
         'preview_title' => 'Preview: Pencarian di Setiap Kolom (Footer)',
         'livewire_title' => 'Komponen Livewire',
-        'livewire_desc' => 'Kode PHP lengkap dengan pemanggilan <code class="font-mono text-xs">setFooterStatus(true)</code> di dalam <code class="font-mono text-xs">configure()</code> dan closure <code class="font-mono text-xs">-&gt;footer(...)</code> pada definisi setiap kolom.',
+        'livewire_desc' => 'Kode PHP lengkap dengan pemanggilan `setFooterStatus(true)` di dalam `configure()` dan closure `->footer(...)` pada definisi setiap kolom.',
     ],
 
     'filters' => [
@@ -149,55 +165,55 @@ return [
         'desc' => 'Menambahkan tombol popover filter di toolbar atas tabel untuk memfilter data dengan dropdown kriteria tertentu (misalnya domain email atau rentang tanggal).',
         'preview_title' => 'Preview: Filter Popover Kustom',
         'livewire_title' => 'Komponen Livewire',
-        'livewire_desc' => 'Kode PHP class lengkap dengan method <code class="font-mono text-xs">filters()</code> menggunakan class <code class="font-mono text-xs">SelectFilter</code>.',
+        'livewire_desc' => 'Kode PHP class lengkap dengan method `filters()` menggunakan class `SelectFilter`.',
     ],
 
     'footer_calc' => [
         'title' => 'Footer Kolom & Kalkulasi Ringkasan',
-        'desc' => 'Menampilkan baris kalkulasi ringkasan (summary / aggregate) di bagian bawah tabel (<code class="font-mono text-xs">&lt;tfoot&gt;</code>), seperti total baris, jumlah nominal, atau statistik lainnya.',
+        'desc' => 'Menampilkan baris kalkulasi ringkasan (summary / aggregate) di bagian bawah tabel (`<tfoot>`), seperti total baris, jumlah nominal, atau statistik lainnya.',
         'preview_title' => 'Preview: Footer Kolom & Kalkulasi Ringkasan',
         'livewire_title' => 'Komponen Livewire',
-        'livewire_desc' => 'Kode PHP class lengkap dengan method <code class="font-mono text-xs">setFooterStatus(true)</code> dan closure callback <code class="font-mono text-xs">footer()</code> pada kolom.',
+        'livewire_desc' => 'Kode PHP class lengkap dengan method `setFooterStatus(true)` dan closure callback `footer()` pada kolom.',
     ],
 
     'header_as_footer' => [
         'title' => 'Header Sebagai Footer (Use Header as Footer)',
-        'desc' => 'Menampilkan ulang judul kolom header di bagian paling bawah tabel (<code class="font-mono text-xs">&lt;tfoot&gt;</code>) dengan styling identik. Sangat berguna pada tabel data panjang agar pengguna tidak perlu menggulir kembali ke atas untuk melihat judul kolom.',
+        'desc' => 'Menampilkan ulang judul kolom header di bagian paling bawah tabel (`<tfoot>`) dengan styling identik agar mudah dibaca pada tabel data panjang.',
         'preview_title' => 'Preview: Header Sebagai Footer',
         'livewire_title' => 'Komponen Livewire',
-        'livewire_desc' => 'Cukup tambahkan <code class="font-mono text-xs">setUseHeaderAsFooterStatus(true)</code> di dalam method <code class="font-mono text-xs">configure()</code>.',
+        'livewire_desc' => 'Tambahkan `setUseHeaderAsFooterStatus(true)` di dalam method `configure()`.',
     ],
 
     'performance' => [
         'title' => 'Performa Dataset Besar (Large Dataset)',
-        'desc' => 'Mendemonstrasikan keandalan dan kecepatan pemrosesan server-side DataTable pada ribuan data baris dengan opsi tampilan 25, 50, 100, hingga 250 data sekaligus per halaman tanpa penurunan performa.',
+        'desc' => 'Mendemonstrasikan kecepatan pemrosesan server-side DataTable pada ribuan data baris dengan opsi 25, 50, 100, hingga 250 data per halaman.',
         'preview_title' => 'Preview: Performa Dataset Besar',
         'livewire_title' => 'Komponen Livewire',
-        'livewire_desc' => 'Kode PHP class lengkap dengan opsi per-page besar (<code class="font-mono text-xs">25, 50, 100, 250</code>), default 50 data per halaman, dan pengurutan multi-kolom.',
+        'livewire_desc' => 'Kode PHP class lengkap dengan opsi per-page besar (`25, 50, 100, 250`), default 50 data per halaman, dan pengurutan multi-kolom.',
     ],
 
     'lazy_loading' => [
         'title' => 'Lazy Loading (Optimasi Performa)',
-        'desc' => 'Gunakan atribut <code class="font-mono text-xs">lazy</code> pada tag <code class="font-mono text-xs">&lt;vibe:datatable&gt;</code> untuk menunda pemuatan komponen Livewire dan eksekusi query database sampai tabel benar-benar terlihat di layar pengguna (Intersection Observer).',
+        'desc' => 'Gunakan atribut `lazy` pada tag `<vibe:datatable>` untuk menunda pemuatan komponen Livewire dan eksekusi query database sampai tabel terlihat di layar (Intersection Observer).',
         'preview_title' => 'Preview: Lazy Loading DataTable',
         'syntax_title' => 'Sintaks Penggunaan',
         'benefits_title' => 'Keuntungan Utama Lazy Loading',
         'card_1_title' => 'Hemat Query Database',
-        'benefit_1' => 'Database tidak akan menjalankan query <code class="font-mono text-xs">COUNT(*)</code> atau <code class="font-mono text-xs">SELECT</code> sebelum tabel masuk ke viewport pengguna.',
+        'benefit_1' => 'Database tidak akan menjalankan query `COUNT(*)` atau `SELECT` sebelum tabel masuk ke viewport pengguna.',
         'card_2_title' => 'Render First Paint Cepat',
         'benefit_2' => 'Memangkas ukuran awal payload HTML dan mempercepat proses render DOM browser.',
         'card_3_title' => 'Ideal untuk Multi-Tabel',
         'benefit_3' => 'Sangat ideal untuk halaman dashboard analitik, layout bertab, atau halaman yang memuat banyak tabel.',
         'placeholder_title' => 'Kustomisasi Tampilan Placeholder Loading (Opsional)',
-        'placeholder_desc' => 'Vibe UI secara bawaan sudah menyediakan skeleton loading table shimmer di dalam <code class="font-mono text-xs">VibeDataTableComponent</code> untuk mencegah layout shift (CLS). Jika ingin tampilan khusus, Anda dapat dengan mudah meng-override method <code class="font-mono text-xs">placeholder()</code> pada class DataTable Anda.',
+        'placeholder_desc' => 'Vibe UI menyediakan skeleton loading table shimmer bawaan di dalam `VibeDataTableComponent` untuk mencegah CLS. Override method `placeholder()` pada class DataTable Anda jika ingin tampilan khusus.',
     ],
 
     'full_spec' => [
         'title' => 'DataTable Full-Spec Enterprise (All-in-One)',
-        'desc' => 'Blueprint lengkap siap produksi yang menggabungkan seluruh fitur unggulan Vibe UI DataTable dalam satu komponen Livewire: baris zebra, global search debounced, search di setiap kolom (<code class="font-mono text-xs">secondaryHeader</code>), filter popover toolbar (<code class="font-mono text-xs">email_verified_at</code> &amp; domain), kolom editable inline, modal Detail &amp; Edit tersimpan ke database, context menu klik kanan pada baris, floating bulk dock (Ekspor CSV nyata, Aktifkan/Nonaktifkan massal, Pilih Semua &amp; Shift+Drag), simulasi hapus aman, column selector dinamis, ringkasan footer, dan lazy loading.',
+        'desc' => 'Blueprint lengkap siap produksi yang menggabungkan baris zebra, global search debounced, search di setiap kolom (`secondaryHeader`), filter popover toolbar (`email_verified_at` & domain), kolom editable inline, modal Detail & Edit tersimpan ke database, context menu klik kanan pada baris, floating bulk dock (Ekspor CSV nyata, Aktifkan/Nonaktifkan massal, Pilih Semua & Shift+Drag), simulasi hapus aman, column selector dinamis, ringkasan footer, dan lazy loading.',
         'preview_title' => 'Preview: DataTable Full-Spec (All-in-One)',
         'livewire_title' => 'Komponen Livewire (Full-Spec)',
-        'livewire_desc' => 'Kode lengkap <code class="font-mono text-xs">DemoFullSpecTable</code> dan partial <code class="font-mono text-xs">full-spec-modals.blade.php</code> yang menggabungkan <code class="font-mono text-xs">setVariant(\'zebra\')</code>, <code class="font-mono text-xs">setSecondaryHeaderStatus(true)</code>, <code class="font-mono text-xs">setFooterStatus(true)</code>, <code class="font-mono text-xs">setBulkActions()</code> dengan ekspor CSV &amp; toggle <code class="font-mono text-xs">email_verified_at</code> nyata, <code class="font-mono text-xs">setContextMenuEnabled()</code>, modal Detail/Edit via <code class="font-mono text-xs">after-wrapper</code>, <code class="font-mono text-xs">filters()</code>, dan <code class="font-mono text-xs">EditableColumn</code> yang tersimpan ke database (aksi hapus tetap non-destruktif untuk keamanan demo).',
+        'livewire_desc' => 'Kode lengkap `DemoFullSpecTable` dan `full-spec-modals.blade.php` menggabungkan `setVariant(\'zebra\')`, `setSecondaryHeaderStatus(true)`, `setFooterStatus(true)`, `setBulkActions()` dengan ekspor CSV & toggle `email_verified_at` nyata, `setContextMenuEnabled()`, modal Detail/Edit via `after-wrapper`, `filters()`, dan `EditableColumn`.',
         'features' => [
             'Varian Zebra',
             'Context Menu (Klik Kanan)',
@@ -215,60 +231,65 @@ return [
     ],
 
     'api_reference' => [
-        'title' => 'Referensi Lengkap API & Konfigurasi',
-        'desc' => 'Daftar method konfigurasi dan properti tag yang paling sering digunakan pada komponen DataTable Vibe UI.',
+        'title' => 'Referensi API & Konfigurasi',
+        'desc' => 'Referensi lengkap metode `VibeDataTableComponent::configure()`, fluent builder `EditableColumn`, serta props dan slot tag `<vibe:datatable>`.',
         'configure_table' => [
-            'title' => 'Daftar Metode configure() yang Sering Digunakan',
+            'title' => 'Metode configure() Umum (`VibeDataTableComponent`)',
             'method_col' => 'Metode',
             'desc_col' => 'Penjelasan',
             'methods' => [
                 'parent_configure' => 'Wajib dipanggil pertama kali untuk memuat tema dan token styling Vibe UI.',
                 'set_primary_key' => 'Menentukan primary key unik model untuk seleksi baris dan identifikasi data.',
                 'set_bordered_enabled' => 'Mengaktifkan garis batas pembatas (border) vertikal dan horizontal pada setiap sel tabel.',
-                'set_striped_enabled' => 'Mengaktifkan warna baris selang-seling zebra / striped (alias: setZebraEnabled(), atau setStripedStatus(bool)). Dapat digabungkan dengan setBorderedEnabled().',
-                'set_variant' => 'Menetapkan varian visual tabel ("default", "striped", "zebra", atau "bordered"). Gunakan setBorderedEnabled()->setStripedEnabled() untuk menggabungkan keduanya.',
+                'set_striped_enabled' => 'Mengaktifkan warna baris selang-seling zebra / striped (alias: `setZebraEnabled()`, `setStripedStatus(bool)`). Dapat digabungkan dengan `setBorderedEnabled()`.',
+                'set_variant' => 'Menetapkan varian visual tabel (`default`, `striped`, `zebra`, atau `bordered`). Rantai `setBorderedEnabled()->setStripedEnabled()` untuk menggabungkan keduanya.',
                 'set_default_sort' => 'Menetapkan kolom dan arah pengurutan bawaan saat pertama kali dimuat.',
-                'set_bulk_actions' => 'Mendefinisikan aksi massal checkbox baris (seperti export CSV atau hapus terpilih). Otomatis mengaktifkan seleksi Shift + Click & Shift + Drag.',
-                'set_select_all_enabled' => 'Langsung menandai seluruh baris di semua halaman saat pertama kali tabel dimuat ($this->selectAll = true). Biarkan nonaktif secara bawaan jika ingin pengguna memilih sendiri.',
-                'set_drag_select_disabled' => 'Menonaktifkan seleksi baris Shift + Click / Shift + Drag mouse meskipun aksi massal sedang aktif.',
+                'set_bulk_actions' => 'Mendefinisikan aksi massal checkbox baris (seperti export CSV atau hapus terpilih). Otomatis mengaktifkan seleksi `Shift + Click` & `Shift + Drag`.',
+                'set_select_all_enabled' => 'Langsung menandai seluruh baris di semua halaman saat pertama kali tabel dimuat (`$this->selectAll = true`). Biarkan nonaktif secara bawaan agar pengguna memilih melalui Select All.',
+                'set_drag_select_disabled' => 'Menonaktifkan seleksi baris `Shift + Click` / `Shift + Drag` mouse meskipun aksi massal sedang aktif.',
                 'bulk_actions_view' => 'Meng-override tampilan bawaan Button Group aksi massal dengan template HTML/Blade kustom.',
-                'set_context_menu_enabled' => 'Mengaktifkan context menu klik kanan pada baris (<vibe:context.menu>) lewat contextData($row) dan contextMenu().',
-                'set_context_menu_width' => 'Mengatur lebar dropdown context menu baris (misal "48" atau "56").',
+                'set_context_menu_enabled' => 'Mengaktifkan context menu klik kanan pada baris (`<vibe:context.menu>`) lewat `contextData($row)` dan `contextMenu()`.',
+                'set_context_menu_width' => 'Mengatur lebar dropdown context menu baris (misal `48` atau `56`).',
                 'set_secondary_header_status' => 'Mengaktifkan baris header sekunder tepat di bawah judul kolom untuk input pencarian per kolom.',
                 'set_footer_status' => 'Mengaktifkan baris footer di bagian bawah tabel untuk agregasi / total baris.',
                 'set_use_header_as_footer_status' => 'Menjadikan dan menampilkan baris judul header kolom juga sebagai footer di bagian bawah tabel.',
                 'set_search_debounce' => 'Mengatur jeda waktu (dalam milidetik) penundaan query pencarian live agar hemat server.',
                 'set_per_page_accepted' => 'Daftar opsi jumlah data per halaman yang tersedia pada dropdown paginasi.',
                 'set_column_select_status' => 'Mengaktifkan tombol selector untuk menyembunyikan atau menampilkan kolom secara dinamis.',
-                'editable_column' => 'Helper praktis di VibeDataTableComponent untuk membuat instance kolom EditableColumn.',
+                'editable_column' => 'Helper praktis di `VibeDataTableComponent` untuk membuat instance kolom `EditableColumn`.',
             ],
         ],
         'editable_table' => [
-            'title' => 'Metode Fluent EditableColumn',
+            'title' => 'Metode Fluent EditableColumn (`EditableColumn`)',
             'method_col' => 'Metode',
             'desc_col' => 'Penjelasan',
             'methods' => [
-                'make' => 'Membuat kolom editable inline yang terikat ke field model (atau kolom virtual bila $from dikosongkan).',
-                'type_select' => 'Mengatur tipe input (text, email, date, textarea, dll.) atau mengubah sel menjadi <vibe:select> via ->select([...]).',
-                'native' => 'Merender kontrol <select>/<input> native browser alih-alih widget Vibe penuh untuk skala ratusan baris.',
-                'wire_save' => 'Menentukan method Livewire (bawaan updateCell) yang dipanggil saat blur/change dengan parameter ($id, $field, $value).',
-                'value_display' => 'Mengkustomisasi nilai mentah editor (valueUsing) atau teks tampilan saat idle (displayUsing).',
+                'make' => 'Membuat kolom editable inline yang terikat ke field model (atau kolom virtual bila `$from` dikosongkan).',
+                'type' => 'Menentukan tipe editor bawaan (`text`, `email`, `date`, `datetime`, `time`, `textarea`, `select`).',
+                'select' => 'Mengubah sel menjadi editor `<vibe:select>` inline menggunakan opsi array atau `Closure`.',
+                'native' => 'Merender kontrol `<select>` / `<input>` native browser alih-alih template widget Vibe penuh untuk tabel ratusan baris.',
+                'wire_save' => 'Menentukan method Livewire (bawaan `updateCell`) yang dipanggil saat blur/change dengan `($id, $field, $value)`.',
+                'wire_params' => 'Menyesuaikan daftar argumen posisi yang dikirim sebelum nilai baru saat memanggil `wireSave`.',
+                'url' => 'Memasang URL shorthand REST (`PATCH` secara default) untuk menyimpan edit via AJAX tanpa Livewire.',
+                'value_using' => 'Mengkustomisasi resolusi nilai mentah awal editor untuk setiap baris model.',
+                'display_using' => 'Memformat teks tampilan mode baca pemicu secara terpisah dari nilai mentah editor.',
             ],
         ],
         'props_table' => [
-            'title' => 'Properti Tag Helper <vibe:datatable>',
-            'prop_col' => 'Properti',
-            'type_col' => 'Tipe',
-            'default_col' => 'Default',
-            'desc_col' => 'Deskripsi',
+            'title' => 'Props Komponen (`<vibe:datatable>`)',
             'props' => [
-                'component' => 'Nama class FQCN (misal App\Livewire\DemoBasicTable::class) atau alias kebab-case Livewire.',
-                'variant' => 'Varian visual tabel ("default", "striped", "zebra", atau "bordered"). Class utility "striped" / "zebra" / "bordered" juga didukung lewat class="...".',
-                'striped' => 'Mengaktifkan warna baris selang-seling zebra / striped langsung dari Blade (alias atribut boolean: zebra). Bisa digabungkan dengan bordered.',
-                'bordered' => 'Mengaktifkan garis batas pembatas (border) penuh di sekeliling setiap sel header dan baris data tabel langsung dari Blade.',
-                'lazy' => 'Mengaktifkan pemuatan asinkron berbasis Intersection Observer. Komponen hanya akan di-render saat masuk ke dalam viewport layar pengguna.',
-                'attributes' => 'Semua atribut tambahan akan otomatis diteruskan (forwarded) ke elemen kontainer pembungkus tabel.',
-                'slot' => 'Konten slot opsional jika tag digunakan sebagai wrapper kontainer tabel kustom.',
+                'component' => 'Nama class FQCN Livewire (misal `App\\Livewire\\DemoBasicTable::class`) atau alias kebab-case Livewire.',
+                'variant' => 'Varian visual tabel: `default`, `striped`, `zebra`, atau `bordered`.',
+                'bordered' => 'Mengaktifkan garis batas penuh di sekeliling setiap sel `<th>` dan `<td>` langsung dari Blade.',
+                'striped' => 'Mengaktifkan pewarnaan baris selang-seling striped langsung dari Blade.',
+                'zebra' => 'Alias dari `striped` untuk mengaktifkan pewarnaan baris selang-seling zebra langsung dari Blade.',
+                'lazy' => 'Mengaktifkan pemuatan lazy berbasis Intersection Observer ketika komponen masuk ke viewport.',
+            ],
+        ],
+        'slots_table' => [
+            'title' => 'Slots (`<vibe:datatable>`)',
+            'items' => [
+                'default' => 'Konten slot opsional saat `<vibe:datatable>` dipakai sebagai pembungkus layout tabel kustom tanpa `:component`. Atribut HTML tambahan diteruskan otomatis.',
             ],
         ],
     ],

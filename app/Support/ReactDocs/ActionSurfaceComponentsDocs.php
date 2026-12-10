@@ -13,72 +13,39 @@ class ActionSurfaceComponentsDocs
             'button' => [
                 'route' => 'docs.react.button.index',
                 'groupKey' => 'actions',
-                'badges' => ['15 variants', '17 sizes', 'loading', 'animation', 'href / renderAnchor', 'ButtonGroup', 'className="rounded-full"'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.button.sections.overview.title',
-                        'descKey' => 'components.button.sections.overview.desc',
-                        'demo' => 'button-overview',
-                        'code' => <<<'TSX'
-import { useState } from 'react';
-import { Button, ButtonGroup } from 'vibeui';
-
-export function ButtonOverview() {
-  const [loading, setLoading] = useState(false);
-
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2.5">
-        <Button variant="primary" loading={loading ? 'Deploying...' : false} onClick={() => setLoading(true)}>
-          Trigger Loading
-        </Button>
-        <Button variant="primary" className="rounded-full">Rounded Full</Button>
-        <Button disabled variant="secondary">Disabled</Button>
-        <Button href="/docs/react" variant="link">Anchor Link</Button>
-      </div>
-      <ButtonGroup variant="attached">
-        <Button variant="secondary">Day</Button>
-        <Button variant="primary">Week</Button>
-        <Button variant="secondary">Month</Button>
-      </ButtonGroup>
-    </div>
-  );
-}
-TSX,
-                    ],
-                    [
-                        'id' => 'variants',
-                        'titleKey' => 'components.button.sections.variants.title',
-                        'descKey' => 'components.button.sections.variants.desc',
-                        'demo' => 'button-variants',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Button>',
+                'heroPreview' => [
+                    'demo' => 'button-overview',
+                    'code' => <<<'TSX'
 import { Button } from 'vibeui';
 
-export function ButtonVariants() {
+export function ButtonHeroPreview() {
   return (
-    <div className="flex flex-wrap gap-2.5">
-      <Button variant="default">Default</Button>
-      <Button variant="primary">Primary</Button>
+    <div className="flex flex-wrap items-center justify-center gap-3">
+      <Button variant="primary">Button</Button>
       <Button variant="secondary">Secondary</Button>
-      <Button variant="outline">Outline</Button>
-      <Button variant="ghost">Ghost</Button>
-      <Button variant="surface">Surface</Button>
-      <Button variant="destructive">Destructive</Button>
-      <Button variant="danger">Danger</Button>
-      <Button variant="success">Success</Button>
-      <Button variant="warning">Warning</Button>
-      <Button variant="info">Info</Button>
-      <Button variant="link">Link</Button>
-      <Button variant="tab">Tab</Button>
-      <Button variant="plain">Plain</Button>
+      <Button variant="secondary" size="icon-md" aria-label="Scroll to top">
+        ↑
+      </Button>
     </div>
   );
 }
 TSX,
-                    ],
+                ],
+                'installSlug' => 'button',
+                'usage' => [
+                    'descKey' => 'components.button.usage.desc',
+                    'code' => <<<'TSX'
+import { Button } from 'vibeui';
+
+export function BasicButton() {
+  return <Button>Save Changes</Button>;
+}
+TSX,
+                ],
+                'sections' => [
                     [
-                        'id' => 'sizes',
+                        'id' => 'size',
                         'titleKey' => 'components.button.sections.sizes.title',
                         'descKey' => 'components.button.sections.sizes.desc',
                         'demo' => 'button-sizes',
@@ -106,28 +73,150 @@ export function ButtonSizes() {
 TSX,
                     ],
                     [
-                        'id' => 'animations',
-                        'titleKey' => 'components.button.sections.animations.title',
-                        'descKey' => 'components.button.sections.animations.desc',
-                        'demo' => 'button-animations',
+                        'id' => 'variants',
+                        'titleKey' => 'components.button.sections.variants.title',
+                        'descKey' => 'components.button.sections.variants.desc',
+                        'demo' => 'button-variants',
                         'code' => <<<'TSX'
 import { Button } from 'vibeui';
 
-export function ButtonAnimations() {
+export function ButtonVariants() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button variant="primary" animation="pulse">Pulse</Button>
-      <Button variant="secondary" animation="pop">Pop</Button>
-      <Button variant="destructive" animation="shake">Shake</Button>
-      <Button variant="success" animation="wobble">Wobble</Button>
-      <Button variant="primary" pulse>Boolean pulse</Button>
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2.5">
+        <Button variant="default">Default</Button>
+        <Button variant="primary">Primary</Button>
+        <Button variant="secondary">Secondary</Button>
+        <Button variant="outline">Outline</Button>
+        <Button variant="ghost">Ghost</Button>
+        <Button variant="surface">Surface</Button>
+        <Button variant="link">Link</Button>
+        <Button variant="tab">Tab</Button>
+        <Button variant="plain">Plain</Button>
+        <Button variant="unstyled">Unstyled</Button>
+      </div>
+      <div className="flex flex-wrap gap-2.5">
+        <Button variant="destructive">Destructive</Button>
+        <Button variant="danger">Danger</Button>
+        <Button variant="success">Success</Button>
+        <Button variant="warning">Warning</Button>
+        <Button variant="info">Info</Button>
+      </div>
     </div>
   );
 }
 TSX,
                     ],
                     [
-                        'id' => 'links',
+                        'id' => 'icon',
+                        'titleKey' => 'components.button.sections.icon.title',
+                        'descKey' => 'components.button.sections.icon.desc',
+                        'demo' => 'button-icons',
+                        'code' => <<<'TSX'
+import { Button } from 'vibeui';
+
+export function ButtonWithIcons() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button variant="primary"><DownloadIcon /><span>Download</span></Button>
+      <Button variant="secondary"><span>Continue</span><ArrowRightIcon /></Button>
+      <Button size="icon-md" variant="secondary" aria-label="Add"><PlusIcon /></Button>
+      <Button variant="secondary" className="flex-col">
+        <DownloadIcon />
+        <span className="text-xs">Upload File</span>
+      </Button>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'pill',
+                        'titleKey' => 'components.button.sections.pill.title',
+                        'descKey' => 'components.button.sections.pill.desc',
+                        'demo' => 'button-pill',
+                        'code' => <<<'TSX'
+import { Button } from 'vibeui';
+
+export function PillButtons() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button variant="primary" className="rounded-full">Get Started</Button>
+      <Button variant="secondary" className="rounded-full">Learn More</Button>
+      <Button variant="secondary" size="icon-md" className="rounded-full" aria-label="Add">+</Button>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'loading',
+                        'titleKey' => 'components.button.sections.loading.title',
+                        'descKey' => 'components.button.sections.loading.desc',
+                        'demo' => 'button-loading',
+                        'callout' => [
+                            'variant' => 'info',
+                            'titleKey' => 'components.button.sections.loading.callout_title',
+                            'bodyKey' => 'components.button.sections.loading.callout_body',
+                        ],
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { Button } from 'vibeui';
+
+export function LoadingButtons() {
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button loading variant="primary">Saving...</Button>
+      <Button loading="Deploying..." variant="secondary">Deploy App</Button>
+      <Button
+        variant="primary"
+        loading={isProcessing ? 'Deploying...' : false}
+        onClick={() => {
+          setIsProcessing(true);
+          setTimeout(() => setIsProcessing(false), 1800);
+        }}
+      >
+        Click to Deploy
+      </Button>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'animations-states',
+                        'titleKey' => 'components.button.sections.animations.title',
+                        'descKey' => 'components.button.sections.animations.desc',
+                        'demo' => 'button-animations',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { Button } from 'vibeui';
+
+export function ButtonAnimationsAndStates() {
+  const [anim, setAnim] = useState<'pop' | 'shake' | 'wobble' | null>(null);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="primary" pulse>Continuous Pulse</Button>
+        <Button variant="secondary" animation={anim === 'pop' ? 'pop' : false} onClick={() => setAnim('pop')}>Click Pop</Button>
+        <Button variant="destructive" animation={anim === 'shake' ? 'shake' : false} onClick={() => setAnim('shake')}>Click Shake</Button>
+        <Button variant="warning" animation={anim === 'wobble' ? 'wobble' : false} onClick={() => setAnim('wobble')}>Click Wobble</Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button disabled variant="primary">Disabled Primary</Button>
+        <Button type="submit" variant="primary">Submit Form</Button>
+        <Button type="reset" variant="secondary">Reset Form</Button>
+      </div>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'as-link',
                         'titleKey' => 'components.button.sections.links.title',
                         'descKey' => 'components.button.sections.links.desc',
                         'demo' => 'button-links',
@@ -135,24 +224,25 @@ TSX,
 import { Link } from '@inertiajs/react';
 import { Button } from 'vibeui';
 
-export function InertiaLinkButtons() {
+export function ButtonLinks() {
   return (
     <div className="flex flex-wrap items-center gap-3">
+      <Button href="/dashboard" variant="primary">Dashboard Link</Button>
       <Button
-        href="/dashboard"
-        variant="primary"
+        href="/settings"
+        variant="secondary"
         renderAnchor={(props) => <Link href={props.href!} className={props.className}>{props.children}</Link>}
       >
         Inertia Route
       </Button>
-      <Button variant="secondary" loading="Saving...">Saving State</Button>
+      <Button href="/docs/react/installation" variant="link">Text Hyperlink</Button>
     </div>
   );
 }
 TSX,
                     ],
                     [
-                        'id' => 'group',
+                        'id' => 'button-group',
                         'titleKey' => 'components.button.sections.group.title',
                         'descKey' => 'components.button.sections.group.desc',
                         'demo' => 'button-group',
@@ -167,25 +257,70 @@ export function ButtonGroups() {
         <Button variant="primary">Week</Button>
         <Button variant="secondary">Month</Button>
       </ButtonGroup>
-      <ButtonGroup orientation="vertical" variant="surface">
-        <Button variant="ghost">Top</Button>
-        <Button variant="ghost">Bottom</Button>
+      <ButtonGroup orientation="vertical" variant="attached" className="w-40">
+        <Button variant="default">Overview</Button>
+        <Button variant="default">Reports</Button>
       </ButtonGroup>
     </div>
   );
 }
 TSX,
+                        'highlights' => [
+                            [
+                                'title' => '1. Attached Segmented Bar',
+                                'captionKey' => 'components.button.sections.group.mode_1',
+                                'code' => <<<'TSX'
+<ButtonGroup variant="attached">
+  <Button variant="default">Daily</Button>
+  <Button variant="primary">Monthly</Button>
+</ButtonGroup>
+TSX,
+                            ],
+                            [
+                                'title' => '2. Padded Container & Variants',
+                                'captionKey' => 'components.button.sections.group.mode_2',
+                                'code' => <<<'TSX'
+<ButtonGroup variant="surface" size="md">
+  <Button variant="secondary">Active</Button>
+  <Button variant="ghost">Pending</Button>
+</ButtonGroup>
+TSX,
+                            ],
+                            [
+                                'title' => '3. Pill Group (rounded-full)',
+                                'captionKey' => 'components.button.sections.group.mode_3',
+                                'code' => <<<'TSX'
+<ButtonGroup variant="attached" className="rounded-full">
+  <Button variant="secondary">Prev</Button>
+  <Button variant="primary">Next</Button>
+</ButtonGroup>
+TSX,
+                            ],
+                            [
+                                'title' => '4. Vertical Toolbar Stack',
+                                'captionKey' => 'components.button.sections.group.mode_4',
+                                'code' => <<<'TSX'
+<ButtonGroup orientation="vertical" variant="attached" className="w-44">
+  <Button variant="default">Overview</Button>
+  <Button variant="default">Reports</Button>
+</ButtonGroup>
+TSX,
+                            ],
+                        ],
                     ],
                 ],
                 'props' => [
-                    ['variant', "'default' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'surface' | 'destructive' | 'danger' | 'success' | 'warning' | 'info' | 'link' | 'tab' | 'plain' | 'unstyled'", "'primary'", 'Semantic visual token treatment. Use secondary for supporting buttons.'],
-                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'icon-xs' .. 'icon-2xl' | '10' | 'icon-10' | '12' | 'icon-12' | 'auto' | 'none'", "'md'", 'Text scale, height, square icon sizes, and border radius.'],
-                    ['loading', 'boolean | string', 'false', 'Locks clicks cleanly, sets aria-busy, renders spinner and optional loading label.'],
-                    ['pulse', 'boolean', 'false', 'Shorthand for animation="pulse".'],
-                    ['animation', "false | 'pulse' | 'shake' | 'pop' | 'bounce' | 'wobble'", 'false', 'Keyframed attention feedback animation classes.'],
-                    ['href', 'string', '—', 'Switches underlying tag to an accessible <a> anchor (when not disabled or loading).'],
-                    ['renderAnchor', '(props: AnchorHTMLAttributes & { children }) => ReactNode', '—', 'Wrap href navigation inside @inertiajs/react <Link> seamlessly.'],
-                    ['type / disabled / className', "'button' | 'submit' | 'reset' / boolean / string", "'button' / false", 'Full HTMLButtonElement attributes merged cleanly.'],
+                    ['variant', "'default' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'surface' | 'destructive' | 'danger' | 'success' | 'warning' | 'info' | 'link' | 'tab' | 'plain' | 'unstyled'", "'primary'", 'components.button.props.variant'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'icon-xs' | 'icon-sm' | 'icon-md' | 'icon-lg' | 'icon-xl' | 'icon-2xl' | '10' | 'icon-10' | '12' | 'icon-12' | 'auto' | 'none'", "'md'", 'components.button.props.size'],
+                    ['loading', 'boolean | string', 'false', 'components.button.props.loading'],
+                    ['pulse', 'boolean', 'false', 'components.button.props.pulse'],
+                    ['animation', "false | 'pulse' | 'shake' | 'pop' | 'bounce' | 'wobble'", 'false', 'components.button.props.animation'],
+                    ['href', 'string', '—', 'components.button.props.href'],
+                    ['renderAnchor', '(props: AnchorHTMLAttributes<HTMLAnchorElement> & { children: ReactNode }) => ReactNode', '—', 'components.button.props.renderAnchor'],
+                    ['type', "'button' | 'submit' | 'reset'", "'button'", 'components.button.props.type'],
+                    ['disabled', 'boolean', 'false', 'components.button.props.disabled'],
+                    ['className', 'string', '—', 'components.button.props.className'],
+                    ['children', 'ReactNode', '—', 'components.button.props.children'],
                 ],
                 'propGroups' => [
                     [
@@ -193,10 +328,12 @@ TSX,
                         'titleKey' => 'components.button.propGroups.group.title',
                         'descKey' => 'components.button.propGroups.group.desc',
                         'items' => [
-                            ['orientation', "'horizontal' | 'vertical'", "'horizontal'", 'Arranges child buttons horizontally or vertically.'],
-                            ['attached', 'boolean', 'false', 'Collapses adjacent button borders cleanly into one joined segmented bar.'],
-                            ['variant', "'default' | 'outline' | 'ghost' | 'transparent' | 'surface' | 'attached' | 'plain' | 'unstyled'", "'default'", 'Group container frame styling.'],
-                            ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", '—', 'Applies spacing padding smoothly around non-attached button groups.'],
+                            ['orientation', "'horizontal' | 'vertical'", "'horizontal'", 'components.button.propGroups.group.props.orientation'],
+                            ['attached', 'boolean', 'false', 'components.button.propGroups.group.props.attached'],
+                            ['variant', "'default' | 'outline' | 'ghost' | 'transparent' | 'surface' | 'attached' | 'plain' | 'unstyled'", "'default'", 'components.button.propGroups.group.props.variant'],
+                            ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", '—', 'components.button.propGroups.group.props.size'],
+                            ['className', 'string', '—', 'components.button.propGroups.group.props.className'],
+                            ['children', 'ReactNode', '—', 'components.button.propGroups.group.props.children'],
                         ],
                     ],
                 ],
@@ -205,18 +342,14 @@ TSX,
             'badge' => [
                 'route' => 'docs.react.badge.index',
                 'groupKey' => 'actions',
-                'badges' => ['10 variants', '5 sizes', 'dot / dotPulse', 'animation', 'onDismiss', 'prefix / suffix / href'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.badge.sections.overview.title',
-                        'descKey' => 'components.badge.sections.overview.desc',
-                        'demo' => 'badge-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Badge>',
+                'heroPreview' => [
+                    'demo' => 'badge-overview',
+                    'code' => <<<'TSX'
 import { useState } from 'react';
 import { Badge } from 'vibeui';
 
-export function BadgeOverview() {
+export function BadgeHeroPreview() {
   const [visible, setVisible] = useState(true);
   return (
     <div className="flex flex-wrap items-center gap-2.5">
@@ -227,7 +360,19 @@ export function BadgeOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'installSlug' => 'badge',
+                'usage' => [
+                    'descKey' => 'components.badge.usage.desc',
+                    'code' => <<<'TSX'
+import { Badge } from 'vibeui';
+
+export function BasicBadge() {
+  return <Badge variant="secondary">In Review</Badge>;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.badge.sections.variants.title',
@@ -339,31 +484,34 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['variant', "'default' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'danger' | 'success' | 'warning' | 'info'", "'default'", 'Semantic surface contrast token.'],
-                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'Pill height, spacing, icon dimensions, and text scaling.'],
-                    ['dot / dotPulse', 'boolean / boolean', 'false / false', 'Prepends a colored indicator circle with optional live ripple pulse animation.'],
-                    ['pulse / animation', "boolean / false | 'pulse' | 'pop' | 'bounce' | 'shake' | 'wobble'", 'false / false', 'Animates the entire badge pill attentionally.'],
-                    ['icon / trailingIcon', 'ReactNode', '—', 'Inline vector icon slots before or after badge children.'],
-                    ['prefix / suffix', 'ReactNode', '—', 'Muted monospace prefix or suffix annotations (e.g. v / ms).'],
-                    ['onDismiss / dismissLabel', '() => void / string', '— / "Remove"', 'Renders an accessible × close trigger on dismissible filter badges.'],
-                    ['href', 'string', '—', 'Turns badge into a styled interactive <a> hyperlink.'],
+                    ['variant', "'default' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'danger' | 'success' | 'warning' | 'info'", "'default'", 'components.badge.props.variant'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.badge.props.size'],
+                    ['dot', 'boolean', 'false', 'components.badge.props.dot'],
+                    ['dotPulse', 'boolean', 'false', 'components.badge.props.dotPulse'],
+                    ['pulse', 'boolean', 'false', 'components.badge.props.pulse'],
+                    ['animation', "false | 'pulse' | 'pop' | 'bounce' | 'shake' | 'wobble'", 'false', 'components.badge.props.animation'],
+                    ['icon', 'ReactNode', '—', 'components.badge.props.icon'],
+                    ['trailingIcon', 'ReactNode', '—', 'components.badge.props.trailingIcon'],
+                    ['prefix', 'ReactNode', '—', 'components.badge.props.prefix'],
+                    ['suffix', 'ReactNode', '—', 'components.badge.props.suffix'],
+                    ['onDismiss', '() => void', '—', 'components.badge.props.onDismiss'],
+                    ['dismissLabel', 'string', "'Remove'", 'components.badge.props.dismissLabel'],
+                    ['href', 'string', '—', 'components.badge.props.href'],
+                    ['className', 'string', '—', 'components.badge.props.className'],
+                    ['children', 'ReactNode', '—', 'components.badge.props.children'],
                 ],
             ],
 
             'avatar' => [
                 'route' => 'docs.react.avatar.index',
                 'groupKey' => 'actions',
-                'badges' => ['initials', 'auto color hash', 'indicator: online|busy|away|offline', 'shape: circle|square', 'AvatarGroup'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.avatar.sections.overview.title',
-                        'descKey' => 'components.avatar.sections.overview.desc',
-                        'demo' => 'avatar-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Avatar>',
+                'heroPreview' => [
+                    'demo' => 'avatar-overview',
+                    'code' => <<<'TSX'
 import { Avatar, AvatarGroup } from 'vibeui';
 
-export function AvatarOverview() {
+export function AvatarHeroPreview() {
   return (
     <div className="flex flex-wrap items-center gap-6">
       <Avatar name="Fahril Pratama" indicator="online" />
@@ -377,7 +525,19 @@ export function AvatarOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'installSlug' => 'avatar',
+                'usage' => [
+                    'descKey' => 'components.avatar.usage.desc',
+                    'code' => <<<'TSX'
+import { Avatar } from 'vibeui';
+
+export function BasicAvatar() {
+  return <Avatar name="Fahril Pratama" indicator="online" />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.avatar.sections.variants.title',
@@ -465,12 +625,15 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['src / alt', 'string | null / string', 'null', 'Image URL; falls back cleanly to computed initials on error or empty URL.'],
-                    ['name / initials', 'string', '—', 'Full name auto-derives up to 2 uppercase initials unless initials is explicit.'],
-                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'", "'md'", 'Avatar box diameter from 24px (xs) up to 80px (2xl).'],
-                    ['shape', "'circle' | 'square'", "'circle'", 'Full circle or rounded-xl square framing.'],
-                    ['color', "'auto' | 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info' | 'zinc'", "'auto'", 'Deterministic name seed hash or explicit semantic palette color.'],
-                    ['indicator', "boolean | 'online' | 'offline' | 'busy' | 'away'", 'false', 'Status presence corner dot synced cleanly with avatar corner radius.'],
+                    ['src', 'string | null', 'null', 'components.avatar.props.src'],
+                    ['alt', 'string', '—', 'components.avatar.props.alt'],
+                    ['name', 'string', '—', 'components.avatar.props.name'],
+                    ['initials', 'string', '—', 'components.avatar.props.initials'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'", "'md'", 'components.avatar.props.size'],
+                    ['shape', "'circle' | 'square'", "'circle'", 'components.avatar.props.shape'],
+                    ['color', "'auto' | 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info' | 'zinc'", "'auto'", 'components.avatar.props.color'],
+                    ['indicator', "boolean | 'online' | 'offline' | 'busy' | 'away'", 'false', 'components.avatar.props.indicator'],
+                    ['className', 'string', '—', 'components.avatar.props.className'],
                 ],
                 'propGroups' => [
                     [
@@ -478,8 +641,9 @@ TSX,
                         'titleKey' => 'components.avatar.propGroups.group.title',
                         'descKey' => 'components.avatar.propGroups.group.desc',
                         'items' => [
-                            ['size', 'AvatarSize', "'md'", 'Propagates shared uniform dimensions to stacked avatars.'],
-                            ['max', 'number', '—', 'Slices overflowing avatars into an automatic +N summary ring badge.'],
+                            ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'", "'md'", 'components.avatar.propGroups.group.props.size'],
+                            ['max', 'number', '—', 'components.avatar.propGroups.group.props.max'],
+                            ['className', 'string', '—', 'components.avatar.propGroups.group.props.className'],
                         ],
                     ],
                 ],
@@ -488,21 +652,29 @@ TSX,
             'swipe' => [
                 'route' => 'docs.react.swipe.index',
                 'groupKey' => 'actions',
-                'badges' => ['drag / keyboard threshold', 'autoReset', 'async onConfirm', '7 variants', '5 sizes'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.swipe.sections.overview.title',
-                        'descKey' => 'components.swipe.sections.overview.desc',
-                        'demo' => 'swipe-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Swipe>',
+                'heroPreview' => [
+                    'demo' => 'swipe-overview',
+                    'code' => <<<'TSX'
 import { Swipe } from 'vibeui';
 
-export function SwipeOverview() {
+export function SwipeHeroPreview() {
   return <Swipe label="Slide to authorize deploy" confirmedLabel="Deployed" onConfirm={() => console.log('Confirmed')} />;
 }
 TSX,
-                    ],
+                ],
+                'installSlug' => 'swipe',
+                'usage' => [
+                    'descKey' => 'components.swipe.usage.desc',
+                    'code' => <<<'TSX'
+import { Swipe } from 'vibeui';
+
+export function BasicSwipe() {
+  return <Swipe label="Slide to confirm" onConfirm={() => console.log('Done')} />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.swipe.sections.variants.title',
@@ -566,34 +738,46 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['label / confirmedLabel / loadingLabel', 'string', 'defaults', 'State labels rendered along center track at rest, loading, and confirmed states.'],
-                    ['variant', "'primary' | 'success' | 'destructive' | 'danger' | 'warning' | 'info' | 'secondary'", "'primary'", 'Semantic thumb & progress fill palette.'],
-                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'Track height (36px–64px) and thumb sizing.'],
-                    ['threshold', 'number (0–1)', '0.85', 'Fraction of horizontal track drag distance required to commit action.'],
-                    ['autoReset', 'boolean | number', 'false', 'Resets track cleanly back to rest state after true or millisecond delay.'],
-                    ['loading / disabled', 'boolean', 'false', 'Prevents drag interaction cleanly during async execution or locks.'],
-                    ['onConfirm', '() => void | Promise<void>', '—', 'Async callback triggered when drag exceeds threshold (shows spinner while pending).'],
+                    ['label', 'string', "'Slide to confirm'", 'components.swipe.props.label'],
+                    ['confirmedLabel', 'string', "'Confirmed'", 'components.swipe.props.confirmedLabel'],
+                    ['loadingLabel', 'string', "'Processing...'", 'components.swipe.props.loadingLabel'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.swipe.props.size'],
+                    ['variant', "'primary' | 'success' | 'destructive' | 'danger' | 'warning' | 'info' | 'secondary'", "'primary'", 'components.swipe.props.variant'],
+                    ['threshold', 'number', '0.85', 'components.swipe.props.threshold'],
+                    ['autoReset', 'boolean | number', 'false', 'components.swipe.props.autoReset'],
+                    ['loading', 'boolean', 'false', 'components.swipe.props.loading'],
+                    ['disabled', 'boolean', 'false', 'components.swipe.props.disabled'],
+                    ['onConfirm', '() => void | Promise<void>', '—', 'components.swipe.props.onConfirm'],
+                    ['className', 'string', '—', 'components.swipe.props.className'],
                 ],
             ],
 
             'clipboard' => [
                 'route' => 'docs.react.clipboard.index',
                 'groupKey' => 'actions',
-                'badges' => ['mode: inline|box', 'masked secrets', 'bubble', 'duration', '10 variants'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.clipboard.sections.overview.title',
-                        'descKey' => 'components.clipboard.sections.overview.desc',
-                        'demo' => 'clipboard-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Clipboard>',
+                'heroPreview' => [
+                    'demo' => 'clipboard-overview',
+                    'code' => <<<'TSX'
 import { Clipboard } from 'vibeui';
 
-export function ClipboardOverview() {
+export function ClipboardHeroPreview() {
   return <Clipboard mode="box" variant="code" prefix="$" value="npm install vibeui" />;
 }
 TSX,
-                    ],
+                ],
+                'installSlug' => 'clipboard',
+                'usage' => [
+                    'descKey' => 'components.clipboard.usage.desc',
+                    'code' => <<<'TSX'
+import { Clipboard } from 'vibeui';
+
+export function BasicClipboard() {
+  return <Clipboard mode="inline" variant="secondary" buttonText="Copy Command" value="npx vibeui add button" />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.clipboard.sections.variants.title',
@@ -672,33 +856,37 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['value', 'string', 'required', 'Exact raw payload string written silently to navigator.clipboard.'],
-                    ['mode', "'inline' | 'box'", "'inline'", 'Compact action button or boxed copyable field container.'],
-                    ['variant', "'outline' | 'ghost' | 'primary' | 'secondary' | 'surface' | 'default' | 'field' | 'input' | 'code' | 'box'", "'secondary'", 'Visual surface chrome for button or boxed field.'],
-                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'icon-xs' .. 'icon-xl'", "'md'", 'Height & spacing tokens matching sibling Inputs and Buttons.'],
-                    ['masked', 'boolean', 'false', 'Conceals confidential secrets in bullets visually while copying real value.'],
-                    ['bubble', "'top' | 'bottom' | 'left' | 'right' | false", "'top'", 'Floating confirmation tooltip direction when copied.'],
-                    ['duration', 'number', '2000', 'Milliseconds before copied confirmation reverts automatically.'],
-                    ['prefix / icon / label / description', 'ReactNode', '—', 'Affix symbol, icon override, label, and description metadata.'],
-                    ['buttonText / copiedText / failedText', 'string', 'defaults', 'Localized status copy displayed in inline/bubble feedback.'],
-                    ['onCopy / disabled', '(value: string) => void / boolean', '—', 'Success callback hook and disabled state.'],
+                    ['value', 'string', 'required', 'components.clipboard.props.value'],
+                    ['mode', "'inline' | 'box'", "'inline'", 'components.clipboard.props.mode'],
+                    ['variant', "'outline' | 'ghost' | 'primary' | 'secondary' | 'surface' | 'default' | 'field' | 'input' | 'code' | 'box'", "'field'", 'components.clipboard.props.variant'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'icon-xs' | 'icon-sm' | 'icon-md' | 'icon-lg' | 'icon-xl'", "'md'", 'components.clipboard.props.size'],
+                    ['masked', 'boolean', 'false', 'components.clipboard.props.masked'],
+                    ['bubble', "'top' | 'bottom' | 'left' | 'right' | false", "'top'", 'components.clipboard.props.bubble'],
+                    ['duration', 'number', '2000', 'components.clipboard.props.duration'],
+                    ['prefix', 'ReactNode', '—', 'components.clipboard.props.prefix'],
+                    ['icon', 'ReactNode', '—', 'components.clipboard.props.icon'],
+                    ['label', 'ReactNode', '—', 'components.clipboard.props.label'],
+                    ['description', 'ReactNode', '—', 'components.clipboard.props.description'],
+                    ['buttonText', 'string', '—', 'components.clipboard.props.buttonText'],
+                    ['copiedText', 'string', "'Copied!'", 'components.clipboard.props.copiedText'],
+                    ['failedText', 'string', "'Failed'", 'components.clipboard.props.failedText'],
+                    ['onCopy', '(value: string) => void', '—', 'components.clipboard.props.onCopy'],
+                    ['disabled', 'boolean', 'false', 'components.clipboard.props.disabled'],
+                    ['className', 'string', '—', 'components.clipboard.props.className'],
+                    ['wrapperClassName', 'string', '—', 'components.clipboard.props.wrapperClassName'],
                 ],
             ],
 
             'card' => [
                 'route' => 'docs.react.card.index',
                 'groupKey' => 'actions',
-                'badges' => ['7 variants', 'CardHeader', 'CardContent', 'CardFooter', 'CardAlert (4 appearances)'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.card.sections.overview.title',
-                        'descKey' => 'components.card.sections.overview.desc',
-                        'demo' => 'card-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Card>',
+                'heroPreview' => [
+                    'demo' => 'card-overview',
+                    'code' => <<<'TSX'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, Button } from 'vibeui';
 
-export function CardOverview() {
+export function CardHeroPreview() {
   return (
     <Card>
       <CardHeader>
@@ -713,7 +901,26 @@ export function CardOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'installSlug' => 'card',
+                'usage' => [
+                    'descKey' => 'components.card.usage.desc',
+                    'code' => <<<'TSX'
+import { Card, CardContent, CardHeader, CardTitle } from 'vibeui';
+
+export function BasicCard() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Summary</CardTitle>
+      </CardHeader>
+      <CardContent>Monthly active workspaces rose 18%.</CardContent>
+    </Card>
+  );
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.card.sections.variants.title',
@@ -798,21 +1005,22 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['variant', "'default' | 'outline' | 'muted' | 'flat' | 'elevated' | 'ghost' | 'container'", "'default'", 'Surface border, backdrop, elevation shadow, and token background.'],
-                    ['className', 'string', '—', 'Adjust padding (`p-3`, `p-6`) or radius (`rounded-2xl`) seamlessly via cn().'],
+                    ['variant', "'default' | 'outline' | 'muted' | 'flat' | 'elevated' | 'ghost' | 'container'", "'default'", 'components.card.props.variant'],
+                    ['className', 'string', '—', 'components.card.props.className'],
+                    ['children', 'ReactNode', '—', 'components.card.props.children'],
                 ],
                 'propGroups' => [
                     [
                         'id' => 'card-subcomponents',
                         'titleKey' => 'components.card.propGroups.subcomponents.title',
                         'descKey' => 'components.card.propGroups.subcomponents.desc',
-                        'headers' => ['Component', 'Default Role', 'Styling'],
+                        'headersKey' => 'components.card.propGroups.subcomponents.headers',
                         'items' => [
-                            ['CardHeader', 'Flex header block', 'Bottom hairline divider with 6px vertical spacing for title and description.'],
-                            ['CardTitle', '<h3> headline', 'Tracking-tight bold headline respecting dark/light foreground contrast.'],
-                            ['CardDescription', '<p> muted subtitle', 'Readable muted description aligned under CardTitle.'],
-                            ['CardContent', 'Body container', 'Standard 16px vertical padding framing inputs, charts, or prose.'],
-                            ['CardFooter', 'Flex action bar', 'Top hairline divider with `justify-between` spacing for toolbar buttons.'],
+                            ['CardHeader', 'Flex header block', 'components.card.propGroups.subcomponents.rows.0.2'],
+                            ['CardTitle', '<h3> headline', 'components.card.propGroups.subcomponents.rows.1.2'],
+                            ['CardDescription', '<p> muted subtitle', 'components.card.propGroups.subcomponents.rows.2.2'],
+                            ['CardContent', 'Body container', 'components.card.propGroups.subcomponents.rows.3.2'],
+                            ['CardFooter', 'Flex action bar', 'components.card.propGroups.subcomponents.rows.4.2'],
                         ],
                     ],
                     [
@@ -820,11 +1028,15 @@ TSX,
                         'titleKey' => 'components.card.propGroups.alert.title',
                         'descKey' => 'components.card.propGroups.alert.desc',
                         'items' => [
-                            ['variant', "'default' | 'neutral' | 'info' | 'success' | 'warning' | 'destructive' | 'danger' | 'primary'", "'info'", 'Semantic palette tone paired with matching SVG icon.'],
-                            ['appearance', "'subtle' | 'outline' | 'solid' | 'accent-left'", "'subtle'", 'Visual emphasis weight inside cards or form sections.'],
-                            ['size', "'sm' | 'md' | 'lg'", "'md'", 'Compact, standard, or generous alert padding and icon scale.'],
-                            ['title / description / icon', 'ReactNode', '—', 'Headline, body text, and optional custom SVG icon override.'],
-                            ['dismissible', 'boolean', 'false', 'Mounts close button hiding the inline CardAlert cleanly when clicked.'],
+                            ['variant', "'default' | 'neutral' | 'info' | 'success' | 'warning' | 'destructive' | 'danger' | 'primary'", "'info'", 'components.card.propGroups.alert.props.variant'],
+                            ['appearance', "'subtle' | 'outline' | 'solid' | 'accent-left'", "'subtle'", 'components.card.propGroups.alert.props.appearance'],
+                            ['size', "'sm' | 'md' | 'lg'", "'md'", 'components.card.propGroups.alert.props.size'],
+                            ['title', 'string', '—', 'components.card.propGroups.alert.props.title'],
+                            ['description', 'string', '—', 'components.card.propGroups.alert.props.description'],
+                            ['icon', 'ReactNode | boolean', 'true', 'components.card.propGroups.alert.props.icon'],
+                            ['dismissible', 'boolean', 'false', 'components.card.propGroups.alert.props.dismissible'],
+                            ['children', 'ReactNode', '—', 'components.card.propGroups.alert.props.children'],
+                            ['className', 'string', '—', 'components.card.propGroups.alert.props.className'],
                         ],
                     ],
                 ],
@@ -833,17 +1045,13 @@ TSX,
             'separator' => [
                 'route' => 'docs.react.separator.index',
                 'groupKey' => 'actions',
-                'badges' => ['orientation: horizontal|vertical', 'inline text divider', 'role="separator"'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.separator.sections.overview.title',
-                        'descKey' => 'components.separator.sections.overview.desc',
-                        'demo' => 'separator-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Separator>',
+                'heroPreview' => [
+                    'demo' => 'separator-overview',
+                    'code' => <<<'TSX'
 import { Separator } from 'vibeui';
 
-export function SeparatorOverview() {
+export function SeparatorHeroPreview() {
   return (
     <div className="space-y-4">
       <Separator />
@@ -857,7 +1065,19 @@ export function SeparatorOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'installSlug' => 'separator',
+                'usage' => [
+                    'descKey' => 'components.separator.usage.desc',
+                    'code' => <<<'TSX'
+import { Separator } from 'vibeui';
+
+export function BasicSeparator() {
+  return <Separator />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'context',
                         'titleKey' => 'components.separator.sections.context.title',
@@ -878,30 +1098,38 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['orientation', "'horizontal' | 'vertical'", "'horizontal'", 'Direction rendered with semantic aria-orientation attribute.'],
-                    ['text', 'ReactNode', '—', 'Centered inline text/badge splitting horizontal rule into two balanced halves.'],
-                    ['className', 'string', '—', 'Margin, height (for vertical), or opacity overrides.'],
+                    ['orientation', "'horizontal' | 'vertical'", "'horizontal'", 'components.separator.props.orientation'],
+                    ['text', 'ReactNode', '—', 'components.separator.props.text'],
+                    ['className', 'string', '—', 'components.separator.props.className'],
                 ],
             ],
 
             'header' => [
                 'route' => 'docs.react.header.index',
                 'groupKey' => 'actions',
-                'badges' => ['5 variants', '3 sizes', 'sticky backdrop blur', 'brand & actions'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.header.sections.overview.title',
-                        'descKey' => 'components.header.sections.overview.desc',
-                        'demo' => 'header-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Header>',
+                'heroPreview' => [
+                    'demo' => 'header-overview',
+                    'code' => <<<'TSX'
 import { Button, Header } from 'vibeui';
 
-export function HeaderOverview() {
+export function HeaderHeroPreview() {
   return <Header brand={<span className="font-bold">Vibe Cloud</span>} actions={<Button variant="secondary">Sign In</Button>} />;
 }
 TSX,
-                    ],
+                ],
+                'installSlug' => 'header',
+                'usage' => [
+                    'descKey' => 'components.header.usage.desc',
+                    'code' => <<<'TSX'
+import { Button, Header } from 'vibeui';
+
+export function BasicHeader() {
+  return <Header brand="Vibe App" actions={<Button variant="secondary">Settings</Button>} />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.header.sections.variants.title',
@@ -955,27 +1183,25 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['variant', "'default' | 'glass' | 'bordered' | 'transparent' | 'primary'", "'default'", 'Surface bar fill, backdrop-blur filter, or border chrome.'],
-                    ['size', "'sm' | 'md' | 'lg'", "'md'", 'Sets exact height (48px, 56px, 64px) and horizontal padding.'],
-                    ['sticky', 'boolean', 'false', 'Applies sticky top-0 z-40 pinning over scrollable containers.'],
-                    ['brand / actions', 'ReactNode', '—', 'Leading brand/navigation group and trailing toolbar slot.'],
+                    ['variant', "'default' | 'glass' | 'bordered' | 'transparent' | 'primary'", "'default'", 'components.header.props.variant'],
+                    ['size', "'sm' | 'md' | 'lg'", "'md'", 'components.header.props.size'],
+                    ['sticky', 'boolean', 'false', 'components.header.props.sticky'],
+                    ['brand', 'ReactNode', '—', 'components.header.props.brand'],
+                    ['actions', 'ReactNode', '—', 'components.header.props.actions'],
+                    ['children', 'ReactNode', '—', 'components.header.props.children'],
                 ],
             ],
 
             'nav' => [
                 'route' => 'docs.react.nav.index',
                 'groupKey' => 'actions',
-                'badges' => ['sidebar | primary | subtle | line', 'density', 'indicator', 'NavGroup accordion', 'renderLink'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.nav.sections.overview.title',
-                        'descKey' => 'components.nav.sections.overview.desc',
-                        'demo' => 'nav-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Nav>',
+                'heroPreview' => [
+                    'demo' => 'nav-overview',
+                    'code' => <<<'TSX'
 import { Nav, NavLabel, NavGroup, NavItem } from 'vibeui';
 
-export function NavOverview() {
+export function NavHeroPreview() {
   return (
     <Nav variant="sidebar">
       <NavLabel>Workspace</NavLabel>
@@ -987,7 +1213,24 @@ export function NavOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'installSlug' => 'nav',
+                'usage' => [
+                    'descKey' => 'components.nav.usage.desc',
+                    'code' => <<<'TSX'
+import { Nav, NavItem } from 'vibeui';
+
+export function BasicNav() {
+  return (
+    <Nav>
+      <NavItem href="/" active>Home</NavItem>
+      <NavItem href="/projects">Projects</NavItem>
+    </Nav>
+  );
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.nav.sections.variants.title',
@@ -1041,9 +1284,10 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['variant', "'sidebar' | 'primary' | 'subtle' | 'line'", "'sidebar'", 'Active item styling propagated via React Context to NavItem links.'],
-                    ['density', "'compact' | 'default' | 'relaxed'", "'default'", 'Vertical item padding & font sizing across the sidebar tree.'],
-                    ['indicator', 'boolean', 'false', 'Enables sidebar active edge indicator accents.'],
+                    ['variant', "'sidebar' | 'primary' | 'subtle' | 'line'", "'sidebar'", 'components.nav.props.variant'],
+                    ['density', "'compact' | 'default' | 'relaxed'", "'default'", 'components.nav.props.density'],
+                    ['indicator', 'boolean', 'false', 'components.nav.props.indicator'],
+                    ['className', 'string', '—', 'components.nav.props.className'],
                 ],
                 'propGroups' => [
                     [
@@ -1051,10 +1295,15 @@ TSX,
                         'titleKey' => 'components.nav.propGroups.subcomponents.title',
                         'descKey' => 'components.nav.propGroups.subcomponents.desc',
                         'items' => [
-                            ['NavGroup.title / icon / defaultOpen', 'ReactNode / boolean', '— / false', 'Collapsible vertical accordion group containing nested NavItem links.'],
-                            ['NavItem.active / icon / badge', 'boolean / ReactNode', 'false', 'Active page marker (sets aria-current="page") + icon & trailing count pill.'],
-                            ['NavItem.renderLink', '(props) => ReactNode', '<a> tag', 'Pluggable router wrapper for Inertia <Link> client navigation.'],
-                            ['NavLabel', 'HTMLAttributes<HTMLDivElement>', '—', 'Uppercase muted section heading inside navigation lists.'],
+                            ['NavGroup.title', 'ReactNode', 'required', 'components.nav.propGroups.subcomponents.props.nav_group_title'],
+                            ['NavGroup.icon', 'ReactNode', '—', 'components.nav.propGroups.subcomponents.props.nav_group_icon'],
+                            ['NavGroup.defaultOpen', 'boolean', 'false', 'components.nav.propGroups.subcomponents.props.nav_group_default_open'],
+                            ['NavItem.href', 'string', "'#'", 'components.nav.propGroups.subcomponents.props.nav_item_href'],
+                            ['NavItem.active', 'boolean', 'false', 'components.nav.propGroups.subcomponents.props.nav_item_active'],
+                            ['NavItem.icon', 'ReactNode', '—', 'components.nav.propGroups.subcomponents.props.nav_item_icon'],
+                            ['NavItem.badge', 'ReactNode', '—', 'components.nav.propGroups.subcomponents.props.nav_item_badge'],
+                            ['NavItem.renderLink', '(props) => ReactNode', '—', 'components.nav.propGroups.subcomponents.props.nav_item_render_link'],
+                            ['NavLabel', 'HTMLAttributes<HTMLDivElement>', '—', 'components.nav.propGroups.subcomponents.props.NavLabel'],
                         ],
                     ],
                 ],
@@ -1063,17 +1312,13 @@ TSX,
             'breadcrumb' => [
                 'route' => 'docs.react.breadcrumb.index',
                 'groupKey' => 'actions',
-                'badges' => ['chevron | slash | arrow | dot', 'maxItems collapse', 'showHome', 'aria-current'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.breadcrumb.sections.overview.title',
-                        'descKey' => 'components.breadcrumb.sections.overview.desc',
-                        'demo' => 'breadcrumb-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Breadcrumb>',
+                'heroPreview' => [
+                    'demo' => 'breadcrumb-overview',
+                    'code' => <<<'TSX'
 import { Breadcrumb } from 'vibeui';
 
-export function BreadcrumbOverview() {
+export function BreadcrumbHeroPreview() {
   return (
     <Breadcrumb
       items={[
@@ -1085,7 +1330,19 @@ export function BreadcrumbOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'installSlug' => 'breadcrumb',
+                'usage' => [
+                    'descKey' => 'components.breadcrumb.usage.desc',
+                    'code' => <<<'TSX'
+import { Breadcrumb } from 'vibeui';
+
+export function BasicBreadcrumb() {
+  return <Breadcrumb items={[{ label: 'Projects', href: '/projects' }, { label: 'Billing', current: true }]} />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.breadcrumb.sections.variants.title',
@@ -1123,21 +1380,23 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['items', 'BreadcrumbItemData[]', '[]', 'Ordered trail segments rendered inside semantic <nav aria-label="Breadcrumb">.'],
-                    ['separator', "'chevron' | 'slash' | 'arrow' | 'dot'", "'chevron'", 'Visual separator symbol between trail items.'],
-                    ['maxItems', 'number', '—', 'Automatically collapses middle segments to `…` when item count exceeds limit (>= 3).'],
-                    ['showHome / homeHref', 'boolean / string', "true / '/'", 'Prepends accessible Home link before trail items cleanly.'],
+                    ['items', 'BreadcrumbItemData[]', '[]', 'components.breadcrumb.props.items'],
+                    ['separator', "'chevron' | 'slash' | 'arrow' | 'dot'", "'chevron'", 'components.breadcrumb.props.separator'],
+                    ['maxItems', 'number', '—', 'components.breadcrumb.props.maxItems'],
+                    ['showHome', 'boolean', 'true', 'components.breadcrumb.props.showHome'],
+                    ['homeHref', 'string', "'/'", 'components.breadcrumb.props.homeHref'],
+                    ['className', 'string', '—', 'components.breadcrumb.props.className'],
                 ],
                 'propGroups' => [
                     [
                         'id' => 'breadcrumb-item-props',
                         'titleKey' => 'components.breadcrumb.propGroups.item.title',
                         'descKey' => 'components.breadcrumb.propGroups.item.desc',
-                        'headers' => ['Key', 'Type', 'Notes'],
+                        'headersKey' => 'components.breadcrumb.propGroups.item.headers',
                         'items' => [
-                            ['label', 'ReactNode', 'Rendered link or active leaf text.'],
-                            ['href', 'string?', 'Destination path; omits anchor element when undefined.'],
-                            ['current', 'boolean?', 'Marks active page leaf with aria-current="page" and muted emphasis.'],
+                            ['label', 'ReactNode', 'components.breadcrumb.propGroups.item.rows.0.2'],
+                            ['href', 'string?', 'components.breadcrumb.propGroups.item.rows.1.2'],
+                            ['current', 'boolean?', 'components.breadcrumb.propGroups.item.rows.2.2'],
                         ],
                     ],
                 ],
@@ -1146,17 +1405,13 @@ TSX,
             'grid' => [
                 'route' => 'docs.react.grid.index',
                 'groupKey' => 'actions',
-                'badges' => ['cols: 1..12', 'gap: 2..6', 'GridItem colSpan'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.grid.sections.overview.title',
-                        'descKey' => 'components.grid.sections.overview.desc',
-                        'demo' => 'grid-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Grid>',
+                'heroPreview' => [
+                    'demo' => 'grid-overview',
+                    'code' => <<<'TSX'
 import { Grid, GridItem } from 'vibeui';
 
-export function GridOverview() {
+export function GridHeroPreview() {
   return (
     <Grid cols={3} gap="4">
       <GridItem>Compute Cluster</GridItem>
@@ -1166,7 +1421,25 @@ export function GridOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'installSlug' => 'grid',
+                'usage' => [
+                    'descKey' => 'components.grid.usage.desc',
+                    'code' => <<<'TSX'
+import { Grid, GridItem } from 'vibeui';
+
+export function BasicGrid() {
+  return (
+    <Grid>
+      <GridItem>Column A</GridItem>
+      <GridItem>Column B</GridItem>
+      <GridItem>Column C</GridItem>
+    </Grid>
+  );
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'columns',
                         'titleKey' => 'components.grid.sections.columns.title',
@@ -1207,8 +1480,9 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['cols', '1 | 2 | 3 | 4 | 6 | 12', '3', 'Responsive CSS Grid column breakpoints collapsing cleanly to 1-col on mobile.'],
-                    ['gap', "'2' | '3' | '4' | '6'", "'4'", 'Uniform Tailwind gap rhythm across horizontal and vertical tracks.'],
+                    ['cols', '1 | 2 | 3 | 4 | 6 | 12', '3', 'components.grid.props.cols'],
+                    ['gap', "'2' | '3' | '4' | '6'", "'4'", 'components.grid.props.gap'],
+                    ['className', 'string', '—', 'components.grid.props.className'],
                 ],
                 'propGroups' => [
                     [
@@ -1216,7 +1490,8 @@ TSX,
                         'titleKey' => 'components.grid.propGroups.item.title',
                         'descKey' => 'components.grid.propGroups.item.desc',
                         'items' => [
-                            ['colSpan', '1 | 2 | 3 | 4 | 6 | 8 | 12', '—', 'Responsive md:col-span-* width for asymmetrical Bento grid compositions.'],
+                            ['colSpan', '1 | 2 | 3 | 4 | 6 | 8 | 12', '—', 'components.grid.propGroups.item.props.colSpan'],
+                            ['className', 'string', '—', 'components.grid.propGroups.item.props.className'],
                         ],
                     ],
                 ],
@@ -1225,17 +1500,13 @@ TSX,
             'grid-list' => [
                 'route' => 'docs.react.grid-list.index',
                 'groupKey' => 'actions',
-                'badges' => ['Grid / List switcher', 'defaultLayout', 'showSwitcher', 'badge & actions'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.grid-list.sections.overview.title',
-                        'descKey' => 'components.grid-list.sections.overview.desc',
-                        'demo' => 'grid-list-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<GridList>',
+                'heroPreview' => [
+                    'demo' => 'grid-list-overview',
+                    'code' => <<<'TSX'
 import { Card, CardHeader, CardTitle, GridList } from 'vibeui';
 
-export function GridListOverview() {
+export function GridListHeroPreview() {
   return (
     <GridList title="Deployed Apps" badge="3" defaultLayout="grid" showSwitcher>
       <Card><CardHeader><CardTitle>api-gateway</CardTitle></CardHeader></Card>
@@ -1244,7 +1515,24 @@ export function GridListOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'installSlug' => 'grid-list',
+                'usage' => [
+                    'descKey' => 'components.grid-list.usage.desc',
+                    'code' => <<<'TSX'
+import { Card, CardContent, GridList } from 'vibeui';
+
+export function BasicGridList() {
+  return (
+    <GridList title="Repositories">
+      <Card><CardContent>vibe-ui</CardContent></Card>
+      <Card><CardContent>axum-kit</CardContent></Card>
+    </GridList>
+  );
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'custom',
                         'titleKey' => 'components.grid-list.sections.custom.title',
@@ -1275,28 +1563,28 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['title / description / badge', 'ReactNode', '—', 'Section heading metadata paired cleanly with secondary badge count.'],
-                    ['actions', 'ReactNode', '—', 'Custom buttons placed left of the Grid/List view mode switcher.'],
-                    ['defaultLayout', "'grid' | 'list'", "'grid'", 'Initial display orientation controlled cleanly inside local component state.'],
-                    ['showSwitcher', 'boolean', 'true', 'Renders attached Grid/List ButtonGroup toggle in the header corner.'],
-                    ['gridClassName / listClassName', 'string', 'responsive defaults', 'Tailwind grid or vertical stack classes toggled dynamically.'],
+                    ['title', 'ReactNode', '—', 'components.grid-list.props.title'],
+                    ['description', 'ReactNode', '—', 'components.grid-list.props.description'],
+                    ['badge', 'ReactNode', '—', 'components.grid-list.props.badge'],
+                    ['actions', 'ReactNode', '—', 'components.grid-list.props.actions'],
+                    ['defaultLayout', "'grid' | 'list'", "'grid'", 'components.grid-list.props.defaultLayout'],
+                    ['showSwitcher', 'boolean', 'true', 'components.grid-list.props.showSwitcher'],
+                    ['gridClassName', 'string', "'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'", 'components.grid-list.props.gridClassName'],
+                    ['listClassName', 'string', "'flex flex-col gap-3'", 'components.grid-list.props.listClassName'],
+                    ['className', 'string', '—', 'components.grid-list.props.className'],
                 ],
             ],
 
             'skeleton' => [
                 'route' => 'docs.react.skeleton.index',
                 'groupKey' => 'actions',
-                'badges' => ['text | circle | avatar | rect | card | button', 'lines', 'animated', 'width / height'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.skeleton.sections.overview.title',
-                        'descKey' => 'components.skeleton.sections.overview.desc',
-                        'demo' => 'skeleton-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Skeleton>',
+                'heroPreview' => [
+                    'demo' => 'skeleton-overview',
+                    'code' => <<<'TSX'
 import { Skeleton } from 'vibeui';
 
-export function SkeletonOverview() {
+export function SkeletonHeroPreview() {
   return (
     <div className="space-y-3">
       <Skeleton variant="text" lines={3} />
@@ -1305,7 +1593,19 @@ export function SkeletonOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'installSlug' => 'skeleton',
+                'usage' => [
+                    'descKey' => 'components.skeleton.usage.desc',
+                    'code' => <<<'TSX'
+import { Skeleton } from 'vibeui';
+
+export function BasicSkeleton() {
+  return <Skeleton variant="text" lines={3} />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.skeleton.sections.variants.title',
@@ -1348,27 +1648,25 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['variant', "'text' | 'circle' | 'avatar' | 'rect' | 'card' | 'button'", "'text'", 'Preset loading placeholder geometry matching Vibe UI controls.'],
-                    ['lines', 'number', '1', 'Renders multi-line paragraph skeletons (last line trims cleanly to 75%).'],
-                    ['width / height', 'string', '—', 'Explicit inline style dimensions overriding variant size defaults.'],
-                    ['animated', 'boolean', 'true', 'Applies smooth Tailwind `animate-pulse` shimmer automatically.'],
+                    ['variant', "'text' | 'circle' | 'avatar' | 'rect' | 'card' | 'button'", "'text'", 'components.skeleton.props.variant'],
+                    ['lines', 'number', '1', 'components.skeleton.props.lines'],
+                    ['width', 'string', '—', 'components.skeleton.props.width'],
+                    ['height', 'string', '—', 'components.skeleton.props.height'],
+                    ['animated', 'boolean', 'true', 'components.skeleton.props.animated'],
+                    ['className', 'string', '—', 'components.skeleton.props.className'],
                 ],
             ],
 
             'empty' => [
                 'route' => 'docs.react.empty.index',
                 'groupKey' => 'actions',
-                'badges' => ['default | card | dashed | compact', 'sm | md | lg', 'icon', 'action CTA'],
-                'sections' => [
-                    [
-                        'id' => 'overview',
-                        'titleKey' => 'components.empty.sections.overview.title',
-                        'descKey' => 'components.empty.sections.overview.desc',
-                        'demo' => 'empty-overview',
-                        'code' => <<<'TSX'
+                'secondaryBadge' => '<Empty>',
+                'heroPreview' => [
+                    'demo' => 'empty-overview',
+                    'code' => <<<'TSX'
 import { Button, Empty } from 'vibeui';
 
-export function EmptyOverview() {
+export function EmptyHeroPreview() {
   return (
     <Empty
       title="No invoices matched"
@@ -1378,7 +1676,19 @@ export function EmptyOverview() {
   );
 }
 TSX,
-                    ],
+                ],
+                'installSlug' => 'empty',
+                'usage' => [
+                    'descKey' => 'components.empty.usage.desc',
+                    'code' => <<<'TSX'
+import { Empty } from 'vibeui';
+
+export function BasicEmpty() {
+  return <Empty title="No records" description="Add a record to get started." />;
+}
+TSX,
+                ],
+                'sections' => [
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.empty.sections.variants.title',
@@ -1437,11 +1747,14 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['title / description', 'ReactNode', 'defaults', 'Primary headline and muted guidance text explaining empty data state.'],
-                    ['icon', 'ReactNode', 'default SVG', 'Custom illustration or outline SVG scaled nicely inside rounded badge box.'],
-                    ['action', 'ReactNode', '—', 'Call-to-action button(s) rendered cleanly underneath the message.'],
-                    ['variant', "'default' | 'card' | 'dashed' | 'compact'", "'dashed'", 'Surface border & background treatment matching surrounding context.'],
-                    ['size', "'sm' | 'md' | 'lg'", "'md'", 'Vertical spacing and icon scale proportions.'],
+                    ['title', 'ReactNode', "'No results found'", 'components.empty.props.title'],
+                    ['description', 'ReactNode', "'Try adjusting your filters or create a new entry.'", 'components.empty.props.description'],
+                    ['icon', 'ReactNode', '—', 'components.empty.props.icon'],
+                    ['action', 'ReactNode', '—', 'components.empty.props.action'],
+                    ['variant', "'default' | 'card' | 'dashed' | 'compact'", "'dashed'", 'components.empty.props.variant'],
+                    ['size', "'sm' | 'md' | 'lg'", "'md'", 'components.empty.props.size'],
+                    ['className', 'string', '—', 'components.empty.props.className'],
+                    ['children', 'ReactNode', '—', 'components.empty.props.children'],
                 ],
             ],
         ];
