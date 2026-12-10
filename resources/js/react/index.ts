@@ -346,7 +346,13 @@ export {
     type StepperSize,
     type StepperOrientation,
 } from './components/Stepper';
-export { Highlight, type HighlightProps, type HighlightTheme } from './components/Highlight';
+export {
+    Highlight,
+    registerVibeHighlightEngine,
+    type HighlightProps,
+    type HighlightTheme,
+    type HljsLike,
+} from './components/Highlight';
 export { Todo, type TodoProps, type TodoTask } from './components/Todo';
 export { QrCode, type QrCodeProps } from './components/QrCode';
 export {

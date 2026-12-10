@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" translate="no">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="google" content="notranslate">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="color-scheme" content="light dark">
+    <script>
+        (function () {
+            try {
+                var stored = localStorage.getItem('vibe-theme') || localStorage.getItem('color-scheme') || 'system';
+                var dark = stored === 'dark' || (stored === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.classList.toggle('dark', dark);
+                document.documentElement.classList.toggle('light', !dark);
+            } catch (e) {}
+        })();
+    </script>
+    @vibeStyles
+    @php
+        $seoPage = $payload['page'] ?? [];
+    @endphp
+    <vibe:seo
+        :title="$seoPage['title'] ?? 'React 19 Documentation'"
+        :description="$seoPage['description'] ?? ''"
+        :breadcrumbs="$payload['breadcrumbs'] ?? []"
+    />
+    @viteReactRefresh
+    @vite(['resources/css/app.css', 'resources/js/react-docs.tsx'])
+</head>
+<body class="font-normal font-sans antialiased bg-background text-foreground scrollbar">
+    <div id="vibe-react-docs-root"></div>
+    <script id="vibe-react-docs-payload" type="application/json">@json($payload)</script>
+</body>
+</html>

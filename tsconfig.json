@@ -19,6 +19,8 @@
     "include": [
         "resources/js/react-docs.tsx",
         "resources/js/react/**/*.ts",
-        "resources/js/react/**/*.tsx"
+        "resources/js/react/**/*.tsx",
+        "resources/js/react-docs/**/*.ts",
+        "resources/js/react-docs/**/*.tsx"
     ]
 }

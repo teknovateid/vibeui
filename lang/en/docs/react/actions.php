@@ -48,6 +48,7 @@ return [
                 'props' => [
                     'orientation' => 'Arranges child buttons in a horizontal row (`horizontal`) or vertical column (`vertical`).',
                     'attached' => 'Collapses inner corners and adjacent borders seamlessly into one joined segmented control.',
+                    'segmented' => 'Applies elevated surface active styling to children carrying `.is-active`, `aria-pressed="true"`, or `aria-current`.',
                     'variant' => 'Track frame appearance around non-attached groups (`attached` shorthand also enables border merging).',
                     'size' => 'Adjusts outer track padding and gap spacing around non-attached button sets.',
                     'className' => 'Additional wrapper classes such as `rounded-full` or fixed widths (`w-48`).',

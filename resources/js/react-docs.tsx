@@ -1,51 +1,99 @@
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { AlertProvider, ToastProvider } from './react';
+import hljs from 'highlight.js';
+import { AlertProvider, ToastProvider, registerVibeHighlightEngine } from './react';
 import { REACT_DEMO_REGISTRY } from './react/demos';
+import { ReactDocsApp } from './react-docs/App';
+import type { DocsPayload } from './react-docs/types';
 
-const mountedRoots = new Map<HTMLElement, Root>();
+registerVibeHighlightEngine(hljs);
+if (typeof window !== 'undefined' && !(window as unknown as { hljs?: unknown }).hljs) {
+    (window as unknown as { hljs?: unknown }).hljs = hljs;
+}
 
-function mountReactDemos(): void {
-    if (typeof document === 'undefined') return;
+const roots = new WeakMap<HTMLElement, Root>();
+let appRoot: Root | null = null;
+let appMountEl: HTMLElement | null = null;
 
-    const nodes = document.querySelectorAll<HTMLElement>('[data-vibe-react-demo]');
-    nodes.forEach((node) => {
-        if (mountedRoots.has(node)) return;
+function readInitialPayload(): DocsPayload | null {
+    const scriptEl = document.getElementById('vibe-react-docs-payload');
+    if (!scriptEl?.textContent) return null;
+    try {
+        return JSON.parse(scriptEl.textContent) as DocsPayload;
+    } catch {
+        return null;
+    }
+}
 
-        const key = node.dataset.vibeReactDemo;
+export function mountReactDocsApp() {
+    const el = document.getElementById('vibe-react-docs-root');
+    if (!el) return;
+
+    const initialPayload = readInitialPayload();
+    if (!initialPayload) return;
+
+    if (appRoot && appMountEl !== el) {
+        appRoot.unmount();
+        appRoot = null;
+    }
+
+    appMountEl = el;
+    appRoot ??= createRoot(el);
+    appRoot.render(
+        <React.StrictMode>
+            <ReactDocsApp initialPayload={initialPayload} />
+        </React.StrictMode>,
+    );
+}
+
+export function mountReactDemos() {
+    const rootEl = document.getElementById('vibe-react-docs-root');
+    if (rootEl) {
+        mountReactDocsApp();
+        return;
+    }
+
+    const targets = document.querySelectorAll<HTMLElement>('[data-vibe-react-demo]');
+    targets.forEach((el) => {
+        const key = el.getAttribute('data-vibe-react-demo');
         if (!key) return;
-
         const DemoComponent = REACT_DEMO_REGISTRY[key];
         if (!DemoComponent) return;
 
-        const root = createRoot(node);
+        let root = roots.get(el);
+        if (!root) {
+            root = createRoot(el);
+            roots.set(el, root);
+        }
         root.render(
             <React.StrictMode>
-                <ToastProvider>
+                <ToastProvider position="top-right">
                     <AlertProvider>
                         <DemoComponent />
                     </AlertProvider>
                 </ToastProvider>
             </React.StrictMode>,
         );
-        mountedRoots.set(node, root);
     });
 }
 
-function unmountReactDemos(): void {
-    mountedRoots.forEach((root) => {
-        root.unmount();
+export function unmountReactDemos() {
+    const targets = document.querySelectorAll<HTMLElement>('[data-vibe-react-demo]');
+    targets.forEach((el) => {
+        const root = roots.get(el);
+        if (root) {
+            root.unmount();
+            roots.delete(el);
+        }
     });
-    mountedRoots.clear();
 }
 
 if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', mountReactDemos, { once: true });
+        document.addEventListener('DOMContentLoaded', mountReactDemos);
     } else {
         mountReactDemos();
     }
-
     document.addEventListener('livewire:navigating', unmountReactDemos);
     document.addEventListener('livewire:navigated', mountReactDemos);
 }

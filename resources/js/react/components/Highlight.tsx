@@ -11,6 +11,18 @@ export type HighlightTheme =
     | 'monokai'
     | 'nord';
 
+export interface HljsLike {
+    highlight?: (code: string, opts: { language: string }) => { value: string };
+    highlightAuto?: (code: string) => { value: string };
+    getLanguage?: (language: string) => unknown;
+}
+
+let registeredHljs: HljsLike | null = null;
+
+export function registerVibeHighlightEngine(engine: HljsLike | null) {
+    registeredHljs = engine;
+}
+
 export interface HighlightProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
     code: string;
     language?: string;
@@ -18,6 +30,7 @@ export interface HighlightProps extends Omit<React.HTMLAttributes<HTMLDivElement
     theme?: HighlightTheme;
     lineNumbers?: boolean;
     copyable?: boolean;
+    copyMode?: 'label' | 'icon';
     wrap?: boolean;
     maxHeight?: number | string;
     badge?: boolean;
@@ -31,6 +44,7 @@ export function Highlight({
     theme = 'vibe',
     lineNumbers = false,
     copyable = true,
+    copyMode = 'label',
     wrap = false,
     maxHeight,
     badge = true,
@@ -51,17 +65,24 @@ export function Highlight({
             el.innerHTML = highlighter(normalized, language);
             return;
         }
-        const winHljs = (
-            window as unknown as {
-                hljs?: { highlight?: (code: string, opts: { language: string }) => { value: string }; highlightElement?: (node: HTMLElement) => void };
-            }
-        ).hljs;
-        if (winHljs?.highlight && language) {
+        const winHljs = (window as unknown as { hljs?: HljsLike }).hljs;
+        const engine = registeredHljs ?? winHljs;
+        if (engine?.highlight && language) {
             try {
-                el.innerHTML = winHljs.highlight(normalized, { language }).value;
+                if (!engine.getLanguage || engine.getLanguage(language)) {
+                    el.innerHTML = engine.highlight(normalized, { language }).value;
+                    return;
+                }
+            } catch {
+                // Fallback below
+            }
+        }
+        if (engine?.highlightAuto) {
+            try {
+                el.innerHTML = engine.highlightAuto(normalized).value;
                 return;
             } catch {
-                // Fallback to unhighlighted text if language grammar isn't registered
+                // Fallback to unhighlighted text
             }
         }
         el.textContent = normalized;
@@ -104,11 +125,29 @@ export function Highlight({
                         <button
                             type="button"
                             onClick={handleCopy}
-                            className="vibe-highlight-btn inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors"
+                            aria-label={copied ? 'Copied!' : 'Copy code'}
+                            title={copied ? 'Copied!' : 'Copy code'}
+                            className={cn(
+                                'vibe-highlight-btn inline-flex items-center justify-center gap-1.5 rounded-md text-xs font-medium cursor-pointer transition-colors shrink-0',
+                                copyMode === 'icon' ? 'size-7 p-0' : 'px-2.5 py-1',
+                            )}
                         >
-                            <span className={cn(copied && 'vibe-highlight-copied font-semibold')}>
-                                {copied ? 'Copied!' : 'Copy'}
-                            </span>
+                            {copyMode === 'icon' ? (
+                                copied ? (
+                                    <svg className="size-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M20 6 9 17l-5-5" />
+                                    </svg>
+                                ) : (
+                                    <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                                        <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                                    </svg>
+                                )
+                            ) : (
+                                <span className={cn(copied && 'vibe-highlight-copied font-semibold')}>
+                                    {copied ? 'Copied!' : 'Copy'}
+                                </span>
+                            )}
                         </button>
                     ) : null}
                 </div>

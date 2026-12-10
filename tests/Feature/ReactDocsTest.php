@@ -3,8 +3,33 @@
 declare(strict_types=1);
 
 use App\Support\DocsCatalog;
+use App\Support\DocsText;
+use App\Support\ReactDocsPayload;
 use App\Support\ReactDocsRegistry;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Blade;
+
+/**
+ * Decode embedded bootstrap payload JSON from the thin React SPA Blade shell.
+ *
+ * @return array<string, mixed>
+ */
+function extractReactDocsPayload(string $html): array
+{
+    expect($html)
+        ->toContain('id="vibe-react-docs-root"')
+        ->toContain('id="vibe-react-docs-payload"');
+
+    $matched = preg_match(
+        '/<script\s+id="vibe-react-docs-payload"\s+type="application\/json">(.*?)<\/script>/s',
+        $html,
+        $captures,
+    );
+
+    expect($matched)->toBe(1, 'Bootstrap payload JSON script missing from React docs shell.');
+
+    return json_decode($captures[1], true, 512, JSON_THROW_ON_ERROR);
+}
 
 test('root url keeps serving 200 and legacy /docs routes redirect cleanly to /docs/blade', function () {
     $this->get('/')->assertStatus(200);
@@ -16,7 +41,7 @@ test('root url keeps serving 200 and legacy /docs routes redirect cleanly to /do
     $this->get('/docs/livewire/button')->assertRedirect('/docs/blade/button');
 });
 
-test('all react catalog routes render 200 in en and id locales without translation leaks or Livewire exclusions', function () {
+test('all react catalog routes render 200 in en and id locales as pure React SPA payloads without translation leaks or Livewire bloat', function () {
     $catalog = DocsCatalog::react();
 
     expect(count($catalog))->toBe(61);
@@ -27,24 +52,50 @@ test('all react catalog routes render 200 in en and id locales without translati
             $response->assertStatus(200);
 
             $html = $response->getContent();
-            $visible = preg_replace('#<pre[^>]*>.*?</pre>#is', '', $html);
-            $visible = preg_replace('#<code[^>]*>.*?</code>#is', '', $visible);
-
-            expect($visible)->not->toMatch('/\bdocs\/[a-z0-9_-]+\.[a-z0-9_.-]+/i');
-
             expect($html)
+                ->toContain('<meta name="color-scheme" content="light dark">')
+                ->not->toContain('livewire.js')
+                ->not->toContain('@livewireScripts');
+
+            $payload = extractReactDocsPayload($html);
+            $encodedPayload = json_encode($payload, JSON_THROW_ON_ERROR);
+
+            expect($payload['locale'])->toBe($locale)
+                ->and($payload['route'])->toBe($entry['route'])
+                ->and($encodedPayload)->not->toMatch('/"[^"]*docs\/(?:react|common)\.[a-z0-9_.-]+/i')
                 ->not->toContain('/docs/blade/datatable')
                 ->not->toContain('/docs/livewire/datatable')
                 ->not->toContain('/docs/react/auth');
 
             $adjacent = DocsCatalog::adjacent($entry['route']);
             if ($adjacent['next']) {
-                expect($html)->toContain(route($adjacent['next']['route']));
+                expect($payload['adjacent']['next']['url'] ?? null)
+                    ->toBe(route($adjacent['next']['route'], $adjacent['next']['params'] ?? [], false));
             }
             if ($adjacent['prev']) {
-                expect($html)->toContain(route($adjacent['prev']['route']));
+                expect($payload['adjacent']['prev']['url'] ?? null)
+                    ->toBe(route($adjacent['prev']['route'], $adjacent['prev']['params'] ?? [], false));
             }
         }
+    }
+
+    // SPA JSON payload endpoint and live layout showcase routes work cleanly
+    $jsonPayload = $this->withSession(['locale' => 'en'])
+        ->getJson(route('docs.react.payload', ['path' => '/docs/react/button']))
+        ->assertOk()
+        ->json();
+    expect($jsonPayload['route'])->toBe('docs.react.button.index')
+        ->and($jsonPayload['page']['kind'])->toBe('component')
+        ->and($jsonPayload['page']['title'])->toBe('Button');
+
+    foreach (['sidebar', 'topbar'] as $layoutStyle) {
+        $demoHtml = $this->get(route('docs.react.layouts.demo', ['style' => $layoutStyle, 'embed' => 1]))
+            ->assertOk()
+            ->getContent();
+        $demoPayload = extractReactDocsPayload($demoHtml);
+        expect($demoPayload['page']['kind'])->toBe('layout-demo')
+            ->and($demoPayload['page']['style'])->toBe($layoutStyle)
+            ->and($demoPayload['page']['embed'])->toBeTrue();
     }
 });
 
@@ -57,7 +108,7 @@ test('every react component page strictly follows the gold-standard docs structu
     foreach ($components as $key => $spec) {
         $heroPreview = $spec['heroPreview'] ?? null;
         expect($heroPreview)->toBeArray()->not->toBeEmpty()
-            ->and($demoIndex)->toContain("'".$heroPreview['demo']."':");
+            ->and($demoIndex)->toContain("'" . $heroPreview['demo'] . "':");
 
         expect($spec['installSlug'] ?? null)->toBeString()->not->toBeEmpty()
             ->and($spec['usage'] ?? null)->toBeArray()->not->toBeEmpty();
@@ -82,10 +133,10 @@ test('every react component page strictly follows the gold-standard docs structu
 
             if (! empty($section['previews'])) {
                 foreach ($section['previews'] as $preview) {
-                    expect($demoIndex)->toContain("'".$preview['demo']."':");
+                    expect($demoIndex)->toContain("'" . $preview['demo'] . "':");
                 }
             } elseif (! empty($section['demo'])) {
-                expect($demoIndex)->toContain("'".$section['demo']."':");
+                expect($demoIndex)->toContain("'" . $section['demo'] . "':");
             }
         }
     }
@@ -99,76 +150,92 @@ test('every react component page strictly follows the gold-standard docs structu
     expect($components['chart']['sections'])->toHaveCount(2);
     expect($components['chart']['sections'][0]['id'])->toBe('variants');
 
-    $aiHtml = $this->get(route('docs.react.ai'))->assertOk()->getContent();
-    expect($aiHtml)
+    $aiPayload = extractReactDocsPayload($this->get(route('docs.react.ai'))->assertOk()->getContent());
+    $aiJson = json_encode($aiPayload, JSON_THROW_ON_ERROR);
+    expect($aiJson)
         ->toContain('vibeui-react')
         ->not->toContain('php artisan');
 
-    $buttonHtml = $this->get(route('docs.react.button.index'))->assertOk()->getContent();
-    expect($buttonHtml)
-        ->toContain('id="installation"')
-        ->toContain('id="usage"')
-        ->toContain('id="size"')
-        ->toContain('id="variants"')
-        ->toContain('id="icon"')
-        ->toContain('id="pill"')
-        ->toContain('id="loading"')
-        ->toContain('id="animations-states"')
-        ->toContain('id="as-link"')
-        ->toContain('id="button-group"')
-        ->toContain('id="api-reference"')
-        ->toContain('id="preview-button-overview-wrapper"')
-        ->toContain('id="preview-button-variants-wrapper"')
-        ->toContain('id="preview-button-sizes-wrapper"')
-        ->toContain('data-vibe-react-demo="button-overview"')
-        ->toContain('data-vibe-react-demo="button-variants"')
-        ->toContain('data-vibe-react-demo="button-sizes"');
+    $buttonPayload = extractReactDocsPayload($this->get(route('docs.react.button.index'))->assertOk()->getContent());
+    $buttonPage = $buttonPayload['page'];
+    $buttonSectionIds = array_column($buttonPage['sections'], 'id');
+    $buttonDemos = [$buttonPage['heroPreview']['demo']];
+    foreach ($buttonPage['sections'] as $section) {
+        foreach ($section['previews'] ?? [] as $prev) {
+            $buttonDemos[] = $prev['demo'];
+        }
+    }
 
-    $tableHtml = $this->get(route('docs.react.table.index'))->assertOk()->getContent();
-    expect($tableHtml)
-        ->toContain('data-vibe-react-demo="table-variant-default"')
-        ->toContain('data-vibe-react-demo="table-variant-striped"')
-        ->toContain('data-vibe-react-demo="table-variant-bordered"')
-        ->toContain('data-vibe-react-demo="table-variant-flush"')
-        ->not->toContain('data-vibe-react-demo="table-variants"');
+    expect($buttonPage['installation']['id'])->toBe('installation')
+        ->and($buttonPage['usage']['id'])->toBe('usage')
+        ->and($buttonPage['apiReference']['id'])->toBe('api-reference')
+        ->and($buttonSectionIds)->toContain('size', 'variants', 'icon', 'pill', 'loading', 'animations-states', 'as-link', 'button-group')
+        ->and($buttonDemos)->toContain('button-overview', 'button-variants', 'button-sizes');
 
-    $modalHtml = $this->get(route('docs.react.modal.index'))->assertOk()->getContent();
-    expect($modalHtml)
-        ->toContain('data-vibe-react-demo="modal-overview"')
-        ->toContain('data-vibe-react-demo="modal-variants"')
-        ->toContain('data-vibe-react-demo="modal-sizes"');
+    $tablePayload = extractReactDocsPayload($this->get(route('docs.react.table.index'))->assertOk()->getContent());
+    $tableDemos = [];
+    foreach ($tablePayload['page']['sections'] as $section) {
+        foreach ($section['previews'] ?? [] as $prev) {
+            $tableDemos[] = $prev['demo'];
+        }
+    }
+    expect($tableDemos)
+        ->toContain('table-variant-default', 'table-variant-striped', 'table-variant-bordered', 'table-variant-flush')
+        ->not->toContain('table-variants');
 
-    $chartHtml = $this->get(route('docs.react.chart.index'))->assertOk()->getContent();
-    expect($chartHtml)
-        ->toContain('data-vibe-react-demo="chart-overview"')
-        ->toContain('data-vibe-react-demo="chart-variant-bar"')
-        ->toContain('data-vibe-react-demo="chart-variant-line"')
-        ->toContain('data-vibe-react-demo="chart-variant-doughnut"')
-        ->not->toContain('data-vibe-react-demo="chart-showcase"');
+    $modalPayload = extractReactDocsPayload($this->get(route('docs.react.modal.index'))->assertOk()->getContent());
+    $modalDemos = [$modalPayload['page']['heroPreview']['demo']];
+    foreach ($modalPayload['page']['sections'] as $section) {
+        foreach ($section['previews'] ?? [] as $prev) {
+            $modalDemos[] = $prev['demo'];
+        }
+    }
+    expect($modalDemos)->toContain('modal-overview', 'modal-variants', 'modal-sizes');
 
-    $layoutsHtml = $this->get(route('docs.react.layouts'))->assertOk()->getContent();
-    expect($layoutsHtml)
-        ->toContain('data-vibe-react-demo="layout-sidebar"')
-        ->toContain('data-vibe-react-demo="layout-topbar"')
-        ->not->toContain('data-vibe-react-demo="layouts-demo"');
+    $chartPayload = extractReactDocsPayload($this->get(route('docs.react.chart.index'))->assertOk()->getContent());
+    $chartDemos = [$chartPayload['page']['heroPreview']['demo']];
+    foreach ($chartPayload['page']['sections'] as $section) {
+        foreach ($section['previews'] ?? [] as $prev) {
+            $chartDemos[] = $prev['demo'];
+        }
+    }
+    expect($chartDemos)
+        ->toContain('chart-overview', 'chart-variant-bar', 'chart-variant-line', 'chart-variant-doughnut')
+        ->not->toContain('chart-showcase');
+
+    $layoutsPayload = extractReactDocsPayload($this->get(route('docs.react.layouts'))->assertOk()->getContent());
+    $liveLayoutDemos = $layoutsPayload['page']['sections'][0]['liveLayoutDemos'] ?? [];
+    expect(array_column($liveLayoutDemos, 'slug'))->toBe(['sidebar', 'topbar'])
+        ->and($liveLayoutDemos[0]['iframeUrl'])->toBe('/docs/react/layouts/demo/sidebar?embed=1')
+        ->and($liveLayoutDemos[1]['iframeUrl'])->toBe('/docs/react/layouts/demo/topbar?embed=1')
+        ->and($liveLayoutDemos[0]['codeTabs'][1]['code'])->toContain('export function SidebarLayout')
+        ->and($liveLayoutDemos[1]['codeTabs'][1]['code'])->toContain('export function TopbarLayout');
 });
 
 test('react docs installation page covers npm/npx and Tera setup without PHP/Composer commands and dialog styling stays gated', function () {
     $this->withVite();
 
     $response = $this->get(route('docs.react.installation'));
-    $response->assertStatus(200)
-        ->assertSee('npm install vibeui', false)
-        ->assertSee('npx vibeui init', false)
-        ->assertSee('meta name="color-scheme"', false)
-        ->assertSee('react-docs.tsx', false)
-        ->assertDontSee('composer require teknovate/vibeui', false)
-        ->assertDontSee('php artisan vibe:install', false);
+    $response->assertStatus(200);
+    $payload = extractReactDocsPayload($response->getContent());
+    $encoded = json_encode($payload['page'], JSON_THROW_ON_ERROR);
+
+    expect($encoded)
+        ->toContain('npm install vibeui')
+        ->toContain('npx vibeui init')
+        ->toContain('color-scheme')
+        ->not->toContain('composer require teknovate/vibeui')
+        ->not->toContain('php artisan vibe:install');
+
+    expect($response->getContent())->toContain('react-docs.tsx');
 
     $alertTsx = file_get_contents(resource_path('js/react/components/Alert.tsx'));
     $sheetTsx = file_get_contents(resource_path('js/react/components/Sheet.tsx'));
+    $sidebarLayoutTsx = file_get_contents(resource_path('js/react/layouts/SidebarLayout.tsx'));
+    $buttonTsx = file_get_contents(resource_path('js/react/components/Button.tsx'));
     $vibeCss = file_get_contents(resource_path('css/vibe/vibe.css'));
     $sidebarCss = file_get_contents(resource_path('css/vibe/layouts/sidebar.css'));
+
     expect($alertTsx)
         ->toContain('open:flex flex-col')
         ->not->toContain('open:flex open:flex-col')
@@ -178,6 +245,11 @@ test('react docs installation page covers npm/npx and Tera setup without PHP/Com
         ->toContain('`vibe-sheet-${position}`')
         ->not->toContain('rounded-none')
         ->not->toContain('open:flex open:flex-col');
+    expect($sidebarLayoutTsx)
+        ->toContain('sidebarContent')
+        ->toContain('sidebarHeaderExtra')
+        ->toContain('collapsible');
+    expect($buttonTsx)->toContain('vibe-button-group-segmented');
     expect($vibeCss)->toContain(':where(.vibe-sheet)');
     expect($sidebarCss)
         ->toContain('--vibe-component-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));')
@@ -220,6 +292,8 @@ test('highlight component maintains dark and light contrast and react previews c
     $highlightCss = file_get_contents(resource_path('css/vibe/highlightjs.css'));
     $highlightTsx = file_get_contents(resource_path('js/react/components/Highlight.tsx'));
     $highlightBlade = file_get_contents(resource_path('views/vibe/highlight/index.blade.php'));
+    $reactDocsPreviewTsx = file_get_contents(resource_path('js/react-docs/components/DocsPreview.tsx'));
+    $reactDocsEntry = file_get_contents(resource_path('js/react-docs.tsx'));
 
     expect($highlightCss)
         ->toContain('color-scheme: only light;')
@@ -234,6 +308,7 @@ test('highlight component maintains dark and light contrast and react previews c
         ->toContain('vibe-highlight-title')
         ->toContain('vibe-highlight-badge')
         ->toContain('vibe-highlight-btn')
+        ->toContain('registerVibeHighlightEngine')
         ->not->toContain('font-mono text-xs font-semibold text-foreground truncate');
 
     expect($highlightBlade)
@@ -243,75 +318,62 @@ test('highlight component maintains dark and light contrast and react previews c
         ->toContain('vibe-highlight-gutter highlight-gutter')
         ->not->toContain('text-foreground truncate');
 
-    foreach ([
-        route('docs.react.highlight.index'),
-        route('docs.react.input.index'),
-        route('docs.react.card.index'),
-        route('docs.react.layouts'),
-    ] as $url) {
-        $html = $this->get($url)->assertOk()->getContent();
-        expect($html)->toContain('flex flex-col items-center justify-center');
-    }
+    expect($reactDocsPreviewTsx)->toContain('flex flex-col items-center justify-center');
+    expect($reactDocsEntry)->toContain('registerVibeHighlightEngine(hljs)');
 });
 
 test('react sidebar mirrors blade component hierarchy, icons, and input group labels', function () {
-    $html = $this->get(route('docs.react.input.index'))->assertOk()->getContent();
+    $payload = extractReactDocsPayload($this->get(route('docs.react.input.index'))->assertOk()->getContent());
+    $navJson = json_encode($payload['navigation'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
-    expect($html)
+    expect($payload['navigation'])->toHaveCount(2)
+        ->and($payload['navigation'][0]['key'])->toBe('get_started')
+        ->and($payload['navigation'][1]['key'])->toBe('components')
+        ->and($navJson)
         ->toContain('Components')
         ->toContain('Standard Input')
         ->toContain('Input Multiple / Tags')
         ->toContain('Input File / Upload')
-        ->not->toContain('Form &amp; Inertia Adapter');
+        ->not->toContain('Form & Inertia Adapter');
 
-    // Every top-level component link and group trigger in react-nav-items renders an icon
-    $navItemsSource = file_get_contents(resource_path('views/components/docs/partials/react-nav-items.blade.php'));
-    expect($navItemsSource)
-        ->toContain("__('docs/react.groups.components')")
-        ->toContain("renderIcon('input_group')")
-        ->toContain('renderIcon($labelKey)');
+    $navIconsSource = file_get_contents(resource_path('js/react-docs/components/navIcons.tsx'));
+    foreach ($payload['navigation'] as $section) {
+        foreach ($section['items'] as $item) {
+            expect($item['icon'] ?? null)->toBeString()->not->toBeEmpty();
+            expect($navIconsSource)->toContain($item['icon']);
+        }
+    }
 });
 
 test('docs inline prose and api tables escape literal html tags, format backticks with vibe badge, and match custom column counts', function () {
-    expect(\App\Support\DocsText::inline('Accessible `<canvas role="img">` description.'))
+    expect(DocsText::inline('Accessible `<canvas role="img">` description.'))
         ->toContain('vibe-badge vibe-badge-sm')
         ->toContain('<code>&lt;canvas role=&quot;img&quot;&gt;</code>');
 
-    expect(\App\Support\DocsText::inline('Native <dialog>, <label>, <Link>, and <a> stay escaped while <strong>bold</strong> and <a href="#top">links</a> stay rich.'))
+    expect(DocsText::inline('Native <dialog>, <label>, <Link>, and <a> stay escaped while <strong>bold</strong> and <a href="#top">links</a> stay rich.'))
         ->toBe('Native &lt;dialog&gt;, &lt;label&gt;, &lt;Link&gt;, and &lt;a&gt; stay escaped while <strong>bold</strong> and <a href="#top">links</a> stay rich.');
 
-    expect(\App\Support\DocsText::inline('Preserves `&lt;link rel="preload"&gt;` without double encoding.'))
+    expect(DocsText::inline('Preserves `&lt;link rel="preload"&gt;` without double encoding.'))
         ->toContain('vibe-badge vibe-badge-sm')
         ->toContain('<code>&lt;link rel=&quot;preload&quot;&gt;</code>');
 
-    $chartHtml = $this->get(route('docs.react.chart.index'))->assertOk()->getContent();
-    expect($chartHtml)
-        ->toContain('<code>&lt;canvas role=&quot;img&quot;&gt;</code>')
-        ->toContain('<code>px</code>')
-        ->toContain('vibe-badge vibe-badge-sm')
-        ->not->toContain('<canvas role="img">')
-        ->not->toContain('`px`');
+    $docsInlineTsx = file_get_contents(resource_path('js/react-docs/components/DocsInlineText.tsx'));
+    expect($docsInlineTsx)
+        ->toContain('InlineCodeBadge')
+        ->toContain('isSafeHref')
+        ->not->toContain('dangerouslySetInnerHTML');
 
-    $inputHtml = $this->get(route('docs.react.input.index'))->assertOk()->getContent();
-    expect($inputHtml)
-        ->toContain('&lt;label&gt;, description, and error messages.')
-        ->toContain('underlying &lt;input&gt; element');
+    $chartPayload = ReactDocsPayload::forRoute('docs.react.chart.index');
+    $chartText = implode("\n", Arr::flatten($chartPayload['page']));
+    expect($chartText)
+        ->toContain('`<canvas role="img">`')
+        ->toContain('`px`');
 
-    $cardHtml = $this->get(route('docs.react.card.index'))->assertOk()->getContent();
-    expect($cardHtml)
-        ->toContain('&lt;h3&gt; headline')
-        ->toContain('&lt;p&gt; muted subtitle')
-        ->toContain('<code>justify-between</code>');
+    $aiPayload = ReactDocsPayload::forRoute('docs.react.ai');
+    $guardrailsTable = $aiPayload['page']['sections'][2]['tables'][0];
+    expect($guardrailsTable['headers'])->toBe(['Rule', 'Avoid', 'Use Instead'])
+        ->and($guardrailsTable['items'][0])->toHaveCount(3);
 
-    // Custom 3-column table rows in React AI Guardrails should not render a blank 4th cell
-    $aiHtml = $this->get(route('docs.react.ai'))->assertOk()->getContent();
-    expect($aiHtml)
-        ->toContain('Use React &lt;Input&gt;')
-        ->toContain('npx vibeui list / add &lt;slug&gt;')
-        ->and(preg_match('/<tr\b(?:(?!<\/tr>).)*?Framework Scope.*?<\/tr>/s', $aiHtml, $rowMatch))->toBe(1)
-        ->and(substr_count($rowMatch[0], '<td'))->toBe(3);
-
-    // Trusted Blade formatting tags remain intact
     $bladeDatatable = $this->get(route('docs.datatable.index'))->assertOk()->getContent();
     expect($bladeDatatable)
         ->toContain('<code class="font-mono text-xs">EditableColumn::make()</code>')
@@ -319,13 +381,13 @@ test('docs inline prose and api tables escape literal html tags, format backtick
 });
 
 test('highlight decodes html newline entities in code attributes and renders clean multi-line react cli snippet', function () {
-    $reactIndexHtml = $this->get(route('docs.react.index'))->assertOk()->getContent();
-    expect($reactIndexHtml)
-        ->toContain("npx vibeui init\nnpx vibeui add button input modal table toast")
-        ->not->toContain('&#10;')
-        ->not->toContain('&amp;#10;');
+    $reactIndexPayload = extractReactDocsPayload($this->get(route('docs.react.index'))->assertOk()->getContent());
+    $cliCode = $reactIndexPayload['page']['sections'][0]['highlights'][1]['code'] ?? '';
+    expect($cliCode)
+        ->toBe("npx vibeui init\nnpx vibeui add button input modal table toast")
+        ->not->toContain('&#10;');
 
-    $renderedAttrHighlight = \Illuminate\Support\Facades\Blade::render(
+    $renderedAttrHighlight = Blade::render(
         '<vibe:highlight language="bash" code="echo first&#10;echo second" />'
     );
     expect($renderedAttrHighlight)

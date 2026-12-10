@@ -323,7 +323,18 @@ test('vibeui react datatable docs page renders 200 in en and id with full sectio
         $response->assertOk();
 
         $html = $response->getContent();
-        expect($html)
+        $matched = preg_match(
+            '/<script\s+id="vibe-react-docs-payload"\s+type="application\/json">(.*?)<\/script>/s',
+            $html,
+            $captures,
+        );
+        expect($matched)->toBe(1);
+
+        $payload = json_decode($captures[1], true, 512, JSON_THROW_ON_ERROR);
+        $page = $payload['page'];
+        $encoded = json_encode($page, JSON_THROW_ON_ERROR);
+
+        expect($encoded)
             ->toContain('DataTable')
             ->toContain('npx vibeui add datatable')
             ->toContain('vibeui')
@@ -331,12 +342,23 @@ test('vibeui react datatable docs page renders 200 in en and id with full sectio
             ->not->toContain('/docs/blade/datatable')
             ->not->toContain('variant="outline"');
 
+        $sectionIds = array_merge(
+            [$page['installation']['id'], $page['usage']['id'], $page['apiReference']['id']],
+            array_column($page['sections'], 'id'),
+            array_column($page['apiReference']['tables'], 'id'),
+        );
         foreach ($expectedSections as $sectionId) {
-            expect($html)->toContain("id=\"{$sectionId}\"");
+            expect($sectionIds)->toContain($sectionId);
         }
 
+        $demos = [$page['heroPreview']['demo']];
+        foreach ($page['sections'] as $section) {
+            foreach ($section['previews'] ?? [] as $prev) {
+                $demos[] = $prev['demo'];
+            }
+        }
         foreach ($expectedDemos as $demo) {
-            expect($html)->toContain("data-vibe-react-demo=\"{$demo}\"");
+            expect($demos)->toContain($demo);
         }
     }
 });

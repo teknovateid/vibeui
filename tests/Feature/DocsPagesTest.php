@@ -311,10 +311,14 @@ test('clipboard copyable hover trigger overrides utility relative positioning an
             ->assertSee('vibe-badge', false);
 
         $reactResponse = $this->withSession(['locale' => $locale])->get('/docs/react/clipboard');
-        $reactResponse->assertStatus(200)
-            ->assertSee('id="bank-account"', false)
-            ->assertSee('8801 2345 6789 0120', false)
-            ->assertSee('8801234567890120', false);
+        $reactResponse->assertStatus(200);
+        preg_match('/<script\s+id="vibe-react-docs-payload"\s+type="application\/json">(.*?)<\/script>/s', $reactResponse->getContent(), $clipMatch);
+        $clipPayload = json_decode($clipMatch[1] ?? '{}', true, 512, JSON_THROW_ON_ERROR);
+        $clipSectionIds = array_column($clipPayload['page']['sections'] ?? [], 'id');
+        expect($clipSectionIds)->toContain('bank-account');
+        expect(json_encode($clipPayload['page'], JSON_THROW_ON_ERROR))
+            ->toContain('8801 2345 6789 0120')
+            ->toContain('8801234567890120');
     }
 });
 
@@ -370,7 +374,7 @@ test('docs index quick start renders uncarded steps and no docs page renders dou
         $this->fail('Quick Start section not found in docs.index HTML.');
     }
 
-    $checkedRoutes = [
+    $checkedBladeRoutes = [
         'docs.index',
         'docs.instalation.index',
         'docs.directories.index',
@@ -379,18 +383,27 @@ test('docs index quick start renders uncarded steps and no docs page renders dou
         'docs.layouts.index',
         'docs.mcp.index',
         'docs.shortcut.index',
-        'docs.react.directories',
-        'docs.react.form',
-        'docs.react.layouts',
-        'docs.react.theming',
-        'docs.react.typography',
     ];
 
-    foreach ($checkedRoutes as $routeName) {
+    foreach ($checkedBladeRoutes as $routeName) {
         $html = $this->withSession(['locale' => 'en'])->get(route($routeName))->getContent();
         expect($html)->not->toMatch(
             '/<header\b[^>]*border-b[^>]*>.*?<\/header>\s*<section\b[^>]*border-t\b/s',
             "Double horizontal border found between hero and first section on route {$routeName}"
         );
+    }
+
+    foreach ([
+        'docs.react.directories',
+        'docs.react.form',
+        'docs.react.layouts',
+        'docs.react.theming',
+        'docs.react.typography',
+    ] as $reactRoute) {
+        $html = $this->withSession(['locale' => 'en'])->get(route($reactRoute))->getContent();
+        preg_match('/<script\s+id="vibe-react-docs-payload"\s+type="application\/json">(.*?)<\/script>/s', $html, $m);
+        $payload = json_decode($m[1] ?? '{}', true, 512, JSON_THROW_ON_ERROR);
+        expect($payload['page']['callout'] ?? null)->toBeNull();
+        expect($payload['page']['sections'][0]['divider'] ?? false)->toBeFalse();
     }
 });

@@ -101,17 +101,25 @@ test('checkbox and switch blade and react docs render group check-all examples w
             ->assertSee('api-switch-group-props', false)
             ->assertSee('api-switch-all-props', false);
 
-        $this->withSession(['locale' => $locale])->get('/docs/react/checkbox')
+        $checkboxHtml = $this->withSession(['locale' => $locale])->get('/docs/react/checkbox')
             ->assertStatus(200)
-            ->assertSee('id="group"', false)
-            ->assertSee('CheckboxGroupAll', false)
-            ->assertSee('checkAll', false);
+            ->getContent();
+        preg_match('/<script\s+id="vibe-react-docs-payload"\s+type="application\/json">(.*?)<\/script>/s', $checkboxHtml, $cbMatch);
+        $cbPayload = json_decode($cbMatch[1] ?? '{}', true, 512, JSON_THROW_ON_ERROR);
+        expect(array_column($cbPayload['page']['sections'] ?? [], 'id'))->toContain('group');
+        expect(json_encode($cbPayload['page'], JSON_THROW_ON_ERROR))
+            ->toContain('CheckboxGroupAll')
+            ->toContain('checkAll');
 
-        $this->withSession(['locale' => $locale])->get('/docs/react/switch')
+        $switchHtml = $this->withSession(['locale' => $locale])->get('/docs/react/switch')
             ->assertStatus(200)
-            ->assertSee('id="group"', false)
-            ->assertSee('SwitchGroup', false)
-            ->assertSee('SwitchGroupAll', false);
+            ->getContent();
+        preg_match('/<script\s+id="vibe-react-docs-payload"\s+type="application\/json">(.*?)<\/script>/s', $switchHtml, $swMatch);
+        $swPayload = json_decode($swMatch[1] ?? '{}', true, 512, JSON_THROW_ON_ERROR);
+        expect(array_column($swPayload['page']['sections'] ?? [], 'id'))->toContain('group');
+        expect(json_encode($swPayload['page'], JSON_THROW_ON_ERROR))
+            ->toContain('SwitchGroup')
+            ->toContain('SwitchGroupAll');
     }
 });
 

@@ -195,6 +195,7 @@ export type ButtonGroupSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
     orientation?: ButtonGroupOrientation;
     attached?: boolean;
+    segmented?: boolean;
     variant?: ButtonGroupVariant;
     size?: ButtonGroupSize;
 }
@@ -202,6 +203,7 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
 export function ButtonGroup({
     orientation = 'horizontal',
     attached = false,
+    segmented = false,
     variant = 'default',
     size,
     className,
@@ -269,6 +271,7 @@ export function ButtonGroup({
                 isVertical ? 'vibe-button-group-vertical' : 'vibe-button-group-horizontal',
                 variantHook,
                 isAttached && variantHook !== 'vibe-button-group-attached' && 'vibe-button-group-attached',
+                segmented && 'vibe-button-group-segmented',
                 sizeClass,
                 isVertical ? (isAttached ? 'flex-col -space-y-px' : 'flex-col') : isAttached ? 'flex-row -space-x-px' : 'flex-row items-center',
                 spacingClasses,

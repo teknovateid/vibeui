@@ -389,6 +389,7 @@ return [
             'badge' => 'Controls uppercase `language` pill visibility in the header.',
             'lineNumbers' => 'Displays aligned non-selectable line number gutter.',
             'copyable' => 'Includes one-click clipboard copy button in header bar.',
+            'copyMode' => 'Controls whether the copy trigger displays text (`label`) or compact copy/check SVG glyphs (`icon`).',
             'wrap' => 'Enables soft line wrapping (`whitespace-pre-wrap`) instead of horizontal scrolling.',
             'maxHeight' => 'Constrains vertical code box height (`px` or CSS length) with overflow scrolling.',
             'highlighter' => 'Optional custom colorizer hook (integrates cleanly with `highlight.js` or Shiki without bundling either).',

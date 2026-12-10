@@ -389,6 +389,7 @@ return [
             'badge' => 'Mengatur tampil/tidaknya lencana bahasa huruf besar di header.',
             'lineNumbers' => 'Menampilkan kolom penomoran baris tidak dapat disorot.',
             'copyable' => 'Menyertakan tombol salin clipboard satu klik di pojok header.',
+            'copyMode' => 'Mengatur apakah tombol salin menampilkan teks (`label`) atau ikon SVG salin/centang ringkas (`icon`).',
             'wrap' => 'Mengaktifkan pematahan baris lunak (`whitespace-pre-wrap`) menggantikan scroll mendatar.',
             'maxHeight' => 'Membatasi tinggi vertikal kotak kode (`px` atau panjang CSS) dengan scroll.',
             'highlighter' => 'Hook pewarna sintaks opsional (cocok dengan `highlight.js` atau Shiki tanpa memaksa dependensi bundel).',

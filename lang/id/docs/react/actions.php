@@ -48,6 +48,7 @@ return [
                 'props' => [
                     'orientation' => 'Menyusun tombol anak berderet horizontal (`horizontal`) atau menumpuk vertikal (`vertical`).',
                     'attached' => 'Menyatukan garis batas dan membulatkan hanya kedua ujung terluar grup.',
+                    'segmented' => 'Menerapkan gaya aktif permukaan terangkat ke anak dengan `.is-active`, `aria-pressed="true"`, atau `aria-current`.',
                     'variant' => 'Gaya bingkai wadah grup (`attached` otomatis menggabungkan batas antar tombol).',
                     'size' => 'Menyesuaikan padding dalam dan jarak antar tombol pada grup non-attached.',
                     'className' => 'Class pembungkus tambahan seperti `rounded-full` atau lebar tetap (`w-48`).',

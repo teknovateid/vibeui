@@ -330,6 +330,7 @@ TSX,
                         'items' => [
                             ['orientation', "'horizontal' | 'vertical'", "'horizontal'", 'components.button.propGroups.group.props.orientation'],
                             ['attached', 'boolean', 'false', 'components.button.propGroups.group.props.attached'],
+                            ['segmented', 'boolean', 'false', 'components.button.propGroups.group.props.segmented'],
                             ['variant', "'default' | 'outline' | 'ghost' | 'transparent' | 'surface' | 'attached' | 'plain' | 'unstyled'", "'default'", 'components.button.propGroups.group.props.variant'],
                             ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", '—', 'components.button.propGroups.group.props.size'],
                             ['className', 'string', '—', 'components.button.propGroups.group.props.className'],
