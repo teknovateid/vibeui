@@ -76,7 +76,6 @@ PHP;
         :id="__('docs/appearance.storage.id')"
         :title="__('docs/appearance.storage.title')"
         :description="__('docs/appearance.storage.desc')"
-        divider
     >
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <vibe:card class="p-5 space-y-3 bg-card border-border">

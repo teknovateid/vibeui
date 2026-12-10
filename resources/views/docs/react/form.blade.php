@@ -121,7 +121,7 @@ RUST;
         currentRoute="docs.react.form"
     />
 
-    <x-docs.ui.section id="inertia-flow" :title="__('docs/react.pages.form.demo_title')" :description="__('docs/react.pages.form.demo_desc')" divider>
+    <x-docs.ui.section id="inertia-flow" :title="__('docs/react.pages.form.demo_title')" :description="__('docs/react.pages.form.demo_desc')">
         <x-docs.ui.react-preview demo="form-demo" :code="$formCode" />
     </x-docs.ui.section>
 

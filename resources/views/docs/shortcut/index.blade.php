@@ -101,7 +101,6 @@ JS;
         id="ringkasan-editable"
         :title="__('docs/shortcut.overview.title')"
         :description="__('docs/shortcut.overview.desc')"
-        divider
     >
         <x-docs.ui.callout
             variant="info"

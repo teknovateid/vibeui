@@ -23,7 +23,6 @@
         id="ringkasan-struktur"
         :title="__('docs/directories.overview.title')"
         :description="__('docs/directories.overview.desc')"
-        divider
     >
         @php
             $directoryTree = "vibe-project/\n"

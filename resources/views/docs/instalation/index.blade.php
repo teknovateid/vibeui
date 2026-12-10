@@ -23,7 +23,6 @@
         id="install-package"
         :title="'1. ' . __('docs/instalation.steps.step_1.title')"
         :description="__('docs/instalation.steps.step_1.desc')"
-        divider
     >
         <vibe:highlight language="bash" title="Terminal" code="composer require teknovate/vibeui" />
     </x-docs.ui.section>

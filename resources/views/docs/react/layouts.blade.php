@@ -136,7 +136,7 @@ TSX;
         currentRoute="docs.react.layouts"
     />
 
-    <x-docs.ui.section id="shells" :title="__('docs/react.pages.layouts.demo_title')" :description="__('docs/react.pages.layouts.demo_desc')" divider>
+    <x-docs.ui.section id="shells" :title="__('docs/react.pages.layouts.demo_title')" :description="__('docs/react.pages.layouts.demo_desc')">
         <div class="space-y-6">
             <x-docs.ui.react-preview demo="layout-sidebar" title="SidebarLayout Shell" :code="$sidebarCode" />
             <x-docs.ui.react-preview demo="layout-topbar" title="TopbarLayout Shell" :code="$topbarCode" />

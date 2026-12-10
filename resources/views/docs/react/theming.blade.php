@@ -78,7 +78,7 @@ TSX;
         currentRoute="docs.react.theming"
     />
 
-    <x-docs.ui.section id="switcher" :title="__('docs/react.pages.theming.demo_title')" :description="__('docs/react.pages.theming.demo_desc')" divider>
+    <x-docs.ui.section id="switcher" :title="__('docs/react.pages.theming.demo_title')" :description="__('docs/react.pages.theming.demo_desc')">
         <x-docs.ui.react-preview demo="theming-demo" :code="$themeDemoCode" />
     </x-docs.ui.section>
 

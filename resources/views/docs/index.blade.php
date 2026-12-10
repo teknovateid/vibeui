@@ -49,20 +49,20 @@
         :id="__('docs/index.quick_start.id')"
         :title="__('docs/index.quick_start.title')"
         :description="__('docs/index.quick_start.desc')"
-        divider
     >
-        <div class="space-y-4">
+        <div class="space-y-6 pt-1">
             @foreach (__('docs/index.quick_start.steps') as $step)
-                <vibe:card class="p-5 space-y-3">
-                    <div class="flex flex-wrap items-center gap-2.5">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-primary/10 text-primary font-mono text-[11px] font-bold">
-                            {{ $step['step'] }}
-                        </span>
-                        <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground">{{ $step['title'] }}</h3>
+                <div class="space-y-3 {{ !$loop->first ? 'pt-5 border-t border-border/60' : '' }}">
+                    <div class="space-y-1.5">
+                        <h3 vibe:toc:ignore class="text-lg font-bold tracking-tight text-foreground">
+                            {{ $loop->iteration }}. {{ $step['title'] }}
+                        </h3>
+                        <p class="text-sm text-muted-foreground leading-relaxed max-w-[68ch]">
+                            {!! \App\Support\DocsText::inline($step['desc']) !!}
+                        </p>
                     </div>
-                    <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline($step['desc']) !!}</p>
-                    <vibe:highlight language="bash" :title="$step['step'] . ' — ' . $step['title']" :code="$step['code']" />
-                </vibe:card>
+                    <vibe:highlight language="bash" title="Terminal" :code="$step['code']" />
+                </div>
             @endforeach
         </div>
     </x-docs.ui.section>

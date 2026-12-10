@@ -504,7 +504,6 @@ JS;
     {{-- Section 1: Built-in Layouts --}}
     <x-docs.ui.section
         id="layout-variants"
-        divider
         :title="__('docs/layouts.sections.architecture.title')"
         :description="__('docs/layouts.sections.architecture.desc')"
     >

@@ -355,3 +355,42 @@ test('docs design system palette and formula cards use flush p-0 headers with ba
             ->assertDontSee('vibe-card-header flex bg-success/15 text-success border-b border-success/20 rounded-none', false);
     }
 });
+
+test('docs index quick start renders uncarded steps and no docs page renders double hero-to-section border', function () {
+    $indexResponse = $this->withSession(['locale' => 'en'])->get(route('docs.index'));
+    $indexResponse->assertStatus(200);
+    $indexHtml = $indexResponse->getContent();
+
+    if (preg_match('/<section[^>]*aria-labelledby="quick-start".*?<\/section>/s', $indexHtml, $qs)) {
+        expect($qs[0])
+            ->toContain('1. Install via Composer')
+            ->toContain('composer require teknovate/vibeui')
+            ->not->toContain('vibe-card');
+    } else {
+        $this->fail('Quick Start section not found in docs.index HTML.');
+    }
+
+    $checkedRoutes = [
+        'docs.index',
+        'docs.instalation.index',
+        'docs.directories.index',
+        'docs.appearance.index',
+        'docs.typography.index',
+        'docs.layouts.index',
+        'docs.mcp.index',
+        'docs.shortcut.index',
+        'docs.react.directories',
+        'docs.react.form',
+        'docs.react.layouts',
+        'docs.react.theming',
+        'docs.react.typography',
+    ];
+
+    foreach ($checkedRoutes as $routeName) {
+        $html = $this->withSession(['locale' => 'en'])->get(route($routeName))->getContent();
+        expect($html)->not->toMatch(
+            '/<header\b[^>]*border-b[^>]*>.*?<\/header>\s*<section\b[^>]*border-t\b/s',
+            "Double horizontal border found between hero and first section on route {$routeName}"
+        );
+    }
+});

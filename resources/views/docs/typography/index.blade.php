@@ -23,7 +23,6 @@
         :id="__('docs/typography.families.id')"
         :title="__('docs/typography.families.title')"
         :description="__('docs/typography.families.desc')"
-        divider
     >
         @php
             $fontStacks = [

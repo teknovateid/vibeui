@@ -114,7 +114,6 @@ BASH;
     {{-- Section 1: Connect an AI Client --}}
     <x-docs.ui.section
         id="hubungkan-client-ai"
-        divider
         :title="__('docs/mcp.sections.setup.title')"
         :description="__('docs/mcp.sections.setup.desc')"
     >

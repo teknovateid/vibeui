@@ -98,7 +98,7 @@ JSON;
         currentRoute="docs.react.directories"
     />
 
-    <x-docs.ui.section id="workspace-tree" :title="__('docs/react.pages.directories.tree_title')" :description="__('docs/react.pages.directories.tree_desc')" divider>
+    <x-docs.ui.section id="workspace-tree" :title="__('docs/react.pages.directories.tree_title')" :description="__('docs/react.pages.directories.tree_desc')">
         <vibe:highlight language="plaintext" :title="__('docs/react.pages.directories.tree_code_title')" :code="$treeCode" />
     </x-docs.ui.section>
 

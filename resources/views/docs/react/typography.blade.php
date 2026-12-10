@@ -90,7 +90,7 @@ CSS;
         currentRoute="docs.react.typography"
     />
 
-    <x-docs.ui.section id="families" :title="__('docs/react.pages.typography.families_title')" :description="__('docs/react.pages.typography.families_desc')" divider>
+    <x-docs.ui.section id="families" :title="__('docs/react.pages.typography.families_title')" :description="__('docs/react.pages.typography.families_desc')">
         <div class="space-y-6">
             <x-docs.ui.react-preview demo="typography-demo" :code="$fontCode" />
             <vibe:highlight language="css" title="resources/css/app.css (@theme)" :code="$fontThemeCss" />
