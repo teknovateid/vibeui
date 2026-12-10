@@ -317,6 +317,7 @@ export {
     NavGroup,
     NavItem,
     type NavProps,
+    type NavLabelProps,
     type NavGroupProps,
     type NavItemProps,
     type NavVariant,
@@ -363,5 +364,11 @@ export {
     type ShowListProps,
 } from './components/Show';
 
-export { SidebarLayout, type SidebarLayoutProps, type VibeNavItem, type VibeNavGroup } from './layouts/SidebarLayout';
+export {
+    SidebarLayout,
+    type SidebarLayoutProps,
+    type SidebarShell,
+    type VibeNavItem,
+    type VibeNavGroup,
+} from './layouts/SidebarLayout';
 export { TopbarLayout, type TopbarLayoutProps } from './layouts/TopbarLayout';

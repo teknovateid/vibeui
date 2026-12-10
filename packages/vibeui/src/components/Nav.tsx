@@ -46,16 +46,73 @@ export function Nav({
     );
 }
 
-export function NavLabel({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+export interface NavLabelProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title' | 'onToggle'> {
+    collapsible?: boolean;
+    defaultOpen?: boolean;
+    open?: boolean;
+    onToggle?: (open: boolean) => void;
+    children?: React.ReactNode;
+    title?: string;
+}
+
+export function NavLabel({
+    collapsible = false,
+    defaultOpen = true,
+    open: controlledOpen,
+    onToggle,
+    className,
+    children,
+    title,
+    ...props
+}: NavLabelProps) {
+    const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+    const isOpen = controlledOpen !== undefined ? controlledOpen : uncontrolledOpen;
+
+    if (!collapsible) {
+        return (
+            <div
+                className={cn(
+                    'px-2.5 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground first:pt-1',
+                    className,
+                )}
+                {...props}
+            >
+                {title ?? children}
+            </div>
+        );
+    }
+
+    const handleClick = () => {
+        const next = !isOpen;
+        if (controlledOpen === undefined) {
+            setUncontrolledOpen(next);
+        }
+        onToggle?.(next);
+    };
+
     return (
-        <div
-            className={cn(
-                'px-2.5 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground first:pt-1',
-                className,
-            )}
-            {...props}
-        >
-            {children}
+        <div className={cn('pt-2 first:pt-0 space-y-1', className)} {...props}>
+            <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={handleClick}
+                className="flex items-center gap-1.5 w-full px-1 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none"
+            >
+                <svg
+                    className={cn('size-3 shrink-0 transition-transform duration-200', !isOpen && '-rotate-90')}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                >
+                    <path d="M19 9l-7 6-7-6" />
+                </svg>
+                <span className="truncate">{title ?? children}</span>
+            </button>
+            {isOpen && title ? <div className="space-y-0.5">{children}</div> : null}
         </div>
     );
 }
@@ -137,10 +194,10 @@ export function NavItem({
     };
 
     const resolvedClass = cn(
-        'vibe-nav-item relative flex items-center gap-2.5 rounded-lg transition-colors',
+        'vibe-nav-item relative flex items-center gap-3 rounded-xl transition-colors font-medium',
         pad,
         active
-            ? cn('vibe-nav-item-active', activeClasses[variant], indicator && 'before:content-[""] before:absolute before:left-0 before:inset-y-1.5 before:w-0.5 before:rounded-full before:bg-nav-indicator')
+            ? cn('vibe-nav-item-active font-semibold', activeClasses[variant], indicator && 'before:content-[""] before:absolute before:left-0 before:inset-y-1.5 before:w-0.5 before:rounded-full before:bg-nav-indicator')
             : 'text-muted-foreground hover:bg-nav-hover-bg hover:text-nav-hover-fg',
         className,
     );

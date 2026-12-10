@@ -26,7 +26,7 @@
         :breadcrumbs="$payload['breadcrumbs'] ?? []"
     />
     @viteReactRefresh
-    @vite(['resources/css/app.css', 'resources/js/react-docs.tsx'])
+    @vite(['resources/css/app.css', 'resources/css/vibe/layouts/sidebar.css', 'resources/js/react-docs.tsx'])
 </head>
 <body class="font-normal font-sans antialiased bg-background text-foreground scrollbar">
     <div id="vibe-react-docs-root"></div>
