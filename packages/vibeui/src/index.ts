@@ -108,7 +108,9 @@ export {
     type EditableVariant,
     type EditableType,
     type EditableTrigger,
+    type EditableActionLayout,
     type EditableOption,
+    type EditableEditorContext,
 } from './components/Editable';
 export {
     DynamicForm,
@@ -125,8 +127,20 @@ export {
     type TextareaPromptProps,
     type TextareaPromptVariant,
 } from './components/TextareaPrompt';
-export { Select, type SelectProps, type VibeSelectOption } from './components/Select';
-export { SelectRemote, type SelectRemoteProps } from './components/SelectRemote';
+export {
+    Select,
+    SelectGroup,
+    SelectOption,
+    type SelectGroupProps,
+    type SelectOptionProps,
+    type SelectProps,
+    type VibeSelectOption,
+} from './components/Select';
+export {
+    SelectRemote,
+    type SelectRemoteBeforeRequestContext,
+    type SelectRemoteProps,
+} from './components/SelectRemote';
 export {
     Checkbox,
     CheckboxGroup,
@@ -176,15 +190,25 @@ export {
 export {
     AlertProvider,
     AlertBanner,
+    resetVibeAlert,
     useVibeAlert,
     useOptionalVibeAlert,
+    type AlertActionConfig,
+    type AlertAnimation,
+    type AlertBlur,
+    type AlertContextValue,
     type AlertOptions,
+    type AlertProviderProps,
     type AlertType,
     type AlertPosition,
     type AlertAlign,
     type AlertBannerProps,
 } from './components/Alert';
-export type { VibeSoundSetting } from './lib/sound';
+export {
+    DEFAULT_ALERT_SOUNDS,
+    DEFAULT_TOAST_SOUNDS,
+    type VibeSoundSetting,
+} from './lib/sound';
 export {
     ToastProvider,
     useVibeToast,

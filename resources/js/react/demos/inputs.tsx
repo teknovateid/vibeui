@@ -13,7 +13,6 @@ import {
     CheckboxGroupAll,
     DateTime,
     DynamicForm,
-    Editable,
     FormActions,
     Input,
     InputCurrency,
@@ -28,6 +27,9 @@ import {
     RadioGroup,
     Range,
     Select,
+    SelectGroup,
+    SelectOption,
+    SelectRemote,
     Switch,
     SwitchGroup,
     SwitchGroupAll,
@@ -820,54 +822,6 @@ export function DateTimeSizesDemo() {
     );
 }
 
-export function EditableOverviewDemo() {
-    const [title, setTitle] = React.useState('Vibe UI React Documentation');
-    const [status, setStatus] = React.useState('published');
-
-    return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
-            <Editable
-                label="Click to Edit Text"
-                value={title}
-                onValueChange={setTitle}
-                actions
-                description="Press Enter or click Save to commit."
-            />
-            <Editable
-                label="Inline Select"
-                type="select"
-                value={status}
-                onValueChange={setStatus}
-                options={[
-                    { value: 'draft', label: 'Draft' },
-                    { value: 'published', label: 'Published' },
-                    { value: 'archived', label: 'Archived' },
-                ]}
-            />
-        </div>
-    );
-}
-
-export function EditableVariantsDemo() {
-    return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl">
-            {(['ghost', 'outline', 'underline', 'flush'] as const).map((v) => (
-                <Editable key={v} variant={v} label={`variant="${v}"`} defaultValue={`Editable in ${v} mode`} />
-            ))}
-        </div>
-    );
-}
-
-export function EditableSizesDemo() {
-    return (
-        <div className="space-y-3 w-full max-w-md">
-            {INPUT_SIZES.map((sz) => (
-                <Editable key={sz} size={sz} variant="outline" label={`size="${sz}"`} defaultValue={`Inline size ${sz}`} />
-            ))}
-        </div>
-    );
-}
-
 const DYNAMIC_SCHEMA: DynamicFormFieldSchema[] = [
     { name: 'key', label: 'Env Key', placeholder: 'RUST_LOG' },
     { name: 'value', label: 'Env Value', placeholder: 'info,axum=debug' },
@@ -1559,36 +1513,259 @@ const GROUPED_SELECT_OPTIONS: VibeSelectOption[] = [
     { value: 'legacy', label: 'Legacy Engine (Deprecated)', group: 'Frontend', disabled: true },
 ];
 
+export function SelectBasicDemo() {
+    const [role, setRole] = React.useState<string | string[]>('');
+    return (
+        <div className="w-full max-w-sm">
+            <Select name="role" label="Account Role" placeholder="Select account role..." value={role} onValueChange={setRole}>
+                <SelectOption value="admin">Administrator</SelectOption>
+                <SelectOption value="editor">Editor</SelectOption>
+                <SelectOption value="author">Author</SelectOption>
+                <SelectOption value="subscriber">Subscriber</SelectOption>
+            </Select>
+        </div>
+    );
+}
+
+export function SelectPreselectedDemo() {
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl">
+            <Select name="status" label="Account Status" defaultValue="active">
+                <SelectOption value="draft">Draft</SelectOption>
+                <SelectOption value="active">Active</SelectOption>
+                <SelectOption value="archived">Archived</SelectOption>
+            </Select>
+
+            <Select name="backend" label="Backend Skills" multiple>
+                <SelectOption value="php" selected>PHP</SelectOption>
+                <SelectOption value="laravel" selected>Laravel</SelectOption>
+                <SelectOption value="nodejs">Node.js</SelectOption>
+            </Select>
+        </div>
+    );
+}
+
+export function SelectLabelInfoDemo() {
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl">
+            <Select
+                label="Subscription Plan"
+                description="Choose the tier that matches your workspace volume."
+                placeholder="Select plan..."
+                defaultValue="pro"
+                options={[
+                    { value: 'starter', label: 'Starter (Free)' },
+                    { value: 'pro', label: 'Pro Workspace' },
+                    { value: 'enterprise', label: 'Enterprise SLA' },
+                ]}
+            />
+            <Select
+                label="Default Timezone"
+                info="Audit logs and scheduled cron tasks follow this region."
+                placeholder="Select timezone..."
+                defaultValue="asia-jakarta"
+                options={[
+                    { value: 'asia-jakarta', label: 'Asia/Jakarta (WIB)' },
+                    { value: 'asia-singapore', label: 'Asia/Singapore (SGT)' },
+                    { value: 'utc', label: 'UTC (+00:00)' },
+                ]}
+            />
+        </div>
+    );
+}
+
+export function SelectSearchableDemo() {
+    const [country, setCountry] = React.useState<string | string[]>('id');
+    return (
+        <div className="w-full max-w-sm">
+            <Select
+                name="country"
+                label="Country of Residence"
+                placeholder="Search and choose country..."
+                searchPlaceholder="Type country name..."
+                searchable
+                clearable
+                value={country}
+                onValueChange={setCountry}
+                options={[
+                    { value: 'id', label: 'Indonesia' },
+                    { value: 'my', label: 'Malaysia' },
+                    { value: 'sg', label: 'Singapore' },
+                    { value: 'th', label: 'Thailand' },
+                    { value: 'ph', label: 'Philippines' },
+                    { value: 'vn', label: 'Vietnam' },
+                    { value: 'jp', label: 'Japan' },
+                ]}
+            />
+        </div>
+    );
+}
+
 export function SelectGroupingDemo() {
     const [val, setVal] = React.useState<string | string[]>('axum');
     return (
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-sm">
             <Select
-                label="Grouped & Rich Options"
+                label="Primary Skill"
+                placeholder="Select skill..."
                 searchable
-                options={GROUPED_SELECT_OPTIONS}
                 value={val}
                 onValueChange={setVal}
                 emptyText="No matching runtime module."
+            >
+                <SelectGroup label="Frontend">
+                    <SelectOption value="vue" description="Progressive Framework">Vue.js</SelectOption>
+                    <SelectOption value="react" description="Declarative UI Library">React 19</SelectOption>
+                    <SelectOption value="svelte" description="Compiler-driven UI">Svelte</SelectOption>
+                </SelectGroup>
+                <SelectGroup label="Backend">
+                    <SelectOption value="axum" description="Async Rust HTTP router">Axum Web</SelectOption>
+                    <SelectOption value="laravel" description="The PHP Framework for Web Artisans">Laravel</SelectOption>
+                    <SelectOption value="sqlx" description="Compile-time checked queries">SQLx Postgres</SelectOption>
+                </SelectGroup>
+            </Select>
+        </div>
+    );
+}
+
+const RICH_MEMBER_OPTIONS: VibeSelectOption[] = [
+    {
+        value: 'sarah',
+        label: 'Sarah Jenkins',
+        description: 'Lead Product Designer',
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=64&h=64&fit=crop&crop=face',
+    },
+    {
+        value: 'michael',
+        label: 'Michael Chen',
+        description: 'Senior Backend Engineer',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=64&h=64&fit=crop&crop=face',
+    },
+    {
+        value: 'alex',
+        label: 'Alex Johnson',
+        description: 'Full Stack Developer',
+        icon: (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 2 2 7l10 5 10-5-10-5Z" />
+                <path d="m2 17 10 5 10-5" />
+                <path d="m2 12 10 5 10-5" />
+            </svg>
+        ),
+    },
+];
+
+export function SelectAvatarsIconsDemo() {
+    const [assignee, setAssignee] = React.useState<string | string[]>('sarah');
+    return (
+        <div className="w-full max-w-sm">
+            <Select
+                name="assignee"
+                label="Select Assignee"
+                placeholder="Choose staff member..."
+                searchable
+                clearable
+                options={RICH_MEMBER_OPTIONS}
+                value={assignee}
+                onValueChange={setAssignee}
+            />
+        </div>
+    );
+}
+
+export function SelectKeyboardDemo() {
+    return (
+        <div className="w-full max-w-sm">
+            <Select
+                name="os"
+                label="Operating System"
+                placeholder="Use arrow keys to navigate..."
+                keyboard
+                searchable
+                options={[
+                    { value: 'mac', label: 'macOS Sequoia' },
+                    { value: 'linux', label: 'Ubuntu Linux' },
+                    { value: 'windows', label: 'Windows 11 Pro' },
+                    { value: 'fedora', label: 'Fedora Workstation' },
+                    { value: 'arch', label: 'Arch Linux' },
+                ]}
+            />
+        </div>
+    );
+}
+
+export function SelectMultiBasicDemo() {
+    const [skills, setSkills] = React.useState<string | string[]>(['php', 'laravel']);
+    return (
+        <div className="w-full max-w-md">
+            <Select
+                name="skills"
+                label="Technical Skills"
+                placeholder="Select multiple skills..."
+                multiple
+                keyboard
+                value={skills}
+                onValueChange={setSkills}
+                options={[
+                    { value: 'php', label: 'PHP' },
+                    { value: 'laravel', label: 'Laravel' },
+                    { value: 'react', label: 'React' },
+                    { value: 'tailwind', label: 'Tailwind CSS' },
+                    { value: 'rust', label: 'Rust' },
+                ]}
+            />
+        </div>
+    );
+}
+
+export function SelectMultiSearchableDemo() {
+    const [stack, setStack] = React.useState<string | string[]>(['docker', 'postgres']);
+    return (
+        <div className="w-full max-w-md">
+            <Select
+                name="tech_stack"
+                label="Infrastructure & Tools"
+                placeholder="Search and choose tools..."
+                searchPlaceholder="Type to filter tools..."
+                multiple
+                searchable
+                clearable
+                keyboard
+                value={stack}
+                onValueChange={setStack}
+                options={[
+                    { value: 'docker', label: 'Docker' },
+                    { value: 'k8s', label: 'Kubernetes' },
+                    { value: 'redis', label: 'Redis Cache' },
+                    { value: 'postgres', label: 'PostgreSQL' },
+                    { value: 'aws', label: 'Amazon Web Services' },
+                    { value: 'gcp', label: 'Google Cloud Platform' },
+                ]}
             />
         </div>
     );
 }
 
 export function SelectMultiClearDemo() {
-    const [roles, setRoles] = React.useState<string | string[]>(['rust', 'react']);
+    const [roles, setRoles] = React.useState<string | string[]>(['ai', 'cloud']);
     return (
         <div className="w-full max-w-md">
             <Select
-                label="Select up to 3 Capabilities"
+                label="Topics of Interest (Min 2, Max 4)"
+                placeholder="Choose between 2 and 4 topics..."
+                info="Pills lock at minimum 2, and remaining options disable once 4 are selected."
                 multiple
                 clearable
                 searchable
-                max={3}
-                options={GROUPED_SELECT_OPTIONS.filter((o) => !o.disabled).concat([
-                    { value: 'rust', label: 'Rust 2024', group: 'Languages' },
-                    { value: 'ts', label: 'TypeScript', group: 'Languages' },
-                ])}
+                min={2}
+                max={4}
+                options={[
+                    { value: 'ai', label: 'Artificial Intelligence' },
+                    { value: 'cloud', label: 'Cloud Computing' },
+                    { value: 'cyber', label: 'Cyber Security' },
+                    { value: 'data', label: 'Data Science' },
+                    { value: 'devops', label: 'DevOps & CI/CD' },
+                ]}
                 value={roles}
                 onValueChange={setRoles}
             />
@@ -1596,32 +1773,244 @@ export function SelectMultiClearDemo() {
     );
 }
 
+export function SelectMultiSeparatorDemo() {
+    const [tags, setTags] = React.useState<string | string[]>('laravel,react');
+    const serialized = Array.isArray(tags) ? tags.join(',') : tags;
+    return (
+        <div className="w-full max-w-md space-y-2.5">
+            <Select
+                name="tech_tags"
+                label="Technology Tags (Serialized with Comma)"
+                placeholder="Choose tags..."
+                multiple
+                separator=","
+                clearable
+                value={tags}
+                onValueChange={setTags}
+                options={[
+                    { value: 'laravel', label: 'Laravel' },
+                    { value: 'react', label: 'React' },
+                    { value: 'tailwind', label: 'Tailwind CSS' },
+                    { value: 'vite', label: 'Vite' },
+                ]}
+            />
+            <p className="text-xs text-muted-foreground font-mono">
+                Hidden input payload: <span className="text-foreground font-semibold">{JSON.stringify(serialized)}</span>
+            </p>
+        </div>
+    );
+}
+
+export function SelectMultiBadgesDemo() {
+    const [cycleVal, setCycleVal] = React.useState<string | string[]>(['ai', 'cloud', 'devops', 'security']);
+    return (
+        <div className="w-full max-w-lg space-y-4">
+            <Select
+                label="Topic Badges (Color Cycle)"
+                multiple
+                badgeVariant="cycle"
+                value={cycleVal}
+                onValueChange={setCycleVal}
+                options={[
+                    { value: 'ai', label: 'Artificial Intelligence' },
+                    { value: 'cloud', label: 'Cloud Computing' },
+                    { value: 'devops', label: 'DevOps & CI/CD' },
+                    { value: 'security', label: 'Cyber Security' },
+                    { value: 'blockchain', label: 'Blockchain' },
+                ]}
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Select
+                    label="Badge Primary"
+                    multiple
+                    badgeVariant="primary"
+                    defaultValue={['laravel', 'tailwind']}
+                    options={[
+                        { value: 'laravel', label: 'Laravel' },
+                        { value: 'tailwind', label: 'Tailwind CSS' },
+                        { value: 'react', label: 'React' },
+                    ]}
+                />
+                <Select
+                    label="Badge Outline"
+                    multiple
+                    badgeVariant="outline"
+                    defaultValue={['api', 'graphql']}
+                    options={[
+                        { value: 'api', label: 'REST API' },
+                        { value: 'graphql', label: 'GraphQL' },
+                        { value: 'grpc', label: 'gRPC' },
+                    ]}
+                />
+            </div>
+        </div>
+    );
+}
+
+export function SelectRemoteBasicDemo() {
+    return (
+        <div className="w-full max-w-sm">
+            <SelectRemote
+                name="demo_user_id"
+                label="Select User from API"
+                placeholder="Search user name or email..."
+                api="/docs/react/select/api"
+                clearable
+            />
+        </div>
+    );
+}
+
+export function SelectRemoteEditDemo() {
+    return (
+        <div className="w-full max-w-sm">
+            <SelectRemote
+                name="demo_lead_id"
+                label="Project Lead (Saved Record)"
+                placeholder="Search and replace project lead..."
+                api="/docs/react/select/api"
+                defaultValue="13"
+                initialLabel="Alanna Schimmel"
+                clearable
+            />
+        </div>
+    );
+}
+
+export function SelectRemoteMultiDemo() {
+    return (
+        <div className="w-full max-w-md">
+            <SelectRemote
+                name="demo_assigned_members"
+                label="Assigned Team Members"
+                placeholder="Search and add members..."
+                api="/docs/react/select/api"
+                multiple
+                max={4}
+                clearable
+            />
+        </div>
+    );
+}
+
+const REMOTE_COLLABORATORS: VibeSelectOption[] = [
+    {
+        value: '13',
+        label: 'Alanna Schimmel',
+        description: 'patsy07@example.org',
+        avatar: 'https://ui-avatars.com/api/?name=Alanna+Schimmel&background=random&color=fff&size=64',
+    },
+    {
+        value: '24',
+        label: 'Corene Smith',
+        description: 'lind.misael@example.com',
+        avatar: 'https://ui-avatars.com/api/?name=Corene+Smith&background=random&color=fff&size=64',
+    },
+];
+
+export function SelectRemoteEditMultiDemo() {
+    return (
+        <div className="w-full max-w-md">
+            <SelectRemote
+                name="demo_project_collaborators"
+                label="Project Collaborators (Saved Records)"
+                placeholder="Search and add collaborators..."
+                api="/docs/react/select/api"
+                multiple
+                initialOptions={REMOTE_COLLABORATORS}
+                badgeVariant="cycle"
+                clearable
+            />
+        </div>
+    );
+}
+
 export function SelectStatesDemo() {
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-3xl">
             <Select label="Required Selector" required error="Please pick a deployment region." options={GROUPED_SELECT_OPTIONS} placeholder="Choose region..." />
             <Select label="Disabled Selector" disabled defaultValue="react" options={GROUPED_SELECT_OPTIONS} />
+            <Select
+                label="Server Allocation"
+                placeholder="Choose server..."
+                options={[
+                    { value: 'sg1', label: 'Singapore Node 1', description: 'Low latency, ready' },
+                    { value: 'us1', label: 'US East Node 1', description: 'At capacity (Maintenance)', disabled: true },
+                ]}
+            />
         </div>
     );
 }
 
 export function SelectFormTestDemo() {
     const toast = useVibeToast();
-    const [stack, setStack] = React.useState<string | string[]>('react');
+    const [role, setRole] = React.useState<string | string[]>('editor');
+    const [leadId, setLeadId] = React.useState<string | string[]>('');
+    const [department, setDepartment] = React.useState<string | string[]>('engineering');
+    const [frameworks, setFrameworks] = React.useState<string | string[]>(['laravel', 'react', 'tailwind']);
     const [payload, setPayload] = React.useState<string | null>(null);
 
     return (
         <FormTestCard
-            title="Project Runtime Selection"
-            description="Submits selected value inside VibeForm."
-            submitLabel="Save Runtime"
+            title="Role Assignment & Team Skills"
+            description="Submits single, searchable, remote, and multi-select values inside VibeForm."
+            submitLabel="Submit Select Payload"
             payload={payload}
             onSubmitPayload={() => {
-                setPayload(JSON.stringify({ stack }, null, 2));
-                toast.success('Saved target runtime.');
+                setPayload(JSON.stringify({ role, lead_developer_id: leadId || null, department, frameworks }, null, 2));
+                toast.success('Submitted select values.');
             }}
         >
-            <Select name="stack" label="Primary Framework" searchable clearable options={GROUPED_SELECT_OPTIONS} value={stack} onValueChange={setStack} />
+            <div className="space-y-4">
+                <Select
+                    name="role"
+                    label="User Role"
+                    value={role}
+                    onValueChange={setRole}
+                    options={[
+                        { value: 'superadmin', label: 'Super Administrator' },
+                        { value: 'editor', label: 'Lead Content Editor' },
+                        { value: 'developer', label: 'Full-stack Developer' },
+                    ]}
+                />
+                <SelectRemote
+                    name="lead_developer_id"
+                    label="Lead Developer (API Remote)"
+                    placeholder="Search user database..."
+                    api="/docs/react/select/api"
+                    value={leadId}
+                    onValueChange={setLeadId}
+                    clearable
+                />
+                <Select
+                    name="department"
+                    label="Company Department"
+                    searchable
+                    value={department}
+                    onValueChange={setDepartment}
+                    options={[
+                        { value: 'engineering', label: 'Technology & Engineering' },
+                        { value: 'design', label: 'UI/UX & Product Design' },
+                        { value: 'marketing', label: 'Digital Marketing' },
+                        { value: 'finance', label: 'Finance & Accounting' },
+                    ]}
+                />
+                <Select
+                    name="frameworks"
+                    label="Framework Skills (Multiple)"
+                    multiple
+                    searchable
+                    clearable
+                    value={frameworks}
+                    onValueChange={setFrameworks}
+                    options={[
+                        { value: 'laravel', label: 'Laravel Framework' },
+                        { value: 'react', label: 'React 19' },
+                        { value: 'tailwind', label: 'Tailwind CSS' },
+                        { value: 'rust', label: 'Rust / Axum' },
+                    ]}
+                />
+            </div>
         </FormTestCard>
     );
 }
@@ -1918,76 +2307,6 @@ export function DateTimeFormTestDemo() {
         >
             <DateTime name="deploy_at" label="Target Release Time" type="datetime" time24 clearable value={deployDate} onValueChange={setDeployDate} />
         </FormTestCard>
-    );
-}
-
-export function EditableTypesDemo() {
-    return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
-            <Editable label="Text" type="text" defaultValue="Release v2.4" />
-            <Editable label="Email" type="email" defaultValue="ops@teknovate.id" />
-            <Editable label="Number" type="number" defaultValue="42" />
-            <Editable label="Date" type="date" defaultValue="2026-12-09" />
-            <Editable label="Multiline Textarea" type="textarea" defaultValue="Supports Shift+Enter newlines cleanly." />
-            <Editable
-                label="Select Dropdown"
-                type="select"
-                defaultValue="active"
-                options={[
-                    { value: 'active', label: 'Active' },
-                    { value: 'paused', label: 'Paused' },
-                ]}
-            />
-        </div>
-    );
-}
-
-export function EditableTriggersDemo() {
-    const toast = useVibeToast();
-    return (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-3xl">
-            <Editable label="Single Click (Default)" trigger="click" defaultValue="Click once to edit" />
-            <Editable label="Double Click Trigger" trigger="dblclick" variant="outline" defaultValue="Double-click me" />
-            <Editable
-                label="Async Save + Buttons"
-                trigger="button"
-                actions
-                defaultValue="Saves asynchronously"
-                onSave={async (next) => {
-                    await new Promise((r) => setTimeout(r, 350));
-                    toast.success(`Saved: ${next}`);
-                }}
-            />
-        </div>
-    );
-}
-
-export function EditableContextualDemo() {
-    const [title, setTitle] = React.useState('Migrate Axum Auth Middleware');
-    const [owner, setOwner] = React.useState('fahril');
-
-    return (
-        <Card className="w-full max-w-lg">
-            <CardHeader>
-                <CardTitle>
-                    <Editable variant="underline" size="lg" value={title} onValueChange={setTitle} />
-                </CardTitle>
-                <CardDescription>Click any underlined or ghost value to edit directly in context.</CardDescription>
-            </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-4 text-sm">
-                <Editable
-                    label="Assignee"
-                    type="select"
-                    value={owner}
-                    onValueChange={setOwner}
-                    options={[
-                        { value: 'fahril', label: 'Fahril' },
-                        { value: 'lina', label: 'Lina' },
-                    ]}
-                />
-                <Editable label="Due Date" type="date" defaultValue="2026-12-18" />
-            </CardContent>
-        </Card>
     );
 }
 

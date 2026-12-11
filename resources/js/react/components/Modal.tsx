@@ -7,7 +7,7 @@ export type ModalSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl'
 export type ModalPosition = 'top' | 'center' | 'bottom';
 export type ModalVariant = 'default' | 'outline' | 'ghost' | 'flat' | 'muted' | 'elevated' | 'container';
 
-export type ModalAnimation = 'pop' | 'bounce' | 'pulse' | 'wobble' | 'shake' | false;
+export type ModalAnimation = 'fade-up' | 'pop' | 'bounce' | 'pulse' | 'wobble' | 'shake' | false;
 
 interface ModalContextValue {
     requestClose: () => void;
@@ -71,7 +71,7 @@ export function Modal({
     maxWidth = '2xl',
     position = 'center',
     variant = 'default',
-    animation = 'pop',
+    animation = 'fade-up',
     title,
     description,
     footer,

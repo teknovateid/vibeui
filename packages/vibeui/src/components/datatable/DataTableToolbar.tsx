@@ -520,7 +520,7 @@ export function DataTableToolbar<T>({
                                     <div
                                         role="dialog"
                                         aria-label={labels.filters}
-                                        className="vibe-datatable-filter-popover absolute left-0 z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] border border-border bg-popover p-4 text-popover-foreground shadow-lg origin-top-left space-y-4 animate-vibe-pop"
+                                        className="vibe-datatable-filter-popover absolute left-0 z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] border border-border bg-popover p-4 text-popover-foreground shadow-lg origin-top-left space-y-4 animate-vibe-fade-up"
                                     >
                                         <div className="flex items-center justify-between border-b border-border/50 pb-2.5">
                                             <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">

@@ -9,6 +9,7 @@ const repoRoot = path.resolve(pkgRoot, '..', '..');
 
 const srcTarget = path.join(pkgRoot, 'src');
 const stylesTarget = path.join(pkgRoot, 'styles');
+const soundsTarget = path.join(pkgRoot, 'sounds');
 
 const reactSubdirs = ['lib', 'hooks', 'components', 'layouts'];
 
@@ -27,6 +28,17 @@ fs.copyFileSync(
     path.join(repoRoot, 'resources', 'js', 'react', 'index.ts'),
     path.join(srcTarget, 'index.ts'),
 );
+
+const rootSoundsDir = path.join(repoRoot, 'public', 'vibe', 'sounds');
+if (fs.existsSync(rootSoundsDir)) {
+    fs.rmSync(soundsTarget, { recursive: true, force: true });
+    fs.mkdirSync(soundsTarget, { recursive: true });
+    for (const fileName of fs.readdirSync(rootSoundsDir)) {
+        if (/\.(mp3|wav|ogg|m4a)$/i.test(fileName)) {
+            fs.copyFileSync(path.join(rootSoundsDir, fileName), path.join(soundsTarget, fileName));
+        }
+    }
+}
 
 fs.mkdirSync(stylesTarget, { recursive: true });
 for (const cssFile of ['vibe.css', 'app.css', 'custom-variant.css', 'dialog-top-layer.css', 'animation.css', 'chart.css', 'slider.css', 'highlightjs.css']) {

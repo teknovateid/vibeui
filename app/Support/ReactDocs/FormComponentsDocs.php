@@ -1754,24 +1754,42 @@ TSX,
                 'installSlug' => 'select',
                 'heroPreview' => [
                     'demo' => 'select-overview',
+                    'minHeight' => '300px',
                     'code' => <<<'TSX'
 import { useState } from 'react';
 import { Select } from 'vibeui';
 
+const options = [
+  { value: 'rust-axum', label: 'Laravel Rust + Axum', description: 'Zero-GC backend with Tera shell' },
+  { value: 'vite-plus', label: 'Vite Plus (vp dev)', description: 'Fast React 19 bundler & typechecker' },
+  { value: 'inertia-v3', label: 'Inertia v3 Protocol', description: 'Shared props & validation binding' },
+  { value: 'tailwind-v4', label: 'Tailwind CSS v4', description: 'OKLCH design tokens & layers' },
+];
+
 export function SelectOverview() {
-  const [region, setRegion] = useState<string | string[]>('sin');
+  const [single, setSingle] = useState('rust-axum');
+  const [multi, setMulti] = useState(['rust-axum', 'inertia-v3']);
+
   return (
-    <Select
-      label="Edge Region"
-      searchable
-      clearable
-      options={[
-        { value: 'sin', label: 'Singapore (SIN)' },
-        { value: 'iad', label: 'US East (IAD)' },
-      ]}
-      value={region}
-      onValueChange={setRegion}
-    />
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <Select
+        label="Target Runtime (Searchable)"
+        searchable
+        clearable
+        options={options}
+        value={single}
+        onValueChange={(v) => setSingle(String(v ?? ''))}
+      />
+      <Select
+        label="Supported Packages (Multiple)"
+        searchable
+        multiple
+        clearable
+        options={options}
+        value={multi}
+        onValueChange={(v) => setMulti(Array.isArray(v) ? v : [])}
+      />
+    </div>
   );
 }
 TSX,
@@ -1779,26 +1797,202 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.select.usage.desc',
                     'code' => <<<'TSX'
-import { Select } from 'vibeui';
+import { Select, SelectOption } from 'vibeui';
 
 export function Example() {
   return (
-    <Select
-      label="Role"
-      options={[
-        { value: 'admin', label: 'Administrator' },
-        { value: 'member', label: 'Member' },
-      ]}
-    />
+    <Select name="role" label="Account Role" placeholder="Select account role...">
+      <SelectOption value="admin">Administrator</SelectOption>
+      <SelectOption value="editor">Editor</SelectOption>
+    </Select>
   );
 }
 TSX,
                 ],
                 'sections' => [
                     [
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.select.sections.basic_usage.title',
+                        'descKey' => 'components.select.sections.basic_usage.desc',
+                        'minHeight' => '320px',
+                        'demo' => 'select-basic',
+                        'code' => <<<'TSX'
+import { Select, SelectOption } from 'vibeui';
+
+export function BasicSelectExample() {
+  return (
+    <Select name="role" label="Account Role" placeholder="Select account role...">
+      <SelectOption value="admin">Administrator</SelectOption>
+      <SelectOption value="editor">Editor</SelectOption>
+      <SelectOption value="author">Author</SelectOption>
+      <SelectOption value="subscriber">Subscriber</SelectOption>
+    </Select>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'pre-selected',
+                        'titleKey' => 'components.select.sections.preselected.title',
+                        'descKey' => 'components.select.sections.preselected.desc',
+                        'minHeight' => '380px',
+                        'demo' => 'select-preselected',
+                        'code' => <<<'TSX'
+import { Select, SelectOption } from 'vibeui';
+
+export function PreselectedMethods() {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {/* Method 1: defaultValue / value prop */}
+      <Select name="status" label="Account Status" defaultValue="active">
+        <SelectOption value="draft">Draft</SelectOption>
+        <SelectOption value="active">Active</SelectOption>
+        <SelectOption value="archived">Archived</SelectOption>
+      </Select>
+
+      {/* Method 2: selected prop on SelectOption */}
+      <Select name="backend" label="Backend Skills" multiple>
+        <SelectOption value="php" selected>PHP</SelectOption>
+        <SelectOption value="laravel" selected>Laravel</SelectOption>
+        <SelectOption value="nodejs">Node.js</SelectOption>
+      </Select>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'label-info',
+                        'titleKey' => 'components.select.sections.label_info.title',
+                        'descKey' => 'components.select.sections.label_info.desc',
+                        'minHeight' => '260px',
+                        'demo' => 'select-label-info',
+                        'code' => <<<'TSX'
+import { Select } from 'vibeui';
+
+export function SelectLabelAndInfo() {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <Select
+        label="Subscription Plan"
+        description="Choose the tier that matches your workspace volume."
+        defaultValue="pro"
+        options={[
+          { value: 'starter', label: 'Starter (Free)' },
+          { value: 'pro', label: 'Pro Workspace' },
+          { value: 'enterprise', label: 'Enterprise SLA' },
+        ]}
+      />
+      <Select
+        label="Default Timezone"
+        info="Audit logs and scheduled cron tasks follow this region."
+        defaultValue="asia-jakarta"
+        options={[
+          { value: 'asia-jakarta', label: 'Asia/Jakarta (WIB)' },
+          { value: 'utc', label: 'UTC (+00:00)' },
+        ]}
+      />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'searchable',
+                        'titleKey' => 'components.select.sections.searchable.title',
+                        'descKey' => 'components.select.sections.searchable.desc',
+                        'minHeight' => '340px',
+                        'demo' => 'select-searchable',
+                        'code' => <<<'TSX'
+import { Select } from 'vibeui';
+
+export function SearchableCountrySelect() {
+  return (
+    <Select
+      name="country"
+      label="Country of Residence"
+      placeholder="Search and choose country..."
+      searchPlaceholder="Type country name..."
+      searchable
+      clearable
+      options={[
+        { value: 'id', label: 'Indonesia' },
+        { value: 'my', label: 'Malaysia' },
+        { value: 'sg', label: 'Singapore' },
+        { value: 'jp', label: 'Japan' },
+      ]}
+    />
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'grouping',
+                        'titleKey' => 'components.select.sections.grouping.title',
+                        'descKey' => 'components.select.sections.grouping.desc',
+                        'minHeight' => '360px',
+                        'demo' => 'select-grouping',
+                        'code' => <<<'TSX'
+import { Select, SelectGroup, SelectOption } from 'vibeui';
+
+export function SelectGrouping() {
+  return (
+    <Select label="Primary Skill" placeholder="Select skill..." searchable emptyText="No matching runtime module.">
+      <SelectGroup label="Frontend">
+        <SelectOption value="vue" description="Progressive Framework">Vue.js</SelectOption>
+        <SelectOption value="react" description="Declarative UI Library">React 19</SelectOption>
+      </SelectGroup>
+      <SelectGroup label="Backend">
+        <SelectOption value="axum" description="Async Rust HTTP router">Axum Web</SelectOption>
+        <SelectOption value="laravel" description="The PHP Framework for Web Artisans">Laravel</SelectOption>
+      </SelectGroup>
+    </Select>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'avatars-icons',
+                        'titleKey' => 'components.select.sections.avatars_icons.title',
+                        'descKey' => 'components.select.sections.avatars_icons.desc',
+                        'minHeight' => '360px',
+                        'demo' => 'select-avatars-icons',
+                        'code' => <<<'TSX'
+import { Select } from 'vibeui';
+
+export function RichAvatarSelect() {
+  return (
+    <Select
+      name="assignee"
+      label="Select Assignee"
+      placeholder="Choose staff member..."
+      searchable
+      clearable
+      defaultValue="sarah"
+      options={[
+        {
+          value: 'sarah',
+          label: 'Sarah Jenkins',
+          description: 'Lead Product Designer',
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=64&h=64&fit=crop&crop=face',
+        },
+        {
+          value: 'michael',
+          label: 'Michael Chen',
+          description: 'Senior Backend Engineer',
+          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=64&h=64&fit=crop&crop=face',
+        },
+      ]}
+    />
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'variants',
                         'titleKey' => 'components.select.sections.variants.title',
                         'descKey' => 'components.select.sections.variants.desc',
+                        'minHeight' => '260px',
                         'demo' => 'select-variants',
                         'code' => <<<'TSX'
 import { Select } from 'vibeui';
@@ -1808,9 +2002,11 @@ const options = [{ value: 'a', label: 'Option A' }, { value: 'b', label: 'Option
 export function SelectVariants() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-      <Select variant="default" label="Default" defaultValue="a" options={options} />
       <Select variant="primary" label="Primary" defaultValue="a" options={options} />
+      <Select variant="outline" label="Outline" defaultValue="a" options={options} />
       <Select variant="filled" label="Filled" defaultValue="a" options={options} />
+      <Select variant="flush" label="Flush" defaultValue="a" options={options} />
+      <Select variant="ghost" label="Ghost" defaultValue="a" options={options} />
     </div>
   );
 }
@@ -1820,6 +2016,7 @@ TSX,
                         'id' => 'sizes',
                         'titleKey' => 'components.select.sections.sizes.title',
                         'descKey' => 'components.select.sections.sizes.desc',
+                        'minHeight' => '380px',
                         'demo' => 'select-sizes',
                         'code' => <<<'TSX'
 import { Select } from 'vibeui';
@@ -1828,50 +2025,13 @@ export function SelectSizes() {
   const opts = [{ value: '1', label: 'Choice 1' }];
   return (
     <div className="space-y-3 max-w-md">
-      <Select size="xs" label="xs" defaultValue="1" options={opts} />
-      <Select size="md" label="md" defaultValue="1" options={opts} />
-      <Select size="xl" label="xl" defaultValue="1" options={opts} />
+      <Select size="xs" label="xs (h-7)" defaultValue="1" options={opts} />
+      <Select size="sm" label="sm (h-8)" defaultValue="1" options={opts} />
+      <Select size="md" label="md (h-9)" defaultValue="1" options={opts} />
+      <Select size="lg" label="lg (h-10)" defaultValue="1" options={opts} />
+      <Select size="xl" label="xl (h-11)" defaultValue="1" options={opts} />
     </div>
   );
-}
-TSX,
-                    ],
-                    [
-                        'id' => 'grouping',
-                        'titleKey' => 'components.select.sections.grouping.title',
-                        'descKey' => 'components.select.sections.grouping.desc',
-                        'demo' => 'select-grouping',
-                        'code' => <<<'TSX'
-import { Select } from 'vibeui';
-
-export function SelectGrouping() {
-  return (
-    <Select
-      label="Grouped & Rich Options"
-      searchable
-      emptyText="No matching runtime module."
-      options={[
-        { value: 'axum', label: 'Axum Web', description: 'Async Rust HTTP router', group: 'Backend' },
-        { value: 'react', label: 'React 19', description: 'Inertia v3 SPA', group: 'Frontend' },
-        { value: 'old', label: 'Deprecated', group: 'Frontend', disabled: true },
-      ]}
-    />
-  );
-}
-TSX,
-                    ],
-                    [
-                        'id' => 'multi-clear',
-                        'titleKey' => 'components.select.sections.multi_clear.title',
-                        'descKey' => 'components.select.sections.multi_clear.desc',
-                        'demo' => 'select-multi-clear',
-                        'code' => <<<'TSX'
-import { useState } from 'react';
-import { Select } from 'vibeui';
-
-export function MultiSelectCap() {
-  const [roles, setRoles] = useState<string | string[]>(['rust', 'react']);
-  return <Select label="Up to 3 Skills" multiple clearable searchable max={3} value={roles} onValueChange={setRoles} options={[{ value: 'rust', label: 'Rust' }, { value: 'react', label: 'React' }, { value: 'ts', label: 'TypeScript' }]} />;
 }
 TSX,
                     ],
@@ -1879,38 +2039,443 @@ TSX,
                         'id' => 'states',
                         'titleKey' => 'components.select.sections.states.title',
                         'descKey' => 'components.select.sections.states.desc',
+                        'minHeight' => '280px',
                         'demo' => 'select-states',
                         'code' => <<<'TSX'
 import { Select } from 'vibeui';
 
 export function SelectStates() {
-  const opts = [{ value: 'react', label: 'React 19' }];
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <Select label="Required Selector" required error="Pick a region." options={opts} />
-      <Select label="Disabled Selector" disabled defaultValue="react" options={opts} />
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <Select label="Required Selector" required error="Please pick a deployment region." options={[{ value: 'sin', label: 'Singapore' }]} />
+      <Select label="Disabled Selector" disabled defaultValue="sin" options={[{ value: 'sin', label: 'Singapore' }]} />
+      <Select
+        label="Server Allocation"
+        options={[
+          { value: 'sg1', label: 'Singapore Node 1', description: 'Low latency' },
+          { value: 'us1', label: 'US East Node 1', description: 'Maintenance', disabled: true },
+        ]}
+      />
     </div>
   );
 }
 TSX,
                     ],
                     [
+                        'id' => 'keyboard',
+                        'titleKey' => 'components.select.sections.keyboard.title',
+                        'descKey' => 'components.select.sections.keyboard.desc',
+                        'minHeight' => '340px',
+                        'demo' => 'select-keyboard',
+                        'code' => <<<'TSX'
+import { Select } from 'vibeui';
+
+export function KeyboardSelect() {
+  return (
+    <Select
+      name="os"
+      label="Operating System"
+      placeholder="Use arrow keys to navigate..."
+      keyboard
+      searchable
+      options={[
+        { value: 'mac', label: 'macOS Sequoia' },
+        { value: 'linux', label: 'Ubuntu Linux' },
+        { value: 'windows', label: 'Windows 11 Pro' },
+      ]}
+    />
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'multiple',
+                        'titleKey' => 'components.select.sections.multiple.title',
+                        'descKey' => 'components.select.sections.multiple.desc',
+                        'previews' => [
+                            [
+                                'id' => 'select-multi-basic',
+                                'titleKey' => 'components.select.sections.multiple.basic_title',
+                                'demo' => 'select-multi-basic',
+                                'minHeight' => '320px',
+                                'code' => <<<'TSX'
+import { Select, SelectOption } from 'vibeui';
+
+export function BasicMultiSelect() {
+  return (
+    <Select name="skills" label="Technical Skills" multiple defaultValue={['php', 'laravel']}>
+      <SelectOption value="php">PHP</SelectOption>
+      <SelectOption value="laravel">Laravel</SelectOption>
+      <SelectOption value="react">React</SelectOption>
+      <SelectOption value="rust">Rust</SelectOption>
+    </Select>
+  );
+}
+TSX,
+                            ],
+                            [
+                                'id' => 'select-multi-searchable',
+                                'titleKey' => 'components.select.sections.multiple.searchable_title',
+                                'demo' => 'select-multi-searchable',
+                                'minHeight' => '360px',
+                                'code' => <<<'TSX'
+import { Select } from 'vibeui';
+
+export function SearchableMultiSelect() {
+  return (
+    <Select
+      name="tech_stack"
+      label="Infrastructure & Tools"
+      multiple
+      searchable
+      clearable
+      defaultValue={['docker', 'postgres']}
+      options={[
+        { value: 'docker', label: 'Docker' },
+        { value: 'k8s', label: 'Kubernetes' },
+        { value: 'postgres', label: 'PostgreSQL' },
+      ]}
+    />
+  );
+}
+TSX,
+                            ],
+                            [
+                                'id' => 'select-multi-clear',
+                                'titleKey' => 'components.select.sections.multiple.limits_title',
+                                'demo' => 'select-multi-clear',
+                                'minHeight' => '360px',
+                                'code' => <<<'TSX'
+import { useState } from 'react';
+import { Select } from 'vibeui';
+
+export function MultiSelectLimits() {
+  const [topics, setTopics] = useState<string | string[]>(['ai', 'cloud']);
+  return (
+    <Select
+      label="Topics of Interest (Min 2, Max 4)"
+      multiple
+      clearable
+      searchable
+      min={2}
+      max={4}
+      value={topics}
+      onValueChange={setTopics}
+      options={[
+        { value: 'ai', label: 'Artificial Intelligence' },
+        { value: 'cloud', label: 'Cloud Computing' },
+        { value: 'cyber', label: 'Cyber Security' },
+        { value: 'data', label: 'Data Science' },
+        { value: 'devops', label: 'DevOps & CI/CD' },
+      ]}
+    />
+  );
+}
+TSX,
+                            ],
+                            [
+                                'id' => 'select-multi-separator',
+                                'titleKey' => 'components.select.sections.multiple.separator_title',
+                                'demo' => 'select-multi-separator',
+                                'minHeight' => '320px',
+                                'code' => <<<'TSX'
+import { Select } from 'vibeui';
+
+export function MultiSelectSeparator() {
+  return (
+    <Select
+      name="tech_tags"
+      label="Technology Tags (Serialized with Comma)"
+      multiple
+      separator=","
+      defaultValue="laravel,react"
+      options={[
+        { value: 'laravel', label: 'Laravel' },
+        { value: 'react', label: 'React' },
+        { value: 'tailwind', label: 'Tailwind CSS' },
+      ]}
+    />
+  );
+}
+TSX,
+                            ],
+                            [
+                                'id' => 'select-multi-badges',
+                                'titleKey' => 'components.select.sections.multiple.badges_title',
+                                'demo' => 'select-multi-badges',
+                                'minHeight' => '380px',
+                                'code' => <<<'TSX'
+import { Select } from 'vibeui';
+
+export function MultiSelectBadgeVariants() {
+  return (
+    <div className="space-y-4">
+      <Select
+        label="Topic Badges (Color Cycle)"
+        multiple
+        badgeVariant="cycle"
+        defaultValue={['ai', 'cloud', 'devops', 'security']}
+        options={[
+          { value: 'ai', label: 'Artificial Intelligence' },
+          { value: 'cloud', label: 'Cloud Computing' },
+          { value: 'devops', label: 'DevOps & CI/CD' },
+          { value: 'security', label: 'Cyber Security' },
+        ]}
+      />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <Select label="Badge Primary" multiple badgeVariant="primary" defaultValue={['laravel']} options={[{ value: 'laravel', label: 'Laravel' }]} />
+        <Select label="Badge Outline" multiple badgeVariant="outline" defaultValue={['api']} options={[{ value: 'api', label: 'REST API' }]} />
+      </div>
+    </div>
+  );
+}
+TSX,
+                            ],
+                        ],
+                    ],
+                    [
+                        'id' => 'select-remote',
+                        'titleKey' => 'components.select.sections.remote.title',
+                        'descKey' => 'components.select.sections.remote.desc',
+                        'previews' => [
+                            [
+                                'id' => 'select-remote-basic',
+                                'titleKey' => 'components.select.sections.remote.basic_title',
+                                'demo' => 'select-remote-basic',
+                                'minHeight' => '360px',
+                                'code' => <<<'TSX'
+import { SelectRemote } from 'vibeui';
+
+export function RemoteUserSearch() {
+  return (
+    <SelectRemote
+      name="user_id"
+      label="Select User from API"
+      placeholder="Search user name or email..."
+      api="/docs/react/select/api"
+      clearable
+    />
+  );
+}
+TSX,
+                            ],
+                            [
+                                'id' => 'select-remote-edit',
+                                'titleKey' => 'components.select.sections.remote.edit_title',
+                                'demo' => 'select-remote-edit',
+                                'minHeight' => '360px',
+                                'code' => <<<'TSX'
+import { SelectRemote } from 'vibeui';
+
+export function RemoteSelectEditMode() {
+  return (
+    <SelectRemote
+      name="lead_id"
+      label="Project Lead (Saved Record)"
+      api="/docs/react/select/api"
+      defaultValue="13"
+      initialLabel="Alanna Schimmel"
+      clearable
+    />
+  );
+}
+TSX,
+                            ],
+                            [
+                                'id' => 'select-remote-multi',
+                                'titleKey' => 'components.select.sections.remote.multi_title',
+                                'demo' => 'select-remote-multi',
+                                'minHeight' => '380px',
+                                'code' => <<<'TSX'
+import { SelectRemote } from 'vibeui';
+
+export function RemoteMultiSelect() {
+  return (
+    <SelectRemote
+      name="assigned_members"
+      label="Assigned Team Members"
+      placeholder="Search and add members..."
+      api="/docs/react/select/api"
+      multiple
+      max={4}
+      clearable
+    />
+  );
+}
+TSX,
+                            ],
+                            [
+                                'id' => 'select-remote-edit-multi',
+                                'titleKey' => 'components.select.sections.remote.edit_multi_title',
+                                'demo' => 'select-remote-edit-multi',
+                                'minHeight' => '380px',
+                                'code' => <<<'TSX'
+import { SelectRemote } from 'vibeui';
+
+const collaborators = [
+  {
+    value: '13',
+    label: 'Alanna Schimmel',
+    description: 'patsy07@example.org',
+    avatar: 'https://ui-avatars.com/api/?name=Alanna+Schimmel&background=random&color=fff&size=64',
+  },
+  {
+    value: '24',
+    label: 'Corene Smith',
+    description: 'lind.misael@example.com',
+    avatar: 'https://ui-avatars.com/api/?name=Corene+Smith&background=random&color=fff&size=64',
+  },
+];
+
+export function RemoteMultiEditMode() {
+  return (
+    <SelectRemote
+      name="project_collaborators"
+      label="Project Collaborators (Saved Records)"
+      api="/docs/react/select/api"
+      multiple
+      initialOptions={collaborators}
+      badgeVariant="cycle"
+      clearable
+    />
+  );
+}
+TSX,
+                            ],
+                        ],
+                        'codeTabs' => [
+                            [
+                                'id' => 'remote-install-cli',
+                                'labelKey' => 'components.select.sections.remote.tab_cli',
+                                'captionKey' => 'components.select.sections.remote.cli_caption',
+                                'titleKey' => 'components.select.sections.remote.cli_title',
+                                'language' => 'bash',
+                                'maxHeight' => '380px',
+                                'code' => 'npx vibeui add select-remote',
+                            ],
+                            [
+                                'id' => 'remote-backend-api',
+                                'labelKey' => 'components.select.sections.remote.tab_backend',
+                                'captionKey' => 'components.select.sections.remote.backend_caption',
+                                'titleKey' => 'components.select.sections.remote.backend_title',
+                                'language' => 'php',
+                                'lineNumbers' => true,
+                                'maxHeight' => '380px',
+                                'code' => <<<'PHP'
+Route::get('/api/users/select', [SelectController::class, 'api'])->name('api.users.select');
+
+public function api(Request $request): JsonResponse
+{
+    $query = trim((string) $request->input('q', ''));
+
+    return response()->json(
+        User::query()
+            ->when($query !== '', fn ($q) => $q->where('name', 'like', "%{$query}%"))
+            ->limit(12)
+            ->get()
+            ->map(fn ($user) => [
+                'value' => (string) $user->id,
+                'label' => $user->name,
+                'description' => $user->email,
+                'avatar' => 'https://ui-avatars.com/api/?name=' . urlencode($user->name),
+            ])
+    );
+}
+PHP,
+                            ],
+                            [
+                                'id' => 'remote-json-schema',
+                                'labelKey' => 'components.select.sections.remote.tab_schema',
+                                'captionKey' => 'components.select.sections.remote.schema_caption',
+                                'titleKey' => 'components.select.sections.remote.schema_title',
+                                'language' => 'json',
+                                'maxHeight' => '380px',
+                                'code' => <<<'JSON'
+[
+  {
+    "value": "13",
+    "label": "Alanna Schimmel",
+    "description": "patsy07@example.org",
+    "avatar": "https://ui-avatars.com/api/?name=Alanna+Schimmel"
+  },
+  {
+    "value": "99",
+    "label": "Locked Account",
+    "description": "Disabled / cannot be selected",
+    "disabled": true
+  }
+]
+JSON,
+                            ],
+                            [
+                                'id' => 'remote-advanced-config',
+                                'labelKey' => 'components.select.sections.remote.tab_advanced',
+                                'captionKey' => 'components.select.sections.remote.advanced_caption',
+                                'titleKey' => 'components.select.sections.remote.advanced_title',
+                                'language' => 'tsx',
+                                'maxHeight' => '380px',
+                                'code' => <<<'TSX'
+import { SelectRemote } from 'vibeui';
+
+export function AdvancedRemoteSelect() {
+  return (
+    <SelectRemote
+      name="customer_id"
+      label="Select Customer"
+      api="/api/customers/search"
+      searchParam="query"
+      minChars={2}
+      debounce={400}
+      credentials="same-origin"
+      beforeRequest={async (ctx) => ({
+        headers: { ...ctx.headers, 'X-Request-Source': 'vibe-ui' },
+      })}
+      clearable
+    />
+  );
+}
+TSX,
+                            ],
+                        ],
+                        'tables' => [
+                            [
+                                'id' => 'remote-json-schema-fields',
+                                'titleKey' => 'components.select.sections.remote.schema_table_title',
+                                'headersKey' => 'components.select.sections.remote.schema_headers',
+                                'items' => [
+                                    ['value', 'string | number', 'components.select.sections.remote.schema_items.value'],
+                                    ['label', 'string', 'components.select.sections.remote.schema_items.label'],
+                                    ['description', 'string?', 'components.select.sections.remote.schema_items.description'],
+                                    ['avatar', 'string?', 'components.select.sections.remote.schema_items.avatar'],
+                                    ['icon', 'string | ReactNode?', 'components.select.sections.remote.schema_items.icon'],
+                                    ['disabled', 'boolean?', 'components.select.sections.remote.schema_items.disabled'],
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
                         'id' => 'form-test',
                         'titleKey' => 'components.select.sections.form_test.title',
                         'descKey' => 'components.select.sections.form_test.desc',
+                        'minHeight' => '420px',
                         'demo' => 'select-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, FormActions, Select, VibeForm, useVibeToast } from 'vibeui';
+import { Button, FormActions, Select, SelectRemote, VibeForm, useVibeToast } from 'vibeui';
 
 export function StackSelectForm() {
   const toast = useVibeToast();
-  const [stack, setStack] = useState<string | string[]>('react');
+  const [role, setRole] = useState<string | string[]>('editor');
+  const [leadId, setLeadId] = useState<string | string[]>('');
+  const [frameworks, setFrameworks] = useState<string | string[]>(['laravel', 'react']);
+
   return (
-    <VibeForm onSubmit={(e) => { e.preventDefault(); toast.success('Saved runtime'); }}>
-      <Select name="stack" label="Primary Framework" searchable clearable value={stack} onValueChange={setStack} options={[{ value: 'react', label: 'React 19' }]} />
+    <VibeForm onSubmit={(e) => { e.preventDefault(); toast.success('Submitted select values'); }} className="space-y-4">
+      <Select name="role" label="User Role" value={role} onValueChange={setRole} options={[{ value: 'editor', label: 'Lead Content Editor' }]} />
+      <SelectRemote name="lead_developer_id" label="Lead Developer" api="/docs/react/select/api" value={leadId} onValueChange={setLeadId} clearable />
+      <Select name="frameworks" label="Framework Skills" multiple searchable clearable value={frameworks} onValueChange={setFrameworks} options={[{ value: 'laravel', label: 'Laravel' }, { value: 'react', label: 'React 19' }]} />
       <FormActions>
-        <Button type="submit" variant="primary">Save Runtime</Button>
+        <Button type="submit" variant="primary">Submit Select Payload</Button>
       </FormActions>
     </VibeForm>
   );
@@ -1921,23 +2486,32 @@ TSX,
                 'props' => [
                     ['id', 'string', 'React.useId()', 'components.select.props.id'],
                     ['name', 'string', '—', 'components.select.props.name'],
-                    ['options', 'VibeSelectOption[]', 'required', 'components.select.props.options'],
+                    ['options', 'VibeSelectOption[]', '—', 'components.select.props.options'],
+                    ['children', 'ReactNode', '—', 'components.select.props.children'],
                     ['value', 'string | string[]', '—', 'components.select.props.value'],
                     ['defaultValue', 'string | string[]', "'' / []", 'components.select.props.defaultValue'],
                     ['onValueChange', '(value: string | string[]) => void', '—', 'components.select.props.onValueChange'],
                     ['multiple', 'boolean', 'false', 'components.select.props.multiple'],
                     ['searchable', 'boolean', 'false', 'components.select.props.searchable'],
                     ['clearable', 'boolean', 'false', 'components.select.props.clearable'],
+                    ['keyboard', 'boolean', 'true', 'components.select.props.keyboard'],
+                    ['placement', "'auto' | 'bottom' | 'top'", "'auto'", 'components.select.props.placement'],
+                    ['separator', 'string', '—', 'components.select.props.separator'],
+                    ['badgeVariant', "'secondary' | 'primary' | 'outline' | 'cycle'", "'secondary'", 'components.select.props.badgeVariant'],
+                    ['colorCycle', 'string[]', "['info', 'primary', ...]", 'components.select.props.colorCycle'],
+                    ['min', 'number', '—', 'components.select.props.min'],
                     ['max', 'number', '—', 'components.select.props.max'],
+                    ['defaultOpen', 'boolean', 'false', 'components.select.props.defaultOpen'],
                     ['placeholder', 'string', "'Select an option...'", 'components.select.props.placeholder'],
                     ['searchPlaceholder', 'string', "'Search...'", 'components.select.props.searchPlaceholder'],
                     ['emptyText', 'string', "'No matching options found.'", 'components.select.props.emptyText'],
-                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'default'", 'components.select.props.variant'],
+                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'primary'", 'components.select.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.select.props.size'],
                     ['label', 'ReactNode', '—', 'components.select.props.label'],
                     ['description', 'ReactNode', '—', 'components.select.props.description'],
                     ['info', 'ReactNode', '—', 'components.select.props.info'],
                     ['error', 'string | boolean | null', 'null', 'components.select.props.error'],
+                    ['errorName', 'string', '—', 'components.select.props.errorName'],
                     ['required', 'boolean', 'false', 'components.select.props.required'],
                     ['disabled', 'boolean', 'false', 'components.select.props.disabled'],
                     ['wrapperClassName', 'string', '—', 'components.select.props.wrapperClassName'],
@@ -1945,16 +2519,55 @@ TSX,
                 ],
                 'propGroups' => [
                     [
+                        'id' => 'select-group-props',
+                        'titleKey' => 'components.select.propGroups.group.title',
+                        'descKey' => 'components.select.propGroups.group.desc',
+                        'items' => [
+                            ['label', 'string', 'required', 'components.select.propGroups.group.props.label'],
+                            ['children', 'ReactNode', '—', 'components.select.propGroups.group.props.children'],
+                        ],
+                    ],
+                    [
                         'id' => 'select-option-shape',
                         'titleKey' => 'components.select.propGroups.option.title',
                         'descKey' => 'components.select.propGroups.option.desc',
-                        'headersKey' => 'components.select.propGroups.option.headers',
                         'items' => [
-                            ['value', 'string', 'components.select.propGroups.option.items.value'],
-                            ['label', 'string', 'components.select.propGroups.option.items.label'],
-                            ['description', 'string?', 'components.select.propGroups.option.items.description'],
-                            ['group', 'string?', 'components.select.propGroups.option.items.group'],
-                            ['disabled', 'boolean?', 'components.select.propGroups.option.items.disabled'],
+                            ['value', 'string', 'required', 'components.select.propGroups.option.items.value'],
+                            ['label', 'string', '—', 'components.select.propGroups.option.items.label'],
+                            ['description', 'string', '—', 'components.select.propGroups.option.items.description'],
+                            ['avatar', 'string', '—', 'components.select.propGroups.option.items.avatar'],
+                            ['icon', 'ReactNode', '—', 'components.select.propGroups.option.items.icon'],
+                            ['group', 'string', '—', 'components.select.propGroups.option.items.group'],
+                            ['selected', 'boolean', 'false', 'components.select.propGroups.option.items.selected'],
+                            ['disabled', 'boolean', 'false', 'components.select.propGroups.option.items.disabled'],
+                        ],
+                    ],
+                    [
+                        'id' => 'select-remote-props',
+                        'titleKey' => 'components.select.propGroups.remote.title',
+                        'descKey' => 'components.select.propGroups.remote.desc',
+                        'items' => [
+                            ['api', 'string', 'required', 'components.select.propGroups.remote.props.api'],
+                            ['method', "'GET' | 'POST' | 'PUT' | 'PATCH'", "'GET'", 'components.select.propGroups.remote.props.method'],
+                            ['searchParam', 'string', "'q'", 'components.select.propGroups.remote.props.searchParam'],
+                            ['minChars', 'number', '0', 'components.select.propGroups.remote.props.minChars'],
+                            ['debounce', 'number', '300', 'components.select.propGroups.remote.props.debounce'],
+                            ['headers', 'Record<string, string>', '{}', 'components.select.propGroups.remote.props.headers'],
+                            ['params', 'Record<string, string>', '{}', 'components.select.propGroups.remote.props.params'],
+                            ['credentials', 'RequestCredentials', '—', 'components.select.propGroups.remote.props.credentials'],
+                            ['beforeRequest', '(ctx) => Patch | Promise<Patch>', '—', 'components.select.propGroups.remote.props.beforeRequest'],
+                            ['request', 'RequestInit', '{}', 'components.select.propGroups.remote.props.request'],
+                            ['initialOptions', 'VibeSelectOption[]', '—', 'components.select.propGroups.remote.props.initialOptions'],
+                            ['initialLabel', 'string | string[]', '—', 'components.select.propGroups.remote.props.initialLabel'],
+                            ['initialAvatar', 'string | string[]', '—', 'components.select.propGroups.remote.props.initialAvatar'],
+                            ['initialIcon', 'ReactNode | string | Array', '—', 'components.select.propGroups.remote.props.initialIcon'],
+                            ['selectedLabel', 'string | string[]', '—', 'components.select.propGroups.remote.props.selectedLabel'],
+                            ['selectedAvatar', 'string | string[]', '—', 'components.select.propGroups.remote.props.selectedAvatar'],
+                            ['selectedIcon', 'ReactNode | string | Array', '—', 'components.select.propGroups.remote.props.selectedIcon'],
+                            ['dataKey', 'string', "'data'", 'components.select.propGroups.remote.props.dataKey'],
+                            ['valueKey', 'string', "'value'", 'components.select.propGroups.remote.props.valueKey'],
+                            ['labelKey', 'string', "'label'", 'components.select.propGroups.remote.props.labelKey'],
+                            ['mapOption', '(raw) => VibeSelectOption', '—', 'components.select.propGroups.remote.props.mapOption'],
                         ],
                     ],
                 ],
@@ -2864,15 +3477,24 @@ TSX,
                 'groupKey' => 'forms',
                 'secondaryBadge' => '<Editable>',
                 'installSlug' => 'editable',
+                'propsTitleKey' => 'components.editable.propsGroups.core_title',
+                'propsDescKey' => 'components.editable.propsGroups.api_desc',
                 'heroPreview' => [
                     'demo' => 'editable-overview',
                     'code' => <<<'TSX'
-import { useState } from 'react';
 import { Editable } from 'vibeui';
 
 export function EditableOverview() {
-  const [title, setTitle] = useState('Click to Edit Text');
-  return <Editable label="Heading" value={title} onValueChange={setTitle} actions />;
+  return (
+    <Editable
+      label="Project Title"
+      name="project_title"
+      defaultValue="Vibe UI Design System"
+      variant="outline"
+      savedToast
+      block
+    />
+  );
 }
 TSX,
                 ],
@@ -2882,107 +3504,581 @@ TSX,
 import { Editable } from 'vibeui';
 
 export function Example() {
-  return <Editable label="Title" defaultValue="Click to rename" actions />;
+  return <Editable name="title" defaultValue="Vibe UI Design System" />;
 }
 TSX,
                 ],
                 'sections' => [
                     [
-                        'id' => 'variants',
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.editable.sections.basic.title',
+                        'descKey' => 'components.editable.sections.basic.desc',
+                        'previewTitleKey' => 'components.editable.sections.basic.preview',
+                        'demo' => 'editable-basic',
+                        'code' => <<<'TSX'
+import { Editable } from 'vibeui';
+
+export function EditableBasic() {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {/* Default: clean buttonless inline edit (Enter / blur saves, Esc cancels) */}
+      <Editable name="title" defaultValue="Vibe UI Design System" savedToast block />
+
+      {/* Optional: explicit Check & X action buttons */}
+      <Editable name="with_actions" actions actionLayout="inline" defaultValue="With Check & X buttons" savedToast block />
+
+      {/* Empty placeholder & custom emptyText */}
+      <Editable name="subtitle" placeholder="Click to add subtitle..." emptyText="No subtitle yet — click to edit" block />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'variants-sizes',
                         'titleKey' => 'components.editable.sections.variants.title',
                         'descKey' => 'components.editable.sections.variants.desc',
-                        'demo' => 'editable-variants',
+                        'previewTitleKey' => 'components.editable.sections.variants.preview',
+                        'demo' => 'editable-variants-sizes',
                         'code' => <<<'TSX'
 import { Editable } from 'vibeui';
 
-export function EditableVariants() {
+const PencilIcon = (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+    <path d="M12 20h9" />
+    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+  </svg>
+);
+
+export function EditableVariantsSizes() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <Editable variant="ghost" label="ghost" defaultValue="Ghost display" />
-      <Editable variant="outline" label="outline" defaultValue="Outline border" />
-      <Editable variant="underline" label="underline" defaultValue="Dashed underline" />
-      <Editable variant="flush" label="flush" defaultValue="Flush inline" />
+    <>
+      <Editable variant="ghost" defaultValue="Ghost (default)" />
+      <Editable variant="outline" defaultValue="Outline" />
+      <Editable variant="underline" defaultValue="Underline" />
+      <Editable variant="flush" defaultValue="Flush compact" />
+      <Editable block variant="outline" defaultValue="Full-width block editable" />
+
+      <Editable size="xs" variant="outline" defaultValue="xs" />
+      <Editable size="sm" variant="outline" defaultValue="sm" />
+      <Editable size="md" variant="outline" defaultValue="md" />
+      <Editable size="lg" variant="outline" defaultValue="lg" />
+      <Editable size="xl" variant="outline" defaultValue="xl" />
+
+      <Editable trigger="dblclick" variant="outline" defaultValue="Double-click to edit" />
+      <Editable trigger="button" defaultValue="Dedicated Edit button" />
+      <Editable variant="outline" icon={PencilIcon} defaultValue="Custom icon prop" />
+      <Editable variant="outline" icon={PencilIcon} showEditIcon="hover" defaultValue="Custom icon on hover" />
+    </>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'labels-slots',
+                        'titleKey' => 'components.editable.sections.labels_slots.title',
+                        'descKey' => 'components.editable.sections.labels_slots.desc',
+                        'previewTitleKey' => 'components.editable.sections.labels_slots.preview',
+                        'demo' => 'editable-labels-slots',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { Badge, Editable } from 'vibeui';
+
+const VISIBILITY_OPTIONS = [
+  { value: 'public', label: 'Public' },
+  { value: 'team', label: 'Team Only' },
+  { value: 'private', label: 'Private' },
+];
+
+export function EditableLabelsAndSlots() {
+  const [visibility, setVisibility] = useState('public');
+  const badgeVariant = visibility === 'public' ? 'success' : visibility === 'team' ? 'warning' : 'secondary';
+  const visLabel = VISIBILITY_OPTIONS.find((o) => o.value === visibility)?.label ?? visibility;
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <Editable
+        label="Workspace Slug"
+        description="Shown with prefix/suffix and accessible field description."
+        name="slug"
+        defaultValue="vibe-design-system"
+        variant="outline"
+        required
+        block
+        prefix={<span className="text-xs text-muted-foreground">vibeui.id/</span>}
+        suffix={<Badge variant="secondary" size="xs">Live</Badge>}
+      />
+
+      <Editable
+        label="Custom Display Slot"
+        type="select"
+        name="visibility"
+        value={visibility}
+        onValueChange={setVisibility}
+        options={VISIBILITY_OPTIONS}
+        variant="outline"
+        block
+        display={<Badge variant={badgeVariant} dot>{visLabel}</Badge>}
+      />
+
+      <Editable label="Readonly Field" defaultValue="Owner (Read-Only)" variant="outline" readOnly block />
+      <Editable label="Disabled Field" defaultValue="vk_live_locked" variant="outline" disabled block />
     </div>
   );
 }
 TSX,
                     ],
                     [
-                        'id' => 'sizes',
-                        'titleKey' => 'components.editable.sections.sizes.title',
-                        'descKey' => 'components.editable.sections.sizes.desc',
-                        'demo' => 'editable-sizes',
-                        'code' => <<<'TSX'
-import { Editable } from 'vibeui';
-
-export function EditableSizes() {
-  return (
-    <div className="space-y-3 max-w-md">
-      <Editable size="xs" variant="outline" label="xs" defaultValue="Extra small" />
-      <Editable size="md" variant="outline" label="md" defaultValue="Medium" />
-      <Editable size="xl" variant="outline" label="xl" defaultValue="Extra large" />
-    </div>
-  );
-}
-TSX,
-                    ],
-                    [
-                        'id' => 'types',
+                        'id' => 'field-types',
                         'titleKey' => 'components.editable.sections.types.title',
                         'descKey' => 'components.editable.sections.types.desc',
+                        'previewTitleKey' => 'components.editable.sections.types.preview',
                         'demo' => 'editable-types',
                         'code' => <<<'TSX'
 import { Editable } from 'vibeui';
 
-export function EditableTypes() {
+export function EditableFieldTypes() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <Editable label="Email" type="email" defaultValue="ops@teknovate.id" />
-      <Editable label="Number" type="number" defaultValue="42" />
-      <Editable label="Date" type="date" defaultValue="2026-12-09" />
-      <Editable label="Select" type="select" defaultValue="active" options={[{ value: 'active', label: 'Active' }, { value: 'paused', label: 'Paused' }]} />
+    <div className="grid gap-4 md:grid-cols-2">
+      <Editable
+        label="Status (Select)"
+        type="select"
+        variant="outline"
+        options={[
+          { value: 'draft', label: 'Draft' },
+          { value: 'published', label: 'Published' },
+          { value: 'archived', label: 'Archived' },
+        ]}
+        defaultValue="draft"
+        searchable
+        clearable
+        block
+      />
+      <Editable label="Release Date (DateTime)" type="date" variant="outline" defaultValue="2026-12-03" block />
+      <Editable
+        label="Native Browser Select"
+        type="select"
+        native
+        variant="outline"
+        options={[{ value: 'id', label: 'Indonesia' }, { value: 'en', label: 'English' }]}
+        defaultValue="id"
+        block
+      />
+      <Editable label="Email Input" type="email" variant="outline" defaultValue="team@vibeui.id" block />
+      <Editable
+        label="Notes (Textarea)"
+        type="textarea"
+        variant="outline"
+        rows={2}
+        autoResize
+        defaultValue="Enter commits, Shift+Enter inserts a newline."
+        block
+      />
     </div>
   );
 }
 TSX,
                     ],
                     [
-                        'id' => 'triggers',
-                        'titleKey' => 'components.editable.sections.triggers.title',
-                        'descKey' => 'components.editable.sections.triggers.desc',
-                        'demo' => 'editable-triggers',
+                        'id' => 'keyboard-errors',
+                        'titleKey' => 'components.editable.sections.keyboard_errors.title',
+                        'descKey' => 'components.editable.sections.keyboard_errors.desc',
+                        'tables' => [
+                            [
+                                'id' => 'keyboard-shortcuts-ref',
+                                'mode' => 'slots',
+                                'headersKey' => 'components.editable.sections.keyboard_errors.headers',
+                                'items' => [
+                                    ['Enter', 'components.editable.sections.keyboard_errors.rows.enter'],
+                                    ['Shift + Enter', 'components.editable.sections.keyboard_errors.rows.shift_enter'],
+                                    ['Ctrl / Cmd + Enter', 'components.editable.sections.keyboard_errors.rows.ctrl_enter'],
+                                    ['Esc', 'components.editable.sections.keyboard_errors.rows.esc'],
+                                    ['Blur / Outside Click', 'components.editable.sections.keyboard_errors.rows.blur'],
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
+                        'id' => 'api-mode',
+                        'titleKey' => 'components.editable.sections.api.title',
+                        'descKey' => 'components.editable.sections.api.desc',
+                        'previewTitleKey' => 'components.editable.sections.api.preview',
+                        'demo' => 'editable-api',
                         'code' => <<<'TSX'
-import { Editable } from 'vibeui';
+import { Editable, useVibeToast } from 'vibeui';
 
-export function EditableTriggers() {
+async function patchProfile(field: string, value: string) {
+  const res = await fetch('/api/editable/profile', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ [field]: value }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    const firstErr = data?.errors?.[field]?.[0] ?? data?.message ?? 'Save failed.';
+    throw new Error(firstErr);
+  }
+  return data;
+}
+
+export function EditableRestExample() {
+  const toast = useVibeToast();
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <Editable label="Single Click" trigger="click" defaultValue="Click once" />
-      <Editable label="Double Click" trigger="dblclick" variant="outline" defaultValue="Double click" />
-      <Editable label="Async Save" trigger="button" actions onSave={async (v) => await saveApi(v)} defaultValue="Promise save" />
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Editable
+        label="Display Name (min:3)"
+        name="display_name"
+        defaultValue="Fahril Teknovate"
+        variant="outline"
+        block
+        onSave={async (next) => {
+          const data = await patchProfile('display_name', next);
+          toast.success(data.message);
+        }}
+      />
+      <Editable
+        label="Contact Email (422 validation demo)"
+        type="email"
+        name="email"
+        defaultValue="hello@vibeui.id"
+        variant="outline"
+        block
+        onSave={async (next) => {
+          const data = await patchProfile('email', next);
+          toast.success(data.message);
+        }}
+      />
     </div>
   );
 }
 TSX,
                     ],
                     [
-                        'id' => 'contextual',
-                        'titleKey' => 'components.editable.sections.contextual.title',
-                        'descKey' => 'components.editable.sections.contextual.desc',
-                        'demo' => 'editable-contextual',
+                        'id' => 'backend-controller',
+                        'titleKey' => 'components.editable.sections.backend.title',
+                        'descKey' => 'components.editable.sections.backend.desc',
+                        'codeTabs' => [
+                            [
+                                'id' => 'inertia',
+                                'labelKey' => 'components.editable.sections.backend.tab_inertia',
+                                'captionKey' => 'components.editable.sections.backend.inertia_desc',
+                                'titleKey' => 'components.editable.sections.backend.inertia_title',
+                                'language' => 'tsx',
+                                'lineNumbers' => true,
+                                'maxHeight' => '380px',
+                                'code' => <<<'TSX'
+import { useForm, router } from '@inertiajs/react';
+import { Editable, VibeForm } from 'vibeui';
+
+export function ProfileInlineForm({ user }: { user: { id: number; name: string; email: string } }) {
+  const form = useForm({ name: user.name, email: user.email });
+
+  const saveField = (field: 'name' | 'email', nextValue: string) =>
+    new Promise<void>((resolve, reject) => {
+      router.patch(
+        `/users/${user.id}/inline`,
+        { [field]: nextValue },
+        {
+          preserveScroll: true,
+          onSuccess: () => resolve(),
+          onError: (errors) => reject(new Error(errors[field] ?? 'Validation failed.')),
+        },
+      );
+    });
+
+  return (
+    <VibeForm errors={form.errors} processing={form.processing} className="grid gap-4 sm:grid-cols-2">
+      <Editable
+        label="Display Name"
+        name="name"
+        value={form.data.name}
+        variant="outline"
+        savedToast
+        block
+        onSave={(val) => saveField('name', val)}
+        onValueChange={(val) => form.setData('name', val)}
+      />
+      <Editable
+        label="Email Address"
+        type="email"
+        name="email"
+        value={form.data.email}
+        variant="outline"
+        savedToast
+        block
+        onSave={(val) => saveField('email', val)}
+        onValueChange={(val) => form.setData('email', val)}
+      />
+    </VibeForm>
+  );
+}
+TSX,
+                            ],
+                            [
+                                'id' => 'axum',
+                                'labelKey' => 'components.editable.sections.backend.tab_handler',
+                                'captionKey' => 'components.editable.sections.backend.handler_desc',
+                                'titleKey' => 'components.editable.sections.backend.handler_title',
+                                'language' => 'rust',
+                                'lineNumbers' => true,
+                                'maxHeight' => '380px',
+                                'code' => <<<'RUST'
+use axum::{extract::Path, http::StatusCode, Json};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+
+#[derive(Deserialize)]
+pub struct UpdateItemPayload {
+    pub title: Option<String>,
+    pub status: Option<String>,
+    pub price: Option<f64>,
+}
+
+pub async fn update_item(
+    Path(id): Path<i64>,
+    Json(payload): Json<UpdateItemPayload>,
+) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    if let Some(ref title) = payload.title {
+        if title.trim().len() < 3 {
+            return Err((
+                StatusCode::UNPROCESSABLE_ENTITY,
+                Json(json!({
+                    "message": "Validation failed.",
+                    "errors": { "title": ["Title must be at least 3 characters."] }
+                })),
+            ));
+        }
+    }
+
+    Ok(Json(json!({
+        "success": true,
+        "id": id,
+        "message": format!("Item #{id} updated successfully."),
+    })))
+}
+RUST,
+                            ],
+                            [
+                                'id' => 'contract-types',
+                                'labelKey' => 'components.editable.sections.backend.tab_contract',
+                                'captionKey' => 'components.editable.sections.backend.contract_code_desc',
+                                'titleKey' => 'components.editable.sections.backend.contract_code_title',
+                                'language' => 'ts',
+                                'lineNumbers' => true,
+                                'maxHeight' => '380px',
+                                'code' => <<<'TS'
+export interface InlinePatchResponse {
+  success: boolean;
+  value?: string;
+  display?: string;
+  message?: string;
+}
+
+export interface ValidationError422 {
+  message: string;
+  errors: Record<string, string[]>;
+}
+TS,
+                            ],
+                        ],
+                        'tables' => [
+                            [
+                                'id' => 'backend-json-contract',
+                                'titleKey' => 'components.editable.sections.backend.contract_title',
+                                'descKey' => 'components.editable.sections.backend.contract_desc',
+                                'mode' => 'events',
+                                'headersKey' => 'components.editable.sections.backend.contract_headers',
+                                'items' => [
+                                    ['PATCH Request', '{ [name]: nextValue } (JSON / Inertia payload)', 'components.editable.sections.backend.contract_rows.req'],
+                                    ['200 OK', '{ "success": true, "display": "...", "message": "..." }', 'components.editable.sections.backend.contract_rows.ok'],
+                                    ['422 Unprocessable', '{ "message": "...", "errors": { "[field]": ["..."] } }', 'components.editable.sections.backend.contract_rows.err'],
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
+                        'id' => 'vibe-components',
+                        'titleKey' => 'components.editable.sections.widgets.title',
+                        'descKey' => 'components.editable.sections.widgets.desc',
+                        'previewTitleKey' => 'components.editable.sections.widgets.preview',
+                        'demo' => 'editable-widgets',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { DateTime, Editable, InputCurrency, Select, Textarea } from 'vibeui';
+
+export function SlottedVibeWidgets() {
+  const [price, setPrice] = useState('250000');
+
+  return (
+    <Editable
+      label="Unit Price (InputCurrency)"
+      name="price"
+      value={price}
+      formatDisplay={(raw) => `Rp ${Number(raw || 0).toLocaleString('id-ID')}`}
+      variant="underline"
+      actions
+      savedToast
+      block
+      onValueChange={setPrice}
+      renderEditor={({ value, setValue }) => (
+        <InputCurrency
+          prefix="Rp"
+          thousandSeparator="."
+          decimalSeparator=","
+          value={value}
+          onValueChange={setValue}
+          autoFocus
+        />
+      )}
+    />
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'card-demo',
+                        'titleKey' => 'components.editable.sections.card_demo.title',
+                        'descKey' => 'components.editable.sections.card_demo.desc',
+                        'previewTitleKey' => 'components.editable.sections.card_demo.preview',
+                        'demo' => 'editable-card',
                         'code' => <<<'TSX'
 import { Card, CardContent, CardHeader, CardTitle, Editable } from 'vibeui';
 
-export function TaskInlineCard() {
+export function EditableCampaignCard() {
   return (
-    <Card>
+    <Card className="max-w-lg">
       <CardHeader>
-        <CardTitle><Editable variant="underline" size="lg" defaultValue="Migrate Axum Auth" /></CardTitle>
+        <CardTitle>
+          <Editable defaultValue="Q4 Product Launch" variant="flush" savedToast block />
+        </CardTitle>
       </CardHeader>
-      <CardContent>
-        <Editable label="Due Date" type="date" defaultValue="2026-12-18" />
+      <CardContent className="space-y-3">
+        <Editable type="select" defaultValue="active" options={[{ value: 'active', label: 'Active' }, { value: 'paused', label: 'Paused' }]} variant="flush" />
+        <Editable type="date" defaultValue="2026-12-28" variant="flush" />
+        <Editable type="textarea" rows={2} defaultValue="Cross-channel campaign assets" variant="flush" block />
       </CardContent>
     </Card>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'table-demo',
+                        'titleKey' => 'components.editable.sections.table_demo.title',
+                        'descKey' => 'components.editable.sections.table_demo.desc',
+                        'previewTitleKey' => 'components.editable.sections.table_demo.preview',
+                        'demo' => 'editable-table',
+                        'code' => <<<'TSX'
+import { Editable, Table, TableBody, TableCell, TableRow } from 'vibeui';
+
+export function EditableTableCells({ rows }: { rows: Array<{ id: number; title: string; status: string }> }) {
+  return (
+    <Table>
+      <TableBody>
+        {rows.map((row) => (
+          <TableRow key={row.id}>
+            <TableCell>
+              <Editable defaultValue={row.title} variant="flush" savedToast block />
+            </TableCell>
+            <TableCell>
+              <Editable type="select" defaultValue={row.status} options={[{ value: 'active', label: 'Active' }, { value: 'draft', label: 'Draft' }]} variant="flush" savedToast />
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'datatable-demo',
+                        'titleKey' => 'components.editable.sections.datatable.title',
+                        'descKey' => 'components.editable.sections.datatable.desc',
+                        'previewTitleKey' => 'components.editable.sections.datatable.preview',
+                        'demo' => 'editable-datatable',
+                        'code' => <<<'TSX'
+import { DataTable, type DataTableColumn } from 'vibeui';
+
+const columns: Array<DataTableColumn<Member>> = [
+  { key: 'id', title: 'ID', sortable: true, sortType: 'number' },
+  {
+    key: 'name',
+    title: 'Name',
+    sortable: true,
+    editable: {
+      type: 'text',
+      block: true,
+      onSave: async (row, field, value) => patchMember(row.id, { [field]: value }),
+    },
+  },
+  {
+    key: 'role',
+    title: 'Role',
+    editable: {
+      type: 'select',
+      options: [{ value: 'admin', label: 'Admin' }, { value: 'editor', label: 'Editor' }],
+      onSave: async (row, field, value) => patchMember(row.id, { [field]: value }),
+    },
+  },
+];
+
+export function MembersEditableTable({ members }: { members: Member[] }) {
+  return <DataTable rows={members} columns={columns} defaultPerPage={5} perPageOptions={[5, 10]} />;
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'local-form',
+                        'titleKey' => 'components.editable.sections.local_form.title',
+                        'descKey' => 'components.editable.sections.local_form.desc',
+                        'previewTitleKey' => 'components.editable.sections.local_form.preview',
+                        'demo' => 'editable-local-form',
+                        'code' => <<<'TSX'
+import { Button, Editable, VibeForm } from 'vibeui';
+
+export function BatchEditableForm() {
+  return (
+    <VibeForm
+      autoSubmit={false}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.currentTarget));
+        console.log('Batch submit:', data);
+      }}
+      className="flex flex-wrap items-center justify-center gap-3"
+    >
+      <Editable name="display_name" defaultValue="Edit locally, submit with button" variant="outline" />
+      <Button type="submit">Save Batch Form</Button>
+    </VibeForm>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'events-api',
+                        'titleKey' => 'components.editable.sections.events_api.title',
+                        'descKey' => 'components.editable.sections.events_api.desc',
+                        'previewTitleKey' => 'components.editable.sections.events_api.preview',
+                        'demo' => 'editable-events',
+                        'code' => <<<'TSX'
+import { Editable } from 'vibeui';
+
+export function EditableLifecycleExample() {
+  return (
+    <Editable
+      label="Lifecycle Target"
+      defaultValue="Monitor editable callbacks"
+      variant="outline"
+      actions
+      block
+      onEditStart={() => console.log('enter edit')}
+      onSave={async (next) => await saveToApi(next)}
+      onSaved={(val) => console.log('saved:', val)}
+      onCancel={() => console.log('cancelled')}
+      onError={(msg) => console.warn('error:', msg)}
+    />
   );
 }
 TSX,
@@ -2993,31 +4089,74 @@ TSX,
                     ['name', 'string', '—', 'components.editable.props.name'],
                     ['value', 'string', '—', 'components.editable.props.value'],
                     ['defaultValue', 'string', "''", 'components.editable.props.defaultValue'],
-                    ['onValueChange', '(value: string) => void', '—', 'components.editable.props.onValueChange'],
-                    ['onSave', '(value: string) => void | Promise<void>', '—', 'components.editable.props.onSave'],
+                    ['displayValue', 'ReactNode', '—', 'components.editable.props.displayValue'],
                     ['type', "'text' | 'email' | 'url' | 'tel' | 'number' | 'date' | 'datetime' | 'time' | 'textarea' | 'select'", "'text'", 'components.editable.props.type'],
                     ['options', 'EditableOption[]', '[]', 'components.editable.props.options'],
+                    ['searchable', 'boolean', 'false', 'components.editable.props.searchable'],
+                    ['clearable', 'boolean', 'false', 'components.editable.props.clearable'],
+                    ['native', 'boolean', 'false', 'components.editable.props.native'],
+                    ['label', 'ReactNode', '—', 'components.editable.props.label'],
+                    ['description', 'ReactNode', '—', 'components.editable.props.description'],
+                    ['placeholder', 'string', "'Enter value...'", 'components.editable.props.placeholder'],
+                    ['emptyText', 'string', "'Click to edit'", 'components.editable.props.emptyText'],
                     ['variant', "'ghost' | 'outline' | 'underline' | 'flush'", "'ghost'", 'components.editable.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.editable.props.size'],
                     ['trigger', "'click' | 'dblclick' | 'button'", "'click'", 'components.editable.props.trigger'],
-                    ['actions', 'boolean', 'false', 'components.editable.props.actions'],
-                    ['native', 'boolean', 'false', 'components.editable.props.native'],
+                    ['icon', 'ReactNode', '—', 'components.editable.props.icon'],
+                    ['showEditIcon', "boolean | 'hover'", 'true', 'components.editable.props.showEditIcon'],
                     ['block', 'boolean', 'false', 'components.editable.props.block'],
-                    ['searchable', 'boolean', 'false', 'components.editable.props.searchable'],
-                    ['clearable', 'boolean', 'false', 'components.editable.props.clearable'],
-                    ['saveOnBlur', 'boolean', 'true', 'components.editable.props.saveOnBlur'],
-                    ['submitOnEnter', 'boolean', 'true', 'components.editable.props.submitOnEnter'],
-                    ['placeholder', 'string', "'Enter value...'", 'components.editable.props.placeholder'],
-                    ['emptyText', 'string', "'Click to edit'", 'components.editable.props.emptyText'],
-                    ['label', 'ReactNode', '—', 'components.editable.props.label'],
-                    ['description', 'ReactNode', '—', 'components.editable.props.description'],
-                    ['error', 'string | boolean | null', 'null', 'components.editable.props.error'],
-                    ['disabled', 'boolean', 'false', 'components.editable.props.disabled'],
-                    ['readOnly', 'boolean', 'false', 'components.editable.props.readOnly'],
                     ['wrapperClassName', 'string', '—', 'components.editable.props.wrapperClassName'],
                     ['className', 'string', '—', 'components.editable.props.className'],
                 ],
                 'propGroups' => [
+                    [
+                        'id' => 'api-editable-behavior',
+                        'titleKey' => 'components.editable.propGroups.behavior.title',
+                        'descKey' => 'components.editable.propGroups.behavior.desc',
+                        'items' => [
+                            ['actions', 'boolean', 'false', 'components.editable.props.actions'],
+                            ['actionLayout', "'auto' | 'inline' | 'below'", "'auto'", 'components.editable.props.actionLayout'],
+                            ['editLabel', 'string', "'Edit'", 'components.editable.props.editLabel'],
+                            ['saveLabel', 'string', "'Save'", 'components.editable.props.saveLabel'],
+                            ['cancelLabel', 'string', "'Cancel'", 'components.editable.props.cancelLabel'],
+                            ['saveOnBlur', "boolean | 'auto'", "'auto'", 'components.editable.props.saveOnBlur'],
+                            ['saveOnChange', "boolean | 'auto'", "'auto'", 'components.editable.props.saveOnChange'],
+                            ['submitOnEnter', 'boolean', 'true', 'components.editable.props.submitOnEnter'],
+                            ['autoResize', 'boolean', 'true', 'components.editable.props.autoResize'],
+                            ['rows', 'number', '3', 'components.editable.props.rows'],
+                            ['disabled', 'boolean', 'false', 'components.editable.props.disabled'],
+                            ['readOnly', 'boolean', 'false', 'components.editable.props.readOnly'],
+                            ['required', 'boolean', 'false', 'components.editable.props.required'],
+                            ['error', 'string | boolean | null', 'null', 'components.editable.props.error'],
+                            ['errorName', 'string', '—', 'components.editable.props.errorName'],
+                            ['savedToast', 'boolean | string', 'false', 'components.editable.props.savedToast'],
+                        ],
+                    ],
+                    [
+                        'id' => 'api-editable-slots',
+                        'titleKey' => 'components.editable.propGroups.slots.title',
+                        'descKey' => 'components.editable.propGroups.slots.desc',
+                        'items' => [
+                            ['display', 'ReactNode', '—', 'components.editable.props.display'],
+                            ['prefix', 'ReactNode', '—', 'components.editable.props.prefix'],
+                            ['suffix', 'ReactNode', '—', 'components.editable.props.suffix'],
+                            ['formatDisplay', '(value: string) => ReactNode', '—', 'components.editable.props.formatDisplay'],
+                            ['renderEditor', '(ctx: EditableEditorContext) => ReactNode', '—', 'components.editable.props.renderEditor'],
+                        ],
+                    ],
+                    [
+                        'id' => 'api-editable-callbacks',
+                        'titleKey' => 'components.editable.propGroups.callbacks.title',
+                        'descKey' => 'components.editable.propGroups.callbacks.desc',
+                        'items' => [
+                            ['onValueChange', '(value: string) => void', '—', 'components.editable.props.onValueChange'],
+                            ['onSave', '(value: string) => void | Promise<void>', '—', 'components.editable.props.onSave'],
+                            ['onEditStart', '() => void', '—', 'components.editable.props.onEditStart'],
+                            ['onSaved', '(value: string) => void', '—', 'components.editable.props.onSaved'],
+                            ['onCancel', '() => void', '—', 'components.editable.props.onCancel'],
+                            ['onError', '(message: string, error: unknown) => void', '—', 'components.editable.props.onError'],
+                        ],
+                    ],
                     [
                         'id' => 'editable-option',
                         'titleKey' => 'components.editable.propGroups.option.title',
@@ -3026,6 +4165,19 @@ TSX,
                         'items' => [
                             ['value', 'string', 'components.editable.propGroups.option.items.value'],
                             ['label', 'string', 'components.editable.propGroups.option.items.label'],
+                        ],
+                    ],
+                    [
+                        'id' => 'editable-editor-context',
+                        'titleKey' => 'components.editable.propGroups.editorContext.title',
+                        'descKey' => 'components.editable.propGroups.editorContext.desc',
+                        'headersKey' => 'components.editable.propGroups.editorContext.headers',
+                        'items' => [
+                            ['value', 'string', 'components.editable.propGroups.editorContext.items.value'],
+                            ['setValue', '(next: string) => void', 'components.editable.propGroups.editorContext.items.setValue'],
+                            ['commit', '(next?: string) => Promise<void>', 'components.editable.propGroups.editorContext.items.commit'],
+                            ['cancel', '() => void', 'components.editable.propGroups.editorContext.items.cancel'],
+                            ['saving', 'boolean', 'components.editable.propGroups.editorContext.items.saving'],
                         ],
                     ],
                 ],
@@ -3087,18 +4239,38 @@ TSX,
                         'descKey' => 'components.dynamic-form.sections.custom_render.desc',
                         'demo' => 'dynamic-form-custom-render',
                         'code' => <<<'TSX'
-import { DynamicForm, Input, Select } from 'vibeui';
+import { useState } from 'react';
+import { DynamicForm, Input, Select, type DynamicFormItem } from 'vibeui';
 
 export function CustomRepeater() {
+  const [rules, setRules] = useState<DynamicFormItem[]>([
+    { id: 'r-1', method: 'POST', path: '/api/webhooks/stripe' },
+  ]);
+
   return (
     <DynamicForm
-      label="Route Policies"
-      defaultItems={[{ id: 'r1', method: 'POST', path: '/api/hooks' }]}
+      label="Route Access Policies (renderItem)"
+      items={rules}
+      onItemsChange={setRules}
+      createItem={() => ({ id: `r-${Date.now()}`, method: 'GET', path: '/api/' })}
       renderItem={(item, idx, updateItem) => (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <Select label={`Rule #${idx + 1}`} value={String(item.method)} onValueChange={(v) => updateItem({ method: String(v) })} options={[{ value: 'GET', label: 'GET' }, { value: 'POST', label: 'POST' }]} />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <Select
+            label={`Rule #${idx + 1} Method`}
+            value={String(item.method ?? 'GET')}
+            onValueChange={(v) => updateItem({ method: String(v) })}
+            options={[
+              { value: 'GET', label: 'GET' },
+              { value: 'POST', label: 'POST' },
+              { value: 'DELETE', label: 'DELETE' },
+            ]}
+          />
           <div className="sm:col-span-2">
-            <Input label="Path" value={String(item.path)} onChange={(e) => updateItem({ path: e.currentTarget.value })} />
+            <Input
+              label="Route Path"
+              value={String(item.path ?? '')}
+              onChange={(e) => updateItem({ path: e.currentTarget.value })}
+            />
           </div>
         </div>
       )}

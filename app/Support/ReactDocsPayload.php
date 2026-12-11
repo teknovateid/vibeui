@@ -310,6 +310,7 @@ final class ReactDocsPayload
                             ? __('docs/react.' . $hl['titleKey'])
                             : ($hl['title'] ?? null),
                         'lineNumbers' => (bool) ($hl['lineNumbers'] ?? false),
+                        'maxHeight' => $hl['maxHeight'] ?? null,
                         'code' => $hl['code'],
                     ];
                 }
@@ -322,7 +323,34 @@ final class ReactDocsPayload
                         ? __('docs/react.' . $hl['titleKey'])
                         : ($hl['title'] ?? null),
                     'lineNumbers' => (bool) ($hl['lineNumbers'] ?? false),
+                    'maxHeight' => $hl['maxHeight'] ?? null,
                     'code' => $hl['code'],
+                ];
+            }
+
+            $codeTabs = [];
+            foreach ($section['codeTabs'] ?? [] as $idx => $ct) {
+                $codeTabs[] = [
+                    'id' => $ct['id'] ?? ('tab-' . $idx),
+                    'label' => ! empty($ct['labelKey']) ? __('docs/react.' . $ct['labelKey']) : ($ct['label'] ?? 'Tab'),
+                    'caption' => ! empty($ct['captionKey']) ? __('docs/react.' . $ct['captionKey']) : ($ct['caption'] ?? null),
+                    'title' => ! empty($ct['titleKey']) ? __('docs/react.' . $ct['titleKey']) : ($ct['title'] ?? null),
+                    'language' => $ct['language'] ?? 'tsx',
+                    'lineNumbers' => (bool) ($ct['lineNumbers'] ?? false),
+                    'maxHeight' => $ct['maxHeight'] ?? '380px',
+                    'code' => $ct['code'],
+                ];
+            }
+
+            $sectionTables = [];
+            foreach ($section['tables'] ?? [] as $tIdx => $tbl) {
+                $sectionTables[] = [
+                    'id' => $tbl['id'] ?? ($section['id'] . '-table-' . $tIdx),
+                    'title' => ! empty($tbl['titleKey']) ? __('docs/react.' . $tbl['titleKey']) : ($tbl['title'] ?? null),
+                    'description' => ! empty($tbl['descKey']) ? __('docs/react.' . $tbl['descKey']) : ($tbl['description'] ?? null),
+                    'mode' => $tbl['mode'] ?? 'props',
+                    'headers' => ! empty($tbl['headersKey']) ? __('docs/react.' . $tbl['headersKey']) : ($tbl['headers'] ?? null),
+                    'items' => $resolvePropRows($tbl['items'] ?? []),
                 ];
             }
 
@@ -333,7 +361,9 @@ final class ReactDocsPayload
                 'divider' => true,
                 'callout' => $sectionCallout,
                 'previews' => $previews,
+                'codeTabs' => $codeTabs,
                 'highlights' => $highlights,
+                'tables' => $sectionTables,
             ];
         }
 

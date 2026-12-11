@@ -371,13 +371,18 @@ describe('ReactDocsApp SPA navigation & interactive UI', () => {
         expect(heroPreview).not.toBeNull();
         expect(within(heroPreview).getByRole('tabpanel')).toBeInTheDocument();
 
+        const previewTab = within(heroPreview).getByRole('tab', { name: /Show live preview/i });
         const codeTab = within(heroPreview).getByRole('tab', { name: /Show source code/i });
+        const tablist = within(heroPreview).getByRole('tablist');
+        expect(previewTab).toHaveClass('rounded-md');
+        expect(codeTab).toHaveClass('rounded-md');
+        expect(tablist.className).not.toContain('rounded-');
+
         fireEvent.click(codeTab);
         expect(codeTab).toHaveAttribute('aria-selected', 'true');
         expect(heroPreview.querySelector('code.hljs')).not.toBeNull();
 
         // Switch back to Preview and test Tablet viewport & Dark Canvas theme
-        const previewTab = within(heroPreview).getByRole('tab', { name: /Show live preview/i });
         fireEvent.click(previewTab);
         fireEvent.click(within(heroPreview).getByRole('button', { name: /Tablet view/i }));
         expect(document.getElementById('preview-button-overview-wrapper')).toHaveStyle({ maxWidth: '768px' });
@@ -481,6 +486,7 @@ describe('ReactDocsApp SPA navigation & interactive UI', () => {
         const ClipboardBankDemo = REACT_DEMO_REGISTRY['clipboard-bank-account'];
         const CustomShellDemo = REACT_DEMO_REGISTRY['layout-custom'];
         const TokensDemo = REACT_DEMO_REGISTRY['design-system-tokens'];
+        const SelectPreselectedDemo = REACT_DEMO_REGISTRY['select-preselected'];
 
         const { container } = render(
             <ToastProvider>
@@ -489,6 +495,7 @@ describe('ReactDocsApp SPA navigation & interactive UI', () => {
                     <ClipboardBankDemo />
                     <CustomShellDemo />
                     <TokensDemo />
+                    <SelectPreselectedDemo />
                 </AlertProvider>
             </ToastProvider>,
         );
@@ -499,6 +506,9 @@ describe('ReactDocsApp SPA navigation & interactive UI', () => {
         expect(screen.getByText('--primary')).toBeInTheDocument();
         expect(screen.getByText('--muted')).toBeInTheDocument();
         expect(screen.queryByText('--accent')).toBeNull();
+        expect(screen.getByText('Account Status')).toBeInTheDocument();
+        expect(screen.getByText('Backend Skills')).toBeInTheDocument();
+        expect(screen.queryByText('Department')).toBeNull();
     });
 
     it('renders a single outer inset vertical scroll container (.scroll-main wrapping .main-shell)', () => {

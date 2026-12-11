@@ -26,6 +26,10 @@
         transition-duration: 0.38s;
         transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
         transition-behavior: allow-discrete;
+
+        @media (prefers-reduced-motion: no-preference) {
+            transform: translate3d(0, 8px, 0);
+        }
     }
 
     dialog.vibe-modal::backdrop {
@@ -59,10 +63,10 @@
         }
 
         @media (prefers-reduced-motion: no-preference) {
-            transform: scale(1) translateY(0);
+            transform: translate3d(0, 0, 0);
 
             @starting-style {
-                transform: scale(0.95) translateY(8px);
+                transform: translate3d(0, 8px, 0);
             }
         }
     }

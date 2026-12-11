@@ -22,6 +22,7 @@
     "bin",
     "src",
     "styles",
+    "sounds",
     "README.md"
   ],
   "scripts": {

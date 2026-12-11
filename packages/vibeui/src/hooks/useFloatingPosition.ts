@@ -46,7 +46,9 @@ function resetFloatingElement(el: HTMLElement | null) {
     el.style.margin = '';
     el.style.top = '';
     el.style.left = '';
+    el.style.width = '';
     el.style.minWidth = '';
+    el.style.maxWidth = '';
     anyEl._vibeFixed = false;
 }
 
@@ -84,8 +86,13 @@ export function useFloatingPosition({
             floating.style.position = 'fixed';
             floating.style.inset = 'auto';
             floating.style.margin = '0';
-            if (matchAnchorWidth && anchorRect.width > 0) {
-                floating.style.minWidth = `${Math.round(anchorRect.width)}px`;
+            floating.style.maxWidth = 'calc(100vw - 16px)';
+            if (matchAnchorWidth) {
+                const targetW = anchorRect.width > 0 ? `${Math.round(anchorRect.width)}px` : '10rem';
+                floating.style.width = targetW;
+                floating.style.minWidth = anchorRect.width > 0 ? `${Math.max(Math.round(anchorRect.width), 160)}px` : '10rem';
+            } else {
+                floating.style.width = '';
             }
 
             if (Object.hasOwn(HTMLElement.prototype, 'popover') && typeof floating.showPopover === 'function') {

@@ -439,7 +439,7 @@ TSX,
                     ['position', "'top' | 'center' | 'bottom'", "'center'", 'components.modal.props.position'],
                     ['variant', "'default' | 'outline' | 'ghost' | 'flat' | 'muted' | 'elevated' | 'container'", "'default'", 'components.modal.props.variant'],
                     ['maxWidth', 'ModalSize', "'2xl'", 'components.modal.props.maxWidth'],
-                    ['animation', "'pop' | 'bounce' | 'pulse' | 'wobble' | 'shake' | false", "'pop'", 'components.modal.props.animation'],
+                    ['animation', "'fade-up' | 'pop' | 'bounce' | 'pulse' | 'wobble' | 'shake' | false", "'fade-up'", 'components.modal.props.animation'],
                     ['title', 'ReactNode', '—', 'components.modal.props.title'],
                     ['description', 'ReactNode', '—', 'components.modal.props.description'],
                     ['footer', 'ReactNode', '—', 'components.modal.props.footer'],
@@ -1084,19 +1084,57 @@ TSX,
             'alert' => [
                 'route' => 'docs.react.alert.index',
                 'groupKey' => 'data_nav',
-                'secondaryBadge' => '<AlertBanner>',
+                'secondaryBadge' => '<AlertProvider>',
                 'installSlug' => 'alert',
                 'heroPreview' => [
                     'demo' => 'alert-overview',
                     'code' => <<<'TSX'
-import { AlertBanner, Button, useVibeAlert } from 'vibeui';
+import { Button, useVibeAlert, useVibeToast } from 'vibeui';
 
 export function AlertOverview() {
-  const { confirm } = useVibeAlert();
+  const { alert, confirm } = useVibeAlert();
+  const toast = useVibeToast();
+
   return (
-    <div className="space-y-4">
-      <AlertBanner variant="info" title="Async Dialogs">Calls resolve Promises directly.</AlertBanner>
-      <Button variant="secondary" onClick={() => confirm('Revoke deployment token?')}>Confirm Dialog</Button>
+    <div className="flex flex-wrap items-center gap-3">
+      <Button
+        variant="primary"
+        onClick={() =>
+          void alert({
+            type: 'success',
+            title: 'Changes Published',
+            message: 'Your workspace settings are live with centered ambient glow, blur, and built-in audio.',
+          })
+        }
+      >
+        Show Alert
+      </Button>
+      <Button
+        variant="secondary"
+        onClick={() =>
+          void confirm({
+            title: 'Archive Project?',
+            message: 'Members will lose write access until the project is restored.',
+            confirmText: 'Yes, Archive',
+          }).then((ok) => ok && toast.success('Project archived successfully.'))
+        }
+      >
+        Confirm Action
+      </Button>
+      <Button
+        variant="secondary"
+        onClick={() =>
+          void alert({
+            type: 'info',
+            position: 'top-right',
+            blur: false,
+            title: 'Sync Completed',
+            message: 'Non-blocking corner alert rendered without backdrop blur.',
+          })
+        }
+      >
+        Corner Notice
+      </Button>
     </div>
   );
 }
@@ -1104,49 +1142,51 @@ TSX,
                 ],
                 'usage' => [
                     'descKey' => 'components.alert.usage.desc',
+                    'codeTitle' => 'app/layouts/AppLayout.tsx',
                     'code' => <<<'TSX'
-import { AlertBanner } from 'vibeui';
+import { AlertProvider, ToastProvider, AlertBanner } from 'vibeui';
 
-export function Example() {
-  return <AlertBanner variant="success" title="Saved">Configuration synced cleanly.</AlertBanner>;
+export function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <ToastProvider>
+      {/* Default: center position, blur active (with ambient glow), built-in MP3 sounds (/vibe/sounds/alert-*.mp3) */}
+      <AlertProvider>
+        <AlertBanner variant="info" title="Inline Callout">
+          Inline status banners work anywhere inside your JSX tree.
+        </AlertBanner>
+        {children}
+      </AlertProvider>
+    </ToastProvider>
+  );
 }
 TSX,
                 ],
                 'sections' => [
                     [
-                        'id' => 'variants',
-                        'titleKey' => 'components.alert.sections.variants.title',
-                        'descKey' => 'components.alert.sections.variants.desc',
-                        'demo' => 'alert-variants',
+                        'id' => 'types',
+                        'titleKey' => 'components.alert.sections.types.title',
+                        'descKey' => 'components.alert.sections.types.desc',
+                        'demo' => 'alert-types',
                         'code' => <<<'TSX'
-import { AlertBanner } from 'vibeui';
+import { Button, useVibeAlert } from 'vibeui';
 
-export function AlertVariants() {
-  return (
-    <div className="space-y-3">
-      <AlertBanner variant="info" title="Info">Informational banner</AlertBanner>
-      <AlertBanner variant="success" title="Success">Migration completed</AlertBanner>
-      <AlertBanner variant="warning" title="Warning">Approaching limit</AlertBanner>
-      <AlertBanner variant="error" title="Error">Webhook failed</AlertBanner>
-    </div>
-  );
-}
-TSX,
-                    ],
-                    [
-                        'id' => 'sizes',
-                        'titleKey' => 'components.alert.sections.sizes.title',
-                        'descKey' => 'components.alert.sections.sizes.desc',
-                        'demo' => 'alert-sizes',
-                        'code' => <<<'TSX'
-import { AlertBanner } from 'vibeui';
+export function SemanticAlertTypes() {
+  const { info, success, warning, error } = useVibeAlert();
 
-export function AlertBannerAppearances() {
   return (
-    <div className="space-y-3">
-      <AlertBanner size="sm" appearance="subtle" variant="info" title="sm subtle">Compact</AlertBanner>
-      <AlertBanner size="md" appearance="accent-left" variant="success" title="md accent-left">Default</AlertBanner>
-      <AlertBanner size="lg" appearance="solid" variant="warning" title="lg solid">Bold Alert</AlertBanner>
+    <div className="flex flex-wrap gap-3">
+      <Button variant="info" onClick={() => void info('Version 2.4 updates deployed cleanly.', 'System Update')}>
+        Info Alert
+      </Button>
+      <Button variant="success" onClick={() => void success('Your order payment has been verified.', 'Transaction Completed')}>
+        Success Alert
+      </Button>
+      <Button variant="warning" onClick={() => void warning('Your current plan will expire in 3 days.', 'Subscription Warning')}>
+        Warning Alert
+      </Button>
+      <Button variant="destructive" onClick={() => void error('The credentials provided do not match.', 'Authentication Failed')}>
+        Error Alert
+      </Button>
     </div>
   );
 }
@@ -1171,24 +1211,315 @@ export function AsyncConfirmAction() {
           message: 'Containers will be permanently destroyed.',
           confirmText: 'Yes, Destroy',
           cancelText: 'Keep Environment',
+          destructive: true,
         });
         if (ok) await alert({ type: 'success', title: 'Deleted', message: 'Cleanup complete.' });
       }}
     >
-      Delete Environment
+      Trigger Destructive Confirm
     </Button>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'blur',
+                        'titleKey' => 'components.alert.sections.blur.title',
+                        'descKey' => 'components.alert.sections.blur.desc',
+                        'demo' => 'alert-blur',
+                        'callout' => [
+                            'variant' => 'info',
+                            'bodyKey' => 'components.alert.sections.blur.note',
+                        ],
+                        'code' => <<<'TSX'
+// 1. Intense centered blur + colored ambient halo
+alert({ type: 'error', blur: 'lg', title: 'Centered Ambient Glow', message: 'Frosted backdrop blur matching the tone.' });
+
+// 2. Non-blocking without blur or halo
+alert({ type: 'info', blur: false, title: 'Without Backdrop Blur', message: 'Keeps background UI interactive.' });
+
+// 3. Dimmed scrim without Gaussian blur
+alert({ type: 'warning', blur: 'none', blocking: true, title: 'Dimmed Scrim', message: 'Dark backdrop overlay without blur.' });
+
+// 4. Non-centered alert with subtle ambient edge
+alert({ type: 'success', position: 'top-right', blur: 'md', title: 'Top-Right Subtle Ambient', message: 'Corner edge glow.' });
+TSX,
+                    ],
+                    [
+                        'id' => 'sound-timeout',
+                        'titleKey' => 'components.alert.sections.sound_timeout.title',
+                        'descKey' => 'components.alert.sections.sound_timeout.desc',
+                        'demo' => 'alert-sound-timeout',
+                        'callout' => [
+                            'variant' => 'info',
+                            'bodyKey' => 'components.alert.sections.sound_timeout.note',
+                        ],
+                        'code' => <<<'TSX'
+// 1. Default built-in MP3 sound (/vibe/sounds/alert-toast-success.mp3, auto Web Audio fallback if absent)
+alert({ type: 'success', title: 'Built-in Audio', message: 'Plays built-in MP3 feedback by default.' });
+
+// 2. Built-in Web Audio synthesis preset ('chime', 'pop', or 'beep')
+alert({ type: 'success', sound: 'chime', title: 'Chime Preset', message: 'Synthesized directly via Web Audio API.' });
+
+// 3. Custom WAV / MP3 asset URL
+alert({ type: 'info', sound: '/vibe/sounds/mixkit-software-interface-remove-2576.wav', title: 'Custom Audio URL', message: 'Custom asset playback.' });
+
+// 4. Silenced cleanly & custom auto-dismiss timeout
+alert({ type: 'success', sound: false, title: 'Muted Alert', message: 'Silenced cleanly via sound: false.' });
+alert({ type: 'warning', timeout: 3000, title: 'Auto-Dismiss (3s)', message: 'Pauses countdown while hovered.' });
+TSX,
+                    ],
+                    [
+                        'id' => 'positions',
+                        'titleKey' => 'components.alert.sections.positions.title',
+                        'descKey' => 'components.alert.sections.positions.desc',
+                        'demo' => 'alert-positions',
+                        'code' => <<<'TSX'
+// 7 screen anchors: 'center' | 'top-center' | 'bottom-center' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+alert({ position: 'top-right', type: 'info', message: 'Anchored at top-right.' });
+
+// Align body ('start' | 'center' | 'end') & supply custom bare SVG icon
+alert({
+  type: 'success',
+  align: 'start',
+  icon: <svg className="size-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">...</svg>,
+  title: 'Deployment Ready',
+  message: 'Custom SVG icons inherit semantic alert color cleanly.',
+});
+TSX,
+                    ],
+                    [
+                        'id' => 'buttons',
+                        'titleKey' => 'components.alert.sections.buttons.title',
+                        'descKey' => 'components.alert.sections.buttons.desc',
+                        'demo' => 'alert-buttons',
+                        'code' => <<<'TSX'
+// Horizontal row vs stacked touch-friendly vertical buttons
+alert({
+  type: 'info',
+  title: 'Choose Verification Method',
+  message: 'Action buttons stack vertically.',
+  buttonLayout: 'col',
+  showCancel: true,
+  confirmText: 'Action 1',
+  cancelText: 'Action 2',
+});
+
+// Prevent backdrop / Esc dismissal with shake feedback
+alert({ type: 'warning', closeOnOutside: false, timeout: false, title: 'Action Required', message: 'Click Confirm to continue.' });
+TSX,
+                    ],
+                    [
+                        'id' => 'animation',
+                        'titleKey' => 'components.alert.sections.animation.title',
+                        'descKey' => 'components.alert.sections.animation.desc',
+                        'demo' => 'alert-animation',
+                        'code' => <<<'TSX'
+alert({ type: 'error', animation: 'shake', title: 'Validation Failed!', message: 'Horizontal shake motion.' });
+alert({ type: 'success', animation: 'pop', title: 'Action Successful!', message: 'Elastic pop entrance.' });
+alert({ type: 'warning', animation: 'pulse', title: 'Attention Required!', message: 'Soft warning pulse.' });
+alert({ type: 'info', animation: 'wobble', title: 'New Tip Available', message: 'Gentle wobble cue.' });
+alert({ type: 'success', animation: 'auto', title: 'Auto-Mapped Animation', message: 'Adapts motion by type.' });
+TSX,
+                    ],
+                    [
+                        'id' => 'persist',
+                        'titleKey' => 'components.alert.sections.persist.title',
+                        'descKey' => 'components.alert.sections.persist.desc',
+                        'demo' => 'alert-persist',
+                        'code' => <<<'TSX'
+import { Button, useVibeAlert } from 'vibeui';
+
+export function PersistExample() {
+  const { alert, reset } = useVibeAlert();
+
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3">
+      <Button
+        variant="secondary"
+        onClick={() =>
+          void alert({
+            id: 'demo-persist-alert',
+            persist: true,
+            type: 'info',
+            timeout: false,
+            confirmText: 'OK',
+            title: 'Cookie & Privacy Policy',
+            message: 'This persistent alert remembers its open state across reloads in localStorage until acknowledged.',
+          })
+        }
+      >
+        Open Persistent (localStorage)
+      </Button>
+      <Button
+        variant="secondary"
+        onClick={() =>
+          void alert({
+            id: 'demo-session-alert',
+            persist: 'session',
+            type: 'warning',
+            timeout: false,
+            confirmText: 'OK',
+            title: 'Session Notice',
+            message: 'Stored in sessionStorage only until the browser tab closes.',
+          })
+        }
+      >
+        Open Session-Only Alert
+      </Button>
+      <Button
+        variant="secondary"
+        onClick={() => {
+          reset('demo-persist-alert');
+          reset('demo-session-alert');
+          void alert({
+            type: 'success',
+            title: 'Storage Cleared',
+            message: 'Cleared stored persistent alert state via reset().',
+          });
+        }}
+      >
+        Reset Stored State
+      </Button>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'invocation',
+                        'titleKey' => 'components.alert.sections.invocation.title',
+                        'descKey' => 'components.alert.sections.invocation.desc',
+                        'highlights' => [
+                            [
+                                'captionKey' => 'components.alert.sections.invocation.provider_caption',
+                                'titleKey' => 'components.alert.sections.invocation.provider_title',
+                                'language' => 'tsx',
+                                'code' => <<<'TSX'
+import { AlertProvider, DEFAULT_ALERT_SOUNDS } from 'vibeui';
+
+// Default built-in MP3 sounds active; mute globally with sound={false} or set timeout={3000}
+<AlertProvider sound={DEFAULT_ALERT_SOUNDS} blur={true}>
+  <App />
+</AlertProvider>
+TSX,
+                            ],
+                            [
+                                'captionKey' => 'components.alert.sections.invocation.hook_caption',
+                                'titleKey' => 'components.alert.sections.invocation.hook_title',
+                                'language' => 'tsx',
+                                'code' => <<<'TSX'
+import { useVibeAlert } from 'vibeui';
+
+function UserToolbar() {
+  const { alert, confirm, success, error, closeAll } = useVibeAlert();
+
+  async function onArchive() {
+    if (await confirm('Archive workspace?')) {
+      await success('Workspace archived cleanly.', 'Archived');
+    }
+  }
+}
+TSX,
+                            ],
+                            [
+                                'captionKey' => 'components.alert.sections.invocation.inertia_caption',
+                                'titleKey' => 'components.alert.sections.invocation.inertia_title',
+                                'language' => 'tsx',
+                                'code' => <<<'TSX'
+import { router } from '@inertiajs/react';
+import { useVibeAlert } from 'vibeui';
+
+function DeleteRecordButton({ id }: { id: number }) {
+  const { confirm, success } = useVibeAlert();
+
+  async function handleDelete() {
+    const ok = await confirm({ title: 'Delete Record?', message: 'This cannot be undone.', destructive: true });
+    if (!ok) return;
+    router.delete(`/users/${id}`, {
+      onSuccess: () => void success('Record deleted.', 'Done'),
+    });
+  }
+}
+TSX,
+                            ],
+                        ],
+                    ],
+                    [
+                        'id' => 'programmatic',
+                        'titleKey' => 'components.alert.sections.programmatic.title',
+                        'descKey' => 'components.alert.sections.programmatic.desc',
+                        'demo' => 'alert-programmatic',
+                        'code' => <<<'TSX'
+import { Button, useVibeAlert } from 'vibeui';
+
+export function ProgrammaticControls() {
+  const { success, error, warning, info, confirm, closeAll } = useVibeAlert();
+
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Button variant="success" onClick={() => void success('Your data has been saved.', 'Operation Succeeded')}>Success</Button>
+      <Button variant="destructive" onClick={() => void error('Failed to process transaction.', 'An Error Occurred')}>Error</Button>
+      <Button variant="warning" onClick={() => void warning('Session expires soon.', 'Security Warning')}>Warning</Button>
+      <Button variant="info" onClick={() => void info('Maintenance tonight at 00:00.', 'Important Notice')}>Info</Button>
+      <Button variant="secondary" onClick={() => void confirm('Proceed with action?')}>Confirm</Button>
+      <Button variant="secondary" onClick={() => closeAll()}>Close All</Button>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'variants',
+                        'titleKey' => 'components.alert.sections.variants.title',
+                        'descKey' => 'components.alert.sections.variants.desc',
+                        'demo' => 'alert-variants',
+                        'code' => <<<'TSX'
+import { AlertBanner } from 'vibeui';
+
+export function AlertVariants() {
+  return (
+    <div className="space-y-3">
+      <AlertBanner variant="info" appearance="accent-left" title="Info">Informational banner</AlertBanner>
+      <AlertBanner variant="success" appearance="subtle" title="Success">Migration completed</AlertBanner>
+      <AlertBanner variant="warning" appearance="outline" title="Warning">Approaching limit</AlertBanner>
+      <AlertBanner variant="error" appearance="solid" title="Error">Webhook failed</AlertBanner>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'sizes',
+                        'titleKey' => 'components.alert.sections.sizes.title',
+                        'descKey' => 'components.alert.sections.sizes.desc',
+                        'demo' => 'alert-sizes',
+                        'code' => <<<'TSX'
+import { AlertBanner } from 'vibeui';
+
+export function AlertBannerAppearances() {
+  return (
+    <div className="space-y-3">
+      <AlertBanner size="sm" appearance="subtle" variant="info" title="sm subtle">Compact</AlertBanner>
+      <AlertBanner size="md" appearance="accent-left" variant="success" title="md accent-left">Default</AlertBanner>
+      <AlertBanner size="lg" appearance="solid" variant="warning" title="lg solid">Bold Alert</AlertBanner>
+    </div>
   );
 }
 TSX,
                     ],
                 ],
                 'props' => [
-                    ['variant', "'info' | 'success' | 'warning' | 'error'", "'info'", 'components.alert.props.variant'],
-                    ['appearance', "'subtle' | 'outline' | 'solid' | 'accent-left'", "'accent-left'", 'components.alert.props.appearance'],
-                    ['size', "'sm' | 'md' | 'lg'", "'md'", 'components.alert.props.size'],
-                    ['title', 'string', '—', 'components.alert.props.title'],
-                    ['className', 'string', '—', 'components.alert.props.className'],
-                    ['children', 'ReactNode', '—', 'components.alert.props.children'],
+                    ['position', "'center' | 'top-center' | 'bottom-center' | 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left'", "'center'", 'components.alert.props.provider_position'],
+                    ['align', "'start' | 'center' | 'end'", "'center'", 'components.alert.props.provider_align'],
+                    ['timeout', 'number | false', 'false', 'components.alert.props.provider_timeout'],
+                    ['sound', 'VibeSoundSetting', 'DEFAULT_ALERT_SOUNDS', 'components.alert.props.provider_sound'],
+                    ['blur', "boolean | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'none'", 'true', 'components.alert.props.provider_blur'],
+                    ['ambient', 'boolean', 'true', 'components.alert.props.provider_ambient'],
+                    ['closeOnOutside', 'boolean', 'Auto (`false` for confirm)', 'components.alert.props.provider_close_outside'],
+                    ['persist', 'boolean', 'false', 'components.alert.props.provider_persist'],
+                    ['animation', "boolean | 'auto' | 'fade-up' | 'shake' | 'pop' | 'bounce' | 'pulse' | 'wobble'", 'false', 'components.alert.props.provider_animation'],
+                    ['children', 'ReactNode', 'required', 'components.alert.props.provider_children'],
                 ],
                 'propGroups' => [
                     [
@@ -1196,16 +1527,61 @@ TSX,
                         'titleKey' => 'components.alert.propGroups.options.title',
                         'descKey' => 'components.alert.propGroups.options.desc',
                         'items' => [
-                            ['useVibeAlert().alert', '(options: AlertOptions | string) => Promise<boolean>', '—', 'components.alert.propGroups.options.items.alert_fn'],
-                            ['useVibeAlert().confirm', "(options: Omit<AlertOptions, 'type'> | string) => Promise<boolean>", '—', 'components.alert.propGroups.options.items.confirm_fn'],
-                            ['AlertOptions.type', "'info' | 'success' | 'warning' | 'error' | 'confirm'", "'info'", 'components.alert.propGroups.options.items.option_type'],
-                            ['AlertOptions.title', 'string', 'Type fallback', 'components.alert.propGroups.options.items.option_title'],
-                            ['AlertOptions.message', 'string', 'required', 'components.alert.propGroups.options.items.option_message'],
-                            ['AlertOptions.confirmText', 'string', "'OK' / 'Confirm'", 'components.alert.propGroups.options.items.option_confirm'],
-                            ['AlertOptions.cancelText', 'string', "'Cancel'", 'components.alert.propGroups.options.items.option_cancel'],
-                            ['AlertOptions.showCancel', 'boolean', "type === 'confirm'", 'components.alert.propGroups.options.items.option_show_cancel'],
-                            ['AlertOptions.dismissible', 'boolean', 'true', 'components.alert.propGroups.options.items.option_dismissible'],
-                            ['AlertOptions.sound', 'VibeSoundSetting', 'inherit (`true`)', 'components.alert.propGroups.options.items.option_sound'],
+                            ['type', "'info' | 'success' | 'warning' | 'error' | 'danger' | 'destructive' | 'confirm'", "'info'", 'components.alert.propGroups.options.items.option_type'],
+                            ['title', 'string', 'Type fallback', 'components.alert.propGroups.options.items.option_title'],
+                            ['message', 'string', 'required', 'components.alert.propGroups.options.items.option_message'],
+                            ['icon', 'ReactNode', '—', 'components.alert.propGroups.options.items.option_icon'],
+                            ['position', "'center' | 'top-center' | 'bottom-center' | 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left'", 'Inherit', 'components.alert.propGroups.options.items.option_position'],
+                            ['align', "'start' | 'center' | 'end'", 'Inherit', 'components.alert.propGroups.options.items.option_align'],
+                            ['timeout', 'number | false', 'Inherit', 'components.alert.propGroups.options.items.option_timeout'],
+                            ['blocking', 'boolean', 'Auto', 'components.alert.propGroups.options.items.option_blocking'],
+                            ['blur', "boolean | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'none'", 'Inherit (`true`)', 'components.alert.propGroups.options.items.option_blur'],
+                            ['sound', 'VibeSoundSetting', 'Inherit (MP3 map)', 'components.alert.propGroups.options.items.option_sound'],
+                            ['ambient', 'boolean', 'Inherit (`true`)', 'components.alert.propGroups.options.items.option_ambient'],
+                            ['confirmText', 'string', "'OK' / 'Confirm'", 'components.alert.propGroups.options.items.option_confirm'],
+                            ['cancelText', 'string', "'Cancel'", 'components.alert.propGroups.options.items.option_cancel'],
+                            ['confirmButton', 'string | AlertActionConfig', '—', 'components.alert.propGroups.options.items.option_confirm_btn'],
+                            ['closeButton', 'string | AlertActionConfig', '—', 'components.alert.propGroups.options.items.option_close_btn'],
+                            ['confirmVariant', "'primary' | 'destructive'", "'primary'", 'components.alert.propGroups.options.items.option_confirm_variant'],
+                            ['destructive', 'boolean', 'false', 'components.alert.propGroups.options.items.option_destructive'],
+                            ['showCancel', 'boolean', "type === 'confirm'", 'components.alert.propGroups.options.items.option_show_cancel'],
+                            ['buttonLayout', "'row' | 'col'", 'Auto', 'components.alert.propGroups.options.items.option_button_layout'],
+                            ['dismissible', 'boolean', 'true', 'components.alert.propGroups.options.items.option_dismissible'],
+                            ['closeOnOutside', 'boolean', 'Auto', 'components.alert.propGroups.options.items.option_close_outside'],
+                            ['animation', "boolean | 'auto' | 'fade-up' | 'shake' | 'pop' | 'bounce' | 'pulse' | 'wobble'", 'Inherit (`false`)', 'components.alert.propGroups.options.items.option_animation'],
+                            ['id', 'string', 'Auto', 'components.alert.propGroups.options.items.option_id'],
+                            ['persist', "boolean | 'session' | string", 'false', 'components.alert.propGroups.options.items.option_persist'],
+                        ],
+                    ],
+                    [
+                        'id' => 'alert-hook-methods',
+                        'titleKey' => 'components.alert.propGroups.methods.title',
+                        'descKey' => 'components.alert.propGroups.methods.desc',
+                        'headersKey' => 'components.alert.propGroups.methods.headers',
+                        'items' => [
+                            ['alert(options | string)', 'Promise<boolean>', 'components.alert.propGroups.methods.items.alert'],
+                            ['confirm(options | string)', 'Promise<boolean>', 'components.alert.propGroups.methods.items.confirm'],
+                            ['success(msg, title?, opts?)', 'Promise<boolean>', 'components.alert.propGroups.methods.items.success'],
+                            ['error(msg, title?, opts?)', 'Promise<boolean>', 'components.alert.propGroups.methods.items.error'],
+                            ['warning(msg, title?, opts?)', 'Promise<boolean>', 'components.alert.propGroups.methods.items.warning'],
+                            ['info(msg, title?, opts?)', 'Promise<boolean>', 'components.alert.propGroups.methods.items.info'],
+                            ['close(id?)', 'void', 'components.alert.propGroups.methods.items.close'],
+                            ['closeAll()', 'void', 'components.alert.propGroups.methods.items.closeAll'],
+                            ['reset(id?)', 'void', 'components.alert.propGroups.methods.items.reset'],
+                            ['resetVibeAlert(id?)', 'void', 'components.alert.propGroups.methods.items.reset_standalone'],
+                        ],
+                    ],
+                    [
+                        'id' => 'alert-banner-props',
+                        'titleKey' => 'components.alert.propGroups.banner.title',
+                        'descKey' => 'components.alert.propGroups.banner.desc',
+                        'items' => [
+                            ['variant', "'info' | 'success' | 'warning' | 'error' | 'danger' | 'destructive'", "'info'", 'components.alert.props.variant'],
+                            ['appearance', "'subtle' | 'outline' | 'solid' | 'accent-left'", "'accent-left'", 'components.alert.props.appearance'],
+                            ['size', "'sm' | 'md' | 'lg'", "'md'", 'components.alert.props.size'],
+                            ['title', 'string', '—', 'components.alert.props.title'],
+                            ['className', 'string', '—', 'components.alert.props.className'],
+                            ['children', 'ReactNode', '—', 'components.alert.props.children'],
                         ],
                     ],
                 ],

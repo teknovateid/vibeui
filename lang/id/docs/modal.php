@@ -86,7 +86,7 @@ return [
 
     'animation' => [
         'title' => 'Animasi Pembuka',
-        'desc' => 'Pilih `pop` (default), `bounce`, `shake`, `pulse`, `wobble`, atau `:animation="false"` untuk menonaktifkan efek keyframe.',
+        'desc' => 'Pilih `fade-up` (default), `pop`, `bounce`, `shake`, `pulse`, `wobble`, atau `:animation="false"` untuk menonaktifkan efek keyframe.',
         'preview_title' => 'Preset Animasi Masuk Modal',
         'btn' => 'Buka Modal Animasi',
         'modal_title' => 'Pencapaian Berhasil Diraih!',
@@ -172,7 +172,7 @@ return [
             ['show', 'bool', 'false', 'Langsung membuka dialog modal saat pertama dirender.'],
             ['persist', 'bool', 'false', 'Menyimpan status buka/tutup ke LocalStorage berdasarkan `id`.'],
             ['teleport', 'bool', 'true', 'Memindahkan markup dialog ke `<body>` via Alpine `x-teleport`.'],
-            ['animation', "'pop' | 'bounce' | 'shake' | 'pulse' | 'wobble' | bool", "'pop'", 'Animasi masuk keyframe (`false` untuk menonaktifkan).'],
+            ['animation', "'fade-up' | 'pop' | 'bounce' | 'shake' | 'pulse' | 'wobble' | bool", "'fade-up'", 'Animasi masuk keyframe (`false` untuk menonaktifkan).'],
             ['containerClass', 'string | null', 'null', 'Class CSS tambahan pada elemen `<dialog>`.'],
             ['backdropClass', 'string | null', 'null', 'Class CSS tambahan untuk styling `backdrop:`.'],
         ],

@@ -334,12 +334,10 @@
             let anim = toast.animation;
             if (!anim || anim === false) return '';
             if (anim === true || anim === 'auto') {
-                if (toast.type === 'error' || toast.type === 'destructive' || toast.type === 'danger') return 'animate-vibe-shake';
-                if (toast.type === 'success') return 'animate-vibe-pop';
-                if (toast.type === 'warning') return 'animate-vibe-pulse';
-                return 'animate-vibe-pop';
+                return 'animate-vibe-fade-up';
             }
             const map = {
+                'fade-up': 'animate-vibe-fade-up',
                 shake: 'animate-vibe-shake',
                 pop: 'animate-vibe-pop',
                 bounce: 'animate-vibe-pop',
@@ -564,12 +562,12 @@
                 role="status"
                 aria-live="polite"
                 aria-atomic="true"
-                x-transition:enter="transition-all ease-out duration-250"
-                x-transition:enter-start="opacity-0 translate-y-2 scale-95"
-                x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                x-transition:enter="transition-all ease-out duration-200"
+                x-transition:enter-start="opacity-0 translate-y-2"
+                x-transition:enter-end="opacity-100 translate-y-0"
                 x-transition:leave="transition-all ease-in duration-150"
-                x-transition:leave-start="opacity-100 scale-100"
-                x-transition:leave-end="opacity-0 scale-95"
+                x-transition:leave-start="opacity-100 translate-y-0"
+                x-transition:leave-end="opacity-0 translate-y-2"
                 class="vibe-toast absolute left-0 right-0 px-3.5 py-2.5 backdrop-blur-md shadow-lg pointer-events-auto flex gap-2.5 overflow-hidden"
                 :class="[
                     typeClasses[toast.type] || typeClasses.info,

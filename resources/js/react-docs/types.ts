@@ -102,6 +102,18 @@ export interface DocsHighlightSpec {
     language?: string;
     title?: string | null;
     lineNumbers?: boolean;
+    maxHeight?: string | number;
+    code: string;
+}
+
+export interface DocsSectionCodeTabSpec {
+    id: string;
+    label: string;
+    caption?: string | null;
+    title?: string | null;
+    language?: string;
+    lineNumbers?: boolean;
+    maxHeight?: string | number;
     code: string;
 }
 
@@ -174,7 +186,9 @@ export interface DocsComponentSectionSpec {
     divider?: boolean;
     callout?: DocsCalloutSpec | null;
     previews?: DocsPreviewSpec[];
+    codeTabs?: DocsSectionCodeTabSpec[];
     highlights?: DocsHighlightSpec[];
+    tables?: DocsTableSpec[];
 }
 
 export interface DocsFoundationPage {

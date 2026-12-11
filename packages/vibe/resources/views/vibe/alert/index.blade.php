@@ -176,12 +176,9 @@
         let anim = alert.animation !== undefined ? alert.animation : this.globalAnimation;
         if (!anim || anim === 'none' || anim === 'false') return '';
         if (anim === true || anim === 'auto') {
-            if (alert.type === 'error' || alert.type === 'confirm') return 'animate-vibe-shake';
-            if (alert.type === 'success') return 'animate-vibe-pop';
-            if (alert.type === 'warning') return 'animate-vibe-pulse';
-            if (alert.type === 'info') return 'animate-vibe-wobble';
-            return '';
+            return 'animate-vibe-fade-up';
         }
+        if (anim === 'fade-up') return 'animate-vibe-fade-up';
         if (anim === 'shake') return 'animate-vibe-shake';
         if (anim === 'pop' || anim === 'bounce') return 'animate-vibe-pop';
         if (anim === 'pulse') return 'animate-vibe-pulse';

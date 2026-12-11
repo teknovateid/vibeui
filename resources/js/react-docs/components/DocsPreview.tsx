@@ -203,7 +203,7 @@ export function DocsPreview({
                             onClick={() => setTab('preview')}
                             className={cn(
                                 PLAIN_SEGMENT_CLS,
-                                'vibe-preview-btn-tab px-3 min-h-7 gap-1.5',
+                                'vibe-preview-btn-tab rounded-md px-3 min-h-7 gap-1.5',
                                 tab === 'preview' && 'is-active',
                             )}
                             aria-label={strings.show_preview}
@@ -225,7 +225,7 @@ export function DocsPreview({
                             onClick={() => setTab('code')}
                             className={cn(
                                 PLAIN_SEGMENT_CLS,
-                                'vibe-preview-btn-tab px-3 min-h-7 gap-1.5',
+                                'vibe-preview-btn-tab rounded-md px-3 min-h-7 gap-1.5',
                                 tab === 'code' && 'is-active',
                             )}
                             aria-label={strings.show_code}

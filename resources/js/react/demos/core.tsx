@@ -39,6 +39,7 @@ import {
     VibeChart,
     useVibeAlert,
     useVibeToast,
+    type AlertPosition,
     type CardVariant,
     type EmptyVariant,
     type ModalPosition,
@@ -248,7 +249,7 @@ export function BadgeOverviewDemo() {
 export function BadgeVariantsDemo() {
     return (
         <div className="flex flex-wrap items-center justify-center gap-2">
-            {(['default', 'primary', 'secondary', 'outline', 'ghost', 'destructive', 'success', 'warning', 'info'] as const).map((v) => (
+            {(['default', 'primary', 'secondary', 'outline', 'ghost', 'destructive', 'danger', 'success', 'warning', 'info'] as const).map((v) => (
                 <Badge key={v} variant={v} className="capitalize">
                     {v}
                 </Badge>
@@ -602,29 +603,77 @@ export function StatVariantsDemo() {
 }
 
 export function AlertOverviewDemo() {
-    const alert = useVibeAlert();
-    const [outcome, setOutcome] = React.useState('Waiting for action');
+    const { alert, confirm } = useVibeAlert();
+    const toast = useVibeToast();
+    const [outcome, setOutcome] = React.useState('Ready');
 
     return (
-        <div className="w-full max-w-lg space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
-                <Button variant="primary" onClick={() => alert.alert({ type: 'success', title: 'Deployed', message: 'Release artifact published to edge.' }).then(() => setOutcome('Acknowledged'))}>
-                    Success Alert
-                </Button>
+        <div className="w-full max-w-xl space-y-4">
+            <div className="flex flex-wrap items-center justify-center gap-3">
                 <Button
-                    variant="destructive"
+                    variant="primary"
                     onClick={() =>
-                        alert.confirm({ title: 'Revoke API Token?', message: 'Connected Rust workers will stop authenticating.', confirmText: 'Revoke', cancelText: 'Keep', destructive: true })
-                            .then((ok) => setOutcome(ok ? 'Confirmed (true)' : 'Cancelled (false)'))
+                        void alert({
+                            type: 'success',
+                            title: 'Changes Published',
+                            message: 'Your workspace settings are live with centered ambient glow, blur, and built-in audio.',
+                        }).then(() => setOutcome('Acknowledged'))
                     }
                 >
-                    Confirm Promise
+                    Show Alert
+                </Button>
+                <Button
+                    variant="secondary"
+                    onClick={() =>
+                        void confirm({
+                            title: 'Archive Project?',
+                            message: 'Members will lose write access until the project is restored.',
+                            confirmText: 'Yes, Archive',
+                            cancelText: 'Cancel',
+                        }).then((ok) => {
+                            setOutcome(ok ? 'Confirmed' : 'Cancelled');
+                            if (ok) toast.success('Project archived successfully.');
+                        })
+                    }
+                >
+                    Confirm Action
+                </Button>
+                <Button
+                    variant="secondary"
+                    onClick={() =>
+                        void alert({
+                            type: 'info',
+                            position: 'top-right',
+                            blur: false,
+                            title: 'Sync Completed',
+                            message: 'Non-blocking corner alert rendered without backdrop blur.',
+                        }).then(() => setOutcome('Corner closed'))
+                    }
+                >
+                    Corner Notice
                 </Button>
                 <Badge variant="outline" className="font-mono text-xs">{outcome}</Badge>
             </div>
-            <AlertBanner variant="info" title="AlertProvider Context">
-                Call <code className="font-mono">useVibeAlert().confirm()</code> anywhere inside <code className="font-mono">&lt;AlertProvider&gt;</code> for native async Top-Layer dialogs.
-            </AlertBanner>
+        </div>
+    );
+}
+
+export function AlertTypesDemo() {
+    const { info, success, warning, error } = useVibeAlert();
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button variant="info" onClick={() => void info('Version 2.4 updates have been deployed cleanly.', 'System Update')}>
+                Info Alert
+            </Button>
+            <Button variant="success" onClick={() => void success('Your order payment has been verified.', 'Transaction Completed')}>
+                Success Alert
+            </Button>
+            <Button variant="warning" onClick={() => void warning('Your current plan will expire in 3 days.', 'Subscription Warning')}>
+                Warning Alert
+            </Button>
+            <Button variant="destructive" onClick={() => void error('The credentials provided do not match our records.', 'Authentication Failed')}>
+                Error Alert
+            </Button>
         </div>
     );
 }
@@ -648,6 +697,427 @@ export function AlertSizesDemo() {
                     Compact to spacious callout proportions.
                 </AlertBanner>
             ))}
+        </div>
+    );
+}
+
+export function AlertBlurDemo() {
+    const { alert } = useVibeAlert();
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button
+                variant="destructive"
+                onClick={() =>
+                    void alert({
+                        type: 'error',
+                        blur: 'lg',
+                        title: 'Centered Ambient Glow',
+                        message: 'Intense backdrop blur (lg) paired with an ambient glow matching the alert type.',
+                    })
+                }
+            >
+                Blurred + Ambient (lg)
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    void alert({
+                        type: 'info',
+                        blur: false,
+                        title: 'Without Backdrop Blur',
+                        message: 'Non-blocking without backdrop blur or ambient glow, keeping background UI clickable.',
+                    })
+                }
+            >
+                Without Blur (false)
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    void alert({
+                        type: 'warning',
+                        blur: 'none',
+                        blocking: true,
+                        title: 'Dimmed Scrim, No Blur',
+                        message: 'Combines blur: "none" with blocking: true for a dark overlay without Gaussian blur.',
+                    })
+                }
+            >
+                Dimmed Backdrop Without Blur
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    void alert({
+                        type: 'success',
+                        position: 'top-right',
+                        blur: 'md',
+                        title: 'Top-Right Subtle Ambient',
+                        message: 'Non-centered alerts automatically switch from the full halo to a subtle colored ambient edge.',
+                    })
+                }
+            >
+                Corner With Subtle Ambient
+            </Button>
+        </div>
+    );
+}
+
+export function AlertSoundTimeoutDemo() {
+    const { alert } = useVibeAlert();
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button
+                variant="primary"
+                onClick={() =>
+                    void alert({
+                        type: 'success',
+                        title: 'Built-in Default Audio',
+                        message: 'Plays /vibe/sounds/alert-toast-success.mp3 automatically matching Blade, with Web Audio fallback.',
+                    })
+                }
+            >
+                Default Sound (MP3)
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    void alert({
+                        type: 'success',
+                        sound: 'chime',
+                        title: 'Chime Preset',
+                        message: 'Synthesized directly in the browser via Web Audio API ("chime", "pop", or "beep").',
+                    })
+                }
+            >
+                Preset Sound (Chime)
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    void alert({
+                        type: 'info',
+                        sound: '/vibe/sounds/mixkit-software-interface-remove-2576.wav',
+                        title: 'Custom Audio URL',
+                        message: 'Played using the configured WAV/MP3 path or external audio URL.',
+                    })
+                }
+            >
+                Custom Audio URL
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    void alert({
+                        type: 'success',
+                        sound: false,
+                        title: 'Silent Alert',
+                        message: 'Audio feedback is silenced cleanly using sound: false.',
+                    })
+                }
+            >
+                Without Sound (Muted)
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    void alert({
+                        type: 'warning',
+                        timeout: 3000,
+                        title: 'Auto-Dismiss (3000ms)',
+                        message: 'Closes automatically after 3 seconds and pauses countdown while hovering.',
+                    })
+                }
+            >
+                Auto-Dismiss (3s)
+            </Button>
+        </div>
+    );
+}
+
+const ALERT_POSITIONS: Array<{ pos: AlertPosition; label: string; primary?: boolean }> = [
+    { pos: 'top-left', label: 'Top Left' },
+    { pos: 'top-center', label: 'Top Center' },
+    { pos: 'top-right', label: 'Top Right' },
+    { pos: 'center', label: 'Center (Default)', primary: true },
+    { pos: 'bottom-left', label: 'Bottom Left' },
+    { pos: 'bottom-center', label: 'Bottom Center' },
+    { pos: 'bottom-right', label: 'Bottom Right' },
+];
+
+export function AlertPositionsDemo() {
+    const { alert } = useVibeAlert();
+    const rocketSvg = (
+        <svg className="size-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z" />
+            <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z" />
+            <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
+            <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+        </svg>
+    );
+
+    return (
+        <div className="w-full max-w-xl space-y-6">
+            <div className="space-y-3">
+                <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground text-center">
+                    Screen Anchors (7 Positions)
+                </p>
+                <div className="max-w-md mx-auto grid grid-cols-3 gap-2">
+                    {ALERT_POSITIONS.map((item) =>
+                        item.primary ? (
+                            <React.Fragment key={item.pos}>
+                                <div />
+                                <Button
+                                    variant="primary"
+                                    onClick={() =>
+                                        void alert({
+                                            position: item.pos,
+                                            type: 'info',
+                                            title: 'Position Dialog',
+                                            message: 'Alert dialog positioned at Center.',
+                                        })
+                                    }
+                                >
+                                    {item.label}
+                                </Button>
+                                <div />
+                            </React.Fragment>
+                        ) : (
+                            <Button
+                                key={item.pos}
+                                variant="secondary"
+                                onClick={() =>
+                                    void alert({
+                                        position: item.pos,
+                                        type: 'info',
+                                        title: 'Position Dialog',
+                                        message: `Alert dialog positioned at ${item.pos}.`,
+                                    })
+                                }
+                            >
+                                {item.label}
+                            </Button>
+                        ),
+                    )}
+                </div>
+            </div>
+
+            <div className="border-t border-border/60 pt-5 space-y-3">
+                <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground text-center">
+                    Body Alignment & Custom Icon
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                    <Button
+                        variant="secondary"
+                        onClick={() =>
+                            void alert({
+                                type: 'info',
+                                align: 'start',
+                                title: 'Left-Aligned Alert',
+                                message: 'Uses align: "start" with left-aligned body copy and trailing action buttons.',
+                            })
+                        }
+                    >
+                        Align Start (Left)
+                    </Button>
+                    <Button
+                        variant="secondary"
+                        onClick={() =>
+                            void alert({
+                                type: 'info',
+                                align: 'end',
+                                title: 'Right-Aligned Alert',
+                                message: 'Uses align: "end" to align icon, heading, and actions cleanly right.',
+                            })
+                        }
+                    >
+                        Align End (Right)
+                    </Button>
+                    <Button
+                        variant="secondary"
+                        onClick={() =>
+                            void alert({
+                                type: 'success',
+                                icon: rocketSvg,
+                                title: 'Deployment Ready',
+                                message: 'Custom SVG icons inherit the semantic alert color without extra circular borders.',
+                            })
+                        }
+                    >
+                        Custom SVG Icon
+                    </Button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export function AlertButtonsDemo() {
+    const { alert } = useVibeAlert();
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    void alert({
+                        type: 'warning',
+                        title: 'Save Changes?',
+                        message: 'Action buttons sit side-by-side in a horizontal row.',
+                        buttonLayout: 'row',
+                        showCancel: true,
+                        confirmText: 'Save',
+                        cancelText: 'Discard',
+                    })
+                }
+            >
+                Horizontal Row
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    void alert({
+                        type: 'info',
+                        title: 'Choose Verification Method',
+                        message: 'Action buttons stack vertically for touch-friendly primary and cancel choices.',
+                        buttonLayout: 'col',
+                        showCancel: true,
+                        confirmText: 'Action 1',
+                        cancelText: 'Action 2',
+                    })
+                }
+            >
+                Vertical Column
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    void alert({
+                        type: 'warning',
+                        closeOnOutside: false,
+                        timeout: false,
+                        title: 'Action Required',
+                        message: 'Clicking outside or pressing Esc shakes the dialog instead of closing (closeOnOutside: false).',
+                    })
+                }
+            >
+                Locked Outside Click
+            </Button>
+        </div>
+    );
+}
+
+export function AlertAnimationDemo() {
+    const { alert } = useVibeAlert();
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button variant="destructive" onClick={() => void alert({ type: 'error', animation: 'shake', title: 'Validation Failed!', message: 'Horizontal shake motion highlights critical errors.' })}>
+                Shake (Error)
+            </Button>
+            <Button variant="success" onClick={() => void alert({ type: 'success', animation: 'pop', title: 'Action Successful!', message: 'Elastic pop entrance effect.' })}>
+                Pop (Success)
+            </Button>
+            <Button variant="warning" onClick={() => void alert({ type: 'warning', animation: 'pulse', title: 'Attention Required!', message: 'Soft warning pulse animation.' })}>
+                Pulse (Warning)
+            </Button>
+            <Button variant="info" onClick={() => void alert({ type: 'info', animation: 'wobble', title: 'New Tip Available', message: 'Light wobble motion for gentle notices.' })}>
+                Wobble (Info)
+            </Button>
+            <Button variant="secondary" onClick={() => void alert({ type: 'success', animation: 'auto', title: 'Auto-Mapped Animation', message: 'Uses animation: "auto" tailored automatically to alert type.' })}>
+                Auto by Type
+            </Button>
+        </div>
+    );
+}
+
+export function AlertPersistDemo() {
+    const { alert, reset } = useVibeAlert();
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    void alert({
+                        id: 'demo-persist-alert',
+                        persist: true,
+                        type: 'info',
+                        timeout: false,
+                        confirmText: 'OK',
+                        title: 'Cookie & Privacy Policy',
+                        message: 'This persistent alert remembers its open state across reloads in localStorage until acknowledged.',
+                    })
+                }
+            >
+                Open Persistent (localStorage)
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    void alert({
+                        id: 'demo-session-alert',
+                        persist: 'session',
+                        type: 'warning',
+                        timeout: false,
+                        confirmText: 'OK',
+                        title: 'Session Notice',
+                        message: 'Stored in sessionStorage only until the browser tab closes.',
+                    })
+                }
+            >
+                Open Session-Only Alert
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() => {
+                    reset('demo-persist-alert');
+                    reset('demo-session-alert');
+                    void alert({
+                        type: 'success',
+                        title: 'Storage Cleared',
+                        message: 'Cleared stored persistent alert state via reset().',
+                    });
+                }}
+            >
+                Reset Stored State
+            </Button>
+        </div>
+    );
+}
+
+export function AlertProgrammaticDemo() {
+    const { success, error, warning, info, confirm, closeAll } = useVibeAlert();
+    const toast = useVibeToast();
+
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button variant="success" onClick={() => void success('Your data has been safely saved.', 'Operation Succeeded')}>
+                Success
+            </Button>
+            <Button variant="destructive" onClick={() => void error('Failed to process transaction. Please try again.', 'An Error Occurred')}>
+                Error
+            </Button>
+            <Button variant="warning" onClick={() => void warning('Your session is about to expire in a few minutes.', 'Security Warning')}>
+                Warning
+            </Button>
+            <Button variant="info" onClick={() => void info('Server maintenance is scheduled for tonight at 00:00.', 'Important Notice')}>
+                Info
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    void confirm({
+                        title: 'Confirm Proceed Action',
+                        message: 'Are you sure you want to proceed with this action?',
+                        confirmText: 'Yes, Proceed',
+                    }).then((ok) => {
+                        if (ok) toast.success('Action successfully confirmed!');
+                    })
+                }
+            >
+                Confirm
+            </Button>
+            <Button variant="secondary" onClick={() => closeAll()}>
+                Close All (closeAll)
+            </Button>
         </div>
     );
 }

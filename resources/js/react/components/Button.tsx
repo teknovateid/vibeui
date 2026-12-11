@@ -255,13 +255,16 @@ export function ButtonGroup({
             : '[&>*:not(:first-child):not(:last-child)]:rounded-none! [&>*:first-child:not(:only-child)]:rounded-e-none! [&>*:last-child:not(:only-child)]:rounded-s-none!'
         : '';
 
-    const pillClasses = isVertical
-        ? isAttached
-            ? '[&.rounded-full>*:first-child:not(:only-child)]:rounded-t-full! [&.rounded-full>*:last-child:not(:only-child)]:rounded-b-full! [&.rounded-full>*:not(:first-child):not(:last-child)]:rounded-none!'
-            : '[&.rounded-full]:rounded-full [&.rounded-full>*]:rounded-full!'
-        : isAttached
-          ? '[&.rounded-full>*:first-child:not(:only-child)]:rounded-s-full! [&.rounded-full>*:last-child:not(:only-child)]:rounded-e-full! [&.rounded-full>*:not(:first-child):not(:last-child)]:rounded-none!'
-          : '[&.rounded-full]:rounded-full [&.rounded-full>*]:rounded-full!';
+    const isPill = typeof className === 'string' && /(?:^|\s)(?:[a-z0-9-]+:)*rounded-full(?=\s|$)/.test(className);
+    const pillClasses = !isPill
+        ? ''
+        : isVertical
+          ? isAttached
+              ? '[&.rounded-full>*:first-child:not(:only-child)]:rounded-t-full! [&.rounded-full>*:last-child:not(:only-child)]:rounded-b-full! [&.rounded-full>*:not(:first-child):not(:last-child)]:rounded-none!'
+              : '[&.rounded-full]:rounded-full [&.rounded-full>*]:rounded-full!'
+          : isAttached
+            ? '[&.rounded-full>*:first-child:not(:only-child)]:rounded-s-full! [&.rounded-full>*:last-child:not(:only-child)]:rounded-e-full! [&.rounded-full>*:not(:first-child):not(:last-child)]:rounded-none!'
+            : '[&.rounded-full]:rounded-full [&.rounded-full>*]:rounded-full!';
 
     return (
         <div

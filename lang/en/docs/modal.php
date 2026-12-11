@@ -86,7 +86,7 @@ return [
 
     'animation' => [
         'title' => 'Entrance Animations',
-        'desc' => 'Select from `pop` (default), `bounce`, `shake`, `pulse`, `wobble`, or pass `:animation="false"` to disable keyframe effects.',
+        'desc' => 'Select from `fade-up` (default), `pop`, `bounce`, `shake`, `pulse`, `wobble`, or pass `:animation="false"` to disable keyframe effects.',
         'preview_title' => 'Modal Entrance Animation Presets',
         'btn' => 'Open Animated Modal',
         'modal_title' => 'Milestone Reached!',
@@ -172,7 +172,7 @@ return [
             ['show', 'bool', 'false', 'Opens the modal automatically when initially rendered.'],
             ['persist', 'bool', 'false', 'Persists open/closed status into LocalStorage keyed by `id`.'],
             ['teleport', 'bool', 'true', 'Teleports dialog markup into `<body>` via Alpine `x-teleport`.'],
-            ['animation', "'pop' | 'bounce' | 'shake' | 'pulse' | 'wobble' | bool", "'pop'", 'Entrance keyframe animation (`false` disables keyframe animation).'],
+            ['animation', "'fade-up' | 'pop' | 'bounce' | 'shake' | 'pulse' | 'wobble' | bool", "'fade-up'", 'Entrance keyframe animation (`false` disables keyframe animation).'],
             ['containerClass', 'string | null', 'null', 'Extra CSS classes appended to the `<dialog>` element.'],
             ['backdropClass', 'string | null', 'null', 'Extra CSS classes appended for custom `backdrop:` styling.'],
         ],

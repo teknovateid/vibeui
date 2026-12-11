@@ -285,7 +285,7 @@ export function DropdownMenu({
                 }
             }}
             className={cn(
-                'vibe-dropdown-items vibe-dropdown-menu vibe-dropdown-menu-panel absolute z-50 min-w-48 border border-border bg-popover text-popover-foreground shadow-lg focus:outline-none animate-vibe-pop whitespace-normal normal-case tracking-normal font-normal text-left',
+                'vibe-dropdown-items vibe-dropdown-menu vibe-dropdown-menu-panel absolute z-50 min-w-48 border border-border bg-popover text-popover-foreground shadow-lg focus:outline-none animate-vibe-fade-up whitespace-normal normal-case tracking-normal font-normal text-left',
                 variant === 'compact' ? 'p-1' : 'p-1.5',
                 verticalPositionClasses,
                 alignPositionClasses,
@@ -621,7 +621,7 @@ export function DropdownSubItems({
                 });
             }}
             className={cn(
-                'vibe-dropdown-sub-items vibe-dropdown-sub-surface shadow-lg rounded-md border border-border bg-popover text-popover-foreground p-1 animate-vibe-pop',
+                'vibe-dropdown-sub-items vibe-dropdown-sub-surface shadow-lg rounded-md border border-border bg-popover text-popover-foreground p-1 animate-vibe-fade-up',
                 posClasses,
                 resolveDropdownWidthClass(resolvedWidth) ?? 'w-48',
                 className,

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\SelectController;
 use App\Support\ReactDocsPayload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -52,6 +53,7 @@ Route::prefix('docs/react')->name('docs.react.')->group(function () use ($render
 
     Route::get('/textarea', $renderReactDocs)->defaults('pageKey', 'textarea')->name('textarea.index');
     Route::get('/select', $renderReactDocs)->defaults('pageKey', 'select')->name('select.index');
+    Route::get('/select/api', [SelectController::class, 'api'])->name('select.api');
     Route::get('/checkbox', $renderReactDocs)->defaults('pageKey', 'checkbox')->name('checkbox.index');
     Route::get('/radio', $renderReactDocs)->defaults('pageKey', 'radio')->name('radio.index');
     Route::get('/switch', $renderReactDocs)->defaults('pageKey', 'switch')->name('switch.index');

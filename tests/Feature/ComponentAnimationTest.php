@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Blade;
 
-test('modal renders with default pop animation, selectable presets, and backdrop shake', function () {
+test('modal renders with default fade-up animation, selectable presets, and backdrop shake', function () {
     $html = Blade::render('<vibe:modal id="test-modal">Modal Content</vibe:modal>');
     $noAnimHtml = Blade::render('<vibe:modal id="test-modal-plain" :animation="false">Modal Content</vibe:modal>');
     $shownHtml = Blade::render('<vibe:modal id="test-modal-open" :show="true">Modal Content</vibe:modal>');
@@ -19,8 +19,9 @@ test('modal renders with default pop animation, selectable presets, and backdrop
         ->toContain('VibeModalCore')
         ->toContain('@animationend=')
         ->toContain('animate-vibe-shake')
+        ->toContain('animate-vibe-fade-up')
         ->toContain('animate-vibe-bounce')
-        ->toContain("const a = 'pop'");
+        ->toContain("const a = 'fade-up'");
 
     expect($noAnimHtml)->toContain('const a = false;');
 
@@ -344,12 +345,27 @@ JS;
     }
 });
 
-test('toast renders with animation support and default false', function () {
+test('toast renders with fade-up transition, animation support, and default false', function () {
     $html = Blade::render('<vibe:toast />');
 
     expect($html)
         ->toContain('globalAnimation: false')
-        ->toContain('getAnimationClass(toast)');
+        ->toContain('getAnimationClass(toast)')
+        ->toContain('opacity-0 translate-y-2')
+        ->not->toContain('scale-95');
+});
+
+test('blade dropdown, select, date-time, and context menus use fade-up transitions without scale-95 pop', function () {
+    $selectHtml = Blade::render('<vibe:select name="role"><vibe:select.option value="admin">Admin</vibe:select.option></vibe:select>');
+    $dropdownHtml = Blade::render('<vibe:dropdown><vibe:dropdown.items><vibe:dropdown.item>One</vibe:dropdown.item></vibe:dropdown.items></vibe:dropdown>');
+    $dateTimeHtml = Blade::render('<vibe:date-time name="due_at" />');
+
+    foreach ([$selectHtml, $dropdownHtml, $dateTimeHtml] as $markup) {
+        expect($markup)
+            ->toContain('translate-y-2')
+            ->not->toContain('scale-95')
+            ->not->toContain('scale-98');
+    }
 });
 
 test('card alert renders with animation classes when specified', function () {

@@ -239,8 +239,9 @@ export function Highlight({
 
                 <pre
                     className={cn(
-                        'flex-1 p-4 m-0 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none',
-                        wrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre overflow-x-auto',
+                        'flex-1 py-4 pl-4 m-0 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none',
+                        !showHeader && copyable ? 'pr-12' : 'pr-4',
+                        wrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre',
                     )}
                 >
                     <code

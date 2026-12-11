@@ -1834,7 +1834,7 @@ export function DataTable<T = Record<string, unknown>>({
                           onKeyDown={(e) => handleMenuKeyDown(e, () => setContextMenuState(null))}
                           style={{ left: contextMenuState.x, top: contextMenuState.y }}
                           className={cn(
-                              'vibe-context-menu fixed z-100 border border-border bg-popover text-popover-foreground p-1.5 shadow-xl animate-vibe-pop',
+                              'vibe-context-menu fixed z-100 border border-border bg-popover text-popover-foreground p-1.5 shadow-xl animate-vibe-fade-up',
                               CONTEXT_WIDTH_MAP[contextMenuWidth] ?? 'w-48',
                           )}
                       >

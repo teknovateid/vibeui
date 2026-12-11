@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 import {
+    DEFAULT_ALERT_SOUNDS,
     playAudioFeedback,
     preloadAudioFeedback,
     resolveAudioFeedback,
@@ -10,12 +11,21 @@ import { Button } from './Button';
 import { CardAlert, type CardAlertAppearance, type CardAlertSize } from './Card';
 import { useDialogController } from '../hooks/useDialogController';
 
-export type AlertType = 'info' | 'success' | 'warning' | 'error' | 'confirm';
+export type AlertType = 'info' | 'success' | 'warning' | 'error' | 'danger' | 'destructive' | 'confirm';
 export type AlertPosition = 'center' | 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left' | 'top-center' | 'bottom-center';
 export type AlertAlign = 'start' | 'center' | 'end';
+export type AlertBlur = boolean | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'none';
+export type AlertAnimation = boolean | 'auto' | 'fade-up' | 'shake' | 'pop' | 'bounce' | 'pulse' | 'wobble';
+
+export interface AlertActionConfig {
+    text?: string;
+    action?: () => void;
+    variant?: 'primary' | 'destructive' | 'secondary';
+    className?: string;
+}
 
 function normalizeAlertTone(type: AlertType | string | undefined): 'success' | 'error' | 'warning' | 'info' {
-    if (type === 'error' || type === 'confirm' || (type as string) === 'danger' || (type as string) === 'destructive') {
+    if (type === 'error' || type === 'confirm' || type === 'danger' || type === 'destructive') {
         return 'error';
     }
     if (type === 'success' || type === 'warning') {
@@ -32,21 +42,30 @@ export interface AlertOptions {
     icon?: React.ReactNode;
     confirmText?: string;
     cancelText?: string;
+    confirmButton?: string | AlertActionConfig;
+    closeButton?: string | AlertActionConfig;
     confirmVariant?: 'primary' | 'destructive';
     destructive?: boolean;
     showCancel?: boolean;
     dismissible?: boolean;
+    closeOnOutside?: boolean;
+    blocking?: boolean;
+    blur?: AlertBlur;
+    animation?: AlertAnimation;
     position?: AlertPosition;
     align?: AlertAlign;
     buttonLayout?: 'row' | 'col';
     timeout?: number | false;
     sound?: VibeSoundSetting;
     ambient?: boolean;
+    persist?: boolean | 'session' | string;
 }
 
 const ALERT_ICON_COLORS: Record<AlertType, string> = {
     success: 'text-success',
     error: 'text-destructive',
+    danger: 'text-destructive',
+    destructive: 'text-destructive',
     confirm: 'text-destructive',
     warning: 'text-warning',
     info: 'text-info',
@@ -62,6 +81,120 @@ const ALERT_DIALOG_POSITIONS: Record<AlertPosition, string> = {
     'bottom-center': 'mb-4 sm:mb-6 mx-auto mt-auto',
 };
 
+const NON_BLOCKING_POSITIONS: Record<AlertPosition, string> = {
+    center: 'items-center justify-center p-4 sm:p-6',
+    'top-right': 'items-start justify-end pt-4 sm:pt-6 pr-4 sm:pr-6',
+    'top-left': 'items-start justify-start pt-4 sm:pt-6 pl-4 sm:pl-6',
+    'bottom-right': 'items-end justify-end pb-4 sm:pb-6 pr-4 sm:pr-6',
+    'bottom-left': 'items-end justify-start pb-4 sm:pb-6 pl-4 sm:pl-6',
+    'top-center': 'items-start justify-center pt-4 sm:pt-6',
+    'bottom-center': 'items-end justify-center pb-4 sm:pb-6',
+};
+
+const BACKDROP_BLUR_CLASSES: Record<string, string> = {
+    xs: 'backdrop:backdrop-blur-xs',
+    sm: 'backdrop:backdrop-blur-sm',
+    md: 'backdrop:backdrop-blur-md',
+    lg: 'backdrop:backdrop-blur-lg',
+    xl: 'backdrop:backdrop-blur-xl',
+    '2xl': 'backdrop:backdrop-blur-2xl',
+    '3xl': 'backdrop:backdrop-blur-3xl',
+};
+
+const PERSIST_STORAGE_KEY = 'vibe-alert';
+
+function isBlurActive(blur: AlertBlur | undefined): boolean {
+    return blur !== false && blur !== 'none' && blur !== undefined;
+}
+
+function resolveBackdropClasses(blur: AlertBlur | undefined, blocking: boolean): string {
+    if (!blocking) return 'backdrop:bg-transparent backdrop:backdrop-blur-none';
+    if (!isBlurActive(blur)) return 'backdrop:bg-black/40 backdrop:backdrop-blur-none';
+    if (blur === true || blur === 'sm') return 'backdrop:bg-black/40 backdrop:backdrop-blur-sm';
+    return cn('backdrop:bg-black/40', BACKDROP_BLUR_CLASSES[String(blur)] ?? 'backdrop:backdrop-blur-sm');
+}
+
+function resolveAnimationClass(animation: AlertAnimation | undefined, _type: AlertType): string {
+    if (!animation || animation === ('none' as AlertAnimation)) return '';
+    if (animation === true || animation === 'auto' || animation === 'fade-up') {
+        return 'animate-vibe-fade-up';
+    }
+    if (animation === 'shake') return 'animate-vibe-shake';
+    if (animation === 'pop' || animation === 'bounce') return 'animate-vibe-pop';
+    if (animation === 'pulse') return 'animate-vibe-pulse';
+    if (animation === 'wobble') return 'animate-vibe-wobble';
+    return '';
+}
+
+function getAlertStorage(persist: AlertOptions['persist']): Storage | null {
+    if (typeof window === 'undefined') return null;
+    try {
+        return persist === 'session' ? window.sessionStorage : window.localStorage;
+    } catch {
+        return null;
+    }
+}
+
+function savePersistedAlert(item: AlertOptions, status: 'open' | 'closed'): void {
+    const storage = getAlertStorage(item.persist);
+    const persistId = typeof item.persist === 'string' && item.persist !== 'session' ? item.persist : item.id;
+    if (!storage || !persistId) return;
+    try {
+        const raw = storage.getItem(PERSIST_STORAGE_KEY);
+        const list = raw ? (JSON.parse(raw) as Array<{ id: string; status: string; payload: AlertOptions }>) : [];
+        const entries = Array.isArray(list) ? list : [];
+        const cleanPayload: AlertOptions = {
+            id: item.id,
+            type: item.type,
+            title: item.title,
+            message: item.message,
+            confirmText: item.confirmText,
+            cancelText: item.cancelText,
+            showCancel: item.showCancel,
+            dismissible: item.dismissible,
+            closeOnOutside: item.closeOnOutside,
+            blocking: item.blocking,
+            blur: item.blur,
+            animation: item.animation,
+            position: item.position,
+            align: item.align,
+            buttonLayout: item.buttonLayout,
+            timeout: item.timeout,
+            ambient: item.ambient,
+            persist: item.persist,
+        };
+        const idx = entries.findIndex((e) => e?.id === persistId);
+        const nextEntry = { id: persistId, status, payload: cleanPayload };
+        if (idx >= 0) entries[idx] = nextEntry;
+        else entries.push(nextEntry);
+        storage.setItem(PERSIST_STORAGE_KEY, JSON.stringify(entries));
+    } catch {
+        // Ignore storage write blocks
+    }
+}
+
+/** Clears persisted open/dismissed React alert state matching Blade `vibeAlert.reset(id?)`. */
+export function resetVibeAlert(id?: string): void {
+    if (typeof window === 'undefined') return;
+    for (const storage of [window.localStorage, window.sessionStorage]) {
+        try {
+            if (!id) {
+                storage.removeItem(PERSIST_STORAGE_KEY);
+                continue;
+            }
+            const raw = storage.getItem(PERSIST_STORAGE_KEY);
+            if (!raw) continue;
+            const parsed = JSON.parse(raw) as unknown;
+            if (Array.isArray(parsed)) {
+                const filtered = parsed.filter((entry) => entry?.id !== id);
+                storage.setItem(PERSIST_STORAGE_KEY, JSON.stringify(filtered));
+            }
+        } catch {
+            // Ignore storage access errors
+        }
+    }
+}
+
 function AlertIcon({ type }: { type: AlertType }) {
     if (type === 'success') {
         return (
@@ -71,7 +204,7 @@ function AlertIcon({ type }: { type: AlertType }) {
             </svg>
         );
     }
-    if (type === 'error') {
+    if (type === 'error' || type === 'danger' || type === 'destructive') {
         return (
             <svg className="size-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                 <circle cx="12" cy="12" r="10" />
@@ -99,12 +232,21 @@ function AlertIcon({ type }: { type: AlertType }) {
 
 interface QueuedAlertItem extends AlertOptions {
     queueId: string;
+    onConfirmAction?: () => void;
+    onCancelAction?: () => void;
     resolve: (confirmed: boolean) => void;
 }
 
-interface AlertContextValue {
+export interface AlertContextValue {
     alert: (options: AlertOptions | string) => Promise<boolean>;
     confirm: (options: Omit<AlertOptions, 'type'> | string) => Promise<boolean>;
+    success: (message: string, title?: string, opts?: Omit<AlertOptions, 'type' | 'message' | 'title'>) => Promise<boolean>;
+    error: (message: string, title?: string, opts?: Omit<AlertOptions, 'type' | 'message' | 'title'>) => Promise<boolean>;
+    warning: (message: string, title?: string, opts?: Omit<AlertOptions, 'type' | 'message' | 'title'>) => Promise<boolean>;
+    info: (message: string, title?: string, opts?: Omit<AlertOptions, 'type' | 'message' | 'title'>) => Promise<boolean>;
+    close: (id?: string) => void;
+    closeAll: () => void;
+    reset: (id?: string) => void;
 }
 
 const AlertContext = React.createContext<AlertContextValue | null>(null);
@@ -114,9 +256,11 @@ export interface AlertProviderProps {
     align?: AlertAlign;
     timeout?: number | false;
     sound?: VibeSoundSetting;
-    blur?: boolean;
+    blur?: AlertBlur;
     ambient?: boolean;
     closeOnOutside?: boolean;
+    persist?: boolean;
+    animation?: AlertAnimation;
     children: React.ReactNode;
 }
 
@@ -124,50 +268,161 @@ export function AlertProvider({
     position = 'center',
     align = 'center',
     timeout = false,
-    sound = true,
+    sound = DEFAULT_ALERT_SOUNDS,
     blur = true,
     ambient = true,
     closeOnOutside,
+    persist = false,
+    animation = false,
     children,
 }: AlertProviderProps) {
     const [queue, setQueue] = React.useState<QueuedAlertItem[]>([]);
     const current = queue[0] ?? null;
     const isOpen = current !== null;
+
+    // Preserves outgoing alert type/title/icon/halo while CSS dialog exit fades out (0.38s),
+    // preventing a transient flash back to default blue 'info' / 'Notice'.
+    const [closingAlert, setClosingAlert] = React.useState<QueuedAlertItem | null>(null);
+    const clearClosingTimerRef = React.useRef<number | null>(null);
+
+    React.useLayoutEffect(() => {
+        if (current) {
+            if (clearClosingTimerRef.current !== null) {
+                window.clearTimeout(clearClosingTimerRef.current);
+                clearClosingTimerRef.current = null;
+            }
+            setClosingAlert(current);
+        } else if (closingAlert) {
+            clearClosingTimerRef.current = window.setTimeout(() => {
+                clearClosingTimerRef.current = null;
+                setClosingAlert(null);
+            }, 420);
+        }
+        return () => {
+            if (clearClosingTimerRef.current !== null) {
+                window.clearTimeout(clearClosingTimerRef.current);
+                clearClosingTimerRef.current = null;
+            }
+        };
+    }, [current, closingAlert]);
+
     const timerRef = React.useRef<number | null>(null);
     const remainingRef = React.useRef<number>(0);
     const startedAtRef = React.useRef<number>(0);
+    const nonBlockingRef = React.useRef<HTMLDivElement | null>(null);
 
-    const settleCurrent = React.useCallback((result: boolean) => {
-        if (timerRef.current !== null) {
-            window.clearTimeout(timerRef.current);
-            timerRef.current = null;
+    const settleItem = React.useCallback((target: QueuedAlertItem | null, result: boolean) => {
+        if (target?.persist) {
+            savePersistedAlert(target, 'closed');
         }
-        setQueue((prev) => {
-            if (prev.length === 0) return prev;
-            const [head, ...rest] = prev;
-            head.resolve(result);
-            return rest;
-        });
+        if (result) target?.onConfirmAction?.();
+        else target?.onCancelAction?.();
+        target?.resolve(result);
     }, []);
 
-    const show = React.useCallback((options: AlertOptions | string): Promise<boolean> => {
-        const normalized: AlertOptions =
-            typeof options === 'string' ? { message: options, type: 'info' } : options;
+    const settleCurrent = React.useCallback(
+        (result: boolean) => {
+            if (timerRef.current !== null) {
+                window.clearTimeout(timerRef.current);
+                timerRef.current = null;
+            }
+            setQueue((prev) => {
+                if (prev.length === 0) return prev;
+                const [head, ...rest] = prev;
+                settleItem(head, result);
+                return rest;
+            });
+        },
+        [settleItem],
+    );
 
-        return new Promise<boolean>((resolve) => {
-            const item: QueuedAlertItem = {
+    const closeById = React.useCallback(
+        (id?: string) => {
+            if (!id || id === '*') {
+                if (timerRef.current !== null) {
+                    window.clearTimeout(timerRef.current);
+                    timerRef.current = null;
+                }
+                setQueue((prev) => {
+                    prev.forEach((item) => settleItem(item, false));
+                    return [];
+                });
+                return;
+            }
+            setQueue((prev) => {
+                const target = prev.find((item) => item.id === id || item.queueId === id);
+                if (!target) return prev;
+                if (prev[0] === target && timerRef.current !== null) {
+                    window.clearTimeout(timerRef.current);
+                    timerRef.current = null;
+                }
+                settleItem(target, false);
+                return prev.filter((item) => item !== target);
+            });
+        },
+        [settleItem],
+    );
+
+    const closeAll = React.useCallback(() => closeById('*'), [closeById]);
+
+    const buildQueueItem = React.useCallback(
+        (options: AlertOptions | string, resolve: (confirmed: boolean) => void): QueuedAlertItem => {
+            const normalized: AlertOptions =
+                typeof options === 'string' ? { message: options, type: 'info' } : options;
+            const resolvedConfirm =
+                typeof normalized.confirmButton === 'object' ? normalized.confirmButton : undefined;
+            const resolvedClose =
+                typeof normalized.closeButton === 'object' ? normalized.closeButton : undefined;
+            const type = normalized.type ?? 'info';
+
+            const confirmLabel =
+                typeof normalized.confirmButton === 'string'
+                    ? normalized.confirmButton
+                    : resolvedConfirm?.text ?? normalized.confirmText ?? (type === 'confirm' ? 'Confirm' : 'OK');
+
+            const cancelLabel =
+                typeof normalized.closeButton === 'string'
+                    ? normalized.closeButton
+                    : resolvedClose?.text ?? normalized.cancelText ?? 'Cancel';
+
+            return {
                 ...normalized,
                 queueId: normalized.id ?? `alert-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-                type: normalized.type ?? 'info',
-                confirmText: normalized.confirmText ?? (normalized.type === 'confirm' ? 'Confirm' : 'OK'),
-                cancelText: normalized.cancelText ?? 'Cancel',
-                showCancel: normalized.showCancel ?? normalized.type === 'confirm',
-                dismissible: normalized.dismissible ?? (normalized.type === 'confirm' ? false : closeOnOutside ?? true),
+                type,
+                confirmText: confirmLabel,
+                cancelText: cancelLabel,
+                confirmVariant:
+                    normalized.confirmVariant ??
+                    (resolvedConfirm?.variant === 'destructive' ? 'destructive' : undefined),
+                showCancel: normalized.showCancel ?? (type === 'confirm' || normalized.closeButton !== undefined),
+                dismissible:
+                    normalized.closeOnOutside ??
+                    normalized.dismissible ??
+                    (type === 'confirm' ? false : closeOnOutside ?? true),
+                onConfirmAction: resolvedConfirm?.action,
+                onCancelAction: resolvedClose?.action,
                 resolve,
             };
-            setQueue((prev) => [...prev, item]);
-        });
-    }, [closeOnOutside]);
+        },
+        [closeOnOutside],
+    );
+
+    const show = React.useCallback(
+        (options: AlertOptions | string): Promise<boolean> => {
+            return new Promise<boolean>((resolve) => {
+                const item = buildQueueItem(options, resolve);
+                const shouldPersist = item.persist !== undefined ? Boolean(item.persist && item.persist !== 'none') : Boolean(persist && item.id);
+                if (shouldPersist && item.persist === undefined) {
+                    item.persist = true;
+                }
+                if (item.persist) {
+                    savePersistedAlert(item, 'open');
+                }
+                setQueue((prev) => [...prev, item]);
+            });
+        },
+        [buildQueueItem, persist],
+    );
 
     const confirm = React.useCallback(
         (options: Omit<AlertOptions, 'type'> | string) => {
@@ -179,6 +434,51 @@ export function AlertProvider({
         },
         [show],
     );
+
+    const success = React.useCallback(
+        (message: string, title?: string, opts?: Omit<AlertOptions, 'type' | 'message' | 'title'>) =>
+            show({ ...opts, type: 'success', title, message }),
+        [show],
+    );
+    const error = React.useCallback(
+        (message: string, title?: string, opts?: Omit<AlertOptions, 'type' | 'message' | 'title'>) =>
+            show({ ...opts, type: 'error', title, message }),
+        [show],
+    );
+    const warning = React.useCallback(
+        (message: string, title?: string, opts?: Omit<AlertOptions, 'type' | 'message' | 'title'>) =>
+            show({ ...opts, type: 'warning', title, message }),
+        [show],
+    );
+    const info = React.useCallback(
+        (message: string, title?: string, opts?: Omit<AlertOptions, 'type' | 'message' | 'title'>) =>
+            show({ ...opts, type: 'info', title, message }),
+        [show],
+    );
+
+    // Rehydrate persisted open alerts cleanly on mount.
+    React.useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const hydrated: QueuedAlertItem[] = [];
+        for (const storage of [window.localStorage, window.sessionStorage]) {
+            try {
+                const raw = storage.getItem(PERSIST_STORAGE_KEY);
+                if (!raw) continue;
+                const parsed = JSON.parse(raw) as Array<{ id?: string; status?: string; payload?: AlertOptions }>;
+                if (!Array.isArray(parsed)) continue;
+                parsed.forEach((entry) => {
+                    if (entry?.status === 'open' && entry.payload) {
+                        hydrated.push(buildQueueItem(entry.payload, () => {}));
+                    }
+                });
+            } catch {
+                // Ignore invalid storage entries
+            }
+        }
+        if (hydrated.length > 0) {
+            setQueue((prev) => (prev.length === 0 ? hydrated : prev));
+        }
+    }, [buildQueueItem]);
 
     const activeQueueId = current?.queueId;
     const activeType = current?.type ?? 'info';
@@ -228,10 +528,22 @@ export function AlertProvider({
         }
     }, [activeTimeout, settleCurrent]);
 
-    const dismissible = current?.dismissible ?? true;
-    const escapeDismissible = activeType === 'confirm' ? true : dismissible;
+    // Use rendered snapshot while dialog fades out so color/icon/title never flash back to 'info'.
+    const displayAlert = current ?? closingAlert;
+    const displayType: AlertType = displayAlert?.type ?? 'info';
+    const displayBlur = displayAlert?.blur !== undefined ? displayAlert.blur : blur;
+    const displayBlurActive = isBlurActive(displayBlur);
+    const displayBlocking =
+        displayAlert?.blocking !== undefined
+            ? displayAlert.blocking
+            : displayType === 'confirm' || displayBlurActive;
+    const isModalOpen = isOpen && displayBlocking;
+    const isNonBlockingOpen = isOpen && !displayBlocking;
+
+    const dismissible = displayAlert?.dismissible ?? true;
+    const escapeDismissible = displayType === 'confirm' ? true : dismissible;
     const { dialogRef, shaking, dialogEventProps } = useDialogController({
-        open: isOpen,
+        open: isModalOpen,
         onOpenChange: (nextOpen) => {
             if (!nextOpen) settleCurrent(false);
         },
@@ -239,16 +551,62 @@ export function AlertProvider({
         escapeDismissible,
     });
 
+    React.useEffect(() => {
+        const el = nonBlockingRef.current as (HTMLDivElement & { showPopover?: () => void; hidePopover?: () => void }) | null;
+        if (!el) return;
+        if (isNonBlockingOpen && Object.hasOwn(HTMLElement.prototype, 'popover')) {
+            if (el.getAttribute('popover') !== 'manual') {
+                el.setAttribute('popover', 'manual');
+            }
+            try {
+                if (!el.matches(':popover-open')) {
+                    el.showPopover?.();
+                }
+            } catch {
+                // Fallback safely when detached
+            }
+        } else if (!isNonBlockingOpen && typeof el.hidePopover === 'function') {
+            try {
+                if (el.matches(':popover-open')) {
+                    el.hidePopover();
+                }
+            } catch {
+                // Ignore
+            }
+        }
+    }, [isNonBlockingOpen]);
+
+    React.useEffect(() => {
+        if (!isNonBlockingOpen) return;
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape' && escapeDismissible) {
+                event.preventDefault();
+                settleCurrent(false);
+            } else if (event.key === 'Enter' && !event.defaultPrevented) {
+                const target = event.target as HTMLElement | null;
+                if (!target?.closest('button, a, input, textarea, select, [contenteditable="true"]')) {
+                    event.preventDefault();
+                    settleCurrent(true);
+                }
+            }
+        };
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
+    }, [escapeDismissible, isNonBlockingOpen, settleCurrent]);
+
     const titleId = React.useId();
     const descId = React.useId();
-    const effectivePosition = current?.position ?? position;
-    const effectiveAlign = current?.align ?? align;
-    const effectiveAmbient = current?.ambient ?? ambient;
-    const ambientTone = normalizeAlertTone(activeType);
+    const effectivePosition = displayAlert?.position ?? position;
+    const effectiveAlign = displayAlert?.align ?? align;
+    const effectiveAmbient = (displayAlert?.ambient ?? ambient) && displayBlurActive;
+    const ambientTone = normalizeAlertTone(displayType);
+    const animClass = resolveAnimationClass(displayAlert?.animation ?? animation, displayType);
     const confirmIsDestructive =
-        current?.destructive === true ||
-        current?.confirmVariant === 'destructive' ||
-        activeType === 'error';
+        displayAlert?.destructive === true ||
+        displayAlert?.confirmVariant === 'destructive' ||
+        displayType === 'error' ||
+        displayType === 'danger' ||
+        displayType === 'destructive';
 
     const alignBodyClasses =
         effectiveAlign === 'start'
@@ -258,14 +616,90 @@ export function AlertProvider({
               : 'text-center items-center';
 
     const footerLayoutClasses =
-        current?.buttonLayout === 'col'
+        displayAlert?.buttonLayout === 'col'
             ? 'flex-col-reverse gap-2.5'
-            : effectiveAlign === 'center' || current?.buttonLayout === 'row'
+            : effectiveAlign === 'center' || displayAlert?.buttonLayout === 'row'
               ? 'flex-row gap-2.5 sm:gap-3'
               : 'justify-end gap-2.5 sm:gap-3';
 
+    const resolvedConfirmBtn = typeof displayAlert?.confirmButton === 'object' ? displayAlert.confirmButton : undefined;
+    const resolvedCloseBtn = typeof displayAlert?.closeButton === 'object' ? displayAlert.closeButton : undefined;
+
+    const alertCard = (
+        <div className={cn('relative w-full isolate', animClass)}>
+            {effectiveAmbient && displayAlert ? (
+                <div
+                    aria-hidden="true"
+                    className={cn('vibe-alert-ambient-halo pointer-events-none', `vibe-alert-${ambientTone}`)}
+                />
+            ) : null}
+
+            <div
+                tabIndex={-1}
+                className={cn(
+                    'vibe-alert relative z-10 w-full bg-card text-card-foreground select-none flex flex-col overflow-hidden border border-border pointer-events-auto focus:outline-none focus-visible:outline-none',
+                    `vibe-alert-${ambientTone}`,
+                    effectiveAmbient && (effectivePosition === 'center' ? 'vibe-alert-ambient' : 'vibe-alert-ambient-subtle'),
+                    !displayBlurActive && 'shadow-2xl',
+                )}
+            >
+                <div className={cn('p-5 sm:p-6 flex flex-col', alignBodyClasses)}>
+                    <div className={cn('inline-flex items-center justify-center mb-3.5 shrink-0 [&>svg]:size-9', ALERT_ICON_COLORS[displayType] ?? 'text-info')}>
+                        {displayAlert?.icon ?? <AlertIcon type={displayType} />}
+                    </div>
+                    <h3 id={titleId} className="text-lg font-bold text-foreground tracking-tight">
+                        {displayAlert?.title ??
+                            (displayType === 'error' || displayType === 'danger' || displayType === 'destructive'
+                                ? 'Error'
+                                : displayType === 'success'
+                                  ? 'Success'
+                                  : displayType === 'confirm'
+                                    ? 'Are you sure?'
+                                    : 'Notice')}
+                    </h3>
+                    <p id={descId} className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
+                        {displayAlert?.message ?? ''}
+                    </p>
+                </div>
+
+                <div className={cn('px-5 pb-5 sm:px-6 sm:pb-6 flex w-full', footerLayoutClasses)}>
+                    {displayAlert?.showCancel ? (
+                        <Button
+                            variant="secondary"
+                            size="md"
+                            className={cn('vibe-alert-cancel flex-1', resolvedCloseBtn?.className)}
+                            onClick={() => settleCurrent(false)}
+                        >
+                            {displayAlert.cancelText ?? 'Cancel'}
+                        </Button>
+                    ) : null}
+                    <Button
+                        variant={confirmIsDestructive ? 'destructive' : 'primary'}
+                        size="md"
+                        className={cn('vibe-alert-confirm flex-1', resolvedConfirmBtn?.className)}
+                        onClick={() => settleCurrent(true)}
+                    >
+                        {displayAlert?.confirmText ?? 'OK'}
+                    </Button>
+                </div>
+            </div>
+        </div>
+    );
+
     return (
-        <AlertContext.Provider value={{ alert: show, confirm }}>
+        <AlertContext.Provider
+            value={{
+                alert: show,
+                confirm,
+                success,
+                error,
+                warning,
+                info,
+                close: closeById,
+                closeAll,
+                reset: resetVibeAlert,
+            }}
+        >
             {children}
 
             <dialog
@@ -279,6 +713,15 @@ export function AlertProvider({
                 onBlur={(event) => {
                     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
                         resumeAutoTimer();
+                    }
+                }}
+                onTransitionEnd={(event) => {
+                    if (event.target === dialogRef.current && !isOpen) {
+                        if (clearClosingTimerRef.current !== null) {
+                            window.clearTimeout(clearClosingTimerRef.current);
+                            clearClosingTimerRef.current = null;
+                        }
+                        setClosingAlert(null);
                     }
                 }}
                 onKeyDown={(event) => {
@@ -297,70 +740,33 @@ export function AlertProvider({
                 {...dialogEventProps}
                 className={cn(
                     'vibe-modal relative w-[calc(100%-2rem)] max-w-88 sm:max-w-md bg-transparent border-0 p-0 shadow-none select-none open:flex flex-col overflow-visible focus:outline-none focus-visible:outline-none',
-                    blur ? 'backdrop:bg-black/40 backdrop:backdrop-blur-sm' : 'backdrop:bg-black/40',
+                    resolveBackdropClasses(displayBlur, displayBlocking),
                     ALERT_DIALOG_POSITIONS[effectivePosition] ?? ALERT_DIALOG_POSITIONS.center,
                     shaking && 'animate-vibe-shake',
                 )}
             >
-                <div className="relative w-full isolate">
-                    {effectiveAmbient && isOpen ? (
-                        <div
-                            aria-hidden="true"
-                            className={cn('vibe-alert-ambient-halo pointer-events-none', `vibe-alert-${ambientTone}`)}
-                        />
-                    ) : null}
+                {displayBlocking ? alertCard : null}
+            </dialog>
 
-                    <div
-                        tabIndex={-1}
-                        className={cn(
-                            'vibe-alert relative z-10 w-full bg-card text-card-foreground select-none flex flex-col overflow-hidden border border-border focus:outline-none focus-visible:outline-none',
-                            `vibe-alert-${ambientTone}`,
-                            effectiveAmbient && (effectivePosition === 'center' ? 'vibe-alert-ambient' : 'vibe-alert-ambient-subtle'),
-                            !blur && 'shadow-2xl',
-                        )}
-                    >
-                        <div className={cn('p-5 sm:p-6 flex flex-col', alignBodyClasses)}>
-                            <div className={cn('inline-flex items-center justify-center mb-3.5 shrink-0 [&>svg]:size-9', ALERT_ICON_COLORS[activeType])}>
-                                {current?.icon ?? <AlertIcon type={activeType} />}
-                            </div>
-                            <h3 id={titleId} className="text-lg font-bold text-foreground tracking-tight">
-                                {current?.title ??
-                                    (activeType === 'error'
-                                        ? 'Error'
-                                        : activeType === 'success'
-                                          ? 'Success'
-                                          : activeType === 'confirm'
-                                            ? 'Are you sure?'
-                                            : 'Notice')}
-                            </h3>
-                            <p id={descId} className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
-                                {current?.message ?? ''}
-                            </p>
-                        </div>
-
-                        <div className={cn('px-5 pb-5 sm:px-6 sm:pb-6 flex w-full', footerLayoutClasses)}>
-                            {current?.showCancel ? (
-                                <Button
-                                    variant="secondary"
-                                    size="md"
-                                    className="vibe-alert-cancel flex-1"
-                                    onClick={() => settleCurrent(false)}
-                                >
-                                    {current.cancelText ?? 'Cancel'}
-                                </Button>
-                            ) : null}
-                            <Button
-                                variant={confirmIsDestructive ? 'destructive' : 'primary'}
-                                size="md"
-                                className="vibe-alert-confirm flex-1"
-                                onClick={() => settleCurrent(true)}
-                            >
-                                {current?.confirmText ?? 'OK'}
-                            </Button>
-                        </div>
+            {isNonBlockingOpen ? (
+                <div
+                    ref={nonBlockingRef}
+                    role="alertdialog"
+                    aria-modal="false"
+                    aria-labelledby={titleId}
+                    aria-describedby={descId}
+                    onMouseEnter={pauseAutoTimer}
+                    onMouseLeave={resumeAutoTimer}
+                    className={cn(
+                        'fixed inset-0 z-100 m-0 w-auto h-auto max-w-none max-h-none bg-transparent border-0 p-0 flex pointer-events-none',
+                        NON_BLOCKING_POSITIONS[effectivePosition] ?? NON_BLOCKING_POSITIONS['top-right'],
+                    )}
+                >
+                    <div className="w-[calc(100%-2rem)] max-w-88 sm:max-w-md pointer-events-auto animate-vibe-fade-up">
+                        {alertCard}
                     </div>
                 </div>
-            </dialog>
+            ) : null}
         </AlertContext.Provider>
     );
 }
@@ -378,7 +784,7 @@ export function useOptionalVibeAlert(): AlertContextValue | null {
 }
 
 export interface AlertBannerProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
-    variant?: Exclude<AlertType, 'confirm'>;
+    variant?: Exclude<AlertType, 'confirm' | 'danger' | 'destructive'> | 'danger' | 'destructive';
     appearance?: CardAlertAppearance;
     size?: CardAlertSize;
     title?: string;
@@ -392,9 +798,11 @@ export function AlertBanner({
     className,
     children,
 }: AlertBannerProps) {
+    const mappedVariant =
+        variant === 'error' || variant === 'danger' || variant === 'destructive' ? 'destructive' : variant;
     return (
         <CardAlert
-            variant={variant === 'error' ? 'destructive' : variant}
+            variant={mappedVariant}
             appearance={appearance}
             size={size}
             title={title}
@@ -404,4 +812,3 @@ export function AlertBanner({
         </CardAlert>
     );
 }
-

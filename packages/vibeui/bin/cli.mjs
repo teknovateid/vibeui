@@ -8,6 +8,7 @@ const __dirname = path.dirname(__filename);
 const pkgRoot = path.resolve(__dirname, '..');
 const srcRoot = path.join(pkgRoot, 'src');
 const stylesRoot = path.join(pkgRoot, 'styles');
+const soundsRoot = path.join(pkgRoot, 'sounds');
 
 const COMPONENT_MAP = {
     accordion: ['components/Accordion.tsx', 'components/Badge.tsx'],
@@ -60,10 +61,12 @@ const COMPONENT_MAP = {
         'components/Button.tsx',
         'components/DateTime.tsx',
         'components/Select.tsx',
+        'components/Toast.tsx',
         'components/Field.tsx',
         'components/Form.tsx',
         'components/Input.tsx',
         'hooks/useFloatingPosition.ts',
+        'lib/sound.ts',
     ],
     empty: ['components/Empty.tsx'],
     field: ['components/Field.tsx'],
@@ -129,6 +132,7 @@ function parseArgs(argv) {
     const positional = [];
     let dir = 'resources/js/components/vibe';
     let stylesDir = 'resources/css/vibe';
+    let publicDir = 'public';
     let force = false;
 
     for (let i = 0; i < argv.length; i++) {
@@ -137,6 +141,8 @@ function parseArgs(argv) {
             dir = argv[++i];
         } else if (arg === '--styles-dir' && argv[i + 1]) {
             stylesDir = argv[++i];
+        } else if (arg === '--public-dir' && argv[i + 1]) {
+            publicDir = argv[++i];
         } else if (arg === '--force' || arg === '-f') {
             force = true;
         } else if (!arg.startsWith('-')) {
@@ -144,7 +150,15 @@ function parseArgs(argv) {
         }
     }
 
-    return { command: positional[0] ?? 'help', targets: positional.slice(1), dir, stylesDir, force };
+    return { command: positional[0] ?? 'help', targets: positional.slice(1), dir, stylesDir, publicDir, force };
+}
+
+function copySoundsIfAvailable(publicDir, force) {
+    if (!fs.existsSync(soundsRoot)) return;
+    const destSounds = path.join(publicDir, 'vibe', 'sounds');
+    for (const fileName of fs.readdirSync(soundsRoot)) {
+        copyIfNeeded(path.join(soundsRoot, fileName), path.join(destSounds, fileName), force);
+    }
 }
 
 function copyIfNeeded(from, to, force) {
@@ -161,7 +175,7 @@ function copyIfNeeded(from, to, force) {
     return true;
 }
 
-function runInit(stylesDir, destDir, force) {
+function runInit(stylesDir, destDir, publicDir, force) {
     copyIfNeeded(path.join(srcRoot, 'lib', 'cn.ts'), path.join(destDir, 'lib', 'cn.ts'), force);
     const relativeComponentsSource = (path.relative(stylesDir, destDir) || '.')
         .split(path.sep)
@@ -187,10 +201,11 @@ function runInit(stylesDir, destDir, force) {
         fs.writeFileSync(to, rewritten);
         console.log(`write  ${path.relative(process.cwd(), to)}`);
     }
+    copySoundsIfAvailable(publicDir, force);
     console.log('\nNext: import Vibe tokens in resources/css/app.css:\n  @import "./vibe/index.css";');
 }
 
-function runAdd(targets, destDir, force) {
+function runAdd(targets, destDir, publicDir, force) {
     if (targets.length === 0) {
         console.error('Specify at least one component or "all". Available:', Object.keys(COMPONENT_MAP).join(', '));
         process.exit(1);
@@ -215,17 +230,21 @@ function runAdd(targets, destDir, force) {
     for (const rel of files) {
         copyIfNeeded(path.join(srcRoot, rel), path.join(destDir, rel), force);
     }
+    if (files.has('lib/sound.ts')) {
+        copySoundsIfAvailable(publicDir, force);
+    }
 }
 
 const opts = parseArgs(process.argv.slice(2));
 const cwd = process.cwd();
 const destDir = path.resolve(cwd, opts.dir);
 const stylesDir = path.resolve(cwd, opts.stylesDir);
+const publicDir = path.resolve(cwd, opts.publicDir);
 
 if (opts.command === 'init') {
-    runInit(stylesDir, destDir, opts.force);
+    runInit(stylesDir, destDir, publicDir, opts.force);
 } else if (opts.command === 'add') {
-    runAdd(opts.targets, destDir, opts.force);
+    runAdd(opts.targets, destDir, publicDir, opts.force);
 } else if (opts.command === 'list') {
     console.log(Object.keys(COMPONENT_MAP).join('\n'));
 } else {

@@ -11,6 +11,10 @@ pre code.hljs {
     tab-size: 4;
 }
 
+.vibe-highlight pre code.hljs {
+    overflow: visible;
+}
+
 code.hljs {
     padding: 0;
     background: transparent;

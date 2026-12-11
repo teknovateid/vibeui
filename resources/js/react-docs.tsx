@@ -1,7 +1,13 @@
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import hljs from 'highlight.js';
-import { AlertProvider, ToastProvider, registerVibeHighlightEngine } from './react';
+import {
+    AlertProvider,
+    DEFAULT_ALERT_SOUNDS,
+    DEFAULT_TOAST_SOUNDS,
+    ToastProvider,
+    registerVibeHighlightEngine,
+} from './react';
 import { REACT_DEMO_REGISTRY } from './react/demos';
 import { ReactDocsApp } from './react-docs/App';
 import type { DocsPayload } from './react-docs/types';
@@ -67,8 +73,8 @@ export function mountReactDemos() {
         }
         root.render(
             <React.StrictMode>
-                <ToastProvider position="top-right">
-                    <AlertProvider>
+                <ToastProvider position="top-right" sound={DEFAULT_TOAST_SOUNDS}>
+                    <AlertProvider sound={DEFAULT_ALERT_SOUNDS}>
                         <DemoComponent />
                     </AlertProvider>
                 </ToastProvider>

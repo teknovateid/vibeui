@@ -4,6 +4,10 @@ import {
     Accordion,
     AccordionItem,
     AlertProvider,
+    Dropdown,
+    DropdownItem,
+    DropdownMenu,
+    DropdownTrigger,
     Modal,
     Sheet,
     ToastProvider,
@@ -129,9 +133,25 @@ describe('Accordion, Alert FIFO queue, Toast promise/loading & Modal parity', ()
 
         const dialog = document.querySelector('dialog')!;
         expect(dialog.className).toContain('sm:max-w-2xl');
+        expect(dialog.className).toContain('animate-vibe-fade-up');
+        expect(dialog.className).not.toContain('animate-vibe-pop');
 
         fireEvent.click(dialog);
         expect(onOpenChange).not.toHaveBeenCalled();
+
+        render(
+            <Dropdown>
+                <DropdownTrigger>Open Actions</DropdownTrigger>
+                <DropdownMenu>
+                    <DropdownItem>Edit</DropdownItem>
+                </DropdownMenu>
+            </Dropdown>,
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Open Actions' }));
+        const menuPanel = document.querySelector('.vibe-dropdown-menu') as HTMLElement | null;
+        expect(menuPanel).not.toBeNull();
+        expect(menuPanel!.className).toContain('animate-vibe-fade-up');
+        expect(menuPanel!.className).not.toContain('animate-vibe-pop');
     });
 
     it('renders Todo board columns symmetrically with non-truncated titles and metadata below title', () => {
@@ -324,6 +344,94 @@ describe('Accordion, Alert FIFO queue, Toast promise/loading & Modal parity', ()
                 toastCtrl.toast({ type: 'success', message: 'Silent', sound: false });
             });
             expect(playedUrls).toHaveLength(playCountBeforeMuted);
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
+    it('preserves alert tone, icon, and title during close exit transition without flashing info, plays built-in default sounds, and supports non-blocking corner alerts', async () => {
+        const playedDefaultUrls: string[] = [];
+        vi.stubGlobal(
+            'Audio',
+            class MockDefaultAudio {
+                preload = '';
+                paused = true;
+                ended = false;
+                currentTime = 0;
+                constructor(public src = '') {}
+                load = vi.fn();
+                addEventListener = vi.fn();
+                play = vi.fn(() => {
+                    playedDefaultUrls.push(this.src);
+                    return Promise.resolve();
+                });
+            },
+        );
+
+        let ctrl!: ReturnType<typeof useVibeAlert>;
+        function AlertParityHarness() {
+            ctrl = useVibeAlert();
+            return (
+                <button type="button" onClick={() => void ctrl.success('Saved!', 'Deploy Done')}>
+                    Background Action
+                </button>
+            );
+        }
+
+        try {
+            render(
+                <AlertProvider>
+                    <AlertParityHarness />
+                </AlertProvider>,
+            );
+
+            act(() => {
+                void ctrl.success('Release synced cleanly.', 'Deploy Done');
+            });
+
+            await waitFor(() => expect(screen.getByText('Deploy Done')).toBeInTheDocument());
+            await waitFor(() => expect(playedDefaultUrls).toContain('/vibe/sounds/alert-toast-success.mp3'));
+
+            const dialog = document.querySelector('dialog[open]') as HTMLElement;
+            const confirmBtn = dialog.querySelector('.vibe-alert-confirm') as HTMLElement;
+
+            // Clicking OK settles the queue immediately, yet the closing snapshot keeps
+            // vibe-alert-success & 'Deploy Done' visible instead of flashing 'info' / 'Notice'.
+            fireEvent.click(confirmBtn);
+            const cardDuringExit = dialog.querySelector('.vibe-alert') as HTMLElement | null;
+            expect(cardDuringExit).not.toBeNull();
+            expect(cardDuringExit).toHaveClass('vibe-alert-success');
+            expect(cardDuringExit).not.toHaveClass('vibe-alert-info');
+            expect(cardDuringExit!.textContent).toContain('Deploy Done');
+            expect(cardDuringExit!.textContent).not.toContain('Notice');
+
+            fireEvent.transitionEnd(dialog);
+
+            // Non-blocking corner notice (blur: false) must render aria-modal="false" outside showModal()
+            // and use fade-up entrance rather than pop bounce
+            act(() => {
+                void ctrl.alert({
+                    type: 'warning',
+                    position: 'top-right',
+                    blur: false,
+                    animation: 'auto',
+                    title: 'Corner Sync',
+                    message: 'Background stays interactive.',
+                });
+            });
+
+            await waitFor(() => expect(screen.getByText('Corner Sync')).toBeInTheDocument());
+            const cornerDialog = document.querySelector('[role="alertdialog"][aria-modal="false"]') as HTMLElement | null;
+            expect(cornerDialog).not.toBeNull();
+            expect(cornerDialog!.firstElementChild?.className).toContain('animate-vibe-fade-up');
+            expect(cornerDialog!.firstElementChild?.className).not.toContain('animate-vibe-pop');
+            expect(document.querySelector('dialog[open]')).toBeNull();
+
+            // Persist & reset clear localStorage cleanly
+            act(() => {
+                ctrl.closeAll();
+            });
+            ctrl.reset();
         } finally {
             vi.unstubAllGlobals();
         }

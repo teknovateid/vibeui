@@ -127,7 +127,7 @@ export function ContextMenuContent({
             onKeyDown={(e) => handleMenuKeyDown(e, () => ctx.setOpen(false))}
             style={{ left: ctx.x, top: ctx.y }}
             className={cn(
-                'vibe-context-menu fixed z-[100] min-w-48 rounded-xl border border-border bg-popover text-popover-foreground p-1.5 shadow-xl animate-vibe-pop',
+                'vibe-context-menu fixed z-[100] min-w-48 rounded-xl border border-border bg-popover text-popover-foreground p-1.5 shadow-xl animate-vibe-fade-up',
                 className,
             )}
             {...props}

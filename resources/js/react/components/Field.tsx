@@ -2,6 +2,7 @@ import * as React from 'react';
 import { cn } from '../lib/cn';
 
 export interface FieldLabelProps {
+    labelId?: string;
     htmlFor?: string;
     label?: React.ReactNode;
     required?: boolean;
@@ -12,6 +13,7 @@ export interface FieldLabelProps {
 }
 
 export function FieldLabel({
+    labelId,
     htmlFor,
     label,
     required = false,
@@ -28,6 +30,7 @@ export function FieldLabel({
         <>
             {label ? (
                 <label
+                    id={labelId}
                     htmlFor={htmlFor}
                     className={cn(
                         'block text-xs font-semibold text-foreground mb-1.5 select-none',

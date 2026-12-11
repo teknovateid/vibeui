@@ -1,4 +1,5 @@
 import { Highlight } from '../../react/components/Highlight';
+import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTrigger } from '../../react/components/Tabs';
 import { cn } from '../../react/lib/cn';
 import type { DocsComponentPage, DocsLocaleOption, DocsUiStrings, LocaleCode } from '../types';
 import { DocsCallout } from '../components/DocsCallout';
@@ -82,6 +83,9 @@ export function ComponentPage({
 
             {page.sections.map((section) => {
                 const hasPreviews = Boolean(section.previews && section.previews.length > 0);
+                const hasCodeTabs = Boolean(section.codeTabs && section.codeTabs.length > 0);
+                const hasHighlights = Boolean(section.highlights && section.highlights.length > 0);
+                const hasTables = Boolean(section.tables && section.tables.length > 0);
                 return (
                     <DocsSection
                         key={section.id}
@@ -110,9 +114,44 @@ export function ComponentPage({
                             </div>
                         ) : null}
 
-                        {section.highlights && section.highlights.length > 0 ? (
-                            <div className={cn('space-y-4', hasPreviews && 'mt-6')}>
-                                {section.highlights.map((hl, hIdx) => (
+                        {hasCodeTabs ? (
+                            <div className={cn(hasPreviews && 'mt-6')}>
+                                <Tabs defaultValue={section.codeTabs![0].id} variant="pill">
+                                    <TabsList>
+                                        {section.codeTabs!.map((tab) => (
+                                            <TabsTrigger key={tab.id} value={tab.id}>
+                                                {tab.label}
+                                            </TabsTrigger>
+                                        ))}
+                                    </TabsList>
+                                    <TabsPanels>
+                                        {section.codeTabs!.map((tab) => (
+                                            <TabsPanel key={tab.id} value={tab.id}>
+                                                <div className="space-y-3 pt-1">
+                                                    {tab.caption ? (
+                                                        <p className="text-xs text-muted-foreground leading-relaxed">
+                                                            <DocsInlineText text={tab.caption} onNavigate={onNavigate} />
+                                                        </p>
+                                                    ) : null}
+                                                    <Highlight
+                                                        language={tab.language ?? 'tsx'}
+                                                        title={tab.title ?? undefined}
+                                                        lineNumbers={tab.lineNumbers ?? false}
+                                                        maxHeight={tab.maxHeight ?? '380px'}
+                                                        copyMode="icon"
+                                                        code={tab.code}
+                                                    />
+                                                </div>
+                                            </TabsPanel>
+                                        ))}
+                                    </TabsPanels>
+                                </Tabs>
+                            </div>
+                        ) : null}
+
+                        {hasHighlights ? (
+                            <div className={cn('space-y-4', (hasPreviews || hasCodeTabs) && 'mt-6')}>
+                                {section.highlights!.map((hl, hIdx) => (
                                     <div key={hIdx} className="space-y-2">
                                         {hl.caption ? (
                                             <p className="text-xs text-muted-foreground leading-relaxed">
@@ -123,9 +162,30 @@ export function ComponentPage({
                                             language={hl.language ?? 'tsx'}
                                             title={hl.title ?? undefined}
                                             lineNumbers={hl.lineNumbers ?? false}
+                                            maxHeight={hl.maxHeight}
                                             copyMode="icon"
                                             code={hl.code}
                                         />
+                                    </div>
+                                ))}
+                            </div>
+                        ) : null}
+
+                        {hasTables ? (
+                            <div className={cn('space-y-6', (hasPreviews || hasCodeTabs || hasHighlights) && 'mt-6')}>
+                                {section.tables!.map((tbl, tIdx) => (
+                                    <div key={tbl.id ?? tIdx} className="space-y-2.5">
+                                        {tbl.title ? (
+                                            <h3 className="text-sm font-semibold text-foreground">
+                                                <DocsInlineText text={tbl.title} onNavigate={onNavigate} />
+                                            </h3>
+                                        ) : null}
+                                        {tbl.description ? (
+                                            <p className="text-xs text-muted-foreground leading-relaxed">
+                                                <DocsInlineText text={tbl.description} onNavigate={onNavigate} />
+                                            </p>
+                                        ) : null}
+                                        <DocsPropsTable spec={tbl} tableStrings={ui.table} onNavigate={onNavigate} />
                                     </div>
                                 ))}
                             </div>

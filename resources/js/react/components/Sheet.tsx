@@ -9,7 +9,7 @@ export type SheetSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full' | number;
 export type SheetVariant = 'default' | 'card' | 'muted' | 'sidebar';
 export type SheetLayout = 'fixed' | 'absolute' | 'relative' | 'sticky';
 export type SheetBehavior = 'collapsible' | 'static' | 'minify';
-export type SheetAnimation = 'slide' | 'pop' | 'bounce' | 'shake' | 'pulse' | 'wobble' | false;
+export type SheetAnimation = 'slide' | 'fade-up' | 'pop' | 'bounce' | 'shake' | 'pulse' | 'wobble' | false;
 
 interface SheetContextValue {
     requestClose: () => void;

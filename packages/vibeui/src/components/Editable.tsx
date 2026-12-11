@@ -1,19 +1,31 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
-import { Button } from './Button';
 import { DateTime } from './DateTime';
 import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
 import { useFieldError } from './Form';
 import type { InputSize } from './Input';
 import { Select } from './Select';
+import { useOptionalVibeToast } from './Toast';
 
 export type EditableVariant = 'ghost' | 'outline' | 'underline' | 'flush';
 export type EditableType = 'text' | 'email' | 'url' | 'tel' | 'number' | 'date' | 'datetime' | 'time' | 'textarea' | 'select';
 export type EditableTrigger = 'click' | 'dblclick' | 'button';
+export type EditableActionLayout = 'auto' | 'inline' | 'below';
 
 export interface EditableOption {
     value: string;
     label: string;
+}
+
+export interface EditableEditorContext {
+    id: string;
+    value: string;
+    setValue: (value: string) => void;
+    commit: (value?: string) => Promise<void>;
+    cancel: () => void;
+    saving: boolean;
+    error: string | boolean | null | undefined;
+    describedBy?: string;
 }
 
 export interface EditableProps {
@@ -25,8 +37,16 @@ export interface EditableProps {
     errorName?: string;
     value?: string;
     defaultValue?: string;
+    displayValue?: React.ReactNode;
+    display?: React.ReactNode;
+    prefix?: React.ReactNode;
+    suffix?: React.ReactNode;
     onValueChange?: (value: string) => void;
     onSave?: (value: string) => void | Promise<void>;
+    onEditStart?: () => void;
+    onSaved?: (value: string) => void;
+    onCancel?: () => void;
+    onError?: (message: string, error: unknown) => void;
     type?: EditableType;
     options?: EditableOption[];
     native?: boolean;
@@ -34,34 +54,118 @@ export interface EditableProps {
     clearable?: boolean;
     block?: boolean;
     formatDisplay?: (value: string) => React.ReactNode;
+    renderEditor?: (context: EditableEditorContext) => React.ReactNode;
     placeholder?: string;
     emptyText?: string;
     variant?: EditableVariant;
     size?: InputSize;
     trigger?: EditableTrigger;
+    icon?: React.ReactNode;
+    showEditIcon?: boolean | 'hover';
+    editLabel?: string;
     actions?: boolean;
-    saveOnBlur?: boolean;
+    actionLayout?: EditableActionLayout;
+    saveLabel?: string;
+    cancelLabel?: string;
+    saveOnBlur?: boolean | 'auto';
+    saveOnChange?: boolean | 'auto';
     submitOnEnter?: boolean;
+    autoResize?: boolean;
+    rows?: number;
+    savedToast?: boolean | string;
+    required?: boolean;
     disabled?: boolean;
     readOnly?: boolean;
     wrapperClassName?: string;
     className?: string;
 }
 
-const EDITABLE_SIZES: Record<InputSize, string> = {
-    xs: 'text-xs min-h-7 px-2 py-1 rounded-md',
-    sm: 'text-xs min-h-8 px-2.5 py-1 rounded-md',
-    md: 'text-sm min-h-9 px-3 py-1.5 rounded-lg',
-    lg: 'text-base min-h-10 px-3.5 py-2 rounded-lg',
-    xl: 'text-lg min-h-11 px-4 py-2 rounded-xl',
+const SIZE_PRESETS: Record<
+    InputSize,
+    {
+        triggerHeightText: string;
+        triggerPadRadius: string;
+        iconBox: string;
+        editBtn: string;
+        actionBtn: string;
+        actionIcon: string;
+        control: string;
+        select: string;
+        textarea: string;
+    }
+> = {
+    xs: {
+        triggerHeightText: 'min-h-6 py-0.5 text-xs gap-1',
+        triggerPadRadius: 'px-1.5 rounded-sm',
+        iconBox: 'size-3 [&>svg]:size-3',
+        editBtn: 'min-h-6 min-w-6 text-xs rounded-sm',
+        actionBtn: 'size-6 rounded-sm',
+        actionIcon: 'size-3',
+        control: 'h-6 px-2 text-xs rounded-sm',
+        select: 'h-6 pl-2 pr-6 text-xs rounded-sm',
+        textarea: 'px-2 py-1 text-xs rounded-sm',
+    },
+    sm: {
+        triggerHeightText: 'min-h-7 py-0.5 text-xs gap-1.5',
+        triggerPadRadius: 'px-2 rounded-md',
+        iconBox: 'size-3.5 [&>svg]:size-3.5',
+        editBtn: 'min-h-7 min-w-7 text-xs rounded-md',
+        actionBtn: 'size-7 rounded-md',
+        actionIcon: 'size-3.5',
+        control: 'h-7 px-2 text-xs rounded-md',
+        select: 'h-7 pl-2 pr-7 text-xs rounded-md',
+        textarea: 'px-2.5 py-1.5 text-xs rounded-md',
+    },
+    md: {
+        triggerHeightText: 'min-h-8 py-1 text-sm gap-1.5',
+        triggerPadRadius: 'px-2.5 rounded-md',
+        iconBox: 'size-3.5 [&>svg]:size-3.5',
+        editBtn: 'min-h-7 min-w-7 text-xs rounded-md',
+        actionBtn: 'size-8 rounded-md',
+        actionIcon: 'size-3.5',
+        control: 'h-8 px-2.5 text-sm rounded-md',
+        select: 'h-8 pl-2.5 pr-7 text-sm rounded-md',
+        textarea: 'px-2.5 py-1.5 text-sm rounded-md',
+    },
+    lg: {
+        triggerHeightText: 'min-h-9 py-1.5 text-sm gap-2',
+        triggerPadRadius: 'px-3 rounded-lg',
+        iconBox: 'size-4 [&>svg]:size-4',
+        editBtn: 'min-h-8 min-w-8 text-sm rounded-lg',
+        actionBtn: 'size-9 rounded-lg',
+        actionIcon: 'size-4',
+        control: 'h-9 px-3 text-sm rounded-lg',
+        select: 'h-9 pl-3 pr-8 text-sm rounded-lg',
+        textarea: 'px-3 py-2 text-sm rounded-lg',
+    },
+    xl: {
+        triggerHeightText: 'min-h-10 py-2 text-base gap-2',
+        triggerPadRadius: 'px-3.5 rounded-xl',
+        iconBox: 'size-4 [&>svg]:size-4',
+        editBtn: 'min-h-9 min-w-9 text-sm rounded-xl',
+        actionBtn: 'size-10 rounded-xl',
+        actionIcon: 'size-4',
+        control: 'h-10 px-3.5 text-base rounded-xl',
+        select: 'h-10 pl-3.5 pr-9 text-base rounded-xl',
+        textarea: 'px-3.5 py-2.5 text-base rounded-xl',
+    },
 };
 
 const EDITABLE_VARIANTS: Record<EditableVariant, string> = {
-    ghost: 'border border-transparent hover:bg-muted/60 hover:border-border/70',
-    outline: 'border border-input bg-background hover:border-primary/50',
-    underline: 'border-b border-dashed border-border rounded-none px-0 hover:border-primary',
-    flush: 'border-0 rounded-none px-0 hover:text-primary',
+    ghost: 'border border-transparent hover:bg-muted/70 hover:text-foreground',
+    outline: 'border border-border/80 bg-background hover:border-primary/50 hover:bg-muted/30 shadow-2xs',
+    underline: 'border-b border-dashed border-muted-foreground/45 rounded-none px-0.5 hover:border-primary hover:bg-muted/40',
+    flush: 'border border-transparent px-1.5 hover:bg-muted/60 rounded-md',
 };
+
+const CONTROL_BASE_CLASSES =
+    'w-full min-w-0 border border-input bg-background text-foreground placeholder:text-muted-foreground shadow-2xs transition-colors focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20';
+
+function syncTextareaHeight(el: HTMLTextAreaElement | null, enabled: boolean, supportsFieldSizing: boolean) {
+    if (!el || !enabled || supportsFieldSizing) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.max(el.scrollHeight, 36)}px`;
+}
 
 export function Editable({
     id,
@@ -72,8 +176,16 @@ export function Editable({
     errorName,
     value,
     defaultValue = '',
+    displayValue,
+    display,
+    prefix,
+    suffix,
     onValueChange,
     onSave,
+    onEditStart,
+    onSaved,
+    onCancel,
+    onError,
     type = 'text',
     options = [],
     native = false,
@@ -81,14 +193,26 @@ export function Editable({
     clearable = false,
     block = false,
     formatDisplay,
+    renderEditor,
     placeholder = 'Enter value...',
     emptyText = 'Click to edit',
     variant = 'ghost',
     size = 'md',
     trigger = 'click',
+    icon,
+    showEditIcon = true,
+    editLabel = 'Edit',
     actions = false,
-    saveOnBlur = true,
+    actionLayout = 'auto',
+    saveLabel = 'Save',
+    cancelLabel = 'Cancel',
+    saveOnBlur = 'auto',
+    saveOnChange = 'auto',
     submitOnEnter = true,
+    autoResize = true,
+    rows = 3,
+    savedToast = false,
+    required = false,
     disabled = false,
     readOnly = false,
     wrapperClassName,
@@ -96,6 +220,7 @@ export function Editable({
 }: EditableProps) {
     const reactId = React.useId();
     const fieldId = id ?? name ?? `vibe-editable-${reactId}`;
+    const toast = useOptionalVibeToast();
     const formError = useFieldError(errorName ?? name ?? '');
     const [internalError, setInternalError] = React.useState<string | null>(null);
     const resolvedError = error ?? internalError ?? formError;
@@ -107,19 +232,88 @@ export function Editable({
     const [editing, setEditing] = React.useState(false);
     const [draft, setDraft] = React.useState(current);
     const [saving, setSaving] = React.useState(false);
+
+    const hostRef = React.useRef<HTMLDivElement | null>(null);
+    const triggerRef = React.useRef<HTMLButtonElement | null>(null);
     const editorContainerRef = React.useRef<HTMLDivElement | null>(null);
+    const textInputRef = React.useRef<HTMLInputElement | null>(null);
+    const textareaRef = React.useRef<HTMLTextAreaElement | null>(null);
+    const composingRef = React.useRef(false);
+    const [supportsFieldSizing, setSupportsFieldSizing] = React.useState(false);
+
+    React.useEffect(() => {
+        if (typeof CSS !== 'undefined' && typeof CSS.supports === 'function') {
+            setSupportsFieldSizing(CSS.supports('field-sizing', 'content'));
+        }
+    }, []);
 
     React.useEffect(() => {
         if (!editing) setDraft(current);
     }, [current, editing]);
 
-    const commit = React.useCallback(async (nextValue?: string) => {
+    const resolvedSaveOnBlur = saveOnBlur === 'auto' ? !actions : Boolean(saveOnBlur);
+    const resolvedSaveOnChange = saveOnChange === 'auto'
+        ? (!actions && (type === 'select' || type === 'date' || type === 'datetime' || type === 'time'))
+        : Boolean(saveOnChange);
+    const resolvedActionLayout: 'inline' | 'below' = actionLayout === 'auto' ? (type === 'textarea' ? 'below' : 'inline') : actionLayout;
+
+    // Elevate enclosing table cell or card while editing so overlays don't clip behind siblings
+    React.useEffect(() => {
+        if (!editing || !hostRef.current) return;
+        const container = hostRef.current.closest('td, .vibe-table-cell, .vibe-card');
+        if (!container) return;
+        container.classList.add('relative', 'z-30');
+        return () => {
+            container.classList.remove('z-30');
+        };
+    }, [editing]);
+
+    const restoreTriggerFocus = React.useCallback(() => {
+        if (typeof requestAnimationFrame === 'undefined') return;
+        requestAnimationFrame(() => {
+            try {
+                triggerRef.current?.focus({ preventScroll: true });
+            } catch {
+                triggerRef.current?.focus();
+            }
+        });
+    }, []);
+
+    const cancel = React.useCallback((restoreFocus = true) => {
+        setDraft(current);
+        setInternalError(null);
+        setEditing(false);
+        onCancel?.();
+        if (restoreFocus) {
+            restoreTriggerFocus();
+        }
+    }, [current, onCancel, restoreTriggerFocus]);
+
+    const commit = React.useCallback(async (nextValue?: string, { fromBlur = false }: { fromBlur?: boolean } = {}) => {
+        if (saving) return;
         const targetValue = nextValue !== undefined ? nextValue : draft;
-        if (targetValue === current) {
-            setInternalError(null);
-            setEditing(false);
+
+        if (fromBlur && targetValue === current && !internalError) {
+            cancel(false);
             return;
         }
+
+        if (!fromBlur) {
+            const activeCtrl = textInputRef.current ?? textareaRef.current;
+            if (activeCtrl && typeof activeCtrl.checkValidity === 'function' && !activeCtrl.checkValidity()) {
+                const msg = activeCtrl.validationMessage || 'Invalid value.';
+                setInternalError(msg);
+                onError?.(msg, null);
+                activeCtrl.focus();
+                return;
+            }
+        }
+
+        if (targetValue === current && !internalError) {
+            cancel(!fromBlur);
+            return;
+        }
+
         setInternalError(null);
         setSaving(true);
         try {
@@ -127,152 +321,317 @@ export function Editable({
             if (value === undefined) setUncontrolled(targetValue);
             onValueChange?.(targetValue);
             setEditing(false);
+            if (!fromBlur) {
+                restoreTriggerFocus();
+            }
+            if (savedToast && toast) {
+                const msg = typeof savedToast === 'string' && savedToast.trim() !== ''
+                    ? savedToast
+                    : 'Changes saved successfully.';
+                toast.success(msg);
+            }
+            onSaved?.(targetValue);
         } catch (err) {
-            setInternalError(err instanceof Error ? err.message : String(err || 'Validation failed.'));
+            const message = err instanceof Error ? err.message : String(err || 'Validation failed.');
+            setInternalError(message);
+            onError?.(message, err);
+            if (savedToast && toast) {
+                toast.error(message);
+            }
         } finally {
             setSaving(false);
         }
-    }, [current, draft, onSave, onValueChange, value]);
+    }, [cancel, current, draft, internalError, onError, onSave, onSaved, onValueChange, restoreTriggerFocus, savedToast, saving, toast, value]);
 
-    const cancel = React.useCallback(() => {
-        setDraft(current);
-        setInternalError(null);
-        setEditing(false);
-    }, [current]);
-
-    const isRichPicker = !native && (type === 'select' || type === 'date' || type === 'datetime' || type === 'time');
+    const isRichPicker = Boolean(renderEditor) || (!native && (type === 'select' || type === 'date' || type === 'datetime' || type === 'time'));
 
     React.useEffect(() => {
-        if (!editing || !isRichPicker) return;
-        const onPointerDownOutside = (event: MouseEvent) => {
-            if (editorContainerRef.current && !editorContainerRef.current.contains(event.target as Node)) {
-                if (saveOnBlur && !actions) {
-                    void commit();
-                } else {
-                    cancel();
+        if (!editing) return;
+        if (type === 'textarea' && textareaRef.current) {
+            try {
+                textareaRef.current.focus({ preventScroll: true });
+            } catch {
+                textareaRef.current.focus();
+            }
+            syncTextareaHeight(textareaRef.current, autoResize, supportsFieldSizing);
+        } else if (textInputRef.current) {
+            try {
+                textInputRef.current.focus({ preventScroll: true });
+            } catch {
+                textInputRef.current.focus();
+            }
+            if (['text', 'email', 'url', 'tel'].includes(type)) {
+                try {
+                    textInputRef.current.select();
+                } catch {
+                    // ignore unsupported selection inputs
                 }
             }
-        };
-        const onEscape = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                cancel();
+        }
+    }, [autoResize, editing, supportsFieldSizing, type]);
+
+    React.useEffect(() => {
+        if (!editing || !isRichPicker || !resolvedSaveOnBlur) return;
+        const onPointerDownOutside = (event: MouseEvent) => {
+            const target = event.target as HTMLElement | null;
+            if (editorContainerRef.current && target && !editorContainerRef.current.contains(target)) {
+                if (target.closest('.vibe-select-dropdown, .vibe-date-time-panel')) {
+                    return;
+                }
+                void commit(undefined, { fromBlur: true });
             }
         };
         document.addEventListener('mousedown', onPointerDownOutside);
-        document.addEventListener('keydown', onEscape);
         return () => {
             document.removeEventListener('mousedown', onPointerDownOutside);
+        };
+    }, [commit, editing, isRichPicker, resolvedSaveOnBlur]);
+
+    React.useEffect(() => {
+        if (!editing || !isRichPicker) return;
+        const onEscape = (event: KeyboardEvent) => {
+            if (event.isComposing || event.keyCode === 229 || composingRef.current) return;
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                cancel(true);
+            }
+        };
+        document.addEventListener('keydown', onEscape);
+        return () => {
             document.removeEventListener('keydown', onEscape);
         };
-    }, [actions, cancel, commit, editing, isRichPicker, saveOnBlur]);
+    }, [cancel, editing, isRichPicker]);
 
-    const displayText =
+    const sizePreset = SIZE_PRESETS[size] ?? SIZE_PRESETS.md;
+    const isInteractive = !disabled && !readOnly;
+
+    const selectLabel =
         type === 'select'
             ? options.find((o) => o.value === current)?.label ?? current
             : current;
 
+    const computedDisplay: React.ReactNode =
+        display !== undefined && display !== null
+            ? display
+            : formatDisplay
+              ? formatDisplay(current)
+              : displayValue !== undefined && displayValue !== null
+                ? displayValue
+                : selectLabel;
+
+    const isEmpty =
+        display === undefined &&
+        displayValue === undefined &&
+        !formatDisplay &&
+        String(selectLabel ?? '').trim() === '';
+
+    const renderedIdle: React.ReactNode = isEmpty ? emptyText : computedDisplay;
+
     const beginEdit = () => {
-        if (!disabled && !readOnly) {
-            setInternalError(null);
-            setDraft(current);
-            setEditing(true);
-        }
+        if (!isInteractive) return;
+        setInternalError(null);
+        setDraft(current);
+        setEditing(true);
+        onEditStart?.();
     };
 
-    const renderedIdle = formatDisplay ? formatDisplay(current) : (displayText || emptyText);
+    const showIconMode =
+        showEditIcon === false ? 'none' : showEditIcon === 'hover' ? 'hover' : 'always';
+    const hasCustomIcon = icon !== undefined && icon !== null && icon !== false && showIconMode !== 'none';
+    const iconVisibilityClasses =
+        showIconMode === 'always'
+            ? 'opacity-65 group-hover/editable:opacity-100'
+            : 'opacity-0 group-hover/editable:opacity-75 group-focus-within/editable:opacity-100';
 
-    const pencilSvg = (
-        <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-            <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-    );
+    const triggerSizeClasses = `${sizePreset.triggerHeightText}${variant === 'flush' ? '' : ` ${sizePreset.triggerPadRadius}`}`;
+    const controlMinWidthClass = block ? 'min-w-0' : 'min-w-36 sm:min-w-44';
+    const textFlowClass =
+        type === 'textarea'
+            ? 'whitespace-pre-line break-words'
+            : block
+              ? 'truncate'
+              : 'whitespace-nowrap';
+
+    const labelText = typeof label === 'string' && label ? `${label}: ` : '';
+    const previewText = typeof renderedIdle === 'string' ? renderedIdle : String(selectLabel || emptyText);
+    const resolvedAriaLabel = `${editLabel} ${labelText}${previewText}`.trim();
 
     return (
-        <div className={cn('vibe-editable space-y-1', block ? 'w-full' : 'inline-block min-w-0 max-w-full', wrapperClassName)}>
+        <div
+            ref={hostRef}
+            className={cn(
+                'vibe-editable relative group/editable max-w-full',
+                block ? 'flex flex-col w-full' : 'inline-flex flex-col align-middle',
+                editing && 'is-editing',
+                disabled && 'opacity-55 pointer-events-none',
+                wrapperClassName,
+            )}
+        >
             <FieldLabel
                 htmlFor={fieldId}
                 label={label}
+                required={required}
                 description={description}
                 descriptionId={description ? `${fieldId}-description` : undefined}
             />
-            {name ? <input type="hidden" name={name} value={current} /> : null}
+            {name ? <input type="hidden" name={name} value={current} className="vibe-editable-input-hidden" /> : null}
 
             {!editing ? (
+                !isInteractive ? (
+                    <span
+                        className={cn(
+                            'vibe-editable-static inline-flex items-center max-w-full text-foreground',
+                            triggerSizeClasses,
+                            block && 'w-full',
+                            className,
+                        )}
+                    >
+                        {prefix ? <span className="vibe-editable-prefix inline-flex items-center shrink-0 text-muted-foreground">{prefix}</span> : null}
+                        <span className={cn('vibe-editable-text min-w-0', textFlowClass, isEmpty && 'text-muted-foreground italic')}>
+                            {renderedIdle}
+                        </span>
+                        {suffix ? <span className="vibe-editable-suffix inline-flex items-center shrink-0 text-muted-foreground">{suffix}</span> : null}
+                    </span>
+                ) : trigger === 'button' ? (
+                    <span className={cn('vibe-editable-display-wrap inline-flex items-center gap-1.5 max-w-full', block && 'w-full justify-between')}>
+                        {prefix ? <span className="vibe-editable-prefix inline-flex items-center shrink-0 text-muted-foreground">{prefix}</span> : null}
+                        <span className={cn('vibe-editable-text min-w-0', textFlowClass, isEmpty ? 'text-muted-foreground italic' : 'text-foreground')}>
+                            {renderedIdle}
+                        </span>
+                        {suffix ? <span className="vibe-editable-suffix inline-flex items-center shrink-0 text-muted-foreground">{suffix}</span> : null}
+                        <button
+                            ref={triggerRef}
+                            id={fieldId}
+                            type="button"
+                            onClick={beginEdit}
+                            aria-label={resolvedAriaLabel}
+                            aria-expanded={false}
+                            aria-describedby={describedBy}
+                            className={cn(
+                                'vibe-editable-trigger inline-flex items-center justify-center gap-1 shrink-0 border text-muted-foreground hover:text-foreground hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer',
+                                hasCustomIcon ? 'border-transparent' : 'border-border/80 bg-background px-2 font-medium shadow-2xs',
+                                sizePreset.editBtn,
+                                hasError && 'border-destructive',
+                                className,
+                            )}
+                        >
+                            {hasCustomIcon ? (
+                                <span className={cn('vibe-editable-icon inline-flex items-center justify-center shrink-0 [&>svg]:shrink-0', sizePreset.iconBox)} aria-hidden="true">
+                                    {icon}
+                                </span>
+                            ) : (
+                                <span>{editLabel}</span>
+                            )}
+                        </button>
+                    </span>
+                ) : (
+                    <button
+                        ref={triggerRef}
+                        id={fieldId}
+                        type="button"
+                        onClick={() => trigger === 'click' && beginEdit()}
+                        onDoubleClick={() => trigger === 'dblclick' && beginEdit()}
+                        aria-label={resolvedAriaLabel}
+                        aria-expanded={false}
+                        aria-describedby={describedBy}
+                        className={cn(
+                            'vibe-editable-trigger inline-flex items-center max-w-full text-left text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                            triggerSizeClasses,
+                            EDITABLE_VARIANTS[variant] ?? EDITABLE_VARIANTS.ghost,
+                            block && 'w-full justify-between',
+                            hasError && 'border-destructive',
+                            className,
+                        )}
+                    >
+                        {prefix ? <span className="vibe-editable-prefix inline-flex items-center shrink-0 text-muted-foreground">{prefix}</span> : null}
+                        <span className={cn('vibe-editable-text min-w-0', textFlowClass, isEmpty && 'text-muted-foreground italic')}>
+                            {renderedIdle}
+                        </span>
+                        {suffix ? <span className="vibe-editable-suffix inline-flex items-center shrink-0 text-muted-foreground">{suffix}</span> : null}
+                        {hasCustomIcon ? (
+                            <span
+                                className={cn(
+                                    'vibe-editable-icon inline-flex items-center justify-center shrink-0 text-muted-foreground transition-opacity [&>svg]:shrink-0',
+                                    iconVisibilityClasses,
+                                    sizePreset.iconBox,
+                                )}
+                                aria-hidden="true"
+                            >
+                                {icon}
+                            </span>
+                        ) : null}
+                    </button>
+                )
+            ) : (
                 <div
-                    role={trigger === 'button' ? undefined : 'button'}
-                    tabIndex={trigger === 'button' || disabled || readOnly ? undefined : 0}
-                    onClick={() => trigger === 'click' && beginEdit()}
-                    onDoubleClick={() => trigger === 'dblclick' && beginEdit()}
-                    onKeyDown={(e) => {
-                        if ((e.key === 'Enter' || e.key === ' ') && trigger !== 'button') {
-                            e.preventDefault();
-                            beginEdit();
-                        }
+                    ref={editorContainerRef}
+                    role="group"
+                    onCompositionStart={() => {
+                        composingRef.current = true;
+                    }}
+                    onCompositionEnd={() => {
+                        composingRef.current = false;
                     }}
                     className={cn(
-                        'vibe-editable-trigger group flex items-center justify-between gap-2 transition-colors',
-                        trigger !== 'button' && !disabled && !readOnly && 'cursor-pointer',
-                        EDITABLE_SIZES[size] ?? EDITABLE_SIZES.md,
-                        EDITABLE_VARIANTS[variant] ?? EDITABLE_VARIANTS.ghost,
-                        hasError && 'border-destructive',
-                        disabled && 'opacity-50 pointer-events-none',
-                        className,
+                        'vibe-editable-editor flex w-full min-w-0',
+                        resolvedActionLayout === 'below' ? 'flex-col items-stretch gap-1.5' : 'items-center gap-1',
                     )}
                 >
-                    <span className={cn('truncate', !displayText && !formatDisplay && 'text-muted-foreground italic')}>
-                        {renderedIdle}
-                    </span>
-                    {!disabled && !readOnly ? (
-                        trigger === 'button' ? (
-                            <button
-                                type="button"
-                                aria-label="Edit value"
-                                onClick={beginEdit}
-                                className="shrink-0 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                            >
-                                {pencilSvg}
-                            </button>
-                        ) : (
-                            <span
-                                aria-hidden="true"
-                                className="shrink-0 text-muted-foreground opacity-60 group-hover:opacity-100 transition-opacity"
-                            >
-                                {pencilSvg}
-                            </span>
-                        )
-                    ) : null}
-                </div>
-            ) : (
-                <div ref={editorContainerRef} className="vibe-editable-editor flex flex-wrap items-center gap-2">
-                    {type === 'textarea' ? (
-                        <textarea
-                            id={fieldId}
-                            autoFocus
-                            rows={3}
-                            value={draft}
-                            disabled={saving}
-                            placeholder={placeholder}
-                            aria-describedby={describedBy}
-                            onChange={(e) => {
-                                setInternalError(null);
-                                setDraft(e.currentTarget.value);
-                            }}
-                            onBlur={() => saveOnBlur && !actions && void commit()}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Escape') {
-                                    cancel();
-                                } else if (e.key === 'Enter' && !e.shiftKey && submitOnEnter && !e.nativeEvent.isComposing) {
-                                    e.preventDefault();
-                                    void commit();
-                                }
-                            }}
-                            className={cn(
-                                'flex-1 min-w-44 border border-primary bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20',
-                                EDITABLE_SIZES[size] ?? EDITABLE_SIZES.md,
-                            )}
-                        />
-                    ) : type === 'select' && !native ? (
-                        <div className="vibe-editable-control-wrap flex-1 min-w-36">
+                    <div className={cn('vibe-editable-control-wrap flex-1', controlMinWidthClass)}>
+                        {renderEditor ? (
+                            renderEditor({
+                                id: fieldId,
+                                value: draft,
+                                setValue: (nextVal) => {
+                                    setInternalError(null);
+                                    setDraft(nextVal);
+                                },
+                                commit: (nextVal) => commit(nextVal),
+                                cancel: () => cancel(true),
+                                saving,
+                                error: resolvedError,
+                                describedBy,
+                            })
+                        ) : type === 'textarea' ? (
+                            <textarea
+                                ref={textareaRef}
+                                id={fieldId}
+                                rows={rows}
+                                required={required}
+                                value={draft}
+                                disabled={saving}
+                                placeholder={placeholder}
+                                aria-invalid={hasError ? 'true' : 'false'}
+                                aria-describedby={describedBy}
+                                onChange={(e) => {
+                                    setInternalError(null);
+                                    setDraft(e.currentTarget.value);
+                                    syncTextareaHeight(e.currentTarget, autoResize, supportsFieldSizing);
+                                }}
+                                onBlur={() => resolvedSaveOnBlur && void commit(undefined, { fromBlur: true })}
+                                onKeyDown={(e) => {
+                                    if (e.nativeEvent.isComposing || e.keyCode === 229 || composingRef.current) return;
+                                    if (e.key === 'Escape') {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        cancel(true);
+                                    } else if (e.key === 'Enter') {
+                                        if (e.shiftKey && !e.ctrlKey && !e.metaKey) return;
+                                        const shouldCommit = submitOnEnter || e.ctrlKey || e.metaKey;
+                                        if (!shouldCommit) return;
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        void commit();
+                                    }
+                                }}
+                                className={cn(
+                                    CONTROL_BASE_CLASSES,
+                                    sizePreset.textarea,
+                                    autoResize && supportsFieldSizing && 'field-sizing-content',
+                                    'resize-y min-h-[2.5rem]',
+                                )}
+                            />
+                        ) : type === 'select' && !native ? (
                             <Select
                                 id={fieldId}
                                 value={draft}
@@ -288,41 +647,50 @@ export function Editable({
                                     const nextStr = typeof next === 'string' ? next : (next[0] ?? '');
                                     setDraft(nextStr);
                                     setInternalError(null);
-                                    if (!actions) {
+                                    if (resolvedSaveOnChange) {
                                         void commit(nextStr);
                                     }
                                 }}
                             />
-                        </div>
-                    ) : type === 'select' ? (
-                        <select
-                            id={fieldId}
-                            autoFocus
-                            value={draft}
-                            disabled={saving}
-                            onChange={(e) => {
-                                const next = e.currentTarget.value;
-                                setDraft(next);
-                                setInternalError(null);
-                                if (!actions) {
-                                    void commit(next);
-                                }
-                            }}
-                            onBlur={() => saveOnBlur && !actions && cancel()}
-                            onKeyDown={(e) => e.key === 'Escape' && cancel()}
-                            className={cn(
-                                'flex-1 border border-primary bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20',
-                                EDITABLE_SIZES[size] ?? EDITABLE_SIZES.md,
-                            )}
-                        >
-                            {options.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                </option>
-                            ))}
-                        </select>
-                    ) : (type === 'date' || type === 'datetime' || type === 'time') && !native ? (
-                        <div className="vibe-editable-control-wrap flex-1 min-w-40">
+                        ) : type === 'select' ? (
+                            <select
+                                id={fieldId}
+                                autoFocus
+                                required={required}
+                                value={draft}
+                                disabled={saving}
+                                aria-invalid={hasError ? 'true' : 'false'}
+                                aria-describedby={describedBy}
+                                onChange={(e) => {
+                                    const next = e.currentTarget.value;
+                                    setDraft(next);
+                                    setInternalError(null);
+                                    if (resolvedSaveOnChange) {
+                                        void commit(next);
+                                    }
+                                }}
+                                onBlur={() => resolvedSaveOnBlur && void commit(undefined, { fromBlur: true })}
+                                onKeyDown={(e) => {
+                                    if (e.nativeEvent.isComposing || e.keyCode === 229 || composingRef.current) return;
+                                    if (e.key === 'Escape') {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        cancel(true);
+                                    } else if (e.key === 'Enter') {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        void commit();
+                                    }
+                                }}
+                                className={cn(CONTROL_BASE_CLASSES, sizePreset.select, 'cursor-pointer')}
+                            >
+                                {options.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>
+                                        {opt.label}
+                                    </option>
+                                ))}
+                            </select>
+                        ) : (type === 'date' || type === 'datetime' || type === 'time') && !native ? (
                             <DateTime
                                 id={fieldId}
                                 type={type === 'date' ? 'single' : type}
@@ -337,69 +705,90 @@ export function Editable({
                                     const nextStr = typeof next === 'string' ? next : (next[0] ?? '');
                                     setDraft(nextStr);
                                     setInternalError(null);
-                                    if (!actions && type === 'date') {
+                                    if (resolvedSaveOnChange && type === 'date') {
                                         void commit(nextStr);
                                     }
                                 }}
                             />
-                        </div>
-                    ) : (
-                        <input
-                            id={fieldId}
-                            autoFocus
-                            type={type === 'datetime' ? 'datetime-local' : type}
-                            value={draft}
-                            disabled={saving}
-                            placeholder={placeholder}
-                            aria-describedby={describedBy}
-                            onChange={(e) => {
-                                setInternalError(null);
-                                setDraft(e.currentTarget.value);
-                            }}
-                            onBlur={() => saveOnBlur && !actions && void commit()}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Escape') cancel();
-                                if (e.key === 'Enter' && submitOnEnter && !e.nativeEvent.isComposing) {
-                                    e.preventDefault();
-                                    void commit();
-                                }
-                            }}
-                            className={cn(
-                                'flex-1 min-w-40 border border-primary bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20',
-                                EDITABLE_SIZES[size] ?? EDITABLE_SIZES.md,
-                            )}
-                        />
-                    )}
+                        ) : (
+                            <input
+                                ref={textInputRef}
+                                id={fieldId}
+                                required={required}
+                                type={type === 'datetime' ? 'datetime-local' : type}
+                                value={draft}
+                                disabled={saving}
+                                placeholder={placeholder}
+                                aria-invalid={hasError ? 'true' : 'false'}
+                                aria-describedby={describedBy}
+                                onChange={(e) => {
+                                    setInternalError(null);
+                                    setDraft(e.currentTarget.value);
+                                }}
+                                onBlur={() => resolvedSaveOnBlur && void commit(undefined, { fromBlur: true })}
+                                onKeyDown={(e) => {
+                                    if (e.nativeEvent.isComposing || e.keyCode === 229 || composingRef.current) return;
+                                    if (e.key === 'Escape') {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        cancel(true);
+                                    } else if (e.key === 'Enter' && submitOnEnter) {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        void commit();
+                                    }
+                                }}
+                                className={cn(CONTROL_BASE_CLASSES, sizePreset.control)}
+                            />
+                        )}
+                    </div>
 
                     {actions ? (
-                        <div className="inline-flex items-center gap-1">
-                            <Button
+                        <div
+                            className={cn(
+                                'vibe-editable-actions inline-flex items-center gap-1 shrink-0',
+                                resolvedActionLayout === 'below' && 'justify-end',
+                            )}
+                        >
+                            <button
                                 type="button"
-                                variant="primary"
-                                size="xs"
-                                aria-label="Save value"
+                                aria-label={saveLabel}
+                                title={saveLabel}
                                 disabled={saving}
-                                loading={saving}
+                                onMouseDown={(e) => e.preventDefault()}
                                 onClick={() => void commit()}
+                                className={cn(
+                                    'vibe-editable-save inline-flex items-center justify-center shrink-0 bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer disabled:opacity-50',
+                                    sizePreset.actionBtn,
+                                )}
                             >
-                                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                    <path d="M5 12l5 5L20 7" />
-                                </svg>
-                                <span className="sr-only sm:not-sr-only">Save</span>
-                            </Button>
-                            <Button
+                                {saving ? (
+                                    <svg className={cn('animate-spin', sizePreset.actionIcon)} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.5" className="opacity-25" />
+                                        <path d="M12 3a9 9 0 0 1 9 9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+                                    </svg>
+                                ) : (
+                                    <svg className={sizePreset.actionIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M20 6 9 17l-5-5" />
+                                    </svg>
+                                )}
+                            </button>
+                            <button
                                 type="button"
-                                variant="secondary"
-                                size="xs"
-                                aria-label="Cancel editing"
+                                aria-label={cancelLabel}
+                                title={cancelLabel}
                                 disabled={saving}
-                                onClick={cancel}
+                                onMouseDown={(e) => e.preventDefault()}
+                                onClick={() => cancel(true)}
+                                className={cn(
+                                    'vibe-editable-cancel inline-flex items-center justify-center shrink-0 border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer disabled:opacity-50',
+                                    sizePreset.actionBtn,
+                                )}
                             >
-                                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <svg className={sizePreset.actionIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                     <path d="M18 6 6 18M6 6l12 12" />
                                 </svg>
-                                <span className="sr-only sm:not-sr-only">Cancel</span>
-                            </Button>
+                            </button>
                         </div>
                     ) : null}
                 </div>

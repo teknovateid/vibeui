@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 import {
+    DEFAULT_TOAST_SOUNDS,
     playAudioFeedback,
     preloadAudioFeedback,
     resolveAudioFeedback,
@@ -159,7 +160,7 @@ export function ToastProvider({
     max = 4,
     dedupMs = 1200,
     compact = true,
-    sound = true,
+    sound = DEFAULT_TOAST_SOUNDS,
     children,
 }: ToastProviderProps) {
     const [toasts, setToasts] = React.useState<ToastItem[]>([]);
@@ -476,7 +477,7 @@ export function ToastProvider({
                         aria-atomic="true"
                         style={!paused && idx > 0 ? { transform: `scale(${Math.max(0.92, 1 - idx * 0.03)})` } : undefined}
                         className={cn(
-                            'vibe-toast w-full px-3.5 py-2.5 backdrop-blur-md shadow-lg pointer-events-auto flex gap-2.5 overflow-hidden transition-[transform,opacity] duration-200',
+                            'vibe-toast w-full px-3.5 py-2.5 backdrop-blur-md shadow-lg pointer-events-auto flex gap-2.5 overflow-hidden transition-[transform,opacity] duration-200 animate-vibe-translate-fade-up',
                             TYPE_CLASSES[item.type],
                             item.title ? 'items-start' : 'items-center',
                         )}
