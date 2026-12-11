@@ -127,6 +127,7 @@ test('textarea prompt handles disabled and readonly states without attribute sty
         ->toContain('bg-muted/20');
 
     $bladeSource = File::get(resource_path('views/vibe/textarea/prompt.blade.php'));
+    $attachmentsSource = File::get(resource_path('views/vibe/partials/prompt-attachments.blade.php'));
     $jsSource = File::get(resource_path('js/vibe/textarea.js'));
 
     expect($bladeSource)
@@ -134,6 +135,10 @@ test('textarea prompt handles disabled and readonly states without attribute sty
         ->toContain("resources/js/vibe/image-lightbox.js")
         ->not->toContain('data-')
         ->not->toContain('pill');
+
+    expect($attachmentsSource)
+        ->toContain('size-16 rounded-xl border border-border bg-muted')
+        ->not->toContain('max-w-56');
 
     expect($jsSource)
         ->toContain('handlePaste')

@@ -535,9 +535,15 @@ describe('Form, Input, Action & Surface parity with Blade', () => {
                 },
             });
             expect(screen.queryByText('Lepaskan file di sini')).toBeNull();
-            expect(screen.getByText('fullpage_snapshot_12.pdf')).toBeInTheDocument();
+            const pdfTitle = screen.getByText('fullpage_snapshot_12.pdf');
+            expect(pdfTitle).toBeInTheDocument();
             expect(screen.getByText('PDF')).toBeInTheDocument();
             expect(screen.getByText('2 KB')).toBeInTheDocument();
+            const pdfCard = pdfTitle.closest('[title*="fullpage_snapshot_12.pdf"]') as HTMLElement;
+            expect(pdfCard).not.toBeNull();
+            expect(pdfCard.className).toContain('size-16');
+            expect(pdfCard.className).toContain('rounded-xl');
+            expect(pdfCard.className).not.toContain('max-w-56');
 
             // Drop unsupported file displays Toast alert + inline validation feedback
             fireEvent.drop(composer, {
