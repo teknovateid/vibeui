@@ -51,7 +51,7 @@ return [
 
     'prompt' => [
         'title' => 'Komposer Prompt AI (<vibe:textarea.prompt>)',
-        'desc' => 'Gunakan `<vibe:textarea.prompt>` untuk input prompt ala asisten AI yang mendukung tempel gambar/file dari clipboard (`Ctrl/Cmd+V`), drag & drop, file picker, thumbnail zoom lightbox, chip file, auto-resize, serta kirim aman IME lewat `Enter`.',
+        'desc' => 'Gunakan `<vibe:textarea.prompt>` untuk input prompt ala asisten AI yang mendukung tempel gambar/file dari clipboard (`Ctrl/Cmd+V`), overlay drag & drop se-halaman, toast otomatis jika file tidak didukung, file picker, thumbnail zoom lightbox, chip file, auto-resize, serta kirim aman IME lewat `Enter`.',
         'preview_title' => 'Prompt AI dengan Paste Clipboard & Pratinjau',
         'label' => 'Tanya Asisten AI',
         'placeholder' => 'Tulis apa saja, tempel screenshot (Ctrl/Cmd+V), atau seret file ke sini...',
@@ -64,7 +64,7 @@ return [
         'toolbar_header_badge' => 'Konteks: Dokumentasi Vibe UI',
         'toolbar_placeholder' => 'Tulis prompt dengan toolbar pemilih model kustom...',
         'constraints_title' => 'Batasan Tipe, Jumlah & Ukuran File',
-        'constraints_desc' => 'Batasi lampiran hasil paste, drop, atau file picker melalui `accept`, `:maxFiles`, dan `maxSize`.',
+        'constraints_desc' => 'Batasi lampiran hasil paste, drop, atau file picker melalui `accept`, `:maxFiles`, dan `maxSize`—file yang tidak didukung atau melebihi batas otomatis memicu Toast peringatan serta pesan validasi.',
         'constraints_preview_title' => 'Batasan Lampiran Prompt (Gambar & PDF, Maks 3 x 2MB)',
         'constraints_label' => 'Input Prompt Terbatas',
         'constraints_placeholder' => 'Hanya file image/* atau .pdf maks 2MB (maks 3 file)...',

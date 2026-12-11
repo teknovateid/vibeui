@@ -140,7 +140,17 @@ test('textarea prompt handles disabled and readonly states without attribute sty
         ->toContain('DataTransfer')
         ->toContain('isComposing')
         ->toContain('vibe:prompt-submit')
-        ->toContain('vibeImageLightbox');
+        ->toContain('vibeImageLightbox')
+        ->toContain('hasDraggedFiles')
+        ->toContain('extractDroppedFiles')
+        ->toContain('notifyToast')
+        ->toContain("window.addEventListener('dragenter'")
+        ->toContain('unsupported_drop_error');
+
+    expect($bladeSource)
+        ->toContain('border-dashed border-primary/70')
+        ->toContain('backdrop-blur-xs')
+        ->toContain('rounded-[inherit]');
 });
 
 test('InstallCommand discovers textarea.js and vibe:component publishes textarea prompt assets', function () {
@@ -165,6 +175,7 @@ test('docs textarea page renders prompt composer examples across en and id local
             ->assertSee('vibe:textarea.prompt', false)
             ->assertSee('vibe:textarea:prompt', false)
             ->assertSee('vibe:prompt-submit', false)
-            ->assertSee('referensi-prompt-props', false);
+            ->assertSee('referensi-prompt-props', false)
+            ->assertSee(__('vibe/textarea.drop_overlay', [], $locale), false);
     }
 });

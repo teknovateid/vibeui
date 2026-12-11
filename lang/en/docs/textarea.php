@@ -51,7 +51,7 @@ return [
 
     'prompt' => [
         'title' => 'AI Prompt Composer (<vibe:textarea.prompt>)',
-        'desc' => 'Use `<vibe:textarea.prompt>` for an AI-chat composer supporting clipboard screenshot paste (`Ctrl/Cmd+V`), drag & drop, file picker, zoomable thumbnails, non-image file chips, auto-resize, and IME-safe `Enter` submission.',
+        'desc' => 'Use `<vibe:textarea.prompt>` for an AI-chat composer supporting clipboard screenshot paste (`Ctrl/Cmd+V`), page-wide drag & drop overlay, unsupported-file toast alerts, file picker, zoomable thumbnails, non-image file chips, auto-resize, and IME-safe `Enter` submission.',
         'preview_title' => 'AI Prompt with Clipboard Paste & Preview',
         'label' => 'Ask AI Assistant',
         'placeholder' => 'Ask anything, paste a screenshot (Ctrl/Cmd+V), or drag files here...',
@@ -64,7 +64,7 @@ return [
         'toolbar_header_badge' => 'Context: Vibe UI Docs',
         'toolbar_placeholder' => 'Write a prompt with custom model toolbar...',
         'constraints_title' => 'File Type, Count & Size Limits',
-        'constraints_desc' => 'Constrain pasted, dropped, and picked attachments using `accept`, `:maxFiles`, and `maxSize`.',
+        'constraints_desc' => 'Constrain pasted, dropped, and picked attachments using `accept`, `:maxFiles`, and `maxSize`—invalid or unsupported files dropped onto the composer trigger a descriptive error Toast and validation feedback.',
         'constraints_preview_title' => 'Restricted Prompt Attachments (Images & PDF, Max 3 x 2MB)',
         'constraints_label' => 'Restricted Prompt Input',
         'constraints_placeholder' => 'Only image/* or .pdf files up to 2MB (max 3 files)...',

@@ -19,6 +19,8 @@ import {
     SelectOption,
     SelectRemote,
     Swipe,
+    TextareaPrompt,
+    ToastProvider,
 } from '..';
 
 describe('Form, Input, Action & Surface parity with Blade', () => {
@@ -476,6 +478,100 @@ describe('Form, Input, Action & Surface parity with Blade', () => {
             expect(hiddenVals).toEqual(['13', '42']);
         } finally {
             globalThis.fetch = originalFetch;
+        }
+    });
+
+    it('renders Blade-aligned TextareaPrompt composer, page-wide Vibe drop overlay, and Toast on unsupported files', async () => {
+        const origCreateUrl = URL.createObjectURL;
+        const origRevokeUrl = URL.revokeObjectURL;
+        URL.createObjectURL = vi.fn(() => 'blob:mock-preview');
+        URL.revokeObjectURL = vi.fn();
+
+        try {
+            const pdfFile = new File([new Uint8Array(2048)], 'fullpage_snapshot_12.pdf', { type: 'application/pdf' });
+            const badFile = new File(['bad'], 'archive.zip', { type: 'application/zip' });
+
+            const { container } = render(
+                <ToastProvider>
+                    <TextareaPrompt
+                        label="Ask AI Assistant"
+                        accept="image/*,.pdf"
+                        maxSize="2MB"
+                        maxFiles={3}
+                        locale="id"
+                        showCount
+                        maxLength={500}
+                        toolbarEnd={<span data-testid="end-slot">Extra</span>}
+                    />
+                </ToastProvider>,
+            );
+
+            const composer = container.querySelector('.vibe-prompt-composer') as HTMLElement;
+            expect(composer.className).toContain('overflow-visible');
+            expect(composer.className).not.toContain('overflow-hidden');
+            expect(screen.getByTestId('end-slot')).toBeInTheDocument();
+
+            // Circular icon buttons by default (Attach & Send) matching Blade
+            const attachBtn = screen.getByRole('button', { name: 'Lampirkan file dari perangkat' });
+            expect(attachBtn.className).toContain('rounded-full');
+            const submitBtn = screen.getByRole('button', { name: 'Kirim prompt' });
+            expect(submitBtn.className).toContain('rounded-full');
+
+            // Page-wide drag onto window triggers Vibe UI overlay even outside composer
+            fireEvent(
+                window,
+                Object.assign(new Event('dragenter', { bubbles: true }), {
+                    dataTransfer: { types: ['Files'] },
+                }),
+            );
+            expect(screen.getByText('Lepaskan file di sini')).toBeInTheDocument();
+
+            // Drop valid PDF directly onto composer renders PDF chip with size & closes overlay
+            fireEvent.drop(composer, {
+                dataTransfer: {
+                    files: [pdfFile],
+                    items: [{ kind: 'file', getAsFile: () => pdfFile }],
+                    types: ['Files'],
+                },
+            });
+            expect(screen.queryByText('Lepaskan file di sini')).toBeNull();
+            expect(screen.getByText('fullpage_snapshot_12.pdf')).toBeInTheDocument();
+            expect(screen.getByText('PDF')).toBeInTheDocument();
+            expect(screen.getByText('2 KB')).toBeInTheDocument();
+
+            // Drop unsupported file displays Toast alert + inline validation feedback
+            fireEvent.drop(composer, {
+                dataTransfer: {
+                    files: [badFile],
+                    items: [{ kind: 'file', getAsFile: () => badFile }],
+                    types: ['Files'],
+                },
+            });
+            await waitFor(() => {
+                expect(screen.getByText('File tidak didukung')).toBeInTheDocument();
+            });
+            expect(screen.getAllByText(/archive\.zip/).length).toBeGreaterThanOrEqual(2);
+
+            // Drop directory / unsupported non-file entry displays Toast
+            fireEvent.drop(composer, {
+                dataTransfer: {
+                    files: [],
+                    items: [
+                        {
+                            kind: 'file',
+                            webkitGetAsEntry: () => ({ isDirectory: true }),
+                            getAsFile: () => null,
+                        },
+                    ],
+                    types: ['Files'],
+                },
+            });
+            await waitFor(() => {
+                expect(screen.getAllByText('Hanya file yang didukung yang dapat dilepas di sini.').length).toBeGreaterThanOrEqual(1);
+            });
+        } finally {
+            URL.createObjectURL = origCreateUrl;
+            URL.revokeObjectURL = origRevokeUrl;
         }
     });
 });
