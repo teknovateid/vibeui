@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
+import { useFieldError } from './Form';
 
 export type InputSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type InputVariant = 'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost';
@@ -10,6 +11,7 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
     description?: React.ReactNode;
     info?: React.ReactNode;
     error?: string | boolean | null;
+    errorName?: string;
     size?: InputSize;
     variant?: InputVariant;
     leadingIcon?: React.ReactNode;
@@ -129,6 +131,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
         description,
         info,
         error,
+        errorName,
         size = 'md',
         variant = 'default',
         leadingIcon,
@@ -148,7 +151,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
     const inputId = id ?? name ?? `vibe-input-${reactId}`;
     const [showPassword, setShowPassword] = React.useState(false);
 
-    const hasError = Boolean(error);
+    const formFieldError = useFieldError(errorName ?? name ?? '');
+    const resolvedError = error !== undefined ? error : formFieldError;
+    const hasError = Boolean(resolvedError);
     const isViewable = viewable && type === 'password';
     const resolvedType = isViewable ? (showPassword ? 'text' : 'password') : type;
     const hasLeading = Boolean(leadingIcon || prefix);
@@ -162,7 +167,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
             ? 'px-0'
             : cn(hasLeading ? 'pl-0' : sc.plDefault, hasTrailing ? 'pr-0' : sc.prDefault);
 
-    const describedBy = buildDescribedBy(inputId, { error, description, info });
+    const describedBy = buildDescribedBy(inputId, { error: resolvedError, description, info });
 
     return (
         <div className={cn('vibe-input w-full', wrapperClassName)}>
@@ -284,7 +289,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
                 ) : null}
             </div>
 
-            <FieldMessage id={inputId} error={error} info={info} />
+            <FieldMessage id={inputId} error={resolvedError} info={info} />
         </div>
     );
 });

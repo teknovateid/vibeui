@@ -7,6 +7,41 @@ interface TocHeading {
     level: number;
 }
 
+function getScrollContainer(el: HTMLElement | null): HTMLElement | Window {
+    if (typeof window === 'undefined') return globalThis as unknown as Window;
+    const scrollMain = document.querySelector<HTMLElement>('.scroll-main, #docs-main-scroll, .main-shell');
+    if (scrollMain) {
+        const st = window.getComputedStyle(scrollMain);
+        if (st.overflowY === 'auto' || st.overflowY === 'scroll') {
+            return scrollMain;
+        }
+    }
+    let parent = el?.parentElement ?? null;
+    while (parent && parent !== document.body) {
+        const st = window.getComputedStyle(parent);
+        if (st.overflowY === 'auto' || st.overflowY === 'scroll') {
+            return parent;
+        }
+        parent = parent.parentElement;
+    }
+    return window;
+}
+
+function getStickyOffset(scrollContainer: HTMLElement | Window): number {
+    const header =
+        scrollContainer !== window
+            ? (scrollContainer as HTMLElement).querySelector<HTMLElement>(
+                  'header.vibe-header-variant-sticky, header.sticky, .has-sticky-header > header',
+              )
+            : document.querySelector<HTMLElement>(
+                  'header.vibe-header-variant-sticky, header.sticky, header.topbar-header',
+              );
+    if (header) {
+        return (header.offsetHeight || 56) + 24;
+    }
+    return 40;
+}
+
 export function DocsToc({
     title,
     pageKey,
@@ -14,9 +49,12 @@ export function DocsToc({
     title: string;
     pageKey: string;
 }) {
+    const rootRef = React.useRef<HTMLDivElement | null>(null);
     const [headings, setHeadings] = React.useState<TocHeading[]>([]);
     const [activeId, setActiveId] = React.useState<string>('');
     const [mobileOpen, setMobileOpen] = React.useState(false);
+    const isClickScrollingRef = React.useRef(false);
+    const clickTimeoutRef = React.useRef<number | null>(null);
 
     React.useEffect(() => {
         const container = document.getElementById('docs-content');
@@ -26,50 +64,116 @@ export function DocsToc({
         }
 
         const collected: TocHeading[] = [];
-        const nodes = container.querySelectorAll<HTMLElement>('h2[id], h3[id]');
-        nodes.forEach((node) => {
-            if (node.closest('.vibe-toc-ignore') || node.hasAttribute('vibe:toc:ignore')) {
+        const nodes = container.querySelectorAll<HTMLElement>('h2, h3');
+        nodes.forEach((node, index) => {
+            if (
+                node.closest('.vibe-toc-ignore, [vibe\\:toc\\:ignore], [id$="-canvas"], [id$="-wrapper"]') ||
+                node.hasAttribute('vibe:toc:ignore')
+            ) {
                 return;
             }
-            const id = node.id;
-            const text = (node.textContent ?? '').replace(/#\s*$/, '').trim();
-            if (!id || !text) return;
+            const label = (node.textContent ?? '').replace(/#\s*$/, '').trim();
+            if (!label) return;
+
+            let id = node.id;
+            if (!id) {
+                const slug = label
+                    .toLowerCase()
+                    .replace(/[^\w\s-]/g, '')
+                    .replace(/[\s_-]+/g, '-')
+                    .replace(/^-+|-+$/g, '');
+                let candidate = slug || `toc-section-${index + 1}`;
+                let count = 1;
+                while (document.getElementById(candidate) && document.getElementById(candidate) !== node) {
+                    candidate = `${slug || 'toc-section'}-${count++}`;
+                }
+                node.id = candidate;
+                id = candidate;
+            }
+
             collected.push({
                 id,
-                label: text,
+                label,
                 level: node.tagName === 'H3' ? 3 : 2,
             });
         });
 
         setHeadings(collected);
-        setActiveId(collected[0]?.id ?? '');
 
-        if (collected.length === 0 || typeof IntersectionObserver === 'undefined') {
-            return;
-        }
+        const scrollContainer = getScrollContainer(rootRef.current);
 
-        const observer = new IntersectionObserver(
-            (entries) => {
-                const visible = entries.filter((entry) => entry.isIntersecting);
-                if (visible.length > 0) {
-                    const topMost = visible.reduce((prev, cur) =>
-                        prev.boundingClientRect.top < cur.boundingClientRect.top ? prev : cur,
-                    );
-                    if (topMost.target.id) {
-                        setActiveId(topMost.target.id);
-                    }
-                }
-            },
-            { rootMargin: '-80px 0px -65% 0px', threshold: 0.1 },
-        );
+        const computeActive = () => {
+            if (isClickScrollingRef.current || collected.length === 0) return;
 
-        nodes.forEach((node) => {
-            if (node.id && !node.closest('.vibe-toc-ignore')) {
-                observer.observe(node);
+            const isWindow = scrollContainer === window;
+            const scrollTop = isWindow ? window.scrollY : (scrollContainer as HTMLElement).scrollTop;
+            const scrollHeight = isWindow
+                ? document.documentElement.scrollHeight
+                : (scrollContainer as HTMLElement).scrollHeight;
+            const clientHeight = isWindow
+                ? window.innerHeight
+                : (scrollContainer as HTMLElement).clientHeight;
+
+            if (scrollTop < 50) {
+                setActiveId(collected[0].id);
+                return;
             }
-        });
+            if (scrollHeight > 0 && scrollTop + clientHeight >= scrollHeight - 30) {
+                setActiveId(collected[collected.length - 1].id);
+                return;
+            }
 
-        return () => observer.disconnect();
+            const containerTop = isWindow ? 0 : (scrollContainer as HTMLElement).getBoundingClientRect().top;
+            const threshold = getStickyOffset(scrollContainer) + 40;
+            let nextActive = collected[0].id;
+
+            for (let i = 0; i < collected.length; i++) {
+                const el = document.getElementById(collected[i].id);
+                if (!el) continue;
+                const rect = el.getBoundingClientRect();
+                const top = rect.top - containerTop;
+                const nextEl = i < collected.length - 1 ? document.getElementById(collected[i + 1].id) : null;
+                const bottom = nextEl ? nextEl.getBoundingClientRect().top - containerTop : rect.bottom - containerTop;
+                if (top <= threshold && bottom > threshold) {
+                    nextActive = collected[i].id;
+                    break;
+                }
+                if (top <= threshold) {
+                    nextActive = collected[i].id;
+                }
+            }
+
+            setActiveId(nextActive);
+        };
+
+        computeActive();
+
+        let ticking = false;
+        const onScroll = () => {
+            if (isClickScrollingRef.current || ticking) return;
+            ticking = true;
+            window.requestAnimationFrame(() => {
+                ticking = false;
+                computeActive();
+            });
+        };
+
+        if (scrollContainer !== window) {
+            (scrollContainer as HTMLElement).addEventListener('scroll', onScroll, { passive: true });
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+
+        return () => {
+            if (scrollContainer !== window) {
+                (scrollContainer as HTMLElement).removeEventListener('scroll', onScroll);
+            }
+            window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', onScroll);
+            if (clickTimeoutRef.current !== null) {
+                window.clearTimeout(clickTimeoutRef.current);
+            }
+        };
     }, [pageKey]);
 
     if (headings.length === 0) return null;
@@ -77,12 +181,35 @@ export function DocsToc({
     const handleJump = (id: string) => (event: React.MouseEvent<HTMLAnchorElement>) => {
         event.preventDefault();
         const target = document.getElementById(id);
-        if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            window.history.replaceState(null, '', `#${id}`);
-            setActiveId(id);
-            setMobileOpen(false);
+        if (!target) return;
+
+        setActiveId(id);
+        setMobileOpen(false);
+        isClickScrollingRef.current = true;
+        if (clickTimeoutRef.current !== null) {
+            window.clearTimeout(clickTimeoutRef.current);
         }
+
+        const scrollContainer = getScrollContainer(rootRef.current);
+        const offset = getStickyOffset(scrollContainer);
+
+        if (scrollContainer === window) {
+            const top = target.getBoundingClientRect().top + window.scrollY - offset;
+            window.scrollTo({ top, behavior: 'smooth' });
+        } else {
+            const sc = scrollContainer as HTMLElement;
+            const cRect = sc.getBoundingClientRect();
+            const tRect = target.getBoundingClientRect();
+            sc.scrollTo({
+                top: sc.scrollTop + (tRect.top - cRect.top) - offset,
+                behavior: 'smooth',
+            });
+        }
+
+        window.history.replaceState(null, '', `#${id}`);
+        clickTimeoutRef.current = window.setTimeout(() => {
+            isClickScrollingRef.current = false;
+        }, 800);
     };
 
     const listIcon = (
@@ -126,7 +253,10 @@ export function DocsToc({
     );
 
     return (
-        <div className="vibe-toc w-full text-xs bg-card text-card-foreground border border-border rounded-xl p-4 shadow-2xs">
+        <div
+            ref={rootRef}
+            className="vibe-toc w-full text-xs bg-card text-card-foreground border border-border p-4 shadow-2xs"
+        >
             {/* Mobile collapsible TOC */}
             <div className="md:hidden">
                 <button

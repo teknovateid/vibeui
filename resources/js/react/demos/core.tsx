@@ -614,7 +614,7 @@ export function AlertOverviewDemo() {
                 <Button
                     variant="destructive"
                     onClick={() =>
-                        alert.confirm({ title: 'Revoke API Token?', message: 'Connected Rust workers will stop authenticating.', confirmText: 'Revoke', cancelText: 'Keep' })
+                        alert.confirm({ title: 'Revoke API Token?', message: 'Connected Rust workers will stop authenticating.', confirmText: 'Revoke', cancelText: 'Keep', destructive: true })
                             .then((ok) => setOutcome(ok ? 'Confirmed (true)' : 'Cancelled (false)'))
                     }
                 >
@@ -1605,6 +1605,7 @@ export function AlertPromiseDemo() {
                             message: 'Staging containers and ephemeral volumes will be destroyed.',
                             confirmText: 'Yes, Destroy',
                             cancelText: 'Keep Environment',
+                            destructive: true,
                         });
                         setResult(`confirm() resolved: ${String(confirmed)}`);
                     }}

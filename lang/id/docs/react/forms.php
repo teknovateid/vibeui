@@ -622,8 +622,9 @@ return [
             'showValue' => 'Menampilkan nilai tabular aktif berseberangan dengan judul label.',
             'valuePrefix' => 'Satuan awalan pada pembacaan nilai dan `aria-valuetext` (mis. `$`).',
             'valueSuffix' => 'Satuan akhiran pada pembacaan nilai dan `aria-valuetext` (mis. `%`).',
-            'marks' => 'Menampilkan label batas min/tengah/max otomatis bila `true`, atau daftar teks kustom via `string[]`.',
-            'strict' => 'Flag TypeScript cadangan untuk penguncian langkah diskret.',
+            'marks' => 'Menampilkan label batas min/tengah/max otomatis bila `true`, penanda checkpoint klik-langsung, atau teks kustom via `string[]`.',
+            'checkpoints' => 'Daftar angka perhentian opsional yang dapat diklik langsung pada jalur slider.',
+            'strict' => 'Mengunci geseran dan klik secara ketat hanya pada nilai `step` atau `checkpoints` yang ditentukan.',
             'variant' => 'Warna jalur aktif dan pegangan semantik.',
             'size' => 'Ketebalan jalur, ukuran thumb, serta ukuran badge angka (`xs` sampai `xl`).',
             'label' => 'Judul slider aksesibel di sebelah kiri tampilan nilai.',
@@ -638,7 +639,7 @@ return [
     'date-time' => [
         'title' => 'Date & Time Picker',
         'description' => 'Pemilih kalender lengkap untuk mode `single`, `datetime`, `range`, `multiple`, `time`, dan `month` beserta preset cepat dan tampilan `inline`.',
-        'usage' => ['desc' => 'Render `<DateTime>` dengan mode `type` yang diinginkan. Default memakai `type="single"`, `clearable={true}`, dan `variant="primary"`.'],
+        'usage' => ['desc' => 'Render `<DateTime>` dengan mode `type` yang diinginkan (`single`, `datetime`, `range`, `datetime-range`, `multiple`, `time`, `time-range`, atau `month`). Default memakai `type="single"`, `clearable={true}`, dan `variant="primary"`.'],
         'sections' => [
             'modes' => ['title' => 'Mode Interaksi Kalender', 'desc' => 'Pratinjau terpisah untuk masing-masing mode `single`, `datetime`, `range`, `multiple`, `time`, dan `month`.'],
             'variants' => ['title' => 'Varian Tampilan', 'desc' => 'Mewarisi seluruh varian pemicu `Input` standar Vibe secara penuh.'],
@@ -676,7 +677,7 @@ return [
     'editable' => [
         'title' => 'Editable Inline',
         'description' => 'Suntingan teks, angka, tanggal, textarea, dan select langsung di tempat dengan klik/klik-ganda serta pembaruan asinkron `onSave`.',
-        'usage' => ['desc' => 'Render `<Editable>` dengan `defaultValue` atau `value` terkontrol dan handler asinkron `onSave` opsional. Default memakai `variant="ghost"`, `trigger="click"`, dan `saveOnBlur={true}`.'],
+        'usage' => ['desc' => 'Render `<Editable>` dengan `defaultValue` atau `value` terkontrol dan handler asinkron `onSave` opsional. Default memakai `variant="ghost"`, `trigger="click"`, `native={false}`, dan `saveOnBlur={true}`.'],
         'sections' => [
             'variants' => ['title' => 'Varian Tampilan Diam', 'desc' => 'Pilih gaya `ghost`, `outline`, `underline` putus-putus, maupun `flush` sesuai konteks.'],
             'sizes' => ['title' => 'Skala Ukuran (`xs` – `xl`)', 'desc' => 'Menyesuaikan ukuran teks isi paragraf hingga judul utama kartu.'],
@@ -699,6 +700,10 @@ return [
             'actions' => 'Menampilkan tombol ikon Simpan (Centang) dan Batal (`×`) secara eksplisit.',
             'saveOnBlur' => 'Otomatis menyimpan suntingan saat fokus berpindah ke luar kolom editor.',
             'submitOnEnter' => 'Menyimpan saat tombol `Enter` ditekan (`Shift+Enter` membuat baris baru pada `textarea`).',
+            'native' => 'Menggunakan kontrol browser native `<select>` / `<input>` alih-alih widget `<Select>` / `<DateTime>` (`false` secara bawaan).',
+            'block' => 'Merentangkan elemen baca selebar penuh wadah (`false` menjaga lebar intrinsik konten inline).',
+            'searchable' => 'Mengaktifkan filter pencarian di dalam dropdown `<Select>` saat `type="select"`.',
+            'clearable' => 'Menambahkan tombol hapus isi di dalam editor `<Select>` / `<DateTime>` saat `native={false}`.',
             'placeholder' => 'Teks placeholder di dalam kotak sunting.',
             'emptyText' => 'Teks bawaan yang tampil bila nilainya kosong dalam mode baca.',
             'label' => 'Label aksesibel di atas teks sunting.',
@@ -732,6 +737,7 @@ return [
             'form_test' => ['title' => 'Uji Header Webhook Interaktif', 'desc' => 'Kelola baris header HTTP dinamis lalu kirim array terstruktur melalui `VibeForm`.'],
         ],
         'props' => [
+            'name' => 'Nama field dasar opsional untuk menghasilkan input `name[index][field]` saat formulir dikirim lewat POST.',
             'items' => 'Array baris terkontrol yang masing-masing dibedakan lewat `id` unik.',
             'defaultItems' => 'Daftar baris awal pada penggunaan tak terkontrol (default 1 baris kosong).',
             'onItemsChange' => 'Memancarkan array terbaru setiap baris diubah, digeser, digandakan, ditambah, atau dihapus.',

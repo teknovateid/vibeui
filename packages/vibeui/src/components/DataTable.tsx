@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '../lib/cn';
 import { useOptionalVibeAlert } from './Alert';
 import { Button } from './Button';
@@ -52,6 +53,7 @@ const DEFAULT_LABELS: Required<DataTableLabels> = {
     selectThisPage: 'Select this page',
     selectAll: 'Select all',
     clearSelected: 'Clear',
+    deselectAll: 'Deselect all',
     bulkActions: 'Bulk Actions',
     loading: 'Loading data...',
     emptyTitle: 'No records found.',
@@ -123,6 +125,7 @@ function getAlignClass(align?: 'left' | 'center' | 'right'): string {
 function normalizeConfirmConfig(
     confirm: boolean | string | DataTableConfirmConfig | undefined,
     labels: Required<DataTableLabels>,
+    defaultDestructive = false,
 ): DataTableConfirmConfig | null {
     if (!confirm) return null;
     if (confirm === true) {
@@ -131,6 +134,7 @@ function normalizeConfirmConfig(
             message: labels.confirmDeleteMessage,
             confirmText: labels.confirmDeleteConfirm,
             cancelText: labels.confirmDeleteCancel,
+            destructive: true,
         };
     }
     if (typeof confirm === 'string') {
@@ -139,6 +143,7 @@ function normalizeConfirmConfig(
             message: confirm,
             confirmText: labels.confirmDeleteConfirm,
             cancelText: labels.confirmDeleteCancel,
+            destructive: defaultDestructive,
         };
     }
     return {
@@ -146,8 +151,279 @@ function normalizeConfirmConfig(
         message: confirm.message ?? labels.confirmDeleteMessage,
         confirmText: confirm.confirmText ?? labels.confirmDeleteConfirm,
         cancelText: confirm.cancelText ?? labels.confirmDeleteCancel,
+        destructive: confirm.destructive ?? defaultDestructive,
+        confirmVariant: confirm.confirmVariant,
     };
 }
+
+const MemoDataTableToolbar = React.memo(DataTableToolbar) as typeof DataTableToolbar;
+const MemoDataTablePagination = React.memo(DataTablePagination);
+
+interface DataTableRowProps<T> {
+    row: T;
+    rowIndex: number;
+    rowCount: number;
+    rowPk: string;
+    tableId: string;
+    isChecked: boolean;
+    isExpanded: boolean;
+    rowSelectable: boolean;
+    reordering: boolean;
+    isDragSource: boolean;
+    isDropTop: boolean;
+    isDropBottom: boolean;
+    hasBulkActions: boolean;
+    hasCollapsedCols: boolean;
+    collapsibleCols: Array<DataTableColumn<T>>;
+    displayedColumns: Array<DataTableColumn<T>>;
+    collapseToggleCellBreakpoint: string;
+    totalColSpan: number;
+    rowClickable: boolean;
+    safeHref: string | null;
+    rowTarget: string;
+    hasContextMenu: boolean;
+    trClassName?: string | ((row: T, rowIndex: number) => string);
+    tdClassName?: string | ((column: DataTableColumn<T>, row: T) => string);
+    toggleDetailsLabel: string;
+    onToggleRowSelection: (rowPk: string, checked: boolean) => void;
+    onToggleRowExpand: (rowPk: string) => void;
+    onCellRowClick: (row: T, rowIndex: number, safeHref: string | null) => void;
+    onContextRow: (event: React.MouseEvent, row: T) => void;
+    onMoveRow: (fromIdx: number, toIdx: number) => void;
+    onDragStartRow: (rowIndex: number) => void;
+    onDragOverRow: (event: React.DragEvent<HTMLTableRowElement>, rowIndex: number) => void;
+    onDropRow: (rowIndex: number) => void;
+    onDragEndRow: () => void;
+}
+
+const MemoDataTableRow = React.memo(function DataTableRowInner<T>({
+    row,
+    rowIndex,
+    rowCount,
+    rowPk,
+    tableId,
+    isChecked,
+    isExpanded,
+    rowSelectable,
+    reordering,
+    isDragSource,
+    isDropTop,
+    isDropBottom,
+    hasBulkActions,
+    hasCollapsedCols,
+    collapsibleCols,
+    displayedColumns,
+    collapseToggleCellBreakpoint,
+    totalColSpan,
+    rowClickable,
+    safeHref,
+    hasContextMenu,
+    trClassName,
+    tdClassName,
+    toggleDetailsLabel,
+    onToggleRowSelection,
+    onToggleRowExpand,
+    onCellRowClick,
+    onContextRow,
+    onMoveRow,
+    onDragStartRow,
+    onDragOverRow,
+    onDropRow,
+    onDragEndRow,
+}: DataTableRowProps<T>) {
+    const customTr = typeof trClassName === 'function' ? trClassName(row, rowIndex) : trClassName;
+
+    return (
+        <React.Fragment>
+            <tr
+                data-row-pk={rowPk}
+                aria-selected={hasBulkActions ? isChecked : undefined}
+                draggable={reordering}
+                onDragStart={() => reordering && onDragStartRow(rowIndex)}
+                onDragOver={(e) => {
+                    if (!reordering) return;
+                    e.preventDefault();
+                    onDragOverRow(e, rowIndex);
+                }}
+                onDrop={(e) => {
+                    if (!reordering) return;
+                    e.preventDefault();
+                    onDropRow(rowIndex);
+                }}
+                onDragEnd={onDragEndRow}
+                onContextMenu={(e) => onContextRow(e, row)}
+                className={cn(
+                    'transition-colors hover:bg-table-row-hover',
+                    isChecked && 'is-selected',
+                    rowClickable && 'cursor-pointer',
+                    hasContextMenu && 'cursor-context-menu',
+                    isDragSource && 'vibe-datatable-dragging',
+                    isDropTop && 'vibe-datatable-highlight-top',
+                    isDropBottom && 'vibe-datatable-highlight-bottom',
+                    customTr,
+                )}
+            >
+                {reordering ? (
+                    <td className="px-2 py-2.5 text-center align-middle whitespace-nowrap">
+                        <div className="inline-flex items-center gap-0.5 text-muted-foreground">
+                            <span className="cursor-grab active:cursor-grabbing p-1" aria-hidden="true" title="Drag to reorder">
+                                <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01" />
+                                </svg>
+                            </span>
+                            <button
+                                type="button"
+                                disabled={rowIndex === 0}
+                                onClick={() => onMoveRow(rowIndex, rowIndex - 1)}
+                                aria-label={`Move row ${rowIndex + 1} up`}
+                                className="p-0.5 rounded hover:bg-muted hover:text-foreground disabled:opacity-30 cursor-pointer"
+                            >
+                                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                    <path d="M18 15l-6-6-6 6" />
+                                </svg>
+                            </button>
+                            <button
+                                type="button"
+                                disabled={rowIndex === rowCount - 1}
+                                onClick={() => onMoveRow(rowIndex, rowIndex + 1)}
+                                aria-label={`Move row ${rowIndex + 1} down`}
+                                className="p-0.5 rounded hover:bg-muted hover:text-foreground disabled:opacity-30 cursor-pointer"
+                            >
+                                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                    <path d="M6 9l6 6 6-6" />
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                ) : null}
+
+                {hasBulkActions ? (
+                    <td className="vibe-datatable-bulk-cell w-14 min-w-14 px-2 py-3.5 text-center align-middle text-foreground select-none">
+                        {rowSelectable ? (
+                            <div className="flex items-center justify-center">
+                                <Checkbox
+                                    value={rowPk}
+                                    checked={isChecked}
+                                    aria-label={`Select row ${rowPk}`}
+                                    onChange={(event) => onToggleRowSelection(rowPk, event.currentTarget.checked)}
+                                />
+                            </div>
+                        ) : null}
+                    </td>
+                ) : null}
+
+                {hasCollapsedCols ? (
+                    <td className={cn('w-12 min-w-12 px-2 py-2.5 text-center align-middle', collapseToggleCellBreakpoint)}>
+                        <button
+                            type="button"
+                            onClick={() => onToggleRowExpand(rowPk)}
+                            aria-expanded={isExpanded}
+                            aria-controls={`${tableId}-collapsed-${rowPk}`}
+                            aria-label={toggleDetailsLabel}
+                            title={toggleDetailsLabel}
+                            className="vibe-datatable-collapse-btn inline-flex size-7 items-center justify-center rounded-md border border-border/80 bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                        >
+                            <svg
+                                className={cn('size-3.5 transition-transform duration-150', isExpanded && 'rotate-90 text-foreground')}
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="m9 18 6-6-6-6" />
+                            </svg>
+                        </button>
+                    </td>
+                ) : null}
+
+                {displayedColumns.map((col, colIndex) => {
+                    const isEditable = Boolean(col.editable);
+                    const editableType = typeof col.editable === 'object' ? col.editable.type : 'text';
+                    const customTd = typeof tdClassName === 'function' ? tdClassName(col, row) : tdClassName;
+                    const perCellClass =
+                        typeof col.cellClassName === 'function' ? col.cellClassName(row, rowIndex) : col.cellClassName;
+
+                    let content: React.ReactNode;
+                    if (isEditable) {
+                        content = <DataTableCellEditor row={row} column={col} />;
+                    } else if (col.render) {
+                        content = col.render(row, rowIndex, colIndex);
+                    } else {
+                        const raw = resolveColumnRawValue(row, col);
+                        content = raw === null || raw === undefined ? '' : String(raw);
+                    }
+
+                    const canClickCell = rowClickable && !isEditable && col.clickable !== false;
+
+                    return (
+                        <td
+                            key={`${rowPk}-${col.key}`}
+                            onClick={(e) => {
+                                if (!canClickCell || e.shiftKey) return;
+                                const hit = (e.target as Element | null)?.closest(
+                                    'a[href], button, input, select, textarea, label, [role="button"], .vibe-editable-editor, .vibe-editable-trigger',
+                                );
+                                if (hit) return;
+                                onCellRowClick(row, rowIndex, safeHref);
+                            }}
+                            className={cn(
+                                isEditable
+                                    ? cn(
+                                          'py-2 px-3 align-middle text-sm text-foreground',
+                                          editableType === 'textarea' ? 'whitespace-normal' : 'whitespace-nowrap',
+                                      )
+                                    : 'py-3.5 px-4 align-middle text-foreground whitespace-nowrap',
+                                getAlignClass(col.align),
+                                getCollapseHideClass(col.collapse),
+                                customTd,
+                                perCellClass,
+                            )}
+                        >
+                            {content}
+                        </td>
+                    );
+                })}
+            </tr>
+
+            {hasCollapsedCols && isExpanded ? (
+                <tr
+                    id={`${tableId}-collapsed-${rowPk}`}
+                    className="vibe-datatable-collapsed-row bg-muted/30 dark:bg-muted/20 text-foreground transition-colors"
+                >
+                    <td colSpan={totalColSpan} className="px-4 py-3.5 sm:px-6 text-left align-top">
+                        <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3">
+                            {collapsibleCols.map((col, cIdx) => {
+                                const valueNode = col.editable ? (
+                                    <DataTableCellEditor row={row} column={col} />
+                                ) : col.render ? (
+                                    col.render(row, rowIndex, cIdx)
+                                ) : (
+                                    String(resolveColumnRawValue(row, col) ?? '')
+                                );
+                                return (
+                                    <div
+                                        key={`${rowPk}-drawer-${col.key}`}
+                                        className={cn('min-w-0', getCollapsedDrawerItemClass(col.collapse))}
+                                    >
+                                        <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                            {col.title}
+                                        </dt>
+                                        <dd className="mt-0.5 text-sm text-foreground whitespace-normal break-words">
+                                            {valueNode}
+                                        </dd>
+                                    </div>
+                                );
+                            })}
+                        </dl>
+                    </td>
+                </tr>
+            ) : null}
+        </React.Fragment>
+    );
+}) as <T>(props: DataTableRowProps<T>) => React.ReactElement;
 
 export function DataTable<T = Record<string, unknown>>({
     rows,
@@ -176,6 +452,7 @@ export function DataTable<T = Record<string, unknown>>({
     onColumnSearchChange,
     filters = [],
     filterLayout = 'popover',
+    defaultFiltersOpen = false,
     filterValues: controlledFilterValues,
     defaultFilterValues,
     onFiltersChange,
@@ -315,9 +592,22 @@ export function DataTable<T = Record<string, unknown>>({
         }
     }, [activeSearch]);
 
-    // Column search state
+    // Column search state (instant local input + 300ms debounced commit)
     const [uncontrolledColSearch, setUncontrolledColSearch] = React.useState<Record<string, string>>(defaultColumnSearch);
     const activeColumnSearch = controlledColumnSearch !== undefined ? controlledColumnSearch : uncontrolledColSearch;
+    const [colSearchInputs, setColSearchInputs] = React.useState<Record<string, string>>(activeColumnSearch);
+    const colSearchTimersRef = React.useRef<Record<string, number>>({});
+    const hoveredRef = React.useRef(false);
+
+    React.useEffect(() => {
+        setColSearchInputs(activeColumnSearch);
+    }, [activeColumnSearch]);
+
+    React.useEffect(() => {
+        return () => {
+            Object.values(colSearchTimersRef.current).forEach((id) => window.clearTimeout(id));
+        };
+    }, []);
 
     // Filter values state
     const initialFilterDefaults = React.useMemo(
@@ -400,6 +690,8 @@ export function DataTable<T = Record<string, unknown>>({
                     message: rawConfig.message ?? labels.confirmDeleteMessage,
                     confirmText: rawConfig.confirmText ?? labels.confirmDeleteConfirm,
                     cancelText: rawConfig.cancelText ?? labels.confirmDeleteCancel,
+                    destructive: rawConfig.destructive,
+                    confirmVariant: rawConfig.confirmVariant,
                 });
             }
             return new Promise<boolean>((resolve) => {
@@ -468,7 +760,7 @@ export function DataTable<T = Record<string, unknown>>({
         return () => window.clearTimeout(timer);
     }, [commitSearch, searchDebounce, searchInput]);
 
-    const handleColumnSearchChange = React.useCallback(
+    const commitColumnSearchValue = React.useCallback(
         (key: string, value: string) => {
             const next = { ...activeColumnSearch, [key]: value };
             if (controlledColumnSearch === undefined) setUncontrolledColSearch(next);
@@ -480,9 +772,35 @@ export function DataTable<T = Record<string, unknown>>({
         [activeColumnSearch, controlledColumnSearch, controlledPage, emitStateChange, onColumnSearchChange, onPageChange],
     );
 
+    const handleColumnSearchChange = React.useCallback(
+        (key: string, value: string) => {
+            setColSearchInputs((prev) => ({ ...prev, [key]: value }));
+            if (colSearchTimersRef.current[key]) {
+                window.clearTimeout(colSearchTimersRef.current[key]);
+            }
+            if (value === '') {
+                commitColumnSearchValue(key, '');
+                return;
+            }
+            colSearchTimersRef.current[key] = window.setTimeout(() => {
+                delete colSearchTimersRef.current[key];
+                commitColumnSearchValue(key, value);
+            }, 300);
+        },
+        [commitColumnSearchValue],
+    );
+
     const handleClearColumnSearch = React.useCallback(
         (key?: string) => {
+            if (key && colSearchTimersRef.current[key]) {
+                window.clearTimeout(colSearchTimersRef.current[key]);
+                delete colSearchTimersRef.current[key];
+            } else if (!key) {
+                Object.values(colSearchTimersRef.current).forEach((id) => window.clearTimeout(id));
+                colSearchTimersRef.current = {};
+            }
             const next = key ? { ...activeColumnSearch, [key]: '' } : {};
+            setColSearchInputs(next);
             if (controlledColumnSearch === undefined) setUncontrolledColSearch(next);
             onColumnSearchChange?.(next);
             if (controlledPage === undefined) setUncontrolledPage(1);
@@ -506,20 +824,20 @@ export function DataTable<T = Record<string, unknown>>({
 
     const handleResetFilter = React.useCallback(
         (key: string) => {
-            const def = getDefaultFilterValues(filters)[key];
+            const def = initialFilterDefaults[key];
             handleFilterChange(key, def);
         },
-        [filters, handleFilterChange],
+        [handleFilterChange, initialFilterDefaults],
     );
 
     const handleResetAllFilters = React.useCallback(() => {
-        const defaults = getDefaultFilterValues(filters);
+        const defaults = { ...initialFilterDefaults };
         if (controlledFilterValues === undefined) setUncontrolledFilters(defaults);
         onFiltersChange?.(defaults);
         if (controlledPage === undefined) setUncontrolledPage(1);
         onPageChange?.(1);
         emitStateChange({ filters: defaults, page: 1 });
-    }, [controlledFilterValues, controlledPage, emitStateChange, filters, onFiltersChange, onPageChange]);
+    }, [controlledFilterValues, controlledPage, emitStateChange, initialFilterDefaults, onFiltersChange, onPageChange]);
 
     const handleToggleSort = React.useCallback(
         (column: DataTableColumn<T>) => {
@@ -707,25 +1025,40 @@ export function DataTable<T = Record<string, unknown>>({
         commitSelection(allKeys, true);
     }, [commitSelection, isRowSelectable, queryResult.sortedRows, resolveRowPk]);
 
-    const hasBulkActions = bulkActions.length > 0 && !reordering;
+    const activeSelectedSet = React.useMemo(() => new Set(activeSelectedKeys), [activeSelectedKeys]);
+    const activeSelectedKeysRef = React.useRef(activeSelectedKeys);
+    const activeSelectAllAcrossPagesRef = React.useRef(activeSelectAllAcrossPages);
+    activeSelectedKeysRef.current = activeSelectedKeys;
+    activeSelectAllAcrossPagesRef.current = activeSelectAllAcrossPages;
+
+    const handleToggleRowSelection = React.useCallback(
+        (rowPk: string, checked: boolean) => {
+            const current = activeSelectedKeysRef.current;
+            const next = checked
+                ? current.includes(rowPk)
+                    ? current
+                    : [...current, rowPk]
+                : current.filter((k) => k !== rowPk);
+            commitSelection(next, checked ? activeSelectAllAcrossPagesRef.current : false);
+        },
+        [commitSelection],
+    );
+
+    const hasBulkActions = (bulkActions.length > 0 || Boolean(renderBulkActions)) && !reordering;
     const showBulkDock =
-        bulkActions.length > 0 &&
+        (bulkActions.length > 0 || Boolean(renderBulkActions)) &&
         !reordering &&
         (activeSelectedKeys.length > 0 || activeSelectAllAcrossPages || !hideBulkActionsWhenEmpty);
     const enableDragSelect = hasBulkActions && (dragSelect ?? true);
 
     const selectedRowCount = activeSelectAllAcrossPages ? queryResult.totalItems : activeSelectedKeys.length;
-    const allCurrentPageSelected =
-        selectableKeySet.size > 0 && Array.from(selectableKeySet).every((k) => activeSelectedKeys.includes(k));
+    const allCurrentPageSelected = React.useMemo(
+        () => selectableKeySet.size > 0 && Array.from(selectableKeySet).every((k) => activeSelectedSet.has(k)),
+        [activeSelectedSet, selectableKeySet],
+    );
     const someSelected = activeSelectedKeys.length > 0 && !allCurrentPageSelected && !activeSelectAllAcrossPages;
 
-    React.useEffect(() => {
-        if (masterCheckboxRef.current) {
-            masterCheckboxRef.current.indeterminate = someSelected;
-        }
-    }, [someSelected, activeSelectedKeys.length]);
-
-    const { recordRowCheckboxClick } = useShiftDragRowSelection({
+    useShiftDragRowSelection({
         tableRef,
         enabled: enableDragSelect,
         escapeEnabled: hasBulkActions,
@@ -742,6 +1075,7 @@ export function DataTable<T = Record<string, unknown>>({
                 message: labels.confirmUnselectMessage.replace(':count', String(count)),
                 confirmText: labels.confirmUnselectConfirm,
                 cancelText: labels.confirmUnselectCancel,
+                destructive: true,
             });
             if (ok) clearSelection();
         },
@@ -749,7 +1083,20 @@ export function DataTable<T = Record<string, unknown>>({
             (selectMode ? labels.dragSelecting : labels.dragDeselecting).replace(':count', String(rangeCount)),
     });
 
-    // Context Menu dismiss handlers
+    // Context Menu dismiss + measured viewport clamping handlers
+    React.useLayoutEffect(() => {
+        const el = contextMenuRef.current;
+        if (!contextMenuState || !el || typeof window === 'undefined') return;
+        const rect = el.getBoundingClientRect();
+        const vw = window.innerWidth || 1024;
+        const vh = window.innerHeight || 768;
+        const clampedX = Math.max(8, Math.min(contextMenuState.x, vw - rect.width - 8));
+        const clampedY = Math.max(8, Math.min(contextMenuState.y, vh - rect.height - 8));
+        if (Math.round(clampedX) !== Math.round(contextMenuState.x) || Math.round(clampedY) !== Math.round(contextMenuState.y)) {
+            setContextMenuState((prev) => (prev ? { ...prev, x: clampedX, y: clampedY } : null));
+        }
+    }, [contextMenuState]);
+
     React.useEffect(() => {
         if (!contextMenuState || typeof document === 'undefined') return;
         const onPointerDown = (event: MouseEvent) => {
@@ -762,13 +1109,27 @@ export function DataTable<T = Record<string, unknown>>({
                 setContextMenuState(null);
             }
         };
+        const onViewportScroll = (event: Event) => {
+            if (
+                contextMenuRef.current &&
+                event.target instanceof Node &&
+                contextMenuRef.current.contains(event.target)
+            ) {
+                return;
+            }
+            setContextMenuState(null);
+        };
         document.addEventListener('mousedown', onPointerDown);
         document.addEventListener('keydown', onEscape);
+        window.addEventListener('scroll', onViewportScroll, { capture: true, passive: true });
+        window.addEventListener('resize', onViewportScroll, { passive: true });
         return () => {
             document.removeEventListener('mousedown', onPointerDown);
             document.removeEventListener('keydown', onEscape);
+            window.removeEventListener('scroll', onViewportScroll, { capture: true });
+            window.removeEventListener('resize', onViewportScroll);
         };
-    }, [contextMenuState]);
+    }, [Boolean(contextMenuState)]);
 
     // Variant class flags
     const normalizedVariant = String(variant).toLowerCase().trim();
@@ -836,7 +1197,7 @@ export function DataTable<T = Record<string, unknown>>({
     };
 
     const handleTriggerBulkAction = async (action: DataTableBulkAction<T>) => {
-        const confirmCfg = normalizeConfirmConfig(action.confirm, labels);
+        const confirmCfg = normalizeConfirmConfig(action.confirm, labels, action.variant === 'destructive');
         if (confirmCfg) {
             const ok = await requestConfirm(confirmCfg);
             if (!ok) return;
@@ -844,17 +1205,20 @@ export function DataTable<T = Record<string, unknown>>({
         await action.onClick(activeSelectedKeys, bulkHelpers);
     };
 
-    // Reorder handlers
-    const moveDraftRow = (fromIdx: number, toIdx: number) => {
-        if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= draftOrderRows.length || toIdx >= draftOrderRows.length) {
+    // Reorder & row interaction handlers (stabilized so MemoDataTableRow skips untouched rows)
+    const draftOrderRowsRef = React.useRef(draftOrderRows);
+    draftOrderRowsRef.current = draftOrderRows;
+    const moveDraftRow = React.useCallback((fromIdx: number, toIdx: number) => {
+        const currentDraft = draftOrderRowsRef.current;
+        if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= currentDraft.length || toIdx >= currentDraft.length) {
             return;
         }
-        const copy = [...draftOrderRows];
+        const copy = [...currentDraft];
         const [moved] = copy.splice(fromIdx, 1);
         copy.splice(toIdx, 0, moved);
         setDraftOrderRows(copy);
         setStatusAnnouncement(`Moved row from position ${fromIdx + 1} to ${toIdx + 1}`);
-    };
+    }, []);
 
     const renderSecondaryOrFooterControl = (col: DataTableColumn<T>, placement: 'secondaryHeader' | 'footer') => {
         if (placement === 'secondaryHeader' && col.secondaryHeader) {
@@ -873,41 +1237,122 @@ export function DataTable<T = Record<string, unknown>>({
 
         if (!wantHere) return null;
 
+        const colVal = colSearchInputs[col.key] ?? '';
+        const colTitle = typeof col.title === 'string' ? col.title : col.key;
+
         return (
-            <input
-                type="text"
-                value={activeColumnSearch[col.key] ?? ''}
-                onChange={(e) => handleColumnSearchChange(col.key, e.currentTarget.value)}
-                placeholder={csConfig.placeholder ?? `Search ${typeof col.title === 'string' ? col.title : col.key}...`}
-                aria-label={`Search ${typeof col.title === 'string' ? col.title : col.key}`}
-                className={cn(
-                    'h-8 w-full min-w-24 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground shadow-2xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-                    csConfig.className,
-                )}
-            />
+            <div className="relative">
+                <input
+                    type="text"
+                    value={colVal}
+                    onChange={(e) => handleColumnSearchChange(col.key, e.currentTarget.value)}
+                    placeholder={csConfig.placeholder ?? `Search ${colTitle}...`}
+                    aria-label={`Search ${colTitle}`}
+                    className={cn(
+                        'h-8 w-full min-w-24 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground shadow-2xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                        colVal ? 'pr-7' : '',
+                        csConfig.className,
+                    )}
+                />
+                {colVal ? (
+                    <button
+                        type="button"
+                        onClick={() => handleClearColumnSearch(col.key)}
+                        aria-label={`${labels.clearSearch} ${colTitle}`}
+                        title={labels.clearSearch}
+                        className="absolute inset-y-0 right-0 flex items-center pr-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                    >
+                        <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M18 6 6 18M6 6l12 12" />
+                        </svg>
+                    </button>
+                ) : null}
+            </div>
         );
     };
 
-    const toggleRowExpand = (rowKey: string) => {
+    const toggleRowExpand = React.useCallback((rowKey: string) => {
         setExpandedKeys((prev) => {
             const next = new Set(prev);
             if (next.has(rowKey)) next.delete(rowKey);
             else next.add(rowKey);
             return next;
         });
-    };
+    }, []);
 
-    const openContextForRow = (event: React.MouseEvent, row: T) => {
-        if (!contextMenu && !contextMenuItems) return;
-        event.preventDefault();
-        const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
-        const vh = typeof window !== 'undefined' ? window.innerHeight : 768;
-        setContextMenuState({
-            row,
-            x: Math.min(event.clientX, Math.max(8, vw - 240)),
-            y: Math.min(event.clientY, Math.max(8, vh - 240)),
-        });
-    };
+    const hasContextMenu = Boolean(contextMenu || contextMenuItems);
+    const openContextForRow = React.useCallback(
+        (event: React.MouseEvent, row: T) => {
+            if (!hasContextMenu) return;
+            event.preventDefault();
+            const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
+            const vh = typeof window !== 'undefined' ? window.innerHeight : 768;
+            setContextMenuState({
+                row,
+                x: Math.min(event.clientX, Math.max(8, vw - 240)),
+                y: Math.min(event.clientY, Math.max(8, vh - 240)),
+            });
+        },
+        [hasContextMenu],
+    );
+
+    const handleCellRowClick = React.useCallback(
+        (row: T, rowIndex: number, safeHref: string | null) => {
+            if (onRowClick) onRowClick(row, rowIndex);
+            else if (safeHref && typeof window !== 'undefined') {
+                window.open(safeHref, rowTarget);
+            }
+        },
+        [onRowClick, rowTarget],
+    );
+
+    const dragTargetInfoRef = React.useRef(dragTargetInfo);
+    const dragSourceIdxRef = React.useRef(dragSourceIdx);
+    dragTargetInfoRef.current = dragTargetInfo;
+    dragSourceIdxRef.current = dragSourceIdx;
+
+    const handleDragStartRow = React.useCallback((rowIndex: number) => setDragSourceIdx(rowIndex), []);
+    const handleDragOverRow = React.useCallback((e: React.DragEvent<HTMLTableRowElement>, rowIndex: number) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const pos = e.clientY - rect.top > rect.height / 2 ? 'bottom' : 'top';
+        setDragTargetInfo({ idx: rowIndex, pos });
+    }, []);
+    const handleDropRow = React.useCallback(
+        (rowIndex: number) => {
+            const source = dragSourceIdxRef.current;
+            const targetInfo = dragTargetInfoRef.current;
+            if (source === null) return;
+            let targetIdx = rowIndex;
+            if (targetInfo?.pos === 'bottom' && source < rowIndex) targetIdx = rowIndex;
+            else if (targetInfo?.pos === 'top' && source > rowIndex) targetIdx = rowIndex;
+            else if (targetInfo?.pos === 'bottom' && source > rowIndex) {
+                targetIdx = Math.min(draftOrderRowsRef.current.length - 1, rowIndex + 1);
+            } else if (targetInfo?.pos === 'top' && source < rowIndex) {
+                targetIdx = Math.max(0, rowIndex - 1);
+            }
+            moveDraftRow(source, targetIdx);
+            setDragSourceIdx(null);
+            setDragTargetInfo(null);
+        },
+        [moveDraftRow],
+    );
+    const handleDragEndRow = React.useCallback(() => {
+        setDragSourceIdx(null);
+        setDragTargetInfo(null);
+    }, []);
+
+    const handleStartReorder = React.useCallback(() => {
+        setDraftOrderRows(rows);
+        setReordering(true);
+    }, [rows]);
+    const handleFinishReorder = React.useCallback(async () => {
+        await onReorder?.(draftOrderRowsRef.current);
+        setReordering(false);
+    }, [onReorder]);
+    const handleCancelReorder = React.useCallback(() => {
+        setDraftOrderRows(rows);
+        setReordering(false);
+    }, [rows]);
 
     const renderSortableHeaderCell = (col: DataTableColumn<T>, keyPrefix: string) => {
         const sortKey = col.sortKey ?? col.key;
@@ -965,8 +1410,97 @@ export function DataTable<T = Record<string, unknown>>({
     const isScopeActive = React.useCallback(() => {
         if (typeof document === 'undefined') return false;
         const active = document.activeElement;
-        return Boolean(rootRef.current && active && rootRef.current.contains(active));
+        if (rootRef.current && active && rootRef.current.contains(active)) return true;
+        if (hoveredRef.current) return true;
+        const roots = document.querySelectorAll('.vibe-datatable-root');
+        return roots.length <= 1;
     }, []);
+
+    const renderBulkHeaderControl = (withDropdown: boolean) => (
+        <div className="flex items-center justify-center">
+            <div className="relative inline-flex items-center justify-center">
+                <Checkbox
+                    ref={withDropdown ? masterCheckboxRef : undefined}
+                    aria-label={labels.selectAll}
+                    indeterminate={someSelected}
+                    checked={allCurrentPageSelected || activeSelectAllAcrossPages}
+                    onChange={() => {
+                        if (activeSelectAllAcrossPages || allCurrentPageSelected) {
+                            clearSelection();
+                        } else {
+                            selectAllOnPage();
+                        }
+                    }}
+                />
+                {withDropdown && pagination && paginationMethod === 'standard' ? (
+                    <div className="absolute left-full top-1/2 -translate-y-1/2 ml-0.5 flex items-center">
+                        <Dropdown>
+                            <DropdownTrigger
+                                aria-label={labels.selectPageOrAll}
+                                title={labels.selectPageOrAll}
+                                className="flex items-center justify-center size-4 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+                            >
+                                <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="M19 9l-7 6-7-6" />
+                                </svg>
+                            </DropdownTrigger>
+                            <DropdownMenu align="start" className="w-56">
+                                <DropdownItem
+                                    onClick={selectAllOnPage}
+                                    className="justify-between text-xs gap-2"
+                                    icon={
+                                        <svg className="size-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                            <rect width="18" height="18" x="3" y="3" rx="4" />
+                                            <path d="M8 12h8" />
+                                        </svg>
+                                    }
+                                >
+                                    <span className="flex items-center justify-between gap-2 w-full">
+                                        <span>{labels.selectThisPage}</span>
+                                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground tabular-nums">
+                                            {selectableKeySet.size}
+                                        </span>
+                                    </span>
+                                </DropdownItem>
+                                <DropdownItem
+                                    onClick={selectAllRowsAcrossPages}
+                                    className="justify-between text-xs gap-2"
+                                    icon={
+                                        <svg className="size-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                            <path d="m12 2 9 4.5-9 4.5-9-4.5L12 2Z" />
+                                            <path d="m3 12 9 4.5 9-4.5M3 17.5 12 22l9-4.5" />
+                                        </svg>
+                                    }
+                                >
+                                    <span className="flex items-center justify-between gap-2 w-full">
+                                        <span>{labels.selectAll}</span>
+                                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground tabular-nums">
+                                            {queryResult.totalItems}
+                                        </span>
+                                    </span>
+                                </DropdownItem>
+                                <DropdownSeparator />
+                                <DropdownItem
+                                    variant="destructive"
+                                    disabled={selectedRowCount === 0}
+                                    onClick={clearSelection}
+                                    className="text-xs font-medium gap-2"
+                                    icon={
+                                        <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                            <circle cx="12" cy="12" r="10" />
+                                            <path d="m15 9-6 6M9 9l6 6" />
+                                        </svg>
+                                    }
+                                >
+                                    {labels.deselectAll}
+                                </DropdownItem>
+                            </DropdownMenu>
+                        </Dropdown>
+                    </div>
+                ) : null}
+            </div>
+        </div>
+    );
 
     if (!lazyMounted) {
         return (
@@ -982,9 +1516,14 @@ export function DataTable<T = Record<string, unknown>>({
     return (
         <div
             ref={rootRef}
+            onMouseEnter={() => {
+                hoveredRef.current = true;
+            }}
+            onMouseLeave={() => {
+                hoveredRef.current = false;
+            }}
             className={cn(
                 'vibe-datatable vibe-datatable-root w-full space-y-4 text-foreground antialiased @container',
-                isStriped && 'vibe-datatable-striped',
                 className,
             )}
         >
@@ -996,7 +1535,7 @@ export function DataTable<T = Record<string, unknown>>({
             {slots?.beforeTools}
 
             {slots?.beforeToolbar}
-            <DataTableToolbar
+            <MemoDataTableToolbar
                 tableId={tableId}
                 searchable={searchable}
                 searchInputValue={searchInput}
@@ -1004,8 +1543,10 @@ export function DataTable<T = Record<string, unknown>>({
                 searchPlaceholder={labels.searchPlaceholder}
                 clearSearchLabel={labels.clearSearch}
                 keyboardShortcuts={keyboardShortcuts}
+                isScopeActive={isScopeActive}
                 filters={filters}
                 filterLayout={filterLayout}
+                defaultFiltersOpen={defaultFiltersOpen}
                 filterValues={activeFilterValues}
                 onFilterChange={handleFilterChange}
                 onResetFilter={handleResetFilter}
@@ -1027,18 +1568,9 @@ export function DataTable<T = Record<string, unknown>>({
                 onPerPageChange={handlePerPageChange}
                 reorderable={reorderable}
                 reordering={reordering}
-                onStartReorder={() => {
-                    setDraftOrderRows(rows);
-                    setReordering(true);
-                }}
-                onFinishReorder={async () => {
-                    await onReorder?.(draftOrderRows);
-                    setReordering(false);
-                }}
-                onCancelReorder={() => {
-                    setDraftOrderRows(rows);
-                    setReordering(false);
-                }}
+                onStartReorder={handleStartReorder}
+                onFinishReorder={handleFinishReorder}
+                onCancelReorder={handleCancelReorder}
                 toolbarLeftStart={slots?.toolbarLeftStart}
                 toolbarLeftEnd={slots?.toolbarLeftEnd}
                 toolbarRightStart={slots?.toolbarRightStart}
@@ -1062,7 +1594,9 @@ export function DataTable<T = Record<string, unknown>>({
                     id={tableId}
                     className={cn(
                         'w-full text-left text-sm caption-bottom select-text',
+                        hasBulkActions && 'vibe-datatable-bulk-select',
                         enableDragSelect && 'vibe-datatable-drag-select',
+                        isStriped && 'vibe-datatable-striped',
                         isBordered && BORDERED_CLASSES,
                         tableClassName,
                     )}
@@ -1087,51 +1621,7 @@ export function DataTable<T = Record<string, unknown>>({
                                     scope="col"
                                     className="w-14 min-w-14 px-2 py-3 text-center align-middle font-semibold text-table-header-foreground whitespace-nowrap select-none"
                                 >
-                                    <div className="flex items-center justify-center">
-                                        <div className="relative inline-flex items-center justify-center">
-                                            <Checkbox
-                                                ref={masterCheckboxRef}
-                                                aria-label={labels.selectAll}
-                                                checked={allCurrentPageSelected || activeSelectAllAcrossPages}
-                                                onChange={() => {
-                                                    if (activeSelectAllAcrossPages || activeSelectedKeys.length > 0) {
-                                                        clearSelection();
-                                                    } else {
-                                                        selectAllOnPage();
-                                                    }
-                                                }}
-                                            />
-                                            {pagination && paginationMethod === 'standard' ? (
-                                                <div className="ml-0.5 flex items-center">
-                                                    <Dropdown>
-                                                        <DropdownTrigger
-                                                            aria-label={labels.selectPageOrAll}
-                                                            title={labels.selectPageOrAll}
-                                                            className="flex items-center justify-center size-4 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-                                                        >
-                                                            <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                                                <path d="M19 9l-7 6-7-6" />
-                                                            </svg>
-                                                        </DropdownTrigger>
-                                                        <DropdownMenu align="start" className="w-56">
-                                                            <DropdownItem onClick={selectAllOnPage} className="justify-between text-xs">
-                                                                <span>{labels.selectThisPage}</span>
-                                                                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground tabular-nums">
-                                                                    {currentRows.length}
-                                                                </span>
-                                                            </DropdownItem>
-                                                            <DropdownItem onClick={selectAllRowsAcrossPages} className="justify-between text-xs">
-                                                                <span>{labels.selectAll}</span>
-                                                                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground tabular-nums">
-                                                                    {queryResult.totalItems}
-                                                                </span>
-                                                            </DropdownItem>
-                                                        </DropdownMenu>
-                                                    </Dropdown>
-                                                </div>
-                                            ) : null}
-                                        </div>
-                                    </div>
+                                    {renderBulkHeaderControl(true)}
                                 </th>
                             ) : null}
 
@@ -1182,7 +1672,8 @@ export function DataTable<T = Record<string, unknown>>({
                                 <DataTableLoadingRows
                                     rowCount={activePerPage > 0 ? activePerPage : 5}
                                     columnCount={displayedColumns.length}
-                                    prefixCells={(reordering ? 1 : 0) + (hasBulkActions ? 1 : 0) + (hasCollapsedCols ? 1 : 0)}
+                                    prefixCells={(reordering ? 1 : 0) + (hasBulkActions ? 1 : 0)}
+                                    collapseCellClassName={hasCollapsedCols ? collapseToggleCellBreakpoint : undefined}
                                 />
                             )
                         ) : currentRows.length === 0 ? (
@@ -1208,235 +1699,54 @@ export function DataTable<T = Record<string, unknown>>({
                         ) : (
                             currentRows.map((row, rowIndex) => {
                                 const rowPk = resolveRowPk(row, rowIndex);
-                                const isChecked = activeSelectedKeys.includes(rowPk);
+                                const isChecked = activeSelectedSet.has(rowPk);
                                 const rowSelectable = !isRowSelectable || isRowSelectable(row);
                                 const isExpanded = expandedKeys.has(rowPk);
                                 const resolvedRowUrl = rowHref ? rowHref(row) : null;
                                 const safeHref = isSafeNavigationUrl(resolvedRowUrl) ? resolvedRowUrl : null;
                                 const rowClickable = Boolean(onRowClick || safeHref);
-                                const customTr = typeof trClassName === 'function' ? trClassName(row, rowIndex) : trClassName;
                                 const isDragSource = reordering && dragSourceIdx === rowIndex;
                                 const isDropTop = reordering && dragTargetInfo?.idx === rowIndex && dragTargetInfo.pos === 'top';
                                 const isDropBottom = reordering && dragTargetInfo?.idx === rowIndex && dragTargetInfo.pos === 'bottom';
 
                                 return (
-                                    <React.Fragment key={rowPk}>
-                                        <tr
-                                            data-row-pk={rowPk}
-                                            draggable={reordering}
-                                            onDragStart={() => reordering && setDragSourceIdx(rowIndex)}
-                                            onDragOver={(e) => {
-                                                if (!reordering) return;
-                                                e.preventDefault();
-                                                const rect = e.currentTarget.getBoundingClientRect();
-                                                const pos = e.clientY - rect.top > rect.height / 2 ? 'bottom' : 'top';
-                                                setDragTargetInfo({ idx: rowIndex, pos });
-                                            }}
-                                            onDrop={(e) => {
-                                                if (!reordering || dragSourceIdx === null) return;
-                                                e.preventDefault();
-                                                let targetIdx = rowIndex;
-                                                if (dragTargetInfo?.pos === 'bottom' && dragSourceIdx < rowIndex) targetIdx = rowIndex;
-                                                else if (dragTargetInfo?.pos === 'top' && dragSourceIdx > rowIndex) targetIdx = rowIndex;
-                                                else if (dragTargetInfo?.pos === 'bottom' && dragSourceIdx > rowIndex) targetIdx = Math.min(draftOrderRows.length - 1, rowIndex + 1);
-                                                else if (dragTargetInfo?.pos === 'top' && dragSourceIdx < rowIndex) targetIdx = Math.max(0, rowIndex - 1);
-                                                moveDraftRow(dragSourceIdx, targetIdx);
-                                                setDragSourceIdx(null);
-                                                setDragTargetInfo(null);
-                                            }}
-                                            onDragEnd={() => {
-                                                setDragSourceIdx(null);
-                                                setDragTargetInfo(null);
-                                            }}
-                                            onContextMenu={(e) => openContextForRow(e, row)}
-                                            className={cn(
-                                                'transition-colors hover:bg-table-row-hover',
-                                                isChecked && 'is-selected',
-                                                rowClickable && 'cursor-pointer',
-                                                Boolean(contextMenu || contextMenuItems) && 'cursor-context-menu',
-                                                isDragSource && 'vibe-datatable-dragging',
-                                                isDropTop && 'vibe-datatable-highlight-top',
-                                                isDropBottom && 'vibe-datatable-highlight-bottom',
-                                                customTr,
-                                            )}
-                                        >
-                                            {reordering ? (
-                                                <td className="px-2 py-2.5 text-center align-middle whitespace-nowrap">
-                                                    <div className="inline-flex items-center gap-0.5 text-muted-foreground">
-                                                        <span className="cursor-grab active:cursor-grabbing p-1" aria-hidden="true" title="Drag to reorder">
-                                                            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                                                                <path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01" />
-                                                            </svg>
-                                                        </span>
-                                                        <button
-                                                            type="button"
-                                                            disabled={rowIndex === 0}
-                                                            onClick={() => moveDraftRow(rowIndex, rowIndex - 1)}
-                                                            aria-label={`Move row ${rowIndex + 1} up`}
-                                                            className="p-0.5 rounded hover:bg-muted hover:text-foreground disabled:opacity-30 cursor-pointer"
-                                                        >
-                                                            <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                                                                <path d="M18 15l-6-6-6 6" />
-                                                            </svg>
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            disabled={rowIndex === currentRows.length - 1}
-                                                            onClick={() => moveDraftRow(rowIndex, rowIndex + 1)}
-                                                            aria-label={`Move row ${rowIndex + 1} down`}
-                                                            className="p-0.5 rounded hover:bg-muted hover:text-foreground disabled:opacity-30 cursor-pointer"
-                                                        >
-                                                            <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                                                                <path d="M6 9l6 6 6-6" />
-                                                            </svg>
-                                                        </button>
-                                                    </div>
-                                                </td>
-                                            ) : null}
-
-                                            {hasBulkActions ? (
-                                                <td className="vibe-datatable-bulk-cell w-14 min-w-14 px-2 py-3.5 text-center align-middle text-foreground select-none">
-                                                    {rowSelectable ? (
-                                                        <div className="flex items-center justify-center">
-                                                            <Checkbox
-                                                                value={rowPk}
-                                                                checked={isChecked}
-                                                                aria-label={`Select row ${rowPk}`}
-                                                                onClick={(event) => {
-                                                                    const handled = recordRowCheckboxClick(rowPk, event.shiftKey);
-                                                                    if (handled) {
-                                                                        event.preventDefault();
-                                                                    }
-                                                                }}
-                                                                onChange={(event) => {
-                                                                    const checked = event.currentTarget.checked;
-                                                                    const next = checked
-                                                                        ? Array.from(new Set([...activeSelectedKeys, rowPk]))
-                                                                        : activeSelectedKeys.filter((k) => k !== rowPk);
-                                                                    commitSelection(next, checked ? activeSelectAllAcrossPages : false);
-                                                                }}
-                                                            />
-                                                        </div>
-                                                    ) : null}
-                                                </td>
-                                            ) : null}
-
-                                            {hasCollapsedCols ? (
-                                                <td className={cn('w-12 min-w-12 px-2 py-2.5 text-center align-middle', collapseToggleCellBreakpoint)}>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => toggleRowExpand(rowPk)}
-                                                        aria-expanded={isExpanded}
-                                                        aria-controls={`${tableId}-collapsed-${rowPk}`}
-                                                        aria-label={labels.toggleDetails}
-                                                        title={labels.toggleDetails}
-                                                        className="vibe-datatable-collapse-btn inline-flex size-7 items-center justify-center rounded-md border border-border/80 bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-                                                    >
-                                                        <svg
-                                                            className={cn('size-3.5 transition-transform duration-150', isExpanded && 'rotate-90 text-foreground')}
-                                                            viewBox="0 0 24 24"
-                                                            fill="none"
-                                                            stroke="currentColor"
-                                                            strokeWidth="2"
-                                                            strokeLinecap="round"
-                                                            strokeLinejoin="round"
-                                                            aria-hidden="true"
-                                                        >
-                                                            <path d="m9 18 6-6-6-6" />
-                                                        </svg>
-                                                    </button>
-                                                </td>
-                                            ) : null}
-
-                                            {displayedColumns.map((col, colIndex) => {
-                                                const isEditable = Boolean(col.editable);
-                                                const editableType =
-                                                    typeof col.editable === 'object' ? col.editable.type : 'text';
-                                                const customTd = typeof tdClassName === 'function' ? tdClassName(col, row) : tdClassName;
-                                                const perCellClass =
-                                                    typeof col.cellClassName === 'function'
-                                                        ? col.cellClassName(row, rowIndex)
-                                                        : col.cellClassName;
-
-                                                let content: React.ReactNode;
-                                                if (isEditable) {
-                                                    content = <DataTableCellEditor row={row} column={col} />;
-                                                } else if (col.render) {
-                                                    content = col.render(row, rowIndex, colIndex);
-                                                } else {
-                                                    const raw = resolveColumnRawValue(row, col);
-                                                    content = raw === null || raw === undefined ? '' : String(raw);
-                                                }
-
-                                                const canClickCell = rowClickable && !isEditable && col.clickable !== false;
-
-                                                return (
-                                                    <td
-                                                        key={`${rowPk}-${col.key}`}
-                                                        onClick={(e) => {
-                                                            if (!canClickCell || e.shiftKey) return;
-                                                            const hit = (e.target as Element | null)?.closest(
-                                                                'a[href], button, input, select, textarea, label, [role="button"], .vibe-editable-editor, .vibe-editable-trigger',
-                                                            );
-                                                            if (hit) return;
-                                                            if (onRowClick) onRowClick(row, rowIndex);
-                                                            else if (safeHref && typeof window !== 'undefined') {
-                                                                window.open(safeHref, rowTarget);
-                                                            }
-                                                        }}
-                                                        className={cn(
-                                                            isEditable
-                                                                ? cn(
-                                                                      'py-2 px-3 align-middle text-sm text-foreground',
-                                                                      editableType === 'textarea' ? 'whitespace-normal' : 'whitespace-nowrap',
-                                                                  )
-                                                                : 'py-3.5 px-4 align-middle text-foreground whitespace-nowrap',
-                                                            getAlignClass(col.align),
-                                                            getCollapseHideClass(col.collapse),
-                                                            customTd,
-                                                            perCellClass,
-                                                        )}
-                                                    >
-                                                        {content}
-                                                    </td>
-                                                );
-                                            })}
-                                        </tr>
-
-                                        {hasCollapsedCols && isExpanded ? (
-                                            <tr
-                                                id={`${tableId}-collapsed-${rowPk}`}
-                                                className="vibe-datatable-collapsed-row bg-muted/30 dark:bg-muted/20 text-foreground transition-colors"
-                                            >
-                                                <td colSpan={totalColSpan} className="px-4 py-3.5 sm:px-6 text-left align-top">
-                                                    <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3">
-                                                        {collapsibleCols.map((col, cIdx) => {
-                                                            const valueNode = col.editable ? (
-                                                                <DataTableCellEditor row={row} column={col} />
-                                                            ) : col.render ? (
-                                                                col.render(row, rowIndex, cIdx)
-                                                            ) : (
-                                                                String(resolveColumnRawValue(row, col) ?? '')
-                                                            );
-                                                            return (
-                                                                <div
-                                                                    key={`${rowPk}-drawer-${col.key}`}
-                                                                    className={cn('min-w-0', getCollapsedDrawerItemClass(col.collapse))}
-                                                                >
-                                                                    <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                                                                        {col.title}
-                                                                    </dt>
-                                                                    <dd className="mt-0.5 text-sm text-foreground whitespace-normal break-words">
-                                                                        {valueNode}
-                                                                    </dd>
-                                                                </div>
-                                                            );
-                                                        })}
-                                                    </dl>
-                                                </td>
-                                            </tr>
-                                        ) : null}
-                                    </React.Fragment>
+                                    <MemoDataTableRow
+                                        key={rowPk}
+                                        row={row}
+                                        rowIndex={rowIndex}
+                                        rowCount={currentRows.length}
+                                        rowPk={rowPk}
+                                        tableId={tableId}
+                                        isChecked={isChecked}
+                                        isExpanded={isExpanded}
+                                        rowSelectable={rowSelectable}
+                                        reordering={reordering}
+                                        isDragSource={isDragSource}
+                                        isDropTop={isDropTop}
+                                        isDropBottom={isDropBottom}
+                                        hasBulkActions={hasBulkActions}
+                                        hasCollapsedCols={hasCollapsedCols}
+                                        collapsibleCols={collapsibleCols}
+                                        displayedColumns={displayedColumns}
+                                        collapseToggleCellBreakpoint={collapseToggleCellBreakpoint}
+                                        totalColSpan={totalColSpan}
+                                        rowClickable={rowClickable}
+                                        safeHref={safeHref}
+                                        rowTarget={rowTarget}
+                                        hasContextMenu={hasContextMenu}
+                                        trClassName={trClassName}
+                                        tdClassName={tdClassName}
+                                        toggleDetailsLabel={labels.toggleDetails}
+                                        onToggleRowSelection={handleToggleRowSelection}
+                                        onToggleRowExpand={toggleRowExpand}
+                                        onCellRowClick={handleCellRowClick}
+                                        onContextRow={openContextForRow}
+                                        onMoveRow={moveDraftRow}
+                                        onDragStartRow={handleDragStartRow}
+                                        onDragOverRow={handleDragOverRow}
+                                        onDropRow={handleDropRow}
+                                        onDragEndRow={handleDragEndRow}
+                                    />
                                 );
                             })
                         )}
@@ -1465,7 +1775,11 @@ export function DataTable<T = Record<string, unknown>>({
                             ) : null}
                             {useHeaderAsFooter && !reordering ? (
                                 <tr className="border-t border-table-border bg-table-header text-xs font-semibold uppercase tracking-wider text-table-header-foreground">
-                                    {hasBulkActions ? <th className="py-3 px-4" /> : null}
+                                    {hasBulkActions ? (
+                                        <th scope="col" className="w-14 min-w-14 px-2 py-3 text-center align-middle font-semibold text-table-header-foreground whitespace-nowrap select-none">
+                                            {renderBulkHeaderControl(false)}
+                                        </th>
+                                    ) : null}
                                     {hasCollapsedCols ? <th className={cn('py-3 px-4', collapseToggleCellBreakpoint)} /> : null}
                                     {displayedColumns.map((col) => renderSortableHeaderCell(col, 'tfoot-th'))}
                                 </tr>
@@ -1476,7 +1790,7 @@ export function DataTable<T = Record<string, unknown>>({
             </div>
 
             {slots?.beforePagination}
-            <DataTablePagination
+            <MemoDataTablePagination
                 tableId={tableId}
                 pagination={pagination}
                 paginationMethod={paginationMethod}
@@ -1512,59 +1826,62 @@ export function DataTable<T = Record<string, unknown>>({
 
             {slots?.afterWrapper}
 
-            {contextMenuState ? (
-                <div
-                    ref={contextMenuRef}
-                    role="menu"
-                    onKeyDown={(e) => handleMenuKeyDown(e, () => setContextMenuState(null))}
-                    style={{ left: contextMenuState.x, top: contextMenuState.y }}
-                    className={cn(
-                        'vibe-context-menu fixed z-100 border border-border bg-popover text-popover-foreground p-1.5 shadow-xl animate-vibe-pop',
-                        CONTEXT_WIDTH_MAP[contextMenuWidth] ?? 'w-48',
-                    )}
-                >
-                    {contextMenu
-                        ? contextMenu(contextMenuState.row, { close: () => setContextMenuState(null) })
-                        : activeContextEntries?.map((entry, idx) => {
-                              if (entry.type === 'label') {
-                                  return (
-                                      <DropdownLabel key={`ctx-lbl-${idx}`} className="normal-case tracking-normal">
-                                          {entry.label}
-                                      </DropdownLabel>
-                                  );
-                              }
-                              if (entry.type === 'separator') {
-                                  return <DropdownSeparator key={`ctx-sep-${idx}`} />;
-                              }
-                              const rowRef = contextMenuState.row;
-                              const triggerEntry = async () => {
-                                  if (closeContextMenuOnClick) {
-                                      setContextMenuState(null);
-                                  }
-                                  const confirmCfg = normalizeConfirmConfig(entry.confirm, labels);
-                                  if (confirmCfg) {
-                                      const ok = await requestConfirm(confirmCfg);
-                                      if (!ok) return;
-                                  }
-                                  if (entry.href && isSafeNavigationUrl(entry.href) && typeof window !== 'undefined') {
-                                      window.open(entry.href, entry.target ?? '_blank', 'noopener,noreferrer');
-                                  }
-                                  await entry.onSelect?.(rowRef);
-                              };
-                              return (
-                                  <DropdownItem
-                                      key={entry.key ?? `ctx-item-${idx}`}
-                                      variant={entry.destructive ? 'destructive' : 'default'}
-                                      icon={entry.icon}
-                                      disabled={entry.disabled}
-                                      onClick={() => void triggerEntry()}
-                                  >
-                                      {entry.label}
-                                  </DropdownItem>
-                              );
-                          })}
-                </div>
-            ) : null}
+            {contextMenuState && typeof document !== 'undefined'
+                ? createPortal(
+                      <div
+                          ref={contextMenuRef}
+                          role="menu"
+                          onKeyDown={(e) => handleMenuKeyDown(e, () => setContextMenuState(null))}
+                          style={{ left: contextMenuState.x, top: contextMenuState.y }}
+                          className={cn(
+                              'vibe-context-menu fixed z-100 border border-border bg-popover text-popover-foreground p-1.5 shadow-xl animate-vibe-pop',
+                              CONTEXT_WIDTH_MAP[contextMenuWidth] ?? 'w-48',
+                          )}
+                      >
+                          {contextMenu
+                              ? contextMenu(contextMenuState.row, { close: () => setContextMenuState(null) })
+                              : activeContextEntries?.map((entry, idx) => {
+                                    if (entry.type === 'label') {
+                                        return (
+                                            <DropdownLabel key={`ctx-lbl-${idx}`} className="normal-case tracking-normal">
+                                                {entry.label}
+                                            </DropdownLabel>
+                                        );
+                                    }
+                                    if (entry.type === 'separator') {
+                                        return <DropdownSeparator key={`ctx-sep-${idx}`} />;
+                                    }
+                                    const rowRef = contextMenuState.row;
+                                    const triggerEntry = async () => {
+                                        if (closeContextMenuOnClick) {
+                                            setContextMenuState(null);
+                                        }
+                                        const confirmCfg = normalizeConfirmConfig(entry.confirm, labels, Boolean(entry.destructive));
+                                        if (confirmCfg) {
+                                            const ok = await requestConfirm(confirmCfg);
+                                            if (!ok) return;
+                                        }
+                                        if (entry.href && isSafeNavigationUrl(entry.href) && typeof window !== 'undefined') {
+                                            window.open(entry.href, entry.target ?? '_blank', 'noopener,noreferrer');
+                                        }
+                                        await entry.onSelect?.(rowRef);
+                                    };
+                                    return (
+                                        <DropdownItem
+                                            key={entry.key ?? `ctx-item-${idx}`}
+                                            variant={entry.destructive ? 'destructive' : 'default'}
+                                            icon={entry.icon}
+                                            disabled={entry.disabled}
+                                            onClick={() => void triggerEntry()}
+                                        >
+                                            {entry.label}
+                                        </DropdownItem>
+                                    );
+                                })}
+                      </div>,
+                      document.body,
+                  )
+                : null}
 
             <Modal
                 open={confirmModalState.open}
@@ -1579,7 +1896,13 @@ export function DataTable<T = Record<string, unknown>>({
                         <Button variant="secondary" onClick={() => settleFallbackConfirm(false)}>
                             {confirmModalState.config.cancelText ?? labels.confirmDeleteCancel}
                         </Button>
-                        <Button variant="destructive" onClick={() => settleFallbackConfirm(true)}>
+                        <Button
+                            variant={
+                                confirmModalState.config.confirmVariant ??
+                                (confirmModalState.config.destructive ? 'destructive' : 'primary')
+                            }
+                            onClick={() => settleFallbackConfirm(true)}
+                        >
                             {confirmModalState.config.confirmText ?? labels.confirmDeleteConfirm}
                         </Button>
                     </>

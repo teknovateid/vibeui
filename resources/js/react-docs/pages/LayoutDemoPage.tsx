@@ -5,6 +5,7 @@ import { Card } from '../../react/components/Card';
 import { Stat } from '../../react/components/Stat';
 import { useVibeToast } from '../../react/components/Toast';
 import { SidebarLayout, type VibeNavGroup, type VibeNavItem } from '../../react/layouts/SidebarLayout';
+import { SidebarClassicLayout } from '../../react/layouts/SidebarClassicLayout';
 import { TopbarLayout } from '../../react/layouts/TopbarLayout';
 import type { DocsLayoutDemoPage } from '../types';
 
@@ -87,7 +88,7 @@ export function LayoutDemoPage({
                     <Button
                         variant="secondary"
                         onClick={() =>
-                            toast.success(`Tested interactive action inside ${page.style === 'topbar' ? 'TopbarLayout' : 'SidebarLayout'}`)
+                            toast.success(`Tested interactive action inside ${page.style === 'topbar' ? 'TopbarLayout' : page.style === 'sidebar-classic' ? 'SidebarClassicLayout' : 'SidebarLayout'}`)
                         }
                     >
                         Test Toast
@@ -132,7 +133,7 @@ export function LayoutDemoPage({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Stat label="Active View" value={activeSection} trend="up" change="Interactive" />
-                <Stat label="Layout Shell" value={page.style === 'topbar' ? 'TopbarLayout' : 'SidebarLayout'} />
+                <Stat label="Layout Shell" value={page.style === 'topbar' ? 'TopbarLayout' : page.style === 'sidebar-classic' ? 'SidebarClassicLayout' : 'SidebarLayout'} />
                 <Stat label="Mobile Drawer" value="Native <dialog>" />
             </div>
 
@@ -160,12 +161,44 @@ export function LayoutDemoPage({
         );
     }
 
+    if (page.style === 'sidebar-classic') {
+        return (
+            <SidebarClassicLayout
+                sidebarId="demo-sidebar-classic"
+                brand={brand}
+                groups={sidebarGroups}
+                renderLink={renderDemoLink}
+                collapsible
+                resizable
+                persist
+                headerActions={
+                    <Button size="xs" variant="secondary" onClick={() => toast.info('Action triggered from SidebarClassicLayout header')}>
+                        New Release
+                    </Button>
+                }
+                sidebarFooter={
+                    <div className="text-xs text-muted-foreground flex items-center justify-between">
+                        <span>Classic Shell Demo</span>
+                        <Badge variant="outline" size="xs" className="font-mono">
+                            v19
+                        </Badge>
+                    </div>
+                }
+            >
+                {demoBody}
+            </SidebarClassicLayout>
+        );
+    }
+
     return (
         <SidebarLayout
+            sidebarId="demo-sidebar"
             brand={brand}
             groups={sidebarGroups}
             renderLink={renderDemoLink}
             collapsible
+            resizable
+            persist
             headerActions={
                 <Button size="xs" variant="secondary" onClick={() => toast.info('Action triggered from SidebarLayout header')}>
                     New Release

@@ -84,8 +84,12 @@ export function DataTablePagination({
                             <span className="font-semibold text-foreground">{from}</span>{' '}
                             <span>{labels.to}</span>{' '}
                             <span className="font-semibold text-foreground">{to}</span>{' '}
-                            <span>{labels.of}</span>{' '}
-                            <span className="font-semibold text-foreground">{totalItems}</span>{' '}
+                            {paginationMethod === 'standard' ? (
+                                <>
+                                    <span>{labels.of}</span>{' '}
+                                    <span className="font-semibold text-foreground">{totalItems}</span>{' '}
+                                </>
+                            ) : null}
                             <span>{labels.results}</span>
                         </p>
                     ) : (
@@ -112,7 +116,7 @@ export function DataTablePagination({
                                 : 'text-foreground hover:bg-muted cursor-pointer',
                         )}
                     >
-                        <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <svg className="size-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <path d="M15 19l-7-7 7-7" />
                         </svg>
                     </button>
@@ -158,7 +162,7 @@ export function DataTablePagination({
                                 : 'text-foreground hover:bg-muted cursor-pointer',
                         )}
                     >
-                        <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <svg className="size-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <path d="M9 5l7 7-7 7" />
                         </svg>
                     </button>

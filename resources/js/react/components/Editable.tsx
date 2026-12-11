@@ -3,6 +3,7 @@ import { cn } from '../lib/cn';
 import { Button } from './Button';
 import { DateTime } from './DateTime';
 import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
+import { useFieldError } from './Form';
 import type { InputSize } from './Input';
 import { Select } from './Select';
 
@@ -21,6 +22,7 @@ export interface EditableProps {
     label?: React.ReactNode;
     description?: React.ReactNode;
     error?: string | boolean | null;
+    errorName?: string;
     value?: string;
     defaultValue?: string;
     onValueChange?: (value: string) => void;
@@ -67,13 +69,14 @@ export function Editable({
     label,
     description,
     error,
+    errorName,
     value,
     defaultValue = '',
     onValueChange,
     onSave,
     type = 'text',
     options = [],
-    native = true,
+    native = false,
     searchable = false,
     clearable = false,
     block = false,
@@ -93,8 +96,9 @@ export function Editable({
 }: EditableProps) {
     const reactId = React.useId();
     const fieldId = id ?? name ?? `vibe-editable-${reactId}`;
+    const formError = useFieldError(errorName ?? name ?? '');
     const [internalError, setInternalError] = React.useState<string | null>(null);
-    const resolvedError = error ?? internalError;
+    const resolvedError = error ?? internalError ?? formError;
     const hasError = Boolean(resolvedError);
     const describedBy = buildDescribedBy(fieldId, { error: resolvedError, description });
 
@@ -177,8 +181,14 @@ export function Editable({
 
     const renderedIdle = formatDisplay ? formatDisplay(current) : (displayText || emptyText);
 
+    const pencilSvg = (
+        <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+            <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+    );
+
     return (
-        <div className={cn('vibe-editable space-y-1', block ? 'w-full' : 'inline-block min-w-0 max-w-full w-full', wrapperClassName)}>
+        <div className={cn('vibe-editable space-y-1', block ? 'w-full' : 'inline-block min-w-0 max-w-full', wrapperClassName)}>
             <FieldLabel
                 htmlFor={fieldId}
                 label={label}
@@ -213,22 +223,23 @@ export function Editable({
                         {renderedIdle}
                     </span>
                     {!disabled && !readOnly ? (
-                        <button
-                            type="button"
-                            aria-label="Edit value"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                beginEdit();
-                            }}
-                            className={cn(
-                                'shrink-0 text-muted-foreground hover:text-foreground transition-opacity cursor-pointer',
-                                trigger === 'button' ? 'opacity-100' : 'opacity-60 group-hover:opacity-100',
-                            )}
-                        >
-                            <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-                                <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                        </button>
+                        trigger === 'button' ? (
+                            <button
+                                type="button"
+                                aria-label="Edit value"
+                                onClick={beginEdit}
+                                className="shrink-0 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                            >
+                                {pencilSvg}
+                            </button>
+                        ) : (
+                            <span
+                                aria-hidden="true"
+                                className="shrink-0 text-muted-foreground opacity-60 group-hover:opacity-100 transition-opacity"
+                            >
+                                {pencilSvg}
+                            </span>
+                        )
                     ) : null}
                 </div>
             ) : (
@@ -366,20 +377,28 @@ export function Editable({
                                 type="button"
                                 variant="primary"
                                 size="xs"
+                                aria-label="Save value"
                                 disabled={saving}
                                 loading={saving}
                                 onClick={() => void commit()}
                             >
-                                Save
+                                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="M5 12l5 5L20 7" />
+                                </svg>
+                                <span className="sr-only sm:not-sr-only">Save</span>
                             </Button>
                             <Button
                                 type="button"
                                 variant="secondary"
                                 size="xs"
+                                aria-label="Cancel editing"
                                 disabled={saving}
                                 onClick={cancel}
                             >
-                                Cancel
+                                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="M18 6 6 18M6 6l12 12" />
+                                </svg>
+                                <span className="sr-only sm:not-sr-only">Cancel</span>
                             </Button>
                         </div>
                     ) : null}

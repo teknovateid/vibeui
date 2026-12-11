@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
+import { useFieldError } from './Form';
 import type { ControlSize, ControlVariant } from './Checkbox';
 
 export interface RangeProps {
@@ -10,6 +11,7 @@ export interface RangeProps {
     description?: React.ReactNode;
     info?: React.ReactNode;
     error?: string | boolean | null;
+    errorName?: string;
     min?: number;
     max?: number;
     step?: number;
@@ -21,7 +23,8 @@ export interface RangeProps {
     showValue?: boolean;
     valuePrefix?: string;
     valueSuffix?: string;
-    marks?: boolean | string[];
+    marks?: boolean | Array<string | number>;
+    checkpoints?: number[];
     strict?: boolean;
     disabled?: boolean;
     wrapperClassName?: string;
@@ -46,6 +49,19 @@ const RANGE_COLORS: Record<ControlVariant, string> = {
     info: 'var(--info)',
 };
 
+function snapToNearest(val: number, points: number[]): number {
+    let best = points[0];
+    let bestDiff = Math.abs(val - best);
+    for (let i = 1; i < points.length; i++) {
+        const diff = Math.abs(val - points[i]);
+        if (diff < bestDiff) {
+            best = points[i];
+            bestDiff = diff;
+        }
+    }
+    return best;
+}
+
 export function Range({
     id,
     name,
@@ -53,6 +69,7 @@ export function Range({
     description,
     info,
     error,
+    errorName,
     min = 0,
     max = 100,
     step = 1,
@@ -65,16 +82,20 @@ export function Range({
     valuePrefix = '',
     valueSuffix = '',
     marks = false,
+    checkpoints,
+    strict = false,
     disabled = false,
     wrapperClassName,
     className,
 }: RangeProps) {
     const reactId = React.useId();
     const inputId = id ?? name ?? `vibe-range-${reactId}`;
-    const hasError = Boolean(error);
+    const formError = useFieldError(errorName ?? name ?? '');
+    const resolvedError = error !== undefined ? error : formError;
+    const hasError = Boolean(resolvedError);
     const sc = RANGE_SIZES[size] ?? RANGE_SIZES.md;
     const colorToken = hasError ? 'var(--destructive)' : RANGE_COLORS[variant] ?? RANGE_COLORS.primary;
-    const describedBy = buildDescribedBy(inputId, { error, description, info });
+    const describedBy = buildDescribedBy(inputId, { error: resolvedError, description, info });
 
     const [uncontrolled, setUncontrolled] = React.useState(defaultValue);
     const current = value !== undefined ? value : uncontrolled;
@@ -85,6 +106,28 @@ export function Range({
     const high = isDual ? Math.max(current[0], current[1]) : current;
     const pctLow = ((low - min) / span) * 100;
     const pctHigh = ((high - min) / span) * 100;
+
+    const numericCheckpoints = React.useMemo(() => {
+        if (checkpoints && checkpoints.length > 0) return checkpoints;
+        if (Array.isArray(marks)) {
+            const parsed = marks
+                .map((m) => (typeof m === 'number' ? m : Number.parseFloat(String(m))))
+                .filter((n) => Number.isFinite(n));
+            if (parsed.length === marks.length && parsed.length > 0) return parsed;
+        }
+        if (strict && step > 0) {
+            const pts: number[] = [];
+            for (let v = min; v <= max; v += step) pts.push(Number(v.toFixed(6)));
+            if (pts[pts.length - 1] !== max) pts.push(max);
+            return pts;
+        }
+        return null;
+    }, [checkpoints, marks, max, min, step, strict]);
+
+    const applyStrict = (raw: number): number => {
+        if (!strict || !numericCheckpoints || numericCheckpoints.length === 0) return raw;
+        return snapToNearest(raw, numericCheckpoints);
+    };
 
     const commit = (next: number | [number, number]) => {
         if (value === undefined) setUncontrolled(next);
@@ -97,11 +140,31 @@ export function Range({
         ? `linear-gradient(to right, var(--muted) ${pctLow}%, ${colorToken} ${pctLow}%, ${colorToken} ${pctHigh}%, var(--muted) ${pctHigh}%)`
         : `linear-gradient(to right, ${colorToken} ${pctHigh}%, var(--muted) ${pctHigh}%)`;
 
-    const checkpointLabels = Array.isArray(marks)
-        ? marks
-        : marks === true
-          ? [String(min), String(Math.round((min + max) / 2)), String(max)]
-          : [];
+    const checkpointLabels: Array<{ label: string; numericVal: number | null }> = React.useMemo(() => {
+        if (checkpoints && checkpoints.length > 0) {
+            return checkpoints.map((n) => ({ label: formatBadge(n), numericVal: n }));
+        }
+        if (Array.isArray(marks)) {
+            return marks.map((m, idx) => {
+                const n = typeof m === 'number' ? m : Number.parseFloat(String(m));
+                return {
+                    label: String(m),
+                    numericVal: Number.isFinite(n)
+                        ? n
+                        : min + (marks.length > 1 ? (idx / (marks.length - 1)) * (max - min) : 0),
+                };
+            });
+        }
+        if (marks === true) {
+            const mid = Math.round((min + max) / 2);
+            return [
+                { label: formatBadge(min), numericVal: min },
+                { label: formatBadge(mid), numericVal: mid },
+                { label: formatBadge(max), numericVal: max },
+            ];
+        }
+        return [];
+    }, [checkpoints, marks, max, min, valuePrefix, valueSuffix]);
 
     return (
         <div className={cn('vibe-range w-full space-y-1.5', wrapperClassName)}>
@@ -113,7 +176,7 @@ export function Range({
                     descriptionId={description ? `${inputId}-description` : undefined}
                 />
                 {showValue ? (
-                    <span className={cn('font-mono font-semibold tabular-nums text-foreground', sc.text)}>
+                    <span className={cn('vibe-range-value rounded-md bg-muted/70 px-2 py-0.5 font-mono font-semibold tabular-nums text-foreground', sc.text)}>
                         {isDual ? `${formatBadge(low)} – ${formatBadge(high)}` : formatBadge(high)}
                     </span>
                 ) : null}
@@ -149,14 +212,15 @@ export function Range({
                             type="range"
                             min={min}
                             max={max}
-                            step={step}
+                            step={strict && numericCheckpoints ? 'any' : step}
                             value={low}
                             disabled={disabled}
                             aria-label={typeof label === 'string' ? `${label} minimum` : 'Minimum value'}
                             aria-valuetext={formatBadge(low)}
                             aria-describedby={describedBy}
                             onChange={(e) => {
-                                const nextLow = Math.min(Number(e.currentTarget.value), high);
+                                const snapped = applyStrict(Number(e.currentTarget.value));
+                                const nextLow = Math.min(snapped, high);
                                 commit([nextLow, high]);
                             }}
                             className="vibe-range-slider pointer-events-auto relative z-10 w-full bg-transparent [&::-webkit-slider-runnable-track]:bg-transparent [&::-moz-range-track]:bg-transparent [&::-moz-range-progress]:bg-transparent"
@@ -165,13 +229,14 @@ export function Range({
                             type="range"
                             min={min}
                             max={max}
-                            step={step}
+                            step={strict && numericCheckpoints ? 'any' : step}
                             value={high}
                             disabled={disabled}
                             aria-label={typeof label === 'string' ? `${label} maximum` : 'Maximum value'}
                             aria-valuetext={formatBadge(high)}
                             onChange={(e) => {
-                                const nextHigh = Math.max(Number(e.currentTarget.value), low);
+                                const snapped = applyStrict(Number(e.currentTarget.value));
+                                const nextHigh = Math.max(snapped, low);
                                 commit([low, nextHigh]);
                             }}
                             className="vibe-range-slider pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-moz-range-thumb]:pointer-events-auto absolute inset-x-0 z-20 w-full bg-transparent [&::-webkit-slider-runnable-track]:bg-transparent [&::-moz-range-track]:bg-transparent [&::-moz-range-progress]:bg-transparent"
@@ -184,13 +249,13 @@ export function Range({
                         type="range"
                         min={min}
                         max={max}
-                        step={step}
+                        step={strict && numericCheckpoints ? 'any' : step}
                         value={high}
                         disabled={disabled}
                         aria-valuetext={formatBadge(high)}
                         aria-invalid={hasError ? 'true' : 'false'}
                         aria-describedby={describedBy}
-                        onChange={(e) => commit(Number(e.currentTarget.value))}
+                        onChange={(e) => commit(applyStrict(Number(e.currentTarget.value)))}
                         className="vibe-range-slider relative z-10 w-full bg-transparent [&::-webkit-slider-runnable-track]:bg-transparent [&::-moz-range-track]:bg-transparent [&::-moz-range-progress]:bg-transparent"
                     />
                 )}
@@ -199,12 +264,29 @@ export function Range({
             {checkpointLabels.length > 0 ? (
                 <div className="flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
                     {checkpointLabels.map((m, i) => (
-                        <span key={`${m}-${i}`}>{m}</span>
+                        <button
+                            key={`${m.label}-${i}`}
+                            type="button"
+                            disabled={disabled || m.numericVal === null}
+                            onClick={() => {
+                                if (disabled || m.numericVal === null) return;
+                                if (isDual) {
+                                    const dLow = Math.abs(m.numericVal - low);
+                                    const dHigh = Math.abs(m.numericVal - high);
+                                    commit(dLow <= dHigh ? [m.numericVal, high] : [low, m.numericVal]);
+                                } else {
+                                    commit(m.numericVal);
+                                }
+                            }}
+                            className="hover:text-foreground transition-colors cursor-pointer disabled:pointer-events-none"
+                        >
+                            {m.label}
+                        </button>
                     ))}
                 </div>
             ) : null}
 
-            <FieldMessage id={inputId} error={error} info={info} />
+            <FieldMessage id={inputId} error={resolvedError} info={info} />
         </div>
     );
 }

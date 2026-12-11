@@ -25,7 +25,7 @@ Route::prefix('docs/react')->name('docs.react.')->group(function () use ($render
         }
 
         return $renderReactDocs($request);
-    })->where('style', 'sidebar|topbar')->name('layouts.demo');
+    })->where('style', 'sidebar|sidebar-classic|topbar')->name('layouts.demo');
 
     Route::get('/', $renderReactDocs)->name('index');
     Route::get('/installation', $renderReactDocs)->name('installation');

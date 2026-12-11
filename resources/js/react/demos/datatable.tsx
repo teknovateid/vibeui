@@ -165,6 +165,7 @@ export function DataTableActionsDemo() {
                                       title: 'Delete User?',
                                       message: `Safe demo mode: permanent deletion for ${row.name} (#${row.id}) is disabled.`,
                                       confirmText: 'Simulate Delete',
+                                      destructive: true,
                                   })
                                 : true;
                             if (ok) toast?.warning(`Simulated delete for ${row.name}`);

@@ -1,208 +1,1097 @@
-import * as React from 'react';
+import React, {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useId,
+    useMemo,
+    useState,
+} from 'react';
 import { cn } from '../lib/cn';
-import { Button } from './Button';
+
+export interface TodoSubtaskItem {
+    id: string;
+    title: string;
+    completed: boolean;
+}
 
 export interface TodoTask {
     id: string;
     title: string;
-    completed?: boolean;
+    description?: string;
+    completed: boolean;
     group?: string;
     priority?: 'low' | 'medium' | 'high';
+    locked?: boolean;
+    order?: number;
+    subtasks?: TodoSubtaskItem[];
 }
 
-export interface TodoProps {
+export interface TodoProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 'onToggle'> {
     items?: TodoTask[];
     defaultItems?: TodoTask[];
     onItemsChange?: (items: TodoTask[]) => void;
-    onAdd?: (title: string, group?: string) => void | Promise<void>;
-    onToggle?: (id: string, completed: boolean) => void | Promise<void>;
-    onReorder?: (items: TodoTask[]) => void | Promise<void>;
-    onDelete?: (id: string) => void | Promise<void>;
+    onAdd?: (title: string, group?: string) => void;
+    onToggle?: (id: string, completed: boolean) => void;
+    onDelete?: (id: string) => void;
+    onEdit?: (id: string, updates: Partial<TodoTask>) => void;
+    onSubtaskToggle?: (taskId: string, subtaskId: string, completed: boolean) => void;
+    onSubtaskAdd?: (taskId: string, title: string) => void;
     layout?: 'list' | 'board';
+    groups?: string[];
+    columnLimits?: Record<string, number>;
+    collapsibleGroups?: boolean;
     reorderable?: boolean;
+    searchable?: boolean;
+    searchPlaceholder?: string;
+    allowSubtasks?: boolean;
+    allowInlineEdit?: boolean;
+    allowLock?: boolean;
+    showProgress?: boolean;
     placeholder?: string;
-    className?: string;
+    disabled?: boolean;
+    variant?: 'default' | 'bordered' | 'minimal';
+    showCounts?: boolean;
+    persistKey?: string;
+    children?: React.ReactNode;
 }
 
-const PRIORITY_BADGE: Record<NonNullable<TodoTask['priority']>, string> = {
-    low: 'bg-muted text-muted-foreground',
-    medium: 'bg-warning/15 text-warning',
-    high: 'bg-destructive/15 text-destructive',
+interface TodoContextValue {
+    items: TodoTask[];
+    filteredItems: TodoTask[];
+    layout: 'list' | 'board';
+    searchQuery: string;
+    setSearchQuery: (q: string) => void;
+    disabled: boolean;
+    reorderable: boolean;
+    allowSubtasks: boolean;
+    allowInlineEdit: boolean;
+    allowLock: boolean;
+    showProgress: boolean;
+    columnLimits: Record<string, number>;
+    draggedId: string | null;
+    setDraggedId: (id: string | null) => void;
+    addTask: (title: string, group?: string) => void;
+    toggleTask: (id: string) => void;
+    deleteTask: (id: string) => void;
+    editTask: (id: string, updates: Partial<TodoTask>) => void;
+    toggleLock: (id: string) => void;
+    moveTask: (id: string, direction: -1 | 1) => void;
+    moveTaskToGroup: (id: string, group: string) => void;
+    reorderTaskTo: (dragId: string, targetId: string) => void;
+    toggleSubtask: (taskId: string, subtaskId: string) => void;
+    addSubtask: (taskId: string, title: string) => void;
+}
+
+const TodoContext = createContext<TodoContextValue | null>(null);
+
+export function useTodo() {
+    const ctx = useContext(TodoContext);
+    if (!ctx) {
+        throw new Error('Todo compound components must be rendered inside <Todo>');
+    }
+    return ctx;
+}
+
+const PRIORITY_TONE: Record<NonNullable<TodoTask['priority']>, string> = {
+    high: 'bg-destructive/15 text-destructive border-destructive/30',
+    medium: 'bg-warning/15 text-warning-foreground border-warning/30',
+    low: 'bg-muted text-muted-foreground border-border',
 };
 
-export function Todo({
-    items,
-    defaultItems = [
-        { id: '1', title: 'Wire Inertia useForm errors', completed: true, group: 'Frontend', priority: 'high' },
-        { id: '2', title: 'Verify Top-Layer modals & sheets', completed: false, group: 'Frontend', priority: 'medium' },
-        { id: '3', title: 'Run vp check before production build', completed: false, group: 'Release', priority: 'low' },
-    ],
-    onItemsChange,
-    onAdd,
-    onToggle,
-    onReorder,
-    onDelete,
-    layout = 'list',
-    reorderable = true,
-    placeholder = 'Add a new task...',
+const VARIANT_CLASSES: Record<NonNullable<TodoProps['variant']>, string> = {
+    default: 'rounded-xl border border-border bg-card p-4 shadow-xs',
+    bordered: 'rounded-xl border-2 border-border bg-background p-4',
+    minimal: 'bg-transparent p-0 border-0',
+};
+
+export interface TodoHeaderProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
+    title?: React.ReactNode;
+    searchable?: boolean;
+    searchPlaceholder?: string;
+    children?: React.ReactNode;
+}
+
+export function TodoHeader({
+    title,
+    searchable = false,
+    searchPlaceholder = 'Search tasks...',
     className,
-}: TodoProps) {
-    const reactId = React.useId();
-    const seqRef = React.useRef(10);
-    const [uncontrolled, setUncontrolled] = React.useState<TodoTask[]>(defaultItems);
-    const [draft, setDraft] = React.useState('');
-    const current = items !== undefined ? items : uncontrolled;
+    children,
+    ...props
+}: TodoHeaderProps) {
+    const { items, searchQuery, setSearchQuery, showProgress } = useTodo();
+    const completed = items.filter((t) => t.completed).length;
 
-    const commit = (next: TodoTask[]) => {
-        if (items === undefined) setUncontrolled(next);
-        onItemsChange?.(next);
-    };
-
-    const handleAdd = async (e: React.FormEvent) => {
-        e.preventDefault();
-        const title = draft.trim();
-        if (!title) return;
-        const fresh: TodoTask = {
-            id: `${reactId}-${seqRef.current++}`,
-            title,
-            completed: false,
-            group: 'General',
-            priority: 'medium',
-        };
-        commit([fresh, ...current]);
-        setDraft('');
-        await onAdd?.(title, fresh.group);
-    };
-
-    const handleToggle = async (id: string) => {
-        const target = current.find((t) => t.id === id);
-        if (!target) return;
-        const nextCompleted = !target.completed;
-        commit(current.map((t) => (t.id === id ? { ...t, completed: nextCompleted } : t)));
-        await onToggle?.(id, nextCompleted);
-    };
-
-    const handleMove = async (index: number, delta: -1 | 1) => {
-        const targetIdx = index + delta;
-        if (targetIdx < 0 || targetIdx >= current.length) return;
-        const copy = current.slice();
-        const [moved] = copy.splice(index, 1);
-        copy.splice(targetIdx, 0, moved);
-        commit(copy);
-        await onReorder?.(copy);
-    };
-
-    const handleDelete = async (id: string) => {
-        commit(current.filter((t) => t.id !== id));
-        await onDelete?.(id);
-    };
-
-    const completedCount = current.filter((t) => t.completed).length;
-
-    const renderTask = (task: TodoTask, idx: number) => (
-        <div
-            key={task.id}
-            className={cn(
-                'vibe-todo-item flex items-center justify-between gap-2.5 border border-border bg-card px-3.5 py-2.5 shadow-2xs transition-colors',
-                task.completed && 'opacity-70 bg-muted/30',
-            )}
-        >
-            <label className="flex flex-1 items-center gap-2.5 min-w-0 cursor-pointer">
-                <input
-                    type="checkbox"
-                    checked={Boolean(task.completed)}
-                    onChange={() => void handleToggle(task.id)}
-                    className="vibe-todo-checkbox-box size-4 rounded accent-primary cursor-pointer shrink-0"
-                />
-                <span className={cn('text-sm truncate', task.completed ? 'line-through text-muted-foreground' : 'text-foreground font-medium')}>
-                    {task.title}
-                </span>
-            </label>
-
-            <div className="flex items-center gap-1 shrink-0">
-                {task.priority ? (
-                    <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase', PRIORITY_BADGE[task.priority])}>
-                        {task.priority}
+    return (
+        <div className={cn('flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border/60', className)} {...props}>
+            <div className="flex items-center gap-2 min-w-0">
+                {title ? <span className="text-sm font-semibold text-foreground">{title}</span> : null}
+                {showProgress && items.length > 0 && (
+                    <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-[11px] font-mono text-muted-foreground">
+                        {completed}/{items.length}
                     </span>
-                ) : null}
-                {reorderable && layout === 'list' ? (
-                    <>
-                        <Button
-                            type="button"
-                            size="icon-xs"
-                            variant="ghost"
-                            aria-label={`Move ${task.title} up`}
-                            disabled={idx === 0}
-                            onClick={() => void handleMove(idx, -1)}
-                        >
-                            ↑
-                        </Button>
-                        <Button
-                            type="button"
-                            size="icon-xs"
-                            variant="ghost"
-                            aria-label={`Move ${task.title} down`}
-                            disabled={idx === current.length - 1}
-                            onClick={() => void handleMove(idx, 1)}
-                        >
-                            ↓
-                        </Button>
-                    </>
-                ) : null}
-                <Button
-                    type="button"
-                    size="icon-xs"
-                    variant="ghost"
-                    aria-label={`Delete ${task.title}`}
-                    onClick={() => void handleDelete(task.id)}
-                    className="text-muted-foreground hover:text-destructive"
-                >
-                    ×
-                </Button>
+                )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+                {searchable && (
+                    <div className="relative">
+                        <input
+                            type="search"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            placeholder={searchPlaceholder}
+                            aria-label={searchPlaceholder}
+                            className="h-8 w-44 sm:w-56 rounded-lg border border-input bg-background px-2.5 text-xs placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-primary"
+                        />
+                    </div>
+                )}
+                {children}
             </div>
         </div>
     );
+}
+
+export interface TodoInputProps extends React.FormHTMLAttributes<HTMLFormElement> {
+    group?: string;
+    placeholder?: string;
+    buttonLabel?: string;
+}
+
+export function TodoInput({
+    group,
+    placeholder = 'Add a task...',
+    buttonLabel = 'Add',
+    className,
+    ...props
+}: TodoInputProps) {
+    const { addTask, disabled } = useTodo();
+    const [draft, setDraft] = useState('');
+
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const trimmed = draft.trim();
+        if (!trimmed || disabled) return;
+        addTask(trimmed, group);
+        setDraft('');
+    };
 
     return (
-        <div className={cn('vibe-todo w-full space-y-3', className)}>
-            <form onSubmit={(e) => void handleAdd(e)} className="flex items-center gap-2">
+        <form onSubmit={handleSubmit} className={cn('vibe-todo-input flex items-center gap-2 w-full', className)} {...props}>
+            <div className="relative flex-1 min-w-0">
                 <input
                     type="text"
                     value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    disabled={disabled}
                     placeholder={placeholder}
-                    aria-label="New task title"
-                    onChange={(e) => setDraft(e.currentTarget.value)}
-                    className="flex-1 h-9 rounded-lg border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    aria-label={placeholder}
+                    className="w-full h-10 rounded-xl border border-input bg-background px-3.5 pr-10 text-sm text-foreground placeholder:text-muted-foreground transition-all focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary disabled:opacity-50"
                 />
-                <Button type="submit" size="sm">
-                    Add
-                </Button>
-            </form>
+                <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/50">
+                    <kbd className="hidden sm:inline-flex items-center rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px]">↵</kbd>
+                </div>
+            </div>
+            <button
+                type="submit"
+                disabled={disabled || !draft.trim()}
+                className="inline-flex shrink-0 items-center gap-1.5 h-10 px-4 rounded-xl bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 disabled:opacity-50 disabled:pointer-events-none cursor-pointer transition-colors"
+            >
+                <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span>{buttonLabel}</span>
+            </button>
+        </form>
+    );
+}
 
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>
-                    {completedCount} of {current.length} completed
+export function TodoContent({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+    const { layout } = useTodo();
+    return (
+        <div
+            className={cn(
+                layout === 'board'
+                    ? 'flex flex-col md:flex-row items-stretch overflow-x-auto pb-1 gap-3 w-full min-h-0'
+                    : 'space-y-2',
+                className,
+            )}
+            {...props}
+        >
+            {children}
+        </div>
+    );
+}
+
+export interface TodoGroupProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
+    name: string;
+    title?: React.ReactNode;
+    limit?: number;
+    collapsible?: boolean;
+    defaultCollapsed?: boolean;
+    children?: React.ReactNode;
+}
+
+export function TodoGroup({
+    name,
+    title,
+    limit,
+    collapsible = false,
+    defaultCollapsed = false,
+    className,
+    children,
+    ...props
+}: TodoGroupProps) {
+    const { filteredItems, columnLimits, draggedId, setDraggedId, moveTaskToGroup, disabled } = useTodo();
+    const [collapsed, setCollapsed] = useState(defaultCollapsed);
+    const [isDragOver, setIsDragOver] = useState(false);
+
+    const groupTasks = filteredItems.filter((t) => (t.group || 'General') === name);
+    const resolvedLimit = limit ?? columnLimits[name];
+    const atLimit = resolvedLimit !== undefined && groupTasks.length >= resolvedLimit;
+
+    return (
+        <div
+            onDragOver={(e) => {
+                if (disabled || !draggedId) return;
+                e.preventDefault();
+                setIsDragOver(true);
+            }}
+            onDragLeave={() => setIsDragOver(false)}
+            onDrop={(e) => {
+                e.preventDefault();
+                setIsDragOver(false);
+                if (disabled) return;
+                const dropId = e.dataTransfer.getData('text/plain') || draggedId;
+                if (dropId && !atLimit) {
+                    moveTaskToGroup(dropId, name);
+                }
+                setDraggedId(null);
+            }}
+            className={cn(
+                'vibe-todo-group flex flex-col flex-1 min-w-0 md:min-w-[240px] max-w-full gap-2 border border-border/60 bg-muted/30 dark:bg-muted/10 p-3 sm:p-3.5 transition-colors',
+                isDragOver && !atLimit && 'border-primary/60 bg-primary/5',
+                isDragOver && atLimit && 'border-destructive/60 bg-destructive/5',
+                className,
+            )}
+            {...props}
+        >
+            <div className="flex items-center justify-between gap-2 pb-1 border-b border-border/60">
+                <button
+                    type="button"
+                    disabled={!collapsible}
+                    onClick={() => collapsible && setCollapsed((c) => !c)}
+                    className={cn(
+                        'inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground',
+                        collapsible && 'hover:text-foreground cursor-pointer',
+                    )}
+                >
+                    {collapsible && (
+                        <svg
+                            className={cn('size-3.5 transition-transform', collapsed && '-rotate-90')}
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="m6 9 6 6 6-6" />
+                        </svg>
+                    )}
+                    <span>{title ?? name}</span>
+                </button>
+                <span
+                    className={cn(
+                        'text-[11px] font-mono',
+                        atLimit ? 'text-destructive font-semibold' : 'text-muted-foreground',
+                    )}
+                >
+                    {groupTasks.length}
+                    {resolvedLimit !== undefined ? `/${resolvedLimit}` : ''}
                 </span>
             </div>
+            {!collapsed && <div className="space-y-2">{children}</div>}
+        </div>
+    );
+}
 
-            {current.length === 0 ? (
-                <div className="vibe-todo-empty border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
-                    All caught up — add a task above.
+export function TodoTitle({
+    className,
+    completed = false,
+    children,
+    ...props
+}: React.HTMLAttributes<HTMLSpanElement> & { completed?: boolean }) {
+    return (
+        <span
+            className={cn(
+                'vibe-todo-title text-sm font-medium leading-snug text-foreground block wrap-break-word',
+                completed && 'line-through text-muted-foreground/80',
+                className,
+            )}
+            {...props}
+        >
+            {children}
+        </span>
+    );
+}
+
+export function TodoDescription({ className, children, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
+    return (
+        <p className={cn('text-xs text-muted-foreground mt-0.5 line-clamp-2', className)} {...props}>
+            {children}
+        </p>
+    );
+}
+
+export interface TodoSubitemProps extends React.HTMLAttributes<HTMLLIElement> {
+    id: string;
+    title: string;
+    completed?: boolean;
+    onToggle?: () => void;
+    disabled?: boolean;
+}
+
+export function TodoSubitem({
+    id: _id,
+    title,
+    completed = false,
+    onToggle,
+    disabled = false,
+    className,
+    ...props
+}: TodoSubitemProps) {
+    return (
+        <li
+            className={cn(
+                'flex items-center gap-2 text-xs text-foreground py-0.5',
+                completed && 'is-completed text-muted-foreground line-through',
+                className,
+            )}
+            {...props}
+        >
+            <input
+                type="checkbox"
+                checked={completed}
+                disabled={disabled}
+                onChange={() => onToggle?.()}
+                aria-label={title}
+                className="size-3.5 rounded border-input accent-primary cursor-pointer"
+            />
+            <span className="truncate">{title}</span>
+        </li>
+    );
+}
+
+export const TodoSubtask = TodoSubitem;
+
+export interface TodoItemProps extends React.HTMLAttributes<HTMLDivElement> {
+    task: TodoTask;
+    index?: number;
+    total?: number;
+}
+
+export function TodoItem({
+    task,
+    index = 0,
+    total = 1,
+    className,
+    children,
+    ...props
+}: TodoItemProps) {
+    const {
+        layout,
+        disabled,
+        reorderable,
+        allowSubtasks,
+        allowInlineEdit,
+        allowLock,
+        draggedId,
+        setDraggedId,
+        toggleTask,
+        deleteTask,
+        editTask,
+        toggleLock,
+        moveTask,
+        reorderTaskTo,
+        toggleSubtask,
+        addSubtask,
+    } = useTodo();
+
+    const [editing, setEditing] = useState(false);
+    const [editTitle, setEditTitle] = useState(task.title);
+    const [subDraft, setSubDraft] = useState('');
+    const [isOver, setIsOver] = useState(false);
+
+    const isLocked = Boolean(task.locked);
+    const canDrag = reorderable && !disabled && !isLocked;
+
+    const subtasks = task.subtasks ?? [];
+    const doneSubtasks = subtasks.filter((s) => s.completed).length;
+    const subPct = subtasks.length > 0 ? Math.round((doneSubtasks / subtasks.length) * 100) : 0;
+
+    const saveEdit = () => {
+        const next = editTitle.trim();
+        if (next && next !== task.title) {
+            editTask(task.id, { title: next });
+        } else {
+            setEditTitle(task.title);
+        }
+        setEditing(false);
+    };
+
+    return (
+        <div
+            draggable={canDrag}
+            onDragStart={(e) => {
+                if (!canDrag) return;
+                e.dataTransfer.setData('text/plain', task.id);
+                e.dataTransfer.effectAllowed = 'move';
+                setDraggedId(task.id);
+            }}
+            onDragEnd={() => {
+                setDraggedId(null);
+                setIsOver(false);
+            }}
+            onDragOver={(e) => {
+                if (!reorderable || disabled || !draggedId || draggedId === task.id) return;
+                e.preventDefault();
+                setIsOver(true);
+            }}
+            onDragLeave={() => setIsOver(false)}
+            onDrop={(e) => {
+                e.preventDefault();
+                setIsOver(false);
+                if (!reorderable || disabled) return;
+                const dragId = e.dataTransfer.getData('text/plain') || draggedId;
+                if (dragId && dragId !== task.id) {
+                    reorderTaskTo(dragId, task.id);
+                }
+                setDraggedId(null);
+            }}
+            className={cn(
+                'vibe-todo-item group flex flex-col gap-2 border border-border/70 dark:border-border/50 bg-card px-3 py-2.5 text-sm shadow-2xs transition-all',
+                task.completed && 'opacity-75 bg-muted/30',
+                draggedId === task.id && 'opacity-40',
+                isOver && 'border-primary ring-1 ring-primary/30',
+                canDrag && 'cursor-grab active:cursor-grabbing',
+                className,
+            )}
+            {...props}
+        >
+            <div className="flex items-start gap-2.5 min-w-0">
+                {canDrag && (
+                    <span className="mt-1 text-muted-foreground/50 group-hover:text-muted-foreground select-none shrink-0" aria-hidden="true">
+                        <svg className="size-3.5" viewBox="0 0 24 24" fill="currentColor">
+                            <circle cx="9" cy="6" r="1.5" />
+                            <circle cx="15" cy="6" r="1.5" />
+                            <circle cx="9" cy="12" r="1.5" />
+                            <circle cx="15" cy="12" r="1.5" />
+                            <circle cx="9" cy="18" r="1.5" />
+                            <circle cx="15" cy="18" r="1.5" />
+                        </svg>
+                    </span>
+                )}
+                <input
+                    type="checkbox"
+                    checked={task.completed}
+                    disabled={disabled || isLocked}
+                    onChange={() => toggleTask(task.id)}
+                    aria-label={task.title}
+                    className="mt-0.5 size-4 rounded border-input accent-primary cursor-pointer shrink-0"
+                />
+
+                <div className="flex-1 min-w-0">
+                    {children ?? (
+                        <>
+                            {editing ? (
+                                <input
+                                    type="text"
+                                    value={editTitle}
+                                    autoFocus
+                                    onChange={(e) => setEditTitle(e.target.value)}
+                                    onBlur={saveEdit}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') saveEdit();
+                                        if (e.key === 'Escape') {
+                                            setEditTitle(task.title);
+                                            setEditing(false);
+                                        }
+                                    }}
+                                    className="w-full h-7 rounded border border-primary bg-background px-2 text-sm focus:outline-none"
+                                />
+                            ) : (
+                                <div
+                                    onDoubleClick={() => {
+                                        if (allowInlineEdit && !disabled && !isLocked) {
+                                            setEditTitle(task.title);
+                                            setEditing(true);
+                                        }
+                                    }}
+                                >
+                                    <TodoTitle completed={task.completed}>{task.title}</TodoTitle>
+                                    {task.description && <TodoDescription>{task.description}</TodoDescription>}
+                                </div>
+                            )}
+                            {layout === 'board' && task.priority && (
+                                <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                                    <span
+                                        className={cn(
+                                            'text-[10px] font-medium px-1.5 py-0.5 rounded border capitalize',
+                                            PRIORITY_TONE[task.priority],
+                                        )}
+                                    >
+                                        {task.priority}
+                                    </span>
+                                </div>
+                            )}
+                        </>
+                    )}
                 </div>
-            ) : layout === 'board' ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div className="vibe-todo-group border border-border bg-muted/25 p-3 space-y-2">
-                        <div className="text-xs font-semibold text-foreground uppercase tracking-wider">Open</div>
-                        {current.filter((t) => !t.completed).map((t, i) => renderTask(t, i))}
-                    </div>
-                    <div className="vibe-todo-group border border-border bg-muted/25 p-3 space-y-2">
-                        <div className="text-xs font-semibold text-success uppercase tracking-wider">Done</div>
-                        {current.filter((t) => t.completed).map((t, i) => renderTask(t, i))}
-                    </div>
+
+                {layout !== 'board' && task.priority && (
+                    <span
+                        className={cn(
+                            'text-[10px] font-medium px-1.5 py-0.5 rounded border capitalize shrink-0 self-center',
+                            PRIORITY_TONE[task.priority],
+                        )}
+                    >
+                        {task.priority}
+                    </span>
+                )}
+
+                <div
+                    className={cn(
+                        'items-center gap-0.5 shrink-0',
+                        isLocked
+                            ? 'flex'
+                            : 'hidden group-hover:flex group-focus-within:flex',
+                    )}
+                >
+                    {allowLock && (
+                        <button
+                            type="button"
+                            disabled={disabled}
+                            onClick={() => toggleLock(task.id)}
+                            aria-label={isLocked ? `Unlock "${task.title}"` : `Lock "${task.title}"`}
+                            className="inline-flex size-6 items-center justify-center rounded hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer"
+                        >
+                            {isLocked ? (
+                                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <rect width="18" height="11" x="3" y="11" rx="2" />
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                </svg>
+                            ) : (
+                                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <rect width="18" height="11" x="3" y="11" rx="2" />
+                                    <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+                                </svg>
+                            )}
+                        </button>
+                    )}
+
+                    {allowInlineEdit && !isLocked && (
+                        <button
+                            type="button"
+                            disabled={disabled}
+                            onClick={() => {
+                                setEditTitle(task.title);
+                                setEditing(true);
+                            }}
+                            aria-label={`Edit "${task.title}"`}
+                            className="inline-flex size-6 items-center justify-center rounded hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer"
+                        >
+                            <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M12 20h9" />
+                                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                            </svg>
+                        </button>
+                    )}
+
+                    {reorderable && !isLocked && (
+                        <>
+                            <button
+                                type="button"
+                                disabled={disabled || index === 0}
+                                onClick={() => moveTask(task.id, -1)}
+                                aria-label={`Move "${task.title}" up`}
+                                className="inline-flex size-6 items-center justify-center rounded hover:bg-muted text-muted-foreground disabled:opacity-30 cursor-pointer"
+                            >
+                                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="m18 15-6-6-6 6" />
+                                </svg>
+                            </button>
+                            <button
+                                type="button"
+                                disabled={disabled || index === total - 1}
+                                onClick={() => moveTask(task.id, 1)}
+                                aria-label={`Move "${task.title}" down`}
+                                className="inline-flex size-6 items-center justify-center rounded hover:bg-muted text-muted-foreground disabled:opacity-30 cursor-pointer"
+                            >
+                                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="m6 9 6 6 6-6" />
+                                </svg>
+                            </button>
+                        </>
+                    )}
+
+                    {!isLocked && (
+                        <button
+                            type="button"
+                            disabled={disabled}
+                            onClick={() => deleteTask(task.id)}
+                            aria-label={`Delete "${task.title}"`}
+                            className="inline-flex size-6 items-center justify-center rounded hover:bg-destructive/15 text-muted-foreground hover:text-destructive cursor-pointer"
+                        >
+                            <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M18 6 6 18M6 6l12 12" />
+                            </svg>
+                        </button>
+                    )}
                 </div>
-            ) : (
-                <div className="space-y-2">{current.map((t, i) => renderTask(t, i))}</div>
+            </div>
+
+            {(subtasks.length > 0 || allowSubtasks) && (
+                <div className="pl-6 space-y-1.5">
+                    {subtasks.length > 0 && (
+                        <>
+                            <div className="flex items-center gap-2">
+                                <div className="h-1 flex-1 rounded-full bg-muted overflow-hidden">
+                                    <div
+                                        className="h-full rounded-full bg-primary transition-all duration-300"
+                                        style={{ width: `${subPct}%` }}
+                                    />
+                                </div>
+                                <span className="text-[10px] font-mono text-muted-foreground">{subPct}%</span>
+                            </div>
+                            <ul className="space-y-0.5">
+                                {subtasks.map((sub) => (
+                                    <TodoSubitem
+                                        key={sub.id}
+                                        id={sub.id}
+                                        title={sub.title}
+                                        completed={sub.completed}
+                                        disabled={disabled || isLocked}
+                                        onToggle={() => toggleSubtask(task.id, sub.id)}
+                                    />
+                                ))}
+                            </ul>
+                        </>
+                    )}
+                    {allowSubtasks && !isLocked && (
+                        <form
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                const trimmed = subDraft.trim();
+                                if (!trimmed || disabled) return;
+                                addSubtask(task.id, trimmed);
+                                setSubDraft('');
+                            }}
+                            className="flex items-center gap-1.5 pt-0.5"
+                        >
+                            <input
+                                type="text"
+                                value={subDraft}
+                                onChange={(e) => setSubDraft(e.target.value)}
+                                disabled={disabled}
+                                placeholder="Add subtask..."
+                                aria-label={`Add subtask to ${task.title}`}
+                                className="h-6 flex-1 rounded border border-border/70 bg-muted/20 px-2 text-xs placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+                            />
+                        </form>
+                    )}
+                </div>
             )}
         </div>
+    );
+}
+
+export function TodoFooter({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+    const { items } = useTodo();
+    const completed = items.filter((t) => t.completed).length;
+
+    return (
+        <div
+            className={cn(
+                'flex items-center justify-between border-t border-border/60 pt-2.5 text-xs text-muted-foreground',
+                className,
+            )}
+            {...props}
+        >
+            {children ?? (
+                <>
+                    <span>{completed} of {items.length} completed</span>
+                    <span>{items.length - completed} remaining</span>
+                </>
+            )}
+        </div>
+    );
+}
+
+export function TodoEmpty({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+    return (
+        <div
+            className={cn(
+                'vibe-todo-empty border border-dashed border-border bg-muted/20 px-4 py-8 text-center text-xs text-muted-foreground',
+                className,
+            )}
+            {...props}
+        >
+            {children ?? 'No tasks yet.'}
+        </div>
+    );
+}
+
+export function Todo({
+    items,
+    defaultItems = [],
+    onItemsChange,
+    onAdd,
+    onToggle,
+    onDelete,
+    onEdit,
+    onSubtaskToggle,
+    onSubtaskAdd,
+    layout = 'list',
+    groups: groupsProp,
+    columnLimits = {},
+    collapsibleGroups = false,
+    reorderable = true,
+    searchable = false,
+    searchPlaceholder = 'Search tasks...',
+    allowSubtasks = false,
+    allowInlineEdit = true,
+    allowLock = true,
+    showProgress = true,
+    placeholder = 'Add a task...',
+    disabled = false,
+    variant = 'default',
+    showCounts = true,
+    persistKey,
+    className,
+    children,
+    ...props
+}: TodoProps) {
+    const reactId = useId();
+    const storageKey = persistKey ? `vibe-todo:${persistKey}` : null;
+
+    const [uncontrolledItems, setUncontrolledItems] = useState<TodoTask[]>(() => {
+        if (storageKey && typeof window !== 'undefined') {
+            try {
+                const raw = window.localStorage.getItem(storageKey);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch {
+                // ignore corrupt storage
+            }
+        }
+        return defaultItems;
+    });
+    const [searchQuery, setSearchQuery] = useState('');
+    const [draggedId, setDraggedId] = useState<string | null>(null);
+
+    const isControlled = items !== undefined;
+    const currentItems = isControlled ? items : uncontrolledItems;
+
+    useEffect(() => {
+        if (!storageKey || isControlled || typeof window === 'undefined') return;
+        try {
+            window.localStorage.setItem(storageKey, JSON.stringify(uncontrolledItems));
+        } catch {
+            // ignore quota errors
+        }
+    }, [isControlled, storageKey, uncontrolledItems]);
+
+    const commit = useCallback(
+        (next: TodoTask[]) => {
+            if (!isControlled) setUncontrolledItems(next);
+            onItemsChange?.(next);
+        },
+        [isControlled, onItemsChange],
+    );
+
+    const addTask = useCallback(
+        (title: string, group?: string) => {
+            const trimmed = title.trim();
+            if (!trimmed || disabled) return;
+            const targetGroup = group ?? groupsProp?.[0] ?? 'General';
+            const nextTask: TodoTask = {
+                id: `${reactId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                title: trimmed,
+                completed: false,
+                group: targetGroup,
+                priority: 'medium',
+                subtasks: [],
+            };
+            commit([...currentItems, nextTask]);
+            onAdd?.(trimmed, targetGroup);
+        },
+        [commit, currentItems, disabled, groupsProp, onAdd, reactId],
+    );
+
+    const toggleTask = useCallback(
+        (id: string) => {
+            if (disabled) return;
+            const target = currentItems.find((t) => t.id === id);
+            if (!target || target.locked) return;
+            const nextCompleted = !target.completed;
+            commit(
+                currentItems.map((t) => (t.id === id ? { ...t, completed: nextCompleted } : t)),
+            );
+            onToggle?.(id, nextCompleted);
+        },
+        [commit, currentItems, disabled, onToggle],
+    );
+
+    const deleteTask = useCallback(
+        (id: string) => {
+            if (disabled) return;
+            const target = currentItems.find((t) => t.id === id);
+            if (target?.locked) return;
+            commit(currentItems.filter((t) => t.id !== id));
+            onDelete?.(id);
+        },
+        [commit, currentItems, disabled, onDelete],
+    );
+
+    const editTask = useCallback(
+        (id: string, updates: Partial<TodoTask>) => {
+            if (disabled) return;
+            const target = currentItems.find((t) => t.id === id);
+            if (!target || target.locked) return;
+            commit(currentItems.map((t) => (t.id === id ? { ...t, ...updates } : t)));
+            onEdit?.(id, updates);
+        },
+        [commit, currentItems, disabled, onEdit],
+    );
+
+    const toggleLock = useCallback(
+        (id: string) => {
+            if (disabled) return;
+            commit(currentItems.map((t) => (t.id === id ? { ...t, locked: !t.locked } : t)));
+        },
+        [commit, currentItems, disabled],
+    );
+
+    const moveTask = useCallback(
+        (id: string, direction: -1 | 1) => {
+            if (disabled || !reorderable) return;
+            const idx = currentItems.findIndex((t) => t.id === id);
+            const target = idx + direction;
+            if (idx === -1 || target < 0 || target >= currentItems.length) return;
+            if (currentItems[idx].locked) return;
+            const copy = [...currentItems];
+            const [item] = copy.splice(idx, 1);
+            copy.splice(target, 0, item);
+            commit(copy);
+        },
+        [commit, currentItems, disabled, reorderable],
+    );
+
+    const moveTaskToGroup = useCallback(
+        (id: string, group: string) => {
+            if (disabled) return;
+            const target = currentItems.find((t) => t.id === id);
+            if (!target || target.locked) return;
+            commit(currentItems.map((t) => (t.id === id ? { ...t, group } : t)));
+        },
+        [commit, currentItems, disabled],
+    );
+
+    const reorderTaskTo = useCallback(
+        (dragId: string, targetId: string) => {
+            if (disabled || !reorderable || dragId === targetId) return;
+            const fromIdx = currentItems.findIndex((t) => t.id === dragId);
+            const toIdx = currentItems.findIndex((t) => t.id === targetId);
+            if (fromIdx === -1 || toIdx === -1 || currentItems[fromIdx].locked) return;
+            const copy = [...currentItems];
+            const [dragged] = copy.splice(fromIdx, 1);
+            if (dragged.group !== copy[toIdx]?.group && copy[toIdx]?.group) {
+                dragged.group = copy[toIdx].group;
+            }
+            copy.splice(toIdx, 0, dragged);
+            commit(copy);
+        },
+        [commit, currentItems, disabled, reorderable],
+    );
+
+    const toggleSubtask = useCallback(
+        (taskId: string, subtaskId: string) => {
+            if (disabled) return;
+            let toggledState = false;
+            commit(
+                currentItems.map((task) => {
+                    if (task.id !== taskId || task.locked) return task;
+                    return {
+                        ...task,
+                        subtasks: (task.subtasks ?? []).map((sub) => {
+                            if (sub.id !== subtaskId) return sub;
+                            toggledState = !sub.completed;
+                            return { ...sub, completed: toggledState };
+                        }),
+                    };
+                }),
+            );
+            onSubtaskToggle?.(taskId, subtaskId, toggledState);
+        },
+        [commit, currentItems, disabled, onSubtaskToggle],
+    );
+
+    const addSubtask = useCallback(
+        (taskId: string, title: string) => {
+            const trimmed = title.trim();
+            if (!trimmed || disabled) return;
+            const newSub: TodoSubtaskItem = {
+                id: `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                title: trimmed,
+                completed: false,
+            };
+            commit(
+                currentItems.map((task) => {
+                    if (task.id !== taskId || task.locked) return task;
+                    return { ...task, subtasks: [...(task.subtasks ?? []), newSub] };
+                }),
+            );
+            onSubtaskAdd?.(taskId, trimmed);
+        },
+        [commit, currentItems, disabled, onSubtaskAdd],
+    );
+
+    const filteredItems = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        if (!q) return currentItems;
+        return currentItems.filter(
+            (t) =>
+                t.title.toLowerCase().includes(q) ||
+                (t.description && t.description.toLowerCase().includes(q)) ||
+                (t.group && t.group.toLowerCase().includes(q)),
+        );
+    }, [currentItems, searchQuery]);
+
+    const resolvedGroups = useMemo(() => {
+        if (groupsProp && groupsProp.length > 0) return groupsProp;
+        const seen = new Set<string>();
+        currentItems.forEach((t) => seen.add(t.group || 'General'));
+        return seen.size > 0 ? Array.from(seen) : ['General'];
+    }, [currentItems, groupsProp]);
+
+    const ctxValue = useMemo<TodoContextValue>(
+        () => ({
+            items: currentItems,
+            filteredItems,
+            layout,
+            searchQuery,
+            setSearchQuery,
+            disabled,
+            reorderable,
+            allowSubtasks,
+            allowInlineEdit,
+            allowLock,
+            showProgress,
+            columnLimits,
+            draggedId,
+            setDraggedId,
+            addTask,
+            toggleTask,
+            deleteTask,
+            editTask,
+            toggleLock,
+            moveTask,
+            moveTaskToGroup,
+            reorderTaskTo,
+            toggleSubtask,
+            addSubtask,
+        }),
+        [
+            addSubtask,
+            addTask,
+            allowInlineEdit,
+            allowLock,
+            allowSubtasks,
+            columnLimits,
+            currentItems,
+            deleteTask,
+            disabled,
+            draggedId,
+            editTask,
+            filteredItems,
+            layout,
+            moveTask,
+            moveTaskToGroup,
+            reorderTaskTo,
+            reorderable,
+            searchQuery,
+            showProgress,
+            toggleLock,
+            toggleSubtask,
+            toggleTask,
+        ],
+    );
+
+    return (
+        <TodoContext.Provider value={ctxValue}>
+            <div className={cn('space-y-3', VARIANT_CLASSES[variant], className)} {...props}>
+                {children ? (
+                    children
+                ) : (
+                    <>
+                        {(searchable || showCounts) && (
+                            <TodoHeader
+                                searchable={searchable}
+                                searchPlaceholder={searchPlaceholder}
+                            />
+                        )}
+                        <TodoInput placeholder={placeholder} />
+                        {filteredItems.length === 0 && layout === 'list' ? (
+                            <TodoEmpty />
+                        ) : layout === 'board' ? (
+                            <TodoContent>
+                                {resolvedGroups.map((group) => {
+                                    const groupTasks = filteredItems.filter(
+                                        (t) => (t.group || 'General') === group,
+                                    );
+                                    return (
+                                        <TodoGroup
+                                            key={group}
+                                            name={group}
+                                            collapsible={collapsibleGroups}
+                                        >
+                                            {groupTasks.length === 0 ? (
+                                                <TodoEmpty className="py-4">No tasks in {group}</TodoEmpty>
+                                            ) : (
+                                                groupTasks.map((task, idx) => (
+                                                    <TodoItem
+                                                        key={task.id}
+                                                        task={task}
+                                                        index={idx}
+                                                        total={groupTasks.length}
+                                                    />
+                                                ))
+                                            )}
+                                        </TodoGroup>
+                                    );
+                                })}
+                            </TodoContent>
+                        ) : (
+                            <TodoContent>
+                                {filteredItems.map((task, idx) => (
+                                    <TodoItem
+                                        key={task.id}
+                                        task={task}
+                                        index={idx}
+                                        total={filteredItems.length}
+                                    />
+                                ))}
+                            </TodoContent>
+                        )}
+                        {showCounts && currentItems.length > 0 && <TodoFooter />}
+                    </>
+                )}
+            </div>
+        </TodoContext.Provider>
     );
 }

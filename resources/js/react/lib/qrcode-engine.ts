@@ -174,7 +174,7 @@ export function generateQrMatrix(text: string, level: QrErrorLevel = 'M'): boole
     const bytes = encodeUtf8Bytes(text || ' ');
 
     let typeNumber = 1;
-    for (; typeNumber < 10; typeNumber++) {
+    for (; typeNumber <= 10; typeNumber++) {
         const blocks = getRsBlocks(typeNumber, levelVal);
         const totalBytes = blocks.reduce((acc, b) => acc + b.dataCount, 0);
         const bitBudget = 4 + (typeNumber < 10 ? 8 : 16) + bytes.length * 8;

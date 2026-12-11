@@ -2,6 +2,7 @@ import * as React from 'react';
 import { cn } from '../lib/cn';
 import { Button, type ButtonVariant } from './Button';
 import { FieldLabel } from './Field';
+import { useOptionalVibeToast } from './Toast';
 
 export type ClipboardVariant = 'outline' | 'ghost' | 'primary' | 'secondary' | 'surface' | 'default' | 'field' | 'input' | 'code' | 'box';
 export type ClipboardSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'icon-xs' | 'icon-sm' | 'icon-md' | 'icon-lg' | 'icon-xl';
@@ -9,7 +10,8 @@ export type ClipboardBaseSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type ClipboardBubblePosition = 'top' | 'bottom' | 'left' | 'right' | false;
 
 export interface ClipboardProps {
-    value: string;
+    value?: string;
+    target?: string;
     label?: React.ReactNode;
     description?: React.ReactNode;
     prefix?: React.ReactNode;
@@ -20,9 +22,13 @@ export interface ClipboardProps {
     masked?: boolean;
     disabled?: boolean;
     buttonText?: string;
+    copyLabel?: string;
     copiedText?: string;
+    copiedLabel?: string;
     failedText?: string;
+    failedLabel?: string;
     bubble?: ClipboardBubblePosition;
+    toast?: boolean | string;
     duration?: number;
     className?: string;
     wrapperClassName?: string;
@@ -74,19 +80,24 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
 
 export function Clipboard({
     value,
+    target,
     label,
     description,
     prefix,
     icon,
-    variant = 'field',
+    variant = 'outline',
     size = 'md',
     mode,
     masked = false,
     disabled = false,
     buttonText,
-    copiedText = 'Copied!',
-    failedText = 'Failed',
+    copyLabel,
+    copiedText,
+    copiedLabel,
+    failedText,
+    failedLabel,
     bubble = 'top',
+    toast: toastProp = false,
     duration = 2000,
     className,
     wrapperClassName,
@@ -94,9 +105,14 @@ export function Clipboard({
 }: ClipboardProps) {
     const reactId = React.useId();
     const sourceId = `vibe-clipboard-${reactId}`;
+    const toastApi = useOptionalVibeToast();
     const [status, setStatus] = React.useState<'idle' | 'copied' | 'failed'>('idle');
     const [revealed, setRevealed] = React.useState(false);
     const timerRef = React.useRef<number | null>(null);
+
+    const idleLabel = buttonText ?? copyLabel;
+    const doneLabel = copiedText ?? copiedLabel ?? 'Copied!';
+    const errLabel = failedText ?? failedLabel ?? 'Failed';
 
     React.useEffect(() => {
         return () => {
@@ -109,11 +125,32 @@ export function Clipboard({
     const isBoxMode = mode ? mode === 'box' : (normalizedVariant === 'field' || normalizedVariant === 'code');
     const bs = BOX_SIZES[baseSize] ?? BOX_SIZES.md;
 
+    const resolveTargetText = (): string => {
+        if (target && typeof document !== 'undefined') {
+            const el = document.querySelector(target) as HTMLInputElement | HTMLTextAreaElement | HTMLElement | null;
+            if (el) {
+                if ('value' in el && typeof el.value === 'string') return el.value;
+                const text = el.textContent?.trim() ?? '';
+                if (text !== '') return text;
+            }
+        }
+        if (value !== undefined) return value;
+        return '';
+    };
+
     const handleCopy = async () => {
         if (disabled) return;
-        const ok = await copyTextToClipboard(value);
+        const text = resolveTargetText();
+        const ok = await copyTextToClipboard(text);
         setStatus(ok ? 'copied' : 'failed');
-        if (ok) onCopy?.(value);
+        if (ok) {
+            onCopy?.(text);
+            if (toastProp && toastApi) {
+                toastApi.success(typeof toastProp === 'string' ? toastProp : doneLabel);
+            }
+        } else if (toastProp && toastApi) {
+            toastApi.error(errLabel);
+        }
         if (timerRef.current !== null) window.clearTimeout(timerRef.current);
         timerRef.current = window.setTimeout(() => setStatus('idle'), Math.max(300, duration));
     };
@@ -132,14 +169,21 @@ export function Clipboard({
         xl: 'icon-xl',
     };
 
+    const defaultIdleIcon = (
+        <svg className={bs.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect width="13" height="13" x="9" y="9" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+    );
+
     const copyButton = (
         <Button
             type="button"
             variant={buttonVariant}
-            size={isBoxMode ? 'icon-xs' : buttonText ? baseSize : iconSizeMap[baseSize]}
+            size={isBoxMode ? 'icon-xs' : idleLabel ? baseSize : iconSizeMap[baseSize]}
             disabled={disabled}
             onClick={handleCopy}
-            aria-label={status === 'copied' ? copiedText : `Copy ${label ?? 'value'}`}
+            aria-label={status === 'copied' ? doneLabel : `Copy ${label ?? 'value'}`}
             className={cn(
                 'vibe-clipboard-trigger',
                 status === 'copied' && 'is-copied',
@@ -148,24 +192,21 @@ export function Clipboard({
             )}
         >
             <span className="vibe-clipboard-state-idle inline-flex items-center gap-1.5">
-                <svg className={bs.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect width="13" height="13" x="9" y="9" rx="2" />
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                </svg>
-                {buttonText ? <span>{buttonText}</span> : null}
+                {!isBoxMode && icon ? icon : defaultIdleIcon}
+                {idleLabel ? <span>{idleLabel}</span> : null}
             </span>
             <span className="vibe-clipboard-state-copied items-center gap-1.5">
                 <svg className={bs.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M4 12l5 5L20 7" />
                 </svg>
-                {buttonText ? <span>{copiedText}</span> : null}
+                {idleLabel ? <span>{doneLabel}</span> : null}
             </span>
             <span className="vibe-clipboard-state-failed items-center gap-1.5">
                 <svg className={bs.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="10" />
                     <path d="M12 8v4m0 4h.01" />
                 </svg>
-                {buttonText ? <span>{failedText}</span> : null}
+                {idleLabel ? <span>{errLabel}</span> : null}
             </span>
         </Button>
     );
@@ -184,7 +225,7 @@ export function Clipboard({
                     : 'sr-only',
             )}
         >
-            {status === 'copied' ? copiedText : status === 'failed' ? failedText : ''}
+            {status === 'copied' ? doneLabel : status === 'failed' ? errLabel : ''}
         </span>
     );
 
@@ -201,6 +242,8 @@ export function Clipboard({
         normalizedVariant === 'code'
             ? 'bg-muted/60 border-border font-mono'
             : 'bg-background border-input focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 shadow-2xs';
+
+    const displayVal = value ?? '';
 
     return (
         <div className={cn('vibe-clipboard-box w-full', wrapperClassName)}>
@@ -232,7 +275,7 @@ export function Clipboard({
 
                 {normalizedVariant === 'code' && !masked ? (
                     <code id={sourceId} className="flex-1 min-w-0 truncate text-foreground select-all cursor-text">
-                        {value}
+                        {displayVal}
                     </code>
                 ) : (
                     <input
@@ -240,7 +283,7 @@ export function Clipboard({
                         type={masked && !revealed ? 'password' : 'text'}
                         readOnly
                         disabled={disabled}
-                        value={value}
+                        value={displayVal}
                         aria-label={typeof label === 'string' ? label : 'Copy value'}
                         aria-describedby={description ? `${sourceId}-description` : undefined}
                         className={cn(

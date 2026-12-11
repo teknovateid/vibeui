@@ -326,8 +326,8 @@ export function InputGenerateOverviewDemo() {
             <InputGenerate
                 label="Structured Coupon Pattern"
                 generator="pattern"
-                pattern="VIBE-XXXX-9999"
-                description="Custom character pattern (X = alpha, 9 = digit)."
+                pattern="VIBE-@#@#-####"
+                description="Custom character pattern (@ = alpha, # = digit, * = alphanumeric)."
             />
             <InputGenerate
                 label="Workspace Slug"
@@ -775,8 +775,10 @@ const DATE_MODE_DEFAULTS: Record<DateTimeMode, { label: string; initial: string 
     single: { label: 'Single Date (type="single")', initial: '2026-12-09', presets: true },
     datetime: { label: 'Date & Time (type="datetime")', initial: '2026-12-09 14:30' },
     range: { label: 'Date Range (type="range")', initial: ['2026-12-09', '2026-12-16'], presets: true },
+    'datetime-range': { label: 'DateTime Range (type="datetime-range")', initial: ['2026-12-09 09:00', '2026-12-12 17:00'], presets: true },
     multiple: { label: 'Multiple Dates (type="multiple")', initial: ['2026-12-09', '2026-12-12'] },
     time: { label: 'Time Picker (type="time")', initial: '14:30' },
+    'time-range': { label: 'Time Range (type="time-range")', initial: ['09:00', '17:00'] },
     month: { label: 'Month Picker (type="month")', initial: '2026-12' },
 };
 
@@ -1365,7 +1367,7 @@ export function InputGenerateModesDemo() {
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
             <InputGenerate label="UUID v4" generator="uuid" defaultValue="550e8400-e29b-41d4-a716-446655440000" />
-            <InputGenerate label="License Pattern" generator="pattern" pattern="VIBE-XXXX-9999" uppercase defaultValue="VIBE-K9P2-4081" />
+            <InputGenerate label="License Pattern" generator="pattern" pattern="VIBE-@#@#-####" uppercase defaultValue="VIBE-K9P2-4081" />
             <InputGenerate label="Hex API Token" generator="random" charset="hex" length={16} chunk={4} separator="-" defaultValue="a4f9-91c2-0e4b-77aa" />
             <InputGenerate label="URL Slug" generator="slug" defaultValue="vibe-rust-release" />
         </div>

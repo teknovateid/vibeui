@@ -7,14 +7,24 @@ export type ModalSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl'
 export type ModalPosition = 'top' | 'center' | 'bottom';
 export type ModalVariant = 'default' | 'outline' | 'ghost' | 'flat' | 'muted' | 'elevated' | 'container';
 
+export type ModalAnimation = 'pop' | 'bounce' | 'pulse' | 'wobble' | 'shake' | false;
+
+interface ModalContextValue {
+    requestClose: () => void;
+}
+
+const ModalContext = React.createContext<ModalContextValue | null>(null);
+
 export interface ModalProps extends Omit<React.DialogHTMLAttributes<HTMLDialogElement>, 'title'> {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     dismissible?: boolean;
     showClose?: boolean;
     size?: ModalSize;
+    maxWidth?: ModalSize;
     position?: ModalPosition;
     variant?: ModalVariant;
+    animation?: ModalAnimation;
     title?: React.ReactNode;
     description?: React.ReactNode;
     footer?: React.ReactNode;
@@ -57,9 +67,11 @@ export function Modal({
     onOpenChange,
     dismissible = true,
     showClose = true,
-    size = 'md',
+    size,
+    maxWidth = '2xl',
     position = 'center',
     variant = 'default',
+    animation = 'pop',
     title,
     description,
     footer,
@@ -71,6 +83,7 @@ export function Modal({
     const modalId = id ?? `vibe-modal-${reactId}`;
     const titleId = `${modalId}-title`;
     const descId = `${modalId}-description`;
+    const effectiveSize = size ?? maxWidth;
 
     const { dialogRef, shaking, requestClose, dialogEventProps } = useDialogController({
         open,
@@ -82,52 +95,85 @@ export function Modal({
         closedby: dismissible ? 'any' : 'none',
     };
 
+    const childArray = React.Children.toArray(children);
+    const hasCompoundSlots = childArray.some(
+        (child) =>
+            React.isValidElement(child) &&
+            (child.type === ModalHeader || child.type === ModalContent || child.type === ModalFooter),
+    );
+
     return (
-        <dialog
-            ref={dialogRef}
-            id={modalId}
-            aria-labelledby={title ? titleId : undefined}
-            aria-describedby={description ? descId : undefined}
-            {...dialogAttrs}
-            {...dialogEventProps}
-            className={cn(
-                'vibe-modal vibe-modal-container relative overflow-hidden text-left shadow-2xl w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto text-card-foreground backdrop:bg-black/60 backdrop:backdrop-blur-xs',
-                MODAL_SIZES[size] ?? MODAL_SIZES.md,
-                MODAL_POSITIONS[position] ?? MODAL_POSITIONS.center,
-                MODAL_VARIANTS[variant] ?? MODAL_VARIANTS.default,
-                dismissible && 'vibe-modal-dismissible',
-                shaking && 'animate-vibe-shake',
-                className,
-            )}
+        <ModalContext.Provider value={{ requestClose }}>
+            <dialog
+                ref={dialogRef}
+                id={modalId}
+                aria-labelledby={title ? titleId : undefined}
+                aria-describedby={description ? descId : undefined}
+                {...dialogAttrs}
+                {...dialogEventProps}
+                className={cn(
+                    'vibe-modal vibe-modal-container relative overflow-hidden text-left shadow-2xl w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto text-card-foreground backdrop:bg-black/60 backdrop:backdrop-blur-xs',
+                    MODAL_SIZES[effectiveSize] ?? MODAL_SIZES['2xl'],
+                    MODAL_POSITIONS[position] ?? MODAL_POSITIONS.center,
+                    MODAL_VARIANTS[variant] ?? MODAL_VARIANTS.default,
+                    dismissible && 'vibe-modal-dismissible',
+                    open && animation && `animate-vibe-${animation}`,
+                    shaking && 'animate-vibe-shake',
+                    className,
+                )}
+                {...props}
+            >
+                {showClose ? (
+                    <div className="absolute top-4 right-4 z-10">
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            onClick={requestClose}
+                            aria-label="Close modal"
+                            className="vibe-modal-close text-muted-foreground hover:text-foreground cursor-pointer rounded-lg"
+                        >
+                            <svg className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M19 5L5 19M19 19L5 5" />
+                            </svg>
+                        </Button>
+                    </div>
+                ) : null}
+
+                {title || description ? (
+                    <ModalHeader>
+                        {title ? <ModalTitle id={titleId}>{title}</ModalTitle> : null}
+                        {description ? <ModalDescription id={descId}>{description}</ModalDescription> : null}
+                    </ModalHeader>
+                ) : null}
+
+                {children ? (hasCompoundSlots ? children : <ModalContent>{children}</ModalContent>) : null}
+                {footer ? <ModalFooter>{footer}</ModalFooter> : null}
+            </dialog>
+        </ModalContext.Provider>
+    );
+}
+
+export function ModalClose({
+    children,
+    onClick,
+    className,
+    ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+    const ctx = React.useContext(ModalContext);
+    return (
+        <Button
+            type="button"
+            variant="secondary"
+            onClick={(e) => {
+                onClick?.(e);
+                if (!e.defaultPrevented) ctx?.requestClose();
+            }}
+            className={className}
             {...props}
         >
-            {showClose ? (
-                <div className="absolute top-4 right-4 z-10">
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={requestClose}
-                        aria-label="Close modal"
-                        className="vibe-modal-close text-muted-foreground hover:text-foreground cursor-pointer rounded-lg"
-                    >
-                        <svg className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="M19 5L5 19M19 19L5 5" />
-                        </svg>
-                    </Button>
-                </div>
-            ) : null}
-
-            {(title || description) ? (
-                <ModalHeader>
-                    {title ? <ModalTitle id={titleId}>{title}</ModalTitle> : null}
-                    {description ? <ModalDescription id={descId}>{description}</ModalDescription> : null}
-                </ModalHeader>
-            ) : null}
-
-            {children ? <ModalContent>{children}</ModalContent> : null}
-            {footer ? <ModalFooter>{footer}</ModalFooter> : null}
-        </dialog>
+            {children ?? 'Close'}
+        </Button>
     );
 }
 

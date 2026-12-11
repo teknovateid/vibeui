@@ -39,7 +39,6 @@ export function DocsHero({
                 <div className="flex items-center gap-2 shrink-0">
                     <ButtonGroup
                         variant="surface"
-                        segmented
                         className="rounded-full text-[11px] font-medium shrink-0"
                         aria-label={languageLabel}
                     >

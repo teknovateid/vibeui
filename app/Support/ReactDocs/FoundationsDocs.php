@@ -40,6 +40,7 @@ class FoundationsDocs
     public static function layoutDemos(): array
     {
         $sidebarSource = self::readSource('resources/js/react/layouts/SidebarLayout.tsx');
+        $sidebarClassicSource = self::readSource('resources/js/react/layouts/SidebarClassicLayout.tsx');
         $topbarSource = self::readSource('resources/js/react/layouts/TopbarLayout.tsx');
 
         return [
@@ -64,6 +65,30 @@ class FoundationsDocs
                         'language' => 'tsx',
                         'filename' => 'resources/js/react/layouts/SidebarLayout.tsx',
                         'code' => $sidebarSource,
+                    ],
+                ],
+            ],
+            [
+                'slug' => 'sidebar-classic',
+                'title' => 'SidebarClassicLayout',
+                'badge' => 'Flush Line Nav',
+                'description' => __('docs/react.pages.layouts.demo_classic_desc'),
+                'iframeUrl' => route('docs.react.layouts.demo', ['style' => 'sidebar-classic', 'embed' => 1], false),
+                'liveDemoUrl' => route('docs.react.layouts.demo', ['style' => 'sidebar-classic'], false),
+                'sourceFiles' => ['SidebarClassicLayout.tsx', 'ClassicShell.tsx'],
+                'code' => self::sidebarClassicUsageSnippet(),
+                'codeTabs' => [
+                    [
+                        'label' => 'Usage (ClassicShell.tsx)',
+                        'language' => 'tsx',
+                        'filename' => 'resources/js/layouts/ClassicShell.tsx',
+                        'code' => self::sidebarClassicUsageSnippet(),
+                    ],
+                    [
+                        'label' => 'Source (SidebarClassicLayout.tsx)',
+                        'language' => 'tsx',
+                        'filename' => 'resources/js/react/layouts/SidebarClassicLayout.tsx',
+                        'code' => $sidebarClassicSource,
                     ],
                 ],
             ],
@@ -1049,9 +1074,17 @@ TSX;
         $foucCode = <<<'HTML'
 <meta name="color-scheme" content="light dark" />
 <script>
-  const scheme = localStorage.getItem('vibe-theme') || localStorage.getItem('color-scheme') || 'system';
-  const dark = scheme === 'dark' || (scheme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.classList.toggle('dark', dark);
+  (() => {
+    let mode = 'system';
+    try {
+      const raw = localStorage.getItem('vibe-theme');
+      if (raw) mode = raw.startsWith('{') ? (JSON.parse(raw).mode || 'system') : raw;
+      else mode = localStorage.getItem('color-scheme') || 'system';
+    } catch {}
+    const dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.classList.toggle('light', !dark);
+  })();
 </script>
 HTML;
 
@@ -1211,7 +1244,7 @@ TSX;
             'hero' => [
                 'badge' => __('docs/react.pages.badge'),
                 'badgeVariant' => 'primary',
-                'secondaryBadge' => 'Sidebar / Topbar',
+                'secondaryBadge' => 'Sidebar / Classic / Topbar',
                 'group' => __('docs/react.groups.get_started'),
                 'title' => __('docs/react.pages.layouts.title'),
                 'description' => __('docs/react.pages.layouts.description'),
@@ -1743,6 +1776,46 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     >
       {children}
     </SidebarLayout>
+  );
+}
+TSX;
+    }
+
+    private static function sidebarClassicUsageSnippet(): string
+    {
+        return <<<'TSX'
+import { Link } from '@inertiajs/react';
+import { Button, SidebarClassicLayout, type VibeNavGroup } from 'vibeui';
+
+const groups: VibeNavGroup[] = [
+  {
+    label: 'Workspace',
+    items: [
+      { label: 'Overview', href: '/dashboard', active: true },
+      { label: 'Projects', href: '/projects', badge: '12' },
+    ],
+  },
+];
+
+export function ClassicShell({ children }: { children: React.ReactNode }) {
+  return (
+    <SidebarClassicLayout
+      brand={<span className="font-bold tracking-tight">Vibe Admin</span>}
+      groups={groups}
+      navVariant="line"
+      navDensity="compact"
+      navIndicator
+      behavior="minify"
+      resizable
+      headerActions={<Button variant="secondary">Settings</Button>}
+      renderLink={(item, className) => (
+        <Link href={item.href} className={className}>
+          {item.label}
+        </Link>
+      )}
+    >
+      {children}
+    </SidebarClassicLayout>
   );
 }
 TSX;

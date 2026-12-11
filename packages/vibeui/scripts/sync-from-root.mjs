@@ -40,9 +40,7 @@ fs.writeFileSync(
     path.join(stylesTarget, 'index.css'),
     [
         '@source "../src/**/*.tsx";',
-        '@import "./custom-variant.css";',
         '@import "./app.css";',
-        '@import "./animation.css";',
         '@import "./dialog-top-layer.css";',
         '@import "./chart.css";',
         '@import "./slider.css";',

@@ -2,6 +2,7 @@ import { useState, type HTMLAttributes, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 
 export type CardVariant = 'default' | 'outline' | 'ghost' | 'flat' | 'muted' | 'elevated' | 'container';
+export type CardPadding = 'none' | 'sm' | 'md' | 'lg';
 
 const CARD_VARIANTS: Record<CardVariant, string> = {
     default: 'bg-card border border-border shadow-2xs',
@@ -13,13 +14,21 @@ const CARD_VARIANTS: Record<CardVariant, string> = {
     container: 'bg-container text-container-foreground border border-container-border shadow-xs',
 };
 
+const CARD_PADDING: Record<CardPadding, string> = {
+    none: 'p-0',
+    sm: 'p-3',
+    md: 'p-4',
+    lg: 'p-6',
+};
+
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
     variant?: CardVariant;
+    padding?: CardPadding;
 }
 
-export function Card({ variant = 'default', className, children, ...rest }: CardProps) {
+export function Card({ variant = 'default', padding = 'md', className, children, ...rest }: CardProps) {
     return (
-        <div className={cn('vibe-card text-card-foreground p-4', CARD_VARIANTS[variant], className)} {...rest}>
+        <div className={cn('vibe-card text-card-foreground', CARD_PADDING[padding] ?? CARD_PADDING.md, CARD_VARIANTS[variant], className)} {...rest}>
             {children}
         </div>
     );
@@ -65,11 +74,11 @@ export function CardFooter({ className, children, ...rest }: HTMLAttributes<HTML
     );
 }
 
-export type CardAlertVariant = 'default' | 'neutral' | 'info' | 'success' | 'warning' | 'destructive' | 'danger' | 'primary';
-export type CardAlertAppearance = 'subtle' | 'outline' | 'solid' | 'accent-left';
+export type CardAlertVariant = 'default' | 'neutral' | 'info' | 'success' | 'warning' | 'destructive' | 'danger' | 'error' | 'primary';
+export type CardAlertAppearance = 'subtle' | 'soft' | 'outline' | 'solid' | 'filled' | 'accent-left' | 'border-left';
 export type CardAlertSize = 'sm' | 'md' | 'lg';
 
-const ALERT_TONES: Record<CardAlertAppearance, Record<string, string>> = {
+const ALERT_TONES: Record<'subtle' | 'outline' | 'solid' | 'accent-left', Record<string, string>> = {
     solid: {
         info: 'bg-info text-info-foreground border-transparent shadow-xs',
         success: 'bg-success text-success-foreground border-transparent shadow-xs',
@@ -150,18 +159,20 @@ export interface CardAlertProps {
     title?: string;
     description?: string;
     icon?: ReactNode | boolean;
+    sparkles?: boolean;
     dismissible?: boolean;
     children?: ReactNode;
     className?: string;
 }
 
 export function CardAlert({
-    variant = 'info',
+    variant = 'default',
     appearance = 'subtle',
     size = 'md',
     title,
     description,
     icon = true,
+    sparkles = false,
     dismissible = false,
     children,
     className,
@@ -170,21 +181,36 @@ export function CardAlert({
     if (!visible) return null;
 
     const normVariant =
-        variant === 'danger' ? 'destructive' : variant === 'neutral' ? 'default' : variant;
+        variant === 'danger' || variant === 'error'
+            ? 'destructive'
+            : variant === 'neutral'
+              ? 'default'
+              : variant;
+    const normAppearance =
+        appearance === 'border-left'
+            ? 'accent-left'
+            : appearance === 'soft'
+              ? 'subtle'
+              : appearance === 'filled'
+                ? 'solid'
+                : appearance;
     const sc = ALERT_SIZES[size];
-    const toneClass = ALERT_TONES[appearance][normVariant] ?? ALERT_TONES.subtle.info;
+    const toneClass = (ALERT_TONES[normAppearance] ?? ALERT_TONES.subtle)[normVariant] ?? ALERT_TONES.subtle.default;
     const descTone =
-        appearance === 'solid'
+        normAppearance === 'solid'
             ? 'opacity-90'
-            : appearance === 'accent-left' || normVariant === 'default'
+            : normAppearance === 'accent-left' || normVariant === 'default'
               ? 'text-muted-foreground'
               : 'text-foreground/80';
 
     return (
-        <div role="alert" className={cn('vibe-card-alert relative flex items-start w-full', sc.card, toneClass, className)}>
+        <div role="alert" className={cn('vibe-card-alert relative flex items-start w-full overflow-hidden', sc.card, toneClass, className)}>
+            {sparkles && (
+                <span aria-hidden="true" className="pointer-events-none absolute -right-4 -top-4 size-16 rounded-full bg-current opacity-10 blur-xl" />
+            )}
             {icon !== false && (
                 <div className={cn('shrink-0 flex items-center justify-center', sc.icon)}>
-                    {icon === true ? <CardAlertIcon variant={normVariant} /> : icon}
+                    {icon === true || icon === null ? <CardAlertIcon variant={normVariant} /> : icon}
                 </div>
             )}
             <div className="flex-1 min-w-0 space-y-1">

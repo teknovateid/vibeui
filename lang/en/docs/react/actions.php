@@ -155,8 +155,9 @@ return [
         ],
         'props' => [
             'value' => 'Exact raw text string copied silently via `navigator.clipboard` (with `execCommand` fallback).',
+            'target' => 'Optional CSS selector whose DOM text/value is read lazily at copy time.',
             'mode' => 'Display format: `inline` action button vs framed `box` input/code field.',
-            'variant' => 'Visual surface treatment across inline button presets and boxed field containers.',
+            'variant' => 'Visual surface treatment across inline button presets and boxed field containers (defaults to `outline`).',
             'size' => 'Height, spacing, and icon proportions matching sibling Inputs and Buttons.',
             'masked' => 'Conceals sensitive secrets with reveal toggle in box mode while copying the real unmasked value.',
             'bubble' => 'Direction of floating copied tooltip bubble (or `false` to disable).',
@@ -169,6 +170,7 @@ return [
             'copiedText' => 'Confirmation message displayed inside button or floating bubble after copy.',
             'failedText' => 'Error feedback string displayed when clipboard write is blocked by permissions.',
             'onCopy' => 'Optional callback receiving the copied string on success.',
+            'toast' => 'Optional boolean or custom toast message dispatched after copying.',
             'disabled' => 'Disables copy interaction cleanly.',
             'className' => 'Additional classes applied to the button or inner box.',
             'wrapperClassName' => 'Outer container classes wrapping optional label, box, and description.',
@@ -339,7 +341,7 @@ return [
     'grid-list' => [
         'title' => 'Grid List',
         'description' => 'Collection showcase header paired with an interactive Grid / List view switcher, count badge, and action slots.',
-        'usage' => ['desc' => 'Wrap collection cards inside `<GridList title="...">` (`defaultLayout="grid"`, `showSwitcher={true}`).'],
+        'usage' => ['desc' => 'Wrap collection cards inside `<GridList title="...">` (`defaultLayout="list"`, `showSwitcher={true}`).'],
         'sections' => [
             'custom' => ['title' => 'Default List Orientation & Header Actions', 'desc' => 'Start in `list` layout by default and pair secondary export toolbar buttons alongside the toggle.'],
         ],
@@ -375,7 +377,7 @@ return [
     'empty' => [
         'title' => 'Empty State',
         'description' => 'Structured empty-collection notice pairing clear iconography, descriptive messaging, and actionable CTAs across 4 container styles.',
-        'usage' => ['desc' => 'Display `<Empty>` when queries return zero results (`variant="dashed"`, `size="md"` by default).'],
+        'usage' => ['desc' => 'Display `<Empty>` when queries return zero results (`variant="default"`, `size="md"` by default).'],
         'sections' => [
             'variants' => ['title' => 'Empty Container Variants', 'desc' => 'Dedicated interactive previews for `default`, `card`, `dashed`, and `compact` containers.'],
             'sizes' => ['title' => 'Spacing Size Scale (`sm` – `lg`)', 'desc' => 'Scale vertical whitespace and icon badge dimensions proportionally from table rows to full pages.'],

@@ -66,8 +66,9 @@ export function DataTableBulkDock<T>({
     labels,
 }: DataTableBulkDockProps<T>) {
     const toolbarRef = React.useRef<HTMLDivElement | null>(null);
+    const [bulkDropdownOpen, setBulkDropdownOpen] = React.useState(false);
 
-    if (!visible || bulkActions.length === 0) {
+    if (!visible || (bulkActions.length === 0 && !renderBulkActions)) {
         return null;
     }
 
@@ -95,14 +96,15 @@ export function DataTableBulkDock<T>({
     };
 
     return (
-        <div className="pointer-events-none sticky bottom-5 z-20 mt-4 flex justify-center px-3 w-full">
+        <div className="pointer-events-none sticky bottom-5 z-20 mt-4 flex justify-center px-3 w-full transition-all duration-200">
             <div
                 ref={toolbarRef}
                 role="toolbar"
                 data-vibe-bulk-toolbar="true"
                 aria-label={labels.bulkActions}
                 onKeyDown={handleToolbarKeyDown}
-                className="pointer-events-auto inline-flex flex-wrap items-center justify-center gap-2 max-w-full rounded-2xl sm:rounded-full border border-border/75 dark:border-border/80 bg-popover/95 supports-backdrop-filter:bg-popover/85 text-popover-foreground backdrop-blur-xl px-3 py-1.5 sm:ps-4 sm:pe-1.5 sm:py-1.5 shadow-[0_10px_28px_-6px_rgb(0_0_0/0.14),0_2px_6px_-1px_rgb(0_0_0/0.06)] dark:shadow-[0_10px_28px_-6px_rgb(0_0_0/0.45),0_2px_8px_-2px_rgb(0_0_0/0.25)] animate-vibe-pop"
+                {...({ focusgroup: 'toolbar wrap' } as Record<string, string>)}
+                className="pointer-events-auto inline-flex flex-wrap items-center justify-center gap-2 max-w-full rounded-2xl sm:rounded-full border border-border/75 dark:border-border/80 bg-popover/95 supports-backdrop-filter:bg-popover/85 text-popover-foreground backdrop-blur-xl px-3 py-1.5 sm:ps-4 sm:pe-1.5 sm:py-1.5 shadow-[0_10px_28px_-6px_rgb(0_0_0/0.14),0_2px_6px_-1px_rgb(0_0_0/0.06)] dark:shadow-[0_10px_28px_-6px_rgb(0_0_0/0.45),0_2px_8px_-2px_rgb(0_0_0/0.25)] animate-vibe-pop transition-all duration-200 starting:opacity-0 starting:translate-y-2"
             >
                 <div role="group" aria-label={labels.selectedCount} className="flex flex-wrap items-center gap-1.5 text-xs">
                     <span className="inline-flex items-center gap-1 text-xs whitespace-nowrap">
@@ -137,17 +139,38 @@ export function DataTableBulkDock<T>({
                     {renderBulkActions ? (
                         renderBulkActions(helpers)
                     ) : bulkActionsAsDropdown ? (
-                        <Dropdown>
-                            <DropdownTrigger className="inline-flex items-center justify-center rounded-full min-h-7 px-3 gap-1.5 text-xs font-medium bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                                <svg className="size-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                    <path d="M4 6h16M4 12h10M4 18h7" />
-                                </svg>
-                                <span>
-                                    {labels.bulkActions}
-                                    {hasSelection ? ` (${displayCount})` : ''}
-                                </span>
+                        <Dropdown onOpenChange={setBulkDropdownOpen}>
+                            <DropdownTrigger asChild>
+                                <Button
+                                    variant="secondary"
+                                    size="xs"
+                                    className="rounded-full min-h-7 px-3 gap-1.5 font-medium"
+                                >
+                                    <svg className="size-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M4 6h16M4 12h10M4 18h7" />
+                                    </svg>
+                                    <span>
+                                        {labels.bulkActions}
+                                        {hasSelection ? ` (${displayCount})` : ''}
+                                    </span>
+                                    <svg
+                                        className={cn(
+                                            'size-3.5 text-muted-foreground transition-transform duration-150',
+                                            bulkDropdownOpen && 'rotate-180',
+                                        )}
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="1.5"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M6 9l6 6 6-6" />
+                                    </svg>
+                                </Button>
                             </DropdownTrigger>
-                            <DropdownMenu align="end" className="bottom-full mb-2 top-auto">
+                            <DropdownMenu align="top-end" className="min-w-48">
                                 {bulkActions.map((action) => {
                                     const lower = `${action.key} ${action.label}`.toLowerCase();
                                     const isDelete =

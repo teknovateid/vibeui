@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
+import { useFieldError } from './Form';
 import { INPUT_SIZE_CONFIG, type InputSize } from './Input';
 
 export type InputFileVariant = 'default' | 'dropzone' | 'avatar' | 'logo';
@@ -13,13 +14,14 @@ export interface InputFileProps {
     description?: React.ReactNode;
     info?: React.ReactNode;
     error?: string | boolean | null;
+    errorName?: string;
     variant?: InputFileVariant;
     size?: InputSize;
     aspectRatio?: InputFileAspect;
     accept?: string;
     multiple?: boolean;
     maxFiles?: number;
-    maxSize?: number; // MB
+    maxSize?: number | string; // MB or '2MB' / '500KB'
     preview?: boolean;
     browseText?: string;
     dropText?: string;
@@ -47,6 +49,18 @@ const DROP_PADDING: Record<InputSize, string> = {
     xl: 'p-10 text-base',
 };
 
+function parseMaxSizeBytes(maxSize?: number | string): number | null {
+    if (maxSize === undefined || maxSize === null || maxSize === '') return null;
+    if (typeof maxSize === 'number') return maxSize * 1024 * 1024;
+    const raw = String(maxSize).trim().toUpperCase();
+    const numeric = Number.parseFloat(raw);
+    if (!Number.isFinite(numeric)) return null;
+    if (raw.endsWith('GB')) return numeric * 1024 * 1024 * 1024;
+    if (raw.endsWith('KB')) return numeric * 1024;
+    if (raw.endsWith('B') && !raw.endsWith('MB')) return numeric;
+    return numeric * 1024 * 1024;
+}
+
 export function InputFile({
     id,
     name,
@@ -54,6 +68,7 @@ export function InputFile({
     description,
     info,
     error,
+    errorName,
     variant = 'default',
     size = 'md',
     aspectRatio = 'auto',
@@ -74,14 +89,20 @@ export function InputFile({
 }: InputFileProps) {
     const reactId = React.useId();
     const inputId = id ?? name ?? `vibe-file-${reactId}`;
-    const hasError = Boolean(error);
+    const formError = useFieldError(errorName ?? name ?? '');
     const sc = INPUT_SIZE_CONFIG[size] ?? INPUT_SIZE_CONFIG.md;
-    const describedBy = buildDescribedBy(inputId, { error, description, info });
     const inputRef = React.useRef<HTMLInputElement | null>(null);
 
     const [files, setFiles] = React.useState<File[]>([]);
     const [dragging, setDragging] = React.useState(false);
     const [previews, setPreviews] = React.useState<string[]>([]);
+    const [clientError, setClientError] = React.useState<string | null>(null);
+    const [clearedExisting, setClearedExisting] = React.useState(false);
+
+    const resolvedError = error !== undefined ? error : clientError ?? formError;
+    const hasError = Boolean(resolvedError);
+    const describedBy = buildDescribedBy(inputId, { error: resolvedError, description, info });
+    const maxSizeBytes = parseMaxSizeBytes(maxSize);
 
     React.useEffect(() => {
         if (!preview || typeof URL === 'undefined') {
@@ -97,25 +118,59 @@ export function InputFile({
         };
     }, [files, preview]);
 
+    const syncInputFiles = (nextFiles: File[]) => {
+        if (!inputRef.current || typeof DataTransfer === 'undefined') return;
+        try {
+            const dt = new DataTransfer();
+            nextFiles.forEach((f) => dt.items.add(f));
+            inputRef.current.files = dt.files;
+        } catch {
+            // jsdom fallback
+        }
+    };
+
     const acceptFiles = (incoming: FileList | null) => {
         if (!incoming || disabled || readOnly) return;
         let next = Array.from(incoming);
-        if (maxSize !== undefined) {
-            next = next.filter((f) => f.size <= maxSize * 1024 * 1024);
+        let rejectedMsg: string | null = null;
+
+        if (maxSizeBytes !== null) {
+            const oversized = next.filter((f) => f.size > maxSizeBytes);
+            if (oversized.length > 0) {
+                rejectedMsg = `File exceeds maximum allowed size (${typeof maxSize === 'number' ? `${maxSize} MB` : maxSize}).`;
+                next = next.filter((f) => f.size <= maxSizeBytes);
+            }
         }
+
         const combined = multiple ? [...files, ...next] : next.slice(0, 1);
-        const bounded = maxFiles !== undefined ? combined.slice(0, maxFiles) : combined;
+        const bounded =
+            maxFiles !== undefined && combined.length > maxFiles
+                ? ((rejectedMsg = `Maximum ${maxFiles} files allowed.`), combined.slice(0, maxFiles))
+                : combined;
+
+        setClientError(rejectedMsg);
+        setClearedExisting(true);
         setFiles(bounded);
+        syncInputFiles(bounded);
         onFilesChange?.(bounded);
     };
 
     const removeAt = (idx: number) => {
         const next = files.filter((_, i) => i !== idx);
+        setClientError(null);
         setFiles(next);
+        syncInputFiles(next);
         onFilesChange?.(next);
     };
 
-    const firstPreview = previews.find(Boolean) ?? existingUrl;
+    const firstPreview = previews.find(Boolean) ?? (clearedExisting ? undefined : existingUrl);
+
+    const logoClasses =
+        aspectRatio === 'square'
+            ? 'size-24 sm:size-28'
+            : aspectRatio === 'video'
+                ? 'w-48 h-28 sm:w-56 sm:h-32'
+                : 'w-48 h-18 sm:w-56 sm:h-20';
 
     return (
         <div className={cn('vibe-input-file w-full', wrapperClassName)}>
@@ -135,7 +190,7 @@ export function InputFile({
                 accept={accept}
                 multiple={multiple}
                 disabled={disabled}
-                required={required && files.length === 0}
+                required={required && files.length === 0 && !firstPreview}
                 aria-invalid={hasError ? 'true' : 'false'}
                 aria-describedby={describedBy}
                 onChange={(e) => acceptFiles(e.currentTarget.files)}
@@ -176,53 +231,75 @@ export function InputFile({
                     ) : null}
                 </div>
             ) : (
-                <button
-                    type="button"
-                    disabled={disabled || readOnly}
-                    onClick={() => inputRef.current?.click()}
-                    onDragOver={(e) => {
-                        e.preventDefault();
-                        if (!disabled && !readOnly) setDragging(true);
-                    }}
-                    onDragLeave={() => setDragging(false)}
-                    onDrop={(e) => {
-                        e.preventDefault();
-                        setDragging(false);
-                        acceptFiles(e.dataTransfer.files);
-                    }}
-                    className={cn(
-                        'w-full flex flex-col items-center justify-center gap-2 border-2 border-dashed text-center transition-colors cursor-pointer bg-muted/20 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                        variant === 'avatar' ? 'size-28 rounded-full p-2' : cn('rounded-xl', DROP_PADDING[size] ?? DROP_PADDING.md, ASPECT_CLASSES[aspectRatio]),
-                        dragging && 'border-primary bg-primary/5',
-                        hasError ? 'border-destructive' : 'border-border',
-                        disabled && 'opacity-50 pointer-events-none',
-                        className,
-                    )}
-                >
-                    {firstPreview && (variant === 'avatar' || variant === 'logo') ? (
-                        <img
-                            src={firstPreview}
-                            alt="Preview"
-                            className={cn('size-full object-cover', variant === 'avatar' ? 'rounded-full' : 'rounded-lg max-h-24 w-auto')}
-                        />
-                    ) : (
-                        <>
-                            <svg className="size-6 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                                <path d="M12 16V4m0 0-4 4m4-4 4 4" strokeLinecap="round" strokeLinejoin="round" />
-                                <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" strokeLinecap="round" />
-                            </svg>
-                            <span className="font-medium text-foreground">{dropText}</span>
-                            {accept || maxSize ? (
-                                <span className="text-xs text-muted-foreground">
-                                    {[accept, maxSize ? `Max ${maxSize} MB` : null].filter(Boolean).join(' · ')}
-                                </span>
-                            ) : null}
-                        </>
-                    )}
-                </button>
+                <div className="relative inline-flex w-full">
+                    <button
+                        type="button"
+                        disabled={disabled || readOnly}
+                        onClick={() => inputRef.current?.click()}
+                        onDragOver={(e) => {
+                            e.preventDefault();
+                            if (!disabled && !readOnly) setDragging(true);
+                        }}
+                        onDragLeave={() => setDragging(false)}
+                        onDrop={(e) => {
+                            e.preventDefault();
+                            setDragging(false);
+                            acceptFiles(e.dataTransfer.files);
+                        }}
+                        className={cn(
+                            'flex flex-col items-center justify-center gap-2 border-2 border-dashed text-center transition-colors cursor-pointer bg-muted/20 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring overflow-hidden',
+                            variant === 'avatar'
+                                ? 'size-24 sm:size-28 rounded-full p-2'
+                                : variant === 'logo'
+                                    ? cn('rounded-xl p-2', logoClasses)
+                                    : cn('w-full rounded-xl', DROP_PADDING[size] ?? DROP_PADDING.md, ASPECT_CLASSES[aspectRatio]),
+                            dragging && 'border-primary bg-primary/5',
+                            hasError ? 'border-destructive' : 'border-border',
+                            disabled && 'opacity-50 pointer-events-none',
+                            className,
+                        )}
+                    >
+                        {firstPreview && (variant === 'avatar' || variant === 'logo') ? (
+                            <img
+                                src={firstPreview}
+                                alt="Preview"
+                                className={cn('size-full object-cover', variant === 'avatar' ? 'rounded-full' : 'rounded-lg object-contain')}
+                            />
+                        ) : (
+                            <>
+                                <svg className="size-6 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                                    <path d="M12 16V4m0 0-4 4m4-4 4 4" strokeLinecap="round" strokeLinejoin="round" />
+                                    <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" strokeLinecap="round" />
+                                </svg>
+                                <span className="font-medium text-foreground text-xs">{dropText}</span>
+                                {accept || maxSize ? (
+                                    <span className="text-[11px] text-muted-foreground">
+                                        {[accept, maxSize ? `Max ${typeof maxSize === 'number' ? `${maxSize} MB` : maxSize}` : null].filter(Boolean).join(' · ')}
+                                    </span>
+                                ) : null}
+                            </>
+                        )}
+                    </button>
+
+                    {(firstPreview && (variant === 'avatar' || variant === 'logo') && !disabled && !readOnly) ? (
+                        <button
+                            type="button"
+                            aria-label="Remove preview"
+                            onClick={() => {
+                                setFiles([]);
+                                setClearedExisting(true);
+                                syncInputFiles([]);
+                                onFilesChange?.([]);
+                            }}
+                            className="ml-2 self-start rounded-md border border-border bg-background px-2 py-1 text-xs text-muted-foreground hover:text-destructive cursor-pointer"
+                        >
+                            ×
+                        </button>
+                    ) : null}
+                </div>
             )}
 
-            {files.length > 0 && variant !== 'default' ? (
+            {files.length > 0 && variant !== 'default' && variant !== 'avatar' && variant !== 'logo' ? (
                 <ul className="mt-2 space-y-1.5">
                     {files.map((file, idx) => (
                         <li
@@ -251,7 +328,7 @@ export function InputFile({
                 </ul>
             ) : null}
 
-            <FieldMessage id={inputId} error={error} info={info} />
+            <FieldMessage id={inputId} error={resolvedError} info={info} />
         </div>
     );
 }

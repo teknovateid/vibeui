@@ -6,7 +6,7 @@ export type DataTableVariant = 'default' | 'striped' | 'zebra' | 'bordered';
 export type DataTableSortDirection = 'asc' | 'desc';
 export type DataTableCollapseMode = 'always' | 'tablet' | 'mobile';
 export type DataTableFilterLayout = 'popover' | 'slide-down';
-export type DataTablePaginationMethod = 'standard' | 'simple';
+export type DataTablePaginationMethod = 'standard' | 'simple' | 'cursor';
 export type DataTableMode = 'client' | 'server';
 
 export interface DataTableSortRule {
@@ -125,11 +125,20 @@ export interface DataTableTextFilter<T> extends DataTableBaseFilter<T> {
 }
 
 export interface DataTableDateFilter<T> extends DataTableBaseFilter<T> {
-    type: 'date';
+    type: 'date' | 'datetime';
     defaultValue?: string;
     placeholder?: string;
     minDate?: string;
     maxDate?: string;
+}
+
+export interface DataTableNumberFilter<T> extends DataTableBaseFilter<T> {
+    type: 'number';
+    defaultValue?: string;
+    placeholder?: string;
+    min?: number;
+    max?: number;
+    step?: number | 'any';
 }
 
 export interface DataTableDateRangeFilter<T> extends DataTableBaseFilter<T> {
@@ -158,6 +167,7 @@ export type DataTableFilter<T = Record<string, unknown>> =
     | DataTableSelectFilter<T>
     | DataTableMultiSelectFilter<T>
     | DataTableTextFilter<T>
+    | DataTableNumberFilter<T>
     | DataTableDateFilter<T>
     | DataTableDateRangeFilter<T>
     | DataTableNumberRangeFilter<T>
@@ -168,6 +178,8 @@ export interface DataTableConfirmConfig {
     message?: string;
     confirmText?: string;
     cancelText?: string;
+    destructive?: boolean;
+    confirmVariant?: 'primary' | 'destructive';
 }
 
 export interface DataTableBulkActionHelpers<T> {
@@ -245,6 +257,7 @@ export interface DataTableLabels {
     selectThisPage?: string;
     selectAll?: string;
     clearSelected?: string;
+    deselectAll?: string;
     bulkActions?: string;
     loading?: string;
     emptyTitle?: string;
@@ -307,6 +320,7 @@ export interface DataTableProps<T = Record<string, unknown>> {
     /** Filters */
     filters?: Array<DataTableFilter<T>>;
     filterLayout?: DataTableFilterLayout;
+    defaultFiltersOpen?: boolean;
     filterValues?: Record<string, DataTableFilterValue>;
     defaultFilterValues?: Record<string, DataTableFilterValue>;
     onFiltersChange?: (values: Record<string, DataTableFilterValue>) => void;

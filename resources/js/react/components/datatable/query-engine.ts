@@ -147,6 +147,11 @@ function matchesDefaultFilter<T>(row: T, filter: DataTableFilter<T>, value: Data
             const list = Array.isArray(value) ? value : [];
             return list.includes(String(raw ?? ''));
         }
+        case 'number': {
+            const num = Number(raw);
+            const target = Number(value);
+            return !Number.isNaN(num) && !Number.isNaN(target) && num === target;
+        }
         case 'text': {
             return String(raw ?? '')
                 .toLowerCase()
@@ -159,6 +164,11 @@ function matchesDefaultFilter<T>(row: T, filter: DataTableFilter<T>, value: Data
         case 'date': {
             const iso = String(raw ?? '').slice(0, 10);
             return iso === String(value).slice(0, 10);
+        }
+        case 'datetime': {
+            const rawStr = String(raw ?? '').trim().replace(' ', 'T');
+            const targetStr = String(value).trim().replace(' ', 'T');
+            return rawStr.slice(0, 16) === targetStr.slice(0, 16) || rawStr.slice(0, 10) === targetStr.slice(0, 10);
         }
         case 'date-range': {
             const [start, end] = Array.isArray(value) ? value : ['', ''];

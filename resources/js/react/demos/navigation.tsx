@@ -445,18 +445,24 @@ export function HighlightVariantDemo({ theme }: { theme: HighlightTheme }) {
     );
 }
 
+const DEMO_TODO_TASKS = [
+    { id: '1', title: 'Wire Inertia useForm errors', completed: true, group: 'Frontend', priority: 'high' as const },
+    { id: '2', title: 'Verify Top-Layer modals & sheets', completed: false, group: 'Frontend', priority: 'medium' as const },
+    { id: '3', title: 'Review DataTable bulk selection UX', completed: false, group: 'Release', priority: 'low' as const },
+];
+
 export function TodoOverviewDemo() {
     return (
-        <div className="w-full max-w-2xl">
-            <Todo layout="list" reorderable />
+        <div className="w-full">
+            <Todo layout="list" reorderable defaultItems={DEMO_TODO_TASKS} />
         </div>
     );
 }
 
 export function TodoVariantDemo({ layout }: { layout: 'list' | 'board' }) {
     return (
-        <div className="w-full max-w-2xl">
-            <Todo layout={layout} reorderable={layout === 'list'} />
+        <div className="w-full">
+            <Todo layout={layout} reorderable={layout === 'list'} defaultItems={DEMO_TODO_TASKS} />
         </div>
     );
 }
@@ -832,9 +838,10 @@ export function TodoCallbacksDemo() {
     const [lastEvent, setLastEvent] = React.useState('Interact with tasks to log callbacks');
 
     return (
-        <div className="space-y-3 w-full max-w-lg">
+        <div className="space-y-3 w-full">
             <Todo
                 reorderable={false}
+                defaultItems={DEMO_TODO_TASKS}
                 placeholder="Type task and press Enter..."
                 onAdd={(title) => setLastEvent(`onAdd("${title}")`)}
                 onToggle={(id, completed) => setLastEvent(`onToggle(${id}, ${String(completed)})`)}

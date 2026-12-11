@@ -1,23 +1,60 @@
 import * as React from 'react';
 
+let cachedSupportsTopLayerExit: boolean | undefined;
+
+export function supportsTopLayerExit(): boolean {
+    if (cachedSupportsTopLayerExit !== undefined) return cachedSupportsTopLayerExit;
+    if (typeof window === 'undefined' || !window.CSS?.supports?.('overlay', 'auto')) {
+        return false;
+    }
+    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+        return false;
+    }
+    try {
+        const probe = document.createElement('div');
+        probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+        document.body.appendChild(probe);
+        window.getComputedStyle(probe).display;
+        probe.style.display = 'none';
+        cachedSupportsTopLayerExit = window.getComputedStyle(probe).display === 'block';
+        probe.remove();
+        return cachedSupportsTopLayerExit;
+    } catch {
+        return false;
+    }
+}
+
+function isPointerOutsideDialog(event: React.PointerEvent<HTMLDialogElement>, dialog: HTMLDialogElement): boolean {
+    if (event.target !== dialog) return false;
+    const rect = dialog.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) {
+        return true; // Fallback in jsdom/unlaid-out tests where target === dialog is reliable
+    }
+    return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+}
+
 export interface UseDialogControllerOptions {
     open: boolean;
     onOpenChange?: (open: boolean) => void;
     dismissible?: boolean;
+    escapeDismissible?: boolean;
 }
 
 /**
  * Shared controller for native <dialog> Top Layer overlays (Modal & Sheet).
- * Uses closedby="any"|"none" where supported plus pointerdown/pointerup fallback
- * and explicit returnValue reset before showModal().
+ * Uses closedby="any"|"closerequest"|"none" where supported, bounding-rect light-dismiss guard,
+ * returnValue reset before showModal(), autofocus recovery, and transition exit fallback.
  */
 export function useDialogController({
     open,
     onOpenChange,
     dismissible = true,
+    escapeDismissible,
 }: UseDialogControllerOptions) {
+    const canEscapeDismiss = escapeDismissible ?? dismissible;
     const dialogRef = React.useRef<HTMLDialogElement | null>(null);
     const pointerDownOnBackdrop = React.useRef(false);
+    const closeTimerRef = React.useRef<number | null>(null);
     const [shaking, setShaking] = React.useState(false);
 
     const requestClose = React.useCallback(() => {
@@ -36,26 +73,79 @@ export function useDialogController({
         const dialog = dialogRef.current;
         if (!dialog) return;
 
+        if (closeTimerRef.current !== null) {
+            window.clearTimeout(closeTimerRef.current);
+            closeTimerRef.current = null;
+        }
+
         if (open) {
+            dialog.classList.remove('is-closing');
             if (!dialog.open) {
                 dialog.returnValue = '';
                 dialog.showModal();
+                const autoTarget = dialog.querySelector<HTMLElement>('[autofocus], .vibe-alert[tabindex="-1"]');
+                if (autoTarget) {
+                    autoTarget.focus({ preventScroll: true });
+                }
             }
         } else if (dialog.open) {
-            dialog.close();
+            const rect = dialog.getBoundingClientRect();
+            const cs = typeof window !== 'undefined' ? window.getComputedStyle(dialog) : null;
+            const hasActiveTransition =
+                rect.width > 0 &&
+                Boolean(cs?.transitionDuration && cs.transitionDuration !== '0s');
+
+            if (!supportsTopLayerExit() && hasActiveTransition) {
+                dialog.classList.add('is-closing');
+                closeTimerRef.current = window.setTimeout(() => {
+                    closeTimerRef.current = null;
+                    dialog.classList.remove('is-closing');
+                    if (dialog.open) dialog.close();
+                }, 380);
+            } else {
+                dialog.classList.remove('is-closing');
+                dialog.close();
+            }
         }
     }, [open]);
+
+    React.useEffect(() => {
+        const dialog = dialogRef.current;
+        if (!dialog || !open) return;
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape' && dialog.open) {
+                event.preventDefault();
+                event.stopPropagation();
+                if (canEscapeDismiss) {
+                    requestClose();
+                } else {
+                    triggerShake();
+                }
+            }
+        };
+        dialog.addEventListener('keydown', onKeyDown);
+        return () => dialog.removeEventListener('keydown', onKeyDown);
+    }, [canEscapeDismiss, open, requestClose, triggerShake]);
+
+    React.useEffect(() => {
+        return () => {
+            if (closeTimerRef.current !== null) {
+                window.clearTimeout(closeTimerRef.current);
+            }
+        };
+    }, []);
 
     const handleCancel = React.useCallback(
         (event: React.SyntheticEvent<HTMLDialogElement>) => {
             event.preventDefault();
-            if (dismissible) {
+            event.stopPropagation();
+            if (canEscapeDismiss) {
                 requestClose();
             } else {
                 triggerShake();
             }
         },
-        [dismissible, requestClose, triggerShake],
+        [canEscapeDismiss, requestClose, triggerShake],
     );
 
     const handleClose = React.useCallback(() => {
@@ -64,17 +154,19 @@ export function useDialogController({
         }
     }, [open, requestClose]);
 
-    const handlePointerDown = React.useCallback(
-        (event: React.PointerEvent<HTMLDialogElement>) => {
-            pointerDownOnBackdrop.current = event.target === dialogRef.current;
-        },
-        [],
-    );
+    const handlePointerDown = React.useCallback((event: React.PointerEvent<HTMLDialogElement>) => {
+        const dialog = dialogRef.current;
+        pointerDownOnBackdrop.current = Boolean(
+            dialog && dialog.open && !dialog.classList.contains('is-closing') && isPointerOutsideDialog(event, dialog),
+        );
+    }, []);
 
     const handlePointerUp = React.useCallback(
         (event: React.PointerEvent<HTMLDialogElement>) => {
+            const dialog = dialogRef.current;
             const startedAndEndedOnBackdrop =
-                pointerDownOnBackdrop.current && event.target === dialogRef.current;
+                pointerDownOnBackdrop.current &&
+                Boolean(dialog && dialog.open && !dialog.classList.contains('is-closing') && isPointerOutsideDialog(event, dialog));
             pointerDownOnBackdrop.current = false;
 
             if (!startedAndEndedOnBackdrop) return;

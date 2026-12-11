@@ -88,8 +88,9 @@ return [
             'loading' => 'Menampilkan baris skeleton berkedip (atau `loadingPlaceholder` kustom) saat fetch server berjalan.',
             'searchable' => 'Menampilkan kolom pencarian global toolbar dengan tombol bersihkan dan pintasan `/` / `Ctrl+F`.',
             'searchDebounce' => 'Jeda debounce dalam milidetik sebelum query pencarian dijalankan.',
-            'filters' => 'Daftar filter deklaratif (`select`, `multi-select`, `text`, `date`, `date-range`, `number-range`, `boolean`).',
+            'filters' => 'Daftar filter deklaratif (`select`, `multi-select`, `text`, `number`, `date`, `datetime`, `date-range`, `number-range`, `boolean`).',
             'filterLayout' => 'Menampilkan filter dalam panel mengambang `popover` atau baki lipat `slide-down`.',
+            'defaultFiltersOpen' => 'Membuka baki filter `slide-down` secara otomatis saat pertama kali dirender.',
             'showFilterPills' => 'Menampilkan chip filter aktif di atas toolbar beserta tombol hapus per filter.',
             'showSortPills' => 'Menampilkan chip pengurutan aktif di atas toolbar untuk melepas sort sekali klik.',
             'columnSelect' => 'Menampilkan dropdown pemilihan kolom agar pengguna dapat menyembunyikan/menampilkan kolom.',
@@ -106,10 +107,11 @@ return [
             'contextMenuItems' => 'Builder deklaratif item menu konteks klik kanan (label, separator, tautan, aksi).',
             'contextMenu' => 'Renderer JSX kustom saat klik kanan baris dengan argumen `(row, { close })`.',
             'pagination' => 'Mengaktifkan ringkasan dan tombol paginasi footer.',
-            'paginationMethod' => 'Berpindah antara paginasi angka elipsis `standard` atau tombol Sebelumnya/Berikutnya `simple`.',
+            'paginationMethod' => 'Berpindah antara paginasi angka elipsis `standard`, tombol Sebelumnya/Berikutnya `simple`, atau navigasi `cursor`.',
             'perPageOptions' => 'Pilihan jumlah baris per halaman di toolbar (`-1` berarti `All`).',
             'onStateChange' => 'Callback agregat yang mengirim `{ search, columnSearch, filters, sorts, page, perPage, visibleColumns }` untuk sinkronisasi Inertia/API.',
             'slots' => '12 slot ekstensi bernama yang setara dengan seluruh titik injeksi `setConfigurableAreas()` Blade.',
+            'labels' => 'Override sebagian teks `DataTableLabels` termasuk tombol toolbar, bulk dock, serta label `deselectAll`.',
         ],
         'propGroups' => [
             'column' => [

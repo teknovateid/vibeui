@@ -38,10 +38,12 @@ export function DataTableLoadingRows({
     rowCount = 5,
     columnCount,
     prefixCells = 0,
+    collapseCellClassName,
 }: {
     rowCount?: number;
     columnCount: number;
     prefixCells?: number;
+    collapseCellClassName?: string;
 }) {
     const safeRows = Math.min(Math.max(rowCount, 3), 10);
     return (
@@ -53,6 +55,11 @@ export function DataTableLoadingRows({
                             <div className="size-4 rounded bg-muted-foreground/15 dark:bg-muted-foreground/20 mx-auto" />
                         </td>
                     ))}
+                    {collapseCellClassName ? (
+                        <td className={`py-3.5 px-4 ${collapseCellClassName}`}>
+                            <div className="size-4 rounded bg-muted-foreground/15 dark:bg-muted-foreground/20 mx-auto" />
+                        </td>
+                    ) : null}
                     {Array.from({ length: columnCount }, (_, cIdx) => (
                         <td key={`sk-col-${cIdx}`} className="py-3.5 px-4 align-middle">
                             <div

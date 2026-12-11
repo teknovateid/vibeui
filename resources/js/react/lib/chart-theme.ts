@@ -1,5 +1,25 @@
 import type { ChartConfiguration, ChartType } from 'chart.js';
 
+export function cloneChartConfig<T>(value: T): T {
+    if (value === null || typeof value !== 'object') {
+        return value;
+    }
+    if (typeof value === 'function' || value instanceof Date || value instanceof RegExp) {
+        return value;
+    }
+    if (Array.isArray(value)) {
+        return value.map((item) => cloneChartConfig(item)) as unknown as T;
+    }
+    if (typeof Element !== 'undefined' && value instanceof Element) {
+        return value;
+    }
+    const copy: Record<string, unknown> = {};
+    for (const [key, val] of Object.entries(value as Record<string, unknown>)) {
+        copy[key] = cloneChartConfig(val);
+    }
+    return copy as T;
+}
+
 export function isVibeDarkActive(target?: Element | null): boolean {
     if (typeof document === 'undefined') {
         return false;
@@ -11,13 +31,28 @@ export function isVibeDarkActive(target?: Element | null): boolean {
     if (target?.closest('.canvas-theme-dark')) {
         return true;
     }
-    if (document.documentElement.classList.contains('dark')) {
+    if (document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('canvas-theme-dark')) {
         return true;
     }
 
     const metaContent = document.querySelector('meta[name="color-scheme"]')?.getAttribute('content');
 
     return metaContent === 'dark';
+}
+
+function getCssVar(name: string, target?: Element | null): string {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return '';
+    const el = target ?? document.querySelector('.layout-root') ?? document.body ?? document.documentElement;
+    const style = window.getComputedStyle(el);
+    let val = style.getPropertyValue(name).trim();
+    if (!val && name.startsWith('--')) {
+        val = style.getPropertyValue(`--color-${name.slice(2)}`).trim();
+    }
+    if (!val && el !== document.documentElement) {
+        const rootStyle = window.getComputedStyle(document.documentElement);
+        val = rootStyle.getPropertyValue(name).trim() || rootStyle.getPropertyValue(`--color-${name.slice(2)}`).trim();
+    }
+    return val;
 }
 
 function parseHexToRgba(hex: string, alpha = 1): string {
@@ -37,20 +72,68 @@ function parseHexToRgba(hex: string, alpha = 1): string {
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-export function resolveVibeColor(token: string, isDark = isVibeDarkActive(), alpha?: number): string {
+function applyAlphaToCssColor(color: string, alpha: number): string {
+    const clamped = Math.max(0, Math.min(1, alpha));
+    if (color.startsWith('#')) {
+        return parseHexToRgba(color, clamped);
+    }
+    const oklchMatch = color.match(/^oklch\(\s*([^)]+?)(?:\s*\/\s*[^)]+)?\s*\)$/i);
+    if (oklchMatch) {
+        return `oklch(${oklchMatch[1].trim()} / ${clamped})`;
+    }
+    if (color.startsWith('rgb(')) {
+        return color.includes(',')
+            ? color.replace(/^rgb\(/i, 'rgba(').replace(/\)$/, `, ${clamped})`)
+            : color.replace(/\)$/, ` / ${clamped})`);
+    }
+    if (color.startsWith('hsl(')) {
+        return color.includes(',')
+            ? color.replace(/^hsl\(/i, 'hsla(').replace(/\)$/, `, ${clamped})`)
+            : color.replace(/\)$/, ` / ${clamped})`);
+    }
+    if (color.startsWith('rgba(') || color.startsWith('hsla(')) {
+        return color.replace(/,\s*[\d.]+\s*\)$/, `, ${clamped})`);
+    }
+    return `color-mix(in oklab, ${color} ${Math.round(clamped * 100)}%, transparent)`;
+}
+
+export function resolveVibeColor(
+    token: string,
+    isDark = isVibeDarkActive(),
+    alpha?: number,
+    target?: Element | null,
+): string {
     if (!token) {
         return isDark ? '#fafafa' : '#09090b';
     }
 
-    const [rawName, slashAlpha] = token.split('/');
-    const resolvedAlpha = alpha ?? (slashAlpha ? Number.parseFloat(slashAlpha) / 100 : undefined);
+    const trimmed = token.trim();
+    const isFnWithSlash = /^(rgba|hsla|oklch)\(/i.test(trimmed) && trimmed.includes('/');
+    const [rawName, slashAlpha] = !isFnWithSlash && trimmed.includes('/') ? trimmed.split('/') : [trimmed, undefined];
+    const parsedSlash = slashAlpha !== undefined ? Number.parseFloat(slashAlpha) : undefined;
+    const resolvedAlpha =
+        alpha ??
+        (parsedSlash !== undefined && !Number.isNaN(parsedSlash)
+            ? parsedSlash > 1
+                ? parsedSlash / 100
+                : parsedSlash
+            : undefined);
 
-    if (rawName.startsWith('#') || rawName.startsWith('rgb') || rawName.startsWith('hsl')) {
-        if (resolvedAlpha !== undefined && rawName.startsWith('#')) {
-            return parseHexToRgba(rawName, resolvedAlpha);
+    if (rawName.startsWith('var(')) {
+        const varName = rawName.replace(/^var\(\s*/, '').replace(/\s*\)$/, '');
+        const varVal = getCssVar(varName, target);
+        if (varVal) {
+            return resolvedAlpha !== undefined ? applyAlphaToCssColor(varVal, resolvedAlpha) : varVal;
         }
+    }
 
-        return rawName;
+    if (
+        rawName.startsWith('#') ||
+        rawName.startsWith('rgb') ||
+        rawName.startsWith('hsl') ||
+        rawName.startsWith('oklch')
+    ) {
+        return resolvedAlpha !== undefined ? applyAlphaToCssColor(rawName, resolvedAlpha) : rawName;
     }
 
     const lightDefaults: Record<string, string> = {
@@ -58,10 +141,12 @@ export function resolveVibeColor(token: string, isDark = isVibeDarkActive(), alp
         foreground: '#09090b',
         card: '#ffffff',
         'muted-foreground': '#71717a',
+        muted: '#71717a',
         border: '#e4e4e7',
         primary: '#18181b',
         secondary: '#f4f4f5',
         destructive: '#ef4444',
+        danger: '#ef4444',
         success: '#10b981',
         warning: '#f59e0b',
         info: '#0ea5e9',
@@ -77,10 +162,12 @@ export function resolveVibeColor(token: string, isDark = isVibeDarkActive(), alp
         foreground: '#fafafa',
         card: '#121215',
         'muted-foreground': '#a1a1aa',
+        muted: '#a1a1aa',
         border: '#27272a',
         primary: '#fafafa',
         secondary: '#27272a',
         destructive: '#f87171',
+        danger: '#f87171',
         success: '#34d399',
         warning: '#fbbf24',
         info: '#38bdf8',
@@ -91,58 +178,66 @@ export function resolveVibeColor(token: string, isDark = isVibeDarkActive(), alp
         'chart-5': '#f87171',
     };
 
-    let cssVal = '';
-    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-        cssVal = getComputedStyle(document.documentElement).getPropertyValue(`--${rawName}`).trim();
-    }
+    const lowerName = rawName.toLowerCase();
+    const cssVal = getCssVar(`--${lowerName}`, target);
+    const color = cssVal || (isDark ? darkDefaults[lowerName] : lightDefaults[lowerName]) || rawName;
 
-    const color = cssVal || (isDark ? darkDefaults[rawName] : lightDefaults[rawName]) || rawName;
-
-    if (resolvedAlpha !== undefined && color.startsWith('#')) {
-        return parseHexToRgba(color, resolvedAlpha);
+    if (resolvedAlpha !== undefined) {
+        return applyAlphaToCssColor(color, resolvedAlpha);
     }
 
     return color;
 }
 
-export function getDefaultChartPalette(isDark: boolean): string[] {
-    return ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5'].map((t) => resolveVibeColor(t, isDark));
+export function getDefaultChartPalette(isDark = isVibeDarkActive(), target?: Element | null): string[] {
+    return ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5'].map((t) =>
+        resolveVibeColor(t, isDark, undefined, target),
+    );
 }
 
 export function applyVibeChartTheme<T extends ChartType>(
-    config: ChartConfiguration<T>,
-    target?: Element | null
+    userConfig: ChartConfiguration<T>,
+    target?: Element | null,
 ): ChartConfiguration<T> {
+    const config = cloneChartConfig(userConfig);
     const isDark = isVibeDarkActive(target);
-    const palette = getDefaultChartPalette(isDark);
-    const textMuted = resolveVibeColor('muted-foreground', isDark);
-    const textForeground = resolveVibeColor('foreground', isDark);
-    const borderColor = resolveVibeColor('border', isDark);
-    const cardBg = resolveVibeColor('card', isDark);
-    const isRadial = config.type === 'radar' || config.type === 'polarArea' || config.type === 'doughnut' || config.type === 'pie';
+    const palette = getDefaultChartPalette(isDark, target);
+    const textMuted = resolveVibeColor('muted-foreground', isDark, undefined, target);
+    const textForeground = resolveVibeColor('foreground', isDark, undefined, target);
+    const borderColor = resolveVibeColor('border', isDark, undefined, target);
+    const cardBg = resolveVibeColor('card', isDark, undefined, target);
+    const isRadial =
+        config.type === 'radar' ||
+        config.type === 'polarArea' ||
+        config.type === 'doughnut' ||
+        config.type === 'pie';
 
     const datasets = (config.data?.datasets ?? []).map((ds, index) => {
         const next = { ...ds } as Record<string, unknown>;
         const fallback = palette[index % palette.length];
 
         if (typeof next.borderColor === 'string') {
-            next.borderColor = resolveVibeColor(next.borderColor, isDark);
+            next.borderColor = resolveVibeColor(next.borderColor, isDark, undefined, target);
+        } else if (Array.isArray(next.borderColor)) {
+            next.borderColor = next.borderColor.map((c) =>
+                typeof c === 'string' ? resolveVibeColor(c, isDark, undefined, target) : c,
+            );
         } else if (next.borderColor === undefined) {
             next.borderColor = isRadial && (config.type === 'doughnut' || config.type === 'pie') ? cardBg : fallback;
         }
 
         if (typeof next.backgroundColor === 'string') {
-            next.backgroundColor = resolveVibeColor(next.backgroundColor, isDark);
+            next.backgroundColor = resolveVibeColor(next.backgroundColor, isDark, undefined, target);
         } else if (Array.isArray(next.backgroundColor)) {
             next.backgroundColor = next.backgroundColor.map((entry) =>
-                typeof entry === 'string' ? resolveVibeColor(entry, isDark) : entry
+                typeof entry === 'string' ? resolveVibeColor(entry, isDark, undefined, target) : entry,
             );
         } else if (next.backgroundColor === undefined) {
             next.backgroundColor =
                 config.type === 'doughnut' || config.type === 'pie'
                     ? palette
                     : config.type === 'polarArea'
-                      ? palette.map((c) => (c.startsWith('#') ? parseHexToRgba(c, 0.72) : c))
+                      ? palette.map((c) => applyAlphaToCssColor(c, 0.72))
                       : fallback;
         }
 
@@ -210,3 +305,4 @@ export function applyVibeChartTheme<T extends ChartType>(
         } as unknown as ChartConfiguration<T>['options'],
     };
 }
+

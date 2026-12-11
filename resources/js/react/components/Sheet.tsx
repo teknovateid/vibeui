@@ -2,22 +2,105 @@ import * as React from 'react';
 import { cn } from '../lib/cn';
 import { Button } from './Button';
 import { useDialogController } from '../hooks/useDialogController';
+import { useResizableSize, type ResizableEdge } from '../hooks/useResizableSize';
 
 export type SheetPosition = 'right' | 'left' | 'top' | 'bottom';
 export type SheetSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full' | number;
 export type SheetVariant = 'default' | 'card' | 'muted' | 'sidebar';
+export type SheetLayout = 'fixed' | 'absolute' | 'relative' | 'sticky';
+export type SheetBehavior = 'collapsible' | 'static' | 'minify';
+export type SheetAnimation = 'slide' | 'pop' | 'bounce' | 'shake' | 'pulse' | 'wobble' | false;
+
+interface SheetContextValue {
+    requestClose: () => void;
+    minified: boolean;
+}
+
+const SheetContext = React.createContext<SheetContextValue | null>(null);
 
 export interface SheetProps extends Omit<React.DialogHTMLAttributes<HTMLDialogElement>, 'title'> {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
     position?: SheetPosition;
     size?: SheetSize;
     variant?: SheetVariant;
+    layout?: SheetLayout;
+    behavior?: SheetBehavior;
+    animation?: SheetAnimation;
+    resizable?: boolean;
+    minSize?: number;
+    maxSize?: number;
+    minifiedSize?: number;
+    minified?: boolean;
+    onMinifiedChange?: (minified: boolean) => void;
     dismissible?: boolean;
+    closeOnOutsideClick?: boolean;
     showClose?: boolean;
     title?: React.ReactNode;
     description?: React.ReactNode;
     footer?: React.ReactNode;
+}
+
+export interface SheetResizeHandleProps {
+    edge: ResizableEdge;
+    isResizing: boolean;
+    valueNow: number;
+    valueMin: number;
+    valueMax: number;
+    onStartResize: (event: React.MouseEvent | React.TouchEvent) => void;
+    onStepResize?: (event: React.KeyboardEvent) => void;
+    label?: string;
+}
+
+/** Shared resizer strip matching Blade `sheet-body.blade.php` edge handle & active hairline. */
+export function SheetResizeHandle({
+    edge,
+    isResizing,
+    valueNow,
+    valueMin,
+    valueMax,
+    onStartResize,
+    onStepResize,
+    label = 'Resize panel',
+}: SheetResizeHandleProps) {
+    const isHorizontal = edge === 'left' || edge === 'right';
+    const hitClass =
+        edge === 'left'
+            ? 'inset-y-0 -right-2.5 w-5 cursor-col-resize'
+            : edge === 'right'
+              ? 'inset-y-0 -left-2.5 w-5 cursor-col-resize'
+              : edge === 'top'
+                ? 'inset-x-0 -bottom-2.5 h-5 cursor-row-resize'
+                : 'inset-x-0 -top-2.5 h-5 cursor-row-resize';
+
+    return (
+        <div
+            role="separator"
+            tabIndex={0}
+            aria-label={label}
+            aria-orientation={isHorizontal ? 'vertical' : 'horizontal'}
+            aria-valuenow={Math.round(valueNow)}
+            aria-valuemin={Math.round(valueMin)}
+            aria-valuemax={Math.round(valueMax)}
+            onMouseDown={onStartResize}
+            onTouchStart={onStartResize}
+            onKeyDown={onStepResize}
+            className={cn(
+                'hidden md:flex absolute z-30 items-center justify-center group/resizer touch-none select-none focus-visible:outline-none',
+                hitClass,
+            )}
+        >
+            <div
+                className={cn(
+                    'rounded-full transition-opacity duration-150',
+                    isHorizontal ? 'h-full w-0.5' : 'w-full h-0.5',
+                    isResizing
+                        ? 'opacity-100 bg-primary'
+                        : 'opacity-0 group-hover/resizer:opacity-100 group-focus-visible/resizer:opacity-100 bg-muted-foreground/60',
+                )}
+            />
+        </div>
+    );
 }
 
 const SHEET_POSITION_CLASSES: Record<SheetPosition, string> = {
@@ -32,6 +115,14 @@ const SHEET_VARIANT_CLASSES: Record<SheetVariant, string> = {
     card: 'bg-card text-card-foreground border-border',
     muted: 'bg-muted text-muted-foreground border-border',
     sidebar: 'vibe-sheet-variant-sidebar bg-sidebar text-sidebar-foreground border-sidebar-border',
+};
+
+const NUMERIC_PRESET_MAP: Record<'sm' | 'md' | 'lg' | 'xl' | '2xl', number> = {
+    sm: 300,
+    md: 380,
+    lg: 500,
+    xl: 640,
+    '2xl': 768,
 };
 
 const HORIZONTAL_SIZES: Record<'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full', string> = {
@@ -54,12 +145,22 @@ const VERTICAL_SIZES: Record<'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full', string>
 
 export function Sheet({
     id,
-    open,
+    open = true,
     onOpenChange,
     position = 'right',
     size = 'md',
     variant = 'default',
-    dismissible = true,
+    layout = 'fixed',
+    behavior = 'collapsible',
+    animation = 'slide',
+    resizable = false,
+    minSize = 180,
+    maxSize = 640,
+    minifiedSize = 80,
+    minified: controlledMinified,
+    onMinifiedChange,
+    dismissible,
+    closeOnOutsideClick,
     showClose = true,
     title,
     description,
@@ -74,47 +175,89 @@ export function Sheet({
     const titleId = `${sheetId}-title`;
     const descId = `${sheetId}-description`;
     const isHorizontal = position === 'left' || position === 'right';
+    const isOverlay = layout === 'fixed' || layout === 'absolute';
+    const resolvedDismissible = closeOnOutsideClick ?? dismissible ?? isOverlay;
+    const effectiveOpen = behavior === 'static' ? true : open;
+
+    const initialNumericPx =
+        typeof size === 'number'
+            ? size
+            : size === 'full'
+              ? 420
+              : (NUMERIC_PRESET_MAP[size] ?? 350);
+    const [customSizePx, setCustomSizePx] = React.useState<number>(initialNumericPx);
+    const [uncontrolledMinified, setUncontrolledMinified] = React.useState(false);
+    const isMinified = (controlledMinified ?? uncontrolledMinified) && behavior === 'minify';
 
     const { dialogRef, shaking, requestClose, dialogEventProps } = useDialogController({
-        open,
+        open: isOverlay ? effectiveOpen : false,
         onOpenChange,
-        dismissible,
+        dismissible: resolvedDismissible,
     });
 
-    const dialogAttrs: Record<string, unknown> = {
-        closedby: dismissible ? 'any' : 'none',
-    };
+    const handleMinifiedChange = React.useCallback(
+        (nextMinified: boolean) => {
+            if (controlledMinified === undefined) {
+                setUncontrolledMinified(nextMinified);
+            }
+            onMinifiedChange?.(nextMinified);
+        },
+        [controlledMinified, onMinifiedChange],
+    );
 
-    const isNumericSize = typeof size === 'number';
-    const numericStyle: React.CSSProperties | undefined = isNumericSize
-        ? isHorizontal
-            ? { width: `min(${size}px, calc(100vw - 3rem))`, maxWidth: '100%', ...style }
-            : { height: `min(${size}px, calc(100dvh - 3rem))`, maxHeight: '100dvh', ...style }
-        : style;
+    const { isResizing, startResize, stepResize, minBound, maxBound } = useResizableSize({
+        enabled: resizable,
+        edge: position,
+        size: customSizePx,
+        onSizeChange: setCustomSizePx,
+        minSize,
+        maxSize,
+        behavior,
+        minifiedSize,
+        isMinified,
+        isCollapsed: !effectiveOpen,
+        onMinifiedChange: handleMinifiedChange,
+        onCollapsedChange: onOpenChange ? (collapsed) => onOpenChange(!collapsed) : undefined,
+        desktopOnly: true,
+    });
 
-    return (
-        <dialog
-            ref={dialogRef}
-            id={sheetId}
-            aria-labelledby={title ? titleId : undefined}
-            aria-describedby={description ? descId : undefined}
-            style={numericStyle}
-            {...dialogAttrs}
-            {...dialogEventProps}
-            className={cn(
-                'vibe-modal vibe-sheet vibe-sheet-fixed group/sheet m-0 fixed open:flex flex-col overflow-hidden shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-xs',
-                `vibe-sheet-${position}`,
-                variant === 'sidebar' && 'vibe-sheet-sidebar',
-                SHEET_VARIANT_CLASSES[variant],
-                SHEET_POSITION_CLASSES[position],
-                !isNumericSize &&
-                    (isHorizontal ? (HORIZONTAL_SIZES[size] ?? HORIZONTAL_SIZES.md) : (VERTICAL_SIZES[size] ?? VERTICAL_SIZES.md)),
-                shaking && 'animate-vibe-shake',
-                className,
-            )}
-            {...props}
-        >
-            {(title || description || showClose) ? (
+    const childArray = React.Children.toArray(children);
+    const hasCompoundSlots = childArray.some(
+        (child) =>
+            React.isValidElement(child) &&
+            (child.type === SheetHeader || child.type === SheetContent || child.type === SheetFooter),
+    );
+
+    const resolvedSizeStyle: React.CSSProperties | undefined = (() => {
+        if (isMinified && !isResizing) {
+            return isHorizontal ? { width: `${minifiedSize}px`, ...style } : { height: `${minifiedSize}px`, ...style };
+        }
+        if (resizable || typeof size === 'number') {
+            return isHorizontal
+                ? {
+                      width: `${customSizePx}px`,
+                      maxWidth: isOverlay ? 'calc(100vw - 3rem)' : '100%',
+                      ...style,
+                  }
+                : {
+                      height: `${customSizePx}px`,
+                      maxHeight: isOverlay ? 'calc(100dvh - 3rem)' : '100dvh',
+                      ...style,
+                  };
+        }
+        return style;
+    })();
+
+    const slideAnimClass =
+        animation === 'slide'
+            ? `animate-vibe-slide-${position}`
+            : animation
+              ? `animate-vibe-${animation}`
+              : '';
+
+    const bodyTree = (
+        <>
+            {title || description || showClose ? (
                 <div className="vibe-sheet-header flex items-center justify-between gap-4 px-4 py-3 border-b border-border group-[.vibe-sheet-variant-sidebar]/sheet:border-sidebar-border shrink-0">
                     <div className="space-y-0.5 min-w-0">
                         {title ? (
@@ -145,13 +288,160 @@ export function Sheet({
                 </div>
             ) : null}
 
-            <div className="vibe-sheet-content flex-1 overflow-y-auto min-h-0 p-4 text-sm scrollbar">{children}</div>
+            {children ? (hasCompoundSlots ? children : <SheetContent>{children}</SheetContent>) : null}
 
-            {footer ? (
-                <div className="vibe-sheet-footer px-4 py-3 border-t border-border group-[.vibe-sheet-variant-sidebar]/sheet:border-sidebar-border flex flex-col-reverse sm:flex-row sm:justify-end gap-2 shrink-0 mt-auto">
-                    {footer}
-                </div>
+            {footer ? <SheetFooter>{footer}</SheetFooter> : null}
+
+            {resizable ? (
+                <SheetResizeHandle
+                    edge={position}
+                    isResizing={isResizing}
+                    valueNow={isMinified && !isResizing ? minifiedSize : customSizePx}
+                    valueMin={minBound}
+                    valueMax={maxBound}
+                    onStartResize={startResize}
+                    onStepResize={stepResize}
+                />
             ) : null}
-        </dialog>
+        </>
+    );
+
+    if (!isOverlay) {
+        if (!effectiveOpen) return null;
+        return (
+            <SheetContext.Provider value={{ requestClose, minified: isMinified }}>
+                <aside
+                    id={sheetId}
+                    aria-labelledby={title ? titleId : undefined}
+                    aria-describedby={description ? descId : undefined}
+                    style={resolvedSizeStyle}
+                    className={cn(
+                        'vibe-sheet group/sheet relative flex flex-col shrink-0',
+                        resizable ? 'overflow-visible' : 'overflow-hidden',
+                        `vibe-sheet-${layout} vibe-sheet-${position}`,
+                        variant === 'sidebar' && 'vibe-sheet-sidebar',
+                        isMinified ? 'is-minified' : 'is-expanded',
+                        SHEET_VARIANT_CLASSES[variant],
+                        layout === 'sticky' && (isHorizontal ? 'sticky top-0 h-dvh' : 'sticky left-0 w-full'),
+                        position === 'left'
+                            ? 'border-r'
+                            : position === 'right'
+                              ? 'border-l order-last'
+                              : position === 'top'
+                                ? 'border-b w-full'
+                                : 'border-t w-full order-last',
+                        !resizable &&
+                            !isMinified &&
+                            typeof size !== 'number' &&
+                            (isHorizontal ? (HORIZONTAL_SIZES[size] ?? HORIZONTAL_SIZES.md) : (VERTICAL_SIZES[size] ?? VERTICAL_SIZES.md)),
+                        !isResizing && 'transition-[width,height] duration-300 ease-in-out',
+                        className,
+                    )}
+                >
+                    {bodyTree}
+                </aside>
+            </SheetContext.Provider>
+        );
+    }
+
+    const dialogAttrs: Record<string, unknown> = {
+        closedby: resolvedDismissible ? 'any' : 'none',
+    };
+
+    return (
+        <SheetContext.Provider value={{ requestClose, minified: isMinified }}>
+            <dialog
+                ref={dialogRef}
+                id={sheetId}
+                aria-labelledby={title ? titleId : undefined}
+                aria-describedby={description ? descId : undefined}
+                style={resolvedSizeStyle}
+                {...dialogAttrs}
+                {...dialogEventProps}
+                className={cn(
+                    'vibe-sheet vibe-sheet-fixed group/sheet m-0 fixed open:flex flex-col shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-xs',
+                    resizable ? 'overflow-visible' : 'overflow-hidden',
+                    `vibe-sheet-${position}`,
+                    variant === 'sidebar' && 'vibe-sheet-sidebar',
+                    effectiveOpen ? 'is-expanded' : 'is-collapsed',
+                    SHEET_VARIANT_CLASSES[variant],
+                    SHEET_POSITION_CLASSES[position],
+                    !resizable &&
+                        typeof size !== 'number' &&
+                        (isHorizontal ? (HORIZONTAL_SIZES[size] ?? HORIZONTAL_SIZES.md) : (VERTICAL_SIZES[size] ?? VERTICAL_SIZES.md)),
+                    effectiveOpen && slideAnimClass,
+                    shaking && 'animate-vibe-shake',
+                    className,
+                )}
+                {...props}
+            >
+                {bodyTree}
+            </dialog>
+        </SheetContext.Provider>
     );
 }
+
+export function SheetHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+    return (
+        <div
+            className={cn(
+                'vibe-sheet-header flex items-center justify-between gap-4 px-4 py-3 border-b border-border group-[.vibe-sheet-variant-sidebar]/sheet:border-sidebar-border shrink-0',
+                className,
+            )}
+            {...props}
+        />
+    );
+}
+
+export function SheetTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
+    return <h3 className={cn('text-base font-semibold text-foreground truncate', className)} {...props} />;
+}
+
+export function SheetDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
+    return <p className={cn('text-xs text-muted-foreground', className)} {...props} />;
+}
+
+export function SheetContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+    return (
+        <div
+            className={cn('vibe-sheet-content flex-1 overflow-y-auto min-h-0 p-4 text-sm scrollbar', className)}
+            {...props}
+        />
+    );
+}
+
+export function SheetFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+    return (
+        <div
+            className={cn(
+                'vibe-sheet-footer px-4 py-3 border-t border-border group-[.vibe-sheet-variant-sidebar]/sheet:border-sidebar-border flex flex-col-reverse sm:flex-row sm:justify-end gap-2 shrink-0 mt-auto',
+                className,
+            )}
+            {...props}
+        />
+    );
+}
+
+export function SheetClose({
+    children,
+    onClick,
+    className,
+    ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+    const ctx = React.useContext(SheetContext);
+    return (
+        <Button
+            type="button"
+            variant="secondary"
+            onClick={(e) => {
+                onClick?.(e);
+                if (!e.defaultPrevented) ctx?.requestClose();
+            }}
+            className={className}
+            {...props}
+        >
+            {children ?? 'Close'}
+        </Button>
+    );
+}
+

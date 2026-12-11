@@ -3,17 +3,33 @@ import { cn } from '../lib/cn';
 
 export type InertiaErrorsMap = Record<string, string | string[] | undefined>;
 
-interface FormErrorsContextValue {
+interface FormContextValue {
     errors: InertiaErrorsMap;
+    processing: boolean;
+    isDirty: boolean;
+    hasErrors: boolean;
+    clearErrors?: () => void;
 }
 
-const FormErrorsContext = React.createContext<FormErrorsContextValue>({ errors: {} });
+const FormErrorsContext = React.createContext<FormContextValue>({
+    errors: {},
+    processing: false,
+    isDirty: false,
+    hasErrors: false,
+});
+
+function toDotKey(field: string): string {
+    return field
+        .replace(/\[([^\]]*)\]/g, '.$1')
+        .replace(/^\.+|\.+$/g, '');
+}
 
 export function normalizeInertiaError(
     errors: InertiaErrorsMap | undefined,
     field: string,
 ): string | undefined {
-    const raw = errors?.[field];
+    if (!errors || !field) return undefined;
+    const raw = errors[field] ?? errors[toDotKey(field)];
     if (Array.isArray(raw)) return raw[0];
     return typeof raw === 'string' && raw.length > 0 ? raw : undefined;
 }
@@ -22,37 +38,92 @@ export function useFormErrors(): InertiaErrorsMap {
     return React.useContext(FormErrorsContext).errors;
 }
 
+export function useFormStatus(): FormContextValue {
+    return React.useContext(FormErrorsContext);
+}
+
 export function useFieldError(field: string): string | undefined {
-    const errors = useFormErrors();
+    const { errors } = React.useContext(FormErrorsContext);
     return normalizeInertiaError(errors, field);
 }
 
 export interface VibeFormProps extends React.FormHTMLAttributes<HTMLFormElement> {
     errors?: InertiaErrorsMap;
     processing?: boolean;
+    isDirty?: boolean;
+    preventUnsaved?: boolean;
+    autoSubmit?: boolean;
+    clearErrors?: () => void;
     onSubmit?: (event: React.FormEvent<HTMLFormElement>) => void;
 }
 
 export function VibeForm({
     errors = {},
     processing = false,
+    isDirty = false,
+    preventUnsaved = false,
+    autoSubmit = true,
+    clearErrors,
     onSubmit,
     className,
     children,
     ...props
 }: VibeFormProps) {
+    const submittingRef = React.useRef(false);
+
+    React.useEffect(() => {
+        if (!processing) {
+            submittingRef.current = false;
+        }
+    }, [processing]);
+
+    React.useEffect(() => {
+        if (!preventUnsaved || !isDirty || typeof window === 'undefined') return;
+        const onBeforeUnload = (event: BeforeUnloadEvent) => {
+            if (submittingRef.current || processing) return;
+            event.preventDefault();
+            event.returnValue = '';
+        };
+        window.addEventListener('beforeunload', onBeforeUnload);
+        return () => window.removeEventListener('beforeunload', onBeforeUnload);
+    }, [isDirty, preventUnsaved, processing]);
+
+    const hasErrors = React.useMemo(
+        () =>
+            Object.values(errors).some((v) =>
+                Array.isArray(v) ? v.length > 0 : typeof v === 'string' && v.length > 0,
+            ),
+        [errors],
+    );
+
+    const ctxValue = React.useMemo<FormContextValue>(
+        () => ({ errors, processing, isDirty, hasErrors, clearErrors }),
+        [clearErrors, errors, hasErrors, isDirty, processing],
+    );
+
     return (
-        <FormErrorsContext.Provider value={{ errors }}>
+        <FormErrorsContext.Provider value={ctxValue}>
             <form
                 onSubmit={(event) => {
                     if (processing) {
                         event.preventDefault();
                         return;
                     }
+                    submittingRef.current = true;
                     onSubmit?.(event);
                 }}
+                onKeyDown={(event) => {
+                    props.onKeyDown?.(event);
+                    if (
+                        !autoSubmit &&
+                        event.key === 'Enter' &&
+                        (event.target as HTMLElement)?.tagName === 'INPUT'
+                    ) {
+                        event.preventDefault();
+                    }
+                }}
                 aria-busy={processing || undefined}
-                className={cn('vibe-form space-y-5', className)}
+                className={cn('vibe-form', className)}
                 {...props}
             >
                 {children}

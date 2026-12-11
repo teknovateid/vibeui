@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
+import { useFieldError } from './Form';
 import { getInputVariantClasses, type InputSize, type InputVariant } from './Input';
 
 export type InputOtpVariant = Extract<InputVariant, 'default' | 'primary' | 'outline' | 'filled'>;
@@ -12,6 +13,7 @@ export interface InputOtpProps {
     description?: React.ReactNode;
     info?: React.ReactNode;
     error?: string | boolean | null;
+    errorName?: string;
     length?: number;
     value?: string;
     defaultValue?: string;
@@ -47,6 +49,7 @@ export function InputOtp({
     description,
     info,
     error,
+    errorName,
     length = 6,
     value,
     defaultValue = '',
@@ -68,15 +71,20 @@ export function InputOtp({
 }: InputOtpProps) {
     const reactId = React.useId();
     const baseId = id ?? name ?? `vibe-otp-${reactId}`;
-    const hasError = Boolean(error);
-    const describedBy = buildDescribedBy(baseId, { error, description, info });
+    const formError = useFieldError(errorName ?? name ?? '');
+    const resolvedError = error !== undefined ? error : formError;
+    const hasError = Boolean(resolvedError);
+    const describedBy = buildDescribedBy(baseId, { error: resolvedError, description, info });
     const [uncontrolled, setUncontrolled] = React.useState(() => defaultValue.slice(0, length));
     const current = (value !== undefined ? value : uncontrolled).slice(0, length);
     const inputsRef = React.useRef<Array<HTMLInputElement | null>>([]);
-    const splitIndex = separatorAt ?? (length >= 6 && length % 2 === 0 ? length / 2 : -1);
+    const splitIndex = separatorAt ?? (length >= 4 && length % 2 === 0 ? length / 2 : -1);
 
     const normalize = React.useCallback(
-        (raw: string) => (alphanumeric ? raw.replace(/[^a-zA-Z0-9]/g, '') : raw.replace(/\D/g, '')),
+        (raw: string) =>
+            alphanumeric
+                ? raw.toUpperCase().replace(/[^A-Z0-9]/g, '')
+                : raw.replace(/\D/g, ''),
         [alphanumeric],
     );
 
@@ -91,7 +99,19 @@ export function InputOtp({
     );
 
     React.useEffect(() => {
-        if (!useWebOtp || typeof window === 'undefined' || !('OTPCredential' in window) || disabled || readOnly) {
+        if (autoFocus && !disabled && !readOnly) {
+            inputsRef.current[0]?.focus();
+        }
+    }, [autoFocus, disabled, readOnly]);
+
+    React.useEffect(() => {
+        if (
+            !useWebOtp ||
+            typeof window === 'undefined' ||
+            (!('OTPCredential' in window) && !Object.hasOwn(window, 'OTPCredential')) ||
+            disabled ||
+            readOnly
+        ) {
             return;
         }
         const ac = new AbortController();
@@ -152,7 +172,26 @@ export function InputOtp({
                             aria-label={`Code digit ${idx + 1} of ${length}`}
                             aria-invalid={hasError ? 'true' : 'false'}
                             onFocus={(e) => e.currentTarget.select()}
+                            onPaste={(e) => {
+                                if (disabled || readOnly) return;
+                                const text = normalize(e.clipboardData.getData('text') || '');
+                                if (!text) return;
+                                e.preventDefault();
+                                if (text.length >= length) {
+                                    commit(text.slice(0, length));
+                                    inputsRef.current[length - 1]?.focus();
+                                    return;
+                                }
+                                const next = chars.slice();
+                                text.split('').forEach((c, offset) => {
+                                    if (idx + offset < length) next[idx + offset] = c;
+                                });
+                                commit(next.join(''));
+                                const focusIdx = Math.min(length - 1, idx + text.length);
+                                inputsRef.current[focusIdx]?.focus();
+                            }}
                             onChange={(e) => {
+                                if (disabled || readOnly) return;
                                 const cleaned = normalize(e.currentTarget.value);
                                 if (!cleaned) {
                                     setAt(idx, '');
@@ -172,6 +211,7 @@ export function InputOtp({
                                 if (idx + 1 < length) inputsRef.current[idx + 1]?.focus();
                             }}
                             onKeyDown={(e) => {
+                                if (disabled || readOnly) return;
                                 if (e.key === 'Backspace') {
                                     if (char) {
                                         e.preventDefault();
@@ -200,7 +240,7 @@ export function InputOtp({
                 ))}
             </div>
 
-            <FieldMessage id={baseId} error={error} info={info} />
+            <FieldMessage id={baseId} error={resolvedError} info={info} />
         </div>
     );
 }

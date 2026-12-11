@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 import { FieldMessage, buildDescribedBy } from './Field';
+import { useFieldError } from './Form';
 import { ChoiceGroupBase, useChoiceGroupContext, useChoiceGroupItem, type SharedChoiceGroupProps } from './ChoiceGroup';
 
 export type ControlSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -10,6 +11,7 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
     label?: React.ReactNode;
     description?: React.ReactNode;
     error?: string | boolean | null;
+    errorName?: string;
     info?: React.ReactNode;
     size?: ControlSize;
     variant?: ControlVariant;
@@ -55,6 +57,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
         label,
         description,
         error,
+        errorName,
         info,
         size = 'md',
         variant = 'primary',
@@ -96,12 +99,14 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
     const effectiveIndeterminate = resolvedIndeterminate ?? indeterminate;
 
     React.useEffect(() => {
-        if (innerRef.current) {
+        if (innerRef.current && innerRef.current.indeterminate !== effectiveIndeterminate) {
             innerRef.current.indeterminate = effectiveIndeterminate;
         }
-    }, [effectiveIndeterminate, resolvedChecked]);
+    }, [effectiveIndeterminate]);
 
-    const hasError = Boolean(error);
+    const formError = useFieldError(errorName ?? name ?? '');
+    const resolvedError = error !== undefined ? error : formError;
+    const hasError = Boolean(resolvedError);
     const sc = CHECKBOX_SIZES[size] ?? CHECKBOX_SIZES.md;
     const boxColor = hasError
         ? 'border-destructive bg-transparent text-destructive-foreground peer-checked:bg-destructive peer-checked:border-destructive peer-indeterminate:bg-destructive peer-indeterminate:border-destructive'
@@ -215,7 +220,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
                 </label>
             )}
 
-            <FieldMessage id={checkboxId} error={error} info={info} marginClassName="mt-1.5 ml-6" />
+            <FieldMessage id={checkboxId} error={resolvedError} info={info} marginClassName="mt-1.5 ml-6" />
         </div>
     );
 });

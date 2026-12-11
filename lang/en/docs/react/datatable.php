@@ -88,8 +88,9 @@ return [
             'loading' => 'Displays pulsing row shimmer placeholders (or custom `loadingPlaceholder`) during async server fetches.',
             'searchable' => 'Displays global toolbar search input with clear button and `/` / `Ctrl+F` keyboard shortcut.',
             'searchDebounce' => 'Debounce delay in milliseconds applied before committing search input updates.',
-            'filters' => 'Array of declarative filter configs (`select`, `multi-select`, `text`, `date`, `date-range`, `number-range`, `boolean`).',
+            'filters' => 'Array of declarative filter configs (`select`, `multi-select`, `text`, `number`, `date`, `datetime`, `date-range`, `number-range`, `boolean`).',
             'filterLayout' => 'Renders filters inside a floating `popover` panel or collapsible `slide-down` tray.',
+            'defaultFiltersOpen' => 'Opens the `slide-down` filter tray expanded on initial mount when `true`.',
             'showFilterPills' => 'Displays active filter chips above the toolbar with per-filter reset buttons.',
             'showSortPills' => 'Displays active sort chips above the toolbar allowing one-click sort removal.',
             'columnSelect' => 'Shows toolbar dropdown allowing users to dynamically show or hide table columns.',
@@ -106,10 +107,11 @@ return [
             'contextMenuItems' => 'Declarative builder returning context menu labels, separators, links, and actions on row right-click.',
             'contextMenu' => 'Custom JSX renderer invoked on row right-click receiving `(row, { close })`.',
             'pagination' => 'Enables footer pagination summary and page buttons.',
-            'paginationMethod' => 'Switches between `standard` numbered ellipsis links and `simple` Previous/Next buttons.',
+            'paginationMethod' => 'Switches between `standard` numbered ellipsis links, `simple` Previous/Next buttons, and `cursor` keyset navigation.',
             'perPageOptions' => 'Numeric page-size choices in toolbar dropdown (`-1` renders `All`).',
             'onStateChange' => 'Unified callback emitting `{ search, columnSearch, filters, sorts, page, perPage, visibleColumns }` for Inertia/API syncing.',
             'slots' => '12 named extension slots matching Blade configurable areas (`beforeWrapper` through `afterPagination`).',
+            'labels' => 'Partial `DataTableLabels` overrides customizing toolbar buttons, bulk dock copy, and `deselectAll` text.',
         ],
         'propGroups' => [
             'column' => [

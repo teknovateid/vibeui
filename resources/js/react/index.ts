@@ -7,6 +7,7 @@ export {
 } from './lib/chart-theme';
 export {
     parseNumericString,
+    parseInitialNumeric,
     formatNumericDisplay,
     type NumericFormatOptions,
 } from './lib/number-format';
@@ -30,8 +31,13 @@ export { FieldLabel, FieldMessage, buildDescribedBy } from './components/Field';
 export {
     Button,
     ButtonGroup,
+    ButtonShow,
+    ButtonEdit,
+    ButtonDelete,
     type ButtonProps,
     type ButtonGroupProps,
+    type ButtonActionProps,
+    type ButtonDeleteProps,
     type ButtonAnimation,
     type ButtonGroupOrientation,
     type ButtonGroupSize,
@@ -56,6 +62,7 @@ export {
     CardAlert,
     type CardProps,
     type CardVariant,
+    type CardPadding,
     type CardAlertAppearance,
     type CardAlertProps,
     type CardAlertSize,
@@ -84,8 +91,9 @@ export {
     type InputGenerateProps,
     type InputGenerateMode,
     type InputGenerateCharset,
+    type InputGenerateAvailability,
 } from './components/InputGenerate';
-export { InputMultiple, type InputMultipleProps } from './components/InputMultiple';
+export { InputMultiple, InputTags, type InputMultipleProps, type InputTagsProps } from './components/InputMultiple';
 export {
     InputFile,
     type InputFileProps,
@@ -104,13 +112,21 @@ export {
 } from './components/Editable';
 export {
     DynamicForm,
+    DynamicFormRow,
     type DynamicFormProps,
+    type DynamicFormRowProps,
     type DynamicFormVariant,
     type DynamicFormFieldSchema,
     type DynamicFormItem,
 } from './components/DynamicForm';
 export { Textarea, type TextareaProps, type TextareaSize, type TextareaVariant } from './components/Textarea';
+export {
+    TextareaPrompt,
+    type TextareaPromptProps,
+    type TextareaPromptVariant,
+} from './components/TextareaPrompt';
 export { Select, type SelectProps, type VibeSelectOption } from './components/Select';
+export { SelectRemote, type SelectRemoteProps } from './components/SelectRemote';
 export {
     Checkbox,
     CheckboxGroup,
@@ -138,12 +154,25 @@ export {
     ModalDescription,
     ModalContent,
     ModalFooter,
+    ModalClose,
     type ModalProps,
     type ModalSize,
     type ModalPosition,
     type ModalVariant,
 } from './components/Modal';
-export { Sheet, type SheetProps, type SheetPosition, type SheetSize, type SheetVariant } from './components/Sheet';
+export {
+    Sheet,
+    SheetHeader,
+    SheetTitle,
+    SheetDescription,
+    SheetContent,
+    SheetFooter,
+    SheetClose,
+    type SheetProps,
+    type SheetPosition,
+    type SheetSize,
+    type SheetVariant,
+} from './components/Sheet';
 export {
     AlertProvider,
     AlertBanner,
@@ -151,8 +180,11 @@ export {
     useOptionalVibeAlert,
     type AlertOptions,
     type AlertType,
+    type AlertPosition,
+    type AlertAlign,
     type AlertBannerProps,
 } from './components/Alert';
+export type { VibeSoundSetting } from './lib/sound';
 export {
     ToastProvider,
     useVibeToast,
@@ -162,14 +194,18 @@ export {
     type ToastPosition,
     type ToastProviderProps,
     type ToastType,
+    type ToastPromiseMessages,
     type InertiaFlashPayload,
 } from './components/Toast';
 export {
     Tabs,
     TabsList,
     TabsTrigger,
+    TabsItem,
+    Tab,
     TabsPanels,
     TabsPanel,
+    TabsContent,
     type TabsProps,
     type TabsVariant,
     type TabsLayout,
@@ -185,6 +221,7 @@ export {
     FormSection,
     FormActions,
     useFormErrors,
+    useFormStatus,
     useFieldError,
     normalizeInertiaError,
     type VibeFormProps,
@@ -267,7 +304,9 @@ export {
 } from './components/Avatar';
 export {
     Swipe,
+    ButtonSwipe,
     type SwipeProps,
+    type ButtonSwipeProps,
     type SwipeSize,
     type SwipeVariant,
 } from './components/Swipe';
@@ -278,6 +317,9 @@ export {
     DropdownItem,
     DropdownLabel,
     DropdownSeparator,
+    DropdownSub,
+    DropdownSubTrigger,
+    DropdownSubItems,
     handleMenuKeyDown,
     type DropdownContextValue,
     type DropdownProps,
@@ -290,23 +332,58 @@ export {
     ContextMenuTrigger,
     ContextMenuContent,
     ContextMenuItem,
+    ContextMenuItemDelete,
+    ContextMenuSub,
+    ContextMenuSubTrigger,
+    ContextMenuSubItems,
     ContextMenuLabel,
     ContextMenuSeparator,
     type ContextMenuProps,
 } from './components/ContextMenu';
+export { Pagination, type PaginationProps, type PaginationMode } from './components/Pagination';
+export { Toc, type TocProps, type TocItem } from './components/Toc';
 export { Separator, type SeparatorProps } from './components/Separator';
 export {
     Slider,
+    SliderItem,
+    SliderCaption,
+    SliderPrev,
+    SliderNext,
+    SliderIndicators,
+    SliderFullscreen,
+    useSlider,
     type SliderProps,
     type SliderVariant,
     type SliderGap,
+    type SliderEffect,
+    type SliderOrientation,
+    type SliderAlign,
+    type SliderSnap,
+    type SliderIndicatorMode,
+    type SliderIndicatorPosition,
+    type SliderIndicatorVariant,
+    type SliderControlsPosition,
+    type SliderResponsiveCols,
+    type SliderCols,
+    type SliderThumbnailItem,
+    type SliderItemProps,
+    type SliderCaptionProps,
+    type SliderNavButtonProps,
 } from './components/Slider';
-export { VibeImage, type VibeImageProps } from './components/Image';
+export {
+    VibeImage,
+    ImageGallery,
+    ImageLightbox,
+    type VibeImageProps,
+} from './components/Image';
 export { Skeleton, type SkeletonProps, type SkeletonVariant } from './components/Skeleton';
-export { Empty, type EmptyProps, type EmptyVariant, type EmptySize } from './components/Empty';
+export { Empty, type EmptyProps, type EmptyVariant, type EmptySize, type EmptyIconPreset } from './components/Empty';
 export { Stat, type StatProps, type StatVariant, type StatTrend } from './components/Stat';
 export {
     Header,
+    HeaderHeading,
+    HeaderSubheading,
+    HeaderActions,
     type HeaderProps,
     type HeaderVariant,
     type HeaderSize,
@@ -316,12 +393,19 @@ export {
     NavLabel,
     NavGroup,
     NavItem,
+    NavPinned,
+    NavHistory,
     type NavProps,
     type NavLabelProps,
     type NavGroupProps,
     type NavItemProps,
+    type NavPinnedProps,
+    type NavHistoryProps,
+    type PinnedNavEntry,
+    type NavHistoryEntry,
     type NavVariant,
     type NavDensity,
+    type NavBadgeColor,
 } from './components/Nav';
 export {
     Breadcrumb,
@@ -329,11 +413,33 @@ export {
     type BreadcrumbItemData,
     type BreadcrumbSeparatorType,
 } from './components/Breadcrumb';
-export { Grid, GridItem, type GridProps, type GridItemProps } from './components/Grid';
-export { GridList, type GridListProps } from './components/GridList';
+export {
+    Grid,
+    GridItem,
+    GridCard,
+    GridToolbar,
+    useGrid,
+    type GridProps,
+    type GridItemProps,
+    type GridCardProps,
+    type GridToolbarProps,
+} from './components/Grid';
+export {
+    GridList,
+    GridListCard,
+    GridListItem,
+    GridListEmpty,
+    type GridListProps,
+    type GridListCardProps,
+    type GridListEmptyProps,
+} from './components/GridList';
 export {
     Accordion,
     AccordionItem,
+    AccordionHeading,
+    AccordionTrigger,
+    AccordionContent,
+    AccordionPanel,
     type AccordionProps,
     type AccordionItemProps,
     type AccordionVariant,
@@ -341,6 +447,14 @@ export {
 } from './components/Accordion';
 export {
     Stepper,
+    StepperHeader,
+    StepperStep,
+    StepperPanels,
+    StepperPanel,
+    StepperActions,
+    StepperPrevious,
+    StepperNext,
+    StepperFinish,
     type StepperProps,
     type StepperStepItem,
     type StepperVariant,
@@ -354,9 +468,33 @@ export {
     type HighlightTheme,
     type HljsLike,
 } from './components/Highlight';
-export { Todo, type TodoProps, type TodoTask } from './components/Todo';
+export {
+    Todo,
+    TodoHeader,
+    TodoInput,
+    TodoContent,
+    TodoGroup,
+    TodoItem,
+    TodoTitle,
+    TodoDescription,
+    TodoSubitem,
+    TodoSubtask,
+    TodoFooter,
+    TodoEmpty,
+    useTodo,
+    type TodoProps,
+    type TodoTask,
+    type TodoSubtaskItem,
+    type TodoHeaderProps,
+    type TodoInputProps,
+    type TodoGroupProps,
+    type TodoItemProps,
+    type TodoSubitemProps,
+} from './components/Todo';
 export { QrCode, type QrCodeProps } from './components/QrCode';
 export {
+    Show,
+    ShowEach,
     ShowModal,
     ShowList,
     type ShowFieldItem,
@@ -368,7 +506,9 @@ export {
     SidebarLayout,
     type SidebarLayoutProps,
     type SidebarShell,
+    type SidebarBehavior,
     type VibeNavItem,
     type VibeNavGroup,
 } from './layouts/SidebarLayout';
+export { SidebarClassicLayout, type SidebarClassicLayoutProps } from './layouts/SidebarClassicLayout';
 export { TopbarLayout, type TopbarLayoutProps } from './layouts/TopbarLayout';

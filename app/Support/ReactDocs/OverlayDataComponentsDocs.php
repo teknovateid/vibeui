@@ -225,6 +225,34 @@ export function InvoiceRowContext() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'datatable-integration',
+                        'titleKey' => 'components.context.sections.datatable.title',
+                        'descKey' => 'components.context.sections.datatable.desc',
+                        'center' => false,
+                        'demo' => 'datatable-context-menu',
+                        'code' => <<<'TSX'
+import { DataTable, type DataTableColumn } from 'vibeui';
+
+export function UsersContextMenuTable({ users }: { users: User[] }) {
+  return (
+    <DataTable
+      rows={users}
+      columns={columns}
+      contextMenuWidth="56"
+      contextMenuItems={(row) => [
+        { type: 'label', label: row.name },
+        { type: 'separator' },
+        { type: 'item', label: 'Edit User', onSelect: (r) => openEditor(r) },
+        { type: 'item', label: 'Open Profile URL', href: `/users/${row.username}` },
+        { type: 'separator' },
+        { type: 'item', label: 'Delete User', destructive: true, confirm: `Delete ${row.name}?`, onSelect: (r) => removeUser(r.id) },
+      ]}
+    />
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
                     ['children', 'ReactNode', 'required', 'components.context.props.children'],
@@ -407,9 +435,11 @@ TSX,
                     ['onOpenChange', '(open: boolean) => void', 'required', 'components.modal.props.onOpenChange'],
                     ['dismissible', 'boolean', 'true', 'components.modal.props.dismissible'],
                     ['showClose', 'boolean', 'true', 'components.modal.props.showClose'],
-                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | '7xl' | 'full'", "'md'", 'components.modal.props.size'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | '7xl' | 'full'", "'2xl'", 'components.modal.props.size'],
                     ['position', "'top' | 'center' | 'bottom'", "'center'", 'components.modal.props.position'],
                     ['variant', "'default' | 'outline' | 'ghost' | 'flat' | 'muted' | 'elevated' | 'container'", "'default'", 'components.modal.props.variant'],
+                    ['maxWidth', 'ModalSize', "'2xl'", 'components.modal.props.maxWidth'],
+                    ['animation', "'pop' | 'bounce' | 'pulse' | 'wobble' | 'shake' | false", "'pop'", 'components.modal.props.animation'],
                     ['title', 'ReactNode', '—', 'components.modal.props.title'],
                     ['description', 'ReactNode', '—', 'components.modal.props.description'],
                     ['footer', 'ReactNode', '—', 'components.modal.props.footer'],
@@ -428,6 +458,7 @@ TSX,
                             ['ModalTitle', 'HTMLAttributes<HTMLHeadingElement>', 'components.modal.propGroups.subcomponents.items.ModalTitle'],
                             ['ModalDescription', 'HTMLAttributes<HTMLParagraphElement>', 'components.modal.propGroups.subcomponents.items.ModalDescription'],
                             ['ModalContent', 'HTMLAttributes<HTMLDivElement>', 'components.modal.propGroups.subcomponents.items.ModalContent'],
+                            ['ModalClose', 'ButtonHTMLAttributes<HTMLButtonElement>', 'components.modal.propGroups.subcomponents.items.ModalClose'],
                             ['useDialogController', '({ open, onOpenChange, dismissible })', 'components.modal.propGroups.subcomponents.items.useDialogController'],
                         ],
                     ],
@@ -591,10 +622,10 @@ TSX,
                         'titleKey' => 'components.tabs.sections.variants.title',
                         'descKey' => 'components.tabs.sections.variants.desc',
                         'previews' => [
-                            ['title' => 'variant="pill"', 'demo' => 'tabs-variant-pill', 'code' => '<Tabs variant="pill" defaultValue="1">...</Tabs>'],
-                            ['title' => 'variant="underline"', 'demo' => 'tabs-variant-underline', 'code' => '<Tabs variant="underline" defaultValue="1">...</Tabs>'],
-                            ['title' => 'variant="button"', 'demo' => 'tabs-variant-button', 'code' => '<Tabs variant="button" defaultValue="1">...</Tabs>'],
-                            ['title' => 'variant="sidebar"', 'demo' => 'tabs-variant-sidebar', 'code' => '<Tabs variant="sidebar" defaultValue="1">...</Tabs>'],
+                            ['title' => 'variant="pill"', 'demo' => 'tabs-variant-pill', 'code' => '<Tabs variant="pill" defaultValue="1"><TabsList><TabsTrigger value="1">Overview</TabsTrigger><TabsTrigger value="2">Logs</TabsTrigger></TabsList><TabsPanels><TabsPanel value="1">Summary panel</TabsPanel><TabsPanel value="2">Audit stream</TabsPanel></TabsPanels></Tabs>'],
+                            ['title' => 'variant="underline"', 'demo' => 'tabs-variant-underline', 'code' => '<Tabs variant="underline" defaultValue="1"><TabsList><TabsTrigger value="1">Overview</TabsTrigger><TabsTrigger value="2">Logs</TabsTrigger></TabsList><TabsPanels><TabsPanel value="1">Summary panel</TabsPanel><TabsPanel value="2">Audit stream</TabsPanel></TabsPanels></Tabs>'],
+                            ['title' => 'variant="button"', 'demo' => 'tabs-variant-button', 'code' => '<Tabs variant="button" defaultValue="1"><TabsList><TabsTrigger value="1">Overview</TabsTrigger><TabsTrigger value="2">Logs</TabsTrigger></TabsList><TabsPanels><TabsPanel value="1">Summary panel</TabsPanel><TabsPanel value="2">Audit stream</TabsPanel></TabsPanels></Tabs>'],
+                            ['title' => 'variant="sidebar"', 'demo' => 'tabs-variant-sidebar', 'code' => '<Tabs variant="sidebar" defaultValue="1"><TabsList><TabsTrigger value="1">Overview</TabsTrigger><TabsTrigger value="2">Logs</TabsTrigger></TabsList><TabsPanels><TabsPanel value="1">Summary panel</TabsPanel><TabsPanel value="2">Audit stream</TabsPanel></TabsPanels></Tabs>'],
                         ],
                     ],
                     [
@@ -712,12 +743,12 @@ TSX,
                         'titleKey' => 'components.accordion.sections.variants.title',
                         'descKey' => 'components.accordion.sections.variants.desc',
                         'previews' => [
-                            ['title' => 'variant="default"', 'demo' => 'accordion-variant-default', 'code' => '<Accordion variant="default">...</Accordion>'],
-                            ['title' => 'variant="separated"', 'demo' => 'accordion-variant-separated', 'code' => '<Accordion variant="separated">...</Accordion>'],
-                            ['title' => 'variant="card"', 'demo' => 'accordion-variant-card', 'code' => '<Accordion variant="card">...</Accordion>'],
-                            ['title' => 'variant="flush"', 'demo' => 'accordion-variant-flush', 'code' => '<Accordion variant="flush">...</Accordion>'],
-                            ['title' => 'variant="filled"', 'demo' => 'accordion-variant-filled', 'code' => '<Accordion variant="filled">...</Accordion>'],
-                            ['title' => 'variant="muted"', 'demo' => 'accordion-variant-muted', 'code' => '<Accordion variant="muted">...</Accordion>'],
+                            ['title' => 'variant="default"', 'demo' => 'accordion-variant-default', 'code' => '<Accordion variant="default"><AccordionItem title="Default Accordion" defaultOpen>Standard panel content.</AccordionItem></Accordion>'],
+                            ['title' => 'variant="separated"', 'demo' => 'accordion-variant-separated', 'code' => '<Accordion variant="separated"><AccordionItem title="Separated Item" defaultOpen>Detached bordered panel.</AccordionItem></Accordion>'],
+                            ['title' => 'variant="card"', 'demo' => 'accordion-variant-card', 'code' => '<Accordion variant="card"><AccordionItem title="Card Variant" defaultOpen>Elevated active highlight card.</AccordionItem></Accordion>'],
+                            ['title' => 'variant="flush"', 'demo' => 'accordion-variant-flush', 'code' => '<Accordion variant="flush"><AccordionItem title="Flush Variant" defaultOpen>Clean horizontal dividers only.</AccordionItem></Accordion>'],
+                            ['title' => 'variant="filled"', 'demo' => 'accordion-variant-filled', 'code' => '<Accordion variant="filled"><AccordionItem title="Filled Variant" defaultOpen>Subtle muted card fill.</AccordionItem></Accordion>'],
+                            ['title' => 'variant="muted"', 'demo' => 'accordion-variant-muted', 'code' => '<Accordion variant="muted"><AccordionItem title="Muted Variant" defaultOpen>Soft background container.</AccordionItem></Accordion>'],
                         ],
                     ],
                     [
@@ -758,7 +789,11 @@ TSX,
                 ],
                 'props' => [
                     ['type', "'single' | 'multiple'", "'single'", 'components.accordion.props.type'],
+                    ['value', 'string | string[]', '—', 'components.accordion.props.value'],
+                    ['defaultValue', 'string | string[]', '—', 'components.accordion.props.defaultValue'],
+                    ['onValueChange', '(value: string | string[]) => void', '—', 'components.accordion.props.onValueChange'],
                     ['collapsible', 'boolean', 'true', 'components.accordion.props.collapsible'],
+                    ['headingLevel', "'h2' | 'h3' | 'h4' | 'div'", "'h3'", 'components.accordion.props.headingLevel'],
                     ['variant', "'default' | 'separated' | 'card' | 'flush' | 'filled' | 'muted'", "'default'", 'components.accordion.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.accordion.props.size'],
                     ['chevron', 'boolean', 'true', 'components.accordion.props.chevron'],
@@ -772,7 +807,12 @@ TSX,
                         'titleKey' => 'components.accordion.propGroups.item.title',
                         'descKey' => 'components.accordion.propGroups.item.desc',
                         'items' => [
+                            ['value', 'string', '—', 'components.accordion.propGroups.item.props.value'],
                             ['title', 'ReactNode', 'required', 'components.accordion.propGroups.item.props.title'],
+                            ['subtitle', 'ReactNode', '—', 'components.accordion.propGroups.item.props.subtitle'],
+                            ['icon', 'ReactNode', '—', 'components.accordion.propGroups.item.props.icon'],
+                            ['badge', 'ReactNode', '—', 'components.accordion.propGroups.item.props.badge'],
+                            ['badgeVariant', "'default' | 'secondary' | 'outline' | 'destructive'", "'secondary'", 'components.accordion.propGroups.item.props.badgeVariant'],
                             ['defaultOpen', 'boolean', 'false', 'components.accordion.propGroups.item.props.defaultOpen'],
                             ['disabled', 'boolean', 'false', 'components.accordion.propGroups.item.props.disabled'],
                             ['children', 'ReactNode', 'required', 'components.accordion.propGroups.item.props.children'],
@@ -834,11 +874,11 @@ TSX,
                         'titleKey' => 'components.stepper.sections.variants.title',
                         'descKey' => 'components.stepper.sections.variants.desc',
                         'previews' => [
-                            ['title' => 'variant="default"', 'demo' => 'stepper-variant-default', 'code' => '<Stepper variant="default" steps={[...]} />'],
-                            ['title' => 'variant="dots"', 'demo' => 'stepper-variant-dots', 'code' => '<Stepper variant="dots" steps={[...]} />'],
-                            ['title' => 'variant="progress"', 'demo' => 'stepper-variant-progress', 'code' => '<Stepper variant="progress" steps={[...]} />'],
-                            ['title' => 'variant="cards"', 'demo' => 'stepper-variant-cards', 'code' => '<Stepper variant="cards" steps={[...]} />'],
-                            ['title' => 'variant="pill"', 'demo' => 'stepper-variant-pill', 'code' => '<Stepper variant="pill" steps={[...]} />'],
+                            ['title' => 'variant="default"', 'demo' => 'stepper-variant-default', 'code' => '<Stepper variant="default" steps={[{ title: \'Account\' }, { title: \'Billing\' }, { title: \'Launch\' }]} defaultStep={1} />'],
+                            ['title' => 'variant="dots"', 'demo' => 'stepper-variant-dots', 'code' => '<Stepper variant="dots" steps={[{ title: \'Account\' }, { title: \'Billing\' }, { title: \'Launch\' }]} defaultStep={1} />'],
+                            ['title' => 'variant="progress"', 'demo' => 'stepper-variant-progress', 'code' => '<Stepper variant="progress" steps={[{ title: \'Account\' }, { title: \'Billing\' }, { title: \'Launch\' }]} defaultStep={1} />'],
+                            ['title' => 'variant="cards"', 'demo' => 'stepper-variant-cards', 'code' => '<Stepper variant="cards" steps={[{ title: \'Account\' }, { title: \'Billing\' }, { title: \'Launch\' }]} defaultStep={1} />'],
+                            ['title' => 'variant="pill"', 'demo' => 'stepper-variant-pill', 'code' => '<Stepper variant="pill" steps={[{ title: \'Account\' }, { title: \'Billing\' }, { title: \'Launch\' }]} defaultStep={1} />'],
                         ],
                     ],
                     [
@@ -941,11 +981,11 @@ TSX,
                         'titleKey' => 'components.slider.sections.variants.title',
                         'descKey' => 'components.slider.sections.variants.desc',
                         'previews' => [
-                            ['title' => 'variant="default"', 'demo' => 'slider-variant-default', 'code' => '<Slider variant="default">...</Slider>'],
-                            ['title' => 'variant="card"', 'demo' => 'slider-variant-card', 'code' => '<Slider variant="card">...</Slider>'],
-                            ['title' => 'variant="flush"', 'demo' => 'slider-variant-flush', 'code' => '<Slider variant="flush">...</Slider>'],
-                            ['title' => 'variant="elevated"', 'demo' => 'slider-variant-elevated', 'code' => '<Slider variant="elevated">...</Slider>'],
-                            ['title' => 'variant="muted"', 'demo' => 'slider-variant-muted', 'code' => '<Slider variant="muted">...</Slider>'],
+                            ['title' => 'variant="default"', 'demo' => 'slider-variant-default', 'code' => '<Slider variant="default"><div className="p-6">Slide 1</div><div className="p-6">Slide 2</div></Slider>'],
+                            ['title' => 'variant="card"', 'demo' => 'slider-variant-card', 'code' => '<Slider variant="card"><div className="p-6">Slide 1</div><div className="p-6">Slide 2</div></Slider>'],
+                            ['title' => 'variant="flush"', 'demo' => 'slider-variant-flush', 'code' => '<Slider variant="flush"><div className="p-6">Slide 1</div><div className="p-6">Slide 2</div></Slider>'],
+                            ['title' => 'variant="elevated"', 'demo' => 'slider-variant-elevated', 'code' => '<Slider variant="elevated"><div className="p-6">Slide 1</div><div className="p-6">Slide 2</div></Slider>'],
+                            ['title' => 'variant="muted"', 'demo' => 'slider-variant-muted', 'code' => '<Slider variant="muted"><div className="p-6">Slide 1</div><div className="p-6">Slide 2</div></Slider>'],
                         ],
                     ],
                     [
@@ -1165,6 +1205,7 @@ TSX,
                             ['AlertOptions.cancelText', 'string', "'Cancel'", 'components.alert.propGroups.options.items.option_cancel'],
                             ['AlertOptions.showCancel', 'boolean', "type === 'confirm'", 'components.alert.propGroups.options.items.option_show_cancel'],
                             ['AlertOptions.dismissible', 'boolean', 'true', 'components.alert.propGroups.options.items.option_dismissible'],
+                            ['AlertOptions.sound', 'VibeSoundSetting', 'inherit (`true`)', 'components.alert.propGroups.options.items.option_sound'],
                         ],
                     ],
                 ],
@@ -1255,9 +1296,10 @@ TSX,
                 ],
                 'props' => [
                     ['position', "'top-right' | 'top-left' | 'bottom-right' | 'bottom-left' | 'top-center' | 'bottom-center'", "'bottom-right'", 'components.toast.props.position'],
-                    ['timeout', 'number', '3200', 'components.toast.props.timeout'],
+                    ['timeout', 'number', '2800', 'components.toast.props.timeout'],
                     ['max', 'number', '4', 'components.toast.props.max'],
                     ['dedupMs', 'number', '1200', 'components.toast.props.dedupMs'],
+                    ['sound', 'VibeSoundSetting', 'true', 'components.toast.props.sound'],
                     ['children', 'ReactNode', 'required', 'components.toast.props.children'],
                 ],
                 'propGroups' => [
@@ -1319,10 +1361,10 @@ TSX,
                         'titleKey' => 'components.table.sections.variants.title',
                         'descKey' => 'components.table.sections.variants.desc',
                         'previews' => [
-                            ['title' => 'variant="default"', 'demo' => 'table-variant-default', 'code' => '<Table variant="default">...</Table>'],
-                            ['title' => 'variant="striped"', 'demo' => 'table-variant-striped', 'code' => '<Table variant="striped">...</Table>'],
-                            ['title' => 'variant="bordered"', 'demo' => 'table-variant-bordered', 'code' => '<Table variant="bordered">...</Table>'],
-                            ['title' => 'variant="flush"', 'demo' => 'table-variant-flush', 'code' => '<Table variant="flush">...</Table>'],
+                            ['title' => 'variant="default"', 'demo' => 'table-variant-default', 'code' => '<Table variant="default"><TableHeader><TableRow><TableHead>Name</TableHead><TableHead align="right">Status</TableHead></TableRow></TableHeader><TableBody><TableRow><TableCell>worker-01</TableCell><TableCell align="right">Ready</TableCell></TableRow></TableBody></Table>'],
+                            ['title' => 'variant="striped"', 'demo' => 'table-variant-striped', 'code' => '<Table variant="striped"><TableHeader><TableRow><TableHead>Name</TableHead><TableHead align="right">Status</TableHead></TableRow></TableHeader><TableBody><TableRow><TableCell>worker-01</TableCell><TableCell align="right">Ready</TableCell></TableRow></TableBody></Table>'],
+                            ['title' => 'variant="bordered"', 'demo' => 'table-variant-bordered', 'code' => '<Table variant="bordered"><TableHeader><TableRow><TableHead>Name</TableHead><TableHead align="right">Status</TableHead></TableRow></TableHeader><TableBody><TableRow><TableCell>worker-01</TableCell><TableCell align="right">Ready</TableCell></TableRow></TableBody></Table>'],
+                            ['title' => 'variant="flush"', 'demo' => 'table-variant-flush', 'code' => '<Table variant="flush"><TableHeader><TableRow><TableHead>Name</TableHead><TableHead align="right">Status</TableHead></TableRow></TableHeader><TableBody><TableRow><TableCell>worker-01</TableCell><TableCell align="right">Ready</TableCell></TableRow></TableBody></Table>'],
                         ],
                     ],
                     [
@@ -1504,12 +1546,12 @@ TSX,
                         'titleKey' => 'components.highlight.sections.variants.title',
                         'descKey' => 'components.highlight.sections.variants.desc',
                         'previews' => [
-                            ['title' => 'theme="vibe"', 'demo' => 'highlight-variant-vibe', 'code' => '<Highlight theme="vibe" code="..." />'],
-                            ['title' => 'theme="github-dark"', 'demo' => 'highlight-variant-github-dark', 'code' => '<Highlight theme="github-dark" code="..." />'],
-                            ['title' => 'theme="github-light"', 'demo' => 'highlight-variant-github-light', 'code' => '<Highlight theme="github-light" code="..." />'],
-                            ['title' => 'theme="dracula"', 'demo' => 'highlight-variant-dracula', 'code' => '<Highlight theme="dracula" code="..." />'],
-                            ['title' => 'theme="tokyo-night"', 'demo' => 'highlight-variant-tokyo-night', 'code' => '<Highlight theme="tokyo-night" code="..." />'],
-                            ['title' => 'theme="nord"', 'demo' => 'highlight-variant-nord', 'code' => '<Highlight theme="nord" code="..." />'],
+                            ['title' => 'theme="vibe"', 'demo' => 'highlight-variant-vibe', 'code' => '<Highlight theme="vibe" language="ts" code="const status = \'ready\';" />'],
+                            ['title' => 'theme="github-dark"', 'demo' => 'highlight-variant-github-dark', 'code' => '<Highlight theme="github-dark" language="ts" code="const status = \'ready\';" />'],
+                            ['title' => 'theme="github-light"', 'demo' => 'highlight-variant-github-light', 'code' => '<Highlight theme="github-light" language="ts" code="const status = \'ready\';" />'],
+                            ['title' => 'theme="dracula"', 'demo' => 'highlight-variant-dracula', 'code' => '<Highlight theme="dracula" language="ts" code="const status = \'ready\';" />'],
+                            ['title' => 'theme="tokyo-night"', 'demo' => 'highlight-variant-tokyo-night', 'code' => '<Highlight theme="tokyo-night" language="ts" code="const status = \'ready\';" />'],
+                            ['title' => 'theme="nord"', 'demo' => 'highlight-variant-nord', 'code' => '<Highlight theme="nord" language="ts" code="const status = \'ready\';" />'],
                         ],
                     ],
                     [
@@ -1558,6 +1600,7 @@ TSX,
                 'secondaryBadge' => '<Todo>',
                 'installSlug' => 'todo',
                 'heroPreview' => [
+                    'center' => false,
                     'demo' => 'todo-overview',
                     'code' => <<<'TSX'
 import { Todo } from 'vibeui';
@@ -1582,24 +1625,31 @@ TSX,
                         'id' => 'variants',
                         'titleKey' => 'components.todo.sections.variants.title',
                         'descKey' => 'components.todo.sections.variants.desc',
+                        'center' => false,
                         'previews' => [
-                            ['title' => 'layout="list"', 'demo' => 'todo-variant-list', 'code' => '<Todo layout="list" />'],
-                            ['title' => 'layout="board"', 'demo' => 'todo-variant-board', 'code' => '<Todo layout="board" />'],
+                            ['title' => 'layout="list"', 'center' => false, 'demo' => 'todo-variant-list', 'code' => '<Todo layout="list" defaultItems={[{ id: \'1\', title: \'Draft spec\', completed: false }]} />'],
+                            ['title' => 'layout="board"', 'center' => false, 'demo' => 'todo-variant-board', 'code' => '<Todo layout="board" defaultItems={[{ id: \'1\', title: \'Draft spec\', completed: false, group: \'Backlog\' }]} />'],
                         ],
                     ],
                     [
                         'id' => 'callbacks',
                         'titleKey' => 'components.todo.sections.callbacks.title',
                         'descKey' => 'components.todo.sections.callbacks.desc',
+                        'center' => false,
                         'demo' => 'todo-callbacks',
                         'code' => <<<'TSX'
-import { Todo } from 'vibeui';
+import { Todo, type TodoTask } from 'vibeui';
+
+const starterTasks: TodoTask[] = [
+  { id: '1', title: 'Audit endpoints', completed: false, priority: 'high' },
+];
 
 export function BackendSyncedTodo() {
   return (
     <Todo
       reorderable={false}
-      placeholder="Add deployment checklist item..."
+      defaultItems={starterTasks}
+      placeholder="Add deployment checklist item"
       onAdd={async (title) => await post('/api/todos', { title })}
       onToggle={async (id, completed) => await patch(`/api/todos/${id}`, { completed })}
       onDelete={async (id) => await del(`/api/todos/${id}`)}
@@ -1611,7 +1661,7 @@ TSX,
                 ],
                 'props' => [
                     ['items', 'TodoTask[]', '—', 'components.todo.props.items'],
-                    ['defaultItems', 'TodoTask[]', '3 starter items', 'components.todo.props.defaultItems'],
+                    ['defaultItems', 'TodoTask[]', '[]', 'components.todo.props.defaultItems'],
                     ['onItemsChange', '(items: TodoTask[]) => void', '—', 'components.todo.props.onItemsChange'],
                     ['layout', "'list' | 'board'", "'list'", 'components.todo.props.layout'],
                     ['reorderable', 'boolean', 'true', 'components.todo.props.reorderable'],

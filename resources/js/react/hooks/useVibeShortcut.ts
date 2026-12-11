@@ -11,6 +11,7 @@ export interface VibeShortcutBinding {
     allowRepeat?: boolean;
     preventDefault?: boolean;
     available?: () => boolean;
+    allowInModal?: boolean;
     action: (event: KeyboardEvent) => void;
 }
 
@@ -167,8 +168,16 @@ export function useVibeShortcut(bindings: VibeShortcutBinding[], enabled = true)
             }
 
             const inInput = isEditableElement(document.activeElement);
+            const hasBlockingModal = Boolean(
+                document.querySelector(
+                    'dialog[open], [role="alertdialog"], .vibe-sheet.is-expanded.vibe-sheet-fixed, .vibe-sheet.is-expanded.vibe-sheet-absolute',
+                ),
+            );
 
             for (const binding of latestBindings.current) {
+                if (!binding.allowInModal && hasBlockingModal && !binding.triggerInInputs) {
+                    continue;
+                }
                 const combos = [parseShortcutCombo(binding.keys), ...(binding.altKeys ?? []).map(parseShortcutCombo)];
                 const matchIndex = combos.findIndex((combo) => matchesShortcutCombo(event, combo));
                 if (matchIndex === -1) {

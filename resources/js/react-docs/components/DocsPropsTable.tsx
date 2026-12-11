@@ -3,17 +3,75 @@ import { cn } from '../../react/lib/cn';
 import type { DocsTableSpec, DocsUiStrings } from '../types';
 import { DocsInlineText, InlineCodeBadge } from './DocsInlineText';
 
+/**
+ * Split union types by top-level ` | ` only, ignoring pipes nested inside
+ * parentheses `(a: string | number) => void`, angle brackets `Record<K, A | B>`,
+ * braces, or string literals.
+ */
+function splitTopLevelUnions(text: string): string[] {
+    const parts: string[] = [];
+    let current = '';
+    let paren = 0;
+    let angle = 0;
+    let brace = 0;
+    let bracket = 0;
+    let quote: string | null = null;
+
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const prev = i > 0 ? text[i - 1] : '';
+
+        if (quote) {
+            current += ch;
+            if (ch === quote && prev !== '\\') quote = null;
+            continue;
+        }
+
+        if (ch === '\'' || ch === '"' || ch === '`') {
+            quote = ch;
+            current += ch;
+            continue;
+        }
+
+        if (ch === '(') paren++;
+        else if (ch === ')') paren = Math.max(0, paren - 1);
+        else if (ch === '<') angle++;
+        else if (ch === '>' && prev !== '=') angle = Math.max(0, angle - 1);
+        else if (ch === '{') brace++;
+        else if (ch === '}') brace = Math.max(0, brace - 1);
+        else if (ch === '[') bracket++;
+        else if (ch === ']') bracket = Math.max(0, bracket - 1);
+
+        if (
+            paren === 0 &&
+            angle === 0 &&
+            brace === 0 &&
+            bracket === 0 &&
+            text.slice(i, i + 3) === ' | '
+        ) {
+            const trimmed = current.trim();
+            if (trimmed) parts.push(trimmed);
+            current = '';
+            i += 2;
+            continue;
+        }
+
+        current += ch;
+    }
+
+    const tail = current.trim();
+    if (tail) parts.push(tail);
+    return parts;
+}
+
 function renderTypeCell(raw: string | undefined) {
     const text = (raw ?? '').trim();
     if (!text) {
         return <span className="text-muted-foreground/60">—</span>;
     }
 
-    if (text.includes(' | ')) {
-        const parts = text
-            .split(' | ')
-            .map((part) => part.trim())
-            .filter(Boolean);
+    const parts = splitTopLevelUnions(text);
+    if (parts.length > 1) {
         return (
             <div className="flex flex-wrap items-center gap-1">
                 {parts.map((part, idx) => (

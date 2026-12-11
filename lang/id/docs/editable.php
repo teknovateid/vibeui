@@ -41,6 +41,9 @@ return [
         'title' => 'Varian, Ukuran & Mode Trigger',
         'desc' => 'Pilih gaya `ghost`, `outline`, `underline`, atau `flush` dalam ukuran `xs`–`xl`, atur `trigger` (`click`, `dblclick`, atau `button`), tambahkan ikon mandiri melalui slot `<x-slot:icon>` (dan atur visibilitas hover via `show-edit-icon`), atau tambahkan `block` agar penuh selebar container.',
         'preview' => 'Varian, Ukuran & Trigger',
+        'variants_heading' => 'Varian & Lebar Penuh',
+        'sizes_heading' => 'Ukuran (xs–xl)',
+        'triggers_heading' => 'Mode Trigger & Ikon Kustom',
     ],
 
     'labels_slots' => [
@@ -72,6 +75,11 @@ return [
         'title' => 'Integrasi Livewire 3 (Card & Table)',
         'desc' => 'Gunakan binding langsung `wire:model` atau `wire-save` + `:wire-params` pada baris tabel. Error validasi Laravel otomatis menjaga editor tetap terbuka.',
         'preview' => 'Demo Interaktif Card & Tabel Livewire',
+        'card_title' => 'Judul Proyek (wire:model)',
+        'card_summary' => 'Ringkasan (wire:model)',
+        'card_status' => 'Status',
+        'card_due_date' => 'Tenggat Waktu',
+        'table_heading' => 'Edit Inline Baris Tabel (wireSave + :wireParams)',
     ],
 
     'api' => [
@@ -134,6 +142,8 @@ return [
         'title' => 'Mode Batch Submit Form & Sinkronisasi Lokal (vibe:form dengan Tombol Submit)',
         'desc' => 'Ketika `<vibe:form>` memiliki `<vibe:button type="submit">` (atau `:auto-submit="false"`), pengeditan hanya memperbarui hidden input terlebih dahulu agar seluruh field dikirim sekaligus—lengkap dengan `save-to-storage` serta pemetaan error `422` per field.',
         'preview' => 'Batch Submit di Dalam vibe:form & Sinkronisasi Hidden Input',
+        'submit_btn' => 'Simpan Form Batch',
+        'default_value' => 'Edit lokal, simpan lewat tombol',
     ],
 
     'events_api' => [

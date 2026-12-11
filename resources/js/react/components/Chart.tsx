@@ -1,10 +1,15 @@
 import * as React from 'react';
-import Chart, { type ChartConfiguration, type ChartType } from 'chart.js/auto';
+import Chart, { type ChartConfiguration, type ChartData, type ChartOptions, type ChartType } from 'chart.js/auto';
 import { cn } from '../lib/cn';
-import { applyVibeChartTheme } from '../lib/chart-theme';
+import { applyVibeChartTheme, cloneChartConfig } from '../lib/chart-theme';
 
 export interface VibeChartProps<TType extends ChartType = ChartType> {
-    config: ChartConfiguration<TType>;
+    config?: ChartConfiguration<TType>;
+    type?: TType;
+    data?: ChartData<TType>;
+    options?: ChartOptions<TType>;
+    sparkline?: boolean;
+    zoom?: boolean | Record<string, unknown>;
     height?: number | string;
     loading?: boolean;
     ariaLabel?: string;
@@ -14,7 +19,12 @@ export interface VibeChartProps<TType extends ChartType = ChartType> {
 
 export function VibeChart<TType extends ChartType = ChartType>({
     config,
-    height = 280,
+    type = 'line' as TType,
+    data,
+    options,
+    sparkline = false,
+    zoom = false,
+    height = 300,
     loading = false,
     ariaLabel = 'Interactive chart',
     className,
@@ -23,26 +33,66 @@ export function VibeChart<TType extends ChartType = ChartType>({
     const containerRef = React.useRef<HTMLDivElement | null>(null);
     const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
     const chartRef = React.useRef<Chart | null>(null);
+    const mountedTypeRef = React.useRef<ChartType | null>(null);
+
+    const resolvedConfig = React.useMemo<ChartConfiguration<TType>>(() => {
+        const base: ChartConfiguration<TType> = config
+            ? cloneChartConfig(config)
+            : ({
+                  type,
+                  data: cloneChartConfig(data ?? { labels: [], datasets: [] }),
+                  options: cloneChartConfig(options ?? {}),
+              } as ChartConfiguration<TType>);
+
+        const opts = ((base.options ?? {}) as Record<string, unknown>);
+        const plugins = ((opts.plugins ?? {}) as Record<string, unknown>);
+
+        if (sparkline) {
+            plugins.legend = { display: false };
+            opts.scales = {
+                x: { display: false },
+                y: { display: false },
+            };
+        }
+
+        if (zoom) {
+            const defaultZoomConfig = {
+                pan: { enabled: true, mode: 'x' },
+                zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'x' },
+            };
+            plugins.zoom = typeof zoom === 'object' ? { ...defaultZoomConfig, ...zoom } : (plugins.zoom ?? defaultZoomConfig);
+        }
+
+        opts.plugins = plugins;
+        base.options = opts as ChartConfiguration<TType>['options'];
+        return base;
+    }, [config, data, options, sparkline, type, zoom]);
 
     React.useEffect(() => {
         if (loading) return;
         const canvas = canvasRef.current;
         if (!canvas) return;
 
-        const buildAndMount = () => {
+        const syncChartTheme = (inPlaceOnly: boolean) => {
+            const themed = applyVibeChartTheme(resolvedConfig, containerRef.current ?? undefined);
+            if (inPlaceOnly && chartRef.current && mountedTypeRef.current === themed.type) {
+                chartRef.current.data = themed.data as ChartData;
+                chartRef.current.options = (themed.options ?? {}) as ChartOptions;
+                chartRef.current.update('none');
+                return;
+            }
             if (chartRef.current) {
                 chartRef.current.destroy();
                 chartRef.current = null;
             }
-            const cloned = structuredClone(config);
-            const themed = applyVibeChartTheme(cloned, containerRef.current ?? undefined);
+            mountedTypeRef.current = themed.type;
             chartRef.current = new Chart(canvas, themed as unknown as ChartConfiguration);
         };
 
-        buildAndMount();
+        syncChartTheme(Boolean(chartRef.current && mountedTypeRef.current === resolvedConfig.type));
 
         const observer = new MutationObserver(() => {
-            buildAndMount();
+            syncChartTheme(true);
         });
         observer.observe(document.documentElement, {
             attributes: true,
@@ -58,18 +108,24 @@ export function VibeChart<TType extends ChartType = ChartType>({
         }
 
         const mediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
-        const onMediaChange = () => buildAndMount();
+        const onMediaChange = () => syncChartTheme(true);
         mediaQuery?.addEventListener?.('change', onMediaChange);
 
         return () => {
             observer.disconnect();
             mediaQuery?.removeEventListener?.('change', onMediaChange);
+        };
+    }, [loading, resolvedConfig]);
+
+    React.useEffect(() => {
+        return () => {
             if (chartRef.current) {
                 chartRef.current.destroy();
                 chartRef.current = null;
+                mountedTypeRef.current = null;
             }
         };
-    }, [config, loading]);
+    }, []);
 
     const styleHeight = typeof height === 'number' ? `${height}px` : height;
 
@@ -77,9 +133,9 @@ export function VibeChart<TType extends ChartType = ChartType>({
         return (
             <div
                 ref={containerRef}
-                style={{ height: styleHeight }}
+                style={{ minHeight: styleHeight, height: styleHeight }}
                 className={cn(
-                    'vibe-chart vibe-chart-skeleton border border-border/60 bg-muted/40 animate-pulse',
+                    'vibe-chart vibe-chart-skeleton relative w-full overflow-hidden border border-border/60 bg-card/40 animate-pulse',
                     className,
                 )}
                 aria-busy="true"
@@ -99,8 +155,8 @@ export function VibeChart<TType extends ChartType = ChartType>({
     return (
         <div
             ref={containerRef}
-            style={{ height: styleHeight }}
-            className={cn('vibe-chart relative w-full', className)}
+            style={{ minHeight: styleHeight, height: styleHeight }}
+            className={cn('vibe-chart relative w-full overflow-hidden transition-all duration-200 select-none', className)}
         >
             <canvas ref={canvasRef} role="img" aria-label={ariaLabel}>
                 {fallback ?? <p>{ariaLabel}</p>}
@@ -108,3 +164,4 @@ export function VibeChart<TType extends ChartType = ChartType>({
         </div>
     );
 }
+

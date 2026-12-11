@@ -24,9 +24,11 @@ export interface DataTableToolbarProps<T> {
     searchPlaceholder: string;
     clearSearchLabel: string;
     keyboardShortcuts: boolean;
+    isScopeActive?: () => boolean;
 
     filters: Array<DataTableFilter<T>>;
     filterLayout: DataTableFilterLayout;
+    defaultFiltersOpen?: boolean;
     filterValues: Record<string, DataTableFilterValue>;
     onFilterChange: (key: string, val: DataTableFilterValue) => void;
     onResetFilter: (key: string) => void;
@@ -139,6 +141,42 @@ function renderFilterControl<T>(
                 />
             );
         }
+        case 'datetime': {
+            return (
+                <DateTime
+                    id={inputId}
+                    label={filter.label}
+                    size="sm"
+                    type="datetime"
+                    value={typeof value === 'string' ? value : ''}
+                    minDate={filter.minDate}
+                    maxDate={filter.maxDate}
+                    placeholder={filter.placeholder ?? 'YYYY-MM-DD HH:mm'}
+                    clearable
+                    onValueChange={(next) => onChange(typeof next === 'string' ? next : (next[0] ?? ''))}
+                />
+            );
+        }
+        case 'number': {
+            return (
+                <div className="space-y-1.5">
+                    <label htmlFor={inputId} className="block text-xs font-medium text-foreground">
+                        {filter.label}
+                    </label>
+                    <input
+                        id={inputId}
+                        type="number"
+                        value={typeof value === 'string' ? value : ''}
+                        min={filter.min}
+                        max={filter.max}
+                        step={filter.step}
+                        placeholder={filter.placeholder ?? '0'}
+                        onChange={(e) => onChange(e.currentTarget.value)}
+                        className="vibe-datatable-control h-9 w-full rounded-lg border border-input bg-background px-3 text-xs text-foreground shadow-2xs placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-ring"
+                    />
+                </div>
+            );
+        }
         case 'date-range': {
             return (
                 <DateTime
@@ -213,8 +251,10 @@ export function DataTableToolbar<T>({
     searchPlaceholder,
     clearSearchLabel,
     keyboardShortcuts,
+    isScopeActive,
     filters,
     filterLayout,
+    defaultFiltersOpen = false,
     filterValues,
     onFilterChange,
     onResetFilter,
@@ -247,14 +287,15 @@ export function DataTableToolbar<T>({
 }: DataTableToolbarProps<T>) {
     const searchInputRef = React.useRef<HTMLInputElement | null>(null);
     const filterContainerRef = React.useRef<HTMLDivElement | null>(null);
-    const [filtersOpen, setFiltersOpen] = React.useState(false);
+    const [filtersOpen, setFiltersOpen] = React.useState(defaultFiltersOpen);
 
     useVibeShortcut([
         {
             id: `${tableId}-search`,
             keys: '/',
             altKeys: ['mod+f'],
-            available: () => keyboardShortcuts && searchable && !reordering,
+            available: () =>
+                keyboardShortcuts && searchable && !reordering && (isScopeActive ? isScopeActive() : true),
             action: () => {
                 searchInputRef.current?.focus();
                 searchInputRef.current?.select();
@@ -264,13 +305,28 @@ export function DataTableToolbar<T>({
 
     React.useEffect(() => {
         if (!filtersOpen || filterLayout !== 'popover' || typeof document === 'undefined') return;
+        const hasOpenInnerWidget = () => {
+            const root = filterContainerRef.current;
+            if (!root) return false;
+            return Boolean(
+                root.querySelector(
+                    '[role="combobox"][aria-expanded="true"], .vibe-select-dropdown, .vibe-date-time-popover, [role="listbox"]',
+                ),
+            );
+        };
         const onPointerDown = (event: MouseEvent) => {
-            if (filterContainerRef.current && !filterContainerRef.current.contains(event.target as Node)) {
+            const target = event.target as HTMLElement | null;
+            if (filterContainerRef.current && target) {
+                if (filterContainerRef.current.contains(target)) return;
+                // Keep popover open if clicking inside a portaled/top-layer select/date popover belonging to a child control
+                if (target.closest('.vibe-select-dropdown, .vibe-date-time-popover, [role="listbox"]')) return;
                 setFiltersOpen(false);
             }
         };
         const onEscape = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
+                if (event.defaultPrevented || hasOpenInnerWidget()) return;
+                event.preventDefault();
                 setFiltersOpen(false);
             }
         };
@@ -594,34 +650,44 @@ export function DataTableToolbar<T>({
             ) : null}
 
             {/* Slide-Down Filters Tray */}
-            {hasFilterControls && filterLayout === 'slide-down' && filtersOpen && !reordering ? (
-                <div className="vibe-datatable-filter-popover border border-border bg-card/80 p-4 space-y-3 shadow-2xs animate-vibe-pop">
-                    <div className="flex items-center justify-between border-b border-border/50 pb-2">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                            {labels.filters}
-                        </span>
-                        {activeFilterCount > 0 ? (
-                            <button
-                                type="button"
-                                onClick={onResetAllFilters}
-                                className="text-xs font-medium text-destructive hover:underline cursor-pointer"
-                            >
-                                {labels.resetFilter}
-                            </button>
-                        ) : null}
-                    </div>
-                    <div className="flex flex-col gap-3">
-                        {filters.map((filter) => (
-                            <div key={filter.key}>
-                                {renderFilterControl(
-                                    tableId,
-                                    filter,
-                                    filterValues[filter.key],
-                                    (next) => onFilterChange(filter.key, next),
-                                    labels.allRows,
-                                )}
+            {hasFilterControls && filterLayout === 'slide-down' && !reordering ? (
+                <div
+                    className={cn(
+                        'grid transition-[grid-template-rows,opacity] duration-200 ease-out',
+                        filtersOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none',
+                    )}
+                    aria-hidden={!filtersOpen}
+                >
+                    <div className="overflow-hidden">
+                        <div className="vibe-datatable-filter-popover border border-border bg-card/80 p-4 space-y-3 shadow-2xs">
+                            <div className="flex items-center justify-between border-b border-border/50 pb-2">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                    {labels.filters}
+                                </span>
+                                {activeFilterCount > 0 ? (
+                                    <button
+                                        type="button"
+                                        onClick={onResetAllFilters}
+                                        className="text-xs font-medium text-destructive hover:underline cursor-pointer"
+                                    >
+                                        {labels.resetFilter}
+                                    </button>
+                                ) : null}
                             </div>
-                        ))}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                                {filters.map((filter) => (
+                                    <div key={filter.key}>
+                                        {renderFilterControl(
+                                            tableId,
+                                            filter,
+                                            filterValues[filter.key],
+                                            (next) => onFilterChange(filter.key, next),
+                                            labels.allRows,
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
                     </div>
                 </div>
             ) : null}

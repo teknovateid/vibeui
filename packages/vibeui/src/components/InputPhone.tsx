@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
+import { useFieldError } from './Form';
 import { INPUT_SIZE_CONFIG, getInputVariantClasses, type InputSize, type InputVariant } from './Input';
 
 export interface PhoneCountryPreset {
@@ -27,19 +28,34 @@ export interface InputPhoneProps {
     description?: React.ReactNode;
     info?: React.ReactNode;
     error?: string | boolean | null;
+    errorName?: string;
     country?: string;
+    mask?: string;
     onCountryChange?: (countryCode: string) => void;
     value?: string;
     defaultValue?: string;
     onValueChange?: (formatted: string, rawDigits: string) => void;
     size?: InputSize;
     variant?: InputVariant;
-    clean?: boolean;
+    clean?: boolean | 'local' | 'intl';
+    cleanPrefix?: boolean;
     disabled?: boolean;
     readOnly?: boolean;
     required?: boolean;
     wrapperClassName?: string;
     className?: string;
+}
+
+function normalizePhoneDigits(rawInput: string, dial: string, countryCode: string): string {
+    let digits = rawInput.replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits.startsWith(dial) && digits.length > dial.length + 2) {
+        digits = digits.slice(dial.length);
+    }
+    if (countryCode === 'ID' && digits.startsWith('0')) {
+        digits = digits.slice(1);
+    }
+    return digits.slice(0, 14);
 }
 
 function applyMask(digits: string, mask: string): string {
@@ -64,7 +80,9 @@ export function InputPhone({
     description,
     info,
     error,
+    errorName,
     country = 'ID',
+    mask: maskProp,
     onCountryChange,
     value,
     defaultValue = '',
@@ -72,6 +90,7 @@ export function InputPhone({
     size = 'md',
     variant = 'primary',
     clean = false,
+    cleanPrefix = true,
     disabled = false,
     readOnly = false,
     required = false,
@@ -80,9 +99,11 @@ export function InputPhone({
 }: InputPhoneProps) {
     const reactId = React.useId();
     const inputId = id ?? name ?? `vibe-phone-${reactId}`;
-    const hasError = Boolean(error);
+    const formError = useFieldError(errorName ?? name ?? '');
+    const resolvedError = error !== undefined ? error : formError;
+    const hasError = Boolean(resolvedError);
     const sc = INPUT_SIZE_CONFIG[size] ?? INPUT_SIZE_CONFIG.md;
-    const describedBy = buildDescribedBy(inputId, { error, description, info });
+    const describedBy = buildDescribedBy(inputId, { error: resolvedError, description, info });
 
     const [selectedCountry, setSelectedCountry] = React.useState(country);
     React.useEffect(() => {
@@ -90,12 +111,30 @@ export function InputPhone({
     }, [country]);
 
     const preset = PHONE_COUNTRIES.find((c) => c.code === selectedCountry) ?? PHONE_COUNTRIES[0];
-    const [uncontrolledDigits, setUncontrolledDigits] = React.useState(() => defaultValue.replace(/\D/g, ''));
+    const resolvedMask = maskProp ?? preset.mask;
 
-    const digits = (value !== undefined ? value : uncontrolledDigits).replace(/\D/g, '');
-    const formattedLocal = applyMask(digits, preset.mask);
+    const [uncontrolledDigits, setUncontrolledDigits] = React.useState(() =>
+        normalizePhoneDigits(defaultValue, preset.dial, preset.code),
+    );
+
+    const digits =
+        value !== undefined
+            ? normalizePhoneDigits(value, preset.dial, preset.code)
+            : uncontrolledDigits;
+    const formattedLocal = applyMask(digits, resolvedMask);
     const fullFormatted = digits ? `+${preset.dial} ${formattedLocal}` : '';
-    const submittedValue = clean ? `${preset.dial}${digits}` : fullFormatted;
+
+    const isCleanMode = Boolean(clean);
+    const usePrefix = clean === 'local' ? false : cleanPrefix;
+    const cleanDigits = !digits
+        ? ''
+        : usePrefix
+            ? `${preset.dial}${digits}`
+            : preset.code === 'ID' && !digits.startsWith('0')
+                ? `0${digits}`
+                : digits;
+
+    const submittedValue = isCleanMode ? cleanDigits : fullFormatted;
 
     return (
         <div className={cn('vibe-input-phone w-full', wrapperClassName)}>
@@ -154,10 +193,17 @@ export function InputPhone({
                     aria-invalid={hasError ? 'true' : 'false'}
                     aria-describedby={describedBy}
                     onChange={(e) => {
-                        const raw = e.currentTarget.value.replace(/\D/g, '').slice(0, 14);
+                        const raw = normalizePhoneDigits(e.currentTarget.value, preset.dial, preset.code);
                         if (value === undefined) setUncontrolledDigits(raw);
-                        const nextFmt = raw ? `+${preset.dial} ${applyMask(raw, preset.mask)}` : '';
-                        onValueChange?.(nextFmt, `${preset.dial}${raw}`);
+                        const nextFmt = raw ? `+${preset.dial} ${applyMask(raw, resolvedMask)}` : '';
+                        const nextClean = !raw
+                            ? ''
+                            : usePrefix
+                                ? `${preset.dial}${raw}`
+                                : preset.code === 'ID' && !raw.startsWith('0')
+                                    ? `0${raw}`
+                                    : raw;
+                        onValueChange?.(nextFmt, nextClean);
                     }}
                     className={cn(
                         'w-full flex-1 min-w-0 h-full bg-transparent border-0 px-3 focus:outline-none focus:ring-0 tabular-nums',
@@ -167,7 +213,7 @@ export function InputPhone({
                 />
             </div>
 
-            <FieldMessage id={inputId} error={error} info={info} />
+            <FieldMessage id={inputId} error={resolvedError} info={info} />
         </div>
     );
 }

@@ -500,4 +500,56 @@ describe('ReactDocsApp SPA navigation & interactive UI', () => {
         expect(screen.getByText('--muted')).toBeInTheDocument();
         expect(screen.queryByText('--accent')).toBeNull();
     });
+
+    it('renders a single outer inset vertical scroll container (.scroll-main wrapping .main-shell)', () => {
+        const overviewPayload = makeOverviewPayload();
+        const { container } = render(<ReactDocsApp initialPayload={overviewPayload} />);
+
+        const layoutRoot = container.querySelector('.layout-sidebar') as HTMLElement | null;
+        const scrollMain = container.querySelector('.scroll-main') as HTMLElement | null;
+        const mainShell = container.querySelector('.main-shell') as HTMLElement | null;
+        const topCap = container.querySelector('.sticky-header-container.shell-top-cap') as HTMLElement | null;
+        const bottomCap = container.querySelector('.shell-bottom-cap') as HTMLElement | null;
+        const mainEl = mainShell?.querySelector('main') as HTMLElement | null;
+
+        expect(layoutRoot).not.toBeNull();
+        expect(layoutRoot).toHaveClass('h-dvh', 'overflow-clip');
+        expect(scrollMain).not.toBeNull();
+        expect(scrollMain).toHaveClass('overflow-y-auto', 'overscroll-y-contain', 'scrollbar');
+        expect(mainShell).not.toBeNull();
+        expect(scrollMain?.contains(mainShell)).toBe(true);
+        expect(mainShell).not.toHaveClass('overflow-y-auto');
+        expect(mainShell).not.toHaveClass('h-full');
+        expect(topCap).not.toBeNull();
+        expect(bottomCap).not.toBeNull();
+        expect(mainEl).toHaveClass('md:overflow-x-clip');
+        expect(container.querySelectorAll('.scroll-main')).toHaveLength(1);
+    });
+
+    it('renders resizable desktop sidebar with persistent width in React docs shell', () => {
+        window.localStorage.clear();
+        const overviewPayload = makeOverviewPayload();
+        const { container } = render(<ReactDocsApp initialPayload={overviewPayload} />);
+
+        const desktopAside = container.querySelector('.layout-sidebar > aside') as HTMLElement;
+        expect(desktopAside).toHaveStyle({ width: '260px' });
+        expect(desktopAside).toHaveClass('overflow-visible');
+
+        const separator = screen.getByRole('separator', { name: 'Resize sidebar' });
+        expect(separator).toHaveAttribute('aria-valuemin', '150');
+        expect(separator).toHaveAttribute('aria-valuemax', '420');
+        expect(separator).toHaveAttribute('aria-valuenow', '260');
+
+        fireEvent.mouseDown(separator, { clientX: 260 });
+        expect(desktopAside.className).not.toContain('transition-[width]');
+        fireEvent.mouseMove(window, { clientX: 330 });
+        expect(desktopAside).toHaveStyle({ width: '330px' });
+        fireEvent.mouseUp(window);
+
+        expect(desktopAside.className).toContain('transition-[width]');
+        expect(JSON.parse(window.localStorage.getItem('vibe-layout:docs-react-sidebar') ?? '{}')).toEqual({
+            collapsed: false,
+            width: 330,
+        });
+    });
 });

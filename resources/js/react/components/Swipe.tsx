@@ -18,12 +18,12 @@ export interface SwipeProps {
     className?: string;
 }
 
-const SWIPE_SIZES: Record<SwipeSize, { track: string; thumb: string; text: string }> = {
-    xs: { track: 'h-9 rounded-lg', thumb: 'size-7 rounded-md', text: 'text-xs' },
-    sm: { track: 'h-10 rounded-lg', thumb: 'size-8 rounded-md', text: 'text-xs' },
-    md: { track: 'h-12 rounded-xl', thumb: 'size-10 rounded-lg', text: 'text-sm' },
-    lg: { track: 'h-14 rounded-xl', thumb: 'size-12 rounded-lg', text: 'text-sm' },
-    xl: { track: 'h-16 rounded-2xl', thumb: 'size-14 rounded-xl', text: 'text-base' },
+const SWIPE_SIZES: Record<SwipeSize, { track: string; thumb: string; text: string; icon: string }> = {
+    xs: { track: 'h-9 rounded-lg', thumb: 'size-7 rounded-md', text: 'text-xs', icon: 'size-3.5' },
+    sm: { track: 'h-10 rounded-lg', thumb: 'size-8 rounded-md', text: 'text-xs', icon: 'size-4' },
+    md: { track: 'h-12 rounded-xl', thumb: 'size-10 rounded-lg', text: 'text-sm', icon: 'size-4' },
+    lg: { track: 'h-14 rounded-xl', thumb: 'size-12 rounded-lg', text: 'text-sm', icon: 'size-5' },
+    xl: { track: 'h-16 rounded-2xl', thumb: 'size-14 rounded-xl', text: 'text-base', icon: 'size-5' },
 };
 
 const SWIPE_VARIANTS: Record<SwipeVariant, { fill: string; thumb: string }> = {
@@ -52,28 +52,38 @@ export function Swipe({
     const trackRef = React.useRef<HTMLDivElement | null>(null);
     const [progress, setProgress] = React.useState(0);
     const [confirmed, setConfirmed] = React.useState(false);
+    const [internalLoading, setInternalLoading] = React.useState(false);
     const [dragging, setDragging] = React.useState(false);
     const startXRef = React.useRef(0);
     const isPill = typeof className === 'string' && className.includes('rounded-full');
     const sc = SWIPE_SIZES[size] ?? SWIPE_SIZES.md;
     const vc = SWIPE_VARIANTS[variant] ?? SWIPE_VARIANTS.primary;
+    const isBusy = loading || internalLoading;
 
     React.useEffect(() => {
-        if (!confirmed || !autoReset) return;
+        if (!confirmed || !autoReset || isBusy) return;
         const delay = typeof autoReset === 'number' ? autoReset : 1800;
         const t = window.setTimeout(() => {
             setConfirmed(false);
             setProgress(0);
         }, delay);
         return () => window.clearTimeout(t);
-    }, [autoReset, confirmed]);
+    }, [autoReset, confirmed, isBusy]);
 
-    const complete = React.useCallback(() => {
-        if (disabled || loading || confirmed) return;
+    const complete = React.useCallback(async () => {
+        if (disabled || isBusy || confirmed) return;
         setProgress(1);
-        setConfirmed(true);
-        void onConfirm?.();
-    }, [confirmed, disabled, loading, onConfirm]);
+        setInternalLoading(true);
+        try {
+            await onConfirm?.();
+            setConfirmed(true);
+        } catch {
+            setConfirmed(false);
+            setProgress(0);
+        } finally {
+            setInternalLoading(false);
+        }
+    }, [confirmed, disabled, isBusy, onConfirm]);
 
     const maxOffset = () => {
         const track = trackRef.current;
@@ -99,8 +109,13 @@ export function Swipe({
                 style={{ width: confirmed ? '100%' : `${Math.round(progress * 100)}%` }}
             />
 
-            <span className={cn('relative z-10 w-full text-center font-medium pointer-events-none text-foreground/80', sc.text)}>
-                {loading ? loadingLabel : confirmed ? confirmedLabel : label}
+            <span
+                className={cn(
+                    'pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-12 text-center font-medium text-foreground/80',
+                    sc.text,
+                )}
+            >
+                {isBusy ? loadingLabel : confirmed ? confirmedLabel : label}
             </span>
 
             <button
@@ -110,10 +125,10 @@ export function Swipe({
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(progress * 100)}
-                disabled={disabled || loading}
+                disabled={disabled || isBusy}
                 onPointerDown={(e) => {
-                    if (disabled || loading || confirmed) return;
-                    e.currentTarget.setPointerCapture(e.pointerId);
+                    if (disabled || isBusy || confirmed) return;
+                    e.currentTarget.setPointerCapture?.(e.pointerId);
                     startXRef.current = e.clientX - offsetPx;
                     setDragging(true);
                 }}
@@ -125,7 +140,7 @@ export function Swipe({
                     setProgress(ratio);
                     if (ratio >= threshold) {
                         setDragging(false);
-                        complete();
+                        void complete();
                     }
                 }}
                 onPointerUp={() => {
@@ -133,10 +148,15 @@ export function Swipe({
                     setDragging(false);
                     if (progress < threshold) setProgress(0);
                 }}
+                onPointerCancel={() => {
+                    if (!dragging) return;
+                    setDragging(false);
+                    setProgress(0);
+                }}
                 onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
+                    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight' || e.key === 'End') {
                         e.preventDefault();
-                        complete();
+                        void complete();
                     }
                 }}
                 style={{ transform: `translateX(${confirmed ? maxOffset() : offsetPx}px)` }}
@@ -148,8 +168,25 @@ export function Swipe({
                     vc.thumb,
                 )}
             >
-                {confirmed ? '✓' : '→'}
+                {isBusy ? (
+                    <svg className={cn('animate-spin', sc.icon)} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+                    </svg>
+                ) : confirmed ? (
+                    <svg className={sc.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M5 12l5 5L20 7" />
+                    </svg>
+                ) : (
+                    <svg className={sc.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                    </svg>
+                )}
             </button>
         </div>
     );
 }
+
+export type ButtonSwipeProps = SwipeProps;
+export const ButtonSwipe = Swipe;

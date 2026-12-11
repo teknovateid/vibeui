@@ -1,0 +1,331 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import {
+    Accordion,
+    AccordionItem,
+    AlertProvider,
+    Modal,
+    Sheet,
+    ToastProvider,
+    Todo,
+    useVibeAlert,
+    useVibeToast,
+} from '..';
+
+describe('Accordion, Alert FIFO queue, Toast promise/loading & Modal parity', () => {
+    it('renders Accordion with heading button triggers, Blade active card ring, hidden=until-found, and beforematch', () => {
+        const { container } = render(
+            <Accordion variant="card" type="single" collapsible defaultValue="first">
+                <AccordionItem value="first" title="Billing" subtitle="Invoices & taxes" badge="Pro">
+                    Billing content body
+                </AccordionItem>
+                <AccordionItem value="second" title="Security">
+                    SSO & audit logs
+                </AccordionItem>
+            </Accordion>,
+        );
+
+        expect(container.querySelectorAll('details')).toHaveLength(0);
+
+        const firstBtn = screen.getByRole('button', { name: /Billing/i });
+        const secondBtn = screen.getByRole('button', { name: /Security/i });
+        expect(firstBtn).toHaveAttribute('aria-expanded', 'true');
+        expect(secondBtn).toHaveAttribute('aria-expanded', 'false');
+
+        const firstItem = firstBtn.closest('[data-accordion-item]') ?? firstBtn.parentElement?.parentElement;
+        expect(firstItem?.className).toContain('border-primary/40');
+        expect(firstItem?.className).toContain('ring-1');
+        expect(firstItem?.className).toContain('ring-primary/20');
+
+        const secondRegion = document.getElementById(secondBtn.getAttribute('aria-controls')!)!;
+        expect(secondRegion).toHaveAttribute('role', 'region');
+        expect(secondRegion).toHaveAttribute('hidden', 'until-found');
+
+        // Dispatch beforematch to reveal hidden region automatically
+        fireEvent(secondRegion, new Event('beforematch', { bubbles: true }));
+        expect(secondBtn).toHaveAttribute('aria-expanded', 'true');
+        expect(firstBtn).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('processes AlertProvider confirm() calls in strict FIFO sequence', async () => {
+        const resolved: boolean[] = [];
+
+        function QueueHarness() {
+            const { confirm } = useVibeAlert();
+            return (
+                <button
+                    type="button"
+                    onClick={() => {
+                        void confirm({ title: 'First Confirm', message: 'Step 1?' }).then((v) => resolved.push(v));
+                        void confirm({ title: 'Second Confirm', message: 'Step 2?' }).then((v) => resolved.push(v));
+                    }}
+                >
+                    Trigger Queue
+                </button>
+            );
+        }
+
+        render(
+            <AlertProvider>
+                <QueueHarness />
+            </AlertProvider>,
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Trigger Queue' }));
+
+        await waitFor(() => expect(screen.getByText('First Confirm')).toBeInTheDocument());
+        expect(screen.queryByText('Second Confirm')).toBeNull();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+
+        await waitFor(() => expect(screen.getByText('Second Confirm')).toBeInTheDocument());
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+        await waitFor(() => expect(resolved).toEqual([true, false]));
+    });
+
+    it('supports ToastProvider loading(), update(), promise(), and compact layout', async () => {
+        let controller!: ReturnType<typeof useVibeToast>;
+
+        function ToastHarness() {
+            controller = useVibeToast();
+            return null;
+        }
+
+        render(
+            <ToastProvider compact>
+                <ToastHarness />
+            </ToastProvider>,
+        );
+
+        let toastId = '';
+        act(() => {
+            toastId = controller.loading('Uploading bundle...');
+        });
+        expect(screen.getByText('Uploading bundle...')).toBeInTheDocument();
+
+        act(() => {
+            controller.update(toastId, { type: 'success', title: 'Upload complete', message: '42 KB synced' });
+        });
+        expect(screen.getByText('Upload complete')).toBeInTheDocument();
+
+        await act(async () => {
+            await controller.promise(Promise.resolve('ok'), {
+                loading: 'Deploying...',
+                success: 'Deployed!',
+                error: 'Failed',
+            });
+        });
+        expect(screen.getByText('Deployed!')).toBeInTheDocument();
+    });
+
+    it('defaults Modal to size="2xl" and applies shake feedback when non-dismissible backdrop is clicked', () => {
+        const onOpenChange = vi.fn();
+        render(
+            <Modal open dismissible={false} onOpenChange={onOpenChange} title="Locked Dialog">
+                Body
+            </Modal>,
+        );
+
+        const dialog = document.querySelector('dialog')!;
+        expect(dialog.className).toContain('sm:max-w-2xl');
+
+        fireEvent.click(dialog);
+        expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    it('renders Todo board columns symmetrically with non-truncated titles and metadata below title', () => {
+        const { container } = render(
+            <Todo
+                layout="board"
+                defaultItems={[
+                    { id: '1', title: 'Wire Inertia useForm errors', completed: true, group: 'Frontend', priority: 'high' },
+                    { id: '2', title: 'Review DataTable bulk selection UX', completed: false, group: 'Release', priority: 'low' },
+                ]}
+            />,
+        );
+
+        const titleEl = screen.getByText('Wire Inertia useForm errors');
+        expect(titleEl).toBeInTheDocument();
+        expect(titleEl.className).not.toContain('truncate');
+        expect(screen.getByText('Review DataTable bulk selection UX')).toBeInTheDocument();
+        expect(container.querySelector('.md\\:flex-row')).not.toBeNull();
+    });
+
+    it('resizes relative sidebar Sheet via drag, minify snap, and keyboard arrow steps', () => {
+        const onMinifiedChange = vi.fn();
+        render(
+            <Sheet
+                layout="relative"
+                variant="sidebar"
+                position="left"
+                size={260}
+                minSize={150}
+                maxSize={420}
+                minifiedSize={76}
+                behavior="minify"
+                resizable
+                onMinifiedChange={onMinifiedChange}
+                title="Sidebar"
+            >
+                Nav Items
+            </Sheet>,
+        );
+
+        const aside = document.querySelector('aside.vibe-sheet') as HTMLElement;
+        expect(aside).toHaveStyle({ width: '260px' });
+        expect(aside).toHaveClass('overflow-visible');
+
+        const separator = screen.getByRole('separator', { name: 'Resize panel' });
+        fireEvent.mouseDown(separator, { clientX: 260 });
+        expect(document.body.style.cursor).toBe('col-resize');
+        expect(document.body.style.userSelect).toBe('none');
+        expect(aside.className).not.toContain('transition-');
+
+        fireEvent.mouseMove(window, { clientX: 340 });
+        expect(aside).toHaveStyle({ width: '340px' });
+
+        fireEvent.mouseUp(window);
+        expect(document.body.style.cursor).toBe('');
+        expect(document.body.style.userSelect).toBe('');
+
+        // Keyboard step resize works identically from Separator ARIA role
+        fireEvent.keyDown(separator, { key: 'ArrowRight' });
+        expect(aside).toHaveStyle({ width: '356px' });
+
+        // Dragging below minified threshold snaps to minifiedSize, then dragging right restores it
+        fireEvent.mouseDown(separator, { clientX: 356 });
+        fireEvent.mouseMove(window, { clientX: 90 });
+        expect(onMinifiedChange).toHaveBeenLastCalledWith(true);
+        fireEvent.mouseUp(window);
+        expect(aside).toHaveStyle({ width: '76px' });
+
+        fireEvent.mouseDown(separator, { clientX: 76 });
+        fireEvent.mouseMove(window, { clientX: 240 });
+        expect(onMinifiedChange).toHaveBeenLastCalledWith(false);
+        expect(aside).toHaveStyle({ width: '240px' });
+        fireEvent.mouseUp(window);
+    });
+
+    it('renders Alert ambient halo behind an isolated opaque .vibe-alert card with red confirm tone', async () => {
+        function AlertConfirmHarness() {
+            const { confirm } = useVibeAlert();
+            return (
+                <button
+                    type="button"
+                    onClick={() =>
+                        void confirm({
+                            title: 'Delete User?',
+                            message: 'Permanent deletion cannot be undone.',
+                            destructive: true,
+                        })
+                    }
+                >
+                    Open Delete Confirm
+                </button>
+            );
+        }
+
+        render(
+            <AlertProvider>
+                <AlertConfirmHarness />
+            </AlertProvider>,
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Open Delete Confirm' }));
+
+        await waitFor(() => expect(screen.getByText('Delete User?')).toBeInTheDocument());
+
+        const dialog = document.querySelector('dialog[open]') as HTMLElement;
+        expect(dialog).not.toHaveClass('vibe-alert');
+        expect(dialog.className).toContain('bg-transparent');
+        expect(dialog.className).toContain('backdrop:backdrop-blur-sm');
+
+        const card = dialog.querySelector('.vibe-alert') as HTMLElement;
+        const halo = dialog.querySelector('.vibe-alert-ambient-halo') as HTMLElement;
+        expect(card).toHaveClass('bg-card', 'overflow-hidden', 'vibe-alert-error', 'vibe-alert-ambient');
+        expect(card.contains(halo)).toBe(false);
+        expect(halo).toHaveClass('vibe-alert-error');
+
+        const confirmBtn = dialog.querySelector('.vibe-alert-confirm') as HTMLElement;
+        expect(confirmBtn.className).toContain('bg-destructive');
+    });
+
+    it('preloads and plays configured audio assets on AlertProvider and ToastProvider notifications', async () => {
+        const playedUrls: string[] = [];
+        const constructedUrls: string[] = [];
+        vi.stubGlobal(
+            'Audio',
+            class MockAudio {
+                preload = '';
+                paused = true;
+                ended = false;
+                currentTime = 0;
+                constructor(src = '') {
+                    constructedUrls.push(src);
+                    this.src = src;
+                }
+                src = '';
+                load = vi.fn();
+                play = vi.fn(() => {
+                    playedUrls.push(this.src);
+                    return Promise.resolve();
+                });
+            },
+        );
+
+        let alertCtrl!: ReturnType<typeof useVibeAlert>;
+        let toastCtrl!: ReturnType<typeof useVibeToast>;
+
+        function AudioHarness() {
+            alertCtrl = useVibeAlert();
+            toastCtrl = useVibeToast();
+            return null;
+        }
+
+        try {
+            render(
+                <ToastProvider sound={{ success: '/vibe/sounds/alert-toast-success.mp3' }}>
+                    <AlertProvider
+                        sound={{
+                            confirm: '/vibe/sounds/alert-confirm.mp3',
+                            success: '/vibe/sounds/alert-toast-success.mp3',
+                        }}
+                    >
+                        <AudioHarness />
+                    </AlertProvider>
+                </ToastProvider>,
+            );
+
+            expect(constructedUrls).toContain('/vibe/sounds/alert-confirm.mp3');
+            expect(constructedUrls).toContain('/vibe/sounds/alert-toast-success.mp3');
+
+            act(() => {
+                void alertCtrl.confirm({ title: 'Delete?', message: 'Proceed?' });
+            });
+            await waitFor(() => expect(playedUrls).toContain('/vibe/sounds/alert-confirm.mp3'));
+
+            // Default loading toast stays silent, completion plays success audio
+            const playCountBeforeLoading = playedUrls.length;
+            let loadingId = '';
+            act(() => {
+                loadingId = toastCtrl.loading('Syncing...');
+            });
+            expect(playedUrls).toHaveLength(playCountBeforeLoading);
+
+            act(() => {
+                toastCtrl.update(loadingId, { type: 'success', message: 'Synced!' });
+            });
+            expect(playedUrls[playedUrls.length - 1]).toBe('/vibe/sounds/alert-toast-success.mp3');
+
+            // Muting via sound: false skips playback completely
+            const playCountBeforeMuted = playedUrls.length;
+            act(() => {
+                toastCtrl.toast({ type: 'success', message: 'Silent', sound: false });
+            });
+            expect(playedUrls).toHaveLength(playCountBeforeMuted);
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+});

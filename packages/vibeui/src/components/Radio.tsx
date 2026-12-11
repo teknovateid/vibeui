@@ -1,7 +1,9 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 import { FieldMessage, buildDescribedBy } from './Field';
+import { useFieldError } from './Form';
 import type { ControlSize, ControlVariant } from './Checkbox';
+import type { ChoiceGroupColumns, ChoiceGroupOrientation } from './ChoiceGroup';
 
 interface RadioGroupContextValue {
     name?: string;
@@ -20,9 +22,18 @@ export interface RadioGroupProps extends React.HTMLAttributes<HTMLFieldSetElemen
     onValueChange?: (value: string) => void;
     legend?: React.ReactNode;
     error?: string | boolean | null;
+    errorName?: string;
     disabled?: boolean;
-    orientation?: 'vertical' | 'horizontal';
+    orientation?: ChoiceGroupOrientation;
+    columns?: ChoiceGroupColumns;
 }
+
+const GRID_COL_CLASSES: Record<ChoiceGroupColumns, string> = {
+    1: 'grid grid-cols-1 gap-2.5',
+    2: 'grid grid-cols-1 sm:grid-cols-2 gap-2.5',
+    3: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5',
+    4: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5',
+};
 
 export function RadioGroup({
     name,
@@ -31,14 +42,18 @@ export function RadioGroup({
     onValueChange,
     legend,
     error,
+    errorName,
     disabled,
     orientation = 'vertical',
+    columns = 2,
     className,
     children,
     ...props
 }: RadioGroupProps) {
     const generatedName = React.useId();
     const resolvedName = name ?? `vibe-radio-group-${generatedName}`;
+    const formError = useFieldError(errorName ?? name ?? '');
+    const resolvedError = error !== undefined ? error : formError;
     const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
     const currentValue = value !== undefined ? value : uncontrolledValue;
 
@@ -52,16 +67,23 @@ export function RadioGroup({
         [value, onValueChange],
     );
 
+    const layoutClass =
+        orientation === 'grid'
+            ? (GRID_COL_CLASSES[columns] ?? GRID_COL_CLASSES[2])
+            : orientation === 'horizontal'
+                ? 'flex flex-wrap gap-4'
+                : 'flex flex-col gap-2.5';
+
     return (
         <RadioGroupContext.Provider
             value={{ name: resolvedName, value: currentValue, defaultValue, onValueChange: handleValueChange, disabled }}
         >
             <fieldset className={cn('space-y-2', className)} {...props}>
                 {legend ? <legend className="text-xs font-semibold text-foreground mb-2">{legend}</legend> : null}
-                <div className={cn(orientation === 'horizontal' ? 'flex flex-wrap gap-4' : 'flex flex-col gap-2.5')}>
+                <div className={layoutClass}>
                     {children}
                 </div>
-                <FieldMessage id={resolvedName} error={error} marginClassName="mt-1.5" />
+                <FieldMessage id={resolvedName} error={resolvedError} marginClassName="mt-1.5" />
             </fieldset>
         </RadioGroupContext.Provider>
     );
@@ -71,6 +93,7 @@ export interface RadioProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
     label?: React.ReactNode;
     description?: React.ReactNode;
     error?: string | boolean | null;
+    errorName?: string;
     info?: React.ReactNode;
     size?: ControlSize;
     variant?: ControlVariant;
@@ -109,12 +132,12 @@ const DOT_COLORS: Record<ControlVariant, string> = {
 
 const RADIO_CARD_COLORS: Record<ControlVariant, string> = {
     primary: 'has-checked:border-primary has-checked:ring-1 has-checked:ring-primary/20 has-checked:bg-primary/5 has-checked:hover:border-primary has-checked:hover:bg-primary/10',
-    secondary: 'has-checked:border-secondary-foreground/70 has-checked:ring-1 has-checked:ring-secondary-foreground/20 has-checked:bg-secondary/40',
-    success: 'has-checked:border-success has-checked:ring-1 has-checked:ring-success/20 has-checked:bg-success/5',
-    warning: 'has-checked:border-warning has-checked:ring-1 has-checked:ring-warning/20 has-checked:bg-warning/5',
-    danger: 'has-checked:border-destructive has-checked:ring-1 has-checked:ring-destructive/20 has-checked:bg-destructive/5',
-    destructive: 'has-checked:border-destructive has-checked:ring-1 has-checked:ring-destructive/20 has-checked:bg-destructive/5',
-    info: 'has-checked:border-info has-checked:ring-1 has-checked:ring-info/20 has-checked:bg-info/5',
+    secondary: 'has-checked:border-secondary-foreground/70 has-checked:ring-1 has-checked:ring-secondary-foreground/20 has-checked:bg-secondary/40 has-checked:hover:border-secondary-foreground/80 has-checked:hover:bg-secondary/60',
+    success: 'has-checked:border-success has-checked:ring-1 has-checked:ring-success/20 has-checked:bg-success/5 has-checked:hover:border-success has-checked:hover:bg-success/10',
+    warning: 'has-checked:border-warning has-checked:ring-1 has-checked:ring-warning/20 has-checked:bg-warning/5 has-checked:hover:border-warning has-checked:hover:bg-warning/10',
+    danger: 'has-checked:border-destructive has-checked:ring-1 has-checked:ring-destructive/20 has-checked:bg-destructive/5 has-checked:hover:border-destructive has-checked:hover:bg-destructive/10',
+    destructive: 'has-checked:border-destructive has-checked:ring-1 has-checked:ring-destructive/20 has-checked:bg-destructive/5 has-checked:hover:border-destructive has-checked:hover:bg-destructive/10',
+    info: 'has-checked:border-info has-checked:ring-1 has-checked:ring-info/20 has-checked:bg-info/5 has-checked:hover:border-info has-checked:hover:bg-info/10',
 };
 
 export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(function Radio(
@@ -126,6 +149,7 @@ export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(function Rad
         label,
         description,
         error,
+        errorName,
         info,
         size = 'md',
         variant = 'primary',
@@ -151,13 +175,15 @@ export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(function Rad
             ? group.value === String(value)
             : undefined;
 
-    const hasError = Boolean(error);
+    const formError = useFieldError(errorName ?? resolvedName ?? '');
+    const resolvedError = error !== undefined ? error : formError;
+    const hasError = Boolean(resolvedError);
     const sc = RADIO_SIZES[size] ?? RADIO_SIZES.md;
     const outerColor = hasError
         ? 'border-destructive bg-background peer-checked:border-destructive text-destructive'
         : (OUTER_COLORS[variant] ?? OUTER_COLORS.primary);
     const dotColor = hasError ? 'bg-destructive' : (DOT_COLORS[variant] ?? DOT_COLORS.primary);
-    const describedBy = buildDescribedBy(radioId, { error, info });
+    const describedBy = buildDescribedBy(radioId, { error: resolvedError, info });
 
     const inputElement = (
         <input
@@ -250,7 +276,7 @@ export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(function Rad
                 </label>
             )}
 
-            <FieldMessage id={radioId} error={error} info={info} marginClassName="mt-1.5 ml-6" />
+            <FieldMessage id={radioId} error={resolvedError} info={info} marginClassName="mt-1.5 ml-6" />
         </div>
     );
 });

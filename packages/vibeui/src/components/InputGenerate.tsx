@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
+import { useFieldError } from './Form';
 import { INPUT_SIZE_CONFIG, getInputVariantClasses, type InputSize, type InputVariant } from './Input';
 
 export type InputGenerateMode = 'random' | 'uuid' | 'pattern' | 'slug' | 'none';
@@ -13,16 +14,20 @@ export type InputGenerateCharset =
     | 'hex'
     | string;
 
+export type InputGenerateAvailability = 'idle' | 'checking' | 'available' | 'taken';
+
 export interface InputGenerateProps
     extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'value' | 'defaultValue' | 'prefix'> {
     label?: React.ReactNode;
     description?: React.ReactNode;
     info?: React.ReactNode;
     error?: string | boolean | null;
+    errorName?: string;
     value?: string;
     defaultValue?: string;
     onValueChange?: (value: string) => void;
     onGenerate?: (value: string) => void;
+    onAvailabilityChange?: (status: InputGenerateAvailability) => void;
     generator?: InputGenerateMode;
     length?: number;
     charset?: InputGenerateCharset;
@@ -33,6 +38,19 @@ export interface InputGenerateProps
     chunk?: number;
     uppercase?: boolean;
     copyable?: boolean;
+    autoGenerate?: boolean;
+    leadingIcon?: React.ReactNode;
+    icon?: React.ReactNode;
+    url?: string;
+    method?: 'GET' | 'POST';
+    responseKey?: string;
+    checkUrl?: string;
+    checkMethod?: 'GET' | 'POST';
+    checkDebounce?: number;
+    autoCheck?: boolean;
+    headers?: Record<string, string>;
+    checkHeaders?: Record<string, string>;
+    params?: Record<string, string>;
     size?: InputSize;
     variant?: InputVariant;
     wrapperClassName?: string;
@@ -122,10 +140,12 @@ export function InputGenerate({
     description,
     info,
     error,
+    errorName,
     value,
     defaultValue = '',
     onValueChange,
     onGenerate,
+    onAvailabilityChange,
     generator = 'random',
     length = 10,
     charset = 'uppercase',
@@ -136,6 +156,19 @@ export function InputGenerate({
     chunk,
     uppercase = true,
     copyable = true,
+    autoGenerate = false,
+    leadingIcon,
+    icon,
+    url,
+    method = 'POST',
+    responseKey = 'code',
+    checkUrl,
+    checkMethod = 'GET',
+    checkDebounce = 400,
+    autoCheck = true,
+    headers,
+    checkHeaders,
+    params,
     size = 'md',
     variant = 'primary',
     disabled = false,
@@ -146,38 +179,154 @@ export function InputGenerate({
 }: InputGenerateProps) {
     const reactId = React.useId();
     const inputId = id ?? name ?? `vibe-generate-${reactId}`;
-    const hasError = Boolean(error);
+    const formError = useFieldError(errorName ?? name ?? '');
+    const resolvedError = error !== undefined ? error : formError;
+    const hasError = Boolean(resolvedError);
     const sc = INPUT_SIZE_CONFIG[size] ?? INPUT_SIZE_CONFIG.md;
-    const describedBy = buildDescribedBy(inputId, { error, description, info });
+    const describedBy = buildDescribedBy(inputId, { error: resolvedError, description, info });
 
     const [uncontrolled, setUncontrolled] = React.useState(defaultValue);
     const [copied, setCopied] = React.useState(false);
+    const [generating, setGenerating] = React.useState(false);
+    const [availability, setAvailability] = React.useState<InputGenerateAvailability>('idle');
     const current = value !== undefined ? value : uncontrolled;
+    const didAutoGenRef = React.useRef(false);
 
-    const triggerGenerate = () => {
-        if (disabled || readOnly || generator === 'none') return;
-        const generated = buildGeneratedValue({
-            generator,
-            length,
-            charset,
-            pattern,
-            prefix,
-            suffix,
-            separator,
-            chunk,
-            uppercase,
-        });
+    const resolvedIcon = leadingIcon ?? icon;
+
+    const setStatus = React.useCallback(
+        (status: InputGenerateAvailability) => {
+            setAvailability(status);
+            onAvailabilityChange?.(status);
+        },
+        [onAvailabilityChange],
+    );
+
+    React.useEffect(() => {
+        if (!checkUrl || !autoCheck || !current) {
+            setStatus('idle');
+            return;
+        }
+        const ac = new AbortController();
+        const timer = window.setTimeout(async () => {
+            setStatus('checking');
+            try {
+                const targetUrl = new URL(checkUrl, window.location.origin);
+                if (params) {
+                    Object.entries(params).forEach(([k, v]) => targetUrl.searchParams.set(k, v));
+                }
+                let fetchUrl = targetUrl.toString();
+                const init: RequestInit = {
+                    method: checkMethod,
+                    headers: {
+                        Accept: 'application/json',
+                        ...(headers ?? {}),
+                        ...(checkHeaders ?? {}),
+                    },
+                    signal: ac.signal,
+                };
+                if (checkMethod === 'GET') {
+                    targetUrl.searchParams.set('code', current);
+                    fetchUrl = targetUrl.toString();
+                } else {
+                    init.headers = { 'Content-Type': 'application/json', ...init.headers };
+                    init.body = JSON.stringify({ code: current, ...(params ?? {}) });
+                }
+                const res = await fetch(fetchUrl, init);
+                const data = (await res.json()) as { available?: boolean };
+                setStatus(data?.available === false ? 'taken' : 'available');
+            } catch {
+                if (!ac.signal.aborted) setStatus('idle');
+            }
+        }, checkDebounce);
+
+        return () => {
+            window.clearTimeout(timer);
+            ac.abort();
+        };
+    }, [autoCheck, checkDebounce, checkHeaders, checkMethod, checkUrl, current, headers, params, setStatus]);
+
+    const triggerGenerate = React.useCallback(async () => {
+        if (disabled || readOnly || generator === 'none' || generating) return;
+        let generated = '';
+        if (url) {
+            setGenerating(true);
+            try {
+                const targetUrl = new URL(url, window.location.origin);
+                if (params) {
+                    Object.entries(params).forEach(([k, v]) => targetUrl.searchParams.set(k, v));
+                }
+                const res = await fetch(targetUrl.toString(), {
+                    method,
+                    headers: {
+                        Accept: 'application/json',
+                        'Content-Type': 'application/json',
+                        ...(headers ?? {}),
+                    },
+                    body: method === 'POST' ? JSON.stringify(params ?? {}) : undefined,
+                });
+                const data = (await res.json()) as Record<string, unknown>;
+                generated = String(data[responseKey] ?? '');
+            } finally {
+                setGenerating(false);
+            }
+        } else {
+            generated = buildGeneratedValue({
+                generator,
+                length,
+                charset,
+                pattern,
+                prefix,
+                suffix,
+                separator,
+                chunk,
+                uppercase,
+            });
+        }
+
+        if (!generated) return;
         if (value === undefined) setUncontrolled(generated);
         onValueChange?.(generated);
         onGenerate?.(generated);
-    };
+    }, [
+        charset,
+        chunk,
+        disabled,
+        generating,
+        generator,
+        headers,
+        length,
+        method,
+        onGenerate,
+        onValueChange,
+        params,
+        pattern,
+        prefix,
+        readOnly,
+        responseKey,
+        separator,
+        suffix,
+        uppercase,
+        url,
+        value,
+    ]);
+
+    React.useEffect(() => {
+        if (autoGenerate && !didAutoGenRef.current && !current && !disabled && !readOnly && generator !== 'none') {
+            didAutoGenRef.current = true;
+            void triggerGenerate();
+        }
+    }, [autoGenerate, current, disabled, generator, readOnly, triggerGenerate]);
 
     const handleCopy = () => {
         if (!current || typeof navigator === 'undefined' || !navigator.clipboard) return;
-        navigator.clipboard.writeText(current).then(() => {
-            setCopied(true);
-            window.setTimeout(() => setCopied(false), 1800);
-        }).catch(() => {});
+        navigator.clipboard
+            .writeText(current)
+            .then(() => {
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 1800);
+            })
+            .catch(() => {});
     };
 
     return (
@@ -185,6 +334,7 @@ export function InputGenerate({
             <FieldLabel
                 htmlFor={inputId}
                 label={label}
+                required={props.required}
                 description={description}
                 descriptionId={description ? `${inputId}-description` : undefined}
             />
@@ -198,6 +348,12 @@ export function InputGenerate({
                     className,
                 )}
             >
+                {resolvedIcon ? (
+                    <div className={cn('flex items-center shrink-0 text-muted-foreground select-none pointer-events-none', sc.leadingPad)}>
+                        <span className={cn('flex items-center justify-center', sc.iconSize)}>{resolvedIcon}</span>
+                    </div>
+                ) : null}
+
                 <input
                     {...props}
                     id={inputId}
@@ -215,12 +371,41 @@ export function InputGenerate({
                     }}
                     className={cn(
                         'w-full flex-1 min-w-0 h-full bg-transparent border-0 font-mono focus:outline-none focus:ring-0',
-                        sc.plDefault,
+                        resolvedIcon ? 'pl-0' : sc.plDefault,
                         sc.inputFont,
                     )}
                 />
 
                 <div className={cn('flex items-center gap-1 shrink-0', sc.trailingPad)}>
+                    {checkUrl && availability !== 'idle' ? (
+                        <span
+                            className={cn(
+                                'inline-flex items-center justify-center mr-0.5',
+                                availability === 'available' && 'text-success',
+                                availability === 'taken' && 'text-destructive',
+                                availability === 'checking' && 'text-primary',
+                            )}
+                            title={availability}
+                        >
+                            {availability === 'checking' ? (
+                                <svg className={cn('animate-spin', sc.iconSize)} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+                                </svg>
+                            ) : availability === 'available' ? (
+                                <svg className={sc.iconSize} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                    <polyline points="22 4 12 14.01 9 11.01" />
+                                </svg>
+                            ) : (
+                                <svg className={sc.iconSize} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="m15 9-6 6M9 9l6 6" />
+                                </svg>
+                            )}
+                        </span>
+                    ) : null}
+
                     {copyable ? (
                         <button
                             type="button"
@@ -244,12 +429,12 @@ export function InputGenerate({
                     {generator !== 'none' ? (
                         <button
                             type="button"
-                            onClick={triggerGenerate}
-                            disabled={disabled || readOnly}
+                            onClick={() => void triggerGenerate()}
+                            disabled={disabled || readOnly || generating}
                             aria-label="Generate code"
                             className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs font-medium text-foreground hover:bg-muted/80 cursor-pointer"
                         >
-                            <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                            <svg className={cn('size-3.5', generating && 'animate-spin')} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
                                 <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                                 <path d="M3 3v5h5" />
                                 <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
@@ -261,7 +446,7 @@ export function InputGenerate({
                 </div>
             </div>
 
-            <FieldMessage id={inputId} error={error} info={info} />
+            <FieldMessage id={inputId} error={resolvedError} info={info} />
         </div>
     );
 }

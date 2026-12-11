@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 import { FieldMessage, buildDescribedBy } from './Field';
+import { useFieldError } from './Form';
 import type { InputSize, InputVariant } from './Input';
 
 export type TextareaSize = InputSize;
@@ -11,6 +12,7 @@ export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextArea
     description?: React.ReactNode;
     info?: React.ReactNode;
     error?: string | boolean | null;
+    errorName?: string;
     size?: TextareaSize;
     variant?: TextareaVariant;
     autoResize?: boolean;
@@ -63,6 +65,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
         description,
         info,
         error,
+        errorName,
         size = 'md',
         variant = 'default',
         autoResize = false,
@@ -111,10 +114,12 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
         syncHeight(innerRef.current);
     }, [value, syncHeight]);
 
-    const hasError = Boolean(error);
+    const formError = useFieldError(errorName ?? name ?? '');
+    const resolvedError = error !== undefined ? error : formError;
+    const hasError = Boolean(resolvedError);
     const sc = SIZE_CLASSES[size] ?? SIZE_CLASSES.md;
     const sizeClasses = variant === 'flush' ? `${sc.textPad} px-0 rounded-none` : `${sc.textPad} ${sc.radius}`;
-    const describedBy = buildDescribedBy(textareaId, { error, description, info });
+    const describedBy = buildDescribedBy(textareaId, { error: resolvedError, description, info });
 
     return (
         <div className={cn('vibe-textarea w-full', wrapperClassName)}>
@@ -173,7 +178,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
                 />
             </div>
 
-            <FieldMessage id={textareaId} error={error} info={info} />
+            <FieldMessage id={textareaId} error={resolvedError} info={info} />
         </div>
     );
 });

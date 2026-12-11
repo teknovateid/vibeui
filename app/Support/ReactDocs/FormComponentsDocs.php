@@ -1656,9 +1656,9 @@ import { Textarea } from 'vibeui';
 export function TextareaVariants() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-      <Textarea variant="default" label="Default" placeholder="..." />
-      <Textarea variant="primary" label="Primary" placeholder="..." />
-      <Textarea variant="filled" label="Filled" placeholder="..." />
+      <Textarea variant="default" label="Default" placeholder="Enter release notes" />
+      <Textarea variant="primary" label="Primary" placeholder="Enter release notes" />
+      <Textarea variant="filled" label="Filled" placeholder="Enter release notes" />
     </div>
   );
 }
@@ -2696,6 +2696,7 @@ TSX,
                     ['valuePrefix', 'string', "''", 'components.range.props.valuePrefix'],
                     ['valueSuffix', 'string', "''", 'components.range.props.valueSuffix'],
                     ['marks', 'boolean | string[]', 'false', 'components.range.props.marks'],
+                    ['checkpoints', 'number[]', '—', 'components.range.props.checkpoints'],
                     ['strict', 'boolean', 'false', 'components.range.props.strict'],
                     ['variant', "'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'destructive' | 'info'", "'primary'", 'components.range.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.range.props.size'],
@@ -2833,7 +2834,7 @@ TSX,
                 'props' => [
                     ['id', 'string', 'React.useId()', 'components.date-time.props.id'],
                     ['name', 'string', '—', 'components.date-time.props.name'],
-                    ['type', "'single' | 'datetime' | 'range' | 'multiple' | 'time' | 'month'", "'single'", 'components.date-time.props.type'],
+                    ['type', "'single' | 'datetime' | 'range' | 'datetime-range' | 'multiple' | 'time' | 'time-range' | 'month'", "'single'", 'components.date-time.props.type'],
                     ['value', 'string | string[]', '—', 'components.date-time.props.value'],
                     ['defaultValue', 'string | string[]', "''", 'components.date-time.props.defaultValue'],
                     ['onValueChange', '(value: string | string[]) => void', '—', 'components.date-time.props.onValueChange'],
@@ -2994,12 +2995,16 @@ TSX,
                     ['defaultValue', 'string', "''", 'components.editable.props.defaultValue'],
                     ['onValueChange', '(value: string) => void', '—', 'components.editable.props.onValueChange'],
                     ['onSave', '(value: string) => void | Promise<void>', '—', 'components.editable.props.onSave'],
-                    ['type', "'text' | 'email' | 'url' | 'tel' | 'number' | 'date' | 'textarea' | 'select'", "'text'", 'components.editable.props.type'],
+                    ['type', "'text' | 'email' | 'url' | 'tel' | 'number' | 'date' | 'datetime' | 'time' | 'textarea' | 'select'", "'text'", 'components.editable.props.type'],
                     ['options', 'EditableOption[]', '[]', 'components.editable.props.options'],
                     ['variant', "'ghost' | 'outline' | 'underline' | 'flush'", "'ghost'", 'components.editable.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.editable.props.size'],
                     ['trigger', "'click' | 'dblclick' | 'button'", "'click'", 'components.editable.props.trigger'],
                     ['actions', 'boolean', 'false', 'components.editable.props.actions'],
+                    ['native', 'boolean', 'false', 'components.editable.props.native'],
+                    ['block', 'boolean', 'false', 'components.editable.props.block'],
+                    ['searchable', 'boolean', 'false', 'components.editable.props.searchable'],
+                    ['clearable', 'boolean', 'false', 'components.editable.props.clearable'],
                     ['saveOnBlur', 'boolean', 'true', 'components.editable.props.saveOnBlur'],
                     ['submitOnEnter', 'boolean', 'true', 'components.editable.props.submitOnEnter'],
                     ['placeholder', 'string', "'Enter value...'", 'components.editable.props.placeholder'],
@@ -3070,10 +3075,10 @@ TSX,
                         'titleKey' => 'components.dynamic-form.sections.variants.title',
                         'descKey' => 'components.dynamic-form.sections.variants.desc',
                         'previews' => [
-                            ['title' => 'variant="card"', 'demo' => 'dynamic-form-variant-card', 'code' => '<DynamicForm variant="card" fields={[...]} defaultItems={[...]} />'],
-                            ['title' => 'variant="bordered"', 'demo' => 'dynamic-form-variant-bordered', 'code' => '<DynamicForm variant="bordered" fields={[...]} defaultItems={[...]} />'],
-                            ['title' => 'variant="table"', 'demo' => 'dynamic-form-variant-table', 'code' => '<DynamicForm variant="table" fields={[...]} defaultItems={[...]} />'],
-                            ['title' => 'variant="ghost"', 'demo' => 'dynamic-form-variant-ghost', 'code' => '<DynamicForm variant="ghost" fields={[...]} defaultItems={[...]} />'],
+                            ['title' => 'variant="card"', 'demo' => 'dynamic-form-variant-card', 'code' => '<DynamicForm variant="card" fields={[{ name: \'key\', label: \'Key\' }, { name: \'value\', label: \'Value\' }]} defaultItems={[{ id: \'1\', key: \'APP_ENV\', value: \'production\' }]} />'],
+                            ['title' => 'variant="bordered"', 'demo' => 'dynamic-form-variant-bordered', 'code' => '<DynamicForm variant="bordered" fields={[{ name: \'key\', label: \'Key\' }, { name: \'value\', label: \'Value\' }]} defaultItems={[{ id: \'1\', key: \'APP_ENV\', value: \'production\' }]} />'],
+                            ['title' => 'variant="table"', 'demo' => 'dynamic-form-variant-table', 'code' => '<DynamicForm variant="table" fields={[{ name: \'key\', label: \'Key\' }, { name: \'value\', label: \'Value\' }]} defaultItems={[{ id: \'1\', key: \'APP_ENV\', value: \'production\' }]} />'],
+                            ['title' => 'variant="ghost"', 'demo' => 'dynamic-form-variant-ghost', 'code' => '<DynamicForm variant="ghost" fields={[{ name: \'key\', label: \'Key\' }, { name: \'value\', label: \'Value\' }]} defaultItems={[{ id: \'1\', key: \'APP_ENV\', value: \'production\' }]} />'],
                         ],
                     ],
                     [
@@ -3137,7 +3142,7 @@ import { Button, DynamicForm, FormActions, VibeForm, useVibeToast, type DynamicF
 
 export function HeadersForm() {
   const toast = useVibeToast();
-  const [items, setItems] = useState<DynamicFormItem[]>([{ id: '1', header: 'Authorization', value: 'Bearer ...' }]);
+  const [items, setItems] = useState<DynamicFormItem[]>([{ id: '1', header: 'Authorization', value: 'Bearer token_live' }]);
   return (
     <VibeForm onSubmit={(e) => { e.preventDefault(); toast.success('Deployed'); }}>
       <DynamicForm items={items} onItemsChange={setItems} fields={[{ name: 'header', label: 'Header' }, { name: 'value', label: 'Value' }]} />
@@ -3151,6 +3156,7 @@ TSX,
                     ],
                 ],
                 'props' => [
+                    ['name', 'string', '—', 'components.dynamic-form.props.name'],
                     ['items', 'DynamicFormItem[]', '—', 'components.dynamic-form.props.items'],
                     ['defaultItems', 'DynamicFormItem[]', '[{ id }]', 'components.dynamic-form.props.defaultItems'],
                     ['onItemsChange', '(items: DynamicFormItem[]) => void', '—', 'components.dynamic-form.props.onItemsChange'],

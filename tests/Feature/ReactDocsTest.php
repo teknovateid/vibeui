@@ -88,7 +88,7 @@ test('all react catalog routes render 200 in en and id locales as pure React SPA
         ->and($jsonPayload['page']['kind'])->toBe('component')
         ->and($jsonPayload['page']['title'])->toBe('Button');
 
-    foreach (['sidebar', 'topbar'] as $layoutStyle) {
+    foreach (['sidebar', 'sidebar-classic', 'topbar'] as $layoutStyle) {
         $demoHtml = $this->get(route('docs.react.layouts.demo', ['style' => $layoutStyle, 'embed' => 1]))
             ->assertOk()
             ->getContent();
@@ -205,11 +205,13 @@ test('every react component page strictly follows the gold-standard docs structu
 
     $layoutsPayload = extractReactDocsPayload($this->get(route('docs.react.layouts'))->assertOk()->getContent());
     $liveLayoutDemos = $layoutsPayload['page']['sections'][0]['liveLayoutDemos'] ?? [];
-    expect(array_column($liveLayoutDemos, 'slug'))->toBe(['sidebar', 'topbar'])
+    expect(array_column($liveLayoutDemos, 'slug'))->toBe(['sidebar', 'sidebar-classic', 'topbar'])
         ->and($liveLayoutDemos[0]['iframeUrl'])->toBe('/docs/react/layouts/demo/sidebar?embed=1')
-        ->and($liveLayoutDemos[1]['iframeUrl'])->toBe('/docs/react/layouts/demo/topbar?embed=1')
+        ->and($liveLayoutDemos[1]['iframeUrl'])->toBe('/docs/react/layouts/demo/sidebar-classic?embed=1')
+        ->and($liveLayoutDemos[2]['iframeUrl'])->toBe('/docs/react/layouts/demo/topbar?embed=1')
         ->and($liveLayoutDemos[0]['codeTabs'][1]['code'])->toContain('export function SidebarLayout')
-        ->and($liveLayoutDemos[1]['codeTabs'][1]['code'])->toContain('export function TopbarLayout');
+        ->and($liveLayoutDemos[1]['codeTabs'][1]['code'])->toContain('export function SidebarClassicLayout')
+        ->and($liveLayoutDemos[2]['codeTabs'][1]['code'])->toContain('export function TopbarLayout');
 
     $designPayload = extractReactDocsPayload($this->get(route('docs.react.design_system'))->assertOk()->getContent());
     $designJson = json_encode($designPayload['page'], JSON_THROW_ON_ERROR);
@@ -400,4 +402,43 @@ test('highlight decodes html newline entities in code attributes and renders cle
         ->toContain("echo first\necho second")
         ->not->toContain('&#10;')
         ->not->toContain('&amp;#10;');
+});
+
+test('all react translation files maintain 100% EN/ID key parity and vibeui CLI registry resolves cleanly', function () {
+    foreach (['react.php', 'react/actions.php', 'react/forms.php', 'react/overlays.php', 'react/datatable.php'] as $rel) {
+        $en = require base_path("lang/en/docs/{$rel}");
+        $id = require base_path("lang/id/docs/{$rel}");
+
+        $enKeys = array_keys(Arr::dot($en));
+        $idKeys = array_keys(Arr::dot($id));
+
+        expect($enKeys)->toBe($idKeys, "EN/ID key mismatch in {$rel}");
+    }
+
+    foreach ([
+        'docs.react.modal.index' => ['size', "'2xl'"],
+        'docs.react.clipboard.index' => ['variant', "'outline'"],
+        'docs.react.grid-list.index' => ['defaultLayout', "'list'"],
+        'docs.react.empty.index' => ['variant', "'default'"],
+        'docs.react.editable.index' => ['native', 'false'],
+    ] as $routeName => [$propName, $expectedDefault]) {
+        $payload = ReactDocsPayload::forRoute($routeName);
+        $props = $payload['page']['apiReference']['tables'][0]['items'] ?? [];
+        $matched = collect($props)->first(fn (array $row): bool => ($row[0] ?? null) === $propName);
+
+        expect($matched)->not->toBeNull("Missing prop row {$propName} on {$routeName}")
+            ->and($matched[2] ?? null)->toBe($expectedDefault);
+    }
+
+    $cliPath = base_path('packages/vibeui/bin/cli.mjs');
+    $cliContent = File::get($cliPath);
+    foreach (['pagination', 'toc', 'select-remote', 'textarea-prompt', 'choice-group', 'field', 'vibe-form', 'input-tags'] as $slug) {
+        expect($cliContent)->toContain($slug);
+    }
+
+    expect(File::exists(base_path('packages/vibeui/src/components/Pagination.tsx')))->toBeTrue()
+        ->and(File::exists(base_path('packages/vibeui/src/components/Toc.tsx')))->toBeTrue()
+        ->and(File::exists(base_path('packages/vibeui/src/components/TextareaPrompt.tsx')))->toBeTrue()
+        ->and(File::exists(base_path('packages/vibeui/src/components/SelectRemote.tsx')))->toBeTrue()
+        ->and(File::exists(base_path('packages/vibeui/src/layouts/SidebarClassicLayout.tsx')))->toBeTrue();
 });

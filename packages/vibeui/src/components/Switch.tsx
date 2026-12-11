@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 import { FieldMessage, buildDescribedBy } from './Field';
+import { useFieldError } from './Form';
 import { ChoiceGroupBase, useChoiceGroupContext, useChoiceGroupItem, type SharedChoiceGroupProps } from './ChoiceGroup';
 import type { ControlSize, ControlVariant } from './Checkbox';
 
@@ -8,6 +9,8 @@ export interface SwitchProps extends Omit<React.InputHTMLAttributes<HTMLInputEle
     label?: React.ReactNode;
     description?: React.ReactNode;
     error?: string | boolean | null;
+    errorName?: string;
+    info?: React.ReactNode;
     size?: ControlSize;
     variant?: ControlVariant;
     labelPlacement?: 'right' | 'left' | 'justify';
@@ -51,6 +54,8 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function S
         label,
         description,
         error,
+        errorName,
+        info,
         size = 'md',
         variant = 'primary',
         labelPlacement = 'right',
@@ -85,11 +90,13 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function S
         onCheckedChange,
     });
 
-    const hasError = Boolean(error);
+    const formError = useFieldError(errorName ?? name ?? '');
+    const resolvedError = error !== undefined ? error : formError;
+    const hasError = Boolean(resolvedError);
     const sc = SWITCH_SIZES[size] ?? SWITCH_SIZES.md;
     const isJustify = labelPlacement === 'justify';
     const isLeft = labelPlacement === 'left';
-    const describedBy = buildDescribedBy(switchId, { error, description });
+    const describedBy = buildDescribedBy(switchId, { error: resolvedError, description, info });
 
     const trackColor = hasError
         ? 'bg-destructive/20 border-destructive/40 peer-checked:bg-destructive peer-checked:border-destructive'
@@ -161,7 +168,7 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function S
                 ) : null}
             </label>
 
-            <FieldMessage id={switchId} error={error} />
+            <FieldMessage id={switchId} error={resolvedError} info={info} />
         </div>
     );
 });

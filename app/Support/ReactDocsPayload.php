@@ -84,8 +84,8 @@ final class ReactDocsPayload
         if ($routeName === 'docs.react.layouts.demo') {
             $page = self::buildLayoutDemoPage($style ?? 'sidebar', $embed);
             $breadcrumbs = [
-                ['name' => __('docs/common.home'), 'url' => '/'],
-                ['name' => __('docs/common.docs'), 'url' => route('docs.index', [], false)],
+                ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+                ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.react.index', [], false)],
                 ['name' => __('docs/react.pages.group'), 'url' => route('docs.react.index', [], false)],
                 ['name' => __('docs/react.nav.layouts'), 'url' => route('docs.react.layouts', [], false)],
                 ['name' => $page['title'], 'url' => route('docs.react.layouts.demo', ['style' => $page['style']], false)],
@@ -127,6 +127,10 @@ final class ReactDocsPayload
             'reactHomeUrl' => route('docs.react.index', [], false),
             'payloadEndpoint' => route('docs.react.payload', [], false),
             'vibeVersion' => Vibe::version(),
+            'sounds' => [
+                'alert' => Vibe::resolveSound('alert'),
+                'toast' => Vibe::resolveSound('toast'),
+            ],
             'ui' => self::uiStrings(),
             'navigation' => self::navigation($routeName),
             'searchIndex' => self::searchIndex(),
@@ -152,24 +156,29 @@ final class ReactDocsPayload
      */
     private static function buildLayoutDemoPage(string $style, bool $embed): array
     {
-        $allowed = ['sidebar', 'topbar'];
+        $allowed = ['sidebar', 'sidebar-classic', 'topbar'];
         $resolvedStyle = in_array($style, $allowed, true) ? $style : 'sidebar';
         $demos = FoundationsDocs::layoutDemos();
+        $styleTitle = match ($resolvedStyle) {
+            'topbar' => 'TopbarLayout',
+            'sidebar-classic' => 'SidebarClassicLayout',
+            default => 'SidebarLayout',
+        };
 
         return [
             'kind' => 'layout-demo',
             'key' => 'layout-demo',
             'style' => $resolvedStyle,
             'embed' => $embed,
-            'title' => __('docs/layouts.demo.title') . ' — ' . ($resolvedStyle === 'topbar' ? 'TopbarLayout' : 'SidebarLayout'),
+            'title' => __('docs/layouts.demo.title') . ' — ' . $styleTitle,
             'heading' => __('docs/layouts.demo.title'),
             'subtitle' => __('docs/layouts.demo.subtitle', ['style' => $resolvedStyle]),
             'switchHint' => __('docs/layouts.demo.switch_hint'),
             'backToDocsLabel' => __('docs/layouts.demo.back_to_docs'),
             'docsUrl' => route('docs.react.layouts', [], false),
-            'sampleCardTitle' => __('docs/layouts.demo.sample_card_title'),
-            'sampleCardDesc' => __('docs/layouts.demo.sample_card_desc'),
-            'description' => __('docs/layouts.demo.sample_card_desc'),
+            'sampleCardTitle' => __('docs/react.pages.layouts.demo_card_title'),
+            'sampleCardDesc' => __('docs/react.pages.layouts.demo_card_desc'),
+            'description' => __('docs/react.pages.layouts.demo_card_desc'),
             'options' => array_map(static fn (array $item): array => [
                 'slug' => $item['slug'],
                 'title' => $item['title'],
@@ -402,15 +411,15 @@ final class ReactDocsPayload
     {
         if ($routeName === 'docs.react.index') {
             return [
-                ['name' => __('docs/common.home'), 'url' => '/'],
-                ['name' => __('docs/common.docs'), 'url' => route('docs.index', [], false)],
+                ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+                ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.react.index', [], false)],
                 ['name' => $title, 'url' => route('docs.react.index', [], false)],
             ];
         }
 
         return [
-            ['name' => __('docs/common.home'), 'url' => '/'],
-            ['name' => __('docs/common.docs'), 'url' => route('docs.index', [], false)],
+            ['name' => __('docs/common.breadcrumbs.home'), 'url' => '/'],
+            ['name' => __('docs/common.breadcrumbs.docs'), 'url' => route('docs.react.index', [], false)],
             ['name' => __('docs/react.pages.group'), 'url' => route('docs.react.index', [], false)],
             ['name' => __('docs/react.nav.' . ($key === 'overview' ? 'overview' : $key)), 'url' => route($routeName, [], false)],
         ];
@@ -452,10 +461,10 @@ final class ReactDocsPayload
             ['route' => 'docs.react.index', 'icon' => 'overview', 'label' => __('docs/react.nav.overview')],
             ['route' => 'docs.react.installation', 'icon' => 'installation', 'label' => __('docs/react.nav.installation')],
             ['route' => 'docs.react.directories', 'icon' => 'directories', 'label' => __('docs/react.nav.directories')],
+            ['route' => 'docs.react.layouts', 'icon' => 'layouts', 'label' => __('docs/react.nav.layouts')],
             ['route' => 'docs.react.design_system', 'icon' => 'design_system', 'label' => __('docs/react.nav.design_system')],
             ['route' => 'docs.react.typography', 'icon' => 'typography', 'label' => __('docs/react.nav.typography')],
             ['route' => 'docs.react.theming', 'icon' => 'theming', 'label' => __('docs/react.nav.theming')],
-            ['route' => 'docs.react.layouts', 'icon' => 'layouts', 'label' => __('docs/react.nav.layouts')],
             ['route' => 'docs.react.ai', 'icon' => 'ai', 'label' => __('docs/react.nav.ai')],
             ['route' => 'docs.react.shortcut', 'icon' => 'shortcut', 'label' => __('docs/react.nav.shortcut')],
         ];
@@ -531,7 +540,6 @@ final class ReactDocsPayload
             'docs.react.todo.index' => 'todo',
             'docs.react.highlight.index' => 'highlight',
             'docs.react.clipboard.index' => 'clipboard',
-            'docs.react.display.qrcode' => 'qrcode',
             'docs.react.chart.index' => 'chart',
         ];
 
@@ -547,6 +555,18 @@ final class ReactDocsPayload
         ];
 
         foreach ($standaloneRoutes as $routeName => $labelKey) {
+            if ($routeName === 'docs.react.chart.index') {
+                $componentItems[] = [
+                    'kind' => 'group',
+                    'icon' => 'display',
+                    'label' => __('docs/react.nav.display'),
+                    'active' => str_starts_with($activeRoute, 'docs.react.display.'),
+                    'items' => [
+                        $mapUrl(['route' => 'docs.react.display.qrcode', 'icon' => 'qrcode', 'label' => __('docs/react.nav.qrcode')]),
+                    ],
+                ];
+            }
+
             $componentItems[] = $mapUrl([
                 'route' => $routeName,
                 'icon' => $labelKey,
@@ -607,6 +627,57 @@ final class ReactDocsPayload
             'tocTitle' => __('vibe/toc.title'),
             'searchPlaceholder' => __('docs/react.pages.overview.search_placeholder'),
             'searchEmptyTitle' => __('docs/search.no_results.title'),
+            'shell' => [
+                'stackLabel' => __('docs/react.pages.shell.stack_label'),
+                'stackBlade' => __('docs/react.pages.shell.stack_blade'),
+                'stackReact' => __('docs/react.pages.shell.stack_react'),
+                'openMenu' => __('docs/react.pages.shell.open_menu'),
+                'searchButtonAria' => __('docs/react.pages.shell.search_button_aria'),
+                'searchButtonLabel' => __('docs/react.pages.shell.search_button_label'),
+                'notifications' => __('docs/react.pages.shell.notifications'),
+                'profile' => __('docs/react.pages.shell.profile'),
+                'themeToggle' => __('docs/react.pages.shell.theme_toggle'),
+                'collapseSidebar' => __('docs/react.pages.shell.collapse_sidebar'),
+                'expandSidebar' => __('docs/react.pages.shell.expand_sidebar'),
+                'proBadge' => __('docs/react.pages.shell.pro_badge'),
+                'home' => __('docs/sidebar.profile.home'),
+                'layouts' => __('docs/react.nav.layouts'),
+                'theming' => __('docs/react.nav.theming'),
+                'shortcut' => __('docs/react.nav.shortcut'),
+                'settings' => __('docs/sidebar.profile.settings'),
+                'darkMode' => __('docs/search.actions.theme_title'),
+            ],
+            'searchModal' => [
+                'title' => __('docs/react.pages.search_modal.title'),
+                'clear' => __('docs/react.pages.search_modal.clear'),
+                'emptyDesc' => __('docs/react.pages.search_modal.empty_desc'),
+                'emptyHint' => __('docs/react.pages.search_modal.empty_hint'),
+                'clearHistoryToast' => __('docs/search.actions.clear_history_toast'),
+                'filters' => __('docs/search.filters'),
+                'categories' => __('docs/search.categories'),
+                'sections' => __('docs/react.pages.search_modal.sections'),
+                'footer' => __('docs/search.footer'),
+                'actions' => [
+                    'themeTitle' => __('docs/search.actions.theme_title'),
+                    'themeSubtitle' => __('docs/search.actions.theme_subtitle'),
+                    'switchLangTitle' => __('docs/search.actions.switch_lang_target'),
+                    'switchLangSubtitle' => __('docs/search.actions.switch_lang_subtitle'),
+                    'targetLocale' => __('docs/search.actions.target_locale'),
+                    'fullscreenTitle' => __('docs/search.actions.fullscreen_title'),
+                    'fullscreenSubtitle' => __('docs/search.actions.fullscreen_subtitle'),
+                    'clearHistoryTitle' => __('docs/search.actions.clear_history_title'),
+                    'clearHistorySubtitle' => __('docs/search.actions.clear_history_subtitle'),
+                ],
+            ],
+            'notifications' => [
+                'title' => __('docs/react.pages.notifications.title'),
+                'newCount' => __('docs/react.pages.notifications.new_count'),
+                'markAllRead' => __('docs/react.pages.notifications.mark_all_read'),
+                'clearAll' => __('docs/react.pages.notifications.clear_all'),
+                'emptyTitle' => __('docs/react.pages.notifications.empty_title'),
+                'emptyDesc' => __('docs/react.pages.notifications.empty_desc'),
+                'items' => __('docs/react.pages.notifications.items'),
+            ],
         ];
     }
 }

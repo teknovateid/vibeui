@@ -470,7 +470,7 @@ test('react datatable sources expose full exports, accessibility hooks, and conf
         ->not->toContain('variant="outline"');
 
     expect($toolbarTsx)
-        ->toContain('<div className="flex flex-col gap-3">')
+        ->toContain('className="flex flex-col gap-3')
         ->not->toContain('variant="outline"');
 
     expect($alertTsx)->toContain('export function useOptionalVibeAlert');

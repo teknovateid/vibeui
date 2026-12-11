@@ -287,3 +287,142 @@ export function ButtonGroup({
         </div>
     );
 }
+
+export interface ButtonActionProps extends Omit<ButtonProps, 'children'> {
+    children?: ReactNode;
+    iconSizeClass?: string;
+}
+
+export function ButtonShow({
+    variant = 'ghost',
+    size = 'md',
+    title = 'View',
+    className,
+    children,
+    ...rest
+}: ButtonActionProps) {
+    const hasContent = Boolean(children);
+    const resolvedSize: ButtonSize =
+        !hasContent && (['xs', 'sm', 'md', 'lg', 'xl'] as ButtonSize[]).includes(size)
+            ? (`icon-${size}` as ButtonSize)
+            : size;
+    const iconCls = resolvedSize === 'icon-xs' || resolvedSize === 'icon-sm' ? 'size-3.5' : 'size-4';
+
+    return (
+        <Button
+            variant={variant}
+            size={resolvedSize}
+            title={typeof title === 'string' ? title : undefined}
+            aria-label={!hasContent && typeof title === 'string' ? title : undefined}
+            className={cn('vibe-button-show', className)}
+            {...rest}
+        >
+            {children ?? (
+                <svg className={iconCls} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3.275 15.296C2.425 14.192 2 13.639 2 12c0-1.639.425-2.192 1.275-3.296C4.972 6.5 7.818 4 12 4s7.028 2.5 8.725 4.704C21.575 9.808 22 10.36 22 12c0 1.639-.425 2.192-1.275 3.296C19.028 17.5 16.182 20 12 20s-7.028-2.5-8.725-4.704Z" />
+                    <path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                </svg>
+            )}
+        </Button>
+    );
+}
+
+export function ButtonEdit({
+    variant = 'ghost',
+    size = 'md',
+    title = 'Edit',
+    className,
+    children,
+    ...rest
+}: ButtonActionProps) {
+    const hasContent = Boolean(children);
+    const resolvedSize: ButtonSize =
+        !hasContent && (['xs', 'sm', 'md', 'lg', 'xl'] as ButtonSize[]).includes(size)
+            ? (`icon-${size}` as ButtonSize)
+            : size;
+    const iconCls = resolvedSize === 'icon-xs' || resolvedSize === 'icon-sm' ? 'size-3.5' : 'size-4';
+
+    return (
+        <Button
+            variant={variant}
+            size={resolvedSize}
+            title={typeof title === 'string' ? title : undefined}
+            aria-label={!hasContent && typeof title === 'string' ? title : undefined}
+            className={cn('vibe-button-edit', className)}
+            {...rest}
+        >
+            {children ?? (
+                <svg className={iconCls} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+            )}
+        </Button>
+    );
+}
+
+export interface ButtonDeleteProps extends ButtonActionProps {
+    confirm?: boolean;
+    confirmTitle?: string;
+    confirmMessage?: string;
+    confirmText?: string;
+    cancelText?: string;
+    onConfirm?: () => void | Promise<void>;
+}
+
+export function ButtonDelete({
+    variant = 'ghost',
+    size = 'md',
+    title = 'Delete',
+    confirm = false,
+    confirmTitle = 'Delete item?',
+    confirmMessage = 'This action cannot be undone.',
+    confirmText = 'Delete',
+    cancelText = 'Cancel',
+    onConfirm,
+    onClick,
+    className,
+    children,
+    ...rest
+}: ButtonDeleteProps) {
+    const hasContent = Boolean(children);
+    const resolvedSize: ButtonSize =
+        !hasContent && (['xs', 'sm', 'md', 'lg', 'xl'] as ButtonSize[]).includes(size)
+            ? (`icon-${size}` as ButtonSize)
+            : size;
+    const iconCls = resolvedSize === 'icon-xs' || resolvedSize === 'icon-sm' ? 'size-3.5' : 'size-4';
+
+    const toneClass =
+        variant === 'ghost'
+            ? 'text-destructive/80 hover:text-destructive hover:bg-destructive/15'
+            : variant === 'outline'
+              ? 'border-destructive/30 text-destructive hover:bg-destructive/10'
+              : '';
+
+    return (
+        <Button
+            variant={variant}
+            size={resolvedSize}
+            title={typeof title === 'string' ? title : undefined}
+            aria-label={!hasContent && typeof title === 'string' ? title : undefined}
+            onClick={(e) => {
+                onClick?.(e);
+                if (e.defaultPrevented || !onConfirm) return;
+                if (confirm && typeof window !== 'undefined' && typeof window.confirm === 'function') {
+                    if (!window.confirm(`${confirmTitle}\n${confirmMessage || confirmText || cancelText}`)) return;
+                }
+                void onConfirm();
+            }}
+            className={cn('vibe-button-delete', toneClass, className)}
+            {...rest}
+        >
+            {children ?? (
+                <svg className={iconCls} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 6h18" />
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                </svg>
+            )}
+        </Button>
+    );
+}

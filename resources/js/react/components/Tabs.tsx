@@ -4,6 +4,8 @@ import { Badge, type BadgeVariant } from './Badge';
 
 export type TabsVariant = 'pill' | 'underline' | 'button' | 'sidebar';
 export type TabsLayout = 'rows' | 'cols';
+export type TabsOrientation = 'horizontal' | 'vertical';
+export type TabsMobileMode = 'auto' | 'collapsible' | 'scroll' | 'stack';
 export type TabsSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 interface TabsContextValue {
@@ -14,6 +16,9 @@ interface TabsContextValue {
     layout: TabsLayout;
     size: TabsSize;
     fitted: boolean;
+    mobileMode: Exclude<TabsMobileMode, 'auto'>;
+    mobileOpen: boolean;
+    setMobileOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const TabsContext = React.createContext<TabsContextValue | null>(null);
@@ -27,42 +32,101 @@ function useTabsContext(): TabsContextValue {
 }
 
 export interface TabsProps extends React.HTMLAttributes<HTMLDivElement> {
+    id?: string;
     value?: string;
+    selected?: string;
     defaultValue?: string;
+    default?: string;
     onValueChange?: (value: string) => void;
     variant?: TabsVariant;
     layout?: TabsLayout;
+    orientation?: TabsOrientation;
+    mobileMode?: TabsMobileMode;
+    persist?: boolean;
+    syncUrl?: boolean | string;
     size?: TabsSize;
     fitted?: boolean;
 }
 
 export function Tabs({
+    id,
     value,
-    defaultValue = '',
+    selected,
+    defaultValue,
+    default: defaultAlias,
     onValueChange,
     variant = 'pill',
     layout = 'rows',
+    orientation,
+    mobileMode = 'auto',
+    persist = false,
+    syncUrl = false,
     size = 'md',
     fitted = false,
     className,
     children,
     ...props
 }: TabsProps) {
-    const baseId = React.useId();
-    const [uncontrolled, setUncontrolled] = React.useState(defaultValue);
-    const activeTab = value !== undefined ? value : uncontrolled;
+    const reactId = React.useId();
+    const baseId = id ?? `vibe-tabs-${reactId.replace(/:/g, '')}`;
+    const controlledValue = value ?? selected;
+    const initialFallback = defaultValue ?? defaultAlias ?? '';
+    const storageKey = `vibe-tabs-${baseId}`;
+    const syncParam = typeof syncUrl === 'string' ? syncUrl : syncUrl ? 'tab' : null;
+
+    const [uncontrolled, setUncontrolled] = React.useState<string>(() => {
+        if (typeof window !== 'undefined') {
+            if (syncParam) {
+                const urlVal = new URLSearchParams(window.location.search).get(syncParam);
+                if (urlVal) return urlVal;
+            }
+            if (persist) {
+                try {
+                    const stored = window.localStorage.getItem(storageKey);
+                    if (stored) return stored;
+                } catch {
+                    // Ignore storage restrictions
+                }
+            }
+        }
+        return initialFallback;
+    });
+    const [mobileOpen, setMobileOpen] = React.useState(false);
+    const activeTab = controlledValue !== undefined ? controlledValue : uncontrolled;
 
     const setActiveTab = React.useCallback(
         (next: string) => {
-            if (value === undefined) {
+            if (controlledValue === undefined) {
                 setUncontrolled(next);
             }
+            if (typeof window !== 'undefined') {
+                if (persist) {
+                    try {
+                        window.localStorage.setItem(storageKey, next);
+                    } catch {
+                        // Ignore storage failures
+                    }
+                }
+                if (syncParam) {
+                    try {
+                        const url = new URL(window.location.href);
+                        url.searchParams.set(syncParam, next);
+                        window.history.replaceState({}, '', url.toString());
+                    } catch {
+                        // Ignore URL rewrite errors in non-browser environments
+                    }
+                }
+            }
+            setMobileOpen(false);
             onValueChange?.(next);
         },
-        [value, onValueChange],
+        [controlledValue, onValueChange, persist, storageKey, syncParam],
     );
 
-    const resolvedLayout: TabsLayout = variant === 'sidebar' ? 'cols' : layout;
+    const resolvedLayout: TabsLayout =
+        variant === 'sidebar' || orientation === 'vertical' ? 'cols' : layout;
+    const resolvedMobileMode: Exclude<TabsMobileMode, 'auto'> =
+        mobileMode === 'auto' ? (resolvedLayout === 'cols' ? 'collapsible' : 'scroll') : mobileMode;
 
     return (
         <TabsContext.Provider
@@ -74,9 +138,13 @@ export function Tabs({
                 layout: resolvedLayout,
                 size,
                 fitted,
+                mobileMode: resolvedMobileMode,
+                mobileOpen,
+                setMobileOpen,
             }}
         >
             <div
+                id={baseId}
                 className={cn(
                     'vibe-tabs',
                     `vibe-tabs-variant-${variant}`,
@@ -91,17 +159,22 @@ export function Tabs({
     );
 }
 
-export interface TabsListProps extends React.HTMLAttributes<HTMLDivElement> {}
+export interface TabsListProps extends React.HTMLAttributes<HTMLDivElement> {
+    fitted?: boolean;
+    grow?: boolean;
+    mobileTitle?: string;
+}
 
-export function TabsList({ className, children, ...props }: TabsListProps) {
-    const { variant, layout, fitted } = useTabsContext();
+export function TabsList({ fitted: listFitted, grow = false, mobileTitle = 'Select tab', className, children, ...props }: TabsListProps) {
+    const { variant, layout, fitted, activeTab, mobileMode, mobileOpen, setMobileOpen } = useTabsContext();
     const listRef = React.useRef<HTMLDivElement | null>(null);
+    const isFitted = listFitted ?? grow ?? fitted;
 
     const hasCustomRadius = typeof className === 'string' && /(?:^|\s)(?:[a-z0-9-]+:)*rounded(?:-[^\s]+)?(?=\s|$)/.test(className);
 
     const variantListClasses = (() => {
         if (variant === 'sidebar') {
-            return 'flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll border-b md:border-b-0 md:border-r border-border w-full md:w-60 shrink-0 self-stretch p-2 md:p-3.5 gap-1.5 md:gap-1';
+            return 'flex flex-col border-b md:border-b-0 md:border-r border-border w-full md:w-60 shrink-0 self-stretch p-2 md:p-3.5 gap-1.5 md:gap-1';
         }
         if (layout === 'cols') {
             if (variant === 'underline') return 'flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll border-b md:border-b-0 md:border-r border-border w-full md:w-60 shrink-0';
@@ -112,6 +185,16 @@ export function TabsList({ className, children, ...props }: TabsListProps) {
         if (variant === 'button') return 'flex flex-wrap items-center gap-2 w-full';
         return 'inline-flex items-center gap-1 p-1 bg-muted rounded-xl border border-border/40 max-w-full overflow-x-auto hide-scroll snap-x';
     })();
+
+    const activeTriggerLabel = React.useMemo(() => {
+        const items = React.Children.toArray(children);
+        for (const child of items) {
+            if (React.isValidElement<{ value?: string; children?: React.ReactNode }>(child) && child.props.value === activeTab) {
+                return child.props.children ?? activeTab;
+            }
+        }
+        return activeTab || mobileTitle;
+    }, [activeTab, children, mobileTitle]);
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
         const container = listRef.current;
@@ -145,19 +228,45 @@ export function TabsList({ className, children, ...props }: TabsListProps) {
     return (
         <div
             ref={listRef}
-            role="tablist"
-            aria-orientation={layout === 'cols' ? 'vertical' : 'horizontal'}
             onKeyDown={handleKeyDown}
             className={cn(
                 'vibe-tabs-list select-none hide-scroll relative',
                 hasCustomRadius && 'vibe-rounded-custom',
                 variantListClasses,
-                fitted && '*:flex-1 w-full',
+                isFitted && '*:flex-1 w-full',
                 className,
             )}
             {...props}
         >
-            {children}
+            {mobileMode === 'collapsible' ? (
+                <div className={cn('flex md:hidden items-center justify-between w-full', mobileOpen && 'pb-2 border-b border-border/50')}>
+                    <button
+                        type="button"
+                        aria-expanded={mobileOpen}
+                        onClick={() => setMobileOpen((prev) => !prev)}
+                        className="vibe-tabs-mobile-toggle w-full flex items-center justify-between px-3.5 py-2.5 min-h-10 rounded-xl border border-border/80 bg-card hover:bg-muted/40 text-foreground shadow-2xs transition-colors cursor-pointer"
+                    >
+                        <span className="truncate font-semibold text-sm">{activeTriggerLabel}</span>
+                        <svg
+                            className={cn('size-4 text-muted-foreground transition-transform duration-200', mobileOpen && 'rotate-180')}
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            aria-hidden="true"
+                        >
+                            <path d="m6 9 6 6 6-6" />
+                        </svg>
+                    </button>
+                </div>
+            ) : null}
+            <div
+                role="tablist"
+                aria-orientation={layout === 'cols' ? 'vertical' : 'horizontal'}
+                className={cn('contents', mobileMode === 'collapsible' && !mobileOpen && 'max-md:hidden')}
+            >
+                {children}
+            </div>
         </div>
     );
 }
@@ -292,16 +401,32 @@ export function TabsPanels({ className, ...props }: TabsPanelsProps) {
 
 export interface TabsPanelProps extends React.HTMLAttributes<HTMLDivElement> {
     value: string;
+    lazy?: boolean;
 }
 
-export function TabsPanel({ value, className, children, ...props }: TabsPanelProps) {
-    const { baseId, activeTab } = useTabsContext();
+export function TabsPanel({ value, lazy = false, className, children, ...props }: TabsPanelProps) {
+    const { baseId, activeTab, setActiveTab } = useTabsContext();
     const isActive = activeTab === value;
     const tabId = `${baseId}-tab-${value}`;
     const panelId = `${baseId}-panel-${value}`;
+    const panelRef = React.useRef<HTMLDivElement | null>(null);
+    const [mountedOnce, setMountedOnce] = React.useState(isActive);
+
+    React.useEffect(() => {
+        if (isActive) setMountedOnce(true);
+    }, [isActive]);
+
+    React.useEffect(() => {
+        const el = panelRef.current;
+        if (!el) return;
+        const onBeforeMatch = () => setActiveTab(value);
+        el.addEventListener('beforematch', onBeforeMatch);
+        return () => el.removeEventListener('beforematch', onBeforeMatch);
+    }, [setActiveTab, value]);
 
     return (
         <div
+            ref={panelRef}
             id={panelId}
             role="tabpanel"
             aria-labelledby={tabId}
@@ -310,7 +435,11 @@ export function TabsPanel({ value, className, children, ...props }: TabsPanelPro
             className={cn('vibe-tabs-panel focus-visible:outline-none', className)}
             {...props}
         >
-            {children}
+            {!lazy || mountedOnce ? children : null}
         </div>
     );
 }
+
+export const TabsItem = TabsTrigger;
+export const Tab = TabsTrigger;
+export const TabsContent = TabsPanels;

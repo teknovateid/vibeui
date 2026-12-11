@@ -10,17 +10,18 @@ const srcRoot = path.join(pkgRoot, 'src');
 const stylesRoot = path.join(pkgRoot, 'styles');
 
 const COMPONENT_MAP = {
-    accordion: ['components/Accordion.tsx'],
-    alert: ['components/Alert.tsx', 'components/Button.tsx', 'components/Card.tsx', 'hooks/useDialogController.ts'],
+    accordion: ['components/Accordion.tsx', 'components/Badge.tsx'],
+    alert: ['components/Alert.tsx', 'components/Button.tsx', 'components/Card.tsx', 'hooks/useDialogController.ts', 'lib/sound.ts'],
     avatar: ['components/Avatar.tsx'],
     badge: ['components/Badge.tsx'],
     breadcrumb: ['components/Breadcrumb.tsx'],
     button: ['components/Button.tsx'],
     card: ['components/Card.tsx'],
     chart: ['components/Chart.tsx', 'lib/chart-theme.ts'],
-    checkbox: ['components/Checkbox.tsx', 'components/Field.tsx'],
-    clipboard: ['components/Clipboard.tsx', 'components/Button.tsx', 'components/Field.tsx'],
-    context: ['components/ContextMenu.tsx', 'components/Dropdown.tsx'],
+    checkbox: ['components/Checkbox.tsx', 'components/ChoiceGroup.tsx', 'components/Field.tsx', 'components/Form.tsx'],
+    'choice-group': ['components/ChoiceGroup.tsx', 'components/Checkbox.tsx', 'components/Field.tsx', 'components/Form.tsx'],
+    clipboard: ['components/Clipboard.tsx', 'components/Button.tsx', 'components/Field.tsx', 'components/Toast.tsx', 'lib/sound.ts'],
+    context: ['components/ContextMenu.tsx', 'components/Dropdown.tsx', 'hooks/useFloatingPosition.ts'],
     datatable: [
         'components/DataTable.tsx',
         'components/datatable/types.ts',
@@ -40,70 +41,87 @@ const COMPONENT_MAP = {
         'components/Dropdown.tsx',
         'components/Editable.tsx',
         'components/Field.tsx',
+        'components/Form.tsx',
         'components/Input.tsx',
         'components/Modal.tsx',
         'components/Select.tsx',
         'components/Toast.tsx',
         'hooks/useDialogController.ts',
+        'hooks/useFloatingPosition.ts',
         'hooks/useVibeShortcut.ts',
         'lib/cn.ts',
+        'lib/sound.ts',
     ],
-    'date-time': ['components/DateTime.tsx', 'components/Field.tsx', 'components/Input.tsx'],
-    dropdown: ['components/Dropdown.tsx'],
-    'dynamic-form': ['components/DynamicForm.tsx', 'components/Button.tsx', 'components/Field.tsx', 'components/Input.tsx'],
+    'date-time': ['components/DateTime.tsx', 'components/Field.tsx', 'components/Form.tsx', 'components/Input.tsx', 'hooks/useFloatingPosition.ts'],
+    dropdown: ['components/Dropdown.tsx', 'hooks/useFloatingPosition.ts'],
+    'dynamic-form': ['components/DynamicForm.tsx', 'components/Button.tsx', 'components/Field.tsx', 'components/Form.tsx', 'components/Input.tsx'],
     editable: [
         'components/Editable.tsx',
         'components/Button.tsx',
         'components/DateTime.tsx',
         'components/Select.tsx',
         'components/Field.tsx',
+        'components/Form.tsx',
         'components/Input.tsx',
+        'hooks/useFloatingPosition.ts',
     ],
     empty: ['components/Empty.tsx'],
+    field: ['components/Field.tsx'],
     form: ['components/Form.tsx'],
-    grid: ['components/Grid.tsx'],
-    'grid-list': ['components/GridList.tsx', 'components/Badge.tsx', 'components/Button.tsx'],
+    'vibe-form': ['components/Form.tsx'],
+    grid: ['components/Grid.tsx', 'components/Button.tsx'],
+    'grid-list': ['components/GridList.tsx', 'components/Badge.tsx', 'components/Button.tsx', 'components/Card.tsx'],
     header: ['components/Header.tsx'],
     highlight: ['components/Highlight.tsx'],
     image: ['components/Image.tsx', 'hooks/useDialogController.ts'],
-    input: ['components/Input.tsx', 'components/Field.tsx'],
-    'input-currency': ['components/InputCurrency.tsx', 'components/Input.tsx', 'components/Field.tsx', 'lib/number-format.ts'],
-    'input-file': ['components/InputFile.tsx', 'components/Field.tsx', 'components/Input.tsx'],
-    'input-generate': ['components/InputGenerate.tsx', 'components/Field.tsx', 'components/Input.tsx'],
-    'input-multiple': ['components/InputMultiple.tsx', 'components/Field.tsx', 'components/Input.tsx'],
-    'input-number': ['components/InputNumber.tsx', 'components/Input.tsx', 'components/Field.tsx', 'lib/number-format.ts'],
-    'input-otp': ['components/InputOtp.tsx', 'components/Field.tsx', 'components/Input.tsx'],
-    'input-phone': ['components/InputPhone.tsx', 'components/Field.tsx', 'components/Input.tsx'],
-    'input-quantity': ['components/InputQuantity.tsx', 'components/Field.tsx', 'components/Input.tsx'],
+    input: ['components/Input.tsx', 'components/Field.tsx', 'components/Form.tsx'],
+    'input-currency': ['components/InputCurrency.tsx', 'components/Input.tsx', 'components/Field.tsx', 'components/Form.tsx', 'lib/number-format.ts'],
+    'input-file': ['components/InputFile.tsx', 'components/Field.tsx', 'components/Form.tsx', 'components/Input.tsx'],
+    'input-generate': ['components/InputGenerate.tsx', 'components/Field.tsx', 'components/Form.tsx', 'components/Input.tsx'],
+    'input-multiple': ['components/InputMultiple.tsx', 'components/Field.tsx', 'components/Form.tsx', 'components/Input.tsx'],
+    'input-tags': ['components/InputMultiple.tsx', 'components/Field.tsx', 'components/Form.tsx', 'components/Input.tsx'],
+    'input-number': ['components/InputNumber.tsx', 'components/Input.tsx', 'components/Field.tsx', 'components/Form.tsx', 'lib/number-format.ts'],
+    'input-otp': ['components/InputOtp.tsx', 'components/Field.tsx', 'components/Form.tsx', 'components/Input.tsx'],
+    'input-phone': ['components/InputPhone.tsx', 'components/Field.tsx', 'components/Form.tsx', 'components/Input.tsx'],
+    'input-quantity': ['components/InputQuantity.tsx', 'components/Field.tsx', 'components/Form.tsx', 'components/Input.tsx'],
     layouts: [
         'layouts/SidebarLayout.tsx',
+        'layouts/SidebarClassicLayout.tsx',
         'layouts/TopbarLayout.tsx',
         'components/Button.tsx',
+        'components/Nav.tsx',
         'components/Sheet.tsx',
         'hooks/useDialogController.ts',
+        'hooks/useResizableSize.ts',
         'hooks/useVibeTheme.ts',
     ],
     modal: ['components/Modal.tsx', 'components/Button.tsx', 'hooks/useDialogController.ts'],
     nav: ['components/Nav.tsx'],
+    pagination: ['components/Pagination.tsx', 'components/Button.tsx'],
     qrcode: ['components/QrCode.tsx', 'components/Button.tsx', 'lib/qrcode-engine.ts'],
-    radio: ['components/Radio.tsx', 'components/Checkbox.tsx', 'components/Field.tsx'],
-    range: ['components/Range.tsx', 'components/Field.tsx', 'components/Checkbox.tsx'],
-    select: ['components/Select.tsx', 'components/Field.tsx', 'components/Input.tsx'],
+    radio: ['components/Radio.tsx', 'components/Checkbox.tsx', 'components/ChoiceGroup.tsx', 'components/Field.tsx', 'components/Form.tsx'],
+    range: ['components/Range.tsx', 'components/Field.tsx', 'components/Form.tsx', 'components/Checkbox.tsx', 'components/ChoiceGroup.tsx'],
+    select: ['components/Select.tsx', 'components/Field.tsx', 'components/Form.tsx', 'components/Input.tsx', 'hooks/useFloatingPosition.ts'],
+    'select-remote': ['components/SelectRemote.tsx', 'components/Select.tsx', 'components/Field.tsx', 'components/Form.tsx', 'components/Input.tsx', 'hooks/useFloatingPosition.ts'],
     separator: ['components/Separator.tsx'],
-    sheet: ['components/Sheet.tsx', 'components/Button.tsx', 'hooks/useDialogController.ts'],
+    sheet: ['components/Sheet.tsx', 'components/Button.tsx', 'hooks/useDialogController.ts', 'hooks/useResizableSize.ts'],
     shortcut: ['components/ShortcutModal.tsx', 'components/Modal.tsx', 'components/Button.tsx', 'hooks/useDialogController.ts', 'hooks/useVibeShortcut.ts'],
-    show: ['components/Show.tsx', 'components/Badge.tsx', 'components/Button.tsx', 'components/Modal.tsx', 'hooks/useDialogController.ts'],
+    'shortcut-modal': ['components/ShortcutModal.tsx', 'components/Modal.tsx', 'components/Button.tsx', 'hooks/useDialogController.ts', 'hooks/useVibeShortcut.ts'],
+    show: ['components/Show.tsx', 'components/Badge.tsx', 'components/Button.tsx', 'components/Modal.tsx', 'components/Sheet.tsx', 'components/Skeleton.tsx', 'hooks/useDialogController.ts', 'hooks/useResizableSize.ts'],
     skeleton: ['components/Skeleton.tsx'],
     slider: ['components/Slider.tsx'],
     stat: ['components/Stat.tsx'],
-    stepper: ['components/Stepper.tsx'],
+    stepper: ['components/Stepper.tsx', 'components/Button.tsx'],
     swipe: ['components/Swipe.tsx'],
-    switch: ['components/Switch.tsx', 'components/Checkbox.tsx', 'components/Field.tsx'],
-    table: ['components/Table.tsx', 'components/Button.tsx'],
+    'button-swipe': ['components/Swipe.tsx'],
+    switch: ['components/Switch.tsx', 'components/Checkbox.tsx', 'components/ChoiceGroup.tsx', 'components/Field.tsx', 'components/Form.tsx'],
+    table: ['components/Table.tsx', 'components/Alert.tsx', 'components/Button.tsx', 'components/Card.tsx', 'components/Modal.tsx', 'components/datatable/useShiftDragRowSelection.ts', 'hooks/useDialogController.ts', 'lib/sound.ts'],
     tabs: ['components/Tabs.tsx', 'components/Badge.tsx'],
-    textarea: ['components/Textarea.tsx', 'components/Field.tsx', 'components/Input.tsx'],
+    textarea: ['components/Textarea.tsx', 'components/Field.tsx', 'components/Form.tsx', 'components/Input.tsx'],
+    'textarea-prompt': ['components/TextareaPrompt.tsx', 'components/Field.tsx', 'components/Form.tsx', 'components/Input.tsx'],
     theming: ['hooks/useVibeTheme.ts'],
-    toast: ['components/Toast.tsx'],
+    toast: ['components/Toast.tsx', 'lib/sound.ts'],
+    toc: ['components/Toc.tsx'],
     todo: ['components/Todo.tsx', 'components/Button.tsx'],
 };
 
@@ -145,10 +163,29 @@ function copyIfNeeded(from, to, force) {
 
 function runInit(stylesDir, destDir, force) {
     copyIfNeeded(path.join(srcRoot, 'lib', 'cn.ts'), path.join(destDir, 'lib', 'cn.ts'), force);
+    const relativeComponentsSource = (path.relative(stylesDir, destDir) || '.')
+        .split(path.sep)
+        .join('/')
+        .replace(/\/+$/, '');
     for (const cssFile of fs.readdirSync(stylesRoot)) {
-        if (cssFile.endsWith('.css')) {
-            copyIfNeeded(path.join(stylesRoot, cssFile), path.join(stylesDir, cssFile), force);
+        if (!cssFile.endsWith('.css')) {
+            continue;
         }
+        const from = path.join(stylesRoot, cssFile);
+        const to = path.join(stylesDir, cssFile);
+        if (cssFile !== 'index.css') {
+            copyIfNeeded(from, to, force);
+            continue;
+        }
+        if (fs.existsSync(to) && !force) {
+            console.log(`skip   ${path.relative(process.cwd(), to)} (exists; pass --force to overwrite)`);
+            continue;
+        }
+        const raw = fs.readFileSync(from, 'utf8');
+        const rewritten = raw.replace('@source "../src/**/*.tsx";', `@source "${relativeComponentsSource}/**/*.tsx";`);
+        fs.mkdirSync(path.dirname(to), { recursive: true });
+        fs.writeFileSync(to, rewritten);
+        console.log(`write  ${path.relative(process.cwd(), to)}`);
     }
     console.log('\nNext: import Vibe tokens in resources/css/app.css:\n  @import "./vibe/index.css";');
 }
@@ -189,6 +226,8 @@ if (opts.command === 'init') {
     runInit(stylesDir, destDir, opts.force);
 } else if (opts.command === 'add') {
     runAdd(opts.targets, destDir, opts.force);
+} else if (opts.command === 'list') {
+    console.log(Object.keys(COMPONENT_MAP).join('\n'));
 } else {
-    console.log(`vibeui CLI (React 19 + TypeScript)\n\nCommands:\n  init [--dir resources/js/components/vibe] [--styles-dir resources/css/vibe] [--force]\n  add <component...|all> [--dir resources/js/components/vibe] [--force]\n\nComponents:\n  ${Object.keys(COMPONENT_MAP).join(', ')}`);
+    console.log(`vibeui CLI (React 19 + TypeScript)\n\nCommands:\n  init [--dir resources/js/components/vibe] [--styles-dir resources/css/vibe] [--force]\n  add <component...|all> [--dir resources/js/components/vibe] [--force]\n  list\n\nComponents:\n  ${Object.keys(COMPONENT_MAP).join(', ')}`);
 }

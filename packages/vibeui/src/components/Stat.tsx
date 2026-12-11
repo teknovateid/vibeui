@@ -1,79 +1,129 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 
-export type StatVariant = 'default' | 'outline' | 'flat' | 'elevated';
-export type StatTrend = 'up' | 'down' | 'neutral';
+export type StatVariant = 'default' | 'outline' | 'flat' | 'muted' | 'elevated';
+export type StatTrend = 'up' | 'down' | 'neutral' | 'positive' | 'negative' | 'success' | 'destructive';
 
-export interface StatProps extends React.HTMLAttributes<HTMLDivElement> {
-    label: React.ReactNode;
+export interface StatProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
+    label?: React.ReactNode;
+    title?: React.ReactNode;
     value: React.ReactNode;
     change?: React.ReactNode;
     trend?: StatTrend;
     description?: React.ReactNode;
     icon?: React.ReactNode;
     variant?: StatVariant;
+    href?: string;
 }
 
 const STAT_VARIANTS: Record<StatVariant, string> = {
-    default: 'vibe-card border border-border bg-card shadow-xs',
-    outline: 'vibe-card border border-border bg-transparent shadow-none',
-    flat: 'vibe-card border border-transparent bg-muted/50 shadow-none',
-    elevated: 'vibe-card border border-border/80 bg-card shadow-md',
+    default: 'bg-card border border-border shadow-2xs',
+    outline: 'bg-transparent border border-border shadow-none',
+    flat: 'bg-muted/50 border border-transparent shadow-none',
+    muted: 'bg-muted/50 border border-transparent shadow-none',
+    elevated: 'bg-card border border-border/80 shadow-md',
 };
 
-const TREND_CLASSES: Record<StatTrend, string> = {
-    up: 'bg-success/15 text-success',
-    down: 'bg-destructive/15 text-destructive',
-    neutral: 'bg-muted text-muted-foreground',
-};
+function resolveTrendStyle(trend: StatTrend): { className: string; dir: 'up' | 'down' | 'neutral' } {
+    if (trend === 'up' || trend === 'positive' || trend === 'success') {
+        return { className: 'bg-success/10 text-success border-success/20', dir: 'up' };
+    }
+    if (trend === 'down' || trend === 'negative' || trend === 'destructive') {
+        return { className: 'bg-destructive/10 text-destructive border-destructive/20', dir: 'down' };
+    }
+    return { className: 'bg-muted text-muted-foreground border-border/60', dir: 'neutral' };
+}
 
 export function Stat({
     label,
+    title,
     value,
     change,
     trend = 'neutral',
     description,
     icon,
     variant = 'default',
+    href,
     className,
+    children,
     ...props
 }: StatProps) {
-    return (
-        <div
-            className={cn(
-                'vibe-stat p-4 space-y-2 transition-colors',
-                STAT_VARIANTS[variant] ?? STAT_VARIANTS.default,
-                className,
-            )}
-            {...props}
-        >
-            <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-muted-foreground">{label}</span>
+    const displayLabel = label ?? title;
+    const trendStyle = resolveTrendStyle(trend);
+
+    const content = (
+        <>
+            <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 space-y-1">
+                    {displayLabel ? (
+                        <p className="vibe-stat-label text-xs sm:text-sm font-medium text-muted-foreground truncate">
+                            {displayLabel}
+                        </p>
+                    ) : null}
+                    <div className="vibe-stat-value text-2xl sm:text-3xl font-bold tracking-tight text-foreground tabular-nums">
+                        {value}
+                    </div>
+                </div>
                 {icon ? (
-                    <span className="inline-flex size-7 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                        {icon}
-                    </span>
-                ) : null}
-            </div>
-
-            <div className="flex flex-wrap items-baseline gap-2">
-                <span className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
-                    {value}
-                </span>
-                {change ? (
-                    <span
-                        className={cn(
-                            'inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums',
-                            TREND_CLASSES[trend],
-                        )}
+                    <div
+                        className="vibe-stat-icon shrink-0 size-10 rounded-lg bg-muted/70 text-muted-foreground border border-border/60 flex items-center justify-center [&>svg]:size-5"
+                        aria-hidden="true"
                     >
-                        {trend === 'up' ? '↑ ' : trend === 'down' ? '↓ ' : ''}
-                        {change}
-                    </span>
+                        {icon}
+                    </div>
                 ) : null}
             </div>
 
-            {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
+            {change !== undefined || description ? (
+                <div className="vibe-stat-meta flex flex-wrap items-center gap-2 text-xs">
+                    {change !== undefined ? (
+                        <span
+                            className={cn(
+                                'vibe-stat-trend inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium tabular-nums',
+                                trendStyle.className,
+                            )}
+                        >
+                            {trendStyle.dir === 'up' ? (
+                                <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="m7 17 10-10" />
+                                    <path d="M7 7h10v10" />
+                                </svg>
+                            ) : trendStyle.dir === 'down' ? (
+                                <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="m7 7 10 10" />
+                                    <path d="M17 7v10H7" />
+                                </svg>
+                            ) : null}
+                            <span>{change}</span>
+                        </span>
+                    ) : null}
+                    {description ? <span className="vibe-stat-description text-muted-foreground">{description}</span> : null}
+                </div>
+            ) : null}
+
+            {children ? <div className="vibe-stat-extra pt-1">{children}</div> : null}
+        </>
+    );
+
+    const classes = cn(
+        'vibe-stat flex flex-col gap-3 rounded-xl p-4 sm:p-5 text-card-foreground transition-colors',
+        STAT_VARIANTS[variant] ?? STAT_VARIANTS.default,
+        href && 'hover:border-primary/40',
+        className,
+    );
+
+    if (href) {
+        return (
+            <a href={href} className={classes} {...(props as React.AnchorHTMLAttributes<HTMLAnchorElement>)}>
+                {content}
+            </a>
+        );
+    }
+
+    return (
+        <div className={classes} {...(props as React.HTMLAttributes<HTMLDivElement>)}>
+            {content}
         </div>
     );
 }
+

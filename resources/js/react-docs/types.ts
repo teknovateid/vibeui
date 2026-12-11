@@ -115,7 +115,7 @@ export interface DocsTableSpec {
 }
 
 export interface DocsLiveLayoutDemo {
-    slug: 'sidebar' | 'topbar';
+    slug: 'sidebar' | 'sidebar-classic' | 'topbar';
     title: string;
     badge: string;
     description: string;
@@ -223,7 +223,7 @@ export interface DocsComponentPage {
 export interface DocsLayoutDemoPage {
     kind: 'layout-demo';
     key: 'layout-demo';
-    style: 'sidebar' | 'topbar';
+    style: 'sidebar' | 'sidebar-classic' | 'topbar';
     embed: boolean;
     title: string;
     heading: string;
@@ -235,7 +235,7 @@ export interface DocsLayoutDemoPage {
     sampleCardDesc: string;
     description: string;
     options: Array<{
-        slug: 'sidebar' | 'topbar';
+        slug: 'sidebar' | 'sidebar-classic' | 'topbar';
         title: string;
         url: string;
     }>;
@@ -280,7 +280,71 @@ export interface DocsUiStrings {
     tocTitle: string;
     searchPlaceholder: string;
     searchEmptyTitle: string;
+    shell?: {
+        stackLabel: string;
+        stackBlade: string;
+        stackReact: string;
+        openMenu: string;
+        searchButtonAria: string;
+        searchButtonLabel: string;
+        notifications: string;
+        profile: string;
+        themeToggle: string;
+        collapseSidebar: string;
+        expandSidebar: string;
+        proBadge: string;
+        home: string;
+        layouts: string;
+        theming: string;
+        shortcut: string;
+        settings: string;
+        darkMode: string;
+    };
+    searchModal?: {
+        title: string;
+        clear: string;
+        emptyDesc: string;
+        emptyHint: string;
+        clearHistoryToast: string;
+        filters: Record<string, string>;
+        categories: Record<string, string>;
+        sections: {
+            results: string;
+            quick_actions: string;
+            recent_pages: string;
+            favorites: string;
+        };
+        footer: Record<string, string>;
+        actions: {
+            themeTitle: string;
+            themeSubtitle: string;
+            switchLangTitle: string;
+            switchLangSubtitle: string;
+            targetLocale: string;
+            fullscreenTitle: string;
+            fullscreenSubtitle: string;
+            clearHistoryTitle: string;
+            clearHistorySubtitle: string;
+        };
+    };
+    notifications?: {
+        title: string;
+        newCount: string;
+        markAllRead: string;
+        clearAll: string;
+        emptyTitle: string;
+        emptyDesc: string;
+        items: Array<{
+            id: string;
+            title: string;
+            desc: string;
+            time: string;
+            unread: boolean;
+        }>;
+    };
 }
+
+export type DocsSoundSetting = boolean | string | Record<string, boolean | string | null | undefined>;
 
 export interface DocsPayload {
     route: string;
@@ -291,6 +355,10 @@ export interface DocsPayload {
     reactHomeUrl: string;
     payloadEndpoint: string;
     vibeVersion: string;
+    sounds?: {
+        alert?: DocsSoundSetting;
+        toast?: DocsSoundSetting;
+    };
     ui: DocsUiStrings;
     navigation: DocsNavSection[];
     searchIndex: DocsSearchEntry[];

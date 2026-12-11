@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
+import { useFieldError } from './Form';
 import { INPUT_SIZE_CONFIG, getInputVariantClasses, type InputSize, type InputVariant } from './Input';
 
 export interface InputMultipleProps {
@@ -10,6 +11,7 @@ export interface InputMultipleProps {
     description?: React.ReactNode;
     info?: React.ReactNode;
     error?: string | boolean | null;
+    errorName?: string;
     value?: string[];
     defaultValue?: string[];
     onValueChange?: (tags: string[]) => void;
@@ -17,11 +19,15 @@ export interface InputMultipleProps {
     separator?: string;
     delimiters?: string[];
     maxItems?: number;
+    max?: number;
     allowDuplicates?: boolean;
+    caseSensitive?: boolean;
+    clearable?: boolean;
     size?: InputSize;
     variant?: InputVariant;
     disabled?: boolean;
     readOnly?: boolean;
+    required?: boolean;
     wrapperClassName?: string;
     className?: string;
 }
@@ -48,6 +54,7 @@ export function InputMultiple({
     description,
     info,
     error,
+    errorName,
     value,
     defaultValue = [],
     onValueChange,
@@ -55,19 +62,26 @@ export function InputMultiple({
     separator = ',',
     delimiters = [',', 'Enter', ';'],
     maxItems,
+    max,
     allowDuplicates = false,
+    caseSensitive = false,
+    clearable = false,
     size = 'md',
     variant = 'primary',
     disabled = false,
     readOnly = false,
+    required = false,
     wrapperClassName,
     className,
 }: InputMultipleProps) {
     const reactId = React.useId();
     const inputId = id ?? name ?? `vibe-multiple-${reactId}`;
-    const hasError = Boolean(error);
+    const formError = useFieldError(errorName ?? name ?? '');
+    const resolvedError = error !== undefined ? error : formError;
+    const hasError = Boolean(resolvedError);
     const sc = INPUT_SIZE_CONFIG[size] ?? INPUT_SIZE_CONFIG.md;
-    const describedBy = buildDescribedBy(inputId, { error, description, info });
+    const describedBy = buildDescribedBy(inputId, { error: resolvedError, description, info });
+    const limit = maxItems ?? max;
 
     const [uncontrolled, setUncontrolled] = React.useState<string[]>(defaultValue);
     const [draft, setDraft] = React.useState('');
@@ -79,12 +93,18 @@ export function InputMultiple({
         onValueChange?.(next);
     };
 
+    const hasTag = (candidate: string, list: string[]) => {
+        if (caseSensitive) return list.includes(candidate);
+        const lower = candidate.toLowerCase();
+        return list.some((t) => t.toLowerCase() === lower);
+    };
+
     const addTag = (raw: string) => {
         if (disabled || readOnly) return;
         const clean = raw.trim();
         if (!clean) return;
-        if (maxItems !== undefined && tags.length >= maxItems) return;
-        if (!allowDuplicates && tags.includes(clean)) {
+        if (limit !== undefined && tags.length >= limit) return;
+        if (!allowDuplicates && hasTag(clean, tags)) {
             setDraft('');
             return;
         }
@@ -102,6 +122,7 @@ export function InputMultiple({
             <FieldLabel
                 htmlFor={inputId}
                 label={label}
+                required={required}
                 description={description}
                 descriptionId={description ? `${inputId}-description` : undefined}
             />
@@ -153,6 +174,20 @@ export function InputMultiple({
                     placeholder={tags.length === 0 ? placeholder : ''}
                     aria-invalid={hasError ? 'true' : 'false'}
                     aria-describedby={describedBy}
+                    onPaste={(e) => {
+                        if (disabled || readOnly) return;
+                        const text = e.clipboardData.getData('text');
+                        if (!text || !text.includes(separator)) return;
+                        e.preventDefault();
+                        const merged = [...tags];
+                        text.split(separator).forEach((part) => {
+                            const trimmed = part.trim();
+                            if (trimmed && (allowDuplicates || !hasTag(trimmed, merged))) {
+                                if (limit === undefined || merged.length < limit) merged.push(trimmed);
+                            }
+                        });
+                        commit(merged);
+                    }}
                     onChange={(e) => {
                         const val = e.currentTarget.value;
                         if (val.includes(separator)) {
@@ -161,8 +196,8 @@ export function InputMultiple({
                             const merged = [...tags];
                             for (const p of parts) {
                                 const trimmed = p.trim();
-                                if (trimmed && (allowDuplicates || !merged.includes(trimmed))) {
-                                    if (maxItems === undefined || merged.length < maxItems) merged.push(trimmed);
+                                if (trimmed && (allowDuplicates || !hasTag(trimmed, merged))) {
+                                    if (limit === undefined || merged.length < limit) merged.push(trimmed);
                                 }
                             }
                             commit(merged);
@@ -186,9 +221,27 @@ export function InputMultiple({
                         sc.inputFont,
                     )}
                 />
+
+                {clearable && tags.length > 0 && !disabled && !readOnly ? (
+                    <button
+                        type="button"
+                        aria-label="Clear all tags"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            commit([]);
+                            setDraft('');
+                        }}
+                        className="ml-auto text-xs text-muted-foreground hover:text-destructive cursor-pointer px-1"
+                    >
+                        ×
+                    </button>
+                ) : null}
             </div>
 
-            <FieldMessage id={inputId} error={error} info={info} />
+            <FieldMessage id={inputId} error={resolvedError} info={info} />
         </div>
     );
 }
+
+export type InputTagsProps = InputMultipleProps;
+export const InputTags = InputMultiple;

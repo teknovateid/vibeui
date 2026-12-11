@@ -622,8 +622,9 @@ return [
             'showValue' => 'Displays live tabular numeric readout aligned opposite the field label.',
             'valuePrefix' => 'Leading unit string shown in readout and screen-reader value text (e.g. `$`).',
             'valueSuffix' => 'Trailing unit string shown in readout and screen-reader value text (e.g. `%`).',
-            'marks' => 'Displays auto min/mid/max captions when `true`, or explicit scale labels via `string[]`.',
-            'strict' => 'TypeScript flag reserved for strict discrete step alignment.',
+            'marks' => 'Displays auto min/mid/max captions when `true`, clickable checkpoint labels, or explicit scale labels via `string[]`.',
+            'checkpoints' => 'Optional discrete numeric stops rendered on the track for quick snapping.',
+            'strict' => 'Restricts dragging and clicks strictly to discrete `step` or `checkpoints` values.',
             'variant' => 'Active filled track hue and thumb accent token.',
             'size' => 'Track thickness, thumb size, and readout font scale (`xs` through `xl`).',
             'label' => 'Accessible slider heading displayed left of the readout.',
@@ -638,7 +639,7 @@ return [
     'date-time' => [
         'title' => 'Date & Time Picker',
         'description' => 'Full calendar picker supporting single, datetime, range, multiple, time, and month modes with presets and inline view.',
-        'usage' => ['desc' => 'Render `<DateTime>` with desired `type` (`single`, `datetime`, `range`, `multiple`, `time`, or `month`). Defaults to `type="single"`, `clearable={true}`, and `variant="primary"`.'],
+        'usage' => ['desc' => 'Render `<DateTime>` with desired `type` (`single`, `datetime`, `range`, `datetime-range`, `multiple`, `time`, `time-range`, or `month`). Defaults to `type="single"`, `clearable={true}`, and `variant="primary"`.'],
         'sections' => [
             'modes' => ['title' => 'Picker Interaction Modes', 'desc' => 'Dedicated interactive previews for `single`, `datetime`, `range`, `multiple`, `time`, and `month` modes.'],
             'variants' => ['title' => 'Visual Variants', 'desc' => 'Inherits all Vibe input trigger variants seamlessly.'],
@@ -676,7 +677,7 @@ return [
     'editable' => [
         'title' => 'Editable Inline',
         'description' => 'In-place click/double-click text, number, date, textarea, and select editors supporting async `onSave` loading states.',
-        'usage' => ['desc' => 'Render `<Editable>` with a `defaultValue` or controlled `value` and optional `onSave` async hook. Defaults to `variant="ghost"`, `trigger="click"`, and `saveOnBlur={true}`.'],
+        'usage' => ['desc' => 'Render `<Editable>` with a `defaultValue` or controlled `value` and optional `onSave` async hook. Defaults to `variant="ghost"`, `trigger="click"`, `native={false}`, and `saveOnBlur={true}`.'],
         'sections' => [
             'variants' => ['title' => 'Rest-State Variants', 'desc' => 'Use `ghost`, `outline`, dashed `underline`, or `flush` display styles depending on visual subtlety.'],
             'sizes' => ['title' => 'Size Scale (`xs` – `xl`)', 'desc' => 'Match inline body paragraphs or large card headlines harmoniously.'],
@@ -699,6 +700,10 @@ return [
             'actions' => 'Renders explicit Save (Check) and Cancel (`×`) icon buttons beside the active input.',
             'saveOnBlur' => 'Automatically commits edits when focus leaves the active editor.',
             'submitOnEnter' => 'Commits on `Enter` key press (Shift+Enter inserts newlines inside `textarea`).',
+            'native' => 'Uses native browser `<select>` / `<input>` instead of Vibe `<Select>` / `<DateTime>` overlays (`false` by default).',
+            'block' => 'Stretches rest-state container to full width (`false` keeps intrinsic inline content sizing).',
+            'searchable' => 'Enables search filtering inside Vibe `<Select>` overlay when `type="select"`.',
+            'clearable' => 'Adds clear button inside `<Select>` / `<DateTime>` editors when `native={false}`.',
             'placeholder' => 'Input placeholder rendered while editing.',
             'emptyText' => 'Fallback display caption rendered when value is empty in rest mode.',
             'label' => 'Accessible field label displayed above the editable text.',
@@ -732,6 +737,7 @@ return [
             'form_test' => ['title' => 'Interactive Webhook Headers Test', 'desc' => 'Manage repeatable HTTP headers and submit the structured array payload in `VibeForm`.'],
         ],
         'props' => [
+            'name' => 'Optional base field name generating `name[index][field]` hidden/input attributes for standard form POSTs.',
             'items' => 'Controlled array of repeatable rows keyed cleanly by unique `id`.',
             'defaultItems' => 'Initial row list when used uncontrolled (defaults to 1 blank row).',
             'onItemsChange' => 'Emits updated row array whenever items edit, reorder, duplicate, add, or remove.',

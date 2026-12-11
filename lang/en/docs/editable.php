@@ -41,6 +41,9 @@ return [
         'title' => 'Variants, Sizes & Trigger Modes',
         'desc' => 'Choose `ghost`, `outline`, `underline`, or `flush` across `xs`–`xl` scales, configure `trigger` (`click`, `dblclick`, or `button`), add your own icon independently via `<x-slot:icon>` (and control hover visibility via `show-edit-icon`), or set `block` for full width.',
         'preview' => 'Variants, Sizes & Triggers',
+        'variants_heading' => 'Variants & Full Width',
+        'sizes_heading' => 'Sizes (xs–xl)',
+        'triggers_heading' => 'Triggers & Custom Icon',
     ],
 
     'labels_slots' => [
@@ -72,6 +75,11 @@ return [
         'title' => 'Livewire 3 Integration (Card & Table)',
         'desc' => 'Use direct `wire:model` binding or table-friendly `wire-save` + `:wire-params`. Laravel validation errors automatically keep edit mode open and display inline.',
         'preview' => 'Interactive Livewire Card & Table',
+        'card_title' => 'Project Title (wire:model)',
+        'card_summary' => 'Summary (wire:model)',
+        'card_status' => 'Status',
+        'card_due_date' => 'Due Date',
+        'table_heading' => 'Table Row Inline Edit (wireSave + :wireParams)',
     ],
 
     'api' => [
@@ -134,6 +142,8 @@ return [
         'title' => 'Batch Form Submit & Local Hidden-Input Sync (vibe:form with Submit Button)',
         'desc' => 'When `<vibe:form>` contains a `<vibe:button type="submit">` (or `:auto-submit="false"`), edits stage cleanly into hidden inputs for batch submission with full `save-to-storage` support and automatic `422` field error mapping.',
         'preview' => 'Batch Form Submit with Editable Fields',
+        'submit_btn' => 'Save Batch Form',
+        'default_value' => 'Edit locally, submit with button',
     ],
 
     'events_api' => [

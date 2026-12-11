@@ -7,30 +7,61 @@ import { FoundationPage } from './pages/FoundationPage';
 import { LayoutDemoPage } from './pages/LayoutDemoPage';
 import type { DocsPayload, LocaleCode } from './types';
 
-function scrollToTargetOrTop(rawUrl: string) {
+function getDocsScrollContainer(): HTMLElement | null {
+    if (typeof document === 'undefined') return null;
+    const candidates = document.querySelectorAll<HTMLElement>('.scroll-main, #docs-main-scroll, .main-shell');
+    for (const el of candidates) {
+        const overflowY = window.getComputedStyle(el).overflowY;
+        if (overflowY === 'auto' || overflowY === 'scroll') {
+            return el;
+        }
+    }
+    return document.querySelector<HTMLElement>('.scroll-main, #docs-main-scroll');
+}
+
+function scrollToTargetOrTop(rawUrl: string, behavior: ScrollBehavior = 'smooth') {
     if (typeof window === 'undefined') return;
     const hashIndex = rawUrl.indexOf('#');
     if (hashIndex !== -1) {
         const hashId = decodeURIComponent(rawUrl.slice(hashIndex + 1));
         if (hashId) {
             window.requestAnimationFrame(() => {
+                const sc = getDocsScrollContainer();
                 const el = document.getElementById(hashId);
                 if (el) {
-                    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    if (sc) {
+                        const header = sc.querySelector<HTMLElement>('header.sticky, header.layout-header');
+                        const offset = header ? (header.offsetHeight || 56) + 24 : 80;
+                        const top = sc.scrollTop + (el.getBoundingClientRect().top - sc.getBoundingClientRect().top) - offset;
+                        sc.scrollTo({ top: Math.max(0, top), behavior });
+                    } else {
+                        el.scrollIntoView({ behavior, block: 'start' });
+                    }
                     return;
                 }
-                window.scrollTo({ top: 0, behavior: 'auto' });
+                sc?.scrollTo({ top: 0, behavior: 'auto' });
             });
             return;
         }
     }
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    const sc = getDocsScrollContainer();
+    if (sc) {
+        sc.scrollTo({ top: 0, behavior: 'auto' });
+    } else {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+    }
 }
 
 export function ReactDocsApp({ initialPayload }: { initialPayload: DocsPayload }) {
     const [payload, setPayload] = React.useState<DocsPayload>(initialPayload);
     const [loading, setLoading] = React.useState(false);
     const cacheRef = React.useRef<Map<string, DocsPayload>>(new Map([[initialPayload.path, initialPayload]]));
+
+    React.useEffect(() => {
+        if (typeof window !== 'undefined' && window.location.hash) {
+            scrollToTargetOrTop(window.location.href, 'auto');
+        }
+    }, []);
 
     React.useEffect(() => {
         if (typeof document !== 'undefined' && payload.page?.title) {
@@ -132,10 +163,12 @@ export function ReactDocsApp({ initialPayload }: { initialPayload: DocsPayload }
     }, [loadPath]);
 
     let pageContent: React.ReactNode;
+    const toastSound = payload.sounds?.toast ?? true;
+    const alertSound = payload.sounds?.alert ?? true;
     if (payload.page.kind === 'layout-demo') {
         return (
-            <ToastProvider position="top-right">
-                <AlertProvider>
+            <ToastProvider position="top-right" sound={toastSound}>
+                <AlertProvider sound={alertSound}>
                     <LayoutDemoPage
                         page={payload.page}
                         onNavigate={(url) => void loadPath(url, true)}
@@ -170,8 +203,8 @@ export function ReactDocsApp({ initialPayload }: { initialPayload: DocsPayload }
     }
 
     return (
-        <ToastProvider position="top-right">
-            <AlertProvider>
+        <ToastProvider position="top-right" sound={toastSound}>
+            <AlertProvider sound={alertSound}>
                 <ReactDocsShell
                     payload={payload}
                     loading={loading}

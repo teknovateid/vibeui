@@ -1,7 +1,13 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
+import {
+    playAudioFeedback,
+    preloadAudioFeedback,
+    resolveAudioFeedback,
+    type VibeSoundSetting,
+} from '../lib/sound';
 
-export type ToastType = 'success' | 'error' | 'warning' | 'info';
+export type ToastType = 'success' | 'error' | 'warning' | 'info' | 'loading';
 export type ToastPosition =
     | 'top-right'
     | 'top-left'
@@ -15,15 +21,31 @@ export interface ToastInput {
     type?: ToastType;
     title?: string;
     message: string;
-    timeout?: number;
+    timeout?: number | false;
     position?: ToastPosition;
+    progress?: number | null;
+    progressLabel?: string;
+    sound?: VibeSoundSetting;
+    icon?: React.ReactNode;
 }
 
-interface ToastItem extends Required<Pick<ToastInput, 'id' | 'type' | 'message'>> {
+interface ToastItem {
+    id: string;
+    type: ToastType;
     title?: string;
+    message: string;
     timeout: number;
     remaining: number;
     startedAt: number;
+    progress: number | null;
+    progressLabel?: string;
+    icon?: React.ReactNode;
+}
+
+export interface ToastPromiseMessages<T> {
+    loading: string;
+    success: string | ((value: T) => string);
+    error: string | ((err: unknown) => string);
 }
 
 interface ToastContextValue {
@@ -32,6 +54,9 @@ interface ToastContextValue {
     error: (message: string, title?: string) => string;
     warning: (message: string, title?: string) => string;
     info: (message: string, title?: string) => string;
+    loading: (message: string, titleOrOpts?: string | Partial<ToastInput>) => string;
+    update: (id: string, patch: Partial<ToastInput> | string) => void;
+    promise: <T>(promiseOrFn: Promise<T> | (() => Promise<T>), messages: ToastPromiseMessages<T>) => Promise<T>;
     dismiss: (id?: string) => void;
 }
 
@@ -47,10 +72,11 @@ const POSITION_CLASSES: Record<ToastPosition, string> = {
 };
 
 const TYPE_CLASSES: Record<ToastType, string> = {
-    success: 'bg-card/95 text-card-foreground border border-border/80',
+    success: 'bg-card/95 text-card-foreground border border-success/30',
     error: 'bg-card/95 text-card-foreground border border-destructive/30',
     warning: 'bg-card/95 text-card-foreground border border-warning/30',
-    info: 'bg-card/95 text-card-foreground border border-border/80',
+    info: 'bg-card/95 text-card-foreground border border-info/30',
+    loading: 'bg-card/95 text-card-foreground border border-primary/30',
 };
 
 const ICON_CLASSES: Record<ToastType, string> = {
@@ -58,9 +84,26 @@ const ICON_CLASSES: Record<ToastType, string> = {
     error: 'bg-destructive/15 text-destructive',
     warning: 'bg-warning/15 text-warning',
     info: 'bg-info/15 text-info',
+    loading: 'bg-primary/15 text-primary',
+};
+
+const PROGRESS_CLASSES: Record<ToastType, string> = {
+    success: 'is-success',
+    error: 'is-error',
+    warning: 'is-warning',
+    info: 'is-info',
+    loading: '',
 };
 
 function ToastGlyph({ type }: { type: ToastType }) {
+    if (type === 'loading') {
+        return (
+            <svg className="size-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 0 1 4 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+            </svg>
+        );
+    }
     if (type === 'success') {
         return (
             <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -93,19 +136,30 @@ function ToastGlyph({ type }: { type: ToastType }) {
     );
 }
 
+function normalizeProgress(value: number | null | undefined): number | null {
+    if (value === null || value === undefined) return null;
+    const num = Number(value);
+    if (!Number.isFinite(num)) return null;
+    return Math.min(100, Math.max(0, Math.round(num)));
+}
+
 export interface ToastProviderProps {
     position?: ToastPosition;
     timeout?: number;
     max?: number;
     dedupMs?: number;
+    compact?: boolean;
+    sound?: VibeSoundSetting;
     children: React.ReactNode;
 }
 
 export function ToastProvider({
     position = 'bottom-right',
-    timeout = 3200,
+    timeout = 2800,
     max = 4,
     dedupMs = 1200,
+    compact = true,
+    sound = true,
     children,
 }: ToastProviderProps) {
     const [toasts, setToasts] = React.useState<ToastItem[]>([]);
@@ -115,6 +169,14 @@ export function ToastProvider({
     const popoverRef = React.useRef<HTMLDivElement | null>(null);
     const timersRef = React.useRef<Map<string, number>>(new Map());
     const recentRef = React.useRef<Map<string, number>>(new Map());
+    const toastsRef = React.useRef<ToastItem[]>([]);
+    toastsRef.current = toasts;
+    const soundRef = React.useRef<VibeSoundSetting>(sound);
+    soundRef.current = sound;
+
+    React.useEffect(() => {
+        preloadAudioFeedback(sound);
+    }, [sound]);
 
     const removeToast = React.useCallback((id: string) => {
         const timer = timersRef.current.get(id);
@@ -151,6 +213,79 @@ export function ToastProvider({
         [removeToast],
     );
 
+    const formatMessage = React.useCallback(
+        (msg: string, type: ToastType) => {
+            const cleaned = msg.trim();
+            if (compact && type !== 'error' && cleaned.length > 115) {
+                return `${cleaned.slice(0, 112).trimEnd()}...`;
+            }
+            return cleaned;
+        },
+        [compact],
+    );
+
+    const update = React.useCallback(
+        (id: string, patchInput: Partial<ToastInput> | string) => {
+            const patch: Partial<ToastInput> =
+                typeof patchInput === 'string' ? { message: patchInput } : patchInput;
+            const now = Date.now();
+            const matched = toastsRef.current.find((t) => t.id === id);
+            if (matched) {
+                const nextType = patch.type ?? matched.type;
+                if ((patch.type !== undefined && patch.type !== matched.type) || patch.sound !== undefined) {
+                    if (nextType !== 'loading' || patch.sound !== undefined) {
+                        const resolvedSound = resolveAudioFeedback(patch.sound, soundRef.current, nextType);
+                        if (resolvedSound) {
+                            playAudioFeedback(resolvedSound, { type: nextType, channel: 'toast' });
+                        }
+                    }
+                }
+            }
+
+            setToasts((prev) =>
+                prev.map((current) => {
+                    if (current.id !== id) return current;
+                    const existingTimer = timersRef.current.get(id);
+                    if (existingTimer !== undefined) {
+                        window.clearTimeout(existingTimer);
+                        timersRef.current.delete(id);
+                    }
+                    const nextType = patch.type ?? current.type;
+                    const nextDuration =
+                        patch.timeout === false
+                            ? 0
+                            : typeof patch.timeout === 'number'
+                              ? patch.timeout
+                              : nextType !== current.type
+                                ? (nextType === 'loading' ? 0 : timeout)
+                                : current.timeout;
+                    const updated: ToastItem = {
+                        ...current,
+                        type: nextType,
+                        title: patch.title !== undefined ? patch.title : current.title,
+                        message: patch.message !== undefined ? formatMessage(patch.message, nextType) : current.message,
+                        timeout: nextDuration,
+                        remaining: nextDuration,
+                        startedAt: now,
+                        progress:
+                            patch.progress !== undefined
+                                ? normalizeProgress(patch.progress)
+                                : nextType !== current.type && nextType !== 'loading'
+                                  ? null
+                                  : current.progress,
+                        progressLabel: patch.progressLabel !== undefined ? patch.progressLabel : current.progressLabel,
+                        icon: patch.icon !== undefined ? patch.icon : current.icon,
+                    };
+                    if (!paused) {
+                        scheduleTimer(updated);
+                    }
+                    return updated;
+                }),
+            );
+        },
+        [formatMessage, paused, scheduleTimer, timeout],
+    );
+
     const addToast = React.useCallback(
         (input: ToastInput | string): string => {
             const payload: ToastInput = typeof input === 'string' ? { message: input } : input;
@@ -158,7 +293,12 @@ export function ToastProvider({
             const sig = `${type}:${payload.title ?? ''}:${payload.message}`;
             const now = Date.now();
 
-            if (dedupMs > 0) {
+            if (payload.id && toasts.some((t) => t.id === payload.id)) {
+                update(payload.id, payload);
+                return payload.id;
+            }
+
+            if (dedupMs > 0 && !payload.id && type !== 'loading') {
                 const last = recentRef.current.get(sig);
                 if (last && now - last < dedupMs) {
                     return sig;
@@ -171,24 +311,69 @@ export function ToastProvider({
             }
 
             const id = payload.id ?? `toast-${now}-${Math.random().toString(36).slice(2, 7)}`;
-            const duration = payload.timeout ?? timeout;
+            const duration =
+                payload.timeout === false
+                    ? 0
+                    : typeof payload.timeout === 'number'
+                      ? payload.timeout
+                      : type === 'loading'
+                        ? 0
+                        : timeout;
+
             const item: ToastItem = {
                 id,
                 type,
                 title: payload.title,
-                message: payload.message,
+                message: formatMessage(payload.message, type),
                 timeout: duration,
                 remaining: duration,
                 startedAt: now,
+                progress: normalizeProgress(payload.progress),
+                progressLabel: payload.progressLabel,
+                icon: payload.icon,
             };
 
             setToasts((prev) => [item, ...prev].slice(0, max));
+            if (type !== 'loading' || payload.sound !== undefined) {
+                const resolvedSound = resolveAudioFeedback(payload.sound, soundRef.current, type);
+                if (resolvedSound) {
+                    playAudioFeedback(resolvedSound, { type, channel: 'toast' });
+                }
+            }
             if (!paused) {
                 scheduleTimer(item);
             }
             return id;
         },
-        [dedupMs, max, paused, scheduleTimer, timeout],
+        [dedupMs, formatMessage, max, paused, scheduleTimer, timeout, toasts, update],
+    );
+
+    const loading = React.useCallback(
+        (message: string, titleOrOpts?: string | Partial<ToastInput>) => {
+            const extra =
+                typeof titleOrOpts === 'string'
+                    ? { title: titleOrOpts }
+                    : (titleOrOpts ?? {});
+            return addToast({ ...extra, type: 'loading', message });
+        },
+        [addToast],
+    );
+
+    const promise = React.useCallback(
+        async <T,>(promiseOrFn: Promise<T> | (() => Promise<T>), messages: ToastPromiseMessages<T>): Promise<T> => {
+            const id = addToast({ type: 'loading', message: messages.loading, timeout: false });
+            try {
+                const result = await (typeof promiseOrFn === 'function' ? promiseOrFn() : promiseOrFn);
+                const okMsg = typeof messages.success === 'function' ? messages.success(result) : messages.success;
+                update(id, { type: 'success', message: okMsg, timeout });
+                return result;
+            } catch (err) {
+                const errMsg = typeof messages.error === 'function' ? messages.error(err) : messages.error;
+                update(id, { type: 'error', message: errMsg, timeout });
+                throw err;
+            }
+        },
+        [addToast, timeout, update],
     );
 
     React.useEffect(() => {
@@ -196,9 +381,9 @@ export function ToastProvider({
         if (!el) return;
 
         try {
-            if (toasts.length > 0 && typeof el.showPopover === 'function') {
+            if (toasts.length > 0 && typeof el.showPopover === 'function' && Object.hasOwn(HTMLElement.prototype, 'popover')) {
                 if (!el.matches(':popover-open')) el.showPopover();
-            } else if (toasts.length === 0 && typeof el.hidePopover === 'function') {
+            } else if (toasts.length === 0 && typeof el.hidePopover === 'function' && Object.hasOwn(HTMLElement.prototype, 'popover')) {
                 if (el.matches(':popover-open')) el.hidePopover();
             }
         } catch {
@@ -217,7 +402,7 @@ export function ToastProvider({
                     timersRef.current.delete(item.id);
                 }
                 const elapsed = now - item.startedAt;
-                return { ...item, remaining: Math.max(400, item.remaining - elapsed) };
+                return { ...item, remaining: item.timeout <= 0 ? 0 : Math.max(400, item.remaining - elapsed) };
             }),
         );
     }, []);
@@ -248,12 +433,16 @@ export function ToastProvider({
             error: (message, title) => addToast({ type: 'error', message, title }),
             warning: (message, title) => addToast({ type: 'warning', message, title }),
             info: (message, title) => addToast({ type: 'info', message, title }),
+            loading,
+            update,
+            promise,
             dismiss,
         }),
-        [addToast, dismiss],
+        [addToast, dismiss, loading, promise, update],
     );
 
     const popoverAttrs: Record<string, unknown> = { popover: 'manual' };
+    const isTopStack = activePosition.includes('top');
 
     return (
         <ToastContext.Provider value={ctxValue}>
@@ -273,19 +462,21 @@ export function ToastProvider({
                     }
                 }}
                 className={cn(
-                    'vibe-toast-popover fixed z-100 gap-2.5 w-[min(21.25rem,calc(100vw-2rem))] border-0 bg-transparent p-0 m-0 overflow-visible pointer-events-none',
+                    'vibe-toast-popover fixed z-100 gap-2 w-[min(21.25rem,calc(100vw-2rem))] border-0 bg-transparent p-0 m-0 overflow-visible pointer-events-none',
                     toasts.length === 0 ? 'hidden' : 'flex flex-col',
+                    isTopStack ? 'flex-col' : 'flex-col-reverse',
                     POSITION_CLASSES[activePosition],
                 )}
             >
-                {toasts.map((item) => (
+                {toasts.map((item, idx) => (
                     <div
                         key={item.id}
                         role="status"
                         aria-live="polite"
                         aria-atomic="true"
+                        style={!paused && idx > 0 ? { transform: `scale(${Math.max(0.92, 1 - idx * 0.03)})` } : undefined}
                         className={cn(
-                            'vibe-toast w-full px-3.5 py-2.5 backdrop-blur-md shadow-lg pointer-events-auto flex gap-2.5 overflow-hidden',
+                            'vibe-toast w-full px-3.5 py-2.5 backdrop-blur-md shadow-lg pointer-events-auto flex gap-2.5 overflow-hidden transition-[transform,opacity] duration-200',
                             TYPE_CLASSES[item.type],
                             item.title ? 'items-start' : 'items-center',
                         )}
@@ -297,30 +488,52 @@ export function ToastProvider({
                                 item.title && 'mt-0.5',
                             )}
                         >
-                            <ToastGlyph type={item.type} />
+                            {item.icon ?? <ToastGlyph type={item.type} />}
                         </div>
 
                         <div className="flex-1 flex flex-col min-w-0">
                             {item.title ? (
-                                <h4 className="text-[13px] font-semibold leading-snug text-foreground truncate">
-                                    {item.title}
-                                </h4>
+                                <div className="flex items-center justify-between gap-2 min-w-0">
+                                    <h4 className="text-[13px] font-semibold leading-snug text-foreground truncate">
+                                        {item.title}
+                                    </h4>
+                                    {item.progress !== null ? (
+                                        <span className="text-[11px] font-medium tabular-nums text-muted-foreground shrink-0">
+                                            {item.progress}%
+                                        </span>
+                                    ) : null}
+                                </div>
                             ) : null}
-                            <p
-                                className={cn(
-                                    'leading-snug line-clamp-2',
-                                    item.title ? 'text-xs text-muted-foreground mt-0.5' : 'text-[13px] font-medium text-foreground',
-                                )}
-                            >
-                                {item.message}
-                            </p>
+                            <div className={cn('flex items-start justify-between gap-2 min-w-0', item.title && 'mt-0.5')}>
+                                <p
+                                    className={cn(
+                                        'leading-snug line-clamp-2 min-w-0 flex-1',
+                                        item.title ? 'text-xs text-muted-foreground' : 'text-[13px] font-medium text-foreground',
+                                    )}
+                                >
+                                    {item.message}
+                                </p>
+                                {!item.title && item.progress !== null ? (
+                                    <span className="text-[11px] font-medium tabular-nums text-muted-foreground shrink-0 mt-0.5">
+                                        {item.progress}%
+                                    </span>
+                                ) : null}
+                            </div>
+                            {item.progress !== null ? (
+                                <progress
+                                    className={cn('vibe-toast-progress', PROGRESS_CLASSES[item.type])}
+                                    max={100}
+                                    value={item.progress}
+                                    aria-label={item.progressLabel ?? item.title ?? item.message ?? 'Loading'}
+                                />
+                            ) : null}
                         </div>
 
                         <button
                             type="button"
                             onClick={() => removeToast(item.id)}
                             aria-label="Dismiss notification"
-                            className="shrink-0 size-6 inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="vibe-toast-close shrink-0 size-6 inline-flex items-center justify-center rounded-md text-muted-foreground/70 hover:text-foreground hover:bg-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                                 <path d="M18 6 6 18M6 6l12 12" />

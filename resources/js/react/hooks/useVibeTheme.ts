@@ -13,30 +13,76 @@ function resolveSystemDark(): boolean {
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
+function isColorMode(value: unknown): value is VibeColorMode {
+    return value === 'light' || value === 'dark' || value === 'system';
+}
+
 function readStoredMode(): VibeColorMode {
     if (typeof window === 'undefined') {
         return 'system';
     }
 
     try {
-        const stored = window.localStorage.getItem(THEME_STORAGE_KEY) || window.localStorage.getItem(SCHEME_STORAGE_KEY);
-        if (stored === 'light' || stored === 'dark' || stored === 'system') {
-            return stored;
+        const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+        if (storedTheme) {
+            if (storedTheme.startsWith('{')) {
+                const parsed = JSON.parse(storedTheme) as { mode?: unknown };
+                if (isColorMode(parsed?.mode)) {
+                    return parsed.mode;
+                }
+            } else if (isColorMode(storedTheme)) {
+                return storedTheme;
+            }
+        }
+
+        const storedScheme = window.localStorage.getItem(SCHEME_STORAGE_KEY);
+        if (storedScheme === 'light' || storedScheme === 'dark') {
+            return storedScheme;
+        }
+        if (storedScheme === 'light dark') {
+            return 'system';
         }
     } catch {
         // Ignore storage read failures in restricted contexts
     }
 
-    if (typeof document !== 'undefined' && document.documentElement.classList.contains('dark')) {
-        return 'dark';
+    if (typeof document !== 'undefined') {
+        if (document.documentElement.classList.contains('dark')) {
+            return 'dark';
+        }
+        if (document.documentElement.classList.contains('light')) {
+            return 'light';
+        }
     }
 
     return 'system';
 }
 
+function persistColorMode(mode: VibeColorMode): void {
+    try {
+        const existing = window.localStorage.getItem(THEME_STORAGE_KEY);
+        if (existing && existing.startsWith('{')) {
+            const parsed = JSON.parse(existing) as Record<string, unknown>;
+            if (parsed && typeof parsed === 'object') {
+                window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ ...parsed, mode }));
+            }
+        } else {
+            window.localStorage.setItem(THEME_STORAGE_KEY, mode);
+        }
+
+        if (mode === 'system') {
+            window.localStorage.removeItem(SCHEME_STORAGE_KEY);
+        } else {
+            window.localStorage.setItem(SCHEME_STORAGE_KEY, mode);
+        }
+    } catch {
+        // Ignore storage write errors
+    }
+}
+
 /**
- * Apply color scheme to both `<html class="dark">` and `<meta name="color-scheme">`
- * so styles work identically in Vibe UI PHP and Laravel for Rust Inertia apps.
+ * Apply color scheme to `<html class="dark|light">` and `<meta name="color-scheme">`
+ * so Tailwind `@custom-variant dark` and native UI controls stay synced across Blade and React.
  */
 export function applyVibeColorMode(mode: VibeColorMode): boolean {
     if (typeof document === 'undefined') {
@@ -45,18 +91,14 @@ export function applyVibeColorMode(mode: VibeColorMode): boolean {
 
     const isDark = mode === 'dark' || (mode === 'system' && resolveSystemDark());
     document.documentElement.classList.toggle('dark', isDark);
+    document.documentElement.classList.toggle('light', !isDark);
 
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
-    if (meta) {
-        meta.content = mode === 'system' ? 'light dark' : mode;
-    }
+    const schemeContent = mode === 'system' ? 'light dark' : mode;
+    document.querySelectorAll<HTMLMetaElement>('meta[name="color-scheme"]').forEach((meta) => {
+        meta.content = schemeContent;
+    });
 
-    try {
-        window.localStorage.setItem(THEME_STORAGE_KEY, mode);
-        window.localStorage.setItem(SCHEME_STORAGE_KEY, mode === 'system' ? 'light dark' : mode);
-    } catch {
-        // Ignore storage write errors
-    }
+    persistColorMode(mode);
 
     window.dispatchEvent(new CustomEvent('vibe-theme-changed', { detail: { mode, isDark } }));
 
@@ -82,7 +124,7 @@ export function useVibeTheme(defaultMode: VibeColorMode = 'system') {
 
         const onExternalChange = (event: Event) => {
             const detail = (event as CustomEvent<{ mode?: VibeColorMode; isDark?: boolean }>).detail;
-            if (detail?.mode) {
+            if (detail?.mode && isColorMode(detail.mode)) {
                 setModeState(detail.mode);
             }
             if (typeof detail?.isDark === 'boolean') {
@@ -92,12 +134,22 @@ export function useVibeTheme(defaultMode: VibeColorMode = 'system') {
             }
         };
 
+        const onStorage = (event: StorageEvent) => {
+            if (event.key === THEME_STORAGE_KEY || event.key === SCHEME_STORAGE_KEY) {
+                const nextMode = readStoredMode();
+                setModeState(nextMode);
+                setIsDark(applyVibeColorMode(nextMode));
+            }
+        };
+
         media?.addEventListener?.('change', onMediaChange);
         window.addEventListener('vibe-theme-changed', onExternalChange);
+        window.addEventListener('storage', onStorage);
 
         return () => {
             media?.removeEventListener?.('change', onMediaChange);
             window.removeEventListener('vibe-theme-changed', onExternalChange);
+            window.removeEventListener('storage', onStorage);
         };
     }, []);
 

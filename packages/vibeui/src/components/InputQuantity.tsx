@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
+import { useFieldError } from './Form';
 import { INPUT_SIZE_CONFIG, getInputVariantClasses, type InputSize, type InputVariant } from './Input';
 
 export type InputQuantityLayout = 'split' | 'grouped' | 'stacked';
@@ -13,6 +14,7 @@ export interface InputQuantityProps {
     description?: React.ReactNode;
     info?: React.ReactNode;
     error?: string | boolean | null;
+    errorName?: string;
     value?: number;
     defaultValue?: number;
     onValueChange?: (value: number) => void;
@@ -37,6 +39,7 @@ export function InputQuantity({
     description,
     info,
     error,
+    errorName,
     value,
     defaultValue = 1,
     onValueChange,
@@ -55,9 +58,11 @@ export function InputQuantity({
 }: InputQuantityProps) {
     const reactId = React.useId();
     const inputId = id ?? name ?? `vibe-quantity-${reactId}`;
-    const hasError = Boolean(error);
+    const formError = useFieldError(errorName ?? name ?? '');
+    const resolvedError = error !== undefined ? error : formError;
+    const hasError = Boolean(resolvedError);
     const sc = INPUT_SIZE_CONFIG[size] ?? INPUT_SIZE_CONFIG.md;
-    const describedBy = buildDescribedBy(inputId, { error, description, info });
+    const describedBy = buildDescribedBy(inputId, { error: resolvedError, description, info });
     const resolvedMin = allowZero ? min : Math.max(1, min);
 
     const [uncontrolled, setUncontrolled] = React.useState(() =>
@@ -219,7 +224,7 @@ export function InputQuantity({
                 )}
             </div>
 
-            <FieldMessage id={inputId} error={error} info={info} />
+            <FieldMessage id={inputId} error={resolvedError} info={info} />
         </div>
     );
 }

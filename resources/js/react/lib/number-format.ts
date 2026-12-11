@@ -6,7 +6,7 @@ export interface NumericFormatOptions {
 }
 
 /**
- * Parses a localized numeric input string into a normalized raw string ("-1234.56") and float.
+ * Parses a localized user-typed numeric input string into a normalized raw string ("-1234.56") and float.
  */
 export function parseNumericString(
     input: string | number | null | undefined,
@@ -49,6 +49,42 @@ export function parseNumericString(
         raw: signed,
         numeric: Number.isFinite(parsed) ? parsed : null,
     };
+}
+
+/**
+ * Parses an initial or programmatic value (`value` / `defaultValue` prop) safely without
+ * corrupting canonical dot-decimal strings (e.g. `"1234.56"`) under IDR `thousandSeparator = '.'`.
+ */
+export function parseInitialNumeric(
+    input: string | number | null | undefined,
+    opts: NumericFormatOptions = {},
+): { raw: string; numeric: number | null } {
+    if (input === null || input === undefined || input === '') {
+        return { raw: '', numeric: null };
+    }
+    if (typeof input === 'number') {
+        return parseNumericString(input, opts);
+    }
+
+    const trimmed = String(input).trim();
+    const decSep = opts.decimalSeparator ?? ',';
+    const thSep = opts.thousandSeparator ?? '.';
+
+    if (
+        thSep === '.' &&
+        decSep !== '.' &&
+        !trimmed.includes(decSep) &&
+        /^-?\d+\.\d+$/.test(trimmed) &&
+        !/^-?\d{1,3}(\.\d{3})+$/.test(trimmed)
+    ) {
+        return parseNumericString(trimmed, {
+            ...opts,
+            thousandSeparator: '',
+            decimalSeparator: '.',
+        });
+    }
+
+    return parseNumericString(trimmed, opts);
 }
 
 /**

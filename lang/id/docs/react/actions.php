@@ -155,8 +155,9 @@ return [
         ],
         'props' => [
             'value' => 'Teks mentah persis yang disalin ke clipboard lewat `navigator.clipboard` (plus fallback `execCommand`).',
+            'target' => 'Selektor CSS opsional untuk membaca teks/nilai DOM secara dinamis saat tombol salin diklik.',
             'mode' => 'Format tampilan: tombol `inline` atau kotak bidang teks `box`.',
-            'variant' => 'Preset gaya visual untuk tombol sebaris maupun kotak field.',
+            'variant' => 'Preset gaya visual untuk tombol sebaris maupun kotak field (default `outline`).',
             'size' => 'Tinggi, jarak dalam, dan dimensi ikon sejajar dengan Input dan Button.',
             'masked' => 'Menyamarkan token rahasia dengan tombol intip di mode box tanpa mengubah nilai yang disalin.',
             'bubble' => 'Arah gelembung tooltip notifikasi tersalin (`false` untuk menyembunyikan).',
@@ -169,6 +170,7 @@ return [
             'copiedText' => 'Pesan sukses setelah teks berhasil disalin ke papan klip.',
             'failedText' => 'Pesan kesalahan apabila browser memblokir izin clipboard.',
             'onCopy' => 'Callback opsional menerima string nilai setelah berhasil disalin.',
+            'toast' => 'Menampilkan notifikasi toast konfirmasi salin secara opsional (atau pesan kustom).',
             'disabled' => 'Menonaktifkan tombol salin dengan rapi.',
             'className' => 'Class tambahan untuk tombol ataupun elemen kotak.',
             'wrapperClassName' => 'Class pembungkus terluar di sekitar label, box, dan deskripsi.',
@@ -339,7 +341,7 @@ return [
     'grid-list' => [
         'title' => 'Grid List',
         'description' => 'Tajuk koleksi lengkap dengan pengalih tampilan Grid / List interaktif, lencana jumlah, serta slot tombol aksi.',
-        'usage' => ['desc' => 'Bungkus kartu koleksi di dalam `<GridList title="...">` (`defaultLayout="grid"`, `showSwitcher={true}`).'],
+        'usage' => ['desc' => 'Bungkus kartu koleksi di dalam `<GridList title="...">` (`defaultLayout="list"`, `showSwitcher={true}`).'],
         'sections' => [
             'custom' => ['title' => 'Tata Letak Awal List & Tombol Aksi', 'desc' => 'Tampilkan mode daftar secara bawaan sambil menyematkan tombol ekspor sekunder di samping pengalih.'],
         ],
@@ -375,7 +377,7 @@ return [
     'empty' => [
         'title' => 'Empty State',
         'description' => 'Tampilan pemberitahuan koleksi kosong yang terstruktur memakai ikon, penjelasan ramah, dan tombol tindakan di dalam 4 gaya wadah.',
-        'usage' => ['desc' => 'Tampilkan `<Empty>` ketika data kosong (`variant="dashed"`, `size="md"` secara bawaan).'],
+        'usage' => ['desc' => 'Tampilkan `<Empty>` ketika data kosong (`variant="default"`, `size="md"` secara bawaan).'],
         'sections' => [
             'variants' => ['title' => 'Varian Wadah Kosong', 'desc' => 'Pratinjau terpisah untuk masing-masing varian `default`, `card`, `dashed`, dan `compact`.'],
             'sizes' => ['title' => 'Skala Ukuran Ruang (`sm` – `lg`)', 'desc' => 'Skala ruang vertikal dan ikon secara proporsional dari tabel ringkas hingga halaman penuh.'],

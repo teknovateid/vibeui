@@ -3,38 +3,112 @@ import { cn } from '../lib/cn';
 
 export type NavVariant = 'sidebar' | 'primary' | 'subtle' | 'line';
 export type NavDensity = 'compact' | 'default' | 'relaxed';
+export type NavBadgeColor =
+    | 'vibe'
+    | 'secondary'
+    | 'primary'
+    | 'success'
+    | 'green'
+    | 'info'
+    | 'blue'
+    | 'warning'
+    | 'yellow'
+    | 'destructive'
+    | 'danger'
+    | 'red';
+
+export interface PinnedNavEntry {
+    id: string;
+    label: string;
+    href?: string;
+    icon?: React.ReactNode;
+    active?: boolean;
+}
 
 interface NavContextValue {
     variant: NavVariant;
     density: NavDensity;
     indicator: boolean;
+    pinnable: boolean;
+    pinnedIds: string[];
+    togglePin: (entry: PinnedNavEntry) => void;
+    pinnedEntries: PinnedNavEntry[];
 }
 
 const NavContext = React.createContext<NavContextValue>({
     variant: 'sidebar',
     density: 'default',
     indicator: false,
+    pinnable: false,
+    pinnedIds: [],
+    togglePin: () => {},
+    pinnedEntries: [],
 });
 
 export interface NavProps extends React.HTMLAttributes<HTMLElement> {
     variant?: NavVariant;
     density?: NavDensity;
     indicator?: boolean;
+    pinnable?: boolean;
+    maxPin?: number;
+    storageKey?: string;
 }
 
 export function Nav({
     variant = 'sidebar',
     density = 'default',
     indicator = false,
+    pinnable = false,
+    maxPin,
+    storageKey = 'vibe-nav-pinned',
     className,
     children,
     ...props
 }: NavProps) {
+    const [pinnedEntries, setPinnedEntries] = React.useState<PinnedNavEntry[]>(() => {
+        if (!pinnable || typeof window === 'undefined') return [];
+        try {
+            const raw = window.localStorage.getItem(storageKey);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch {
+            return [];
+        }
+    });
+
+    const togglePin = React.useCallback(
+        (entry: PinnedNavEntry) => {
+            setPinnedEntries((prev) => {
+                const exists = prev.some((p) => p.id === entry.id);
+                let next: PinnedNavEntry[];
+                if (exists) {
+                    next = prev.filter((p) => p.id !== entry.id);
+                } else {
+                    if (maxPin !== undefined && prev.length >= maxPin) return prev;
+                    next = [...prev, { id: entry.id, label: entry.label, href: entry.href, active: entry.active }];
+                }
+                if (typeof window !== 'undefined') {
+                    try {
+                        window.localStorage.setItem(storageKey, JSON.stringify(next));
+                    } catch {
+                        // ignore storage quota errors
+                    }
+                }
+                return next;
+            });
+        },
+        [maxPin, storageKey],
+    );
+
+    const pinnedIds = React.useMemo(() => pinnedEntries.map((p) => p.id), [pinnedEntries]);
+
     return (
-        <NavContext.Provider value={{ variant, density, indicator }}>
+        <NavContext.Provider value={{ variant, density, indicator, pinnable, pinnedIds, togglePin, pinnedEntries }}>
             <nav
                 className={cn(
                     'vibe-nav flex flex-col gap-1',
+                    variant && `vibe-nav-variant-${variant}`,
+                    `vibe-nav-density-${density}`,
                     indicator && 'vibe-nav-indicator',
                     className,
                 )}
@@ -161,10 +235,28 @@ export function NavGroup({ title, icon, defaultOpen = false, children, className
     );
 }
 
+const NAV_BADGE_COLORS: Record<NavBadgeColor, string> = {
+    vibe: 'bg-secondary text-secondary-foreground',
+    secondary: 'bg-secondary text-secondary-foreground',
+    primary: 'bg-primary/15 text-primary border border-primary/20',
+    success: 'bg-success/15 text-success border border-success/20',
+    green: 'bg-success/15 text-success border border-success/20',
+    info: 'bg-info/15 text-info border border-info/20',
+    blue: 'bg-info/15 text-info border border-info/20',
+    warning: 'bg-warning/15 text-warning border border-warning/20',
+    yellow: 'bg-warning/15 text-warning border border-warning/20',
+    destructive: 'bg-destructive/15 text-destructive border border-destructive/20',
+    danger: 'bg-destructive/15 text-destructive border border-destructive/20',
+    red: 'bg-destructive/15 text-destructive border border-destructive/20',
+};
+
 export interface NavItemProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
     active?: boolean;
     icon?: React.ReactNode;
     badge?: React.ReactNode;
+    badgeColor?: NavBadgeColor;
+    pinnable?: boolean;
+    pinId?: string;
     renderLink?: (props: {
         href?: string;
         className: string;
@@ -178,26 +270,39 @@ export function NavItem({
     active = false,
     icon,
     badge,
+    badgeColor = 'vibe',
+    pinnable: itemPinnable,
+    pinId,
     renderLink,
     className,
     children,
     ...props
 }: NavItemProps) {
-    const { variant, density, indicator } = React.useContext(NavContext);
+    const { variant, density, indicator, pinnable: navPinnable, pinnedIds, togglePin } = React.useContext(NavContext);
     const pad = density === 'compact' ? 'py-1.5 px-2.5 text-xs' : density === 'relaxed' ? 'py-2.5 px-3 text-sm' : 'py-2 px-2.5 text-sm';
 
+    const hasIndicator = indicator || variant === 'line';
+    const showPin = Boolean(itemPinnable ?? navPinnable);
+    const resolvedPinId = pinId ?? href ?? (typeof children === 'string' ? children : '');
+    const isPinned = resolvedPinId ? pinnedIds.includes(resolvedPinId) : false;
+
     const activeClasses: Record<NavVariant, string> = {
-        sidebar: 'bg-nav-active-bg text-nav-active-fg font-medium',
-        primary: 'bg-primary text-primary-foreground font-medium',
-        subtle: 'bg-muted text-foreground font-medium',
-        line: 'border-l-2 border-primary bg-muted/50 text-foreground font-medium rounded-l-none',
+        sidebar: 'bg-nav-active-bg text-nav-active-fg font-semibold',
+        primary: 'bg-primary text-primary-foreground font-semibold shadow-xs',
+        subtle: 'bg-muted text-foreground font-semibold',
+        line: 'bg-transparent text-foreground font-semibold',
     };
 
     const resolvedClass = cn(
-        'vibe-nav-item relative flex items-center gap-3 rounded-xl transition-colors font-medium',
+        'vibe-nav-item group/nav-item relative flex items-center gap-3 rounded-lg transition-colors font-medium',
         pad,
         active
-            ? cn('vibe-nav-item-active font-semibold', activeClasses[variant], indicator && 'before:content-[""] before:absolute before:left-0 before:inset-y-1.5 before:w-0.5 before:rounded-full before:bg-nav-indicator')
+            ? cn(
+                  'vibe-nav-item-active font-semibold',
+                  activeClasses[variant],
+                  hasIndicator &&
+                      'before:content-[""] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-r-sm before:bg-primary',
+              )
             : 'text-muted-foreground hover:bg-nav-hover-bg hover:text-nav-hover-fg',
         className,
     );
@@ -206,7 +311,45 @@ export function NavItem({
         <>
             {icon ? <span className="size-4 shrink-0">{icon}</span> : null}
             <span className="flex-1 truncate">{children}</span>
-            {badge ? <span className="ml-auto shrink-0">{badge}</span> : null}
+            {badge || showPin ? (
+                <span className="ml-auto flex items-center gap-1.5 shrink-0">
+                    {badge ? (
+                        <span
+                            className={cn(
+                                'inline-flex items-center justify-center px-1.5 py-0.5 text-[11px] font-semibold rounded-sm leading-none',
+                                NAV_BADGE_COLORS[badgeColor] ?? NAV_BADGE_COLORS.vibe,
+                            )}
+                        >
+                            {badge}
+                        </span>
+                    ) : null}
+                    {showPin && resolvedPinId ? (
+                        <button
+                            type="button"
+                            onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                togglePin({
+                                    id: resolvedPinId,
+                                    label: typeof children === 'string' ? children : resolvedPinId,
+                                    href,
+                                    active,
+                                });
+                            }}
+                            aria-label={isPinned ? 'Unpin item' : 'Pin item'}
+                            title={isPinned ? 'Unpin' : 'Pin'}
+                            className={cn(
+                                'inline-flex size-5 items-center justify-center rounded-sm hover:bg-muted text-muted-foreground hover:text-foreground transition-opacity cursor-pointer',
+                                isPinned ? 'opacity-100 text-primary' : 'opacity-0 group-hover/nav-item:opacity-100',
+                            )}
+                        >
+                            <svg className="size-3" viewBox="0 0 24 24" fill={isPinned ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+                                <path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+                            </svg>
+                        </button>
+                    ) : null}
+                </span>
+            ) : null}
         </>
     );
 
@@ -227,5 +370,177 @@ export function NavItem({
         <a href={href ?? '#'} aria-current={active ? 'page' : undefined} className={resolvedClass} {...props}>
             {content}
         </a>
+    );
+}
+
+export interface NavPinnedProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
+    title?: React.ReactNode;
+    defaultOpen?: boolean;
+    items?: PinnedNavEntry[];
+    onItemSelect?: (entry: PinnedNavEntry) => void;
+}
+
+export function NavPinned({
+    title = 'Pinned',
+    defaultOpen = true,
+    items,
+    onItemSelect,
+    className,
+    children,
+    ...props
+}: NavPinnedProps) {
+    const ctx = React.useContext(NavContext);
+    const [open, setOpen] = React.useState(defaultOpen);
+    const entries = items ?? ctx.pinnedEntries;
+
+    if (entries.length === 0 && !children) return null;
+
+    return (
+        <div className={cn('vibe-nav-pinned w-full flex flex-col gap-1', className)} {...props}>
+            <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => setOpen((o) => !o)}
+                className="flex items-center gap-1.5 w-full px-1 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none"
+            >
+                <svg
+                    className={cn('size-3 shrink-0 transition-transform duration-200', !open && '-rotate-90')}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    aria-hidden="true"
+                >
+                    <path d="M19 9l-7 6-7-6" />
+                </svg>
+                <span className="truncate">{title}</span>
+            </button>
+            {open && (
+                <div className="space-y-0.5">
+                    {children ??
+                        entries.map((entry) => (
+                            <NavItem
+                                key={entry.id}
+                                href={entry.href}
+                                active={entry.active}
+                                icon={entry.icon}
+                                onClick={(e) => {
+                                    if (onItemSelect) {
+                                        e.preventDefault();
+                                        onItemSelect(entry);
+                                    }
+                                }}
+                            >
+                                {entry.label}
+                            </NavItem>
+                        ))}
+                </div>
+            )}
+        </div>
+    );
+}
+
+export interface NavHistoryEntry {
+    url: string;
+    title: string;
+}
+
+export interface NavHistoryProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title' | 'onSelect'> {
+    title?: React.ReactNode;
+    defaultOpen?: boolean;
+    limit?: number;
+    storageKey?: string;
+    items?: NavHistoryEntry[];
+    onClear?: () => void;
+    onSelect?: (entry: NavHistoryEntry) => void;
+}
+
+export function NavHistory({
+    title = 'Recent',
+    defaultOpen = true,
+    limit = 10,
+    storageKey = 'vibe-page-history',
+    items: itemsProp,
+    onClear,
+    onSelect,
+    className,
+    ...props
+}: NavHistoryProps) {
+    const [open, setOpen] = React.useState(defaultOpen);
+    const [stored, setStored] = React.useState<NavHistoryEntry[]>(() => {
+        if (itemsProp) return itemsProp;
+        if (typeof window === 'undefined') return [];
+        try {
+            const raw = window.localStorage.getItem(storageKey);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed.slice(0, limit) : [];
+        } catch {
+            return [];
+        }
+    });
+
+    const entries = itemsProp ?? stored;
+    if (entries.length === 0) return null;
+
+    const handleClear = () => {
+        if (typeof window !== 'undefined') {
+            try {
+                window.localStorage.removeItem(storageKey);
+            } catch {
+                // ignore
+            }
+        }
+        setStored([]);
+        onClear?.();
+    };
+
+    return (
+        <div className={cn('vibe-nav-history w-full flex flex-col gap-1', className)} {...props}>
+            <div className="flex items-center justify-between gap-2 px-1 py-1">
+                <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => setOpen((o) => !o)}
+                    className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none"
+                >
+                    <svg
+                        className={cn('size-3 shrink-0 transition-transform duration-200', !open && '-rotate-90')}
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        aria-hidden="true"
+                    >
+                        <path d="M19 9l-7 6-7-6" />
+                    </svg>
+                    <span className="truncate">{title}</span>
+                </button>
+                <button
+                    type="button"
+                    onClick={handleClear}
+                    className="text-[10px] text-muted-foreground hover:text-destructive cursor-pointer"
+                >
+                    Clear
+                </button>
+            </div>
+            {open && (
+                <div className="space-y-0.5">
+                    {entries.slice(0, limit).map((item) => (
+                        <NavItem
+                            key={item.url}
+                            href={item.url}
+                            onClick={(e) => {
+                                if (onSelect) {
+                                    e.preventDefault();
+                                    onSelect(item);
+                                }
+                            }}
+                        >
+                            {item.title}
+                        </NavItem>
+                    ))}
+                </div>
+            )}
+        </div>
     );
 }
