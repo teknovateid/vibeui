@@ -398,13 +398,16 @@ export function NavItem({
         line: 'bg-transparent text-foreground font-semibold',
     };
 
-    const resolvedClass = cn(
-        'vibe-nav-item vibe-nav-type-item group/nav-item relative flex items-center gap-3 rounded-lg transition-colors font-medium w-full',
+    const isPinnableRow = Boolean(showPin && resolvedPinId);
+    const pillClass = cn(
+        'vibe-nav-item vibe-nav-type-item group/nav-item relative flex items-center rounded-lg transition-colors font-medium w-full',
+        isPinnableRow
+            ? 'gap-2 has-[>a:focus-visible]:outline-none has-[>a:focus-visible]:ring-2 has-[>a:focus-visible]:ring-ring'
+            : 'gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         `vibe-nav-variant-${variant}`,
         `vibe-nav-density-${density}`,
         hasIndicator && 'vibe-nav-indicator',
         pad,
-        showPin && resolvedPinId ? 'flex-1 min-w-0 pr-11' : '',
         active
             ? cn(
                   'vibe-nav-item-active font-semibold',
@@ -415,6 +418,9 @@ export function NavItem({
             : 'text-muted-foreground hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-fg)]',
         className,
     );
+    const linkClass = isPinnableRow
+        ? 'flex-1 min-w-0 flex items-center gap-3 text-inherit cursor-pointer focus-visible:outline-none after:content-[""] after:absolute after:inset-0 after:rounded-[inherit]'
+        : pillClass;
 
     const content = (
         <>
@@ -439,21 +445,21 @@ export function NavItem({
         <>
             {renderLink({
                 href,
-                className: resolvedClass,
+                className: linkClass,
                 children: content,
                 'aria-current': active ? 'page' : undefined,
             })}
         </>
     ) : (
-        <a href={href ?? '#'} aria-current={active ? 'page' : undefined} className={resolvedClass} {...props}>
+        <a href={href ?? '#'} aria-current={active ? 'page' : undefined} className={linkClass} {...props}>
             {content}
         </a>
     );
 
-    if (showPin && resolvedPinId) {
+    if (isPinnableRow) {
         const pinActionText = isPinned ? `${unpinLabel} ${labelText || resolvedPinId}` : `${pinLabel} ${labelText || resolvedPinId}`;
         return (
-            <div className="vibe-nav-item-wrapper relative group/nav-item flex items-center w-full">
+            <div className={pillClass}>
                 {linkElement}
                 <button
                     type="button"
@@ -469,9 +475,12 @@ export function NavItem({
                     aria-label={pinActionText}
                     title={isPinned ? unpinLabel : pinLabel}
                     className={cn(
-                        'vibe-nav-pin-btn group/pin absolute right-2 top-1/2 -translate-y-1/2 z-10 inline-flex size-6 items-center justify-center rounded-sm hover:bg-muted text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all cursor-pointer',
+                        'vibe-nav-pin-btn group/pin relative z-10 -my-0.5 shrink-0 inline-flex size-6 items-center justify-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all cursor-pointer',
+                        active && variant === 'primary'
+                            ? 'text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/15'
+                            : 'hover:bg-muted text-muted-foreground hover:text-foreground',
                         isPinned && !inPinnedSection
-                            ? 'is-pinned opacity-100 text-foreground'
+                            ? cn('is-pinned opacity-100', !(active && variant === 'primary') && 'text-foreground')
                             : 'opacity-100 lg:opacity-0 lg:group-hover/nav-item:opacity-100 focus-visible:opacity-100',
                     )}
                 >

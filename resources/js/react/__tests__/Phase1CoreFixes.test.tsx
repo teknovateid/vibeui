@@ -302,12 +302,17 @@ describe('Phase 1 Core Parity & Bug Fixes', () => {
 
         const chartLink = screen.getByRole('link', { name: 'Chart' });
         expect(chartLink.querySelector('button')).toBeNull();
-        expect(chartLink.className).toContain('pr-11');
+        expect(chartLink.className).toContain('flex-1');
+        expect(chartLink.className).toContain('min-w-0');
 
         // NavGroup suppresses automatic pin button
         expect(screen.queryByRole('button', { name: 'Pin Text Input' })).toBeNull();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Pin Chart' }));
+        const pinChartBtn = screen.getByRole('button', { name: 'Pin Chart' });
+        expect(pinChartBtn.className).toContain('shrink-0');
+        expect(pinChartBtn.className).not.toContain('absolute');
+
+        fireEvent.click(pinChartBtn);
         expect(screen.getByText('Pinned')).toBeInTheDocument();
         expect(screen.getByText('1 / 5')).toBeInTheDocument();
 
@@ -317,8 +322,12 @@ describe('Phase 1 Core Parity & Bug Fixes', () => {
         expect(onSpaSelect).toHaveBeenCalledWith('/docs/react/chart');
 
         const pinnedContainer = screen.getByText('Pinned').closest('.vibe-nav-pinned-container') as HTMLElement;
-        expect(within(pinnedContainer).getByRole('link', { name: 'Chart' }).className).toContain('pr-11');
+        const pinnedShortcutLink = within(pinnedContainer).getByRole('link', { name: 'Chart' });
+        expect(pinnedShortcutLink.className).toContain('flex-1');
+        expect(pinnedShortcutLink.className).toContain('min-w-0');
         const pinnedUnpinBtn = within(pinnedContainer).getByRole('button', { name: 'Unpin Chart' });
+        expect(pinnedUnpinBtn.className).toContain('shrink-0');
+        expect(pinnedUnpinBtn.className).not.toContain('absolute');
         expect(pinnedUnpinBtn.className).toContain('lg:opacity-0');
         expect(pinnedUnpinBtn.className).toContain('lg:group-hover/nav-item:opacity-100');
         expect(pinnedUnpinBtn.className).toContain('focus-visible:opacity-100');
