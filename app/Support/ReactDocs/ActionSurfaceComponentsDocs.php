@@ -479,39 +479,78 @@ export function BadgeSizes() {
 TSX,
                     ],
                     [
-                        'id' => 'indicators',
-                        'titleKey' => 'components.badge.sections.indicators.title',
-                        'descKey' => 'components.badge.sections.indicators.desc',
-                        'demo' => 'badge-indicators',
+                        'id' => 'pill',
+                        'titleKey' => 'components.badge.sections.pill.title',
+                        'descKey' => 'components.badge.sections.pill.desc',
+                        'demo' => 'badge-pill',
                         'code' => <<<'TSX'
 import { Badge } from 'vibeui';
 
-export function BadgeIndicators() {
+export function BadgePillShape() {
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
-      <Badge variant="success" dot>Operational</Badge>
-      <Badge variant="success" dot dotPulse>Streaming</Badge>
-      <Badge variant="warning" animation="pulse">Indexing</Badge>
-      <Badge variant="destructive" dot dotPulse>Degraded</Badge>
+    <div className="flex flex-wrap gap-2">
+      <Badge className="rounded-full" variant="primary">Default Pill</Badge>
+      <Badge className="rounded-full" variant="success">Success Pill</Badge>
+      <Badge className="rounded-full" variant="info">Info Pill</Badge>
     </div>
   );
 }
 TSX,
                     ],
                     [
-                        'id' => 'affixes',
+                        'id' => 'status-dot',
+                        'titleKey' => 'components.badge.sections.indicators.title',
+                        'descKey' => 'components.badge.sections.indicators.desc',
+                        'demo' => 'badge-indicators',
+                        'code' => <<<'TSX'
+import { Badge } from 'vibeui';
+
+export function BadgeStatusDots() {
+  return (
+    <div className="flex flex-wrap items-center gap-2.5">
+      <Badge variant="success" dot>Operational</Badge>
+      <Badge variant="success" dot dotPulse>Live Streaming</Badge>
+      <Badge variant="info" dot dotPulse>Queue Active</Badge>
+      <Badge variant="destructive" dot dotPulse>Incident Alert</Badge>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'animations',
+                        'titleKey' => 'components.badge.sections.animations.title',
+                        'descKey' => 'components.badge.sections.animations.desc',
+                        'demo' => 'badge-animations',
+                        'code' => <<<'TSX'
+import { Badge } from 'vibeui';
+
+export function BadgeAnimations() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Badge variant="primary" animation="pulse">animation="pulse"</Badge>
+      <Badge variant="success" animation="pop">animation="pop"</Badge>
+      <Badge variant="warning" animation="shake">animation="shake"</Badge>
+      <Badge variant="info" animation="wobble">animation="wobble"</Badge>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'icons-addons',
                         'titleKey' => 'components.badge.sections.affixes.title',
                         'descKey' => 'components.badge.sections.affixes.desc',
                         'demo' => 'badge-affixes',
                         'code' => <<<'TSX'
 import { Badge } from 'vibeui';
 
-export function BadgeAffixes() {
+export function BadgeIconsAddons() {
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       <Badge variant="primary" className="rounded-full" prefix="v">2.4.0</Badge>
       <Badge variant="secondary" suffix="ms">14.2</Badge>
-      <Badge variant="info" href="/docs/react/badge">Clickable Link Badge</Badge>
+      <Badge variant="success">Verified Publisher</Badge>
     </div>
   );
 }
@@ -535,6 +574,25 @@ export function DismissibleBadges() {
           {tag}
         </Badge>
       ))}
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'as-link',
+                        'titleKey' => 'components.badge.sections.as_link.title',
+                        'descKey' => 'components.badge.sections.as_link.desc',
+                        'demo' => 'badge-links',
+                        'code' => <<<'TSX'
+import { Badge } from 'vibeui';
+
+export function BadgeLinks() {
+  return (
+    <div className="flex flex-wrap gap-2.5">
+      <Badge variant="primary" href="#api-reference">API Reference</Badge>
+      <Badge variant="info" href="/docs/react/button">Explore Buttons</Badge>
+      <Badge variant="outline" href="#installation" className="rounded-full">Installation</Badge>
     </div>
   );
 }
@@ -597,22 +655,20 @@ TSX,
                 ],
                 'sections' => [
                     [
-                        'id' => 'variants',
-                        'titleKey' => 'components.avatar.sections.variants.title',
-                        'descKey' => 'components.avatar.sections.variants.desc',
-                        'demo' => 'avatar-variants',
+                        'id' => 'fallbacks',
+                        'titleKey' => 'components.avatar.sections.fallbacks.title',
+                        'descKey' => 'components.avatar.sections.fallbacks.desc',
+                        'demo' => 'avatar-fallbacks',
                         'code' => <<<'TSX'
 import { Avatar } from 'vibeui';
 
-export function AvatarColors() {
+export function AvatarFallbacks() {
   return (
-    <div className="flex flex-wrap gap-3">
-      <Avatar name="Auto Seed" color="auto" />
-      <Avatar name="Primary" color="primary" />
-      <Avatar name="Success" color="success" />
-      <Avatar name="Warning" color="warning" />
-      <Avatar name="Danger" color="danger" />
-      <Avatar name="Info" color="info" />
+    <div className="flex flex-wrap items-center gap-4">
+      <Avatar name="Fahril Pratama" />
+      <Avatar initials="VT" color="info" />
+      <Avatar src="/invalid.jpg" name="Broken Fallback" color="warning" />
+      <Avatar />
     </div>
   );
 }
@@ -651,10 +707,52 @@ import { Avatar } from 'vibeui';
 export function AvatarShapes() {
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <Avatar name="Fahril Dev" shape="circle" indicator="online" />
-      <Avatar name="Lina Ops" shape="square" indicator="busy" color="info" />
-      <Avatar initials="VX" shape="square" indicator="away" color="warning" />
-      <Avatar src="/invalid.jpg" name="Broken Fallback" indicator="offline" />
+      <Avatar name="Circle User" shape="circle" color="primary" />
+      <Avatar name="Square Workspace" shape="square" color="info" />
+      <Avatar initials="VX" shape="square" color="warning" />
+      <Avatar name="Engineering" shape="circle" color="success" />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'indicators',
+                        'titleKey' => 'components.avatar.sections.indicators.title',
+                        'descKey' => 'components.avatar.sections.indicators.desc',
+                        'demo' => 'avatar-indicators',
+                        'code' => <<<'TSX'
+import { Avatar } from 'vibeui';
+
+export function AvatarIndicators() {
+  return (
+    <div className="flex flex-wrap items-center gap-5">
+      <Avatar name="Online User" color="primary" indicator="online" />
+      <Avatar name="Away User" color="warning" indicator="away" />
+      <Avatar name="Busy User" color="danger" indicator="busy" />
+      <Avatar name="Offline User" color="zinc" indicator="offline" />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'variants',
+                        'titleKey' => 'components.avatar.sections.variants.title',
+                        'descKey' => 'components.avatar.sections.variants.desc',
+                        'demo' => 'avatar-variants',
+                        'code' => <<<'TSX'
+import { Avatar } from 'vibeui';
+
+export function AvatarColors() {
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Avatar name="Auto Seed" color="auto" />
+      <Avatar name="Primary" color="primary" />
+      <Avatar name="Success" color="success" />
+      <Avatar name="Warning" color="warning" />
+      <Avatar name="Danger" color="danger" />
+      <Avatar name="Info" color="info" />
     </div>
   );
 }
@@ -734,6 +832,19 @@ TSX,
                 ],
                 'sections' => [
                     [
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.swipe.sections.basic_usage.title',
+                        'descKey' => 'components.swipe.sections.basic_usage.desc',
+                        'demo' => 'swipe-basic',
+                        'code' => <<<'TSX'
+import { Swipe } from 'vibeui';
+
+export function SwipeBasicUsage() {
+  return <Swipe label="Slide to confirm action" confirmedLabel="Confirmed" onConfirm={() => console.log('Confirmed')} />;
+}
+TSX,
+                    ],
+                    [
                         'id' => 'variants',
                         'titleKey' => 'components.swipe.sections.variants.title',
                         'descKey' => 'components.swipe.sections.variants.desc',
@@ -766,6 +877,24 @@ export function SwipeSizes() {
       <Swipe size="xs" label="xs track" />
       <Swipe size="md" label="md track" />
       <Swipe size="xl" label="xl track" />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'corner-shape',
+                        'titleKey' => 'components.swipe.sections.corner_shape.title',
+                        'descKey' => 'components.swipe.sections.corner_shape.desc',
+                        'demo' => 'swipe-corner-shape',
+                        'code' => <<<'TSX'
+import { Swipe } from 'vibeui';
+
+export function SwipePillCorner() {
+  return (
+    <div className="space-y-3 max-w-md">
+      <Swipe label="Standard Rounded Track" />
+      <Swipe label="Full Pill Shape (rounded-full)" className="rounded-full" variant="success" />
     </div>
   );
 }
@@ -857,7 +986,7 @@ TSX,
 import { Clipboard } from 'vibeui';
 
 export function ClipboardHeroPreview() {
-  return <Clipboard mode="box" variant="code" prefix="$" value="npm install vibeui" />;
+  return <Clipboard mode="box" variant="code" prefix="$" label="Install CLI Component" value="npx vibeui add clipboard" />;
 }
 TSX,
                 ],
@@ -873,6 +1002,37 @@ export function BasicClipboard() {
 TSX,
                 ],
                 'sections' => [
+                    [
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.clipboard.sections.basic_usage.title',
+                        'descKey' => 'components.clipboard.sections.basic_usage.desc',
+                        'demo' => 'clipboard-basic',
+                        'code' => <<<'TSX'
+import { Clipboard } from 'vibeui';
+
+export function ClipboardBasicUsage() {
+  return <Clipboard mode="inline" variant="secondary" value="npx vibeui init" buttonText="Copy CLI Command" />;
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'target-element',
+                        'titleKey' => 'components.clipboard.sections.target_element.title',
+                        'descKey' => 'components.clipboard.sections.target_element.desc',
+                        'demo' => 'clipboard-target',
+                        'code' => <<<'TSX'
+import { Clipboard } from 'vibeui';
+
+export function ClipboardDomTarget() {
+  return (
+    <div className="flex items-center gap-3">
+      <code id="api-token">vibe_dom_token_88a2_live</code>
+      <Clipboard mode="inline" variant="secondary" target="#api-token" copyLabel="Copy Target Text" />
+    </div>
+  );
+}
+TSX,
+                    ],
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.clipboard.sections.variants.title',
@@ -1222,7 +1382,31 @@ TSX,
                 ],
                 'sections' => [
                     [
-                        'id' => 'context',
+                        'id' => 'orientations',
+                        'titleKey' => 'components.separator.sections.orientations.title',
+                        'descKey' => 'components.separator.sections.orientations.desc',
+                        'demo' => 'separator-orientations',
+                        'code' => <<<'TSX'
+import { Separator } from 'vibeui';
+
+export function SeparatorOrientations() {
+  return (
+    <div className="space-y-4">
+      <Separator />
+      <div className="flex h-6 items-center gap-3">
+        <span>Overview</span>
+        <Separator orientation="vertical" />
+        <span>API Keys</span>
+        <Separator orientation="vertical" />
+        <span>Webhooks</span>
+      </div>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'labeled',
                         'titleKey' => 'components.separator.sections.context.title',
                         'descKey' => 'components.separator.sections.context.desc',
                         'demo' => 'separator-context',
@@ -1252,12 +1436,25 @@ TSX,
                 'groupKey' => 'actions',
                 'secondaryBadge' => '<Header>',
                 'heroPreview' => [
+                    'titleKey' => 'components.header.hero_preview_title',
+                    'center' => false,
                     'demo' => 'header-overview',
                     'code' => <<<'TSX'
-import { Button, Header } from 'vibeui';
+import { Button, Header, HeaderActions, HeaderHeading, HeaderSubheading } from 'vibeui';
 
 export function HeaderHeroPreview() {
-  return <Header brand={<span className="font-bold">Vibe Cloud</span>} actions={<Button variant="secondary">Sign In</Button>} />;
+  return (
+    <Header className="rounded-xl border">
+      <div>
+        <HeaderHeading>Deployments Overview</HeaderHeading>
+        <HeaderSubheading>Monitor regional edge rollout pipelines, audit logs, and environment secrets.</HeaderSubheading>
+      </div>
+      <HeaderActions>
+        <Button variant="secondary">View Logs</Button>
+        <Button variant="primary">New Release</Button>
+      </HeaderActions>
+    </Header>
+  );
 }
 TSX,
                 ],
@@ -1265,84 +1462,152 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.header.usage.desc',
                     'code' => <<<'TSX'
-import { Button, Header } from 'vibeui';
+import { Button, Header, HeaderActions, HeaderHeading, HeaderSubheading } from 'vibeui';
 
 export function BasicHeader() {
-  return <Header brand="Vibe App" actions={<Button variant="secondary">Settings</Button>} />;
+  return (
+    <Header>
+      <div>
+        <HeaderHeading>User Management</HeaderHeading>
+        <HeaderSubheading>Manage member access and security permissions.</HeaderSubheading>
+      </div>
+      <HeaderActions>
+        <Button variant="primary">Invite Member</Button>
+      </HeaderActions>
+    </Header>
+  );
 }
 TSX,
                 ],
                 'sections' => [
                     [
-                        'id' => 'variants',
-                        'titleKey' => 'components.header.sections.variants.title',
-                        'descKey' => 'components.header.sections.variants.desc',
-                        'previews' => [
-                            ['title' => 'variant="default"', 'demo' => 'header-variant-default', 'code' => '<Header variant="default" brand="Vibe" />'],
-                            ['title' => 'variant="glass"', 'demo' => 'header-variant-glass', 'code' => '<Header variant="glass" brand="Vibe" />'],
-                            ['title' => 'variant="bordered"', 'demo' => 'header-variant-bordered', 'code' => '<Header variant="bordered" brand="Vibe" />'],
-                            ['title' => 'variant="transparent"', 'demo' => 'header-variant-transparent', 'code' => '<Header variant="transparent" brand="Vibe" />'],
-                            ['title' => 'variant="primary"', 'demo' => 'header-variant-primary', 'code' => '<Header variant="primary" brand="Vibe" />'],
-                        ],
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.header.sections.basic_usage.title',
+                        'descKey' => 'components.header.sections.basic_usage.desc',
+                        'previewTitleKey' => 'components.header.sections.basic_usage.preview_title',
+                        'center' => false,
+                        'demo' => 'header-basic',
+                        'code' => <<<'TSX'
+import { Button, Header, HeaderActions, HeaderHeading, HeaderSubheading } from 'vibeui';
+
+export function StandardHeader() {
+  return (
+    <Header className="rounded-xl border">
+      <div>
+        <HeaderHeading>Team Directory</HeaderHeading>
+        <HeaderSubheading>Configure role permissions and multi-factor requirements.</HeaderSubheading>
+      </div>
+      <HeaderActions>
+        <Button variant="secondary">Export CSV</Button>
+        <Button variant="primary">Add Member</Button>
+      </HeaderActions>
+    </Header>
+  );
+}
+TSX,
                     ],
                     [
                         'id' => 'sizes',
                         'titleKey' => 'components.header.sections.sizes.title',
                         'descKey' => 'components.header.sections.sizes.desc',
+                        'previewTitleKey' => 'components.header.sections.sizes.preview_title',
+                        'center' => false,
                         'demo' => 'header-sizes',
                         'code' => <<<'TSX'
-import { Header } from 'vibeui';
+import { Header, HeaderHeading, HeaderSubheading } from 'vibeui';
 
 export function HeaderSizes() {
   return (
-    <div className="space-y-3">
-      <Header size="sm" variant="bordered" brand="sm (48px)" />
-      <Header size="md" variant="bordered" brand="md (56px)" />
-      <Header size="lg" variant="bordered" brand="lg (64px)" />
+    <div className="space-y-4">
+      <Header size="sm" className="rounded-xl border">
+        <div>
+          <HeaderHeading>Small Header (sm)</HeaderHeading>
+          <HeaderSubheading>Compact padding for drawer or dialog containers.</HeaderSubheading>
+        </div>
+      </Header>
+      <Header size="default" className="rounded-xl border">
+        <div>
+          <HeaderHeading>Default Header (default)</HeaderHeading>
+          <HeaderSubheading>Standard responsive page header spacing.</HeaderSubheading>
+        </div>
+      </Header>
+      <Header size="lg" className="rounded-xl border">
+        <div>
+          <HeaderHeading>Large Header (lg)</HeaderHeading>
+          <HeaderSubheading>Spacious overview spacing for top-level hubs.</HeaderSubheading>
+        </div>
+      </Header>
     </div>
   );
 }
 TSX,
                     ],
                     [
+                        'id' => 'variants',
+                        'titleKey' => 'components.header.sections.variants.title',
+                        'descKey' => 'components.header.sections.variants.desc',
+                        'previewTitleKey' => 'components.header.sections.variants.preview_title',
+                        'center' => false,
+                        'demo' => 'header-variants',
+                        'code' => <<<'TSX'
+<Header variant="default" className="rounded-xl border">...</Header>
+<Header variant="header" className="rounded-xl border">...</Header>
+<Header variant="muted" className="rounded-xl border">...</Header>
+<Header variant="glass" className="rounded-xl border">...</Header>
+<Header variant="primary" className="rounded-xl border">...</Header>
+TSX,
+                    ],
+                    [
                         'id' => 'sticky',
                         'titleKey' => 'components.header.sections.sticky.title',
                         'descKey' => 'components.header.sections.sticky.desc',
+                        'previewTitleKey' => 'components.header.sections.sticky.preview_title',
+                        'center' => false,
                         'demo' => 'header-sticky',
                         'code' => <<<'TSX'
-import { Button, Header } from 'vibeui';
+import { Button, Header, HeaderActions, HeaderHeading, HeaderSubheading } from 'vibeui';
 
 export function StickyGlassHeader() {
   return (
-    <Header
-      sticky
-      threshold={24}
-      variant="glass"
-      brand={<span className="font-bold">Sticky Glass Header</span>}
-      actions={<Button size="xs" variant="secondary">Docs</Button>}
-    />
+    <Header variant="sticky" threshold={10}>
+      <div>
+        <HeaderHeading>Payment Transaction Details</HeaderHeading>
+        <HeaderSubheading>Reference ID: TRX-2026-981023</HeaderSubheading>
+      </div>
+      <HeaderActions>
+        <Button size="sm" variant="primary">Save Changes</Button>
+      </HeaderActions>
+    </Header>
   );
 }
 TSX,
                     ],
                     [
-                        'id' => 'composition',
+                        'id' => 'rich-composition',
                         'titleKey' => 'components.header.sections.composition.title',
                         'descKey' => 'components.header.sections.composition.desc',
+                        'previewTitleKey' => 'components.header.sections.composition.preview_title',
+                        'center' => false,
                         'demo' => 'header-composition',
                         'code' => <<<'TSX'
-import { Button, Header, HeaderActions, HeaderHeading, HeaderSubheading } from 'vibeui';
+import { Avatar, Badge, Button, Header, HeaderActions, HeaderHeading, HeaderSubheading } from 'vibeui';
 
 export function RichPageHeader() {
   return (
-    <Header variant="card" size="lg">
-      <div>
-        <HeaderHeading>Billing & Usage</HeaderHeading>
-        <HeaderSubheading>Manage metered quotas and monthly invoices.</HeaderSubheading>
+    <Header className="rounded-xl border">
+      <div className="flex items-center gap-3.5">
+        <Avatar name="Sarah Jenkins" size="md" />
+        <div>
+          <div className="flex items-center gap-2">
+            <HeaderHeading>Sarah Jenkins</HeaderHeading>
+            <Badge variant="success">Active</Badge>
+          </div>
+          <HeaderSubheading>Lead Product Designer • Design Systems</HeaderSubheading>
+        </div>
       </div>
       <HeaderActions>
-        <Button size="sm" variant="secondary">Download CSV</Button>
-        <Button size="sm" variant="primary">Upgrade Tier</Button>
+        <Button variant="secondary">Settings</Button>
+        <Button variant="primary">Edit Profile</Button>
       </HeaderActions>
     </Header>
   );
@@ -1352,7 +1617,7 @@ TSX,
                 ],
                 'props' => [
                     ['variant', "'default' | 'header' | 'muted' | 'card' | 'glass' | 'bordered' | 'transparent' | 'primary' | 'sticky'", "'default'", 'components.header.props.variant'],
-                    ['size', "'sm' | 'md' | 'lg' | 'default'", "'md'", 'components.header.props.size'],
+                    ['size', "'sm' | 'default' | 'md' | 'lg'", "'default'", 'components.header.props.size'],
                     ['sticky', 'boolean', 'false', 'components.header.props.sticky'],
                     ['threshold', 'number', '10', 'components.header.props.threshold'],
                     ['scrolledClassName', 'string', '—', 'components.header.props.scrolledClassName'],
@@ -1382,17 +1647,19 @@ TSX,
                 'groupKey' => 'actions',
                 'secondaryBadge' => '<Nav>',
                 'heroPreview' => [
+                    'titleKey' => 'components.nav.hero_preview_title',
                     'demo' => 'nav-overview',
                     'code' => <<<'TSX'
-import { Nav, NavLabel, NavGroup, NavItem } from 'vibeui';
+import { Nav, NavGroup, NavItem } from 'vibeui';
 
 export function NavHeroPreview() {
   return (
     <Nav variant="sidebar">
-      <NavLabel>Workspace</NavLabel>
-      <NavItem href="/dashboard" active>Overview</NavItem>
+      <NavItem href="/dashboard" active>Dashboard</NavItem>
+      <NavItem href="/analytics" badge="12" badgeColor="primary">Analytics</NavItem>
       <NavGroup title="Settings" defaultOpen>
-        <NavItem href="/billing">Billing</NavItem>
+        <NavItem href="/settings/general">General</NavItem>
+        <NavItem href="/settings/security">Security</NavItem>
       </NavGroup>
     </Nav>
   );
@@ -1408,7 +1675,7 @@ import { Nav, NavItem } from 'vibeui';
 export function BasicNav() {
   return (
     <Nav>
-      <NavItem href="/" active>Home</NavItem>
+      <NavItem href="/dashboard" active>Dashboard</NavItem>
       <NavItem href="/projects">Projects</NavItem>
     </Nav>
   );
@@ -1417,29 +1684,21 @@ TSX,
                 ],
                 'sections' => [
                     [
-                        'id' => 'variants',
-                        'titleKey' => 'components.nav.sections.variants.title',
-                        'descKey' => 'components.nav.sections.variants.desc',
-                        'previews' => [
-                            ['title' => 'variant="sidebar"', 'demo' => 'nav-variant-sidebar', 'code' => '<Nav variant="sidebar"><NavLabel>Workspace</NavLabel><NavItem href="#overview" active>Overview</NavItem><NavItem href="#metrics">Metrics</NavItem></Nav>'],
-                            ['title' => 'variant="primary"', 'demo' => 'nav-variant-primary', 'code' => '<Nav variant="primary"><NavLabel>Workspace</NavLabel><NavItem href="#overview" active>Overview</NavItem><NavItem href="#metrics">Metrics</NavItem></Nav>'],
-                            ['title' => 'variant="subtle"', 'demo' => 'nav-variant-subtle', 'code' => '<Nav variant="subtle"><NavLabel>Workspace</NavLabel><NavItem href="#overview" active>Overview</NavItem><NavItem href="#metrics">Metrics</NavItem></Nav>'],
-                            ['title' => 'variant="line"', 'demo' => 'nav-variant-line', 'code' => '<Nav variant="line"><NavLabel>Workspace</NavLabel><NavItem href="#overview" active>Overview</NavItem><NavItem href="#metrics">Metrics</NavItem></Nav>'],
-                        ],
-                    ],
-                    [
-                        'id' => 'density',
-                        'titleKey' => 'components.nav.sections.density.title',
-                        'descKey' => 'components.nav.sections.density.desc',
-                        'demo' => 'nav-density',
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.nav.sections.basic_usage.title',
+                        'descKey' => 'components.nav.sections.basic_usage.desc',
+                        'previewTitleKey' => 'components.nav.sections.basic_usage.preview_title',
+                        'demo' => 'nav-basic',
                         'code' => <<<'TSX'
-import { Nav, NavLabel, NavItem } from 'vibeui';
+import { Nav, NavItem } from 'vibeui';
 
-export function NavDensities() {
+export function BasicMenu() {
   return (
-    <Nav variant="sidebar" density="compact" indicator>
-      <NavLabel>Compact Indicator</NavLabel>
-      <NavItem active badge="New">Dashboard</NavItem>
+    <Nav>
+      <NavItem href="#dashboard" active>Dashboard</NavItem>
+      <NavItem href="#analytics">Analytics</NavItem>
+      <NavItem href="#inbox" badge="4" badgeColor="info">Inbox</NavItem>
+      <NavItem href="#notifications" badge="New" badgeColor="success">Notifications</NavItem>
     </Nav>
   );
 }
@@ -1449,18 +1708,23 @@ TSX,
                         'id' => 'groups',
                         'titleKey' => 'components.nav.sections.groups.title',
                         'descKey' => 'components.nav.sections.groups.desc',
+                        'previewTitleKey' => 'components.nav.sections.groups.preview_title',
                         'demo' => 'nav-groups',
                         'code' => <<<'TSX'
 import { Link } from '@inertiajs/react';
-import { Nav, NavGroup, NavItem, NavLabel } from 'vibeui';
+import { Nav, NavGroup, NavItem } from 'vibeui';
 
-export function SidebarNavGroups() {
+export function NavGroups() {
   return (
-    <Nav variant="sidebar" indicator>
-      <NavLabel>Platform</NavLabel>
-      <NavItem href="/logs" renderLink={(p) => <Link href={p.href!} className={p.className}>{p.children}</Link>}>Logs</NavItem>
-      <NavGroup title="Observability" defaultOpen>
-        <NavItem href="/alerts">Alert Rules</NavItem>
+    <Nav>
+      <NavGroup title="E-Commerce" active defaultOpen>
+        <NavItem href="/products" active renderLink={(p) => <Link href={p.href!} className={p.className}>{p.children}</Link>}>Products</NavItem>
+        <NavItem href="/orders">Orders</NavItem>
+        <NavItem href="/customers">Customers</NavItem>
+      </NavGroup>
+      <NavGroup title="Content">
+        <NavItem href="/articles">Articles</NavItem>
+        <NavItem href="/categories">Categories</NavItem>
       </NavGroup>
     </Nav>
   );
@@ -1468,9 +1732,53 @@ export function SidebarNavGroups() {
 TSX,
                     ],
                     [
-                        'id' => 'pinning-history',
+                        'id' => 'labels',
+                        'titleKey' => 'components.nav.sections.labels.title',
+                        'descKey' => 'components.nav.sections.labels.desc',
+                        'previewTitleKey' => 'components.nav.sections.labels.preview_title',
+                        'demo' => 'nav-labels',
+                        'code' => <<<'TSX'
+import { Nav, NavItem, NavLabel } from 'vibeui';
+
+export function TieredNavLabels() {
+  return (
+    <Nav>
+      <NavLabel title="WORKSPACE" collapsible defaultOpen>
+        <NavItem href="#dashboard">Dashboard</NavItem>
+      </NavLabel>
+      <NavLabel title="ADMINISTRATION" collapsible defaultOpen>
+        <NavItem href="#users">Users &amp; Roles</NavItem>
+        <NavItem href="#security">Security</NavItem>
+        <NavItem href="#audit">Audit Logs</NavItem>
+      </NavLabel>
+    </Nav>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'variants',
+                        'titleKey' => 'components.nav.sections.variants.title',
+                        'descKey' => 'components.nav.sections.variants.desc',
+                        'previewTitleKey' => 'components.nav.sections.variants.preview_title',
+                        'demo' => 'nav-density',
+                        'code' => <<<'TSX'
+<Nav variant="line" indicator>
+  <NavItem href="#dashboard" active>Dashboard</NavItem>
+  <NavItem href="#orders">Orders</NavItem>
+</Nav>
+
+<Nav variant="subtle" density="compact">
+  <NavItem href="#dashboard" active>Dashboard</NavItem>
+  <NavItem href="#orders">Orders</NavItem>
+</Nav>
+TSX,
+                    ],
+                    [
+                        'id' => 'pinning',
                         'titleKey' => 'components.nav.sections.pinning_history.title',
                         'descKey' => 'components.nav.sections.pinning_history.desc',
+                        'previewTitleKey' => 'components.nav.sections.pinning_history.preview_title',
                         'demo' => 'nav-pinned-history',
                         'code' => <<<'TSX'
 import { Nav, NavHistory, NavItem, NavLabel, NavPinned } from 'vibeui';
@@ -1479,10 +1787,11 @@ export function PinnableSidebar() {
   return (
     <Nav variant="sidebar" pinnable maxPin={3} storageKey="app-pinned-nav">
       <NavPinned title="Pinned Shortcuts" />
-      <NavHistory title="Recent Views" limit={5} />
-      <NavLabel collapsible defaultOpen>Operations</NavLabel>
-      <NavItem pinId="perf" href="/analytics" badge="Live" badgeColor="success">Perf Analytics</NavItem>
-      <NavItem pinId="webhooks" href="/webhooks" badge={4} badgeColor="info">Incoming Webhooks</NavItem>
+      <NavHistory title="Recently Visited" limit={5} />
+      <NavLabel title="WORKSPACE FEATURES" collapsible defaultOpen>
+        <NavItem pinId="pin-perf" href="/analytics">Performance</NavItem>
+        <NavItem pinId="pin-orders" href="/orders" badge={4} badgeColor="info">Incoming Orders</NavItem>
+      </NavLabel>
     </Nav>
   );
 }
@@ -1502,22 +1811,41 @@ TSX,
                 ],
                 'propGroups' => [
                     [
-                        'id' => 'nav-group-item-props',
-                        'titleKey' => 'components.nav.propGroups.subcomponents.title',
-                        'descKey' => 'components.nav.propGroups.subcomponents.desc',
+                        'id' => 'nav-item-props',
+                        'titleKey' => 'components.nav.propGroups.item.title',
+                        'descKey' => 'components.nav.propGroups.item.desc',
                         'items' => [
-                            ['NavGroup.title', 'ReactNode', 'required', 'components.nav.propGroups.subcomponents.props.nav_group_title'],
-                            ['NavGroup.icon', 'ReactNode', '—', 'components.nav.propGroups.subcomponents.props.nav_group_icon'],
-                            ['NavGroup.defaultOpen', 'boolean', 'false', 'components.nav.propGroups.subcomponents.props.nav_group_default_open'],
-                            ['NavItem.href', 'string', "'#'", 'components.nav.propGroups.subcomponents.props.nav_item_href'],
-                            ['NavItem.active', 'boolean', 'false', 'components.nav.propGroups.subcomponents.props.nav_item_active'],
-                            ['NavItem.icon', 'ReactNode', '—', 'components.nav.propGroups.subcomponents.props.nav_item_icon'],
-                            ['NavItem.badge', 'ReactNode', '—', 'components.nav.propGroups.subcomponents.props.nav_item_badge'],
-                            ['NavItem.badgeColor', 'NavBadgeColor', "'vibe'", 'components.nav.propGroups.subcomponents.props.nav_item_badge_color'],
-                            ['NavItem.pinnable', 'boolean', 'Inherit', 'components.nav.propGroups.subcomponents.props.nav_item_pinnable'],
-                            ['NavItem.pinId', 'string', 'Auto href', 'components.nav.propGroups.subcomponents.props.nav_item_pin_id'],
-                            ['NavItem.renderLink', '(props) => ReactNode', '—', 'components.nav.propGroups.subcomponents.props.nav_item_render_link'],
-                            ['NavLabel.collapsible', 'boolean', 'false', 'components.nav.propGroups.subcomponents.props.nav_label_collapsible'],
+                            ['href', 'string', "'#'", 'components.nav.propGroups.subcomponents.props.nav_item_href'],
+                            ['active', 'boolean', 'false', 'components.nav.propGroups.subcomponents.props.nav_item_active'],
+                            ['icon', 'ReactNode', '—', 'components.nav.propGroups.subcomponents.props.nav_item_icon'],
+                            ['badge', 'ReactNode', '—', 'components.nav.propGroups.subcomponents.props.nav_item_badge'],
+                            ['badgeColor', "'vibe' | 'secondary' | 'primary' | 'success' | 'info' | 'warning' | 'destructive'", "'vibe'", 'components.nav.propGroups.subcomponents.props.nav_item_badge_color'],
+                            ['pinnable', 'boolean', 'Inherit', 'components.nav.propGroups.subcomponents.props.nav_item_pinnable'],
+                            ['pinId', 'string', 'Auto href', 'components.nav.propGroups.subcomponents.props.nav_item_pin_id'],
+                            ['renderLink', '(props) => ReactNode', '—', 'components.nav.propGroups.subcomponents.props.nav_item_render_link'],
+                        ],
+                    ],
+                    [
+                        'id' => 'nav-group-props',
+                        'titleKey' => 'components.nav.propGroups.group.title',
+                        'descKey' => 'components.nav.propGroups.group.desc',
+                        'items' => [
+                            ['title', 'ReactNode', 'required', 'components.nav.propGroups.subcomponents.props.nav_group_title'],
+                            ['icon', 'ReactNode', '—', 'components.nav.propGroups.subcomponents.props.nav_group_icon'],
+                            ['active', 'boolean', 'false', 'components.nav.propGroups.subcomponents.props.nav_group_active'],
+                            ['defaultOpen', 'boolean', 'false', 'components.nav.propGroups.subcomponents.props.nav_group_default_open'],
+                        ],
+                    ],
+                    [
+                        'id' => 'nav-label-props',
+                        'titleKey' => 'components.nav.propGroups.label.title',
+                        'descKey' => 'components.nav.propGroups.label.desc',
+                        'items' => [
+                            ['title', 'string', '—', 'components.nav.propGroups.subcomponents.props.nav_label_title'],
+                            ['collapsible', 'boolean', 'false', 'components.nav.propGroups.subcomponents.props.nav_label_collapsible'],
+                            ['defaultOpen', 'boolean', 'true', 'components.nav.propGroups.subcomponents.props.nav_label_default_open'],
+                            ['open', 'boolean', '—', 'components.nav.propGroups.subcomponents.props.nav_label_open'],
+                            ['onToggle', '(open: boolean) => void', '—', 'components.nav.propGroups.subcomponents.props.nav_label_on_toggle'],
                         ],
                     ],
                     [
@@ -1528,8 +1856,12 @@ TSX,
                             ['NavPinned.title', 'ReactNode', "'Pinned'", 'components.nav.propGroups.pinnedHistory.props.pinned_title'],
                             ['NavPinned.items', 'PinnedNavEntry[]', 'Context entries', 'components.nav.propGroups.pinnedHistory.props.pinned_items'],
                             ['NavPinned.resolveEntry', '(entry: PinnedNavEntry) => PinnedNavEntry', '—', 'components.nav.propGroups.pinnedHistory.props.pinned_resolve_entry'],
+                            ['NavPinned.onItemSelect', '(entry: PinnedNavEntry) => void', '—', 'components.nav.propGroups.pinnedHistory.props.pinned_on_item_select'],
+                            ['NavPinned.renderLink', 'NavItemProps["renderLink"]', '—', 'components.nav.propGroups.pinnedHistory.props.pinned_render_link'],
+                            ['NavHistory.title', 'ReactNode', "'Recent'", 'components.nav.propGroups.pinnedHistory.props.history_title'],
                             ['NavHistory.limit', 'number', '10', 'components.nav.propGroups.pinnedHistory.props.history_limit'],
                             ['NavHistory.storageKey', 'string', "'vibe-page-history'", 'components.nav.propGroups.pinnedHistory.props.history_storage_key'],
+                            ['NavHistory.onSelect', '(entry: NavHistoryEntry) => void', '—', 'components.nav.propGroups.pinnedHistory.props.history_on_select'],
                             ['NavHistory.onClear', '() => void', '—', 'components.nav.propGroups.pinnedHistory.props.history_on_clear'],
                         ],
                     ],
@@ -1541,19 +1873,19 @@ TSX,
                 'groupKey' => 'actions',
                 'secondaryBadge' => '<Breadcrumb>',
                 'heroPreview' => [
+                    'titleKey' => 'components.breadcrumb.hero_preview_title',
+                    'center' => false,
                     'demo' => 'breadcrumb-overview',
                     'code' => <<<'TSX'
-import { Breadcrumb } from 'vibeui';
+import { Breadcrumb, BreadcrumbItem, Button } from 'vibeui';
 
 export function BreadcrumbHeroPreview() {
   return (
-    <Breadcrumb
-      items={[
-        { label: 'Docs', href: '/docs/react' },
-        { label: 'Navigation', href: '/docs/react/nav' },
-        { label: 'Breadcrumb', current: true },
-      ]}
-    />
+    <Breadcrumb title="Project Overview" titleTag="h1" showHome={false} actions={<Button variant="primary">Deploy</Button>}>
+      <BreadcrumbItem href="/">Home</BreadcrumbItem>
+      <BreadcrumbItem href="/workspaces">Workspaces</BreadcrumbItem>
+      <BreadcrumbItem current>Core UI</BreadcrumbItem>
+    </Breadcrumb>
   );
 }
 TSX,
@@ -1562,53 +1894,120 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.breadcrumb.usage.desc',
                     'code' => <<<'TSX'
-import { Breadcrumb } from 'vibeui';
+import { Breadcrumb, BreadcrumbItem } from 'vibeui';
 
 export function BasicBreadcrumb() {
-  return <Breadcrumb items={[{ label: 'Projects', href: '/projects' }, { label: 'Billing', current: true }]} />;
+  return (
+    <Breadcrumb showHome={false}>
+      <BreadcrumbItem href="/">Home</BreadcrumbItem>
+      <BreadcrumbItem href="/docs">Docs</BreadcrumbItem>
+      <BreadcrumbItem current>Breadcrumb</BreadcrumbItem>
+    </Breadcrumb>
+  );
 }
 TSX,
                 ],
                 'sections' => [
                     [
-                        'id' => 'variants',
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.breadcrumb.sections.basic_usage.title',
+                        'descKey' => 'components.breadcrumb.sections.basic_usage.desc',
+                        'previewTitleKey' => 'components.breadcrumb.sections.basic_usage.preview_title',
+                        'center' => false,
+                        'demo' => 'breadcrumb-basic',
+                        'code' => <<<'TSX'
+<Breadcrumb title="User Management" showHome={false}>
+  <BreadcrumbItem href="#">Home</BreadcrumbItem>
+  <BreadcrumbItem href="#">Products</BreadcrumbItem>
+  <BreadcrumbItem href="#">Electronics</BreadcrumbItem>
+  <BreadcrumbItem current>Workstation Pro</BreadcrumbItem>
+</Breadcrumb>
+
+<Breadcrumb showHome={false}>
+  <BreadcrumbItem href="#">Home</BreadcrumbItem>
+  <BreadcrumbItem current>Workstation Pro</BreadcrumbItem>
+</Breadcrumb>
+TSX,
+                    ],
+                    [
+                        'id' => 'button-slot',
+                        'titleKey' => 'components.breadcrumb.sections.button_slot.title',
+                        'descKey' => 'components.breadcrumb.sections.button_slot.desc',
+                        'previewTitleKey' => 'components.breadcrumb.sections.button_slot.preview_title',
+                        'center' => false,
+                        'demo' => 'breadcrumb-button-slot',
+                        'code' => <<<'TSX'
+<Breadcrumb
+  title="User Management"
+  showHome={false}
+  actions={
+    <div className="flex items-center gap-2">
+      <Button variant="secondary">Export</Button>
+      <Button variant="primary">Add Member</Button>
+    </div>
+  }
+>
+  <BreadcrumbItem href="#">Home</BreadcrumbItem>
+  <BreadcrumbItem current>User Management</BreadcrumbItem>
+</Breadcrumb>
+TSX,
+                    ],
+                    [
+                        'id' => 'icons-separators',
                         'titleKey' => 'components.breadcrumb.sections.variants.title',
                         'descKey' => 'components.breadcrumb.sections.variants.desc',
+                        'center' => false,
                         'previews' => [
-                            ['title' => 'separator="chevron"', 'demo' => 'breadcrumb-variant-chevron', 'code' => '<Breadcrumb separator="chevron" items={[{ label: \'Workspace\', href: \'#\' }, { label: \'Settings\' }]} />'],
-                            ['title' => 'separator="slash"', 'demo' => 'breadcrumb-variant-slash', 'code' => '<Breadcrumb separator="slash" items={[{ label: \'Workspace\', href: \'#\' }, { label: \'Settings\' }]} />'],
-                            ['title' => 'separator="arrow"', 'demo' => 'breadcrumb-variant-arrow', 'code' => '<Breadcrumb separator="arrow" items={[{ label: \'Workspace\', href: \'#\' }, { label: \'Settings\' }]} />'],
-                            ['title' => 'separator="dot"', 'demo' => 'breadcrumb-variant-dot', 'code' => '<Breadcrumb separator="dot" items={[{ label: \'Workspace\', href: \'#\' }, { label: \'Settings\' }]} />'],
+                            ['title' => 'separator="chevron"', 'demo' => 'breadcrumb-variant-chevron', 'code' => '<Breadcrumb separator="chevron" showHome={false}><BreadcrumbItem href="#">Home</BreadcrumbItem><BreadcrumbItem href="#">Orders</BreadcrumbItem><BreadcrumbItem current>Invoice #INV-2026</BreadcrumbItem></Breadcrumb>'],
+                            ['title' => 'separator="slash"', 'demo' => 'breadcrumb-variant-slash', 'code' => '<Breadcrumb separator="slash" showHome={false}>...</Breadcrumb>'],
+                            ['title' => 'separator="arrow"', 'demo' => 'breadcrumb-variant-arrow', 'code' => '<Breadcrumb separator="arrow" showHome={false}>...</Breadcrumb>'],
+                            ['title' => 'separator="dot"', 'demo' => 'breadcrumb-variant-dot', 'code' => '<Breadcrumb separator="dot" showHome={false}>...</Breadcrumb>'],
                         ],
                     ],
                     [
                         'id' => 'collapse',
                         'titleKey' => 'components.breadcrumb.sections.collapse.title',
                         'descKey' => 'components.breadcrumb.sections.collapse.desc',
+                        'previewTitleKey' => 'components.breadcrumb.sections.collapse.preview_title',
+                        'center' => false,
                         'demo' => 'breadcrumb-collapse',
                         'code' => <<<'TSX'
 import { Breadcrumb } from 'vibeui';
 
 export function CollapsedBreadcrumb() {
   return (
-    <Breadcrumb
-      maxItems={3}
-      separator="chevron"
-      items={[
-        { label: 'Org', href: '#org' },
-        { label: 'Cluster', href: '#cluster' },
-        { label: 'Workloads', href: '#workloads' },
-        { label: 'Edge API', current: true },
-      ]}
-    />
+    <div className="space-y-4">
+      <Breadcrumb
+        maxItems={3}
+        separator="chevron"
+        showHome={false}
+        items={[
+          { label: 'Organization', href: '#org' },
+          { label: 'Production Cluster', href: '#cluster' },
+          { label: 'Workloads', href: '#workloads' },
+          { label: 'Axum Edge API', current: true },
+        ]}
+      />
+      <Breadcrumb
+        showHome={false}
+        separator="slash"
+        items={[
+          { label: 'Docs', href: '#docs' },
+          { label: 'React', href: '#react' },
+          { label: 'Breadcrumb', current: true },
+        ]}
+      />
+    </div>
   );
 }
 TSX,
                     ],
                     [
-                        'id' => 'auto-title',
+                        'id' => 'auto-items',
                         'titleKey' => 'components.breadcrumb.sections.auto_title.title',
                         'descKey' => 'components.breadcrumb.sections.auto_title.desc',
+                        'previewTitleKey' => 'components.breadcrumb.sections.auto_title.preview_title',
+                        'center' => false,
                         'demo' => 'breadcrumb-auto-title',
                         'code' => <<<'TSX'
 import { Breadcrumb, BreadcrumbItem, Button } from 'vibeui';
@@ -1623,9 +2022,9 @@ export function AutoPathBreadcrumbHeader() {
         routeLabels={{ billing: 'Billing & Plan' }}
         title="Invoices & Usage"
         titleTag="h3"
-        actions={<Button size="xs" variant="secondary">Export PDF</Button>}
+        actions={<Button variant="secondary">Export PDF</Button>}
       />
-      <Breadcrumb wrap separator="->">
+      <Breadcrumb wrap separator="->" showHome={false}>
         <BreadcrumbItem href="/">Home</BreadcrumbItem>
         <BreadcrumbItem href="/settings">Settings</BreadcrumbItem>
         <BreadcrumbItem current>SSH Deploy Keys</BreadcrumbItem>
@@ -1648,6 +2047,7 @@ TSX,
                     ['homeHref', 'string', "'/'", 'components.breadcrumb.props.homeHref'],
                     ['homeLabel', 'ReactNode', "'Home'", 'components.breadcrumb.props.homeLabel'],
                     ['title', 'boolean | ReactNode', '—', 'components.breadcrumb.props.title'],
+                    ['titleClassName', 'string', '—', 'components.breadcrumb.props.titleClassName'],
                     ['titleTag', "'h1' | 'h2' | 'h3' | 'h4' | 'span' | 'div'", "'h2'", 'components.breadcrumb.props.titleTag'],
                     ['appName', 'string', "'App'", 'components.breadcrumb.props.appName'],
                     ['actions', 'ReactNode', '—', 'components.breadcrumb.props.actions'],
@@ -1665,6 +2065,10 @@ TSX,
                             ['label', 'ReactNode', 'components.breadcrumb.propGroups.item.rows.0.2'],
                             ['href', 'string?', 'components.breadcrumb.propGroups.item.rows.1.2'],
                             ['current', 'boolean?', 'components.breadcrumb.propGroups.item.rows.2.2'],
+                            ['active', 'boolean?', 'components.breadcrumb.propGroups.item.rows.3.2'],
+                            ['separator', 'BreadcrumbSeparatorType | ReactNode?', 'components.breadcrumb.propGroups.item.rows.4.2'],
+                            ['wrapperClassName', 'string?', 'components.breadcrumb.propGroups.item.rows.5.2'],
+                            ['renderLink', '(item: BreadcrumbItemData, className: string) => ReactNode', 'components.breadcrumb.propGroups.item.rows.6.2'],
                         ],
                     ],
                 ],
@@ -1677,14 +2081,15 @@ TSX,
                 'heroPreview' => [
                     'demo' => 'grid-overview',
                     'code' => <<<'TSX'
-import { Grid, GridItem } from 'vibeui';
+import { Grid, GridCard, GridToolbar } from 'vibeui';
 
 export function GridHeroPreview() {
   return (
-    <Grid cols={3} gap="4">
-      <GridItem>Compute Cluster</GridItem>
-      <GridItem>Edge Cache</GridItem>
-      <GridItem>Queue Worker</GridItem>
+    <Grid id="hero-board" cols={12} gap="4" reorderable resizable persist={false} dragHandle="visible">
+      <GridToolbar title="Operations Cockpit" description="Reorder or resize dashboard spans cleanly." />
+      <GridCard id="tenants" title="Active Tenants" colSpan={4}>1,284</GridCard>
+      <GridCard id="queue" title="Queue Throughput" colSpan={4} variant="elevated">4,920/s</GridCard>
+      <GridCard id="latency" title="Edge Latency" colSpan={4} variant="muted">11.4 ms</GridCard>
     </Grid>
   );
 }
@@ -1774,7 +2179,7 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['cols', '1 | 2 | 3 | 4 | 6 | 12', '3', 'components.grid.props.cols'],
+                    ['cols', '1 | 2 | 3 | 4 | 6 | 12', '12', 'components.grid.props.cols'],
                     ['gap', "'2' | '3' | '4' | '6' | '8'", "'4'", 'components.grid.props.gap'],
                     ['responsive', 'boolean', 'true', 'components.grid.props.responsive'],
                     ['reorderable', 'boolean', 'false', 'components.grid.props.reorderable'],
@@ -1837,9 +2242,9 @@ import { Card, CardHeader, CardTitle, GridList } from 'vibeui';
 
 export function GridListHeroPreview() {
   return (
-    <GridList title="Deployed Apps" badge="3" defaultLayout="grid" showSwitcher>
-      <Card><CardHeader><CardTitle>api-gateway</CardTitle></CardHeader></Card>
-      <Card><CardHeader><CardTitle>billing-worker</CardTitle></CardHeader></Card>
+    <GridList title="Active Microservices" badge="4 Online" defaultLayout="list" showSwitcher>
+      <Card><CardHeader><CardTitle>axum-edge</CardTitle></CardHeader></Card>
+      <Card><CardHeader><CardTitle>inertia-bridge</CardTitle></CardHeader></Card>
     </GridList>
   );
 }
@@ -1862,6 +2267,24 @@ export function BasicGridList() {
 TSX,
                 ],
                 'sections' => [
+                    [
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.grid-list.sections.basic_usage.title',
+                        'descKey' => 'components.grid-list.sections.basic_usage.desc',
+                        'demo' => 'grid-list-basic',
+                        'code' => <<<'TSX'
+import { Card, CardHeader, CardTitle, GridList } from 'vibeui';
+
+export function BasicGridListShowcase() {
+  return (
+    <GridList title="Workspace Services" defaultLayout="grid" showSwitcher>
+      <Card><CardHeader><CardTitle>api-gateway</CardTitle></CardHeader></Card>
+      <Card><CardHeader><CardTitle>auth-service</CardTitle></CardHeader></Card>
+    </GridList>
+  );
+}
+TSX,
+                    ],
                     [
                         'id' => 'custom',
                         'titleKey' => 'components.grid-list.sections.custom.title',
@@ -1977,12 +2400,7 @@ TSX,
 import { Skeleton } from 'vibeui';
 
 export function SkeletonHeroPreview() {
-  return (
-    <div className="space-y-3">
-      <Skeleton variant="text" lines={3} />
-      <Skeleton variant="card" />
-    </div>
-  );
+  return <Skeleton variant="card" />;
 }
 TSX,
                 ],

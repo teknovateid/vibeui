@@ -42,6 +42,8 @@ export interface TextareaPromptProps
     onValueChange?: (value: string) => void;
     onSubmitPrompt?: (payload: { value: string; files: File[] }) => void | Promise<void>;
     onStop?: () => void;
+    header?: React.ReactNode;
+    toolbarStart?: React.ReactNode;
     wrapperClassName?: string;
 }
 
@@ -102,6 +104,8 @@ export function TextareaPrompt({
     disabled = false,
     readOnly = false,
     required = false,
+    header,
+    toolbarStart,
     wrapperClassName,
     className,
     ...props
@@ -288,6 +292,12 @@ export function TextareaPrompt({
                     className,
                 )}
             >
+                {header ? (
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-border/50 bg-muted/20 text-xs">
+                        {header}
+                    </div>
+                ) : null}
+
                 {previewPosition === 'top' && attachmentBar}
 
                 <textarea
@@ -338,6 +348,7 @@ export function TextareaPrompt({
 
                 <div className="flex items-center justify-between gap-2 px-3 py-2 border-t border-border/50 bg-muted/15">
                     <div className="flex items-center gap-2">
+                        {toolbarStart}
                         {showAttachButton && (
                             <button
                                 type="button"

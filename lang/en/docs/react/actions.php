@@ -95,9 +95,12 @@ return [
         'sections' => [
             'variants' => ['title' => 'Semantic Variants', 'desc' => 'Solid, outlined, ghost, secondary, and soft translucent status palettes.'],
             'sizes' => ['title' => 'Size Scale (`xs` – `xl`)', 'desc' => 'Proportional pill heights and text scales across dense tables or headers.'],
-            'indicators' => ['title' => 'Status Dots & Pulse Animations', 'desc' => 'Combine `dot` and `dotPulse` for real-time worker streams or warning alerts.'],
-            'affixes' => ['title' => 'Prefixes, Suffixes & Clickable Links', 'desc' => 'Affix monospace metadata (units/versions) or convert any badge into a hyperlink with `href`.'],
+            'pill' => ['title' => 'Pill / Rounded Full', 'desc' => 'Round badge corners cleanly using Tailwind `className="rounded-full"`.'],
+            'indicators' => ['title' => 'Status Dots (`dot` & `dotPulse`)', 'desc' => 'Combine `dot` and `dotPulse` for real-time worker streams or warning alerts.'],
+            'animations' => ['title' => 'Attention Animations (`pulse`, `pop`, `shake`, `wobble`)', 'desc' => 'Apply subtle keyframe motion onto notification counters or highlight pills.'],
+            'affixes' => ['title' => 'Icons, Prefixes & Suffixes', 'desc' => 'Combine leading/trailing icons with monospaced `prefix` versions or `suffix` measurement units.'],
             'dismiss' => ['title' => 'Interactive Dismissible Tag List', 'desc' => 'Provide `onDismiss` callbacks to let users remove filter chips cleanly.'],
+            'as_link' => ['title' => 'Clickable Hyperlink Badges (`href`)', 'desc' => 'Turn any badge cleanly into a styled semantic `<a>` navigation pill.'],
         ],
         'props' => [
             'variant' => 'Semantic surface contrast token.',
@@ -122,9 +125,11 @@ return [
         'description' => 'Profile identity circle or square falling back smoothly to deterministic initials and color hashes with presence indicator dots and `AvatarGroup` stacks.',
         'usage' => ['desc' => 'Pass `src` or `name` to `<Avatar>`. Defaults to `size="md"`, `shape="circle"`, and automatic deterministic hash color (`color="auto"`).'],
         'sections' => [
-            'variants' => ['title' => 'Deterministic Hash & Semantic Colors', 'desc' => 'Assign consistent background colors automatically via `name` hash or explicit semantic `color` props.'],
+            'fallbacks' => ['title' => 'Initials & Image Fallback', 'desc' => 'Automatically extracts clean two-letter initials or falls back smoothly on missing/broken `src` URLs.'],
             'sizes' => ['title' => 'Size Scale (`xs` – `2xl`)', 'desc' => 'Scales smoothly from 24px inline list thumbnails to 80px profile header portraits.'],
-            'shapes' => ['title' => 'Circle vs Square & Live Fallback', 'desc' => 'Choose `circle` or `rounded-xl` `square` geometry paired with `online` / `busy` / `away` / `offline` indicators and automatic image error fallback.'],
+            'shapes' => ['title' => 'Circle vs Square Geometry', 'desc' => 'Choose crisp circular identities (`circle`) or rounded workspace icons (`square`).'],
+            'indicators' => ['title' => 'Presence Status Dots (`online`, `away`, `busy`, `offline`)', 'desc' => 'Display live availability indicators anchored neatly to the avatar corner.'],
+            'variants' => ['title' => 'Deterministic Hash & Semantic Colors', 'desc' => 'Assign consistent background colors automatically via `name` hash or explicit semantic `color` props.'],
             'group' => ['title' => 'Stacked `AvatarGroup` & Overflow Counter', 'desc' => 'Overlap team avatars tightly and summarize overflowing members inside an automatic `+N` ring tile.'],
         ],
         'props' => [
@@ -155,8 +160,10 @@ return [
         'description' => 'Deliberate slide-to-confirm safety track (`Swipe` / `ButtonSwipe`) preventing accidental high-risk actions with threshold commitment, keyboard access, hidden form submission, custom icons, `readOnly` locks, and async promises.',
         'usage' => ['desc' => 'Attach an `onConfirm` callback (or set `type="submit"` + `name`) on `<Swipe>`. Defaults to `variant="primary"`, `size="md"`, and `threshold={0.85}`.'],
         'sections' => [
+            'basic_usage' => ['title' => 'Basic Usage', 'desc' => 'Interactive deliberate confirm track requiring full slider pull before executing.'],
             'variants' => ['title' => 'Semantic Track Variants', 'desc' => 'Style critical danger confirmations, deploys, or approvals using Vibe status colors.'],
             'sizes' => ['title' => 'Track Size Scale (`xs` – `xl`)', 'desc' => 'Compact inline confirmations up to prominent mobile lock sliders.'],
+            'corner_shape' => ['title' => 'Corner Shapes & Pill Track', 'desc' => 'Switch effortlessly from rounded corners to full pill tracks via `className="rounded-full"`.'],
             'async' => ['title' => 'Async Promises, `autoReset` & Disabled Lock', 'desc' => 'Hold loading spinner while awaiting promise handlers and optionally auto-reset back to idle.'],
             'form_reset' => ['title' => 'Pill Forms, Hidden Inputs, `onReset` & `readOnly`', 'desc' => 'Submit host forms automatically with `name`/`value`/`type="submit"`, round tracks cleanly with `className="rounded-full"`, or display read-only previews.'],
         ],
@@ -190,9 +197,11 @@ return [
         'description' => 'One-click clipboard copy utility supporting inline buttons, boxed/code fields, bullet masking for confidential tokens, and directional confirmation bubbles.',
         'usage' => ['desc' => 'Pass `value` to `<Clipboard>`. Defaults to `mode="inline"` button behavior or use `mode="box"` for framed terminal/input fields.'],
         'sections' => [
+            'basic_usage' => ['title' => 'Basic Usage (Inline Trigger)', 'desc' => 'Compact one-click copy buttons suitable for tables, toolbars, and action rows.'],
+            'target_element' => ['title' => 'DOM Target Selector (`target`)', 'desc' => 'Copy live text or input values from another DOM element lazily on click using any CSS selector.'],
             'variants' => ['title' => 'Visual Variants', 'desc' => 'Adapt cleanly from secondary buttons inside headers to bordered terminal code boxes.'],
             'sizes' => ['title' => 'Size Scale (`xs` – `xl`)', 'desc' => 'Consistent height and button trigger scale from `xs` to `xl`.'],
-            'modes' => ['title' => 'Inline Buttons, Masked Secrets & Code Prefixes', 'desc' => 'Conceal sensitive API tokens visually with `masked={true}` while copying real values silently.'],
+            'modes' => ['title' => 'Field & Code Boxes + Masked Secrets', 'desc' => 'Conceal sensitive API tokens visually with `masked={true}` while copying real values silently.'],
             'bubbles' => ['title' => 'Confirmation Bubble Directions', 'desc' => 'Configure `top`, `bottom`, `left`, or `right` floating copy feedback pills.'],
             'bank_account' => ['title' => 'Large Bank Account Number', 'desc' => 'Pair prominent `tabular-nums` account typography (spaced for readability) with raw numeric `value` copying so banking apps receive unformatted digits cleanly.'],
         ],
@@ -274,7 +283,8 @@ return [
         'description' => 'Accessible horizontal and vertical structural rules with optional centered inline text dividers.',
         'usage' => ['desc' => 'Render `<Separator />` cleanly with `orientation="horizontal"` (default), pass `text="OR"` for inline labels, or set `orientation="vertical"`.'],
         'sections' => [
-            'context' => ['title' => 'Contextual Auth & Navigation Usage', 'desc' => 'Separate SSO providers from forms and space footer navigation links evenly.'],
+            'orientations' => ['title' => 'Horizontal & Vertical Orientations', 'desc' => 'Render full-width horizontal rules or inline `orientation="vertical"` dividers inside flex headers.'],
+            'context' => ['title' => 'Labeled Dividers & Auth Cards', 'desc' => 'Separate SSO providers from forms with centered `text` dividers cleanly.'],
         ],
         'props' => [
             'orientation' => 'Direction rendered with semantic `aria-orientation` attribute.',
@@ -285,17 +295,39 @@ return [
     'header' => [
         'title' => 'Header',
         'description' => 'Responsive navigation top bar offering 9 visual presets (`default`, `header`, `muted`, `card`, `glass`, `bordered`, `transparent`, `primary`, `sticky`), composable heading/actions primitives, and threshold-aware sticky scroll transitions.',
+        'hero_preview_title' => 'Header Showcase',
         'usage' => ['desc' => 'Configure `<Header brand={...} actions={...} />` or compose `<HeaderHeading>`, `<HeaderSubheading>`, and `<HeaderActions>` children inside `<Header>`.'],
         'sections' => [
-            'variants' => ['title' => 'Header Visual Variants', 'desc' => 'Interactive previews across `default`, `glass`, `bordered`, `transparent`, and `primary` surfaces (`header`, `muted`, `card`, and `sticky` presets also supported).'],
-            'sizes' => ['title' => 'Height Scale (`sm` – `lg`)', 'desc' => 'Switch effortlessly between 48px compact bars and 64px spacious top headers.'],
-            'sticky' => ['title' => 'Sticky Glass Backdrop Scrolling', 'desc' => 'Scroll inside the preview frame to trigger `.is-scrolled` above `threshold` pixels cleanly.'],
-            'composition' => ['title' => 'Composable Heading, Subheading & Actions Slots', 'desc' => 'Build structured page title banners cleanly using `<HeaderHeading>`, `<HeaderSubheading>`, and `<HeaderActions>`.'],
+            'basic_usage' => [
+                'title' => 'Basic Usage',
+                'desc' => 'Combine an app brand mark, navigation or search area, and right-aligned utility actions inside a single top bar.',
+                'preview_title' => 'Standard Application Header',
+            ],
+            'sizes' => [
+                'title' => 'Padding Sizes (`sm`, `default`, `lg`)',
+                'desc' => 'Scale vertical and horizontal header padding smoothly between compact toolbars and spacious section headers.',
+                'preview_title' => 'Header Scale Comparison',
+            ],
+            'variants' => [
+                'title' => 'Color Variants',
+                'desc' => 'Interactive previews across `default`, `header`, `muted`, `glass`, and `primary` surfaces (`card`, `bordered`, `transparent`, and `sticky` presets also supported).',
+                'preview_title' => 'Card, Dedicated Header, Muted, Glass & Primary Surfaces',
+            ],
+            'sticky' => [
+                'title' => 'Sticky Glass Backdrop Scrolling',
+                'desc' => 'Scroll inside the preview frame to trigger `.is-scrolled` translucency cleanly above `threshold` pixels.',
+                'preview_title' => 'Sticky Header Scroll Transition',
+            ],
+            'composition' => [
+                'title' => 'Rich Profile Composition',
+                'desc' => 'Build structured page title banners cleanly using `<HeaderHeading>`, `<HeaderSubheading>`, `<Avatar>`, and `<HeaderActions>`.',
+                'preview_title' => 'User Profile Banner Header',
+            ],
         ],
         'props' => [
             'variant' => 'Surface preset (`default`, `header`, `muted`, `card`, `glass`, `bordered`, `transparent`, `primary`, or `sticky`).',
-            'size' => 'Sets header bar height (`sm` 48px, `md`/`default` 56px, `lg` 64px) and horizontal padding.',
-            'sticky' => 'Applies `sticky top-0 z-40` pinning and tracks container/window scroll past `threshold`.',
+            'size' => 'Sets header bar padding scale (`sm`, `md`/`default`, `lg`).',
+            'sticky' => 'Applies `sticky top-0 z-50` pinning and tracks container/window scroll past `threshold`.',
             'threshold' => 'Scroll pixel offset past which sticky headers activate `.is-scrolled` translucency.',
             'scrolledClassName' => 'Custom utility classes applied when sticky header is scrolled past `threshold`.',
             'unscrolledClassName' => 'Custom utility classes applied while scroll offset sits at or below `threshold`.',
@@ -320,12 +352,35 @@ return [
     'nav' => [
         'title' => 'Nav',
         'description' => 'Context-synchronized sidebar navigation tree supporting `compact`/`relaxed` density, edge indicators, collapsible `NavGroup` and `NavLabel` sections, persistent `NavPinned` favorites, `NavHistory` recents, color badges, and Inertia `renderLink`.',
+        'hero_preview_title' => 'Nav Showcase',
         'usage' => ['desc' => 'Wrap `NavPinned`, `NavHistory`, `NavLabel`, `NavGroup`, and `NavItem` inside `<Nav>` (`variant="sidebar"`, `density="default"`).'],
         'sections' => [
-            'variants' => ['title' => 'Active Item Style Variants', 'desc' => 'Dedicated previews for `sidebar`, `primary`, `subtle`, and left-border `line` indicators.'],
+            'basic_usage' => [
+                'title' => 'Basic Usage',
+                'desc' => 'Render clean vertical navigation links with leading SVG icons, trailing count badges, and an active indicator.',
+                'preview_title' => 'Simple Vertical Menu',
+            ],
+            'groups' => [
+                'title' => 'Collapsible Navigation Groups',
+                'desc' => 'Mix `defaultOpen` accordions, nested route highlights, trailing status badges, and `@inertiajs/react` `renderLink` overrides.',
+                'preview_title' => 'Nested Expandable Menu Groups',
+            ],
+            'labels' => [
+                'title' => 'Tiered Navigation Labels',
+                'desc' => 'Separate workspaces using static section captions or collapsible `<NavLabel>` toggles.',
+                'preview_title' => 'Tiered Sections',
+            ],
+            'variants' => [
+                'title' => 'Visual Variants & Spacing Density',
+                'desc' => 'Combine `line`, `subtle`, `primary`, and `sidebar` item highlights with `compact`, `default`, or `relaxed` row density.',
+                'preview_title' => 'Line Indicator & Subtle Compact Styles',
+            ],
             'density' => ['title' => 'Spacing Density & Indicator Bars', 'desc' => 'Switch between `compact` administrative trees and `relaxed` reader sidebars with edge indicators.'],
-            'groups' => ['title' => 'Collapsible Accordions, Badges & Inertia Links', 'desc' => 'Mix `defaultOpen` accordions, trailing status badges, and `@inertiajs/react` `renderLink` overrides.'],
-            'pinning_history' => ['title' => 'User-Pinned Shortcuts (`NavPinned`) & Page History (`NavHistory`)', 'desc' => 'Allow users to pin frequent links to `localStorage` up to `maxPin`, render recent route history with `<NavHistory>`, toggle collapsible `<NavLabel>`, and color status badges via `badgeColor`.'],
+            'pinning_history' => [
+                'title' => 'User-Pinned Shortcuts (`NavPinned`) & Page History (`NavHistory`)',
+                'desc' => 'Allow users to pin frequent links to `localStorage` up to `maxPin`, render recent route history with `<NavHistory>`, toggle collapsible `<NavLabel>`, and color status badges via `badgeColor`.',
+                'preview_title' => 'Pinnable Navigation Shortcuts',
+            ],
         ],
         'props' => [
             'variant' => 'Active item styling propagated via React Context to descendant `NavItem` links.',
@@ -339,12 +394,25 @@ return [
             'className' => 'Additional container spacing classes on the `<nav>` wrapper.',
         ],
         'propGroups' => [
+            'item' => [
+                'title' => 'NavItem Props',
+                'desc' => 'Individual navigation link options with active state highlighting, trailing badges, pinning, and router integration.',
+            ],
+            'group' => [
+                'title' => 'NavGroup Props',
+                'desc' => 'Expandable submenu container grouping nested `NavItem` links under a chevron accordion trigger.',
+            ],
+            'label' => [
+                'title' => 'NavLabel Props',
+                'desc' => 'Section divider heading supporting static text captions or collapsible child groups.',
+            ],
             'subcomponents' => [
                 'title' => 'NavGroup, NavItem & NavLabel API',
                 'desc' => 'Composable navigation tree primitives reading parent `<Nav>` context automatically.',
                 'props' => [
                     'nav_group_title' => 'Section trigger label displayed on the collapsible group header button.',
                     'nav_group_icon' => 'Optional 16px leading icon rendered beside the group title.',
+                    'nav_group_active' => 'Highlights the group button and keeps its panel visible when child routes are active.',
                     'nav_group_default_open' => 'Determines whether the nested accordion group starts expanded initially.',
                     'nav_item_href' => 'Target URL path forwarded to `<a>` or `renderLink`.',
                     'nav_item_active' => 'Marks current item active with semantic `aria-current="page"` and variant highlight.',
@@ -354,7 +422,11 @@ return [
                     'nav_item_pinnable' => 'Explicitly shows/hides pin toggle for a single `NavItem`, overriding parent `<Nav>`.',
                     'nav_item_pin_id' => 'Stable pin key used when storing entries in `localStorage`.',
                     'nav_item_render_link' => 'Pluggable router wrapper callback (e.g. `@inertiajs/react` `<Link>`) preserving active classes.',
+                    'nav_label_title' => 'Text caption shown in the group separator heading (also accepts `children`).',
                     'nav_label_collapsible' => 'Turns `<NavLabel>` into an interactive accordion button (`defaultOpen`, `open`, `onToggle`).',
+                    'nav_label_default_open' => 'Controls whether a collapsible `<NavLabel>` section starts expanded.',
+                    'nav_label_open' => 'Controlled expanded state for collapsible `<NavLabel>` headers.',
+                    'nav_label_on_toggle' => 'Callback invoked when users expand or collapse a `<NavLabel>` section.',
                 ],
             ],
             'pinnedHistory' => [
@@ -364,8 +436,12 @@ return [
                     'pinned_title' => 'Header caption displayed above pinned shortcuts (`Pinned`).',
                     'pinned_items' => 'Optional controlled list of `PinnedNavEntry` objects overriding localStorage state.',
                     'pinned_resolve_entry' => 'Transformer mapping saved entries cleanly (e.g., syncing current active route highlight or translated title).',
+                    'pinned_on_item_select' => 'Callback triggered when a pinned shortcut item is clicked.',
+                    'pinned_render_link' => 'Custom router `<Link>` renderer applied to pinned shortcut links.',
+                    'history_title' => 'Header caption displayed above the recent navigation history list.',
                     'history_limit' => 'Maximum number of recent visits recorded inside `NavHistory` (`10` default).',
                     'history_storage_key' => '`localStorage` key holding recent navigation history.',
+                    'history_on_select' => 'Callback invoked when users choose a link from `NavHistory`.',
                     'history_on_clear' => 'Optional handler invoked when users click the Clear history action.',
                 ],
             ],
@@ -374,11 +450,34 @@ return [
     'breadcrumb' => [
         'title' => 'Breadcrumb',
         'description' => 'Semantic ARIA trail hierarchy supporting array `items` or declarative `<BreadcrumbItem>` children, `auto` URL segmentation, page `title` + `actions` headers, custom separator glyphs, and ellipsis collapse.',
+        'hero_preview_title' => 'Breadcrumb Showcase',
         'usage' => ['desc' => 'Pass an ordered `items` array, set `auto` for automatic path parsing, or compose `<BreadcrumbItem>` children inside `<Breadcrumb>`. Defaults to `separator="chevron"`.'],
         'sections' => [
-            'variants' => ['title' => 'Separator Glyph Variants', 'desc' => 'Dedicated interactive previews for `chevron` (`>`), `slash` (`/`), `arrow` (`->`), and `dot` (`•`) trail separators.'],
-            'collapse' => ['title' => 'Auto Ellipsis Collapse & `showHome={false}`', 'desc' => 'Trim deep multi-level navigation paths cleanly with `maxItems` or hide leading Home anchors.'],
-            'auto_title' => ['title' => 'Auto Path Generation (`auto`), Page Title Header & Declarative Items', 'desc' => 'Generate trails automatically from `pathname` while skipping numeric/UUID IDs (`hideNumericIds`), remap segments with `routeLabels`, render header `title` + `actions`, or compose declarative `<BreadcrumbItem>` children with `wrap`.'],
+            'basic_usage' => [
+                'title' => 'Basic Usage & Page Heading',
+                'desc' => 'Render clean breadcrumb trails standalone or paired with an upper page heading via `title` and `titleTag`.',
+                'preview_title' => 'With & Without Heading Title',
+            ],
+            'button_slot' => [
+                'title' => 'Heading Actions Slot',
+                'desc' => 'Attach right-aligned action buttons alongside the breadcrumb page title via the `actions` prop.',
+                'preview_title' => 'Breadcrumb Heading with Action Triggers',
+            ],
+            'variants' => [
+                'title' => 'Separator Glyph Variants',
+                'desc' => 'Dedicated interactive previews for `chevron` (`>`), `slash` (`/`), `arrow` (`->`), and `dot` (`•`) trail separators.',
+                'preview_title' => 'Chevron, Slash, Arrow & Dot Separators',
+            ],
+            'collapse' => [
+                'title' => 'Auto Ellipsis Collapse & `showHome={false}`',
+                'desc' => 'Trim deep multi-level navigation paths cleanly with `maxItems` or hide leading Home anchors.',
+                'preview_title' => 'Collapsed Middle Segments & Home Toggle',
+            ],
+            'auto_title' => [
+                'title' => 'Auto Path Generation (`auto`), Page Title Header & Declarative Items',
+                'desc' => 'Generate trails automatically from `pathname` while skipping numeric/UUID IDs (`hideNumericIds`), remap segments with `routeLabels`, render header `title` + `actions`, or compose declarative `<BreadcrumbItem>` children with `wrap`.',
+                'preview_title' => 'Auto URL Segmentation & Declarative Items',
+            ],
         ],
         'props' => [
             'items' => 'Ordered trail segments rendered inside semantic `<nav aria-label="Breadcrumb">`.',
@@ -393,6 +492,7 @@ return [
             'homeLabel' => 'Accessible label / Home text rendered when `auto` parses segments.',
             'title' => 'Renders a prominent heading title directly above/beside the trail (`true` displays `appName`).',
             'titleTag' => 'Semantic heading element wrapping rendered `title` (`h1`–`h4`, `span`, `div`).',
+            'titleClassName' => 'Additional typography and spacing classes applied directly to the `title` heading element.',
             'appName' => 'Fallback label shown when `title={true}` on index routes.',
             'actions' => 'Right-aligned toolbar action node displayed alongside the breadcrumb heading block.',
             'wrap' => 'Allows long breadcrumb items to wrap across lines instead of horizontally scrolling.',
@@ -408,6 +508,10 @@ return [
                     ['label', 'ReactNode', 'Rendered link or active leaf text (`children` when using `<BreadcrumbItem>`).'],
                     ['href', 'string?', 'Destination path; omits anchor element when undefined.'],
                     ['current', 'boolean?', 'Marks active page leaf (`active` alias) with `aria-current="page"`.'],
+                    ['active', 'boolean?', 'Convenience alias for `current` when styling the final active segment.'],
+                    ['separator', 'BreadcrumbSeparator?', 'Overrides parent separator glyph directly before/after a declarative `<BreadcrumbItem>`.'],
+                    ['wrapperClassName', 'string?', 'Extra classes merged onto the item `<li>` list container.'],
+                    ['renderLink', '(item, className) => ReactNode', 'Per-item router `<Link>` override bypassing parent `renderLink`.'],
                 ],
             ],
         ],
@@ -415,7 +519,7 @@ return [
     'grid' => [
         'title' => 'Grid',
         'description' => 'Responsive 12-column Tailwind Grid container supporting `GridItem` spans, drag-and-drop `reorderable` + `resizable` `<GridCard>` widgets, `localStorage` persistence, and `<GridToolbar>` reset actions.',
-        'usage' => ['desc' => 'Place `<GridItem>` or interactive `<GridCard>` widgets inside `<Grid>` (`cols={3}`, `gap="4"` by default).'],
+        'usage' => ['desc' => 'Place `<GridItem>` or interactive `<GridCard>` widgets inside `<Grid>` (`cols={12}`, `gap="4"` by default).'],
         'sections' => [
             'columns' => ['title' => '4-Column & Compact Gap Tracks', 'desc' => 'Switch grid column counts (`1` through `12`) and uniform gaps cleanly via props.'],
             'bento' => ['title' => 'Asymmetric 12-Col Bento Layouts', 'desc' => 'Combine `cols={12}` with `GridItem colSpan={8}` and `colSpan={4}` to structure workspace cockpits.'],
@@ -475,6 +579,7 @@ return [
         'description' => 'Collection showcase header paired with a Grid / List view switcher, `localStorage` persistence, `<GridListCard>` (`GridListItem`) entries, and `<GridListEmpty>` states.',
         'usage' => ['desc' => 'Wrap `<Card>` or `<GridListCard>` items inside `<GridList title="...">` (`defaultLayout="list"`, `showSwitcher={true}`).'],
         'sections' => [
+            'basic_usage' => ['title' => 'Basic Usage & Layout Switcher', 'desc' => 'Start with a clean Grid / List collection wrapper complete with top-right view switcher toggles.'],
             'custom' => ['title' => 'Default List Orientation & Header Actions', 'desc' => 'Start in `list` layout by default and pair secondary export toolbar buttons alongside the toggle.'],
             'rich_empty' => ['title' => 'Persistent View State, Rich `<GridListCard>` & `<GridListEmpty>`', 'desc' => 'Persist user grid/list preferences with `persist`, compose rich headers/actions/footers using `<GridListCard>`, and show `<GridListEmpty>` when zero results match.'],
         ],

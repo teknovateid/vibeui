@@ -99,6 +99,7 @@ function buildGeneratedValue(opts: {
     let core = '';
     if (opts.generator === 'pattern' && opts.pattern) {
         const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const lowerLetters = 'abcdefghijklmnopqrstuvwxyz';
         const digits = '0123456789';
         const alnum = CHARSETS.uppercase;
         core = opts.pattern
@@ -106,6 +107,7 @@ function buildGeneratedValue(opts: {
             .map((ch) => {
                 if (ch === '#') return digits[randomIndex(digits.length)];
                 if (ch === '@') return letters[randomIndex(letters.length)];
+                if (ch === '?') return lowerLetters[randomIndex(lowerLetters.length)];
                 if (ch === '*') return alnum[randomIndex(alnum.length)];
                 return ch;
             })
@@ -127,7 +129,7 @@ function buildGeneratedValue(opts: {
         }
     }
 
-    if (opts.uppercase && opts.generator !== 'slug') {
+    if (opts.uppercase && opts.generator !== 'slug' && opts.generator !== 'pattern') {
         core = core.toUpperCase();
     }
     return `${opts.prefix ?? ''}${core}${opts.suffix ?? ''}`;
@@ -147,12 +149,12 @@ export function InputGenerate({
     onGenerate,
     onAvailabilityChange,
     generator = 'random',
-    length = 10,
-    charset = 'uppercase',
+    length = 8,
+    charset = 'alphanumeric',
     pattern,
     prefix,
     suffix,
-    separator = '-',
+    separator,
     chunk,
     uppercase = true,
     copyable = true,

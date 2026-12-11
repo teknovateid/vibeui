@@ -3,38 +3,61 @@
 return [
     'textarea' => [
         'title' => 'Textarea & AI Prompt Composer',
-        'description' => 'Multi-line text field (`<Textarea>`) with progressive CSS `field-sizing: content` auto-resize + scrollHeight fallback and character counter, paired with the multimodal AI composer (`<TextareaPrompt>`) supporting clipboard image paste (`Ctrl/Cmd+V`), drag-and-drop uploads, attachment limits, `<ImageLightbox>` zoom previews, synced hidden `filesName` inputs, IME-safe Enter submission, and streaming Stop controls.',
+        'description' => 'Multi-line text field (`<Textarea>`) with progressive CSS `field-sizing: content` auto-resize + scrollHeight fallback and character counter, paired with the multimodal AI composer (`<TextareaPrompt>`) supporting clipboard image paste (`Ctrl/Cmd+V`), drag-and-drop uploads, custom header/toolbar slots, attachment limits, `<ImageLightbox>` zoom previews, synced hidden `filesName` inputs, IME-safe Enter submission, and streaming Stop controls.',
+        'hero_preview_title' => 'Featured Textarea Preview',
         'usage' => [
-            'desc' => 'Render `<Textarea>` with `autoResize` or `showCount` (defaults to `variant="default"`, `size="md"`, `rows={3}`), or use `<TextareaPrompt>` for AI chat and multimodal attachment workflows.',
+            'desc' => 'Render `<Textarea>` with `autoResize` or `showCount` (defaults to `variant="primary"`, `size="md"`, `rows={3}`), or use `<TextareaPrompt>` for AI chat and multimodal attachment workflows.',
         ],
         'sections' => [
+            'basic_usage' => [
+                'title' => 'Basic Usage',
+                'desc' => 'Use `<Textarea>` to accept standard multi-line text input with an integrated label and placeholder.',
+                'preview_title' => 'Basic Textarea',
+            ],
+            'autoresize' => [
+                'title' => 'Auto-Resize Feature',
+                'desc' => 'Set `autoResize` (using native CSS `field-sizing: content` with automatic JS height calculation fallback) so box height grows seamlessly without scrollbars.',
+                'preview_title' => 'Auto-Resize Textarea',
+            ],
+            'counter' => [
+                'title' => 'Character Counter',
+                'desc' => 'Combine `showCount` with `maxLength={150}` to display a live character counter badge beside the label.',
+                'preview_title' => 'Textarea with Character Counter',
+            ],
             'variants' => [
                 'title' => 'Visual Variants',
-                'desc' => 'Available across `default`, `primary`, `outline`, `filled`, `flush`, and `ghost` styles aligned with `<Input>`.',
+                'desc' => 'Available across `primary` (default), `outline`, `filled`, `flush`, and `ghost` styles aligned with `<Input>`.',
+                'preview_title' => 'Textarea Visual Variants',
             ],
             'sizes' => [
                 'title' => 'Size Scale (`xs` – `xl`)',
                 'desc' => 'Balanced vertical rhythm and font sizes matching companion form controls.',
-            ],
-            'autoresize_counter' => [
-                'title' => 'Auto-Resize (`field-sizing: content` + Fallback) & Live Counter',
-                'desc' => 'Expand smoothly as multi-line notes grow via `autoResize` (using native CSS `field-sizing: content` with automatic JS height calculation fallback) and display `{count}/{maxLength}` via `showCount`.',
+                'preview_title' => 'Textarea Size Scale',
             ],
             'helpers' => [
                 'title' => 'Required Indicators, Hints, Errors & Locks',
                 'desc' => 'Complete `FieldLabel`, `FieldMessage`, read-only legal display, and disabled support.',
+                'preview_title' => 'Required, Validation Error, Read-Only & Disabled States',
             ],
             'prompt_composer' => [
                 'title' => 'AI Prompt Composer (`<TextareaPrompt>`)',
                 'desc' => 'Built-in multimodal chat box supporting screenshot paste (`Ctrl/Cmd+V`), drag-and-drop file dropzone, file paperclip picker, `<ImageLightbox>` thumbnail zoom, auto-clear on submit (`clearOnSubmit`), and IME-safe `Enter` submission.',
+                'preview_title' => 'AI Prompt with Clipboard Paste & Preview',
+            ],
+            'prompt_toolbar' => [
+                'title' => 'Custom Toolbar, Model Selector & Slots',
+                'desc' => 'Compose custom controls inside `header` and `toolbarStart`, or switch `previewPosition="bottom"` to render attachment previews below the textarea.',
+                'preview_title' => 'Composer with Model Selector & Slots',
             ],
             'prompt_constraints' => [
-                'title' => 'Attachment Constraints (`accept`, `maxFiles`, `maxSize`), `filesName` & Stop Streaming',
-                'desc' => 'Restrict pasted/dropped/selected attachments by MIME or byte ceiling (`maxSize="2MB"`), render attachments below the editor (`previewPosition="bottom"`), sync a hidden `<input type="file" name={filesName} />`, and switch to an interactive Stop button via `loading` + `onStop`.',
+                'title' => 'File Type, Count & Size Limits',
+                'desc' => 'Constrain pasted/dropped/selected attachments using `accept`, `maxFiles`, and `maxSize`, sync `filesName`, and toggle streaming Stop state via `loading` + `onStop`.',
+                'preview_title' => 'Restricted Prompt Attachments (Images & PDF, Max 3 x 2MB)',
             ],
             'form_test' => [
-                'title' => 'Interactive Form Validation & JSON Payload',
-                'desc' => 'Test auto-expanding textarea binding and submission inside `<VibeForm>`.',
+                'title' => 'Form Testing Sandbox',
+                'desc' => 'Submit both `<Textarea>` and multipart `<TextareaPrompt>` attachments together inside `<VibeForm>`.',
+                'preview_title' => 'Form Testing Sandbox',
             ],
         ],
         'props' => [
@@ -75,6 +98,8 @@ return [
                     'files' => 'Controlled `File[]` attachments array.',
                     'onFilesChange' => 'Callback invoked whenever attachments are pasted, dropped, picked, or removed.',
                     'filesName' => 'Syncs attached files onto a native hidden `<input type="file">` with optional `[]` suffix when `multiple`.',
+                    'header' => 'Custom bar rendered along the top edge of the prompt composer frame.',
+                    'toolbarStart' => 'Custom controls slot rendered alongside the paperclip attach action at the start of the bottom toolbar.',
                     'onSubmitPrompt' => 'Invoked with `{ value, files }` on Send button click or non-composing `Enter`.',
                     'onStop' => 'Invoked when clicking the Stop button while `loading` is `true`.',
                     'size' => 'Text and control spacing scale (`sm`, `md`, `lg`).',

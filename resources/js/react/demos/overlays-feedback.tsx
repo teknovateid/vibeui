@@ -521,27 +521,57 @@ export function SheetPersistAnimationsDemo() {
 
 export function ToastOverviewDemo() {
     const toast = useVibeToast();
+
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <Button variant="primary" onClick={() => toast.success('Invoice sent to customer.', 'Email Queued')}>
+                Trigger Toast
+            </Button>
+            <Button variant="secondary" onClick={() => toast.info('Background sync completed.', 'Info')}>
+                Info Notification
+            </Button>
+            <Button variant="secondary" onClick={() => toast.warning('Quota usage reached 85%.', 'Warning')}>
+                Warning
+            </Button>
+        </div>
+    );
+}
+
+export function ToastBasicTypesDemo() {
+    const toast = useVibeToast();
+
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+            <Button variant="success" onClick={() => toast.success('Workspace configuration updated.', 'Success')}>Success</Button>
+            <Button variant="destructive" onClick={() => toast.error('Upstream returned status 502.', 'Error')}>Error</Button>
+            <Button variant="warning" onClick={() => toast.warning('API rate limit near threshold.', 'Warning')}>Warning</Button>
+            <Button variant="info" onClick={() => toast.info('Scheduled digest queued.', 'Info')}>Info</Button>
+        </div>
+    );
+}
+
+export function ToastPositionsStackDemo() {
+    const toast = useVibeToast();
     const [position, setPosition] = React.useState<ToastPosition>('bottom-right');
 
     return (
         <div className="space-y-3 text-center">
-            <div className="flex flex-wrap items-center justify-center gap-2">
-                <Button variant="success" onClick={() => toast.toast({ type: 'success', title: 'Saved', message: 'Settings synced with Axum.', position })}>
-                    Success Toast
-                </Button>
-                <Button variant="destructive" onClick={() => toast.toast({ type: 'error', title: 'Request Failed', message: 'Upstream timed out (504).', position })}>
-                    Error Toast
-                </Button>
-                <Button variant="warning" onClick={() => toast.toast({ type: 'warning', title: 'Rate Limit', message: '85% quota consumed.', position })}>
-                    Warning Toast
-                </Button>
-                <Button variant="info" onClick={() => toast.toast({ type: 'info', title: 'Queue', message: 'Background job queued.', position })}>
-                    Info Toast
-                </Button>
-            </div>
             <div className="flex flex-wrap items-center justify-center gap-1.5">
-                {(['top-left', 'top-right', 'top-center', 'bottom-left', 'bottom-right', 'bottom-center'] as const).map((pos) => (
-                    <Button key={pos} size="xs" variant={position === pos ? 'primary' : 'ghost'} onClick={() => setPosition(pos)}>
+                {(['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'] as const).map((pos) => (
+                    <Button
+                        key={pos}
+                        size="xs"
+                        variant={position === pos ? 'primary' : 'secondary'}
+                        onClick={() => {
+                            setPosition(pos);
+                            toast.toast({
+                                type: 'info',
+                                title: `Position: ${pos}`,
+                                message: 'Anchored cleanly to this viewport corner.',
+                                position: pos,
+                            });
+                        }}
+                    >
                         {pos}
                     </Button>
                 ))}
@@ -663,9 +693,8 @@ export function DropdownOverviewDemo() {
     return (
         <div className="flex flex-wrap items-center justify-center gap-4">
             <Dropdown>
-                <DropdownTrigger className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-medium text-foreground shadow-xs hover:bg-muted cursor-pointer">
-                    Workspace Actions
-                    <span aria-hidden="true">▾</span>
+                <DropdownTrigger asChild>
+                    <Button variant="secondary">Actions ▾</Button>
                 </DropdownTrigger>
                 <DropdownMenu align="start">
                     <DropdownLabel>Release Actions</DropdownLabel>
@@ -683,6 +712,40 @@ export function DropdownOverviewDemo() {
             </Dropdown>
             <Badge variant="outline" className="font-mono text-xs">{lastAction}</Badge>
         </div>
+    );
+}
+
+export function DropdownBasicUsageDemo() {
+    return (
+        <Dropdown>
+            <DropdownTrigger asChild>
+                <Button variant="secondary">Open Menu ▾</Button>
+            </DropdownTrigger>
+            <DropdownMenu>
+                <DropdownItem>View Details</DropdownItem>
+                <DropdownItem>Duplicate Item</DropdownItem>
+                <DropdownSeparator />
+                <DropdownItem variant="destructive">Delete Item</DropdownItem>
+            </DropdownMenu>
+        </Dropdown>
+    );
+}
+
+export function DropdownKeyboardDemo() {
+    return (
+        <Dropdown>
+            <DropdownTrigger asChild>
+                <Button variant="secondary">Try ArrowDown / ↑ / ↓ / Esc</Button>
+            </DropdownTrigger>
+            <DropdownMenu width="56">
+                <DropdownLabel>Keyboard Navigable</DropdownLabel>
+                <DropdownItem shortcut="↑ / ↓">Move focus across items</DropdownItem>
+                <DropdownItem shortcut="Home">Jump to first item</DropdownItem>
+                <DropdownItem shortcut="End">Jump to last item</DropdownItem>
+                <DropdownSeparator />
+                <DropdownItem shortcut="Esc" variant="destructive">Close and restore focus</DropdownItem>
+            </DropdownMenu>
+        </Dropdown>
     );
 }
 
@@ -797,13 +860,13 @@ export function DropdownControlledDemo() {
 }
 
 export function ContextOverviewDemo() {
-    const [event, setEvent] = React.useState('Right-click the box to open menu');
+    const [event, setEvent] = React.useState('Right-click inside the card below');
 
     return (
         <div className="w-full max-w-md space-y-2 text-center">
             <ContextMenu>
-                <ContextMenuTrigger className="rounded-xl border border-dashed border-border bg-muted/30 p-8 text-sm text-muted-foreground hover:bg-muted/50 select-none transition-colors cursor-context-menu">
-                    Right-click anywhere inside this canvas
+                <ContextMenuTrigger className="rounded-xl border border-container-border bg-container p-8 text-sm text-container-foreground shadow-xs select-none transition-colors cursor-context-menu hover:bg-muted/40">
+                    Right-click anywhere inside this target card
                 </ContextMenuTrigger>
                 <ContextMenuContent>
                     <ContextMenuLabel>Node Commands</ContextMenuLabel>
@@ -815,6 +878,33 @@ export function ContextOverviewDemo() {
             </ContextMenu>
             <p className="text-xs font-mono text-muted-foreground">{event}</p>
         </div>
+    );
+}
+
+export function ContextSubmenuDemo() {
+    const toast = useVibeToast();
+
+    return (
+        <ContextMenu>
+            <ContextMenuTrigger className="w-full max-w-md rounded-xl border border-dashed border-border bg-muted/30 p-6 text-center text-sm text-muted-foreground cursor-context-menu hover:bg-muted/50">
+                Right-click for nested &lt;ContextMenuSub&gt; flyouts
+            </ContextMenuTrigger>
+            <ContextMenuContent width="56">
+                <ContextMenuLabel>Share &amp; Export</ContextMenuLabel>
+                <ContextMenuSub>
+                    <ContextMenuSubTrigger>Export Format</ContextMenuSubTrigger>
+                    <ContextMenuSubItems>
+                        <ContextMenuItem onClick={() => toast.success('Exported PNG')}>Export as PNG</ContextMenuItem>
+                        <ContextMenuItem onClick={() => toast.success('Exported SVG')}>Export as SVG</ContextMenuItem>
+                        <ContextMenuItem onClick={() => toast.success('Exported PDF')}>Export as PDF</ContextMenuItem>
+                    </ContextMenuSubItems>
+                </ContextMenuSub>
+                <ContextMenuSeparator />
+                <ContextMenuItemDelete confirmTitle="Archive asset?" onConfirm={() => { toast.success('Asset archived'); }}>
+                    Archive Asset
+                </ContextMenuItemDelete>
+            </ContextMenuContent>
+        </ContextMenu>
     );
 }
 

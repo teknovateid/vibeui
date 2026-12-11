@@ -46,13 +46,18 @@ export interface InputPhoneProps {
     className?: string;
 }
 
-function normalizePhoneDigits(rawInput: string, dial: string, countryCode: string): string {
+function normalizePhoneDigits(
+    rawInput: string,
+    dial: string,
+    countryCode: string,
+    preserveLeadingZero = false,
+): string {
     let digits = rawInput.replace(/\D/g, '');
     if (!digits) return '';
-    if (digits.startsWith(dial) && digits.length > dial.length + 2) {
+    if (!preserveLeadingZero && dial && digits.startsWith(dial) && digits.length > dial.length + 2) {
         digits = digits.slice(dial.length);
     }
-    if (countryCode === 'ID' && digits.startsWith('0')) {
+    if (!preserveLeadingZero && countryCode === 'ID' && digits.startsWith('0')) {
         digits = digits.slice(1);
     }
     return digits.slice(0, 14);
@@ -110,29 +115,45 @@ export function InputPhone({
         setSelectedCountry(country);
     }, [country]);
 
-    const preset = PHONE_COUNTRIES.find((c) => c.code === selectedCountry) ?? PHONE_COUNTRIES[0];
-    const resolvedMask = maskProp ?? preset.mask;
+    const isNoCountry = selectedCountry.toUpperCase() === 'NONE';
+    const preset = isNoCountry
+        ? null
+        : (PHONE_COUNTRIES.find((c) => c.code === selectedCountry) ?? PHONE_COUNTRIES[0]);
+    const resolvedMask = maskProp ?? preset?.mask ?? '###-####-####';
+    const preserveLeadingZero =
+        isNoCountry || resolvedMask.startsWith('0') || resolvedMask.startsWith('(0');
+    const activeDial = preset?.dial ?? '';
+    const activeCode = preset?.code ?? 'NONE';
+    const inputPlaceholder = maskProp
+        ? maskProp.replace(/#/g, '0')
+        : (preset?.placeholder ?? '0812-3456-7890');
 
     const [uncontrolledDigits, setUncontrolledDigits] = React.useState(() =>
-        normalizePhoneDigits(defaultValue, preset.dial, preset.code),
+        normalizePhoneDigits(defaultValue, activeDial, activeCode, preserveLeadingZero),
     );
 
     const digits =
         value !== undefined
-            ? normalizePhoneDigits(value, preset.dial, preset.code)
+            ? normalizePhoneDigits(value, activeDial, activeCode, preserveLeadingZero)
             : uncontrolledDigits;
     const formattedLocal = applyMask(digits, resolvedMask);
-    const fullFormatted = digits ? `+${preset.dial} ${formattedLocal}` : '';
+    const fullFormatted = !digits
+        ? ''
+        : activeDial && !resolvedMask.startsWith('+') && !preserveLeadingZero
+          ? `+${activeDial} ${formattedLocal}`
+          : formattedLocal;
 
     const isCleanMode = Boolean(clean);
     const usePrefix = clean === 'local' ? false : cleanPrefix;
     const cleanDigits = !digits
         ? ''
-        : usePrefix
-            ? `${preset.dial}${digits}`
-            : preset.code === 'ID' && !digits.startsWith('0')
-                ? `0${digits}`
-                : digits;
+        : !activeDial || preserveLeadingZero
+          ? digits
+          : usePrefix
+            ? `${activeDial}${digits}`
+            : activeCode === 'ID' && !digits.startsWith('0')
+              ? `0${digits}`
+              : digits;
 
     const submittedValue = isCleanMode ? cleanDigits : fullFormatted;
 
@@ -156,29 +177,33 @@ export function InputPhone({
                     className,
                 )}
             >
-                <label className="sr-only" htmlFor={`${inputId}-country`}>
-                    Country code
-                </label>
-                <select
-                    id={`${inputId}-country`}
-                    value={preset.code}
-                    disabled={disabled || readOnly}
-                    onChange={(e) => {
-                        const nextCode = e.currentTarget.value;
-                        setSelectedCountry(nextCode);
-                        onCountryChange?.(nextCode);
-                    }}
-                    className={cn(
-                        'h-full bg-transparent border-r border-border/70 px-2.5 text-muted-foreground font-medium focus:outline-none cursor-pointer',
-                        sc.affixText,
-                    )}
-                >
-                    {PHONE_COUNTRIES.map((c) => (
-                        <option key={c.code} value={c.code}>
-                            {c.code} +{c.dial}
-                        </option>
-                    ))}
-                </select>
+                {!isNoCountry && preset ? (
+                    <>
+                        <label className="sr-only" htmlFor={`${inputId}-country`}>
+                            Country code
+                        </label>
+                        <select
+                            id={`${inputId}-country`}
+                            value={preset.code}
+                            disabled={disabled || readOnly}
+                            onChange={(e) => {
+                                const nextCode = e.currentTarget.value;
+                                setSelectedCountry(nextCode);
+                                onCountryChange?.(nextCode);
+                            }}
+                            className={cn(
+                                'h-full bg-transparent border-r border-border/70 px-2.5 text-muted-foreground font-medium focus:outline-none cursor-pointer',
+                                sc.affixText,
+                            )}
+                        >
+                            {PHONE_COUNTRIES.map((c) => (
+                                <option key={c.code} value={c.code}>
+                                    {c.code} +{c.dial}
+                                </option>
+                            ))}
+                        </select>
+                    </>
+                ) : null}
 
                 <input
                     id={inputId}
@@ -188,21 +213,33 @@ export function InputPhone({
                     disabled={disabled}
                     readOnly={readOnly}
                     required={required}
-                    placeholder={preset.placeholder}
+                    placeholder={inputPlaceholder}
                     value={formattedLocal}
                     aria-invalid={hasError ? 'true' : 'false'}
                     aria-describedby={describedBy}
                     onChange={(e) => {
-                        const raw = normalizePhoneDigits(e.currentTarget.value, preset.dial, preset.code);
+                        const raw = normalizePhoneDigits(
+                            e.currentTarget.value,
+                            activeDial,
+                            activeCode,
+                            preserveLeadingZero,
+                        );
                         if (value === undefined) setUncontrolledDigits(raw);
-                        const nextFmt = raw ? `+${preset.dial} ${applyMask(raw, resolvedMask)}` : '';
+                        const masked = applyMask(raw, resolvedMask);
+                        const nextFmt = !raw
+                            ? ''
+                            : activeDial && !resolvedMask.startsWith('+') && !preserveLeadingZero
+                              ? `+${activeDial} ${masked}`
+                              : masked;
                         const nextClean = !raw
                             ? ''
-                            : usePrefix
-                                ? `${preset.dial}${raw}`
-                                : preset.code === 'ID' && !raw.startsWith('0')
-                                    ? `0${raw}`
-                                    : raw;
+                            : !activeDial || preserveLeadingZero
+                              ? raw
+                              : usePrefix
+                                ? `${activeDial}${raw}`
+                                : activeCode === 'ID' && !raw.startsWith('0')
+                                  ? `0${raw}`
+                                  : raw;
                         onValueChange?.(nextFmt, nextClean);
                     }}
                     className={cn(

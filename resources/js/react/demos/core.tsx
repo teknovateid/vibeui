@@ -35,23 +35,22 @@ import {
 } from '../index';
 
 export function BadgeOverviewDemo() {
-    const [tags, setTags] = React.useState(['React 19', 'Inertia v3', 'Rust Axum']);
+    const [visible, setVisible] = React.useState(true);
 
     return (
         <div className="flex flex-wrap items-center justify-center gap-2.5">
-            <Badge variant="success" dot className="rounded-full">Online</Badge>
-            <Badge variant="warning" dot pulse>Deploying</Badge>
-            <Badge variant="primary" className="rounded-full">Rounded Full</Badge>
-            {tags.map((tag) => (
-                <Badge key={tag} variant="secondary" onDismiss={() => setTags((prev) => prev.filter((t) => t !== tag))}>
-                    {tag}
+            <Badge variant="success" dot dotPulse>Live</Badge>
+            <Badge variant="primary" className="rounded-full" prefix="v">2.4.0</Badge>
+            <Badge variant="info" className="rounded-full">New Release</Badge>
+            {visible ? (
+                <Badge variant="secondary" onDismiss={() => setVisible(false)}>
+                    Dismissible
                 </Badge>
-            ))}
-            {tags.length < 3 ? (
-                <Button size="xs" variant="ghost" onClick={() => setTags(['React 19', 'Inertia v3', 'Rust Axum'])}>
-                    Reset tags
+            ) : (
+                <Button size="xs" variant="secondary" onClick={() => setVisible(true)}>
+                    Restore
                 </Button>
-            ) : null}
+            )}
         </div>
     );
 }
@@ -124,27 +123,15 @@ export function AvatarSizesDemo() {
 
 export function ClipboardOverviewDemo() {
     return (
-        <div className="w-full max-w-md space-y-4">
+        <div className="w-full max-w-md">
             <Clipboard
-                label="API Endpoint"
-                mode="box"
-                variant="input"
-                prefix="GET"
-                value="https://api.vibeui.dev/v1/projects"
-                bubble="top"
-            />
-            <Clipboard
-                label="Secret Signing Key"
                 mode="box"
                 variant="code"
-                masked
-                value="sk_live_vibeui_928374928374"
-                bubble="right"
+                prefix="$"
+                label="Install CLI Component"
+                value="npx vibeui add clipboard"
+                bubble="top"
             />
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-                <Clipboard mode="inline" variant="secondary" value="npm install vibeui" buttonText="Copy Command" />
-                <Clipboard mode="inline" variant="ghost" size="icon-sm" value="vibeui@1.0" aria-label="Copy version" />
-            </div>
         </div>
     );
 }
@@ -257,21 +244,9 @@ export function SeparatorOverviewDemo() {
 }
 
 export function SkeletonOverviewDemo() {
-    const [animated, setAnimated] = React.useState(true);
-
     return (
-        <div className="w-full max-w-md space-y-4">
-            <div className="flex justify-end">
-                <Button size="xs" variant="secondary" onClick={() => setAnimated((a) => !a)}>
-                    Animation: {animated ? 'Pulse On' : 'Static'}
-                </Button>
-            </div>
-            <div className="flex items-center gap-3.5 rounded-xl border border-border p-4 bg-card">
-                <Skeleton variant="avatar" animated={animated} />
-                <div className="flex-1 space-y-2">
-                    <Skeleton variant="text" lines={2} animated={animated} />
-                </div>
-            </div>
+        <div className="w-full max-w-md">
+            <Skeleton variant="card" />
         </div>
     );
 }
@@ -971,13 +946,37 @@ export function TableVariantDemo({ variant }: { variant: TableVariant }) {
     );
 }
 
+export function BadgePillDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <Badge className="rounded-full" variant="primary">Default Pill</Badge>
+            <Badge className="rounded-full" variant="secondary">Secondary Pill</Badge>
+            <Badge className="rounded-full" variant="success">Success Pill</Badge>
+            <Badge className="rounded-full" variant="warning">Warning Pill</Badge>
+            <Badge className="rounded-full" variant="destructive">Danger Pill</Badge>
+            <Badge className="rounded-full" variant="info">Info Pill</Badge>
+        </div>
+    );
+}
+
 export function BadgeIndicatorsDemo() {
     return (
         <div className="flex flex-wrap items-center justify-center gap-2.5">
             <Badge variant="success" dot>Operational</Badge>
-            <Badge variant="success" dot dotPulse>Streaming</Badge>
-            <Badge variant="warning" animation="pulse">Indexing</Badge>
-            <Badge variant="destructive" dot dotPulse>Degraded</Badge>
+            <Badge variant="success" dot dotPulse>Live Streaming</Badge>
+            <Badge variant="info" dot dotPulse>Queue Active</Badge>
+            <Badge variant="destructive" dot dotPulse>Incident Alert</Badge>
+        </div>
+    );
+}
+
+export function BadgeAnimationsDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Badge variant="primary" animation="pulse">animation=&quot;pulse&quot;</Badge>
+            <Badge variant="success" animation="pop">animation=&quot;pop&quot;</Badge>
+            <Badge variant="warning" animation="shake">animation=&quot;shake&quot;</Badge>
+            <Badge variant="info" animation="wobble">animation=&quot;wobble&quot;</Badge>
         </div>
     );
 }
@@ -988,6 +987,22 @@ export function BadgeAffixesDemo() {
             <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83" />
         </svg>
     );
+    const shieldIcon = (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+        </svg>
+    );
+
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <Badge variant="primary" className="rounded-full" icon={tagIcon} prefix="v">2.4.0</Badge>
+            <Badge variant="secondary" suffix="ms">14.2</Badge>
+            <Badge variant="success" icon={shieldIcon}>Verified Publisher</Badge>
+        </div>
+    );
+}
+
+export function BadgeLinksDemo() {
     const extIcon = (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M7 17 17 7M7 7h10v10" />
@@ -996,9 +1011,9 @@ export function BadgeAffixesDemo() {
 
     return (
         <div className="flex flex-wrap items-center justify-center gap-2.5">
-            <Badge variant="primary" className="rounded-full" icon={tagIcon} prefix="v">2.4.0</Badge>
-            <Badge variant="secondary" suffix="ms">14.2</Badge>
-            <Badge variant="info" href="/docs/react/badge" trailingIcon={extIcon}>Clickable Link Badge</Badge>
+            <Badge variant="primary" href="#api-reference" trailingIcon={extIcon}>API Reference</Badge>
+            <Badge variant="info" href="/docs/react/button" trailingIcon={extIcon}>Explore Buttons</Badge>
+            <Badge variant="outline" href="#installation" className="rounded-full" trailingIcon={extIcon}>Installation</Badge>
         </div>
     );
 }
@@ -1030,13 +1045,35 @@ export function BadgeDismissDemo() {
     );
 }
 
+export function AvatarFallbacksDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-4">
+            <Avatar name="Fahril Pratama" />
+            <Avatar initials="VT" color="info" />
+            <Avatar src="/invalid-avatar.jpg" name="Broken Fallback" color="warning" />
+            <Avatar />
+        </div>
+    );
+}
+
+export function AvatarIndicatorsDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-5">
+            <Avatar name="Online User" color="primary" indicator="online" />
+            <Avatar name="Away User" color="warning" indicator="away" />
+            <Avatar name="Busy User" color="danger" indicator="busy" />
+            <Avatar name="Offline User" color="zinc" indicator="offline" />
+        </div>
+    );
+}
+
 export function AvatarShapesDemo() {
     return (
         <div className="flex flex-wrap items-center justify-center gap-4">
-            <Avatar name="Fahril Dev" shape="circle" indicator="online" />
-            <Avatar name="Lina Ops" shape="square" indicator="busy" color="info" />
-            <Avatar initials="VX" shape="square" indicator="away" color="warning" />
-            <Avatar src="/invalid-avatar.jpg" name="Broken Src" indicator="offline" />
+            <Avatar name="Circle User" shape="circle" color="primary" />
+            <Avatar name="Square Workspace" shape="square" color="info" />
+            <Avatar initials="VX" shape="square" color="warning" />
+            <Avatar name="Engineering" shape="circle" color="success" />
         </div>
     );
 }
@@ -1051,6 +1088,33 @@ export function AvatarGroupDemo() {
                 <Avatar name="Dan Park" color="info" />
                 <Avatar name="Eva Wu" color="danger" />
             </AvatarGroup>
+        </div>
+    );
+}
+
+export function ClipboardBasicUsageDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Clipboard mode="inline" variant="secondary" value="npx vibeui init" buttonText="Copy CLI Command" />
+            <Clipboard mode="inline" variant="primary" value="https://vibeui.dev" buttonText="Copy Link" />
+        </div>
+    );
+}
+
+export function ClipboardTargetDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <code id="clipboard-dom-target-el" className="rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-xs font-mono">
+                vibe_dom_token_88a2_live
+            </code>
+            <Clipboard
+                mode="inline"
+                variant="secondary"
+                target="#clipboard-dom-target-el"
+                copyLabel="Copy Target Text"
+                copiedLabel="Copied Target!"
+                toast="Copied token from #clipboard-dom-target-el"
+            />
         </div>
     );
 }
@@ -1173,18 +1237,31 @@ export function CardCompositionDemo() {
     );
 }
 
+export function SeparatorOrientationsDemo() {
+    return (
+        <div className="w-full max-w-md space-y-5">
+            <div className="space-y-2 text-xs text-muted-foreground">
+                <p>Account Preferences</p>
+                <Separator />
+                <p>Security &amp; Tokens</p>
+            </div>
+            <div className="flex items-center justify-center h-6 gap-4 text-xs text-muted-foreground">
+                <span>Overview</span>
+                <Separator orientation="vertical" />
+                <span>API Keys</span>
+                <Separator orientation="vertical" />
+                <span>Webhooks</span>
+            </div>
+        </div>
+    );
+}
+
 export function SeparatorContextDemo() {
     return (
         <div className="w-full max-w-md space-y-5 rounded-xl border border-border bg-card p-5">
             <Button className="w-full" variant="secondary">Continue with GitHub SSO</Button>
             <Separator text="OR CONTINUE WITH EMAIL" />
-            <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground h-6">
-                <span>Terms of Service</span>
-                <Separator orientation="vertical" />
-                <span>Privacy Policy</span>
-                <Separator orientation="vertical" />
-                <span>Security SOC2</span>
-            </div>
+            <p className="text-center text-xs text-muted-foreground">Sign in using workspace email credentials</p>
         </div>
     );
 }

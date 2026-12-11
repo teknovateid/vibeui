@@ -67,7 +67,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
         error,
         errorName,
         size = 'md',
-        variant = 'default',
+        variant = 'primary',
         autoResize = false,
         showCount = false,
         maxLength,

@@ -15,22 +15,25 @@ final class TextareaComponentDocs
             'secondaryBadge' => '<Textarea>',
             'installSlug' => 'textarea',
             'heroPreview' => [
+                'titleKey' => 'components.textarea.hero_preview_title',
                 'demo' => 'textarea-overview',
                 'code' => <<<'TSX'
-import { useState } from 'react';
 import { Textarea } from 'vibeui';
 
 export function TextareaOverview() {
-  const [notes, setNotes] = useState('Building reactive Inertia v3 interfaces powered by Rust + Axum.');
   return (
-    <Textarea
-      label="Release Notes"
-      autoResize
-      showCount
-      maxLength={180}
-      value={notes}
-      onChange={(e) => setNotes(e.currentTarget.value)}
-    />
+    <div className="w-full max-w-md">
+      <Textarea
+        name="summary"
+        label="Project Summary"
+        placeholder="Describe goals, milestones, and deliverables..."
+        info="Expands smoothly as content grows."
+        autoResize
+        showCount
+        maxLength={240}
+        rows={3}
+      />
+    </div>
   );
 }
 TSX,
@@ -41,25 +44,70 @@ TSX,
 import { Textarea } from 'vibeui';
 
 export function Example() {
-  return <Textarea label="Notes" placeholder="Describe the change..." autoResize />;
+  return <Textarea name="bio" label="Biography" rows={3} />;
 }
 TSX,
             ],
             'sections' => [
                 [
+                    'id' => 'basic-usage',
+                    'titleKey' => 'components.textarea.sections.basic_usage.title',
+                    'descKey' => 'components.textarea.sections.basic_usage.desc',
+                    'previewTitleKey' => 'components.textarea.sections.basic_usage.preview_title',
+                    'demo' => 'textarea-basic',
+                    'code' => <<<'TSX'
+import { Textarea } from 'vibeui';
+
+export function BasicTextarea() {
+  return <Textarea name="bio" label="Short Biography" placeholder="Tell us a bit about your background and interests..." rows={3} />;
+}
+TSX,
+                ],
+                [
+                    'id' => 'autoresize',
+                    'titleKey' => 'components.textarea.sections.autoresize.title',
+                    'descKey' => 'components.textarea.sections.autoresize.desc',
+                    'previewTitleKey' => 'components.textarea.sections.autoresize.preview_title',
+                    'demo' => 'textarea-autoresize',
+                    'code' => <<<'TSX'
+import { Textarea } from 'vibeui';
+
+export function AutoResizeTextarea() {
+  return <Textarea name="notes" label="Additional Notes" placeholder="Type your message here, the box height will expand automatically..." autoResize rows={2} />;
+}
+TSX,
+                ],
+                [
+                    'id' => 'counter',
+                    'titleKey' => 'components.textarea.sections.counter.title',
+                    'descKey' => 'components.textarea.sections.counter.desc',
+                    'previewTitleKey' => 'components.textarea.sections.counter.preview_title',
+                    'demo' => 'textarea-counter',
+                    'code' => <<<'TSX'
+import { Textarea } from 'vibeui';
+
+export function CharacterCounterTextarea() {
+  return <Textarea name="tweet" label="Short Message" placeholder="Write a short description (up to 150 characters)..." maxLength={150} showCount rows={3} />;
+}
+TSX,
+                ],
+                [
                     'id' => 'variants',
                     'titleKey' => 'components.textarea.sections.variants.title',
                     'descKey' => 'components.textarea.sections.variants.desc',
+                    'previewTitleKey' => 'components.textarea.sections.variants.preview_title',
                     'demo' => 'textarea-variants',
                     'code' => <<<'TSX'
 import { Textarea } from 'vibeui';
 
 export function TextareaVariants() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-      <Textarea variant="default" label="Default" placeholder="Enter release notes" />
-      <Textarea variant="primary" label="Primary" placeholder="Enter release notes" />
-      <Textarea variant="filled" label="Filled" placeholder="Enter release notes" />
+    <div className="space-y-3.5 max-w-md">
+      <Textarea variant="primary" label='variant="primary"' />
+      <Textarea variant="outline" label='variant="outline"' />
+      <Textarea variant="filled" label='variant="filled"' />
+      <Textarea variant="flush" label='variant="flush"' />
+      <Textarea variant="ghost" label='variant="ghost"' />
     </div>
   );
 }
@@ -69,6 +117,7 @@ TSX,
                     'id' => 'sizes',
                     'titleKey' => 'components.textarea.sections.sizes.title',
                     'descKey' => 'components.textarea.sections.sizes.desc',
+                    'previewTitleKey' => 'components.textarea.sections.sizes.preview_title',
                     'demo' => 'textarea-sizes',
                     'code' => <<<'TSX'
 import { Textarea } from 'vibeui';
@@ -76,27 +125,11 @@ import { Textarea } from 'vibeui';
 export function TextareaSizes() {
   return (
     <div className="space-y-3 max-w-md">
-      <Textarea size="xs" label="xs" />
-      <Textarea size="md" label="md" />
-      <Textarea size="xl" label="xl" />
-    </div>
-  );
-}
-TSX,
-                ],
-                [
-                    'id' => 'autoresize-counter',
-                    'titleKey' => 'components.textarea.sections.autoresize_counter.title',
-                    'descKey' => 'components.textarea.sections.autoresize_counter.desc',
-                    'demo' => 'textarea-autoresize-counter',
-                    'code' => <<<'TSX'
-import { Textarea } from 'vibeui';
-
-export function AutoResizeAndCounter() {
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <Textarea label="Auto-Growing Field" autoResize rows={2} />
-      <Textarea label="Live Character Quota" showCount maxLength={160} rows={3} />
+      <Textarea size="xs" label='size="xs"' />
+      <Textarea size="sm" label='size="sm"' />
+      <Textarea size="md" label='size="md"' />
+      <Textarea size="lg" label='size="lg"' />
+      <Textarea size="xl" label='size="xl"' />
     </div>
   );
 }
@@ -106,6 +139,7 @@ TSX,
                     'id' => 'helpers',
                     'titleKey' => 'components.textarea.sections.helpers.title',
                     'descKey' => 'components.textarea.sections.helpers.desc',
+                    'previewTitleKey' => 'components.textarea.sections.helpers.preview_title',
                     'demo' => 'textarea-helpers',
                     'code' => <<<'TSX'
 import { Textarea } from 'vibeui';
@@ -116,6 +150,7 @@ export function TextareaHelpers() {
       <Textarea label="Required Summary" required info="Visible on public changelog" />
       <Textarea label="Validation Error" defaultValue="Short" error="Minimum 20 characters required." />
       <Textarea label="Read-only Policy" readOnly defaultValue="Read-only legal disclaimer text." />
+      <Textarea label="Disabled Textarea" disabled />
     </div>
   );
 }
@@ -125,6 +160,7 @@ TSX,
                     'id' => 'prompt-composer',
                     'titleKey' => 'components.textarea.sections.prompt_composer.title',
                     'descKey' => 'components.textarea.sections.prompt_composer.desc',
+                    'previewTitleKey' => 'components.textarea.sections.prompt_composer.preview_title',
                     'demo' => 'textarea-prompt-composer',
                     'code' => <<<'TSX'
 import { useState } from 'react';
@@ -143,11 +179,52 @@ export function AiChatComposer() {
       onFilesChange={setFiles}
       lightbox
       clearOnSubmit
-      showCount
-      maxLength={1000}
       onSubmitPrompt={async ({ value, files }) => {
-        await api.sendPrompt({ value, files });
+        console.log('Submitted:', { value, files });
       }}
+    />
+  );
+}
+TSX,
+                ],
+                [
+                    'id' => 'prompt-toolbar',
+                    'titleKey' => 'components.textarea.sections.prompt_toolbar.title',
+                    'descKey' => 'components.textarea.sections.prompt_toolbar.desc',
+                    'previewTitleKey' => 'components.textarea.sections.prompt_toolbar.preview_title',
+                    'demo' => 'textarea-prompt-toolbar',
+                    'code' => <<<'TSX'
+import { useState } from 'react';
+import { Badge, Select, TextareaPrompt } from 'vibeui';
+
+export function ComposerToolbarDemo() {
+  const [model, setModel] = useState('gpt-4.1');
+
+  return (
+    <TextareaPrompt
+      previewPosition="bottom"
+      showCount
+      maxLength={500}
+      header={
+        <>
+          <span>Context: Vibe UI Docs</span>
+          <Badge variant="secondary" size="xs">previewPosition="bottom"</Badge>
+        </>
+      }
+      toolbarStart={
+        <Select
+          size="xs"
+          variant="filled"
+          wrapperClassName="w-38!"
+          value={model}
+          onValueChange={(v) => setModel(String(v))}
+          options={[
+            { value: 'gpt-4.1', label: 'GPT-4.1' },
+            { value: 'claude-4', label: 'Claude 4' },
+            { value: 'gemini-2.5', label: 'Gemini 2.5 Pro' },
+          ]}
+        />
+      }
     />
   );
 }
@@ -157,6 +234,7 @@ TSX,
                     'id' => 'prompt-constraints',
                     'titleKey' => 'components.textarea.sections.prompt_constraints.title',
                     'descKey' => 'components.textarea.sections.prompt_constraints.desc',
+                    'previewTitleKey' => 'components.textarea.sections.prompt_constraints.preview_title',
                     'demo' => 'textarea-prompt-constraints',
                     'code' => <<<'TSX'
 import { TextareaPrompt } from 'vibeui';
@@ -164,7 +242,7 @@ import { TextareaPrompt } from 'vibeui';
 export function StreamingConstrainedPrompt({ streaming, onStop }) {
   return (
     <TextareaPrompt
-      label="Restricted Multimodal Prompt"
+      label="Restricted Prompt Input"
       variant="outline"
       accept="image/*,.pdf"
       maxFiles={3}
@@ -183,19 +261,24 @@ TSX,
                     'id' => 'form-test',
                     'titleKey' => 'components.textarea.sections.form_test.title',
                     'descKey' => 'components.textarea.sections.form_test.desc',
+                    'previewTitleKey' => 'components.textarea.sections.form_test.preview_title',
                     'demo' => 'textarea-form-test',
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, FormActions, Textarea, VibeForm, useVibeToast } from 'vibeui';
+import { Button, FormActions, Textarea, TextareaPrompt, VibeForm, useVibeToast } from 'vibeui';
 
-export function IncidentForm() {
+export function FeedbackPromptForm() {
   const toast = useVibeToast();
+  const [summary, setSummary] = useState('');
   const [notes, setNotes] = useState('');
+
   return (
-    <VibeForm onSubmit={(e) => { e.preventDefault(); toast.success('Incident filed'); }}>
-      <Textarea name="notes" label="Incident Description" autoResize showCount maxLength={240} value={notes} onChange={(e) => setNotes(e.currentTarget.value)} />
+    <VibeForm onSubmit={(e) => { e.preventDefault(); toast.success('Submitted feedback'); }}>
+      <Textarea name="feedback_summary" label="Feedback Summary" rows={2} required value={summary} onChange={(e) => setSummary(e.currentTarget.value)} />
+      <Textarea name="detailed_notes" label="Detailed Notes" autoResize showCount maxLength={300} value={notes} onChange={(e) => setNotes(e.currentTarget.value)} />
+      <TextareaPrompt name="ai_prompt" filesName="attachments" label="Prompt &amp; Attachments" enterToSubmit={false} showSubmitButton={false} />
       <FormActions>
-        <Button type="submit" variant="primary">Submit Incident</Button>
+        <Button type="submit" variant="primary" className="w-full">Submit Form &amp; Inspect Payload</Button>
       </FormActions>
     </VibeForm>
   );
@@ -210,7 +293,7 @@ TSX,
                 ['showCount', 'boolean', 'false', 'components.textarea.props.showCount'],
                 ['maxLength', 'number', '—', 'components.textarea.props.maxLength'],
                 ['rows', 'number', '3', 'components.textarea.props.rows'],
-                ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'default'", 'components.textarea.props.variant'],
+                ['variant', "'primary' | 'outline' | 'filled' | 'flush' | 'ghost' | 'default'", "'primary'", 'components.textarea.props.variant'],
                 ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.textarea.props.size'],
                 ['label', 'ReactNode', '—', 'components.textarea.props.label'],
                 ['description', 'ReactNode', '—', 'components.textarea.props.description'],
@@ -242,6 +325,8 @@ TSX,
                         ['files', 'File[]', '—', 'components.textarea.propGroups.prompt.items.files'],
                         ['onFilesChange', '(files: File[]) => void', '—', 'components.textarea.propGroups.prompt.items.onFilesChange'],
                         ['filesName', 'string', '—', 'components.textarea.propGroups.prompt.items.filesName'],
+                        ['header', 'ReactNode', '—', 'components.textarea.propGroups.prompt.items.header'],
+                        ['toolbarStart', 'ReactNode', '—', 'components.textarea.propGroups.prompt.items.toolbarStart'],
                         ['onSubmitPrompt', '(payload: { value: string; files: File[] }) => void | Promise<void>', '—', 'components.textarea.propGroups.prompt.items.onSubmitPrompt'],
                         ['onStop', '() => void', '—', 'components.textarea.propGroups.prompt.items.onStop'],
                         ['size', "'sm' | 'md' | 'lg'", "'md'", 'components.textarea.propGroups.prompt.items.size'],

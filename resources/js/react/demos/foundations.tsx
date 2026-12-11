@@ -72,7 +72,7 @@ export function TypographyDemo() {
                     <Badge variant="secondary" className="font-mono">tabular-nums</Badge>
                 </div>
                 <Button
-                    size="xs"
+                    size="sm"
                     variant="secondary"
                     onClick={() => setMonoNums((v) => !v)}
                 >
@@ -263,7 +263,7 @@ export function DesignSystemTokensDemo() {
                     <Badge variant="outline" className="font-mono">CSS Tokens</Badge>
                     <Badge variant="secondary" className="rounded-full font-mono">@theme inline</Badge>
                 </div>
-                <Button size="xs" variant="secondary" onClick={toggle}>
+                <Button size="sm" variant="secondary" onClick={toggle}>
                     Preview {isDark ? 'Light' : 'Dark'} Tokens
                 </Button>
             </div>
@@ -347,6 +347,10 @@ export function TypographyScaleDemo() {
     return (
         <div className="w-full space-y-4 rounded-xl border border-border bg-card p-5">
             <div className="flex items-baseline justify-between gap-4 border-b border-border/60 pb-3">
+                <span className="text-4xl font-extrabold tracking-tight">Display — 36px</span>
+                <code className="font-mono text-xs text-muted-foreground">text-4xl font-extrabold tracking-tight</code>
+            </div>
+            <div className="flex items-baseline justify-between gap-4 border-b border-border/60 pb-3">
                 <span className="text-3xl font-bold tracking-tight">Heading H1 — 30px</span>
                 <code className="font-mono text-xs text-muted-foreground">text-3xl font-bold tracking-tight</code>
             </div>
@@ -358,9 +362,27 @@ export function TypographyScaleDemo() {
                 <span className="text-lg font-semibold">Section H3 — 18px</span>
                 <code className="font-mono text-xs text-muted-foreground">text-lg font-semibold</code>
             </div>
-            <div className="flex items-baseline justify-between gap-4">
-                <span className="text-sm text-muted-foreground">Body / Helper Copy — 14px</span>
-                <code className="font-mono text-xs text-muted-foreground">text-sm text-muted-foreground</code>
+            <div className="flex items-baseline justify-between gap-4 border-b border-border/60 pb-3">
+                <span className="vibe-lead">Lead Copy — 18px/20px (.vibe-lead)</span>
+                <code className="font-mono text-xs text-muted-foreground">vibe-lead</code>
+            </div>
+            <div className="flex items-baseline justify-between gap-4 border-b border-border/60 pb-3">
+                <span className="text-sm text-foreground">Body Paragraph — 14px</span>
+                <code className="font-mono text-xs text-muted-foreground">text-sm text-foreground</code>
+            </div>
+            <div className="flex items-baseline justify-between gap-4 border-b border-border/60 pb-3">
+                <span className="text-xs text-muted-foreground">Caption / Metadata — 12px</span>
+                <code className="font-mono text-xs text-muted-foreground">text-xs text-muted-foreground</code>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="rounded-lg border border-border/70 bg-muted/20 p-3">
+                    <p className="text-[11px] font-mono text-muted-foreground mb-1">Proportional (default)</p>
+                    <p className="text-sm font-semibold">1,111.00 / 9,888.88</p>
+                </div>
+                <div className="rounded-lg border border-border/70 bg-muted/20 p-3">
+                    <p className="text-[11px] font-mono text-muted-foreground mb-1">tabular-nums</p>
+                    <p className="text-sm font-semibold tabular-nums font-mono">1,111.00 / 9,888.88</p>
+                </div>
             </div>
         </div>
     );
@@ -369,26 +391,59 @@ export function TypographyScaleDemo() {
 export function TypographyColorsDemo() {
     return (
         <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-border bg-card p-5 text-sm">
-            <p className="text-foreground font-medium">text-foreground — Primary readable copy</p>
-            <p className="text-muted-foreground">text-muted-foreground — Descriptions & helper captions</p>
-            <p className="text-primary font-medium">text-primary — Links & interactive highlights</p>
-            <p className="text-success font-medium">text-success — Healthy metrics & passing states</p>
-            <p className="text-warning font-medium">text-warning — Caution notices & quotas</p>
-            <p className="text-destructive font-medium">text-destructive — Field errors & irreversible warnings</p>
+            <div>
+                <p className="text-foreground font-medium">text-foreground — Primary ink</p>
+                <span className="text-[11px] font-mono text-muted-foreground">--foreground</span>
+            </div>
+            <div>
+                <p className="text-card-foreground font-medium">text-card-foreground — Card surface text</p>
+                <span className="text-[11px] font-mono text-muted-foreground">--card-foreground</span>
+            </div>
+            <div>
+                <p className="text-muted-foreground">text-muted-foreground — Captions &amp; hints</p>
+                <span className="text-[11px] font-mono text-muted-foreground">--muted-foreground</span>
+            </div>
+            <div>
+                <p className="text-primary font-medium">text-primary — Links &amp; active indicators</p>
+                <span className="text-[11px] font-mono text-muted-foreground">--primary</span>
+            </div>
+            <div>
+                <p className="text-success font-medium">text-success — Healthy metrics</p>
+                <span className="text-[11px] font-mono text-muted-foreground">--success</span>
+            </div>
+            <div>
+                <p className="text-warning font-medium">text-warning — Caution notices</p>
+                <span className="text-[11px] font-mono text-muted-foreground">--warning</span>
+            </div>
+            <div>
+                <p className="text-info font-medium">text-info — System guidance</p>
+                <span className="text-[11px] font-mono text-muted-foreground">--info</span>
+            </div>
+            <div>
+                <p className="text-destructive font-medium">text-destructive — Errors &amp; deletes</p>
+                <span className="text-[11px] font-mono text-muted-foreground">--destructive</span>
+            </div>
         </div>
     );
 }
 
 export function TypographyProseDemo() {
     return (
-        <article className="w-full max-w-prose space-y-3 rounded-xl border border-border bg-card p-6">
-            <Badge variant="secondary" className="rounded-full">Editorial Measure (max-w-prose)</Badge>
-            <h2 className="text-xl font-bold tracking-tight text-foreground">Designing Readable Interfaces</h2>
-            <p className="text-sm leading-7 text-muted-foreground">
-                Constraining long-form text to roughly 65 characters prevents eye fatigue when users read API docs,
-                release changelogs, or audit logs inside an Axum + Inertia application.
+        <article className="vibe-prose w-full rounded-xl border border-border bg-card p-6">
+            <h2>Designing Readable Editorial Content</h2>
+            <p className="vibe-lead">
+                Apply <code className="vibe-code-inline">.vibe-prose</code> for clean optical vertical rhythm, heading spacing,
+                inline code chips, and keyboard caps automatically.
             </p>
-            <blockquote className="border-l-2 border-primary pl-4 text-sm italic text-foreground/90">
+            <p>
+                Press <kbd className="vibe-kbd">Ctrl</kbd> + <kbd className="vibe-kbd">K</kbd> anytime or import{' '}
+                <code className="vibe-code-inline">vibeui/styles.css</code> to keep headings, lists, and blockquotes unified.
+            </p>
+            <ul>
+                <li>Readable ~65ch line measure preventing horizontal eye strain.</li>
+                <li>Semantic borders and surfaces adapting seamlessly in dark mode.</li>
+            </ul>
+            <blockquote>
                 Pair clean geometric headings with tabular numerals so numbers align down every table column.
             </blockquote>
         </article>
@@ -493,7 +548,7 @@ export function ShortcutFormatDemo() {
                 {['mod+k', 'mod+shift+k', 'alt+s', 'F1'].map((preset) => (
                     <Button
                         key={preset}
-                        size="xs"
+                        size="sm"
                         variant={combo === preset ? 'primary' : 'secondary'}
                         onClick={() => setCombo(preset)}
                     >

@@ -28,100 +28,67 @@ import {
 
 export function FormDemo() {
     const toast = useVibeToast();
-    const [email, setEmail] = React.useState('team@teknovate.id');
-    const [role, setRole] = React.useState('maintainer');
-    const [notes, setNotes] = React.useState('');
-    const [agree, setAgree] = React.useState(true);
+    const [fullName, setFullName] = React.useState('');
+    const [email, setEmail] = React.useState('');
     const [processing, setProcessing] = React.useState(false);
-    const [errors, setErrors] = React.useState<Record<string, string>>({});
 
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        const nextErrors: Record<string, string> = {};
-        if (!email.includes('@')) nextErrors.email = 'Please enter a valid work email address.';
-        if (notes.trim().length < 8) nextErrors.notes = 'Provide at least 8 characters describing your setup.';
-        if (!agree) nextErrors.agree = 'You must accept the workspace terms.';
-
-        if (Object.keys(nextErrors).length > 0) {
-            setErrors(nextErrors);
-            toast.error('Please fix the highlighted validation errors.');
-            return;
-        }
-
-        setErrors({});
         setProcessing(true);
         window.setTimeout(() => {
             setProcessing(false);
-            toast.success('Profile synced with Inertia/Axum handler.');
-        }, 650);
+            toast.success('Saved!');
+        }, 400);
     };
 
     return (
-        <VibeForm errors={errors} processing={processing} onSubmit={handleSubmit} className="w-full max-w-lg mx-auto">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Workspace Onboarding Form</CardTitle>
-                    <CardDescription>
-                        Works seamlessly with Inertia useForm() data, processing state, and server validation bags.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <Input
-                        name="email"
-                        type="email"
-                        label="Work Email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.currentTarget.value)}
-                        error={normalizeInertiaError(errors, 'email')}
-                    />
-                    <Select
-                        name="role"
-                        label="Member Role"
-                        value={role}
-                        onValueChange={(v) => setRole(String(v))}
-                        options={[
-                            { value: 'owner', label: 'Owner' },
-                            { value: 'maintainer', label: 'Maintainer' },
-                            { value: 'viewer', label: 'Viewer' },
-                        ]}
-                    />
-                    <Textarea
-                        name="notes"
-                        label="Architecture Notes"
-                        placeholder="Describe your backend API setup..."
-                        autoResize
-                        value={notes}
-                        onChange={(e) => setNotes(e.currentTarget.value)}
-                        error={normalizeInertiaError(errors, 'notes')}
-                    />
-                    <Checkbox
-                        name="agree"
-                        label="I agree to enforce API schema contracts"
-                        checked={agree}
-                        onCheckedChange={setAgree}
-                        error={normalizeInertiaError(errors, 'agree')}
-                    />
-                </CardContent>
-                <CardFooter className="flex items-center justify-between gap-2">
-                    <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        onClick={() =>
-                            setErrors({
-                                email: 'The selected email domain is not allowed in this organization.',
-                                notes: 'Architecture summary cannot be blank on production clusters.',
-                            })
-                        }
-                    >
-                        Simulate 422 Errors
-                    </Button>
-                    <Button type="submit" variant="primary" loading={processing}>
-                        Submit Form
-                    </Button>
-                </CardFooter>
-            </Card>
+        <VibeForm
+            status
+            processing={processing}
+            onSubmit={handleSubmit}
+            className="w-full max-w-md mx-auto space-y-4 p-4 sm:p-6"
+        >
+            <Input
+                name="hero_name"
+                label="Full Name"
+                placeholder="Alex Morgan"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.currentTarget.value)}
+            />
+            <Input
+                type="email"
+                name="hero_email"
+                label="Work Email"
+                placeholder="alex@company.com"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.currentTarget.value)}
+            />
+            <Button type="submit" variant="primary" loading={processing}>
+                Save Profile
+            </Button>
+        </VibeForm>
+    );
+}
+
+export function FormBasicUsageDemo() {
+    const toast = useVibeToast();
+
+    return (
+        <VibeForm
+            onSubmit={(e) => {
+                e.preventDefault();
+                toast.success('Contact message sent.');
+            }}
+            className="w-full max-w-md space-y-4 rounded-xl border border-border bg-card p-5"
+        >
+            <Input name="full_name" label="Full Name" placeholder="Alex Morgan" required />
+            <Input name="email" type="email" label="Work Email" placeholder="alex@company.com" required />
+            <Textarea name="message" label="Message" placeholder="Write your inquiry..." rows={3} />
+            <FormActions>
+                <Button type="submit" variant="primary">Send Message</Button>
+            </FormActions>
         </VibeForm>
     );
 }
@@ -147,7 +114,7 @@ export function FormSessionStorageDemo() {
             <Input name="recipient" label="Recipient Name" placeholder="Type & reload tab to test draft recovery..." />
             <Input name="city" label="Shipping City" placeholder="Bandung / Jakarta" />
             <FormActions>
-                <Button type="submit" variant="primary" size="sm">Complete Order</Button>
+                <Button type="submit" variant="primary">Complete Order</Button>
             </FormActions>
         </VibeForm>
     );
@@ -194,7 +161,6 @@ export function FormLocalStorageDemo() {
                 <Button
                     type="button"
                     variant="secondary"
-                    size="sm"
                     onClick={() => {
                         clearDraft();
                         setDraft({ title: '', body: '' });
@@ -207,7 +173,6 @@ export function FormLocalStorageDemo() {
                 <Button
                     type="button"
                     variant="primary"
-                    size="sm"
                     onClick={() => {
                         clearDraft();
                         toast.success('Published article & cleared local draft.');
@@ -350,10 +315,10 @@ export function FormNotificationsConfirmDemo() {
             <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold">Status Feedback Mode</span>
                 <div className="flex gap-1.5">
-                    <Button size="xs" variant={mode === 'toast' ? 'primary' : 'secondary'} onClick={() => setMode('toast')}>
+                    <Button variant={mode === 'toast' ? 'primary' : 'secondary'} onClick={() => setMode('toast')}>
                         toast
                     </Button>
-                    <Button size="xs" variant={mode === 'alert' ? 'primary' : 'secondary'} onClick={() => setMode('alert')}>
+                    <Button variant={mode === 'alert' ? 'primary' : 'secondary'} onClick={() => setMode('alert')}>
                         alert modal
                     </Button>
                 </div>
@@ -373,7 +338,7 @@ export function FormNotificationsConfirmDemo() {
             >
                 <Input name="rate_limit" label="Max Requests / Min" defaultValue="1200" />
                 <FormActions>
-                    <Button type="submit" variant="primary" size="sm">Apply with Confirm</Button>
+                    <Button type="submit" variant="primary">Apply with Confirm</Button>
                 </FormActions>
             </VibeForm>
         </div>

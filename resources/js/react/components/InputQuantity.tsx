@@ -82,13 +82,20 @@ export function InputQuantity({
     const holdIntervalRef = React.useRef<number | null>(null);
     const pointerHandledRef = React.useRef(false);
 
+    const stepPrecision = React.useMemo(() => {
+        const s = String(step);
+        return s.includes('.') ? s.split('.')[1].length : 0;
+    }, [step]);
+
     const clampValue = React.useCallback(
         (next: number) => {
-            let clamped = Math.max(resolvedMin, next);
+            const factor = Math.pow(10, stepPrecision);
+            let clamped = Math.round(next * factor) / factor;
+            clamped = Math.max(resolvedMin, clamped);
             if (max !== undefined) clamped = Math.min(max, clamped);
             return clamped;
         },
-        [max, resolvedMin],
+        [max, resolvedMin, stepPrecision],
     );
 
     const commit = React.useCallback(
@@ -150,15 +157,31 @@ export function InputQuantity({
     const atMin = current <= resolvedMin;
     const atMax = max !== undefined && current >= max;
 
+    const isPill = Boolean(className?.includes('rounded-full'));
+    const radiusClass = isPill ? 'rounded-full' : sc.radius;
+    const btnWidthClass =
+        size === 'xs'
+            ? 'w-7'
+            : size === 'sm'
+              ? 'w-8'
+              : size === 'lg'
+                ? 'w-10'
+                : size === 'xl'
+                  ? 'w-11'
+                  : 'w-9';
+
     const btnClass =
         layout === 'subtle'
-            ? 'inline-flex items-center justify-center px-2.5 h-full text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none select-none'
+            ? cn('inline-flex items-center justify-center h-full text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none select-none', btnWidthClass, isPill ? 'rounded-full' : 'rounded-md')
             : layout === 'gap'
               ? cn(
-                    'inline-flex items-center justify-center px-2.5 h-full border border-input bg-card text-foreground hover:bg-muted transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none select-none',
-                    sc.radius,
+                    'inline-flex items-center justify-center h-full border border-input bg-card text-foreground hover:bg-muted transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none select-none',
+                    btnWidthClass,
+                    radiusClass,
                 )
-              : 'inline-flex items-center justify-center px-2.5 h-full text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none select-none';
+              : layout === 'split'
+                ? cn('inline-flex items-center justify-center h-full bg-muted/50 hover:bg-muted text-foreground transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none select-none', btnWidthClass)
+                : cn('inline-flex items-center justify-center h-full text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none select-none', btnWidthClass);
 
     const MinusIcon = (
         <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -198,8 +221,8 @@ export function InputQuantity({
                     layout === 'gap'
                         ? 'gap-1.5 bg-transparent border-0 shadow-none'
                         : layout === 'subtle'
-                          ? cn('overflow-hidden bg-muted/40 border border-transparent', sc.radius)
-                          : cn('overflow-hidden', sc.radius, getInputVariantClasses(variant, hasError)),
+                          ? cn('overflow-hidden bg-muted/40 border border-transparent', radiusClass)
+                          : cn('overflow-hidden', radiusClass, getInputVariantClasses(variant, hasError)),
                     disabled && 'opacity-50 pointer-events-none',
                     className,
                 )}
@@ -210,7 +233,7 @@ export function InputQuantity({
                         aria-label="Decrease quantity"
                         disabled={disabled || readOnly || atMin}
                         {...stepHandlers(-step)}
-                        className={cn(btnClass, layout === 'split' && 'border-r border-border/70')}
+                        className={cn(btnClass, layout === 'split' && 'border-r border-border')}
                     >
                         {MinusIcon}
                     </button>
@@ -219,7 +242,7 @@ export function InputQuantity({
                 <div
                     className={cn(
                         'inline-flex items-center gap-1 px-3 h-full',
-                        layout === 'gap' && cn(sc.radius, getInputVariantClasses(variant, hasError)),
+                        layout === 'gap' && cn(radiusClass, getInputVariantClasses(variant, hasError)),
                     )}
                 >
                     <input

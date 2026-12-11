@@ -107,7 +107,7 @@ export {
     type InputFileVariant,
     type InputFileAspect,
 } from './components/InputFile';
-export { Range, type RangeProps } from './components/Range';
+export { Range, type RangeMark, type RangeProps } from './components/Range';
 export { DateTime, type DateTimeProps, type DateTimeMode } from './components/DateTime';
 export {
     Editable,
@@ -394,7 +394,7 @@ export {
     type OpenContextMenuDetail,
 } from './components/ContextMenu';
 export { Pagination, type PaginationProps, type PaginationMode } from './components/Pagination';
-export { Toc, type TocProps, type TocItem } from './components/Toc';
+export { Toc, TocLink, type TocProps, type TocLinkProps, type TocItem } from './components/Toc';
 export { Separator, type SeparatorProps } from './components/Separator';
 export {
     Slider,

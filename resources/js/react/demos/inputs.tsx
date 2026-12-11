@@ -11,6 +11,7 @@ import {
     Checkbox,
     CheckboxGroup,
     CheckboxGroupAll,
+    DateTime,
     DynamicForm,
     FormActions,
     Input,
@@ -54,114 +55,115 @@ const CONTROL_VARIANTS: ControlVariant[] = ['primary', 'secondary', 'success', '
 const CONTROL_SIZES: ControlSize[] = ['xs', 'sm', 'md', 'lg', 'xl'];
 
 export function InputOverviewDemo() {
-    const [url, setUrl] = React.useState('api.teknovate.id');
-    const [secret, setSecret] = React.useState('axum-vibe-2026');
-
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+        <div className="w-full max-w-sm">
             <Input
-                label="Endpoint URL"
-                prefix="https://"
-                suffix=".json"
-                value={url}
-                onChange={(e) => setUrl(e.currentTarget.value)}
-                description="Live bound Inertia / React input with prefix and suffix addons."
+                name="hero_email"
+                type="email"
+                label="Email Address"
+                placeholder="name@company.com"
+                info="We will never share your email with third parties."
             />
-            <Input
-                type="password"
-                label="Deployment Secret"
-                viewable
-                info="Never committed to client git history"
-                value={secret}
-                onChange={(e) => setSecret(e.currentTarget.value)}
-                description="Built-in accessible visibility toggle."
-            />
-            <Input label="Validation State" defaultValue="invalid" error="Subdomain already reserved." />
-            <Input label="Read-only Token" value="tok_live_readonly" disabled />
+        </div>
+    );
+}
+
+export function InputBasicUsageDemo() {
+    return (
+        <div className="w-full max-w-sm">
+            <Input name="full_name" label="Full Name" placeholder="John Doe" />
         </div>
     );
 }
 
 export function InputVariantsDemo() {
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 w-full max-w-3xl">
-            {INPUT_VARIANTS.map((v) => (
-                <Input key={v} variant={v} label={`variant="${v}"`} placeholder={`Type in ${v}...`} />
-            ))}
+        <div className="w-full max-w-sm space-y-4">
+            <Input variant="primary" label="Primary (Default)" placeholder="Standard primary focus..." />
+            <Input variant="outline" label="Outline" placeholder="Clean neutral outline..." />
+            <Input variant="filled" label="Filled" placeholder="Subtle shaded background..." />
+            <Input variant="flush" label="Flush" placeholder="Underline flush input..." />
+            <Input variant="ghost" label="Ghost" placeholder="Hover for subtle field tint..." />
         </div>
     );
 }
 
 export function InputSizesDemo() {
     return (
-        <div className="space-y-3 w-full max-w-md">
-            {INPUT_SIZES.map((sz) => (
-                <Input key={sz} size={sz} label={`size="${sz}"`} placeholder={`Field height ${sz}`} />
-            ))}
+        <div className="w-full max-w-sm space-y-4">
+            <Input size="xs" label="Extra Small (xs)" placeholder="h-7 text-xs" />
+            <Input size="sm" label="Small (sm)" placeholder="h-8 text-xs" />
+            <Input size="md" label="Medium (md - Default)" placeholder="h-9 text-sm" />
+            <Input size="lg" label="Large (lg)" placeholder="h-10 text-sm" />
+            <Input size="xl" label="Extra Large (xl)" placeholder="h-11 text-base" />
         </div>
     );
 }
 
 export function InputOtpOverviewDemo() {
-    const [code, setCode] = React.useState('482910');
-
     return (
-        <div className="space-y-3 w-full max-w-md">
+        <div className="w-fit max-w-full">
             <InputOtp
-                label="6-Digit Verification Code"
+                name="hero_otp"
+                label="Security Verification Code"
                 length={6}
-                separator="–"
-                separatorAt={3}
+                separator="-"
                 useWebOtp
-                value={code}
-                onValueChange={setCode}
-                description={`Current OTP: ${code || '(empty)'}`}
+                info='Tip: Copy "829103" and paste directly into the first box.'
             />
-            <InputOtp label="Masked PIN" length={4} mask defaultValue="1945" />
         </div>
     );
 }
 
 export function InputOtpVariantsDemo() {
     return (
-        <div className="space-y-4 w-full max-w-md">
-            {(['default', 'primary', 'outline', 'filled'] as const).map((v) => (
-                <InputOtp key={v} variant={v} length={4} label={`variant="${v}"`} defaultValue="12" />
-            ))}
+        <div className="w-fit max-w-full space-y-4">
+            <InputOtp variant="primary" label="Primary (Default)" length={4} />
+            <InputOtp variant="outline" label="Outline" length={4} />
+            <InputOtp variant="filled" label="Filled" length={4} />
         </div>
     );
 }
 
 export function InputOtpSizesDemo() {
     return (
-        <div className="space-y-4 w-full max-w-md">
+        <div className="w-fit max-w-full space-y-4">
             {INPUT_SIZES.map((sz) => (
-                <InputOtp key={sz} size={sz} length={4} label={`size="${sz}"`} defaultValue="2048" />
+                <InputOtp
+                    key={sz}
+                    size={sz}
+                    length={4}
+                    label={sz === 'md' ? 'size="md" (Default)' : `size="${sz}"`}
+                />
             ))}
         </div>
     );
 }
 
-export function InputCurrencyOverviewDemo() {
-    const [amount, setAmount] = React.useState<number | null>(1250000);
-
+export function InputOtpMaskDemo() {
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
-            <InputCurrency
-                label="Rupiah Budget"
-                prefix="Rp"
-                defaultValue={1250000}
-                onValueChange={(_, numeric) => setAmount(numeric)}
-                description={`Parsed numeric value: ${amount ?? 0}`}
+        <div className="w-fit max-w-full">
+            <InputOtp
+                name="security_pin"
+                label="Enter Transaction PIN (6 Digits)"
+                length={6}
+                mask
+                info="Typed digits are automatically hidden for screen privacy."
             />
+        </div>
+    );
+}
+
+export function InputCurrencyOverviewDemo() {
+    return (
+        <div className="w-full max-w-sm">
             <InputCurrency
-                label="USD Decimal Amount"
-                prefix="$"
-                thousandSeparator=","
-                decimalSeparator="."
-                precision={2}
-                allowNegative
-                defaultValue="1499.50"
+                name="price_idr_hero"
+                label="Product Selling Price"
+                prefix="Rp"
+                defaultValue="1500000"
+                placeholder="0"
+                info="Submitted server value: 1500000 (clean numeric)"
             />
         </div>
     );
@@ -169,9 +171,14 @@ export function InputCurrencyOverviewDemo() {
 
 export function InputCurrencyVariantsDemo() {
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 w-full max-w-3xl">
-            {INPUT_VARIANTS.map((v) => (
-                <InputCurrency key={v} variant={v} label={`variant="${v}"`} defaultValue={50000} />
+        <div className="w-full max-w-sm space-y-3">
+            {(['primary', 'outline', 'filled', 'flush', 'ghost'] as const).map((v) => (
+                <div key={v} className="space-y-1">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                        variant=&quot;{v}&quot;
+                    </span>
+                    <InputCurrency variant={v} defaultValue={50000} />
+                </div>
             ))}
         </div>
     );
@@ -179,38 +186,132 @@ export function InputCurrencyVariantsDemo() {
 
 export function InputCurrencySizesDemo() {
     return (
-        <div className="space-y-3 w-full max-w-md">
-            {INPUT_SIZES.map((sz) => (
-                <InputCurrency key={sz} size={sz} label={`size="${sz}"`} defaultValue={100000} />
+        <div className="w-full max-w-sm space-y-3">
+            {([
+                ['xs', 15000],
+                ['sm', 25000],
+                ['md', 50000],
+                ['lg', 100000],
+                ['xl', 250000],
+            ] as const).map(([sz, val]) => (
+                <div key={sz} className="space-y-1">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                        size=&quot;{sz}&quot;
+                    </span>
+                    <InputCurrency size={sz} defaultValue={val} />
+                </div>
             ))}
         </div>
     );
 }
 
+export function InputCurrencyDecimalsDemo() {
+    return (
+        <div className="w-full max-w-sm">
+            <InputCurrency
+                name="shipping_fee"
+                label="Shipping Fee"
+                prefix="Rp"
+                precision={2}
+                thousandSeparator="."
+                decimalSeparator=","
+                defaultValue="125500.75"
+            />
+        </div>
+    );
+}
+
+export function InputCurrencyIntegerDemo() {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+            <InputCurrency
+                name="int_price"
+                label="Product Price (Integer)"
+                prefix="Rp"
+                integer
+                defaultValue="150000.90"
+                description="Truncates decimals to strict integer 150000."
+            />
+            <InputCurrency
+                name="round_price"
+                label="Rounded Total (Round)"
+                prefix="Rp"
+                integer
+                round
+                defaultValue="150000.90"
+                description="Rounds decimals cleanly to 150001."
+            />
+        </div>
+    );
+}
+
 export function InputNumberOverviewDemo() {
-    const [workers, setWorkers] = React.useState<number | null>(8);
+    return (
+        <div className="w-full max-w-sm">
+            <InputNumber
+                name="hero_inventory_value"
+                label="Total Inventory Value"
+                defaultValue={1250000}
+                stepper
+                info="Displays formatted 1.250.000 while posting raw 1250000 by default."
+            />
+        </div>
+    );
+}
+
+export function InputNumberBasicDemo() {
+    return (
+        <div className="w-full max-w-sm">
+            <InputNumber name="total_visitors" label="Total Visitors" defaultValue={1250000} placeholder="0" />
+        </div>
+    );
+}
+
+export function InputNumberDataPostingDemo() {
+    const [cleanVal, setCleanVal] = React.useState<number | null>(1500000);
+    const [fmtVal, setFmtVal] = React.useState<number | null>(1500000);
 
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
-            <InputNumber
-                label="Tokio Worker Threads"
-                min={1}
-                max={64}
-                step={2}
-                clamp
-                stepper
-                value={workers}
-                onValueChange={setWorkers}
-                description="Arrow Up/Down or stepper controls clamp within 1–64."
-            />
-            <InputNumber
-                label="Tax Rate (%)"
-                suffix="%"
-                precision={2}
-                thousandSeparator=","
-                decimalSeparator="."
-                defaultValue={11.5}
-            />
+            <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+                <span className="text-xs font-semibold text-foreground block">Default: Clean Data</span>
+                <InputNumber
+                    name="inventory_stock"
+                    label="Inventory Stock"
+                    raw
+                    value={cleanVal}
+                    onValueChange={setCleanVal}
+                />
+                <div className="text-xs text-muted-foreground font-mono">
+                    Value sent to server: <strong className="text-foreground">{cleanVal ?? 0}</strong>
+                </div>
+            </div>
+            <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+                <span className="text-xs font-semibold text-foreground block">keepFormat: Formatted Data</span>
+                <InputNumber
+                    name="report_stock"
+                    label="Report Stock"
+                    keepFormat
+                    value={fmtVal}
+                    onValueChange={setFmtVal}
+                />
+                <div className="text-xs text-muted-foreground font-mono">
+                    Value sent to server:{' '}
+                    <strong className="text-foreground">
+                        {fmtVal !== null ? fmtVal.toLocaleString('de-DE') : ''}
+                    </strong>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export function InputNumberSuffixDemo() {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-2xl">
+            <InputNumber label="Item Weight" suffix="kg" defaultValue={25} />
+            <InputNumber label="Unit Quantity" suffix="pcs" defaultValue={120} />
+            <InputNumber label="Discount Percentage" suffix="%" min={0} max={100} defaultValue={15} />
         </div>
     );
 }
@@ -218,7 +319,7 @@ export function InputNumberOverviewDemo() {
 export function InputNumberVariantsDemo() {
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 w-full max-w-3xl">
-            {INPUT_VARIANTS.map((v) => (
+            {(['primary', 'outline', 'filled', 'flush', 'ghost'] as const).map((v) => (
                 <InputNumber key={v} variant={v} stepper label={`variant="${v}"`} defaultValue={42} />
             ))}
         </div>
@@ -236,18 +337,13 @@ export function InputNumberSizesDemo() {
 }
 
 export function InputPhoneOverviewDemo() {
-    const [phone, setPhone] = React.useState('+62 812-3456-7890');
-    const [country, setCountry] = React.useState('ID');
-
     return (
-        <div className="w-full max-w-md space-y-2">
+        <div className="w-full max-w-sm">
             <InputPhone
-                label="WhatsApp / Contact Number"
-                country={country}
-                onCountryChange={setCountry}
-                value={phone}
-                onValueChange={(formatted) => setPhone(formatted)}
-                description={`Country: ${country} · Formatted: ${phone}`}
+                name="whatsapp_hero"
+                label="Active Mobile / WhatsApp"
+                country="ID"
+                info="Format adapts automatically as digits are typed."
             />
         </div>
     );
@@ -255,9 +351,14 @@ export function InputPhoneOverviewDemo() {
 
 export function InputPhoneVariantsDemo() {
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 w-full max-w-3xl">
-            {INPUT_VARIANTS.map((v) => (
-                <InputPhone key={v} variant={v} label={`variant="${v}"`} defaultValue="8123456789" />
+        <div className="w-full max-w-sm space-y-3">
+            {(['primary', 'outline', 'filled', 'flush', 'ghost'] as const).map((v) => (
+                <div key={v} className="space-y-1">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                        variant=&quot;{v}&quot;
+                    </span>
+                    <InputPhone variant={v} defaultValue="081234567890" />
+                </div>
             ))}
         </div>
     );
@@ -265,22 +366,30 @@ export function InputPhoneVariantsDemo() {
 
 export function InputPhoneSizesDemo() {
     return (
-        <div className="space-y-3 w-full max-w-md">
+        <div className="w-full max-w-sm space-y-3">
             {INPUT_SIZES.map((sz) => (
-                <InputPhone key={sz} size={sz} label={`size="${sz}"`} defaultValue="8123456789" />
+                <div key={sz} className="space-y-1">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                        size=&quot;{sz}&quot;
+                    </span>
+                    <InputPhone size={sz} defaultValue="081234567890" />
+                </div>
             ))}
         </div>
     );
 }
 
 export function InputQuantityOverviewDemo() {
-    const [qty, setQty] = React.useState(3);
-
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-2xl">
-            <InputQuantity label="Split Layout" layout="split" unit="seats" min={1} max={20} value={qty} onValueChange={setQty} />
-            <InputQuantity label="Grouped Layout" layout="grouped" min={0} allowZero defaultValue={2} />
-            <InputQuantity label="Stacked Layout" layout="stacked" min={1} defaultValue={5} />
+        <div className="w-full max-w-xs">
+            <InputQuantity
+                name="qty_hero"
+                label="Order Quantity"
+                defaultValue={1}
+                min={1}
+                max={99}
+                description="Minimum purchase of 1 unit and maximum of 99."
+            />
         </div>
     );
 }
@@ -288,7 +397,7 @@ export function InputQuantityOverviewDemo() {
 export function InputQuantityVariantsDemo() {
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 w-full max-w-3xl">
-            {(['default', 'primary', 'outline', 'filled', 'ghost'] as const).map((v) => (
+            {(['default', 'outline', 'filled', 'ghost', 'primary'] as const).map((v) => (
                 <InputQuantity key={v} variant={v} label={`variant="${v}"`} defaultValue={2} />
             ))}
         </div>
@@ -297,42 +406,27 @@ export function InputQuantityVariantsDemo() {
 
 export function InputQuantitySizesDemo() {
     return (
-        <div className="space-y-3 w-full max-w-sm">
-            {INPUT_SIZES.map((sz) => (
-                <InputQuantity key={sz} size={sz} label={`size="${sz}"`} defaultValue={4} />
-            ))}
+        <div className="space-y-4 w-full max-w-sm">
+            <InputQuantity size="xs" label="XS (28px)" defaultValue={1} />
+            <InputQuantity size="sm" label="SM (32px)" defaultValue={2} />
+            <InputQuantity size="md" label="MD (36px)" defaultValue={4} />
+            <InputQuantity size="lg" label="LG (40px)" defaultValue={8} />
+            <InputQuantity size="xl" label="XL (44px)" defaultValue={16} />
         </div>
     );
 }
 
 export function InputGenerateOverviewDemo() {
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+        <div className="w-full max-w-md">
             <InputGenerate
-                label="API Client Secret"
-                generator="random"
-                prefix="sk_vibe_"
-                length={16}
+                name="referral_code_hero"
+                label="Referral / Promo Code"
+                description="Click the circular trigger button on the right to generate a new code."
+                prefix="VIBE-"
+                length={6}
+                placeholder="Click generate..."
                 copyable
-                description="Random cryptographic token with prefix & copy action."
-            />
-            <InputGenerate
-                label="UUID v4 Resource Key"
-                generator="uuid"
-                uppercase={false}
-                copyable
-                description="Instant standards-compliant UUID generator."
-            />
-            <InputGenerate
-                label="Structured Coupon Pattern"
-                generator="pattern"
-                pattern="VIBE-@#@#-####"
-                description="Custom character pattern (@ = alpha, # = digit, * = alphanumeric)."
-            />
-            <InputGenerate
-                label="Workspace Slug"
-                generator="slug"
-                description="Human-readable memorable slug preset."
             />
         </div>
     );
@@ -340,9 +434,14 @@ export function InputGenerateOverviewDemo() {
 
 export function InputGenerateVariantsDemo() {
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 w-full max-w-3xl">
-            {INPUT_VARIANTS.map((v) => (
-                <InputGenerate key={v} variant={v} label={`variant="${v}"`} defaultValue="vibe-key-2026" />
+        <div className="w-full max-w-md space-y-3">
+            {(['primary', 'outline', 'filled', 'flush', 'ghost'] as const).map((v) => (
+                <div key={v} className="space-y-1">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                        variant=&quot;{v}&quot;
+                    </span>
+                    <InputGenerate variant={v} defaultValue={`VIBE-${v.toUpperCase()}`} />
+                </div>
             ))}
         </div>
     );
@@ -350,39 +449,45 @@ export function InputGenerateVariantsDemo() {
 
 export function InputGenerateSizesDemo() {
     return (
-        <div className="space-y-3 w-full max-w-md">
+        <div className="w-full max-w-md space-y-3">
             {INPUT_SIZES.map((sz) => (
-                <InputGenerate key={sz} size={sz} label={`size="${sz}"`} defaultValue={`key-${sz}-01`} />
+                <div key={sz} className="space-y-1">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                        size=&quot;{sz}&quot;
+                    </span>
+                    <InputGenerate size={sz} prefix={`${sz.toUpperCase()}-`} placeholder={`Size ${sz.toUpperCase()}`} />
+                </div>
             ))}
         </div>
     );
 }
 
 export function InputMultipleOverviewDemo() {
-    const [tags, setTags] = React.useState(['axum', 'inertia-v3', 'react-19']);
+    const [tags, setTags] = React.useState(['Laravel', 'React', 'Tailwind CSS']);
 
     return (
-        <div className="w-full max-w-lg space-y-2">
+        <div className="w-full max-w-md">
             <InputMultiple
-                label="Allowed CORS Origins / Tags"
+                name="skills_hero"
+                label="Skills & Topics"
+                placeholder="Type a topic and press comma or Enter..."
                 value={tags}
                 onValueChange={setTags}
-                maxItems={6}
-                placeholder="Type keyword & press Enter or comma..."
-                description="Supports delimiter keys, paste splitting, Backspace removal, and maxItems limit."
             />
-            <div className="flex flex-wrap gap-1.5">
-                <Badge variant="outline" size="xs" className="font-mono">Count: {tags.length}/6</Badge>
-            </div>
         </div>
     );
 }
 
 export function InputMultipleVariantsDemo() {
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 w-full max-w-3xl">
-            {INPUT_VARIANTS.map((v) => (
-                <InputMultiple key={v} variant={v} label={`variant="${v}"`} defaultValue={['rust', 'tsx']} />
+        <div className="w-full max-w-md space-y-3">
+            {(['primary', 'outline', 'filled', 'flush', 'ghost'] as const).map((v) => (
+                <div key={v} className="space-y-1">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                        variant=&quot;{v}&quot;
+                    </span>
+                    <InputMultiple variant={v} defaultValue={['Tag 1', 'Tag 2']} />
+                </div>
             ))}
         </div>
     );
@@ -390,28 +495,34 @@ export function InputMultipleVariantsDemo() {
 
 export function InputMultipleSizesDemo() {
     return (
-        <div className="space-y-3 w-full max-w-lg">
-            {INPUT_SIZES.map((sz) => (
-                <InputMultiple key={sz} size={sz} label={`size="${sz}"`} defaultValue={[sz, 'vibeui']} />
+        <div className="w-full max-w-md space-y-3">
+            {([
+                ['xs', ['Laravel', 'PHP']],
+                ['sm', ['Laravel', 'PHP']],
+                ['md', ['Laravel', 'Tailwind']],
+                ['lg', ['Laravel', 'React']],
+                ['xl', ['Laravel', 'TypeScript']],
+            ] as const).map(([sz, vals]) => (
+                <div key={sz} className="space-y-1">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                        size=&quot;{sz}&quot;
+                    </span>
+                    <InputMultiple size={sz} defaultValue={[...vals]} />
+                </div>
             ))}
         </div>
     );
 }
 
 export function InputFileOverviewDemo() {
-    const [count, setCount] = React.useState(0);
-
     return (
-        <div className="w-full max-w-xl space-y-3">
+        <div className="w-full max-w-md">
             <InputFile
-                variant="dropzone"
-                label="Upload Release Assets"
-                accept="image/*,.pdf"
-                multiple
-                maxFiles={4}
-                preview
-                onFilesChange={(files) => setCount(files.length)}
-                description={`Drag & drop files or click to browse · Selected: ${count}`}
+                name="resume_hero"
+                label="Resume / CV Document"
+                accept=".pdf,.docx"
+                maxSize="5MB"
+                hint="Supported: PDF, DOCX (Max. 5MB)"
             />
         </div>
     );
@@ -420,19 +531,24 @@ export function InputFileOverviewDemo() {
 export function InputFileVariantsDemo() {
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl">
-            <InputFile variant="default" label="variant=&quot;default&quot;" />
-            <InputFile variant="dropzone" label="variant=&quot;dropzone&quot;" />
-            <InputFile variant="avatar" label="variant=&quot;avatar&quot;" />
-            <InputFile variant="logo" label="variant=&quot;logo&quot;" aspectRatio="horizontal" />
+            <InputFile variant="default" label='variant="default"' />
+            <InputFile variant="dropzone" label='variant="dropzone"' />
+            <InputFile variant="avatar" label='variant="avatar"' accept="image/*" />
+            <InputFile variant="logo" label='variant="logo"' aspectRatio="horizontal" accept="image/*" />
         </div>
     );
 }
 
 export function InputFileSizesDemo() {
     return (
-        <div className="space-y-3 w-full max-w-md">
+        <div className="w-full max-w-md space-y-3">
             {INPUT_SIZES.map((sz) => (
-                <InputFile key={sz} variant="default" size={sz} label={`size="${sz}"`} />
+                <div key={sz} className="space-y-1">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                        size=&quot;{sz}&quot;
+                    </span>
+                    <InputFile variant="default" size={sz} />
+                </div>
             ))}
         </div>
     );
@@ -446,30 +562,23 @@ const RUNTIME_OPTIONS: VibeSelectOption[] = [
 ];
 
 export function SelectOverviewDemo() {
-    const [single, setSingle] = React.useState<string>('rust-axum');
-    const [multi, setMulti] = React.useState<string[]>(['rust-axum', 'inertia-v3']);
+    const [framework, setFramework] = React.useState<string>('');
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+        <div className="w-full max-w-sm">
             <Select
-                label="Target Runtime (Searchable)"
+                name="hero_framework"
+                label="Primary Framework"
+                placeholder="Select framework..."
                 searchable
-                clearable
-                options={RUNTIME_OPTIONS}
-                value={single}
-                onValueChange={(v) => setSingle(String(v ?? ''))}
-                description="Arrow keys, Enter, and Escape work out of the box."
-            />
-            <Select
-                label="Supported Packages (Multiple)"
-                searchable
-                multiple
-                clearable
-                options={RUNTIME_OPTIONS}
-                value={multi}
-                onValueChange={(v) => setMulti(Array.isArray(v) ? v : [])}
-                description="Removable tag pills in trigger bar."
-            />
+                value={framework}
+                onValueChange={(v) => setFramework(String(v ?? ''))}
+            >
+                <SelectOption value="laravel">Laravel</SelectOption>
+                <SelectOption value="react">React</SelectOption>
+                <SelectOption value="vue">Vue.js</SelectOption>
+                <SelectOption value="svelte">Svelte</SelectOption>
+            </Select>
         </div>
     );
 }
@@ -495,37 +604,48 @@ export function SelectSizesDemo() {
 }
 
 export function CheckboxOverviewDemo() {
-    const [items, setItems] = React.useState<string[]>(['api']);
+    return (
+        <div className="w-full max-w-md">
+            <Checkbox
+                card
+                name="hero_auto_backup"
+                label="Enable automatic cloud backups"
+                description="Encrypt and snapshot workspace files every 24 hours."
+                defaultChecked
+            />
+        </div>
+    );
+}
+
+export function CheckboxBasicUsageDemo() {
+    return (
+        <div className="w-full max-w-md">
+            <Checkbox
+                name="terms"
+                label="Accept terms and service policy"
+                description="Receive product release summaries and policy updates."
+                defaultChecked
+            />
+        </div>
+    );
+}
+
+export function CheckboxIndeterminateDemo() {
+    const [checked, setChecked] = React.useState(false);
+    const [indeterminate, setIndeterminate] = React.useState(true);
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl">
-            <CheckboxGroup
-                legend="Capabilities (Check All + Indeterminate)"
-                checkAll
-                checkAllLabel="Select all modules"
-                value={items}
-                onValueChange={setItems}
-            >
-                <Checkbox
-                    value="api"
-                    label="Axum REST Endpoints"
-                    description="Serve typed JSON & OpenAPI schemas"
-                />
-                <Checkbox
-                    value="ssr"
-                    label="React Server Rendering"
-                />
-                <Checkbox
-                    value="audit"
-                    label="Immutable Audit Policy"
-                    disabled
-                    defaultChecked
-                />
-            </CheckboxGroup>
-            <div className="space-y-2.5">
-                <Checkbox card label="Card Checkbox — Audit Logs" description="Retain immutable 90-day event history." defaultChecked />
-                <Checkbox card label="Card Checkbox — Auto Scale" description="Scale Rust pods automatically under burst load." />
-            </div>
+        <div className="w-full max-w-md space-y-2">
+            <Checkbox
+                name="select_all"
+                indeterminate={indeterminate}
+                checked={checked}
+                onCheckedChange={(next) => {
+                    setIndeterminate(false);
+                    setChecked(next);
+                }}
+                label="Select all items"
+            />
         </div>
     );
 }
@@ -584,18 +704,33 @@ export function CheckboxGroupCheckAllDemo() {
 }
 
 export function RadioOverviewDemo() {
-    const [plan, setPlan] = React.useState('pro');
+    const [region, setRegion] = React.useState('sg');
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl">
-            <RadioGroup legend="Release Channel (Horizontal)" orientation="horizontal" defaultValue="stable">
-                <Radio value="stable" label="Stable" />
-                <Radio value="canary" label="Canary" />
-                <Radio value="nightly" label="Nightly" />
+        <div className="w-full max-w-md">
+            <RadioGroup name="hero_region" legend="Deployment Region" value={region} onValueChange={setRegion}>
+                <Radio value="sg" label="Singapore (ap-southeast-1)" />
+                <Radio value="jp" label="Tokyo (ap-northeast-1)" />
             </RadioGroup>
-            <RadioGroup legend="Deployment Tier (Card)" value={plan} onValueChange={setPlan}>
-                <Radio card value="starter" label="Starter Node" description="1 vCPU · 1GB RAM · Free preview" />
-                <Radio card value="pro" label="Production Cluster" description="8 vCPU · High-availability failover" />
+        </div>
+    );
+}
+
+export function RadioBasicUsageDemo() {
+    const [plan, setPlan] = React.useState('monthly');
+
+    return (
+        <div className="w-full max-w-md">
+            <RadioGroup
+                name="billing_demo"
+                legend="Subscription Plan"
+                description="Choose a billing cadence matching your team schedule."
+                value={plan}
+                onValueChange={setPlan}
+            >
+                <Radio value="monthly" label="Monthly Billing" />
+                <Radio value="yearly" label="Yearly Billing (Save 20%)" />
+                <Radio value="lifetime" label="Lifetime License" />
             </RadioGroup>
         </div>
     );
@@ -622,18 +757,30 @@ export function RadioSizesDemo() {
 }
 
 export function SwitchOverviewDemo() {
-    const [maintenance, setMaintenance] = React.useState(false);
+    const [alerts, setAlerts] = React.useState(true);
 
     return (
-        <div className="space-y-4 w-full max-w-md">
+        <div className="w-full max-w-md">
             <Switch
-                label="Zero-Downtime Maintenance Mode"
-                description="Serves cached Edge HTML while database migrations run."
-                checked={maintenance}
-                onCheckedChange={setMaintenance}
+                name="hero_deploy_alerts"
+                label="Real-time deployment alerts"
+                description="Notify the team immediately whenever a production build completes."
+                checked={alerts}
+                onCheckedChange={setAlerts}
             />
-            <Switch label="Left Label Placement" labelPlacement="left" defaultChecked />
-            <Switch label="Justified Full Row Control" labelPlacement="justify" defaultChecked />
+        </div>
+    );
+}
+
+export function SwitchBasicUsageDemo() {
+    return (
+        <div className="w-full max-w-md">
+            <Switch
+                name="airplane_mode"
+                label="Airplane Mode"
+                description="Disable all wireless radios and background network sync."
+                defaultChecked
+            />
         </div>
     );
 }
@@ -659,32 +806,57 @@ export function SwitchSizesDemo() {
 }
 
 export function RangeOverviewDemo() {
-    const [volume, setVolume] = React.useState<number | [number, number]>(65);
-    const [budget, setBudget] = React.useState<number | [number, number]>([25, 80]);
+    const [budget, setBudget] = React.useState<number | [number, number]>(350);
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl">
+        <div className="w-full max-w-md">
             <Range
-                label="Target CPU Utilization"
-                min={0}
-                max={100}
-                step={5}
-                value={volume}
-                onValueChange={setVolume}
-                showValue
-                valueSuffix="%"
-                marks={['0%', '25%', '50%', '75%', '100%']}
-            />
-            <Range
-                label="Dual-Thumb Price Filter"
-                min={10}
-                max={200}
-                step={5}
-                value={budget}
-                onValueChange={setBudget}
+                name="hero_cloud_budget"
+                label="Monthly Cloud Budget"
                 showValue
                 valuePrefix="$"
+                min={50}
+                max={1000}
+                step={25}
+                value={budget}
+                onValueChange={setBudget}
             />
+        </div>
+    );
+}
+
+export function RangeBasicUsageDemo() {
+    const [volume, setVolume] = React.useState<number | [number, number]>(60);
+    const [priceRange, setPriceRange] = React.useState<number | [number, number]>([200, 800]);
+
+    return (
+        <div className="space-y-6 w-full max-w-md">
+            <Range
+                name="volume"
+                label="Master Volume"
+                description="Adjust audio output volume proportionally."
+                value={volume}
+                onValueChange={setVolume}
+            />
+            <Range
+                name="price_window"
+                label="Dual-Thumb Price Window"
+                min={100}
+                max={1000}
+                step={50}
+                valuePrefix="$"
+                value={priceRange}
+                onValueChange={setPriceRange}
+            />
+        </div>
+    );
+}
+
+export function RangeValueDisplayDemo() {
+    return (
+        <div className="space-y-6 w-full max-w-md">
+            <Range label="Monthly Allocation Budget" min={0} max={1000} step={25} defaultValue={350} valuePrefix="$" showValue />
+            <Range label="Target Progress" min={0} max={100} defaultValue={75} valueSuffix="%" showValue variant="success" />
         </div>
     );
 }
@@ -709,26 +881,226 @@ export function RangeSizesDemo() {
     );
 }
 
-const DYNAMIC_SCHEMA: DynamicFormFieldSchema[] = [
-    { name: 'key', label: 'Env Key', placeholder: 'RUST_LOG' },
-    { name: 'value', label: 'Env Value', placeholder: 'info,axum=debug' },
+const DYNAMIC_HERO_SCHEMA: DynamicFormFieldSchema[] = [
+    { name: 'skill', label: 'Skill Name', placeholder: 'TypeScript, Rust, React...', required: true },
+    {
+        name: 'level',
+        label: 'Proficiency',
+        type: 'select',
+        options: [
+            { value: 'mid', label: 'Intermediate' },
+            { value: 'senior', label: 'Senior' },
+        ],
+    },
 ];
 
 export function DynamicFormOverviewDemo() {
     return (
         <DynamicForm
             className="w-full max-w-2xl"
-            label="Environment Variables"
-            description="Add, duplicate, reorder, or remove configuration rows dynamically."
-            fields={DYNAMIC_SCHEMA}
-            defaultItems={[
-                { id: 'row-1', key: 'APP_ENV', value: 'production' },
-                { id: 'row-2', key: 'INERTIA_SSR', value: 'true' },
-            ]}
+            name="skills"
+            label="Technical Skills"
             min={1}
-            max={6}
+            max={5}
+            fields={DYNAMIC_HERO_SCHEMA}
+            defaultItems={[{ id: 'skill-1', skill: 'React 19', level: 'senior' }]}
             allowReorder
             allowDuplicate
+        />
+    );
+}
+
+export function DynamicFormBasicDemo() {
+    return (
+        <DynamicForm
+            className="w-full max-w-2xl"
+            name="experiences"
+            label="Work Experience"
+            description="Add one or more work history records."
+            min={1}
+            max={5}
+            addText="Add Experience"
+            variant="card"
+            allowReorder
+            allowDuplicate
+            schema={[
+                { name: 'company', label: 'Company', placeholder: 'Acme Corp', required: true },
+                { name: 'position', label: 'Role / Title', placeholder: 'Web Developer', required: true },
+                {
+                    name: 'type',
+                    label: 'Employment Type',
+                    type: 'select',
+                    placeholder: 'Select type...',
+                    options: [
+                        { value: 'fulltime', label: 'Full-time' },
+                        { value: 'contract', label: 'Contract' },
+                        { value: 'freelance', label: 'Freelance / Remote' },
+                    ],
+                },
+                { name: 'start_date', label: 'Start Date', type: 'date-time', placeholder: 'Pick a date...' },
+                { name: 'notes', label: 'Responsibilities', type: 'textarea', rows: 2, colSpan: 2, placeholder: 'Describe key responsibilities...' },
+            ]}
+        />
+    );
+}
+
+export function DynamicFormPrepopulatedDemo() {
+    return (
+        <DynamicForm
+            className="w-full max-w-2xl"
+            name="careers"
+            label="Career History (Pre-populated Edit Mode)"
+            addText="Add Career Entry"
+            variant="card"
+            defaultItems={[
+                {
+                    id: 'car-101',
+                    company: 'Teknovate Solution',
+                    position: 'Senior Frontend Engineer',
+                    type: 'fulltime',
+                    start_date: '2023-02-15',
+                    notes: 'Led component architecture using TypeScript and Tailwind CSS.',
+                },
+                {
+                    id: 'car-102',
+                    company: 'Inovasi Digital Labs',
+                    position: 'UI/UX Engineer',
+                    type: 'contract',
+                    start_date: '2022-06-01',
+                    notes: 'Built accessible design system primitives.',
+                },
+            ]}
+            schema={[
+                { name: 'company', label: 'Company', required: true },
+                { name: 'position', label: 'Role', required: true },
+                {
+                    name: 'type',
+                    label: 'Type',
+                    type: 'select',
+                    options: [
+                        { value: 'fulltime', label: 'Full-time' },
+                        { value: 'contract', label: 'Contract' },
+                        { value: 'freelance', label: 'Freelance' },
+                    ],
+                },
+                { name: 'start_date', label: 'Start Date', type: 'date-time' },
+                { name: 'notes', label: 'Notes', type: 'textarea', rows: 2, colSpan: 2 },
+            ]}
+        />
+    );
+}
+
+export function DynamicFormTableOrderDemo() {
+    return (
+        <DynamicForm
+            className="w-full max-w-3xl"
+            name="order_items"
+            label="Order Line Items"
+            variant="table"
+            addText="Add Line Item"
+            min={1}
+            defaultItems={[{ id: 'ord-1', item_name: 'Cloud Workstation', category: 'hw', qty: '2', due_date: '2026-12-20' }]}
+            schema={[
+                { name: 'item_name', label: 'Product / Service', placeholder: 'Product or service name', required: true },
+                {
+                    name: 'category',
+                    label: 'Category',
+                    type: 'select',
+                    placeholder: 'Choose category...',
+                    options: [
+                        { value: 'hw', label: 'Hardware' },
+                        { value: 'sw', label: 'Software' },
+                        { value: 'srv', label: 'Support Plan' },
+                    ],
+                },
+                { name: 'qty', label: 'Qty', type: 'number', placeholder: 'Qty', defaultValue: '1' },
+                { name: 'due_date', label: 'Ship Date', type: 'date-time', placeholder: 'Delivery date' },
+            ]}
+        />
+    );
+}
+
+export function DynamicFormSchemaModeDemo() {
+    return (
+        <DynamicForm
+            className="w-full max-w-2xl"
+            name="education"
+            label="Education History"
+            addText="Add Education"
+            variant="bordered"
+            schema={[
+                { name: 'institution', label: 'Institution / University', required: true },
+                {
+                    name: 'degree',
+                    label: 'Degree Level',
+                    type: 'select',
+                    options: [
+                        { value: 's1', label: "Bachelor's Degree" },
+                        { value: 's2', label: "Master's Degree" },
+                        { value: 'd3', label: 'Associate Diploma' },
+                    ],
+                },
+                { name: 'graduation_date', label: 'Graduation Date', type: 'date-time' },
+                { name: 'achievements', label: 'Honors / Activities', type: 'textarea', rows: 2, colSpan: 2 },
+            ]}
+        />
+    );
+}
+
+export function DynamicFormSelectRemoteDemo() {
+    const [tasks, setTasks] = React.useState<DynamicFormItem[]>([
+        { id: 'task-1', title: 'Audit accessibility contrast', assignee: '', priority: 'high', due_date: '' },
+    ]);
+
+    return (
+        <DynamicForm
+            className="w-full max-w-2xl"
+            name="project_tasks"
+            label="Project Task Assignments"
+            description="Combine API-driven <SelectRemote> pickers inside dynamic rows."
+            min={1}
+            max={5}
+            addText="Add Task"
+            items={tasks}
+            onItemsChange={setTasks}
+            createItem={() => ({ id: `task-${Date.now()}`, title: '', assignee: '', priority: 'medium', due_date: '' })}
+            renderItem={(item, _idx, updateItem) => (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Input
+                        label="Task Title"
+                        placeholder="Deploy release tag..."
+                        required
+                        value={String(item.title ?? '')}
+                        onChange={(e) => updateItem({ title: e.currentTarget.value })}
+                    />
+                    <SelectRemote
+                        label="Assignee (API Search)"
+                        placeholder="Search team member..."
+                        api="/docs/select/api"
+                        clearable
+                        value={String(item.assignee ?? '')}
+                        onValueChange={(v) => updateItem({ assignee: Array.isArray(v) ? v[0] ?? '' : String(v ?? '') })}
+                    />
+                    <Select
+                        label="Priority"
+                        placeholder="Select priority..."
+                        value={String(item.priority ?? 'medium')}
+                        onValueChange={(v) => updateItem({ priority: String(v ?? 'medium') })}
+                        options={[
+                            { value: 'low', label: 'Low' },
+                            { value: 'medium', label: 'Medium' },
+                            { value: 'high', label: 'High' },
+                            { value: 'urgent', label: 'Urgent' },
+                        ]}
+                    />
+                    <DateTime
+                        label="Due Date"
+                        placeholder="Select deadline..."
+                        value={String(item.due_date ?? '')}
+                        onValueChange={(v) => updateItem({ due_date: Array.isArray(v) ? v[0] ?? '' : String(v ?? '') })}
+                    />
+                </div>
+            )}
         />
     );
 }
@@ -809,39 +1181,43 @@ export function InputAddonsDemo() {
     );
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
-            <Input label="Leading Icon" leadingIcon={SearchSvg} placeholder="Search invoices..." />
-            <Input label="Trailing Icon" trailingIcon={MailSvg} placeholder="you@teknovate.id" />
-            <Input label="Domain Affix" prefix="https://" suffix=".vibeui.dev" defaultValue="acme" />
-            <Input type="password" label="Viewable Password" viewable defaultValue="rust-inertia-2026" />
+        <div className="w-full max-w-sm space-y-4">
+            <Input label="Search" leadingIcon={SearchSvg} placeholder="Search documents..." />
+            <Input type="email" label="Email" trailingIcon={MailSvg} placeholder="name@email.com" />
+            <Input label="Website URL" placeholder="example" prefix="https://" suffix=".com" />
+            <Input label="Monthly Price" type="number" placeholder="99" prefix="$" suffix="/month" />
+            <Input type="password" label="Account Password" viewable defaultValue="secret-token-2026" />
         </div>
     );
 }
 
 export function InputPillDemo() {
+    const SearchSvg = (
+        <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+        </svg>
+    );
+
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 w-full max-w-3xl">
-            <Input className="rounded-full" variant="default" label="Default Pill" placeholder="Search..." />
-            <Input className="rounded-full" variant="filled" label="Filled Pill" placeholder="Rounded filter..." />
-            <Input className="rounded-full" variant="outline" label="Outline Pill" prefix="@" defaultValue="teknovate" />
+        <div className="w-full max-w-sm space-y-4">
+            <Input className="rounded-full" label="Search" leadingIcon={SearchSvg} placeholder="Search articles..." />
+            <Input className="rounded-full" variant="filled" label="Filled Pill" placeholder="Rounded filled..." />
+            <Input className="rounded-full" variant="outline" label="Outline Pill" placeholder="Rounded outline..." />
         </div>
     );
 }
 
 export function InputHelpersDemo() {
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+        <div className="w-full max-w-sm">
             <Input
-                label="Workspace Slug"
-                required
-                description="Used in public API paths and tenant webhooks."
-                placeholder="acme-cloud"
-            />
-            <Input
-                label="Webhook Callback"
-                info="Optional HMAC-SHA256 header"
-                description="Must respond within 3,000ms with HTTP 2xx."
-                placeholder="https://api.example.com/hooks"
+                name="work_email"
+                type="email"
+                label="Work Email"
+                description="Please use your active company email address."
+                info="Used only for account notifications."
+                placeholder="work@company.com"
             />
         </div>
     );
@@ -849,26 +1225,29 @@ export function InputHelpersDemo() {
 
 export function InputValidationDemo() {
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 w-full max-w-3xl">
-            <Input variant="default" label="Default Error" defaultValue="root" error="Reserved username." />
-            <Input variant="filled" label="Filled Error" defaultValue="http://bad" error="HTTPS is required." />
-            <Input variant="flush" label="Boolean Invalid" defaultValue="invalid" error />
+        <div className="w-full max-w-sm space-y-4">
+            <Input
+                name="password"
+                type="password"
+                label="Password"
+                defaultValue="12345"
+                error="Input validation failed. Please review your entry."
+            />
+            <Input
+                name="phone_err"
+                label="Phone Number"
+                error="Input validation failed. Please review your entry."
+                placeholder="+1 (555) 000-0000"
+            />
         </div>
     );
 }
 
 export function InputStatesDemo() {
-    const [mirror, setMirror] = React.useState('Vibe UI React');
-
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 w-full max-w-3xl">
-            <Input label="Disabled Field" defaultValue="locked-tenant" disabled />
-            <Input label="Read-Only Field" value="prod_eu_central_01" readOnly />
-            <Input
-                label={`Controlled (${mirror.length} chars)`}
-                value={mirror}
-                onChange={(e) => setMirror(e.currentTarget.value)}
-            />
+        <div className="w-full max-w-sm space-y-4">
+            <Input label="Disabled Account ID" defaultValue="USR-994821" disabled />
+            <Input label="Readonly Reference Code" defaultValue="VIBE-REF-2025" readOnly />
         </div>
     );
 }
@@ -880,7 +1259,7 @@ export function InputInertiaDemo() {
     });
 
     return (
-        <div className="w-full max-w-md space-y-3">
+        <div className="w-full max-w-sm space-y-3">
             <Input
                 name="email"
                 type="email"
@@ -890,13 +1269,12 @@ export function InputInertiaDemo() {
                 error={normalizeInertiaError(errors, 'email')}
             />
             <div className="flex gap-2">
-                <Button size="xs" variant="secondary" onClick={() => setErrors({})}>
+                <Button variant="secondary" onClick={() => setErrors({})}>
                     Clear Errors
                 </Button>
                 <Button
-                    size="xs"
                     variant="secondary"
-                    onClick={() => setErrors({ email: ['422 Unprocessable Entity from Axum.'] })}
+                    onClick={() => setErrors({ email: ['422 Validation Error from Backend.'] })}
                 >
                     Trigger 422 Error
                 </Button>
@@ -907,62 +1285,64 @@ export function InputInertiaDemo() {
 
 export function InputFormTestDemo() {
     const toast = useVibeToast();
-    const [name, setName] = React.useState('Fahril Dev');
-    const [email, setEmail] = React.useState('fahril@teknovate.id');
-    const [website, setWebsite] = React.useState('vibeui.dev');
+    const [username, setUsername] = React.useState('johndoe');
+    const [email, setEmail] = React.useState('john@example.com');
+    const [password, setPassword] = React.useState('secret123');
+    const [phone, setPhone] = React.useState('812-9876-5432');
+    const [budget, setBudget] = React.useState('25.000.000');
     const [payload, setPayload] = React.useState<string | null>(null);
 
     return (
         <FormTestCard
-            title="Account Profile Submission"
-            description="Submits multiple bound <Input> controls inside <VibeForm>."
-            submitLabel="Save Account"
+            title="Account Registration Form"
+            description="Test submitting standard inputs, password, prefix, and combined add-ons inside <VibeForm>."
+            submitLabel="Submit Account Data"
             payload={payload}
             onSubmitPayload={() => {
-                const json = JSON.stringify({ name, email, website: `https://${website}` }, null, 2);
+                const json = JSON.stringify({ username, email, password, phone, budget }, null, 2);
                 setPayload(json);
                 toast.success('Account payload captured cleanly.');
             }}
         >
-            <Input name="name" label="Full Name" required value={name} onChange={(e) => setName(e.currentTarget.value)} />
-            <Input name="email" type="email" label="Email Address" value={email} onChange={(e) => setEmail(e.currentTarget.value)} />
-            <Input name="website" label="Domain" prefix="https://" value={website} onChange={(e) => setWebsite(e.currentTarget.value)} />
+            <Input name="username" label="Username" placeholder="johndoe" required value={username} onChange={(e) => setUsername(e.currentTarget.value)} />
+            <Input name="email" type="email" label="Email Address" placeholder="john@example.com" required value={email} onChange={(e) => setEmail(e.currentTarget.value)} />
+            <Input name="password" type="password" label="Password" viewable value={password} onChange={(e) => setPassword(e.currentTarget.value)} />
+            <Input name="phone" label="Phone Number" prefix="+62" placeholder="812-3456-7890" value={phone} onChange={(e) => setPhone(e.currentTarget.value)} />
+            <Input name="budget" label="Monthly Budget" prefix="Rp" suffix=",00" placeholder="10.000.000" value={budget} onChange={(e) => setBudget(e.currentTarget.value)} />
         </FormTestCard>
     );
 }
 
 export function InputOtpModesDemo() {
     const toast = useVibeToast();
-    const [verified, setVerified] = React.useState<string>('Pending');
+    const [status, setStatus] = React.useState<string>('');
 
     return (
-        <div className="space-y-4 w-full max-w-md">
+        <div className="w-fit max-w-full">
             <form
                 onSubmit={(e) => {
                     e.preventDefault();
-                    toast.success('Auto-submitted completed OTP.');
+                    toast.success('Pairing code auto-submitted cleanly.');
                 }}
             >
                 <InputOtp
-                    label="Alphanumeric License Token (autoSubmit)"
-                    length={6}
+                    name="pairing_code"
+                    label="Pairing Code"
+                    length={8}
                     alphanumeric
                     autoSubmit
                     separator="-"
-                    separatorAt={3}
-                    defaultValue="VB92KX"
-                    onComplete={(val) => setVerified(`Completed: ${val}`)}
-                    description={verified}
+                    onComplete={(val) => setStatus(`Auto-submitted code: ${val}`)}
+                    description={status || 'Supports A–Z and 0–9 characters with auto-submit upon entry.'}
                 />
             </form>
-            <InputOtp label="Masked Security PIN" length={4} mask defaultValue="2026" />
         </div>
     );
 }
 
 export function InputOtpStatesDemo() {
     return (
-        <div className="space-y-4 w-full max-w-md">
+        <div className="space-y-4 w-fit max-w-full">
             <InputOtp label="Invalid Code" length={4} defaultValue="12" error="OTP code expired. Request a new one." />
             <InputOtp label="Disabled Slots" length={4} defaultValue="9090" disabled />
         </div>
@@ -971,21 +1351,23 @@ export function InputOtpStatesDemo() {
 
 export function InputOtpFormTestDemo() {
     const toast = useVibeToast();
-    const [otp, setOtp] = React.useState('482910');
+    const [otp, setOtp] = React.useState('');
+    const [pin, setPin] = React.useState('');
     const [payload, setPayload] = React.useState<string | null>(null);
 
     return (
         <FormTestCard
-            title="2FA Challenge Verification"
-            description="Verify segmented 6-digit OTP payload."
-            submitLabel="Verify Code"
+            title="OTP Verification Form"
+            description="Enter both a 6-digit verification code and 4-digit masked PIN."
+            submitLabel="Verify & Inspect Payload"
             payload={payload}
             onSubmitPayload={() => {
-                setPayload(JSON.stringify({ otp }, null, 2));
-                toast.success(`Verified OTP ${otp}`);
+                setPayload(JSON.stringify({ verification_code: otp, security_pin: pin }, null, 2));
+                toast.success(`OTP submitted (${otp.length}/6 digits)`);
             }}
         >
-            <InputOtp name="otp" label="Authenticator Code" length={6} separator="–" separatorAt={3} value={otp} onValueChange={setOtp} />
+            <InputOtp name="verification_code" label="Verification Code" length={6} separator="-" value={otp} onValueChange={setOtp} />
+            <InputOtp name="security_pin" label="4-Digit PIN" length={4} mask value={pin} onValueChange={setPin} />
         </FormTestCard>
     );
 }
@@ -993,35 +1375,51 @@ export function InputOtpFormTestDemo() {
 export function InputCurrencyFormatsDemo() {
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
-            <InputCurrency label="IDR Rupiah" prefix="Rp" thousandSeparator="." decimalSeparator="," precision={0} defaultValue={2500000} />
-            <InputCurrency label="US Dollar" prefix="$" thousandSeparator="," decimalSeparator="." precision={2} defaultValue={1499.95} />
-            <InputCurrency label="Euro Net" prefix="€" thousandSeparator="." decimalSeparator="," precision={2} allowNegative defaultValue={-420.5} />
-            <InputCurrency label="Tax Credit (Required)" prefix="Rp" required error="Amount cannot be zero." defaultValue={0} />
+            <InputCurrency
+                label="Monthly Subscription (USD)"
+                prefix="$"
+                suffix="USD"
+                thousandSeparator=","
+                decimalSeparator="."
+                precision={2}
+                defaultValue="1499.95"
+            />
+            <InputCurrency
+                label="Credit Adjustment (EUR)"
+                prefix="€"
+                thousandSeparator="."
+                decimalSeparator=","
+                precision={2}
+                allowNegative
+                defaultValue="-245.50"
+            />
         </div>
     );
 }
 
 export function InputCurrencyCallbackDemo() {
-    const [raw, setRaw] = React.useState('1500000.50');
-    const [numeric, setNumeric] = React.useState<number | null>(1500000.5);
+    const [raw, setRaw] = React.useState('1500000');
+    const [numeric, setNumeric] = React.useState<number | null>(1500000);
 
     return (
-        <div className="w-full max-w-md space-y-3">
+        <div className="w-full max-w-sm space-y-3">
             <InputCurrency
-                label="Settlement Amount"
-                prefix="$"
-                thousandSeparator=","
-                decimalSeparator="."
-                precision={2}
-                defaultValue={1500000.5}
+                name="demo_price"
+                label="Enter Test Amount"
+                prefix="Rp"
+                defaultValue={1500000}
                 onValueChange={(nextRaw, nextNum) => {
                     setRaw(nextRaw);
                     setNumeric(nextNum);
                 }}
             />
-            <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs font-mono space-y-1">
-                <div>raw string: &quot;{raw}&quot;</div>
-                <div>numeric JS float: {String(numeric)}</div>
+            <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs space-y-1">
+                <div className="text-muted-foreground">
+                    Submitted Server Value: <span className="font-mono font-semibold text-foreground">{raw || '(empty)'}</span>
+                </div>
+                <div className="text-muted-foreground">
+                    Parsed JS Numeric: <span className="font-mono font-semibold text-foreground">{String(numeric)}</span>
+                </div>
             </div>
         </div>
     );
@@ -1029,26 +1427,48 @@ export function InputCurrencyCallbackDemo() {
 
 export function InputCurrencyFormTestDemo() {
     const toast = useVibeToast();
-    const [budget, setBudget] = React.useState<number | null>(4500000);
+    const [budget, setBudget] = React.useState<number | null>(15000000);
+    const [price, setPrice] = React.useState<number | null>(250000.5);
+    const [usd, setUsd] = React.useState<number | null>(4999);
     const [payload, setPayload] = React.useState<string | null>(null);
 
     return (
         <FormTestCard
-            title="Invoice Line Settlement"
-            description="Submits unformatted numeric value to Axum JSON handler."
-            submitLabel="Create Invoice"
+            title="Finance & Budget Form"
+            description="Submitted amounts arrive clean without prefix or separator symbols."
+            submitLabel="Send & Inspect Payload"
             payload={payload}
             onSubmitPayload={() => {
-                setPayload(JSON.stringify({ total_idr: budget }, null, 2));
-                toast.success('Submitted raw currency float.');
+                setPayload(JSON.stringify({ project_budget: budget, unit_price: price, budget_usd: usd }, null, 2));
+                toast.success('Submitted clean numeric currency fields.');
             }}
         >
             <InputCurrency
-                name="budget"
-                label="Monthly Cap"
+                name="project_budget"
+                label="Project Budget"
                 prefix="Rp"
-                defaultValue={4500000}
+                defaultValue={15000000}
                 onValueChange={(_raw, num) => setBudget(num)}
+            />
+            <InputCurrency
+                name="unit_price"
+                label="Unit Price"
+                prefix="Rp"
+                precision={2}
+                thousandSeparator="."
+                decimalSeparator=","
+                defaultValue="250000.50"
+                onValueChange={(_raw, num) => setPrice(num)}
+            />
+            <InputCurrency
+                name="budget_usd"
+                label="Budget (USD)"
+                prefix="$"
+                suffix="USD"
+                thousandSeparator=","
+                decimalSeparator="."
+                defaultValue={4999}
+                onValueChange={(_raw, num) => setUsd(num)}
             />
         </FormTestCard>
     );
@@ -1056,31 +1476,37 @@ export function InputCurrencyFormTestDemo() {
 
 export function InputNumberPrecisionDemo() {
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
-            <InputNumber label="Decimal Rate" precision={2} decimalSeparator="." thousandSeparator="," step={0.25} suffix="%" defaultValue={12.5} stepper />
-            <InputNumber label="Negative Offset" allowNegative min={-100} max={100} defaultValue={-15} stepper />
-            <InputNumber label="Rounded Integer (integer + round)" integer round defaultValue={24.6} stepper />
-            <InputNumber label="Invalid Count" error="Exceeds regional limit." defaultValue={999} />
+        <div className="w-full max-w-sm">
+            <InputNumber
+                name="liquid_volume"
+                label="Liquid Volume"
+                precision={2}
+                decimalSeparator=","
+                thousandSeparator="."
+                suffix="L"
+                defaultValue="2.50"
+                placeholder="0,00"
+            />
         </div>
     );
 }
 
 export function InputNumberBoundsDemo() {
-    const [val, setVal] = React.useState<number | null>(25);
+    const [val, setVal] = React.useState<number | null>(10);
 
     return (
-        <div className="w-full max-w-md space-y-2">
+        <div className="w-full max-w-sm space-y-2">
             <InputNumber
-                label="Worker Pool Threads (min: 2, max: 64, clamp)"
-                min={2}
-                max={64}
-                step={2}
+                name="box_count"
+                label="Box Count (Min 1, Max 50, Step 5)"
+                min={1}
+                max={50}
+                step={5}
                 clamp
                 stepper
                 keyboard
                 value={val}
                 onValueChange={setVal}
-                description="Press ArrowUp / ArrowDown or edit manually — values clamp automatically."
             />
             <Badge variant="outline" className="font-mono">Current: {String(val)}</Badge>
         </div>
@@ -1089,21 +1515,56 @@ export function InputNumberBoundsDemo() {
 
 export function InputNumberFormTestDemo() {
     const toast = useVibeToast();
-    const [replicas, setReplicas] = React.useState<number | null>(3);
+    const [cleanStock, setCleanStock] = React.useState<number | null>(1500000);
+    const [reportMetric, setReportMetric] = React.useState<number | null>(2500);
+    const [orderQty, setOrderQty] = React.useState<number | null>(15);
     const [payload, setPayload] = React.useState<string | null>(null);
 
     return (
         <FormTestCard
-            title="Cluster Scaling Limits"
-            description="Submit clamped integer bounds."
-            submitLabel="Apply Scaling"
+            title="Input Number Form Test"
+            description="Compare clean raw numeric outputs, keepFormat strings, and clamped steppers."
+            submitLabel="Submit Form & Inspect Payload"
             payload={payload}
             onSubmitPayload={() => {
-                setPayload(JSON.stringify({ replicas }, null, 2));
-                toast.success('Updated replica count.');
+                setPayload(
+                    JSON.stringify(
+                        {
+                            inventory_stock: cleanStock,
+                            report_metric: reportMetric !== null ? reportMetric.toLocaleString('de-DE') : '',
+                            order_quantity: orderQty,
+                        },
+                        null,
+                        2,
+                    ),
+                );
+                toast.success('Submitted numeric form payload.');
             }}
         >
-            <InputNumber name="replicas" label="Replicas" min={1} max={16} stepper clamp value={replicas} onValueChange={setReplicas} />
+            <InputNumber
+                name="inventory_stock"
+                label="Inventory Stock (Default: Clean Raw Data)"
+                value={cleanStock}
+                onValueChange={setCleanStock}
+            />
+            <InputNumber
+                name="report_metric"
+                label="Report Metric (keepFormat: Preserves Separators)"
+                keepFormat
+                value={reportMetric}
+                onValueChange={setReportMetric}
+            />
+            <InputNumber
+                name="order_quantity"
+                label="Order Quantity (Stepper Min 1, Max 100, Step 5)"
+                min={1}
+                max={100}
+                step={5}
+                stepper
+                clamp
+                value={orderQty}
+                onValueChange={setOrderQty}
+            />
         </FormTestCard>
     );
 }
@@ -1112,20 +1573,29 @@ export function InputPhoneCountriesDemo() {
     const [country, setCountry] = React.useState('SG');
 
     return (
-        <div className="w-full max-w-md space-y-3">
-            <div className="flex flex-wrap gap-1.5">
-                {(['ID', 'US', 'SG', 'MY', 'GB', 'JP'] as const).map((c) => (
-                    <Button key={c} size="xs" variant={country === c ? 'primary' : 'secondary'} onClick={() => setCountry(c)}>
-                        {c}
-                    </Button>
-                ))}
-            </div>
+        <div className="w-full max-w-md space-y-4">
             <InputPhone
-                label={`Controlled Country (${country})`}
-                country={country}
-                onCountryChange={setCountry}
-                defaultValue="81234567"
+                country="NONE"
+                mask="(021) ####-####"
+                label="Company Office Phone"
+                defaultValue="0215550199"
+                description='Set country="NONE" and custom mask for regional landlines.'
             />
+            <div className="space-y-2 pt-2 border-t border-border/60">
+                <div className="flex flex-wrap gap-1.5">
+                    {(['ID', 'US', 'SG', 'MY', 'GB', 'JP'] as const).map((c) => (
+                        <Button key={c} variant={country === c ? 'primary' : 'secondary'} onClick={() => setCountry(c)}>
+                            {c}
+                        </Button>
+                    ))}
+                </div>
+                <InputPhone
+                    label={`Controlled Country (${country})`}
+                    country={country}
+                    onCountryChange={setCountry}
+                    defaultValue="81234567"
+                />
+            </div>
         </div>
     );
 }
@@ -1133,7 +1603,7 @@ export function InputPhoneCountriesDemo() {
 export function InputPhoneCleanDemo() {
     const [cleanMode, setCleanMode] = React.useState<boolean | 'local' | 'intl'>('intl');
     const [cleanPrefix, setCleanPrefix] = React.useState(true);
-    const [formatted, setFormatted] = React.useState('812-3456-7890');
+    const [formatted, setFormatted] = React.useState('+62 812-3456-7890');
     const [digits, setDigits] = React.useState('6281234567890');
 
     return (
@@ -1142,7 +1612,6 @@ export function InputPhoneCleanDemo() {
                 {(['intl', 'local', true] as const).map((mode) => (
                     <Button
                         key={String(mode)}
-                        size="xs"
                         variant={cleanMode === mode ? 'primary' : 'secondary'}
                         onClick={() => setCleanMode(mode)}
                     >
@@ -1150,7 +1619,6 @@ export function InputPhoneCleanDemo() {
                     </Button>
                 ))}
                 <Button
-                    size="xs"
                     variant={cleanPrefix ? 'primary' : 'secondary'}
                     onClick={() => setCleanPrefix((p) => !p)}
                 >
@@ -1158,7 +1626,7 @@ export function InputPhoneCleanDemo() {
                 </Button>
             </div>
             <InputPhone
-                label="Phone Output Inspection"
+                label="WhatsApp Number (Clean)"
                 clean={cleanMode}
                 cleanPrefix={cleanPrefix}
                 defaultValue="81234567890"
@@ -1169,7 +1637,7 @@ export function InputPhoneCleanDemo() {
             />
             <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs font-mono space-y-1">
                 <div>formatted: &quot;{formatted}&quot;</div>
-                <div>rawDigits: &quot;{digits}&quot;</div>
+                <div>Submitted / Clean digits: &quot;{digits}&quot;</div>
             </div>
         </div>
     );
@@ -1177,22 +1645,44 @@ export function InputPhoneCleanDemo() {
 
 export function InputPhoneFormTestDemo() {
     const toast = useVibeToast();
-    const [phone, setPhone] = React.useState('6281234567890');
+    const [idPhone, setIdPhone] = React.useState('+62 812-3456-7890');
+    const [cleanPhone, setCleanPhone] = React.useState('6281234567890');
+    const [intlPhone, setIntlPhone] = React.useState('(555) 234-5678');
     const [payload, setPayload] = React.useState<string | null>(null);
 
     return (
         <FormTestCard
-            title="Contact Verification"
-            description="Submits normalized dial digits alongside country selection."
-            submitLabel="Send SMS Code"
+            title="Contact Details Form"
+            description="Indonesian, clean-digits, and custom international mask formats."
+            submitLabel="Save & Inspect Payload"
             payload={payload}
             onSubmitPayload={() => {
-                setPayload(JSON.stringify({ phone }, null, 2));
-                toast.success('Verification SMS dispatched.');
+                setPayload(JSON.stringify({ id_phone: idPhone, clean_phone: cleanPhone, us_phone: intlPhone }, null, 2));
+                toast.success('Submitted phone formats cleanly.');
             }}
         >
-            <InputPhone name="phone" label="Mobile Number" country="ID" defaultValue="81234567890" onValueChange={(_f, raw) => setPhone(raw)} />
+            <InputPhone name="id_phone" label="Indonesia Phone (Formatted)" country="ID" defaultValue="81234567890" onValueChange={(fmt) => setIdPhone(fmt)} />
+            <InputPhone name="clean_phone" label="Clean Phone (Digits Only)" country="ID" clean defaultValue="81234567890" onValueChange={(_f, raw) => setCleanPhone(raw)} />
+            <InputPhone name="us_phone" label="Custom International Mask" country="US" defaultValue="5552345678" onValueChange={(fmt) => setIntlPhone(fmt)} />
         </FormTestCard>
+    );
+}
+
+export function InputQuantityLayoutGapDemo() {
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-xl">
+            <InputQuantity label="Standard Gap Buttons" layout="gap" min={0} defaultValue={2} />
+            <InputQuantity label="Pill & Circular Buttons" layout="gap" className="rounded-full" min={0} defaultValue={3} />
+        </div>
+    );
+}
+
+export function InputQuantityLayoutSubtleDemo() {
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-xl">
+            <InputQuantity label="Subtle Controls" layout="subtle" min={0} defaultValue={2} />
+            <InputQuantity label="Subtle Pill Controls" layout="subtle" className="rounded-full" min={0} defaultValue={4} />
+        </div>
     );
 }
 
@@ -1205,11 +1695,62 @@ export function InputQuantityLayoutDemo({ layout }: { layout: InputQuantityLayou
     );
 }
 
+export function InputQuantityUnitsDemo() {
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-xl">
+            <InputQuantity label="Order Count" unit="pcs" min={1} defaultValue={5} />
+            <InputQuantity label="Coffee Beans Weight" unit="kg" step={0.5} min={0.5} defaultValue={1.5} />
+        </div>
+    );
+}
+
 export function InputQuantityBoundsDemo() {
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-xl">
-            <InputQuantity label="Step by 5 (longPress hold)" min={0} max={50} step={5} allowZero longPress defaultValue={0} />
-            <InputQuantity label="Error State (no longPress)" longPress={false} placeholder="Qty" error="Stock exhausted in warehouse." defaultValue={12} />
+            <InputQuantity
+                label="Warehouse Inventory"
+                min={0}
+                max={100}
+                step={5}
+                longPress
+                defaultValue={10}
+                description="Press and hold + or - for rapid stepping."
+            />
+            <InputQuantity label="Out of Stock" disabled defaultValue={0} />
+            <InputQuantity label="Locked Allocation" readOnly defaultValue={8} />
+            <InputQuantity
+                label="Exceeded Limit"
+                defaultValue={12}
+                error="Maximum limit of 10 portions per order exceeded."
+            />
+        </div>
+    );
+}
+
+export function InputQuantityCasesDemo() {
+    const [coffeeQty, setCoffeeQty] = React.useState(2);
+    const [guests, setGuests] = React.useState(2);
+
+    return (
+        <div className="w-full max-w-lg space-y-3">
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-3.5">
+                <div>
+                    <div className="text-sm font-medium text-foreground">Iced Caramel Macchiato</div>
+                    <div className="text-xs text-muted-foreground">Large Size • Extra Shot</div>
+                </div>
+                <div className="w-36 shrink-0">
+                    <InputQuantity size="sm" layout="gap" min={1} max={20} value={coffeeQty} onValueChange={setCoffeeQty} />
+                </div>
+            </div>
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-3.5">
+                <div>
+                    <div className="text-sm font-medium text-foreground">Adult Guests</div>
+                    <div className="text-xs text-muted-foreground">Ages 13 and older</div>
+                </div>
+                <div className="w-40 shrink-0">
+                    <InputQuantity size="sm" layout="subtle" unit="Guests" min={1} max={12} value={guests} onValueChange={setGuests} />
+                </div>
+            </div>
         </div>
     );
 }
@@ -1238,9 +1779,9 @@ export function InputQuantityFormTestDemo() {
 export function InputGenerateModesDemo() {
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
-            <InputGenerate label="UUID v4" generator="uuid" defaultValue="550e8400-e29b-41d4-a716-446655440000" />
-            <InputGenerate label="License Pattern" generator="pattern" pattern="VIBE-@#@#-####" uppercase defaultValue="VIBE-K9P2-4081" />
-            <InputGenerate label="Hex API Token" generator="random" charset="hex" length={16} chunk={4} separator="-" defaultValue="a4f9-91c2-0e4b-77aa" />
+            <InputGenerate label="Product SKU Number" generator="pattern" pattern="PRD-####-@@" defaultValue="PRD-4821-XK" />
+            <InputGenerate label="License Activation Serial" generator="random" length={12} chunk={4} separator="-" defaultValue="A9F2-K7P4-M3R8" />
+            <InputGenerate label="Idempotency Request Key (UUID v4)" generator="uuid" uppercase={false} defaultValue="550e8400-e29b-41d4-a716-446655440000" />
             <InputGenerate label="URL Slug" generator="slug" defaultValue="vibe-rust-release" />
         </div>
     );
@@ -1295,13 +1836,34 @@ export function InputMultipleDelimitersDemo() {
     return (
         <div className="w-full max-w-lg space-y-3">
             <InputTags
-                label="Custom Delimiters & Clearable (<InputTags>)"
-                delimiters={['Enter', ',', ';']}
-                separator=";"
+                label="API Keys / Service Tokens"
+                description="Type or paste keys delimited by '|' (pipe)."
+                placeholder="Type token and press | or Enter..."
+                delimiters={['Enter', '|']}
+                separator="|"
+                copyable
                 clearable
-                postFormat="json"
-                defaultValue={['alpha@vibe.test', 'beta@vibe.test']}
-                description="Supports <InputTags> alias, clearable reset button, and postFormat='json'."
+                postFormat="string"
+                defaultValue={['key_live_101', 'key_live_202']}
+            />
+        </div>
+    );
+}
+
+export function InputMultipleCycleDemo() {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+            <InputMultiple
+                label="Product Categories / Labels (Color Cycle)"
+                placeholder="Type category..."
+                badgeVariant="cycle"
+                defaultValue={['Electronics', 'Wearables', 'Audio', 'Smart Home']}
+            />
+            <InputMultiple
+                label="Primary Badges"
+                placeholder="Add label..."
+                badgeVariant="primary"
+                defaultValue={['Production', 'Edge CDN']}
             />
         </div>
     );
@@ -1311,49 +1873,91 @@ export function InputMultipleLimitsDemo() {
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
             <InputMultiple
-                label="Max 3 Tags (Uniform Badge)"
-                max={3}
+                label="Favorite Tags (Max 4)"
+                max={4}
+                min={1}
                 allowDuplicates={false}
-                caseSensitive
-                colorCycle={false}
-                badgeVariant="info"
+                info="Up to 4 items may be added; duplicates are rejected automatically."
                 defaultValue={['Rust', 'React', 'vibeui']}
             />
-            <InputMultiple label="Invalid Domain Tags" error="Remove wildcard * origin before saving." defaultValue={['https://*', 'https://app.vibe.dev']} />
+            <InputMultiple
+                label="Tech Stack Serialization (postFormat='json')"
+                postFormat="json"
+                clearable
+                defaultValue={['laravel', 'react', 'typescript']}
+                info='Hidden form input serializes JSON array ["laravel","react","typescript"].'
+            />
         </div>
     );
 }
 
 export function InputMultipleFormTestDemo() {
     const toast = useVibeToast();
-    const [origins, setOrigins] = React.useState(['https://vibeui.dev', 'http://localhost:5173']);
+    const [skills, setSkills] = React.useState(['Laravel', 'React', 'Tailwind']);
+    const [tokens, setTokens] = React.useState(['pk_live_alpha', 'pk_live_beta']);
     const [payload, setPayload] = React.useState<string | null>(null);
 
     return (
         <FormTestCard
-            title="CORS Allowlist Config"
-            description="Submit tag arrays cleanly."
-            submitLabel="Save Origins"
+            title="Input Multiple Form Test"
+            description="Submit chips with comma and pipe separators to inspect serialized output."
+            submitLabel="Submit Form & Inspect Payload"
             payload={payload}
             onSubmitPayload={() => {
-                setPayload(JSON.stringify({ allowed_origins: origins }, null, 2));
-                toast.success('Saved CORS allowlist.');
+                setPayload(JSON.stringify({ skills: skills.join(','), tokens: tokens.join('|') }, null, 2));
+                toast.success('Submitted multi-tag form payload.');
             }}
         >
-            <InputMultiple name="origins" label="Allowed Origins" value={origins} onValueChange={setOrigins} />
+            <InputMultiple name="skills" label="Skills & Tags (Comma Separator)" value={skills} onValueChange={setSkills} />
+            <InputMultiple name="tokens" label="API Tokens (Pipe Separator |)" separator="|" delimiters={['Enter', '|']} value={tokens} onValueChange={setTokens} />
         </FormTestCard>
     );
 }
 
 export function InputFileVariantDemo({ variant }: { variant: InputFileVariant }) {
+    const labelMap: Record<InputFileVariant, string> = {
+        default: 'Inline Document Upload',
+        dropzone: 'Upload Supporting Document',
+        avatar: 'Account Profile Photo',
+        logo: 'Primary Brand Logo',
+    };
+    const hintMap: Record<InputFileVariant, string> = {
+        default: 'Supported: PDF, DOCX (Max. 5MB)',
+        dropzone: 'PNG, JPG, WebP, or PDF up to 10MB',
+        avatar: 'Recommended 1:1 photo',
+        logo: 'Transparent SVG or PNG recommended 512x128px (Max 2MB)',
+    };
+
     return (
         <div className="w-full max-w-md">
             <InputFile
                 variant={variant}
                 aspectRatio={variant === 'logo' ? 'horizontal' : 'auto'}
-                label={`variant="${variant}"`}
+                label={labelMap[variant]}
+                hint={hintMap[variant]}
                 accept={variant === 'avatar' || variant === 'logo' ? 'image/*' : undefined}
-                description={`Native ${variant} upload interface.`}
+            />
+        </div>
+    );
+}
+
+export function InputFileLogosDemo() {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+            <InputFile
+                variant="logo"
+                aspectRatio="horizontal"
+                label="Primary Brand Logo"
+                accept="image/*,.svg"
+                hint="Transparent SVG or PNG recommended 512x128px (Max 2MB)"
+                description="Displayed across navigation bars and printed invoices."
+            />
+            <InputFile
+                variant="logo"
+                aspectRatio="square"
+                label="App Icon (Favicon)"
+                accept="image/*,.svg"
+                hint="Recommended 1:1 ratio (min. 512x512px)"
             />
         </div>
     );
@@ -1365,23 +1969,35 @@ export function InputFileMultiDemo() {
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
             <InputFile
-                variant="logo"
-                aspectRatio="video"
-                label="Cover Video Poster (16:9)"
-                existingUrl="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&q=80"
-                removeText="Remove asset"
-                onRemoveExisting={() => toast.info('Existing poster cleared.')}
-                description="Supports existingUrl removal callback and custom removeText."
+                variant="dropzone"
+                label="Product Photo Gallery"
+                multiple
+                maxFiles={6}
+                maxSize="5MB"
+                animation="pop"
+                accept="image/*"
+                hint="Upload up to 6 product images (PNG, JPG, WebP)"
             />
             <InputFile
-                variant="dropzone"
-                label="Multi-file Attachments (max 2MB)"
-                multiple
-                maxFiles={3}
-                maxSize="2MB"
-                animation="pop"
-                hint="PNG, JPG, SVG or PDF up to 2MB each."
-                error="One file exceeds maximum quota."
+                variant="logo"
+                aspectRatio="video"
+                label="Current Company Logo"
+                existingUrl="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&q=80"
+                removeText="Remove asset"
+                onRemoveExisting={() => toast.info('Existing asset removed.')}
+                hint="Click Replace to upload a new asset or Remove to clear"
+            />
+        </div>
+    );
+}
+
+export function InputFileStatesDemo() {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+            <InputFile label="Locked Attachment" disabled />
+            <InputFile
+                label="Profile Photo"
+                error="Please upload a valid PNG or JPG file under 2MB."
             />
         </div>
     );
@@ -2036,17 +2652,65 @@ export function SwitchPlacementDemo() {
         <div className="space-y-4 w-full max-w-md">
             <Switch label="Right Label (Default)" labelPlacement="right" defaultChecked />
             <Switch label="Left Label Alignment" labelPlacement="left" defaultChecked />
-            <Switch label="Justified Full-Width Row" description="Ideal for mobile preference lists." labelPlacement="justify" defaultChecked />
+            <Card className="w-full divide-y divide-border space-y-4">
+                <Switch
+                    labelPlacement="justify"
+                    label="Push Notifications"
+                    description="Receive browser alerts whenever a message arrives."
+                    defaultChecked
+                />
+                <div className="pt-4">
+                    <Switch
+                        labelPlacement="justify"
+                        variant="success"
+                        label="Automatic Dark Theme"
+                        description="Follow OS dark mode schedule automatically."
+                    />
+                </div>
+            </Card>
         </div>
     );
 }
 
-export function SwitchThumbStatesDemo() {
+export function SwitchThumbIconsDemo() {
     return (
-        <div className="space-y-4 w-full max-w-md">
-            <Switch label="Custom Thumb Badge" thumbContent={<span className="text-[8px] font-bold">ON</span>} defaultChecked />
-            <Switch label="Compliance Lock Required" error="Must enable hardware 2FA." />
-            <Switch label="Disabled Toggle" disabled defaultChecked />
+        <div className="flex flex-col gap-4 w-full max-w-md">
+            <Switch
+                name="theme_mode_demo"
+                size="lg"
+                label="Dark Appearance"
+                description="Use reduced-glare palette across all workspaces."
+                defaultChecked
+                thumbContent={
+                    <svg className="text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                    </svg>
+                }
+            />
+            <Switch
+                name="security_pin_demo"
+                size="md"
+                variant="success"
+                label="Vault Lock"
+                description="Require passkey confirmation on sensitive exports."
+                defaultChecked
+                thumbContent={
+                    <svg className="text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                }
+            />
+        </div>
+    );
+}
+
+export function SwitchStatesDemo() {
+    return (
+        <div className="flex flex-col gap-4 w-full max-w-md">
+            <Switch disabled label="Disabled (Off)" description="Requires upgraded workspace plan." />
+            <Switch disabled defaultChecked label="Disabled (On)" description="Locked on by organization policy." />
+            <Switch label="Terms & Compliance Agreement" error="Please enable this toggle before continuing." description="Mandatory audit acknowledgment." />
         </div>
     );
 }
@@ -2113,34 +2777,112 @@ export function SwitchGroupDemo() {
     );
 }
 
-export function RangeMarksAffixesDemo() {
-    const [v1, setV1] = React.useState<number | [number, number]>(60);
-    const [v2, setV2] = React.useState<number | [number, number]>([200, 800]);
+export function RangeStepsDemo() {
+    const [cpu, setCpu] = React.useState<number | [number, number]>(60);
 
     return (
-        <div className="space-y-6 w-full max-w-lg">
+        <div className="w-full max-w-md">
             <Range
                 label="CPU Throttle Limit"
+                description="Moves strictly in 10% increments between min and max."
                 min={0}
                 max={100}
-                step={25}
+                step={10}
+                minLabel="0%"
+                maxLabel="100%"
                 valueSuffix="%"
-                minLabel="Idle"
-                maxLabel="Peak"
-                marks={['0%', '25%', '50%', '75%', '100%']}
-                strict
-                value={v1}
-                onValueChange={setV1}
+                value={cpu}
+                onValueChange={setCpu}
             />
+        </div>
+    );
+}
+
+export function RangeMarksContinuousDemo() {
+    const [ram, setRam] = React.useState<number | [number, number]>(3);
+
+    return (
+        <div className="w-full max-w-md">
             <Range
-                label="Monthly Price Window"
-                min={100}
-                max={1000}
-                step={50}
-                valuePrefix="$"
+                label="Allocated Container RAM"
+                description="Click landmarks or slide smoothly to pick intermediate sizes like 3 GB."
+                min={1}
+                max={8}
+                step={1}
+                marks={{ 2: '2 GB', 4: '4 GB', 6: '6 GB', 8: '8 GB' }}
+                valueSuffix=" GB"
+                value={ram}
+                onValueChange={setRam}
+                showValue
+            />
+        </div>
+    );
+}
+
+export function RangeCheckpointsDemo() {
+    const [tier, setTier] = React.useState<number | [number, number]>(20);
+
+    return (
+        <div className="w-full max-w-md">
+            <Range
+                label="Cloud Storage Tier"
+                description="Snaps strictly to discrete provisioned plans (`strict`)."
+                min={10}
+                max={100}
+                checkpoints={[
+                    { value: 10, label: '10 GB' },
+                    { value: 20, label: '20 GB' },
+                    { value: 30, label: '30 GB' },
+                    { value: 50, label: '50 GB' },
+                    { value: 100, label: '100 GB' },
+                ]}
+                strict
+                valueSuffix=" GB"
+                value={tier}
+                onValueChange={setTier}
+                showValue
+            />
+        </div>
+    );
+}
+
+export function RangeCheckpointsFlexibleDemo() {
+    const [profile, setProfile] = React.useState<number | [number, number]>(2);
+
+    return (
+        <div className="w-full max-w-md">
+            <Range
+                label="Bandwidth Priority Profile"
+                description="Use checkpoints as visual anchors while allowing fractional adjustments (`strict={false}`)."
+                min={0}
+                max={4}
+                step={0.5}
+                marks={['Eco', 'Light', 'Normal', 'High', 'Max']}
+                strict={false}
+                value={profile}
+                onValueChange={setProfile}
+                showValue
+                variant="info"
+            />
+        </div>
+    );
+}
+
+export function RangeAutoMarksDemo() {
+    const [rating, setRating] = React.useState<number | [number, number]>(4);
+
+    return (
+        <div className="w-full max-w-md">
+            <Range
+                label="Customer Satisfaction Score"
+                min={1}
+                max={5}
+                step={1}
                 marks
-                value={v2}
-                onValueChange={setV2}
+                value={rating}
+                onValueChange={setRating}
+                showValue
+                valueSuffix=" ★"
             />
         </div>
     );
@@ -2148,10 +2890,11 @@ export function RangeMarksAffixesDemo() {
 
 export function RangeStatesDemo() {
     return (
-        <div className="space-y-4 w-full max-w-md">
-            <Range label="Invalid Quota Range" defaultValue={95} error="Allocation cannot exceed 90% in shared tier." />
-            <Range label="Read-Only Baseline" defaultValue={70} readOnly valueSuffix="%" info="Locked to organization default." />
-            <Range label="Locked Quota" defaultValue={50} disabled />
+        <div className="space-y-6 w-full max-w-md">
+            <Range label="Telemetry Sensor" defaultValue={50} valueSuffix="%" info="Optimal operating range stays between 40% and 60%." />
+            <Range label="Read-Only Baseline" defaultValue={73} readOnly valueSuffix=" GB" />
+            <Range label="Locked Quota" defaultValue={25} disabled valueSuffix=" Mbps" />
+            <Range label="Invalid Quota Range" defaultValue={85} valueSuffix="%" error="Allocation cannot exceed 80% in shared tier." />
         </div>
     );
 }

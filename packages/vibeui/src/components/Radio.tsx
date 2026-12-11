@@ -20,7 +20,10 @@ export interface RadioGroupProps extends React.HTMLAttributes<HTMLFieldSetElemen
     value?: string;
     defaultValue?: string;
     onValueChange?: (value: string) => void;
+    label?: React.ReactNode;
     legend?: React.ReactNode;
+    description?: React.ReactNode;
+    required?: boolean;
     error?: string | boolean | null;
     errorName?: string;
     disabled?: boolean;
@@ -40,7 +43,10 @@ export function RadioGroup({
     value,
     defaultValue,
     onValueChange,
+    label,
     legend,
+    description,
+    required = false,
     error,
     errorName,
     disabled,
@@ -56,6 +62,7 @@ export function RadioGroup({
     const resolvedError = error !== undefined ? error : formError;
     const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
     const currentValue = value !== undefined ? value : uncontrolledValue;
+    const resolvedLegend = legend ?? label;
 
     const handleValueChange = React.useCallback(
         (nextVal: string) => {
@@ -79,7 +86,13 @@ export function RadioGroup({
             value={{ name: resolvedName, value: currentValue, defaultValue, onValueChange: handleValueChange, disabled }}
         >
             <fieldset className={cn('space-y-2', className)} {...props}>
-                {legend ? <legend className="text-xs font-semibold text-foreground mb-2">{legend}</legend> : null}
+                {resolvedLegend ? (
+                    <legend className="text-xs font-semibold text-foreground mb-1">
+                        {resolvedLegend}
+                        {required ? <span className="text-destructive font-bold ml-0.5" aria-hidden="true">*</span> : null}
+                    </legend>
+                ) : null}
+                {description ? <p className="text-xs text-muted-foreground mb-2">{description}</p> : null}
                 <div className={layoutClass}>
                     {children}
                 </div>

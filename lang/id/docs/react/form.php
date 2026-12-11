@@ -4,32 +4,43 @@ return [
     'form' => [
         'title' => 'Form',
         'description' => 'Wadah `<VibeForm>` React yang terintegrasi penuh dengan `@inertiajs/react` `useForm()`, penyimpanan draf otomatis `sessionStorage`/`localStorage` (`saveToStorage` & `useVibeFormDraft()`), mode `ajax` dengan pemetaan galat 422 otomatis, umpan balik toast/alert (`status`), dialog konfirmasi (`confirmSubmit`), serta helper `<FormSection>`, `<FormActions>`, dan `useFieldError()`.',
+        'hero_preview_title' => 'Pratinjau Pengiriman Formulir AJAX',
         'usage' => [
             'desc' => 'Bungkus input Vibe UI di dalam `<VibeForm>` bersama `errors`, `processing`, dan `onSubmit` (atau aktifkan `ajax` + `action`). Input turunan otomatis membaca pesan galat lewat konteks `useFieldError()`.',
         ],
         'sections' => [
+            'basic_usage' => [
+                'title' => 'Penggunaan Dasar',
+                'desc' => 'Gunakan `<VibeForm>` sebagai wadah `<form>` semantik terstruktur yang memadukan kontrol Vibe UI dan barisan tombol aksi.',
+                'preview_title' => 'Formulir Kontak Sederhana',
+            ],
             'session_storage' => [
-                'title' => 'Pemulihan Draf Sementara (`storageType="session"`)',
+                'title' => 'Penyimpanan Draf di Session Storage (`storageType="session"`)',
                 'desc' => 'Aktifkan `saveToStorage` bersama `id` dan `storageType="session"` untuk menyimpan isian di `sessionStorage` sehingga penyegaran tab tidak menghilangkan ketikan dan bersih otomatis saat terkirim.',
+                'preview_title' => 'Formulir Session Storage (Per Tab)',
             ],
             'local_storage' => [
-                'title' => 'Draf Lokal Persisten & Hook `useVibeFormDraft()`',
+                'title' => 'Draf Jangka Panjang di Local Storage (`storageType="local"`)',
                 'desc' => 'Atur `storageType="local"` dan `expireHours={48}` pada `<VibeForm>`, atau pakai hook `useVibeFormDraft()` secara langsung bersama state terkontrol React lengkap dengan masa berlaku otomatis.',
+                'preview_title' => 'Formulir Draf Artikel (Local Storage)',
                 'security_title' => 'Pengecualian Field Sensitif',
                 'security_body' => 'Input kata sandi, unggahan berkas, dan input tersembunyi otomatis dilewati dari penyimpanan lokal serta dihapus segera saat submit sukses atau memanggil `clearDraft()`.',
             ],
             'sections_context' => [
                 'title' => 'Tata Letak 2-Kolom `<FormSection>`, `<FormActions>` & Konteks Validasi',
                 'desc' => 'Susun form desktop dua kolom menggunakan `<FormSection>` dan baca pesan validasi skalar atau array dari server tanpa perlu meneruskan prop `error` secara manual.',
+                'preview_title' => 'Tata Letak Multi-Kolom & Validasi Konteks',
                 'rust_title' => 'Format Respon Galat 422 Backend (Axum / Laravel)',
             ],
             'card_modal' => [
                 'title' => 'Formulir di Dalam `<Modal>` & Laci `<Sheet>`',
                 'desc' => 'Letakkan `<VibeForm>` langsung di dalam dialog `<Modal>` Top-Layer atau laci geser `<Sheet>` dengan perataan footer dan penutupan dialog yang rapi.',
+                'preview_title' => 'Formulir di Dalam Modal & Laci Sheet',
             ],
             'notifications_confirm' => [
-                'title' => 'Notifikasi Status (`status`) & Konfirmasi Sebelum Kirim (`confirmSubmit`)',
+                'title' => 'Notifikasi Status (`status`) & Konfirmasi Kirim (`confirmSubmit`)',
                 'desc' => 'Tampilkan toast atau modal konfirmasi otomatis setelah selesai (`status="toast"` / `status="alert"`) dan lindungi aksi penting memakai dialog `confirmSubmit`.',
+                'preview_title' => 'Konfirmasi via Alert & Notifikasi Status',
             ],
         ],
         'props' => [

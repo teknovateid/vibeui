@@ -141,7 +141,7 @@ test('every react component page strictly follows the gold-standard docs structu
         }
     }
 
-    expect($components['input']['sections'])->toHaveCount(9);
+    expect($components['input']['sections'])->toHaveCount(10);
     expect($components['input']['propGroups'][0]['id'])->toBe('field-primitives');
     expect($components['modal']['sections'])->toHaveCount(6);
     expect($components['modal']['propGroups'][0]['id'])->toBe('modal-subcomponents');

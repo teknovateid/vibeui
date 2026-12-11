@@ -141,7 +141,7 @@ export function Nav({
         >
             <nav
                 className={cn(
-                    'vibe-nav flex flex-col gap-1',
+                    'vibe-nav flex flex-col gap-1 w-full',
                     variant && `vibe-nav-variant-${variant}`,
                     `vibe-nav-density-${density}`,
                     indicator && 'vibe-nav-indicator',
@@ -221,7 +221,7 @@ export function NavLabel({
                 </svg>
                 <span className="truncate">{title ?? children}</span>
             </button>
-            {isOpen && title ? <div className="space-y-0.5">{children}</div> : null}
+            {isOpen && title && children ? <div className="space-y-0.5">{children}</div> : null}
         </div>
     );
 }
@@ -229,46 +229,85 @@ export function NavLabel({
 export interface NavGroupProps {
     title: React.ReactNode;
     icon?: React.ReactNode;
+    active?: boolean;
     defaultOpen?: boolean;
+    variant?: NavVariant;
+    density?: NavDensity;
+    indicator?: boolean;
     children: React.ReactNode;
     className?: string;
 }
 
-export function NavGroup({ title, icon, defaultOpen = false, children, className }: NavGroupProps) {
-    const [open, setOpen] = React.useState(defaultOpen);
+export function NavGroup({
+    title,
+    icon,
+    active = false,
+    defaultOpen = false,
+    variant: propVariant,
+    density: propDensity,
+    indicator: propIndicator,
+    children,
+    className,
+}: NavGroupProps) {
+    const [open, setOpen] = React.useState(defaultOpen || active);
     const parentCtx = React.useContext(NavContext);
-    const { density } = parentCtx;
-    const pad = density === 'compact' ? 'py-1.5 px-2.5' : density === 'relaxed' ? 'py-2.5 px-3' : 'py-2 px-2.5';
+    const variant = propVariant ?? parentCtx.variant;
+    const density = propDensity ?? parentCtx.density;
+    const indicator = propIndicator ?? parentCtx.indicator;
+    const hasIndicator = indicator || variant === 'line';
+    const pad =
+        density === 'compact'
+            ? 'min-h-8 px-2.5 py-1 text-xs'
+            : density === 'relaxed'
+              ? 'min-h-11 sm:min-h-10 px-4 sm:px-3.5 py-2.5 text-sm'
+              : 'min-h-10 sm:min-h-9 px-3.5 sm:px-3 py-2 text-sm';
+
+    const activeGroupCls: Record<NavVariant, string> = {
+        sidebar: 'bg-[var(--nav-active-bg)] text-[var(--nav-active-fg)] font-semibold',
+        primary: 'bg-primary text-primary-foreground font-semibold shadow-xs',
+        subtle: 'bg-muted text-foreground font-semibold',
+        line: 'bg-transparent text-foreground font-semibold',
+    };
 
     return (
-        <div className={cn('vibe-nav-group space-y-0.5', className)}>
+        <div className={cn('vibe-nav-group vibe-nav-type-group w-full flex flex-col gap-1', active && 'vibe-nav-group-active', className)}>
             <button
                 type="button"
                 aria-expanded={open}
                 onClick={() => setOpen((p) => !p)}
                 className={cn(
-                    'vibe-nav-group-trigger flex w-full items-center justify-between gap-2 rounded-lg text-sm font-medium text-foreground/80 hover:bg-nav-hover-bg hover:text-nav-hover-fg transition-colors cursor-pointer',
+                    'vibe-nav-group-trigger flex w-full items-center justify-between gap-2 rounded-lg font-medium relative overflow-hidden cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors',
                     pad,
+                    active
+                        ? cn(
+                              'vibe-nav-item-active',
+                              activeGroupCls[variant],
+                              hasIndicator &&
+                                  'before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-r-sm before:bg-[var(--nav-indicator)]',
+                          )
+                        : 'text-muted-foreground hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-fg)]',
                 )}
             >
-                <span className="flex items-center gap-2 min-w-0">
-                    {icon ? <span className="size-4 shrink-0 text-muted-foreground">{icon}</span> : null}
+                <span className="flex items-center gap-3 min-w-0">
+                    {icon ? <span className="w-5 h-5 flex items-center justify-center shrink-0 text-muted-foreground">{icon}</span> : null}
                     <span className="truncate">{title}</span>
                 </span>
                 <svg
-                    className={cn('size-3.5 shrink-0 text-muted-foreground transition-transform', open && 'rotate-180')}
+                    className={cn('size-3.5 shrink-0 text-muted-foreground transition-transform duration-300', !open && '-rotate-90')}
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="2"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                     aria-hidden="true"
                 >
-                    <path d="m6 9 6 6 6-6" />
+                    <path d="M19 9l-7 6-7-6" />
                 </svg>
             </button>
             {open ? (
-                <NavContext.Provider value={{ ...parentCtx, inGroup: true }}>
-                    <div className="pl-4 ml-2 border-l border-border/70 space-y-0.5">{children}</div>
+                <NavContext.Provider value={{ ...parentCtx, variant, density, indicator, inGroup: true }}>
+                    <div className="vibe-nav-group-content flex flex-col gap-1 mt-1 pl-2">{children}</div>
                 </NavContext.Provider>
             ) : null}
         </div>
@@ -295,6 +334,9 @@ export interface NavItemProps extends React.AnchorHTMLAttributes<HTMLAnchorEleme
     icon?: React.ReactNode;
     badge?: React.ReactNode;
     badgeColor?: NavBadgeColor;
+    variant?: NavVariant;
+    density?: NavDensity;
+    indicator?: boolean;
     pinnable?: boolean;
     pinId?: string;
     renderLink?: (props: {
@@ -311,6 +353,9 @@ export function NavItem({
     icon,
     badge,
     badgeColor = 'vibe',
+    variant: propVariant,
+    density: propDensity,
+    indicator: propIndicator,
     pinnable: itemPinnable,
     pinId,
     renderLink,
@@ -318,18 +363,24 @@ export function NavItem({
     children,
     ...props
 }: NavItemProps) {
+    const ctx = React.useContext(NavContext);
+    const variant = propVariant ?? ctx.variant;
+    const density = propDensity ?? ctx.density;
+    const indicator = propIndicator ?? ctx.indicator;
     const {
-        variant,
-        density,
-        indicator,
         pinnable: navPinnable,
         inGroup,
         pinLabel,
         unpinLabel,
         pinnedIds,
         togglePin,
-    } = React.useContext(NavContext);
-    const pad = density === 'compact' ? 'py-1.5 px-2.5 text-xs' : density === 'relaxed' ? 'py-2.5 px-3 text-sm' : 'py-2 px-2.5 text-sm';
+    } = ctx;
+    const pad =
+        density === 'compact'
+            ? 'min-h-8 px-2.5 py-1 text-xs'
+            : density === 'relaxed'
+              ? 'min-h-11 sm:min-h-10 px-4 sm:px-3.5 py-2.5 text-sm'
+              : 'min-h-10 sm:min-h-9 px-3.5 sm:px-3 py-2 text-sm';
 
     const hasIndicator = indicator || variant === 'line';
     const showPin = Boolean(itemPinnable !== undefined ? itemPinnable : navPinnable && !inGroup);
@@ -338,36 +389,39 @@ export function NavItem({
     const isPinned = resolvedPinId ? pinnedIds.includes(resolvedPinId) : false;
 
     const activeClasses: Record<NavVariant, string> = {
-        sidebar: 'bg-nav-active-bg text-nav-active-fg font-semibold',
+        sidebar: 'bg-[var(--nav-active-bg)] text-[var(--nav-active-fg)] font-semibold',
         primary: 'bg-primary text-primary-foreground font-semibold shadow-xs',
         subtle: 'bg-muted text-foreground font-semibold',
         line: 'bg-transparent text-foreground font-semibold',
     };
 
     const resolvedClass = cn(
-        'vibe-nav-item group/nav-item relative flex items-center gap-3 rounded-lg transition-colors font-medium',
-        showPin && resolvedPinId ? 'flex-1 w-full pr-9' : '',
+        'vibe-nav-item vibe-nav-type-item group/nav-item relative flex items-center gap-3 rounded-lg transition-colors font-medium w-full',
+        `vibe-nav-variant-${variant}`,
+        `vibe-nav-density-${density}`,
+        hasIndicator && 'vibe-nav-indicator',
+        showPin && resolvedPinId ? 'flex-1 pr-9' : '',
         pad,
         active
             ? cn(
                   'vibe-nav-item-active font-semibold',
                   activeClasses[variant],
                   hasIndicator &&
-                      'before:content-[""] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-r-sm before:bg-primary',
+                      'before:content-[""] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-r-sm before:bg-[var(--nav-indicator)]',
               )
-            : 'text-muted-foreground hover:bg-nav-hover-bg hover:text-nav-hover-fg',
+            : 'text-muted-foreground hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-fg)]',
         className,
     );
 
     const content = (
         <>
-            {icon ? <span className="size-4 shrink-0">{icon}</span> : null}
+            {icon ? <span className="w-5 h-5 flex items-center justify-center shrink-0">{icon}</span> : null}
             <span className="flex-1 truncate">{children}</span>
             {badge ? (
-                <span className="ml-auto flex items-center gap-1.5 shrink-0">
+                <span className="ml-auto flex items-center gap-2 shrink-0">
                     <span
                         className={cn(
-                            'inline-flex items-center justify-center px-1.5 py-0.5 text-[11px] font-semibold rounded-sm leading-none',
+                            'inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-semibold rounded-sm leading-none',
                             NAV_BADGE_COLORS[badgeColor] ?? NAV_BADGE_COLORS.vibe,
                         )}
                     >
@@ -559,6 +613,21 @@ export function NavHistory({
         }
     });
 
+    React.useEffect(() => {
+        if (itemsProp || typeof window === 'undefined') return;
+        const onStorage = (e: StorageEvent) => {
+            if (e.key !== storageKey) return;
+            try {
+                const parsed = e.newValue ? JSON.parse(e.newValue) : [];
+                setStored(Array.isArray(parsed) ? parsed.slice(0, limit) : []);
+            } catch {
+                setStored([]);
+            }
+        };
+        window.addEventListener('storage', onStorage);
+        return () => window.removeEventListener('storage', onStorage);
+    }, [itemsProp, limit, storageKey]);
+
     const entries = itemsProp ?? stored;
     if (entries.length === 0) return null;
 
@@ -575,13 +644,13 @@ export function NavHistory({
     };
 
     return (
-        <div className={cn('vibe-nav-history w-full flex flex-col gap-1', className)} {...props}>
+        <div className={cn('vibe-nav-history vibe-nav-history-container w-full flex flex-col gap-1', className)} {...props}>
             <div className="flex items-center justify-between gap-2 px-1 py-1">
                 <button
                     type="button"
                     aria-expanded={open}
                     onClick={() => setOpen((o) => !o)}
-                    className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none"
+                    className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none min-w-0"
                 >
                     <svg
                         className={cn('size-3 shrink-0 transition-transform duration-200', !open && '-rotate-90')}
@@ -593,15 +662,35 @@ export function NavHistory({
                     >
                         <path d="M19 9l-7 6-7-6" />
                     </svg>
+                    <svg
+                        className="size-3 shrink-0 opacity-75"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        aria-hidden="true"
+                    >
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                    </svg>
                     <span className="truncate">{title}</span>
                 </button>
-                <button
-                    type="button"
-                    onClick={handleClear}
-                    className="text-[10px] text-muted-foreground hover:text-destructive cursor-pointer"
-                >
-                    Clear
-                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="text-[11px] font-normal tabular-nums text-muted-foreground">
+                        {entries.length}
+                    </span>
+                    <button
+                        type="button"
+                        onClick={handleClear}
+                        aria-label="Clear history"
+                        title="Clear history"
+                        className="inline-flex size-5 items-center justify-center rounded-sm text-muted-foreground hover:text-destructive hover:bg-muted transition-colors cursor-pointer"
+                    >
+                        <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                            <path d="M3 6h18M8 6V4h8v2M6 6v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6" />
+                        </svg>
+                    </button>
+                </div>
             </div>
             {open && (
                 <div className="space-y-0.5">

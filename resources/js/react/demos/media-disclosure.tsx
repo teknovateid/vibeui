@@ -301,6 +301,24 @@ export function AccordionOverviewDemo() {
     );
 }
 
+export function AccordionBasicUsageDemo() {
+    return (
+        <div className="w-full max-w-xl">
+            <Accordion type="single" collapsible defaultValue="q1">
+                <AccordionItem value="q1" title="What is Vibe UI React?">
+                    A cohesive library of Tailwind v4 + React 19 primitives sharing design tokens with Vibe UI Blade.
+                </AccordionItem>
+                <AccordionItem value="q2" title="Is zero-JS accessibility supported?">
+                    Every disclosure uses semantic buttons, `aria-expanded`, keyboard activation, and optional `hidden=&quot;until-found&quot;`.
+                </AccordionItem>
+                <AccordionItem value="q3" title="How are theme colors customized?">
+                    Configure OKLCH custom properties once in your root CSS layer and every component adapts automatically.
+                </AccordionItem>
+            </Accordion>
+        </div>
+    );
+}
+
 export function AccordionComposableDemo() {
     return (
         <div className="w-full max-w-xl">
@@ -587,6 +605,19 @@ export function ImageOverviewDemo() {
                 caption="Graceful fallback placeholder when remote asset fails"
                 aspectRatio="video"
                 zoom={false}
+            />
+        </div>
+    );
+}
+
+export function ImageBasicUsageDemo() {
+    return (
+        <div className="w-full max-w-md">
+            <VibeImage
+                src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=900&auto=format&fit=crop&q=80"
+                alt="Scenic mountain lake reflection"
+                aspectRatio="video"
+                caption="Responsive lazy image frame with shimmer loading placeholder."
             />
         </div>
     );

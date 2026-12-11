@@ -15,6 +15,7 @@ final class PaginationComponentDocs
             'secondaryBadge' => '<Pagination>',
             'installSlug' => 'pagination',
             'heroPreview' => [
+                'titleKey' => 'components.pagination.hero_preview_title',
                 'demo' => 'pagination-overview',
                 'code' => <<<'TSX'
 import { useState } from 'react';
@@ -22,7 +23,7 @@ import { Pagination } from 'vibeui';
 
 export function PaginationOverview() {
   const [page, setPage] = useState(2);
-  return <Pagination currentPage={page} lastPage={12} total={180} perPage={15} onPageChange={setPage} />;
+  return <Pagination currentPage={page} lastPage={9} total={135} perPage={15} scrollTo={false} onPageChange={setPage} />;
 }
 TSX,
             ],
@@ -46,9 +47,44 @@ TSX,
             ],
             'sections' => [
                 [
+                    'id' => 'scroll-to',
+                    'titleKey' => 'components.pagination.sections.labels_scroll.title',
+                    'descKey' => 'components.pagination.sections.labels_scroll.desc',
+                    'previewTitleKey' => 'components.pagination.sections.labels_scroll.preview_title',
+                    'demo' => 'pagination-labels',
+                    'code' => <<<'TSX'
+import { useState } from 'react';
+import { Pagination } from 'vibeui';
+
+export function LocalizedPagination() {
+  const [page, setPage] = useState(2);
+  return (
+    <Pagination
+      currentPage={page}
+      lastPage={9}
+      total={135}
+      perPage={15}
+      maxVisible={5}
+      scrollTo="#records-container"
+      labels={{
+        showing: 'Menampilkan',
+        to: 'sampai',
+        of: 'dari',
+        results: 'entri',
+        previous: 'Sebelumnya',
+        next: 'Berikutnya',
+      }}
+      onPageChange={setPage}
+    />
+  );
+}
+TSX,
+                ],
+                [
                     'id' => 'modes',
                     'titleKey' => 'components.pagination.sections.modes.title',
                     'descKey' => 'components.pagination.sections.modes.desc',
+                    'previewTitleKey' => 'components.pagination.sections.modes.preview_title',
                     'demo' => 'pagination-modes',
                     'code' => <<<'TSX'
 import { useState } from 'react';
@@ -74,39 +110,6 @@ export function PaginationModes() {
 }
 TSX,
                 ],
-                [
-                    'id' => 'labels-scroll',
-                    'titleKey' => 'components.pagination.sections.labels_scroll.title',
-                    'descKey' => 'components.pagination.sections.labels_scroll.desc',
-                    'demo' => 'pagination-labels',
-                    'code' => <<<'TSX'
-import { useState } from 'react';
-import { Pagination } from 'vibeui';
-
-export function LocalizedPagination() {
-  const [page, setPage] = useState(4);
-  return (
-    <Pagination
-      currentPage={page}
-      lastPage={20}
-      total={200}
-      perPage={10}
-      maxVisible={5}
-      scrollTo="#records-container"
-      labels={{
-        showing: 'Menampilkan',
-        to: 'sampai',
-        of: 'dari',
-        results: 'entri',
-        previous: 'Sebelumnya',
-        next: 'Berikutnya',
-      }}
-      onPageChange={setPage}
-    />
-  );
-}
-TSX,
-                ],
             ],
             'props' => [
                 ['currentPage', 'number', 'required', 'components.pagination.props.currentPage'],
@@ -120,7 +123,7 @@ TSX,
                 ['hasPrevPage', 'boolean', 'currentPage > 1', 'components.pagination.props.hasPrevPage'],
                 ['maxVisible', 'number', '7', 'components.pagination.props.maxVisible'],
                 ['scrollTo', 'string | false', 'false', 'components.pagination.props.scrollTo'],
-                ['labels', '{ showing?, to?, of?, results?, previous?, next? }', 'English defaults', 'components.pagination.props.labels'],
+                ['labels', '{ navigation?, showing?, to?, of?, results?, previous?, next?, gotoPage? }', 'English defaults', 'components.pagination.props.labels'],
                 ['onPageChange', '(page: number) => void', '—', 'components.pagination.props.onPageChange'],
                 ['onPrevious', '() => void', '—', 'components.pagination.props.onPrevious'],
                 ['onNext', '() => void', '—', 'components.pagination.props.onNext'],

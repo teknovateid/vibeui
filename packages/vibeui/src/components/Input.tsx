@@ -133,7 +133,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
         error,
         errorName,
         size = 'md',
-        variant = 'default',
+        variant = 'primary',
         leadingIcon,
         trailingIcon,
         prefix,

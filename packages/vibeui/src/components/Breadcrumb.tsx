@@ -252,16 +252,23 @@ export function Breadcrumb({
             >
                 {shouldShowHome && !hasChildren ? (
                     <li className="vibe-breadcrumb-item inline-flex items-center gap-2 sm:gap-2.5 group shrink-0">
-                        <a
-                            href={homeHref}
-                            aria-label={typeof homeLabel === 'string' ? homeLabel : 'Home'}
-                            className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-                        >
-                            <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-                                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                                <polyline points="9 22 9 12 15 12 15 22" />
-                            </svg>
-                        </a>
+                        {renderLink ? (
+                            renderLink(
+                                { label: homeLabel, href: homeHref },
+                                'inline-flex items-center text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded',
+                            )
+                        ) : (
+                            <a
+                                href={homeHref}
+                                aria-label={typeof homeLabel === 'string' ? homeLabel : 'Home'}
+                                className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                            >
+                                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                                    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                                    <polyline points="9 22 9 12 15 12 15 22" />
+                                </svg>
+                            </a>
+                        )}
                     </li>
                 ) : null}
 

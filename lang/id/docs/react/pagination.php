@@ -4,10 +4,19 @@ return [
     'pagination' => [
         'title' => 'Pagination',
         'description' => 'Bilah paginasi React aksesibel yang mendukung nomor halaman berjendela `standard`, mode `simple`, dan `cursor` beserta target gulir halus dan lokalisasi label penuh.',
+        'hero_preview_title' => 'Pratinjau Paginasi Interaktif Langsung',
         'usage' => ['desc' => 'Render `<Pagination>` bersama `currentPage`, `lastPage`, dan `onPageChange` (atau `onPrevious`/`onNext` untuk aliran cursor). Default memakai `mode="standard"` dan `maxVisible={7}`.'],
         'sections' => [
-            'modes' => ['title' => 'Mode Standard, Simple & Cursor', 'desc' => 'Beralih antara deretan tombol nomor halaman berjendela (`standard`), ringkasan Prev/Next ringkas (`simple`), dan mode `cursor` dengan prop eksplisit `hasPrevPage`/`hasMorePages`.'],
-            'labels_scroll' => ['title' => 'Kustomisasi `labels`, `maxVisible` & `scrollTo`', 'desc' => 'Terjemahkan seluruh string status/tombol sesuai bahasa aplikasi, batasi jumlah nomor halaman terlihat, dan gulir halus ke elemen target setiap pindah halaman.'],
+            'modes' => [
+                'title' => 'Mode Standard, Simple & Cursor',
+                'desc' => 'Beralih antara deretan tombol nomor halaman berjendela (`standard`), ringkasan Prev/Next ringkas (`simple`), dan mode `cursor` dengan prop eksplisit `hasPrevPage`/`hasMorePages`.',
+                'preview_title' => 'Pratinjau Mode Simple & Cursor',
+            ],
+            'labels_scroll' => [
+                'title' => 'Target Gulir (`scrollTo`), `maxVisible` & Lokalisasi',
+                'desc' => 'Atur perilaku gulir otomatis setiap kali halaman berubah (`scrollTo="#records-container"` atau `false`), batas tombol angka terlihat, serta terjemahan teks lewat `labels`.',
+                'preview_title' => 'Konfigurasi Target Gulir & Lokalisasi',
+            ],
         ],
         'props' => [
             'currentPage' => 'Nomor halaman aktif berbasis 1.',
@@ -21,7 +30,7 @@ return [
             'hasPrevPage' => 'Menyalakan tombol Sebelumnya pada mode `cursor` (otomatis bila `currentPage > 1`).',
             'maxVisible' => 'Batas jumlah tombol nomor halaman sebelum disisipkan pemisah `...`.',
             'scrollTo' => 'Selektor CSS yang digulir halus ke atas setelah halaman berganti (`false` menonaktifkan gulir).',
-            'labels' => 'Objek opsional pengubah label `showing`, `to`, `of`, `results`, `previous`, dan `next`.',
+            'labels' => 'Objek opsional pengubah label `navigation`, `showing`, `to`, `of`, `results`, `previous`, `next`, dan `gotoPage`.',
             'onPageChange' => 'Callback yang terpanggil membawa angka halaman tujuan saat diklik.',
             'onPrevious' => 'Handler tombol Sebelumnya kustom (cocok untuk token cursor atau kunjungan Inertia).',
             'onNext' => 'Handler tombol Berikutnya kustom (cocok untuk token cursor atau kunjungan Inertia).',

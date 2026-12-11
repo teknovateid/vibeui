@@ -186,7 +186,7 @@ export function SidebarClassicLayout({
                     : undefined
             }
             className={cn(
-                'layout-root vibe-layout-sidebar-classic flex h-dvh w-full overflow-hidden overflow-clip bg-background text-foreground',
+                'layout-root layout-sidebar-classic vibe-layout-sidebar-classic flex h-dvh w-full overflow-hidden overflow-clip bg-background text-foreground',
                 collapsed && 'sidebar-state-collapsed',
                 isInset && 'md:p-3 md:gap-3 bg-muted/30',
                 className,
@@ -302,6 +302,21 @@ export function SidebarClassicLayout({
                                 <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
                             </svg>
                         </Button>
+                        {collapsible && behavior === 'collapsible' && collapsed ? (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-sm"
+                                aria-label="Expand sidebar"
+                                onClick={() => setCollapsed(false)}
+                                className="hidden md:inline-flex text-muted-foreground hover:text-foreground shrink-0"
+                            >
+                                <svg className="size-4 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+                                    <rect width="18" height="18" x="3" y="3" rx="3" />
+                                    <path d="M9 3v18" />
+                                </svg>
+                            </Button>
+                        ) : null}
                         {headerStart ?? headerContent}
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">

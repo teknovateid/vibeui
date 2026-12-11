@@ -17,12 +17,14 @@ export interface PaginationProps extends React.HTMLAttributes<HTMLDivElement> {
     maxVisible?: number;
     scrollTo?: string | false;
     labels?: {
+        navigation?: string;
         showing?: string;
         to?: string;
         of?: string;
         results?: string;
         previous?: string;
         next?: string;
+        gotoPage?: string;
     };
     onPageChange?: (page: number) => void;
     onPrevious?: () => void;
@@ -92,7 +94,7 @@ export function Pagination({
 
     return (
         <div className={cn('vibe-pagination w-full', className)} {...props}>
-            <nav role="navigation" aria-label="Pagination Navigation" className="flex items-center justify-between gap-4">
+            <nav role="navigation" aria-label={labels?.navigation ?? 'Pagination Navigation'} className="flex items-center justify-between gap-4">
                 <div className="flex justify-between flex-1 sm:hidden gap-2">
                     <Button
                         size="sm"
@@ -157,7 +159,7 @@ export function Pagination({
                                 else goPage(Math.max(1, currentPage - 1), e.currentTarget);
                             }}
                         >
-                            <svg className="size-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                 <path d="M15 19l-7-7 7-7" />
                             </svg>
                         </Button>
@@ -173,7 +175,7 @@ export function Pagination({
                                     size="sm"
                                     variant={item === currentPage ? 'primary' : 'secondary'}
                                     aria-current={item === currentPage ? 'page' : undefined}
-                                    aria-label={`Go to page ${item}`}
+                                    aria-label={labels?.gotoPage ? labels.gotoPage.replace(':page', String(item)) : `Go to page ${item}`}
                                     className="min-w-8"
                                     onClick={(e) => item !== currentPage && goPage(item, e.currentTarget)}
                                 >
@@ -192,7 +194,7 @@ export function Pagination({
                                 else goPage(currentPage + 1, e.currentTarget);
                             }}
                         >
-                            <svg className="size-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                 <path d="M9 5l7 7-7 7" />
                             </svg>
                         </Button>

@@ -36,12 +36,21 @@ export interface InputOtpProps {
 }
 
 const OTP_SIZES: Record<InputSize, string> = {
-    xs: 'size-8 text-xs rounded-md',
-    sm: 'size-9 text-sm rounded-md',
-    md: 'size-10 text-base rounded-lg',
-    lg: 'size-12 text-lg rounded-lg',
-    xl: 'size-14 text-xl rounded-xl',
+    xs: 'w-7 h-7 text-xs rounded-md',
+    sm: 'w-8 h-8 text-sm rounded-md',
+    md: 'w-9 h-10 text-base rounded-lg',
+    lg: 'w-11 h-11 text-lg rounded-lg',
+    xl: 'w-12 h-13 text-xl rounded-xl',
 };
+
+function getOtpSlotSizeClass(size: InputSize, length: number): string {
+    if (length >= 7) {
+        if (size === 'md') return 'w-7 h-8 sm:w-9 sm:h-10 text-sm sm:text-base rounded-lg';
+        if (size === 'lg') return 'w-8 h-9 sm:w-11 sm:h-11 text-base sm:text-lg rounded-lg';
+        if (size === 'xl') return 'w-9 h-10 sm:w-12 sm:h-13 text-lg sm:text-xl rounded-xl';
+    }
+    return OTP_SIZES[size] ?? OTP_SIZES.md;
+}
 
 export function InputOtp({
     id,
@@ -58,7 +67,7 @@ export function InputOtp({
     onComplete,
     mask = false,
     alphanumeric = false,
-    separator = '—',
+    separator = null,
     separatorAt,
     size = 'md',
     variant = 'primary',
@@ -144,7 +153,7 @@ export function InputOtp({
     };
 
     return (
-        <div className={cn('vibe-input-otp w-full', wrapperClassName)}>
+        <div className={cn('vibe-input-otp space-y-1.5 w-fit max-w-full', wrapperClassName)}>
             <FieldLabel
                 htmlFor={`${baseId}-0`}
                 label={label}
@@ -238,7 +247,7 @@ export function InputOtp({
                             }}
                             className={cn(
                                 'text-center font-mono font-semibold tabular-nums transition-colors duration-150 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed',
-                                OTP_SIZES[size] ?? OTP_SIZES.md,
+                                getOtpSlotSizeClass(size, length),
                                 getInputVariantClasses(variant, hasError),
                                 hasError ? 'text-destructive' : 'text-foreground',
                             )}

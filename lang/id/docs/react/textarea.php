@@ -3,38 +3,61 @@
 return [
     'textarea' => [
         'title' => 'Textarea & AI Prompt Composer',
-        'description' => 'Area teks banyak baris (`<Textarea>`) dengan tinggi otomatis CSS `field-sizing: content` + fallback JS dan penghitung huruf, dipadu komposer AI multimodal (`<TextareaPrompt>`) mendukung tempel tangkapan layar clipboard (`Ctrl/Cmd+V`), unggah drag-and-drop, batas berkas, pratinjau zoom `<ImageLightbox>`, input tersembunyi `filesName`, pengiriman `Enter` aman IME, serta tombol hentikan streaming.',
+        'description' => 'Area teks banyak baris (`<Textarea>`) dengan tinggi otomatis CSS `field-sizing: content` + fallback JS dan penghitung huruf, dipadu komposer AI multimodal (`<TextareaPrompt>`) mendukung tempel tangkapan layar clipboard (`Ctrl/Cmd+V`), unggah drag-and-drop, slot header & toolbar kustom, batas berkas, pratinjau zoom `<ImageLightbox>`, input tersembunyi `filesName`, pengiriman `Enter` aman IME, serta tombol hentikan streaming.',
+        'hero_preview_title' => 'Pratinjau Unggulan Textarea',
         'usage' => [
-            'desc' => 'Render `<Textarea>` dengan `autoResize` atau `showCount` (default `variant="default"`, `size="md"`, `rows={3}`), atau pakai `<TextareaPrompt>` untuk input chat AI dan lampiran berkas.',
+            'desc' => 'Render `<Textarea>` dengan `autoResize` atau `showCount` (default `variant="primary"`, `size="md"`, `rows={3}`), atau pakai `<TextareaPrompt>` untuk input chat AI dan lampiran berkas.',
         ],
         'sections' => [
+            'basic_usage' => [
+                'title' => 'Penggunaan Dasar',
+                'desc' => 'Gunakan `<Textarea>` untuk menerima masukan teks banyak baris lengkap dengan label serta placeholder terpadu.',
+                'preview_title' => 'Textarea Dasar',
+            ],
+            'autoresize' => [
+                'title' => 'Fitur Auto-Resize',
+                'desc' => 'Aktifkan `autoResize` (menggunakan `field-sizing: content` CSS dengan fallback penghitungan tinggi JS otomatis) agar tinggi kolom memanjang mulus tanpa scrollbar.',
+                'preview_title' => 'Textarea Tinggi Otomatis',
+            ],
+            'counter' => [
+                'title' => 'Penghitung Karakter',
+                'desc' => 'Gabungkan `showCount` bersama `maxLength={150}` untuk menampilkan penghitung jumlah huruf secara langsung.',
+                'preview_title' => 'Textarea dengan Penghitung Karakter',
+            ],
             'variants' => [
                 'title' => 'Varian Tampilan',
-                'desc' => 'Tersedia untuk gaya `default`, `primary`, `outline`, `filled`, `flush`, dan `ghost` selaras dengan `<Input>`.',
+                'desc' => 'Tersedia untuk gaya `primary` (default), `outline`, `filled`, `flush`, dan `ghost` selaras dengan `<Input>`.',
+                'preview_title' => 'Varian Visual Textarea',
             ],
             'sizes' => [
                 'title' => 'Skala Ukuran (`xs` – `xl`)',
                 'desc' => 'Ritme padding dan ukuran teks sejalan dengan kolom formulir lain.',
-            ],
-            'autoresize_counter' => [
-                'title' => 'Tinggi Otomatis (`field-sizing: content` + Fallback) & Penghitung Huruf',
-                'desc' => 'Memanjang otomatis saat catatan bertambah melalui `autoResize` (memakai CSS native `field-sizing: content` lengkap dengan fallback JS `scrollHeight`) serta menampilkan `{count}/{maxLength}` via `showCount`.',
+                'preview_title' => 'Skala Ukuran Textarea',
             ],
             'helpers' => [
                 'title' => 'Wajib Diisi, Keterangan, Galat & Kunci',
                 'desc' => 'Dukungan penuh `FieldLabel`, `FieldMessage`, tampilan baca-saja, serta status nonaktif.',
+                'preview_title' => 'Status Wajib, Validasi Error, Baca-Saja & Nonaktif',
             ],
             'prompt_composer' => [
                 'title' => 'Komposer Prompt AI (`<TextareaPrompt>`)',
                 'desc' => 'Kotak chat multimodal bawaan mendukung tempel gambar dari clipboard (`Ctrl/Cmd+V`), seret-lepas berkas, tombol penjepit berkas, zoom thumbnail `<ImageLightbox>`, bersihkan saat kirim (`clearOnSubmit`), serta `Enter` aman untuk IME.',
+                'preview_title' => 'Prompt AI dengan Tempel Clipboard & Pratinjau',
+            ],
+            'prompt_toolbar' => [
+                'title' => 'Toolbar Kustom, Pemilih Model & Slot',
+                'desc' => 'Susun kontrol tambahan di slot `header` dan `toolbarStart`, atau atur `previewPosition="bottom"` untuk meletakkan pratinjau lampiran di bawah area teks.',
+                'preview_title' => 'Komposer dengan Pemilih Model & Slot',
             ],
             'prompt_constraints' => [
-                'title' => 'Batas Lampiran (`accept`, `maxFiles`, `maxSize`), `filesName` & Tombol Stop',
-                'desc' => 'Batasi tipe MIME atau ukuran berkas maksimal (`maxSize="2MB"`), tempatkan pratinjau lampiran di bawah (`previewPosition="bottom"`), sinkronkan `<input type="file" name={filesName} />`, serta ubah ke tombol Stop via `loading` + `onStop`.',
+                'title' => 'Batas Tipe, Jumlah & Ukuran Berkas',
+                'desc' => 'Batasi lampiran berdasarkan tipe MIME, jumlah (`maxFiles`), maupun ukuran (`maxSize="2MB"`), sinkronkan `filesName`, serta ubah ke tombol Stop via `loading` + `onStop`.',
+                'preview_title' => 'Batas Lampiran Prompt (Gambar & PDF, Maks 3 x 2MB)',
             ],
             'form_test' => [
-                'title' => 'Uji Validasi Formulir & Payload JSON',
-                'desc' => 'Uji pengikatan textarea otomatis dan pengiriman data di dalam `<VibeForm>`.',
+                'title' => 'Sandbox Pengujian Formulir',
+                'desc' => 'Kirimkan `<Textarea>` bersama lampiran `<TextareaPrompt>` di dalam satu `<VibeForm>`.',
+                'preview_title' => 'Sandbox Pengujian Formulir',
             ],
         ],
         'props' => [
@@ -75,6 +98,8 @@ return [
                     'files' => 'Daftar berkas lampiran `File[]` dalam mode terkontrol.',
                     'onFilesChange' => 'Callback saat berkas ditempel, dilepas, dipilih, atau dihapus.',
                     'filesName' => 'Menyinkronkan lampiran ke `<input type="file">` tersembunyi (akhiran `[]` otomatis bila `multiple`).',
+                    'header' => 'Bilah atas kustom di bagian puncak bingkai komposer prompt.',
+                    'toolbarStart' => 'Slot kontrol kustom di awal bilah alat bawah sejajar dengan tombol lampirkan berkas.',
                     'onSubmitPrompt' => 'Dipanggil dengan `{ value, files }` saat klik Kirim atau menekan `Enter` (non-IME).',
                     'onStop' => 'Dipanggil saat tombol Stop diklik ketika `loading` bernilai `true`.',
                     'size' => 'Skala jarak dan ukuran huruf (`sm`, `md`, `lg`).',

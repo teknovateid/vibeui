@@ -3,32 +3,68 @@ import {
     Badge,
     Button,
     FormActions,
+    Select,
     Textarea,
     TextareaPrompt,
     VibeForm,
     useVibeToast,
 } from '../index';
-import { INPUT_SIZES, INPUT_VARIANTS } from './inputs';
+import { INPUT_SIZES } from './inputs';
 
 export function TextareaOverviewDemo() {
-    const [bio, setBio] = React.useState('Building reactive Inertia v3 interfaces powered by Rust + Axum.');
-
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+        <div className="w-full max-w-md">
             <Textarea
-                label="Release Notes (Auto-Resize)"
+                name="hero_summary"
+                label="Project Summary"
+                placeholder="Describe goals, milestones, and deliverables..."
+                info="Expands smoothly as content grows."
                 autoResize
                 showCount
-                maxLength={180}
-                value={bio}
-                onChange={(e) => setBio(e.currentTarget.value)}
-                description="Uses CSS field-sizing: content with scrollHeight fallback."
-            />
-            <Textarea
-                label="Error Feedback"
+                maxLength={240}
                 rows={3}
-                defaultValue="Too short"
-                error="Summary must contain at least 20 characters."
+            />
+        </div>
+    );
+}
+
+export function TextareaBasicUsageDemo() {
+    return (
+        <div className="w-full max-w-md">
+            <Textarea
+                name="bio"
+                label="Short Biography"
+                placeholder="Tell us a bit about your background and interests..."
+                rows={3}
+            />
+        </div>
+    );
+}
+
+export function TextareaAutoResizeDemo() {
+    return (
+        <div className="w-full max-w-md">
+            <Textarea
+                name="notes"
+                label="Additional Notes"
+                placeholder="Type your message here, the box height will expand automatically..."
+                autoResize
+                rows={2}
+            />
+        </div>
+    );
+}
+
+export function TextareaCounterDemo() {
+    return (
+        <div className="w-full max-w-md">
+            <Textarea
+                name="tweet"
+                label="Short Message"
+                placeholder="Write a short description (up to 150 characters)..."
+                maxLength={150}
+                showCount
+                rows={3}
             />
         </div>
     );
@@ -36,8 +72,8 @@ export function TextareaOverviewDemo() {
 
 export function TextareaVariantsDemo() {
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 w-full max-w-3xl">
-            {INPUT_VARIANTS.map((v) => (
+        <div className="w-full max-w-md space-y-3.5">
+            {(['primary', 'outline', 'filled', 'flush', 'ghost'] as const).map((v) => (
                 <Textarea key={v} variant={v} rows={2} label={`variant="${v}"`} placeholder={`${v} textarea...`} />
             ))}
         </div>
@@ -50,31 +86,6 @@ export function TextareaSizesDemo() {
             {INPUT_SIZES.map((sz) => (
                 <Textarea key={sz} size={sz} rows={2} label={`size="${sz}"`} placeholder={`Textarea size ${sz}`} />
             ))}
-        </div>
-    );
-}
-
-export function TextareaAutoResizeCounterDemo() {
-    const [summary, setSummary] = React.useState('Line 1: Progressive field-sizing keeps multi-line content legible.\nLine 2: Type additional lines below.');
-
-    return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
-            <Textarea
-                label="Auto-Growing Field"
-                autoResize
-                rows={2}
-                value={summary}
-                onChange={(e) => setSummary(e.currentTarget.value)}
-                description="Grows automatically as content wraps or newlines are added."
-            />
-            <Textarea
-                label="Live Character Quota"
-                showCount
-                maxLength={160}
-                rows={3}
-                defaultValue="Concise changelog entry displayed publicly on release notes."
-                description="Tracks character count live beside label."
-            />
         </div>
     );
 }
@@ -101,17 +112,15 @@ export function TextareaPromptComposerDemo() {
             <TextareaPrompt
                 label="Ask AI Assistant"
                 placeholder="Ask anything, paste a screenshot (Ctrl/Cmd+V), or drag files here..."
-                info="Click attached image thumbnails to zoom inside Top-Layer lightbox, or press Shift+Enter for newline."
+                info="Click an image thumbnail to open the lightbox preview, or press Shift+Enter for a new line."
                 value={prompt}
                 onValueChange={setPrompt}
                 files={attached}
                 onFilesChange={setAttached}
                 lightbox
                 clearOnSubmit
-                showCount
-                maxLength={1000}
                 onSubmitPrompt={({ value, files }) => {
-                    const summary = `Dispatched (${value.length} chars, ${files.length} file(s))`;
+                    const summary = `Message (${value.length} chars) with ${files.length} attached file(s).`;
                     setLastSubmitted(summary);
                     toast.success(summary);
                 }}
@@ -119,6 +128,49 @@ export function TextareaPromptComposerDemo() {
             {lastSubmitted ? (
                 <Badge variant="success" size="xs">{lastSubmitted}</Badge>
             ) : null}
+        </div>
+    );
+}
+
+export function TextareaPromptToolbarDemo() {
+    const toast = useVibeToast();
+    const [model, setModel] = React.useState('gpt-4.1');
+
+    return (
+        <div className="w-full max-w-2xl">
+            <TextareaPrompt
+                name="custom_prompt"
+                previewPosition="bottom"
+                showCount
+                maxLength={500}
+                placeholder="Write a prompt with custom model toolbar..."
+                header={
+                    <>
+                        <span className="font-medium text-muted-foreground">Context: Vibe UI Docs</span>
+                        <Badge variant="secondary" size="xs" className="font-mono">
+                            previewPosition=&quot;bottom&quot;
+                        </Badge>
+                    </>
+                }
+                toolbarStart={
+                    <Select
+                        name="demo_ai_model"
+                        size="xs"
+                        variant="filled"
+                        wrapperClassName="w-38!"
+                        value={model}
+                        onValueChange={(v) => setModel(String(v ?? 'gpt-4.1'))}
+                        options={[
+                            { value: 'gpt-4.1', label: 'GPT-4.1' },
+                            { value: 'claude-4', label: 'Claude 4' },
+                            { value: 'gemini-2.5', label: 'Gemini 2.5 Pro' },
+                        ]}
+                    />
+                }
+                onSubmitPrompt={({ value, files }) => {
+                    toast.success(`[${model}] Message (${value.length} chars, ${files.length} files)`);
+                }}
+            />
         </div>
     );
 }
@@ -133,12 +185,13 @@ export function TextareaPromptConstraintsDemo() {
                 <span className="text-xs text-muted-foreground">
                     Enforces <code className="font-mono">accept=&quot;image/*,.pdf&quot;</code>, <code className="font-mono">maxFiles=&#123;3&#125;</code>, <code className="font-mono">maxSize=&quot;2MB&quot;</code> &amp; streaming Stop mode.
                 </span>
-                <Button size="xs" variant="secondary" onClick={() => setStreaming((s) => !s)}>
+                <Button variant="secondary" onClick={() => setStreaming((s) => !s)}>
                     {streaming ? 'Idle State' : 'Simulate Streaming'}
                 </Button>
             </div>
             <TextareaPrompt
-                label="Restricted Multimodal Prompt"
+                label="Restricted Prompt Input"
+                placeholder="Only image/* or .pdf files up to 2MB (max 3 files)..."
                 variant="outline"
                 accept="image/*,.pdf"
                 maxFiles={3}
@@ -162,32 +215,77 @@ export function TextareaPromptConstraintsDemo() {
 
 export function TextareaFormTestDemo() {
     const toast = useVibeToast();
-    const [notes, setNotes] = React.useState('Investigating latency spike on us-east edge worker.');
+    const [summary, setSummary] = React.useState('');
+    const [notes, setNotes] = React.useState('');
+    const [prompt, setPrompt] = React.useState('');
+    const [files, setFiles] = React.useState<File[]>([]);
     const [payload, setPayload] = React.useState<string | null>(null);
 
     return (
         <VibeForm
             onSubmit={(e) => {
                 e.preventDefault();
-                setPayload(JSON.stringify({ notes, length: notes.length }, null, 2));
-                toast.success('Incident notes captured.');
+                setPayload(
+                    JSON.stringify(
+                        {
+                            feedback_summary: summary,
+                            detailed_notes: notes,
+                            ai_prompt: prompt,
+                            attachments: files.map((f) => f.name),
+                        },
+                        null,
+                        2,
+                    ),
+                );
+                toast.success('Feedback and prompt attachments captured.');
             }}
-            className="w-full max-w-lg space-y-4 rounded-xl border border-border bg-card p-5"
+            className="w-full max-w-lg mx-auto space-y-4 rounded-xl border border-border bg-card p-5"
         >
+            <div>
+                <p className="text-sm sm:text-base font-semibold text-foreground">User Feedback &amp; AI Prompt Multipart Form</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                    Paste an image or attach files in the prompt box below and submit to inspect the multipart payload.
+                </p>
+            </div>
             <Textarea
-                name="notes"
-                label="Incident Description"
+                name="feedback_summary"
+                label="Feedback Summary"
+                placeholder="Write a summary of your experience here..."
+                rows={2}
+                required
+                value={summary}
+                onChange={(e) => setSummary(e.currentTarget.value)}
+            />
+            <Textarea
+                name="detailed_notes"
+                label="Detailed Notes (Auto-Resize & Counter)"
+                placeholder="Type longer notes, textarea height will adjust automatically..."
                 autoResize
                 showCount
-                maxLength={240}
+                maxLength={300}
+                rows={3}
                 value={notes}
                 onChange={(e) => setNotes(e.currentTarget.value)}
+            />
+            <TextareaPrompt
+                name="ai_prompt"
+                filesName="attachments"
+                label="Prompt & Clipboard File Attachments"
+                placeholder="Write a prompt and paste a screenshot (Ctrl/Cmd+V) or attach files..."
+                enterToSubmit={false}
+                showSubmitButton={false}
+                value={prompt}
+                onValueChange={setPrompt}
+                files={files}
+                onFilesChange={setFiles}
             />
             {payload ? (
                 <pre className="rounded-lg border border-border bg-muted/40 p-3 text-xs font-mono overflow-x-auto">{payload}</pre>
             ) : null}
             <FormActions>
-                <Button type="submit" variant="primary" size="sm">Submit Incident</Button>
+                <Button type="submit" variant="primary" className="w-full">
+                    Submit Form &amp; Inspect Payload
+                </Button>
             </FormActions>
         </VibeForm>
     );

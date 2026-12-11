@@ -4,6 +4,11 @@ import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
 import { useFieldError } from './Form';
 import type { ControlSize, ControlVariant } from './Checkbox';
 
+export interface RangeMark {
+    value: number;
+    label: string;
+}
+
 export interface RangeProps {
     id?: string;
     name?: string;
@@ -25,8 +30,8 @@ export interface RangeProps {
     valueSuffix?: string;
     minLabel?: React.ReactNode;
     maxLabel?: React.ReactNode;
-    marks?: boolean | Array<string | number>;
-    checkpoints?: number[];
+    marks?: boolean | Array<string | number | RangeMark> | Record<string | number, string>;
+    checkpoints?: Array<number | RangeMark>;
     strict?: boolean;
     disabled?: boolean;
     readOnly?: boolean;
@@ -88,7 +93,7 @@ export function Range({
     maxLabel,
     marks = false,
     checkpoints,
-    strict = false,
+    strict,
     disabled = false,
     readOnly = false,
     wrapperClassName,
@@ -102,36 +107,103 @@ export function Range({
     const sc = RANGE_SIZES[size] ?? RANGE_SIZES.md;
     const colorToken = hasError ? 'var(--destructive)' : RANGE_COLORS[variant] ?? RANGE_COLORS.primary;
     const describedBy = buildDescribedBy(inputId, { error: resolvedError, description, info });
+    const isStrict = strict !== undefined ? strict : Boolean(checkpoints && checkpoints.length > 0);
 
     const [uncontrolled, setUncontrolled] = React.useState(defaultValue);
     const current = value !== undefined ? value : uncontrolled;
     const isDual = Array.isArray(current);
 
-    const span = Math.max(1, max - min);
+    const span = Math.max(1e-6, max - min);
     const low = isDual ? Math.min(current[0], current[1]) : current;
     const high = isDual ? Math.max(current[0], current[1]) : current;
-    const pctLow = ((low - min) / span) * 100;
-    const pctHigh = ((high - min) / span) * 100;
+    const pctLow = Math.max(0, Math.min(100, ((low - min) / span) * 100));
+    const pctHigh = Math.max(0, Math.min(100, ((high - min) / span) * 100));
+
+    const formatBadge = React.useCallback(
+        (n: number) => `${valuePrefix}${n}${valueSuffix}`,
+        [valuePrefix, valueSuffix],
+    );
+
+    const resolvedMarks: Array<{ label: string; numericVal: number; percent: number }> = React.useMemo(() => {
+        const pctFor = (n: number) => Math.max(0, Math.min(100, ((n - min) / span) * 100));
+
+        if (checkpoints && checkpoints.length > 0) {
+            return checkpoints.map((cp) =>
+                typeof cp === 'number'
+                    ? { label: formatBadge(cp), numericVal: cp, percent: pctFor(cp) }
+                    : { label: cp.label, numericVal: cp.value, percent: pctFor(cp.value) },
+            );
+        }
+
+        if (Array.isArray(marks)) {
+            return marks.map((m, idx) => {
+                if (typeof m === 'object' && m !== null) {
+                    return { label: m.label, numericVal: m.value, percent: pctFor(m.value) };
+                }
+                const parsed = typeof m === 'number' ? m : Number.parseFloat(String(m));
+                const numericVal = Number.isFinite(parsed)
+                    ? parsed
+                    : min + (marks.length > 1 ? (idx / (marks.length - 1)) * (max - min) : 0);
+                const labelText =
+                    typeof m === 'number' && valueSuffix && !String(m).includes(valueSuffix)
+                        ? formatBadge(m)
+                        : String(m);
+                return { label: labelText, numericVal, percent: pctFor(numericVal) };
+            });
+        }
+
+        if (marks && typeof marks === 'object') {
+            return Object.entries(marks)
+                .map(([k, lbl]) => {
+                    const num = Number.parseFloat(k);
+                    return Number.isFinite(num)
+                        ? { label: String(lbl), numericVal: num, percent: pctFor(num) }
+                        : null;
+                })
+                .filter((x): x is { label: string; numericVal: number; percent: number } => x !== null)
+                .sort((a, b) => a.numericVal - b.numericVal);
+        }
+
+        if (marks === true) {
+            const safeStep = step > 0 ? step : 1;
+            const totalSteps = Math.floor((max - min) / safeStep) + 1;
+            if (totalSteps > 1 && totalSteps <= 25) {
+                const pts: Array<{ label: string; numericVal: number; percent: number }> = [];
+                for (let v = min; v <= max + safeStep * 1e-6; v += safeStep) {
+                    const rounded = Number(v.toFixed(6));
+                    if (rounded > max) break;
+                    pts.push({ label: formatBadge(rounded), numericVal: rounded, percent: pctFor(rounded) });
+                }
+                return pts;
+            }
+            const mid = Number(((min + max) / 2).toFixed(2));
+            return [
+                { label: formatBadge(min), numericVal: min, percent: 0 },
+                { label: formatBadge(mid), numericVal: mid, percent: 50 },
+                { label: formatBadge(max), numericVal: max, percent: 100 },
+            ];
+        }
+
+        return [];
+    }, [checkpoints, formatBadge, marks, max, min, span, step, valueSuffix]);
 
     const numericCheckpoints = React.useMemo(() => {
-        if (checkpoints && checkpoints.length > 0) return checkpoints;
-        if (Array.isArray(marks)) {
-            const parsed = marks
-                .map((m) => (typeof m === 'number' ? m : Number.parseFloat(String(m))))
-                .filter((n) => Number.isFinite(n));
-            if (parsed.length === marks.length && parsed.length > 0) return parsed;
-        }
-        if (strict && step > 0) {
+        if (!isStrict) return null;
+        if (resolvedMarks.length > 0) return resolvedMarks.map((m) => m.numericVal);
+        if (step > 0) {
             const pts: number[] = [];
-            for (let v = min; v <= max; v += step) pts.push(Number(v.toFixed(6)));
+            for (let v = min; v <= max + step * 1e-6; v += step) {
+                const rounded = Number(v.toFixed(6));
+                if (rounded <= max) pts.push(rounded);
+            }
             if (pts[pts.length - 1] !== max) pts.push(max);
             return pts;
         }
         return null;
-    }, [checkpoints, marks, max, min, step, strict]);
+    }, [isStrict, max, min, resolvedMarks, step]);
 
     const applyStrict = (raw: number): number => {
-        if (!strict || !numericCheckpoints || numericCheckpoints.length === 0) return raw;
+        if (!isStrict || !numericCheckpoints || numericCheckpoints.length === 0) return raw;
         return snapToNearest(raw, numericCheckpoints);
     };
 
@@ -140,37 +212,15 @@ export function Range({
         onValueChange?.(next);
     };
 
-    const formatBadge = (n: number) => `${valuePrefix}${n}${valueSuffix}`;
+    const matchedStrictLabel = React.useMemo(() => {
+        if (isDual || !isStrict || resolvedMarks.length === 0) return null;
+        const found = resolvedMarks.find((m) => Math.abs(m.numericVal - high) < 1e-6);
+        return found ? found.label : null;
+    }, [high, isDual, isStrict, resolvedMarks]);
 
     const trackBackground = isDual
         ? `linear-gradient(to right, var(--muted) ${pctLow}%, ${colorToken} ${pctLow}%, ${colorToken} ${pctHigh}%, var(--muted) ${pctHigh}%)`
         : `linear-gradient(to right, ${colorToken} ${pctHigh}%, var(--muted) ${pctHigh}%)`;
-
-    const checkpointLabels: Array<{ label: string; numericVal: number | null }> = React.useMemo(() => {
-        if (checkpoints && checkpoints.length > 0) {
-            return checkpoints.map((n) => ({ label: formatBadge(n), numericVal: n }));
-        }
-        if (Array.isArray(marks)) {
-            return marks.map((m, idx) => {
-                const n = typeof m === 'number' ? m : Number.parseFloat(String(m));
-                return {
-                    label: String(m),
-                    numericVal: Number.isFinite(n)
-                        ? n
-                        : min + (marks.length > 1 ? (idx / (marks.length - 1)) * (max - min) : 0),
-                };
-            });
-        }
-        if (marks === true) {
-            const mid = Math.round((min + max) / 2);
-            return [
-                { label: formatBadge(min), numericVal: min },
-                { label: formatBadge(mid), numericVal: mid },
-                { label: formatBadge(max), numericVal: max },
-            ];
-        }
-        return [];
-    }, [checkpoints, marks, max, min, valuePrefix, valueSuffix]);
 
     return (
         <div className={cn('vibe-range w-full space-y-1.5', wrapperClassName)}>
@@ -182,8 +232,18 @@ export function Range({
                     descriptionId={description ? `${inputId}-description` : undefined}
                 />
                 {showValue ? (
-                    <span className={cn('vibe-range-value rounded-md bg-muted/70 px-2 py-0.5 font-mono font-semibold tabular-nums text-foreground', sc.text)}>
-                        {isDual ? `${formatBadge(low)} – ${formatBadge(high)}` : formatBadge(high)}
+                    <span
+                        className={cn(
+                            'vibe-range-value rounded-md border px-2 py-0.5 font-mono font-medium tabular-nums shadow-2xs shrink-0',
+                            hasError
+                                ? 'bg-destructive/10 text-destructive border-destructive/30'
+                                : 'bg-muted text-foreground border-border',
+                            sc.text,
+                        )}
+                    >
+                        {isDual
+                            ? `${formatBadge(low)} – ${formatBadge(high)}`
+                            : (matchedStrictLabel ?? formatBadge(high))}
                     </span>
                 ) : null}
             </div>
@@ -196,7 +256,12 @@ export function Range({
             ) : null}
 
             <div
-                className={cn('relative flex items-center py-2', disabled && 'opacity-50 pointer-events-none', className)}
+                className={cn(
+                    'relative flex items-center py-2',
+                    disabled && 'opacity-50 pointer-events-none cursor-not-allowed',
+                    readOnly && 'cursor-default',
+                    className,
+                )}
                 style={
                     {
                         '--range-track-height': sc.track,
@@ -211,6 +276,33 @@ export function Range({
                     style={{ height: sc.track, background: trackBackground }}
                 />
 
+                {resolvedMarks.length > 0 ? (
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 z-0"
+                        style={{ paddingInline: `calc(${sc.thumb} / 2)` }}
+                    >
+                        <div className="relative h-0 w-full">
+                            {resolvedMarks.map((m, i) => {
+                                if (m.percent <= 0 || m.percent >= 100) return null;
+                                const isActive = isDual
+                                    ? m.numericVal >= low && m.numericVal <= high
+                                    : high >= m.numericVal;
+                                return (
+                                    <span
+                                        key={`dot-${m.label}-${i}`}
+                                        className={cn(
+                                            'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 size-1.5 rounded-full transition-colors duration-150',
+                                            isActive ? 'bg-background shadow-2xs' : 'bg-muted-foreground/40',
+                                        )}
+                                        style={{ left: `${m.percent}%` }}
+                                    />
+                                );
+                            })}
+                        </div>
+                    </div>
+                ) : null}
+
                 {isDual ? (
                     <>
                         <input
@@ -218,7 +310,7 @@ export function Range({
                             type="range"
                             min={min}
                             max={max}
-                            step={strict && numericCheckpoints ? 'any' : step}
+                            step={isStrict && numericCheckpoints ? 'any' : step}
                             value={low}
                             disabled={disabled}
                             aria-label={typeof label === 'string' ? `${label} minimum` : 'Minimum value'}
@@ -236,7 +328,7 @@ export function Range({
                             type="range"
                             min={min}
                             max={max}
-                            step={strict && numericCheckpoints ? 'any' : step}
+                            step={isStrict && numericCheckpoints ? 'any' : step}
                             value={high}
                             disabled={disabled}
                             aria-label={typeof label === 'string' ? `${label} maximum` : 'Maximum value'}
@@ -257,45 +349,69 @@ export function Range({
                         type="range"
                         min={min}
                         max={max}
-                        step={strict && numericCheckpoints ? 'any' : step}
+                        step={isStrict && numericCheckpoints ? 'any' : step}
                         value={high}
                         disabled={disabled}
-                        aria-valuetext={formatBadge(high)}
+                        aria-valuetext={matchedStrictLabel ?? formatBadge(high)}
                         aria-invalid={hasError ? 'true' : 'false'}
                         aria-describedby={describedBy}
                         onChange={(e) => {
                             if (!readOnly) commit(applyStrict(Number(e.currentTarget.value)));
                         }}
-                        className="vibe-range-slider relative z-10 w-full bg-transparent [&::-webkit-slider-runnable-track]:bg-transparent [&::-moz-range-track]:bg-transparent [&::-moz-range-progress]:bg-transparent"
+                        className={cn(
+                            'vibe-range-slider relative z-10 w-full bg-transparent [&::-webkit-slider-runnable-track]:bg-transparent [&::-moz-range-track]:bg-transparent [&::-moz-range-progress]:bg-transparent',
+                            readOnly ? 'pointer-events-none cursor-default' : 'cursor-pointer',
+                        )}
                     />
                 )}
             </div>
 
-            {checkpointLabels.length > 0 ? (
-                <div className="flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
-                    {checkpointLabels.map((m, i) => (
-                        <button
-                            key={`${m.label}-${i}`}
-                            type="button"
-                            disabled={disabled || readOnly || m.numericVal === null}
-                            onClick={() => {
-                                if (disabled || readOnly || m.numericVal === null) return;
-                                if (isDual) {
-                                    const dLow = Math.abs(m.numericVal - low);
-                                    const dHigh = Math.abs(m.numericVal - high);
-                                    commit(dLow <= dHigh ? [m.numericVal, high] : [low, m.numericVal]);
-                                } else {
-                                    commit(m.numericVal);
-                                }
-                            }}
-                            className="hover:text-foreground transition-colors cursor-pointer disabled:pointer-events-none"
-                        >
-                            {m.label}
-                        </button>
-                    ))}
+            {resolvedMarks.length > 0 ? (
+                <div
+                    className="relative w-full h-5 select-none"
+                    style={{ paddingInline: `calc(${sc.thumb} / 2)` }}
+                >
+                    <div className="relative h-full w-full text-[11px] font-medium text-muted-foreground tabular-nums">
+                        {resolvedMarks.map((m, i) => {
+                            const isSelected = isDual
+                                ? Math.abs(m.numericVal - low) < 1e-6 || Math.abs(m.numericVal - high) < 1e-6
+                                : Math.abs(m.numericVal - high) < 1e-6;
+                            const posStyle: React.CSSProperties =
+                                m.percent <= 0
+                                    ? { left: 0 }
+                                    : m.percent >= 100
+                                      ? { right: 0 }
+                                      : { left: `${m.percent}%` };
+                            return (
+                                <button
+                                    key={`${m.label}-${i}`}
+                                    type="button"
+                                    disabled={disabled || readOnly}
+                                    onClick={() => {
+                                        if (disabled || readOnly) return;
+                                        if (isDual) {
+                                            const dLow = Math.abs(m.numericVal - low);
+                                            const dHigh = Math.abs(m.numericVal - high);
+                                            commit(dLow <= dHigh ? [m.numericVal, high] : [low, m.numericVal]);
+                                        } else {
+                                            commit(m.numericVal);
+                                        }
+                                    }}
+                                    style={posStyle}
+                                    className={cn(
+                                        'absolute top-0 hover:text-foreground transition-colors cursor-pointer disabled:pointer-events-none whitespace-nowrap focus:outline-none focus-visible:text-primary',
+                                        m.percent > 0 && m.percent < 100 && '-translate-x-1/2',
+                                        isSelected && 'text-foreground font-semibold',
+                                    )}
+                                >
+                                    {m.label}
+                                </button>
+                            );
+                        })}
+                    </div>
                 </div>
             ) : (minLabel !== undefined || maxLabel !== undefined) ? (
-                <div className="flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
+                <div className="flex items-center justify-between text-[11px] text-muted-foreground font-medium tabular-nums">
                     <span>{minLabel}</span>
                     <span>{maxLabel}</span>
                 </div>

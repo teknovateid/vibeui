@@ -4,10 +4,19 @@ return [
     'pagination' => [
         'title' => 'Pagination',
         'description' => 'Accessible React pagination bar supporting `standard` windowed page numbers, `simple`, and `cursor` modes alongside smooth scroll targets and custom localized labels.',
+        'hero_preview_title' => 'Live Interactive Pagination View',
         'usage' => ['desc' => 'Render `<Pagination>` with `currentPage`, `lastPage`, and `onPageChange` (or `onPrevious`/`onNext` for cursor feeds). Defaults to `mode="standard"` and `maxVisible={7}`.'],
         'sections' => [
-            'modes' => ['title' => 'Standard, Simple & Cursor Modes', 'desc' => 'Switch between windowed numeric page pills (`standard`), concise Prev/Next summaries (`simple`), and server-driven `cursor` mode using explicit `hasPrevPage`/`hasMorePages`.'],
-            'labels_scroll' => ['title' => 'Custom `labels`, `maxVisible` & `scrollTo`', 'desc' => 'Localize all status and button strings for i18n, adjust visible page window width, and smooth-scroll to a target container on page switches.'],
+            'modes' => [
+                'title' => 'Standard, Simple & Cursor Modes',
+                'desc' => 'Switch between windowed numeric page pills (`standard`), concise Prev/Next summaries (`simple`), and server-driven `cursor` mode using explicit `hasPrevPage`/`hasMorePages`.',
+                'preview_title' => 'Simple & Cursor Modes Showcase',
+            ],
+            'labels_scroll' => [
+                'title' => 'Scroll Anchoring (`scrollTo`), `maxVisible` & Localization',
+                'desc' => 'Control auto-scrolling when users switch pages (`scrollTo="#records-container"` or `false`), customize window width, and pass localized text overrides via `labels`.',
+                'preview_title' => 'Scroll Target & Localization Configuration',
+            ],
         ],
         'props' => [
             'currentPage' => 'Active 1-based page number.',
@@ -21,7 +30,7 @@ return [
             'hasPrevPage' => 'Enables Previous navigation in `cursor` mode (auto-derived when `currentPage > 1`).',
             'maxVisible' => 'Maximum numeric page buttons rendered before inserting `...` ellipsis gaps.',
             'scrollTo' => 'CSS selector scrolled smoothly to start after clicking a page button (`false` disables auto-scroll).',
-            'labels' => 'Optional dictionary overriding `showing`, `to`, `of`, `results`, `previous`, and `next` text.',
+            'labels' => 'Optional dictionary overriding `navigation`, `showing`, `to`, `of`, `results`, `previous`, `next`, and `gotoPage`.',
             'onPageChange' => 'Callback invoked with the target numeric page index when clicked.',
             'onPrevious' => 'Optional custom Previous handler (useful for cursor URL tokens or Inertia visits).',
             'onNext' => 'Optional custom Next handler (useful for cursor URL tokens or Inertia visits).',

@@ -6,6 +6,7 @@ import { INPUT_SIZE_CONFIG, getInputVariantClasses, type InputSize, type InputVa
 
 export type InputMultipleBadgeVariant =
     | 'auto'
+    | 'cycle'
     | 'default'
     | 'primary'
     | 'secondary'
@@ -13,7 +14,7 @@ export type InputMultipleBadgeVariant =
     | 'success'
     | 'warning'
     | 'destructive';
-export type InputMultiplePostFormat = 'csv' | 'array' | 'json';
+export type InputMultiplePostFormat = 'csv' | 'string' | 'array' | 'json';
 
 export interface InputMultipleProps {
     id?: string;
@@ -28,12 +29,15 @@ export interface InputMultipleProps {
     onValueChange?: (tags: string[]) => void;
     placeholder?: string;
     separator?: string;
+    postSeparator?: string;
     delimiters?: string[];
     maxItems?: number;
+    min?: number;
     max?: number;
     allowDuplicates?: boolean;
     caseSensitive?: boolean;
     clearable?: boolean;
+    copyable?: boolean;
     badgeVariant?: InputMultipleBadgeVariant;
     colorCycle?: boolean;
     postFormat?: InputMultiplePostFormat;
@@ -53,7 +57,7 @@ const CHIP_COLORS = [
     'bg-secondary text-secondary-foreground border-border',
 ];
 
-const STATIC_CHIP_VARIANTS: Record<Exclude<InputMultipleBadgeVariant, 'auto'>, string> = {
+const STATIC_CHIP_VARIANTS: Record<Exclude<InputMultipleBadgeVariant, 'auto' | 'cycle'>, string> = {
     default: 'bg-secondary text-secondary-foreground border-border',
     primary: 'bg-primary/10 text-primary border-primary/20',
     secondary: 'bg-secondary text-secondary-foreground border-border',
@@ -84,12 +88,15 @@ export function InputMultiple({
     onValueChange,
     placeholder = 'Type & press Enter...',
     separator = ',',
+    postSeparator,
     delimiters = [',', 'Enter', ';'],
     maxItems,
+    min,
     max,
     allowDuplicates = false,
     caseSensitive = false,
     clearable = false,
+    copyable = false,
     badgeVariant = 'auto',
     colorCycle = true,
     postFormat = 'csv',
@@ -112,6 +119,7 @@ export function InputMultiple({
 
     const [uncontrolled, setUncontrolled] = React.useState<string[]>(defaultValue);
     const [draft, setDraft] = React.useState('');
+    const [copied, setCopied] = React.useState(false);
     const inputRef = React.useRef<HTMLInputElement | null>(null);
     const tags = value !== undefined ? value : uncontrolled;
 
@@ -141,6 +149,7 @@ export function InputMultiple({
 
     const removeAt = (idx: number) => {
         if (disabled || readOnly) return;
+        if (min !== undefined && tags.length <= min) return;
         commit(tags.filter((_, i) => i !== idx));
     };
 
@@ -161,7 +170,7 @@ export function InputMultiple({
                 <input
                     type="hidden"
                     name={name}
-                    value={postFormat === 'json' ? JSON.stringify(tags) : tags.join(separator)}
+                    value={postFormat === 'json' ? JSON.stringify(tags) : tags.join(postSeparator ?? separator)}
                 />
             ) : null}
 
@@ -178,8 +187,8 @@ export function InputMultiple({
             >
                 {tags.map((tag, idx) => {
                     const chipTone =
-                        badgeVariant === 'auto'
-                            ? colorCycle
+                        badgeVariant === 'auto' || badgeVariant === 'cycle'
+                            ? colorCycle || badgeVariant === 'cycle'
                                 ? CHIP_COLORS[idx % CHIP_COLORS.length]
                                 : STATIC_CHIP_VARIANTS.default
                             : (STATIC_CHIP_VARIANTS[badgeVariant] ?? STATIC_CHIP_VARIANTS.default);
@@ -269,21 +278,57 @@ export function InputMultiple({
                     )}
                 />
 
-                {clearable && tags.length > 0 && !disabled && !readOnly ? (
-                    <button
-                        type="button"
-                        aria-label="Clear all tags"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            commit([]);
-                            setDraft('');
-                        }}
-                        className="ml-auto inline-flex size-5 items-center justify-center rounded-xs text-muted-foreground hover:text-destructive cursor-pointer"
-                    >
-                        <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M18 6 6 18M6 6l12 12" />
-                        </svg>
-                    </button>
+                {(copyable || clearable) && tags.length > 0 && !disabled && !readOnly ? (
+                    <div className="ml-auto inline-flex items-center gap-1 shrink-0">
+                        {copyable ? (
+                            <button
+                                type="button"
+                                aria-label={copied ? 'Copied tags' : 'Copy all tags'}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    const text = tags.join(postSeparator ?? separator);
+                                    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                                        void navigator.clipboard.writeText(text).then(() => {
+                                            setCopied(true);
+                                            window.setTimeout(() => setCopied(false), 1800);
+                                        });
+                                    }
+                                }}
+                                className="inline-flex size-5 items-center justify-center rounded-xs text-muted-foreground hover:text-foreground cursor-pointer"
+                            >
+                                {copied ? (
+                                    <svg className="size-3.5 text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                ) : (
+                                    <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                                        <rect x="9" y="9" width="13" height="13" rx="2" />
+                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                                    </svg>
+                                )}
+                            </button>
+                        ) : null}
+                        {clearable ? (
+                            <button
+                                type="button"
+                                aria-label="Clear all tags"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (min !== undefined && min > 0) {
+                                        commit(tags.slice(0, min));
+                                    } else {
+                                        commit([]);
+                                    }
+                                    setDraft('');
+                                }}
+                                className="inline-flex size-5 items-center justify-center rounded-xs text-muted-foreground hover:text-destructive cursor-pointer"
+                            >
+                                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M18 6 6 18M6 6l12 12" />
+                                </svg>
+                            </button>
+                        ) : null}
+                    </div>
                 ) : null}
             </div>
 

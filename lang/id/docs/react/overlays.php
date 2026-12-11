@@ -6,9 +6,11 @@ return [
         'description' => 'Menu popover aksesibel dipicu klik atau `ArrowDown` lengkap dengan 8 perataan, pilihan lebar responsif, varian `default`/`compact`, pintasan keyboard, submenu `DropdownSub` layang/pohon, pemicu `asChild`, dan fokus keyboard penuh.',
         'usage' => ['desc' => 'Susun `DropdownTrigger` dan `DropdownMenu` di dalam `<Dropdown>`. Menu terbuka lewat klik atau `ArrowDown` dan tertutup otomatis saat `Escape` atau klik luar.'],
         'sections' => [
+            'basic_usage' => ['title' => 'Penggunaan Dasar', 'desc' => 'Susun tombol pemicu dan daftar perintah dasar lengkap dengan pembatas serta aksi destruktif.'],
             'variants' => ['title' => 'Varian Kerapatan (Default & Compact)', 'desc' => 'Beralih antara baris menu `default` yang lega hingga baris padat `compact` untuk tabel admin.'],
             'icons_align' => ['title' => 'Ikon, Pintasan, Lebar & Perataan Viewport', 'desc' => 'Tambahkan ikon SVG pembuka, lencana pintasan, tautan `href`, token lebar `width`, serta arah penjajaran (`start`, `center`, `end`, `top-start`).'],
             'submenus' => ['title' => 'Submenu Mengambang & Pohon Sebaris (`DropdownSub`)', 'desc' => 'Susun menu bertingkat yang membuka rapi ke kiri/kanan lewat klik atau `ArrowRight`, maupun menyatu sebaris memakai `position="tree"`.'],
+            'keyboard' => ['title' => 'Navigasi Keyboard & Roving Focus', 'desc' => 'Pindahkan fokus item menu secara cepat menggunakan `ArrowDown`, `ArrowUp`, `Home`, `End`, `Enter`, dan tutup via `Escape`.'],
             'controlled' => ['title' => 'State Terkontrol, Pemicu `asChild` & Item Nonaktif', 'desc' => 'Kendalikan buka-tutup lewat prop `open`/`onOpenChange`, ganti elemen pemicu secara bersih memakai `asChild`, dan nonaktifkan opsi.'],
         ],
         'props' => [
@@ -48,6 +50,7 @@ return [
         'usage' => ['desc' => 'Bungkus area target atau baris tabel dengan `<ContextMenuTrigger>` lalu definisikan daftar aksi di dalam `<ContextMenuContent>`.'],
         'sections' => [
             'rows' => ['title' => 'Aksi Baris Tabel / Kartu & Callback', 'desc' => 'Ikat aksi spesifik entitas beserta pintasan keyboard dan pemisah aksi berisiko.'],
+            'submenu' => ['title' => 'Submenu Flyout Bertingkat & Konfirmasi Hapus', 'desc' => 'Susun `<ContextMenuSub>` bertingkat dipadukan bersama modal konfirmasi `<ContextMenuItemDelete>`.'],
             'shared_menu' => ['title' => 'Menu Bersama (`id`), `useContextMenuData()`, Submenu & `ContextMenuItemDelete`', 'desc' => 'Pasang satu `<ContextMenu id="...">` untuk banyak pemicu sekaligus, baca data baris aktif via `useContextMenuData()`, susun `<ContextMenuSub>`, konfirmasi hapus dengan `AlertProvider`, atau buka via `openContextMenu()`.'],
             'datatable' => ['title' => 'Integrasi Baris DataTable (`contextMenuItems`)', 'desc' => 'Klik kanan baris mana pun pada `<DataTable>` memakai `contextMenuItems(row)` atau renderer kustom `contextMenu(row, { close })` yang ter-portal aman ke `document.body`.'],
         ],
@@ -269,6 +272,7 @@ return [
         'description' => 'Akordeon WAI-ARIA aksesibel yang mendukung cara singkat `title` maupun komposisi modular `<AccordionHeading>` + `<AccordionContent>`, pencarian halaman `hidden="until-found"`, 6 varian wadah, ikon, lencana, dan posisi panah kustom.',
         'usage' => ['desc' => 'Bungkus `<AccordionItem>` di dalam `<Accordion>` atau kontrol via `value` / `defaultValue` / `onValueChange`. Default memakai `type="single"`, `collapsible={true}`, `variant="default"`, dan `chevronPosition="right"`.'],
         'sections' => [
+            'basic_usage' => ['title' => 'Penggunaan Dasar', 'desc' => 'Tumpukan FAQ tunggal dengan pemicu singkat menggunakan atribut `title`.'],
             'composable' => ['title' => 'Shorthand & Komposisi Modular', 'desc' => 'Gabungkan item singkat berbasis `title` bersama subkomponen `<AccordionHeading>` (`AccordionTrigger`) dan `<AccordionContent>` (`AccordionPanel`) + `forceMount`.'],
             'variants' => ['title' => 'Varian Wadah Akordeon', 'desc' => 'Pratinjau terpisah untuk masing-masing varian `default`, `separated`, `card`, `flush`, `filled`, dan `muted`.'],
             'sizes' => ['title' => 'Skala Ukuran (`xs` – `xl`)', 'desc' => 'Jarak pemicu rapat untuk sidebar hingga blok tanya-jawab berjarak lega.'],
@@ -384,6 +388,7 @@ return [
         'description' => 'Pembungkus `<img>` progresif dengan kerangka muat shimmer, preload LCP `priority`, fallback `initials`/`placeholder`/URL kustom saat gagal, galeri `<ImageGallery>`, `<ImageLightbox>` mandiri dengan zoom 300%, serta kontrol class gambar bagian dalam.',
         'usage' => ['desc' => 'Render `<VibeImage>` dengan `src`, `aspectRatio`, `fallback`, atau `zoom`. Bungkus gambar bersaudara dalam `<ImageGallery>` untuk navigasi Next/Prev atau kontrol `<ImageLightbox>` langsung. Default: `skeleton={true}`, `lazy={true}`, dan `zoomIcon={true}`.'],
         'sections' => [
+            'basic_usage' => ['title' => 'Penggunaan Dasar', 'desc' => 'Bingkai gambar lazy-load lengkap dengan rasio terjaga, takarir opsional, dan skeleton muat.'],
             'fallbacks' => ['title' => 'Penanganan Gambar Gagal (`initials`, `placeholder`, URL Kustom)', 'desc' => 'Pulihkan URL yang rusak secara otomatis memakai inisial dari `name` (`fallback="initials"`), `initials` eksplisit, gambar SVG `placeholder`, `fallback="none"`, atau URL pengganti khusus.'],
             'galleryLightbox' => ['title' => 'Interaksi `<ImageGallery>` & `<ImageLightbox>`', 'desc' => 'Hubungkan beberapa `<VibeImage zoom />` dalam `<ImageGallery>` memakai `previewSrc` beresolusi tinggi opsional, `zoomIcon={false}`, atau tampilkan `<ImageLightbox>` terkontrol secara mandiri.'],
             'aspects' => ['title' => 'Rasio Aspek (`square`, `video`, `portrait`) & Takarir Kaya', 'desc' => 'Kunci rasio bingkai agar bebas lonjakan tata letak sekaligus mempertahankan render `<figcaption>` terstruktur di bawah bingkai gambar.'],
@@ -536,9 +541,17 @@ return [
         'description' => 'Tumpukan toast Top-Layer `[popover="manual"]` dengan 5 tipe (`success`, `error`, `warning`, `info`, `loading`), pembaruan `update()` & bilah `progress`, pembantu asinkron `toast.promise()`, umpan balik suara kustom, preset animasi masuk `animation`, jeda saat dihover, cegah duplikasi cepat, 6 posisi sudut, serta jembatan flash Inertia.',
         'usage' => ['desc' => 'Bungkus aplikasi dengan `<ToastProvider>` lalu panggil `useVibeToast()` (`success`, `error`, `warning`, `info`, `loading`, `update`, `promise`, `dismiss`) di komponen mana saja.'],
         'sections' => [
+            'basic_types' => [
+                'title' => 'Tipe Notifikasi Dasar',
+                'desc' => 'Kirim peringatan `success`, `error`, `warning`, dan `info` lengkap dengan judul opsional melalui `useVibeToast()`.',
+            ],
             'loading_promise' => [
                 'title' => 'Status Memuat, Bilah Progres & `toast.promise()` Asinkron',
                 'desc' => 'Munculkan notifikasi pemuatan lewat `toast.loading()`, perbarui persentase kemajuan via `toast.update(id, { progress })`, atau bungkus Promise apa pun memakai `toast.promise()` agar status selesai/gagal berubah otomatis.',
+            ],
+            'positions_stack' => [
+                'title' => 'Penumpukan & Posisi Sudut Viewport',
+                'desc' => 'Tambatkan tumpukan notifikasi ke enam sudut layar (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`).',
             ],
             'animations_sound' => [
                 'title' => 'Animasi Keyframe Masuk (`animation`) & Umpan Balik Suara (`sound`)',
@@ -642,6 +655,8 @@ return [
         'description' => 'Blok tampilan kode beraneka tema mendukung header `title`/`filename`, deteksi ikon terminal/kode otomatis, penomoran baris (`lineNumbers`/`lines`), label `badge` kustom, kontrol `header`, pembungkus `wrap`, `maxHeight`, serta `registerVibeHighlightEngine`.',
         'usage' => ['desc' => 'Berikan teks kode ke `code` bersama `language` (atau `lang`) pada `<Highlight>`. Default memakai `language="tsx"`, `theme="vibe"`, `copyable={true}`, dan `badge={true}`.'],
         'sections' => [
+            'basic_usage' => ['title' => 'Penggunaan Dasar & Deteksi Shell', 'desc' => 'Render cuplikan kode dengan tombol salin satu klik dan deteksi otomatis lencana perintah CLI.'],
+            'line_numbers' => ['title' => 'Nomor Baris, Tajuk Berkas & Lencana Bahasa', 'desc' => 'Tampilkan kolom nomor baris rapi yang tidak ikut tersalin bersama header berkas dan badge (`lineNumbers`, `title`, `badge`).'],
             'variants' => ['title' => 'Pilihan Tema Editor Terkurasi', 'desc' => 'Pratinjau terpisah untuk tema `vibe`, `github-dark`, `github-light`, `dracula`, `tokyo-night`, dan `nord` (termasuk `one-dark` & `monokai`).'],
             'features' => ['title' => 'Pembungkus Kata & Gulir Max-Height', 'desc' => 'Atasi baris kode Rust/TSX panjang memakai `wrap` serta kontainer tinggi tetap berfitur scroll.'],
             'composition' => ['title' => 'Tampilan Terminal, Mode Ikon, Tanpa Header & Penyorot Kustom', 'desc' => 'Gabungkan `lang="bash"` + `icon="terminal"` + `copyMode="icon"`, terapkan fungsi `highlighter` kustom yang aman, atau sembunyikan bilah atas lewat `header={false}`.'],
@@ -682,7 +697,10 @@ return [
         'usage' => ['desc' => 'Berikan string URL atau muatan teks lewat prop `value` ke `<QrCode>`. Default memakai `size={180}` dan koreksi galat `level="M"`.'],
         'sections' => [
             'sizes' => ['title' => 'Pilihan Ukuran Piksel', 'desc' => 'Skalakan dimensi bujur sangkar SVG secara presisi di layar kepadatan tinggi apa pun.'],
+            'totp' => ['title' => 'Aplikasi Authenticator & URI 2FA TOTP', 'desc' => 'Hasilkan kode QR `otpauth://totp/...` jernih yang siap dipindai menggunakan pemulihan galat tingkat M/Q.'],
+            'actions' => ['title' => 'Unduh SVG/PNG & Salin Isi (`downloadable`, `copyable`)', 'desc' => 'Sediakan tombol unduh vektor SVG/PNG langsung beserta tombol salin nilai teks ke clipboard.'],
             'options' => ['title' => 'Koreksi Galat Tinggi (`Q`/`H`) & Palet Kustom', 'desc' => 'Atur pemulihan data Reed-Solomon bersama warna tinta/latar belakang dan label khusus.'],
+            'playground' => ['title' => 'Playground Generator QR Interaktif', 'desc' => 'Ketik teks atau tautan URL apa saja lalu uji koreksi galat (`L`, `M`, `Q`, `H`) secara langsung.'],
         ],
         'props' => [
             'value' => 'URL, URI TOTP, maupun teks mentah yang dikodekan menjadi jalur vektor SVG.',

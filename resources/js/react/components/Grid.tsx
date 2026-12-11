@@ -71,7 +71,7 @@ const COL_SPANS: Record<number, string> = {
 
 export function Grid({
     id,
-    cols = 3,
+    cols = 12,
     gap = '4',
     responsive = true,
     reorderable = false,
@@ -192,7 +192,7 @@ export function Grid({
                 className={cn(
                     'vibe-grid vibe-grid-board grid w-full relative transition-all duration-150',
                     responsive && 'vibe-grid-responsive',
-                    GRID_COLS[cols] ?? GRID_COLS[3],
+                    GRID_COLS[cols] ?? GRID_COLS[12],
                     GRID_GAPS[gap] ?? GRID_GAPS['4'],
                     className,
                 )}

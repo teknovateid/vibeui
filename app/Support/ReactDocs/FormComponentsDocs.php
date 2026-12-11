@@ -16,35 +16,21 @@ class FormComponentsDocs
                 'secondaryBadge' => '<Input>',
                 'installSlug' => 'input',
                 'heroPreview' => [
+                    'titleKey' => 'components.input.hero_preview_title',
                     'demo' => 'input-overview',
                     'code' => <<<'TSX'
-import { useState } from 'react';
 import { Input } from 'vibeui';
 
 export function InputOverview() {
-  const [url, setUrl] = useState('api.teknovate.id');
-  const [secret, setSecret] = useState('axum-vibe-2026');
-
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="w-full max-w-sm">
       <Input
-        label="Endpoint URL"
-        prefix="https://"
-        suffix=".json"
-        value={url}
-        onChange={(e) => setUrl(e.currentTarget.value)}
-        description="Live bound Inertia / React input with prefix and suffix addons."
+        name="email"
+        type="email"
+        label="Email Address"
+        placeholder="name@company.com"
+        info="We will never share your email with third parties."
       />
-      <Input
-        type="password"
-        label="Deployment Secret"
-        viewable
-        info="Never committed to client git history"
-        value={secret}
-        onChange={(e) => setSecret(e.currentTarget.value)}
-      />
-      <Input label="Validation State" defaultValue="invalid" error="Subdomain already reserved." />
-      <Input label="Read-only Token" value="tok_live_readonly" disabled />
     </div>
   );
 }
@@ -56,28 +42,42 @@ TSX,
 import { Input } from 'vibeui';
 
 export function Example() {
-  return <Input label="Workspace Name" placeholder="acme-cloud" />;
+  return <Input name="email" type="email" label="Email" placeholder="name@example.com" />;
 }
 TSX,
                 ],
                 'sections' => [
                     [
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.input.sections.basic_usage.title',
+                        'descKey' => 'components.input.sections.basic_usage.desc',
+                        'previewTitleKey' => 'components.input.sections.basic_usage.preview_title',
+                        'demo' => 'input-basic-usage',
+                        'code' => <<<'TSX'
+import { Input } from 'vibeui';
+
+export function BasicInput() {
+  return <Input name="full_name" label="Full Name" placeholder="John Doe" />;
+}
+TSX,
+                    ],
+                    [
                         'id' => 'variants',
                         'titleKey' => 'components.input.sections.variants.title',
                         'descKey' => 'components.input.sections.variants.desc',
+                        'previewTitleKey' => 'components.input.sections.variants.preview_title',
                         'demo' => 'input-variants',
                         'code' => <<<'TSX'
 import { Input } from 'vibeui';
 
 export function InputVariants() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-      <Input variant="default" label="Default" placeholder="Type here..." />
-      <Input variant="primary" label="Primary" placeholder="Type here..." />
-      <Input variant="outline" label="Outline" placeholder="Type here..." />
-      <Input variant="filled" label="Filled" placeholder="Type here..." />
-      <Input variant="flush" label="Flush" placeholder="Type here..." />
-      <Input variant="ghost" label="Ghost" placeholder="Type here..." />
+    <div className="w-full max-w-sm space-y-4">
+      <Input variant="primary" label="Primary (Default)" placeholder="Standard primary focus..." />
+      <Input variant="outline" label="Outline" placeholder="Clean neutral outline..." />
+      <Input variant="filled" label="Filled" placeholder="Subtle shaded background..." />
+      <Input variant="flush" label="Flush" placeholder="Underline flush input..." />
+      <Input variant="ghost" label="Ghost" placeholder="Hover for subtle field tint..." />
     </div>
   );
 }
@@ -87,18 +87,19 @@ TSX,
                         'id' => 'sizes',
                         'titleKey' => 'components.input.sections.sizes.title',
                         'descKey' => 'components.input.sections.sizes.desc',
+                        'previewTitleKey' => 'components.input.sections.sizes.preview_title',
                         'demo' => 'input-sizes',
                         'code' => <<<'TSX'
 import { Input } from 'vibeui';
 
 export function InputSizes() {
   return (
-    <div className="space-y-3 max-w-md">
-      <Input size="xs" label="Extra Small" placeholder="h-7 text-xs" />
-      <Input size="sm" label="Small" placeholder="h-8 text-xs" />
-      <Input size="md" label="Medium (Default)" placeholder="h-9 text-sm" />
-      <Input size="lg" label="Large" placeholder="h-10 text-sm" />
-      <Input size="xl" label="Extra Large" placeholder="h-11 text-base" />
+    <div className="space-y-4 max-w-sm">
+      <Input size="xs" label="Extra Small (xs)" placeholder="h-7 text-xs" />
+      <Input size="sm" label="Small (sm)" placeholder="h-8 text-xs" />
+      <Input size="md" label="Medium (md - Default)" placeholder="h-9 text-sm" />
+      <Input size="lg" label="Large (lg)" placeholder="h-10 text-sm" />
+      <Input size="xl" label="Extra Large (xl)" placeholder="h-11 text-base" />
     </div>
   );
 }
@@ -108,17 +109,19 @@ TSX,
                         'id' => 'addons',
                         'titleKey' => 'components.input.sections.addons.title',
                         'descKey' => 'components.input.sections.addons.desc',
+                        'previewTitleKey' => 'components.input.sections.addons.preview_title',
                         'demo' => 'input-addons',
                         'code' => <<<'TSX'
 import { Input } from 'vibeui';
 
 export function InputAddons() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <Input label="Leading Icon" leadingIcon={<SearchIcon />} placeholder="Search invoices..." />
-      <Input label="Trailing Icon" trailingIcon={<MailIcon />} placeholder="you@teknovate.id" />
-      <Input label="Domain Affix" prefix="https://" suffix=".vibeui.dev" defaultValue="acme" />
-      <Input type="password" label="Viewable Password" viewable defaultValue="rust-inertia-2026" />
+    <div className="w-full max-w-sm space-y-4">
+      <Input label="Search" leadingIcon={<SearchIcon />} placeholder="Search documents..." />
+      <Input type="email" label="Email" trailingIcon={<MailIcon />} placeholder="name@email.com" />
+      <Input label="Website URL" placeholder="example" prefix="https://" suffix=".com" />
+      <Input label="Monthly Price" type="number" placeholder="99" prefix="$" suffix="/month" />
+      <Input type="password" label="Account Password" viewable defaultValue="secret-token-2026" />
     </div>
   );
 }
@@ -128,16 +131,17 @@ TSX,
                         'id' => 'pill',
                         'titleKey' => 'components.input.sections.pill.title',
                         'descKey' => 'components.input.sections.pill.desc',
+                        'previewTitleKey' => 'components.input.sections.pill.preview_title',
                         'demo' => 'input-pill',
                         'code' => <<<'TSX'
 import { Input } from 'vibeui';
 
 export function InputPill() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-      <Input className="rounded-full" variant="default" label="Default Pill" placeholder="Search..." />
-      <Input className="rounded-full" variant="filled" label="Filled Pill" placeholder="Rounded filter..." />
-      <Input className="rounded-full" variant="outline" label="Outline Pill" prefix="@" defaultValue="teknovate" />
+    <div className="w-full max-w-sm space-y-4">
+      <Input className="rounded-full" label="Search" leadingIcon={<SearchIcon />} placeholder="Search articles..." />
+      <Input className="rounded-full" variant="filled" label="Filled Pill" placeholder="Rounded filled..." />
+      <Input className="rounded-full" variant="outline" label="Outline Pill" placeholder="Rounded outline..." />
     </div>
   );
 }
@@ -147,16 +151,21 @@ TSX,
                         'id' => 'helpers',
                         'titleKey' => 'components.input.sections.helpers.title',
                         'descKey' => 'components.input.sections.helpers.desc',
+                        'previewTitleKey' => 'components.input.sections.helpers.preview_title',
                         'demo' => 'input-helpers',
                         'code' => <<<'TSX'
 import { Input } from 'vibeui';
 
 export function InputHelpers() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <Input label="Workspace Slug" required description="Used in public API paths." placeholder="acme-cloud" />
-      <Input label="Webhook Callback" info="Optional HMAC-SHA256 header" description="Must respond with HTTP 2xx." />
-    </div>
+    <Input
+      name="work_email"
+      type="email"
+      label="Work Email"
+      description="Please use your active company email address."
+      info="Used only for account notifications."
+      placeholder="work@company.com"
+    />
   );
 }
 TSX,
@@ -165,16 +174,16 @@ TSX,
                         'id' => 'validation',
                         'titleKey' => 'components.input.sections.validation.title',
                         'descKey' => 'components.input.sections.validation.desc',
+                        'previewTitleKey' => 'components.input.sections.validation.preview_title',
                         'demo' => 'input-validation',
                         'code' => <<<'TSX'
 import { Input } from 'vibeui';
 
 export function InputValidation() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-      <Input variant="default" label="Default Error" defaultValue="root" error="Reserved username." />
-      <Input variant="filled" label="Filled Error" defaultValue="http://bad" error="HTTPS is required." />
-      <Input variant="flush" label="Boolean Invalid" defaultValue="invalid" error />
+    <div className="w-full max-w-sm space-y-4">
+      <Input name="password" type="password" label="Password" defaultValue="12345" error="Input validation failed. Please review your entry." />
+      <Input name="phone" label="Phone Number" error="Input validation failed. Please review your entry." placeholder="+1 (555) 000-0000" />
     </div>
   );
 }
@@ -184,18 +193,16 @@ TSX,
                         'id' => 'states',
                         'titleKey' => 'components.input.sections.states.title',
                         'descKey' => 'components.input.sections.states.desc',
+                        'previewTitleKey' => 'components.input.sections.states.preview_title',
                         'demo' => 'input-states',
                         'code' => <<<'TSX'
-import { useState } from 'react';
 import { Input } from 'vibeui';
 
 export function InputStates() {
-  const [mirror, setMirror] = useState('Vibe UI React');
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-      <Input label="Disabled Field" defaultValue="locked-tenant" disabled />
-      <Input label="Read-Only Field" value="prod_eu_central_01" readOnly />
-      <Input label="Controlled" value={mirror} onChange={(e) => setMirror(e.currentTarget.value)} />
+    <div className="w-full max-w-sm space-y-4">
+      <Input label="Disabled Account ID" defaultValue="USR-994821" disabled />
+      <Input label="Readonly Reference Code" defaultValue="VIBE-REF-2025" readOnly />
     </div>
   );
 }
@@ -205,6 +212,7 @@ TSX,
                         'id' => 'inertia',
                         'titleKey' => 'components.input.sections.inertia.title',
                         'descKey' => 'components.input.sections.inertia.desc',
+                        'previewTitleKey' => 'components.input.sections.inertia.preview_title',
                         'demo' => 'input-inertia',
                         'code' => <<<'TSX'
 import { useForm } from '@inertiajs/react';
@@ -230,23 +238,31 @@ TSX,
                         'id' => 'form-test',
                         'titleKey' => 'components.input.sections.form_test.title',
                         'descKey' => 'components.input.sections.form_test.desc',
+                        'previewTitleKey' => 'components.input.sections.form_test.preview_title',
                         'demo' => 'input-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, FormActions, Input, VibeForm, useVibeToast } from 'vibeui';
+import { Button, Card, CardContent, CardFooter, CardHeader, Input, VibeForm, useVibeToast } from 'vibeui';
 
-export function AccountForm() {
+export function AccountRegistrationForm() {
   const toast = useVibeToast();
-  const [name, setName] = useState('Fahril Dev');
-  const [email, setEmail] = useState('fahril@teknovate.id');
+  const [username, setUsername] = useState('johndoe');
+  const [email, setEmail] = useState('john@example.com');
 
   return (
-    <VibeForm onSubmit={(e) => { e.preventDefault(); toast.success('Account saved'); }}>
-      <Input name="name" label="Full Name" required value={name} onChange={(e) => setName(e.currentTarget.value)} />
-      <Input name="email" type="email" label="Email" value={email} onChange={(e) => setEmail(e.currentTarget.value)} />
-      <FormActions>
-        <Button type="submit" variant="primary">Save Account</Button>
-      </FormActions>
+    <VibeForm onSubmit={(e) => { e.preventDefault(); toast.success('Account saved'); }} className="max-w-lg mx-auto">
+      <Card>
+        <CardHeader><h4 className="font-semibold">Account Registration Form</h4></CardHeader>
+        <CardContent className="space-y-4">
+          <Input name="username" label="Username" required value={username} onChange={(e) => setUsername(e.currentTarget.value)} />
+          <Input name="email" type="email" label="Email Address" required value={email} onChange={(e) => setEmail(e.currentTarget.value)} />
+          <Input name="phone" label="Phone Number" prefix="+62" defaultValue="812-9876-5432" />
+          <Input name="budget" label="Monthly Budget" prefix="Rp" suffix=",00" defaultValue="25.000.000" />
+        </CardContent>
+        <CardFooter>
+          <Button type="submit" variant="primary" className="w-full">Submit Account Data</Button>
+        </CardFooter>
+      </Card>
     </VibeForm>
   );
 }
@@ -266,7 +282,7 @@ TSX,
                     ['info', 'ReactNode', '—', 'components.input.props.info'],
                     ['error', 'string | boolean | null', 'null', 'components.input.props.error'],
                     ['errorName', 'string', '—', 'components.input.props.errorName'],
-                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'default'", 'components.input.props.variant'],
+                    ['variant', "'primary' | 'outline' | 'filled' | 'flush' | 'ghost' | 'default'", "'primary'", 'components.input.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input.props.size'],
                     ['leadingIcon', 'ReactNode', '—', 'components.input.props.leadingIcon'],
                     ['trailingIcon', 'ReactNode', '—', 'components.input.props.trailingIcon'],
@@ -299,28 +315,21 @@ TSX,
                 'secondaryBadge' => '<InputOtp>',
                 'installSlug' => 'input-otp',
                 'heroPreview' => [
+                    'titleKey' => 'components.input-otp.hero_preview_title',
                     'demo' => 'input-otp-overview',
                     'code' => <<<'TSX'
-import { useState } from 'react';
 import { InputOtp } from 'vibeui';
 
 export function OtpOverview() {
-  const [code, setCode] = useState('482910');
-
   return (
-    <div className="space-y-4">
-      <InputOtp
-        label="6-Digit Verification Code"
-        length={6}
-        separator="–"
-        separatorAt={3}
-        useWebOtp
-        value={code}
-        onValueChange={setCode}
-        onComplete={(full) => console.log('OTP submitted:', full)}
-      />
-      <InputOtp label="Masked PIN" length={4} mask defaultValue="1945" />
-    </div>
+    <InputOtp
+      name="otp"
+      label="Security Verification Code"
+      length={6}
+      separator="-"
+      useWebOtp
+      info='Tip: Copy "829103" and paste directly into the first box.'
+    />
   );
 }
 TSX,
@@ -331,48 +340,71 @@ TSX,
 import { InputOtp } from 'vibeui';
 
 export function Example() {
-  return <InputOtp label="Verification Code" length={6} onComplete={(code) => console.log(code)} />;
+  return <InputOtp name="otp" label="Verification Code" length={6} />;
 }
 TSX,
                 ],
                 'sections' => [
                     [
-                        'id' => 'variants',
-                        'titleKey' => 'components.input-otp.sections.variants.title',
-                        'descKey' => 'components.input-otp.sections.variants.desc',
-                        'demo' => 'input-otp-variants',
-                        'code' => <<<'TSX'
-import { InputOtp } from 'vibeui';
-
-export function OtpVariants() {
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <InputOtp variant="default" label="Default" length={4} defaultValue="1234" />
-      <InputOtp variant="primary" label="Primary" length={4} defaultValue="1234" />
-      <InputOtp variant="outline" label="Outline" length={4} defaultValue="1234" />
-      <InputOtp variant="filled" label="Filled" length={4} defaultValue="1234" />
-    </div>
-  );
-}
-TSX,
-                    ],
-                    [
                         'id' => 'sizes',
                         'titleKey' => 'components.input-otp.sections.sizes.title',
                         'descKey' => 'components.input-otp.sections.sizes.desc',
+                        'previewTitleKey' => 'components.input-otp.sections.sizes.preview_title',
                         'demo' => 'input-otp-sizes',
                         'code' => <<<'TSX'
 import { InputOtp } from 'vibeui';
 
 export function OtpSizes() {
   return (
-    <div className="space-y-3">
-      <InputOtp size="xs" label="xs" length={4} />
-      <InputOtp size="sm" label="sm" length={4} />
-      <InputOtp size="md" label="md" length={4} />
-      <InputOtp size="lg" label="lg" length={4} />
-      <InputOtp size="xl" label="xl" length={4} />
+    <div className="space-y-4">
+      <InputOtp size="xs" label='size="xs"' length={4} />
+      <InputOtp size="sm" label='size="sm"' length={4} />
+      <InputOtp size="md" label='size="md" (Default)' length={4} />
+      <InputOtp size="lg" label='size="lg"' length={4} />
+      <InputOtp size="xl" label='size="xl"' length={4} />
     </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'variants',
+                        'titleKey' => 'components.input-otp.sections.variants.title',
+                        'descKey' => 'components.input-otp.sections.variants.desc',
+                        'previewTitleKey' => 'components.input-otp.sections.variants.preview_title',
+                        'demo' => 'input-otp-variants',
+                        'code' => <<<'TSX'
+import { InputOtp } from 'vibeui';
+
+export function OtpVariants() {
+  return (
+    <div className="space-y-4">
+      <InputOtp variant="primary" label="Primary (Default)" length={4} />
+      <InputOtp variant="outline" label="Outline" length={4} />
+      <InputOtp variant="filled" label="Filled" length={4} />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'mask',
+                        'titleKey' => 'components.input-otp.sections.mask.title',
+                        'descKey' => 'components.input-otp.sections.mask.desc',
+                        'previewTitleKey' => 'components.input-otp.sections.mask.preview_title',
+                        'demo' => 'input-otp-mask',
+                        'code' => <<<'TSX'
+import { InputOtp } from 'vibeui';
+
+export function MaskedSecurityPin() {
+  return (
+    <InputOtp
+      name="security_pin"
+      label="Enter Transaction PIN (6 Digits)"
+      length={6}
+      mask
+      info="Typed digits are automatically hidden for screen privacy."
+    />
   );
 }
 TSX,
@@ -381,25 +413,22 @@ TSX,
                         'id' => 'modes',
                         'titleKey' => 'components.input-otp.sections.modes.title',
                         'descKey' => 'components.input-otp.sections.modes.desc',
+                        'previewTitleKey' => 'components.input-otp.sections.modes.preview_title',
                         'demo' => 'input-otp-modes',
                         'code' => <<<'TSX'
 import { InputOtp } from 'vibeui';
 
-export function OtpModes() {
+export function PairingCodeOtp() {
   return (
-    <div className="space-y-4">
-      <InputOtp
-        label="Alphanumeric License Token (autoSubmit)"
-        length={6}
-        alphanumeric
-        autoSubmit
-        separator="-"
-        separatorAt={3}
-        defaultValue="VB92KX"
-        onComplete={(code) => console.log('Complete:', code)}
-      />
-      <InputOtp label="Masked Security PIN" length={4} mask defaultValue="2026" />
-    </div>
+    <InputOtp
+      name="pairing_code"
+      label="Pairing Code"
+      length={8}
+      alphanumeric
+      autoSubmit
+      separator="-"
+      onComplete={(code) => console.log('Pairing complete:', code)}
+    />
   );
 }
 TSX,
@@ -408,6 +437,7 @@ TSX,
                         'id' => 'states',
                         'titleKey' => 'components.input-otp.sections.states.title',
                         'descKey' => 'components.input-otp.sections.states.desc',
+                        'previewTitleKey' => 'components.input-otp.sections.states.preview_title',
                         'demo' => 'input-otp-states',
                         'code' => <<<'TSX'
 import { InputOtp } from 'vibeui';
@@ -426,6 +456,7 @@ TSX,
                         'id' => 'form-test',
                         'titleKey' => 'components.input-otp.sections.form_test.title',
                         'descKey' => 'components.input-otp.sections.form_test.desc',
+                        'previewTitleKey' => 'components.input-otp.sections.form_test.preview_title',
                         'demo' => 'input-otp-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
@@ -433,13 +464,15 @@ import { Button, FormActions, InputOtp, VibeForm, useVibeToast } from 'vibeui';
 
 export function OtpChallengeForm() {
   const toast = useVibeToast();
-  const [otp, setOtp] = useState('482910');
+  const [otp, setOtp] = useState('');
+  const [pin, setPin] = useState('');
 
   return (
     <VibeForm onSubmit={(e) => { e.preventDefault(); toast.success(`Verified ${otp}`); }}>
-      <InputOtp name="otp" label="Authenticator Code" length={6} separator="–" separatorAt={3} value={otp} onValueChange={setOtp} />
+      <InputOtp name="verification_code" label="Verification Code" length={6} separator="-" value={otp} onValueChange={setOtp} />
+      <InputOtp name="security_pin" label="4-Digit PIN" length={4} mask value={pin} onValueChange={setPin} />
       <FormActions>
-        <Button type="submit" variant="primary">Verify Code</Button>
+        <Button type="submit" variant="primary">Verify &amp; Inspect Payload</Button>
       </FormActions>
     </VibeForm>
   );
@@ -462,9 +495,9 @@ TSX,
                     ['onComplete', '(value: string) => void', '—', 'components.input-otp.props.onComplete'],
                     ['mask', 'boolean', 'false', 'components.input-otp.props.mask'],
                     ['alphanumeric', 'boolean', 'false', 'components.input-otp.props.alphanumeric'],
-                    ['separator', 'ReactNode', "'—'", 'components.input-otp.props.separator'],
-                    ['separatorAt', 'number', 'length / 2 (if even >= 6)', 'components.input-otp.props.separatorAt'],
-                    ['variant', "'default' | 'primary' | 'outline' | 'filled'", "'primary'", 'components.input-otp.props.variant'],
+                    ['separator', 'ReactNode', 'null', 'components.input-otp.props.separator'],
+                    ['separatorAt', 'number', 'length / 2 (if even >= 4)', 'components.input-otp.props.separatorAt'],
+                    ['variant', "'primary' | 'outline' | 'filled' | 'default'", "'primary'", 'components.input-otp.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input-otp.props.size'],
                     ['useWebOtp', 'boolean', 'false', 'components.input-otp.props.useWebOtp'],
                     ['autoSubmit', 'boolean', 'false', 'components.input-otp.props.autoSubmit'],
@@ -483,24 +516,23 @@ TSX,
                 'secondaryBadge' => '<InputCurrency>',
                 'installSlug' => 'input-currency',
                 'heroPreview' => [
+                    'titleKey' => 'components.input-currency.hero_preview_title',
                     'demo' => 'input-currency-overview',
                     'code' => <<<'TSX'
-import { useState } from 'react';
 import { InputCurrency } from 'vibeui';
 
 export function CurrencyOverview() {
-  const [numeric, setNumeric] = useState<number | null>(1500000);
-
   return (
-    <InputCurrency
-      label="Contract Total (IDR)"
-      prefix="Rp"
-      thousandSeparator="."
-      decimalSeparator=","
-      value={numeric}
-      onValueChange={(_raw, parsed) => setNumeric(parsed)}
-      description={`Numeric state: ${numeric ?? 'null'}`}
-    />
+    <div className="w-full max-w-sm">
+      <InputCurrency
+        name="price"
+        label="Product Selling Price"
+        prefix="Rp"
+        defaultValue="1500000"
+        placeholder="0"
+        info="Submitted server value: 1500000 (clean numeric)"
+      />
+    </div>
   );
 }
 TSX,
@@ -511,48 +543,75 @@ TSX,
 import { InputCurrency } from 'vibeui';
 
 export function Example() {
-  return <InputCurrency name="budget" label="Monthly Budget" defaultValue={2500000} />;
+  return <InputCurrency name="price" prefix="Rp" />;
 }
 TSX,
                 ],
                 'sections' => [
                     [
-                        'id' => 'variants',
-                        'titleKey' => 'components.input-currency.sections.variants.title',
-                        'descKey' => 'components.input-currency.sections.variants.desc',
-                        'demo' => 'input-currency-variants',
-                        'code' => <<<'TSX'
-import { InputCurrency } from 'vibeui';
-
-export function CurrencyVariants() {
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-      <InputCurrency variant="default" label="Default" defaultValue={50000} />
-      <InputCurrency variant="primary" label="Primary" defaultValue={50000} />
-      <InputCurrency variant="outline" label="Outline" defaultValue={50000} />
-      <InputCurrency variant="filled" label="Filled" defaultValue={50000} />
-      <InputCurrency variant="flush" label="Flush" defaultValue={50000} />
-      <InputCurrency variant="ghost" label="Ghost" defaultValue={50000} />
-    </div>
-  );
-}
-TSX,
-                    ],
-                    [
                         'id' => 'sizes',
                         'titleKey' => 'components.input-currency.sections.sizes.title',
                         'descKey' => 'components.input-currency.sections.sizes.desc',
+                        'previewTitleKey' => 'components.input-currency.sections.sizes.preview_title',
                         'demo' => 'input-currency-sizes',
                         'code' => <<<'TSX'
 import { InputCurrency } from 'vibeui';
 
 export function CurrencySizes() {
   return (
-    <div className="space-y-3 max-w-md">
-      <InputCurrency size="xs" label="xs" defaultValue={25000} />
-      <InputCurrency size="md" label="md" defaultValue={25000} />
-      <InputCurrency size="xl" label="xl" defaultValue={25000} />
+    <div className="w-full max-w-sm space-y-3">
+      <InputCurrency size="xs" defaultValue={15000} />
+      <InputCurrency size="sm" defaultValue={25000} />
+      <InputCurrency size="md" defaultValue={50000} />
+      <InputCurrency size="lg" defaultValue={100000} />
+      <InputCurrency size="xl" defaultValue={250000} />
     </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'variants',
+                        'titleKey' => 'components.input-currency.sections.variants.title',
+                        'descKey' => 'components.input-currency.sections.variants.desc',
+                        'previewTitleKey' => 'components.input-currency.sections.variants.preview_title',
+                        'demo' => 'input-currency-variants',
+                        'code' => <<<'TSX'
+import { InputCurrency } from 'vibeui';
+
+export function CurrencyVariants() {
+  return (
+    <div className="w-full max-w-sm space-y-3">
+      <InputCurrency variant="primary" defaultValue={50000} />
+      <InputCurrency variant="outline" defaultValue={50000} />
+      <InputCurrency variant="filled" defaultValue={50000} />
+      <InputCurrency variant="flush" defaultValue={50000} />
+      <InputCurrency variant="ghost" defaultValue={50000} />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'decimals',
+                        'titleKey' => 'components.input-currency.sections.decimals.title',
+                        'descKey' => 'components.input-currency.sections.decimals.desc',
+                        'previewTitleKey' => 'components.input-currency.sections.decimals.preview_title',
+                        'demo' => 'input-currency-decimals',
+                        'code' => <<<'TSX'
+import { InputCurrency } from 'vibeui';
+
+export function CurrencyDecimals() {
+  return (
+    <InputCurrency
+      name="shipping_fee"
+      label="Shipping Fee"
+      prefix="Rp"
+      precision={2}
+      thousandSeparator="."
+      decimalSeparator=","
+      defaultValue="125500.75"
+    />
   );
 }
 TSX,
@@ -561,6 +620,7 @@ TSX,
                         'id' => 'formats',
                         'titleKey' => 'components.input-currency.sections.formats.title',
                         'descKey' => 'components.input-currency.sections.formats.desc',
+                        'previewTitleKey' => 'components.input-currency.sections.formats.preview_title',
                         'demo' => 'input-currency-formats',
                         'code' => <<<'TSX'
 import { InputCurrency } from 'vibeui';
@@ -568,9 +628,27 @@ import { InputCurrency } from 'vibeui';
 export function CurrencyFormats() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <InputCurrency label="IDR Rupiah" prefix="Rp" thousandSeparator="." decimalSeparator="," precision={0} defaultValue={2500000} />
-      <InputCurrency label="US Dollar" prefix="$" thousandSeparator="," decimalSeparator="." precision={2} defaultValue={1499.95} />
-      <InputCurrency label="Euro Net" prefix="€" thousandSeparator="." decimalSeparator="," precision={2} allowNegative defaultValue={-420.5} />
+      <InputCurrency label="Monthly Subscription (USD)" prefix="$" suffix="USD" thousandSeparator="," decimalSeparator="." precision={2} defaultValue="1499.95" />
+      <InputCurrency label="Credit Adjustment (EUR)" prefix="€" thousandSeparator="." decimalSeparator="," precision={2} allowNegative defaultValue="-245.50" />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'integer',
+                        'titleKey' => 'components.input-currency.sections.integer.title',
+                        'descKey' => 'components.input-currency.sections.integer.desc',
+                        'previewTitleKey' => 'components.input-currency.sections.integer.preview_title',
+                        'demo' => 'input-currency-integer',
+                        'code' => <<<'TSX'
+import { InputCurrency } from 'vibeui';
+
+export function CurrencyInteger() {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <InputCurrency label="Product Price (Integer)" integer defaultValue="150000.90" />
+      <InputCurrency label="Rounded Total (Round)" integer round defaultValue="150000.90" />
     </div>
   );
 }
@@ -580,23 +658,22 @@ TSX,
                         'id' => 'callback',
                         'titleKey' => 'components.input-currency.sections.callback.title',
                         'descKey' => 'components.input-currency.sections.callback.desc',
+                        'previewTitleKey' => 'components.input-currency.sections.callback.preview_title',
                         'demo' => 'input-currency-callback',
                         'code' => <<<'TSX'
 import { useState } from 'react';
 import { InputCurrency } from 'vibeui';
 
-export function CurrencyCallbackInspector() {
-  const [raw, setRaw] = useState('1500000.50');
-  const [numeric, setNumeric] = useState<number | null>(1500000.5);
+export function CurrencyLiveProof() {
+  const [raw, setRaw] = useState('1500000');
+  const [numeric, setNumeric] = useState<number | null>(1500000);
 
   return (
     <InputCurrency
-      label="Settlement Amount"
-      prefix="$"
-      thousandSeparator=","
-      decimalSeparator="."
-      precision={2}
-      defaultValue={1500000.5}
+      name="demo_price"
+      label="Enter Test Amount"
+      prefix="Rp"
+      defaultValue={1500000}
       onValueChange={(nextRaw, nextNum) => { setRaw(nextRaw); setNumeric(nextNum); }}
     />
   );
@@ -607,20 +684,23 @@ TSX,
                         'id' => 'form-test',
                         'titleKey' => 'components.input-currency.sections.form_test.title',
                         'descKey' => 'components.input-currency.sections.form_test.desc',
+                        'previewTitleKey' => 'components.input-currency.sections.form_test.preview_title',
                         'demo' => 'input-currency-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
 import { Button, FormActions, InputCurrency, VibeForm, useVibeToast } from 'vibeui';
 
-export function InvoiceForm() {
+export function FinanceForm() {
   const toast = useVibeToast();
-  const [total, setTotal] = useState<number | null>(4500000);
+  const [budget, setBudget] = useState<number | null>(15000000);
 
   return (
-    <VibeForm onSubmit={(e) => { e.preventDefault(); toast.success(`Total: ${total}`); }}>
-      <InputCurrency name="budget" label="Monthly Cap" prefix="Rp" defaultValue={4500000} onValueChange={(_r, num) => setTotal(num)} />
+    <VibeForm onSubmit={(e) => { e.preventDefault(); toast.success(`Budget: ${budget}`); }}>
+      <InputCurrency name="project_budget" label="Project Budget" prefix="Rp" defaultValue={15000000} onValueChange={(_r, num) => setBudget(num)} />
+      <InputCurrency name="unit_price" label="Unit Price" prefix="Rp" precision={2} defaultValue="250000.50" />
+      <InputCurrency name="budget_usd" label="Budget (USD)" prefix="$" suffix="USD" thousandSeparator="," decimalSeparator="." defaultValue={4999} />
       <FormActions>
-        <Button type="submit" variant="primary">Create Invoice</Button>
+        <Button type="submit" variant="primary">Send &amp; Inspect Payload</Button>
       </FormActions>
     </VibeForm>
   );
@@ -647,7 +727,7 @@ TSX,
                     ['defaultValue', 'string | number | null', "''", 'components.input-currency.props.defaultValue'],
                     ['onValueChange', '(raw: string, numeric: number | null) => void', '—', 'components.input-currency.props.onValueChange'],
                     ['placeholder', 'string', "'0'", 'components.input-currency.props.placeholder'],
-                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'default'", 'components.input-currency.props.variant'],
+                    ['variant', "'primary' | 'outline' | 'filled' | 'flush' | 'ghost' | 'default'", "'primary'", 'components.input-currency.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input-currency.props.size'],
                     ['label', 'ReactNode', '—', 'components.input-currency.props.label'],
                     ['description', 'ReactNode', '—', 'components.input-currency.props.description'],
@@ -680,24 +760,22 @@ TSX,
                 'secondaryBadge' => '<InputNumber>',
                 'installSlug' => 'input-number',
                 'heroPreview' => [
+                    'titleKey' => 'components.input-number.hero_preview_title',
                     'demo' => 'input-number-overview',
                     'code' => <<<'TSX'
-import { useState } from 'react';
 import { InputNumber } from 'vibeui';
 
 export function NumberOverview() {
-  const [workers, setWorkers] = useState<number | null>(8);
   return (
-    <InputNumber
-      label="Worker Concurrency"
-      min={1}
-      max={64}
-      stepper
-      clamp
-      suffix="threads"
-      value={workers}
-      onValueChange={setWorkers}
-    />
+    <div className="w-full max-w-sm">
+      <InputNumber
+        name="inventory_value"
+        label="Total Inventory Value"
+        defaultValue={1250000}
+        stepper
+        info="Displays formatted 1.250.000 while posting raw 1250000 by default."
+      />
+    </div>
   );
 }
 TSX,
@@ -708,15 +786,110 @@ TSX,
 import { InputNumber } from 'vibeui';
 
 export function Example() {
-  return <InputNumber label="Replicas" min={1} max={16} stepper defaultValue={3} />;
+  return <InputNumber name="stock" defaultValue={1500000} />;
 }
 TSX,
                 ],
                 'sections' => [
                     [
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.input-number.sections.basic_usage.title',
+                        'descKey' => 'components.input-number.sections.basic_usage.desc',
+                        'previewTitleKey' => 'components.input-number.sections.basic_usage.preview_title',
+                        'demo' => 'input-number-basic',
+                        'code' => <<<'TSX'
+import { InputNumber } from 'vibeui';
+
+export function BasicNumberInput() {
+  return <InputNumber name="total_visitors" label="Total Visitors" defaultValue={1250000} placeholder="0" />;
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'data-posting',
+                        'titleKey' => 'components.input-number.sections.data_posting.title',
+                        'descKey' => 'components.input-number.sections.data_posting.desc',
+                        'previewTitleKey' => 'components.input-number.sections.data_posting.preview_title',
+                        'demo' => 'input-number-data-posting',
+                        'code' => <<<'TSX'
+import { InputNumber } from 'vibeui';
+
+export function NumberDataPosting() {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <InputNumber name="inventory_stock" label="Inventory Stock" raw defaultValue={1500000} />
+      <InputNumber name="report_stock" label="Report Stock" keepFormat defaultValue={1500000} />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'suffix',
+                        'titleKey' => 'components.input-number.sections.suffix.title',
+                        'descKey' => 'components.input-number.sections.suffix.desc',
+                        'previewTitleKey' => 'components.input-number.sections.suffix.preview_title',
+                        'demo' => 'input-number-suffix',
+                        'code' => <<<'TSX'
+import { InputNumber } from 'vibeui';
+
+export function NumberSuffixUnits() {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <InputNumber label="Item Weight" suffix="kg" defaultValue={25} />
+      <InputNumber label="Unit Quantity" suffix="pcs" defaultValue={120} />
+      <InputNumber label="Discount Percentage" suffix="%" min={0} max={100} defaultValue={15} />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'precision',
+                        'titleKey' => 'components.input-number.sections.precision.title',
+                        'descKey' => 'components.input-number.sections.precision.desc',
+                        'previewTitleKey' => 'components.input-number.sections.precision.preview_title',
+                        'demo' => 'input-number-precision',
+                        'code' => <<<'TSX'
+import { InputNumber } from 'vibeui';
+
+export function NumberPrecision() {
+  return (
+    <InputNumber
+      name="liquid_volume"
+      label="Liquid Volume"
+      precision={2}
+      decimalSeparator=","
+      thousandSeparator="."
+      suffix="L"
+      defaultValue="2.50"
+      placeholder="0,00"
+    />
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'bounds',
+                        'titleKey' => 'components.input-number.sections.bounds.title',
+                        'descKey' => 'components.input-number.sections.bounds.desc',
+                        'previewTitleKey' => 'components.input-number.sections.bounds.preview_title',
+                        'demo' => 'input-number-bounds',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { InputNumber } from 'vibeui';
+
+export function NumberBounds() {
+  const [val, setVal] = useState<number | null>(10);
+  return <InputNumber name="box_count" label="Box Count (Min 1, Max 50, Step 5)" min={1} max={50} step={5} clamp stepper keyboard value={val} onValueChange={setVal} />;
+}
+TSX,
+                    ],
+                    [
                         'id' => 'variants',
                         'titleKey' => 'components.input-number.sections.variants.title',
                         'descKey' => 'components.input-number.sections.variants.desc',
+                        'previewTitleKey' => 'components.input-number.sections.variants.preview_title',
                         'demo' => 'input-number-variants',
                         'code' => <<<'TSX'
 import { InputNumber } from 'vibeui';
@@ -724,8 +897,8 @@ import { InputNumber } from 'vibeui';
 export function NumberVariants() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-      <InputNumber variant="default" label="Default" defaultValue={10} stepper />
       <InputNumber variant="primary" label="Primary" defaultValue={10} stepper />
+      <InputNumber variant="outline" label="Outline" defaultValue={10} stepper />
       <InputNumber variant="filled" label="Filled" defaultValue={10} stepper />
     </div>
   );
@@ -736,6 +909,7 @@ TSX,
                         'id' => 'sizes',
                         'titleKey' => 'components.input-number.sections.sizes.title',
                         'descKey' => 'components.input-number.sections.sizes.desc',
+                        'previewTitleKey' => 'components.input-number.sections.sizes.preview_title',
                         'demo' => 'input-number-sizes',
                         'code' => <<<'TSX'
 import { InputNumber } from 'vibeui';
@@ -752,56 +926,27 @@ export function NumberSizes() {
 TSX,
                     ],
                     [
-                        'id' => 'precision',
-                        'titleKey' => 'components.input-number.sections.precision.title',
-                        'descKey' => 'components.input-number.sections.precision.desc',
-                        'demo' => 'input-number-precision',
-                        'code' => <<<'TSX'
-import { InputNumber } from 'vibeui';
-
-export function NumberPrecision() {
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <InputNumber label="Decimal Rate" precision={2} decimalSeparator="." thousandSeparator="," step={0.25} suffix="%" defaultValue={12.5} stepper />
-      <InputNumber label="Negative Offset" allowNegative min={-100} max={100} defaultValue={-15} stepper />
-      <InputNumber label="Rounded Integer" integer round defaultValue={24.6} stepper />
-    </div>
-  );
-}
-TSX,
-                    ],
-                    [
-                        'id' => 'bounds',
-                        'titleKey' => 'components.input-number.sections.bounds.title',
-                        'descKey' => 'components.input-number.sections.bounds.desc',
-                        'demo' => 'input-number-bounds',
-                        'code' => <<<'TSX'
-import { useState } from 'react';
-import { InputNumber } from 'vibeui';
-
-export function NumberBounds() {
-  const [val, setVal] = useState<number | null>(25);
-  return <InputNumber label="Pool Threads" min={2} max={64} step={2} clamp stepper keyboard value={val} onValueChange={setVal} />;
-}
-TSX,
-                    ],
-                    [
                         'id' => 'form-test',
                         'titleKey' => 'components.input-number.sections.form_test.title',
                         'descKey' => 'components.input-number.sections.form_test.desc',
+                        'previewTitleKey' => 'components.input-number.sections.form_test.preview_title',
                         'demo' => 'input-number-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
 import { Button, FormActions, InputNumber, VibeForm, useVibeToast } from 'vibeui';
 
-export function ScalingForm() {
+export function NumberFormTest() {
   const toast = useVibeToast();
-  const [replicas, setReplicas] = useState<number | null>(3);
+  const [stock, setStock] = useState<number | null>(1500000);
+  const [qty, setQty] = useState<number | null>(15);
+
   return (
-    <VibeForm onSubmit={(e) => { e.preventDefault(); toast.success(`Scaled to ${replicas}`); }}>
-      <InputNumber name="replicas" label="Replicas" min={1} max={16} stepper clamp value={replicas} onValueChange={setReplicas} />
+    <VibeForm onSubmit={(e) => { e.preventDefault(); toast.success(`Submitted (${qty})`); }}>
+      <InputNumber name="inventory_stock" label="Inventory Stock (Clean Raw)" value={stock} onValueChange={setStock} />
+      <InputNumber name="report_metric" label="Report Metric (keepFormat)" keepFormat defaultValue={2500} />
+      <InputNumber name="order_quantity" label="Order Quantity (Stepper)" min={1} max={100} step={5} stepper clamp value={qty} onValueChange={setQty} />
       <FormActions>
-        <Button type="submit" variant="primary">Apply Scaling</Button>
+        <Button type="submit" variant="primary">Submit Form &amp; Inspect Payload</Button>
       </FormActions>
     </VibeForm>
   );
@@ -834,7 +979,7 @@ TSX,
                     ['prefix', 'ReactNode', '—', 'components.input-number.props.prefix'],
                     ['suffix', 'ReactNode', '—', 'components.input-number.props.suffix'],
                     ['placeholder', 'string', "'0'", 'components.input-number.props.placeholder'],
-                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'default'", 'components.input-number.props.variant'],
+                    ['variant', "'primary' | 'outline' | 'filled' | 'flush' | 'ghost' | 'default'", "'primary'", 'components.input-number.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input-number.props.size'],
                     ['label', 'ReactNode', '—', 'components.input-number.props.label'],
                     ['description', 'ReactNode', '—', 'components.input-number.props.description'],
@@ -855,14 +1000,22 @@ TSX,
                 'secondaryBadge' => '<InputPhone>',
                 'installSlug' => 'input-phone',
                 'heroPreview' => [
+                    'titleKey' => 'components.input-phone.hero_preview_title',
                     'demo' => 'input-phone-overview',
                     'code' => <<<'TSX'
-import { useState } from 'react';
 import { InputPhone } from 'vibeui';
 
 export function PhoneOverview() {
-  const [digits, setDigits] = useState('81234567890');
-  return <InputPhone label="WhatsApp / Mobile" country="ID" defaultValue={digits} onValueChange={(_fmt, raw) => setDigits(raw)} />;
+  return (
+    <div className="w-full max-w-sm">
+      <InputPhone
+        name="whatsapp"
+        label="Active Mobile / WhatsApp"
+        country="ID"
+        info="Format adapts automatically as digits are typed."
+      />
+    </div>
+  );
 }
 TSX,
                 ],
@@ -878,37 +1031,44 @@ TSX,
                 ],
                 'sections' => [
                     [
-                        'id' => 'variants',
-                        'titleKey' => 'components.input-phone.sections.variants.title',
-                        'descKey' => 'components.input-phone.sections.variants.desc',
-                        'demo' => 'input-phone-variants',
-                        'code' => <<<'TSX'
-import { InputPhone } from 'vibeui';
-
-export function PhoneVariants() {
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <InputPhone variant="default" label="Default" defaultValue="8123456789" />
-      <InputPhone variant="filled" label="Filled" defaultValue="8123456789" />
-    </div>
-  );
-}
-TSX,
-                    ],
-                    [
                         'id' => 'sizes',
                         'titleKey' => 'components.input-phone.sections.sizes.title',
                         'descKey' => 'components.input-phone.sections.sizes.desc',
+                        'previewTitleKey' => 'components.input-phone.sections.sizes.preview_title',
                         'demo' => 'input-phone-sizes',
                         'code' => <<<'TSX'
 import { InputPhone } from 'vibeui';
 
 export function PhoneSizes() {
   return (
-    <div className="space-y-3 max-w-md">
-      <InputPhone size="xs" label="xs" />
-      <InputPhone size="md" label="md" />
-      <InputPhone size="xl" label="xl" />
+    <div className="w-full max-w-sm space-y-3">
+      <InputPhone size="xs" defaultValue="081234567890" />
+      <InputPhone size="sm" defaultValue="081234567890" />
+      <InputPhone size="md" defaultValue="081234567890" />
+      <InputPhone size="lg" defaultValue="081234567890" />
+      <InputPhone size="xl" defaultValue="081234567890" />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'variants',
+                        'titleKey' => 'components.input-phone.sections.variants.title',
+                        'descKey' => 'components.input-phone.sections.variants.desc',
+                        'previewTitleKey' => 'components.input-phone.sections.variants.preview_title',
+                        'demo' => 'input-phone-variants',
+                        'code' => <<<'TSX'
+import { InputPhone } from 'vibeui';
+
+export function PhoneVariants() {
+  return (
+    <div className="w-full max-w-sm space-y-3">
+      <InputPhone variant="primary" defaultValue="081234567890" />
+      <InputPhone variant="outline" defaultValue="081234567890" />
+      <InputPhone variant="filled" defaultValue="081234567890" />
+      <InputPhone variant="flush" defaultValue="081234567890" />
+      <InputPhone variant="ghost" defaultValue="081234567890" />
     </div>
   );
 }
@@ -918,14 +1078,18 @@ TSX,
                         'id' => 'countries',
                         'titleKey' => 'components.input-phone.sections.countries.title',
                         'descKey' => 'components.input-phone.sections.countries.desc',
+                        'previewTitleKey' => 'components.input-phone.sections.countries.preview_title',
                         'demo' => 'input-phone-countries',
                         'code' => <<<'TSX'
-import { useState } from 'react';
 import { InputPhone } from 'vibeui';
 
-export function ControlledCountryPhone() {
-  const [country, setCountry] = useState('SG');
-  return <InputPhone label="Regional Contact" country={country} onCountryChange={setCountry} defaultValue="81234567" />;
+export function LandlineAndCountryPhone() {
+  return (
+    <div className="space-y-4">
+      <InputPhone country="NONE" mask="(021) ####-####" label="Company Office Phone" defaultValue="0215550199" />
+      <InputPhone country="SG" label="Regional Contact (SG)" defaultValue="81234567" />
+    </div>
+  );
 }
 TSX,
                     ],
@@ -933,6 +1097,7 @@ TSX,
                         'id' => 'clean-mode',
                         'titleKey' => 'components.input-phone.sections.clean.title',
                         'descKey' => 'components.input-phone.sections.clean.desc',
+                        'previewTitleKey' => 'components.input-phone.sections.clean.preview_title',
                         'demo' => 'input-phone-clean',
                         'code' => <<<'TSX'
 import { InputPhone } from 'vibeui';
@@ -940,7 +1105,7 @@ import { InputPhone } from 'vibeui';
 export function PhoneCleanOutput() {
   return (
     <InputPhone
-      label="Phone Output Inspection"
+      label="WhatsApp Number (Clean)"
       clean="intl"
       cleanPrefix
       defaultValue="81234567890"
@@ -954,6 +1119,7 @@ TSX,
                         'id' => 'form-test',
                         'titleKey' => 'components.input-phone.sections.form_test.title',
                         'descKey' => 'components.input-phone.sections.form_test.desc',
+                        'previewTitleKey' => 'components.input-phone.sections.form_test.preview_title',
                         'demo' => 'input-phone-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
@@ -961,12 +1127,14 @@ import { Button, FormActions, InputPhone, VibeForm, useVibeToast } from 'vibeui'
 
 export function ContactPhoneForm() {
   const toast = useVibeToast();
-  const [phone, setPhone] = useState('');
+  const [cleanPhone, setCleanPhone] = useState('');
   return (
-    <VibeForm onSubmit={(e) => { e.preventDefault(); toast.success(`Phone: ${phone}`); }}>
-      <InputPhone name="phone" label="Mobile Number" country="ID" onValueChange={(_f, raw) => setPhone(raw)} />
+    <VibeForm onSubmit={(e) => { e.preventDefault(); toast.success(`Phone: ${cleanPhone}`); }}>
+      <InputPhone name="id_phone" label="Indonesia Phone (Formatted)" country="ID" defaultValue="81234567890" />
+      <InputPhone name="clean_phone" label="Clean Phone (Digits Only)" country="ID" clean onValueChange={(_f, raw) => setCleanPhone(raw)} />
+      <InputPhone name="us_phone" label="Custom International Mask" country="US" defaultValue="5552345678" />
       <FormActions>
-        <Button type="submit" variant="primary">Send SMS Code</Button>
+        <Button type="submit" variant="primary">Save &amp; Inspect Payload</Button>
       </FormActions>
     </VibeForm>
   );
@@ -977,7 +1145,7 @@ TSX,
                 'props' => [
                     ['id', 'string', 'React.useId()', 'components.input-phone.props.id'],
                     ['name', 'string', '—', 'components.input-phone.props.name'],
-                    ['country', 'string', "'ID'", 'components.input-phone.props.country'],
+                    ['country', "'ID' | 'US' | 'SG' | 'MY' | 'GB' | 'JP' | 'NONE'", "'ID'", 'components.input-phone.props.country'],
                     ['mask', 'string', 'Preset mask', 'components.input-phone.props.mask'],
                     ['onCountryChange', '(countryCode: string) => void', '—', 'components.input-phone.props.onCountryChange'],
                     ['value', 'string', '—', 'components.input-phone.props.value'],
@@ -986,7 +1154,7 @@ TSX,
                     ['clean', "boolean | 'local' | 'intl'", 'false', 'components.input-phone.props.clean'],
                     ['cleanPrefix', 'boolean', 'true', 'components.input-phone.props.cleanPrefix'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input-phone.props.size'],
-                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'primary'", 'components.input-phone.props.variant'],
+                    ['variant', "'primary' | 'outline' | 'filled' | 'flush' | 'ghost' | 'default'", "'primary'", 'components.input-phone.props.variant'],
                     ['label', 'ReactNode', '—', 'components.input-phone.props.label'],
                     ['description', 'ReactNode', '—', 'components.input-phone.props.description'],
                     ['info', 'ReactNode', '—', 'components.input-phone.props.info'],
@@ -1022,14 +1190,24 @@ TSX,
                 'secondaryBadge' => '<InputQuantity>',
                 'installSlug' => 'input-quantity',
                 'heroPreview' => [
+                    'titleKey' => 'components.input-quantity.hero_preview_title',
                     'demo' => 'input-quantity-overview',
                     'code' => <<<'TSX'
-import { useState } from 'react';
 import { InputQuantity } from 'vibeui';
 
 export function QuantityOverview() {
-  const [qty, setQty] = useState(3);
-  return <InputQuantity label="Seat Licenses" layout="split" unit="seats" min={1} max={20} value={qty} onValueChange={setQty} />;
+  return (
+    <div className="w-full max-w-xs">
+      <InputQuantity
+        name="qty"
+        label="Order Quantity"
+        defaultValue={1}
+        min={1}
+        max={99}
+        description="Minimum purchase of 1 unit and maximum of 99."
+      />
+    </div>
+  );
 }
 TSX,
                 ],
@@ -1039,47 +1217,38 @@ TSX,
 import { InputQuantity } from 'vibeui';
 
 export function Example() {
-  return <InputQuantity label="Quantity" min={1} max={50} defaultValue={2} />;
+  return <InputQuantity name="qty" defaultValue={1} min={1} max={99} />;
 }
 TSX,
                 ],
                 'sections' => [
                     [
-                        'id' => 'layouts',
-                        'titleKey' => 'components.input-quantity.sections.layouts.title',
-                        'descKey' => 'components.input-quantity.sections.layouts.desc',
-                        'previews' => [
-                            [
-                                'title' => 'layout="split"',
-                                'demo' => 'input-quantity-layout-split',
-                                'code' => '<InputQuantity layout="split" unit="units" defaultValue={3} />',
-                            ],
-                            [
-                                'title' => 'layout="grouped"',
-                                'demo' => 'input-quantity-layout-grouped',
-                                'code' => '<InputQuantity layout="grouped" unit="units" defaultValue={3} />',
-                            ],
-                            [
-                                'title' => 'layout="stacked"',
-                                'demo' => 'input-quantity-layout-stacked',
-                                'code' => '<InputQuantity layout="stacked" unit="units" defaultValue={3} />',
-                            ],
-                            [
-                                'title' => 'layout="gap"',
-                                'demo' => 'input-quantity-layout-gap',
-                                'code' => '<InputQuantity layout="gap" unit="units" defaultValue={3} />',
-                            ],
-                            [
-                                'title' => 'layout="subtle"',
-                                'demo' => 'input-quantity-layout-subtle',
-                                'code' => '<InputQuantity layout="subtle" unit="units" defaultValue={3} />',
-                            ],
-                        ],
+                        'id' => 'sizes',
+                        'titleKey' => 'components.input-quantity.sections.sizes.title',
+                        'descKey' => 'components.input-quantity.sections.sizes.desc',
+                        'previewTitleKey' => 'components.input-quantity.sections.sizes.preview_title',
+                        'demo' => 'input-quantity-sizes',
+                        'code' => <<<'TSX'
+import { InputQuantity } from 'vibeui';
+
+export function QuantitySizes() {
+  return (
+    <div className="space-y-4 max-w-sm">
+      <InputQuantity size="xs" label="XS (28px)" defaultValue={1} />
+      <InputQuantity size="sm" label="SM (32px)" defaultValue={2} />
+      <InputQuantity size="md" label="MD (36px)" defaultValue={4} />
+      <InputQuantity size="lg" label="LG (40px)" defaultValue={8} />
+      <InputQuantity size="xl" label="XL (44px)" defaultValue={16} />
+    </div>
+  );
+}
+TSX,
                     ],
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.input-quantity.sections.variants.title',
                         'descKey' => 'components.input-quantity.sections.variants.desc',
+                        'previewTitleKey' => 'components.input-quantity.sections.variants.preview_title',
                         'demo' => 'input-quantity-variants',
                         'code' => <<<'TSX'
 import { InputQuantity } from 'vibeui';
@@ -1088,27 +1257,56 @@ export function QuantityVariants() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
       <InputQuantity variant="default" label="Default" defaultValue={2} />
-      <InputQuantity variant="primary" label="Primary" defaultValue={2} />
+      <InputQuantity variant="outline" label="Outline" defaultValue={2} />
       <InputQuantity variant="filled" label="Filled" defaultValue={2} />
+      <InputQuantity variant="ghost" label="Ghost" defaultValue={2} />
+      <InputQuantity variant="primary" label="Primary" defaultValue={2} />
     </div>
   );
 }
 TSX,
                     ],
                     [
-                        'id' => 'sizes',
-                        'titleKey' => 'components.input-quantity.sections.sizes.title',
-                        'descKey' => 'components.input-quantity.sections.sizes.desc',
-                        'demo' => 'input-quantity-sizes',
+                        'id' => 'layouts',
+                        'titleKey' => 'components.input-quantity.sections.layouts.title',
+                        'descKey' => 'components.input-quantity.sections.layouts.desc',
+                        'previews' => [
+                            [
+                                'titleKey' => 'components.input-quantity.sections.layouts.gap_preview',
+                                'demo' => 'input-quantity-layout-gap',
+                                'code' => "<InputQuantity layout=\"gap\" label=\"Standard Gap Buttons\" defaultValue={2} />\n<InputQuantity layout=\"gap\" className=\"rounded-full\" label=\"Pill & Circular Buttons\" defaultValue={3} />",
+                            ],
+                            [
+                                'titleKey' => 'components.input-quantity.sections.layouts.subtle_preview',
+                                'demo' => 'input-quantity-layout-subtle',
+                                'code' => "<InputQuantity layout=\"subtle\" label=\"Subtle Controls\" defaultValue={2} />\n<InputQuantity layout=\"subtle\" className=\"rounded-full\" label=\"Subtle Pill Controls\" defaultValue={4} />",
+                            ],
+                            [
+                                'titleKey' => 'components.input-quantity.sections.layouts.grouped_preview',
+                                'demo' => 'input-quantity-layout-grouped',
+                                'code' => '<InputQuantity layout="grouped" unit="units" defaultValue={3} />',
+                            ],
+                            [
+                                'titleKey' => 'components.input-quantity.sections.layouts.stacked_preview',
+                                'demo' => 'input-quantity-layout-stacked',
+                                'code' => '<InputQuantity layout="stacked" unit="units" defaultValue={3} />',
+                            ],
+                        ],
+                    ],
+                    [
+                        'id' => 'units',
+                        'titleKey' => 'components.input-quantity.sections.units.title',
+                        'descKey' => 'components.input-quantity.sections.units.desc',
+                        'previewTitleKey' => 'components.input-quantity.sections.units.preview_title',
+                        'demo' => 'input-quantity-units',
                         'code' => <<<'TSX'
 import { InputQuantity } from 'vibeui';
 
-export function QuantitySizes() {
+export function QuantityUnits() {
   return (
-    <div className="space-y-3 max-w-sm">
-      <InputQuantity size="xs" label="xs" defaultValue={4} />
-      <InputQuantity size="md" label="md" defaultValue={4} />
-      <InputQuantity size="xl" label="xl" defaultValue={4} />
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <InputQuantity label="Order Count" unit="pcs" min={1} defaultValue={5} />
+      <InputQuantity label="Coffee Beans Weight" unit="kg" step={0.5} min={0.5} defaultValue={1.5} />
     </div>
   );
 }
@@ -1118,6 +1316,7 @@ TSX,
                         'id' => 'bounds',
                         'titleKey' => 'components.input-quantity.sections.bounds.title',
                         'descKey' => 'components.input-quantity.sections.bounds.desc',
+                        'previewTitleKey' => 'components.input-quantity.sections.bounds.preview_title',
                         'demo' => 'input-quantity-bounds',
                         'code' => <<<'TSX'
 import { InputQuantity } from 'vibeui';
@@ -1125,8 +1324,39 @@ import { InputQuantity } from 'vibeui';
 export function QuantityBounds() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <InputQuantity label="Step by 5" min={0} max={50} step={5} allowZero defaultValue={0} />
-      <InputQuantity label="Error State" error="Stock exhausted." defaultValue={12} />
+      <InputQuantity label="Warehouse Inventory" min={0} max={100} step={5} longPress defaultValue={10} />
+      <InputQuantity label="Out of Stock" disabled defaultValue={0} />
+      <InputQuantity label="Locked Allocation" readOnly defaultValue={8} />
+      <InputQuantity label="Exceeded Limit" error="Maximum limit of 10 portions per order exceeded." defaultValue={12} />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'cases',
+                        'titleKey' => 'components.input-quantity.sections.cases.title',
+                        'descKey' => 'components.input-quantity.sections.cases.desc',
+                        'previewTitleKey' => 'components.input-quantity.sections.cases.preview_title',
+                        'demo' => 'input-quantity-cases',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { InputQuantity } from 'vibeui';
+
+export function CartRowSteppers() {
+  const [coffeeQty, setCoffeeQty] = useState(2);
+  const [guests, setGuests] = useState(2);
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <span>Iced Caramel Macchiato</span>
+        <InputQuantity size="sm" layout="gap" min={1} value={coffeeQty} onValueChange={setCoffeeQty} />
+      </div>
+      <div className="flex items-center justify-between">
+        <span>Adult Guests</span>
+        <InputQuantity size="sm" layout="subtle" unit="Guests" min={1} value={guests} onValueChange={setGuests} />
+      </div>
     </div>
   );
 }
@@ -1136,6 +1366,7 @@ TSX,
                         'id' => 'form-test',
                         'titleKey' => 'components.input-quantity.sections.form_test.title',
                         'descKey' => 'components.input-quantity.sections.form_test.desc',
+                        'previewTitleKey' => 'components.input-quantity.sections.form_test.preview_title',
                         'demo' => 'input-quantity-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
@@ -1191,15 +1422,23 @@ TSX,
                 'secondaryBadge' => '<InputGenerate>',
                 'installSlug' => 'input-generate',
                 'heroPreview' => [
+                    'titleKey' => 'components.input-generate.hero_preview_title',
                     'demo' => 'input-generate-overview',
                     'code' => <<<'TSX'
 import { InputGenerate } from 'vibeui';
 
 export function GenerateOverview() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <InputGenerate label="API Token" prefix="sk_live_" length={16} chunk={4} separator="-" copyable />
-      <InputGenerate label="UUID v4" generator="uuid" copyable />
+    <div className="w-full max-w-md">
+      <InputGenerate
+        name="referral_code"
+        label="Referral / Promo Code"
+        description="Click the circular trigger button on the right to generate a new code."
+        prefix="VIBE-"
+        length={6}
+        placeholder="Click generate..."
+        copyable
+      />
     </div>
   );
 }
@@ -1211,33 +1450,16 @@ TSX,
 import { InputGenerate } from 'vibeui';
 
 export function Example() {
-  return <InputGenerate label="API Key" prefix="sk_live_" length={16} copyable />;
+  return <InputGenerate name="code" prefix="VIBE-" />;
 }
 TSX,
                 ],
                 'sections' => [
                     [
-                        'id' => 'variants',
-                        'titleKey' => 'components.input-generate.sections.variants.title',
-                        'descKey' => 'components.input-generate.sections.variants.desc',
-                        'demo' => 'input-generate-variants',
-                        'code' => <<<'TSX'
-import { InputGenerate } from 'vibeui';
-
-export function GenerateVariants() {
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <InputGenerate variant="default" label="Default" defaultValue="vibe-a1b2" />
-      <InputGenerate variant="filled" label="Filled" defaultValue="vibe-c3d4" />
-    </div>
-  );
-}
-TSX,
-                    ],
-                    [
                         'id' => 'sizes',
                         'titleKey' => 'components.input-generate.sections.sizes.title',
                         'descKey' => 'components.input-generate.sections.sizes.desc',
+                        'previewTitleKey' => 'components.input-generate.sections.sizes.preview_title',
                         'demo' => 'input-generate-sizes',
                         'code' => <<<'TSX'
 import { InputGenerate } from 'vibeui';
@@ -1245,9 +1467,33 @@ import { InputGenerate } from 'vibeui';
 export function GenerateSizes() {
   return (
     <div className="space-y-3 max-w-md">
-      <InputGenerate size="xs" label="xs" defaultValue="xs-key" />
-      <InputGenerate size="md" label="md" defaultValue="md-key" />
-      <InputGenerate size="xl" label="xl" defaultValue="xl-key" />
+      <InputGenerate size="xs" prefix="XS-" placeholder="Size XS" />
+      <InputGenerate size="sm" prefix="SM-" placeholder="Size SM" />
+      <InputGenerate size="md" prefix="MD-" placeholder="Size MD" />
+      <InputGenerate size="lg" prefix="LG-" placeholder="Size LG" />
+      <InputGenerate size="xl" prefix="XL-" placeholder="Size XL" />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'variants',
+                        'titleKey' => 'components.input-generate.sections.variants.title',
+                        'descKey' => 'components.input-generate.sections.variants.desc',
+                        'previewTitleKey' => 'components.input-generate.sections.variants.preview_title',
+                        'demo' => 'input-generate-variants',
+                        'code' => <<<'TSX'
+import { InputGenerate } from 'vibeui';
+
+export function GenerateVariants() {
+  return (
+    <div className="space-y-3 max-w-md">
+      <InputGenerate variant="primary" defaultValue="VIBE-PRIMARY" />
+      <InputGenerate variant="outline" defaultValue="VIBE-OUTLINE" />
+      <InputGenerate variant="filled" defaultValue="VIBE-FILLED" />
+      <InputGenerate variant="flush" defaultValue="VIBE-FLUSH" />
+      <InputGenerate variant="ghost" defaultValue="VIBE-GHOST" />
     </div>
   );
 }
@@ -1257,6 +1503,7 @@ TSX,
                         'id' => 'modes',
                         'titleKey' => 'components.input-generate.sections.modes.title',
                         'descKey' => 'components.input-generate.sections.modes.desc',
+                        'previewTitleKey' => 'components.input-generate.sections.modes.preview_title',
                         'demo' => 'input-generate-modes',
                         'code' => <<<'TSX'
 import { InputGenerate } from 'vibeui';
@@ -1264,9 +1511,9 @@ import { InputGenerate } from 'vibeui';
 export function GenerateModes() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <InputGenerate label="UUID v4" generator="uuid" />
-      <InputGenerate label="License Pattern" generator="pattern" pattern="VIBE-@#@#-####" uppercase />
-      <InputGenerate label="Hex Token" generator="random" charset="hex" length={16} chunk={4} separator="-" />
+      <InputGenerate label="Product SKU Number" generator="pattern" pattern="PRD-####-@@" />
+      <InputGenerate label="License Activation Serial" generator="random" length={12} chunk={4} separator="-" />
+      <InputGenerate label="Idempotency Request Key" generator="uuid" uppercase={false} />
       <InputGenerate label="URL Slug" generator="slug" />
     </div>
   );
@@ -1277,6 +1524,7 @@ TSX,
                         'id' => 'affixes',
                         'titleKey' => 'components.input-generate.sections.affixes.title',
                         'descKey' => 'components.input-generate.sections.affixes.desc',
+                        'previewTitleKey' => 'components.input-generate.sections.affixes.preview_title',
                         'demo' => 'input-generate-affixes',
                         'code' => <<<'TSX'
 import { InputGenerate } from 'vibeui';
@@ -1300,6 +1548,7 @@ TSX,
                         'id' => 'form-test',
                         'titleKey' => 'components.input-generate.sections.form_test.title',
                         'descKey' => 'components.input-generate.sections.form_test.desc',
+                        'previewTitleKey' => 'components.input-generate.sections.form_test.preview_title',
                         'demo' => 'input-generate-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
@@ -1324,13 +1573,13 @@ TSX,
                     ['id', 'string', 'React.useId()', 'components.input-generate.props.id'],
                     ['name', 'string', '—', 'components.input-generate.props.name'],
                     ['generator', "'random' | 'uuid' | 'pattern' | 'slug' | 'none'", "'random'", 'components.input-generate.props.generator'],
-                    ['length', 'number', '10', 'components.input-generate.props.length'],
-                    ['charset', "'alphanumeric' | 'numeric' | 'alphabetic' | 'uppercase' | 'lowercase' | 'hex' | string", "'uppercase'", 'components.input-generate.props.charset'],
+                    ['length', 'number', '8', 'components.input-generate.props.length'],
+                    ['charset', "'alphanumeric' | 'numeric' | 'alphabetic' | 'uppercase' | 'lowercase' | 'hex' | string", "'alphanumeric'", 'components.input-generate.props.charset'],
                     ['pattern', 'string', '—', 'components.input-generate.props.pattern'],
                     ['prefix', 'string', '—', 'components.input-generate.props.prefix'],
                     ['suffix', 'string', '—', 'components.input-generate.props.suffix'],
                     ['chunk', 'number', '—', 'components.input-generate.props.chunk'],
-                    ['separator', 'string', "'-'", 'components.input-generate.props.separator'],
+                    ['separator', 'string', '—', 'components.input-generate.props.separator'],
                     ['uppercase', 'boolean', 'true', 'components.input-generate.props.uppercase'],
                     ['copyable', 'boolean', 'true', 'components.input-generate.props.copyable'],
                     ['autoGenerate', 'boolean', 'false', 'components.input-generate.props.autoGenerate'],
@@ -1352,7 +1601,7 @@ TSX,
                     ['onGenerate', '(value: string) => void', '—', 'components.input-generate.props.onGenerate'],
                     ['onAvailabilityChange', '(status: InputGenerateAvailability) => void', '—', 'components.input-generate.props.onAvailabilityChange'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input-generate.props.size'],
-                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'primary'", 'components.input-generate.props.variant'],
+                    ['variant', "'primary' | 'outline' | 'filled' | 'flush' | 'ghost' | 'default'", "'primary'", 'components.input-generate.props.variant'],
                     ['label', 'ReactNode', '—', 'components.input-generate.props.label'],
                     ['description', 'ReactNode', '—', 'components.input-generate.props.description'],
                     ['info', 'ReactNode', '—', 'components.input-generate.props.info'],
@@ -1371,14 +1620,25 @@ TSX,
                 'secondaryBadge' => '<InputMultiple>',
                 'installSlug' => 'input-multiple',
                 'heroPreview' => [
+                    'titleKey' => 'components.input-multiple.hero_preview_title',
                     'demo' => 'input-multiple-overview',
                     'code' => <<<'TSX'
 import { useState } from 'react';
 import { InputMultiple } from 'vibeui';
 
 export function MultipleOverview() {
-  const [tags, setTags] = useState(['rust', 'axum', 'react']);
-  return <InputMultiple label="Repository Topics" value={tags} onValueChange={setTags} />;
+  const [tags, setTags] = useState(['Laravel', 'React', 'Tailwind CSS']);
+  return (
+    <div className="w-full max-w-md">
+      <InputMultiple
+        name="skills"
+        label="Skills & Topics"
+        placeholder="Type a topic and press comma or Enter..."
+        value={tags}
+        onValueChange={setTags}
+      />
+    </div>
+  );
 }
 TSX,
                 ],
@@ -1388,33 +1648,16 @@ TSX,
 import { InputMultiple } from 'vibeui';
 
 export function Example() {
-  return <InputMultiple label="Tags" defaultValue={['laravel', 'react']} />;
+  return <InputMultiple name="skills" label="Skills & Topics" defaultValue={['Laravel', 'React']} />;
 }
 TSX,
                 ],
                 'sections' => [
                     [
-                        'id' => 'variants',
-                        'titleKey' => 'components.input-multiple.sections.variants.title',
-                        'descKey' => 'components.input-multiple.sections.variants.desc',
-                        'demo' => 'input-multiple-variants',
-                        'code' => <<<'TSX'
-import { InputMultiple } from 'vibeui';
-
-export function MultipleVariants() {
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <InputMultiple variant="default" label="Default" defaultValue={['alpha']} />
-      <InputMultiple variant="filled" label="Filled" defaultValue={['beta']} />
-    </div>
-  );
-}
-TSX,
-                    ],
-                    [
                         'id' => 'sizes',
                         'titleKey' => 'components.input-multiple.sections.sizes.title',
                         'descKey' => 'components.input-multiple.sections.sizes.desc',
+                        'previewTitleKey' => 'components.input-multiple.sections.sizes.preview_title',
                         'demo' => 'input-multiple-sizes',
                         'code' => <<<'TSX'
 import { InputMultiple } from 'vibeui';
@@ -1422,9 +1665,33 @@ import { InputMultiple } from 'vibeui';
 export function MultipleSizes() {
   return (
     <div className="space-y-3 max-w-md">
-      <InputMultiple size="xs" label="xs" defaultValue={['v1']} />
-      <InputMultiple size="md" label="md" defaultValue={['v2']} />
-      <InputMultiple size="xl" label="xl" defaultValue={['v3']} />
+      <InputMultiple size="xs" defaultValue={['Laravel', 'PHP']} />
+      <InputMultiple size="sm" defaultValue={['Laravel', 'PHP']} />
+      <InputMultiple size="md" defaultValue={['Laravel', 'Tailwind']} />
+      <InputMultiple size="lg" defaultValue={['Laravel', 'React']} />
+      <InputMultiple size="xl" defaultValue={['Laravel', 'TypeScript']} />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'variants',
+                        'titleKey' => 'components.input-multiple.sections.variants.title',
+                        'descKey' => 'components.input-multiple.sections.variants.desc',
+                        'previewTitleKey' => 'components.input-multiple.sections.variants.preview_title',
+                        'demo' => 'input-multiple-variants',
+                        'code' => <<<'TSX'
+import { InputMultiple } from 'vibeui';
+
+export function MultipleVariants() {
+  return (
+    <div className="space-y-3 max-w-md">
+      <InputMultiple variant="primary" defaultValue={['Tag 1', 'Tag 2']} />
+      <InputMultiple variant="outline" defaultValue={['Tag 1', 'Tag 2']} />
+      <InputMultiple variant="filled" defaultValue={['Tag 1', 'Tag 2']} />
+      <InputMultiple variant="flush" defaultValue={['Tag 1', 'Tag 2']} />
+      <InputMultiple variant="ghost" defaultValue={['Tag 1', 'Tag 2']} />
     </div>
   );
 }
@@ -1434,20 +1701,42 @@ TSX,
                         'id' => 'delimiters',
                         'titleKey' => 'components.input-multiple.sections.delimiters.title',
                         'descKey' => 'components.input-multiple.sections.delimiters.desc',
+                        'previewTitleKey' => 'components.input-multiple.sections.delimiters.preview_title',
                         'demo' => 'input-multiple-delimiters',
                         'code' => <<<'TSX'
 import { InputTags } from 'vibeui';
 
-export function MultipleDelimiters() {
+export function PipeDelimitedKeys() {
   return (
     <InputTags
-      label="Custom Delimiters & Clearable"
-      delimiters={['Enter', ',', ';']}
-      separator=";"
+      label="API Keys / Service Tokens"
+      description="Type or paste keys delimited by '|' (pipe)."
+      placeholder="Type token and press | or Enter..."
+      delimiters={['Enter', '|']}
+      separator="|"
+      copyable
       clearable
-      postFormat="json"
-      defaultValue={['alpha@vibe.test', 'beta@vibe.test']}
+      defaultValue={['key_live_101', 'key_live_202']}
     />
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'cycle',
+                        'titleKey' => 'components.input-multiple.sections.cycle.title',
+                        'descKey' => 'components.input-multiple.sections.cycle.desc',
+                        'previewTitleKey' => 'components.input-multiple.sections.cycle.preview_title',
+                        'demo' => 'input-multiple-cycle',
+                        'code' => <<<'TSX'
+import { InputMultiple } from 'vibeui';
+
+export function ColorCyclingBadges() {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <InputMultiple label="Product Categories" badgeVariant="cycle" defaultValue={['Electronics', 'Wearables', 'Audio', 'Smart Home']} />
+      <InputMultiple label="Primary Badges" badgeVariant="primary" defaultValue={['Production', 'Edge CDN']} />
+    </div>
   );
 }
 TSX,
@@ -1456,23 +1745,16 @@ TSX,
                         'id' => 'limits',
                         'titleKey' => 'components.input-multiple.sections.limits.title',
                         'descKey' => 'components.input-multiple.sections.limits.desc',
+                        'previewTitleKey' => 'components.input-multiple.sections.limits.preview_title',
                         'demo' => 'input-multiple-limits',
                         'code' => <<<'TSX'
 import { InputMultiple } from 'vibeui';
 
-export function MultipleLimits() {
+export function MultipleLimitsAndFormats() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <InputMultiple
-        label="Max 3 Tags (Uniform Badge)"
-        max={3}
-        allowDuplicates={false}
-        caseSensitive
-        colorCycle={false}
-        badgeVariant="info"
-        defaultValue={['Rust', 'React', 'vibeui']}
-      />
-      <InputMultiple label="Invalid Tags" error="Remove wildcard * origin." defaultValue={['https://*']} />
+      <InputMultiple label="Favorite Tags (Max 4)" max={4} min={1} allowDuplicates={false} defaultValue={['Rust', 'React', 'vibeui']} />
+      <InputMultiple label="Tech Stack (JSON POST)" postFormat="json" clearable defaultValue={['laravel', 'react', 'typescript']} />
     </div>
   );
 }
@@ -1482,19 +1764,21 @@ TSX,
                         'id' => 'form-test',
                         'titleKey' => 'components.input-multiple.sections.form_test.title',
                         'descKey' => 'components.input-multiple.sections.form_test.desc',
+                        'previewTitleKey' => 'components.input-multiple.sections.form_test.preview_title',
                         'demo' => 'input-multiple-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
 import { Button, FormActions, InputMultiple, VibeForm, useVibeToast } from 'vibeui';
 
-export function CorsOriginsForm() {
+export function InputMultipleForm() {
   const toast = useVibeToast();
-  const [origins, setOrigins] = useState(['https://vibeui.dev']);
+  const [skills, setSkills] = useState(['Laravel', 'React', 'Tailwind']);
   return (
-    <VibeForm onSubmit={(e) => { e.preventDefault(); toast.success('Saved CORS list'); }}>
-      <InputMultiple name="origins" label="Allowed Origins" value={origins} onValueChange={setOrigins} />
+    <VibeForm onSubmit={(e) => { e.preventDefault(); toast.success('Submitted tags'); }}>
+      <InputMultiple name="skills" label="Skills & Tags (Comma Separator)" value={skills} onValueChange={setSkills} />
+      <InputMultiple name="tokens" label="API Tokens (Pipe Separator |)" separator="|" delimiters={['Enter', '|']} defaultValue={['pk_live_alpha', 'pk_live_beta']} />
       <FormActions>
-        <Button type="submit" variant="primary">Save Origins</Button>
+        <Button type="submit" variant="primary">Submit Form &amp; Inspect Payload</Button>
       </FormActions>
     </VibeForm>
   );
@@ -1510,16 +1794,19 @@ TSX,
                     ['onValueChange', '(tags: string[]) => void', '—', 'components.input-multiple.props.onValueChange'],
                     ['delimiters', 'string[]', "[',', 'Enter', ';']", 'components.input-multiple.props.delimiters'],
                     ['separator', 'string', "','", 'components.input-multiple.props.separator'],
+                    ['postSeparator', 'string', 'separator', 'components.input-multiple.props.postSeparator'],
                     ['maxItems', 'number', '—', 'components.input-multiple.props.maxItems'],
+                    ['min', 'number', '—', 'components.input-multiple.props.min'],
                     ['max', 'number', '—', 'components.input-multiple.props.max'],
                     ['allowDuplicates', 'boolean', 'false', 'components.input-multiple.props.allowDuplicates'],
                     ['caseSensitive', 'boolean', 'false', 'components.input-multiple.props.caseSensitive'],
                     ['clearable', 'boolean', 'false', 'components.input-multiple.props.clearable'],
-                    ['badgeVariant', "'auto' | 'default' | 'primary' | 'secondary' | 'info' | 'success' | 'warning' | 'destructive'", "'auto'", 'components.input-multiple.props.badgeVariant'],
+                    ['copyable', 'boolean', 'false', 'components.input-multiple.props.copyable'],
+                    ['badgeVariant', "'auto' | 'cycle' | 'default' | 'primary' | 'secondary' | 'info' | 'success' | 'warning' | 'destructive'", "'auto'", 'components.input-multiple.props.badgeVariant'],
                     ['colorCycle', 'boolean', 'true', 'components.input-multiple.props.colorCycle'],
-                    ['postFormat', "'csv' | 'array' | 'json'", "'csv'", 'components.input-multiple.props.postFormat'],
+                    ['postFormat', "'csv' | 'string' | 'array' | 'json'", "'csv'", 'components.input-multiple.props.postFormat'],
                     ['placeholder', 'string', "'Type & press Enter...'", 'components.input-multiple.props.placeholder'],
-                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'primary'", 'components.input-multiple.props.variant'],
+                    ['variant', "'primary' | 'outline' | 'filled' | 'flush' | 'ghost' | 'default'", "'primary'", 'components.input-multiple.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input-multiple.props.size'],
                     ['label', 'ReactNode', '—', 'components.input-multiple.props.label'],
                     ['description', 'ReactNode', '—', 'components.input-multiple.props.description'],
@@ -1540,21 +1827,22 @@ TSX,
                 'secondaryBadge' => '<InputFile>',
                 'installSlug' => 'input-file',
                 'heroPreview' => [
+                    'titleKey' => 'components.input-file.hero_preview_title',
                     'demo' => 'input-file-overview',
                     'code' => <<<'TSX'
 import { InputFile } from 'vibeui';
 
 export function FileOverview() {
   return (
-    <InputFile
-      variant="dropzone"
-      label="Upload Release Assets"
-      accept="image/*,.pdf"
-      multiple
-      maxFiles={4}
-      preview
-      onFilesChange={(files) => console.log(files)}
-    />
+    <div className="w-full max-w-md">
+      <InputFile
+        name="resume"
+        label="Resume / CV Document"
+        accept=".pdf,.docx"
+        maxSize="5MB"
+        hint="Supported: PDF, DOCX (Max. 5MB)"
+      />
+    </div>
   );
 }
 TSX,
@@ -1565,42 +1853,16 @@ TSX,
 import { InputFile } from 'vibeui';
 
 export function Example() {
-  return <InputFile name="avatar" label="Profile Photo" variant="avatar" accept="image/*" />;
+  return <InputFile name="attachment" />;
 }
 TSX,
                 ],
                 'sections' => [
                     [
-                        'id' => 'variants',
-                        'titleKey' => 'components.input-file.sections.variants.title',
-                        'descKey' => 'components.input-file.sections.variants.desc',
-                        'previews' => [
-                            [
-                                'title' => 'variant="default"',
-                                'demo' => 'input-file-variant-default',
-                                'code' => '<InputFile variant="default" label="Default File Input" />',
-                            ],
-                            [
-                                'title' => 'variant="dropzone"',
-                                'demo' => 'input-file-variant-dropzone',
-                                'code' => '<InputFile variant="dropzone" label="Dropzone Card" />',
-                            ],
-                            [
-                                'title' => 'variant="avatar"',
-                                'demo' => 'input-file-variant-avatar',
-                                'code' => '<InputFile variant="avatar" accept="image/*" label="Avatar Upload" />',
-                            ],
-                            [
-                                'title' => 'variant="logo"',
-                                'demo' => 'input-file-variant-logo',
-                                'code' => '<InputFile variant="logo" aspectRatio="horizontal" accept="image/*" label="Brand Logo" />',
-                            ],
-                        ],
-                    ],
-                    [
                         'id' => 'sizes',
                         'titleKey' => 'components.input-file.sections.sizes.title',
                         'descKey' => 'components.input-file.sections.sizes.desc',
+                        'previewTitleKey' => 'components.input-file.sections.sizes.preview_title',
                         'demo' => 'input-file-sizes',
                         'code' => <<<'TSX'
 import { InputFile } from 'vibeui';
@@ -1608,11 +1870,67 @@ import { InputFile } from 'vibeui';
 export function FileSizes() {
   return (
     <div className="space-y-3 max-w-md">
-      <InputFile size="xs" label="xs" />
-      <InputFile size="md" label="md" />
-      <InputFile size="xl" label="xl" />
+      <InputFile size="xs" />
+      <InputFile size="sm" />
+      <InputFile size="md" />
+      <InputFile size="lg" />
+      <InputFile size="xl" />
     </div>
   );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'dropzone',
+                        'titleKey' => 'components.input-file.sections.dropzone.title',
+                        'descKey' => 'components.input-file.sections.dropzone.desc',
+                        'previewTitleKey' => 'components.input-file.sections.dropzone.preview_title',
+                        'demo' => 'input-file-variant-dropzone',
+                        'code' => <<<'TSX'
+import { InputFile } from 'vibeui';
+
+export function DropzoneFile() {
+  return (
+    <InputFile
+      variant="dropzone"
+      label="Upload Supporting Document"
+      hint="PNG, JPG, WebP, or PDF up to 10MB"
+      maxSize="10MB"
+    />
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'logo',
+                        'titleKey' => 'components.input-file.sections.logo.title',
+                        'descKey' => 'components.input-file.sections.logo.desc',
+                        'previewTitleKey' => 'components.input-file.sections.logo.preview_title',
+                        'demo' => 'input-file-logos',
+                        'code' => <<<'TSX'
+import { InputFile } from 'vibeui';
+
+export function BrandLogosUpload() {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <InputFile variant="logo" aspectRatio="horizontal" label="Primary Brand Logo" accept="image/*,.svg" />
+      <InputFile variant="logo" aspectRatio="square" label="App Icon (Favicon)" accept="image/*,.svg" />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'avatar',
+                        'titleKey' => 'components.input-file.sections.avatar.title',
+                        'descKey' => 'components.input-file.sections.avatar.desc',
+                        'previewTitleKey' => 'components.input-file.sections.avatar.preview_title',
+                        'demo' => 'input-file-variant-avatar',
+                        'code' => <<<'TSX'
+import { InputFile } from 'vibeui';
+
+export function AvatarFile() {
+  return <InputFile variant="avatar" accept="image/*" label="Account Profile Photo" />;
 }
 TSX,
                     ],
@@ -1620,6 +1938,7 @@ TSX,
                         'id' => 'multi-existing',
                         'titleKey' => 'components.input-file.sections.multi.title',
                         'descKey' => 'components.input-file.sections.multi.desc',
+                        'previewTitleKey' => 'components.input-file.sections.multi.preview_title',
                         'demo' => 'input-file-multi',
                         'code' => <<<'TSX'
 import { InputFile } from 'vibeui';
@@ -1627,8 +1946,27 @@ import { InputFile } from 'vibeui';
 export function FileMultiAndEdit() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <InputFile variant="logo" aspectRatio="video" label="Cover Poster" existingUrl="/images/poster.jpg" removeText="Remove asset" onRemoveExisting={() => console.log('Cleared')} />
-      <InputFile variant="dropzone" label="Attachments (max 2MB)" multiple maxFiles={3} maxSize="2MB" animation="pop" hint="PNG, SVG, PDF up to 2MB." />
+      <InputFile variant="dropzone" label="Product Photo Gallery" multiple maxFiles={6} maxSize="5MB" animation="pop" accept="image/*" />
+      <InputFile variant="logo" aspectRatio="video" label="Current Company Logo" existingUrl="/images/logo.png" removeText="Remove asset" onRemoveExisting={() => console.log('Cleared')} />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'states',
+                        'titleKey' => 'components.input-file.sections.states.title',
+                        'descKey' => 'components.input-file.sections.states.desc',
+                        'previewTitleKey' => 'components.input-file.sections.states.preview_title',
+                        'demo' => 'input-file-states',
+                        'code' => <<<'TSX'
+import { InputFile } from 'vibeui';
+
+export function FileStates() {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <InputFile label="Locked Attachment" disabled />
+      <InputFile label="Profile Photo" error="Please upload a valid PNG or JPG file under 2MB." />
     </div>
   );
 }
@@ -1638,6 +1976,7 @@ TSX,
                         'id' => 'form-test',
                         'titleKey' => 'components.input-file.sections.form_test.title',
                         'descKey' => 'components.input-file.sections.form_test.desc',
+                        'previewTitleKey' => 'components.input-file.sections.form_test.preview_title',
                         'demo' => 'input-file-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
@@ -1699,42 +2038,28 @@ TSX,
                 'installSlug' => 'select',
                 'heroPreview' => [
                     'demo' => 'select-overview',
-                    'minHeight' => '300px',
+                    'minHeight' => '280px',
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { Select } from 'vibeui';
-
-const options = [
-  { value: 'rust-axum', label: 'Laravel Rust + Axum', description: 'Zero-GC backend with Tera shell' },
-  { value: 'vite-plus', label: 'Vite Plus (vp dev)', description: 'Fast React 19 bundler & typechecker' },
-  { value: 'inertia-v3', label: 'Inertia v3 Protocol', description: 'Shared props & validation binding' },
-  { value: 'tailwind-v4', label: 'Tailwind CSS v4', description: 'OKLCH design tokens & layers' },
-];
+import { Select, SelectOption } from 'vibeui';
 
 export function SelectOverview() {
-  const [single, setSingle] = useState('rust-axum');
-  const [multi, setMulti] = useState(['rust-axum', 'inertia-v3']);
+  const [framework, setFramework] = useState('');
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <Select
-        label="Target Runtime (Searchable)"
-        searchable
-        clearable
-        options={options}
-        value={single}
-        onValueChange={(v) => setSingle(String(v ?? ''))}
-      />
-      <Select
-        label="Supported Packages (Multiple)"
-        searchable
-        multiple
-        clearable
-        options={options}
-        value={multi}
-        onValueChange={(v) => setMulti(Array.isArray(v) ? v : [])}
-      />
-    </div>
+    <Select
+      name="framework"
+      label="Primary Framework"
+      placeholder="Select framework..."
+      searchable
+      value={framework}
+      onValueChange={(v) => setFramework(String(v ?? ''))}
+    >
+      <SelectOption value="laravel">Laravel</SelectOption>
+      <SelectOption value="react">React</SelectOption>
+      <SelectOption value="vue">Vue.js</SelectOption>
+      <SelectOption value="svelte">Svelte</SelectOption>
+    </Select>
   );
 }
 TSX,
@@ -2526,17 +2851,17 @@ TSX,
                 'heroPreview' => [
                     'demo' => 'checkbox-overview',
                     'code' => <<<'TSX'
-import { useState } from 'react';
-import { Checkbox, CheckboxGroup } from 'vibeui';
+import { Checkbox } from 'vibeui';
 
 export function CheckboxOverview() {
-  const [items, setItems] = useState(['api']);
   return (
-    <CheckboxGroup legend="Capabilities" checkAll checkAllLabel="Select all modules" value={items} onValueChange={setItems}>
-      <Checkbox value="api" label="Axum REST Endpoints" />
-      <Checkbox value="ssr" label="React Server Rendering" />
-      <Checkbox value="audit" label="Immutable Audit Policy" disabled defaultChecked />
-    </CheckboxGroup>
+    <Checkbox
+      card
+      name="auto_backup"
+      label="Enable automatic cloud backups"
+      description="Encrypt and snapshot workspace files every 24 hours."
+      defaultChecked
+    />
   );
 }
 TSX,
@@ -2552,6 +2877,54 @@ export function Example() {
 TSX,
                 ],
                 'sections' => [
+                    [
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.checkbox.sections.basic_usage.title',
+                        'descKey' => 'components.checkbox.sections.basic_usage.desc',
+                        'demo' => 'checkbox-basic',
+                        'code' => <<<'TSX'
+import { Checkbox } from 'vibeui';
+
+export function CheckboxBasicUsage() {
+  return (
+    <Checkbox
+      name="terms"
+      label="Accept terms and service policy"
+      description="Receive product release summaries and policy updates."
+      defaultChecked
+    />
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'indeterminate',
+                        'titleKey' => 'components.checkbox.sections.indeterminate.title',
+                        'descKey' => 'components.checkbox.sections.indeterminate.desc',
+                        'demo' => 'checkbox-indeterminate',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { Checkbox } from 'vibeui';
+
+export function CheckboxIndeterminate() {
+  const [checked, setChecked] = useState(false);
+  const [indeterminate, setIndeterminate] = useState(true);
+
+  return (
+    <Checkbox
+      name="select_all"
+      indeterminate={indeterminate}
+      checked={checked}
+      onCheckedChange={(next) => {
+        setIndeterminate(false);
+        setChecked(next);
+      }}
+      label="Select all items"
+    />
+  );
+}
+TSX,
+                    ],
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.checkbox.sections.variants.title',
@@ -2745,11 +3118,11 @@ import { useState } from 'react';
 import { Radio, RadioGroup } from 'vibeui';
 
 export function RadioOverview() {
-  const [env, setEnv] = useState('production');
+  const [region, setRegion] = useState('sg');
   return (
-    <RadioGroup legend="Target Environment" value={env} onValueChange={setEnv}>
-      <Radio value="staging" label="Staging" />
-      <Radio value="production" label="Production" />
+    <RadioGroup name="region" legend="Deployment Region" value={region} onValueChange={setRegion}>
+      <Radio value="sg" label="Singapore (ap-southeast-1)" />
+      <Radio value="jp" label="Tokyo (ap-northeast-1)" />
     </RadioGroup>
   );
 }
@@ -2771,6 +3144,25 @@ export function Example() {
 TSX,
                 ],
                 'sections' => [
+                    [
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.radio.sections.basic_usage.title',
+                        'descKey' => 'components.radio.sections.basic_usage.desc',
+                        'demo' => 'radio-basic',
+                        'code' => <<<'TSX'
+import { Radio, RadioGroup } from 'vibeui';
+
+export function RadioBasicUsage() {
+  return (
+    <RadioGroup name="billing" legend="Subscription Plan" description="Choose a billing cadence matching your team schedule." defaultValue="monthly">
+      <Radio value="monthly" label="Monthly Billing" />
+      <Radio value="yearly" label="Yearly Billing (Save 20%)" />
+      <Radio value="lifetime" label="Lifetime License" />
+    </RadioGroup>
+  );
+}
+TSX,
+                    ],
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.radio.sections.variants.title',
@@ -2899,7 +3291,10 @@ TSX,
                             ['value', 'string', '—', 'components.radio.propGroups.group.props.value'],
                             ['defaultValue', 'string', '—', 'components.radio.propGroups.group.props.defaultValue'],
                             ['onValueChange', '(value: string) => void', '—', 'components.radio.propGroups.group.props.onValueChange'],
+                            ['label', 'ReactNode', '—', 'components.radio.propGroups.group.props.label'],
                             ['legend', 'ReactNode', '—', 'components.radio.propGroups.group.props.legend'],
+                            ['description', 'ReactNode', '—', 'components.radio.propGroups.group.props.description'],
+                            ['required', 'boolean', 'false', 'components.radio.propGroups.group.props.required'],
                             ['orientation', "'vertical' | 'horizontal' | 'grid'", "'vertical'", 'components.radio.propGroups.group.props.orientation'],
                             ['columns', '1 | 2 | 3 | 4', '2', 'components.radio.propGroups.group.props.columns'],
                             ['error', 'string | boolean | null', 'null', 'components.radio.propGroups.group.props.error'],
@@ -2922,8 +3317,16 @@ import { useState } from 'react';
 import { Switch } from 'vibeui';
 
 export function SwitchOverview() {
-  const [mfa, setMfa] = useState(true);
-  return <Switch label="Enforce WebAuthn" description="Require security keys for admin actions." checked={mfa} onCheckedChange={setMfa} />;
+  const [alerts, setAlerts] = useState(true);
+  return (
+    <Switch
+      name="deploy_alerts"
+      label="Real-time deployment alerts"
+      description="Notify the team immediately whenever a production build completes."
+      checked={alerts}
+      onCheckedChange={setAlerts}
+    />
+  );
 }
 TSX,
                 ],
@@ -2938,6 +3341,26 @@ export function Example() {
 TSX,
                 ],
                 'sections' => [
+                    [
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.switch.sections.basic_usage.title',
+                        'descKey' => 'components.switch.sections.basic_usage.desc',
+                        'demo' => 'switch-basic',
+                        'code' => <<<'TSX'
+import { Switch } from 'vibeui';
+
+export function SwitchBasicUsage() {
+  return (
+    <Switch
+      name="airplane_mode"
+      label="Airplane Mode"
+      description="Disable all wireless radios and background network sync."
+      defaultChecked
+    />
+  );
+}
+TSX,
+                    ],
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.switch.sections.variants.title',
@@ -2997,18 +3420,58 @@ export function SwitchPlacement() {
 TSX,
                     ],
                     [
-                        'id' => 'thumb-states',
+                        'id' => 'thumb-icons',
                         'titleKey' => 'components.switch.sections.thumb.title',
                         'descKey' => 'components.switch.sections.thumb.desc',
-                        'demo' => 'switch-thumb-states',
+                        'demo' => 'switch-thumb-icons',
                         'code' => <<<'TSX'
 import { Switch } from 'vibeui';
 
-export function SwitchThumbStates() {
+export function SwitchThumbIcons() {
   return (
     <div className="space-y-4">
-      <Switch label="Custom Thumb Badge" thumbContent={<span className="text-[8px] font-bold">ON</span>} defaultChecked />
-      <Switch label="Compliance Error" error="Must enable hardware 2FA." />
+      <Switch
+        size="lg"
+        label="Dark Appearance"
+        description="Use reduced-glare palette across all workspaces."
+        defaultChecked
+        thumbContent={
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        }
+      />
+      <Switch
+        variant="success"
+        label="Vault Lock"
+        description="Require passkey confirmation on sensitive exports."
+        defaultChecked
+        thumbContent={
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+        }
+      />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'states',
+                        'titleKey' => 'components.switch.sections.states.title',
+                        'descKey' => 'components.switch.sections.states.desc',
+                        'demo' => 'switch-states',
+                        'code' => <<<'TSX'
+import { Switch } from 'vibeui';
+
+export function SwitchStates() {
+  return (
+    <div className="space-y-4">
+      <Switch disabled label="Disabled (Off)" description="Requires upgraded workspace plan." />
+      <Switch disabled defaultChecked label="Disabled (On)" description="Locked on by organization policy." />
+      <Switch label="Terms & Compliance Agreement" error="Please enable this toggle before continuing." />
     </div>
   );
 }
@@ -3132,8 +3595,20 @@ import { useState } from 'react';
 import { Range } from 'vibeui';
 
 export function RangeOverview() {
-  const [priceWindow, setPriceWindow] = useState<number | [number, number]>([250, 750]);
-  return <Range label="Price Window" min={0} max={1000} step={50} valuePrefix="$" value={priceWindow} onValueChange={setPriceWindow} />;
+  const [budget, setBudget] = useState<number | [number, number]>(350);
+  return (
+    <Range
+      name="cloud_budget"
+      label="Monthly Cloud Budget"
+      showValue
+      valuePrefix="$"
+      min={50}
+      max={1000}
+      step={25}
+      value={budget}
+      onValueChange={setBudget}
+    />
+  );
 }
 TSX,
                 ],
@@ -3148,6 +3623,42 @@ export function Example() {
 TSX,
                 ],
                 'sections' => [
+                    [
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.range.sections.basic_usage.title',
+                        'descKey' => 'components.range.sections.basic_usage.desc',
+                        'demo' => 'range-basic',
+                        'code' => <<<'TSX'
+import { Range } from 'vibeui';
+
+export function RangeBasicUsage() {
+  return (
+    <div className="space-y-6">
+      <Range name="volume" label="Master Volume" defaultValue={60} />
+      <Range name="price_window" label="Dual-Thumb Price Window" min={100} max={1000} step={50} valuePrefix="$" defaultValue={[200, 800]} />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'value-display',
+                        'titleKey' => 'components.range.sections.value_display.title',
+                        'descKey' => 'components.range.sections.value_display.desc',
+                        'demo' => 'range-value-display',
+                        'code' => <<<'TSX'
+import { Range } from 'vibeui';
+
+export function RangeValueDisplay() {
+  return (
+    <div className="space-y-6">
+      <Range label="Monthly Allocation Budget" min={0} max={1000} step={25} defaultValue={350} valuePrefix="$" showValue />
+      <Range label="Target Progress" min={0} max={100} defaultValue={75} valueSuffix="%" showValue variant="success" />
+    </div>
+  );
+}
+TSX,
+                    ],
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.range.sections.variants.title',
@@ -3187,27 +3698,116 @@ export function RangeSizes() {
 TSX,
                     ],
                     [
-                        'id' => 'marks-affixes',
-                        'titleKey' => 'components.range.sections.marks.title',
-                        'descKey' => 'components.range.sections.marks.desc',
-                        'demo' => 'range-marks-affixes',
+                        'id' => 'steps',
+                        'titleKey' => 'components.range.sections.steps.title',
+                        'descKey' => 'components.range.sections.steps.desc',
+                        'demo' => 'range-steps',
                         'code' => <<<'TSX'
 import { Range } from 'vibeui';
 
-export function RangeMarks() {
+export function RangeSteps() {
   return (
     <Range
       label="CPU Throttle Limit"
       min={0}
       max={100}
-      step={25}
+      step={10}
+      minLabel="0%"
+      maxLabel="100%"
       valueSuffix="%"
-      minLabel="Idle"
-      maxLabel="Peak"
-      marks={['0%', '25%', '50%', '75%', '100%']}
-      defaultValue={50}
+      defaultValue={60}
     />
   );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'marks-continuous',
+                        'titleKey' => 'components.range.sections.marks_continuous.title',
+                        'descKey' => 'components.range.sections.marks_continuous.desc',
+                        'demo' => 'range-marks-continuous',
+                        'code' => <<<'TSX'
+import { Range } from 'vibeui';
+
+export function RangeLandmarkContinuous() {
+  return (
+    <Range
+      label="Allocated Container RAM"
+      min={1}
+      max={8}
+      step={1}
+      marks={{ 2: '2 GB', 4: '4 GB', 6: '6 GB', 8: '8 GB' }}
+      valueSuffix=" GB"
+      defaultValue={3}
+      showValue
+    />
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'checkpoints',
+                        'titleKey' => 'components.range.sections.checkpoints.title',
+                        'descKey' => 'components.range.sections.checkpoints.desc',
+                        'demo' => 'range-checkpoints',
+                        'code' => <<<'TSX'
+import { Range } from 'vibeui';
+
+export function RangeCheckpointsStrict() {
+  return (
+    <Range
+      label="Cloud Storage Tier"
+      min={10}
+      max={100}
+      checkpoints={[
+        { value: 10, label: '10 GB' },
+        { value: 20, label: '20 GB' },
+        { value: 30, label: '30 GB' },
+        { value: 50, label: '50 GB' },
+        { value: 100, label: '100 GB' },
+      ]}
+      strict
+      defaultValue={20}
+      showValue
+    />
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'checkpoints-flexible',
+                        'titleKey' => 'components.range.sections.checkpoints_flexible.title',
+                        'descKey' => 'components.range.sections.checkpoints_flexible.desc',
+                        'demo' => 'range-checkpoints-flexible',
+                        'code' => <<<'TSX'
+import { Range } from 'vibeui';
+
+export function RangeCheckpointsFlexible() {
+  return (
+    <Range
+      label="Bandwidth Priority Profile"
+      min={0}
+      max={4}
+      step={0.5}
+      marks={['Eco', 'Light', 'Normal', 'High', 'Max']}
+      strict={false}
+      defaultValue={2}
+      variant="info"
+    />
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'marks',
+                        'titleKey' => 'components.range.sections.marks.title',
+                        'descKey' => 'components.range.sections.marks.desc',
+                        'demo' => 'range-marks',
+                        'code' => <<<'TSX'
+import { Range } from 'vibeui';
+
+export function RangeAutoMarks() {
+  return <Range label="Customer Satisfaction Score" min={1} max={5} step={1} marks defaultValue={4} valueSuffix=" ★" />;
 }
 TSX,
                     ],
@@ -3268,9 +3868,9 @@ TSX,
                     ['valueSuffix', 'string', "''", 'components.range.props.valueSuffix'],
                     ['minLabel', 'ReactNode', '—', 'components.range.props.minLabel'],
                     ['maxLabel', 'ReactNode', '—', 'components.range.props.maxLabel'],
-                    ['marks', 'boolean | (string | number)[]', 'false', 'components.range.props.marks'],
-                    ['checkpoints', 'number[]', '—', 'components.range.props.checkpoints'],
-                    ['strict', 'boolean', 'false', 'components.range.props.strict'],
+                    ['marks', 'boolean | Array<string | number | RangeMark> | Record<string | number, string>', 'false', 'components.range.props.marks'],
+                    ['checkpoints', 'Array<number | RangeMark>', '—', 'components.range.props.checkpoints'],
+                    ['strict', 'boolean', 'auto (checkpoints)', 'components.range.props.strict'],
                     ['variant', "'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'destructive' | 'info'", "'primary'", 'components.range.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.range.props.size'],
                     ['label', 'ReactNode', '—', 'components.range.props.label'],
@@ -4009,9 +4609,23 @@ import { DynamicForm } from 'vibeui';
 export function DynamicOverview() {
   return (
     <DynamicForm
-      label="Environment Variables"
-      fields={[{ name: 'key', label: 'Key' }, { name: 'value', label: 'Value' }]}
-      defaultItems={[{ id: '1', key: 'APP_ENV', value: 'production' }]}
+      name="skills"
+      label="Technical Skills"
+      min={1}
+      max={5}
+      fields={[
+        { name: 'skill', label: 'Skill Name', placeholder: 'TypeScript, Rust, React...', required: true },
+        {
+          name: 'level',
+          label: 'Proficiency',
+          type: 'select',
+          options: [
+            { value: 'mid', label: 'Intermediate' },
+            { value: 'senior', label: 'Senior' },
+          ],
+        },
+      ]}
+      defaultItems={[{ id: '1', skill: 'React 19', level: 'senior' }]}
       allowReorder
       allowDuplicate
     />
@@ -4027,14 +4641,71 @@ import { DynamicForm } from 'vibeui';
 export function Example() {
   return (
     <DynamicForm
-      label="Environment Variables"
-      fields={[{ name: 'key', label: 'Key' }, { name: 'value', label: 'Value' }]}
+      name="contacts"
+      label="Team Contacts"
+      fields={[{ name: 'email', label: 'Email Address', type: 'email', placeholder: 'member@company.com' }]}
     />
   );
 }
 TSX,
                 ],
                 'sections' => [
+                    [
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.dynamic-form.sections.basic_usage.title',
+                        'descKey' => 'components.dynamic-form.sections.basic_usage.desc',
+                        'demo' => 'dynamic-form-basic',
+                        'code' => <<<'TSX'
+import { DynamicForm } from 'vibeui';
+
+export function DynamicBasic() {
+  return (
+    <DynamicForm
+      name="experiences"
+      label="Work Experience"
+      min={1}
+      max={5}
+      addText="Add Experience"
+      schema={[
+        { name: 'company', label: 'Company', placeholder: 'Acme Corp', required: true },
+        { name: 'position', label: 'Role / Title', placeholder: 'Web Developer', required: true },
+        { name: 'type', label: 'Employment Type', type: 'select', options: [{ value: 'fulltime', label: 'Full-time' }, { value: 'contract', label: 'Contract' }] },
+        { name: 'start_date', label: 'Start Date', type: 'date-time' },
+        { name: 'notes', label: 'Responsibilities', type: 'textarea', rows: 2, colSpan: 2 },
+      ]}
+    />
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'prepopulated',
+                        'titleKey' => 'components.dynamic-form.sections.prepopulated.title',
+                        'descKey' => 'components.dynamic-form.sections.prepopulated.desc',
+                        'demo' => 'dynamic-form-prepopulated',
+                        'code' => <<<'TSX'
+import { DynamicForm } from 'vibeui';
+
+export function DynamicPrepopulated() {
+  return (
+    <DynamicForm
+      name="careers"
+      label="Career History"
+      defaultItems={[
+        { id: '101', company: 'Teknovate Solution', position: 'Senior Frontend Engineer', type: 'fulltime', start_date: '2023-02-15' },
+        { id: '102', company: 'Inovasi Digital Labs', position: 'UI/UX Engineer', type: 'contract', start_date: '2022-06-01' },
+      ]}
+      schema={[
+        { name: 'company', label: 'Company', required: true },
+        { name: 'position', label: 'Role', required: true },
+        { name: 'type', label: 'Type', type: 'select', options: [{ value: 'fulltime', label: 'Full-time' }, { value: 'contract', label: 'Contract' }] },
+        { name: 'start_date', label: 'Start Date', type: 'date-time' },
+      ]}
+    />
+  );
+}
+TSX,
+                    ],
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.dynamic-form.sections.variants.title',
@@ -4045,6 +4716,87 @@ TSX,
                             ['title' => 'variant="table"', 'demo' => 'dynamic-form-variant-table', 'code' => '<DynamicForm variant="table" fields={[{ name: \'key\', label: \'Key\' }, { name: \'value\', label: \'Value\' }]} defaultItems={[{ id: \'1\', key: \'APP_ENV\', value: \'production\' }]} />'],
                             ['title' => 'variant="ghost"', 'demo' => 'dynamic-form-variant-ghost', 'code' => '<DynamicForm variant="ghost" fields={[{ name: \'key\', label: \'Key\' }, { name: \'value\', label: \'Value\' }]} defaultItems={[{ id: \'1\', key: \'APP_ENV\', value: \'production\' }]} />'],
                         ],
+                    ],
+                    [
+                        'id' => 'table-variant',
+                        'titleKey' => 'components.dynamic-form.sections.table_variant.title',
+                        'descKey' => 'components.dynamic-form.sections.table_variant.desc',
+                        'demo' => 'dynamic-form-table-order',
+                        'code' => <<<'TSX'
+import { DynamicForm } from 'vibeui';
+
+export function DynamicOrderTable() {
+  return (
+    <DynamicForm
+      name="order_items"
+      label="Order Line Items"
+      variant="table"
+      addText="Add Line Item"
+      min={1}
+      schema={[
+        { name: 'item_name', label: 'Product / Service', required: true },
+        { name: 'category', label: 'Category', type: 'select', options: [{ value: 'hw', label: 'Hardware' }, { value: 'sw', label: 'Software' }] },
+        { name: 'qty', label: 'Qty', type: 'number', defaultValue: '1' },
+        { name: 'due_date', label: 'Ship Date', type: 'date-time' },
+      ]}
+    />
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'schema-mode',
+                        'titleKey' => 'components.dynamic-form.sections.schema_mode.title',
+                        'descKey' => 'components.dynamic-form.sections.schema_mode.desc',
+                        'demo' => 'dynamic-form-schema-mode',
+                        'code' => <<<'TSX'
+import { DynamicForm } from 'vibeui';
+
+export function DynamicSchemaMode() {
+  return (
+    <DynamicForm
+      name="education"
+      label="Education History"
+      variant="bordered"
+      schema={[
+        { name: 'institution', label: 'Institution / University', required: true },
+        { name: 'degree', label: 'Degree Level', type: 'select', options: [{ value: 's1', label: "Bachelor's" }, { value: 's2', label: "Master's" }] },
+        { name: 'graduation_date', label: 'Graduation Date', type: 'date-time' },
+        { name: 'achievements', label: 'Honors', type: 'textarea', colSpan: 2 },
+      ]}
+    />
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'select-remote',
+                        'titleKey' => 'components.dynamic-form.sections.select_remote.title',
+                        'descKey' => 'components.dynamic-form.sections.select_remote.desc',
+                        'minHeight' => '340px',
+                        'demo' => 'dynamic-form-select-remote',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { DateTime, DynamicForm, Input, Select, SelectRemote, type DynamicFormItem } from 'vibeui';
+
+export function TasksRepeater() {
+  const [tasks, setTasks] = useState<DynamicFormItem[]>([{ id: '1', title: 'Audit accessibility', assignee: '', priority: 'high' }]);
+  return (
+    <DynamicForm
+      items={tasks}
+      onItemsChange={setTasks}
+      renderItem={(item, _idx, updateItem) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Input label="Task Title" value={String(item.title ?? '')} onChange={(e) => updateItem({ title: e.currentTarget.value })} />
+          <SelectRemote label="Assignee" api="/docs/select/api" clearable value={String(item.assignee ?? '')} onValueChange={(v) => updateItem({ assignee: String(v ?? '') })} />
+          <Select label="Priority" value={String(item.priority ?? 'high')} onValueChange={(v) => updateItem({ priority: String(v ?? '') })} options={[{ value: 'high', label: 'High' }, { value: 'medium', label: 'Medium' }]} />
+          <DateTime label="Due Date" value={String(item.due_date ?? '')} onValueChange={(v) => updateItem({ due_date: String(v ?? '') })} />
+        </div>
+      )}
+    />
+  );
+}
+TSX,
                     ],
                     [
                         'id' => 'custom-render',
@@ -4156,6 +4908,7 @@ TSX,
                     ['defaultCount', 'number', '1', 'components.dynamic-form.props.defaultCount'],
                     ['onItemsChange', '(items: DynamicFormItem[]) => void', '—', 'components.dynamic-form.props.onItemsChange'],
                     ['fields', 'DynamicFormFieldSchema[]', 'Key/Value schema', 'components.dynamic-form.props.fields'],
+                    ['schema', 'DynamicFormFieldSchema[]', 'Alias for fields', 'components.dynamic-form.props.schema'],
                     ['renderItem', '(item, index, updateItem) => ReactNode', '—', 'components.dynamic-form.props.renderItem'],
                     ['createItem', '() => DynamicFormItem', 'auto id factory', 'components.dynamic-form.props.createItem'],
                     ['min', 'number', '0', 'components.dynamic-form.props.min'],
@@ -4190,7 +4943,7 @@ TSX,
                         'items' => [
                             ['DynamicFormFieldSchema.name', 'string', 'components.dynamic-form.propGroups.schema.items.schema_name'],
                             ['DynamicFormFieldSchema.label', 'string', 'components.dynamic-form.propGroups.schema.items.schema_label'],
-                            ['DynamicFormFieldSchema.type', "'text' | 'email' | 'number' | 'url' | 'password' | 'tel' | 'date' | 'time' | 'textarea' | 'select' | 'checkbox'", 'components.dynamic-form.propGroups.schema.items.schema_type'],
+                            ['DynamicFormFieldSchema.type', "'input' | 'text' | 'email' | 'number' | 'url' | 'password' | 'tel' | 'date' | 'date-time' | 'datetime' | 'time' | 'textarea' | 'select' | 'checkbox' | 'switch'", 'components.dynamic-form.propGroups.schema.items.schema_type'],
                             ['DynamicFormFieldSchema.placeholder', 'string', 'components.dynamic-form.propGroups.schema.items.schema_placeholder'],
                             ['DynamicFormFieldSchema.options', 'VibeSelectOption[]', 'components.dynamic-form.propGroups.schema.items.schema_options'],
                             ['DynamicFormFieldSchema.required', 'boolean', 'components.dynamic-form.propGroups.schema.items.schema_required'],

@@ -22,8 +22,8 @@ import { useState } from 'react';
 import { DateTime } from 'vibeui';
 
 export function DateTimeOverview() {
-  const [date, setDate] = useState<string | string[]>('2026-12-09');
-  return <DateTime label="Release Window" type="single" presets clearable value={date} onValueChange={setDate} />;
+  const [range, setRange] = useState<string | string[]>(['2026-12-09', '2026-12-16']);
+  return <DateTime type="range" name="campaign_schedule" label="Campaign Schedule" presets dualMonth clearable value={range} onValueChange={setRange} />;
 }
 TSX,
             ],

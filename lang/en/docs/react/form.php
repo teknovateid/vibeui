@@ -4,32 +4,43 @@ return [
     'form' => [
         'title' => 'Form',
         'description' => 'Accessible React `<VibeForm>` container integrating `@inertiajs/react` `useForm()` validation bags, `sessionStorage`/`localStorage` auto-draft persistence (`saveToStorage` & `useVibeFormDraft()`), built-in `ajax` fetch with automatic 422 mapping, toast/alert feedback (`status`), confirmation modals (`confirmSubmit`), and context-aware `<FormSection>`, `<FormActions>`, and `useFieldError()` helpers.',
+        'hero_preview_title' => 'AJAX Form Submission Preview',
         'usage' => [
             'desc' => 'Wrap any Vibe form controls inside `<VibeForm>` with `errors`, `processing`, and `onSubmit` (or enable `ajax` + `action`). Nested inputs consume validation messages automatically via `useFieldError()`.',
         ],
         'sections' => [
+            'basic_usage' => [
+                'title' => 'Basic Usage',
+                'desc' => 'Use `<VibeForm>` as a structured semantic `<form>` container pairing Vibe UI controls and aligned actions.',
+                'preview_title' => 'Simple Contact Form',
+            ],
             'session_storage' => [
-                'title' => 'Temporary Draft Recovery (`storageType="session"`)',
+                'title' => 'Draft Persistence in Session Storage (`storageType="session"`)',
                 'desc' => 'Enable `saveToStorage` alongside an explicit `id` and `storageType="session"` to capture form inputs in `sessionStorage` so accidental refreshes restore user drafts while clearing cleanly upon submit.',
+                'preview_title' => 'Session Storage Form (Tab-Scoped)',
             ],
             'local_storage' => [
-                'title' => 'Persistent Local Drafts & `useVibeFormDraft()` Hook',
+                'title' => 'Long-Term Drafts in Local Storage (`storageType="local"`)',
                 'desc' => 'Set `storageType="local"` with `expireHours={48}` on `<VibeForm>`, or bind `useVibeFormDraft()` directly inside controlled React state for long-lived drafts with configurable TTL expiration.',
+                'preview_title' => 'Article Draft Form (Local Storage)',
                 'security_title' => 'Sensitive Field Exclusion',
                 'security_body' => 'Passwords, file inputs, and hidden fields are automatically excluded from draft persistence, and drafts clear immediately upon valid submission or explicit `clearDraft()`.',
             ],
             'sections_context' => [
                 'title' => 'Two-Column `<FormSection>`, `<FormActions>` & Validation Context',
                 'desc' => 'Structure desktop forms with two-column `<FormSection>` fieldsets and consume scalar or array server validation messages deeply using `useFieldError()` and `useFormStatus()` without manual prop drilling.',
+                'preview_title' => 'Multi-Column Registration & Context Validation',
                 'rust_title' => 'Backend 422 Validation Error Shape (Axum / Laravel)',
             ],
             'card_modal' => [
                 'title' => 'Forms Inside `<Modal>` & `<Sheet>` Drawers',
                 'desc' => 'Nest `<VibeForm>` cleanly inside Top-Layer `<Modal>` dialogs or slide-over `<Sheet>` drawers while keeping validation boundaries, footer alignment, and closing lifecycles intact.',
+                'preview_title' => 'Modal & Slide-Over Dialog Forms',
             ],
             'notifications_confirm' => [
-                'title' => 'Status Notifications (`status`) & Pre-Submit Confirmation (`confirmSubmit`)',
+                'title' => 'Status Notifications (`status`) & Submit Confirmation (`confirmSubmit`)',
                 'desc' => 'Trigger automatic toast or modal status feedback (`status="toast"` or `status="alert"`) and gate destructive or production mutations behind `confirmSubmit` via `AlertProvider`.',
+                'preview_title' => 'Confirmation via Alert & Status Notifications',
             ],
         ],
         'props' => [

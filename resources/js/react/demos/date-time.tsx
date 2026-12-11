@@ -12,18 +12,19 @@ import {
 import { INPUT_SIZES, INPUT_VARIANTS } from './inputs';
 
 export function DateTimeOverviewDemo() {
-    const [val, setVal] = React.useState<string | string[]>('2026-12-09');
+    const [range, setRange] = React.useState<string | string[]>(['2026-12-09', '2026-12-16']);
 
     return (
-        <div className="w-full max-w-sm">
+        <div className="w-full max-w-md">
             <DateTime
-                type="single"
-                label="Release Window"
+                type="range"
+                name="hero_campaign_schedule"
+                label="Campaign Schedule"
                 presets
+                dualMonth
                 clearable
-                value={val}
-                onValueChange={setVal}
-                description="Controlled value/onValueChange or uncontrolled form input."
+                value={range}
+                onValueChange={setRange}
             />
         </div>
     );

@@ -178,7 +178,7 @@ describe('Form, Input, Action & Surface parity with Blade', () => {
 
         // Nav variant line active indicator + success badge
         const navLink = screen.getByRole('link', { name: /Docs/i });
-        expect(navLink.className).toContain('before:bg-primary');
+        expect(navLink.className).toContain('before:bg-[var(--nav-indicator)]');
         expect(screen.getByText('5').className).toContain('bg-success/15');
     });
 

@@ -1,5 +1,6 @@
 import * as React from 'react';
 import {
+    Avatar,
     Badge,
     Breadcrumb,
     BreadcrumbItem,
@@ -367,6 +368,30 @@ export function SwipeOverviewDemo() {
     );
 }
 
+export function SwipeBasicUsageDemo() {
+    const toast = useVibeToast();
+    return (
+        <div className="w-full max-w-sm">
+            <Swipe
+                label="Slide to confirm action"
+                confirmedLabel="Confirmed"
+                onConfirm={() => {
+                    toast.success('Swipe confirmation completed.');
+                }}
+            />
+        </div>
+    );
+}
+
+export function SwipeCornerShapeDemo() {
+    return (
+        <div className="space-y-3 w-full max-w-md">
+            <Swipe label="Standard Rounded Track" variant="primary" />
+            <Swipe label="Full Pill Shape (rounded-full)" className="rounded-full" variant="success" />
+        </div>
+    );
+}
+
 export function SwipeVariantsDemo() {
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl">
@@ -621,78 +646,122 @@ export function ShowCustomFooterDemo() {
 
 export function HeaderOverviewDemo() {
     return (
-        <Header
-            className="w-full rounded-xl"
-            sticky={false}
-            brand={
-                <div className="flex items-center gap-2">
-                    <span className="size-2.5 rounded-full bg-primary" />
-                    <span className="font-bold text-sm">Teknovate Cloud</span>
-                </div>
-            }
-            actions={
-                <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="font-mono">v1.0</Badge>
-                    <Button variant="primary" size="xs">Deploy</Button>
-                </div>
-            }
-        >
-            <nav className="hidden sm:flex items-center gap-4 text-xs text-muted-foreground">
-                <a href="#overview" className="text-foreground font-medium">Overview</a>
-                <a href="#variants" className="hover:text-foreground">Metrics</a>
-                <a href="#sizes" className="hover:text-foreground">Billing</a>
-            </nav>
+        <Header className="w-full rounded-xl border">
+            <div>
+                <HeaderHeading>Deployments Overview</HeaderHeading>
+                <HeaderSubheading>
+                    Monitor regional edge rollout pipelines, audit logs, and environment secrets.
+                </HeaderSubheading>
+            </div>
+            <HeaderActions>
+                <Button variant="secondary">View Logs</Button>
+                <Button variant="primary">New Release</Button>
+            </HeaderActions>
         </Header>
     );
 }
 
-export function HeaderVariantDemo({ variant }: { variant: HeaderVariant }) {
+export function HeaderBasicDemo() {
     return (
-        <Header
-            variant={variant}
-            sticky={false}
-            className="rounded-lg w-full"
-            brand={<span className="font-semibold text-xs capitalize">{variant} Header</span>}
-            actions={<Button size="xs" variant="secondary">Action</Button>}
-        />
+        <Header className="w-full rounded-xl border">
+            <div>
+                <HeaderHeading>Team Directory</HeaderHeading>
+                <HeaderSubheading>Configure role permissions and multi-factor requirements.</HeaderSubheading>
+            </div>
+            <HeaderActions>
+                <Button variant="secondary">Export CSV</Button>
+                <Button variant="primary">Add Member</Button>
+            </HeaderActions>
+        </Header>
     );
 }
 
 export function HeaderSizesDemo() {
+    const items = [
+        { size: 'sm' as const, title: 'Small Header (sm)', sub: 'Compact padding for drawer or dialog containers.' },
+        { size: 'default' as const, title: 'Default Header (default)', sub: 'Standard responsive page header spacing.' },
+        { size: 'lg' as const, title: 'Large Header (lg)', sub: 'Spacious overview spacing for top-level hubs.' },
+    ];
+
     return (
-        <div className="space-y-3 w-full">
-            {(['sm', 'md', 'lg'] as const).map((sz) => (
-                <Header
-                    key={sz}
-                    size={sz}
-                    variant="bordered"
-                    sticky={false}
-                    className="rounded-lg"
-                    brand={<span className="font-mono text-xs">size=&quot;{sz}&quot;</span>}
-                    actions={<Badge size="xs" variant="secondary">Height preset</Badge>}
-                />
+        <div className="space-y-4 w-full">
+            {items.map((h) => (
+                <Header key={h.size} size={h.size} className="rounded-xl border">
+                    <div>
+                        <HeaderHeading>{h.title}</HeaderHeading>
+                        <HeaderSubheading>{h.sub}</HeaderSubheading>
+                    </div>
+                    <HeaderActions>
+                        <Badge variant="outline" className="font-mono">
+                            size=&quot;{h.size}&quot;
+                        </Badge>
+                    </HeaderActions>
+                </Header>
             ))}
         </div>
     );
 }
 
+export function HeaderVariantsDemo() {
+    const variants: Array<{ variant: HeaderVariant; label: string }> = [
+        { variant: 'default', label: 'Default / Card Surface' },
+        { variant: 'header', label: 'Header Token Surface (variant="header")' },
+        { variant: 'muted', label: 'Muted Surface (variant="muted")' },
+        { variant: 'glass', label: 'Translucent Glass (variant="glass")' },
+        { variant: 'primary', label: 'Primary Accent (variant="primary")' },
+    ];
+
+    return (
+        <div className="space-y-4 w-full">
+            {variants.map((v) => (
+                <Header key={v.variant} variant={v.variant} className="rounded-xl border">
+                    <div>
+                        <HeaderHeading>{v.label}</HeaderHeading>
+                        <HeaderSubheading>
+                            Configure role permissions and multi-factor requirements.
+                        </HeaderSubheading>
+                    </div>
+                    <HeaderActions>
+                        <Badge variant="secondary" className="font-mono">
+                            {v.variant}
+                        </Badge>
+                    </HeaderActions>
+                </Header>
+            ))}
+        </div>
+    );
+}
+
+export function HeaderVariantDemo({ variant }: { variant: HeaderVariant }) {
+    return (
+        <Header variant={variant} sticky={false} className="rounded-xl border w-full">
+            <div>
+                <HeaderHeading className="capitalize">{variant} Header</HeaderHeading>
+                <HeaderSubheading>Surface token preview for Header variants.</HeaderSubheading>
+            </div>
+            <HeaderActions>
+                <Button variant="secondary">Action</Button>
+            </HeaderActions>
+        </Header>
+    );
+}
+
 export function HeaderStickyDemo() {
     return (
-        <div className="w-full max-h-56 overflow-y-auto rounded-xl border border-border bg-background">
-            <Header
-                sticky
-                variant="glass"
-                size="md"
-                brand={<span className="font-bold text-sm">Sticky Glass Header</span>}
-                actions={<Button size="xs" variant="secondary">Docs</Button>}
-            />
-            <div className="p-4 space-y-3 text-xs text-muted-foreground">
-                <p>Scroll inside this preview box to see backdrop blur stick to top-0.</p>
-                <p>Supports sm (48px), md (56px), and lg (64px) bar heights cleanly.</p>
-                <p>Combine brand and actions slots for authentication controls or search buttons.</p>
-                <p>Extra scroll filler row 1 — semantic border stays visible.</p>
-                <p>Extra scroll filler row 2 — glass translucency reveals blurred surface below.</p>
-                <p>Extra scroll filler row 3 — bottom reached.</p>
+        <div className="w-full h-56 overflow-y-auto rounded-xl border border-border bg-muted/10 relative">
+            <Header sticky size="sm" variant="header" threshold={10}>
+                <div>
+                    <HeaderHeading>Payment Transaction Details</HeaderHeading>
+                    <HeaderSubheading>Reference ID: TRX-2026-981023</HeaderSubheading>
+                </div>
+                <HeaderActions>
+                    <Button size="sm" variant="primary">Save Changes</Button>
+                </HeaderActions>
+            </Header>
+            <div className="p-6 space-y-6 text-xs text-muted-foreground">
+                <p>Scroll down inside this box to observe backdrop blur activation when `is-scrolled` toggles.</p>
+                <div className="h-24 rounded-lg bg-card border border-border/60" />
+                <div className="h-24 rounded-lg bg-card border border-border/60" />
             </div>
         </div>
     );
@@ -700,14 +769,20 @@ export function HeaderStickyDemo() {
 
 export function HeaderCompositionDemo() {
     return (
-        <Header variant="card" size="lg" sticky={false} className="w-full rounded-xl border border-border">
-            <div className="flex flex-col min-w-0">
-                <HeaderHeading>Billing &amp; Usage</HeaderHeading>
-                <HeaderSubheading>Manage metered compute quotas, VAT invoices, and alert limits.</HeaderSubheading>
+        <Header className="w-full rounded-xl border">
+            <div className="flex items-center gap-3.5">
+                <Avatar name="Sarah Jenkins" size="md" />
+                <div>
+                    <div className="flex items-center gap-2">
+                        <HeaderHeading>Sarah Jenkins</HeaderHeading>
+                        <Badge variant="success">Active</Badge>
+                    </div>
+                    <HeaderSubheading>Lead Product Designer • Design Systems</HeaderSubheading>
+                </div>
             </div>
             <HeaderActions>
-                <Button size="sm" variant="secondary">Download CSV</Button>
-                <Button size="sm" variant="primary">Upgrade Tier</Button>
+                <Button variant="secondary">Settings</Button>
+                <Button variant="primary">Edit Profile</Button>
             </HeaderActions>
         </Header>
     );
@@ -717,25 +792,72 @@ export function HeaderCompositionDemo() {
 /* Nav Demos                                                                  */
 /* -------------------------------------------------------------------------- */
 
+const NavDashboardIcon = (
+    <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <rect width="7" height="9" x="3" y="3" rx="1" />
+        <rect width="7" height="5" x="14" y="3" rx="1" />
+        <rect width="7" height="9" x="14" y="12" rx="1" />
+        <rect width="7" height="5" x="3" y="16" rx="1" />
+    </svg>
+);
+
+const NavChartIcon = (
+    <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <path d="M3 3v18h18" />
+        <path d="m19 9-5 5-4-4-3 3" />
+    </svg>
+);
+
 export function NavOverviewDemo() {
-    const [active, setActive] = React.useState('overview');
+    const [active, setActive] = React.useState('dashboard');
 
     return (
-        <div className="w-full max-w-xs rounded-xl border border-border bg-card p-3">
-            <Nav variant="sidebar" indicator>
-                <NavLabel>Workspace</NavLabel>
-                <NavItem active={active === 'overview'} onClick={(e) => { e.preventDefault(); setActive('overview'); }} href="#overview">
-                    Overview
+        <div className="w-full max-w-xs border border-border rounded-xl p-3 bg-card">
+            <Nav variant="sidebar">
+                <NavItem
+                    href="#dashboard"
+                    icon={NavDashboardIcon}
+                    active={active === 'dashboard'}
+                    onClick={(e) => {
+                        e.preventDefault();
+                        setActive('dashboard');
+                    }}
+                >
+                    Dashboard
                 </NavItem>
-                <NavItem active={active === 'tokens'} badge="4" onClick={(e) => { e.preventDefault(); setActive('tokens'); }} href="#tokens">
-                    API Tokens
+                <NavItem
+                    href="#analytics"
+                    icon={NavChartIcon}
+                    badge="12"
+                    badgeColor="primary"
+                    active={active === 'analytics'}
+                    onClick={(e) => {
+                        e.preventDefault();
+                        setActive('analytics');
+                    }}
+                >
+                    Analytics
                 </NavItem>
-                <NavGroup title="Infrastructure" defaultOpen>
-                    <NavItem active={active === 'rust'} onClick={(e) => { e.preventDefault(); setActive('rust'); }} href="#rust">
-                        Axum Nodes
+                <NavGroup title="Settings" defaultOpen>
+                    <NavItem
+                        href="#general"
+                        active={active === 'general'}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            setActive('general');
+                        }}
+                    >
+                        General
                     </NavItem>
-                    <NavItem active={active === 'ssr'} onClick={(e) => { e.preventDefault(); setActive('ssr'); }} href="#ssr">
-                        Vite SSR
+                    <NavItem
+                        href="#security"
+                        active={active === 'security'}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            setActive('security');
+                        }}
+                    >
+                        Security
                     </NavItem>
                 </NavGroup>
             </Nav>
@@ -743,13 +865,62 @@ export function NavOverviewDemo() {
     );
 }
 
+export function NavBasicDemo() {
+    return (
+        <div className="w-full max-w-xs border border-border rounded-xl p-3 bg-card">
+            <Nav>
+                <NavItem href="#dashboard" active onClick={(e) => e.preventDefault()}>
+                    Dashboard
+                </NavItem>
+                <NavItem href="#analytics" onClick={(e) => e.preventDefault()}>
+                    Analytics
+                </NavItem>
+                <NavItem href="#inbox" badge="4" badgeColor="info" onClick={(e) => e.preventDefault()}>
+                    Inbox
+                </NavItem>
+                <NavItem href="#notifications" badge="New" badgeColor="success" onClick={(e) => e.preventDefault()}>
+                    Notifications
+                </NavItem>
+            </Nav>
+        </div>
+    );
+}
+
+export function NavLabelsDemo() {
+    return (
+        <div className="w-full max-w-xs border border-border rounded-xl p-3 bg-card">
+            <Nav>
+                <NavLabel title="WORKSPACE" collapsible defaultOpen>
+                    <NavItem href="#dashboard" onClick={(e) => e.preventDefault()}>
+                        Dashboard
+                    </NavItem>
+                </NavLabel>
+                <NavLabel title="ADMINISTRATION" collapsible defaultOpen>
+                    <NavItem href="#users" onClick={(e) => e.preventDefault()}>
+                        Users &amp; Roles
+                    </NavItem>
+                    <NavItem href="#security" onClick={(e) => e.preventDefault()}>
+                        Security
+                    </NavItem>
+                    <NavItem href="#audit" onClick={(e) => e.preventDefault()}>
+                        Audit Logs
+                    </NavItem>
+                </NavLabel>
+            </Nav>
+        </div>
+    );
+}
+
 export function NavVariantDemo({ variant }: { variant: NavVariant }) {
     return (
-        <div className="w-full max-w-xs rounded-xl border border-border bg-card p-2.5">
-            <Nav variant={variant} density="compact">
-                <NavLabel>{variant}</NavLabel>
-                <NavItem active href="#overview">Active Item</NavItem>
-                <NavItem href="#metrics">Inactive Item</NavItem>
+        <div className="w-full max-w-xs rounded-xl border border-border bg-card p-3">
+            <Nav variant={variant} indicator={variant === 'line'}>
+                <NavItem active href="#dashboard" onClick={(e) => e.preventDefault()}>
+                    Dashboard
+                </NavItem>
+                <NavItem href="#orders" onClick={(e) => e.preventDefault()}>
+                    Orders
+                </NavItem>
             </Nav>
         </div>
     );
@@ -757,19 +928,31 @@ export function NavVariantDemo({ variant }: { variant: NavVariant }) {
 
 export function NavDensityDemo() {
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
-            <div className="rounded-xl border border-border bg-card p-3">
-                <Nav variant="sidebar" density="compact" indicator>
-                    <NavLabel>Compact Density</NavLabel>
-                    <NavItem href="#overview" active badge="New">Dashboard</NavItem>
-                    <NavItem href="#metrics">Telemetry</NavItem>
+        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl">
+            <div className="border border-border rounded-xl p-3 bg-card space-y-2">
+                <Badge variant="outline" className="font-mono">
+                    variant=&quot;line&quot; indicator
+                </Badge>
+                <Nav variant="line" indicator>
+                    <NavItem href="#dashboard" active onClick={(e) => e.preventDefault()}>
+                        Dashboard
+                    </NavItem>
+                    <NavItem href="#orders" onClick={(e) => e.preventDefault()}>
+                        Orders
+                    </NavItem>
                 </Nav>
             </div>
-            <div className="rounded-xl border border-border bg-card p-3">
-                <Nav variant="line" density="relaxed">
-                    <NavLabel>Relaxed Line Indicator</NavLabel>
-                    <NavItem href="#overview" active>Dashboard</NavItem>
-                    <NavItem href="#metrics">Telemetry</NavItem>
+            <div className="border border-border rounded-xl p-3 bg-card space-y-2">
+                <Badge variant="outline" className="font-mono">
+                    variant=&quot;subtle&quot; density=&quot;compact&quot;
+                </Badge>
+                <Nav variant="subtle" density="compact">
+                    <NavItem href="#dashboard" active onClick={(e) => e.preventDefault()}>
+                        Dashboard
+                    </NavItem>
+                    <NavItem href="#orders" onClick={(e) => e.preventDefault()}>
+                        Orders
+                    </NavItem>
                 </Nav>
             </div>
         </div>
@@ -778,16 +961,26 @@ export function NavDensityDemo() {
 
 export function NavGroupsDemo() {
     return (
-        <div className="w-full max-w-xs rounded-xl border border-border bg-sidebar p-3">
-            <Nav variant="sidebar" indicator>
-                <NavLabel>Platform</NavLabel>
-                <NavItem href="#home" active badge="99+">Overview</NavItem>
-                <NavGroup title="Observability" defaultOpen>
-                    <NavItem href="#logs">Access Logs</NavItem>
-                    <NavItem href="#alerts">Alert Rules</NavItem>
+        <div className="w-full max-w-xs border border-border rounded-xl p-3 bg-card">
+            <Nav>
+                <NavGroup title="E-Commerce" active defaultOpen>
+                    <NavItem href="#products" active onClick={(e) => e.preventDefault()}>
+                        Products
+                    </NavItem>
+                    <NavItem href="#orders" onClick={(e) => e.preventDefault()}>
+                        Orders
+                    </NavItem>
+                    <NavItem href="#customers" onClick={(e) => e.preventDefault()}>
+                        Customers
+                    </NavItem>
                 </NavGroup>
-                <NavGroup title="Administration">
-                    <NavItem href="#team">Team Members</NavItem>
+                <NavGroup title="Content">
+                    <NavItem href="#articles" onClick={(e) => e.preventDefault()}>
+                        Articles
+                    </NavItem>
+                    <NavItem href="#categories" onClick={(e) => e.preventDefault()}>
+                        Categories
+                    </NavItem>
                 </NavGroup>
             </Nav>
         </div>
@@ -801,26 +994,34 @@ export function NavPinnedHistoryDemo() {
     ]);
 
     return (
-        <div className="w-full max-w-xs rounded-xl border border-border bg-sidebar p-3">
-            <Nav variant="sidebar" pinnable maxPin={3} storageKey="vibe-docs-demo-nav-pins">
-                <NavPinned title="Pinned Shortcuts" />
-                <NavHistory
-                    title="Recent Views"
-                    items={history}
-                    onSelect={(entry) => window.location.hash = entry.url}
-                    onClear={() => setHistory([])}
-                />
-                <NavLabel collapsible defaultOpen>Operations</NavLabel>
-                <NavItem pinId="op-perf" href="#perf" active badge="Live" badgeColor="success">
-                    Perf Analytics
-                </NavItem>
-                <NavItem pinId="op-orders" href="#orders" badge={4} badgeColor="info">
-                    Incoming Webhooks
-                </NavItem>
-                <NavItem pinId="op-audit" href="#audit" badge="Warn" badgeColor="warning">
-                    Audit Logs
-                </NavItem>
-            </Nav>
+        <div className="w-full max-w-xs space-y-3">
+            <p className="text-xs text-muted-foreground text-center">
+                Hover over menu rows below and click the Pin toggle to pin or unpin items live.
+            </p>
+            <div className="border border-border rounded-xl p-3 bg-card">
+                <Nav variant="sidebar" pinnable maxPin={3} storageKey="vibe-docs-demo-nav-pins">
+                    <NavPinned title="Pinned Shortcuts" />
+                    <NavHistory
+                        title="Recently Visited"
+                        items={history}
+                        onSelect={(entry) => {
+                            window.location.hash = entry.url;
+                        }}
+                        onClear={() => setHistory([])}
+                    />
+                    <NavLabel title="WORKSPACE FEATURES" collapsible defaultOpen>
+                        <NavItem pinId="pin-perf" href="#perf" onClick={(e) => e.preventDefault()}>
+                            Performance
+                        </NavItem>
+                        <NavItem pinId="pin-orders" href="#orders" badge={4} badgeColor="info" onClick={(e) => e.preventDefault()}>
+                            Incoming Orders
+                        </NavItem>
+                        <NavItem pinId="pin-audit" href="#audit" badge="Warn" badgeColor="warning" onClick={(e) => e.preventDefault()}>
+                            Audit Logs
+                        </NavItem>
+                    </NavLabel>
+                </Nav>
+            </div>
         </div>
     );
 }
@@ -829,19 +1030,78 @@ export function NavPinnedHistoryDemo() {
 /* Breadcrumb Demos                                                           */
 /* -------------------------------------------------------------------------- */
 
-const BREADCRUMB_ITEMS = [
-    { label: 'Docs', href: '#docs' },
-    { label: 'React', href: '#react' },
-    { label: 'Navigation', href: '#nav' },
-    { label: 'Breadcrumb', current: true },
-];
+const HomeGlyph = (
+    <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    </svg>
+);
 
 export function BreadcrumbOverviewDemo() {
-    return <Breadcrumb showHome separator="chevron" items={BREADCRUMB_ITEMS} />;
+    return (
+        <div className="w-full">
+            <Breadcrumb
+                title="Project Overview"
+                titleTag="span"
+                showHome={false}
+                actions={<Button variant="primary">Deploy</Button>}
+            >
+                <BreadcrumbItem href="#home">Home</BreadcrumbItem>
+                <BreadcrumbItem href="#workspaces">Workspaces</BreadcrumbItem>
+                <BreadcrumbItem current>Core UI</BreadcrumbItem>
+            </Breadcrumb>
+        </div>
+    );
+}
+
+export function BreadcrumbBasicDemo() {
+    return (
+        <div className="w-full space-y-6">
+            <Breadcrumb title="User Management" titleTag="span" showHome={false}>
+                <BreadcrumbItem href="#home">Home</BreadcrumbItem>
+                <BreadcrumbItem href="#products">Products</BreadcrumbItem>
+                <BreadcrumbItem href="#electronics">Electronics</BreadcrumbItem>
+                <BreadcrumbItem current>Workstation Pro</BreadcrumbItem>
+            </Breadcrumb>
+            <Breadcrumb showHome={false}>
+                <BreadcrumbItem href="#home">Home</BreadcrumbItem>
+                <BreadcrumbItem current>Workstation Pro</BreadcrumbItem>
+            </Breadcrumb>
+        </div>
+    );
+}
+
+export function BreadcrumbButtonSlotDemo() {
+    return (
+        <div className="w-full">
+            <Breadcrumb
+                title="User Management"
+                titleTag="span"
+                showHome={false}
+                actions={
+                    <div className="flex items-center gap-2">
+                        <Button variant="secondary">Export</Button>
+                        <Button variant="primary">Add Member</Button>
+                    </div>
+                }
+            >
+                <BreadcrumbItem href="#home">Home</BreadcrumbItem>
+                <BreadcrumbItem current>User Management</BreadcrumbItem>
+            </Breadcrumb>
+        </div>
+    );
 }
 
 export function BreadcrumbVariantDemo({ separator }: { separator: BreadcrumbSeparatorType }) {
-    return <Breadcrumb showHome separator={separator} items={BREADCRUMB_ITEMS} />;
+    return (
+        <Breadcrumb showHome={false} separator={separator} wrap>
+            <BreadcrumbItem href="#home">
+                {HomeGlyph}
+                <span>Home</span>
+            </BreadcrumbItem>
+            <BreadcrumbItem href="#orders">Orders</BreadcrumbItem>
+            <BreadcrumbItem current>Invoice #INV-2026</BreadcrumbItem>
+        </Breadcrumb>
+    );
 }
 
 export function BreadcrumbCollapseDemo() {
@@ -850,6 +1110,7 @@ export function BreadcrumbCollapseDemo() {
             <Breadcrumb
                 maxItems={3}
                 separator="chevron"
+                showHome={false}
                 items={[
                     { label: 'Organization', href: '#org' },
                     { label: 'Production Cluster', href: '#cluster' },
@@ -880,9 +1141,9 @@ export function BreadcrumbAutoTitleDemo() {
                 routeLabels={{ billing: 'Billing & Plan' }}
                 title="Invoices & Usage"
                 titleTag="h3"
-                actions={<Button size="xs" variant="secondary">Export PDF</Button>}
+                actions={<Button variant="secondary">Export PDF</Button>}
             />
-            <Breadcrumb wrap separator="->">
+            <Breadcrumb wrap separator="->" showHome={false}>
                 <BreadcrumbItem href="#home">Home</BreadcrumbItem>
                 <BreadcrumbItem href="#settings">Settings</BreadcrumbItem>
                 <BreadcrumbItem current>SSH Deploy Keys</BreadcrumbItem>

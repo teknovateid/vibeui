@@ -33,27 +33,22 @@ RUST;
             'secondaryBadge' => '<VibeForm>',
             'installSlug' => 'vibe-form',
             'heroPreview' => [
+                'titleKey' => 'components.form.hero_preview_title',
                 'demo' => 'form-demo',
                 'code' => <<<'TSX'
-import { useForm } from '@inertiajs/react';
-import { Button, Card, CardContent, CardFooter, Checkbox, Input, Select, Textarea, VibeForm, normalizeInertiaError } from 'vibeui';
+import { Button, Input, VibeForm, useVibeToast } from 'vibeui';
 
-export function ProfileSettingsForm({ initial }) {
-  const { data, setData, post, processing, isDirty, errors, clearErrors } = useForm(initial);
-
+export function AjaxProfileForm() {
+  const toast = useVibeToast();
   return (
-    <VibeForm errors={errors} processing={processing} isDirty={isDirty} preventUnsaved clearErrors={clearErrors} onSubmit={() => post('/settings')}>
-      <Card>
-        <CardContent className="space-y-4">
-          <Input name="email" type="email" label="Work Email" required value={data.email} onChange={(e) => setData('email', e.target.value)} error={normalizeInertiaError(errors, 'email')} />
-          <Select name="role" label="Member Role" value={data.role} onValueChange={(v) => setData('role', String(v))} options={[{ value: 'owner', label: 'Owner' }, { value: 'maintainer', label: 'Maintainer' }]} />
-          <Textarea name="notes" label="Notes" autoResize value={data.notes} onChange={(e) => setData('notes', e.target.value)} />
-          <Checkbox name="agree" label="Agree to schema contracts" checked={data.agree} onCheckedChange={(v) => setData('agree', Boolean(v))} />
-        </CardContent>
-        <CardFooter className="justify-end">
-          <Button type="submit" variant="primary" loading={processing}>Save Settings</Button>
-        </CardFooter>
-      </Card>
+    <VibeForm
+      status
+      className="space-y-4 max-w-md mx-auto"
+      onSubmit={(e) => { e.preventDefault(); toast.success('Saved!'); }}
+    >
+      <Input name="full_name" label="Full Name" placeholder="Alex Morgan" required />
+      <Input type="email" name="email" label="Work Email" placeholder="alex@company.com" required />
+      <Button type="submit" variant="primary">Save Profile</Button>
     </VibeForm>
   );
 }
@@ -76,9 +71,33 @@ TSX,
             ],
             'sections' => [
                 [
+                    'id' => 'basic-usage',
+                    'titleKey' => 'components.form.sections.basic_usage.title',
+                    'descKey' => 'components.form.sections.basic_usage.desc',
+                    'previewTitleKey' => 'components.form.sections.basic_usage.preview_title',
+                    'demo' => 'form-basic-usage',
+                    'code' => <<<'TSX'
+import { Button, FormActions, Input, Textarea, VibeForm } from 'vibeui';
+
+export function SimpleContactForm() {
+  return (
+    <VibeForm action="/contact" method="POST" className="space-y-4">
+      <Input name="full_name" label="Full Name" placeholder="Alex Morgan" required />
+      <Input name="email" type="email" label="Work Email" placeholder="alex@company.com" required />
+      <Textarea name="message" label="Message" placeholder="Write your inquiry..." />
+      <FormActions>
+        <Button type="submit" variant="primary">Send Message</Button>
+      </FormActions>
+    </VibeForm>
+  );
+}
+TSX,
+                ],
+                [
                     'id' => 'session-storage',
                     'titleKey' => 'components.form.sections.session_storage.title',
                     'descKey' => 'components.form.sections.session_storage.desc',
+                    'previewTitleKey' => 'components.form.sections.session_storage.preview_title',
                     'demo' => 'form-session-storage',
                     'code' => <<<'TSX'
 import { Button, FormActions, Input, VibeForm } from 'vibeui';
@@ -100,6 +119,7 @@ TSX,
                     'id' => 'local-storage',
                     'titleKey' => 'components.form.sections.local_storage.title',
                     'descKey' => 'components.form.sections.local_storage.desc',
+                    'previewTitleKey' => 'components.form.sections.local_storage.preview_title',
                     'demo' => 'form-local-storage',
                     'callout' => [
                         'variant' => 'warning',
@@ -136,6 +156,7 @@ TSX,
                     'id' => 'sections-context',
                     'titleKey' => 'components.form.sections.sections_context.title',
                     'descKey' => 'components.form.sections.sections_context.desc',
+                    'previewTitleKey' => 'components.form.sections.sections_context.preview_title',
                     'demo' => 'form-sections',
                     'code' => <<<'TSX'
 import { Button, Checkbox, FormActions, FormSection, Input, VibeForm, useFieldError } from 'vibeui';
@@ -173,6 +194,7 @@ TSX,
                     'id' => 'card-modal',
                     'titleKey' => 'components.form.sections.card_modal.title',
                     'descKey' => 'components.form.sections.card_modal.desc',
+                    'previewTitleKey' => 'components.form.sections.card_modal.preview_title',
                     'demo' => 'form-card-modal',
                     'code' => <<<'TSX'
 import { Button, Input, Modal, ModalFooter, VibeForm } from 'vibeui';
@@ -196,6 +218,7 @@ TSX,
                     'id' => 'notifications-confirm',
                     'titleKey' => 'components.form.sections.notifications_confirm.title',
                     'descKey' => 'components.form.sections.notifications_confirm.desc',
+                    'previewTitleKey' => 'components.form.sections.notifications_confirm.preview_title',
                     'demo' => 'form-notifications-confirm',
                     'code' => <<<'TSX'
 import { Button, FormActions, Input, VibeForm } from 'vibeui';

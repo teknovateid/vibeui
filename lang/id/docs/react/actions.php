@@ -95,9 +95,12 @@ return [
         'sections' => [
             'variants' => ['title' => 'Varian Semantik', 'desc' => 'Gaya solid, garis luar, ghost, sekunder, hingga warna status lembut transparan.'],
             'sizes' => ['title' => 'Skala Ukuran (`xs` – `xl`)', 'desc' => 'Tinggi lencana dan skala huruf yang selaras dengan tabel padat maupun tajuk halaman.'],
-            'indicators' => ['title' => 'Titik Status & Animasi Berdenyut', 'desc' => 'Gabungkan `dot` dan `dotPulse` untuk menunjukkan status worker langsung atau peringatan.'],
-            'affixes' => ['title' => 'Prefix, Suffix & Lencana Tautan', 'desc' => 'Sematkan satuan monospasi atau jadikan lencana dapat diklik layaknya tautan lewat prop `href`.'],
+            'pill' => ['title' => 'Gaya Pill / Membulat Penuh', 'desc' => 'Membulatkan sudut lencana secara penuh menggunakan class `className="rounded-full"`.'],
+            'indicators' => ['title' => 'Titik Status (`dot` & `dotPulse`)', 'desc' => 'Gabungkan `dot` dan `dotPulse` untuk menunjukkan status worker langsung atau peringatan.'],
+            'animations' => ['title' => 'Animasi Perhatian (`pulse`, `pop`, `shake`, `wobble`)', 'desc' => 'Terapkan gerak keyframe halus pada indikator penghitung maupun lencana penting.'],
+            'affixes' => ['title' => 'Ikon, Prefix & Suffix', 'desc' => 'Padukan ikon kiri/kanan bersama anotasi monospasi `prefix` versi atau satuan `suffix`.'],
             'dismiss' => ['title' => 'Daftar Tag Dapat Dihapus Interaktif', 'desc' => 'Sertakan callback `onDismiss` agar pengguna dapat menyingkirkan filter aktif seketika.'],
+            'as_link' => ['title' => 'Lencana Tautan (`href`)', 'desc' => 'Jadikan lencana elemen tautan `<a>` interaktif untuk navigasi langsung.'],
         ],
         'props' => [
             'variant' => 'Preset kontras permukaan dan warna semantik lencana.',
@@ -122,9 +125,11 @@ return [
         'description' => 'Foto profil lingkaran atau kotak yang otomatis menampilkan inisial deterministik saat gambar kosong dilengkapi indikator kehadiran dan `AvatarGroup`.',
         'usage' => ['desc' => 'Berikan `src` atau `name` pada `<Avatar>`. Default memakai `size="md"`, `shape="circle"`, dan warna hash otomatis (`color="auto"`).'],
         'sections' => [
-            'variants' => ['title' => 'Warna Hash Otomatis & Semantik', 'desc' => 'Tetapkan latar warna deterministik berdasarkan `name` maupun palet warna eksplisit.'],
+            'fallbacks' => ['title' => 'Inisial & Cadangan Gambar Error', 'desc' => 'Otomatis mengekstrak dua huruf inisial rapi atau beralih mulus saat URL `src` kosong/rusak.'],
             'sizes' => ['title' => 'Skala Ukuran (`xs` – `2xl`)', 'desc' => 'Ukuran bervariasi mulus mulai avatar kecil 24px hingga potret profil 80px.'],
-            'shapes' => ['title' => 'Bentuk Lingkaran vs Persegi & Cadangan Error', 'desc' => 'Pilih bentuk `circle` atau persegi `rounded-xl` `square` disertai indikator `online` / `busy` / `away` / `offline`.'],
+            'shapes' => ['title' => 'Geometri Lingkaran vs Persegi', 'desc' => 'Pilih identitas lingkaran (`circle`) atau ikon workspace kotak membulat (`square`).'],
+            'indicators' => ['title' => 'Titik Status Kehadiran (`online`, `away`, `busy`, `offline`)', 'desc' => 'Tampilkan indikator ketersediaan langsung di sudut bingkai avatar.'],
+            'variants' => ['title' => 'Warna Hash Otomatis & Semantik', 'desc' => 'Tetapkan latar warna deterministik berdasarkan `name` maupun palet warna eksplisit.'],
             'group' => ['title' => '`AvatarGroup` Bertumpuk & Penghitung `+N`', 'desc' => 'Tumpuk avatar anggota tim lalu ringkas anggota berlebih ke dalam lencana `+N` otomatis.'],
         ],
         'props' => [
@@ -155,8 +160,10 @@ return [
         'description' => 'Komponen geser-untuk-konfirmasi (`Swipe` / `ButtonSwipe`) pencegah aksi tidak sengaja dengan ambang seret, navigasi keyboard, input form tersembunyi, ikon kustom, mode `readOnly`, serta Promise asinkron.',
         'usage' => ['desc' => 'Pasang callback `onConfirm` (atau set `type="submit"` + `name`) pada `<Swipe>`. Default memakai `variant="primary"`, `size="md"`, dan `threshold={0.85}`.'],
         'sections' => [
+            'basic_usage' => ['title' => 'Penggunaan Dasar', 'desc' => 'Jalur konfirmasi geser interaktif yang mewajibkan tarikan penuh sebelum mengeksekusi aksi.'],
             'variants' => ['title' => 'Varian Jalur Semantik', 'desc' => 'Warnai tombol konfirmasi kritis, persetujuan, atau publikasi dengan warna semantik Vibe.'],
             'sizes' => ['title' => 'Skala Ukuran Jalur (`xs` – `xl`)', 'desc' => 'Konfirmasi ringkas sebaris hingga penggeser sentuh layar penuh.'],
+            'corner_shape' => ['title' => 'Bentuk Sudut & Track Pill', 'desc' => 'Ubah kelengkungan track dari sudut normal hingga pil penuh memakai `className="rounded-full"`.'],
             'async' => ['title' => 'Promise Asinkron, `autoReset` & Nonaktif', 'desc' => 'Tahan spinner loading selama operasi Promise berjalan lalu atur ulang ke status awal secara otomatis.'],
             'form_reset' => ['title' => 'Form Pill, Input Tersembunyi, `onReset` & `readOnly`', 'desc' => 'Kirim form otomatis memakai `name`/`value`/`type="submit"`, bentuk Track Pill dengan `className="rounded-full"`, atau tampilkan track status baca-saja (`readOnly`).'],
         ],
@@ -190,9 +197,11 @@ return [
         'description' => 'Utilitas salin ke papan klip sekali klik dengan mode tombol sebaris, kotak kode, penyamaran token rahasia, dan gelembung konfirmasi.',
         'usage' => ['desc' => 'Berikan `value` ke `<Clipboard>`. Default bekerja sebagai tombol sebaris `mode="inline"`, atau gunakan `mode="box"` untuk kotak perintah/input.'],
         'sections' => [
+            'basic_usage' => ['title' => 'Penggunaan Dasar (Tombol Sebaris)', 'desc' => 'Tombol salin ringkas sekali klik untuk tabel, toolbar, maupun baris aksi.'],
+            'target_element' => ['title' => 'Selektor Elemen DOM (`target`)', 'desc' => 'Salin teks atau nilai input dari elemen DOM lain secara dinamis saat diklik menggunakan selektor CSS.'],
             'variants' => ['title' => 'Varian Tampilan', 'desc' => 'Beradaptasi rapi dari tombol sekunder sebaris hingga kotak perintah terminal berawalan simbol.'],
             'sizes' => ['title' => 'Skala Ukuran (`xs` – `xl`)', 'desc' => 'Tinggi konsisten beserta tombol pemicu yang pas untuk setiap ukuran.'],
-            'modes' => ['title' => 'Mode Inline, Token Tersamar & Prefiks Kode', 'desc' => 'Sembunyikan kunci rahasia secara visual memakai `masked={true}` sementara nilai asli tersalin utuh.'],
+            'modes' => ['title' => 'Kotak Field, Kode & Token Tersamar', 'desc' => 'Sembunyikan kunci rahasia secara visual memakai `masked={true}` sementara nilai asli tersalin utuh.'],
             'bubbles' => ['title' => 'Arah Gelembung Notifikasi', 'desc' => 'Atur letak tooltip konfirmasi tersalin ke `top`, `bottom`, `left`, maupun `right`.'],
             'bank_account' => ['title' => 'Nomor Rekening Berukuran Besar', 'desc' => 'Padukan tipografi nomor rekening yang besar dan `tabular-nums` (diberi spasi agar mudah dibaca) dengan `value` angka mentah agar mudah ditempel ke aplikasi perbankan.'],
         ],
@@ -274,7 +283,8 @@ return [
         'description' => 'Garis pemisah horizontal dan vertikal aksesibel dilengkapi teks pembagi tepat di tengah garis.',
         'usage' => ['desc' => 'Render `<Separator />` secara horizontal (default), sisipkan label via `text="OR"`, atau gunakan `orientation="vertical"`.'],
         'sections' => [
-            'context' => ['title' => 'Pemakaian pada Auth & Navigasi', 'desc' => 'Pisahkan tombol masuk SSO dari formulir maupun tautan kebijakan di footer.'],
+            'orientations' => ['title' => 'Orientasi Horizontal & Vertikal', 'desc' => 'Render garis pemisah horizontal penuh maupun pembatas vertikal sebaris di dalam bilah flex.'],
+            'context' => ['title' => 'Pemisah Berlabel & Kartu Auth', 'desc' => 'Pisahkan tombol masuk SSO dari formulir dengan teks `text` terpusat di tengah garis.'],
         ],
         'props' => [
             'orientation' => 'Arah garis pemisah lengkap dengan atribut semantik `aria-orientation`.',
@@ -285,17 +295,39 @@ return [
     'header' => [
         'title' => 'Header',
         'description' => 'Bilah atas aplikasi responsif dengan 9 preset permukaan (`default`, `header`, `muted`, `card`, `glass`, `bordered`, `transparent`, `primary`, `sticky`), primitif heading/aksi modular, serta deteksi scroll `sticky`.',
+        'hero_preview_title' => 'Pratinjau Header',
         'usage' => ['desc' => 'Susun bilah atas via `<Header brand={...} actions={...} />` atau komposisi anak `<HeaderHeading>`, `<HeaderSubheading>`, dan `<HeaderActions>`.'],
         'sections' => [
-            'variants' => ['title' => 'Varian Tampilan Header', 'desc' => 'Pratinjau langsung `default`, `glass`, `bordered`, `transparent`, dan `primary` (`header`, `muted`, `card`, serta `sticky` turut didukung).'],
-            'sizes' => ['title' => 'Skala Tinggi Header (`sm` – `lg`)', 'desc' => 'Beralih antara bilah 48px ringkas dan header utama 64px dengan mudah.'],
-            'sticky' => ['title' => 'Header Kaca Melekat saat Scroll', 'desc' => 'Gulir kotak pratinjau melewati `threshold` piksel untuk mengaktifkan kelas `.is-scrolled` dan blur latar.'],
-            'composition' => ['title' => 'Komposisi Heading, Subheading & Tombol Aksi', 'desc' => 'Bangun judul halaman terstruktur memakai `<HeaderHeading>`, `<HeaderSubheading>`, dan `<HeaderActions>`.'],
+            'basic_usage' => [
+                'title' => 'Penggunaan Dasar',
+                'desc' => 'Gabungkan merek aplikasi, area navigasi atau pencarian, dan tombol aksi di sisi kanan dalam satu bilah atas.',
+                'preview_title' => 'Header Aplikasi Standar',
+            ],
+            'sizes' => [
+                'title' => 'Ukuran Padding (`sm`, `default`, `lg`)',
+                'desc' => 'Sesuaikan jarak padding vertikal dan horizontal header antara bilah ringkas dan header bagian yang lega.',
+                'preview_title' => 'Perbandingan Skala Header',
+            ],
+            'variants' => [
+                'title' => 'Varian Warna',
+                'desc' => 'Pratinjau langsung `default`, `header`, `muted`, `glass`, dan `primary` (`card`, `bordered`, `transparent`, serta `sticky` turut didukung).',
+                'preview_title' => 'Permukaan Card, Header Khusus, Muted, Glass & Primary',
+            ],
+            'sticky' => [
+                'title' => 'Header Kaca Melekat saat Scroll',
+                'desc' => 'Gulir kotak pratinjau melewati `threshold` piksel untuk mengaktifkan kelas `.is-scrolled` dan blur latar.',
+                'preview_title' => 'Transisi Scroll Header Sticky',
+            ],
+            'composition' => [
+                'title' => 'Komposisi Profil & Aksi Kaya',
+                'desc' => 'Bangun judul halaman terstruktur memakai `<HeaderHeading>`, `<HeaderSubheading>`, `<Avatar>`, dan `<HeaderActions>`.',
+                'preview_title' => 'Header Banner Profil Pengguna',
+            ],
         ],
         'props' => [
             'variant' => 'Preset permukaan (`default`, `header`, `muted`, `card`, `glass`, `bordered`, `transparent`, `primary`, atau `sticky`).',
-            'size' => 'Menetapkan tinggi bilah (`sm` 48px, `md`/`default` 56px, `lg` 64px) serta padding horizontal.',
-            'sticky' => 'Mengaktifkan posisi menempel `sticky top-0 z-40` serta mengamati scroll di atas `threshold`.',
+            'size' => 'Mengatur skala padding bilah header (`sm`, `md`/`default`, `lg`).',
+            'sticky' => 'Mengaktifkan posisi menempel `sticky top-0 z-50` serta mengamati scroll di atas `threshold`.',
             'threshold' => 'Jarak gulir dalam piksel untuk mengaktifkan status `.is-scrolled` pada header sticky.',
             'scrolledClassName' => 'Class tambahan saat posisi gulir melebihi `threshold`.',
             'unscrolledClassName' => 'Class tambahan ketika posisi gulir berada di atau bawah `threshold`.',
@@ -320,12 +352,35 @@ return [
     'nav' => [
         'title' => 'Nav',
         'description' => 'Menu navigasi sidebar tersinkron konteks mendukung kerapatan `compact`/`relaxed`, bilah indikator aktif, akordeon `NavGroup` dan `NavLabel`, pintasan tersimpan `NavPinned`, riwayat `NavHistory`, warna lencana, serta `renderLink` Inertia.',
+        'hero_preview_title' => 'Pratinjau Nav',
         'usage' => ['desc' => 'Kelompokkan `NavPinned`, `NavHistory`, `NavLabel`, `NavGroup`, dan `NavItem` di dalam `<Nav>` (`variant="sidebar"`, `density="default"`).'],
         'sections' => [
-            'variants' => ['title' => 'Varian Sorotan Item Aktif', 'desc' => 'Pratinjau terpisah untuk varian `sidebar`, `primary`, `subtle`, dan garis tepi kiri `line`.'],
+            'basic_usage' => [
+                'title' => 'Penggunaan Dasar',
+                'desc' => 'Render tautan navigasi vertikal lengkap dengan ikon SVG, badge angka kanan, dan indikator halaman aktif.',
+                'preview_title' => 'Menu Vertikal Sederhana',
+            ],
+            'groups' => [
+                'title' => 'Kelompok Navigasi Lipat',
+                'desc' => 'Padukan akordeon `defaultOpen`, sorotan anak bersarang, badge status di kanan, serta `renderLink` untuk `@inertiajs/react`.',
+                'preview_title' => 'Grup Menu Lipat Bersarang',
+            ],
+            'labels' => [
+                'title' => 'Label Bagian Bertingkat',
+                'desc' => 'Pisahkan area kerja memakai caption statis atau pemicu lipat `<NavLabel>`.',
+                'preview_title' => 'Bagian Menu Bertingkat',
+            ],
+            'variants' => [
+                'title' => 'Varian Visual & Kerapatan Jarak',
+                'desc' => 'Gabungkan gaya sorotan `line`, `subtle`, `primary`, dan `sidebar` dengan kerapatan baris `compact`, `default`, atau `relaxed`.',
+                'preview_title' => 'Indikator Garis & Gaya Compact Halus',
+            ],
             'density' => ['title' => 'Kerapatan Jarak & Garis Indikator', 'desc' => 'Atur jarak `compact` untuk dasbor data maupun `relaxed` untuk dokumentasi dengan indikator tepi.'],
-            'groups' => ['title' => 'Akordeon Lipat, Lencana & Tautan Inertia', 'desc' => 'Padukan akordeon `defaultOpen`, badge angka di kanan, serta `renderLink` untuk `@inertiajs/react`.'],
-            'pinning_history' => ['title' => 'Pintasan Disematkan (`NavPinned`) & Riwayat Halaman (`NavHistory`)', 'desc' => 'Izinkan pengguna menyematkan tautan favorit ke `localStorage` hingga batas `maxPin`, tampilkan halaman terbaru lewat `<NavHistory>`, lipat `<NavLabel>`, serta atur warna badge via `badgeColor`.'],
+            'pinning_history' => [
+                'title' => 'Pintasan Disematkan (`NavPinned`) & Riwayat Halaman (`NavHistory`)',
+                'desc' => 'Izinkan pengguna menyematkan tautan favorit ke `localStorage` hingga batas `maxPin`, tampilkan halaman terbaru lewat `<NavHistory>`, lipat `<NavLabel>`, serta atur warna badge via `badgeColor`.',
+                'preview_title' => 'Pintasan Navigasi Dapat Disematkan',
+            ],
         ],
         'props' => [
             'variant' => 'Gaya sorotan item aktif yang diteruskan via React Context ke seluruh `NavItem`.',
@@ -339,12 +394,25 @@ return [
             'className' => 'Class tata letak tambahan pada elemen `<nav>` induk.',
         ],
         'propGroups' => [
+            'item' => [
+                'title' => 'Props NavItem',
+                'desc' => 'Opsi tiap item tautan navigasi dengan sorotan aktif, badge sisi kanan, fitur semat, dan integrasi router.',
+            ],
+            'group' => [
+                'title' => 'Props NavGroup',
+                'desc' => 'Wadah submenu dapat dilipat untuk mengelompokkan beberapa `NavItem` di bawah tombol akordeon chevron.',
+            ],
+            'label' => [
+                'title' => 'Props NavLabel',
+                'desc' => 'Tajuk pembatas bagian yang mendukung caption statis maupun kelompok anak yang bisa dilipat.',
+            ],
             'subcomponents' => [
                 'title' => 'API NavGroup, NavItem & NavLabel',
                 'desc' => 'Komponen pembentuk hierarki navigasi yang otomatis membaca konteks `<Nav>` induk.',
                 'props' => [
                     'nav_group_title' => 'Judul kelompok pemicu pada header akordeon.',
                     'nav_group_icon' => 'Ikon 16px opsional di sebelah kiri judul kelompok.',
+                    'nav_group_active' => 'Menyorot tombol grup dan menjaga panel anak tetap terlihat saat rute anak aktif.',
                     'nav_group_default_open' => 'Menentukan apakah kelompok akordeon terbuka secara awal.',
                     'nav_item_href' => 'URL tujuan navigasi untuk tautan `<a>` atau `renderLink`.',
                     'nav_item_active' => 'Menandai halaman aktif memakai `aria-current="page"` dan warna aktif.',
@@ -354,7 +422,11 @@ return [
                     'nav_item_pinnable' => 'Mengaktifkan/mematikan kontrol semat per item, menimpa `<Nav>` induk.',
                     'nav_item_pin_id' => 'ID kunci stabil saat menyimpan status semat item di `localStorage`.',
                     'nav_item_render_link' => 'Callback tautan SPA (mis. `<Link>` `@inertiajs/react`) dengan penerusan class aktif otomatis.',
+                    'nav_label_title' => 'Teks caption tajuk pembatas bagian (juga menerima `children`).',
                     'nav_label_collapsible' => 'Mengubah `<NavLabel>` menjadi tombol akordeon lipat (`defaultOpen`, `open`, `onToggle`).',
+                    'nav_label_default_open' => 'Menentukan apakah bagian `<NavLabel>` dapat dilipat terbuka sejak awal.',
+                    'nav_label_open' => 'Status terbuka terkontrol untuk bagian `<NavLabel>` yang bisa dilipat.',
+                    'nav_label_on_toggle' => 'Callback saat pengguna membuka atau melipat bagian `<NavLabel>`.',
                 ],
             ],
             'pinnedHistory' => [
@@ -364,8 +436,12 @@ return [
                     'pinned_title' => 'Judul bagian pintasan tersimpan (`Pinned`).',
                     'pinned_items' => 'Daftar terkontrol `PinnedNavEntry[]` opsional pengganti pembacaan `localStorage`.',
                     'pinned_resolve_entry' => 'Fungsi pemeta entri tersimpan (mis. menyinkronkan status aktif atau label terjemahan terbaru).',
+                    'pinned_on_item_select' => 'Callback saat pengguna menekan salah satu item pintasan tersemat.',
+                    'pinned_render_link' => 'Renderer `<Link>` router kustom untuk tautan pintasan yang disematkan.',
+                    'history_title' => 'Judul bagian yang ditampilkan di atas daftar riwayat navigasi terbaru.',
                     'history_limit' => 'Batas maksimum entri riwayat yang ditampilkan pada `NavHistory` (default `10`).',
                     'history_storage_key' => 'Kunci `localStorage` untuk menyimpan daftar halaman yang terakhir dibuka.',
+                    'history_on_select' => 'Callback saat pengguna memilih halaman dari daftar `NavHistory`.',
                     'history_on_clear' => 'Callback opsional ketika pengguna menghapus daftar riwayat.',
                 ],
             ],
@@ -374,11 +450,34 @@ return [
     'breadcrumb' => [
         'title' => 'Breadcrumb',
         'description' => 'Jejak navigasi ARIA mendukung array `items` maupun `<BreadcrumbItem>`, parsing rute `auto`, judul halaman `title` + `actions`, simbol pemisah kustom, serta pemendekan elipsis otomatis.',
+        'hero_preview_title' => 'Pratinjau Breadcrumb',
         'usage' => ['desc' => 'Teruskan array `items`, aktifkan `auto` untuk rute otomatis, atau susun `<BreadcrumbItem>` di dalam `<Breadcrumb>`. Default memakai pemisah `chevron`.'],
         'sections' => [
-            'variants' => ['title' => 'Varian Simbol Pemisah', 'desc' => 'Pratinjau terpisah untuk pemisah `chevron` (`>`), `slash` (`/`), `arrow` (`->`), dan `dot` (`•`).'],
-            'collapse' => ['title' => 'Pemendekan Elipsis & `showHome={false}`', 'desc' => 'Ringkas jalur halaman yang panjang secara otomatis lewat `maxItems` atau sembunyikan ikon Home.'],
-            'auto_title' => ['title' => 'Generasi Rute Otomatis (`auto`), Header Judul & Item Deklaratif', 'desc' => 'Bangun breadcrumb otomatis dari `pathname` sambil melewati ID angka/UUID (`hideNumericIds`), terjemahkan segmen dengan `routeLabels`, tambahkan `title` + `actions`, atau pakai `<BreadcrumbItem>` beserta `wrap`.'],
+            'basic_usage' => [
+                'title' => 'Penggunaan Dasar & Judul Halaman',
+                'desc' => 'Tampilkan jejak navigasi bersih secara mandiri maupun dipadukan dengan judul halaman lewat `title` dan `titleTag`.',
+                'preview_title' => 'Dengan & Tanpa Judul Halaman',
+            ],
+            'button_slot' => [
+                'title' => 'Integrasi Slot Aksi',
+                'desc' => 'Tempelkan tombol aksi rata kanan sejajar di samping judul breadcrumb memakai prop `actions`.',
+                'preview_title' => 'Judul Breadcrumb dengan Tombol Aksi',
+            ],
+            'variants' => [
+                'title' => 'Varian Simbol Pemisah',
+                'desc' => 'Pratinjau terpisah untuk pemisah `chevron` (`>`), `slash` (`/`), `arrow` (`->`), dan `dot` (`•`).',
+                'preview_title' => 'Pemisah Chevron, Slash, Arrow & Dot',
+            ],
+            'collapse' => [
+                'title' => 'Pemendekan Elipsis & `showHome={false}`',
+                'desc' => 'Ringkas jalur halaman yang panjang secara otomatis lewat `maxItems` atau sembunyikan ikon Home.',
+                'preview_title' => 'Pemendekan Segmen Tengah & Opsi Home',
+            ],
+            'auto_title' => [
+                'title' => 'Generasi Rute Otomatis (`auto`), Header Judul & Item Deklaratif',
+                'desc' => 'Bangun breadcrumb otomatis dari `pathname` sambil melewati ID angka/UUID (`hideNumericIds`), terjemahkan segmen dengan `routeLabels`, tambahkan `title` + `actions`, atau pakai `<BreadcrumbItem>` beserta `wrap`.',
+                'preview_title' => 'Segmentasi URL Otomatis & Item Deklaratif',
+            ],
         ],
         'props' => [
             'items' => 'Daftar segmen jalur berurutan di dalam `<nav aria-label="Breadcrumb">`.',
@@ -393,6 +492,7 @@ return [
             'homeLabel' => 'Label aksesibel tautan Beranda pada rute `auto`.',
             'title' => 'Menampilkan heading judul halaman di atas/sebelah jejak (`true` menampilkan `appName`).',
             'titleTag' => 'Elemen HTML semantik untuk pembungkus `title` (`h1`–`h4`, `span`, `div`).',
+            'titleClassName' => 'Class tipografi dan jarak tambahan langsung pada elemen judul `title`.',
             'appName' => 'Teks cadangan saat `title={true}` pada rute awal.',
             'actions' => 'Slot tombol aksi kanan di seberang blok heading breadcrumb.',
             'wrap' => 'Mengizinkan pembungkus multi-baris menggantikan scroll horizontal.',
@@ -408,6 +508,10 @@ return [
                     ['label', 'ReactNode', 'Teks tautan atau label aktif (`children` pada `<BreadcrumbItem>`).'],
                     ['href', 'string?', 'URL tujuan; merender teks biasa tanpa tautan apabila kosong.'],
                     ['current', 'boolean?', 'Menandai halaman aktif (alias `active`) memakai `aria-current="page"`.'],
+                    ['active', 'boolean?', 'Alias ringkas untuk `current` saat menyorot segmen terakhir.'],
+                    ['separator', 'BreadcrumbSeparator?', 'Menimpa simbol pemisah induk langsung pada `<BreadcrumbItem>` deklaratif.'],
+                    ['wrapperClassName', 'string?', 'Class tambahan pada elemen `<li>` pembungkus item.'],
+                    ['renderLink', '(item, className) => ReactNode', 'Override renderer `<Link>` per item tanpa mengikuti `renderLink` induk.'],
                 ],
             ],
         ],
@@ -415,7 +519,7 @@ return [
     'grid' => [
         'title' => 'Grid',
         'description' => 'Kontainer CSS Grid 12 kolom responsif mendukung rentang `GridItem`, widget `<GridCard>` yang dapat disusun ulang/diubah lebarnya via drag-and-drop, persistensi `localStorage`, serta bilah reset `<GridToolbar>`.',
-        'usage' => ['desc' => 'Tempatkan sel `<GridItem>` atau widget interaktif `<GridCard>` di dalam `<Grid>` (`cols={3}`, `gap="4"` secara bawaan).'],
+        'usage' => ['desc' => 'Tempatkan sel `<GridItem>` atau widget interaktif `<GridCard>` di dalam `<Grid>` (`cols={12}`, `gap="4"` secara bawaan).'],
         'sections' => [
             'columns' => ['title' => 'Jalur 4 Kolom & Celah Rapat', 'desc' => 'Ubah jumlah kolom (`1` sampai `12`) serta celah grid langsung melalui props.'],
             'bento' => ['title' => 'Tata Letak Bento 12 Kolom Asimetris', 'desc' => 'Padukan `cols={12}` bersama `GridItem colSpan={8}` dan `colSpan={4}` untuk panel utama plus laci.'],
@@ -475,6 +579,7 @@ return [
         'description' => 'Tajuk koleksi lengkap dengan pengalih tampilan Grid / List, persistensi `localStorage`, entri `<GridListCard>` (`GridListItem`), dan keadaan kosong `<GridListEmpty>`.',
         'usage' => ['desc' => 'Bungkus kartu `<Card>` atau `<GridListCard>` di dalam `<GridList title="...">` (`defaultLayout="list"`, `showSwitcher={true}`).'],
         'sections' => [
+            'basic_usage' => ['title' => 'Penggunaan Dasar & Pengalih Tampilan', 'desc' => 'Wadah koleksi lengkap dilengkapi tombol pengalih tata letak Grid / List bawaan di pojok kanan atas.'],
             'custom' => ['title' => 'Tata Letak Awal List & Tombol Aksi', 'desc' => 'Tampilkan mode daftar secara bawaan sambil menyematkan tombol ekspor sekunder di samping pengalih.'],
             'rich_empty' => ['title' => 'Persistensi Tata Letak, `<GridListCard>` Kaya & `<GridListEmpty>`', 'desc' => 'Simpan pilihan tampilan grid/list dengan `persist`, susun tajuk/aksi/kaki pada `<GridListCard>`, serta tampilkan `<GridListEmpty>` saat hasil filter kosong.'],
         ],

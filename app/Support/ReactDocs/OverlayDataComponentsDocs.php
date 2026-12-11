@@ -64,6 +64,31 @@ TSX,
                 ],
                 'sections' => [
                     [
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.dropdown.sections.basic_usage.title',
+                        'descKey' => 'components.dropdown.sections.basic_usage.desc',
+                        'demo' => 'dropdown-basic',
+                        'code' => <<<'TSX'
+import { Button, Dropdown, DropdownItem, DropdownMenu, DropdownSeparator, DropdownTrigger } from 'vibeui';
+
+export function DropdownBasic() {
+  return (
+    <Dropdown>
+      <DropdownTrigger asChild>
+        <Button variant="secondary">Open Menu ▾</Button>
+      </DropdownTrigger>
+      <DropdownMenu>
+        <DropdownItem>View Details</DropdownItem>
+        <DropdownItem>Duplicate Item</DropdownItem>
+        <DropdownSeparator />
+        <DropdownItem variant="destructive">Delete Item</DropdownItem>
+      </DropdownMenu>
+    </Dropdown>
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'variants',
                         'titleKey' => 'components.dropdown.sections.variants.title',
                         'descKey' => 'components.dropdown.sections.variants.desc',
@@ -142,6 +167,31 @@ export function SubmenuDropdown() {
           <DropdownItem>Slack Channel</DropdownItem>
           <DropdownItem>Linear Issue</DropdownItem>
         </DropdownSub>
+      </DropdownMenu>
+    </Dropdown>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'keyboard',
+                        'titleKey' => 'components.dropdown.sections.keyboard.title',
+                        'descKey' => 'components.dropdown.sections.keyboard.desc',
+                        'demo' => 'dropdown-keyboard',
+                        'code' => <<<'TSX'
+import { Button, Dropdown, DropdownItem, DropdownLabel, DropdownMenu, DropdownTrigger } from 'vibeui';
+
+export function DropdownKeyboardNav() {
+  return (
+    <Dropdown>
+      <DropdownTrigger asChild>
+        <Button variant="secondary">Try ArrowDown / ↑ / ↓ / Esc</Button>
+      </DropdownTrigger>
+      <DropdownMenu width="56">
+        <DropdownLabel>Keyboard Navigable</DropdownLabel>
+        <DropdownItem shortcut="↑ / ↓">Move focus across items</DropdownItem>
+        <DropdownItem shortcut="Home">Jump to first item</DropdownItem>
+        <DropdownItem shortcut="End">Jump to last item</DropdownItem>
       </DropdownMenu>
     </Dropdown>
   );
@@ -282,6 +332,35 @@ export function InvoiceRowContext() {
         <ContextMenuItem shortcut="⌘D">Duplicate Draft</ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuItem variant="destructive">Void Invoice</ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'submenu',
+                        'titleKey' => 'components.context.sections.submenu.title',
+                        'descKey' => 'components.context.sections.submenu.desc',
+                        'demo' => 'context-submenu',
+                        'code' => <<<'TSX'
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuItemDelete, ContextMenuLabel, ContextMenuSeparator, ContextMenuSub, ContextMenuSubItems, ContextMenuSubTrigger, ContextMenuTrigger } from 'vibeui';
+
+export function ContextSubmenuExample() {
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger className="rounded-xl border border-dashed p-6">Right-click for submenus</ContextMenuTrigger>
+      <ContextMenuContent width="56">
+        <ContextMenuLabel>Share &amp; Export</ContextMenuLabel>
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>Export Format</ContextMenuSubTrigger>
+          <ContextMenuSubItems>
+            <ContextMenuItem>Export as PNG</ContextMenuItem>
+            <ContextMenuItem>Export as SVG</ContextMenuItem>
+          </ContextMenuSubItems>
+        </ContextMenuSub>
+        <ContextMenuSeparator />
+        <ContextMenuItemDelete confirmTitle="Archive asset?">Archive Asset</ContextMenuItemDelete>
       </ContextMenuContent>
     </ContextMenu>
   );
@@ -1103,6 +1182,24 @@ TSX,
                 ],
                 'sections' => [
                     [
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.accordion.sections.basic_usage.title',
+                        'descKey' => 'components.accordion.sections.basic_usage.desc',
+                        'demo' => 'accordion-basic',
+                        'code' => <<<'TSX'
+import { Accordion, AccordionItem } from 'vibeui';
+
+export function AccordionBasic() {
+  return (
+    <Accordion type="single" collapsible defaultValue="q1">
+      <AccordionItem value="q1" title="What is Vibe UI React?">Pure TypeScript + Tailwind v4 components sharing Vibe UI design tokens.</AccordionItem>
+      <AccordionItem value="q2" title="How are theme colors customized?">Configure OKLCH custom properties once in your CSS layer.</AccordionItem>
+    </Accordion>
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'composable',
                         'titleKey' => 'components.accordion.sections.composable.title',
                         'descKey' => 'components.accordion.sections.composable.desc',
@@ -1506,6 +1603,19 @@ export function Example() {
 TSX,
                 ],
                 'sections' => [
+                    [
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.image.sections.basic_usage.title',
+                        'descKey' => 'components.image.sections.basic_usage.desc',
+                        'demo' => 'image-basic',
+                        'code' => <<<'TSX'
+import { VibeImage } from 'vibeui';
+
+export function ImageBasic() {
+  return <VibeImage src="/photo.jpg" alt="Landscape reflection" aspectRatio="video" caption="Responsive lazy image frame with shimmer loader." />;
+}
+TSX,
+                    ],
                     [
                         'id' => 'fallbacks',
                         'titleKey' => 'components.image.sections.fallbacks.title',
@@ -2181,6 +2291,27 @@ TSX,
                 ],
                 'sections' => [
                     [
+                        'id' => 'basic-types',
+                        'titleKey' => 'components.toast.sections.basic_types.title',
+                        'descKey' => 'components.toast.sections.basic_types.desc',
+                        'demo' => 'toast-basic-types',
+                        'code' => <<<'TSX'
+import { Button, useVibeToast } from 'vibeui';
+
+export function ToastBasicTypes() {
+  const toast = useVibeToast();
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button variant="success" onClick={() => toast.success('Configuration updated.', 'Success')}>Success</Button>
+      <Button variant="destructive" onClick={() => toast.error('Upstream returned 502.', 'Error')}>Error</Button>
+      <Button variant="warning" onClick={() => toast.warning('API rate limit reached.', 'Warning')}>Warning</Button>
+      <Button variant="info" onClick={() => toast.info('Scheduled digest queued.', 'Info')}>Info</Button>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'loading-promise',
                         'titleKey' => 'components.toast.sections.loading_promise.title',
                         'descKey' => 'components.toast.sections.loading_promise.desc',
@@ -2203,6 +2334,29 @@ export function AsyncProgressToast() {
   });
 
   return <Button variant="primary" onClick={publish}>Run Promise</Button>;
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'positions-stack',
+                        'titleKey' => 'components.toast.sections.positions_stack.title',
+                        'descKey' => 'components.toast.sections.positions_stack.desc',
+                        'demo' => 'toast-positions-stack',
+                        'code' => <<<'TSX'
+import { Button, useVibeToast } from 'vibeui';
+
+export function ToastPositionAnchors() {
+  const toast = useVibeToast();
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button variant="secondary" onClick={() => toast.toast({ type: 'info', title: 'Top Center', message: 'Anchored cleanly.', position: 'top-center' })}>
+        top-center
+      </Button>
+      <Button variant="secondary" onClick={() => toast.toast({ type: 'info', title: 'Bottom Right', message: 'Anchored cleanly.', position: 'bottom-right' })}>
+        bottom-right
+      </Button>
+    </div>
+  );
 }
 TSX,
                     ],
@@ -2586,6 +2740,40 @@ TSX,
                 ],
                 'sections' => [
                     [
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.highlight.sections.basic_usage.title',
+                        'descKey' => 'components.highlight.sections.basic_usage.desc',
+                        'demo' => 'highlight-basic',
+                        'code' => <<<'TSX'
+import { Highlight } from 'vibeui';
+
+export function HighlightBasic() {
+  return <Highlight language="bash" code="npx vibeui init && npx vibeui add button input modal table" />;
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'line-numbers',
+                        'titleKey' => 'components.highlight.sections.line_numbers.title',
+                        'descKey' => 'components.highlight.sections.line_numbers.desc',
+                        'demo' => 'highlight-line-numbers',
+                        'code' => <<<'TSX'
+import { Highlight } from 'vibeui';
+
+export function HighlightLineNumbers() {
+  return (
+    <Highlight
+      language="tsx"
+      title="src/hooks/useCounter.ts"
+      lineNumbers
+      badge="TypeScript"
+      code={`export function useCounter(initial = 0) {\n  return initial;\n}`}
+    />
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'variants',
                         'titleKey' => 'components.highlight.sections.variants.title',
                         'descKey' => 'components.highlight.sections.variants.desc',
@@ -2683,7 +2871,7 @@ TSX,
 import { QrCode } from 'vibeui';
 
 export function QrCodeOverview() {
-  return <QrCode value="https://vibeui.dev/docs/react" downloadable copyable label="Documentation" />;
+  return <QrCode value="https://vibeui.teknovate.co.id" downloadable copyable label="Scan for Documentation" />;
 }
 TSX,
                 ],
@@ -2709,11 +2897,45 @@ import { QrCode } from 'vibeui';
 export function QrSizes() {
   return (
     <div className="flex flex-wrap items-end gap-6">
-      <QrCode value="vibeui.dev" size={110} label="110px" />
-      <QrCode value="vibeui.dev" size={160} label="160px" />
-      <QrCode value="vibeui.dev" size={210} label="210px" />
+      <QrCode value="vibeui.dev" size={120} label="120px" />
+      <QrCode value="vibeui.dev" size={180} label="180px" />
+      <QrCode value="vibeui.dev" size={240} label="240px" />
     </div>
   );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'totp',
+                        'titleKey' => 'components.qrcode.sections.totp.title',
+                        'descKey' => 'components.qrcode.sections.totp.desc',
+                        'demo' => 'qrcode-totp',
+                        'code' => <<<'TSX'
+import { QrCode } from 'vibeui';
+
+export function QrAuthenticator() {
+  return (
+    <QrCode
+      value="otpauth://totp/VibeUI:dev@teknovate.co.id?secret=JBSWY3DPEHPK3PXP&issuer=VibeUI"
+      size={160}
+      level="Q"
+      copyable
+      label="Authenticator App (2FA TOTP)"
+    />
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'actions',
+                        'titleKey' => 'components.qrcode.sections.actions.title',
+                        'descKey' => 'components.qrcode.sections.actions.desc',
+                        'demo' => 'qrcode-actions',
+                        'code' => <<<'TSX'
+import { QrCode } from 'vibeui';
+
+export function QrExportActions() {
+  return <QrCode value="https://vibeui.teknovate.co.id/docs/react" size={160} downloadable copyable label="Download SVG/PNG or Copy" />;
 }
 TSX,
                     ],
@@ -2728,8 +2950,28 @@ import { QrCode } from 'vibeui';
 export function QrColorsAndEcc() {
   return (
     <div className="flex flex-wrap gap-6">
-      <QrCode value="https://vibeui.dev" size={140} level="H" color="#0f172a" background="#f8fafc" downloadable />
-      <QrCode value="otpauth://totp/VibeUI:dev" size={140} level="Q" copyable />
+      <QrCode value="https://vibeui.dev" size={140} level="H" color="#0f172a" background="#f8fafc" label="High ECC (H)" />
+      <QrCode value="https://vibeui.dev" size={140} level="Q" color="#4f46e5" background="#eef2ff" label="Brand Indigo" />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'interactive-playground',
+                        'titleKey' => 'components.qrcode.sections.playground.title',
+                        'descKey' => 'components.qrcode.sections.playground.desc',
+                        'demo' => 'qrcode-playground',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { Input, QrCode } from 'vibeui';
+
+export function QrPlayground() {
+  const [value, setValue] = useState('https://vibeui.dev/docs/react');
+  return (
+    <div className="space-y-3">
+      <Input label="Encode Text / URL" value={value} onChange={(e) => setValue(e.currentTarget.value)} />
+      <QrCode value={value || 'https://vibeui.dev'} size={160} downloadable copyable />
     </div>
   );
 }

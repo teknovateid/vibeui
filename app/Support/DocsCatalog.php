@@ -119,7 +119,7 @@ class DocsCatalog
             ['route' => 'docs.react.installation', 'label_key' => 'docs/react.nav.installation', 'desc_key' => 'docs/react.search.installation', 'group' => 'get_started', 'tag' => 'npm / npx'],
             ['route' => 'docs.react.directories', 'label_key' => 'docs/react.nav.directories', 'desc_key' => 'docs/react.search.directories', 'group' => 'get_started', 'tag' => 'Structure'],
             ['route' => 'docs.react.layouts', 'label_key' => 'docs/react.nav.layouts', 'desc_key' => 'docs/react.search.layouts', 'group' => 'get_started', 'tag' => 'Sidebar / Topbar'],
-            ['route' => 'docs.react.design_system', 'label_key' => 'docs/react.nav.design_system', 'desc_key' => 'docs/react.search.design_system', 'group' => 'get_started', 'tag' => 'OKLCH'],
+            ['route' => 'docs.react.design_system', 'label_key' => 'docs/react.nav.design_system', 'desc_key' => 'docs/react.search.design_system', 'group' => 'get_started', 'tag' => 'Colors'],
             ['route' => 'docs.react.typography', 'label_key' => 'docs/react.nav.typography', 'desc_key' => 'docs/react.search.typography', 'group' => 'get_started', 'tag' => '.vibe-prose'],
             ['route' => 'docs.react.theming', 'label_key' => 'docs/react.nav.theming', 'desc_key' => 'docs/react.search.theming', 'group' => 'get_started', 'tag' => 'useVibeTheme'],
             ['route' => 'docs.react.ai', 'label_key' => 'docs/react.nav.ai', 'desc_key' => 'docs/react.search.ai', 'group' => 'get_started', 'tag' => 'AI / Skills'],

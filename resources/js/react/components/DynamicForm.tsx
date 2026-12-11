@@ -3,15 +3,18 @@ import { useOptionalVibeAlert } from '../lib/alert-context';
 import { cn } from '../lib/cn';
 import { Button, type ButtonSize, type ButtonVariant } from './Button';
 import { Checkbox } from './Checkbox';
+import { DateTime } from './DateTime';
 import { FieldLabel, FieldMessage } from './Field';
 import { useFieldError } from './Form';
 import { Input } from './Input';
 import { Select, type VibeSelectOption } from './Select';
+import { Switch } from './Switch';
 import { Textarea } from './Textarea';
 
 export type DynamicFormVariant = 'card' | 'bordered' | 'table' | 'ghost';
 export type DynamicFormDragHandle = 'visible' | 'hover' | 'hidden';
 export type DynamicFormFieldType =
+    | 'input'
     | 'text'
     | 'email'
     | 'number'
@@ -19,10 +22,13 @@ export type DynamicFormFieldType =
     | 'password'
     | 'tel'
     | 'date'
+    | 'date-time'
+    | 'datetime'
     | 'time'
     | 'textarea'
     | 'select'
-    | 'checkbox';
+    | 'checkbox'
+    | 'switch';
 
 export interface DynamicFormFieldSchema {
     name: string;
@@ -53,6 +59,7 @@ export interface DynamicFormProps {
     defaultCount?: number;
     onItemsChange?: (items: DynamicFormItem[]) => void;
     fields?: DynamicFormFieldSchema[];
+    schema?: DynamicFormFieldSchema[];
     createItem?: () => DynamicFormItem;
     renderItem?: (
         item: DynamicFormItem,
@@ -350,6 +357,7 @@ export function DynamicForm({
         { name: 'key', label: 'Key', placeholder: 'APP_ENV' },
         { name: 'value', label: 'Value', placeholder: 'production' },
     ],
+    schema,
     createItem,
     renderItem,
     min = 0,
@@ -375,21 +383,22 @@ export function DynamicForm({
     const formError = useFieldError(errorName ?? name ?? '');
     const resolvedError = error !== undefined ? error : formError;
     const vibeAlert = useOptionalVibeAlert();
+    const activeFields = schema ?? fields;
 
     const buildBlankItem = React.useCallback(
         (idStr: string): DynamicFormItem => {
             if (createItem) return createItem();
             const item: DynamicFormItem = { id: idStr };
-            for (const f of fields) {
+            for (const f of activeFields) {
                 if (f.defaultValue !== undefined) {
                     item[f.name] = f.defaultValue;
-                } else if (f.type === 'checkbox') {
+                } else if (f.type === 'checkbox' || f.type === 'switch') {
                     item[f.name] = false;
                 }
             }
             return item;
         },
-        [createItem, fields],
+        [createItem, activeFields],
     );
 
     const nextCounterRef = React.useRef(100);
@@ -515,12 +524,42 @@ export function DynamicForm({
             );
         }
 
+        if (field.type === 'switch') {
+            return (
+                <Switch
+                    key={field.name}
+                    name={fieldName}
+                    size="sm"
+                    label={field.label}
+                    checked={Boolean(val)}
+                    onCheckedChange={(checked) => updateVal(checked)}
+                    wrapperClassName={variant === 'table' ? 'self-center' : 'pt-2'}
+                />
+            );
+        }
+
+        if (field.type === 'date-time' || field.type === 'datetime') {
+            return (
+                <DateTime
+                    key={field.name}
+                    name={fieldName}
+                    size="sm"
+                    type={field.type === 'datetime' ? 'datetime' : 'single'}
+                    label={variant === 'table' ? undefined : field.label}
+                    placeholder={field.placeholder ?? field.label}
+                    value={String(val ?? '')}
+                    onValueChange={(nextVal) => updateVal(Array.isArray(nextVal) ? nextVal[0] ?? '' : nextVal)}
+                />
+            );
+        }
+
+        const resolvedInputType = field.type === 'input' || !field.type ? 'text' : field.type;
         return (
             <Input
                 key={field.name}
                 name={fieldName}
                 size="sm"
-                type={field.type ?? 'text'}
+                type={resolvedInputType}
                 label={variant === 'table' ? undefined : field.label}
                 placeholder={field.placeholder ?? (variant === 'table' ? field.label : undefined)}
                 required={field.required}
@@ -562,8 +601,8 @@ export function DynamicForm({
                     {variant === 'table' && !renderItem ? (
                         <div className="hidden sm:flex items-center gap-3 px-4 py-2 bg-muted/40 border-b border-border text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                             <span className="w-12 shrink-0">#</span>
-                            <div className="flex-1 grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.max(1, fields.length)}, minmax(0, 1fr))` }}>
-                                {fields.map((field) => (
+                            <div className="flex-1 grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.max(1, activeFields.length)}, minmax(0, 1fr))` }}>
+                                {activeFields.map((field) => (
                                     <span key={field.name} className="truncate">{field.label}</span>
                                 ))}
                             </div>
@@ -634,11 +673,11 @@ export function DynamicForm({
                                     )}
                                     style={
                                         variant === 'table'
-                                            ? { gridTemplateColumns: `repeat(${Math.max(1, fields.length)}, minmax(0, 1fr))` }
+                                            ? { gridTemplateColumns: `repeat(${Math.max(1, activeFields.length)}, minmax(0, 1fr))` }
                                             : undefined
                                     }
                                 >
-                                    {fields.map((field) => (
+                                    {activeFields.map((field) => (
                                         <div key={field.name} className={cn(field.colSpan === 2 && 'sm:col-span-2')}>
                                             {renderFieldControl(item, idx, field)}
                                         </div>

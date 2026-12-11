@@ -16,7 +16,7 @@ export interface HeaderProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 const HEADER_VARIANTS: Record<Exclude<HeaderVariant, 'sticky'>, string> = {
-    default: 'bg-header text-header-foreground border-b border-header-border',
+    default: 'bg-card text-card-foreground border-b border-border',
     header: 'vibe-header-variant-header bg-header text-header-foreground border-b border-header-border',
     card: 'bg-card text-card-foreground border-b border-border',
     muted: 'bg-muted text-muted-foreground border-b border-border',
@@ -26,11 +26,22 @@ const HEADER_VARIANTS: Record<Exclude<HeaderVariant, 'sticky'>, string> = {
     primary: 'bg-primary text-primary-foreground border-b border-primary/80',
 };
 
+const HEADER_SCROLLED_CLASSES: Record<Exclude<HeaderVariant, 'sticky'>, string> = {
+    default: '[&.is-scrolled]:bg-card/80 [&.is-scrolled]:border-border/80',
+    header: '[&.is-scrolled]:bg-header/80 [&.is-scrolled]:border-header-border/80',
+    card: '[&.is-scrolled]:bg-card/80 [&.is-scrolled]:border-border/80',
+    muted: '[&.is-scrolled]:bg-muted/80 [&.is-scrolled]:border-border/80',
+    glass: '[&.is-scrolled]:bg-header/80 [&.is-scrolled]:border-header-border/80',
+    bordered: '[&.is-scrolled]:bg-card/85 [&.is-scrolled]:border-border/80',
+    transparent: '[&.is-scrolled]:bg-card/80 [&.is-scrolled]:border-border/80',
+    primary: '[&.is-scrolled]:bg-primary/90 [&.is-scrolled]:border-primary/80',
+};
+
 const HEADER_SIZES: Record<HeaderSize, string> = {
-    sm: 'h-12 px-4',
-    md: 'h-14 px-5',
-    default: 'h-14 px-5',
-    lg: 'h-16 px-6',
+    sm: 'py-1.5 px-3 sm:py-2.5 sm:px-4',
+    md: 'py-4 px-6',
+    default: 'py-4 px-6',
+    lg: 'py-6 px-8',
 };
 
 export function HeaderHeading({ className, children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
@@ -51,7 +62,7 @@ export function HeaderSubheading({ className, children, ...props }: React.HTMLAt
     return (
         <p
             className={cn(
-                'vibe-header-subheading text-sm text-muted-foreground group-[.vibe-header-variant-header]/header:text-header-foreground/70 mt-0.5',
+                'vibe-header-subheading text-sm text-muted-foreground group-[.vibe-header-variant-header]/header:text-header-foreground/70 mt-1',
                 className,
             )}
             {...props}
@@ -71,7 +82,7 @@ export function HeaderActions({ className, children, ...props }: React.HTMLAttri
 
 export function Header({
     variant = 'default',
-    size = 'md',
+    size = 'default',
     sticky = false,
     threshold = 10,
     scrolledClassName,
@@ -122,21 +133,33 @@ export function Header({
         <header
             ref={headerRef}
             className={cn(
-                'vibe-header group/header flex w-full items-center justify-between gap-4 transition-[background-color,border-color,backdrop-filter,box-shadow] duration-200',
-                isSticky && 'vibe-header-sticky vibe-header-variant-sticky sticky top-0 z-40',
+                'vibe-header group/header flex w-full items-center justify-between gap-4 shrink-0 transition-[background-color,border-color,backdrop-filter,box-shadow] duration-200',
+                `vibe-header-variant-${toneKey}`,
+                isSticky && 'vibe-header-sticky vibe-header-variant-sticky sticky top-0 z-50',
                 isSticky && isScrolled && 'is-scrolled',
                 isSticky && !hasCustomScrollClasses
-                    ? 'bg-transparent border-b border-transparent [&.is-scrolled]:bg-header/80 [&.is-scrolled]:border-header-border/80 [&.is-scrolled]:backdrop-blur-md [&.is-scrolled]:shadow-2xs'
+                    ? cn(
+                          'bg-transparent border-b border-transparent [&.is-scrolled]:backdrop-blur-md [&.is-scrolled]:shadow-2xs',
+                          HEADER_SCROLLED_CLASSES[toneKey] ?? HEADER_SCROLLED_CLASSES.default,
+                      )
                     : !isSticky && (HEADER_VARIANTS[toneKey] ?? HEADER_VARIANTS.default),
                 isSticky && isScrolled && scrolledClassName,
                 isSticky && !isScrolled && unscrolledClassName,
-                HEADER_SIZES[size] ?? HEADER_SIZES.md,
+                HEADER_SIZES[size] ?? HEADER_SIZES.default,
                 className,
             )}
             {...props}
         >
             {brand ? <div className="flex items-center gap-2.5 shrink-0 font-semibold">{brand}</div> : null}
-            {children ? <div className="flex items-center gap-2 min-w-0 flex-1">{children}</div> : <div className="flex-1" />}
+            {brand || actions ? (
+                children ? (
+                    <div className="flex items-center gap-2 min-w-0 flex-1">{children}</div>
+                ) : (
+                    <div className="flex-1" />
+                )
+            ) : (
+                children
+            )}
             {actions ? <HeaderActions>{actions}</HeaderActions> : null}
         </header>
     );

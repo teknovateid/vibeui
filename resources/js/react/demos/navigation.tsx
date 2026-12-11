@@ -14,19 +14,30 @@ import {
     GridListEmpty,
     GridToolbar,
     Highlight,
+    Input,
     QrCode,
     type HighlightTheme,
 } from '../index';
 
 export function GridOverviewDemo() {
     return (
-        <Grid cols={12} gap="3" className="w-full">
-            <GridItem colSpan={12} className="rounded-lg border border-border bg-card p-3 text-xs font-mono">colSpan=12 (Full Span)</GridItem>
-            <GridItem colSpan={4} className="rounded-lg border border-border bg-card p-3 text-xs font-mono">colSpan=4</GridItem>
-            <GridItem colSpan={8} className="rounded-lg border border-border bg-card p-3 text-xs font-mono">colSpan=8</GridItem>
-            <GridItem colSpan={6} className="rounded-lg border border-border bg-card p-3 text-xs font-mono">colSpan=6</GridItem>
-            <GridItem colSpan={6} className="rounded-lg border border-border bg-card p-3 text-xs font-mono">colSpan=6</GridItem>
-        </Grid>
+        <div className="w-full">
+            <Grid id="hero-grid-board" cols={12} gap="4" reorderable resizable persist={false} dragHandle="visible">
+                <GridToolbar
+                    title="Operations Cockpit"
+                    description="Drag cards by their handle to reorder or use +/- to resize spans."
+                />
+                <GridCard id="hero-tenants" title="Active Tenants" description="colSpan 4" colSpan={4}>
+                    <p className="text-2xl font-bold tabular-nums">1,284</p>
+                </GridCard>
+                <GridCard id="hero-throughput" title="Queue Throughput" description="colSpan 4" colSpan={4} variant="elevated">
+                    <p className="text-2xl font-bold tabular-nums">4,920/s</p>
+                </GridCard>
+                <GridCard id="hero-latency" title="Edge Latency" description="colSpan 4" colSpan={4} variant="muted">
+                    <p className="text-2xl font-bold font-mono tabular-nums">11.4 ms</p>
+                </GridCard>
+            </Grid>
+        </div>
     );
 }
 
@@ -37,7 +48,7 @@ export function GridListOverviewDemo() {
             title="Active Microservices"
             description="Toggle between multi-column cards and dense stacked list rows."
             badge={<Badge variant="success" className="rounded-full">4 Online</Badge>}
-            defaultLayout="grid"
+            defaultLayout="list"
         >
             {['axum-edge', 'inertia-bridge', 'vite-ssr', 'pg-pool'].map((svc) => (
                 <Card key={svc} variant="outline">
@@ -80,6 +91,31 @@ export function HighlightOverviewDemo() {
     );
 }
 
+export function HighlightBasicDemo() {
+    return (
+        <div className="w-full max-w-xl">
+            <Highlight
+                language="bash"
+                code="npx vibeui init && npx vibeui add button input modal table"
+            />
+        </div>
+    );
+}
+
+export function HighlightLineNumbersDemo() {
+    return (
+        <div className="w-full max-w-2xl">
+            <Highlight
+                language="tsx"
+                title="src/hooks/useCounter.ts"
+                lineNumbers
+                badge="TypeScript"
+                code={`import { useState } from 'react';\n\nexport function useCounter(initial = 0) {\n  const [count, setCount] = useState(initial);\n  return { count, increment: () => setCount((c) => c + 1) };\n}`}
+            />
+        </div>
+    );
+}
+
 export function HighlightVariantDemo({ theme }: { theme: HighlightTheme }) {
     return (
         <div className="w-full max-w-2xl">
@@ -96,36 +132,22 @@ export function HighlightVariantDemo({ theme }: { theme: HighlightTheme }) {
 }
 
 export function QrCodeOverviewDemo() {
-    const [value, setValue] = React.useState('https://vibeui.dev/docs/react');
-    const [level, setLevel] = React.useState<'L' | 'M' | 'Q' | 'H'>('M');
-
     return (
-        <div className="flex flex-col sm:flex-row items-center gap-6 w-full max-w-lg">
-            <QrCode value={value || 'https://vibeui.dev'} level={level} size={160} downloadable copyable label="Scan Documentation" />
-            <div className="flex-1 space-y-3 w-full">
-                <div className="flex flex-wrap gap-1.5">
-                    {(['L', 'M', 'Q', 'H'] as const).map((ecc) => (
-                        <Button key={ecc} size="xs" variant={level === ecc ? 'primary' : 'secondary'} onClick={() => setLevel(ecc)}>
-                            ECC {ecc}
-                        </Button>
-                    ))}
-                </div>
-                <input
-                    type="text"
-                    value={value}
-                    onChange={(e) => setValue(e.currentTarget.value)}
-                    aria-label="QR payload"
-                    className="w-full rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-mono text-foreground"
-                />
-            </div>
+        <div className="flex flex-col items-center justify-center">
+            <QrCode
+                value="https://vibeui.teknovate.co.id"
+                downloadable
+                copyable
+                label="Scan for Documentation"
+            />
         </div>
     );
 }
 
 export function QrCodeSizesDemo() {
     return (
-        <div className="flex flex-wrap items-end justify-center gap-5">
-            {([100, 140, 180] as const).map((sz) => (
+        <div className="flex flex-wrap items-end justify-center gap-6">
+            {([120, 180, 240] as const).map((sz) => (
                 <QrCode key={sz} size={sz} value="https://vibeui.dev" label={`${sz}×${sz}px`} />
             ))}
         </div>
@@ -203,6 +225,21 @@ export function GridInteractiveBoardDemo() {
                 </GridCard>
             </Grid>
         </div>
+    );
+}
+
+export function GridListBasicDemo() {
+    return (
+        <GridList title="Workspace Services" defaultLayout="grid" showSwitcher>
+            {['api-gateway', 'auth-service', 'billing-worker'].map((svc) => (
+                <Card key={svc}>
+                    <CardHeader>
+                        <CardTitle className="text-sm font-mono">{svc}</CardTitle>
+                        <CardDescription>Active production deployment</CardDescription>
+                    </CardHeader>
+                </Card>
+            ))}
+        </GridList>
     );
 }
 
@@ -349,8 +386,63 @@ export function HighlightCompositionDemo() {
 export function QrCodeOptionsDemo() {
     return (
         <div className="flex flex-wrap items-center justify-center gap-6">
-            <QrCode value="https://vibeui.dev/docs/react" size={140} level="H" color="#0f172a" background="#f8fafc" margin={3} label="Level H · Margin 3" downloadable />
-            <QrCode value="otpauth://totp/VibeUI:dev@teknovate.id?secret=JBSWY3DPEHPK3PXP" size={140} level="Q" margin={1} background="transparent" copyable label="TOTP Auth URI" />
+            <QrCode value="https://vibeui.dev/docs/react" size={140} level="H" color="#0f172a" background="#f8fafc" margin={3} label="High ECC (H) · Slate" />
+            <QrCode value="https://vibeui.dev" size={140} level="Q" color="#4f46e5" background="#eef2ff" label="Brand Indigo" />
+            <QrCode value="https://vibeui.dev" size={140} level="M" color="#047857" background="#ecfdf5" label="Emerald Quiet" />
+        </div>
+    );
+}
+
+export function QrCodeTotpDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-6">
+            <QrCode
+                value="otpauth://totp/VibeUI:dev@teknovate.co.id?secret=JBSWY3DPEHPK3PXP&issuer=VibeUI"
+                size={160}
+                level="Q"
+                copyable
+                label="Authenticator App (2FA TOTP)"
+            />
+        </div>
+    );
+}
+
+export function QrCodeActionsDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-6">
+            <QrCode
+                value="https://vibeui.teknovate.co.id/docs/react"
+                size={160}
+                downloadable
+                copyable
+                label="Download SVG/PNG or Copy"
+            />
+        </div>
+    );
+}
+
+export function QrCodeInteractivePlaygroundDemo() {
+    const [value, setValue] = React.useState('https://vibeui.dev/docs/react');
+    const [level, setLevel] = React.useState<'L' | 'M' | 'Q' | 'H'>('M');
+
+    return (
+        <div className="flex flex-col sm:flex-row items-center gap-6 w-full max-w-lg">
+            <QrCode value={value || 'https://vibeui.dev'} level={level} size={160} downloadable copyable label="Live Output" />
+            <div className="flex-1 space-y-3 w-full">
+                <Input
+                    label="Encode Text / URL"
+                    value={value}
+                    onChange={(e) => setValue(e.currentTarget.value)}
+                    placeholder="https://..."
+                />
+                <div className="flex flex-wrap gap-1.5">
+                    {(['L', 'M', 'Q', 'H'] as const).map((ecc) => (
+                        <Button key={ecc} size="xs" variant={level === ecc ? 'primary' : 'secondary'} onClick={() => setLevel(ecc)}>
+                            ECC {ecc}
+                        </Button>
+                    ))}
+                </div>
+            </div>
         </div>
     );
 }

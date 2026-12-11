@@ -304,9 +304,17 @@ CSS;
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
   <script>
-    const scheme = localStorage.getItem('color-scheme') || localStorage.getItem('vibe-theme') || 'system';
-    const dark = scheme === 'dark' || (scheme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-    document.documentElement.classList.toggle('dark', dark);
+    (() => {
+      let mode = 'system';
+      try {
+        const raw = localStorage.getItem('vibe-theme');
+        if (raw) mode = raw.startsWith('{') ? (JSON.parse(raw).mode || 'system') : raw;
+        else mode = localStorage.getItem('color-scheme') || 'system';
+      } catch {}
+      const dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.classList.toggle('light', !dark);
+    })();
   </script>
   {% block head %}{% endblock %}
 </head>
@@ -566,7 +574,7 @@ import { useInertiaFlashToast } from 'vibeui';
 export function AppFlashBridge() {
   const { props } = usePage<{ flash?: { success?: string; error?: string }; locale?: string }>();
   useInertiaFlashToast(props.flash);
-  return null;
+  return <span className="sr-only" lang={props.locale ?? 'en'} />;
 }
 TSX;
 
@@ -620,7 +628,7 @@ JSON;
                             'heading' => __('docs/react.pages.directories.npm_title'),
                             'caption' => __('docs/react.pages.directories.npm_desc'),
                             'language' => 'tsx',
-                            'title' => 'src/pages/Dashboard.tsx',
+                            'title' => 'resources/js/pages/Dashboard.tsx',
                             'code' => $npmImport,
                         ],
                         [
@@ -710,7 +718,7 @@ export function TokenPalette() {
   const { isDark, toggle } = useVibeTheme();
   return (
     <div className="space-y-4">
-      <Button size="xs" variant="secondary" onClick={toggle}>
+      <Button size="sm" variant="secondary" onClick={toggle}>
         Preview {isDark ? 'Light' : 'Dark'} Tokens
       </Button>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -972,9 +980,15 @@ export function TypographyExample() {
   const [tabular, setTabular] = useState(true);
   return (
     <div className="space-y-4">
-      <Button size="xs" variant="secondary" onClick={() => setTabular((v) => !v)}>
-        {tabular ? 'Tabular Metrics: On' : 'Tabular Metrics: Off'}
-      </Button>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Badge variant="outline" className="font-mono">Figtree</Badge>
+          <Badge variant="secondary" className="font-mono">tabular-nums</Badge>
+        </div>
+        <Button size="sm" variant="secondary" onClick={() => setTabular((v) => !v)}>
+          {tabular ? 'Tabular Metrics: On' : 'Tabular Metrics: Off'}
+        </Button>
+      </div>
       <div className="rounded-xl border border-border bg-card p-5 space-y-3">
         <h1 className="text-3xl font-bold tracking-tight">Build Faster with Vibe UI React</h1>
         <Separator />
@@ -991,10 +1005,13 @@ TSX;
 export function TypeScaleSpecimen() {
   return (
     <div className="space-y-4 rounded-xl border border-border bg-card p-5">
+      <span className="text-4xl font-extrabold tracking-tight block">Display — 36px</span>
       <h1 className="text-3xl font-bold tracking-tight">Heading H1 — 30px</h1>
       <h2 className="text-2xl font-semibold tracking-tight">Heading H2 — 24px</h2>
       <h3 className="text-lg font-semibold">Section H3 — 18px</h3>
-      <p className="text-sm text-muted-foreground">Body / Helper Copy — 14px</p>
+      <p className="vibe-lead">Lead Copy (.vibe-lead)</p>
+      <p className="text-sm text-foreground">Body Paragraph — 14px</p>
+      <p className="text-xs text-muted-foreground">Caption / Metadata — 12px</p>
     </div>
   );
 }
@@ -1005,8 +1022,12 @@ export function TextColors() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
       <p className="text-foreground font-medium">text-foreground</p>
+      <p className="text-card-foreground font-medium">text-card-foreground</p>
       <p className="text-muted-foreground">text-muted-foreground</p>
       <p className="text-primary font-medium">text-primary</p>
+      <p className="text-success font-medium">text-success</p>
+      <p className="text-warning font-medium">text-warning</p>
+      <p className="text-info font-medium">text-info</p>
       <p className="text-destructive font-medium">text-destructive</p>
     </div>
   );
@@ -1016,11 +1037,23 @@ TSX;
         $proseCode = <<<'TSX'
 export function EditorialProse() {
   return (
-    <article className="max-w-prose space-y-3 rounded-xl border border-border bg-card p-6">
-      <h2 className="text-xl font-bold tracking-tight">Designing Readable Interfaces</h2>
-      <p className="text-sm leading-7 text-muted-foreground">
-        Constraining long-form copy to max-w-prose keeps documentation and changelogs effortless to scan.
+    <article className="vibe-prose w-full rounded-xl border border-border bg-card p-6">
+      <h2>Designing Readable Editorial Content</h2>
+      <p className="vibe-lead">
+        Apply <code className="vibe-code-inline">.vibe-prose</code> for clean optical vertical rhythm, heading spacing,
+        inline code chips, and keyboard caps automatically.
       </p>
+      <p>
+        Press <kbd className="vibe-kbd">Ctrl</kbd> + <kbd className="vibe-kbd">K</kbd> anytime or import{' '}
+        <code className="vibe-code-inline">vibeui/styles.css</code> to keep headings unified.
+      </p>
+      <ul>
+        <li>Readable ~65ch line measure preventing horizontal eye strain.</li>
+        <li>Semantic borders and surfaces adapting seamlessly in dark mode.</li>
+      </ul>
+      <blockquote>
+        Pair clean geometric headings with tabular numerals so numbers align down every table column.
+      </blockquote>
     </article>
   );
 }
@@ -1177,7 +1210,10 @@ import { useEffect } from 'react';
 import { applyVibeChartTheme } from 'vibeui';
 
 useEffect(() => {
-  const onTheme = () => chartInstance?.update();
+  const onTheme = () => {
+    applyVibeChartTheme();
+    chartInstance?.update();
+  };
   window.addEventListener('vibe-theme-changed', onTheme);
   return () => window.removeEventListener('vibe-theme-changed', onTheme);
 }, []);
@@ -1393,6 +1429,11 @@ TSX;
                             'items' => __('docs/react.pages.layouts.sidebar_rows'),
                         ],
                         [
+                            'id' => 'classic-props',
+                            'title' => __('docs/react.pages.layouts.classic_props_title'),
+                            'items' => __('docs/react.pages.layouts.classic_rows'),
+                        ],
+                        [
                             'id' => 'topbar-props',
                             'title' => __('docs/react.pages.layouts.topbar_props_title'),
                             'items' => __('docs/react.pages.layouts.topbar_rows'),
@@ -1512,26 +1553,31 @@ BASH;
     {
         $demoCode = <<<'TSX'
 import { useState } from 'react';
-import { Button, ShortcutModal, useVibeShortcut, type ShortcutItem } from 'vibeui';
+import { Badge, Button, ShortcutModal, useVibeShortcut, type ShortcutItem } from 'vibeui';
 
 export function ShortcutExample() {
   const [open, setOpen] = useState(false);
+  const [lastFired, setLastFired] = useState('None yet — press Ctrl/Cmd + K');
   const [items, setItems] = useState<ShortcutItem[]>([
     { id: 'search', label: 'Quick search', combo: 'mod+k', group: 'Navigation' },
-    { id: 'save', label: 'Save settings', combo: 'mod+s', group: 'Editor' },
+    { id: 'create', label: 'New invoice', combo: 'mod+shift+n', group: 'Actions' },
+    { id: 'save', label: 'Save changes', combo: 'mod+s', group: 'Editor' },
   ]);
 
   useVibeShortcut(
     items.map((item) => ({
       id: item.id,
       keys: item.combo,
-      action: () => console.log('Fired:', item.id),
+      action: () => setLastFired(`${item.label} (${item.combo})`),
     })),
   );
 
   return (
-    <>
-      <Button onClick={() => setOpen(true)}>Open Shortcuts Modal</Button>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button onClick={() => setOpen(true)}>Open Shortcuts Modal</Button>
+        <Badge variant="outline" className="font-mono text-xs">Last: {lastFired}</Badge>
+      </div>
       <ShortcutModal
         open={open}
         onOpenChange={setOpen}
@@ -1541,7 +1587,7 @@ export function ShortcutExample() {
         }
         onResetDefaults={() => console.log('reset')}
       />
-    </>
+    </div>
   );
 }
 TSX;

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Button, Pagination, Toc, type TocItem } from '../index';
+import { Button, Pagination, Toc, TocLink, type TocItem } from '../index';
 
 export function PaginationOverviewDemo() {
     const [page, setPage] = React.useState(2);
@@ -8,9 +8,10 @@ export function PaginationOverviewDemo() {
         <div className="w-full max-w-2xl">
             <Pagination
                 currentPage={page}
-                lastPage={12}
-                total={180}
+                lastPage={9}
+                total={135}
                 perPage={15}
+                scrollTo={false}
                 onPageChange={setPage}
             />
         </div>
@@ -51,15 +52,18 @@ export function PaginationModesDemo() {
 }
 
 export function PaginationCustomLabelsDemo() {
-    const [page, setPage] = React.useState(4);
+    const [page, setPage] = React.useState(2);
 
     return (
-        <div id="pagination-scroll-box" className="w-full max-w-2xl space-y-3">
+        <div id="pagination-scroll-box" className="w-full max-w-2xl space-y-4">
+            <p className="text-xs font-medium text-muted-foreground">
+                Simulated Paginator Window (135 Total Items)
+            </p>
             <Pagination
                 currentPage={page}
-                lastPage={20}
-                total={200}
-                perPage={10}
+                lastPage={9}
+                total={135}
+                perPage={15}
                 maxVisible={5}
                 scrollTo="#pagination-scroll-box"
                 labels={{
@@ -72,8 +76,11 @@ export function PaginationCustomLabelsDemo() {
                 }}
                 onPageChange={setPage}
             />
-            <div className="flex items-center justify-end">
-                <Button size="xs" variant="secondary" onClick={() => setPage(1)}>
+            <div className="flex items-center justify-between gap-2">
+                <p className="text-xs text-muted-foreground">
+                    Tip: Smooth-scrolls `#pagination-scroll-box` into view whenever you switch pages.
+                </p>
+                <Button size="sm" variant="secondary" onClick={() => setPage(1)}>
                     Reset to Page 1
                 </Button>
             </div>
@@ -82,11 +89,10 @@ export function PaginationCustomLabelsDemo() {
 }
 
 const SAMPLE_TOC_ITEMS: TocItem[] = [
-    { id: 'overview', label: 'Architecture Overview', depth: 2 },
-    { id: 'auth-tokens', label: 'API Token Scopes', depth: 3 },
-    { id: 'webhooks', label: 'Webhook Signing', depth: 3 },
-    { id: 'rate-limits', label: 'Rate Limiting', depth: 2 },
-    { id: 'rollout', label: 'Production Rollout', depth: 2 },
+    { id: 'overview', label: 'Introduction', depth: 1 },
+    { id: 'auth-tokens', label: 'Authentication Setup', depth: 2 },
+    { id: 'webhooks', label: 'API Token Scopes', depth: 3 },
+    { id: 'rate-limits', label: 'Production Checklist', depth: 1 },
 ];
 
 export function TocOverviewDemo() {
@@ -94,22 +100,22 @@ export function TocOverviewDemo() {
         <div className="w-full max-w-2xl grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
             <div id="toc-react-preview-article" className="md:col-span-2 space-y-3 rounded-xl border border-border bg-card p-4">
                 <h4 id="toc-r-intro" className="text-sm font-semibold text-foreground">
-                    1. Automatic Heading Scan
+                    1. Introduction
                 </h4>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                    Scans headings matching `selector` and `levels`, assigning slug IDs cleanly when omitted.
+                    Automatic DOM scanning collects matching headings cleanly without layout flicker.
                 </p>
-                <h5 id="toc-r-ignore" className="text-xs font-semibold text-foreground pl-2">
-                    1.1 Ignoring Demo Headings
+                <h5 id="toc-r-fouc" className="text-xs font-semibold text-foreground pl-2">
+                    1.1 Zero-FOUC Anti-Flicker
                 </h5>
                 <p className="text-xs text-muted-foreground leading-relaxed pl-2">
-                    Elements inside `.vibe-toc-ignore` or `.vibe-preview-frame` are excluded automatically.
+                    Deterministic ID assignment ensures outline anchor links work even for unlabeled headings.
                 </p>
-                <h4 id="toc-r-scroll" className="text-sm font-semibold text-foreground">
-                    2. Scrollspy Offset
+                <h4 id="toc-r-ignore" className="text-sm font-semibold text-foreground">
+                    2. Custom Heading Exclusions
                 </h4>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                    Smoothly highlights the active section with configurable top `offset` clearance.
+                    Elements inside `.vibe-toc-ignore` or `.vibe-preview-frame` are skipped automatically.
                 </p>
             </div>
             <Toc
@@ -122,27 +128,38 @@ export function TocOverviewDemo() {
     );
 }
 
-export function TocItemsVariantsDemo() {
-    const [bordered, setBordered] = React.useState(true);
-
+export function TocAutoScanDemo() {
     return (
-        <div className="w-full max-w-xl space-y-4">
-            <div className="flex flex-wrap gap-2">
-                <Button size="xs" variant={bordered ? 'primary' : 'secondary'} onClick={() => setBordered(true)}>
-                    bordered=&#123;true&#125;
-                </Button>
-                <Button size="xs" variant={!bordered ? 'primary' : 'secondary'} onClick={() => setBordered(false)}>
-                    bordered=&#123;false&#125;
-                </Button>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="rounded-xl border border-border bg-card p-4">
-                    <Toc title="Explicit Items" items={SAMPLE_TOC_ITEMS} bordered={bordered} />
-                </div>
-                <div className="rounded-xl border border-border bg-card p-4">
-                    <Toc title="Collapsible Mobile" items={SAMPLE_TOC_ITEMS} collapsible bordered={bordered} />
-                </div>
-            </div>
+        <div className="w-full max-w-xs">
+            <Toc
+                title="Article Outline"
+                selector="#toc-react-preview-article"
+                levels="h4, h5"
+                offset={80}
+            />
+        </div>
+    );
+}
+
+export function TocItemsVariantsDemo() {
+    return (
+        <div className="w-full max-w-2xl grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+            <Toc title="Default Bordered Rail" collapsible>
+                <TocLink href="#toc-r-intro" depth={1} active>
+                    Introduction
+                </TocLink>
+                <TocLink href="#toc-r-fouc" depth={2}>
+                    Authentication Setup
+                </TocLink>
+                <TocLink href="#toc-r-ignore" depth={3}>
+                    API Token Scopes
+                </TocLink>
+                <TocLink href="#api-reference" depth={1}>
+                    Production Checklist
+                </TocLink>
+            </Toc>
+
+            <Toc title="Borderless (bordered={false})" bordered={false} items={SAMPLE_TOC_ITEMS} />
         </div>
     );
 }

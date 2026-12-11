@@ -6,9 +6,11 @@ return [
         'description' => 'Accessible popover menu triggered by click or `ArrowDown` supporting 8 alignments, responsive widths, `default`/`compact` variants, shortcuts, nested `DropdownSub` flyouts/trees, `asChild` triggers, and roving keyboard navigation.',
         'usage' => ['desc' => 'Compose `DropdownTrigger` and `DropdownMenu` inside `<Dropdown>`. Menu panels open via click or `ArrowDown` and close on `Escape` or outside clicks.'],
         'sections' => [
+            'basic_usage' => ['title' => 'Basic Usage', 'desc' => 'Compose an accessible dropdown trigger button and menu list with dividers and destructive items.'],
             'variants' => ['title' => 'Density Variants (Default & Compact)', 'desc' => 'Switch effortlessly between spacious `default` items and tight administrative `compact` rows.'],
             'icons_align' => ['title' => 'Icons, Shortcuts, Widths & Viewport Alignments', 'desc' => 'Attach leading SVG icons, shortcut badges, href links, `width` tokens, and directional alignments (`start`, `center`, `end`, `top-start`).'],
             'submenus' => ['title' => 'Nested Flyout & Inline Tree Submenus (`DropdownSub`)', 'desc' => 'Compose hierarchical submenus opening smoothly right/left on click or `ArrowRight`, or inline via `position="tree"`.'],
+            'keyboard' => ['title' => 'Keyboard Navigation & Roving Focus', 'desc' => 'Navigate items seamlessly using `ArrowDown`, `ArrowUp`, `Home`, `End`, `Enter`, and `Escape` focus restoration.'],
             'controlled' => ['title' => 'Controlled Open State, `asChild` Trigger & Disabled Items', 'desc' => 'Control open state externally with `open`/`onOpenChange`, swap trigger elements cleanly via `asChild`, and disable locked items.'],
         ],
         'props' => [
@@ -48,6 +50,7 @@ return [
         'usage' => ['desc' => 'Wrap any surface or table row inside `<ContextMenuTrigger>` and define actions inside `<ContextMenuContent>`.'],
         'sections' => [
             'rows' => ['title' => 'Table / Card Row Actions & Callbacks', 'desc' => 'Bind record-level context actions cleanly alongside keyboard shortcuts and destructive separators.'],
+            'submenu' => ['title' => 'Nested Flyout Submenus & Destructive Delete', 'desc' => 'Compose multi-level `<ContextMenuSub>` flyouts paired with `<ContextMenuItemDelete>` confirmation modals.'],
             'shared_menu' => ['title' => 'Shared Menu (`id`), `useContextMenuData()`, Submenus & `ContextMenuItemDelete`', 'desc' => 'Mount a single `<ContextMenu id="...">` shared by many triggers, inspect clicked row records with `useContextMenuData()`, compose `<ContextMenuSub>`, confirm deletes via `AlertProvider`, or open imperatively via `openContextMenu()`.'],
             'datatable' => ['title' => 'DataTable Row Integration (`contextMenuItems`)', 'desc' => 'Right-click any row inside `<DataTable>` using `contextMenuItems(row)` or custom `contextMenu(row, { close })` rendered cleanly in a document.body portal.'],
         ],
@@ -269,6 +272,7 @@ return [
         'description' => 'Accessible WAI-ARIA disclosure accordion supporting both `title` shorthand and granular `<AccordionHeading>` + `<AccordionContent>` blocks, `hidden="until-found"` browser search reveal, 6 container variants, icons, badges, and configurable chevrons.',
         'usage' => ['desc' => 'Wrap `<AccordionItem>` sections inside `<Accordion>` or control state via `value` / `defaultValue` / `onValueChange`. Defaults to `type="single"`, `collapsible={true}`, `variant="default"`, and `chevronPosition="right"`.'],
         'sections' => [
+            'basic_usage' => ['title' => 'Basic Usage', 'desc' => 'Single-open collapsible FAQ stack using the shorthand `title` attribute.'],
             'composable' => ['title' => 'Shorthand & Granular Composition', 'desc' => 'Combine concise `title` shorthand items with composable `<AccordionHeading>` (`AccordionTrigger`) and `<AccordionContent>` (`AccordionPanel`) + `forceMount`.'],
             'variants' => ['title' => 'Container Surface Variants', 'desc' => 'Dedicated interactive previews for `default`, `separated`, `card`, `flush`, `filled`, and `muted` accordions.'],
             'sizes' => ['title' => 'Size Scale (`xs` – `xl`)', 'desc' => 'Tight inline FAQ density up to spacious marketing accordion blocks.'],
@@ -384,6 +388,7 @@ return [
         'description' => 'Progressive `<img>` wrapper featuring animated shimmer skeletons, LCP `priority` head preload injection, `initials` / `placeholder` / custom URL error fallbacks, multi-slide `<ImageGallery>` linking, standalone `<ImageLightbox>` zoom/pan inspection, and inner image styling controls.',
         'usage' => ['desc' => 'Render `<VibeImage>` with `src`, `aspectRatio`, `fallback`, or `zoom`. Wrap siblings in `<ImageGallery>` for grouped Next/Prev navigation or control `<ImageLightbox>` directly. Defaults to `skeleton={true}`, `lazy={true}`, and `zoomIcon={true}`.'],
         'sections' => [
+            'basic_usage' => ['title' => 'Basic Usage', 'desc' => 'Lazy-loaded image frame with automatic aspect preservation, optional captions, and loading skeleton.'],
             'fallbacks' => ['title' => 'Error Fallbacks (`initials`, `placeholder`, Custom URL)', 'desc' => 'Recover cleanly from missing or broken URLs using auto-derived `name` initials (`fallback="initials"`), explicit `initials`, `fallback="placeholder"` SVG art, `fallback="none"`, or a replacement URL.'],
             'galleryLightbox' => ['title' => 'Interactive `<ImageGallery>` & `<ImageLightbox>`', 'desc' => 'Connect multiple `<VibeImage zoom />` frames inside `<ImageGallery>` with optional high-resolution `previewSrc` assets, `zoomIcon={false}`, or mount a standalone controlled `<ImageLightbox>`.'],
             'aspects' => ['title' => 'Aspect Ratios (`square`, `video`, `portrait`) & Rich Captions', 'desc' => 'Lock framing ratios to avoid cumulative layout shift while preserving structured `<figcaption>` rendering below the media frame.'],
@@ -536,9 +541,17 @@ return [
         'description' => 'Native Top-Layer `[popover="manual"]` toast notification stack featuring 5 semantic types (`success`, `error`, `warning`, `info`, `loading`), step `update()` & `progress` bars, async `toast.promise()` helpers, configurable Web Audio & sound chimes, entry keyframe `animation` presets, hover-pause timers, deduplication window, 6 viewport anchors, and Inertia flash listener.',
         'usage' => ['desc' => 'Wrap your layout in `<ToastProvider>` and call `useVibeToast()` (`success`, `error`, `warning`, `info`, `loading`, `update`, `promise`, `dismiss`) from any component.'],
         'sections' => [
+            'basic_types' => [
+                'title' => 'Basic Notification Types',
+                'desc' => 'Dispatch `success`, `error`, `warning`, and `info` alerts effortlessly with optional titles via `useVibeToast()`.',
+            ],
             'loading_promise' => [
                 'title' => 'Loading States, Progress Bars & Async `toast.promise()`',
                 'desc' => 'Create spinner loading notifications via `toast.loading()`, stream live completion percentages via `toast.update(id, { progress })`, or wrap any Promise with `toast.promise()` for automatic loading/success/error state resolution.',
+            ],
+            'positions_stack' => [
+                'title' => 'Stacking & Viewport Positions',
+                'desc' => 'Anchor notifications dynamically across any of the 6 screen corners (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`).',
             ],
             'animations_sound' => [
                 'title' => 'Entry Keyframe Animations (`animation`) & Audio Chimes (`sound`)',
@@ -642,6 +655,8 @@ return [
         'description' => 'Multi-theme code block supporting `title`/`filename` chrome, auto terminal/code SVG detection, line numbers (`lineNumbers`/`lines`), custom `badge` strings, header visibility toggle, `wrap`, `maxHeight`, and `registerVibeHighlightEngine`.',
         'usage' => ['desc' => 'Pass raw source strings via `code` and optional `language` (or `lang`) to `<Highlight>`. Defaults to `language="tsx"`, `theme="vibe"`, `copyable={true}`, and `badge={true}`.'],
         'sections' => [
+            'basic_usage' => ['title' => 'Basic Usage & Auto Shell Detection', 'desc' => 'Render clean inline code snippets with one-click copy support and automatic CLI language badge detection.'],
+            'line_numbers' => ['title' => 'Line Numbers, Titles & Language Badges', 'desc' => 'Show aligned non-selectable gutter line numbers alongside custom file headers and badges (`lineNumbers`, `title`, `badge`).'],
             'variants' => ['title' => 'Curated Editor Themes', 'desc' => 'Dedicated interactive previews for `vibe`, `github-dark`, `github-light`, `dracula`, `tokyo-night`, and `nord` themes (plus `one-dark` and `monokai`).'],
             'features' => ['title' => 'Word Wrapping & Scrollable Max-Height', 'desc' => 'Handle wide Rust/TSX code lines gracefully via `wrap` and constrained `maxHeight` containers.'],
             'composition' => ['title' => 'Terminal Chrome, Icon Mode, Headerless & Custom Highlighter', 'desc' => 'Combine `lang="bash"` + `icon="terminal"` + `copyMode="icon"`, plug a safe custom `highlighter` token formatter, or hide the top bar cleanly with `header={false}`.'],
@@ -682,7 +697,10 @@ return [
         'usage' => ['desc' => 'Pass target URL or payload string via `value` to `<QrCode>`. Defaults to `size={180}` and error correction `level="M"`.'],
         'sections' => [
             'sizes' => ['title' => 'Pixel Size Presets', 'desc' => 'Adjust physical rendered SVG pixel squares crisply at any display density.'],
+            'totp' => ['title' => 'Authenticator App & 2FA TOTP URI', 'desc' => 'Generate clean scannable `otpauth://totp/...` codes with Medium/Quartile error recovery.'],
+            'actions' => ['title' => 'SVG/PNG Downloads & Payload Copy (`downloadable`, `copyable`)', 'desc' => 'Expose crisp SVG or rendered PNG file downloads alongside raw clipboard copy buttons.'],
             'options' => ['title' => 'High Error Correction (`Q`/`H`) & Custom Palette', 'desc' => 'Configure Reed-Solomon recovery redundancy alongside custom foreground/background colors and labels.'],
+            'playground' => ['title' => 'Interactive QR Generator Playground', 'desc' => 'Type any payload text or URL and experiment live with error correction levels (`L`, `M`, `Q`, `H`).'],
         ],
         'props' => [
             'value' => 'URL, TOTP URI, or raw text encoded into vector SVG path matrix.',
