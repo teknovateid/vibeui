@@ -5,29 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="google" content="notranslate">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <script>
-        (function () {
-            try {
-                var rawTheme = localStorage.getItem('vibe-theme');
-                var mode = null;
-                if (rawTheme && rawTheme.charAt(0) === '{') {
-                    var parsed = JSON.parse(rawTheme);
-                    if (parsed && typeof parsed.mode === 'string') {
-                        mode = parsed.mode;
-                    }
-                } else if (rawTheme === 'light' || rawTheme === 'dark' || rawTheme === 'system') {
-                    mode = rawTheme;
-                }
-                if (!mode) {
-                    var cs = localStorage.getItem('color-scheme');
-                    mode = (cs === 'light' || cs === 'dark') ? cs : 'system';
-                }
-                var dark = mode === 'dark' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-                document.documentElement.classList.toggle('dark', dark);
-                document.documentElement.classList.toggle('light', !dark);
-            } catch (e) {}
-        })();
-    </script>
     @vibeStyles
     @php
         $seoPage = $payload['page'] ?? [];

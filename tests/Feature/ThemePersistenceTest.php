@@ -101,12 +101,22 @@ test('vibeStyles injects global_only storage mode while keeping light/dark mode 
     );
 
     $rendered = Blade::render('@vibeStyles');
+    $initJs = file_get_contents(public_path('vibe/init.js'));
 
     expect($rendered)
-        ->toContain("window.VIBE_THEME_STORAGE_MODE = 'global_only'")
+        ->toContain('<script id="vibe-config" type="application/json" data-navigate-once="true">')
+        ->toContain('"storageMode":"global_only"')
+        ->toContain('<link id="vibe-theme-override" rel="stylesheet" href="'.route('vibe.theme.override-css'))
+        ->toContain(asset('vibe/init.js'));
+
+    expect($initJs)
         ->toContain("var allowLocalMode = (mode === 'global_only') || !isLocked")
-        ->toContain("var allowLocalTokens = (mode === 'local_only') || (mode === 'hybrid' && !isLocked)")
-        ->toContain(':root { --primary: #2563eb; }');
+        ->toContain("var allowLocalTokens = (mode === 'local_only') || (mode === 'hybrid' && !isLocked)");
+
+    $this->get(route('vibe.theme.override-css'))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'text/css; charset=UTF-8')
+        ->assertSee(':root { --primary: #2563eb; }', false);
 });
 
 test('appearance settings page renders vibe:radio controls for selecting storage method', function () {
@@ -349,10 +359,70 @@ CSS;
 
     $rendered = Blade::render('@vibeStyles');
     expect($rendered)
-        ->toContain('--foreground: #0f172a')
-        ->toContain('--card-foreground: #1e293b')
-        ->toContain('--muted-foreground: #64748b')
-        ->toContain('--primary-foreground: #18181b')
-        ->toContain('--warning-foreground: #09090b')
+        ->toContain('<link id="vibe-theme-override" rel="stylesheet" href="'.route('vibe.theme.override-css'))
         ->toContain('primaryCustomFgLight');
+
+    $this->get(route('vibe.theme.override-css'))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'text/css; charset=UTF-8')
+        ->assertSee('--foreground: #0f172a', false)
+        ->assertSee('--card-foreground: #1e293b', false)
+        ->assertSee('--muted-foreground: #64748b', false)
+        ->assertSee('--primary-foreground: #18181b', false)
+        ->assertSee('--warning-foreground: #09090b', false);
+});
+
+test('head assets serve clean external stylesheets and init script with cache headers', function () {
+    $themeService = app(ThemeService::class);
+    $themeService->saveGlobalTheme(
+        tokens: ['customHex' => '#18181b', 'mode' => 'system'],
+        css: ':root { --primary: #18181b; }',
+        isLocked: false,
+        updatedBy: 'Auditor',
+        storageMode: 'global_only',
+    );
+
+    $overrideResponse = $this->get(route('vibe.theme.override-css'));
+    $overrideResponse->assertOk()
+        ->assertHeader('Content-Type', 'text/css; charset=UTF-8')
+        ->assertSee(':root { --primary: #18181b; }', false);
+
+    $overrideHash = substr(sha1(':root { --primary: #18181b; }'), 0, 12);
+    $immutableOverride = $this->get(route('vibe.theme.override-css', ['v' => $overrideHash]));
+    $immutableOverride->assertOk();
+    expect((string) $immutableOverride->headers->get('Cache-Control'))->toContain('immutable');
+
+    $initJsResponse = $this->get(route('vibe.theme.init-js'));
+    $initJsResponse->assertOk()
+        ->assertHeader('Content-Type', 'application/javascript; charset=UTF-8')
+        ->assertSee('window.VIBE_PREFIX', false);
+
+    $reactHtml = $this->get(route('docs.react.index'))->assertOk()->getContent();
+    $reactHead = explode('</head>', $reactHtml, 2)[0] ?? '';
+    expect($reactHead)
+        ->toContain('id="vibe-theme-override"')
+        ->toContain('id="vibe-config"')
+        ->toContain('id="vibe-init-script"')
+        ->not->toContain('id="vibe-anti-fouc-transitions"')
+        ->not->toContain('var rawTheme = localStorage.getItem')
+        ->not->toContain('<style id="vibe-theme-override"');
+
+    $bladeHtml = $this->get(route('docs.index'))->assertOk()->getContent();
+    $bladeHead = explode('</head>', $bladeHtml, 2)[0] ?? '';
+    expect($bladeHead)
+        ->toContain('id="vibe-theme-override"')
+        ->toContain('id="vibe-config"')
+        ->toContain('id="vibe-init-script"')
+        ->not->toContain('id="vibe-anti-fouc-transitions"')
+        ->not->toContain('<style id="vibe-theme-override"');
+
+    \Illuminate\Support\Facades\Vite::shouldReceive('fonts')
+        ->once()
+        ->andReturn('<style>@font-face { font-family: "Inter"; src: url("/fonts/inter.woff2") format("woff2"); }</style>');
+
+    $fontsResponse = $this->get(route('vibe.theme.fonts-css'));
+    $fontsResponse->assertOk()
+        ->assertHeader('Content-Type', 'text/css; charset=UTF-8')
+        ->assertSee('@font-face', false)
+        ->assertSee('font-family: "Inter"', false);
 });

@@ -34,11 +34,15 @@ test('form confirm password modal and image lightbox use native dialog element',
         ->not->toContain('role="dialog"');
 });
 
-test('vibeStyles emits color-scheme meta tag and syncs it', function () {
+test('vibeStyles emits color-scheme meta tag and syncs it via external init script', function () {
     $headHtml = Blade::render('@vibeStyles');
+    $initJs = file_get_contents(public_path('vibe/init.js'));
 
     expect($headHtml)
         ->toContain('<meta name="color-scheme" content="light dark">')
+        ->toContain('<script id="vibe-init-script" src="'.asset('vibe/init.js'));
+
+    expect($initJs)
         ->toContain('meta[name="color-scheme"]');
 });
 

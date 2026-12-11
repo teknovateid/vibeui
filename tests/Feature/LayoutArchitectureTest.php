@@ -158,7 +158,10 @@ test('InstallCommand auto-discovers per-layout CSS/JS assets and @vibeStyles sup
         ->not->toContain('resources/js/vibe/layouts/core.js');
 
     $vibeStyles = Blade::render('@vibeStyles');
+    $initJs = file_get_contents(public_path('vibe/init.js'));
     expect($vibeStyles)
+        ->toContain('/vibe/init.js');
+    expect($initJs)
         ->toContain('.scroll-main')
         ->toContain('.scroll-sidebar')
         ->toContain('vibe:scroll');
@@ -471,7 +474,7 @@ test('sharp radius token propagation covers layout shells, topbar drawer, and ch
     $classicCss = file_get_contents(resource_path('css/vibe/layouts/sidebar-classic.css'));
     $checkboxBlade = file_get_contents(resource_path('views/vibe/checkbox/index.blade.php'));
     $appearanceJs = file_get_contents(resource_path('js/vibe/appearance.js'));
-    $providerPhp = file_get_contents(base_path('packages/vibe/src/VibeServiceProvider.php'));
+    $initJs = file_get_contents(public_path('vibe/init.js'));
 
     expect($appCss)
         ->toContain('--radius-4xl: calc(var(--radius) * 2.5);')
@@ -496,7 +499,7 @@ test('sharp radius token propagation covers layout shells, topbar drawer, and ch
         ->toContain('html .layout-topbar, html body:has(.layout-topbar)')
         ->toContain('--vibe-nav-item-radius:')
         ->not->toContain('.rounded-full');
-    expect($providerPhp)
+    expect($initJs)
         ->toContain('--radius-4xl:0rem !important;--radius-5xl:0rem !important;')
         ->toContain('--vibe-layout-radius:0rem !important;--vibe-nav-item-radius:0rem !important;');
 });
@@ -696,8 +699,9 @@ test('docs layouts documentation renders contributor guide and dynamically disco
 
     $themeJs = File::get(resource_path('js/vibe/theme.js'));
     expect($themeJs)
-        ->toContain('const ssrGlobalCss = style?.textContent?.trim() ? style.textContent : null;')
-        ->toContain('const resolvedGlobalCss = globalTheme?.css || ssrGlobalCss;');
+        ->toContain('const resolvedGlobalCssUrl = !resolvedGlobalCss')
+        ->toContain('syncOverrideStyleElement(styleId, activeCss)')
+        ->toContain('syncOverrideLinkElement(styleId, activeCssUrl)');
 
     $topbarBlade = File::get(resource_path('views/components/docs/layouts/topbar.blade.php'));
     $topbarCss = File::get(resource_path('css/vibe/layouts/topbar.css'));

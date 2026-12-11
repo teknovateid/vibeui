@@ -3,7 +3,11 @@
 namespace Teknovate\VibeUi;
 
 use Illuminate\Foundation\Vite;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Route;
 use Teknovate\VibeUi\Models\TwoFactorAuthenticator;
+use Teknovate\VibeUi\Services\ThemeService;
 
 class Vibe
 {
@@ -381,5 +385,195 @@ class Vibe
         }
 
         return $trimmed;
+    }
+
+    /**
+     * Split Laravel Vite::fonts() HTML into standalone link tags and extracted CSS rules.
+     *
+     * @return array{linksHtml: string, css: string}
+     */
+    public static function parseViteFontsHtml(?string $fontsHtml): array
+    {
+        $raw = trim((string) $fontsHtml);
+        if ($raw === '') {
+            return ['linksHtml' => '', 'css' => ''];
+        }
+
+        $cssChunks = [];
+        $withoutStyles = preg_replace_callback(
+            '/<style\b[^>]*>([\s\S]*?)<\/style>/i',
+            static function (array $matches) use (&$cssChunks): string {
+                $chunk = trim((string) ($matches[1] ?? ''));
+                if ($chunk !== '') {
+                    $cssChunks[] = $chunk;
+                }
+
+                return '';
+            },
+            $raw
+        ) ?? $raw;
+
+        $linksHtml = trim($withoutStyles);
+        if ($linksHtml !== '') {
+            $linksHtml = preg_replace(
+                '/<link(?![^>]*\bdata-navigate-once\b)/i',
+                '<link data-navigate-once="true"',
+                $linksHtml
+            ) ?? $linksHtml;
+        }
+
+        return [
+            'linksHtml' => $linksHtml,
+            'css' => implode("\n\n", $cssChunks),
+        ];
+    }
+
+    /**
+     * Resolve the public init script path (published in app or bundled in package).
+     */
+    public static function resolveInitScriptFile(): ?string
+    {
+        $publicFile = public_path('vibe/init.js');
+        if (is_file($publicFile)) {
+            return $publicFile;
+        }
+
+        $packageFile = dirname(__DIR__).'/public/vibe/init.js';
+
+        return is_file($packageFile) ? $packageFile : null;
+    }
+
+    /**
+     * Render clean external stylesheets, config payload, and sync anti-FOUC init script for <head>.
+     */
+    public static function renderHeadAssets(): string
+    {
+        $parts = [];
+        $fontsHtml = '';
+
+        if (class_exists(Vite::class) && app()->bound(Vite::class)) {
+            try {
+                $fontsHtml = (string) app(Vite::class)->fonts();
+            } catch (\Throwable) {
+                $fontsHtml = '';
+            }
+        }
+
+        if ($fontsHtml !== '') {
+            $parsedFonts = self::parseViteFontsHtml($fontsHtml);
+            if ($parsedFonts['linksHtml'] !== '') {
+                $parts[] = $parsedFonts['linksHtml'];
+            }
+            if ($parsedFonts['css'] !== '') {
+                $fontsHash = substr(sha1($parsedFonts['css']), 0, 12);
+                if (Route::has('vibe.theme.fonts-css')) {
+                    $fontsUrl = route('vibe.theme.fonts-css', ['v' => $fontsHash]);
+                    $parts[] = '<link id="vibe-fonts-stylesheet" rel="stylesheet" href="'.e($fontsUrl).'" data-navigate-once="true" />';
+                } else {
+                    $parts[] = '<style id="vibe-fonts-stylesheet" data-navigate-once="true">'.$parsedFonts['css'].'</style>';
+                }
+            }
+        }
+
+        $rawPrefix = (string) Config::get('vibe.prefix', 'vibe');
+        $prefix = preg_replace('/[^a-zA-Z0-9_-]/', '', $rawPrefix) ?: 'vibe';
+
+        $rawConfirmUrl = Route::has('password.confirm') ? route('password.confirm', [], false) : '/confirm-password';
+        $idleLockUrl = Route::has('password.idle-lock') ? route('password.idle-lock', [], false) : ($rawConfirmUrl.'/idle-lock');
+        $keepAliveUrl = Route::has('auth.keep-alive') ? route('auth.keep-alive', [], false) : '/keep-alive';
+
+        try {
+            $themeService = app(ThemeService::class);
+            $globalTheme = $themeService->getGlobalTheme();
+            $storageMode = $themeService->getStorageMode();
+            $canManageTheme = $themeService->canManage(Auth::user());
+            $rawPreRenderedCss = ($storageMode !== 'local_only' && $globalTheme && ! empty($globalTheme['css']))
+                ? (string) $globalTheme['css']
+                : '';
+            $preRenderedCss = $rawPreRenderedCss !== ''
+                ? ($themeService->sanitizeCss($rawPreRenderedCss) ?? '')
+                : '';
+        } catch (\Throwable) {
+            $globalTheme = null;
+            $storageMode = 'hybrid';
+            $canManageTheme = false;
+            $preRenderedCss = '';
+        }
+
+        $activeGlobalFont = ($storageMode !== 'local_only' && is_array($globalTheme) && is_array($globalTheme['tokens'] ?? null))
+            ? (string) ($globalTheme['tokens']['selectedFontName'] ?? $globalTheme['tokens']['fontName'] ?? '')
+            : '';
+
+        $bunnyFontSlugMap = [
+            'figtree' => ['slug' => 'figtree', 'family' => 'Figtree'],
+            'inter' => ['slug' => 'inter', 'family' => 'Inter'],
+            'plus jakarta' => ['slug' => 'plus-jakarta-sans', 'family' => 'Plus Jakarta Sans'],
+            'plus jakarta sans' => ['slug' => 'plus-jakarta-sans', 'family' => 'Plus Jakarta Sans'],
+            'outfit' => ['slug' => 'outfit', 'family' => 'Outfit'],
+        ];
+
+        $normalizedGlobalFontKey = strtolower(trim($activeGlobalFont));
+        if (isset($bunnyFontSlugMap[$normalizedGlobalFontKey])) {
+            $fontMeta = $bunnyFontSlugMap[$normalizedGlobalFontKey];
+            if (stripos($fontsHtml, $fontMeta['family']) === false) {
+                $parts[] = '<link id="vibe-bunny-font-'.$fontMeta['slug'].'" rel="stylesheet" href="https://fonts.bunny.net/css?family='.$fontMeta['slug'].':400,500,600,700&display=swap" data-navigate-once="true" />';
+            }
+        }
+
+        $parts[] = '<meta name="color-scheme" content="light dark">';
+
+        $overrideCssUrl = null;
+        if ($preRenderedCss !== '') {
+            if (Route::has('vibe.theme.override-css')) {
+                $overrideHash = substr(sha1($preRenderedCss), 0, 12);
+                $overrideCssUrl = route('vibe.theme.override-css', ['v' => $overrideHash]);
+                $parts[] = '<link id="'.$prefix.'-theme-override" rel="stylesheet" href="'.e($overrideCssUrl).'" data-navigate-once="true" data-vibe-global-override="true" />';
+            } else {
+                $parts[] = '<style id="'.$prefix.'-theme-override" data-navigate-once="true">'.$preRenderedCss.'</style>';
+            }
+        }
+
+        $globalThemeForClient = is_array($globalTheme) ? $globalTheme : null;
+        if (is_array($globalThemeForClient)) {
+            unset($globalThemeForClient['css']);
+        }
+
+        $clientConfigJson = json_encode([
+            'prefix' => $prefix,
+            'globalTheme' => $globalThemeForClient,
+            'globalOverrideCssUrl' => $overrideCssUrl,
+            'storageMode' => $storageMode,
+            'canManageTheme' => $canManageTheme,
+            'historyConfig' => Config::get('vibe.history'),
+            'confirmUrl' => $rawConfirmUrl,
+            'idleLockUrl' => $idleLockUrl,
+            'keepAliveUrl' => $keepAliveUrl,
+        ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+
+        $parts[] = '<script id="vibe-config" type="application/json" data-navigate-once="true">'.$clientConfigJson.'</script>';
+
+        $publicInit = public_path('vibe/init.js');
+        $initHash = '';
+        $initFile = self::resolveInitScriptFile();
+        if ($initFile !== null) {
+            $initHash = substr((string) @md5_file($initFile), 0, 12);
+        }
+
+        $initQuery = $initHash !== '' ? '?v='.$initHash : '';
+        $publicAssetUrl = (function_exists('asset') && app()->bound('url'))
+            ? asset('vibe/init.js')
+            : '/vibe/init.js';
+
+        if (is_file($publicInit)) {
+            $initSrc = $publicAssetUrl.$initQuery;
+        } elseif (Route::has('vibe.theme.init-js')) {
+            $initSrc = route('vibe.theme.init-js', $initHash !== '' ? ['v' => $initHash] : []);
+        } else {
+            $initSrc = $publicAssetUrl.$initQuery;
+        }
+
+        $parts[] = '<script id="vibe-init-script" src="'.e($initSrc).'" data-navigate-once="true"></script>';
+
+        return implode("\n    ", $parts);
     }
 }
