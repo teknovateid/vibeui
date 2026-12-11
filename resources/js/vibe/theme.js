@@ -36,17 +36,24 @@ function applyInitialOverride() {
         const storageMode = window.VIBE_THEME_STORAGE_MODE || 'hybrid';
 
         const styleId = `${VIBE_PREFIX}-theme-override`;
-        let style = document.getElementById(styleId);
-        const ssrGlobalCss = style?.textContent?.trim() ? style.textContent : null;
+        const existing = document.getElementById(styleId);
+        const ssrGlobalCss = (existing && existing.tagName === 'STYLE' && existing.textContent?.trim())
+            ? existing.textContent
+            : null;
         const resolvedGlobalCss = globalTheme?.css || ssrGlobalCss;
+        const resolvedGlobalCssUrl = !resolvedGlobalCss
+            ? (window.VIBE_GLOBAL_THEME_CSS_URL || (existing?.tagName === 'LINK' ? existing.getAttribute('href') : null))
+            : null;
 
         let activeCss = null;
+        let activeCssUrl = null;
         let activeTokens = null;
 
         if (storageMode === 'global_only' || (isLocked && storageMode !== 'local_only')) {
-            if (globalTheme) {
+            if (globalTheme || resolvedGlobalCssUrl) {
                 activeCss = resolvedGlobalCss;
-                activeTokens = globalTheme.tokens || null;
+                activeCssUrl = resolvedGlobalCssUrl;
+                activeTokens = globalTheme?.tokens || null;
             }
         } else {
             const stored = localStorage.getItem(THEME_KEY);
@@ -57,27 +64,19 @@ function applyInitialOverride() {
                     activeTokens = parsed;
                 }
             }
-            if (!activeCss && !activeTokens?.customHex && storageMode !== 'local_only' && globalTheme) {
+            if (!activeCss && !activeTokens?.customHex && storageMode !== 'local_only' && (globalTheme || resolvedGlobalCssUrl)) {
                 activeCss = resolvedGlobalCss;
-                activeTokens = globalTheme.tokens || null;
+                activeCssUrl = resolvedGlobalCssUrl;
+                activeTokens = globalTheme?.tokens || null;
             }
         }
 
         if (activeCss) {
-            if (!style) {
-                style = document.createElement('style');
-                style.id = styleId;
-                style.setAttribute('data-navigate-once', 'true');
-                document.head.appendChild(style);
-            }
-            if (style.textContent !== activeCss) {
-                style.textContent = activeCss;
-            }
-            document.head.appendChild(style);
+            syncOverrideStyleElement(styleId, activeCss);
+        } else if (activeCssUrl) {
+            syncOverrideLinkElement(styleId, activeCssUrl);
         } else {
-            if (style) {
-                style.textContent = '';
-            }
+            syncOverrideStyleElement(styleId, '');
             applyPrimaryFallbackVars(document.documentElement, activeTokens);
         }
     } catch (e) {}
@@ -152,7 +151,12 @@ const ThemeManager = {
     getConfig() {
         try {
             const globalTheme = window.VIBE_GLOBAL_THEME;
-            const globalCss = globalTheme?.css || document.getElementById(`${VIBE_PREFIX}-theme-override`)?.textContent || '';
+            const overrideEl = document.getElementById(`${VIBE_PREFIX}-theme-override`);
+            const inlineOverrideCss = overrideEl?.tagName === 'STYLE' ? overrideEl.textContent : '';
+            const globalCss = globalTheme?.css || inlineOverrideCss || '';
+            const globalCssUrl = (!globalCss && !this._clearedGlobalOverride)
+                ? (window.VIBE_GLOBAL_THEME_CSS_URL || (overrideEl?.tagName === 'LINK' ? overrideEl.getAttribute('href') : null))
+                : null;
             const isLocked = globalTheme && globalTheme.is_locked;
             const storageMode = window.VIBE_THEME_STORAGE_MODE || 'hybrid';
             const localStored = this.readLocalStored();
@@ -161,14 +165,15 @@ const ThemeManager = {
             // while light/dark/system mode remains per-browser in localStorage.
             if (storageMode === 'global_only') {
                 const base = (globalTheme && globalTheme.tokens)
-                    ? { ...this.defaultConfig, ...globalTheme.tokens, css: globalCss }
-                    : { ...this.defaultConfig };
+                    ? { ...this.defaultConfig, ...globalTheme.tokens, css: globalCss, cssUrl: globalCssUrl }
+                    : { ...this.defaultConfig, cssUrl: globalCssUrl };
                 if (this._liveGlobalOverride) {
                     if (this._liveGlobalOverride.tokens && typeof this._liveGlobalOverride.tokens === 'object') {
                         Object.assign(base, this._liveGlobalOverride.tokens);
                     }
                     if (typeof this._liveGlobalOverride.css === 'string') {
                         base.css = this._liveGlobalOverride.css;
+                        base.cssUrl = null;
                     }
                 }
                 const localMode = localStored?.mode;
@@ -184,7 +189,7 @@ const ThemeManager = {
 
             // Hybrid mode: respect lock if active, else localStorage, else global fallback
             if (isLocked && globalTheme && globalTheme.tokens) {
-                return { ...this.defaultConfig, ...globalTheme.tokens, css: globalCss };
+                return { ...this.defaultConfig, ...globalTheme.tokens, css: globalCss, cssUrl: globalCssUrl };
             }
 
             if (localStored) {
@@ -192,7 +197,7 @@ const ThemeManager = {
             }
 
             if (globalTheme && globalTheme.tokens) {
-                return { ...this.defaultConfig, ...globalTheme.tokens, css: globalCss };
+                return { ...this.defaultConfig, ...globalTheme.tokens, css: globalCss, cssUrl: globalCssUrl };
             }
         } catch (e) {
             console.warn("VibeTheme: Gagal mem-parsing konfigurasi tema, kembali ke default.", e);
@@ -264,6 +269,7 @@ const ThemeManager = {
     },
 
     setCssOverride(css, extraData = {}) {
+        this._clearedGlobalOverride = false;
         const storageMode = window.VIBE_THEME_STORAGE_MODE || 'hybrid';
         if (storageMode === 'global_only') {
             const sanitizedExtra = { ...extraData };
@@ -272,14 +278,17 @@ const ThemeManager = {
         }
         const config = this.getConfig();
         config.css = css;
+        config.cssUrl = null;
         Object.assign(config, extraData);
         this.saveConfig(config);
     },
 
     clearCssOverride() {
         this._liveGlobalOverride = null;
+        this._clearedGlobalOverride = true;
         const config = this.getConfig();
         delete config.css;
+        delete config.cssUrl;
         delete config.preset;
         delete config.customHex;
         delete config.radius;
@@ -482,8 +491,10 @@ const ThemeManager = {
 
         if (isDark) {
             document.documentElement.classList.add('dark');
+            document.documentElement.classList.remove('light');
         } else {
             document.documentElement.classList.remove('dark');
+            document.documentElement.classList.add('light');
         }
 
         try {
@@ -507,22 +518,12 @@ const ThemeManager = {
 
         // Terapkan penimpaan variabel CSS tema (seperti --primary, --ring, --radius) jika ada
         const overrideStyleId = `${VIBE_PREFIX}-theme-override`;
-        let style = document.getElementById(overrideStyleId);
         if (config.css) {
-            if (!style) {
-                style = document.createElement('style');
-                style.id = overrideStyleId;
-                style.setAttribute('data-navigate-once', 'true');
-                document.head.appendChild(style);
-            }
-            if (style.textContent !== config.css) {
-                style.textContent = config.css;
-            }
-            document.head.appendChild(style);
+            syncOverrideStyleElement(overrideStyleId, config.css);
+        } else if (config.cssUrl) {
+            syncOverrideLinkElement(overrideStyleId, config.cssUrl);
         } else {
-            if (style) {
-                style.textContent = '';
-            }
+            syncOverrideStyleElement(overrideStyleId, '');
         }
 
         let configuredFont = config.fontValue || config.fontName || config.selectedFontValue || config.selectedFontName || null;
@@ -619,7 +620,7 @@ if (typeof window !== 'undefined' && !window.__vibe_vt_handler_registered__) {
     });
 }
 
-import { appearanceController, ensureFontLoaded, normalizeHex, getReadableForeground } from './appearance.js';
-export { appearanceController, ensureFontLoaded, normalizeHex, getReadableForeground };
+import { appearanceController, ensureFontLoaded, normalizeHex, getReadableForeground, syncOverrideStyleElement, syncOverrideLinkElement } from './appearance.js';
+export { appearanceController, ensureFontLoaded, normalizeHex, getReadableForeground, syncOverrideStyleElement, syncOverrideLinkElement };
 
 

@@ -4,12 +4,15 @@ namespace Teknovate\VibeUi\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Validation\Rule;
 use Teknovate\VibeUi\Services\ThemeService;
+use Teknovate\VibeUi\Vibe;
 
 class ThemeSettingController extends Controller
 {
@@ -124,6 +127,67 @@ class ThemeSettingController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Tampilan global berhasil direset ke bawaan sistem.',
+        ]);
+    }
+
+    /**
+     * Serve the Vite font-face rules as a cacheable external CSS stylesheet.
+     */
+    public function fontsCss(Request $request): Response
+    {
+        $css = '';
+        if (class_exists(Vite::class)) {
+            try {
+                $parsed = Vibe::parseViteFontsHtml((string) Vite::fonts());
+                $css = $parsed['css'];
+            } catch (\Throwable) {
+                $css = '';
+            }
+        }
+
+        return $this->assetResponse($request, $css, 'text/css; charset=UTF-8');
+    }
+
+    /**
+     * Serve the active global theme override CSS as a cacheable external stylesheet.
+     */
+    public function overrideCss(Request $request): Response
+    {
+        $css = '';
+        try {
+            $storageMode = $this->themeService->getStorageMode();
+            $globalTheme = $this->themeService->getGlobalTheme();
+            if ($storageMode !== 'local_only' && is_array($globalTheme) && ! empty($globalTheme['css'])) {
+                $css = $this->themeService->sanitizeCss((string) $globalTheme['css']) ?? '';
+            }
+        } catch (\Throwable) {
+            $css = '';
+        }
+
+        return $this->assetResponse($request, $css, 'text/css; charset=UTF-8');
+    }
+
+    /**
+     * Serve the synchronous head Anti-FOUC init script cleanly from public or package assets.
+     */
+    public function initJs(Request $request): Response
+    {
+        $path = Vibe::resolveInitScriptFile();
+        $js = $path !== null ? ((string) @file_get_contents($path)) : '';
+
+        return $this->assetResponse($request, $js, 'application/javascript; charset=UTF-8');
+    }
+
+    protected function assetResponse(Request $request, string $content, string $contentType): Response
+    {
+        $hash = $content !== '' ? substr(sha1($content), 0, 12) : '';
+        $isImmutable = $hash !== '' && $request->query('v') === $hash;
+
+        return response($content, 200, [
+            'Content-Type' => $contentType,
+            'Cache-Control' => $isImmutable
+                ? 'public, max-age=31536000, immutable'
+                : 'no-cache, public',
         ]);
     }
 }

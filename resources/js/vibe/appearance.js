@@ -42,6 +42,64 @@ export function ensureFontLoaded(fontNameOrStack) {
     }
 }
 
+export function syncOverrideStyleElement(overrideId, css) {
+    if (typeof document === 'undefined' || !overrideId) return null;
+
+    const existing = document.getElementById(overrideId);
+    if (css) {
+        if (!existing || existing.tagName !== 'STYLE') {
+            const styleEl = document.createElement('style');
+            styleEl.id = overrideId;
+            styleEl.setAttribute('data-navigate-once', 'true');
+            styleEl.textContent = css;
+            if (existing) {
+                existing.replaceWith(styleEl);
+            } else if (document.head) {
+                document.head.appendChild(styleEl);
+            }
+            return styleEl;
+        }
+        if (existing.textContent !== css) {
+            existing.textContent = css;
+        }
+        return existing;
+    }
+
+    if (existing) {
+        if (existing.tagName === 'STYLE') {
+            existing.textContent = '';
+        } else {
+            existing.remove();
+        }
+    }
+
+    return null;
+}
+
+export function syncOverrideLinkElement(overrideId, href) {
+    if (typeof document === 'undefined' || !overrideId || !href) return null;
+
+    const existing = document.getElementById(overrideId);
+    if (existing && existing.tagName === 'LINK' && existing.getAttribute('href') === href) {
+        return existing;
+    }
+
+    const linkEl = document.createElement('link');
+    linkEl.id = overrideId;
+    linkEl.rel = 'stylesheet';
+    linkEl.href = href;
+    linkEl.setAttribute('data-navigate-once', 'true');
+    linkEl.setAttribute('data-vibe-global-override', 'true');
+
+    if (existing) {
+        existing.replaceWith(linkEl);
+    } else if (document.head) {
+        document.head.appendChild(linkEl);
+    }
+
+    return linkEl;
+}
+
 export function normalizeHex(val, fallback = null) {
     if (typeof val !== 'string') return fallback;
     const raw = val.trim();
@@ -1984,10 +2042,7 @@ export function appearanceController() {
                         if (window.VibeTheme?.clearCssOverride) {
                             window.VibeTheme.clearCssOverride();
                         }
-                        const overrideEl = document.getElementById(styleId);
-                        if (overrideEl) {
-                            overrideEl.textContent = '';
-                        }
+                        syncOverrideStyleElement(styleId, '');
                     },
 
                     resetToDefault() {
@@ -2888,15 +2943,7 @@ export function appearanceController() {
 
                         const css = this.buildThemeCss();
 
-                        let styleEl = document.getElementById(styleId);
-                        if (!styleEl) {
-                            styleEl = document.createElement('style');
-                            styleEl.id = styleId;
-                            styleEl.setAttribute('data-navigate-once', 'true');
-                            document.head.appendChild(styleEl);
-                        }
-                        styleEl.textContent = css;
-                        document.head.appendChild(styleEl);
+                        syncOverrideStyleElement(styleId, css);
 
                         // Sinkronkan ke ThemeManager agar persisten lintas navigasi
                         if (window.VibeTheme && typeof window.VibeTheme.setCssOverride === 'function') {
@@ -3215,6 +3262,7 @@ export function appearanceController() {
 
                             if (response.ok && data.success) {
                                 window.VIBE_GLOBAL_THEME = data.theme;
+                                window.VIBE_GLOBAL_THEME_CSS_URL = null;
                                 if (data.storage_mode) {
                                     window.VIBE_THEME_STORAGE_MODE = data.storage_mode;
                                     this.storageMode = data.storage_mode;
@@ -3279,6 +3327,7 @@ export function appearanceController() {
 
                             const data = await response.json();
                             if (response.ok && data.success) {
+                                window.VIBE_GLOBAL_THEME_CSS_URL = null;
                                 window.VIBE_GLOBAL_THEME = {
                                     storage_mode: this.storageMode,
                                     tokens: null,
@@ -3607,14 +3656,7 @@ export function appearanceController() {
                                 css: this.generatedCss
                             });
                         } else {
-                            let styleEl = document.getElementById(styleId);
-                            if (!styleEl) {
-                                styleEl = document.createElement('style');
-                                styleEl.id = styleId;
-                                styleEl.setAttribute('data-navigate-once', 'true');
-                                document.head.appendChild(styleEl);
-                            }
-                            styleEl.textContent = this.generatedCss;
+                            syncOverrideStyleElement(styleId, this.generatedCss);
                         }
                     },
 

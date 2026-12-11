@@ -197,6 +197,10 @@
     }
 }
 
+html.vibe-preload,
+html.vibe-preload *,
+html.vibe-preload *::before,
+html.vibe-preload *::after,
 html.theme-switching,
 html.theme-switching *,
 html.theme-switching *::before,
