@@ -23,12 +23,34 @@
     [popover].vibe-toast-popover {
         opacity: 0;
         transition-property: opacity, transform, display, overlay;
-        transition-duration: 0.28s;
+        transition-duration: 0.38s;
         transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
         transition-behavior: allow-discrete;
     }
 
-    dialog.vibe-modal[open],
+    dialog.vibe-modal::backdrop {
+        background-color: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        opacity: 0;
+        transition-property: opacity, display, overlay;
+        transition-duration: 0.28s;
+        transition-timing-function: ease-out;
+        transition-behavior: allow-discrete;
+    }
+
+    dialog.vibe-modal[open]:where(:not(.is-closing))::backdrop {
+        opacity: 1;
+
+        @starting-style {
+            opacity: 0;
+        }
+    }
+
+    dialog.vibe-modal:is(:not([open]), .is-closing)::backdrop {
+        opacity: 0;
+    }
+
+    dialog.vibe-modal[open]:where(:not(.is-closing)),
     [popover].vibe-toast-popover:is(:popover-open, .\:popover-open) {
         opacity: 1;
 
@@ -40,7 +62,7 @@
             transform: scale(1) translateY(0);
 
             @starting-style {
-                transform: scale(0.96) translateY(6px);
+                transform: scale(0.95) translateY(8px);
             }
         }
     }
