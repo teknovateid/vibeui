@@ -2,6 +2,7 @@ import * as React from 'react';
 import { cn } from '../lib/cn';
 import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
 import { useFieldError } from './Form';
+import { ImageLightbox } from './Image';
 import type { InputSize, InputVariant } from './Input';
 
 export type TextareaPromptVariant = Extract<InputVariant, 'default' | 'primary' | 'outline' | 'filled'>;
@@ -25,6 +26,8 @@ export interface TextareaPromptProps
     allowDrop?: boolean;
     preview?: boolean;
     previewPosition?: 'top' | 'bottom';
+    lightbox?: boolean;
+    filesName?: string;
     showAttachButton?: boolean;
     attachLabel?: string;
     showPasteHint?: boolean;
@@ -83,6 +86,8 @@ export function TextareaPrompt({
     allowDrop = true,
     preview = true,
     previewPosition = 'top',
+    lightbox = true,
+    filesName,
     showAttachButton = true,
     attachLabel = 'Attach',
     showPasteHint = true,
@@ -113,6 +118,7 @@ export function TextareaPrompt({
     const [previews, setPreviews] = React.useState<string[]>([]);
     const [dragging, setDragging] = React.useState(false);
     const [clientError, setClientError] = React.useState<string | null>(null);
+    const [lightboxFile, setLightboxFile] = React.useState<{ src: string; alt: string } | null>(null);
 
     const isControlledText = value !== undefined;
     const currentText = isControlledText ? String(value) : uncontrolledText;
@@ -205,7 +211,18 @@ export function TextareaPrompt({
                         className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-2 py-1 text-xs shadow-2xs"
                     >
                         {previews[idx] ? (
-                            <img src={previews[idx]} alt="" className="size-5 rounded object-cover shrink-0" />
+                            lightbox ? (
+                                <button
+                                    type="button"
+                                    aria-label={`Preview ${file.name}`}
+                                    onClick={() => setLightboxFile({ src: previews[idx], alt: file.name })}
+                                    className="rounded overflow-hidden cursor-zoom-in shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                >
+                                    <img src={previews[idx]} alt={file.name} className="size-6 object-cover" />
+                                </button>
+                            ) : (
+                                <img src={previews[idx]} alt={file.name} className="size-5 rounded object-cover shrink-0" />
+                            )
                         ) : null}
                         <span className="max-w-36 truncate font-medium text-foreground">{file.name}</span>
                         {!disabled && !readOnly ? (
@@ -213,9 +230,11 @@ export function TextareaPrompt({
                                 type="button"
                                 aria-label={`Remove ${file.name}`}
                                 onClick={() => removeFile(idx)}
-                                className="text-muted-foreground hover:text-destructive cursor-pointer px-0.5"
+                                className="inline-flex size-4 items-center justify-center rounded-xs text-muted-foreground hover:text-destructive cursor-pointer"
                             >
-                                ×
+                                <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M18 6 6 18M6 6l12 12" />
+                                </svg>
                             </button>
                         ) : null}
                     </div>
@@ -236,12 +255,13 @@ export function TextareaPrompt({
             <input
                 ref={fileInputRef}
                 type="file"
+                name={filesName}
                 accept={accept}
                 multiple={multiple}
                 disabled={disabled || readOnly}
                 onChange={(e) => {
                     if (e.currentTarget.files) addFiles(e.currentTarget.files);
-                    e.currentTarget.value = '';
+                    if (!filesName) e.currentTarget.value = '';
                 }}
                 className="sr-only"
             />
@@ -373,6 +393,16 @@ export function TextareaPrompt({
             </div>
 
             <FieldMessage id={promptId} error={resolvedError} info={info} />
+            {lightbox && lightboxFile ? (
+                <ImageLightbox
+                    open={Boolean(lightboxFile)}
+                    onOpenChange={(open) => {
+                        if (!open) setLightboxFile(null);
+                    }}
+                    src={lightboxFile.src}
+                    alt={lightboxFile.alt}
+                />
+            ) : null}
         </div>
     );
 }

@@ -38,6 +38,7 @@ interface StepperContextValue {
     goTo: (val: string) => void;
     next: () => void;
     prev: () => void;
+    finish: () => void;
     isFirst: boolean;
     isLast: boolean;
 }
@@ -81,6 +82,7 @@ export function Stepper({
     default: defaultAlias,
     onStepChange,
     onValueChange,
+    onFinish,
     variant = 'default',
     size = 'md',
     orientation = 'horizontal',
@@ -194,6 +196,7 @@ export function Stepper({
         goTo,
         next,
         prev,
+        finish: () => onFinish?.(),
         isFirst: activeIndex <= 0,
         isLast: activeStepList.length > 0 && activeIndex >= activeStepList.length - 1,
     };
@@ -538,10 +541,18 @@ export function StepperFinish({
     onClick,
     ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
-    const { isLast } = useStepperContext();
+    const { isLast, finish } = useStepperContext();
     if (!isLast) return null;
     return (
-        <Button type="button" variant="primary" onClick={onClick} {...props}>
+        <Button
+            type="button"
+            variant="primary"
+            onClick={(e) => {
+                onClick?.(e);
+                if (!e.defaultPrevented) finish();
+            }}
+            {...props}
+        >
             {children ?? 'Finish'}
         </Button>
     );

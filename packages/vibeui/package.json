@@ -13,7 +13,10 @@
     },
     "./styles.css": "./styles/index.css",
     "./tokens.css": "./styles/app.css",
-    "./dialog-top-layer.css": "./styles/dialog-top-layer.css"
+    "./dialog-top-layer.css": "./styles/dialog-top-layer.css",
+    "./layouts/sidebar.css": "./styles/layouts/sidebar.css",
+    "./layouts/sidebar-classic.css": "./styles/layouts/sidebar-classic.css",
+    "./layouts/topbar.css": "./styles/layouts/topbar.css"
   },
   "bin": {
     "vibeui": "./bin/cli.mjs"
@@ -34,12 +37,16 @@
   },
   "peerDependencies": {
     "chart.js": "^4.4.0",
+    "chartjs-plugin-zoom": "^2.0.0",
     "highlight.js": "^11.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "peerDependenciesMeta": {
     "chart.js": {
+      "optional": true
+    },
+    "chartjs-plugin-zoom": {
       "optional": true
     },
     "highlight.js": {

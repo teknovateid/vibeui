@@ -1,0 +1,182 @@
+@reference "tailwindcss";
+@reference "../app.css";
+
+@layer theme, base, components, utilities;
+
+/* ==========================================================================
+   Vibe UI - Modern Sidebar Layout (sidebar)
+   Distinct Visual Architecture: Inset / Floating Elevated Workspace
+   ========================================================================== */
+
+/* 1. Tokens — Edit these custom properties to customize spacing, shell & radius */
+@layer theme {
+    :where(.layout-sidebar) {
+        --vibe-layout-gap: 0.75rem;
+        --vibe-layout-radius: 1.5rem;
+        --vibe-nav-item-radius: 0.75rem;
+        --vibe-header-height: 3.5rem;
+        --vibe-layout-content-max-width: 1600px;
+        --vibe-layout-content-padding: 1.5rem;
+    }
+
+    :where(body:has(.layout-sidebar)) {
+        --vibe-component-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));
+        --vibe-component-inner-radius: var(--radius-md, calc(var(--radius, 0.5rem) * 0.75));
+    }
+
+    @media (min-width: 768px) {
+        :where(.layout-sidebar.shell-inset),
+        :where(.layout-sidebar.shell-floating) {
+            --vibe-shell-bg: color-mix(in oklab, var(--muted) 45%, var(--background));
+            --vibe-shell-border: color-mix(in oklab, var(--border) 80%, transparent);
+        }
+    }
+}
+
+/* 2. Base */
+@layer base {
+    :where(.layout-sidebar) { background-color: var(--background); }
+
+    @supports (container-type: scroll-state) {
+        :where(.layout-sidebar) .sticky-header-container {
+            container-type: scroll-state;
+            container-name: vibe-modern-header;
+        }
+    }
+}
+
+/* 3. Components — Overridable Shell & Component Hooks */
+@layer components {
+    :where(body:has(.layout-sidebar)) .vibe-todo-group :is(.vibe-todo-empty, .vibe-todo-item) {
+        border-radius: min(var(--radius-2xl), var(--vibe-component-inner-radius));
+    }
+    :where(body:has(.layout-sidebar)) .vibe-filepond:not(.vibe-filepond-avatar) { --vibe-filepond-radius: var(--vibe-component-radius); }
+    :where(body:has(.layout-sidebar)) .vibe-editor-wrapper { --vibe-editor-radius: var(--vibe-component-radius); }
+
+    @media (min-width: 768px) {
+        :where(.layout-sidebar.shell-inset),
+        :where(.layout-sidebar.shell-floating) { background-color: var(--vibe-shell-bg); }
+
+        :where(.layout-sidebar:is(.shell-inset, .shell-floating)) .panel-sheet,
+        :where(.layout-sidebar:is(.shell-inset, .shell-floating)) > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar),
+        :where(body:has(.layout-sidebar:is(.shell-inset, .shell-floating))) :is(.vibe-sheet-fixed.panel-sheet, .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)) {
+            @apply rounded-5xl;
+        }
+    }
+
+    /* Sticky Header Reset */
+    :where(.layout-sidebar) .sticky-header:is(.is-stuck, .is-scrolled) {
+        background-color: var(--background); color: var(--foreground);
+        backdrop-filter: none; -webkit-backdrop-filter: none;
+        border-bottom: 0 !important; box-shadow: none !important;
+    }
+
+    @supports (container-type: scroll-state) {
+        @container vibe-modern-header scroll-state(stuck: top) {
+            :where(.layout-sidebar) .sticky-header {
+                background-color: var(--background); color: var(--foreground);
+                backdrop-filter: none; -webkit-backdrop-filter: none;
+                border-bottom: 0 !important; box-shadow: none !important;
+            }
+        }
+    }
+}
+
+/* 4. Utilities — Shell Geometry & Universal Radius */
+@layer utilities {
+    body:has(.layout-sidebar) .vibe-sheet-fixed.panel-sheet .vibe-sheet-header {
+        min-block-size: var(--vibe-header-height, 3.5rem); block-size: auto;
+        padding-block: 0.625rem; padding-inline-end: 3rem;
+        display: flex; align-items: center; border-bottom: 1px solid var(--sidebar-border);
+    }
+
+    @media (min-width: 768px) {
+        .layout-sidebar:is(.shell-inset, .shell-floating) .vibe-sheet-sidebar .vibe-sheet-header {
+            block-size: var(--vibe-header-height); min-block-size: var(--vibe-header-height);
+            padding-block: 0; display: flex; align-items: center;
+        }
+
+        .layout-sidebar.shell-inset .vibe-sheet-sidebar {
+            margin-block: 0; height: 100% !important; padding-block: 1px 0;
+            background-color: transparent; border-color: transparent;
+        }
+
+        .layout-sidebar.shell-floating .vibe-sheet-sidebar {
+            margin: 0; height: 100% !important; overflow: hidden;
+            background-color: var(--sidebar); border: 1px solid var(--sidebar-border);
+            border-radius: var(--vibe-layout-radius); box-shadow: 0 4px 16px -4px rgb(0 0 0 / 0.06);
+        }
+
+        .layout-sidebar:is(.shell-inset, .shell-floating) .vibe-sheet-sidebar.is-collapsed { margin: 0; border-width: 0 !important; }
+
+        /* Floating / Inset Panel & Overlay Sheets */
+        :is(
+            .layout-sidebar:is(.shell-inset, .shell-floating) .panel-sheet,
+            .layout-sidebar:is(.shell-inset, .shell-floating) > .shell-frame > .vibe-sheet.vibe-sheet-absolute:not(.vibe-sheet-sidebar),
+            body:has(.layout-sidebar:is(.shell-inset, .shell-floating)) .vibe-sheet-fixed.panel-sheet,
+            body:has(.layout-sidebar:is(.shell-inset, .shell-floating)) .vibe-sheet.vibe-sheet-fixed:not(.vibe-sheet-sidebar)
+        ) {
+            border: 1px solid var(--vibe-shell-border, color-mix(in srgb, var(--border) 80%, transparent));
+            overflow: hidden;
+
+            &:not(.vibe-sheet-top, .vibe-sheet-bottom) {
+                inset-block: var(--vibe-layout-gap, 0.75rem);
+                height: calc(100dvh - var(--vibe-layout-gap, 0.75rem) * 2) !important;
+                max-height: calc(100dvh - var(--vibe-layout-gap, 0.75rem) * 2) !important;
+                &:not(.vibe-sheet-left) { inset-inline-end: var(--vibe-layout-gap, 0.75rem); }
+                &.vibe-sheet-left { inset-inline-start: var(--vibe-layout-gap, 0.75rem); }
+            }
+
+            &:is(.vibe-sheet-top, .vibe-sheet-bottom) {
+                inset-inline: var(--vibe-layout-gap, 0.75rem);
+                width: calc(100% - var(--vibe-layout-gap, 0.75rem) * 2) !important;
+                max-width: calc(100% - var(--vibe-layout-gap, 0.75rem) * 2) !important;
+                &.vibe-sheet-top { inset-block-start: var(--vibe-layout-gap, 0.75rem); }
+                &.vibe-sheet-bottom { inset-block-end: var(--vibe-layout-gap, 0.75rem); }
+            }
+
+            &.is-collapsed {
+                border-width: 0 !important;
+                &:not(.vibe-sheet-top, .vibe-sheet-bottom, .vibe-sheet-left) { inset-inline-end: 0; }
+                &.vibe-sheet-left { inset-inline-start: 0; }
+                &.vibe-sheet-top { inset-block-start: 0; }
+                &.vibe-sheet-bottom { inset-block-end: 0; }
+            }
+        }
+    }
+
+    /* Navigation Items */
+    .layout-sidebar .vibe-nav :is(.vibe-nav-item, .vibe-nav-group-trigger) {
+        border-radius: min(var(--vibe-nav-item-radius, 0.75rem), calc(var(--vibe-layout-radius) * 0.5));
+    }
+
+    /* Scoped Menu Surface & Inner Radii (preserves component rounded-xs..xl hierarchy tied to Appearance --radius) */
+    :where(body:has(.layout-sidebar)) :is(:has(> .vibe-dropdown-items), .vibe-dropdown-sub-menu:not(:has(> .ml-3)), .vibe-dropdown-sub-menu > div:not(.ml-3)):not(.vibe-rounded-custom, .rounded-none, .rounded-full) {
+        border-radius: var(--vibe-component-radius);
+    }
+
+    :where(body:has(.layout-sidebar)) .vibe-swipe-fill:not(.rounded-full) {
+        border-start-start-radius: inherit;
+        border-end-start-radius: inherit;
+    }
+
+    /* Concentric Inner Menu & Flyout Items */
+    body:has(.layout-sidebar) :is(
+        .vibe-dropdown-menu :is(.vibe-dropdown-item, .vibe-dropdown-sub-trigger, label, button),
+        .vibe-dropdown-sub-menu :is(.vibe-dropdown-item, .vibe-dropdown-sub-trigger),
+        .vibe-context-menu :is(.vibe-context-item, .vibe-context-sub-trigger),
+        .vibe-select-dropdown :is(.vibe-select-option, [role="option"])
+    ):not(.rounded-none, .rounded-full) {
+        border-radius: var(--vibe-component-inner-radius);
+    }
+    body:has(.layout-sidebar) .vibe-nav-flyout a { border-radius: var(--vibe-component-inner-radius) !important; }
+
+    /* Button Groups */
+    :where(body:has(.layout-sidebar)) .vibe-button-group:not(.rounded, [class*="rounded-"]) {
+        &:not(.vibe-button-group-attached, .vibe-button-group-ghost, .vibe-button-group-plain, .rounded-full) > :is(.vibe-button, button, a):not(.vibe-button-rounded-custom, .rounded-full, .rounded-none) { border-radius: var(--vibe-group-inner-radius, var(--vibe-component-inner-radius)); }
+        &.vibe-button-group-attached:not(.vibe-button-group-vertical) > :first-child { border-start-start-radius: var(--radius-lg, var(--radius, 0.5rem)); border-end-start-radius: var(--radius-lg, var(--radius, 0.5rem)); }
+        &.vibe-button-group-attached:not(.vibe-button-group-vertical) > :last-child { border-start-end-radius: var(--radius-lg, var(--radius, 0.5rem)); border-end-end-radius: var(--radius-lg, var(--radius, 0.5rem)); }
+        &.vibe-button-group-attached.vibe-button-group-vertical > :first-child { border-start-start-radius: var(--radius-lg, var(--radius, 0.5rem)); border-start-end-radius: var(--radius-lg, var(--radius, 0.5rem)); }
+        &.vibe-button-group-attached.vibe-button-group-vertical > :last-child { border-end-start-radius: var(--radius-lg, var(--radius, 0.5rem)); border-end-end-radius: var(--radius-lg, var(--radius, 0.5rem)); }
+    }
+}

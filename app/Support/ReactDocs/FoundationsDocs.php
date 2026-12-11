@@ -24,7 +24,6 @@ class FoundationsDocs
         'docs.react.layouts' => 'layouts',
         'docs.react.ai' => 'ai',
         'docs.react.shortcut' => 'shortcut',
-        'docs.react.form' => 'form',
     ];
 
     public static function keyForRoute(?string $routeName): ?string
@@ -134,7 +133,6 @@ class FoundationsDocs
             'layouts' => self::layouts(),
             'ai' => self::ai(),
             'shortcut' => self::shortcut(),
-            'form' => self::form(),
             default => abort(404),
         };
     }
@@ -541,10 +539,11 @@ TSX;
 @import "tailwindcss";
 @import "vibeui/styles.css";
 
-/* Override default OKLCH palette without forking component TSX */
+/* Override default semantic tokens (hex or OKLCH) without forking component TSX */
 :root {
   --radius: 0.625rem;
-  --primary: oklch(0.55 0.22 255);
+  --primary: #2563eb; /* or oklch(0.55 0.22 255) */
+  --primary-foreground: #ffffff;
 }
 CSS;
 
@@ -644,6 +643,13 @@ JSON;
                             'title' => 'resources/css/app.css',
                             'lineNumbers' => true,
                             'code' => $cssTokensSnippet,
+                        ],
+                    ],
+                    'tables' => [
+                        [
+                            'id' => 'css-files',
+                            'headers' => __('docs/react.pages.directories.css_headers'),
+                            'items' => __('docs/react.pages.directories.css_rows'),
                         ],
                     ],
                 ],
@@ -750,6 +756,23 @@ export function SurfaceAnatomy() {
 }
 TSX;
 
+        $solidFormulaCode = <<<'TSX'
+// High-priority interactive surfaces (Button, Switch track, Range bar)
+primary:     'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90',
+success:     'bg-success text-success-foreground shadow-xs hover:bg-success/90',
+warning:     'bg-warning text-warning-foreground shadow-xs hover:bg-warning/90',
+destructive: 'bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90',
+info:        'bg-info text-info-foreground shadow-xs hover:bg-info/90',
+TSX;
+
+        $softFormulaCode = <<<'TSX'
+// Subtle tinted status surfaces (Badge, AlertBanner, CardAlert)
+success:     'bg-success/15 text-success border border-success/20',
+warning:     'bg-warning/15 text-warning border border-warning/20',
+destructive: 'bg-destructive/15 text-destructive border border-destructive/20',
+info:        'bg-info/15 text-info border border-info/20',
+TSX;
+
         $alphaCode = <<<'TSX'
 export function AlphaModifiers() {
   return (
@@ -766,11 +789,12 @@ TSX;
 @import "tailwindcss";
 @import "vibeui/styles.css";
 
+/* Override default neutral hex tokens with custom hex or OKLCH brand hues */
 :root {
   --radius: 0.625rem;
-  --primary: oklch(0.55 0.22 255);
-  --primary-foreground: oklch(0.99 0 0);
-  --ring: oklch(0.55 0.22 255 / 0.35);
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --ring: color-mix(in srgb, var(--primary) 35%, transparent);
 }
 
 .dark {
@@ -787,7 +811,7 @@ CSS;
             'hero' => [
                 'badge' => __('docs/react.pages.badge'),
                 'badgeVariant' => 'primary',
-                'secondaryBadge' => 'OKLCH',
+                'secondaryBadge' => 'CSS Tokens',
                 'group' => __('docs/react.groups.get_started'),
                 'title' => __('docs/react.pages.design_system.title'),
                 'description' => __('docs/react.pages.design_system.description'),
@@ -807,20 +831,72 @@ CSS;
                     'code' => $tokensDemoCode,
                     'tables' => [
                         [
+                            'id' => 'css-variables',
                             'headers' => __('docs/react.pages.design_system.tokens_headers'),
                             'items' => __('docs/react.pages.design_system.tokens_rows'),
                         ],
                     ],
                 ],
                 [
-                    'id' => 'oklch-scale',
-                    'title' => __('docs/react.pages.design_system.oklch_title'),
-                    'description' => __('docs/react.pages.design_system.oklch_desc'),
+                    'id' => 'variant-formulas',
+                    'title' => __('docs/react.pages.design_system.formulas_title'),
+                    'description' => __('docs/react.pages.design_system.formulas_desc'),
                     'divider' => true,
+                    'highlightColumns' => 2,
+                    'highlights' => [
+                        [
+                            'heading' => __('docs/react.pages.design_system.solid_title'),
+                            'caption' => __('docs/react.pages.design_system.solid_desc'),
+                            'language' => 'tsx',
+                            'title' => 'Solid Formula Pattern',
+                            'code' => $solidFormulaCode,
+                        ],
+                        [
+                            'heading' => __('docs/react.pages.design_system.soft_title'),
+                            'caption' => __('docs/react.pages.design_system.soft_desc'),
+                            'language' => 'tsx',
+                            'title' => 'Soft Tinted Pattern',
+                            'code' => $softFormulaCode,
+                        ],
+                    ],
+                    'tables' => [
+                        [
+                            'id' => 'opacity-rules',
+                            'title' => __('docs/react.pages.design_system.opacity_title'),
+                            'headers' => __('docs/react.pages.design_system.opacity_headers'),
+                            'items' => __('docs/react.pages.design_system.opacity_rows'),
+                        ],
+                    ],
+                ],
+                [
+                    'id' => 'component-formulas',
+                    'title' => __('docs/react.pages.design_system.components_title'),
+                    'description' => __('docs/react.pages.design_system.components_desc'),
+                    'divider' => true,
+                    'tables' => [
+                        [
+                            'id' => 'component-patterns',
+                            'headers' => __('docs/react.pages.design_system.components_headers'),
+                            'items' => __('docs/react.pages.design_system.components_rows'),
+                        ],
+                    ],
+                ],
+                [
+                    'id' => 'color-mix-tokens',
+                    'title' => __('docs/react.pages.design_system.color_mix_title'),
+                    'description' => __('docs/react.pages.design_system.color_mix_desc'),
+                    'divider' => true,
+                    'tables' => [
+                        [
+                            'id' => 'color-mix-table',
+                            'headers' => __('docs/react.pages.design_system.color_mix_headers'),
+                            'items' => __('docs/react.pages.design_system.color_mix_rows'),
+                        ],
+                    ],
                     'callout' => [
                         'variant' => 'info',
-                        'title' => __('docs/react.pages.design_system.oklch_callout_title'),
-                        'body' => __('docs/react.pages.design_system.oklch_callout_body'),
+                        'title' => __('docs/react.pages.design_system.color_mix_callout_title'),
+                        'body' => __('docs/react.pages.design_system.color_mix_callout_body'),
                     ],
                 ],
                 [
@@ -868,6 +944,14 @@ CSS;
                             'variant' => 'destructive',
                             'title' => __('docs/react.pages.design_system.donts_title'),
                             'body' => __('docs/react.pages.design_system.donts_body'),
+                        ],
+                    ],
+                    'tables' => [
+                        [
+                            'id' => 'variant-selection',
+                            'title' => __('docs/react.pages.design_system.guide_table_title'),
+                            'headers' => __('docs/react.pages.design_system.guide_headers'),
+                            'items' => __('docs/react.pages.design_system.guide_rows'),
                         ],
                     ],
                 ],
@@ -1556,189 +1640,6 @@ TSX;
                             'title' => __('docs/react.pages.shortcut.helpers_title'),
                             'headers' => __('docs/react.pages.shortcut.helpers_headers'),
                             'items' => __('docs/react.pages.shortcut.helpers_rows'),
-                        ],
-                    ],
-                ],
-            ],
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private static function form(): array
-    {
-        $formCode = <<<'TSX'
-import { useForm } from '@inertiajs/react';
-import {
-  Button, Checkbox, FormActions, Input, Select, Textarea, VibeForm, normalizeInertiaError,
-} from 'vibeui';
-
-export function SettingsForm() {
-  const { data, setData, post, processing, errors } = useForm({
-    email: 'team@teknovate.id',
-    role: 'maintainer',
-    notes: '',
-    agree: true,
-  });
-
-  return (
-    <VibeForm
-      errors={errors}
-      processing={processing}
-      onSubmit={(e) => {
-        e.preventDefault();
-        post('/settings');
-      }}
-    >
-      <Input
-        name="email"
-        type="email"
-        label="Work Email"
-        required
-        value={data.email}
-        onChange={(e) => setData('email', e.currentTarget.value)}
-        error={normalizeInertiaError(errors, 'email')}
-      />
-      <Select
-        name="role"
-        label="Member Role"
-        value={data.role}
-        onValueChange={(v) => setData('role', String(v))}
-        options={[
-          { value: 'owner', label: 'Owner' },
-          { value: 'maintainer', label: 'Maintainer' },
-        ]}
-      />
-      <Textarea
-        name="notes"
-        label="Notes"
-        autoResize
-        showCount
-        value={data.notes}
-        onChange={(e) => setData('notes', e.currentTarget.value)}
-        error={normalizeInertiaError(errors, 'notes')}
-      />
-      <Checkbox
-        name="agree"
-        label="Send weekly changelog digests"
-        checked={data.agree}
-        onCheckedChange={(checked) => setData('agree', checked)}
-        error={normalizeInertiaError(errors, 'agree')}
-      />
-      <FormActions>
-        <Button type="submit" loading={processing}>Save Settings</Button>
-      </FormActions>
-    </VibeForm>
-  );
-}
-TSX;
-
-        $sectionsCode = <<<'TSX'
-import { Button, Checkbox, FormActions, FormSection, Input, VibeForm, useFieldError } from 'vibeui';
-
-function CompanyField() {
-  const error = useFieldError('company');
-  return <Input name="company" label="Organization" error={error} />;
-}
-
-export function ProfileSections() {
-  return (
-    <VibeForm errors={{ company: ['Organization domain is required.'] }} onSubmit={(e) => e.preventDefault()}>
-      <FormSection title="Tenant Identity" description="Two-column responsive layout.">
-        <CompanyField />
-      </FormSection>
-      <FormSection title="Notifications">
-        <Checkbox label="Receive security advisories" defaultChecked />
-      </FormSection>
-      <FormActions>
-        <Button type="submit">Save Changes</Button>
-      </FormActions>
-    </VibeForm>
-  );
-}
-TSX;
-
-        $rustValidationCode = <<<'RUST'
-// Example Laravel for Rust (Axum) handler returning Inertia 422 validation errors
-Json(json!({
-    "errors": {
-        "email": ["The work email has already been registered."]
-    }
-}))
-RUST;
-
-        $formControls = collect(DocsCatalog::grouped('react')['forms'] ?? [])
-            ->reject(static fn (array $item): bool => $item['route'] === 'docs.react.form')
-            ->values()
-            ->map(static fn (array $item): array => [
-                'label' => __($item['label_key']),
-                'tag' => $item['tag'] ?? '',
-                'url' => route($item['route'], $item['params'] ?? [], false),
-                'route' => $item['route'],
-            ])
-            ->all();
-
-        return [
-            'kind' => 'foundation',
-            'key' => 'form',
-            'title' => __('docs/react.pages.form.title'),
-            'description' => __('docs/react.pages.form.description'),
-            'hero' => [
-                'badge' => __('docs/react.pages.badge'),
-                'badgeVariant' => 'primary',
-                'secondaryBadge' => '<VibeForm>',
-                'group' => __('docs/react.groups.forms'),
-                'title' => __('docs/react.pages.form.title'),
-                'description' => __('docs/react.pages.form.description'),
-            ],
-            'sections' => [
-                [
-                    'id' => 'inertia-flow',
-                    'title' => __('docs/react.pages.form.demo_title'),
-                    'description' => __('docs/react.pages.form.demo_desc'),
-                    'divider' => false,
-                    'demo' => 'form-demo',
-                    'code' => $formCode,
-                ],
-                [
-                    'id' => 'sections-context',
-                    'title' => __('docs/react.pages.form.sections_title'),
-                    'description' => __('docs/react.pages.form.sections_desc'),
-                    'divider' => true,
-                    'demo' => 'form-sections',
-                    'code' => $sectionsCode,
-                    'highlights' => [
-                        [
-                            'language' => 'rust',
-                            'title' => __('docs/react.pages.form.sections_code_title'),
-                            'code' => $rustValidationCode,
-                        ],
-                    ],
-                ],
-                [
-                    'id' => 'compatible-controls',
-                    'title' => __('docs/react.pages.form.controls_title'),
-                    'description' => __('docs/react.pages.form.controls_desc'),
-                    'divider' => true,
-                    'formControls' => $formControls,
-                ],
-                [
-                    'id' => 'api-reference',
-                    'title' => __('docs/react.pages.form.api_title'),
-                    'description' => __('docs/react.pages.form.api_desc'),
-                    'divider' => true,
-                    'tables' => [
-                        [
-                            'id' => 'form-props',
-                            'title' => __('docs/react.pages.form.props_title'),
-                            'items' => __('docs/react.pages.form.props_rows'),
-                        ],
-                        [
-                            'id' => 'field-helpers',
-                            'title' => __('docs/react.pages.form.field_helpers_title'),
-                            'headers' => __('docs/react.pages.form.field_helpers_headers'),
-                            'items' => __('docs/react.pages.form.field_helpers_rows'),
                         ],
                     ],
                 ],

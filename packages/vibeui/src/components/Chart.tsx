@@ -1,9 +1,47 @@
 import * as React from 'react';
-import Chart, { type ChartConfiguration, type ChartData, type ChartOptions, type ChartType } from 'chart.js/auto';
+import Chart, {
+    type ChartConfiguration,
+    type ChartData,
+    type ChartOptions,
+    type ChartType,
+    type UpdateMode,
+} from 'chart.js/auto';
 import { cn } from '../lib/cn';
 import { applyVibeChartTheme, cloneChartConfig } from '../lib/chart-theme';
 
+let zoomPluginRegistered = false;
+let zoomPluginPromise: Promise<void> | null = null;
+
+async function ensureZoomPlugin(): Promise<void> {
+    if (zoomPluginRegistered || typeof window === 'undefined') return;
+    if (!zoomPluginPromise) {
+        zoomPluginPromise = import('chartjs-plugin-zoom')
+            .then((mod) => {
+                const plugin = (mod as { default?: unknown }).default ?? mod;
+                if (plugin && !zoomPluginRegistered) {
+                    Chart.register(plugin as never);
+                    zoomPluginRegistered = true;
+                }
+            })
+            .catch(() => {
+                zoomPluginPromise = null;
+            });
+    }
+    await zoomPluginPromise;
+}
+
+export interface VibeChartHandle {
+    getChart: () => Chart | null;
+    getCanvas: () => HTMLCanvasElement | null;
+    zoom: (factor?: number) => void;
+    resetZoom: () => void;
+    pan: (amount: number | { x?: number; y?: number }) => void;
+    download: (filename?: string) => boolean;
+    update: (mode?: UpdateMode) => void;
+}
+
 export interface VibeChartProps<TType extends ChartType = ChartType> {
+    id?: string;
     config?: ChartConfiguration<TType>;
     type?: TType;
     data?: ChartData<TType>;
@@ -12,28 +50,72 @@ export interface VibeChartProps<TType extends ChartType = ChartType> {
     zoom?: boolean | Record<string, unknown>;
     height?: number | string;
     loading?: boolean;
+    label?: string;
     ariaLabel?: string;
     className?: string;
     fallback?: React.ReactNode;
 }
 
-export function VibeChart<TType extends ChartType = ChartType>({
-    config,
-    type = 'line' as TType,
-    data,
-    options,
-    sparkline = false,
-    zoom = false,
-    height = 300,
-    loading = false,
-    ariaLabel = 'Interactive chart',
-    className,
-    fallback,
-}: VibeChartProps<TType>) {
+function VibeChartInner<TType extends ChartType = ChartType>(
+    {
+        id,
+        config,
+        type = 'line' as TType,
+        data,
+        options,
+        sparkline = false,
+        zoom = false,
+        height = 300,
+        loading = false,
+        label,
+        ariaLabel = 'Interactive chart',
+        className,
+        fallback,
+    }: VibeChartProps<TType>,
+    ref: React.ForwardedRef<VibeChartHandle>,
+) {
     const containerRef = React.useRef<HTMLDivElement | null>(null);
     const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
     const chartRef = React.useRef<Chart | null>(null);
     const mountedTypeRef = React.useRef<ChartType | null>(null);
+    const effectiveAriaLabel = label ?? ariaLabel;
+
+    React.useImperativeHandle(
+        ref,
+        () => ({
+            getChart: () => chartRef.current,
+            getCanvas: () => canvasRef.current,
+            zoom: (factor = 1.2) => {
+                const instance = chartRef.current as (Chart & { zoom?: (amount: number) => void }) | null;
+                instance?.zoom?.(factor);
+            },
+            resetZoom: () => {
+                const instance = chartRef.current as (Chart & { resetZoom?: () => void }) | null;
+                instance?.resetZoom?.();
+            },
+            pan: (amount) => {
+                const instance = chartRef.current as (Chart & { pan?: (delta: number | { x?: number; y?: number }) => void }) | null;
+                instance?.pan?.(amount);
+            },
+            download: (filename = 'vibe-chart.png') => {
+                const instance = chartRef.current;
+                const canvas = canvasRef.current;
+                const dataUrl = instance?.toBase64Image?.('image/png', 1) || canvas?.toDataURL?.('image/png');
+                if (!dataUrl || typeof document === 'undefined') return false;
+                const link = document.createElement('a');
+                link.href = dataUrl;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                return true;
+            },
+            update: (mode) => {
+                chartRef.current?.update(mode);
+            },
+        }),
+        [],
+    );
 
     const resolvedConfig = React.useMemo<ChartConfiguration<TType>>(() => {
         const base: ChartConfiguration<TType> = config
@@ -68,12 +150,22 @@ export function VibeChart<TType extends ChartType = ChartType>({
         return base;
     }, [config, data, options, sparkline, type, zoom]);
 
+    const hasZoomPlugin = React.useMemo(() => {
+        const plugins = ((resolvedConfig.options as Record<string, unknown> | undefined)?.plugins ?? {}) as Record<
+            string,
+            unknown
+        >;
+        return Boolean(zoom || plugins.zoom);
+    }, [resolvedConfig, zoom]);
+
     React.useEffect(() => {
         if (loading) return;
         const canvas = canvasRef.current;
         if (!canvas) return;
+        let cancelled = false;
 
         const syncChartTheme = (inPlaceOnly: boolean) => {
+            if (cancelled) return;
             const themed = applyVibeChartTheme(resolvedConfig, containerRef.current ?? undefined);
             if (inPlaceOnly && chartRef.current && mountedTypeRef.current === themed.type) {
                 chartRef.current.data = themed.data as ChartData;
@@ -89,7 +181,16 @@ export function VibeChart<TType extends ChartType = ChartType>({
             chartRef.current = new Chart(canvas, themed as unknown as ChartConfiguration);
         };
 
-        syncChartTheme(Boolean(chartRef.current && mountedTypeRef.current === resolvedConfig.type));
+        const initChart = async () => {
+            if (hasZoomPlugin) {
+                await ensureZoomPlugin();
+            }
+            if (!cancelled) {
+                syncChartTheme(Boolean(chartRef.current && mountedTypeRef.current === resolvedConfig.type));
+            }
+        };
+
+        void initChart();
 
         const observer = new MutationObserver(() => {
             syncChartTheme(true);
@@ -112,10 +213,11 @@ export function VibeChart<TType extends ChartType = ChartType>({
         mediaQuery?.addEventListener?.('change', onMediaChange);
 
         return () => {
+            cancelled = true;
             observer.disconnect();
             mediaQuery?.removeEventListener?.('change', onMediaChange);
         };
-    }, [loading, resolvedConfig]);
+    }, [hasZoomPlugin, loading, resolvedConfig]);
 
     React.useEffect(() => {
         return () => {
@@ -133,6 +235,7 @@ export function VibeChart<TType extends ChartType = ChartType>({
         return (
             <div
                 ref={containerRef}
+                id={id}
                 style={{ minHeight: styleHeight, height: styleHeight }}
                 className={cn(
                     'vibe-chart vibe-chart-skeleton relative w-full overflow-hidden border border-border/60 bg-card/40 animate-pulse',
@@ -155,13 +258,18 @@ export function VibeChart<TType extends ChartType = ChartType>({
     return (
         <div
             ref={containerRef}
+            id={id}
             style={{ minHeight: styleHeight, height: styleHeight }}
             className={cn('vibe-chart relative w-full overflow-hidden transition-all duration-200 select-none', className)}
         >
-            <canvas ref={canvasRef} role="img" aria-label={ariaLabel}>
-                {fallback ?? <p>{ariaLabel}</p>}
+            <canvas ref={canvasRef} role="img" aria-label={effectiveAriaLabel}>
+                {fallback ?? <p>{effectiveAriaLabel}</p>}
             </canvas>
         </div>
     );
 }
+
+export const VibeChart = React.forwardRef(VibeChartInner) as <TType extends ChartType = ChartType>(
+    props: VibeChartProps<TType> & { ref?: React.ForwardedRef<VibeChartHandle> },
+) => React.ReactElement | null;
 

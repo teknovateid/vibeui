@@ -195,6 +195,18 @@ return [
             'title' => 'Card',
             'subtitle' => 'Wadah konten terstruktur dengan varian desain',
         ],
+        'separator' => [
+            'title' => 'Separator',
+            'subtitle' => 'Garis pemisah horizontal dan vertikal beserta label teks opsional',
+        ],
+        'skeleton' => [
+            'title' => 'Skeleton',
+            'subtitle' => 'Placeholder animasi pemuatan untuk baris teks, avatar, dan kartu',
+        ],
+        'empty' => [
+            'title' => 'Empty',
+            'subtitle' => 'Tampilan data kosong siap pakai lengkap dengan ikon dan slot aksi',
+        ],
         'grid_list' => [
             'title' => 'Grid List',
             'subtitle' => 'Daftar item berbasis kartu grid interaktif',
@@ -222,6 +234,18 @@ return [
         'datatable' => [
             'title' => 'DataTable',
             'subtitle' => 'Tabel canggih dengan sorting, filter, pagination',
+        ],
+        'pagination' => [
+            'title' => 'Pagination',
+            'subtitle' => 'Navigasi halaman Tailwind + Livewire lengkap dengan target gulir scrollTo',
+        ],
+        'stat' => [
+            'title' => 'Stat',
+            'subtitle' => 'Kartu metrik KPI dengan indikator tren naik/turun dan tautan interaktif',
+        ],
+        'toc' => [
+            'title' => 'Daftar Isi (TOC)',
+            'subtitle' => 'Daftar isi sticky otomatis dengan pemindai heading DOM dan scrollspy Alpine',
         ],
         'alert' => [
             'title' => 'Alert',

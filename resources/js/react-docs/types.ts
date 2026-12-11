@@ -306,6 +306,9 @@ export interface DocsUiStrings {
         themeToggle: string;
         collapseSidebar: string;
         expandSidebar: string;
+        pinned?: string;
+        pin?: string;
+        unpin?: string;
         proBadge: string;
         home: string;
         layouts: string;

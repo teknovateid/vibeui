@@ -3,9 +3,17 @@
 namespace App\Support;
 
 use App\Support\ReactDocs\ActionSurfaceComponentsDocs;
+use App\Support\ReactDocs\ChartComponentDocs;
 use App\Support\ReactDocs\DataTableComponentDocs;
+use App\Support\ReactDocs\DateTimeComponentDocs;
+use App\Support\ReactDocs\FormComponentDocs;
 use App\Support\ReactDocs\FormComponentsDocs;
 use App\Support\ReactDocs\OverlayDataComponentsDocs;
+use App\Support\ReactDocs\PaginationComponentDocs;
+use App\Support\ReactDocs\SliderComponentDocs;
+use App\Support\ReactDocs\TextareaComponentDocs;
+use App\Support\ReactDocs\TocComponentDocs;
+use App\Support\ReactDocs\TodoComponentDocs;
 
 /**
  * Shared structural configuration and TypeScript/TSX code examples
@@ -34,7 +42,17 @@ class ReactDocsRegistry
             FormComponentsDocs::all(),
             ActionSurfaceComponentsDocs::all(),
             OverlayDataComponentsDocs::all(),
-            ['datatable' => DataTableComponentDocs::spec()],
+            [
+                'chart' => ChartComponentDocs::spec(),
+                'datatable' => DataTableComponentDocs::spec(),
+                'date-time' => DateTimeComponentDocs::spec(),
+                'form' => FormComponentDocs::spec(),
+                'pagination' => PaginationComponentDocs::spec(),
+                'slider' => SliderComponentDocs::spec(),
+                'textarea' => TextareaComponentDocs::spec(),
+                'toc' => TocComponentDocs::spec(),
+                'todo' => TodoComponentDocs::spec(),
+            ],
         );
     }
 }

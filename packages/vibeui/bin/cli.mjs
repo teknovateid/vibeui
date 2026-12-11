@@ -205,6 +205,35 @@ function runInit(stylesDir, destDir, publicDir, force) {
     console.log('\nNext: import Vibe tokens in resources/css/app.css:\n  @import "./vibe/index.css";');
 }
 
+function resolveRelativeImport(fromRelFile, specifier) {
+    const normalized = path.posix.normalize(path.posix.join(path.posix.dirname(fromRelFile), specifier));
+    const candidates = [normalized, `${normalized}.ts`, `${normalized}.tsx`, `${normalized}/index.ts`, `${normalized}/index.tsx`];
+    return candidates.find((candidate) => fs.existsSync(path.join(srcRoot, candidate)) && fs.statSync(path.join(srcRoot, candidate)).isFile()) ?? null;
+}
+
+function collectTransitiveFiles(initialFiles) {
+    const resolved = new Set(initialFiles);
+    const queue = [...resolved];
+    const importRe = /(?:from|import)\s+['"](\.[^'"]+)['"]/g;
+
+    while (queue.length > 0) {
+        const rel = queue.shift();
+        const abs = path.join(srcRoot, rel);
+        if (!fs.existsSync(abs) || fs.statSync(abs).isDirectory()) continue;
+
+        const source = fs.readFileSync(abs, 'utf8');
+        for (const match of source.matchAll(importRe)) {
+            const target = resolveRelativeImport(rel, match[1]);
+            if (target && !resolved.has(target)) {
+                resolved.add(target);
+                queue.push(target);
+            }
+        }
+    }
+
+    return resolved;
+}
+
 function runAdd(targets, destDir, publicDir, force) {
     if (targets.length === 0) {
         console.error('Specify at least one component or "all". Available:', Object.keys(COMPONENT_MAP).join(', '));
@@ -212,7 +241,7 @@ function runAdd(targets, destDir, publicDir, force) {
     }
 
     const keys = targets.includes('all') ? Object.keys(COMPONENT_MAP) : targets;
-    const files = new Set(['lib/cn.ts']);
+    const requested = new Set(['lib/cn.ts']);
 
     for (const key of keys) {
         const mapped = COMPONENT_MAP[key.toLowerCase()];
@@ -220,8 +249,10 @@ function runAdd(targets, destDir, publicDir, force) {
             console.error(`Unknown component "${key}". Available: ${Object.keys(COMPONENT_MAP).join(', ')}`);
             process.exit(1);
         }
-        mapped.forEach((f) => files.add(f));
+        mapped.forEach((f) => requested.add(f));
     }
+
+    const files = collectTransitiveFiles(requested);
 
     if (targets.includes('all')) {
         files.add('index.ts');

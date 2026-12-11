@@ -10,6 +10,10 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
+        if ($this->app->bound('livewire')) {
+            $this->app->make('livewire')->flushState();
+        }
+
         $this->withoutVite();
     }
 }

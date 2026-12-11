@@ -26,6 +26,7 @@ export interface InputOtpProps {
     size?: InputSize;
     variant?: InputOtpVariant;
     useWebOtp?: boolean;
+    autoSubmit?: boolean;
     disabled?: boolean;
     readOnly?: boolean;
     required?: boolean;
@@ -62,6 +63,7 @@ export function InputOtp({
     size = 'md',
     variant = 'primary',
     useWebOtp = false,
+    autoSubmit = false,
     disabled = false,
     readOnly = false,
     required = false,
@@ -93,9 +95,14 @@ export function InputOtp({
             const clipped = next.slice(0, length);
             if (value === undefined) setUncontrolled(clipped);
             onValueChange?.(clipped);
-            if (clipped.length === length) onComplete?.(clipped);
+            if (clipped.length === length) {
+                onComplete?.(clipped);
+                if (autoSubmit) {
+                    inputsRef.current[0]?.closest('form')?.requestSubmit?.();
+                }
+            }
         },
-        [length, onComplete, onValueChange, value],
+        [autoSubmit, length, onComplete, onValueChange, value],
     );
 
     React.useEffect(() => {

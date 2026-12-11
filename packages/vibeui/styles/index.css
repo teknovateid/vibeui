@@ -4,3 +4,6 @@
 @import "./chart.css";
 @import "./slider.css";
 @import "./highlightjs.css";
+@import "./layouts/sidebar.css";
+@import "./layouts/sidebar-classic.css";
+@import "./layouts/topbar.css";

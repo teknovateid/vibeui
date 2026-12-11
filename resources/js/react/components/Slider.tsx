@@ -146,9 +146,19 @@ function getEffectiveCols(cols: SliderCols, width: number): number {
     return Math.max(1, current);
 }
 
+export interface SliderItemConfig extends Omit<SliderItemProps, 'children' | 'id' | 'content'> {
+    id?: string | number;
+    key?: string | number;
+    content?: React.ReactNode;
+}
+
 export interface SliderProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onChange'> {
     /** Accessible region label */
     label?: string;
+    /** Shorthand declarative items configuration */
+    items?: SliderItemConfig[];
+    /** Show autoplay play/pause button ('auto' shows when autoplay active) */
+    playButton?: 'auto' | boolean | React.ReactNode;
     /** Columns per view: fixed count, `'auto'`, or responsive breakpoints */
     cols?: SliderCols;
     /** Gap between slides */
@@ -226,7 +236,40 @@ function getControlSlotKind(node: React.ReactNode): string | null {
     return null;
 }
 
-export interface SliderItemProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface SliderItemProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
+    src?: string;
+    previewSrc?: string;
+    alt?: string;
+    imgClassName?: string;
+    video?: string;
+    poster?: string;
+    videoType?: string;
+    muted?: boolean;
+    loopVideo?: boolean;
+    videoControls?: boolean;
+    autoplayVideo?: boolean;
+    playsinline?: boolean;
+    videoWidth?: number;
+    videoHeight?: number;
+    trackSrc?: string;
+    trackLabel?: string;
+    trackSrclang?: string;
+    videoClassName?: string;
+    lazy?: boolean;
+    priority?: boolean;
+    title?: React.ReactNode;
+    subtitle?: React.ReactNode;
+    description?: React.ReactNode;
+    badge?: React.ReactNode;
+    badgeVariant?: 'primary' | 'secondary' | 'success' | 'warning' | 'destructive';
+    textPosition?: 'overlay-bottom' | 'overlay-center' | 'overlay-top' | 'card' | 'none';
+    textAlign?: 'left' | 'center' | 'right';
+    scrim?: boolean;
+    href?: string;
+    contentClassName?: string;
+    overlayClassName?: string;
+    titleClassName?: string;
+    descriptionClassName?: string;
     caption?: React.ReactNode;
     thumbnail?: string;
     fullscreenSrc?: string;
@@ -234,7 +277,48 @@ export interface SliderItemProps extends React.HTMLAttributes<HTMLDivElement> {
     children?: React.ReactNode;
 }
 
+const SLIDE_BADGE_CLASSES: Record<NonNullable<SliderItemProps['badgeVariant']>, string> = {
+    primary: 'bg-primary text-primary-foreground',
+    secondary: 'bg-secondary text-secondary-foreground',
+    success: 'bg-success text-success-foreground',
+    warning: 'bg-warning text-warning-foreground',
+    destructive: 'bg-destructive text-destructive-foreground',
+};
+
 export function SliderItem({
+    src,
+    previewSrc,
+    alt = '',
+    imgClassName,
+    video,
+    poster,
+    videoType,
+    muted = true,
+    loopVideo = true,
+    videoControls = false,
+    autoplayVideo = true,
+    playsinline = true,
+    videoWidth = 1280,
+    videoHeight = 720,
+    trackSrc,
+    trackLabel = 'Captions',
+    trackSrclang = 'en',
+    videoClassName,
+    lazy = true,
+    priority = false,
+    title,
+    subtitle,
+    description,
+    badge,
+    badgeVariant = 'primary',
+    textPosition = 'overlay-bottom',
+    textAlign = 'left',
+    scrim = false,
+    href,
+    contentClassName,
+    overlayClassName,
+    titleClassName,
+    descriptionClassName,
     caption,
     thumbnail,
     fullscreenSrc,
@@ -253,14 +337,17 @@ export function SliderItem({
     const index = useContext(SlideIndexContext);
     const itemRef = useRef<HTMLDivElement>(null);
 
-    const hasFullscreenSource = Boolean(fullscreenSrc || thumbnail);
+    const resolvedThumb = thumbnail ?? poster ?? previewSrc ?? src;
+    const resolvedFullscreen = fullscreenSrc ?? previewSrc ?? src ?? thumbnail;
+    const hasFullscreenSource = Boolean(resolvedFullscreen);
+    const hasStructuredText = Boolean(title || subtitle || description || badge);
 
     useEffect(() => {
-        if (fullscreenSrc || thumbnail) {
+        if (resolvedFullscreen || resolvedThumb) {
             registerSlideMedia(index, {
-                src: fullscreenSrc ?? thumbnail ?? '',
-                alt: typeof caption === 'string' ? caption : undefined,
-                caption,
+                src: resolvedFullscreen ?? resolvedThumb ?? '',
+                alt: alt || (typeof caption === 'string' ? caption : typeof title === 'string' ? title : undefined),
+                caption: caption ?? title,
             });
             return () => registerSlideMedia(index, null);
         }
@@ -277,9 +364,112 @@ export function SliderItem({
             return () => registerSlideMedia(index, null);
         }
         return undefined;
-    }, [caption, fullscreenSrc, index, registerSlideMedia, thumbnail]);
+    }, [alt, caption, index, registerSlideMedia, resolvedFullscreen, resolvedThumb, title]);
 
     const aspectClass = aspectRatio ? (ASPECT_CLASSES[aspectRatio] ?? '') : '';
+
+    const mediaNode = children ?? (
+        video ? (
+            <video
+                poster={poster}
+                muted={muted}
+                loop={loopVideo}
+                controls={videoControls}
+                autoPlay={autoplayVideo}
+                playsInline={playsinline}
+                width={videoWidth}
+                height={videoHeight}
+                preload={priority ? 'auto' : lazy ? 'metadata' : 'auto'}
+                className={cn('w-full h-full object-cover block', videoClassName)}
+            >
+                <source src={video} type={videoType} />
+                {trackSrc ? <track kind="captions" src={trackSrc} label={trackLabel} srcLang={trackSrclang} /> : null}
+            </video>
+        ) : src ? (
+            <img
+                src={src}
+                alt={alt}
+                loading={priority ? 'eager' : lazy ? 'lazy' : undefined}
+                fetchPriority={priority ? 'high' : undefined}
+                className={cn('w-full h-full object-cover block', imgClassName)}
+            />
+        ) : null
+    );
+
+    const alignCls =
+        textAlign === 'center' ? 'text-center items-center' : textAlign === 'right' ? 'text-right items-end' : 'text-left items-start';
+
+    const structuredTextBlock =
+        hasStructuredText && textPosition !== 'none' ? (
+            <div
+                className={cn(
+                    'flex flex-col gap-1',
+                    alignCls,
+                    textPosition === 'card'
+                        ? cn('px-4 py-3 bg-card/95 border-t border-border/60 text-foreground', contentClassName)
+                        : cn(
+                              'pointer-events-none absolute inset-x-0 z-10 p-4 text-white',
+                              textPosition === 'overlay-top'
+                                  ? cn('top-0', scrim && 'bg-linear-to-b from-black/75 via-black/40 to-transparent')
+                                  : textPosition === 'overlay-center'
+                                    ? cn('inset-y-0 flex justify-center', scrim && 'bg-black/45')
+                                    : cn('bottom-0', scrim && 'bg-linear-to-t from-black/80 via-black/45 to-transparent'),
+                              overlayClassName,
+                          ),
+                )}
+            >
+                {badge ? (
+                    <span
+                        className={cn(
+                            'inline-flex items-center px-2 py-0.5 text-[11px] font-semibold rounded-md',
+                            SLIDE_BADGE_CLASSES[badgeVariant],
+                        )}
+                    >
+                        {badge}
+                    </span>
+                ) : null}
+                {subtitle ? (
+                    <span className={cn('text-xs font-medium uppercase tracking-wider', textPosition === 'card' ? 'text-muted-foreground' : 'text-white/80')}>
+                        {subtitle}
+                    </span>
+                ) : null}
+                {title ? (
+                    href ? (
+                        <a
+                            href={href}
+                            className={cn(
+                                'pointer-events-auto text-sm sm:text-base font-semibold leading-snug hover:underline',
+                                textPosition === 'card' ? 'text-foreground' : 'text-white',
+                                titleClassName,
+                            )}
+                        >
+                            {title}
+                        </a>
+                    ) : (
+                        <h4
+                            className={cn(
+                                'text-sm sm:text-base font-semibold leading-snug',
+                                textPosition === 'card' ? 'text-foreground' : 'text-white',
+                                titleClassName,
+                            )}
+                        >
+                            {title}
+                        </h4>
+                    )
+                ) : null}
+                {description ? (
+                    <p
+                        className={cn(
+                            'text-xs leading-relaxed line-clamp-2',
+                            textPosition === 'card' ? 'text-muted-foreground' : 'text-white/85',
+                            descriptionClassName,
+                        )}
+                    >
+                        {description}
+                    </p>
+                ) : null}
+            </div>
+        ) : null;
 
     return (
         <div
@@ -305,7 +495,8 @@ export function SliderItem({
                         : undefined
                 }
             >
-                {children}
+                {mediaNode}
+                {textPosition !== 'card' ? structuredTextBlock : null}
                 {fullscreen && hasFullscreenSource && (
                     <button
                         type="button"
@@ -322,6 +513,7 @@ export function SliderItem({
                     </button>
                 )}
             </div>
+            {textPosition === 'card' ? structuredTextBlock : null}
             {caption ? <SliderCaption>{caption}</SliderCaption> : null}
         </div>
     );
@@ -625,6 +817,8 @@ export const SliderIndicators = markControlSlot(IndicatorsBase, 'indicators');
 
 export function Slider({
     label,
+    items,
+    playButton = 'auto',
     cols = 1,
     gap = 'md',
     variant = 'default',
@@ -683,8 +877,18 @@ export function Slider({
             else slides.push(child);
         });
 
+        if (slides.length === 0 && items && items.length > 0) {
+            items.forEach(({ id: itemId, key: itemKey, content, ...itemProps }, idx) => {
+                slides.push(
+                    <SliderItem key={itemId ?? itemKey ?? idx} {...itemProps}>
+                        {content}
+                    </SliderItem>,
+                );
+            });
+        }
+
         return { slideNodes: slides, customSlots: slots };
-    }, [children]);
+    }, [children, items]);
 
     const totalSlides = slideNodes.length;
     const isVertical = orientation === 'vertical';
@@ -916,6 +1120,7 @@ export function Slider({
 
     const showSideControls = controls && controlsPosition === 'sides' && totalSlides > 1;
     const showGroupedControls = controls && controlsPosition !== 'sides' && totalSlides > 1;
+    const showPlayButton = playButton === true || (playButton === 'auto' && autoplayMs > 0) || React.isValidElement(playButton);
     const hoverRevealClass = controls === 'hover' ? 'vibe-slider-controls-hover' : '';
 
     const effectClass = isStacked
@@ -1155,7 +1360,7 @@ export function Slider({
                     )}
                 </div>
 
-                {(autoplayMs > 0 || (indicatorsPosition === 'bottom' && renderedIndicators) || (showGroupedControls && controlsPosition !== 'top-right')) && (
+                {(showPlayButton || (indicatorsPosition === 'bottom' && renderedIndicators) || (showGroupedControls && controlsPosition !== 'top-right')) && (
                     <div
                         className={cn(
                             'mt-3 flex flex-wrap items-center gap-3',
@@ -1166,25 +1371,28 @@ export function Slider({
                                     : 'justify-center',
                         )}
                     >
-                        {autoplayMs > 0 && (
-                            <button
-                                type="button"
-                                onClick={toggleAutoplay}
-                                aria-label={isPlaying ? 'Pause autoplay' : 'Play autoplay'}
-                                className="inline-flex size-7 items-center justify-center rounded-md border border-border bg-background text-xs text-muted-foreground hover:bg-muted cursor-pointer"
-                            >
-                                {isPlaying ? (
-                                    <svg className="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                        <rect x="6" y="4" width="4" height="16" rx="1" />
-                                        <rect x="14" y="4" width="4" height="16" rx="1" />
-                                    </svg>
-                                ) : (
-                                    <svg className="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                        <polygon points="6 3 20 12 6 21 6 3" />
-                                    </svg>
-                                )}
-                            </button>
-                        )}
+                        {showPlayButton &&
+                            (React.isValidElement(playButton) ? (
+                                playButton
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={toggleAutoplay}
+                                    aria-label={isPlaying ? 'Pause autoplay' : 'Play autoplay'}
+                                    className="inline-flex size-7 items-center justify-center rounded-md border border-border bg-background text-xs text-muted-foreground hover:bg-muted cursor-pointer"
+                                >
+                                    {isPlaying ? (
+                                        <svg className="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                            <rect x="6" y="4" width="4" height="16" rx="1" />
+                                            <rect x="14" y="4" width="4" height="16" rx="1" />
+                                        </svg>
+                                    ) : (
+                                        <svg className="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                            <polygon points="6 3 20 12 6 21 6 3" />
+                                        </svg>
+                                    )}
+                                </button>
+                            ))}
 
                         {indicatorsPosition === 'bottom' && renderedIndicators}
 

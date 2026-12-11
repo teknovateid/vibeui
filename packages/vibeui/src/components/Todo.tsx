@@ -22,6 +22,11 @@ export interface TodoTask {
     completed: boolean;
     group?: string;
     priority?: 'low' | 'medium' | 'high';
+    badge?: string;
+    badgeVariant?: 'primary' | 'secondary' | 'success' | 'warning' | 'destructive';
+    assignee?: string;
+    dueDate?: string;
+    tags?: string[];
     locked?: boolean;
     order?: number;
     subtasks?: TodoSubtaskItem[];
@@ -35,10 +40,14 @@ export interface TodoProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'o
     onToggle?: (id: string, completed: boolean) => void;
     onDelete?: (id: string) => void;
     onEdit?: (id: string, updates: Partial<TodoTask>) => void;
+    onReorder?: (items: TodoTask[]) => void;
+    onMoveGroup?: (id: string, group: string, items: TodoTask[]) => void;
+    onLockToggle?: (id: string, locked: boolean) => void;
     onSubtaskToggle?: (taskId: string, subtaskId: string, completed: boolean) => void;
     onSubtaskAdd?: (taskId: string, title: string) => void;
     layout?: 'list' | 'board';
     groups?: string[];
+    groupColors?: Record<string, string>;
     columnLimits?: Record<string, number>;
     collapsibleGroups?: boolean;
     reorderable?: boolean;
@@ -47,6 +56,10 @@ export interface TodoProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'o
     allowSubtasks?: boolean;
     allowInlineEdit?: boolean;
     allowLock?: boolean;
+    lock?: boolean;
+    navButtons?: boolean;
+    quickAdd?: boolean;
+    keyboardNavigation?: boolean;
     showProgress?: boolean;
     placeholder?: string;
     disabled?: boolean;
@@ -59,6 +72,8 @@ export interface TodoProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'o
 interface TodoContextValue {
     items: TodoTask[];
     filteredItems: TodoTask[];
+    groups: string[];
+    groupColors: Record<string, string>;
     layout: 'list' | 'board';
     searchQuery: string;
     setSearchQuery: (q: string) => void;
@@ -67,6 +82,8 @@ interface TodoContextValue {
     allowSubtasks: boolean;
     allowInlineEdit: boolean;
     allowLock: boolean;
+    navButtons: boolean;
+    quickAdd: boolean;
     showProgress: boolean;
     columnLimits: Record<string, number>;
     draggedId: string | null;
@@ -233,23 +250,68 @@ export interface TodoGroupProps extends Omit<React.HTMLAttributes<HTMLDivElement
     children?: React.ReactNode;
 }
 
+export interface TodoGroupProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
+    name: string;
+    title?: React.ReactNode;
+    color?: string;
+    limit?: number;
+    collapsible?: boolean;
+    defaultCollapsed?: boolean;
+    quickAdd?: boolean;
+    quickAddPlaceholder?: string;
+    children?: React.ReactNode;
+}
+
+const COLUMN_COLOR_DOTS: Record<string, string> = {
+    primary: 'bg-primary',
+    success: 'bg-success',
+    warning: 'bg-warning',
+    destructive: 'bg-destructive',
+    info: 'bg-info',
+    muted: 'bg-muted-foreground',
+};
+
+const TASK_BADGE_TONES: Record<NonNullable<TodoTask['badgeVariant']>, string> = {
+    primary: 'bg-primary/10 text-primary border-primary/25',
+    secondary: 'bg-secondary text-secondary-foreground border-border/60',
+    success: 'bg-success/15 text-success border-success/25',
+    warning: 'bg-warning/15 text-warning-foreground border-warning/25',
+    destructive: 'bg-destructive/15 text-destructive border-destructive/25',
+};
+
 export function TodoGroup({
     name,
     title,
+    color,
     limit,
     collapsible = false,
     defaultCollapsed = false,
+    quickAdd: groupQuickAdd,
+    quickAddPlaceholder = '+ Quick add task...',
     className,
     children,
     ...props
 }: TodoGroupProps) {
-    const { filteredItems, columnLimits, draggedId, setDraggedId, moveTaskToGroup, disabled } = useTodo();
+    const {
+        filteredItems,
+        columnLimits,
+        groupColors,
+        quickAdd: ctxQuickAdd,
+        addTask,
+        draggedId,
+        setDraggedId,
+        moveTaskToGroup,
+        disabled,
+    } = useTodo();
     const [collapsed, setCollapsed] = useState(defaultCollapsed);
     const [isDragOver, setIsDragOver] = useState(false);
+    const [quickDraft, setQuickDraft] = useState('');
 
     const groupTasks = filteredItems.filter((t) => (t.group || 'General') === name);
     const resolvedLimit = limit ?? columnLimits[name];
+    const resolvedColor = color ?? groupColors[name];
     const atLimit = resolvedLimit !== undefined && groupTasks.length >= resolvedLimit;
+    const enableQuickAdd = (groupQuickAdd ?? ctxQuickAdd) && !atLimit;
 
     return (
         <div
@@ -301,6 +363,13 @@ export function TodoGroup({
                             <path d="m6 9 6 6 6-6" />
                         </svg>
                     )}
+                    {resolvedColor ? (
+                        <span
+                            className={cn('size-2 rounded-full shrink-0', COLUMN_COLOR_DOTS[resolvedColor])}
+                            style={!COLUMN_COLOR_DOTS[resolvedColor] ? { backgroundColor: resolvedColor } : undefined}
+                            aria-hidden="true"
+                        />
+                    ) : null}
                     <span>{title ?? name}</span>
                 </button>
                 <span
@@ -314,6 +383,28 @@ export function TodoGroup({
                 </span>
             </div>
             {!collapsed && <div className="space-y-2">{children}</div>}
+            {!collapsed && enableQuickAdd ? (
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        const trimmed = quickDraft.trim();
+                        if (!trimmed || disabled) return;
+                        addTask(trimmed, name);
+                        setQuickDraft('');
+                    }}
+                    className="pt-1 mt-auto"
+                >
+                    <input
+                        type="text"
+                        value={quickDraft}
+                        onChange={(e) => setQuickDraft(e.target.value)}
+                        disabled={disabled}
+                        placeholder={quickAddPlaceholder}
+                        aria-label={`Quick add task to ${name}`}
+                        className="h-8 w-full rounded-lg border border-dashed border-border/80 bg-background/60 px-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:border-solid"
+                    />
+                </form>
+            ) : null}
         </div>
     );
 }
@@ -403,6 +494,8 @@ export function TodoItem({
 }: TodoItemProps) {
     const {
         layout,
+        groups,
+        navButtons,
         disabled,
         reorderable,
         allowSubtasks,
@@ -415,10 +508,15 @@ export function TodoItem({
         editTask,
         toggleLock,
         moveTask,
+        moveTaskToGroup,
         reorderTaskTo,
         toggleSubtask,
         addSubtask,
     } = useTodo();
+
+    const currentGroupIndex = groups.indexOf(task.group || 'General');
+    const prevGroupName = currentGroupIndex > 0 ? groups[currentGroupIndex - 1] : null;
+    const nextGroupName = currentGroupIndex >= 0 && currentGroupIndex < groups.length - 1 ? groups[currentGroupIndex + 1] : null;
 
     const [editing, setEditing] = useState(false);
     const [editTitle, setEditTitle] = useState(task.title);
@@ -535,18 +633,45 @@ export function TodoItem({
                                     {task.description && <TodoDescription>{task.description}</TodoDescription>}
                                 </div>
                             )}
-                            {layout === 'board' && task.priority && (
+                            {(layout === 'board' && task.priority) || task.badge || task.dueDate || task.assignee || (task.tags && task.tags.length > 0) ? (
                                 <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
-                                    <span
-                                        className={cn(
-                                            'text-[10px] font-medium px-1.5 py-0.5 rounded border capitalize',
-                                            PRIORITY_TONE[task.priority],
-                                        )}
-                                    >
-                                        {task.priority}
-                                    </span>
+                                    {layout === 'board' && task.priority ? (
+                                        <span
+                                            className={cn(
+                                                'text-[10px] font-medium px-1.5 py-0.5 rounded border capitalize',
+                                                PRIORITY_TONE[task.priority],
+                                            )}
+                                        >
+                                            {task.priority}
+                                        </span>
+                                    ) : null}
+                                    {task.badge ? (
+                                        <span
+                                            className={cn(
+                                                'text-[10px] font-medium px-1.5 py-0.5 rounded border',
+                                                TASK_BADGE_TONES[task.badgeVariant ?? 'primary'],
+                                            )}
+                                        >
+                                            {task.badge}
+                                        </span>
+                                    ) : null}
+                                    {task.dueDate ? (
+                                        <span className="text-[10px] text-muted-foreground font-mono">
+                                            {task.dueDate}
+                                        </span>
+                                    ) : null}
+                                    {task.assignee ? (
+                                        <span className="text-[10px] text-muted-foreground bg-muted/60 px-1.5 py-0.5 rounded">
+                                            @{task.assignee}
+                                        </span>
+                                    ) : null}
+                                    {task.tags?.map((tag) => (
+                                        <span key={tag} className="text-[10px] text-muted-foreground border border-border/60 px-1.5 py-0.5 rounded">
+                                            #{tag}
+                                        </span>
+                                    ))}
                                 </div>
-                            )}
+                            ) : null}
                         </>
                     )}
                 </div>
@@ -608,6 +733,33 @@ export function TodoItem({
                                 <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
                             </svg>
                         </button>
+                    )}
+
+                    {layout === 'board' && navButtons && !isLocked && groups.length > 1 && (
+                        <>
+                            <button
+                                type="button"
+                                disabled={disabled || !prevGroupName}
+                                onClick={() => prevGroupName && moveTaskToGroup(task.id, prevGroupName)}
+                                aria-label={`Move "${task.title}" to previous column`}
+                                className="inline-flex size-6 items-center justify-center rounded hover:bg-muted text-muted-foreground disabled:opacity-30 cursor-pointer"
+                            >
+                                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="m15 18-6-6 6-6" />
+                                </svg>
+                            </button>
+                            <button
+                                type="button"
+                                disabled={disabled || !nextGroupName}
+                                onClick={() => nextGroupName && moveTaskToGroup(task.id, nextGroupName)}
+                                aria-label={`Move "${task.title}" to next column`}
+                                className="inline-flex size-6 items-center justify-center rounded hover:bg-muted text-muted-foreground disabled:opacity-30 cursor-pointer"
+                            >
+                                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="m9 18 6-6-6-6" />
+                                </svg>
+                            </button>
+                        </>
                     )}
 
                     {reorderable && !isLocked && (
@@ -752,10 +904,14 @@ export function Todo({
     onToggle,
     onDelete,
     onEdit,
+    onReorder,
+    onMoveGroup,
+    onLockToggle,
     onSubtaskToggle,
     onSubtaskAdd,
     layout = 'list',
     groups: groupsProp,
+    groupColors = {},
     columnLimits = {},
     collapsibleGroups = false,
     reorderable = true,
@@ -764,17 +920,23 @@ export function Todo({
     allowSubtasks = false,
     allowInlineEdit = true,
     allowLock = true,
+    lock = false,
+    navButtons = false,
+    quickAdd = false,
+    keyboardNavigation = true,
     showProgress = true,
     placeholder = 'Add a task...',
-    disabled = false,
+    disabled: disabledProp = false,
     variant = 'default',
     showCounts = true,
     persistKey,
+    onKeyDown,
     className,
     children,
     ...props
 }: TodoProps) {
     const reactId = useId();
+    const disabled = disabledProp || lock;
     const storageKey = persistKey ? `vibe-todo:${persistKey}` : null;
 
     const [uncontrolledItems, setUncontrolledItems] = useState<TodoTask[]>(() => {
@@ -872,9 +1034,12 @@ export function Todo({
     const toggleLock = useCallback(
         (id: string) => {
             if (disabled) return;
+            const target = currentItems.find((t) => t.id === id);
+            const nextLocked = !target?.locked;
             commit(currentItems.map((t) => (t.id === id ? { ...t, locked: !t.locked } : t)));
+            onLockToggle?.(id, nextLocked);
         },
-        [commit, currentItems, disabled],
+        [commit, currentItems, disabled, onLockToggle],
     );
 
     const moveTask = useCallback(
@@ -888,8 +1053,9 @@ export function Todo({
             const [item] = copy.splice(idx, 1);
             copy.splice(target, 0, item);
             commit(copy);
+            onReorder?.(copy);
         },
-        [commit, currentItems, disabled, reorderable],
+        [commit, currentItems, disabled, onReorder, reorderable],
     );
 
     const moveTaskToGroup = useCallback(
@@ -897,9 +1063,11 @@ export function Todo({
             if (disabled) return;
             const target = currentItems.find((t) => t.id === id);
             if (!target || target.locked) return;
-            commit(currentItems.map((t) => (t.id === id ? { ...t, group } : t)));
+            const updated = currentItems.map((t) => (t.id === id ? { ...t, group } : t));
+            commit(updated);
+            onMoveGroup?.(id, group, updated);
         },
-        [commit, currentItems, disabled],
+        [commit, currentItems, disabled, onMoveGroup],
     );
 
     const reorderTaskTo = useCallback(
@@ -915,8 +1083,9 @@ export function Todo({
             }
             copy.splice(toIdx, 0, dragged);
             commit(copy);
+            onReorder?.(copy);
         },
-        [commit, currentItems, disabled, reorderable],
+        [commit, currentItems, disabled, onReorder, reorderable],
     );
 
     const toggleSubtask = useCallback(
@@ -983,6 +1152,8 @@ export function Todo({
         () => ({
             items: currentItems,
             filteredItems,
+            groups: resolvedGroups,
+            groupColors,
             layout,
             searchQuery,
             setSearchQuery,
@@ -991,6 +1162,8 @@ export function Todo({
             allowSubtasks,
             allowInlineEdit,
             allowLock,
+            navButtons,
+            quickAdd,
             showProgress,
             columnLimits,
             draggedId,
@@ -1019,11 +1192,15 @@ export function Todo({
             draggedId,
             editTask,
             filteredItems,
+            groupColors,
             layout,
             moveTask,
             moveTaskToGroup,
+            navButtons,
+            quickAdd,
             reorderTaskTo,
             reorderable,
+            resolvedGroups,
             searchQuery,
             showProgress,
             toggleLock,
@@ -1032,9 +1209,29 @@ export function Todo({
         ],
     );
 
+    const handleRootKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        onKeyDown?.(e);
+        if (e.defaultPrevented || !keyboardNavigation) return;
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        const target = e.target as HTMLElement;
+        if (target.tagName === 'TEXTAREA' || (target.tagName === 'INPUT' && (target as HTMLInputElement).type === 'text')) {
+            return;
+        }
+        const checkBoxes = Array.from(
+            e.currentTarget.querySelectorAll<HTMLInputElement>('.vibe-todo-item input[type="checkbox"]:not(:disabled)'),
+        );
+        const currentIdx = checkBoxes.indexOf(target as HTMLInputElement);
+        if (currentIdx === -1) return;
+        const nextIdx = e.key === 'ArrowDown' ? currentIdx + 1 : currentIdx - 1;
+        if (nextIdx >= 0 && nextIdx < checkBoxes.length) {
+            e.preventDefault();
+            checkBoxes[nextIdx].focus();
+        }
+    };
+
     return (
         <TodoContext.Provider value={ctxValue}>
-            <div className={cn('space-y-3', VARIANT_CLASSES[variant], className)} {...props}>
+            <div onKeyDown={handleRootKeyDown} className={cn('space-y-3', VARIANT_CLASSES[variant], className)} {...props}>
                 {children ? (
                     children
                 ) : (

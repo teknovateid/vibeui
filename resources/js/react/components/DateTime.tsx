@@ -18,20 +18,40 @@ export type DateTimeMode =
 export interface DateTimeProps {
     id?: string;
     name?: string;
+    startName?: string;
+    endName?: string;
     label?: React.ReactNode;
     description?: React.ReactNode;
     info?: React.ReactNode;
     error?: string | boolean | null;
     errorName?: string;
     type?: DateTimeMode;
+    mode?: DateTimeMode;
     value?: string | string[];
     defaultValue?: string | string[];
     onValueChange?: (value: string | string[]) => void;
     placeholder?: string;
+    startPlaceholder?: string;
+    endPlaceholder?: string;
+    startLabel?: string;
+    endLabel?: string;
+    startTimeLabel?: string;
+    endTimeLabel?: string;
+    timeLabel?: string;
+    format?: string;
+    displayFormat?: string;
+    locale?: string;
+    min?: string;
+    max?: string;
     minDate?: string;
     maxDate?: string;
+    minRange?: number;
+    maxRange?: number;
     minTime?: string;
     maxTime?: string;
+    minuteStep?: number;
+    secondStep?: number;
+    showSeconds?: boolean;
     time24?: boolean;
     clearable?: boolean;
     allowClear?: boolean;
@@ -53,12 +73,86 @@ export interface DateTimeProps {
     className?: string;
 }
 
-const MONTHS_FULL = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
-];
-const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DATE_TIME_I18N = {
+    en: {
+        monthsFull: [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December',
+        ],
+        monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        daysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+        presets: {
+            today: 'Today',
+            yesterday: 'Yesterday',
+            tomorrow: 'Tomorrow',
+            last7Days: 'Last 7 Days',
+            next7Days: 'Next 7 Days',
+            plus7Days: '+7 Days',
+            thisMonth: 'This Month',
+            lastMonth: 'Last Month',
+        },
+        time: 'Time',
+        startTime: 'Start time',
+        endTime: 'End time',
+        clear: 'Clear',
+        apply: 'Apply',
+        daysUnit: 'days',
+        selectMonthHint: '(Select Month)',
+        selectYearHint: '(Select Year)',
+        datesSelected: (n: number) => `${n} dates selected`,
+    },
+    id: {
+        monthsFull: [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+        ],
+        monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+        daysShort: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'],
+        presets: {
+            today: 'Hari Ini',
+            yesterday: 'Kemarin',
+            tomorrow: 'Besok',
+            last7Days: '7 Hari Terakhir',
+            next7Days: '7 Hari Mendatang',
+            plus7Days: '+7 Hari',
+            thisMonth: 'Bulan Ini',
+            lastMonth: 'Bulan Lalu',
+        },
+        time: 'Waktu',
+        startTime: 'Waktu Mulai',
+        endTime: 'Waktu Selesai',
+        clear: 'Bersihkan',
+        apply: 'Terapkan',
+        daysUnit: 'hari',
+        selectMonthHint: '(Pilih Bulan)',
+        selectYearHint: '(Pilih Tahun)',
+        datesSelected: (n: number) => `${n} tanggal dipilih`,
+    },
+} as const;
+
+function applyDatePattern(
+    pattern: string,
+    parts: { year: string; month: string; day: string; hour?: string; minute?: string; second?: string },
+    monthsShort: readonly string[],
+    monthsFull: readonly string[],
+): string {
+    const mIdx = Math.max(0, Math.min(11, Number(parts.month) - 1));
+    return pattern
+        .replace(/YYYY/g, parts.year)
+        .replace(/MMMM/g, monthsFull[mIdx] ?? parts.month)
+        .replace(/MMM/g, monthsShort[mIdx] ?? parts.month)
+        .replace(/MM/g, parts.month)
+        .replace(/DD/g, parts.day)
+        .replace(/HH/g, parts.hour ?? '00')
+        .replace(/mm/g, parts.minute ?? '00')
+        .replace(/ss/g, parts.second ?? '00')
+        .replace(/Y/g, parts.year)
+        .replace(/m/g, parts.month)
+        .replace(/d/g, parts.day)
+        .replace(/H/g, parts.hour ?? '00')
+        .replace(/i/g, parts.minute ?? '00')
+        .replace(/s/g, parts.second ?? '00');
+}
 
 const TRIGGER_SIZE_CLASSES: Record<InputSize, { base: string; padClear: string; padPlain: string; leading: string }> = {
     xs: { base: 'h-7 text-xs rounded-md pl-7', padClear: 'pr-12', padPlain: 'pr-7', leading: 'size-3.5 left-2' },
@@ -85,7 +179,7 @@ function parseIsoDate(iso?: string): Date | null {
 function formatReadableDate(iso: string): string {
     const d = parseIsoDate(iso);
     if (!d) return iso;
-    return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
+    return `${d.getDate()} ${DATE_TIME_I18N.en.monthsShort[d.getMonth()]} ${d.getFullYear()}`;
 }
 
 function format12HourTime(hhmm: string): string {
@@ -155,20 +249,40 @@ function buildMonthCells(year: number, month: number, firstDayOfWeek: 0 | 1): Ca
 export function DateTime({
     id,
     name,
+    startName,
+    endName,
     label,
     description,
     info,
     error,
     errorName,
-    type = 'single',
+    type: rawType = 'single',
+    mode,
     value,
     defaultValue = '',
     onValueChange,
     placeholder,
+    startPlaceholder,
+    endPlaceholder,
+    startLabel,
+    endLabel,
+    startTimeLabel,
+    endTimeLabel,
+    timeLabel,
+    format,
+    displayFormat,
+    locale = 'en',
+    min,
+    max,
     minDate,
     maxDate,
+    minRange,
+    maxRange,
     minTime,
     maxTime,
+    minuteStep = 1,
+    secondStep = 1,
+    showSeconds = false,
     time24 = true,
     clearable = true,
     allowClear,
@@ -189,6 +303,10 @@ export function DateTime({
     wrapperClassName,
     className,
 }: DateTimeProps) {
+    const type = mode ?? rawType;
+    const effectiveMinDate = minDate ?? min;
+    const effectiveMaxDate = maxDate ?? max;
+    const i18n = locale.toLowerCase().startsWith('id') ? DATE_TIME_I18N.id : DATE_TIME_I18N.en;
     const reactId = React.useId();
     const inputId = id ?? name ?? `vibe-datetime-${reactId}`;
     const formError = useFieldError(errorName ?? name ?? '');
@@ -232,13 +350,13 @@ export function DateTime({
 
     const [startTime, setStartTime] = React.useState(() => {
         const raw = Array.isArray(current) ? (current[0] ?? '') : current;
-        const m = /(\d{2}:\d{2})/.exec(raw);
-        return m ? m[1] : '09:00';
+        const m = /(\d{2}:\d{2}(?::\d{2})?)/.exec(raw);
+        return m ? m[1] : showSeconds ? '09:00:00' : '09:00';
     });
     const [endTime, setEndTime] = React.useState(() => {
         const raw = Array.isArray(current) ? (current[1] ?? '') : '';
-        const m = /(\d{2}:\d{2})/.exec(raw);
-        return m ? m[1] : '17:00';
+        const m = /(\d{2}:\d{2}(?::\d{2})?)/.exec(raw);
+        return m ? m[1] : showSeconds ? '17:00:00' : '17:00';
     });
 
     React.useEffect(() => {
@@ -282,13 +400,13 @@ export function DateTime({
     const hasTime = type === 'time' || type === 'time-range' || type === 'datetime' || type === 'datetime-range';
 
     const weekDayNames = React.useMemo(() => {
-        const names = [...DAYS_SHORT];
+        const names = [...i18n.daysShort];
         if (firstDayOfWeek === 1) {
             const sunday = names.shift();
             if (sunday) names.push(sunday);
         }
         return names;
-    }, [firstDayOfWeek]);
+    }, [firstDayOfWeek, i18n.daysShort]);
 
     const primaryCells = React.useMemo(
         () => buildMonthCells(viewYear, viewMonth, firstDayOfWeek),
@@ -309,8 +427,8 @@ export function DateTime({
 
     const isDayDisabled = (iso: string): boolean => {
         if (disabled || readOnly) return true;
-        if (minDate && iso < minDate.slice(0, 10)) return true;
-        if (maxDate && iso > maxDate.slice(0, 10)) return true;
+        if (effectiveMinDate && iso < effectiveMinDate.slice(0, 10)) return true;
+        if (effectiveMaxDate && iso > effectiveMaxDate.slice(0, 10)) return true;
         if (disabledDates.includes(iso)) return true;
         if (disabledDaysOfWeek.length > 0) {
             const parsed = parseIsoDate(iso);
@@ -320,18 +438,18 @@ export function DateTime({
     };
 
     const isMonthDisabled = (mIdx: number): boolean => {
-        const minY = minDate ? Number(minDate.slice(0, 4)) : null;
-        const minM = minDate ? Number(minDate.slice(5, 7)) - 1 : null;
-        const maxY = maxDate ? Number(maxDate.slice(0, 4)) : null;
-        const maxM = maxDate ? Number(maxDate.slice(5, 7)) - 1 : null;
+        const minY = effectiveMinDate ? Number(effectiveMinDate.slice(0, 4)) : null;
+        const minM = effectiveMinDate ? Number(effectiveMinDate.slice(5, 7)) - 1 : null;
+        const maxY = effectiveMaxDate ? Number(effectiveMaxDate.slice(0, 4)) : null;
+        const maxM = effectiveMaxDate ? Number(effectiveMaxDate.slice(5, 7)) - 1 : null;
         if (minY !== null && minM !== null && (viewYear < minY || (viewYear === minY && mIdx < minM))) return true;
         if (maxY !== null && maxM !== null && (viewYear > maxY || (viewYear === maxY && mIdx > maxM))) return true;
         return false;
     };
 
     const isYearDisabled = (yr: number): boolean => {
-        if (minDate && yr < Number(minDate.slice(0, 4))) return true;
-        if (maxDate && yr > Number(maxDate.slice(0, 4))) return true;
+        if (effectiveMinDate && yr < Number(effectiveMinDate.slice(0, 4))) return true;
+        if (effectiveMaxDate && yr > Number(effectiveMaxDate.slice(0, 4))) return true;
         return false;
     };
 
@@ -381,7 +499,22 @@ export function DateTime({
                 setHoverIso(null);
             } else {
                 const d0 = arr[0].slice(0, 10);
-                const ordered = cell.iso < d0 ? [fmtStart(cell.iso), fmtEnd(d0)] : [fmtStart(d0), fmtEnd(cell.iso)];
+                const orderedDates = cell.iso < d0 ? [cell.iso, d0] : [d0, cell.iso];
+                const startObj = parseIsoDate(orderedDates[0]);
+                const endObj = parseIsoDate(orderedDates[1]);
+                if (startObj && endObj && (minRange || maxRange)) {
+                    const spanDays =
+                        Math.round(
+                            Math.abs(
+                                Date.UTC(endObj.getFullYear(), endObj.getMonth(), endObj.getDate()) -
+                                    Date.UTC(startObj.getFullYear(), startObj.getMonth(), startObj.getDate()),
+                            ) / 86400_000,
+                        ) + 1;
+                    if ((minRange && spanDays < minRange) || (maxRange && spanDays > maxRange)) {
+                        return;
+                    }
+                }
+                const ordered = [fmtStart(orderedDates[0]), fmtEnd(orderedDates[1])];
                 commit(ordered);
                 setHoverIso(null);
                 if (!inline && type === 'range') setOpen(false);
@@ -412,17 +545,42 @@ export function DateTime({
                 const m = /^(\d{4})-(\d{2})$/.exec(raw.trim());
                 if (m) {
                     const monthIdx = Math.max(0, Math.min(11, Number(m[2]) - 1));
-                    return `${MONTHS_FULL[monthIdx]} ${m[1]}`;
+                    if (displayFormat) {
+                        return applyDatePattern(
+                            displayFormat,
+                            { year: m[1], month: m[2], day: '01' },
+                            i18n.monthsShort,
+                            i18n.monthsFull,
+                        );
+                    }
+                    return `${i18n.monthsFull[monthIdx]} ${m[1]}`;
                 }
             }
             if (type === 'time' || type === 'time-range') {
                 return time24 ? raw : format12HourTime(raw);
             }
-            const dtMatch = /^(\d{4}-\d{2}-\d{2})(?:\s+(\d{2}:\d{2}))?/.exec(raw.trim());
+            const dtMatch = /^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(raw.trim());
             if (dtMatch) {
-                const datePart = formatReadableDate(dtMatch[1]);
-                if (dtMatch[2]) {
-                    const timePart = time24 ? dtMatch[2] : format12HourTime(dtMatch[2]);
+                if (displayFormat) {
+                    return applyDatePattern(
+                        displayFormat,
+                        {
+                            year: dtMatch[1],
+                            month: dtMatch[2],
+                            day: dtMatch[3],
+                            hour: dtMatch[4],
+                            minute: dtMatch[5],
+                            second: dtMatch[6],
+                        },
+                        i18n.monthsShort,
+                        i18n.monthsFull,
+                    );
+                }
+                const monthIdx = Math.max(0, Math.min(11, Number(dtMatch[2]) - 1));
+                const datePart = `${Number(dtMatch[3])} ${i18n.monthsShort[monthIdx]} ${dtMatch[1]}`;
+                if (dtMatch[4] && dtMatch[5]) {
+                    const hhmm = dtMatch[6] ? `${dtMatch[4]}:${dtMatch[5]}:${dtMatch[6]}` : `${dtMatch[4]}:${dtMatch[5]}`;
+                    const timePart = time24 ? hhmm : format12HourTime(hhmm);
                     return `${datePart} ${timePart}`;
                 }
                 return datePart;
@@ -435,13 +593,13 @@ export function DateTime({
             if (isRangeMode || type === 'time-range') {
                 return current.length === 2
                     ? `${formatSingleItem(current[0])} — ${formatSingleItem(current[1])}`
-                    : `${formatSingleItem(current[0])} — ...`;
+                    : `${formatSingleItem(current[0])} — ${endPlaceholder ?? '...'}`;
             }
             if (current.length === 1) return formatSingleItem(current[0]);
-            return `${current.length} dates selected`;
+            return i18n.datesSelected(current.length);
         }
         return formatSingleItem(current);
-    }, [current, isRangeMode, time24, type]);
+    }, [current, displayFormat, endPlaceholder, i18n, isRangeMode, time24, type]);
 
     const todayIso = toIsoDate(new Date());
     const presetButtons = React.useMemo(() => {
@@ -453,21 +611,21 @@ export function DateTime({
             const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
             const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
             return [
-                { key: 'today', label: 'Today', val: [todayIso, todayIso] },
-                { key: 'yesterday', label: 'Yesterday', val: [addDays(-1), addDays(-1)] },
-                { key: 'last7Days', label: 'Last 7 Days', val: [addDays(-6), todayIso] },
-                { key: 'next7Days', label: 'Next 7 Days', val: [todayIso, addDays(6)] },
-                { key: 'thisMonth', label: 'This Month', val: [startOfMonth, todayIso] },
-                { key: 'lastMonth', label: 'Last Month', val: [toIsoDate(lastMonthStart), toIsoDate(lastMonthEnd)] },
+                { key: 'today', label: i18n.presets.today, val: [todayIso, todayIso] },
+                { key: 'yesterday', label: i18n.presets.yesterday, val: [addDays(-1), addDays(-1)] },
+                { key: 'last7Days', label: i18n.presets.last7Days, val: [addDays(-6), todayIso] },
+                { key: 'next7Days', label: i18n.presets.next7Days, val: [todayIso, addDays(6)] },
+                { key: 'thisMonth', label: i18n.presets.thisMonth, val: [startOfMonth, todayIso] },
+                { key: 'lastMonth', label: i18n.presets.lastMonth, val: [toIsoDate(lastMonthStart), toIsoDate(lastMonthEnd)] },
             ];
         }
         return [
-            { key: 'today', label: 'Today', val: todayIso },
-            { key: 'yesterday', label: 'Yesterday', val: addDays(-1) },
-            { key: 'tomorrow', label: 'Tomorrow', val: addDays(1) },
-            { key: 'next7Days', label: '+7 Days', val: addDays(7) },
+            { key: 'today', label: i18n.presets.today, val: todayIso },
+            { key: 'yesterday', label: i18n.presets.yesterday, val: addDays(-1) },
+            { key: 'tomorrow', label: i18n.presets.tomorrow, val: addDays(1) },
+            { key: 'next7Days', label: i18n.presets.plus7Days, val: addDays(7) },
         ];
-    }, [hasCalendar, isRangeMode, presets, todayIso, type]);
+    }, [hasCalendar, i18n.presets, isRangeMode, presets, todayIso, type]);
 
     const stepPrev = () => {
         if (viewMode === 'days') {
@@ -578,11 +736,35 @@ export function DateTime({
         commit(Array.isArray(current) ? [] : '');
     };
 
+    const formatSubmittedValue = React.useCallback(
+        (raw: string): string => {
+            if (!format || !raw) return raw;
+            const dtMatch = /^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(raw.trim());
+            if (!dtMatch) return raw;
+            return applyDatePattern(
+                format,
+                {
+                    year: dtMatch[1],
+                    month: dtMatch[2],
+                    day: dtMatch[3],
+                    hour: dtMatch[4],
+                    minute: dtMatch[5],
+                    second: dtMatch[6],
+                },
+                i18n.monthsShort,
+                i18n.monthsFull,
+            );
+        },
+        [format, i18n.monthsFull, i18n.monthsShort],
+    );
+
+    const hiddenStartValue = Array.isArray(current) && current[0] ? formatSubmittedValue(current[0]) : '';
+    const hiddenEndValue = Array.isArray(current) && current[1] ? formatSubmittedValue(current[1]) : '';
     const hiddenValue = Array.isArray(current)
         ? (isRangeMode || type === 'time-range') && current.length === 2
-            ? `${current[0]} to ${current[1]}`
-            : current.join(',')
-        : current;
+            ? `${hiddenStartValue} to ${hiddenEndValue}`
+            : current.map(formatSubmittedValue).join(',')
+        : formatSubmittedValue(current);
 
     const calendarPanel = (
         <div
@@ -650,7 +832,7 @@ export function DateTime({
                                                 onClick={() => setViewMode('months')}
                                                 className="inline-flex items-center gap-1 h-7 px-2 py-1 rounded-md text-xs font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
                                             >
-                                                <span>{MONTHS_FULL[viewMonth]}</span>
+                                                <span>{i18n.monthsFull[viewMonth]}</span>
                                                 <svg className="size-3 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                                     <path d="M19 9l-7 6-7-6" />
                                                 </svg>
@@ -674,7 +856,7 @@ export function DateTime({
                                             className="inline-flex items-center gap-1.5 h-7 px-2 py-1 rounded-md text-xs font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
                                         >
                                             <span>{viewYear}</span>
-                                            <span className="text-xs font-normal text-muted-foreground">(Select Month)</span>
+                                            <span className="text-xs font-normal text-muted-foreground">{i18n.selectMonthHint}</span>
                                             <svg className="size-3 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                                 <path d="M19 9l-7 6-7-6" />
                                             </svg>
@@ -682,7 +864,7 @@ export function DateTime({
                                     ) : (
                                         <div className="px-2 py-1 text-foreground text-xs font-semibold flex items-center gap-1">
                                             <span>{yearsStart} — {yearsStart + 11}</span>
-                                            <span className="text-xs font-normal text-muted-foreground">(Select Year)</span>
+                                            <span className="text-xs font-normal text-muted-foreground">{i18n.selectYearHint}</span>
                                         </div>
                                     )}
                                 </div>
@@ -717,16 +899,16 @@ export function DateTime({
                             <div className="vibe-date-time-calendar p-3">
                                 {viewMode === 'days' ? (
                                     <div className="flex flex-col sm:flex-row gap-4">
-                                        {renderMonthGrid(primaryCells, dualMonth ? `${MONTHS_FULL[viewMonth]} ${viewYear}` : undefined)}
+                                        {renderMonthGrid(primaryCells, dualMonth ? `${i18n.monthsFull[viewMonth]} ${viewYear}` : undefined)}
                                         {dualMonth ? (
                                             <div className="hidden sm:block border-l border-border/70 pl-4">
-                                                {renderMonthGrid(secondaryCells, `${MONTHS_FULL[secondMonth]} ${secondYear}`)}
+                                                {renderMonthGrid(secondaryCells, `${i18n.monthsFull[secondMonth]} ${secondYear}`)}
                                             </div>
                                         ) : null}
                                     </div>
                                 ) : viewMode === 'months' ? (
                                     <div className="w-65 grid grid-cols-3 gap-2 py-2">
-                                        {MONTHS_FULL.map((mName, mIdx) => {
+                                        {i18n.monthsFull.map((mName, mIdx) => {
                                             const mDisabled = isMonthDisabled(mIdx);
                                             const ym = `${viewYear}-${String(mIdx + 1).padStart(2, '0')}`;
                                             const isCurrentM = type === 'month' ? current === ym : viewMonth === mIdx;
@@ -752,7 +934,7 @@ export function DateTime({
                                                         mDisabled && 'opacity-25 cursor-not-allowed pointer-events-none line-through',
                                                     )}
                                                 >
-                                                    {type === 'month' ? MONTHS_SHORT[mIdx] : mName}
+                                                    {type === 'month' ? i18n.monthsShort[mIdx] : mName}
                                                 </button>
                                             );
                                         })}
@@ -793,12 +975,15 @@ export function DateTime({
                         <div className={cn('vibe-date-time-time px-3.5 py-2.5 bg-muted/20 space-y-2', hasCalendar && 'border-t border-border/70')}>
                             <div className="flex items-center justify-between gap-2">
                                 <span className="text-xs text-muted-foreground font-medium">
-                                    {type === 'time-range' || type === 'datetime-range' ? 'Start time' : 'Time'}
+                                    {type === 'time-range' || type === 'datetime-range'
+                                        ? (startTimeLabel ?? startLabel ?? i18n.startTime)
+                                        : (timeLabel ?? i18n.time)}
                                 </span>
                                 <input
                                     type="time"
                                     min={minTime}
                                     max={maxTime}
+                                    step={showSeconds ? Math.max(1, secondStep) : Math.max(1, minuteStep) * 60}
                                     disabled={disabled || readOnly}
                                     value={startTime}
                                     onChange={(e) => {
@@ -825,11 +1010,14 @@ export function DateTime({
                             </div>
                             {(type === 'time-range' || type === 'datetime-range') && (
                                 <div className="flex items-center justify-between gap-2">
-                                    <span className="text-xs text-muted-foreground font-medium">End time</span>
+                                    <span className="text-xs text-muted-foreground font-medium">
+                                        {endTimeLabel ?? endLabel ?? i18n.endTime}
+                                    </span>
                                     <input
                                         type="time"
                                         min={minTime}
                                         max={maxTime}
+                                        step={showSeconds ? Math.max(1, secondStep) : Math.max(1, minuteStep) * 60}
                                         disabled={disabled || readOnly}
                                         value={endTime}
                                         onChange={(e) => {
@@ -860,12 +1048,12 @@ export function DateTime({
                                         onClick={handleClear}
                                         className="inline-flex items-center justify-center rounded-md hover:bg-muted text-xs font-medium text-muted-foreground hover:text-foreground px-2 h-7 transition-colors cursor-pointer disabled:opacity-40"
                                     >
-                                        Clear
+                                        {i18n.clear}
                                     </button>
                                 ) : null}
                                 {rangeDaysCount > 0 ? (
                                     <span className="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
-                                        {rangeDaysCount} days
+                                        {rangeDaysCount} {i18n.daysUnit}
                                     </span>
                                 ) : null}
                             </div>
@@ -876,7 +1064,7 @@ export function DateTime({
                                     onClick={() => setOpen(false)}
                                     className="inline-flex items-center justify-center font-medium h-8 rounded-md bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 px-3 text-xs transition-colors cursor-pointer disabled:opacity-40"
                                 >
-                                    Apply
+                                    {i18n.apply}
                                 </button>
                             ) : null}
                         </div>
@@ -888,6 +1076,9 @@ export function DateTime({
 
     const placeholderText =
         placeholder ||
+        (startPlaceholder && endPlaceholder
+            ? `${startPlaceholder} — ${endPlaceholder}`
+            : startPlaceholder) ||
         (isRangeMode
             ? 'Select date range...'
             : type === 'time-range'
@@ -908,6 +1099,8 @@ export function DateTime({
                 descriptionId={description ? `${inputId}-description` : undefined}
             />
             {name ? <input type="hidden" name={name} value={hiddenValue} /> : null}
+            {startName ? <input type="hidden" name={startName} value={hiddenStartValue} /> : null}
+            {endName ? <input type="hidden" name={endName} value={hiddenEndValue} /> : null}
 
             {!inline ? (
                 <div className={cn('relative w-full', open && 'z-50')}>

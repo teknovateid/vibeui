@@ -15,6 +15,68 @@ export interface ShowFieldItem {
 }
 
 export type ShowListVariant = 'cards' | 'bordered' | 'minimal' | 'flat';
+export type ShowValueFormat = 'text' | 'date' | 'datetime' | 'currency' | 'number' | 'boolean';
+
+interface ShowContextValue {
+    data: Record<string, unknown> | null;
+}
+
+const ShowDataContext = React.createContext<ShowContextValue>({ data: null });
+
+export function useShowData<TData = Record<string, unknown>>(): TData | null {
+    return React.useContext(ShowDataContext).data as TData | null;
+}
+
+export interface ShowProviderProps {
+    data?: Record<string, unknown> | null;
+    children: React.ReactNode;
+}
+
+export function ShowProvider({ data = null, children }: ShowProviderProps) {
+    return <ShowDataContext.Provider value={{ data }}>{children}</ShowDataContext.Provider>;
+}
+
+function getByPath(source: unknown, path?: string): unknown {
+    if (source === null || source === undefined) return undefined;
+    if (!path || path === '.') return source;
+    const normalized = path.replace(/\[(\w+)\]/g, '.$1').replace(/^\./, '');
+    let current: unknown = source;
+    for (const part of normalized.split('.')) {
+        if (current === null || current === undefined || typeof current !== 'object') return undefined;
+        current = (current as Record<string, unknown>)[part];
+    }
+    return current;
+}
+
+function formatShowValue(
+    raw: unknown,
+    format: ShowValueFormat = 'text',
+    locale = 'en-US',
+    currency = 'USD',
+): React.ReactNode {
+    if (raw === null || raw === undefined || raw === '') return undefined;
+    if (React.isValidElement(raw)) return raw;
+
+    if (format === 'boolean') {
+        return Boolean(raw) && raw !== '0' && raw !== 'false' ? 'Yes' : 'No';
+    }
+    if (format === 'number' && !Number.isNaN(Number(raw))) {
+        return new Intl.NumberFormat(locale).format(Number(raw));
+    }
+    if (format === 'currency' && !Number.isNaN(Number(raw))) {
+        return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(Number(raw));
+    }
+    if ((format === 'date' || format === 'datetime') && (typeof raw === 'string' || typeof raw === 'number' || raw instanceof Date)) {
+        const dt = raw instanceof Date ? raw : new Date(raw);
+        if (!Number.isNaN(dt.getTime())) {
+            return format === 'datetime'
+                ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(dt)
+                : new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(dt);
+        }
+    }
+    if (typeof raw === 'object') return JSON.stringify(raw);
+    return String(raw);
+}
 
 export interface ShowModalProps {
     open: boolean;
@@ -24,12 +86,28 @@ export interface ShowModalProps {
     title?: React.ReactNode;
     description?: React.ReactNode;
     fields?: ShowFieldItem[];
+    url?: string;
+    method?: string;
+    headers?: HeadersInit;
+    mapDataToFields?: (payload: Record<string, unknown>) => ShowFieldItem[];
     asyncData?: () => Promise<ShowFieldItem[]>;
     loading?: boolean;
     columns?: 1 | 2 | 3 | 4;
     variant?: ShowListVariant;
     footer?: React.ReactNode;
     size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+    children?: React.ReactNode;
+}
+
+function recordToShowFields(payload: Record<string, unknown>): ShowFieldItem[] {
+    const source =
+        payload.data && typeof payload.data === 'object' && !Array.isArray(payload.data)
+            ? (payload.data as Record<string, unknown>)
+            : payload;
+    return Object.entries(source).map(([key, val]) => ({
+        label: key.replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+        value: val === null || val === undefined || val === '' ? '—' : typeof val === 'object' ? JSON.stringify(val) : String(val),
+    }));
 }
 
 export function ShowModal({
@@ -40,31 +118,63 @@ export function ShowModal({
     title = 'Record Details',
     description,
     fields = [],
+    url,
+    method = 'GET',
+    headers,
+    mapDataToFields,
     asyncData,
     loading = false,
     columns = 2,
     variant = 'cards',
     footer,
     size = 'lg',
+    children,
 }: ShowModalProps) {
     const [remoteFields, setRemoteFields] = React.useState<ShowFieldItem[] | null>(null);
+    const [remoteRecord, setRemoteRecord] = React.useState<Record<string, unknown> | null>(null);
+    const [fetchError, setFetchError] = React.useState<string | null>(null);
     const [fetching, setFetching] = React.useState(false);
 
     React.useEffect(() => {
-        if (!open || !asyncData) return;
+        if (!open || (!asyncData && !url)) return;
         let cancelled = false;
         setFetching(true);
-        void asyncData()
-            .then((result) => {
-                if (!cancelled) setRemoteFields(result);
+        setFetchError(null);
+
+        const task = asyncData
+            ? asyncData().then((result) => {
+                  if (!cancelled) setRemoteFields(result);
+              })
+            : fetch(url!, {
+                  method,
+                  headers: { Accept: 'application/json', ...(headers as Record<string, string>) },
+              })
+                  .then(async (response) => {
+                      if (!response.ok) throw new Error(`Failed to load record (${response.status})`);
+                      const json = (await response.json()) as Record<string, unknown>;
+                      if (cancelled) return;
+                      const unwrapped =
+                          json.data && typeof json.data === 'object' && !Array.isArray(json.data)
+                              ? (json.data as Record<string, unknown>)
+                              : json;
+                      setRemoteRecord(unwrapped);
+                      setRemoteFields(mapDataToFields ? mapDataToFields(unwrapped) : recordToShowFields(unwrapped));
+                  });
+
+        void task
+            .catch((err) => {
+                if (!cancelled) {
+                    setFetchError(err instanceof Error ? err.message : 'Unable to load record.');
+                }
             })
             .finally(() => {
                 if (!cancelled) setFetching(false);
             });
+
         return () => {
             cancelled = true;
         };
-    }, [asyncData, open]);
+    }, [asyncData, headers, mapDataToFields, method, open, url]);
 
     const resolvedFields = remoteFields ?? fields;
     const isBusy = loading || fetching;
@@ -83,6 +193,12 @@ export function ShowModal({
                 </div>
             ))}
         </div>
+    ) : fetchError ? (
+        <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            {fetchError}
+        </div>
+    ) : children ? (
+        <ShowProvider data={remoteRecord}>{children}</ShowProvider>
     ) : (
         <ShowList fields={resolvedFields} columns={columns} variant={variant} />
     );
@@ -180,12 +296,44 @@ export function ShowList({
 
 export interface ShowProps extends React.HTMLAttributes<HTMLElement> {
     as?: React.ElementType;
+    field?: string;
+    record?: Record<string, unknown> | null;
     value?: React.ReactNode;
     empty?: React.ReactNode;
+    format?: ShowValueFormat;
+    locale?: string;
+    currency?: string;
 }
 
-export function Show({ as: Component = 'span', value, empty = '—', className, children, ...props }: ShowProps) {
-    const content = children ?? (value !== undefined && value !== null && value !== '' ? value : empty);
+export function Show({
+    as: Component = 'span',
+    field,
+    record,
+    value,
+    empty = '—',
+    format = 'text',
+    locale = 'en-US',
+    currency = 'USD',
+    className,
+    children,
+    ...props
+}: ShowProps) {
+    const ctxData = useShowData();
+    const resolvedSource = record ?? ctxData;
+    const rawValue =
+        value !== undefined
+            ? value
+            : field && resolvedSource
+              ? getByPath(resolvedSource, field)
+              : undefined;
+
+    const formatted =
+        rawValue !== undefined && rawValue !== null && rawValue !== ''
+            ? formatShowValue(rawValue, format, locale, currency)
+            : undefined;
+
+    const content = children ?? (formatted !== undefined ? formatted : empty);
+
     return (
         <Component className={cn('vibe-show', className)} {...props}>
             {content}
@@ -195,6 +343,8 @@ export function Show({ as: Component = 'span', value, empty = '—', className, 
 
 export interface ShowEachProps<T> {
     items?: T[] | null;
+    path?: string;
+    record?: Record<string, unknown> | null;
     as?: React.ElementType;
     empty?: React.ReactNode;
     emptyColSpan?: number;
@@ -204,13 +354,19 @@ export interface ShowEachProps<T> {
 
 export function ShowEach<T>({
     items,
+    path,
+    record,
     as: Component = 'div',
     empty = 'No items available.',
     emptyColSpan,
     className,
     children,
 }: ShowEachProps<T>) {
-    const list = items ?? [];
+    const ctxData = useShowData();
+    const resolvedFromPath =
+        items === undefined && path ? getByPath(record ?? ctxData, path) : items;
+    const list = Array.isArray(resolvedFromPath) ? (resolvedFromPath as T[]) : [];
+
     if (list.length === 0) {
         if (Component === 'tbody') {
             return (
@@ -228,4 +384,3 @@ export function ShowEach<T>({
 
     return <Component className={cn('vibe-show-each', className)}>{list.map((item, idx) => children(item, idx))}</Component>;
 }
-

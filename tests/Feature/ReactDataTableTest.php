@@ -444,6 +444,7 @@ test('react datatable sources expose full exports, accessibility hooks, and conf
     $toolbarTsx = File::get(resource_path('js/react/components/datatable/DataTableToolbar.tsx'));
     $bulkDockTsx = File::get(resource_path('js/react/components/datatable/DataTableBulkDock.tsx'));
     $alertTsx = File::get(resource_path('js/react/components/Alert.tsx'));
+    $alertContextTs = File::get(resource_path('js/react/lib/alert-context.ts'));
     $toastTsx = File::get(resource_path('js/react/components/Toast.tsx'));
     $vibeCss = File::get(resource_path('css/vibe/vibe.css'));
     $syncedDt = base_path('packages/vibeui/src/components/DataTable.tsx');
@@ -473,7 +474,8 @@ test('react datatable sources expose full exports, accessibility hooks, and conf
         ->toContain('className="flex flex-col gap-3')
         ->not->toContain('variant="outline"');
 
-    expect($alertTsx)->toContain('export function useOptionalVibeAlert');
+    expect($alertTsx)->toContain('useOptionalVibeAlert');
+    expect($alertContextTs)->toContain('export function useOptionalVibeAlert');
     expect($toastTsx)->toContain('export function useOptionalVibeToast');
 
     expect($vibeCss)

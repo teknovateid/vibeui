@@ -308,6 +308,34 @@ TSX,
                             ],
                         ],
                     ],
+                    [
+                        'id' => 'resource-actions',
+                        'titleKey' => 'components.button.sections.resource_actions.title',
+                        'descKey' => 'components.button.sections.resource_actions.desc',
+                        'demo' => 'button-resource-actions',
+                        'code' => <<<'TSX'
+import { ButtonDelete, ButtonEdit, ButtonShow } from 'vibeui';
+
+export function TokenRowActions() {
+  return (
+    <div className="flex items-center gap-1.5">
+      <ButtonShow size="sm" variant="secondary" url="/api/tokens/94" onSuccess={(data) => console.log(data)} />
+      <ButtonEdit size="sm" variant="secondary" href="/tokens/94/edit">Edit</ButtonEdit>
+      <ButtonDelete
+        size="sm"
+        variant="secondary"
+        confirm
+        confirmTitle="Revoke API token?"
+        confirmMessage="Requests using this key will fail immediately."
+        onConfirm={async () => {
+          await fetch('/api/tokens/94', { method: 'DELETE' });
+        }}
+      />
+    </div>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
                     ['variant', "'default' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'surface' | 'destructive' | 'danger' | 'success' | 'warning' | 'info' | 'link' | 'tab' | 'plain' | 'unstyled'", "'primary'", 'components.button.props.variant'],
@@ -335,6 +363,35 @@ TSX,
                             ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", '—', 'components.button.propGroups.group.props.size'],
                             ['className', 'string', '—', 'components.button.propGroups.group.props.className'],
                             ['children', 'ReactNode', '—', 'components.button.propGroups.group.props.children'],
+                        ],
+                    ],
+                    [
+                        'id' => 'button-action-props',
+                        'titleKey' => 'components.button.propGroups.actions.title',
+                        'descKey' => 'components.button.propGroups.actions.desc',
+                        'items' => [
+                            ['iconSizeClass', 'string', 'Auto', 'components.button.propGroups.actions.props.iconSizeClass'],
+                            ['url', 'string', '—', 'components.button.propGroups.actions.props.url'],
+                            ['method', 'string', "'GET' | 'DELETE'", 'components.button.propGroups.actions.props.method'],
+                            ['headers', 'HeadersInit', 'Accept JSON + CSRF', 'components.button.propGroups.actions.props.headers'],
+                            ['onLoad', '() => void | Promise<void>', '—', 'components.button.propGroups.actions.props.onLoad'],
+                            ['onSuccess', '(data: unknown, response: Response) => void', '—', 'components.button.propGroups.actions.props.onSuccess'],
+                            ['onError', '(error: unknown) => void', '—', 'components.button.propGroups.actions.props.onError'],
+                        ],
+                    ],
+                    [
+                        'id' => 'button-delete-props',
+                        'titleKey' => 'components.button.propGroups.delete.title',
+                        'descKey' => 'components.button.propGroups.delete.desc',
+                        'items' => [
+                            ['confirm', 'boolean', 'false', 'components.button.propGroups.delete.props.confirm'],
+                            ['confirmTitle', 'string', "'Delete item?'", 'components.button.propGroups.delete.props.confirmTitle'],
+                            ['confirmMessage', 'string', "'This action cannot be undone.'", 'components.button.propGroups.delete.props.confirmMessage'],
+                            ['confirmText', 'string', "'Delete'", 'components.button.propGroups.delete.props.confirmText'],
+                            ['cancelText', 'string', "'Cancel'", 'components.button.propGroups.delete.props.cancelText'],
+                            ['destructive', 'boolean', 'true', 'components.button.propGroups.delete.props.destructive'],
+                            ['method', "'DELETE' | 'POST' | 'PUT' | 'PATCH'", "'DELETE'", 'components.button.propGroups.delete.props.method'],
+                            ['onConfirm', '() => void | Promise<void>', '—', 'components.button.propGroups.delete.props.onConfirm'],
                         ],
                     ],
                 ],
@@ -737,8 +794,38 @@ export function AsyncSwipe() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'form-reset',
+                        'titleKey' => 'components.swipe.sections.form_reset.title',
+                        'descKey' => 'components.swipe.sections.form_reset.desc',
+                        'demo' => 'swipe-form-reset',
+                        'code' => <<<'TSX'
+import { Swipe } from 'vibeui';
+
+export function FormSubmitAndResetSwipe() {
+  return (
+    <form method="POST" action="/transfers/authorize">
+      <Swipe
+        name="authorize_transfer"
+        value="approved"
+        type="submit"
+        variant="success"
+        className="rounded-full"
+        label="Slide to submit form"
+        autoReset={2200}
+        onReset={() => console.log('Reset back to idle')}
+      />
+    </form>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
+                    ['id', 'string', '—', 'components.swipe.props.id'],
+                    ['name', 'string', '—', 'components.swipe.props.name'],
+                    ['value', 'string', "'1'", 'components.swipe.props.value'],
+                    ['type', "'button' | 'submit'", "'button'", 'components.swipe.props.type'],
                     ['label', 'string', "'Slide to confirm'", 'components.swipe.props.label'],
                     ['confirmedLabel', 'string', "'Confirmed'", 'components.swipe.props.confirmedLabel'],
                     ['loadingLabel', 'string', "'Processing...'", 'components.swipe.props.loadingLabel'],
@@ -748,7 +835,14 @@ TSX,
                     ['autoReset', 'boolean | number', 'false', 'components.swipe.props.autoReset'],
                     ['loading', 'boolean', 'false', 'components.swipe.props.loading'],
                     ['disabled', 'boolean', 'false', 'components.swipe.props.disabled'],
+                    ['readOnly', 'boolean', 'false', 'components.swipe.props.readOnly'],
+                    ['haptic', 'boolean', 'true', 'components.swipe.props.haptic'],
+                    ['icon', 'ReactNode', 'Arrow SVG', 'components.swipe.props.icon'],
+                    ['confirmedIcon', 'ReactNode', 'Check SVG', 'components.swipe.props.confirmedIcon'],
+                    ['loadingIcon', 'ReactNode', 'Spinner SVG', 'components.swipe.props.loadingIcon'],
+                    ['wrapperClassName', 'string', '—', 'components.swipe.props.wrapperClassName'],
                     ['onConfirm', '() => void | Promise<void>', '—', 'components.swipe.props.onConfirm'],
+                    ['onReset', '() => void', '—', 'components.swipe.props.onReset'],
                     ['className', 'string', '—', 'components.swipe.props.className'],
                 ],
             ],
@@ -911,8 +1005,11 @@ TSX,
                     ['label', 'ReactNode', '—', 'components.clipboard.props.label'],
                     ['description', 'ReactNode', '—', 'components.clipboard.props.description'],
                     ['buttonText', 'string', '—', 'components.clipboard.props.buttonText'],
+                    ['copyLabel', 'string', '—', 'components.clipboard.props.copyLabel'],
                     ['copiedText', 'string', "'Copied!'", 'components.clipboard.props.copiedText'],
+                    ['copiedLabel', 'string', '—', 'components.clipboard.props.copiedLabel'],
                     ['failedText', 'string', "'Failed'", 'components.clipboard.props.failedText'],
+                    ['failedLabel', 'string', '—', 'components.clipboard.props.failedLabel'],
                     ['onCopy', '(value: string) => void', '—', 'components.clipboard.props.onCopy'],
                     ['toast', 'boolean | string', 'false', 'components.clipboard.props.toast'],
                     ['disabled', 'boolean', 'false', 'components.clipboard.props.disabled'],
@@ -1050,6 +1147,7 @@ TSX,
                 ],
                 'props' => [
                     ['variant', "'default' | 'outline' | 'muted' | 'flat' | 'elevated' | 'ghost' | 'container'", "'default'", 'components.card.props.variant'],
+                    ['padding', "'none' | 'sm' | 'md' | 'lg'", "'md'", 'components.card.props.padding'],
                     ['className', 'string', '—', 'components.card.props.className'],
                     ['children', 'ReactNode', '—', 'components.card.props.children'],
                 ],
@@ -1072,12 +1170,13 @@ TSX,
                         'titleKey' => 'components.card.propGroups.alert.title',
                         'descKey' => 'components.card.propGroups.alert.desc',
                         'items' => [
-                            ['variant', "'default' | 'neutral' | 'info' | 'success' | 'warning' | 'destructive' | 'danger' | 'primary'", "'info'", 'components.card.propGroups.alert.props.variant'],
-                            ['appearance', "'subtle' | 'outline' | 'solid' | 'accent-left'", "'subtle'", 'components.card.propGroups.alert.props.appearance'],
+                            ['variant', "'default' | 'neutral' | 'info' | 'success' | 'warning' | 'destructive' | 'danger' | 'error' | 'primary'", "'default'", 'components.card.propGroups.alert.props.variant'],
+                            ['appearance', "'subtle' | 'soft' | 'outline' | 'solid' | 'filled' | 'accent-left' | 'border-left'", "'subtle'", 'components.card.propGroups.alert.props.appearance'],
                             ['size', "'sm' | 'md' | 'lg'", "'md'", 'components.card.propGroups.alert.props.size'],
                             ['title', 'string', '—', 'components.card.propGroups.alert.props.title'],
                             ['description', 'string', '—', 'components.card.propGroups.alert.props.description'],
                             ['icon', 'ReactNode | boolean', 'true', 'components.card.propGroups.alert.props.icon'],
+                            ['sparkles', 'boolean', 'false', 'components.card.propGroups.alert.props.sparkles'],
                             ['dismissible', 'boolean', 'false', 'components.card.propGroups.alert.props.dismissible'],
                             ['children', 'ReactNode', '—', 'components.card.propGroups.alert.props.children'],
                             ['className', 'string', '—', 'components.card.propGroups.alert.props.className'],
@@ -1217,6 +1316,7 @@ export function StickyGlassHeader() {
   return (
     <Header
       sticky
+      threshold={24}
       variant="glass"
       brand={<span className="font-bold">Sticky Glass Header</span>}
       actions={<Button size="xs" variant="secondary">Docs</Button>}
@@ -1225,14 +1325,55 @@ export function StickyGlassHeader() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'composition',
+                        'titleKey' => 'components.header.sections.composition.title',
+                        'descKey' => 'components.header.sections.composition.desc',
+                        'demo' => 'header-composition',
+                        'code' => <<<'TSX'
+import { Button, Header, HeaderActions, HeaderHeading, HeaderSubheading } from 'vibeui';
+
+export function RichPageHeader() {
+  return (
+    <Header variant="card" size="lg">
+      <div>
+        <HeaderHeading>Billing & Usage</HeaderHeading>
+        <HeaderSubheading>Manage metered quotas and monthly invoices.</HeaderSubheading>
+      </div>
+      <HeaderActions>
+        <Button size="sm" variant="secondary">Download CSV</Button>
+        <Button size="sm" variant="primary">Upgrade Tier</Button>
+      </HeaderActions>
+    </Header>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
-                    ['variant', "'default' | 'glass' | 'bordered' | 'transparent' | 'primary'", "'default'", 'components.header.props.variant'],
-                    ['size', "'sm' | 'md' | 'lg'", "'md'", 'components.header.props.size'],
+                    ['variant', "'default' | 'header' | 'muted' | 'card' | 'glass' | 'bordered' | 'transparent' | 'primary' | 'sticky'", "'default'", 'components.header.props.variant'],
+                    ['size', "'sm' | 'md' | 'lg' | 'default'", "'md'", 'components.header.props.size'],
                     ['sticky', 'boolean', 'false', 'components.header.props.sticky'],
+                    ['threshold', 'number', '10', 'components.header.props.threshold'],
+                    ['scrolledClassName', 'string', '—', 'components.header.props.scrolledClassName'],
+                    ['unscrolledClassName', 'string', '—', 'components.header.props.unscrolledClassName'],
                     ['brand', 'ReactNode', '—', 'components.header.props.brand'],
                     ['actions', 'ReactNode', '—', 'components.header.props.actions'],
+                    ['className', 'string', '—', 'components.header.props.className'],
                     ['children', 'ReactNode', '—', 'components.header.props.children'],
+                ],
+                'propGroups' => [
+                    [
+                        'id' => 'header-subcomponents',
+                        'titleKey' => 'components.header.propGroups.subcomponents.title',
+                        'descKey' => 'components.header.propGroups.subcomponents.desc',
+                        'headersKey' => 'components.header.propGroups.subcomponents.headers',
+                        'items' => [
+                            ['HeaderHeading', '<h2> · font-semibold', 'components.header.propGroups.subcomponents.items.HeaderHeading'],
+                            ['HeaderSubheading', '<p> · text-muted-foreground', 'components.header.propGroups.subcomponents.items.HeaderSubheading'],
+                            ['HeaderActions', '<div> · right toolbar row', 'components.header.propGroups.subcomponents.items.HeaderActions'],
+                        ],
+                    ],
                 ],
             ],
 
@@ -1326,11 +1467,37 @@ export function SidebarNavGroups() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'pinning-history',
+                        'titleKey' => 'components.nav.sections.pinning_history.title',
+                        'descKey' => 'components.nav.sections.pinning_history.desc',
+                        'demo' => 'nav-pinned-history',
+                        'code' => <<<'TSX'
+import { Nav, NavHistory, NavItem, NavLabel, NavPinned } from 'vibeui';
+
+export function PinnableSidebar() {
+  return (
+    <Nav variant="sidebar" pinnable maxPin={3} storageKey="app-pinned-nav">
+      <NavPinned title="Pinned Shortcuts" />
+      <NavHistory title="Recent Views" limit={5} />
+      <NavLabel collapsible defaultOpen>Operations</NavLabel>
+      <NavItem pinId="perf" href="/analytics" badge="Live" badgeColor="success">Perf Analytics</NavItem>
+      <NavItem pinId="webhooks" href="/webhooks" badge={4} badgeColor="info">Incoming Webhooks</NavItem>
+    </Nav>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
                     ['variant', "'sidebar' | 'primary' | 'subtle' | 'line'", "'sidebar'", 'components.nav.props.variant'],
                     ['density', "'compact' | 'default' | 'relaxed'", "'default'", 'components.nav.props.density'],
                     ['indicator', 'boolean', 'false', 'components.nav.props.indicator'],
+                    ['pinnable', 'boolean', 'false', 'components.nav.props.pinnable'],
+                    ['maxPin', 'number', '—', 'components.nav.props.maxPin'],
+                    ['storageKey', 'string', "'vibe-nav-pinned'", 'components.nav.props.storageKey'],
+                    ['pinLabel', 'string', "'Pin'", 'components.nav.props.pinLabel'],
+                    ['unpinLabel', 'string', "'Unpin'", 'components.nav.props.unpinLabel'],
                     ['className', 'string', '—', 'components.nav.props.className'],
                 ],
                 'propGroups' => [
@@ -1346,8 +1513,24 @@ TSX,
                             ['NavItem.active', 'boolean', 'false', 'components.nav.propGroups.subcomponents.props.nav_item_active'],
                             ['NavItem.icon', 'ReactNode', '—', 'components.nav.propGroups.subcomponents.props.nav_item_icon'],
                             ['NavItem.badge', 'ReactNode', '—', 'components.nav.propGroups.subcomponents.props.nav_item_badge'],
+                            ['NavItem.badgeColor', 'NavBadgeColor', "'vibe'", 'components.nav.propGroups.subcomponents.props.nav_item_badge_color'],
+                            ['NavItem.pinnable', 'boolean', 'Inherit', 'components.nav.propGroups.subcomponents.props.nav_item_pinnable'],
+                            ['NavItem.pinId', 'string', 'Auto href', 'components.nav.propGroups.subcomponents.props.nav_item_pin_id'],
                             ['NavItem.renderLink', '(props) => ReactNode', '—', 'components.nav.propGroups.subcomponents.props.nav_item_render_link'],
-                            ['NavLabel', 'HTMLAttributes<HTMLDivElement>', '—', 'components.nav.propGroups.subcomponents.props.NavLabel'],
+                            ['NavLabel.collapsible', 'boolean', 'false', 'components.nav.propGroups.subcomponents.props.nav_label_collapsible'],
+                        ],
+                    ],
+                    [
+                        'id' => 'nav-pinned-history-props',
+                        'titleKey' => 'components.nav.propGroups.pinnedHistory.title',
+                        'descKey' => 'components.nav.propGroups.pinnedHistory.desc',
+                        'items' => [
+                            ['NavPinned.title', 'ReactNode', "'Pinned'", 'components.nav.propGroups.pinnedHistory.props.pinned_title'],
+                            ['NavPinned.items', 'PinnedNavEntry[]', 'Context entries', 'components.nav.propGroups.pinnedHistory.props.pinned_items'],
+                            ['NavPinned.resolveEntry', '(entry: PinnedNavEntry) => PinnedNavEntry', '—', 'components.nav.propGroups.pinnedHistory.props.pinned_resolve_entry'],
+                            ['NavHistory.limit', 'number', '10', 'components.nav.propGroups.pinnedHistory.props.history_limit'],
+                            ['NavHistory.storageKey', 'string', "'vibe-page-history'", 'components.nav.propGroups.pinnedHistory.props.history_storage_key'],
+                            ['NavHistory.onClear', '() => void', '—', 'components.nav.propGroups.pinnedHistory.props.history_on_clear'],
                         ],
                     ],
                 ],
@@ -1422,13 +1605,54 @@ export function CollapsedBreadcrumb() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'auto-title',
+                        'titleKey' => 'components.breadcrumb.sections.auto_title.title',
+                        'descKey' => 'components.breadcrumb.sections.auto_title.desc',
+                        'demo' => 'breadcrumb-auto-title',
+                        'code' => <<<'TSX'
+import { Breadcrumb, BreadcrumbItem, Button } from 'vibeui';
+
+export function AutoPathBreadcrumbHeader() {
+  return (
+    <div className="space-y-4">
+      <Breadcrumb
+        auto
+        pathname="/organizations/42/billing/invoices"
+        hideNumericIds
+        routeLabels={{ billing: 'Billing & Plan' }}
+        title="Invoices & Usage"
+        titleTag="h3"
+        actions={<Button size="xs" variant="secondary">Export PDF</Button>}
+      />
+      <Breadcrumb wrap separator="->">
+        <BreadcrumbItem href="/">Home</BreadcrumbItem>
+        <BreadcrumbItem href="/settings">Settings</BreadcrumbItem>
+        <BreadcrumbItem current>SSH Deploy Keys</BreadcrumbItem>
+      </Breadcrumb>
+    </div>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
                     ['items', 'BreadcrumbItemData[]', '[]', 'components.breadcrumb.props.items'],
-                    ['separator', "'chevron' | 'slash' | 'arrow' | 'dot'", "'chevron'", 'components.breadcrumb.props.separator'],
+                    ['separator', "BreadcrumbSeparatorType | ReactNode", "'chevron'", 'components.breadcrumb.props.separator'],
                     ['maxItems', 'number', '—', 'components.breadcrumb.props.maxItems'],
-                    ['showHome', 'boolean', 'true', 'components.breadcrumb.props.showHome'],
+                    ['auto', 'boolean', 'false', 'components.breadcrumb.props.auto'],
+                    ['pathname', 'string', 'window.location.pathname', 'components.breadcrumb.props.pathname'],
+                    ['routeLabels', 'Record<string, string>', '{}', 'components.breadcrumb.props.routeLabels'],
+                    ['hideNumericIds', 'boolean', 'false', 'components.breadcrumb.props.hideNumericIds'],
+                    ['showHome', 'boolean', 'Auto', 'components.breadcrumb.props.showHome'],
                     ['homeHref', 'string', "'/'", 'components.breadcrumb.props.homeHref'],
+                    ['homeLabel', 'ReactNode', "'Home'", 'components.breadcrumb.props.homeLabel'],
+                    ['title', 'boolean | ReactNode', '—', 'components.breadcrumb.props.title'],
+                    ['titleTag', "'h1' | 'h2' | 'h3' | 'h4' | 'span' | 'div'", "'h2'", 'components.breadcrumb.props.titleTag'],
+                    ['appName', 'string', "'App'", 'components.breadcrumb.props.appName'],
+                    ['actions', 'ReactNode', '—', 'components.breadcrumb.props.actions'],
+                    ['wrap', 'boolean', 'false', 'components.breadcrumb.props.wrap'],
+                    ['renderLink', '(item: BreadcrumbItemData, className: string) => ReactNode', '—', 'components.breadcrumb.props.renderLink'],
                     ['className', 'string', '—', 'components.breadcrumb.props.className'],
                 ],
                 'propGroups' => [
@@ -1522,10 +1746,42 @@ export function BentoGrid() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'interactive-board',
+                        'titleKey' => 'components.grid.sections.interactive_board.title',
+                        'descKey' => 'components.grid.sections.interactive_board.desc',
+                        'demo' => 'grid-interactive-board',
+                        'code' => <<<'TSX'
+import { Grid, GridCard, GridToolbar } from 'vibeui';
+
+export function DashboardBoard() {
+  return (
+    <Grid id="ops-grid" cols={12} gap="4" reorderable resizable persist dragHandle="visible">
+      <GridToolbar title="Operations Cockpit" description="Reorder, resize, or reset cards cleanly." />
+      <GridCard id="tenants" title="Active Tenants" colSpan={4} minColSpan={3} maxColSpan={8}>
+        1,284
+      </GridCard>
+      <GridCard id="queue" title="Queue (Fixed Width)" colSpan={4} resizable={false} variant="elevated">
+        4,920/s
+      </GridCard>
+      <GridCard id="latency" title="Latency (Fixed Order)" colSpan={4} reorderable={false} variant="muted">
+        11.4 ms
+      </GridCard>
+    </Grid>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
                     ['cols', '1 | 2 | 3 | 4 | 6 | 12', '3', 'components.grid.props.cols'],
-                    ['gap', "'2' | '3' | '4' | '6'", "'4'", 'components.grid.props.gap'],
+                    ['gap', "'2' | '3' | '4' | '6' | '8'", "'4'", 'components.grid.props.gap'],
+                    ['responsive', 'boolean', 'true', 'components.grid.props.responsive'],
+                    ['reorderable', 'boolean', 'false', 'components.grid.props.reorderable'],
+                    ['resizable', 'boolean', 'false', 'components.grid.props.resizable'],
+                    ['persist', 'boolean', 'true', 'components.grid.props.persist'],
+                    ['storageKey', 'string', 'Auto `vibe-grid:{id}`', 'components.grid.props.storageKey'],
+                    ['dragHandle', "'hover' | 'visible' | 'hidden'", "'hover'", 'components.grid.props.dragHandle'],
                     ['className', 'string', '—', 'components.grid.props.className'],
                 ],
                 'propGroups' => [
@@ -1536,6 +1792,35 @@ TSX,
                         'items' => [
                             ['colSpan', '1 | 2 | 3 | 4 | 6 | 8 | 12', '—', 'components.grid.propGroups.item.props.colSpan'],
                             ['className', 'string', '—', 'components.grid.propGroups.item.props.className'],
+                        ],
+                    ],
+                    [
+                        'id' => 'grid-card-props',
+                        'titleKey' => 'components.grid.propGroups.card.title',
+                        'descKey' => 'components.grid.propGroups.card.desc',
+                        'items' => [
+                            ['id', 'string', 'Auto useId', 'components.grid.propGroups.card.props.id'],
+                            ['title', 'ReactNode', '—', 'components.grid.propGroups.card.props.title'],
+                            ['description', 'ReactNode', '—', 'components.grid.propGroups.card.props.description'],
+                            ['colSpan', 'number', '4', 'components.grid.propGroups.card.props.colSpan'],
+                            ['minColSpan', 'number', '2', 'components.grid.propGroups.card.props.minColSpan'],
+                            ['maxColSpan', 'number', '12', 'components.grid.propGroups.card.props.maxColSpan'],
+                            ['resizable', 'boolean', 'true', 'components.grid.propGroups.card.props.resizable'],
+                            ['reorderable', 'boolean', 'true', 'components.grid.propGroups.card.props.reorderable'],
+                            ['variant', "'default' | 'outline' | 'flat' | 'muted' | 'elevated'", "'default'", 'components.grid.propGroups.card.props.variant'],
+                            ['padding', "'none' | 'sm' | 'default' | 'lg'", "'default'", 'components.grid.propGroups.card.props.padding'],
+                        ],
+                    ],
+                    [
+                        'id' => 'grid-toolbar-props',
+                        'titleKey' => 'components.grid.propGroups.toolbar.title',
+                        'descKey' => 'components.grid.propGroups.toolbar.desc',
+                        'items' => [
+                            ['title', 'ReactNode', '—', 'components.grid.propGroups.toolbar.props.title'],
+                            ['description', 'ReactNode', '—', 'components.grid.propGroups.toolbar.props.description'],
+                            ['showReset', 'boolean', 'true', 'components.grid.propGroups.toolbar.props.showReset'],
+                            ['resetLabel', 'string', "'Reset layout'", 'components.grid.propGroups.toolbar.props.resetLabel'],
+                            ['children', 'ReactNode', '—', 'components.grid.propGroups.toolbar.props.children'],
                         ],
                     ],
                 ],
@@ -1605,17 +1890,80 @@ export function CustomGridList() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'rich-empty',
+                        'titleKey' => 'components.grid-list.sections.rich_empty.title',
+                        'descKey' => 'components.grid-list.sections.rich_empty.desc',
+                        'demo' => 'grid-list-rich-empty',
+                        'code' => <<<'TSX'
+import { Badge, Button, GridList, GridListCard, GridListEmpty } from 'vibeui';
+
+export function DeploymentsDirectory({ items }: { items: { id: string; title: string }[] }) {
+  return (
+    <GridList id="deployments" persist badge={`${items.length} live`} badgeVariant="success" defaultLayout="grid">
+      {items.length === 0 ? (
+        <div className="col-span-full">
+          <GridListEmpty title="No matching deployments" description="Reset filters or trigger a release.">
+            <Button size="xs" variant="secondary">Reset Filter</Button>
+          </GridListEmpty>
+        </div>
+      ) : (
+        items.map((item) => (
+          <GridListCard
+            key={item.id}
+            title={item.title}
+            actions={<Badge variant="success" size="xs">Live</Badge>}
+            footer={<span>99.99% SLA</span>}
+          />
+        ))
+      )}
+    </GridList>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
+                    ['id', 'string', 'Auto useId', 'components.grid-list.props.id'],
                     ['title', 'ReactNode', '—', 'components.grid-list.props.title'],
                     ['description', 'ReactNode', '—', 'components.grid-list.props.description'],
                     ['badge', 'ReactNode', '—', 'components.grid-list.props.badge'],
+                    ['badgeVariant', 'BadgeVariant', "'secondary'", 'components.grid-list.props.badgeVariant'],
                     ['actions', 'ReactNode', '—', 'components.grid-list.props.actions'],
                     ['defaultLayout', "'grid' | 'list'", "'list'", 'components.grid-list.props.defaultLayout'],
+                    ['persist', 'boolean', 'false', 'components.grid-list.props.persist'],
                     ['showSwitcher', 'boolean', 'true', 'components.grid-list.props.showSwitcher'],
                     ['gridClassName', 'string', "'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'", 'components.grid-list.props.gridClassName'],
                     ['listClassName', 'string', "'flex flex-col gap-3'", 'components.grid-list.props.listClassName'],
                     ['className', 'string', '—', 'components.grid-list.props.className'],
+                ],
+                'propGroups' => [
+                    [
+                        'id' => 'grid-list-card-props',
+                        'titleKey' => 'components.grid-list.propGroups.card.title',
+                        'descKey' => 'components.grid-list.propGroups.card.desc',
+                        'items' => [
+                            ['variant', 'CardVariant', "'default'", 'components.grid-list.propGroups.card.props.variant'],
+                            ['padding', 'CardPadding', "'sm'", 'components.grid-list.propGroups.card.props.padding'],
+                            ['hover', 'boolean', 'true', 'components.grid-list.propGroups.card.props.hover'],
+                            ['title', 'ReactNode', '—', 'components.grid-list.propGroups.card.props.title'],
+                            ['description', 'ReactNode', '—', 'components.grid-list.propGroups.card.props.description'],
+                            ['header', 'ReactNode', '—', 'components.grid-list.propGroups.card.props.header'],
+                            ['actions', 'ReactNode', '—', 'components.grid-list.propGroups.card.props.actions'],
+                            ['footer', 'ReactNode', '—', 'components.grid-list.propGroups.card.props.footer'],
+                        ],
+                    ],
+                    [
+                        'id' => 'grid-list-empty-props',
+                        'titleKey' => 'components.grid-list.propGroups.empty.title',
+                        'descKey' => 'components.grid-list.propGroups.empty.desc',
+                        'items' => [
+                            ['title', 'ReactNode', "'No data available'", 'components.grid-list.propGroups.empty.props.title'],
+                            ['description', 'ReactNode', '—', 'components.grid-list.propGroups.empty.props.description'],
+                            ['icon', 'ReactNode', '—', 'components.grid-list.propGroups.empty.props.icon'],
+                            ['children', 'ReactNode', '—', 'components.grid-list.propGroups.empty.props.children'],
+                        ],
+                    ],
                 ],
             ],
 

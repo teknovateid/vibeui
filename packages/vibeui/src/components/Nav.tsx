@@ -30,6 +30,10 @@ interface NavContextValue {
     density: NavDensity;
     indicator: boolean;
     pinnable: boolean;
+    maxPin?: number;
+    inGroup: boolean;
+    pinLabel: string;
+    unpinLabel: string;
     pinnedIds: string[];
     togglePin: (entry: PinnedNavEntry) => void;
     pinnedEntries: PinnedNavEntry[];
@@ -40,10 +44,23 @@ const NavContext = React.createContext<NavContextValue>({
     density: 'default',
     indicator: false,
     pinnable: false,
+    maxPin: undefined,
+    inGroup: false,
+    pinLabel: 'Pin',
+    unpinLabel: 'Unpin',
     pinnedIds: [],
     togglePin: () => {},
     pinnedEntries: [],
 });
+
+function getNodeText(node: React.ReactNode): string {
+    if (typeof node === 'string' || typeof node === 'number') return String(node);
+    if (Array.isArray(node)) return node.map(getNodeText).join('');
+    if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
+        return getNodeText(node.props.children);
+    }
+    return '';
+}
 
 export interface NavProps extends React.HTMLAttributes<HTMLElement> {
     variant?: NavVariant;
@@ -52,6 +69,8 @@ export interface NavProps extends React.HTMLAttributes<HTMLElement> {
     pinnable?: boolean;
     maxPin?: number;
     storageKey?: string;
+    pinLabel?: string;
+    unpinLabel?: string;
 }
 
 export function Nav({
@@ -61,6 +80,8 @@ export function Nav({
     pinnable = false,
     maxPin,
     storageKey = 'vibe-nav-pinned',
+    pinLabel = 'Pin',
+    unpinLabel = 'Unpin',
     className,
     children,
     ...props
@@ -103,7 +124,21 @@ export function Nav({
     const pinnedIds = React.useMemo(() => pinnedEntries.map((p) => p.id), [pinnedEntries]);
 
     return (
-        <NavContext.Provider value={{ variant, density, indicator, pinnable, pinnedIds, togglePin, pinnedEntries }}>
+        <NavContext.Provider
+            value={{
+                variant,
+                density,
+                indicator,
+                pinnable,
+                maxPin,
+                inGroup: false,
+                pinLabel,
+                unpinLabel,
+                pinnedIds,
+                togglePin,
+                pinnedEntries,
+            }}
+        >
             <nav
                 className={cn(
                     'vibe-nav flex flex-col gap-1',
@@ -201,7 +236,8 @@ export interface NavGroupProps {
 
 export function NavGroup({ title, icon, defaultOpen = false, children, className }: NavGroupProps) {
     const [open, setOpen] = React.useState(defaultOpen);
-    const { density } = React.useContext(NavContext);
+    const parentCtx = React.useContext(NavContext);
+    const { density } = parentCtx;
     const pad = density === 'compact' ? 'py-1.5 px-2.5' : density === 'relaxed' ? 'py-2.5 px-3' : 'py-2 px-2.5';
 
     return (
@@ -230,7 +266,11 @@ export function NavGroup({ title, icon, defaultOpen = false, children, className
                     <path d="m6 9 6 6 6-6" />
                 </svg>
             </button>
-            {open ? <div className="pl-4 ml-2 border-l border-border/70 space-y-0.5">{children}</div> : null}
+            {open ? (
+                <NavContext.Provider value={{ ...parentCtx, inGroup: true }}>
+                    <div className="pl-4 ml-2 border-l border-border/70 space-y-0.5">{children}</div>
+                </NavContext.Provider>
+            ) : null}
         </div>
     );
 }
@@ -278,12 +318,23 @@ export function NavItem({
     children,
     ...props
 }: NavItemProps) {
-    const { variant, density, indicator, pinnable: navPinnable, pinnedIds, togglePin } = React.useContext(NavContext);
+    const {
+        variant,
+        density,
+        indicator,
+        pinnable: navPinnable,
+        inGroup,
+        pinLabel,
+        unpinLabel,
+        pinnedIds,
+        togglePin,
+    } = React.useContext(NavContext);
     const pad = density === 'compact' ? 'py-1.5 px-2.5 text-xs' : density === 'relaxed' ? 'py-2.5 px-3 text-sm' : 'py-2 px-2.5 text-sm';
 
     const hasIndicator = indicator || variant === 'line';
-    const showPin = Boolean(itemPinnable ?? navPinnable);
-    const resolvedPinId = pinId ?? href ?? (typeof children === 'string' ? children : '');
+    const showPin = Boolean(itemPinnable !== undefined ? itemPinnable : navPinnable && !inGroup);
+    const labelText = getNodeText(children).trim();
+    const resolvedPinId = pinId ?? href ?? labelText;
     const isPinned = resolvedPinId ? pinnedIds.includes(resolvedPinId) : false;
 
     const activeClasses: Record<NavVariant, string> = {
@@ -295,6 +346,7 @@ export function NavItem({
 
     const resolvedClass = cn(
         'vibe-nav-item group/nav-item relative flex items-center gap-3 rounded-lg transition-colors font-medium',
+        showPin && resolvedPinId ? 'flex-1 w-full pr-9' : '',
         pad,
         active
             ? cn(
@@ -311,66 +363,77 @@ export function NavItem({
         <>
             {icon ? <span className="size-4 shrink-0">{icon}</span> : null}
             <span className="flex-1 truncate">{children}</span>
-            {badge || showPin ? (
+            {badge ? (
                 <span className="ml-auto flex items-center gap-1.5 shrink-0">
-                    {badge ? (
-                        <span
-                            className={cn(
-                                'inline-flex items-center justify-center px-1.5 py-0.5 text-[11px] font-semibold rounded-sm leading-none',
-                                NAV_BADGE_COLORS[badgeColor] ?? NAV_BADGE_COLORS.vibe,
-                            )}
-                        >
-                            {badge}
-                        </span>
-                    ) : null}
-                    {showPin && resolvedPinId ? (
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                togglePin({
-                                    id: resolvedPinId,
-                                    label: typeof children === 'string' ? children : resolvedPinId,
-                                    href,
-                                    active,
-                                });
-                            }}
-                            aria-label={isPinned ? 'Unpin item' : 'Pin item'}
-                            title={isPinned ? 'Unpin' : 'Pin'}
-                            className={cn(
-                                'inline-flex size-5 items-center justify-center rounded-sm hover:bg-muted text-muted-foreground hover:text-foreground transition-opacity cursor-pointer',
-                                isPinned ? 'opacity-100 text-primary' : 'opacity-0 group-hover/nav-item:opacity-100',
-                            )}
-                        >
-                            <svg className="size-3" viewBox="0 0 24 24" fill={isPinned ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
-                                <path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
-                            </svg>
-                        </button>
-                    ) : null}
+                    <span
+                        className={cn(
+                            'inline-flex items-center justify-center px-1.5 py-0.5 text-[11px] font-semibold rounded-sm leading-none',
+                            NAV_BADGE_COLORS[badgeColor] ?? NAV_BADGE_COLORS.vibe,
+                        )}
+                    >
+                        {badge}
+                    </span>
                 </span>
             ) : null}
         </>
     );
 
-    if (renderLink) {
-        return (
-            <>
-                {renderLink({
-                    href,
-                    className: resolvedClass,
-                    children: content,
-                    'aria-current': active ? 'page' : undefined,
-                })}
-            </>
-        );
-    }
-
-    return (
+    const linkElement = renderLink ? (
+        <>
+            {renderLink({
+                href,
+                className: resolvedClass,
+                children: content,
+                'aria-current': active ? 'page' : undefined,
+            })}
+        </>
+    ) : (
         <a href={href ?? '#'} aria-current={active ? 'page' : undefined} className={resolvedClass} {...props}>
             {content}
         </a>
     );
+
+    if (showPin && resolvedPinId) {
+        const pinActionText = isPinned ? `${unpinLabel} ${labelText || resolvedPinId}` : `${pinLabel} ${labelText || resolvedPinId}`;
+        return (
+            <div className="vibe-nav-item-wrapper relative group/nav-item flex items-center w-full">
+                {linkElement}
+                <button
+                    type="button"
+                    onClick={() => {
+                        togglePin({
+                            id: resolvedPinId,
+                            label: labelText || resolvedPinId,
+                            href,
+                            active,
+                        });
+                    }}
+                    aria-pressed={isPinned}
+                    aria-label={pinActionText}
+                    title={isPinned ? unpinLabel : pinLabel}
+                    className={cn(
+                        'vibe-nav-pin-btn absolute right-1.5 top-1/2 -translate-y-1/2 z-10 inline-flex size-6 items-center justify-center rounded-sm hover:bg-muted text-muted-foreground hover:text-foreground transition-all cursor-pointer',
+                        isPinned
+                            ? 'is-pinned opacity-100 text-foreground'
+                            : 'opacity-100 lg:opacity-0 lg:group-hover/nav-item:opacity-100 focus-visible:opacity-100',
+                    )}
+                >
+                    <svg
+                        className="size-3"
+                        viewBox="0 0 24 24"
+                        fill={isPinned ? 'currentColor' : 'none'}
+                        stroke="currentColor"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                    >
+                        <path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+                    </svg>
+                </button>
+            </div>
+        );
+    }
+
+    return linkElement;
 }
 
 export interface NavPinnedProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
@@ -378,6 +441,8 @@ export interface NavPinnedProps extends Omit<React.HTMLAttributes<HTMLDivElement
     defaultOpen?: boolean;
     items?: PinnedNavEntry[];
     onItemSelect?: (entry: PinnedNavEntry) => void;
+    resolveEntry?: (entry: PinnedNavEntry) => PinnedNavEntry;
+    renderLink?: NavItemProps['renderLink'];
 }
 
 export function NavPinned({
@@ -385,35 +450,48 @@ export function NavPinned({
     defaultOpen = true,
     items,
     onItemSelect,
+    resolveEntry,
+    renderLink,
     className,
     children,
     ...props
 }: NavPinnedProps) {
     const ctx = React.useContext(NavContext);
     const [open, setOpen] = React.useState(defaultOpen);
-    const entries = items ?? ctx.pinnedEntries;
+    const rawEntries = items ?? ctx.pinnedEntries;
+    const entries = React.useMemo(
+        () => (resolveEntry ? rawEntries.map((entry) => resolveEntry(entry)) : rawEntries),
+        [rawEntries, resolveEntry],
+    );
 
     if (entries.length === 0 && !children) return null;
 
     return (
-        <div className={cn('vibe-nav-pinned w-full flex flex-col gap-1', className)} {...props}>
+        <div className={cn('vibe-nav-pinned vibe-nav-pinned-container w-full flex flex-col gap-1', className)} {...props}>
             <button
                 type="button"
                 aria-expanded={open}
                 onClick={() => setOpen((o) => !o)}
-                className="flex items-center gap-1.5 w-full px-1 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none"
+                className="flex items-center justify-between gap-2 w-full px-1 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none"
             >
-                <svg
-                    className={cn('size-3 shrink-0 transition-transform duration-200', !open && '-rotate-90')}
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    aria-hidden="true"
-                >
-                    <path d="M19 9l-7 6-7-6" />
-                </svg>
-                <span className="truncate">{title}</span>
+                <span className="flex items-center gap-1.5 min-w-0">
+                    <svg
+                        className={cn('size-3 shrink-0 transition-transform duration-200', !open && '-rotate-90')}
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        aria-hidden="true"
+                    >
+                        <path d="M19 9l-7 6-7-6" />
+                    </svg>
+                    <span className="truncate">{title}</span>
+                </span>
+                {ctx.maxPin ? (
+                    <span className="font-normal normal-case tracking-normal text-muted-foreground mr-1 tabular-nums">
+                        {entries.length} / {ctx.maxPin}
+                    </span>
+                ) : null}
             </button>
             {open && (
                 <div className="space-y-0.5">
@@ -424,6 +502,8 @@ export function NavPinned({
                                 href={entry.href}
                                 active={entry.active}
                                 icon={entry.icon}
+                                pinnable={false}
+                                renderLink={renderLink}
                                 onClick={(e) => {
                                     if (onItemSelect) {
                                         e.preventDefault();

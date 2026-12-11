@@ -4,7 +4,7 @@ import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
 import { useFieldError } from './Form';
 import { INPUT_SIZE_CONFIG, getInputVariantClasses, type InputSize, type InputVariant } from './Input';
 
-export type InputQuantityLayout = 'split' | 'grouped' | 'stacked';
+export type InputQuantityLayout = 'split' | 'grouped' | 'stacked' | 'gap' | 'subtle';
 export type InputQuantityVariant = Extract<InputVariant, 'default' | 'primary' | 'outline' | 'filled' | 'ghost'>;
 
 export interface InputQuantityProps {
@@ -22,10 +22,13 @@ export interface InputQuantityProps {
     max?: number;
     step?: number;
     unit?: string;
+    placeholder?: string;
     layout?: InputQuantityLayout;
     variant?: InputQuantityVariant;
     size?: InputSize;
     allowZero?: boolean;
+    longPress?: boolean;
+    required?: boolean;
     disabled?: boolean;
     readOnly?: boolean;
     wrapperClassName?: string;
@@ -47,10 +50,13 @@ export function InputQuantity({
     max,
     step = 1,
     unit,
+    placeholder,
     layout = 'split',
     variant = 'default',
     size = 'md',
     allowZero = true,
+    longPress = true,
+    required = false,
     disabled = false,
     readOnly = false,
     wrapperClassName,
@@ -69,22 +75,40 @@ export function InputQuantity({
         Math.max(resolvedMin, max !== undefined ? Math.min(max, defaultValue) : defaultValue),
     );
     const current = value !== undefined ? value : uncontrolled;
-    const holdRef = React.useRef<number | null>(null);
+    const currentRef = React.useRef(current);
+    currentRef.current = current;
 
-    const commit = React.useCallback(
+    const holdTimeoutRef = React.useRef<number | null>(null);
+    const holdIntervalRef = React.useRef<number | null>(null);
+    const pointerHandledRef = React.useRef(false);
+
+    const clampValue = React.useCallback(
         (next: number) => {
             let clamped = Math.max(resolvedMin, next);
             if (max !== undefined) clamped = Math.min(max, clamped);
+            return clamped;
+        },
+        [max, resolvedMin],
+    );
+
+    const commit = React.useCallback(
+        (next: number) => {
+            const clamped = clampValue(next);
+            currentRef.current = clamped;
             if (value === undefined) setUncontrolled(clamped);
             onValueChange?.(clamped);
         },
-        [max, onValueChange, resolvedMin, value],
+        [clampValue, onValueChange, value],
     );
 
     const stopHold = React.useCallback(() => {
-        if (holdRef.current !== null) {
-            window.clearInterval(holdRef.current);
-            holdRef.current = null;
+        if (holdTimeoutRef.current !== null) {
+            window.clearTimeout(holdTimeoutRef.current);
+            holdTimeoutRef.current = null;
+        }
+        if (holdIntervalRef.current !== null) {
+            window.clearInterval(holdIntervalRef.current);
+            holdIntervalRef.current = null;
         }
     }, []);
 
@@ -92,56 +116,112 @@ export function InputQuantity({
 
     const startHold = (delta: number) => {
         if (disabled || readOnly) return;
-        let val = current + delta;
-        commit(val);
+        pointerHandledRef.current = true;
+        commit(currentRef.current + delta);
         stopHold();
-        holdRef.current = window.setInterval(() => {
-            val += delta;
-            commit(val);
-        }, 120);
+        if (!longPress) return;
+        holdTimeoutRef.current = window.setTimeout(() => {
+            holdIntervalRef.current = window.setInterval(() => {
+                commit(currentRef.current + delta);
+            }, 90);
+        }, 320);
     };
+
+    const handleStepClick = (delta: number) => {
+        if (disabled || readOnly) return;
+        if (pointerHandledRef.current) {
+            pointerHandledRef.current = false;
+            return;
+        }
+        commit(currentRef.current + delta);
+    };
+
+    const stepHandlers = (delta: number) => ({
+        onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            startHold(delta);
+        },
+        onPointerUp: stopHold,
+        onPointerLeave: stopHold,
+        onPointerCancel: stopHold,
+        onClick: () => handleStepClick(delta),
+    });
 
     const atMin = current <= resolvedMin;
     const atMax = max !== undefined && current >= max;
 
     const btnClass =
-        'inline-flex items-center justify-center px-2.5 h-full text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none select-none';
+        layout === 'subtle'
+            ? 'inline-flex items-center justify-center px-2.5 h-full text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none select-none'
+            : layout === 'gap'
+              ? cn(
+                    'inline-flex items-center justify-center px-2.5 h-full border border-input bg-card text-foreground hover:bg-muted transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none select-none',
+                    sc.radius,
+                )
+              : 'inline-flex items-center justify-center px-2.5 h-full text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none select-none';
+
+    const MinusIcon = (
+        <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path strokeLinecap="round" d="M5 12h14" />
+        </svg>
+    );
+    const PlusIcon = (
+        <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path strokeLinecap="round" d="M12 5v14M5 12h14" />
+        </svg>
+    );
+    const ChevronUpIcon = (
+        <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="m18 15-6-6-6 6" />
+        </svg>
+    );
+    const ChevronDownIcon = (
+        <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" />
+        </svg>
+    );
 
     return (
         <div className={cn('vibe-input-quantity w-full', wrapperClassName)}>
             <FieldLabel
                 htmlFor={inputId}
                 label={label}
+                required={required}
                 description={description}
                 descriptionId={description ? `${inputId}-description` : undefined}
             />
 
             <div
                 className={cn(
-                    'vibe-input-control inline-flex items-center overflow-hidden transition-colors duration-150',
+                    'vibe-input-control inline-flex items-center transition-colors duration-150',
                     sc.heightText,
-                    sc.radius,
-                    getInputVariantClasses(variant, hasError),
+                    layout === 'gap'
+                        ? 'gap-1.5 bg-transparent border-0 shadow-none'
+                        : layout === 'subtle'
+                          ? cn('overflow-hidden bg-muted/40 border border-transparent', sc.radius)
+                          : cn('overflow-hidden', sc.radius, getInputVariantClasses(variant, hasError)),
                     disabled && 'opacity-50 pointer-events-none',
                     className,
                 )}
             >
-                {layout === 'split' ? (
+                {layout === 'split' || layout === 'gap' || layout === 'subtle' ? (
                     <button
                         type="button"
                         aria-label="Decrease quantity"
                         disabled={disabled || readOnly || atMin}
-                        onPointerDown={() => startHold(-step)}
-                        onPointerUp={stopHold}
-                        onPointerLeave={stopHold}
-                        onPointerCancel={stopHold}
-                        className={cn(btnClass, 'border-r border-border/70')}
+                        {...stepHandlers(-step)}
+                        className={cn(btnClass, layout === 'split' && 'border-r border-border/70')}
                     >
-                        −
+                        {MinusIcon}
                     </button>
                 ) : null}
 
-                <div className="inline-flex items-center gap-1 px-3 h-full">
+                <div
+                    className={cn(
+                        'inline-flex items-center gap-1 px-3 h-full',
+                        layout === 'gap' && cn(sc.radius, getInputVariantClasses(variant, hasError)),
+                    )}
+                >
                     <input
                         id={inputId}
                         name={name}
@@ -150,6 +230,8 @@ export function InputQuantity({
                         max={max}
                         step={step}
                         value={current}
+                        placeholder={placeholder}
+                        required={required}
                         disabled={disabled}
                         readOnly={readOnly}
                         aria-invalid={hasError ? 'true' : 'false'}
@@ -172,19 +254,19 @@ export function InputQuantity({
                             type="button"
                             aria-label="Decrease quantity"
                             disabled={disabled || readOnly || atMin}
-                            onClick={() => commit(current - step)}
+                            {...stepHandlers(-step)}
                             className={cn(btnClass, 'border-r border-border/70')}
                         >
-                            −
+                            {MinusIcon}
                         </button>
                         <button
                             type="button"
                             aria-label="Increase quantity"
                             disabled={disabled || readOnly || atMax}
-                            onClick={() => commit(current + step)}
+                            {...stepHandlers(step)}
                             className={btnClass}
                         >
-                            +
+                            {PlusIcon}
                         </button>
                     </div>
                 ) : layout === 'stacked' ? (
@@ -193,19 +275,19 @@ export function InputQuantity({
                             type="button"
                             aria-label="Increase quantity"
                             disabled={disabled || readOnly || atMax}
-                            onClick={() => commit(current + step)}
-                            className="flex-1 flex items-center justify-center text-[10px] leading-none hover:bg-muted cursor-pointer disabled:opacity-40 border-b border-border/70"
+                            {...stepHandlers(step)}
+                            className="flex-1 flex items-center justify-center hover:bg-muted cursor-pointer disabled:opacity-40 disabled:pointer-events-none border-b border-border/70"
                         >
-                            ▲
+                            {ChevronUpIcon}
                         </button>
                         <button
                             type="button"
                             aria-label="Decrease quantity"
                             disabled={disabled || readOnly || atMin}
-                            onClick={() => commit(current - step)}
-                            className="flex-1 flex items-center justify-center text-[10px] leading-none hover:bg-muted cursor-pointer disabled:opacity-40"
+                            {...stepHandlers(-step)}
+                            className="flex-1 flex items-center justify-center hover:bg-muted cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
                         >
-                            ▼
+                            {ChevronDownIcon}
                         </button>
                     </div>
                 ) : (
@@ -213,13 +295,10 @@ export function InputQuantity({
                         type="button"
                         aria-label="Increase quantity"
                         disabled={disabled || readOnly || atMax}
-                        onPointerDown={() => startHold(step)}
-                        onPointerUp={stopHold}
-                        onPointerLeave={stopHold}
-                        onPointerCancel={stopHold}
-                        className={cn(btnClass, 'border-l border-border/70')}
+                        {...stepHandlers(step)}
+                        className={cn(btnClass, layout === 'split' && 'border-l border-border/70')}
                     >
-                        +
+                        {PlusIcon}
                     </button>
                 )}
             </div>

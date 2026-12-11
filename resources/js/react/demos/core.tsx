@@ -1,12 +1,10 @@
 import * as React from 'react';
-import type { ChartConfiguration } from 'chart.js/auto';
 import {
     AlertBanner,
     Avatar,
     AvatarGroup,
     Badge,
     Button,
-    ButtonGroup,
     Card,
     CardAlert,
     CardContent,
@@ -16,12 +14,9 @@ import {
     CardTitle,
     Clipboard,
     Empty,
-    Modal,
     Separator,
-    Sheet,
     Skeleton,
     Stat,
-    Swipe,
     Table,
     TableBody,
     TableCell,
@@ -31,198 +26,13 @@ import {
     TableHeader,
     TablePagination,
     TableRow,
-    Tabs,
-    TabsList,
-    TabsPanel,
-    TabsPanels,
-    TabsTrigger,
-    VibeChart,
     useVibeAlert,
     useVibeToast,
     type AlertPosition,
     type CardVariant,
     type EmptyVariant,
-    type ModalPosition,
-    type ModalSize,
-    type ModalVariant,
-    type SheetPosition,
-    type SheetSize,
-    type SheetVariant,
     type TableVariant,
-    type TabsVariant,
-    type ToastPosition,
 } from '../index';
-
-function PlusIcon() {
-    return (
-        <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path strokeLinecap="round" d="M12 5v14M5 12h14" />
-        </svg>
-    );
-}
-
-function ArrowUpIcon() {
-    return (
-        <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="m5 12 7-7 7 7" />
-            <path d="M12 19V5" />
-        </svg>
-    );
-}
-
-function DownloadIcon() {
-    return (
-        <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" x2="12" y1="15" y2="3" />
-        </svg>
-    );
-}
-
-function ArrowRightIcon() {
-    return (
-        <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M5 12h14" />
-            <path d="m12 5 7 7-7 7" />
-        </svg>
-    );
-}
-
-export function ButtonOverviewDemo() {
-    return (
-        <div className="flex flex-wrap items-center justify-center gap-3">
-            <Button variant="primary">Button</Button>
-            <Button variant="secondary">Secondary</Button>
-            <Button variant="secondary" size="icon-md" aria-label="Scroll to top">
-                <ArrowUpIcon />
-            </Button>
-        </div>
-    );
-}
-
-export function ButtonVariantsDemo() {
-    return (
-        <div className="w-full max-w-2xl space-y-5">
-            <div className="space-y-2.5">
-                <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground text-center">
-                    Core Variants
-                </p>
-                <div className="flex flex-wrap items-center justify-center gap-2.5">
-                    <Button variant="default">Default</Button>
-                    <Button variant="primary">Primary</Button>
-                    <Button variant="secondary">Secondary</Button>
-                    <Button variant="outline">Outline</Button>
-                    <Button variant="ghost">Ghost</Button>
-                    <Button variant="surface">Surface</Button>
-                    <Button variant="link">Link</Button>
-                    <Button variant="tab">Tab</Button>
-                    <Button variant="plain">Plain</Button>
-                    <Button variant="unstyled">Unstyled</Button>
-                </div>
-            </div>
-
-            <div className="border-t border-border/60 pt-4 space-y-2.5">
-                <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground text-center">
-                    Semantic Variants
-                </p>
-                <div className="flex flex-wrap items-center justify-center gap-2.5">
-                    <Button variant="destructive">Destructive</Button>
-                    <Button variant="danger">Danger</Button>
-                    <Button variant="success">Success</Button>
-                    <Button variant="warning">Warning</Button>
-                    <Button variant="info">Info</Button>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-export function ButtonIconsDemo() {
-    return (
-        <div className="w-full max-w-2xl space-y-5">
-            <div className="flex flex-wrap items-center justify-center gap-3">
-                <Button variant="primary">
-                    <DownloadIcon />
-                    <span>Download</span>
-                </Button>
-                <Button variant="secondary">
-                    <span>Continue</span>
-                    <ArrowRightIcon />
-                </Button>
-                {(['icon-xs', 'icon-sm', 'icon-md', 'icon-lg', 'icon-xl'] as const).map((sz) => (
-                    <Button key={sz} size={sz} variant="secondary" aria-label={sz}>
-                        <PlusIcon />
-                    </Button>
-                ))}
-            </div>
-            <div className="border-t border-border/60 pt-4 flex flex-wrap items-center justify-center gap-3">
-                <Button variant="secondary" className="flex-col min-w-24">
-                    <DownloadIcon />
-                    <span className="text-xs">Upload File</span>
-                </Button>
-                <Button variant="primary" className="flex-col min-w-24">
-                    <ArrowUpIcon />
-                    <span className="text-xs">Deploy App</span>
-                </Button>
-            </div>
-        </div>
-    );
-}
-
-export function ButtonPillDemo() {
-    return (
-        <div className="flex flex-wrap items-center justify-center gap-3">
-            <Button variant="primary" className="rounded-full">Get Started</Button>
-            <Button variant="secondary" className="rounded-full">Learn More</Button>
-            <Button variant="surface" className="rounded-full">Filter Tag</Button>
-            <Button variant="secondary" size="icon-md" className="rounded-full" aria-label="Add">
-                <PlusIcon />
-            </Button>
-        </div>
-    );
-}
-
-export function ButtonLoadingDemo() {
-    const [isProcessing, setIsProcessing] = React.useState(false);
-
-    return (
-        <div className="flex flex-wrap items-center justify-center gap-3">
-            <Button loading variant="primary">Saving...</Button>
-            <Button loading="Deploying..." variant="secondary">Deploy App</Button>
-            <Button loading variant="secondary" size="icon-md" aria-label="Loading spinner" />
-            <Button
-                variant="primary"
-                loading={isProcessing ? 'Deploying...' : false}
-                onClick={() => {
-                    setIsProcessing(true);
-                    window.setTimeout(() => setIsProcessing(false), 1800);
-                }}
-            >
-                Click to Deploy
-            </Button>
-        </div>
-    );
-}
-
-export function ButtonSizesDemo() {
-    return (
-        <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
-                <Button size="xs">Extra Small (xs)</Button>
-                <Button size="sm">Small (sm)</Button>
-                <Button size="md">Medium (md)</Button>
-                <Button size="lg">Large (lg)</Button>
-                <Button size="xl">Extra Large (xl)</Button>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
-                {(['icon-xs', 'icon-sm', 'icon-md', 'icon-lg', 'icon-xl'] as const).map((sz) => (
-                    <Button key={sz} size={sz} variant="secondary" aria-label={sz}><PlusIcon /></Button>
-                ))}
-            </div>
-        </div>
-    );
-}
 
 export function BadgeOverviewDemo() {
     const [tags, setTags] = React.useState(['React 19', 'Inertia v3', 'Rust Axum']);
@@ -307,47 +117,6 @@ export function AvatarSizesDemo() {
         <div className="flex flex-wrap items-center justify-center gap-3">
             {(['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const).map((sz) => (
                 <Avatar key={sz} size={sz} name={sz.toUpperCase()} color="primary" />
-            ))}
-        </div>
-    );
-}
-
-export function SwipeOverviewDemo() {
-    const [loading, setLoading] = React.useState(false);
-
-    return (
-        <div className="w-full max-w-sm space-y-3">
-            <Swipe
-                label="Slide to deploy release"
-                confirmedLabel="Release Dispatched"
-                loadingLabel="Deploying..."
-                loading={loading}
-                autoReset
-                onConfirm={() => {
-                    setLoading(true);
-                    window.setTimeout(() => setLoading(false), 1100);
-                }}
-            />
-        </div>
-    );
-}
-
-export function SwipeVariantsDemo() {
-    return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl">
-            <Swipe variant="primary" label="Primary confirm" />
-            <Swipe variant="success" label="Approve payout" />
-            <Swipe variant="destructive" label="Slide to delete" />
-            <Swipe variant="warning" label="Force restart" />
-        </div>
-    );
-}
-
-export function SwipeSizesDemo() {
-    return (
-        <div className="space-y-3 w-full max-w-md">
-            {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((sz) => (
-                <Swipe key={sz} size={sz} label={`Slide size ${sz}`} />
             ))}
         </div>
     );
@@ -449,12 +218,21 @@ export function CardVariantDemo({ variant }: { variant: CardVariant }) {
 
 export function CardSizesDemo() {
     return (
-        <div className="space-y-3 w-full max-w-lg">
-            {(['sm', 'md', 'lg'] as const).map((sz) => (
-                <CardAlert key={sz} size={sz} variant="info" appearance="accent-left" title={`CardAlert size="${sz}"`}>
-                    Proportional padding inside structured card banners.
-                </CardAlert>
-            ))}
+        <div className="space-y-4 w-full max-w-lg">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {(['none', 'sm', 'md', 'lg'] as const).map((pad) => (
+                    <Card key={pad} variant="outline" padding={pad} className="text-xs font-mono">
+                        padding=&quot;{pad}&quot;
+                    </Card>
+                ))}
+            </div>
+            <div className="space-y-2.5">
+                {(['sm', 'md', 'lg'] as const).map((sz) => (
+                    <CardAlert key={sz} size={sz} variant="info" appearance="accent-left" title={`CardAlert size="${sz}"`}>
+                        Proportional padding inside structured card banners.
+                    </CardAlert>
+                ))}
+            </div>
         </div>
     );
 }
@@ -1122,294 +900,6 @@ export function AlertProgrammaticDemo() {
     );
 }
 
-export function ModalOverviewDemo() {
-    const [open, setOpen] = React.useState(false);
-    const [position, setPosition] = React.useState<ModalPosition>('center');
-    const [dismissible, setDismissible] = React.useState(true);
-
-    return (
-        <div className="space-y-3 w-full max-w-lg text-center">
-            <div className="flex flex-wrap items-center justify-center gap-1.5">
-                {(['top', 'center', 'bottom'] as const).map((pos) => (
-                    <Button
-                        key={pos}
-                        size="xs"
-                        variant={position === pos ? 'primary' : 'secondary'}
-                        onClick={() => {
-                            setPosition(pos);
-                            setOpen(true);
-                        }}
-                    >
-                        {pos}
-                    </Button>
-                ))}
-            </div>
-            <div className="flex justify-center">
-                <Button size="xs" variant="ghost" onClick={() => setDismissible((d) => !d)}>
-                    Dismissible: {dismissible ? 'true (light-dismiss + Esc)' : 'false (shake feedback)'}
-                </Button>
-            </div>
-            <Modal
-                open={open}
-                onOpenChange={setOpen}
-                position={position}
-                dismissible={dismissible}
-                title={`Modal (${position})`}
-                description={dismissible ? 'Click backdrop or press Escape to close.' : 'Backdrop click shakes the dialog instead of closing.'}
-                footer={
-                    <>
-                        <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
-                        <Button variant="primary" onClick={() => setOpen(false)}>Confirm</Button>
-                    </>
-                }
-            >
-                <p className="text-sm text-muted-foreground">
-                    Renders in the browser Top Layer via native <code className="font-mono">&lt;dialog&gt;</code> with automatic scroll locking.
-                </p>
-            </Modal>
-        </div>
-    );
-}
-
-export function ModalVariantsDemo() {
-    const [variant, setVariant] = React.useState<ModalVariant | null>(null);
-
-    return (
-        <div className="flex flex-wrap items-center justify-center gap-2">
-            {(['default', 'outline', 'ghost', 'flat', 'muted', 'elevated', 'container'] as const).map((v) => (
-                <Button key={v} variant="secondary" className="capitalize" onClick={() => setVariant(v)}>
-                    {v}
-                </Button>
-            ))}
-            <Modal
-                open={variant !== null}
-                onOpenChange={(next) => {
-                    if (!next) setVariant(null);
-                }}
-                variant={variant ?? 'default'}
-                title={`Modal variant="${variant}"`}
-                description="Matches Card surface variants seamlessly."
-                footer={<Button onClick={() => setVariant(null)}>Close</Button>}
-            >
-                <p className="text-sm text-muted-foreground">Inspect backdrop border, elevation, and surface contrast.</p>
-            </Modal>
-        </div>
-    );
-}
-
-export function ModalSizesDemo() {
-    const [size, setSize] = React.useState<ModalSize | null>(null);
-
-    return (
-        <div className="flex flex-wrap items-center justify-center gap-2">
-            {(['xs', 'sm', 'md', 'lg', 'xl', '2xl', '4xl', 'full'] as const).map((sz) => (
-                <Button key={sz} variant="secondary" onClick={() => setSize(sz)}>
-                    size=&quot;{sz}&quot;
-                </Button>
-            ))}
-            <Modal
-                open={size !== null}
-                onOpenChange={(next) => {
-                    if (!next) setSize(null);
-                }}
-                size={size ?? 'md'}
-                title={`Modal size="${size}"`}
-                description="Responsive max-width scale from xs (20rem) to full viewport."
-                footer={<Button onClick={() => setSize(null)}>Done</Button>}
-            >
-                <p className="text-sm text-muted-foreground">
-                    Supports xs, sm, md, lg, xl, 2xl, 3xl, 4xl, 5xl, 6xl, 7xl, and full.
-                </p>
-            </Modal>
-        </div>
-    );
-}
-
-export function SheetOverviewDemo() {
-    const [open, setOpen] = React.useState(false);
-    const [pos, setPos] = React.useState<SheetPosition>('right');
-
-    return (
-        <div className="flex flex-wrap items-center justify-center gap-2">
-            {(['right', 'left', 'top', 'bottom'] as const).map((edge) => (
-                <Button
-                    key={edge}
-                    variant="secondary"
-                    className="capitalize"
-                    onClick={() => {
-                        setPos(edge);
-                        setOpen(true);
-                    }}
-                >
-                    Open {edge}
-                </Button>
-            ))}
-            <Sheet
-                open={open}
-                onOpenChange={setOpen}
-                position={pos}
-                title={`Workspace Drawer (${pos})`}
-                description="Edge-anchored Top-Layer drawer with smooth @starting-style animation."
-                footer={
-                    <>
-                        <Button variant="secondary" onClick={() => setOpen(false)}>Close</Button>
-                        <Button variant="primary" onClick={() => setOpen(false)}>Apply Filters</Button>
-                    </>
-                }
-            >
-                <p className="text-sm text-muted-foreground">Slide-over content stays crisp without z-index wars.</p>
-            </Sheet>
-        </div>
-    );
-}
-
-export function SheetVariantsDemo() {
-    const [variant, setVariant] = React.useState<SheetVariant | null>(null);
-
-    return (
-        <div className="flex flex-wrap items-center justify-center gap-2">
-            {(['default', 'card', 'muted', 'sidebar'] as const).map((v) => (
-                <Button key={v} variant="secondary" className="capitalize" onClick={() => setVariant(v)}>
-                    {v}
-                </Button>
-            ))}
-            <Sheet
-                open={variant !== null}
-                onOpenChange={(next) => {
-                    if (!next) setVariant(null);
-                }}
-                variant={variant ?? 'default'}
-                title={`Sheet variant="${variant}"`}
-                footer={<Button onClick={() => setVariant(null)}>Close</Button>}
-            >
-                <p className="text-sm text-muted-foreground">Surface styling adapted for sidebars, drawers, and inspector panels.</p>
-            </Sheet>
-        </div>
-    );
-}
-
-export function SheetSizesDemo() {
-    const [size, setSize] = React.useState<SheetSize | null>(null);
-
-    return (
-        <div className="flex flex-wrap items-center justify-center gap-2">
-            {(['sm', 'md', 'lg', 'xl', '2xl', 'full'] as const).map((sz) => (
-                <Button key={sz} variant="secondary" onClick={() => setSize(sz)}>
-                    size=&quot;{sz}&quot;
-                </Button>
-            ))}
-            <Sheet
-                open={size !== null}
-                onOpenChange={(next) => {
-                    if (!next) setSize(null);
-                }}
-                size={size ?? 'md'}
-                title={`Sheet size="${size}"`}
-                footer={<Button onClick={() => setSize(null)}>Close</Button>}
-            >
-                <p className="text-sm text-muted-foreground">Supports preset keywords and custom pixel numbers.</p>
-            </Sheet>
-        </div>
-    );
-}
-
-export function TabsOverviewDemo() {
-    const [layout, setLayout] = React.useState<'rows' | 'cols'>('rows');
-
-    return (
-        <div className="w-full max-w-xl space-y-3">
-            <div className="flex justify-end">
-                <Button size="xs" variant="secondary" onClick={() => setLayout((l) => (l === 'rows' ? 'cols' : 'rows'))}>
-                    Layout: {layout}
-                </Button>
-            </div>
-            <Tabs defaultValue="account" layout={layout}>
-                <TabsList>
-                    <TabsTrigger value="account" badge={2}>Account</TabsTrigger>
-                    <TabsTrigger value="security">Security</TabsTrigger>
-                    <TabsTrigger value="tokens" badge="New">API Tokens</TabsTrigger>
-                </TabsList>
-                <TabsPanels>
-                    <TabsPanel value="account" className="text-sm text-muted-foreground">
-                        Configure organization metadata and Inertia route prefixes.
-                    </TabsPanel>
-                    <TabsPanel value="security" className="text-sm text-muted-foreground">
-                        Manage WebAuthn passkeys and 2FA enforcement policies.
-                    </TabsPanel>
-                    <TabsPanel value="tokens" className="text-sm text-muted-foreground">
-                        Create scoped bearer keys with arrow-key roving focus across tabs.
-                    </TabsPanel>
-                </TabsPanels>
-            </Tabs>
-        </div>
-    );
-}
-
-export function TabsVariantDemo({ variant }: { variant: TabsVariant }) {
-    return (
-        <div className="w-full max-w-xl">
-            <Tabs defaultValue="a" variant={variant}>
-                <TabsList>
-                    <TabsTrigger value="a">{variant}: Overview</TabsTrigger>
-                    <TabsTrigger value="b">Analytics</TabsTrigger>
-                    <TabsTrigger value="c">Logs</TabsTrigger>
-                </TabsList>
-                <TabsPanels>
-                    <TabsPanel value="a" className="text-xs text-muted-foreground pt-1">Active tab panel for variant=&quot;{variant}&quot;.</TabsPanel>
-                    <TabsPanel value="b" className="text-xs text-muted-foreground pt-1">Analytics tab panel.</TabsPanel>
-                    <TabsPanel value="c" className="text-xs text-muted-foreground pt-1">Logs tab panel.</TabsPanel>
-                </TabsPanels>
-            </Tabs>
-        </div>
-    );
-}
-
-export function TabsSizesDemo() {
-    return (
-        <div className="space-y-3 w-full max-w-lg">
-            {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((sz) => (
-                <Tabs key={sz} defaultValue="tab1" size={sz}>
-                    <TabsList>
-                        <TabsTrigger value="tab1">Size {sz}</TabsTrigger>
-                        <TabsTrigger value="tab2">Second</TabsTrigger>
-                    </TabsList>
-                </Tabs>
-            ))}
-        </div>
-    );
-}
-
-export function ToastOverviewDemo() {
-    const toast = useVibeToast();
-    const [position, setPosition] = React.useState<ToastPosition>('bottom-right');
-
-    return (
-        <div className="space-y-3 text-center">
-            <div className="flex flex-wrap items-center justify-center gap-2">
-                <Button variant="success" onClick={() => toast.toast({ type: 'success', title: 'Saved', message: 'Settings synced with Axum.', position })}>
-                    Success Toast
-                </Button>
-                <Button variant="destructive" onClick={() => toast.toast({ type: 'error', title: 'Request Failed', message: 'Upstream timed out (504).', position })}>
-                    Error Toast
-                </Button>
-                <Button variant="warning" onClick={() => toast.toast({ type: 'warning', title: 'Rate Limit', message: '85% quota consumed.', position })}>
-                    Warning Toast
-                </Button>
-                <Button variant="info" onClick={() => toast.toast({ type: 'info', title: 'Queue', message: 'Background job queued.', position })}>
-                    Info Toast
-                </Button>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-1.5">
-                {(['top-left', 'top-right', 'top-center', 'bottom-left', 'bottom-right', 'bottom-center'] as const).map((pos) => (
-                    <Button key={pos} size="xs" variant={position === pos ? 'primary' : 'ghost'} onClick={() => setPosition(pos)}>
-                        {pos}
-                    </Button>
-                ))}
-            </div>
-        </div>
-    );
-}
-
 const ROWS = [
     { id: 1, service: 'rust-gateway', region: 'ap-southeast-1', latency: '11ms', status: 'Healthy' },
     { id: 2, service: 'inertia-ssr', region: 'ap-southeast-1', latency: '14ms', status: 'Healthy' },
@@ -1481,159 +971,6 @@ export function TableVariantDemo({ variant }: { variant: TableVariant }) {
     );
 }
 
-const CHART_CONFIGS: Record<'bar' | 'line' | 'doughnut', ChartConfiguration> = {
-    bar: {
-        type: 'bar',
-        data: {
-            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-            datasets: [
-                { label: 'Rust API', data: [42, 58, 64, 79, 86, 95] },
-                { label: 'React SSR', data: [28, 41, 49, 55, 67, 74] },
-            ],
-        },
-        options: { responsive: true, maintainAspectRatio: false },
-    },
-    line: {
-        type: 'line',
-        data: {
-            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-            datasets: [{ label: 'Throughput (req/s)', data: [1200, 1480, 1390, 1720, 1950, 1610, 2100], tension: 0.35 }],
-        },
-        options: { responsive: true, maintainAspectRatio: false },
-    },
-    doughnut: {
-        type: 'doughnut',
-        data: {
-            labels: ['Compute', 'Storage', 'Bandwidth', 'Edge'],
-            datasets: [{ label: 'Spend', data: [45, 25, 18, 12] }],
-        },
-        options: { responsive: true, maintainAspectRatio: false },
-    },
-};
-
-export function ChartOverviewDemo() {
-    const [loading, setLoading] = React.useState(false);
-
-    return (
-        <div className="w-full space-y-4">
-            <div className="flex items-center justify-end">
-                <Button size="xs" variant="secondary" onClick={() => setLoading((v) => !v)}>
-                    {loading ? 'Show Live Chart' : 'Preview Loading Skeleton'}
-                </Button>
-            </div>
-            <VibeChart
-                config={CHART_CONFIGS.bar}
-                height={260}
-                loading={loading}
-                ariaLabel="Vibe metrics bar chart"
-            />
-        </div>
-    );
-}
-
-export function ChartVariantDemo({ kind }: { kind: 'bar' | 'line' | 'doughnut' }) {
-    return (
-        <VibeChart
-            config={CHART_CONFIGS[kind]}
-            height={260}
-            ariaLabel={`Vibe ${kind} chart`}
-        />
-    );
-}
-
-export function ButtonAnimationsDemo() {
-    const [active, setActive] = React.useState<'pop' | 'shake' | 'wobble' | null>(null);
-    const replay = (anim: 'pop' | 'shake' | 'wobble') => {
-        setActive(null);
-        window.requestAnimationFrame(() => setActive(anim));
-    };
-
-    return (
-        <div className="w-full max-w-2xl space-y-5">
-            <div className="space-y-2.5">
-                <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground text-center">
-                    Click to Replay / Continuous Pulse
-                </p>
-                <div className="flex flex-wrap items-center justify-center gap-3">
-                    <Button variant="primary" pulse>Continuous Pulse</Button>
-                    <Button variant="secondary" animation={active === 'pop' ? 'pop' : false} onClick={() => replay('pop')}>
-                        Click Pop
-                    </Button>
-                    <Button variant="destructive" animation={active === 'shake' ? 'shake' : false} onClick={() => replay('shake')}>
-                        Click Shake
-                    </Button>
-                    <Button variant="warning" animation={active === 'wobble' ? 'wobble' : false} onClick={() => replay('wobble')}>
-                        Click Wobble
-                    </Button>
-                </div>
-            </div>
-
-            <div className="border-t border-border/60 pt-4 space-y-2.5">
-                <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground text-center">
-                    Disabled &amp; Native Form Types
-                </p>
-                <div className="flex flex-wrap items-center justify-center gap-3">
-                    <Button disabled variant="primary">Disabled Primary</Button>
-                    <Button disabled variant="secondary">Disabled Secondary</Button>
-                    <Button type="submit" variant="primary">Submit Form</Button>
-                    <Button type="reset" variant="secondary">Reset Form</Button>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-export function ButtonLinksStatesDemo() {
-    return (
-        <div className="flex flex-wrap items-center justify-center gap-3">
-            <Button href="/docs/react" variant="primary">Dashboard Link</Button>
-            <Button href="#as-link" variant="secondary">Jump Anchor</Button>
-            <Button href="/docs/react/installation" variant="link">Text Hyperlink</Button>
-        </div>
-    );
-}
-
-export function ButtonGroupDemo() {
-    const [period, setPeriod] = React.useState<'day' | 'week' | 'month'>('week');
-
-    return (
-        <div className="w-full max-w-2xl space-y-5">
-            <div className="flex flex-wrap items-center justify-center gap-4">
-                <ButtonGroup variant="attached">
-                    {(['day', 'week', 'month'] as const).map((item) => (
-                        <Button
-                            key={item}
-                            variant={period === item ? 'primary' : 'secondary'}
-                            className="capitalize"
-                            onClick={() => setPeriod(item)}
-                        >
-                            {item}
-                        </Button>
-                    ))}
-                </ButtonGroup>
-
-                <ButtonGroup variant="surface" size="md">
-                    <Button variant="secondary">Active</Button>
-                    <Button variant="ghost">Pending</Button>
-                </ButtonGroup>
-
-                <ButtonGroup variant="attached" className="rounded-full">
-                    <Button variant="secondary">Prev</Button>
-                    <Button variant="primary">Next</Button>
-                </ButtonGroup>
-            </div>
-
-            <div className="border-t border-border/60 pt-4 flex flex-wrap items-center justify-center gap-6">
-                <ButtonGroup orientation="vertical" variant="attached" className="w-40">
-                    <Button variant="default">Overview</Button>
-                    <Button variant="default">Reports</Button>
-                    <Button variant="default">Settings</Button>
-                </ButtonGroup>
-            </div>
-        </div>
-    );
-}
-
 export function BadgeIndicatorsDemo() {
     return (
         <div className="flex flex-wrap items-center justify-center gap-2.5">
@@ -1646,11 +983,22 @@ export function BadgeIndicatorsDemo() {
 }
 
 export function BadgeAffixesDemo() {
+    const tagIcon = (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83" />
+        </svg>
+    );
+    const extIcon = (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M7 17 17 7M7 7h10v10" />
+        </svg>
+    );
+
     return (
         <div className="flex flex-wrap items-center justify-center gap-2.5">
-            <Badge variant="primary" className="rounded-full" prefix="v">2.4.0</Badge>
+            <Badge variant="primary" className="rounded-full" icon={tagIcon} prefix="v">2.4.0</Badge>
             <Badge variant="secondary" suffix="ms">14.2</Badge>
-            <Badge variant="info" href="/docs/react/badge">Clickable Link Badge</Badge>
+            <Badge variant="info" href="/docs/react/badge" trailingIcon={extIcon}>Clickable Link Badge</Badge>
         </div>
     );
 }
@@ -1707,28 +1055,6 @@ export function AvatarGroupDemo() {
     );
 }
 
-export function SwipeAsyncDemo() {
-    const toast = useVibeToast();
-
-    return (
-        <div className="space-y-4 w-full max-w-md">
-            <Swipe
-                variant="destructive"
-                label="Slide to purge Redis cache"
-                loadingLabel="Purging keys..."
-                confirmedLabel="Cache Cleared"
-                threshold={0.8}
-                autoReset={1400}
-                onConfirm={async () => {
-                    await new Promise((r) => setTimeout(r, 700));
-                    toast.success('Production cache cleared asynchronously.');
-                }}
-            />
-            <Swipe label="Locked Swipe Track" disabled />
-        </div>
-    );
-}
-
 export function ClipboardModesDemo() {
     const toast = useVibeToast();
 
@@ -1749,8 +1075,19 @@ export function ClipboardModesDemo() {
                 value="whsec_live_9f8a7c6b5e4d"
                 description="Rendered masked until copied cleanly to clipboard."
             />
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
                 <Clipboard mode="inline" variant="secondary" buttonText="Copy License Key" copiedText="Copied!" value="VIBE-2026-PRO" />
+                <code id="clipboard-dom-target" className="rounded-md bg-muted px-2.5 py-1 text-xs font-mono">
+                    vibe_dom_token_88a2
+                </code>
+                <Clipboard
+                    mode="inline"
+                    variant="secondary"
+                    target="#clipboard-dom-target"
+                    copyLabel="Copy DOM Target"
+                    copiedLabel="Copied Target!"
+                    toast="Copied token from #clipboard-dom-target"
+                />
             </div>
         </div>
     );
@@ -1802,9 +1139,10 @@ export function ClipboardBankAccountDemo() {
 export function CardAlertDemo() {
     return (
         <div className="space-y-3 w-full max-w-xl">
-            <CardAlert variant="info" appearance="subtle" title="Subtle Banner" description="Soft contextual info banner inside cards." />
+            <CardAlert variant="info" appearance="subtle" sparkles title="Subtle Sparkles Banner" description="Contextual info banner with optional sparkles glyph inside cards." />
             <CardAlert variant="success" appearance="accent-left" title="Accent-Left Success" description="Highlighted left accent rule for deployment events." dismissible />
             <CardAlert variant="warning" appearance="outline" title="Outline Quota Warning" description="Usage at 85% of monthly compute quota." />
+            <CardAlert variant="primary" appearance="filled" title="Filled Primary" description="High-contrast filled notice banner." />
             <CardAlert variant="destructive" appearance="solid" title="Solid Critical" description="Billing webhook signature verification failed." />
         </div>
     );
@@ -1910,142 +1248,6 @@ export function EmptyCustomDemo() {
     );
 }
 
-export function ModalPositionsDemo() {
-    const [pos, setPos] = React.useState<ModalPosition | null>(null);
-    const [staticOpen, setStaticOpen] = React.useState(false);
-
-    return (
-        <div className="flex flex-wrap items-center justify-center gap-2.5">
-            {(['top', 'center', 'bottom'] as const).map((p) => (
-                <Button key={p} variant="secondary" onClick={() => setPos(p)}>
-                    position=&quot;{p}&quot;
-                </Button>
-            ))}
-            <Button variant="primary" onClick={() => setStaticOpen(true)}>
-                Non-Dismissible (Shake)
-            </Button>
-
-            <Modal
-                open={pos !== null}
-                onOpenChange={(open) => { if (!open) setPos(null); }}
-                position={pos ?? 'center'}
-                title={`Modal position="${pos}"`}
-                description="Rendered in native HTML <dialog> Top Layer."
-                footer={<Button variant="secondary" onClick={() => setPos(null)}>Close</Button>}
-            >
-                <p className="text-sm text-muted-foreground">Aligned cleanly inside viewport with Escape & backdrop dismissal.</p>
-            </Modal>
-
-            <Modal
-                open={staticOpen}
-                onOpenChange={setStaticOpen}
-                dismissible={false}
-                showClose={false}
-                title="Confirm Security Action"
-                description="Clicking backdrop or pressing Escape triggers shake feedback instead of closing."
-                footer={<Button variant="primary" onClick={() => setStaticOpen(false)}>Acknowledge</Button>}
-            >
-                <p className="text-sm text-muted-foreground">Critical confirmations stay anchored until an explicit button is clicked.</p>
-            </Modal>
-        </div>
-    );
-}
-
-export function ModalCompositionDemo() {
-    const [open, setOpen] = React.useState(false);
-
-    return (
-        <div>
-            <Button variant="secondary" onClick={() => setOpen(true)}>
-                Open Scrollable Legal Modal
-            </Button>
-            <Modal
-                open={open}
-                onOpenChange={setOpen}
-                size="lg"
-                title="Data Processing Addendum"
-                description="Subcomponents handle overflow scrolling inside long compliance copy."
-                footer={
-                    <>
-                        <Button variant="secondary" onClick={() => setOpen(false)}>Decline</Button>
-                        <Button variant="primary" onClick={() => setOpen(false)}>Accept Terms</Button>
-                    </>
-                }
-            >
-                <div className="max-h-52 overflow-y-auto space-y-3 pr-1 text-sm text-muted-foreground">
-                    <p>Clause 1 — All tenant records persist encrypted at rest inside PostgreSQL 17 volumes.</p>
-                    <p>Clause 2 — Telemetry retention automatically rotates every 90 calendar days.</p>
-                    <p>Clause 3 — Webhook retries enforce exponential backoff up to 24 hours.</p>
-                    <p>Clause 4 — Audit events emit structured JSON logs with HMAC SHA-256 verification headers.</p>
-                    <p>Clause 5 — Workspace owners may export complete SQL snapshots on demand.</p>
-                </div>
-            </Modal>
-        </div>
-    );
-}
-
-export function SheetEdgesDemo() {
-    const [edge, setEdge] = React.useState<SheetPosition | null>(null);
-    const [lockedOpen, setLockedOpen] = React.useState(false);
-
-    return (
-        <div className="flex flex-wrap items-center justify-center gap-2.5">
-            {(['left', 'right', 'top', 'bottom'] as const).map((pos) => (
-                <Button key={pos} variant="secondary" onClick={() => setEdge(pos)}>
-                    position=&quot;{pos}&quot;
-                </Button>
-            ))}
-            <Button variant="primary" onClick={() => setLockedOpen(true)}>
-                Static Drawer
-            </Button>
-
-            <Sheet
-                open={edge !== null}
-                onOpenChange={(next) => { if (!next) setEdge(null); }}
-                position={edge ?? 'right'}
-                title={`Sheet edge "${edge}"`}
-                description="Top-Layer dialog panel anchored cleanly to viewport edge."
-                footer={<Button variant="secondary" onClick={() => setEdge(null)}>Close</Button>}
-            >
-                <p className="text-sm text-muted-foreground">Swipe/Escape/backdrop dismiss works automatically when dismissible=true.</p>
-            </Sheet>
-
-            <Sheet
-                open={lockedOpen}
-                onOpenChange={setLockedOpen}
-                dismissible={false}
-                showClose={false}
-                title="Unfinished Draft Guard"
-                description="dismissible={false} protects edits from accidental Escape or click-outside."
-                footer={<Button variant="primary" onClick={() => setLockedOpen(false)}>Done Editing</Button>}
-            >
-                <p className="text-sm text-muted-foreground">Close explicitly using footer actions.</p>
-            </Sheet>
-        </div>
-    );
-}
-
-export function TabsFittedControlledDemo() {
-    const [tab, setTab] = React.useState('api');
-
-    return (
-        <div className="w-full max-w-xl space-y-4">
-            <Tabs value={tab} onValueChange={setTab} fitted variant="pill">
-                <TabsList>
-                    <TabsTrigger value="api" badge="v3">API Routes</TabsTrigger>
-                    <TabsTrigger value="webhooks" badge={4} badgeVariant="info">Webhooks</TabsTrigger>
-                    <TabsTrigger value="billing" disabled>Billing (Locked)</TabsTrigger>
-                </TabsList>
-                <TabsPanels>
-                    <TabsPanel value="api" className="text-xs text-muted-foreground">Controlled tab active: api (Home/End/Arrow keys navigate triggers cleanly).</TabsPanel>
-                    <TabsPanel value="webhooks" className="text-xs text-muted-foreground">4 active signed webhook destinations configured.</TabsPanel>
-                    <TabsPanel value="billing">Locked</TabsPanel>
-                </TabsPanels>
-            </Tabs>
-        </div>
-    );
-}
-
 export function AlertPromiseDemo() {
     const { alert, confirm } = useVibeAlert();
     const [result, setResult] = React.useState('No dialog resolved yet');
@@ -2087,30 +1289,6 @@ export function AlertPromiseDemo() {
             <AlertBanner variant="warning" appearance="outline" title="Maintenance Notice">
                 Scheduled database compaction begins Sunday at 02:00 UTC.
             </AlertBanner>
-        </div>
-    );
-}
-
-export function ToastOptionsDemo() {
-    const toast = useVibeToast();
-
-    return (
-        <div className="flex flex-wrap items-center justify-center gap-2.5">
-            <Button
-                variant="secondary"
-                onClick={() => toast.toast({ type: 'info', title: 'Top-Center Toast', message: 'Moved stack temporarily to top-center.', position: 'top-center', timeout: 2500 })}
-            >
-                Position Top-Center
-            </Button>
-            <Button
-                variant="secondary"
-                onClick={() => toast.toast({ type: 'warning', title: 'Persistent Notice (timeout: 0)', message: 'Stays mounted until clicked or dismissed.', timeout: 0 })}
-            >
-                Persistent Toast (0ms)
-            </Button>
-            <Button variant="secondary" onClick={() => toast.dismiss()}>
-                Clear All Toasts
-            </Button>
         </div>
     );
 }
@@ -2205,40 +1383,88 @@ export function StatTrendsDemo() {
     );
 }
 
-export function ChartDatasetDemo() {
-    const [dataset, setDataset] = React.useState<'revenue' | 'latency'>('revenue');
-
-    const config = React.useMemo<ChartConfiguration>(
-        () =>
-            dataset === 'revenue'
-                ? {
-                      type: 'bar',
-                      data: {
-                          labels: ['Q1', 'Q2', 'Q3', 'Q4'],
-                          datasets: [{ label: 'ARR ($k)', data: [42, 68, 91, 128] }],
-                      },
-                  }
-                : {
-                      type: 'line',
-                      data: {
-                          labels: ['Mon', 'Tue', 'Wed', 'Thu'],
-                          datasets: [{ label: 'p99 ms', data: [14.2, 11.8, 12.6, 9.4], tension: 0.35 }],
-                      },
-                  },
-        [dataset],
+export function TableSortableDemo() {
+    return (
+        <Table caption="Click sortable column headers to sort numbers and strings with live screen reader announcements">
+            <TableHeader>
+                <TableRow>
+                    <TableHead sortable>Service</TableHead>
+                    <TableHead sortable>Region</TableHead>
+                    <TableHead sortable align="right">Requests / min</TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                <TableRow>
+                    <TableCell variant="strong" className="font-mono">api-gateway</TableCell>
+                    <TableCell>Singapore (sin-1)</TableCell>
+                    <TableCell align="right" className="font-mono">14200</TableCell>
+                </TableRow>
+                <TableRow>
+                    <TableCell variant="strong" className="font-mono">auth-worker</TableCell>
+                    <TableCell>Virginia (iad-1)</TableCell>
+                    <TableCell align="right" className="font-mono">3850</TableCell>
+                </TableRow>
+                <TableRow>
+                    <TableCell variant="strong" className="font-mono">billing-sync</TableCell>
+                    <TableCell>Frankfurt (fra-1)</TableCell>
+                    <TableCell align="right" className="font-mono">890</TableCell>
+                </TableRow>
+            </TableBody>
+        </Table>
     );
+}
+
+export function TableSelectionDemo() {
+    const [selectedKeys, setSelectedKeys] = React.useState<string[]>(['srv-1']);
+    const items = [
+        { id: 'srv-1', name: 'axum-edge-01', role: 'Primary Gateway', cpu: '42%' },
+        { id: 'srv-2', name: 'axum-edge-02', role: 'Failover Node', cpu: '19%' },
+        { id: 'srv-3', name: 'queue-worker-01', role: 'Background Jobs', cpu: '64%' },
+    ];
 
     return (
-        <div className="w-full space-y-4">
-            <div className="flex gap-2">
-                <Button size="xs" variant={dataset === 'revenue' ? 'primary' : 'secondary'} onClick={() => setDataset('revenue')}>
-                    Quarterly ARR (Bar)
-                </Button>
-                <Button size="xs" variant={dataset === 'latency' ? 'primary' : 'secondary'} onClick={() => setDataset('latency')}>
-                    API Latency (Line)
-                </Button>
+        <div className="w-full space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                <span>
+                    Selected keys: <strong className="font-mono text-foreground">{selectedKeys.length ? selectedKeys.join(', ') : 'none'}</strong>
+                </span>
+                <span className="text-[11px]">Tip: hold Shift + drag across checkboxes to bulk select rows.</span>
             </div>
-            <VibeChart config={config} height={240} ariaLabel="Dynamic dataset chart" />
+            <Table
+                selectable
+                dragSelect
+                selectedKeys={selectedKeys}
+                onSelectionChange={setSelectedKeys}
+                confirmUnselectLabels={{
+                    title: 'Clear row selection?',
+                    message: 'Unselect all :count rows?',
+                    confirm: 'Clear All',
+                    cancel: 'Keep Selection',
+                }}
+            >
+                <TableHeader>
+                    <TableRow>
+                        <TableHead className="w-10">
+                            <input type="checkbox" aria-label="Select all rows" className="size-4 rounded border-border accent-primary cursor-pointer" />
+                        </TableHead>
+                        <TableHead>Node</TableHead>
+                        <TableHead>Role</TableHead>
+                        <TableHead align="right">CPU</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {items.map((item) => (
+                        <TableRow key={item.id} value={item.id}>
+                            <TableCell>
+                                <input type="checkbox" aria-label={`Select ${item.name}`} className="size-4 rounded border-border accent-primary cursor-pointer" />
+                            </TableCell>
+                            <TableCell variant="strong" className="font-mono">{item.name}</TableCell>
+                            <TableCell>{item.role}</TableCell>
+                            <TableCell align="right" className="font-mono">{item.cpu}</TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
         </div>
     );
 }

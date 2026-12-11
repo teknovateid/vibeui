@@ -42,6 +42,8 @@
     @vite([
         'resources/css/app.css',
         'resources/css/vibe/layouts/sidebar.css',
+        'resources/css/vibe/layouts/sidebar-classic.css',
+        'resources/css/vibe/layouts/topbar.css',
         'resources/css/vibe/highlightjs.css',
         'resources/css/vibe/chart.css',
         'resources/css/vibe/slider.css',

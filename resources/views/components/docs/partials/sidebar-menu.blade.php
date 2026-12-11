@@ -446,6 +446,17 @@
             {{ __('docs/sidebar.nav.card') }}
         </vibe:nav.item>
 
+        <!-- Separator -->
+        <vibe:nav.item href="{{ route('docs.separator.index') }}" :active="request()->routeIs('docs.separator.*')">
+            <x-slot:icon>
+                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12h18" />
+                    <path d="M7 7h10M7 17h10" opacity=".45" />
+                </svg>
+            </x-slot:icon>
+            {{ __('docs/sidebar.nav.separator') }}
+        </vibe:nav.item>
+
         <!-- Grid List -->
         <vibe:nav.item href="{{ route('docs.grid-list.index') }}" :active="request()->routeIs('docs.grid-list.*')">
             <x-slot:icon>
@@ -457,6 +468,28 @@
                 </svg>
             </x-slot:icon>
             {{ __('docs/sidebar.nav.grid-list') }}
+        </vibe:nav.item>
+
+        <!-- Skeleton -->
+        <vibe:nav.item href="{{ route('docs.skeleton.index') }}" :active="request()->routeIs('docs.skeleton.*')">
+            <x-slot:icon>
+                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="3" rx="4" />
+                    <path d="M7 9h4M7 13h10M7 16.5h7" />
+                </svg>
+            </x-slot:icon>
+            {{ __('docs/sidebar.nav.skeleton') }}
+        </vibe:nav.item>
+
+        <!-- Empty -->
+        <vibe:nav.item href="{{ route('docs.empty.index') }}" :active="request()->routeIs('docs.empty.*')">
+            <x-slot:icon>
+                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+                    <path d="M3 13h5l2 2h4l2-2h5" />
+                </svg>
+            </x-slot:icon>
+            {{ __('docs/sidebar.nav.empty') }}
         </vibe:nav.item>
 
         <!-- Header -->
@@ -524,6 +557,39 @@
                 </svg>
             </x-slot:icon>
             {{ __('docs/sidebar.nav.datatable') }}
+        </vibe:nav.item>
+
+        <!-- Pagination -->
+        <vibe:nav.item href="{{ route('docs.pagination.index') }}" :active="request()->routeIs('docs.pagination.*')">
+            <x-slot:icon>
+                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="10" x="3" y="7" rx="3" />
+                    <path d="M8 10.5 6.5 12 8 13.5M16 10.5 17.5 12 16 13.5M11.5 12h1" />
+                </svg>
+            </x-slot:icon>
+            {{ __('docs/sidebar.nav.pagination') }}
+        </vibe:nav.item>
+
+        <!-- Stat -->
+        <vibe:nav.item href="{{ route('docs.stat.index') }}" :active="request()->routeIs('docs.stat.*')">
+            <x-slot:icon>
+                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="3" rx="4" />
+                    <path d="m7 15 3.5-3.5 2.5 2.5 4-4.5" />
+                    <path d="M14 9.5h3v3" />
+                </svg>
+            </x-slot:icon>
+            {{ __('docs/sidebar.nav.stat') }}
+        </vibe:nav.item>
+
+        <!-- TOC -->
+        <vibe:nav.item href="{{ route('docs.toc.index') }}" :active="request()->routeIs('docs.toc.*')">
+            <x-slot:icon>
+                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 7H4M14 12H4M16 17H4" />
+                </svg>
+            </x-slot:icon>
+            {{ __('docs/sidebar.nav.toc') }}
         </vibe:nav.item>
 
         <!-- Alert -->

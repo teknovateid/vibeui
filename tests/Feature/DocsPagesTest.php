@@ -395,7 +395,6 @@ test('docs index quick start renders uncarded steps and no docs page renders dou
 
     foreach ([
         'docs.react.directories',
-        'docs.react.form',
         'docs.react.layouts',
         'docs.react.theming',
         'docs.react.typography',

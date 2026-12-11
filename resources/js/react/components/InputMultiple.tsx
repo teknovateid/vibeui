@@ -4,6 +4,17 @@ import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
 import { useFieldError } from './Form';
 import { INPUT_SIZE_CONFIG, getInputVariantClasses, type InputSize, type InputVariant } from './Input';
 
+export type InputMultipleBadgeVariant =
+    | 'auto'
+    | 'default'
+    | 'primary'
+    | 'secondary'
+    | 'info'
+    | 'success'
+    | 'warning'
+    | 'destructive';
+export type InputMultiplePostFormat = 'csv' | 'array' | 'json';
+
 export interface InputMultipleProps {
     id?: string;
     name?: string;
@@ -23,6 +34,9 @@ export interface InputMultipleProps {
     allowDuplicates?: boolean;
     caseSensitive?: boolean;
     clearable?: boolean;
+    badgeVariant?: InputMultipleBadgeVariant;
+    colorCycle?: boolean;
+    postFormat?: InputMultiplePostFormat;
     size?: InputSize;
     variant?: InputVariant;
     disabled?: boolean;
@@ -38,6 +52,16 @@ const CHIP_COLORS = [
     'bg-success/10 text-success border-success/20',
     'bg-secondary text-secondary-foreground border-border',
 ];
+
+const STATIC_CHIP_VARIANTS: Record<Exclude<InputMultipleBadgeVariant, 'auto'>, string> = {
+    default: 'bg-secondary text-secondary-foreground border-border',
+    primary: 'bg-primary/10 text-primary border-primary/20',
+    secondary: 'bg-secondary text-secondary-foreground border-border',
+    info: 'bg-info/10 text-info border-info/20',
+    success: 'bg-success/10 text-success border-success/20',
+    warning: 'bg-warning/15 text-warning-foreground border-warning/25',
+    destructive: 'bg-destructive/10 text-destructive border-destructive/20',
+};
 
 const TAG_MIN_HEIGHTS: Record<InputSize, string> = {
     xs: 'min-h-7 py-0.5 text-xs',
@@ -66,6 +90,9 @@ export function InputMultiple({
     allowDuplicates = false,
     caseSensitive = false,
     clearable = false,
+    badgeVariant = 'auto',
+    colorCycle = true,
+    postFormat = 'csv',
     size = 'md',
     variant = 'primary',
     disabled = false,
@@ -126,7 +153,17 @@ export function InputMultiple({
                 description={description}
                 descriptionId={description ? `${inputId}-description` : undefined}
             />
-            {name ? <input type="hidden" name={name} value={tags.join(separator)} /> : null}
+            {name && postFormat === 'array' ? (
+                tags.map((tag, idx) => (
+                    <input key={`${tag}-${idx}`} type="hidden" name={name.endsWith('[]') ? name : `${name}[]`} value={tag} />
+                ))
+            ) : name ? (
+                <input
+                    type="hidden"
+                    name={name}
+                    value={postFormat === 'json' ? JSON.stringify(tags) : tags.join(separator)}
+                />
+            ) : null}
 
             <div
                 onClick={() => inputRef.current?.focus()}
@@ -139,30 +176,40 @@ export function InputMultiple({
                     className,
                 )}
             >
-                {tags.map((tag, idx) => (
-                    <span
-                        key={`${tag}-${idx}`}
-                        className={cn(
-                            'vibe-badge inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium',
-                            CHIP_COLORS[idx % CHIP_COLORS.length],
-                        )}
-                    >
-                        <span>{tag}</span>
-                        {!disabled && !readOnly ? (
-                            <button
-                                type="button"
-                                aria-label={`Remove ${tag}`}
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    removeAt(idx);
-                                }}
-                                className="hover:text-destructive cursor-pointer leading-none"
-                            >
-                                ×
-                            </button>
-                        ) : null}
-                    </span>
-                ))}
+                {tags.map((tag, idx) => {
+                    const chipTone =
+                        badgeVariant === 'auto'
+                            ? colorCycle
+                                ? CHIP_COLORS[idx % CHIP_COLORS.length]
+                                : STATIC_CHIP_VARIANTS.default
+                            : (STATIC_CHIP_VARIANTS[badgeVariant] ?? STATIC_CHIP_VARIANTS.default);
+                    return (
+                        <span
+                            key={`${tag}-${idx}`}
+                            className={cn(
+                                'vibe-badge inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium',
+                                chipTone,
+                            )}
+                        >
+                            <span>{tag}</span>
+                            {!disabled && !readOnly ? (
+                                <button
+                                    type="button"
+                                    aria-label={`Remove ${tag}`}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        removeAt(idx);
+                                    }}
+                                    className="inline-flex size-3.5 items-center justify-center rounded-xs hover:text-destructive cursor-pointer leading-none"
+                                >
+                                    <svg className="size-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" aria-hidden="true">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M18 6 6 18M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            ) : null}
+                        </span>
+                    );
+                })}
 
                 <input
                     ref={inputRef}
@@ -231,9 +278,11 @@ export function InputMultiple({
                             commit([]);
                             setDraft('');
                         }}
-                        className="ml-auto text-xs text-muted-foreground hover:text-destructive cursor-pointer px-1"
+                        className="ml-auto inline-flex size-5 items-center justify-center rounded-xs text-muted-foreground hover:text-destructive cursor-pointer"
                     >
-                        ×
+                        <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M18 6 6 18M6 6l12 12" />
+                        </svg>
                     </button>
                 ) : null}
             </div>

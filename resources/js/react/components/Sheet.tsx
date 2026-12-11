@@ -28,6 +28,8 @@ export interface SheetProps extends Omit<React.DialogHTMLAttributes<HTMLDialogEl
     behavior?: SheetBehavior;
     animation?: SheetAnimation;
     resizable?: boolean;
+    persist?: boolean;
+    backdrop?: boolean;
     minSize?: number;
     maxSize?: number;
     minifiedSize?: number;
@@ -86,7 +88,7 @@ export function SheetResizeHandle({
             onTouchStart={onStartResize}
             onKeyDown={onStepResize}
             className={cn(
-                'hidden md:flex absolute z-30 items-center justify-center group/resizer touch-none select-none focus-visible:outline-none',
+                'vibe-sheet-resize-handle hidden md:flex absolute z-30 items-center justify-center group/resizer touch-none select-none focus-visible:outline-none',
                 hitClass,
             )}
         >
@@ -159,6 +161,8 @@ export function Sheet({
     minifiedSize = 80,
     minified: controlledMinified,
     onMinifiedChange,
+    persist = false,
+    backdrop = true,
     dismissible,
     closeOnOutsideClick,
     showClose = true,
@@ -178,6 +182,7 @@ export function Sheet({
     const isOverlay = layout === 'fixed' || layout === 'absolute';
     const resolvedDismissible = closeOnOutsideClick ?? dismissible ?? isOverlay;
     const effectiveOpen = behavior === 'static' ? true : open;
+    const persistStorageKey = persist && id ? `vibe-sheet:${id}` : null;
 
     const initialNumericPx =
         typeof size === 'number'
@@ -185,15 +190,70 @@ export function Sheet({
             : size === 'full'
               ? 420
               : (NUMERIC_PRESET_MAP[size] ?? 350);
-    const [customSizePx, setCustomSizePx] = React.useState<number>(initialNumericPx);
-    const [uncontrolledMinified, setUncontrolledMinified] = React.useState(false);
+    const [customSizePx, setCustomSizePx] = React.useState<number>(() => {
+        if (persistStorageKey && typeof window !== 'undefined') {
+            try {
+                const raw = window.localStorage.getItem(persistStorageKey);
+                if (raw) {
+                    const parsed = JSON.parse(raw) as { sizePx?: number };
+                    if (typeof parsed.sizePx === 'number' && Number.isFinite(parsed.sizePx)) {
+                        return parsed.sizePx;
+                    }
+                }
+            } catch {
+                // ignore storage errors
+            }
+        }
+        return initialNumericPx;
+    });
+    const [uncontrolledMinified, setUncontrolledMinified] = React.useState<boolean>(() => {
+        if (persistStorageKey && typeof window !== 'undefined') {
+            try {
+                const raw = window.localStorage.getItem(persistStorageKey);
+                if (raw) {
+                    const parsed = JSON.parse(raw) as { minified?: boolean };
+                    if (typeof parsed.minified === 'boolean') return parsed.minified;
+                }
+            } catch {
+                // ignore
+            }
+        }
+        return false;
+    });
     const isMinified = (controlledMinified ?? uncontrolledMinified) && behavior === 'minify';
+
+    React.useEffect(() => {
+        if (!persistStorageKey || typeof window === 'undefined') return;
+        try {
+            window.localStorage.setItem(
+                persistStorageKey,
+                JSON.stringify({ sizePx: customSizePx, minified: isMinified, open: effectiveOpen }),
+            );
+        } catch {
+            // ignore quota errors
+        }
+    }, [customSizePx, effectiveOpen, isMinified, persistStorageKey]);
 
     const { dialogRef, shaking, requestClose, dialogEventProps } = useDialogController({
         open: isOverlay ? effectiveOpen : false,
         onOpenChange,
         dismissible: resolvedDismissible,
     });
+
+    const bottomSwipeStartY = React.useRef<number | null>(null);
+    const [bottomDragOffset, setBottomDragOffset] = React.useState(0);
+
+    React.useEffect(() => {
+        if (!effectiveOpen) setBottomDragOffset(0);
+    }, [effectiveOpen]);
+
+    React.useEffect(() => {
+        if (!effectiveOpen || !isOverlay) return;
+        const autoTarget = dialogRef.current?.querySelector<HTMLElement>('[autofocus]');
+        if (autoTarget) {
+            autoTarget.focus();
+        }
+    }, [dialogRef, effectiveOpen, isOverlay]);
 
     const handleMinifiedChange = React.useCallback(
         (nextMinified: boolean) => {
@@ -257,6 +317,38 @@ export function Sheet({
 
     const bodyTree = (
         <>
+            {isOverlay && position === 'bottom' && resolvedDismissible ? (
+                <div
+                    role="presentation"
+                    style={{ touchAction: 'pan-x' }}
+                    onPointerDown={(e) => {
+                        bottomSwipeStartY.current = e.clientY;
+                    }}
+                    onPointerMove={(e) => {
+                        if (bottomSwipeStartY.current === null) return;
+                        const delta = Math.max(0, e.clientY - bottomSwipeStartY.current);
+                        setBottomDragOffset(delta);
+                    }}
+                    onPointerUp={() => {
+                        if (bottomDragOffset >= 72) {
+                            setBottomDragOffset(0);
+                            bottomSwipeStartY.current = null;
+                            requestClose();
+                            return;
+                        }
+                        setBottomDragOffset(0);
+                        bottomSwipeStartY.current = null;
+                    }}
+                    onPointerCancel={() => {
+                        setBottomDragOffset(0);
+                        bottomSwipeStartY.current = null;
+                    }}
+                    className="vibe-sheet-drag-handle flex justify-center pt-2.5 pb-1 cursor-grab active:cursor-grabbing shrink-0"
+                >
+                    <span className="h-1 w-10 rounded-full bg-muted-foreground/30" aria-hidden="true" />
+                </div>
+            ) : null}
+
             {title || description || showClose ? (
                 <div className="vibe-sheet-header flex items-center justify-between gap-4 px-4 py-3 border-b border-border group-[.vibe-sheet-variant-sidebar]/sheet:border-sidebar-border shrink-0">
                     <div className="space-y-0.5 min-w-0">
@@ -318,7 +410,9 @@ export function Sheet({
                     className={cn(
                         'vibe-sheet group/sheet relative flex flex-col shrink-0',
                         resizable ? 'overflow-visible' : 'overflow-hidden',
-                        `vibe-sheet-${layout} vibe-sheet-${position}`,
+                        `vibe-sheet-${layout}`,
+                        `vibe-sheet-${position}`,
+                        `vibe-sheet-variant-${variant}`,
                         variant === 'sidebar' && 'vibe-sheet-sidebar',
                         isMinified ? 'is-minified' : 'is-expanded',
                         SHEET_VARIANT_CLASSES[variant],
@@ -355,13 +449,19 @@ export function Sheet({
                 id={sheetId}
                 aria-labelledby={title ? titleId : undefined}
                 aria-describedby={description ? descId : undefined}
-                style={resolvedSizeStyle}
+                style={
+                    bottomDragOffset > 0
+                        ? { ...resolvedSizeStyle, transform: `translateY(${bottomDragOffset}px)` }
+                        : resolvedSizeStyle
+                }
                 {...dialogAttrs}
                 {...dialogEventProps}
                 className={cn(
-                    'vibe-sheet vibe-sheet-fixed group/sheet m-0 fixed open:flex flex-col shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-xs',
+                    'vibe-sheet vibe-sheet-fixed group/sheet m-0 fixed open:flex flex-col shadow-2xl',
+                    backdrop ? 'backdrop:bg-black/50 backdrop:backdrop-blur-xs' : 'backdrop:bg-transparent backdrop:backdrop-blur-none',
                     resizable ? 'overflow-visible' : 'overflow-hidden',
                     `vibe-sheet-${position}`,
+                    `vibe-sheet-variant-${variant}`,
                     variant === 'sidebar' && 'vibe-sheet-sidebar',
                     effectiveOpen ? 'is-expanded' : 'is-collapsed',
                     SHEET_VARIANT_CLASSES[variant],
@@ -404,7 +504,7 @@ export function SheetDescription({ className, ...props }: React.HTMLAttributes<H
 export function SheetContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
     return (
         <div
-            className={cn('vibe-sheet-content flex-1 overflow-y-auto min-h-0 p-4 text-sm scrollbar', className)}
+            className={cn('vibe-sheet-content vibe-sheet-body flex-1 overflow-y-auto min-h-0 p-4 text-sm scrollbar', className)}
             {...props}
         />
     );

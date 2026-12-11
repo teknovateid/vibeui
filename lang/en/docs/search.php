@@ -195,6 +195,18 @@ return [
             'title' => 'Card',
             'subtitle' => 'Structured content containers with varied styling',
         ],
+        'separator' => [
+            'title' => 'Separator',
+            'subtitle' => 'Horizontal and vertical divider rules with optional centered labels',
+        ],
+        'skeleton' => [
+            'title' => 'Skeleton',
+            'subtitle' => 'Accessible shimmer loading placeholders for text, avatars, and cards',
+        ],
+        'empty' => [
+            'title' => 'Empty',
+            'subtitle' => 'Centered empty state panels with icon presets and action slots',
+        ],
         'grid_list' => [
             'title' => 'Grid List',
             'subtitle' => 'Interactive card-based grid collection layout',
@@ -222,6 +234,18 @@ return [
         'datatable' => [
             'title' => 'DataTable',
             'subtitle' => 'Advanced table with sorting, filters, and pagination',
+        ],
+        'pagination' => [
+            'title' => 'Pagination',
+            'subtitle' => 'Accessible Tailwind + Livewire pagination bar with scrollTo anchoring',
+        ],
+        'stat' => [
+            'title' => 'Stat',
+            'subtitle' => 'KPI metric cards with semantic trend deltas and clickable links',
+        ],
+        'toc' => [
+            'title' => 'Table of Contents (TOC)',
+            'subtitle' => 'Auto-scanning Table of Contents with Alpine scrollspy and manual items',
         ],
         'alert' => [
             'title' => 'Alert',

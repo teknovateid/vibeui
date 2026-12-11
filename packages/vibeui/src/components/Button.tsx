@@ -1,5 +1,6 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
+import { type AnchorHTMLAttributes, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, useEffect, useRef, useState } from 'react';
 import { cn } from '../lib/cn';
+import { useOptionalVibeAlert } from '../lib/alert-context';
 
 export type ButtonVariant =
     | 'default'
@@ -294,12 +295,94 @@ export function ButtonGroup({
 export interface ButtonActionProps extends Omit<ButtonProps, 'children'> {
     children?: ReactNode;
     iconSizeClass?: string;
+    url?: string;
+    method?: string;
+    headers?: HeadersInit;
+    onLoad?: () => void | Promise<void>;
+    onSuccess?: (data: unknown, response: Response) => void;
+    onError?: (error: unknown) => void;
+}
+
+function resolveActionRequestHeaders(headers?: HeadersInit): Headers {
+    const merged = new Headers(headers);
+    if (!merged.has('Accept')) merged.set('Accept', 'application/json');
+    if (typeof document !== 'undefined' && !merged.has('X-CSRF-TOKEN')) {
+        const csrfToken = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content;
+        if (csrfToken) merged.set('X-CSRF-TOKEN', csrfToken);
+    }
+    return merged;
+}
+
+async function runActionFetch(
+    url: string,
+    method: string,
+    headers?: HeadersInit,
+): Promise<{ response: Response; data: unknown }> {
+    const response = await fetch(url, {
+        method,
+        headers: resolveActionRequestHeaders(headers),
+    });
+    const contentType = response.headers?.get?.('content-type') ?? '';
+    const data = contentType.includes('application/json')
+        ? await response.json().catch(() => null)
+        : await response.text().catch(() => null);
+    if (!response.ok) {
+        throw Object.assign(new Error(`Request failed with status ${response.status}`), { response, data });
+    }
+    return { response, data };
+}
+
+function useAsyncActionButton(options: {
+    url?: string;
+    method: string;
+    headers?: HeadersInit;
+    onLoad?: () => void | Promise<void>;
+    onSuccess?: (data: unknown, response: Response) => void;
+    onError?: (error: unknown) => void;
+}) {
+    const [pending, setPending] = useState(false);
+    const mountedRef = useRef(true);
+    useEffect(() => {
+        mountedRef.current = true;
+        return () => {
+            mountedRef.current = false;
+        };
+    }, []);
+
+    const run = async () => {
+        if (pending) return;
+        setPending(true);
+        try {
+            if (options.onLoad) {
+                await options.onLoad();
+            }
+            if (options.url) {
+                const { response, data } = await runActionFetch(options.url, options.method, options.headers);
+                options.onSuccess?.(data, response);
+            }
+        } catch (err) {
+            options.onError?.(err);
+        } finally {
+            if (mountedRef.current) setPending(false);
+        }
+    };
+
+    return { pending, run, mountedRef, setPending };
 }
 
 export function ButtonShow({
     variant = 'ghost',
     size = 'md',
     title = 'View',
+    url,
+    method = 'GET',
+    headers,
+    onLoad,
+    onSuccess,
+    onError,
+    onClick,
+    loading = false,
+    disabled = false,
     className,
     children,
     ...rest
@@ -310,6 +393,7 @@ export function ButtonShow({
             ? (`icon-${size}` as ButtonSize)
             : size;
     const iconCls = resolvedSize === 'icon-xs' || resolvedSize === 'icon-sm' ? 'size-3.5' : 'size-4';
+    const { pending, run } = useAsyncActionButton({ url, method, headers, onLoad, onSuccess, onError });
 
     return (
         <Button
@@ -317,6 +401,15 @@ export function ButtonShow({
             size={resolvedSize}
             title={typeof title === 'string' ? title : undefined}
             aria-label={!hasContent && typeof title === 'string' ? title : undefined}
+            loading={loading || pending}
+            disabled={disabled || pending}
+            onClick={(e) => {
+                onClick?.(e as never);
+                if (e.defaultPrevented) return;
+                if (url || onLoad) {
+                    void run();
+                }
+            }}
             className={cn('vibe-button-show', className)}
             {...rest}
         >
@@ -334,6 +427,15 @@ export function ButtonEdit({
     variant = 'ghost',
     size = 'md',
     title = 'Edit',
+    url,
+    method = 'GET',
+    headers,
+    onLoad,
+    onSuccess,
+    onError,
+    onClick,
+    loading = false,
+    disabled = false,
     className,
     children,
     ...rest
@@ -344,6 +446,7 @@ export function ButtonEdit({
             ? (`icon-${size}` as ButtonSize)
             : size;
     const iconCls = resolvedSize === 'icon-xs' || resolvedSize === 'icon-sm' ? 'size-3.5' : 'size-4';
+    const { pending, run } = useAsyncActionButton({ url, method, headers, onLoad, onSuccess, onError });
 
     return (
         <Button
@@ -351,6 +454,15 @@ export function ButtonEdit({
             size={resolvedSize}
             title={typeof title === 'string' ? title : undefined}
             aria-label={!hasContent && typeof title === 'string' ? title : undefined}
+            loading={loading || pending}
+            disabled={disabled || pending}
+            onClick={(e) => {
+                onClick?.(e as never);
+                if (e.defaultPrevented) return;
+                if (url || onLoad) {
+                    void run();
+                }
+            }}
             className={cn('vibe-button-edit', className)}
             {...rest}
         >
@@ -370,6 +482,8 @@ export interface ButtonDeleteProps extends ButtonActionProps {
     confirmMessage?: string;
     confirmText?: string;
     cancelText?: string;
+    destructive?: boolean;
+    method?: 'DELETE' | 'POST' | 'PUT' | 'PATCH';
     onConfirm?: () => void | Promise<void>;
 }
 
@@ -382,8 +496,16 @@ export function ButtonDelete({
     confirmMessage = 'This action cannot be undone.',
     confirmText = 'Delete',
     cancelText = 'Cancel',
+    destructive = true,
+    url,
+    method = 'DELETE',
+    headers,
     onConfirm,
+    onSuccess,
+    onError,
     onClick,
+    loading = false,
+    disabled = false,
     className,
     children,
     ...rest
@@ -394,6 +516,15 @@ export function ButtonDelete({
             ? (`icon-${size}` as ButtonSize)
             : size;
     const iconCls = resolvedSize === 'icon-xs' || resolvedSize === 'icon-sm' ? 'size-3.5' : 'size-4';
+    const vibeAlert = useOptionalVibeAlert();
+    const [deleting, setDeleting] = useState(false);
+    const mountedRef = useRef(true);
+    useEffect(() => {
+        mountedRef.current = true;
+        return () => {
+            mountedRef.current = false;
+        };
+    }, []);
 
     const toneClass =
         variant === 'ghost'
@@ -402,19 +533,53 @@ export function ButtonDelete({
               ? 'border-destructive/30 text-destructive hover:bg-destructive/10'
               : '';
 
+    const handleDeleteClick = async (e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => {
+        onClick?.(e as never);
+        if (e.defaultPrevented || deleting) return;
+        if (!onConfirm && !url) return;
+
+        if (confirm) {
+            let confirmed = true;
+            if (vibeAlert) {
+                confirmed = await vibeAlert.confirm({
+                    title: confirmTitle,
+                    message: confirmMessage,
+                    confirmText,
+                    cancelText,
+                    destructive,
+                });
+            } else if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
+                confirmed = window.confirm(`${confirmTitle}\n${confirmMessage || confirmText || cancelText}`);
+            }
+            if (!confirmed) return;
+        }
+
+        if (mountedRef.current) setDeleting(true);
+        try {
+            if (onConfirm) {
+                await onConfirm();
+            }
+            if (url) {
+                const { response, data } = await runActionFetch(url, method, headers);
+                onSuccess?.(data, response);
+            }
+        } catch (err) {
+            onError?.(err);
+        } finally {
+            if (mountedRef.current) setDeleting(false);
+        }
+    };
+
     return (
         <Button
             variant={variant}
             size={resolvedSize}
             title={typeof title === 'string' ? title : undefined}
             aria-label={!hasContent && typeof title === 'string' ? title : undefined}
+            loading={loading || deleting}
+            disabled={disabled || deleting}
             onClick={(e) => {
-                onClick?.(e);
-                if (e.defaultPrevented || !onConfirm) return;
-                if (confirm && typeof window !== 'undefined' && typeof window.confirm === 'function') {
-                    if (!window.confirm(`${confirmTitle}\n${confirmMessage || confirmText || cancelText}`)) return;
-                }
-                void onConfirm();
+                void handleDeleteClick(e);
             }}
             className={cn('vibe-button-delete', toneClass, className)}
             {...rest}

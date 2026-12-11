@@ -23,10 +23,13 @@ export interface RangeProps {
     showValue?: boolean;
     valuePrefix?: string;
     valueSuffix?: string;
+    minLabel?: React.ReactNode;
+    maxLabel?: React.ReactNode;
     marks?: boolean | Array<string | number>;
     checkpoints?: number[];
     strict?: boolean;
     disabled?: boolean;
+    readOnly?: boolean;
     wrapperClassName?: string;
     className?: string;
 }
@@ -81,10 +84,13 @@ export function Range({
     showValue = true,
     valuePrefix = '',
     valueSuffix = '',
+    minLabel,
+    maxLabel,
     marks = false,
     checkpoints,
     strict = false,
     disabled = false,
+    readOnly = false,
     wrapperClassName,
     className,
 }: RangeProps) {
@@ -219,6 +225,7 @@ export function Range({
                             aria-valuetext={formatBadge(low)}
                             aria-describedby={describedBy}
                             onChange={(e) => {
+                                if (readOnly) return;
                                 const snapped = applyStrict(Number(e.currentTarget.value));
                                 const nextLow = Math.min(snapped, high);
                                 commit([nextLow, high]);
@@ -235,6 +242,7 @@ export function Range({
                             aria-label={typeof label === 'string' ? `${label} maximum` : 'Maximum value'}
                             aria-valuetext={formatBadge(high)}
                             onChange={(e) => {
+                                if (readOnly) return;
                                 const snapped = applyStrict(Number(e.currentTarget.value));
                                 const nextHigh = Math.max(snapped, low);
                                 commit([low, nextHigh]);
@@ -255,7 +263,9 @@ export function Range({
                         aria-valuetext={formatBadge(high)}
                         aria-invalid={hasError ? 'true' : 'false'}
                         aria-describedby={describedBy}
-                        onChange={(e) => commit(applyStrict(Number(e.currentTarget.value)))}
+                        onChange={(e) => {
+                            if (!readOnly) commit(applyStrict(Number(e.currentTarget.value)));
+                        }}
                         className="vibe-range-slider relative z-10 w-full bg-transparent [&::-webkit-slider-runnable-track]:bg-transparent [&::-moz-range-track]:bg-transparent [&::-moz-range-progress]:bg-transparent"
                     />
                 )}
@@ -267,9 +277,9 @@ export function Range({
                         <button
                             key={`${m.label}-${i}`}
                             type="button"
-                            disabled={disabled || m.numericVal === null}
+                            disabled={disabled || readOnly || m.numericVal === null}
                             onClick={() => {
-                                if (disabled || m.numericVal === null) return;
+                                if (disabled || readOnly || m.numericVal === null) return;
                                 if (isDual) {
                                     const dLow = Math.abs(m.numericVal - low);
                                     const dHigh = Math.abs(m.numericVal - high);
@@ -283,6 +293,11 @@ export function Range({
                             {m.label}
                         </button>
                     ))}
+                </div>
+            ) : (minLabel !== undefined || maxLabel !== undefined) ? (
+                <div className="flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
+                    <span>{minLabel}</span>
+                    <span>{maxLabel}</span>
                 </div>
             ) : null}
 

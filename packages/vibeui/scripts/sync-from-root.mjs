@@ -41,10 +41,19 @@ if (fs.existsSync(rootSoundsDir)) {
 }
 
 fs.mkdirSync(stylesTarget, { recursive: true });
+fs.mkdirSync(path.join(stylesTarget, 'layouts'), { recursive: true });
+
 for (const cssFile of ['vibe.css', 'app.css', 'custom-variant.css', 'dialog-top-layer.css', 'animation.css', 'chart.css', 'slider.css', 'highlightjs.css']) {
     const srcCss = path.join(repoRoot, 'resources', 'css', 'vibe', cssFile);
     if (fs.existsSync(srcCss)) {
         fs.copyFileSync(srcCss, path.join(stylesTarget, cssFile));
+    }
+}
+
+for (const layoutCss of ['sidebar.css', 'sidebar-classic.css', 'topbar.css']) {
+    const srcLayoutCss = path.join(repoRoot, 'resources', 'css', 'vibe', 'layouts', layoutCss);
+    if (fs.existsSync(srcLayoutCss)) {
+        fs.copyFileSync(srcLayoutCss, path.join(stylesTarget, 'layouts', layoutCss));
     }
 }
 
@@ -57,6 +66,9 @@ fs.writeFileSync(
         '@import "./chart.css";',
         '@import "./slider.css";',
         '@import "./highlightjs.css";',
+        '@import "./layouts/sidebar.css";',
+        '@import "./layouts/sidebar-classic.css";',
+        '@import "./layouts/topbar.css";',
         '',
     ].join('\n'),
 );

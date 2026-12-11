@@ -9,42 +9,42 @@ return [
     // Section 1: Basic Usage
     'basic_usage' => [
         'title' => 'Penggunaan Dasar',
-        'desc' => 'Gunakan tag komponen <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">&lt;vibe:highlight&gt;</code> dengan menentukan atribut <code class="font-mono text-xs text-foreground">language</code> (misalnya <code class="font-mono text-xs text-foreground">php</code>, <code class="font-mono text-xs text-foreground">javascript</code>, <code class="font-mono text-xs text-foreground">blade</code>, <code class="font-mono text-xs text-foreground">css</code>). Kode dapat dituliskan langsung di dalam slot komponen atau melalui prop <code class="font-mono text-xs text-foreground">code</code>.',
+        'desc' => 'Gunakan tag komponen `<vibe:highlight>` dengan menentukan atribut `language` (misalnya `php`, `javascript`, `blade`, `css`). Kode dapat dituliskan langsung di dalam slot komponen atau melalui prop `code`.',
         'preview_title' => 'Contoh Penyorotan Sintaks PHP & JavaScript',
     ],
 
     // Section 2: Titles & Terminal Commands
     'titles_terminal' => [
         'title' => 'Nama File & Deteksi Otomatis Terminal (Bash)',
-        'desc' => 'Gunakan prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">title</code> atau <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">filename</code> untuk menampilkan path file di header. Jika kode diawali perintah CLI seperti <code class="font-mono text-xs text-foreground">php artisan</code>, <code class="font-mono text-xs text-foreground">npm</code>, <code class="font-mono text-xs text-foreground">composer</code>, atau <code class="font-mono text-xs text-foreground">git</code>, komponen secara cerdas mengenali bahasa sebagai <strong>Bash</strong>, memasang ikon terminal, dan memberi judul <strong>Terminal</strong> secara otomatis.',
+        'desc' => 'Gunakan prop `title` atau `filename` untuk menampilkan path file di header. Jika kode diawali perintah CLI seperti `php artisan`, `npm`, `composer`, atau `git`, komponen secara cerdas mengenali bahasa sebagai <strong>Bash</strong>, memasang ikon terminal, dan memberi judul <strong>Terminal</strong> secara otomatis.',
         'preview_title' => 'Blok File Kode & Perintah Terminal Otomatis',
     ],
 
     // Section 3: Line Numbers
     'line_numbers' => [
         'title' => 'Penomoran Baris (line-numbers)',
-        'desc' => 'Tambahkan prop boolean <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">line-numbers</code> (atau <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">lines</code>) untuk menampilkan kolom nomor baris di sisi kiri. Nomor baris dibuat tidak dapat diseleksi (*unselectable*) agar tidak ikut terarsir saat pengguna menyalin teks secara manual.',
+        'desc' => 'Tambahkan prop boolean `line-numbers` (atau `lines`) untuk menampilkan kolom nomor baris di sisi kiri. Nomor baris dibuat tidak dapat diseleksi (*unselectable*) agar tidak ikut terarsir saat pengguna menyalin teks secara manual.',
         'preview_title' => 'Blok Kode dengan Nomor Baris',
     ],
 
     // Section 4: Copy Button & Badges
     'copy_and_badges' => [
         'title' => 'Tombol Salin & Kustomisasi Badge',
-        'desc' => 'Tombol salin ke clipboard aktif secara default (<code class="font-mono text-xs text-foreground">:copyable="true"</code>) dengan umpan balik animasi centang sukses. Jika header dinonaktifkan dengan <code class="font-mono text-xs text-foreground">:header="false"</code>, tombol salin akan tampil melayang (*floating*) di pojok kanan atas. Anda juga dapat mengganti teks badge bahasa dengan teks kustom melalui prop <code class="font-mono text-xs text-foreground">badge</code>.',
+        'desc' => 'Tombol salin ke clipboard aktif secara default (`:copyable="true"`) dengan umpan balik animasi centang sukses. Jika header dinonaktifkan dengan `:header="false"`, tombol salin akan tampil melayang (*floating*) di pojok kanan atas. Anda juga dapat mengganti teks badge bahasa dengan teks kustom melalui prop `badge`.',
         'preview_title' => 'Tombol Salin Melayang & Badge Kustom',
     ],
 
     // Section 5: Height & Wrapping
     'height_wrap' => [
         'title' => 'Batasan Tinggi (max-height) & Word Wrap',
-        'desc' => 'Untuk kode atau log yang sangat panjang, atur batas tinggi menggunakan <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">max-height="220"</code> sehingga kontainer memiliki scroll vertikal mandiri. Gunakan prop <code class="px-1.5 py-0.5 rounded bg-muted text-xs font-mono text-foreground">wrap</code> jika Anda ingin baris panjang berpindah ke baris baru (*word-wrap*) alih-alih memunculkan scroll horizontal.',
+        'desc' => 'Untuk kode atau log yang sangat panjang, atur batas tinggi menggunakan `max-height="220"` sehingga kontainer memiliki scroll vertikal mandiri. Gunakan prop `wrap` jika Anda ingin baris panjang berpindah ke baris baru (*word-wrap*) alih-alih memunculkan scroll horizontal.',
         'preview_title' => 'Kode Scrollable dengan Batas Maksimal Tinggi',
     ],
 
     // Section 6: Props Reference
     'props' => [
         'title' => 'Referensi Props & Parameter',
-        'desc' => 'Daftar atribut dan konfigurasi yang didukung oleh komponen <code class="font-mono text-xs text-foreground">&lt;vibe:highlight&gt;</code>.',
+        'desc' => 'Daftar atribut dan konfigurasi yang didukung oleh komponen `<vibe:highlight>`.',
         'columns' => [
             'prop' => 'Prop',
             'type' => 'Tipe',

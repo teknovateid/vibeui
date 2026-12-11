@@ -265,6 +265,7 @@ TSX,
                     ['description', 'ReactNode', '—', 'components.input.props.description'],
                     ['info', 'ReactNode', '—', 'components.input.props.info'],
                     ['error', 'string | boolean | null', 'null', 'components.input.props.error'],
+                    ['errorName', 'string', '—', 'components.input.props.errorName'],
                     ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'default'", 'components.input.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input.props.size'],
                     ['leadingIcon', 'ReactNode', '—', 'components.input.props.leadingIcon'],
@@ -388,9 +389,10 @@ export function OtpModes() {
   return (
     <div className="space-y-4">
       <InputOtp
-        label="Alphanumeric License Token"
+        label="Alphanumeric License Token (autoSubmit)"
         length={6}
         alphanumeric
+        autoSubmit
         separator="-"
         separatorAt={3}
         defaultValue="VB92KX"
@@ -452,6 +454,7 @@ TSX,
                     ['description', 'ReactNode', '—', 'components.input-otp.props.description'],
                     ['info', 'ReactNode', '—', 'components.input-otp.props.info'],
                     ['error', 'string | boolean | null', 'null', 'components.input-otp.props.error'],
+                    ['errorName', 'string', '—', 'components.input-otp.props.errorName'],
                     ['length', 'number', '6', 'components.input-otp.props.length'],
                     ['value', 'string', '—', 'components.input-otp.props.value'],
                     ['defaultValue', 'string', "''", 'components.input-otp.props.defaultValue'],
@@ -464,6 +467,7 @@ TSX,
                     ['variant', "'default' | 'primary' | 'outline' | 'filled'", "'primary'", 'components.input-otp.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input-otp.props.size'],
                     ['useWebOtp', 'boolean', 'false', 'components.input-otp.props.useWebOtp'],
+                    ['autoSubmit', 'boolean', 'false', 'components.input-otp.props.autoSubmit'],
                     ['autoFocus', 'boolean', 'false', 'components.input-otp.props.autoFocus'],
                     ['disabled', 'boolean', 'false', 'components.input-otp.props.disabled'],
                     ['readOnly', 'boolean', 'false', 'components.input-otp.props.readOnly'],
@@ -627,10 +631,18 @@ TSX,
                 'props' => [
                     ['name', 'string', '—', 'components.input-currency.props.name'],
                     ['prefix', 'ReactNode', "'Rp'", 'components.input-currency.props.prefix'],
+                    ['suffix', 'ReactNode', '—', 'components.input-currency.props.suffix'],
+                    ['leadingIcon', 'ReactNode', '—', 'components.input-currency.props.leadingIcon'],
+                    ['trailingIcon', 'ReactNode', '—', 'components.input-currency.props.trailingIcon'],
                     ['thousandSeparator', 'string', "'.'", 'components.input-currency.props.thousandSeparator'],
                     ['decimalSeparator', 'string', "','", 'components.input-currency.props.decimalSeparator'],
                     ['precision', 'number', '0', 'components.input-currency.props.precision'],
                     ['allowNegative', 'boolean', 'false', 'components.input-currency.props.allowNegative'],
+                    ['integer', 'boolean', 'false', 'components.input-currency.props.integer'],
+                    ['stripDecimals', 'boolean', 'false', 'components.input-currency.props.stripDecimals'],
+                    ['round', 'boolean', 'false', 'components.input-currency.props.round'],
+                    ['raw', 'boolean', 'true', 'components.input-currency.props.raw'],
+                    ['keepFormat', 'boolean', 'false', 'components.input-currency.props.keepFormat'],
                     ['value', 'string | number | null', '—', 'components.input-currency.props.value'],
                     ['defaultValue', 'string | number | null', "''", 'components.input-currency.props.defaultValue'],
                     ['onValueChange', '(raw: string, numeric: number | null) => void', '—', 'components.input-currency.props.onValueChange'],
@@ -641,9 +653,12 @@ TSX,
                     ['description', 'ReactNode', '—', 'components.input-currency.props.description'],
                     ['info', 'ReactNode', '—', 'components.input-currency.props.info'],
                     ['error', 'string | boolean | null', 'null', 'components.input-currency.props.error'],
+                    ['errorName', 'string', '—', 'components.input-currency.props.errorName'],
                     ['disabled', 'boolean', 'false', 'components.input-currency.props.disabled'],
                     ['readOnly', 'boolean', 'false', 'components.input-currency.props.readOnly'],
                     ['required', 'boolean', 'false', 'components.input-currency.props.required'],
+                    ['wrapperClassName', 'string', '—', 'components.input-currency.props.wrapperClassName'],
+                    ['className', 'string', '—', 'components.input-currency.props.className'],
                 ],
                 'propGroups' => [
                     [
@@ -749,7 +764,7 @@ export function NumberPrecision() {
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <InputNumber label="Decimal Rate" precision={2} decimalSeparator="." thousandSeparator="," step={0.25} suffix="%" defaultValue={12.5} stepper />
       <InputNumber label="Negative Offset" allowNegative min={-100} max={100} defaultValue={-15} stepper />
-      <InputNumber label="Package Weight" suffix="kg" precision={1} decimalSeparator="." defaultValue={24.5} />
+      <InputNumber label="Rounded Integer" integer round defaultValue={24.6} stepper />
     </div>
   );
 }
@@ -807,8 +822,15 @@ TSX,
                     ['keyboard', 'boolean', 'true', 'components.input-number.props.keyboard'],
                     ['precision', 'number', '0', 'components.input-number.props.precision'],
                     ['allowNegative', 'boolean', 'false', 'components.input-number.props.allowNegative'],
+                    ['integer', 'boolean', 'false', 'components.input-number.props.integer'],
+                    ['stripDecimals', 'boolean', 'false', 'components.input-number.props.stripDecimals'],
+                    ['round', 'boolean', 'false', 'components.input-number.props.round'],
+                    ['raw', 'boolean', 'true', 'components.input-number.props.raw'],
+                    ['keepFormat', 'boolean', 'false', 'components.input-number.props.keepFormat'],
                     ['thousandSeparator', 'string', "'.'", 'components.input-number.props.thousandSeparator'],
                     ['decimalSeparator', 'string', "','", 'components.input-number.props.decimalSeparator'],
+                    ['leadingIcon', 'ReactNode', '—', 'components.input-number.props.leadingIcon'],
+                    ['trailingIcon', 'ReactNode', '—', 'components.input-number.props.trailingIcon'],
                     ['prefix', 'ReactNode', '—', 'components.input-number.props.prefix'],
                     ['suffix', 'ReactNode', '—', 'components.input-number.props.suffix'],
                     ['placeholder', 'string', "'0'", 'components.input-number.props.placeholder'],
@@ -818,9 +840,12 @@ TSX,
                     ['description', 'ReactNode', '—', 'components.input-number.props.description'],
                     ['info', 'ReactNode', '—', 'components.input-number.props.info'],
                     ['error', 'string | boolean | null', 'null', 'components.input-number.props.error'],
+                    ['errorName', 'string', '—', 'components.input-number.props.errorName'],
                     ['disabled', 'boolean', 'false', 'components.input-number.props.disabled'],
                     ['readOnly', 'boolean', 'false', 'components.input-number.props.readOnly'],
                     ['required', 'boolean', 'false', 'components.input-number.props.required'],
+                    ['wrapperClassName', 'string', '—', 'components.input-number.props.wrapperClassName'],
+                    ['className', 'string', '—', 'components.input-number.props.className'],
                 ],
             ],
 
@@ -916,7 +941,8 @@ export function PhoneCleanOutput() {
   return (
     <InputPhone
       label="Phone Output Inspection"
-      clean
+      clean="intl"
+      cleanPrefix
       defaultValue="81234567890"
       onValueChange={(formatted, rawDigits) => console.log({ formatted, rawDigits })}
     />
@@ -952,17 +978,20 @@ TSX,
                     ['id', 'string', 'React.useId()', 'components.input-phone.props.id'],
                     ['name', 'string', '—', 'components.input-phone.props.name'],
                     ['country', 'string', "'ID'", 'components.input-phone.props.country'],
+                    ['mask', 'string', 'Preset mask', 'components.input-phone.props.mask'],
                     ['onCountryChange', '(countryCode: string) => void', '—', 'components.input-phone.props.onCountryChange'],
                     ['value', 'string', '—', 'components.input-phone.props.value'],
                     ['defaultValue', 'string', "''", 'components.input-phone.props.defaultValue'],
                     ['onValueChange', '(formatted: string, rawDigits: string) => void', '—', 'components.input-phone.props.onValueChange'],
-                    ['clean', 'boolean', 'false', 'components.input-phone.props.clean'],
+                    ['clean', "boolean | 'local' | 'intl'", 'false', 'components.input-phone.props.clean'],
+                    ['cleanPrefix', 'boolean', 'true', 'components.input-phone.props.cleanPrefix'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input-phone.props.size'],
                     ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'primary'", 'components.input-phone.props.variant'],
                     ['label', 'ReactNode', '—', 'components.input-phone.props.label'],
                     ['description', 'ReactNode', '—', 'components.input-phone.props.description'],
                     ['info', 'ReactNode', '—', 'components.input-phone.props.info'],
                     ['error', 'string | boolean | null', 'null', 'components.input-phone.props.error'],
+                    ['errorName', 'string', '—', 'components.input-phone.props.errorName'],
                     ['disabled', 'boolean', 'false', 'components.input-phone.props.disabled'],
                     ['readOnly', 'boolean', 'false', 'components.input-phone.props.readOnly'],
                     ['required', 'boolean', 'false', 'components.input-phone.props.required'],
@@ -1034,6 +1063,16 @@ TSX,
                                 'title' => 'layout="stacked"',
                                 'demo' => 'input-quantity-layout-stacked',
                                 'code' => '<InputQuantity layout="stacked" unit="units" defaultValue={3} />',
+                            ],
+                            [
+                                'title' => 'layout="gap"',
+                                'demo' => 'input-quantity-layout-gap',
+                                'code' => '<InputQuantity layout="gap" unit="units" defaultValue={3} />',
+                            ],
+                            [
+                                'title' => 'layout="subtle"',
+                                'demo' => 'input-quantity-layout-subtle',
+                                'code' => '<InputQuantity layout="subtle" unit="units" defaultValue={3} />',
                             ],
                         ],
                     ],
@@ -1120,7 +1159,7 @@ TSX,
                 'props' => [
                     ['id', 'string', 'React.useId()', 'components.input-quantity.props.id'],
                     ['name', 'string', '—', 'components.input-quantity.props.name'],
-                    ['layout', "'split' | 'grouped' | 'stacked'", "'split'", 'components.input-quantity.props.layout'],
+                    ['layout', "'split' | 'grouped' | 'stacked' | 'gap' | 'subtle'", "'split'", 'components.input-quantity.props.layout'],
                     ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'ghost'", "'default'", 'components.input-quantity.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input-quantity.props.size'],
                     ['value', 'number', '—', 'components.input-quantity.props.value'],
@@ -1130,11 +1169,15 @@ TSX,
                     ['max', 'number', '—', 'components.input-quantity.props.max'],
                     ['step', 'number', '1', 'components.input-quantity.props.step'],
                     ['allowZero', 'boolean', 'true', 'components.input-quantity.props.allowZero'],
+                    ['longPress', 'boolean', 'true', 'components.input-quantity.props.longPress'],
                     ['unit', 'string', '—', 'components.input-quantity.props.unit'],
+                    ['placeholder', 'string', '—', 'components.input-quantity.props.placeholder'],
                     ['label', 'ReactNode', '—', 'components.input-quantity.props.label'],
                     ['description', 'ReactNode', '—', 'components.input-quantity.props.description'],
                     ['info', 'ReactNode', '—', 'components.input-quantity.props.info'],
                     ['error', 'string | boolean | null', 'null', 'components.input-quantity.props.error'],
+                    ['errorName', 'string', '—', 'components.input-quantity.props.errorName'],
+                    ['required', 'boolean', 'false', 'components.input-quantity.props.required'],
                     ['disabled', 'boolean', 'false', 'components.input-quantity.props.disabled'],
                     ['readOnly', 'boolean', 'false', 'components.input-quantity.props.readOnly'],
                     ['wrapperClassName', 'string', '—', 'components.input-quantity.props.wrapperClassName'],
@@ -1242,6 +1285,7 @@ export function GenerateAffixes() {
   return (
     <InputGenerate
       label="Secret Signing Key"
+      autoGenerate
       prefix="whsec_"
       suffix=".live"
       length={16}
@@ -1289,16 +1333,31 @@ TSX,
                     ['separator', 'string', "'-'", 'components.input-generate.props.separator'],
                     ['uppercase', 'boolean', 'true', 'components.input-generate.props.uppercase'],
                     ['copyable', 'boolean', 'true', 'components.input-generate.props.copyable'],
+                    ['autoGenerate', 'boolean', 'false', 'components.input-generate.props.autoGenerate'],
+                    ['leadingIcon', 'ReactNode', '—', 'components.input-generate.props.leadingIcon'],
+                    ['icon', 'ReactNode', '—', 'components.input-generate.props.icon'],
+                    ['url', 'string', '—', 'components.input-generate.props.url'],
+                    ['method', "'GET' | 'POST'", "'POST'", 'components.input-generate.props.method'],
+                    ['responseKey', 'string', "'code'", 'components.input-generate.props.responseKey'],
+                    ['headers', 'Record<string, string>', '—', 'components.input-generate.props.headers'],
+                    ['params', 'Record<string, string>', '—', 'components.input-generate.props.params'],
+                    ['checkUrl', 'string', '—', 'components.input-generate.props.checkUrl'],
+                    ['checkMethod', "'GET' | 'POST'", "'GET'", 'components.input-generate.props.checkMethod'],
+                    ['checkDebounce', 'number', '400', 'components.input-generate.props.checkDebounce'],
+                    ['autoCheck', 'boolean', 'true', 'components.input-generate.props.autoCheck'],
+                    ['checkHeaders', 'Record<string, string>', '—', 'components.input-generate.props.checkHeaders'],
                     ['value', 'string', '—', 'components.input-generate.props.value'],
                     ['defaultValue', 'string', "''", 'components.input-generate.props.defaultValue'],
                     ['onValueChange', '(value: string) => void', '—', 'components.input-generate.props.onValueChange'],
                     ['onGenerate', '(value: string) => void', '—', 'components.input-generate.props.onGenerate'],
+                    ['onAvailabilityChange', '(status: InputGenerateAvailability) => void', '—', 'components.input-generate.props.onAvailabilityChange'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input-generate.props.size'],
                     ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'primary'", 'components.input-generate.props.variant'],
                     ['label', 'ReactNode', '—', 'components.input-generate.props.label'],
                     ['description', 'ReactNode', '—', 'components.input-generate.props.description'],
                     ['info', 'ReactNode', '—', 'components.input-generate.props.info'],
                     ['error', 'string | boolean | null', 'null', 'components.input-generate.props.error'],
+                    ['errorName', 'string', '—', 'components.input-generate.props.errorName'],
                     ['disabled', 'boolean', 'false', 'components.input-generate.props.disabled'],
                     ['readOnly', 'boolean', 'false', 'components.input-generate.props.readOnly'],
                     ['wrapperClassName', 'string', '—', 'components.input-generate.props.wrapperClassName'],
@@ -1377,14 +1436,16 @@ TSX,
                         'descKey' => 'components.input-multiple.sections.delimiters.desc',
                         'demo' => 'input-multiple-delimiters',
                         'code' => <<<'TSX'
-import { InputMultiple } from 'vibeui';
+import { InputTags } from 'vibeui';
 
 export function MultipleDelimiters() {
   return (
-    <InputMultiple
-      label="Custom Delimiters"
+    <InputTags
+      label="Custom Delimiters & Clearable"
       delimiters={['Enter', ',', ';']}
       separator=";"
+      clearable
+      postFormat="json"
       defaultValue={['alpha@vibe.test', 'beta@vibe.test']}
     />
   );
@@ -1402,7 +1463,15 @@ import { InputMultiple } from 'vibeui';
 export function MultipleLimits() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <InputMultiple label="Max 3 Tags" maxItems={3} allowDuplicates={false} defaultValue={['rust', 'react', 'vibeui']} />
+      <InputMultiple
+        label="Max 3 Tags (Uniform Badge)"
+        max={3}
+        allowDuplicates={false}
+        caseSensitive
+        colorCycle={false}
+        badgeVariant="info"
+        defaultValue={['Rust', 'React', 'vibeui']}
+      />
       <InputMultiple label="Invalid Tags" error="Remove wildcard * origin." defaultValue={['https://*']} />
     </div>
   );
@@ -1442,7 +1511,13 @@ TSX,
                     ['delimiters', 'string[]', "[',', 'Enter', ';']", 'components.input-multiple.props.delimiters'],
                     ['separator', 'string', "','", 'components.input-multiple.props.separator'],
                     ['maxItems', 'number', '—', 'components.input-multiple.props.maxItems'],
+                    ['max', 'number', '—', 'components.input-multiple.props.max'],
                     ['allowDuplicates', 'boolean', 'false', 'components.input-multiple.props.allowDuplicates'],
+                    ['caseSensitive', 'boolean', 'false', 'components.input-multiple.props.caseSensitive'],
+                    ['clearable', 'boolean', 'false', 'components.input-multiple.props.clearable'],
+                    ['badgeVariant', "'auto' | 'default' | 'primary' | 'secondary' | 'info' | 'success' | 'warning' | 'destructive'", "'auto'", 'components.input-multiple.props.badgeVariant'],
+                    ['colorCycle', 'boolean', 'true', 'components.input-multiple.props.colorCycle'],
+                    ['postFormat', "'csv' | 'array' | 'json'", "'csv'", 'components.input-multiple.props.postFormat'],
                     ['placeholder', 'string', "'Type & press Enter...'", 'components.input-multiple.props.placeholder'],
                     ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'primary'", 'components.input-multiple.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.input-multiple.props.size'],
@@ -1450,6 +1525,8 @@ TSX,
                     ['description', 'ReactNode', '—', 'components.input-multiple.props.description'],
                     ['info', 'ReactNode', '—', 'components.input-multiple.props.info'],
                     ['error', 'string | boolean | null', 'null', 'components.input-multiple.props.error'],
+                    ['errorName', 'string', '—', 'components.input-multiple.props.errorName'],
+                    ['required', 'boolean', 'false', 'components.input-multiple.props.required'],
                     ['disabled', 'boolean', 'false', 'components.input-multiple.props.disabled'],
                     ['readOnly', 'boolean', 'false', 'components.input-multiple.props.readOnly'],
                     ['wrapperClassName', 'string', '—', 'components.input-multiple.props.wrapperClassName'],
@@ -1550,8 +1627,8 @@ import { InputFile } from 'vibeui';
 export function FileMultiAndEdit() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <InputFile variant="logo" aspectRatio="video" label="Cover Poster" existingUrl="/images/poster.jpg" />
-      <InputFile variant="dropzone" label="Attachments (max 2MB)" multiple maxFiles={3} maxSize={2} />
+      <InputFile variant="logo" aspectRatio="video" label="Cover Poster" existingUrl="/images/poster.jpg" removeText="Remove asset" onRemoveExisting={() => console.log('Cleared')} />
+      <InputFile variant="dropzone" label="Attachments (max 2MB)" multiple maxFiles={3} maxSize="2MB" animation="pop" hint="PNG, SVG, PDF up to 2MB." />
     </div>
   );
 }
@@ -1590,160 +1667,28 @@ TSX,
                     ['accept', 'string', '—', 'components.input-file.props.accept'],
                     ['multiple', 'boolean', 'false', 'components.input-file.props.multiple'],
                     ['maxFiles', 'number', '—', 'components.input-file.props.maxFiles'],
-                    ['maxSize', 'number', '—', 'components.input-file.props.maxSize'],
+                    ['maxSize', 'number | string', '—', 'components.input-file.props.maxSize'],
                     ['preview', 'boolean', 'true', 'components.input-file.props.preview'],
                     ['browseText', 'string', "'Choose file'", 'components.input-file.props.browseText'],
                     ['dropText', 'string', "'Drop files here or click to browse'", 'components.input-file.props.dropText'],
+                    ['removeText', 'string', "'Remove'", 'components.input-file.props.removeText'],
+                    ['hint', 'string', '—', 'components.input-file.props.hint'],
+                    ['placeholder', 'string', "'No file selected'", 'components.input-file.props.placeholder'],
+                    ['icon', 'ReactNode', '—', 'components.input-file.props.icon'],
+                    ['animation', "boolean | 'pop' | 'pulse' | 'bounce'", 'false', 'components.input-file.props.animation'],
                     ['existingUrl', 'string', '—', 'components.input-file.props.existingUrl'],
                     ['onFilesChange', '(files: File[]) => void', '—', 'components.input-file.props.onFilesChange'],
+                    ['onRemoveExisting', '() => void', '—', 'components.input-file.props.onRemoveExisting'],
                     ['label', 'ReactNode', '—', 'components.input-file.props.label'],
                     ['description', 'ReactNode', '—', 'components.input-file.props.description'],
                     ['info', 'ReactNode', '—', 'components.input-file.props.info'],
                     ['error', 'string | boolean | null', 'null', 'components.input-file.props.error'],
+                    ['errorName', 'string', '—', 'components.input-file.props.errorName'],
                     ['disabled', 'boolean', 'false', 'components.input-file.props.disabled'],
                     ['readOnly', 'boolean', 'false', 'components.input-file.props.readOnly'],
                     ['required', 'boolean', 'false', 'components.input-file.props.required'],
                     ['wrapperClassName', 'string', '—', 'components.input-file.props.wrapperClassName'],
                     ['className', 'string', '—', 'components.input-file.props.className'],
-                ],
-            ],
-
-            'textarea' => [
-                'route' => 'docs.react.textarea.index',
-                'groupKey' => 'forms',
-                'secondaryBadge' => '<Textarea>',
-                'installSlug' => 'textarea',
-                'heroPreview' => [
-                    'demo' => 'textarea-overview',
-                    'code' => <<<'TSX'
-import { useState } from 'react';
-import { Textarea } from 'vibeui';
-
-export function TextareaOverview() {
-  const [notes, setNotes] = useState('Zero runtime dependencies on PHP.');
-  return (
-    <Textarea
-      label="Release Changelog"
-      autoResize
-      showCount
-      maxLength={240}
-      value={notes}
-      onChange={(e) => setNotes(e.currentTarget.value)}
-    />
-  );
-}
-TSX,
-                ],
-                'usage' => [
-                    'descKey' => 'components.textarea.usage.desc',
-                    'code' => <<<'TSX'
-import { Textarea } from 'vibeui';
-
-export function Example() {
-  return <Textarea label="Notes" placeholder="Describe the change..." autoResize />;
-}
-TSX,
-                ],
-                'sections' => [
-                    [
-                        'id' => 'variants',
-                        'titleKey' => 'components.textarea.sections.variants.title',
-                        'descKey' => 'components.textarea.sections.variants.desc',
-                        'demo' => 'textarea-variants',
-                        'code' => <<<'TSX'
-import { Textarea } from 'vibeui';
-
-export function TextareaVariants() {
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-      <Textarea variant="default" label="Default" placeholder="Enter release notes" />
-      <Textarea variant="primary" label="Primary" placeholder="Enter release notes" />
-      <Textarea variant="filled" label="Filled" placeholder="Enter release notes" />
-    </div>
-  );
-}
-TSX,
-                    ],
-                    [
-                        'id' => 'sizes',
-                        'titleKey' => 'components.textarea.sections.sizes.title',
-                        'descKey' => 'components.textarea.sections.sizes.desc',
-                        'demo' => 'textarea-sizes',
-                        'code' => <<<'TSX'
-import { Textarea } from 'vibeui';
-
-export function TextareaSizes() {
-  return (
-    <div className="space-y-3 max-w-md">
-      <Textarea size="xs" label="xs" />
-      <Textarea size="md" label="md" />
-      <Textarea size="xl" label="xl" />
-    </div>
-  );
-}
-TSX,
-                    ],
-                    [
-                        'id' => 'helpers',
-                        'titleKey' => 'components.textarea.sections.helpers.title',
-                        'descKey' => 'components.textarea.sections.helpers.desc',
-                        'demo' => 'textarea-helpers',
-                        'code' => <<<'TSX'
-import { Textarea } from 'vibeui';
-
-export function TextareaHelpers() {
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <Textarea label="Required Summary" required info="Visible on public changelog" />
-      <Textarea label="Validation Error" defaultValue="Short" error="Minimum 20 characters required." />
-      <Textarea label="Read-only Policy" readOnly defaultValue="Read-only legal disclaimer text." />
-    </div>
-  );
-}
-TSX,
-                    ],
-                    [
-                        'id' => 'form-test',
-                        'titleKey' => 'components.textarea.sections.form_test.title',
-                        'descKey' => 'components.textarea.sections.form_test.desc',
-                        'demo' => 'textarea-form-test',
-                        'code' => <<<'TSX'
-import { useState } from 'react';
-import { Button, FormActions, Textarea, VibeForm, useVibeToast } from 'vibeui';
-
-export function IncidentForm() {
-  const toast = useVibeToast();
-  const [notes, setNotes] = useState('');
-  return (
-    <VibeForm onSubmit={(e) => { e.preventDefault(); toast.success('Incident filed'); }}>
-      <Textarea name="notes" label="Incident Description" autoResize showCount maxLength={240} value={notes} onChange={(e) => setNotes(e.currentTarget.value)} />
-      <FormActions>
-        <Button type="submit" variant="primary">Submit Incident</Button>
-      </FormActions>
-    </VibeForm>
-  );
-}
-TSX,
-                    ],
-                ],
-                'props' => [
-                    ['id', 'string', 'React.useId()', 'components.textarea.props.id'],
-                    ['name', 'string', '—', 'components.textarea.props.name'],
-                    ['autoResize', 'boolean', 'false', 'components.textarea.props.autoResize'],
-                    ['showCount', 'boolean', 'false', 'components.textarea.props.showCount'],
-                    ['maxLength', 'number', '—', 'components.textarea.props.maxLength'],
-                    ['rows', 'number', '3', 'components.textarea.props.rows'],
-                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'default'", 'components.textarea.props.variant'],
-                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.textarea.props.size'],
-                    ['label', 'ReactNode', '—', 'components.textarea.props.label'],
-                    ['description', 'ReactNode', '—', 'components.textarea.props.description'],
-                    ['info', 'ReactNode', '—', 'components.textarea.props.info'],
-                    ['error', 'string | boolean | null', 'null', 'components.textarea.props.error'],
-                    ['required', 'boolean', 'false', 'components.textarea.props.required'],
-                    ['disabled', 'boolean', 'false', 'components.textarea.props.disabled'],
-                    ['readOnly', 'boolean', 'false', 'components.textarea.props.readOnly'],
-                    ['wrapperClassName', 'string', '—', 'components.textarea.props.wrapperClassName'],
-                    ['className', 'string', '—', 'components.textarea.props.className'],
                 ],
             ],
 
@@ -2741,12 +2686,14 @@ TSX,
                     ['description', 'ReactNode', '—', 'components.checkbox.props.description'],
                     ['info', 'ReactNode', '—', 'components.checkbox.props.info'],
                     ['error', 'string | boolean | null', 'null', 'components.checkbox.props.error'],
+                    ['errorName', 'string', '—', 'components.checkbox.props.errorName'],
                     ['variant', "'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'destructive' | 'info'", "'primary'", 'components.checkbox.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.checkbox.props.size'],
                     ['card', 'boolean', 'false', 'components.checkbox.props.card'],
                     ['hideIndicator', 'boolean', 'false', 'components.checkbox.props.hideIndicator'],
                     ['indeterminate', 'boolean', 'false', 'components.checkbox.props.indeterminate'],
                     ['onCheckedChange', '(checked: boolean) => void', '—', 'components.checkbox.props.onCheckedChange'],
+                    ['required', 'boolean', 'false', 'components.checkbox.props.required'],
                     ['disabled', 'boolean', 'false', 'components.checkbox.props.disabled'],
                     ['wrapperClassName', 'string', '—', 'components.checkbox.props.wrapperClassName'],
                     ['className', 'string', '—', 'components.checkbox.props.className'],
@@ -2932,10 +2879,13 @@ TSX,
                     ['description', 'ReactNode', '—', 'components.radio.props.description'],
                     ['info', 'ReactNode', '—', 'components.radio.props.info'],
                     ['error', 'string | boolean | null', 'null', 'components.radio.props.error'],
+                    ['errorName', 'string', '—', 'components.radio.props.errorName'],
                     ['variant', "'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'destructive' | 'info'", "'primary'", 'components.radio.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.radio.props.size'],
                     ['card', 'boolean', 'false', 'components.radio.props.card'],
                     ['hideIndicator', 'boolean', 'false', 'components.radio.props.hideIndicator'],
+                    ['required', 'boolean', 'false', 'components.radio.props.required'],
+                    ['disabled', 'boolean', 'false', 'components.radio.props.disabled'],
                     ['wrapperClassName', 'string', '—', 'components.radio.props.wrapperClassName'],
                     ['className', 'string', '—', 'components.radio.props.className'],
                 ],
@@ -2950,8 +2900,10 @@ TSX,
                             ['defaultValue', 'string', '—', 'components.radio.propGroups.group.props.defaultValue'],
                             ['onValueChange', '(value: string) => void', '—', 'components.radio.propGroups.group.props.onValueChange'],
                             ['legend', 'ReactNode', '—', 'components.radio.propGroups.group.props.legend'],
-                            ['orientation', "'vertical' | 'horizontal'", "'vertical'", 'components.radio.propGroups.group.props.orientation'],
+                            ['orientation', "'vertical' | 'horizontal' | 'grid'", "'vertical'", 'components.radio.propGroups.group.props.orientation'],
+                            ['columns', '1 | 2 | 3 | 4', '2', 'components.radio.propGroups.group.props.columns'],
                             ['error', 'string | boolean | null', 'null', 'components.radio.propGroups.group.props.error'],
+                            ['errorName', 'string', '—', 'components.radio.propGroups.group.props.errorName'],
                             ['disabled', 'boolean', 'false', 'components.radio.propGroups.group.props.disabled'],
                         ],
                     ],
@@ -3119,12 +3071,15 @@ TSX,
                 'props' => [
                     ['label', 'ReactNode', '—', 'components.switch.props.label'],
                     ['description', 'ReactNode', '—', 'components.switch.props.description'],
+                    ['info', 'ReactNode', '—', 'components.switch.props.info'],
                     ['error', 'string | boolean | null', 'null', 'components.switch.props.error'],
+                    ['errorName', 'string', '—', 'components.switch.props.errorName'],
                     ['labelPlacement', "'right' | 'left' | 'justify'", "'right'", 'components.switch.props.labelPlacement'],
                     ['thumbContent', 'ReactNode', '—', 'components.switch.props.thumbContent'],
                     ['variant', "'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'destructive' | 'info'", "'primary'", 'components.switch.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.switch.props.size'],
                     ['onCheckedChange', '(checked: boolean) => void', '—', 'components.switch.props.onCheckedChange'],
+                    ['required', 'boolean', 'false', 'components.switch.props.required'],
                     ['disabled', 'boolean', 'false', 'components.switch.props.disabled'],
                     ['wrapperClassName', 'string', '—', 'components.switch.props.wrapperClassName'],
                     ['className', 'string', '—', 'components.switch.props.className'],
@@ -3247,6 +3202,8 @@ export function RangeMarks() {
       max={100}
       step={25}
       valueSuffix="%"
+      minLabel="Idle"
+      maxLabel="Peak"
       marks={['0%', '25%', '50%', '75%', '100%']}
       defaultValue={50}
     />
@@ -3266,6 +3223,7 @@ export function RangeStates() {
   return (
     <div className="space-y-4 max-w-md">
       <Range label="Invalid Quota Range" defaultValue={95} error="Allocation cannot exceed 90%." />
+      <Range label="Read-Only Baseline" defaultValue={70} readOnly valueSuffix="%" />
       <Range label="Locked Quota" defaultValue={50} disabled />
     </div>
   );
@@ -3308,7 +3266,9 @@ TSX,
                     ['showValue', 'boolean', 'true', 'components.range.props.showValue'],
                     ['valuePrefix', 'string', "''", 'components.range.props.valuePrefix'],
                     ['valueSuffix', 'string', "''", 'components.range.props.valueSuffix'],
-                    ['marks', 'boolean | string[]', 'false', 'components.range.props.marks'],
+                    ['minLabel', 'ReactNode', '—', 'components.range.props.minLabel'],
+                    ['maxLabel', 'ReactNode', '—', 'components.range.props.maxLabel'],
+                    ['marks', 'boolean | (string | number)[]', 'false', 'components.range.props.marks'],
                     ['checkpoints', 'number[]', '—', 'components.range.props.checkpoints'],
                     ['strict', 'boolean', 'false', 'components.range.props.strict'],
                     ['variant', "'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'destructive' | 'info'", "'primary'", 'components.range.props.variant'],
@@ -3317,158 +3277,11 @@ TSX,
                     ['description', 'ReactNode', '—', 'components.range.props.description'],
                     ['info', 'ReactNode', '—', 'components.range.props.info'],
                     ['error', 'string | boolean | null', 'null', 'components.range.props.error'],
+                    ['errorName', 'string', '—', 'components.range.props.errorName'],
+                    ['readOnly', 'boolean', 'false', 'components.range.props.readOnly'],
                     ['disabled', 'boolean', 'false', 'components.range.props.disabled'],
                     ['wrapperClassName', 'string', '—', 'components.range.props.wrapperClassName'],
                     ['className', 'string', '—', 'components.range.props.className'],
-                ],
-            ],
-
-            'date-time' => [
-                'route' => 'docs.react.date-time.index',
-                'groupKey' => 'forms',
-                'secondaryBadge' => '<DateTime>',
-                'installSlug' => 'date-time',
-                'heroPreview' => [
-                    'demo' => 'date-time-overview',
-                    'code' => <<<'TSX'
-import { useState } from 'react';
-import { DateTime } from 'vibeui';
-
-export function DateTimeOverview() {
-  const [date, setDate] = useState<string | string[]>('2026-12-09');
-  return <DateTime label="Release Date" type="single" presets clearable value={date} onValueChange={setDate} />;
-}
-TSX,
-                ],
-                'usage' => [
-                    'descKey' => 'components.date-time.usage.desc',
-                    'code' => <<<'TSX'
-import { DateTime } from 'vibeui';
-
-export function Example() {
-  return <DateTime name="publish_at" label="Publish Date" presets />;
-}
-TSX,
-                ],
-                'sections' => [
-                    [
-                        'id' => 'modes',
-                        'titleKey' => 'components.date-time.sections.modes.title',
-                        'descKey' => 'components.date-time.sections.modes.desc',
-                        'previews' => [
-                            ['title' => 'type="single"', 'demo' => 'date-time-mode-single', 'code' => '<DateTime type="single" label="Single Date" defaultValue="2026-12-09" />'],
-                            ['title' => 'type="datetime"', 'demo' => 'date-time-mode-datetime', 'code' => '<DateTime type="datetime" time24 label="Date & Time" defaultValue="2026-12-09 14:30" />'],
-                            ['title' => 'type="range"', 'demo' => 'date-time-mode-range', 'code' => '<DateTime type="range" label="Date Range" defaultValue={["2026-12-05", "2026-12-12"]} />'],
-                            ['title' => 'type="multiple"', 'demo' => 'date-time-mode-multiple', 'code' => '<DateTime type="multiple" label="Multiple Dates" defaultValue={["2026-12-09", "2026-12-15"]} />'],
-                            ['title' => 'type="time"', 'demo' => 'date-time-mode-time', 'code' => '<DateTime type="time" time24 label="Time Only" defaultValue="09:45" />'],
-                            ['title' => 'type="month"', 'demo' => 'date-time-mode-month', 'code' => '<DateTime type="month" label="Month Selector" defaultValue="2026-12" />'],
-                        ],
-                    ],
-                    [
-                        'id' => 'variants',
-                        'titleKey' => 'components.date-time.sections.variants.title',
-                        'descKey' => 'components.date-time.sections.variants.desc',
-                        'demo' => 'date-time-variants',
-                        'code' => <<<'TSX'
-import { DateTime } from 'vibeui';
-
-export function DateTimeVariants() {
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-      <DateTime variant="default" label="Default" defaultValue="2026-12-09" />
-      <DateTime variant="primary" label="Primary" defaultValue="2026-12-09" />
-      <DateTime variant="filled" label="Filled" defaultValue="2026-12-09" />
-    </div>
-  );
-}
-TSX,
-                    ],
-                    [
-                        'id' => 'sizes',
-                        'titleKey' => 'components.date-time.sections.sizes.title',
-                        'descKey' => 'components.date-time.sections.sizes.desc',
-                        'demo' => 'date-time-sizes',
-                        'code' => <<<'TSX'
-import { DateTime } from 'vibeui';
-
-export function DateTimeSizes() {
-  return (
-    <div className="space-y-3 max-w-md">
-      <DateTime size="xs" label="xs" defaultValue="2026-12-09" />
-      <DateTime size="md" label="md" defaultValue="2026-12-09" />
-      <DateTime size="xl" label="xl" defaultValue="2026-12-09" />
-    </div>
-  );
-}
-TSX,
-                    ],
-                    [
-                        'id' => 'features',
-                        'titleKey' => 'components.date-time.sections.features.title',
-                        'descKey' => 'components.date-time.sections.features.desc',
-                        'demo' => 'date-time-features',
-                        'code' => <<<'TSX'
-import { DateTime } from 'vibeui';
-
-export function DateTimeFeatures() {
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <DateTime label="Quick Presets" presets clearable minDate="2026-01-01" maxDate="2026-12-31" defaultValue="2026-12-09" />
-      <DateTime label="Inline Calendar" inline defaultValue="2026-12-15" />
-    </div>
-  );
-}
-TSX,
-                    ],
-                    [
-                        'id' => 'form-test',
-                        'titleKey' => 'components.date-time.sections.form_test.title',
-                        'descKey' => 'components.date-time.sections.form_test.desc',
-                        'demo' => 'date-time-form-test',
-                        'code' => <<<'TSX'
-import { useState } from 'react';
-import { Button, DateTime, FormActions, VibeForm, useVibeToast } from 'vibeui';
-
-export function ScheduleForm() {
-  const toast = useVibeToast();
-  const [at, setAt] = useState<string | string[]>('2026-12-20 09:00');
-  return (
-    <VibeForm onSubmit={(e) => { e.preventDefault(); toast.success('Scheduled'); }}>
-      <DateTime name="deploy_at" label="Target Release Time" type="datetime" time24 clearable value={at} onValueChange={setAt} />
-      <FormActions>
-        <Button type="submit" variant="primary">Schedule Window</Button>
-      </FormActions>
-    </VibeForm>
-  );
-}
-TSX,
-                    ],
-                ],
-                'props' => [
-                    ['id', 'string', 'React.useId()', 'components.date-time.props.id'],
-                    ['name', 'string', '—', 'components.date-time.props.name'],
-                    ['type', "'single' | 'datetime' | 'range' | 'datetime-range' | 'multiple' | 'time' | 'time-range' | 'month'", "'single'", 'components.date-time.props.type'],
-                    ['value', 'string | string[]', '—', 'components.date-time.props.value'],
-                    ['defaultValue', 'string | string[]', "''", 'components.date-time.props.defaultValue'],
-                    ['onValueChange', '(value: string | string[]) => void', '—', 'components.date-time.props.onValueChange'],
-                    ['placeholder', 'string', '—', 'components.date-time.props.placeholder'],
-                    ['minDate', 'string', '—', 'components.date-time.props.minDate'],
-                    ['maxDate', 'string', '—', 'components.date-time.props.maxDate'],
-                    ['clearable', 'boolean', 'true', 'components.date-time.props.clearable'],
-                    ['presets', 'boolean', 'false', 'components.date-time.props.presets'],
-                    ['inline', 'boolean', 'false', 'components.date-time.props.inline'],
-                    ['time24', 'boolean', 'true', 'components.date-time.props.time24'],
-                    ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost'", "'primary'", 'components.date-time.props.variant'],
-                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.date-time.props.size'],
-                    ['label', 'ReactNode', '—', 'components.date-time.props.label'],
-                    ['description', 'ReactNode', '—', 'components.date-time.props.description'],
-                    ['info', 'ReactNode', '—', 'components.date-time.props.info'],
-                    ['error', 'string | boolean | null', 'null', 'components.date-time.props.error'],
-                    ['disabled', 'boolean', 'false', 'components.date-time.props.disabled'],
-                    ['readOnly', 'boolean', 'false', 'components.date-time.props.readOnly'],
-                    ['required', 'boolean', 'false', 'components.date-time.props.required'],
-                    ['wrapperClassName', 'string', '—', 'components.date-time.props.wrapperClassName'],
-                    ['className', 'string', '—', 'components.date-time.props.className'],
                 ],
             ],
 
@@ -4290,13 +4103,21 @@ import { DynamicForm } from 'vibeui';
 export function RepeaterBounds() {
   return (
     <DynamicForm
-      label="Emergency Contacts"
+      label="Escalation Channels"
       min={0}
       max={3}
       collapsible
-      addText="Add Contact"
-      emptyTitle="No Contacts Yet"
-      fields={[{ name: 'email', label: 'Email', type: 'email' }]}
+      confirmDelete
+      confirmDeleteTitle="Remove escalation channel?"
+      dragHandle="visible"
+      addText="Add Escalation Channel"
+      emptyTitle="No Channels Configured"
+      fields={[
+        { name: 'email', label: 'Email', type: 'email', required: true },
+        { name: 'channel', label: 'Severity', type: 'select', options: [{ value: 'critical', label: 'Critical' }] },
+        { name: 'notes', label: 'Notes', type: 'textarea', rows: 2, colSpan: 2 },
+        { name: 'active', label: 'Enabled', type: 'checkbox', defaultValue: true },
+      ]}
       defaultItems={[]}
     />
   );
@@ -4328,9 +4149,11 @@ TSX,
                     ],
                 ],
                 'props' => [
+                    ['id', 'string', 'React.useId()', 'components.dynamic-form.props.id'],
                     ['name', 'string', '—', 'components.dynamic-form.props.name'],
                     ['items', 'DynamicFormItem[]', '—', 'components.dynamic-form.props.items'],
-                    ['defaultItems', 'DynamicFormItem[]', '[{ id }]', 'components.dynamic-form.props.defaultItems'],
+                    ['defaultItems', 'DynamicFormItem[]', '—', 'components.dynamic-form.props.defaultItems'],
+                    ['defaultCount', 'number', '1', 'components.dynamic-form.props.defaultCount'],
                     ['onItemsChange', '(items: DynamicFormItem[]) => void', '—', 'components.dynamic-form.props.onItemsChange'],
                     ['fields', 'DynamicFormFieldSchema[]', 'Key/Value schema', 'components.dynamic-form.props.fields'],
                     ['renderItem', '(item, index, updateItem) => ReactNode', '—', 'components.dynamic-form.props.renderItem'],
@@ -4340,13 +4163,22 @@ TSX,
                     ['allowReorder', 'boolean', 'true', 'components.dynamic-form.props.allowReorder'],
                     ['allowDuplicate', 'boolean', 'true', 'components.dynamic-form.props.allowDuplicate'],
                     ['collapsible', 'boolean', 'false', 'components.dynamic-form.props.collapsible'],
+                    ['confirmDelete', 'boolean', 'false', 'components.dynamic-form.props.confirmDelete'],
+                    ['confirmDeleteTitle', 'string', "'Delete row?'", 'components.dynamic-form.props.confirmDeleteTitle'],
+                    ['confirmDeleteMessage', 'string', "'Are you sure you want to remove this row?'", 'components.dynamic-form.props.confirmDeleteMessage'],
+                    ['confirmDeleteText', 'string', "'Delete'", 'components.dynamic-form.props.confirmDeleteText'],
+                    ['confirmCancelText', 'string', "'Cancel'", 'components.dynamic-form.props.confirmCancelText'],
+                    ['dragHandle', "'visible' | 'hover' | 'hidden'", "'visible'", 'components.dynamic-form.props.dragHandle'],
                     ['variant', "'card' | 'bordered' | 'table' | 'ghost'", "'card'", 'components.dynamic-form.props.variant'],
                     ['addText', 'string', "'Add row'", 'components.dynamic-form.props.addText'],
+                    ['addButtonVariant', 'ButtonVariant', "'secondary'", 'components.dynamic-form.props.addButtonVariant'],
+                    ['addButtonSize', 'ButtonSize', "'sm'", 'components.dynamic-form.props.addButtonSize'],
                     ['emptyTitle', 'string', "'No entries yet'", 'components.dynamic-form.props.emptyTitle'],
                     ['emptyDescription', 'string', "'Add a new item to start building this collection.'", 'components.dynamic-form.props.emptyDescription'],
                     ['label', 'ReactNode', '—', 'components.dynamic-form.props.label'],
                     ['description', 'ReactNode', '—', 'components.dynamic-form.props.description'],
                     ['error', 'string | boolean | null', 'null', 'components.dynamic-form.props.error'],
+                    ['errorName', 'string', '—', 'components.dynamic-form.props.errorName'],
                     ['className', 'string', '—', 'components.dynamic-form.props.className'],
                 ],
                 'propGroups' => [
@@ -4358,7 +4190,13 @@ TSX,
                         'items' => [
                             ['DynamicFormFieldSchema.name', 'string', 'components.dynamic-form.propGroups.schema.items.schema_name'],
                             ['DynamicFormFieldSchema.label', 'string', 'components.dynamic-form.propGroups.schema.items.schema_label'],
-                            ['DynamicFormFieldSchema.type', "'text' | 'email' | 'number' | 'url'", 'components.dynamic-form.propGroups.schema.items.schema_type'],
+                            ['DynamicFormFieldSchema.type', "'text' | 'email' | 'number' | 'url' | 'password' | 'tel' | 'date' | 'time' | 'textarea' | 'select' | 'checkbox'", 'components.dynamic-form.propGroups.schema.items.schema_type'],
+                            ['DynamicFormFieldSchema.placeholder', 'string', 'components.dynamic-form.propGroups.schema.items.schema_placeholder'],
+                            ['DynamicFormFieldSchema.options', 'VibeSelectOption[]', 'components.dynamic-form.propGroups.schema.items.schema_options'],
+                            ['DynamicFormFieldSchema.required', 'boolean', 'components.dynamic-form.propGroups.schema.items.schema_required'],
+                            ['DynamicFormFieldSchema.rows', 'number', 'components.dynamic-form.propGroups.schema.items.schema_rows'],
+                            ['DynamicFormFieldSchema.defaultValue', 'string | number | boolean', 'components.dynamic-form.propGroups.schema.items.schema_defaultValue'],
+                            ['DynamicFormFieldSchema.colSpan', '1 | 2', 'components.dynamic-form.propGroups.schema.items.schema_colSpan'],
                             ['DynamicFormItem.id', 'string', 'components.dynamic-form.propGroups.schema.items.item_id'],
                         ],
                     ],

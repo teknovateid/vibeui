@@ -25,8 +25,14 @@ export interface InputFileProps {
     preview?: boolean;
     browseText?: string;
     dropText?: string;
+    removeText?: string;
+    hint?: string;
+    placeholder?: string;
+    icon?: React.ReactNode;
+    animation?: boolean | 'pop' | 'pulse' | 'bounce';
     existingUrl?: string;
     onFilesChange?: (files: File[]) => void;
+    onRemoveExisting?: () => void;
     disabled?: boolean;
     readOnly?: boolean;
     required?: boolean;
@@ -79,8 +85,14 @@ export function InputFile({
     preview = true,
     browseText = 'Choose file',
     dropText = 'Drop files here or click to browse',
+    removeText = 'Remove',
+    hint,
+    placeholder = 'No file selected',
+    icon,
+    animation = false,
     existingUrl,
     onFilesChange,
+    onRemoveExisting,
     disabled = false,
     readOnly = false,
     required = false,
@@ -160,10 +172,45 @@ export function InputFile({
         setClientError(null);
         setFiles(next);
         syncInputFiles(next);
+        if (next.length === 0 && inputRef.current) {
+            inputRef.current.value = '';
+        }
         onFilesChange?.(next);
     };
 
+    const clearAll = () => {
+        const hadExisting = Boolean(existingUrl) && !clearedExisting;
+        setClientError(null);
+        setClearedExisting(true);
+        setFiles([]);
+        syncInputFiles([]);
+        if (inputRef.current) {
+            inputRef.current.value = '';
+        }
+        if (hadExisting) {
+            onRemoveExisting?.();
+        }
+        onFilesChange?.([]);
+    };
+
     const firstPreview = previews.find(Boolean) ?? (clearedExisting ? undefined : existingUrl);
+    const showVisualPreview =
+        Boolean(firstPreview) &&
+        preview &&
+        (variant === 'avatar' || variant === 'logo' || (variant === 'dropzone' && !multiple));
+    const resolvedHint =
+        hint ??
+        ([accept, maxSize ? `Max ${typeof maxSize === 'number' ? `${maxSize} MB` : maxSize}` : null]
+            .filter(Boolean)
+            .join(' · ') || undefined);
+    const animClass =
+        animation === true || animation === 'pop'
+            ? 'active:scale-[0.99]'
+            : animation === 'pulse'
+              ? 'hover:animate-pulse'
+              : animation === 'bounce'
+                ? 'hover:-translate-y-0.5'
+                : '';
 
     const logoClasses =
         aspectRatio === 'square'
@@ -217,16 +264,20 @@ export function InputFile({
                         {browseText}
                     </button>
                     <span className="flex-1 truncate text-xs text-muted-foreground">
-                        {files.length > 0 ? files.map((f) => f.name).join(', ') : 'No file selected'}
+                        {files.length > 0 ? files.map((f) => f.name).join(', ') : placeholder}
                     </span>
                     {files.length > 0 ? (
                         <button
                             type="button"
-                            onClick={() => removeAt(0)}
-                            aria-label="Clear selected files"
-                            className="text-xs text-muted-foreground hover:text-destructive cursor-pointer px-1"
+                            onClick={clearAll}
+                            disabled={disabled || readOnly}
+                            aria-label={removeText === 'Remove' ? 'Clear selected files' : removeText}
+                            title={removeText}
+                            className="inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:text-destructive hover:bg-muted/60 cursor-pointer shrink-0"
                         >
-                            ×
+                            <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M18 6 6 18M6 6l12 12" />
+                            </svg>
                         </button>
                     ) : null}
                 </div>
@@ -247,59 +298,65 @@ export function InputFile({
                             acceptFiles(e.dataTransfer.files);
                         }}
                         className={cn(
-                            'flex flex-col items-center justify-center gap-2 border-2 border-dashed text-center transition-colors cursor-pointer bg-muted/20 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring overflow-hidden',
+                            'flex flex-col items-center justify-center gap-2 border-2 border-dashed text-center transition-all cursor-pointer bg-muted/20 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring overflow-hidden',
                             variant === 'avatar'
                                 ? 'size-24 sm:size-28 rounded-full p-2'
                                 : variant === 'logo'
                                     ? cn('rounded-xl p-2', logoClasses)
                                     : cn('w-full rounded-xl', DROP_PADDING[size] ?? DROP_PADDING.md, ASPECT_CLASSES[aspectRatio]),
+                            animClass,
                             dragging && 'border-primary bg-primary/5',
                             hasError ? 'border-destructive' : 'border-border',
                             disabled && 'opacity-50 pointer-events-none',
                             className,
                         )}
                     >
-                        {firstPreview && (variant === 'avatar' || variant === 'logo') ? (
+                        {showVisualPreview && firstPreview ? (
                             <img
                                 src={firstPreview}
                                 alt="Preview"
-                                className={cn('size-full object-cover', variant === 'avatar' ? 'rounded-full' : 'rounded-lg object-contain')}
+                                className={cn(
+                                    'size-full object-cover',
+                                    variant === 'avatar'
+                                        ? 'rounded-full'
+                                        : variant === 'logo'
+                                            ? 'rounded-lg object-contain'
+                                            : 'max-h-56 rounded-lg object-contain',
+                                )}
                             />
                         ) : (
                             <>
-                                <svg className="size-6 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                                    <path d="M12 16V4m0 0-4 4m4-4 4 4" strokeLinecap="round" strokeLinejoin="round" />
-                                    <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" strokeLinecap="round" />
-                                </svg>
+                                {icon ?? (
+                                    <svg className="size-6 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                                        <path d="M12 16V4m0 0-4 4m4-4 4 4" strokeLinecap="round" strokeLinejoin="round" />
+                                        <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" strokeLinecap="round" />
+                                    </svg>
+                                )}
                                 <span className="font-medium text-foreground text-xs">{dropText}</span>
-                                {accept || maxSize ? (
-                                    <span className="text-[11px] text-muted-foreground">
-                                        {[accept, maxSize ? `Max ${typeof maxSize === 'number' ? `${maxSize} MB` : maxSize}` : null].filter(Boolean).join(' · ')}
-                                    </span>
+                                {resolvedHint ? (
+                                    <span className="text-[11px] text-muted-foreground">{resolvedHint}</span>
                                 ) : null}
                             </>
                         )}
                     </button>
 
-                    {(firstPreview && (variant === 'avatar' || variant === 'logo') && !disabled && !readOnly) ? (
+                    {showVisualPreview && !disabled && !readOnly ? (
                         <button
                             type="button"
-                            aria-label="Remove preview"
-                            onClick={() => {
-                                setFiles([]);
-                                setClearedExisting(true);
-                                syncInputFiles([]);
-                                onFilesChange?.([]);
-                            }}
-                            className="ml-2 self-start rounded-md border border-border bg-background px-2 py-1 text-xs text-muted-foreground hover:text-destructive cursor-pointer"
+                            aria-label={`${removeText} preview`}
+                            title={removeText}
+                            onClick={clearAll}
+                            className="ml-2 self-start inline-flex size-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:text-destructive hover:border-destructive/40 cursor-pointer shrink-0"
                         >
-                            ×
+                            <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M18 6 6 18M6 6l12 12" />
+                            </svg>
                         </button>
                     ) : null}
                 </div>
             )}
 
-            {files.length > 0 && variant !== 'default' && variant !== 'avatar' && variant !== 'logo' ? (
+            {files.length > 0 && variant !== 'avatar' && variant !== 'logo' && (variant !== 'default' || (multiple && files.length > 1)) ? (
                 <ul className="mt-2 space-y-1.5">
                     {files.map((file, idx) => (
                         <li
@@ -318,10 +375,13 @@ export function InputFile({
                             <button
                                 type="button"
                                 onClick={() => removeAt(idx)}
-                                aria-label={`Remove ${file.name}`}
-                                className="text-muted-foreground hover:text-destructive cursor-pointer px-1"
+                                aria-label={`${removeText} ${file.name}`}
+                                title={removeText}
+                                className="inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:text-destructive hover:bg-muted/60 cursor-pointer shrink-0"
                             >
-                                ×
+                                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M18 6 6 18M6 6l12 12" />
+                                </svg>
                             </button>
                         </li>
                     ))}

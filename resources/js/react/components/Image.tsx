@@ -86,6 +86,16 @@ export function ImageLightbox({
 }: ImageLightboxProps) {
     const galleryCtx = React.useContext(ImageGalleryContext);
     const [zoomLevel, setZoomLevel] = React.useState(1);
+    const [panOffset, setPanOffset] = React.useState({ x: 0, y: 0 });
+    const [isPanning, setIsPanning] = React.useState(false);
+    const stageRef = React.useRef<HTMLDivElement | null>(null);
+    const dragRef = React.useRef<{ active: boolean; startX: number; startY: number; originX: number; originY: number }>({
+        active: false,
+        startX: 0,
+        startY: 0,
+        originX: 0,
+        originY: 0,
+    });
 
     const isOpen = controlledOpen ?? galleryCtx?.isOpen ?? false;
     const setOpen = onOpenChange ?? ((next: boolean) => !next && galleryCtx?.closeLightbox());
@@ -98,8 +108,64 @@ export function ImageLightbox({
     const idx = galleryCtx?.currentIndex ?? 0;
 
     React.useEffect(() => {
-        if (isOpen) setZoomLevel(1);
+        if (isOpen) {
+            setZoomLevel(1);
+            setPanOffset({ x: 0, y: 0 });
+            setIsPanning(false);
+        }
     }, [isOpen, idx]);
+
+    React.useEffect(() => {
+        if (zoomLevel <= 1) {
+            setPanOffset({ x: 0, y: 0 });
+        }
+    }, [zoomLevel]);
+
+    const applyZoom = React.useCallback((updater: number | ((z: number) => number)) => {
+        setZoomLevel((prev) => {
+            const raw = typeof updater === 'function' ? updater(prev) : updater;
+            return Math.min(3, Math.max(1, Number(raw.toFixed(2))));
+        });
+    }, []);
+
+    React.useEffect(() => {
+        if (!isOpen || typeof window === 'undefined') return;
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.metaKey || e.ctrlKey || e.altKey) return;
+            if (e.key === 'ArrowLeft' && galleryCtx && total > 1) {
+                e.preventDefault();
+                galleryCtx.setCurrentIndex((i) => (i - 1 + total) % total);
+            } else if (e.key === 'ArrowRight' && galleryCtx && total > 1) {
+                e.preventDefault();
+                galleryCtx.setCurrentIndex((i) => (i + 1) % total);
+            } else if (e.key === '+' || e.key === '=') {
+                e.preventDefault();
+                applyZoom((z) => z + 0.5);
+            } else if (e.key === '-' || e.key === '_') {
+                e.preventDefault();
+                applyZoom((z) => z - 0.5);
+            } else if (e.key === '0') {
+                e.preventDefault();
+                setZoomLevel(1);
+                setPanOffset({ x: 0, y: 0 });
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [applyZoom, galleryCtx, isOpen, total]);
+
+    React.useEffect(() => {
+        const stageEl = stageRef.current;
+        if (!isOpen || !stageEl) return;
+        const onWheel = (e: WheelEvent) => {
+            if (Math.abs(e.deltaY) < 1) return;
+            e.preventDefault();
+            const step = e.deltaY < 0 ? 0.25 : -0.25;
+            applyZoom((z) => z + step);
+        };
+        stageEl.addEventListener('wheel', onWheel, { passive: false });
+        return () => stageEl.removeEventListener('wheel', onWheel);
+    }, [applyZoom, isOpen]);
 
     const { dialogRef, requestClose, dialogEventProps } = useDialogController({
         open: isOpen,
@@ -115,6 +181,36 @@ export function ImageLightbox({
         a.href = activeItem.src;
         a.download = activeItem.alt ? `${activeItem.alt.replace(/\s+/g, '-').toLowerCase()}.png` : 'image';
         a.click();
+    };
+
+    const handleStagePointerDown = (e: React.PointerEvent<HTMLImageElement>) => {
+        if (zoomLevel <= 1 || e.button !== 0) return;
+        dragRef.current = {
+            active: true,
+            startX: e.clientX,
+            startY: e.clientY,
+            originX: panOffset.x,
+            originY: panOffset.y,
+        };
+        setIsPanning(true);
+        try {
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+        } catch {
+            // ignore unsupported capture
+        }
+    };
+
+    const handleStagePointerMove = (e: React.PointerEvent<HTMLImageElement>) => {
+        if (!dragRef.current.active) return;
+        setPanOffset({
+            x: dragRef.current.originX + (e.clientX - dragRef.current.startX),
+            y: dragRef.current.originY + (e.clientY - dragRef.current.startY),
+        });
+    };
+
+    const endPan = () => {
+        dragRef.current.active = false;
+        setIsPanning(false);
     };
 
     return (
@@ -138,9 +234,9 @@ export function ImageLightbox({
                     <button
                         type="button"
                         disabled={zoomLevel <= 1}
-                        onClick={() => setZoomLevel((z) => Math.max(1, Number((z - 0.5).toFixed(1))))}
+                        onClick={() => applyZoom((z) => z - 0.5)}
                         aria-label="Zoom out"
-                        className="size-8 sm:size-9 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 text-neutral-200 hover:text-white flex items-center justify-center cursor-pointer"
+                        className="size-9 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 text-neutral-200 hover:text-white flex items-center justify-center cursor-pointer"
                     >
                         <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                             <circle cx="11" cy="11" r="8" />
@@ -150,18 +246,21 @@ export function ImageLightbox({
                     </button>
                     <button
                         type="button"
-                        onClick={() => setZoomLevel(1)}
+                        onClick={() => {
+                            setZoomLevel(1);
+                            setPanOffset({ x: 0, y: 0 });
+                        }}
                         aria-label="Reset zoom"
-                        className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs font-mono font-medium text-neutral-200 cursor-pointer min-w-12 text-center"
+                        className="px-2.5 min-h-9 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs font-mono font-medium text-neutral-200 cursor-pointer min-w-12 text-center"
                     >
                         {Math.round(zoomLevel * 100)}%
                     </button>
                     <button
                         type="button"
                         disabled={zoomLevel >= 3}
-                        onClick={() => setZoomLevel((z) => Math.min(3, Number((z + 0.5).toFixed(1))))}
+                        onClick={() => applyZoom((z) => z + 0.5)}
                         aria-label="Zoom in"
-                        className="size-8 sm:size-9 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 text-neutral-200 hover:text-white flex items-center justify-center cursor-pointer"
+                        className="size-9 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 text-neutral-200 hover:text-white flex items-center justify-center cursor-pointer"
                     >
                         <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                             <circle cx="11" cy="11" r="8" />
@@ -175,7 +274,7 @@ export function ImageLightbox({
                         type="button"
                         onClick={handleDownload}
                         aria-label="Download image"
-                        className="size-8 sm:size-9 rounded-full bg-white/10 hover:bg-white/20 text-neutral-200 hover:text-white flex items-center justify-center cursor-pointer"
+                        className="size-9 rounded-full bg-white/10 hover:bg-white/20 text-neutral-200 hover:text-white flex items-center justify-center cursor-pointer"
                     >
                         <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -187,14 +286,16 @@ export function ImageLightbox({
                         type="button"
                         onClick={requestClose}
                         aria-label="Close image preview"
-                        className="size-8 sm:size-9 rounded-full bg-white/10 hover:bg-white/20 text-neutral-200 hover:text-white flex items-center justify-center cursor-pointer"
+                        className="size-9 rounded-full bg-white/10 hover:bg-white/20 text-neutral-200 hover:text-white flex items-center justify-center cursor-pointer"
                     >
-                        ×
+                        <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M18 6 6 18M6 6l12 12" />
+                        </svg>
                     </button>
                 </div>
             </div>
 
-            <div className="relative flex-1 flex items-center justify-center p-4 overflow-hidden">
+            <div ref={stageRef} className="relative flex-1 flex items-center justify-center p-4 overflow-hidden">
                 {galleryCtx && total > 1 ? (
                     <button
                         type="button"
@@ -202,15 +303,37 @@ export function ImageLightbox({
                         aria-label="Previous image"
                         className="absolute left-4 z-20 size-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"
                     >
-                        ‹
+                        <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="m15 18-6-6 6-6" />
+                        </svg>
                     </button>
                 ) : null}
 
                 <img
                     src={activeItem.src}
                     alt={activeItem.alt ?? ''}
-                    style={{ transform: `scale(${zoomLevel})` }}
-                    className="max-h-[82dvh] max-w-full rounded-xl object-contain transition-transform duration-200"
+                    draggable={false}
+                    onPointerDown={handleStagePointerDown}
+                    onPointerMove={handleStagePointerMove}
+                    onPointerUp={endPan}
+                    onPointerCancel={endPan}
+                    onDoubleClick={() => {
+                        if (zoomLevel > 1) {
+                            setZoomLevel(1);
+                            setPanOffset({ x: 0, y: 0 });
+                        } else {
+                            setZoomLevel(2);
+                        }
+                    }}
+                    style={{
+                        transform: `translate3d(${panOffset.x}px, ${panOffset.y}px, 0) scale(${zoomLevel})`,
+                        touchAction: zoomLevel > 1 ? 'none' : 'auto',
+                    }}
+                    className={cn(
+                        'max-h-[82dvh] max-w-full rounded-xl object-contain select-none',
+                        isPanning ? 'transition-none cursor-grabbing' : 'transition-transform duration-200',
+                        zoomLevel > 1 && !isPanning && 'cursor-grab',
+                    )}
                 />
 
                 {galleryCtx && total > 1 ? (
@@ -220,7 +343,9 @@ export function ImageLightbox({
                         aria-label="Next image"
                         className="absolute right-4 z-20 size-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"
                     >
-                        ›
+                        <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="m9 18 6-6-6-6" />
+                        </svg>
                     </button>
                 ) : null}
             </div>
@@ -250,6 +375,8 @@ export interface VibeImageProps extends React.ImgHTMLAttributes<HTMLImageElement
     zoomIcon?: boolean;
     aspectRatio?: 'auto' | 'square' | 'video' | 'portrait';
     wrapperClassName?: string;
+    imgClassName?: string;
+    initialsClassName?: string;
 }
 
 const ASPECT_MAP = {
@@ -288,6 +415,8 @@ export function VibeImage({
     zoomIcon = true,
     aspectRatio = 'auto',
     wrapperClassName,
+    imgClassName,
+    initialsClassName,
     className,
     ...props
 }: VibeImageProps) {
@@ -334,7 +463,12 @@ export function VibeImage({
                 ) : null}
 
                 {useInitialsFallback ? (
-                    <div className="w-full h-full min-h-24 flex items-center justify-center bg-muted text-muted-foreground font-semibold text-lg select-none">
+                    <div
+                        className={cn(
+                            'w-full h-full min-h-24 flex items-center justify-center bg-muted text-muted-foreground font-semibold text-lg select-none',
+                            initialsClassName,
+                        )}
+                    >
                         {derivedInitials || '?'}
                     </div>
                 ) : usePlaceholderFallback ? (
@@ -361,6 +495,7 @@ export function VibeImage({
                             loaded ? 'opacity-100' : 'opacity-0',
                             canZoom && 'cursor-zoom-in',
                             className,
+                            imgClassName,
                         )}
                         onClick={canZoom ? handleOpenZoom : undefined}
                         {...props}

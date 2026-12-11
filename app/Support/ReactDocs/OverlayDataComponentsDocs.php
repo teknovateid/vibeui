@@ -93,6 +93,62 @@ export function DropdownDensityVariants() {
 TSX,
                     ],
                     [
+                        'id' => 'icons-alignment',
+                        'titleKey' => 'components.dropdown.sections.icons_align.title',
+                        'descKey' => 'components.dropdown.sections.icons_align.desc',
+                        'demo' => 'dropdown-icons-align',
+                        'code' => <<<'TSX'
+import { Button, Dropdown, DropdownItem, DropdownLabel, DropdownMenu, DropdownTrigger } from 'vibeui';
+
+export function AlignedIconDropdown() {
+  return (
+    <Dropdown>
+      <DropdownTrigger asChild>
+        <Button size="sm" variant="secondary">align="end" · width="64" ▾</Button>
+      </DropdownTrigger>
+      <DropdownMenu align="end" width="64">
+        <DropdownLabel>Shortcuts &amp; Links</DropdownLabel>
+        <DropdownItem shortcut="⌘E">Rename Project</DropdownItem>
+        <DropdownItem href="#api-reference">Jump to API Reference</DropdownItem>
+      </DropdownMenu>
+    </Dropdown>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'submenus',
+                        'titleKey' => 'components.dropdown.sections.submenus.title',
+                        'descKey' => 'components.dropdown.sections.submenus.desc',
+                        'demo' => 'dropdown-submenus',
+                        'code' => <<<'TSX'
+import { Button, Dropdown, DropdownItem, DropdownMenu, DropdownSub, DropdownSubItems, DropdownSubTrigger, DropdownTrigger } from 'vibeui';
+
+export function SubmenuDropdown() {
+  return (
+    <Dropdown>
+      <DropdownTrigger asChild>
+        <Button variant="secondary">Nested Submenu ▾</Button>
+      </DropdownTrigger>
+      <DropdownMenu width="56">
+        <DropdownSub>
+          <DropdownSubTrigger>Export Format</DropdownSubTrigger>
+          <DropdownSubItems>
+            <DropdownItem>Export CSV</DropdownItem>
+            <DropdownItem>Export JSON</DropdownItem>
+          </DropdownSubItems>
+        </DropdownSub>
+        <DropdownSub label="Inline Tree Group" position="tree">
+          <DropdownItem>Slack Channel</DropdownItem>
+          <DropdownItem>Linear Issue</DropdownItem>
+        </DropdownSub>
+      </DropdownMenu>
+    </Dropdown>
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'controlled',
                         'titleKey' => 'components.dropdown.sections.controlled.title',
                         'descKey' => 'components.dropdown.sections.controlled.desc',
@@ -110,8 +166,8 @@ export function DropdownControlled() {
         Programmatic Toggle ({open ? 'Open' : 'Closed'})
       </Button>
       <Dropdown open={open} onOpenChange={setOpen}>
-        <DropdownTrigger className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium bg-card">
-          End-Aligned Menu ▾
+        <DropdownTrigger asChild>
+          <Button size="sm" variant="secondary" className="rounded-full">asChild Pill Trigger ▾</Button>
         </DropdownTrigger>
         <DropdownMenu align="end" variant="compact">
           <DropdownLabel>Deployment Targets</DropdownLabel>
@@ -140,12 +196,19 @@ TSX,
                         'descKey' => 'components.dropdown.propGroups.subcomponents.desc',
                         'headersKey' => 'components.dropdown.propGroups.subcomponents.headers',
                         'items' => [
-                            ['DropdownMenu.align', "'start' | 'end'", "'start'", 'components.dropdown.propGroups.subcomponents.items.menu_align'],
+                            ['DropdownTrigger', 'asChild?, ButtonHTMLAttributes', 'false', 'components.dropdown.propGroups.subcomponents.items.trigger'],
+                            ['DropdownMenu.align', "'start' | 'end' | 'left' | 'right' | 'center' | 'top' | 'top-start' | 'top-end'", "'start'", 'components.dropdown.propGroups.subcomponents.items.menu_align'],
+                            ['DropdownMenu.placement', "'auto' | 'top' | 'bottom'", "'auto'", 'components.dropdown.propGroups.subcomponents.items.menu_placement'],
+                            ['DropdownMenu.width', "DropdownWidth ('48'..'96' | 'xs'..'2xl' | 'min' | 'full' | 'auto')", '—', 'components.dropdown.propGroups.subcomponents.items.menu_width'],
                             ['DropdownMenu.variant', "'default' | 'compact'", "'default'", 'components.dropdown.propGroups.subcomponents.items.menu_variant'],
                             ['DropdownItem.variant', "'default' | 'destructive'", "'default'", 'components.dropdown.propGroups.subcomponents.items.item_variant'],
+                            ['DropdownItem.destructive', 'boolean', 'false', 'components.dropdown.propGroups.subcomponents.items.item_destructive'],
+                            ['DropdownItem.href', 'string', '—', 'components.dropdown.propGroups.subcomponents.items.item_href'],
                             ['DropdownItem.icon', 'ReactNode', '—', 'components.dropdown.propGroups.subcomponents.items.item_icon'],
                             ['DropdownItem.shortcut', 'string', '—', 'components.dropdown.propGroups.subcomponents.items.item_shortcut'],
-                            ['DropdownTrigger', 'ButtonHTMLAttributes<HTMLButtonElement>', 'required', 'components.dropdown.propGroups.subcomponents.items.trigger'],
+                            ['DropdownSub', "label?, defaultOpen?, position ('absolute' | 'tree'), align?, width?", "'absolute'", 'components.dropdown.propGroups.subcomponents.items.sub'],
+                            ['DropdownSubTrigger', 'ButtonHTMLAttributes<HTMLButtonElement>', '—', 'components.dropdown.propGroups.subcomponents.items.sub_trigger'],
+                            ['DropdownSubItems', 'position?, align?, width?', '—', 'components.dropdown.propGroups.subcomponents.items.sub_items'],
                             ['DropdownLabel', 'HTMLAttributes<HTMLDivElement>', '—', 'components.dropdown.propGroups.subcomponents.items.label'],
                             ['DropdownSeparator', '{ className?: string }', '—', 'components.dropdown.propGroups.subcomponents.items.separator'],
                         ],
@@ -226,6 +289,52 @@ export function InvoiceRowContext() {
 TSX,
                     ],
                     [
+                        'id' => 'shared-menu-delete',
+                        'titleKey' => 'components.context.sections.shared_menu.title',
+                        'descKey' => 'components.context.sections.shared_menu.desc',
+                        'demo' => 'context-shared-menu',
+                        'code' => <<<'TSX'
+import {
+  Button, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuItemDelete,
+  ContextMenuLabel, ContextMenuSeparator, ContextMenuSub, ContextMenuSubItems,
+  ContextMenuSubTrigger, ContextMenuTrigger, openContextMenu, useContextMenuData,
+} from 'vibeui';
+
+function SharedMenuContent() {
+  const row = useContextMenuData<{ id: string; name: string }>();
+  return (
+    <ContextMenuContent width="56">
+      <ContextMenuLabel>{row.name ?? 'Actions'}</ContextMenuLabel>
+      <ContextMenuSub>
+        <ContextMenuSubTrigger>Assign Role</ContextMenuSubTrigger>
+        <ContextMenuSubItems>
+          <ContextMenuItem>Owner</ContextMenuItem>
+          <ContextMenuItem>Maintainer</ContextMenuItem>
+        </ContextMenuSubItems>
+      </ContextMenuSub>
+      <ContextMenuSeparator />
+      <ContextMenuItemDelete url={`/api/members/${row.id}`} confirmTitle={`Delete ${row.name}?`}>
+        Remove Member
+      </ContextMenuItemDelete>
+    </ContextMenuContent>
+  );
+}
+
+export function SharedRows({ records }) {
+  return (
+    <>
+      {records.map((rec) => (
+        <ContextMenuTrigger key={rec.id} menu="members-menu" data={rec}>
+          {rec.name}
+        </ContextMenuTrigger>
+      ))}
+      <ContextMenu id="members-menu"><SharedMenuContent /></ContextMenu>
+    </>
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'datatable-integration',
                         'titleKey' => 'components.context.sections.datatable.title',
                         'descKey' => 'components.context.sections.datatable.desc',
@@ -255,6 +364,8 @@ TSX,
                     ],
                 ],
                 'props' => [
+                    ['id', 'string', '—', 'components.context.props.id'],
+                    ['closeOnClick', 'boolean', 'true', 'components.context.props.closeOnClick'],
                     ['children', 'ReactNode', 'required', 'components.context.props.children'],
                     ['className', 'string', '—', 'components.context.props.className'],
                 ],
@@ -264,11 +375,27 @@ TSX,
                         'titleKey' => 'components.context.propGroups.subcomponents.title',
                         'descKey' => 'components.context.propGroups.subcomponents.desc',
                         'items' => [
-                            ['ContextMenuTrigger', 'HTMLAttributes<HTMLDivElement>', '—', 'components.context.propGroups.subcomponents.items.trigger'],
-                            ['ContextMenuContent', 'HTMLAttributes<HTMLDivElement>', '—', 'components.context.propGroups.subcomponents.items.content'],
-                            ['ContextMenuItem', 'DropdownItemProps', '—', 'components.context.propGroups.subcomponents.items.item'],
+                            ['ContextMenuTrigger', 'menu?, data?, HTMLAttributes<HTMLDivElement>', '—', 'components.context.propGroups.subcomponents.items.trigger'],
+                            ['ContextMenuContent', "width?: '36'..'96' | 'auto' | string", '—', 'components.context.propGroups.subcomponents.items.content'],
+                            ['ContextMenuItem', 'closeOnClick?, DropdownItemProps', '—', 'components.context.propGroups.subcomponents.items.item'],
+                            ['ContextMenuItemDelete', "confirm?, confirmTitle?, confirmMessage?, url?, method ('DELETE'|'POST'|...), onConfirm?", '—', 'components.context.propGroups.subcomponents.items.item_delete'],
+                            ['ContextMenuSub', 'children, label?', '—', 'components.context.propGroups.subcomponents.items.sub'],
+                            ['ContextMenuSubTrigger', 'children', '—', 'components.context.propGroups.subcomponents.items.sub_trigger'],
+                            ['ContextMenuSubItems', 'children', '—', 'components.context.propGroups.subcomponents.items.sub_items'],
                             ['ContextMenuLabel', 'HTMLAttributes<HTMLDivElement>', '—', 'components.context.propGroups.subcomponents.items.label'],
                             ['ContextMenuSeparator', '{ className?: string }', '—', 'components.context.propGroups.subcomponents.items.separator'],
+                        ],
+                    ],
+                    [
+                        'id' => 'context-imperative-helpers',
+                        'titleKey' => 'components.context.propGroups.helpers.title',
+                        'descKey' => 'components.context.propGroups.helpers.desc',
+                        'headersKey' => 'components.context.propGroups.helpers.headers',
+                        'items' => [
+                            ['openContextMenu', '(menu, x, y, data?) => void', 'components.context.propGroups.helpers.items.openContextMenu'],
+                            ['closeContextMenu', "(menu?: string) => void", 'components.context.propGroups.helpers.items.closeContextMenu'],
+                            ['bindContextMenu', '(menu, dataOrResolver) => { onContextMenu }', 'components.context.propGroups.helpers.items.bindContextMenu'],
+                            ['useContextMenuData', '<T>() => T', 'components.context.propGroups.helpers.items.useContextMenuData'],
                         ],
                     ],
                 ],
@@ -397,6 +524,43 @@ export function StaticConfirmModal() {
 TSX,
                     ],
                     [
+                        'id' => 'animations',
+                        'titleKey' => 'components.modal.sections.animations.title',
+                        'descKey' => 'components.modal.sections.animations.desc',
+                        'demo' => 'modal-animations',
+                        'code' => <<<'TSX'
+import { Modal } from 'vibeui';
+
+// Supports: 'fade-up' | 'pop' | 'bounce' | 'pulse' | 'wobble' | 'shake' | false
+export function AnimatedModal({ open, onOpenChange }) {
+  return <Modal animation="pop" size="sm" open={open} onOpenChange={onOpenChange} title="Pop Entrance" />;
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'persist-form',
+                        'titleKey' => 'components.modal.sections.persist_form.title',
+                        'descKey' => 'components.modal.sections.persist_form.desc',
+                        'demo' => 'modal-persist-form',
+                        'code' => <<<'TSX'
+import { Button, FormActions, Input, Modal, VibeForm } from 'vibeui';
+
+export function PersistentFormModal({ open, onOpenChange }) {
+  return (
+    <Modal id="api-key-modal" persist open={open} onOpenChange={onOpenChange} title="Edit API Token">
+      <VibeForm className="space-y-4" onSubmit={(e) => { e.preventDefault(); onOpenChange(false); }}>
+        <Input name="label" label="Token Label" autoFocus required />
+        <FormActions>
+          <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button type="submit" variant="primary">Save Key</Button>
+        </FormActions>
+      </VibeForm>
+    </Modal>
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'composition',
                         'titleKey' => 'components.modal.sections.composition.title',
                         'descKey' => 'components.modal.sections.composition.desc',
@@ -435,6 +599,7 @@ TSX,
                     ['onOpenChange', '(open: boolean) => void', 'required', 'components.modal.props.onOpenChange'],
                     ['dismissible', 'boolean', 'true', 'components.modal.props.dismissible'],
                     ['showClose', 'boolean', 'true', 'components.modal.props.showClose'],
+                    ['persist', 'boolean', 'false', 'components.modal.props.persist'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | '7xl' | 'full'", "'2xl'", 'components.modal.props.size'],
                     ['position', "'top' | 'center' | 'bottom'", "'center'", 'components.modal.props.position'],
                     ['variant', "'default' | 'outline' | 'ghost' | 'flat' | 'muted' | 'elevated' | 'container'", "'default'", 'components.modal.props.variant'],
@@ -551,21 +716,91 @@ export function SheetEdgeShowcase() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'resizable',
+                        'titleKey' => 'components.sheet.sections.resizable.title',
+                        'descKey' => 'components.sheet.sections.resizable.desc',
+                        'demo' => 'sheet-resizable',
+                        'code' => <<<'TSX'
+import { Sheet } from 'vibeui';
+
+export function ResizableSheet({ open, onOpenChange }) {
+  return <Sheet open={open} onOpenChange={onOpenChange} position="right" resizable minSize={280} maxSize={640} title="Resizable Drawer" />;
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'behaviors-layouts',
+                        'titleKey' => 'components.sheet.sections.behaviors_layouts.title',
+                        'descKey' => 'components.sheet.sections.behaviors_layouts.desc',
+                        'demo' => 'sheet-behaviors-layouts',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { Sheet } from 'vibeui';
+
+export function MinifiableSidebarSheet({ open, onOpenChange }) {
+  const [minified, setMinified] = useState(false);
+  return <Sheet open={open} onOpenChange={onOpenChange} variant="sidebar" position="left" behavior="minify" minified={minified} onMinifiedChange={setMinified} />;
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'persist-animations',
+                        'titleKey' => 'components.sheet.sections.persist_animations.title',
+                        'descKey' => 'components.sheet.sections.persist_animations.desc',
+                        'demo' => 'sheet-persist-animations',
+                        'code' => <<<'TSX'
+import { Sheet } from 'vibeui';
+
+export function PersistentAnimatedSheet({ open, onOpenChange }) {
+  return <Sheet id="filters-drawer" persist open={open} onOpenChange={onOpenChange} animation="pop" backdrop={false} title="Filters" />;
+}
+TSX,
+                    ],
                 ],
                 'props' => [
                     ['id', 'string', 'React.useId()', 'components.sheet.props.id'],
-                    ['open', 'boolean', 'required', 'components.sheet.props.open'],
-                    ['onOpenChange', '(open: boolean) => void', 'required', 'components.sheet.props.onOpenChange'],
+                    ['open', 'boolean', '—', 'components.sheet.props.open'],
+                    ['onOpenChange', '(open: boolean) => void', '—', 'components.sheet.props.onOpenChange'],
                     ['position', "'right' | 'left' | 'top' | 'bottom'", "'right'", 'components.sheet.props.position'],
                     ['size', "'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full' | number", "'md'", 'components.sheet.props.size'],
                     ['variant', "'default' | 'card' | 'muted' | 'sidebar'", "'default'", 'components.sheet.props.variant'],
+                    ['layout', "'fixed' | 'absolute' | 'relative' | 'sticky'", "'fixed'", 'components.sheet.props.layout'],
+                    ['behavior', "'collapsible' | 'static' | 'minify'", "'collapsible'", 'components.sheet.props.behavior'],
+                    ['animation', "'slide' | 'fade-up' | 'pop' | 'bounce' | 'shake' | 'pulse' | 'wobble' | false", "'slide'", 'components.sheet.props.animation'],
+                    ['resizable', 'boolean', 'false', 'components.sheet.props.resizable'],
+                    ['minSize', 'number', '220', 'components.sheet.props.minSize'],
+                    ['maxSize', 'number', '720', 'components.sheet.props.maxSize'],
+                    ['minifiedSize', 'number', '68', 'components.sheet.props.minifiedSize'],
+                    ['minified', 'boolean', '—', 'components.sheet.props.minified'],
+                    ['onMinifiedChange', '(minified: boolean) => void', '—', 'components.sheet.props.onMinifiedChange'],
+                    ['persist', 'boolean', 'false', 'components.sheet.props.persist'],
+                    ['backdrop', 'boolean', 'true', 'components.sheet.props.backdrop'],
                     ['dismissible', 'boolean', 'true', 'components.sheet.props.dismissible'],
+                    ['closeOnOutsideClick', 'boolean', '—', 'components.sheet.props.closeOnOutsideClick'],
                     ['showClose', 'boolean', 'true', 'components.sheet.props.showClose'],
                     ['title', 'ReactNode', '—', 'components.sheet.props.title'],
                     ['description', 'ReactNode', '—', 'components.sheet.props.description'],
                     ['footer', 'ReactNode', '—', 'components.sheet.props.footer'],
                     ['className', 'string', '—', 'components.sheet.props.className'],
                     ['children', 'ReactNode', '—', 'components.sheet.props.children'],
+                ],
+                'propGroups' => [
+                    [
+                        'id' => 'sheet-subcomponents',
+                        'titleKey' => 'components.sheet.propGroups.subcomponents.title',
+                        'descKey' => 'components.sheet.propGroups.subcomponents.desc',
+                        'headersKey' => 'components.sheet.propGroups.subcomponents.headers',
+                        'items' => [
+                            ['SheetHeader', 'HTMLAttributes<HTMLDivElement>', 'components.sheet.propGroups.subcomponents.items.SheetHeader'],
+                            ['SheetTitle', 'HTMLAttributes<HTMLHeadingElement>', 'components.sheet.propGroups.subcomponents.items.SheetTitle'],
+                            ['SheetDescription', 'HTMLAttributes<HTMLParagraphElement>', 'components.sheet.propGroups.subcomponents.items.SheetDescription'],
+                            ['SheetContent', 'HTMLAttributes<HTMLDivElement>', 'components.sheet.propGroups.subcomponents.items.SheetContent'],
+                            ['SheetFooter', 'HTMLAttributes<HTMLDivElement>', 'components.sheet.propGroups.subcomponents.items.SheetFooter'],
+                            ['SheetClose', 'ButtonHTMLAttributes<HTMLButtonElement>', 'components.sheet.propGroups.subcomponents.items.SheetClose'],
+                            ['SheetResizeHandle', 'SheetResizeHandleProps', 'components.sheet.propGroups.subcomponents.items.SheetResizeHandle'],
+                        ],
+                    ],
                 ],
             ],
 
@@ -583,12 +818,14 @@ export function TabsOverview() {
   return (
     <Tabs defaultValue="general">
       <TabsList>
-        <TabsTrigger value="general">General</TabsTrigger>
-        <TabsTrigger value="security" badge="2FA">Security</TabsTrigger>
+        <TabsTrigger value="general" badge={2}>General</TabsTrigger>
+        <TabsTrigger value="security">Security</TabsTrigger>
+        <TabsTrigger value="tokens" badge="New">API Tokens</TabsTrigger>
       </TabsList>
       <TabsPanels>
-        <TabsPanel value="general">General settings panel.</TabsPanel>
-        <TabsPanel value="security">Two-factor configuration.</TabsPanel>
+        <TabsPanel value="general">General workspace configuration.</TabsPanel>
+        <TabsPanel value="security">WebAuthn passkeys and 2FA rules.</TabsPanel>
+        <TabsPanel value="tokens">Scoped API bearer keys.</TabsPanel>
       </TabsPanels>
     </Tabs>
   );
@@ -617,6 +854,39 @@ export function Example() {
 TSX,
                 ],
                 'sections' => [
+                    [
+                        'id' => 'layouts-card',
+                        'titleKey' => 'components.tabs.sections.layoutsCard.title',
+                        'descKey' => 'components.tabs.sections.layoutsCard.desc',
+                        'demo' => 'tabs-layouts-card',
+                        'code' => <<<'TSX'
+import { Card, CardContent, CardHeader, CardTitle, Tabs, TabsList, TabsPanel, TabsPanels, TabsTrigger } from 'vibeui';
+
+export function WorkspaceTabsCard() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Workspace Settings</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Tabs defaultValue="general" layout="cols" variant="sidebar">
+          <TabsList mobileTitle="Workspace section">
+            <TabsTrigger value="general">General</TabsTrigger>
+            <TabsTrigger value="security" badge="2FA">Security</TabsTrigger>
+            <TabsTrigger value="billing">Plan & Quotas</TabsTrigger>
+          </TabsList>
+          <TabsPanels>
+            <TabsPanel value="general">Organization settings</TabsPanel>
+            <TabsPanel value="security">Hardware passkey enforcement</TabsPanel>
+            <TabsPanel value="billing">Enterprise quotas</TabsPanel>
+          </TabsPanels>
+        </Tabs>
+      </CardContent>
+    </Card>
+  );
+}
+TSX,
+                    ],
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.tabs.sections.variants.title',
@@ -647,6 +917,32 @@ export function TabsSizes() {
 TSX,
                     ],
                     [
+                        'id' => 'icons-badges',
+                        'titleKey' => 'components.tabs.sections.iconsBadges.title',
+                        'descKey' => 'components.tabs.sections.iconsBadges.desc',
+                        'demo' => 'tabs-icons-badges',
+                        'code' => <<<'TSX'
+import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTrigger } from 'vibeui';
+
+export function TabsWithIconsAndLazyPanel() {
+  return (
+    <Tabs defaultValue="profile" variant="underline">
+      <TabsList>
+        <TabsTrigger value="profile" icon={<UserIcon />}>Profile</TabsTrigger>
+        <TabsTrigger value="alerts" icon={<BellIcon />} badge={3} badgeVariant="warning">Alerts</TabsTrigger>
+        <TabsTrigger value="telemetry" badge="Lazy" badgeVariant="info">Telemetry</TabsTrigger>
+      </TabsList>
+      <TabsPanels>
+        <TabsPanel value="profile">User settings</TabsPanel>
+        <TabsPanel value="alerts">Alert rules</TabsPanel>
+        <TabsPanel value="telemetry" lazy><HeavyCharts /></TabsPanel>
+      </TabsPanels>
+    </Tabs>
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'controlled',
                         'titleKey' => 'components.tabs.sections.controlled.title',
                         'descKey' => 'components.tabs.sections.controlled.desc',
@@ -659,10 +955,10 @@ export function ControlledFittedTabs() {
   const [tab, setTab] = useState('api');
   return (
     <Tabs value={tab} onValueChange={setTab} fitted variant="pill">
-      <TabsList>
+      <TabsList grow>
         <TabsTrigger value="api" badge="v3">API Routes</TabsTrigger>
         <TabsTrigger value="webhooks" badge={4} badgeVariant="info">Webhooks</TabsTrigger>
-        <TabsTrigger value="billing" disabled>Locked</TabsTrigger>
+        <TabsTrigger value="billing" disabled>Billing (Locked)</TabsTrigger>
       </TabsList>
       <TabsPanels>
         <TabsPanel value="api">API Content</TabsPanel>
@@ -674,13 +970,46 @@ export function ControlledFittedTabs() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'persistence',
+                        'titleKey' => 'components.tabs.sections.persistence.title',
+                        'descKey' => 'components.tabs.sections.persistence.desc',
+                        'demo' => 'tabs-persistence',
+                        'code' => <<<'TSX'
+import { Tabs, TabsList, TabsPanel, TabsPanels, TabsTrigger } from 'vibeui';
+
+export function PersistentUrlTabs() {
+  return (
+    <Tabs id="workspace-tabs" defaultValue="overview" persist syncUrl="tab" mobileMode="collapsible" variant="button">
+      <TabsList mobileTitle="Select persisted view">
+        <TabsTrigger value="overview">Overview</TabsTrigger>
+        <TabsTrigger value="deploys">Deploys</TabsTrigger>
+        <TabsTrigger value="audit">Audit Log</TabsTrigger>
+      </TabsList>
+      <TabsPanels>
+        <TabsPanel value="overview">Saved to localStorage and synced to ?tab=overview</TabsPanel>
+        <TabsPanel value="deploys">Deploys view</TabsPanel>
+        <TabsPanel value="audit">Audit view</TabsPanel>
+      </TabsPanels>
+    </Tabs>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
+                    ['id', 'string', 'Auto useId', 'components.tabs.props.id'],
                     ['value', 'string', '—', 'components.tabs.props.value'],
+                    ['selected', 'string', '—', 'components.tabs.props.selected'],
                     ['defaultValue', 'string', "''", 'components.tabs.props.defaultValue'],
+                    ['default', 'string', "''", 'components.tabs.props.default'],
                     ['onValueChange', '(value: string) => void', '—', 'components.tabs.props.onValueChange'],
                     ['variant', "'pill' | 'underline' | 'button' | 'sidebar'", "'pill'", 'components.tabs.props.variant'],
                     ['layout', "'rows' | 'cols'", "'rows'", 'components.tabs.props.layout'],
+                    ['orientation', "'horizontal' | 'vertical'", "'horizontal'", 'components.tabs.props.orientation'],
+                    ['mobileMode', "'auto' | 'collapsible' | 'scroll' | 'stack'", "'auto'", 'components.tabs.props.mobileMode'],
+                    ['persist', 'boolean', 'false', 'components.tabs.props.persist'],
+                    ['syncUrl', 'boolean | string', 'false', 'components.tabs.props.syncUrl'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.tabs.props.size'],
                     ['fitted', 'boolean', 'false', 'components.tabs.props.fitted'],
                     ['className', 'string', '—', 'components.tabs.props.className'],
@@ -688,15 +1017,49 @@ TSX,
                 ],
                 'propGroups' => [
                     [
+                        'id' => 'tabs-list-props',
+                        'titleKey' => 'components.tabs.propGroups.list.title',
+                        'descKey' => 'components.tabs.propGroups.list.desc',
+                        'items' => [
+                            ['fitted', 'boolean', 'false', 'components.tabs.propGroups.list.props.fitted'],
+                            ['grow', 'boolean', 'false', 'components.tabs.propGroups.list.props.grow'],
+                            ['mobileTitle', 'string', "'Select tab'", 'components.tabs.propGroups.list.props.mobileTitle'],
+                            ['className', 'string', '—', 'components.tabs.propGroups.list.props.className'],
+                        ],
+                    ],
+                    [
+                        'id' => 'tabs-trigger-props',
+                        'titleKey' => 'components.tabs.propGroups.trigger.title',
+                        'descKey' => 'components.tabs.propGroups.trigger.desc',
+                        'items' => [
+                            ['value', 'string', 'required', 'components.tabs.propGroups.trigger.props.value'],
+                            ['icon', 'ReactNode', '—', 'components.tabs.propGroups.trigger.props.icon'],
+                            ['badge', 'string | number', '—', 'components.tabs.propGroups.trigger.props.badge'],
+                            ['badgeVariant', "'default' | 'secondary' | 'outline' | 'destructive' | 'success' | 'warning' | 'info'", "'secondary'", 'components.tabs.propGroups.trigger.props.badgeVariant'],
+                            ['disabled', 'boolean', 'false', 'components.tabs.propGroups.trigger.props.disabled'],
+                            ['className', 'string', '—', 'components.tabs.propGroups.trigger.props.className'],
+                        ],
+                    ],
+                    [
+                        'id' => 'tabs-panel-props',
+                        'titleKey' => 'components.tabs.propGroups.panel.title',
+                        'descKey' => 'components.tabs.propGroups.panel.desc',
+                        'items' => [
+                            ['value', 'string', 'required', 'components.tabs.propGroups.panel.props.value'],
+                            ['lazy', 'boolean', 'false', 'components.tabs.propGroups.panel.props.lazy'],
+                            ['className', 'string', '—', 'components.tabs.propGroups.panel.props.className'],
+                        ],
+                    ],
+                    [
                         'id' => 'tabs-subcomponents',
                         'titleKey' => 'components.tabs.propGroups.subcomponents.title',
                         'descKey' => 'components.tabs.propGroups.subcomponents.desc',
                         'headersKey' => 'components.tabs.propGroups.subcomponents.headers',
                         'items' => [
-                            ['TabsList', 'HTMLAttributes<HTMLDivElement>', 'components.tabs.propGroups.subcomponents.items.TabsList'],
-                            ['TabsTrigger', '{ value, icon?, badge?, badgeVariant?, disabled? }', 'components.tabs.propGroups.subcomponents.items.TabsTrigger'],
-                            ['TabsPanels', 'HTMLAttributes<HTMLDivElement>', 'components.tabs.propGroups.subcomponents.items.TabsPanels'],
-                            ['TabsPanel', '{ value: string }', 'components.tabs.propGroups.subcomponents.items.TabsPanel'],
+                            ['TabsList', 'role="tablist" + mobile collapsible', 'components.tabs.propGroups.subcomponents.items.TabsList'],
+                            ['TabsTrigger', 'Aliases: TabsItem, Tab', 'components.tabs.propGroups.subcomponents.items.TabsTrigger'],
+                            ['TabsPanels', 'Alias: TabsContent', 'components.tabs.propGroups.subcomponents.items.TabsPanels'],
+                            ['TabsPanel', 'role="tabpanel" + beforematch', 'components.tabs.propGroups.subcomponents.items.TabsPanel'],
                         ],
                     ],
                 ],
@@ -714,9 +1077,10 @@ import { Accordion, AccordionItem } from 'vibeui';
 
 export function AccordionOverview() {
   return (
-    <Accordion>
+    <Accordion type="single" collapsible variant="card">
       <AccordionItem title="Does Vibe UI React require PHP?" defaultOpen>No — ships pure TypeScript components.</AccordionItem>
       <AccordionItem title="Can I copy editable TSX files?">Yes — run npx vibeui add.</AccordionItem>
+      <AccordionItem title="Disabled section" disabled>Locked content.</AccordionItem>
     </Accordion>
   );
 }
@@ -738,6 +1102,33 @@ export function Example() {
 TSX,
                 ],
                 'sections' => [
+                    [
+                        'id' => 'composable',
+                        'titleKey' => 'components.accordion.sections.composable.title',
+                        'descKey' => 'components.accordion.sections.composable.desc',
+                        'demo' => 'accordion-composable',
+                        'code' => <<<'TSX'
+import { Accordion, AccordionContent, AccordionHeading, AccordionItem } from 'vibeui';
+
+export function ComposableAccordion() {
+  return (
+    <Accordion type="single" collapsible>
+      <AccordionItem value="shorthand" title="Shorthand Item" defaultOpen>
+        Uses title prop shorthand.
+      </AccordionItem>
+      <AccordionItem value="granular">
+        <AccordionHeading headingLevel="h4" subtitle="Custom trigger region" badge="Composable" badgeVariant="info">
+          Granular AccordionHeading
+        </AccordionHeading>
+        <AccordionContent forceMount>
+          Revealed via hidden="until-found" and kept mounted with forceMount.
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+TSX,
+                    ],
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.accordion.sections.variants.title',
@@ -769,6 +1160,32 @@ export function AccordionSizes() {
 TSX,
                     ],
                     [
+                        'id' => 'icons-badges',
+                        'titleKey' => 'components.accordion.sections.iconsBadges.title',
+                        'descKey' => 'components.accordion.sections.iconsBadges.desc',
+                        'demo' => 'accordion-icons-badges',
+                        'code' => <<<'TSX'
+import { Accordion, AccordionItem } from 'vibeui';
+
+export function RichAccordionHeaders() {
+  return (
+    <Accordion variant="separated">
+      <AccordionItem
+        title="Production API Keys"
+        subtitle="Bearer token rotation and IP allowlists"
+        icon={<KeyIcon />}
+        badge="Active"
+        badgeVariant="success"
+        defaultOpen
+      >
+        Rotate server-side secret tokens without downtime.
+      </AccordionItem>
+    </Accordion>
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'options',
                         'titleKey' => 'components.accordion.sections.options.title',
                         'descKey' => 'components.accordion.sections.options.desc',
@@ -776,12 +1193,18 @@ TSX,
                         'code' => <<<'TSX'
 import { Accordion, AccordionItem } from 'vibeui';
 
-export function MultiAccordion() {
+export function AccordionOptions() {
   return (
-    <Accordion type="multiple" variant="card" chevronPosition="left">
-      <AccordionItem title="Open by Default" defaultOpen>Simultaneous panel expansion enabled.</AccordionItem>
-      <AccordionItem title="Disabled Panel" disabled>Cannot be expanded.</AccordionItem>
-    </Accordion>
+    <div className="space-y-4">
+      <Accordion type="multiple" variant="card" chevronPosition="left">
+        <AccordionItem title="Open by Default" defaultOpen>Simultaneous panel expansion enabled.</AccordionItem>
+        <AccordionItem title="Disabled Panel" disabled>Cannot be expanded.</AccordionItem>
+      </Accordion>
+      <Accordion type="single" collapsible={false} chevron={false} variant="filled">
+        <AccordionItem title="Always One Panel Open" defaultOpen>Cannot collapse all items.</AccordionItem>
+        <AccordionItem title="Second Locked Panel">Switch active item.</AccordionItem>
+      </Accordion>
+    </div>
   );
 }
 TSX,
@@ -789,15 +1212,14 @@ TSX,
                 ],
                 'props' => [
                     ['type', "'single' | 'multiple'", "'single'", 'components.accordion.props.type'],
-                    ['value', 'string | string[]', '—', 'components.accordion.props.value'],
-                    ['defaultValue', 'string | string[]', '—', 'components.accordion.props.defaultValue'],
-                    ['onValueChange', '(value: string | string[]) => void', '—', 'components.accordion.props.onValueChange'],
                     ['collapsible', 'boolean', 'true', 'components.accordion.props.collapsible'],
-                    ['headingLevel', "'h2' | 'h3' | 'h4' | 'div'", "'h3'", 'components.accordion.props.headingLevel'],
                     ['variant', "'default' | 'separated' | 'card' | 'flush' | 'filled' | 'muted'", "'default'", 'components.accordion.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.accordion.props.size'],
                     ['chevron', 'boolean', 'true', 'components.accordion.props.chevron'],
                     ['chevronPosition', "'left' | 'right'", "'right'", 'components.accordion.props.chevronPosition'],
+                    ['value', 'string | string[]', '—', 'components.accordion.props.value'],
+                    ['defaultValue', 'string | string[]', '—', 'components.accordion.props.defaultValue'],
+                    ['onValueChange', '(value: string | string[]) => void', '—', 'components.accordion.props.onValueChange'],
                     ['className', 'string', '—', 'components.accordion.props.className'],
                     ['children', 'ReactNode', '—', 'components.accordion.props.children'],
                 ],
@@ -807,16 +1229,28 @@ TSX,
                         'titleKey' => 'components.accordion.propGroups.item.title',
                         'descKey' => 'components.accordion.propGroups.item.desc',
                         'items' => [
-                            ['value', 'string', '—', 'components.accordion.propGroups.item.props.value'],
-                            ['title', 'ReactNode', 'required', 'components.accordion.propGroups.item.props.title'],
+                            ['value', 'string', 'Auto useId', 'components.accordion.propGroups.item.props.value'],
+                            ['title', 'ReactNode', '—', 'components.accordion.propGroups.item.props.title'],
                             ['subtitle', 'ReactNode', '—', 'components.accordion.propGroups.item.props.subtitle'],
                             ['icon', 'ReactNode', '—', 'components.accordion.propGroups.item.props.icon'],
                             ['badge', 'ReactNode', '—', 'components.accordion.propGroups.item.props.badge'],
-                            ['badgeVariant', "'default' | 'secondary' | 'outline' | 'destructive'", "'secondary'", 'components.accordion.propGroups.item.props.badgeVariant'],
+                            ['badgeVariant', "'default' | 'secondary' | 'outline' | 'destructive' | 'success' | 'warning' | 'info'", "'secondary'", 'components.accordion.propGroups.item.props.badgeVariant'],
                             ['defaultOpen', 'boolean', 'false', 'components.accordion.propGroups.item.props.defaultOpen'],
                             ['disabled', 'boolean', 'false', 'components.accordion.propGroups.item.props.disabled'],
+                            ['headingLevel', "'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'div'", "'h3'", 'components.accordion.propGroups.item.props.headingLevel'],
                             ['children', 'ReactNode', 'required', 'components.accordion.propGroups.item.props.children'],
                             ['className', 'string', '—', 'components.accordion.propGroups.item.props.className'],
+                        ],
+                    ],
+                    [
+                        'id' => 'accordion-heading-content-props',
+                        'titleKey' => 'components.accordion.propGroups.headingContent.title',
+                        'descKey' => 'components.accordion.propGroups.headingContent.desc',
+                        'items' => [
+                            ['headingLevel', "'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'div'", "'h3'", 'components.accordion.propGroups.headingContent.props.headingLevel'],
+                            ['chevron', 'boolean', 'Inherit', 'components.accordion.propGroups.headingContent.props.chevron'],
+                            ['chevronPosition', "'left' | 'right'", 'Inherit', 'components.accordion.propGroups.headingContent.props.chevronPosition'],
+                            ['forceMount', 'boolean', 'false', 'components.accordion.propGroups.headingContent.props.forceMount'],
                         ],
                     ],
                 ],
@@ -869,6 +1303,48 @@ export function Example() {
 TSX,
                 ],
                 'sections' => [
+                    [
+                        'id' => 'compound',
+                        'titleKey' => 'components.stepper.sections.compound.title',
+                        'descKey' => 'components.stepper.sections.compound.desc',
+                        'demo' => 'stepper-compound',
+                        'code' => <<<'TSX'
+import {
+  Input,
+  Stepper,
+  StepperActions,
+  StepperFinish,
+  StepperHeader,
+  StepperNext,
+  StepperPanel,
+  StepperPanels,
+  StepperPrevious,
+  StepperStep,
+} from 'vibeui';
+
+export function WizardStepper() {
+  return (
+    <Stepper defaultStep="account" onFinish={() => alert('Done!')}>
+      <StepperHeader>
+        <StepperStep value="account" title="Organization" description="Company details" />
+        <StepperStep value="region" title="Cluster Region" description="Edge placement" />
+        <StepperStep value="launch" title="Review" description="Launch wizard" />
+      </StepperHeader>
+      <StepperPanels>
+        <StepperPanel value="account"><Input label="Organization" /></StepperPanel>
+        <StepperPanel value="region">Region summary</StepperPanel>
+        <StepperPanel value="launch">Ready to launch</StepperPanel>
+      </StepperPanels>
+      <StepperActions>
+        <StepperPrevious />
+        <StepperNext>Continue</StepperNext>
+        <StepperFinish>Finish Setup</StepperFinish>
+      </StepperActions>
+    </Stepper>
+  );
+}
+TSX,
+                    ],
                     [
                         'id' => 'variants',
                         'titleKey' => 'components.stepper.sections.variants.title',
@@ -924,101 +1400,83 @@ export function LinearVerticalStepper() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'states',
+                        'titleKey' => 'components.stepper.sections.states.title',
+                        'descKey' => 'components.stepper.sections.states.desc',
+                        'demo' => 'stepper-icons-errors',
+                        'code' => <<<'TSX'
+import { Stepper, StepperHeader, StepperPanel, StepperPanels, StepperStep } from 'vibeui';
+
+export function StepperIconsAndErrors() {
+  return (
+    <Stepper defaultValue="billing">
+      <StepperHeader>
+        <StepperStep value="identity" title="Identity Verified" icon={<UserIcon />} completedIcon={<CheckIcon />} />
+        <StepperStep value="billing" title="Payment Failed" description="Card authorization error" error />
+        <StepperStep value="archive" title="Locked Archive" disabled />
+      </StepperHeader>
+      <StepperPanels>
+        <StepperPanel value="identity">Verified</StepperPanel>
+        <StepperPanel value="billing">Retry card authorization</StepperPanel>
+        <StepperPanel value="archive">Locked</StepperPanel>
+      </StepperPanels>
+    </Stepper>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
-                    ['steps', 'StepperStepItem[]', 'required', 'components.stepper.props.steps'],
+                    ['steps', 'StepperStepItem[]', '—', 'components.stepper.props.steps'],
                     ['step', 'number', '—', 'components.stepper.props.step'],
+                    ['value', 'string | number', '—', 'components.stepper.props.value'],
                     ['defaultStep', 'number', '0', 'components.stepper.props.defaultStep'],
+                    ['default', 'string | number', '—', 'components.stepper.props.default'],
                     ['onStepChange', '(step: number) => void', '—', 'components.stepper.props.onStepChange'],
+                    ['onValueChange', '(value: string) => void', '—', 'components.stepper.props.onValueChange'],
+                    ['onFinish', '() => void', '—', 'components.stepper.props.onFinish'],
                     ['variant', "'default' | 'dots' | 'progress' | 'cards' | 'pill'", "'default'", 'components.stepper.props.variant'],
                     ['size', "'sm' | 'md' | 'lg'", "'md'", 'components.stepper.props.size'],
                     ['orientation', "'horizontal' | 'vertical'", "'horizontal'", 'components.stepper.props.orientation'],
                     ['clickable', 'boolean', 'true', 'components.stepper.props.clickable'],
                     ['linear', 'boolean', 'false', 'components.stepper.props.linear'],
                     ['className', 'string', '—', 'components.stepper.props.className'],
+                    ['children', 'ReactNode', '—', 'components.stepper.props.children'],
                 ],
-            ],
-
-            'slider' => [
-                'route' => 'docs.react.slider.index',
-                'groupKey' => 'data_nav',
-                'secondaryBadge' => '<Slider>',
-                'installSlug' => 'slider',
-                'heroPreview' => [
-                    'demo' => 'slider-overview',
-                    'code' => <<<'TSX'
-import { Slider } from 'vibeui';
-
-export function SliderOverview() {
-  return (
-    <Slider cols={3} gap="md" label="Feature highlights">
-      <div className="p-6 rounded-xl border">Slide 1</div>
-      <div className="p-6 rounded-xl border">Slide 2</div>
-      <div className="p-6 rounded-xl border">Slide 3</div>
-    </Slider>
-  );
-}
-TSX,
-                ],
-                'usage' => [
-                    'descKey' => 'components.slider.usage.desc',
-                    'code' => <<<'TSX'
-import { Slider } from 'vibeui';
-
-export function Example() {
-  return (
-    <Slider cols={2} gap="md">
-      <div className="p-6 border rounded-xl">Slide A</div>
-      <div className="p-6 border rounded-xl">Slide B</div>
-    </Slider>
-  );
-}
-TSX,
-                ],
-                'sections' => [
+                'propGroups' => [
                     [
-                        'id' => 'variants',
-                        'titleKey' => 'components.slider.sections.variants.title',
-                        'descKey' => 'components.slider.sections.variants.desc',
-                        'previews' => [
-                            ['title' => 'variant="default"', 'demo' => 'slider-variant-default', 'code' => '<Slider variant="default"><div className="p-6">Slide 1</div><div className="p-6">Slide 2</div></Slider>'],
-                            ['title' => 'variant="card"', 'demo' => 'slider-variant-card', 'code' => '<Slider variant="card"><div className="p-6">Slide 1</div><div className="p-6">Slide 2</div></Slider>'],
-                            ['title' => 'variant="flush"', 'demo' => 'slider-variant-flush', 'code' => '<Slider variant="flush"><div className="p-6">Slide 1</div><div className="p-6">Slide 2</div></Slider>'],
-                            ['title' => 'variant="elevated"', 'demo' => 'slider-variant-elevated', 'code' => '<Slider variant="elevated"><div className="p-6">Slide 1</div><div className="p-6">Slide 2</div></Slider>'],
-                            ['title' => 'variant="muted"', 'demo' => 'slider-variant-muted', 'code' => '<Slider variant="muted"><div className="p-6">Slide 1</div><div className="p-6">Slide 2</div></Slider>'],
+                        'id' => 'stepper-step-props',
+                        'titleKey' => 'components.stepper.propGroups.step.title',
+                        'descKey' => 'components.stepper.propGroups.step.desc',
+                        'items' => [
+                            ['value', 'string | number', 'Index', 'components.stepper.propGroups.step.props.value'],
+                            ['step', 'string | number', '—', 'components.stepper.propGroups.step.props.step'],
+                            ['indexOverride', 'number', '—', 'components.stepper.propGroups.step.props.indexOverride'],
+                            ['title', 'ReactNode', '—', 'components.stepper.propGroups.step.props.title'],
+                            ['description', 'ReactNode', '—', 'components.stepper.propGroups.step.props.description'],
+                            ['icon', 'ReactNode', 'Step #', 'components.stepper.propGroups.step.props.icon'],
+                            ['completedIcon', 'ReactNode', "'✓'", 'components.stepper.propGroups.step.props.completedIcon'],
+                            ['disabled', 'boolean', 'false', 'components.stepper.propGroups.step.props.disabled'],
+                            ['error', 'boolean', 'false', 'components.stepper.propGroups.step.props.error'],
+                            ['clickable', 'boolean', 'Inherit', 'components.stepper.propGroups.step.props.clickable'],
                         ],
                     ],
                     [
-                        'id' => 'options',
-                        'titleKey' => 'components.slider.sections.options.title',
-                        'descKey' => 'components.slider.sections.options.desc',
-                        'demo' => 'slider-options',
-                        'code' => <<<'TSX'
-import { Slider } from 'vibeui';
-
-export function HoverSlider() {
-  return (
-    <Slider cols={2} gap="sm" variant="card" controls="hover" loop={false}>
-      <div className="p-6">Slide 1</div>
-      <div className="p-6">Slide 2</div>
-      <div className="p-6">Slide 3</div>
-    </Slider>
-  );
-}
-TSX,
+                        'id' => 'stepper-subcomponents',
+                        'titleKey' => 'components.stepper.propGroups.subcomponents.title',
+                        'descKey' => 'components.stepper.propGroups.subcomponents.desc',
+                        'headersKey' => 'components.stepper.propGroups.subcomponents.headers',
+                        'items' => [
+                            ['StepperHeader', 'role="tablist" wrapper', 'components.stepper.propGroups.subcomponents.items.StepperHeader'],
+                            ['StepperPanels', 'Step panel wrapper', 'components.stepper.propGroups.subcomponents.items.StepperPanels'],
+                            ['StepperPanel', 'step / value prop', 'components.stepper.propGroups.subcomponents.items.StepperPanel'],
+                            ['StepperActions', 'Action bar footer', 'components.stepper.propGroups.subcomponents.items.StepperActions'],
+                            ['StepperPrevious', 'Secondary Back button', 'components.stepper.propGroups.subcomponents.items.StepperPrevious'],
+                            ['StepperNext', 'Hidden on last step', 'components.stepper.propGroups.subcomponents.items.StepperNext'],
+                            ['StepperFinish', 'Triggers onFinish on last step', 'components.stepper.propGroups.subcomponents.items.StepperFinish'],
+                        ],
                     ],
-                ],
-                'props' => [
-                    ['label', 'string', "'Carousel showcase'", 'components.slider.props.label'],
-                    ['cols', '1 | 2 | 3 | 4', '1', 'components.slider.props.cols'],
-                    ['gap', "'none' | 'xs' | 'sm' | 'md' | 'lg'", "'md'", 'components.slider.props.gap'],
-                    ['variant', "'default' | 'card' | 'flush' | 'elevated' | 'muted'", "'default'", 'components.slider.props.variant'],
-                    ['loop', 'boolean', 'true', 'components.slider.props.loop'],
-                    ['autoplay', 'boolean | number', 'false', 'components.slider.props.autoplay'],
-                    ['controls', "boolean | 'hover'", 'true', 'components.slider.props.controls'],
-                    ['markers', 'boolean', 'true', 'components.slider.props.markers'],
-                    ['children', 'ReactNode', 'required', 'components.slider.props.children'],
-                    ['className', 'string', '—', 'components.slider.props.className'],
                 ],
             ],
 
@@ -1049,6 +1507,51 @@ TSX,
                 ],
                 'sections' => [
                     [
+                        'id' => 'fallbacks',
+                        'titleKey' => 'components.image.sections.fallbacks.title',
+                        'descKey' => 'components.image.sections.fallbacks.desc',
+                        'demo' => 'image-fallbacks',
+                        'code' => <<<'TSX'
+import { VibeImage } from 'vibeui';
+
+export function ImageFallbacks() {
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <VibeImage src="/missing.png" name="Fahril Hafizh" fallback="initials" aspectRatio="square" />
+      <VibeImage src="/missing.png" initials="VU" fallback="initials" initialsClassName="bg-primary/15 text-primary" aspectRatio="square" />
+      <VibeImage src="/missing.png" fallback="placeholder" aspectRatio="square" />
+      <VibeImage src="/missing.png" fallback="/backup-cover.jpg" aspectRatio="square" />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'gallery-lightbox',
+                        'titleKey' => 'components.image.sections.galleryLightbox.title',
+                        'descKey' => 'components.image.sections.galleryLightbox.desc',
+                        'demo' => 'image-gallery-lightbox',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { Button, ImageGallery, ImageLightbox, VibeImage } from 'vibeui';
+
+export function GalleryWithStandaloneLightbox() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <ImageGallery group="product-gallery" className="grid grid-cols-3 gap-3">
+        <VibeImage src="/thumb-1.jpg" previewSrc="/full-1.jpg" zoom caption="Slide 1 (HD previewSrc)" />
+        <VibeImage src="/thumb-2.jpg" previewSrc="/full-2.jpg" preview caption="Slide 2 (preview alias)" />
+        <VibeImage src="/thumb-3.jpg" zoom zoomIcon={false} caption="Slide 3 (zoomIcon hidden)" />
+      </ImageGallery>
+      <Button size="xs" variant="secondary" onClick={() => setOpen(true)}>Open Standalone Lightbox</Button>
+      <ImageLightbox open={open} onOpenChange={setOpen} src="/full-1.jpg" alt="Fullscreen Lightbox" />
+    </>
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'aspects',
                         'titleKey' => 'components.image.sections.aspects.title',
                         'descKey' => 'components.image.sections.aspects.desc',
@@ -1056,12 +1559,44 @@ TSX,
                         'code' => <<<'TSX'
 import { VibeImage } from 'vibeui';
 
-export function ImageAspectsAndFallback() {
+export function ImageAspectsAndCaption() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <VibeImage src="/square.jpg" aspectRatio="square" zoom caption="Square (Click to Zoom)" />
+      <VibeImage src="/square.jpg" aspectRatio="square" zoom caption="Square (1:1)" />
       <VibeImage src="/wide.jpg" aspectRatio="video" zoom caption="16:9 Video Aspect" />
-      <VibeImage src="/missing.png" aspectRatio="video" caption="Graceful SVG Fallback" />
+      <VibeImage src="/tall.jpg" aspectRatio="portrait" zoom caption={<span>Portrait 3:4 Caption</span>} />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'styling',
+                        'titleKey' => 'components.image.sections.styling.title',
+                        'descKey' => 'components.image.sections.styling.desc',
+                        'demo' => 'image-styling',
+                        'code' => <<<'TSX'
+import { VibeImage } from 'vibeui';
+
+export function PriorityAndHoverFilterImage() {
+  return (
+    <div className="grid grid-cols-2 gap-4">
+      <VibeImage
+        src="/hero.jpg"
+        aspectRatio="video"
+        priority
+        wrapperClassName="ring-2 ring-primary/30 rounded-2xl"
+        imgClassName="grayscale hover:grayscale-0 hover:scale-105 transition-all"
+        caption="Priority LCP preload & hover zoom"
+      />
+      <VibeImage
+        src="/logo.png"
+        aspectRatio="video"
+        lazy={false}
+        skeleton={false}
+        imgClassName="object-contain bg-zinc-950 p-2"
+        caption="No skeleton + object-contain"
+      />
     </div>
   );
 }
@@ -1071,13 +1606,37 @@ TSX,
                 'props' => [
                     ['src', 'string', '—', 'components.image.props.src'],
                     ['alt', 'string', "''", 'components.image.props.alt'],
-                    ['aspectRatio', "'auto' | 'square' | 'video' | 'portrait'", "'auto'", 'components.image.props.aspectRatio'],
-                    ['zoom', 'boolean', 'false', 'components.image.props.zoom'],
-                    ['skeleton', 'boolean', 'true', 'components.image.props.skeleton'],
-                    ['fallback', 'string', 'Built-in SVG data URI', 'components.image.props.fallback'],
+                    ['name', 'string', '—', 'components.image.props.name'],
+                    ['initials', 'string', '—', 'components.image.props.initials'],
+                    ['fallback', "string | 'initials' | 'placeholder' | 'none'", 'Built-in SVG URI', 'components.image.props.fallback'],
                     ['caption', 'ReactNode', '—', 'components.image.props.caption'],
+                    ['skeleton', 'boolean', 'true', 'components.image.props.skeleton'],
+                    ['lazy', 'boolean', 'true', 'components.image.props.lazy'],
+                    ['priority', 'boolean', 'false', 'components.image.props.priority'],
+                    ['zoom', 'boolean', 'false', 'components.image.props.zoom'],
+                    ['preview', 'boolean', 'false', 'components.image.props.preview'],
+                    ['previewSrc', 'string', '—', 'components.image.props.previewSrc'],
+                    ['zoomIcon', 'boolean', 'true', 'components.image.props.zoomIcon'],
+                    ['aspectRatio', "'auto' | 'square' | 'video' | 'portrait'", "'auto'", 'components.image.props.aspectRatio'],
                     ['wrapperClassName', 'string', '—', 'components.image.props.wrapperClassName'],
+                    ['imgClassName', 'string', '—', 'components.image.props.imgClassName'],
+                    ['initialsClassName', 'string', '—', 'components.image.props.initialsClassName'],
                     ['className', 'string', '—', 'components.image.props.className'],
+                ],
+                'propGroups' => [
+                    [
+                        'id' => 'image-gallery-lightbox-props',
+                        'titleKey' => 'components.image.propGroups.galleryLightbox.title',
+                        'descKey' => 'components.image.propGroups.galleryLightbox.desc',
+                        'items' => [
+                            ['group', 'string', "'default'", 'components.image.propGroups.galleryLightbox.props.group'],
+                            ['open', 'boolean', 'false', 'components.image.propGroups.galleryLightbox.props.open'],
+                            ['onOpenChange', '(open: boolean) => void', '—', 'components.image.propGroups.galleryLightbox.props.onOpenChange'],
+                            ['src', 'string', '—', 'components.image.propGroups.galleryLightbox.props.src'],
+                            ['alt', 'string', '—', 'components.image.propGroups.galleryLightbox.props.alt'],
+                            ['caption', 'ReactNode', '—', 'components.image.propGroups.galleryLightbox.props.caption'],
+                        ],
+                    ],
                 ],
             ],
 
@@ -1622,6 +2181,50 @@ TSX,
                 ],
                 'sections' => [
                     [
+                        'id' => 'loading-promise',
+                        'titleKey' => 'components.toast.sections.loading_promise.title',
+                        'descKey' => 'components.toast.sections.loading_promise.desc',
+                        'demo' => 'toast-loading-promise',
+                        'code' => <<<'TSX'
+import { Button, useVibeToast } from 'vibeui';
+
+export function AsyncProgressToast() {
+  const toast = useVibeToast();
+
+  const upload = () => {
+    const id = toast.loading('Uploading bundle...', { progress: 20, progressLabel: '20%' });
+    setTimeout(() => toast.update(id, { type: 'success', message: 'Upload finished!', progress: 100, timeout: 3000 }), 1000);
+  };
+
+  const publish = () => toast.promise(fetch('/api/publish'), {
+    loading: 'Publishing release...',
+    success: 'Published cleanly!',
+    error: 'Publish failed',
+  });
+
+  return <Button variant="primary" onClick={publish}>Run Promise</Button>;
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'animations-sound',
+                        'titleKey' => 'components.toast.sections.animations_sound.title',
+                        'descKey' => 'components.toast.sections.animations_sound.desc',
+                        'demo' => 'toast-animations-sound',
+                        'code' => <<<'TSX'
+import { Button, useVibeToast } from 'vibeui';
+
+export function CustomSoundAndMotion() {
+  const toast = useVibeToast();
+  return (
+    <Button onClick={() => toast.toast({ type: 'info', title: 'Pop Motion', message: 'Muted chime notice.', animation: 'pop', sound: false })}>
+      Trigger Muted Pop Toast
+    </Button>
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'options',
                         'titleKey' => 'components.toast.sections.options.title',
                         'descKey' => 'components.toast.sections.options.desc',
@@ -1675,7 +2278,9 @@ TSX,
                     ['timeout', 'number', '2800', 'components.toast.props.timeout'],
                     ['max', 'number', '4', 'components.toast.props.max'],
                     ['dedupMs', 'number', '1200', 'components.toast.props.dedupMs'],
+                    ['compact', 'boolean', 'true', 'components.toast.props.compact'],
                     ['sound', 'VibeSoundSetting', 'true', 'components.toast.props.sound'],
+                    ['animation', "boolean | 'fade-up' | 'pop' | 'bounce' | 'pulse' | 'shake' | 'wobble'", 'true', 'components.toast.props.animation'],
                     ['children', 'ReactNode', 'required', 'components.toast.props.children'],
                 ],
                 'propGroups' => [
@@ -1685,8 +2290,9 @@ TSX,
                         'descKey' => 'components.toast.propGroups.hooks.desc',
                         'headersKey' => 'components.toast.propGroups.hooks.headers',
                         'items' => [
-                            ['useVibeToast()', '{ toast, success, error, warning, info, dismiss }', 'components.toast.propGroups.hooks.items.useVibeToast'],
-                            ['ToastInput', '{ id?, type?, title?, message, timeout?, position? }', 'components.toast.propGroups.hooks.items.ToastInput'],
+                            ['useVibeToast()', '{ toast, success, error, warning, info, loading, update, promise, dismiss }', 'components.toast.propGroups.hooks.items.useVibeToast'],
+                            ['ToastInput', '{ id?, type?, title?, message, timeout?, position?, progress?, progressLabel?, sound?, animation?, icon? }', 'components.toast.propGroups.hooks.items.ToastInput'],
+                            ['ToastPromiseMessages', '{ loading, success, error }', 'components.toast.propGroups.hooks.items.ToastPromiseMessages'],
                             ['useInertiaFlashToast(flash)', '(flash?: InertiaFlashPayload | null) => void', 'components.toast.propGroups.hooks.items.useInertiaFlashToast'],
                         ],
                     ],
@@ -1763,6 +2369,61 @@ export function StickyDenseTable() {
 TSX,
                     ],
                     [
+                        'id' => 'sortable',
+                        'titleKey' => 'components.table.sections.sortable.title',
+                        'descKey' => 'components.table.sections.sortable.desc',
+                        'demo' => 'table-sortable',
+                        'code' => <<<'TSX'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'vibeui';
+
+export function SortableTable() {
+  return (
+    <Table caption="Built-in natural sort with live aria-sort feedback">
+      <TableHeader>
+        <TableRow>
+          <TableHead sortable>Service</TableHead>
+          <TableHead sortable>Region</TableHead>
+          <TableHead sortable align="right">Requests / min</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow><TableCell>api-gateway</TableCell><TableCell>sin-1</TableCell><TableCell align="right">14200</TableCell></TableRow>
+        <TableRow><TableCell>auth-worker</TableCell><TableCell>iad-1</TableCell><TableCell align="right">3850</TableCell></TableRow>
+      </TableBody>
+    </Table>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'selection',
+                        'titleKey' => 'components.table.sections.selection.title',
+                        'descKey' => 'components.table.sections.selection.desc',
+                        'demo' => 'table-selection',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'vibeui';
+
+export function SelectableTable() {
+  const [selectedKeys, setSelectedKeys] = useState<string[]>(['srv-1']);
+  return (
+    <Table selectable dragSelect selectedKeys={selectedKeys} onSelectionChange={setSelectedKeys}>
+      <TableHeader>
+        <TableRow>
+          <TableHead><input type="checkbox" aria-label="Select all" /></TableHead>
+          <TableHead>Node</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow value="srv-1"><TableCell><input type="checkbox" /></TableCell><TableCell>axum-edge-01</TableCell></TableRow>
+        <TableRow value="srv-2"><TableCell><input type="checkbox" /></TableCell><TableCell>axum-edge-02</TableCell></TableRow>
+      </TableBody>
+    </Table>
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'empty-state',
                         'titleKey' => 'components.table.sections.empty.title',
                         'descKey' => 'components.table.sections.empty.desc',
@@ -1790,6 +2451,13 @@ TSX,
                     ['dense', 'boolean', 'false', 'components.table.props.dense'],
                     ['hoverable', 'boolean', 'true', 'components.table.props.hoverable'],
                     ['caption', 'ReactNode', '—', 'components.table.props.caption'],
+                    ['selectable', 'boolean', 'false', 'components.table.props.selectable'],
+                    ['dragSelect', 'boolean', 'true', 'components.table.props.dragSelect'],
+                    ['selectedKeys', 'string[]', '—', 'components.table.props.selectedKeys'],
+                    ['defaultSelectedKeys', 'string[]', '[]', 'components.table.props.defaultSelectedKeys'],
+                    ['onSelectionChange', '(keys: string[]) => void', '—', 'components.table.props.onSelectionChange'],
+                    ['confirmUnselectLabels', '{ title?, message?, confirm?, cancel? }', 'Default EN copy', 'components.table.props.confirmUnselectLabels'],
+                    ['dragLabels', '{ selecting?, deselecting? }', 'Default EN copy', 'components.table.props.dragLabels'],
                     ['wrapperClassName', 'string', '—', 'components.table.props.wrapperClassName'],
                     ['className', 'string', '—', 'components.table.props.className'],
                 ],
@@ -1803,7 +2471,7 @@ TSX,
                             ['TableHeader', 'sticky?: boolean', 'components.table.propGroups.subcomponents.items.TableHeader'],
                             ['TableBody', 'HTMLAttributes<HTMLTableSectionElement>', 'components.table.propGroups.subcomponents.items.TableBody'],
                             ['TableFooter', 'HTMLAttributes<HTMLTableSectionElement>', 'components.table.propGroups.subcomponents.items.TableFooter'],
-                            ['TableRow', 'selected?: boolean, clickable?: boolean', 'components.table.propGroups.subcomponents.items.TableRow'],
+                            ['TableRow', 'selected?, clickable?, value?: string | number', 'components.table.propGroups.subcomponents.items.TableRow'],
                             ['TableHead', 'align?, sortable?, sorted?, direction?, onSort?', 'components.table.propGroups.subcomponents.items.TableHead'],
                             ['TableCell', "align?, variant?: 'default' | 'strong' | 'muted', nowrap?", 'components.table.propGroups.subcomponents.items.TableCell'],
                             ['TableEmpty', 'colSpan, title?, description?, icon?, children?', 'components.table.propGroups.subcomponents.items.TableEmpty'],
@@ -1953,14 +2621,37 @@ export function WrappedScrollableHighlight() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'composition',
+                        'titleKey' => 'components.highlight.sections.composition.title',
+                        'descKey' => 'components.highlight.sections.composition.desc',
+                        'demo' => 'highlight-composition',
+                        'code' => <<<'TSX'
+import { Highlight } from 'vibeui';
+
+export function TerminalAndCustomHighlighter() {
+  return (
+    <div className="space-y-4">
+      <Highlight lang="bash" filename="Deploy CLI" icon="terminal" badge="SHELL" copyMode="icon" code="npx vibeui init" />
+      <Highlight header={false} language="json" code='{ "status": "ok" }' />
+    </div>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
                     ['code', 'string', 'required', 'components.highlight.props.code'],
                     ['language', 'string', "'tsx'", 'components.highlight.props.language'],
+                    ['lang', 'string', '—', 'components.highlight.props.lang'],
                     ['title', 'ReactNode', '—', 'components.highlight.props.title'],
+                    ['filename', 'ReactNode', '—', 'components.highlight.props.filename'],
+                    ['icon', "'terminal' | 'file' | 'code' | ReactNode", 'Auto', 'components.highlight.props.icon'],
+                    ['header', 'boolean', 'Auto', 'components.highlight.props.header'],
                     ['theme', "'vibe' | 'github-dark' | 'github-light' | 'dracula' | 'tokyo-night' | 'one-dark' | 'monokai' | 'nord'", "'vibe'", 'components.highlight.props.theme'],
-                    ['badge', 'boolean', 'true', 'components.highlight.props.badge'],
+                    ['badge', 'boolean | string', 'true', 'components.highlight.props.badge'],
                     ['lineNumbers', 'boolean', 'false', 'components.highlight.props.lineNumbers'],
+                    ['lines', 'boolean', 'false', 'components.highlight.props.lines'],
                     ['copyable', 'boolean', 'true', 'components.highlight.props.copyable'],
                     ['copyMode', "'label' | 'icon'", "'label'", 'components.highlight.props.copyMode'],
                     ['wrap', 'boolean', 'false', 'components.highlight.props.wrap'],
@@ -1968,98 +2659,14 @@ TSX,
                     ['highlighter', '(code: string, language?: string) => string', '—', 'components.highlight.props.highlighter'],
                     ['className', 'string', '—', 'components.highlight.props.className'],
                 ],
-            ],
-
-            'todo' => [
-                'route' => 'docs.react.todo.index',
-                'groupKey' => 'data_nav',
-                'secondaryBadge' => '<Todo>',
-                'installSlug' => 'todo',
-                'heroPreview' => [
-                    'center' => false,
-                    'demo' => 'todo-overview',
-                    'code' => <<<'TSX'
-import { Todo } from 'vibeui';
-
-export function TodoOverview() {
-  return <Todo layout="list" reorderable />;
-}
-TSX,
-                ],
-                'usage' => [
-                    'descKey' => 'components.todo.usage.desc',
-                    'code' => <<<'TSX'
-import { Todo } from 'vibeui';
-
-export function Example() {
-  return <Todo defaultItems={[{ id: '1', title: 'Ship v2.0', completed: false, priority: 'high' }]} />;
-}
-TSX,
-                ],
-                'sections' => [
-                    [
-                        'id' => 'variants',
-                        'titleKey' => 'components.todo.sections.variants.title',
-                        'descKey' => 'components.todo.sections.variants.desc',
-                        'center' => false,
-                        'previews' => [
-                            ['title' => 'layout="list"', 'center' => false, 'demo' => 'todo-variant-list', 'code' => '<Todo layout="list" defaultItems={[{ id: \'1\', title: \'Draft spec\', completed: false }]} />'],
-                            ['title' => 'layout="board"', 'center' => false, 'demo' => 'todo-variant-board', 'code' => '<Todo layout="board" defaultItems={[{ id: \'1\', title: \'Draft spec\', completed: false, group: \'Backlog\' }]} />'],
-                        ],
-                    ],
-                    [
-                        'id' => 'callbacks',
-                        'titleKey' => 'components.todo.sections.callbacks.title',
-                        'descKey' => 'components.todo.sections.callbacks.desc',
-                        'center' => false,
-                        'demo' => 'todo-callbacks',
-                        'code' => <<<'TSX'
-import { Todo, type TodoTask } from 'vibeui';
-
-const starterTasks: TodoTask[] = [
-  { id: '1', title: 'Audit endpoints', completed: false, priority: 'high' },
-];
-
-export function BackendSyncedTodo() {
-  return (
-    <Todo
-      reorderable={false}
-      defaultItems={starterTasks}
-      placeholder="Add deployment checklist item"
-      onAdd={async (title) => await post('/api/todos', { title })}
-      onToggle={async (id, completed) => await patch(`/api/todos/${id}`, { completed })}
-      onDelete={async (id) => await del(`/api/todos/${id}`)}
-    />
-  );
-}
-TSX,
-                    ],
-                ],
-                'props' => [
-                    ['items', 'TodoTask[]', '—', 'components.todo.props.items'],
-                    ['defaultItems', 'TodoTask[]', '[]', 'components.todo.props.defaultItems'],
-                    ['onItemsChange', '(items: TodoTask[]) => void', '—', 'components.todo.props.onItemsChange'],
-                    ['layout', "'list' | 'board'", "'list'", 'components.todo.props.layout'],
-                    ['reorderable', 'boolean', 'true', 'components.todo.props.reorderable'],
-                    ['onAdd', '(title: string, group?: string) => void | Promise<void>', '—', 'components.todo.props.onAdd'],
-                    ['onToggle', '(id: string, completed: boolean) => void | Promise<void>', '—', 'components.todo.props.onToggle'],
-                    ['onReorder', '(items: TodoTask[]) => void | Promise<void>', '—', 'components.todo.props.onReorder'],
-                    ['onDelete', '(id: string) => void | Promise<void>', '—', 'components.todo.props.onDelete'],
-                    ['placeholder', 'string', "'Add a new task...'", 'components.todo.props.placeholder'],
-                    ['className', 'string', '—', 'components.todo.props.className'],
-                ],
                 'propGroups' => [
                     [
-                        'id' => 'todo-task-shape',
-                        'titleKey' => 'components.todo.propGroups.task.title',
-                        'descKey' => 'components.todo.propGroups.task.desc',
-                        'headersKey' => 'components.todo.propGroups.task.headers',
+                        'id' => 'highlight-engine',
+                        'titleKey' => 'components.highlight.propGroups.engine.title',
+                        'descKey' => 'components.highlight.propGroups.engine.desc',
+                        'headersKey' => 'components.highlight.propGroups.engine.headers',
                         'items' => [
-                            ['id', 'string', 'components.todo.propGroups.task.items.id'],
-                            ['title', 'string', 'components.todo.propGroups.task.items.title'],
-                            ['completed', 'boolean?', 'components.todo.propGroups.task.items.completed'],
-                            ['group', 'string?', 'components.todo.propGroups.task.items.group'],
-                            ['priority', "'low' | 'medium' | 'high'", 'components.todo.propGroups.task.items.priority'],
+                            ['registerVibeHighlightEngine', '(engine: HljsLike | null) => void', 'components.highlight.propGroups.engine.items.registerVibeHighlightEngine'],
                         ],
                     ],
                 ],
@@ -2133,7 +2740,7 @@ TSX,
                     ['value', 'string', 'required', 'components.qrcode.props.value'],
                     ['size', 'number', '180', 'components.qrcode.props.size'],
                     ['level', "'L' | 'M' | 'Q' | 'H'", "'M'", 'components.qrcode.props.level'],
-                    ['color', 'string', "'#09090b'", 'components.qrcode.props.color'],
+                    ['color', 'string', "'#000000'", 'components.qrcode.props.color'],
                     ['background', 'string', "'#ffffff'", 'components.qrcode.props.background'],
                     ['margin', 'number', '2', 'components.qrcode.props.margin'],
                     ['label', 'ReactNode', '—', 'components.qrcode.props.label'],
@@ -2199,6 +2806,29 @@ TSX,
                 ],
                 'sections' => [
                     [
+                        'id' => 'provider-loop',
+                        'titleKey' => 'components.show.sections.provider_loop.title',
+                        'descKey' => 'components.show.sections.provider_loop.desc',
+                        'demo' => 'show-provider-loop',
+                        'code' => <<<'TSX'
+import { Show, ShowEach, ShowProvider } from 'vibeui';
+
+export function OrganizationRecord({ record }: { record: Record<string, unknown> }) {
+  return (
+    <ShowProvider data={record}>
+      <Show field="name" />
+      <Show field="mrr" format="currency" currency="USD" />
+      <Show field="active" format="boolean" />
+      <Show field="deployedAt" format="datetime" />
+      <ShowEach<{ id: string; latency: string }> path="nodes">
+        {(node) => <div key={node.id}>{node.id} · {node.latency}</div>}
+      </ShowEach>
+    </ShowProvider>
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'sizes',
                         'titleKey' => 'components.show.sections.sizes.title',
                         'descKey' => 'components.show.sections.sizes.desc',
@@ -2206,6 +2836,38 @@ TSX,
                         'code' => <<<'TSX'
 // ShowModal supports dialog max-width presets: 'sm' | 'md' | 'lg' | 'xl' | '2xl'
 <ShowModal size="xl" open={open} onOpenChange={setOpen} fields={fields} />
+TSX,
+                    ],
+                    [
+                        'id' => 'sheet-async',
+                        'titleKey' => 'components.show.sections.sheet_async.title',
+                        'descKey' => 'components.show.sections.sheet_async.desc',
+                        'demo' => 'show-sheet-async',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { Button, ShowList, ShowModal, type ShowFieldItem } from 'vibeui';
+
+export function AsyncSheetInspector() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <ShowList fields={staticFields} variant="bordered" columns={2} />
+      <Button variant="secondary" onClick={() => setOpen(true)}>Inspect Async Sheet</Button>
+      <ShowModal
+        open={open}
+        onOpenChange={setOpen}
+        mode="sheet"
+        sheetPosition="right"
+        variant="flat"
+        url="/api/nodes/4"
+        mapDataToFields={(json) => [
+          { label: 'Node ID', value: String(json.id), mono: true },
+          { label: 'State', value: String(json.state), badge: true },
+        ]}
+      />
+    </>
+  );
+}
 TSX,
                     ],
                     [
@@ -2246,20 +2908,58 @@ TSX,
                 'props' => [
                     ['open', 'boolean', 'required', 'components.show.props.open'],
                     ['onOpenChange', '(open: boolean) => void', 'required', 'components.show.props.onOpenChange'],
-                    ['fields', 'ShowFieldItem[]', 'required', 'components.show.props.fields'],
+                    ['mode', "'modal' | 'sheet'", "'modal'", 'components.show.props.mode'],
+                    ['sheetPosition', "'right' | 'left' | 'top' | 'bottom'", "'right'", 'components.show.props.sheetPosition'],
+                    ['fields', 'ShowFieldItem[]', '[]', 'components.show.props.fields'],
+                    ['url', 'string', '—', 'components.show.props.url'],
+                    ['method', 'string', "'GET'", 'components.show.props.method'],
+                    ['headers', 'HeadersInit', '—', 'components.show.props.headers'],
+                    ['mapDataToFields', '(payload: Record<string, unknown>) => ShowFieldItem[]', 'Auto title-case', 'components.show.props.mapDataToFields'],
+                    ['asyncData', '() => Promise<ShowFieldItem[]>', '—', 'components.show.props.asyncData'],
+                    ['loading', 'boolean', 'false', 'components.show.props.loading'],
+                    ['columns', '1 | 2 | 3 | 4', '2', 'components.show.props.columns'],
+                    ['variant', "'cards' | 'bordered' | 'minimal' | 'flat'", "'cards'", 'components.show.props.variant'],
                     ['title', 'ReactNode', "'Record Details'", 'components.show.props.title'],
                     ['description', 'ReactNode', '—', 'components.show.props.description'],
                     ['size', "'sm' | 'md' | 'lg' | 'xl' | '2xl'", "'lg'", 'components.show.props.size'],
                     ['footer', 'ReactNode', 'Default Close CTA', 'components.show.props.footer'],
+                    ['children', 'ReactNode', '—', 'components.show.props.children'],
                 ],
                 'propGroups' => [
+                    [
+                        'id' => 'show-value-each-props',
+                        'titleKey' => 'components.show.propGroups.binding.title',
+                        'descKey' => 'components.show.propGroups.binding.desc',
+                        'items' => [
+                            ['ShowProvider.data', 'Record<string, unknown> | null', 'null', 'components.show.propGroups.binding.props.provider_data'],
+                            ['Show.field', 'string', '—', 'components.show.propGroups.binding.props.show_field'],
+                            ['Show.format', "'text' | 'date' | 'datetime' | 'currency' | 'number' | 'boolean'", "'text'", 'components.show.propGroups.binding.props.show_format'],
+                            ['Show.locale', 'string', "'en-US'", 'components.show.propGroups.binding.props.show_locale'],
+                            ['Show.currency', 'string', "'USD'", 'components.show.propGroups.binding.props.show_currency'],
+                            ['Show.empty', 'ReactNode', "'—'", 'components.show.propGroups.binding.props.show_empty'],
+                            ['Show.as', 'React.ElementType', "'span'", 'components.show.propGroups.binding.props.show_as'],
+                            ['ShowEach.path', 'string', '—', 'components.show.propGroups.binding.props.each_path'],
+                            ['ShowEach.items', 'T[] | null', '—', 'components.show.propGroups.binding.props.each_items'],
+                            ['ShowEach.emptyColSpan', 'number', '—', 'components.show.propGroups.binding.props.each_empty_col_span'],
+                        ],
+                    ],
+                    [
+                        'id' => 'show-list-props',
+                        'titleKey' => 'components.show.propGroups.list.title',
+                        'descKey' => 'components.show.propGroups.list.desc',
+                        'items' => [
+                            ['fields', 'ShowFieldItem[]', 'required', 'components.show.propGroups.list.props.fields'],
+                            ['columns', '1 | 2 | 3 | 4', '2', 'components.show.propGroups.list.props.columns'],
+                            ['variant', "'cards' | 'bordered' | 'minimal' | 'flat'", "'cards'", 'components.show.propGroups.list.props.variant'],
+                            ['className', 'string', '—', 'components.show.propGroups.list.props.className'],
+                        ],
+                    ],
                     [
                         'id' => 'show-field-item',
                         'titleKey' => 'components.show.propGroups.field.title',
                         'descKey' => 'components.show.propGroups.field.desc',
                         'headersKey' => 'components.show.propGroups.field.headers',
                         'items' => [
-                            ['ShowList.fields', 'ShowFieldItem[]', 'components.show.propGroups.field.items.show_list_fields'],
                             ['ShowFieldItem.label', 'string', 'components.show.propGroups.field.items.item_label'],
                             ['ShowFieldItem.value', 'ReactNode', 'components.show.propGroups.field.items.item_value'],
                             ['ShowFieldItem.badge', 'boolean?', 'components.show.propGroups.field.items.item_badge'],
@@ -2270,111 +2970,6 @@ TSX,
                 ],
             ],
 
-            'chart' => [
-                'route' => 'docs.react.chart.index',
-                'groupKey' => 'data_nav',
-                'secondaryBadge' => '<VibeChart>',
-                'installSlug' => 'chart',
-                'heroPreview' => [
-                    'demo' => 'chart-overview',
-                    'code' => <<<'TSX'
-import { VibeChart } from 'vibeui';
-
-export function RevenueChart({ loading }: { loading?: boolean }) {
-  return (
-    <VibeChart
-      height={260}
-      loading={loading}
-      config={{
-        type: 'bar',
-        data: { labels: ['Jan', 'Feb', 'Mar'], datasets: [{ label: 'MRR', data: [42, 58, 76] }] },
-      }}
-    />
-  );
-}
-TSX,
-                ],
-                'usage' => [
-                    'descKey' => 'components.chart.usage.desc',
-                    'code' => <<<'TSX'
-import { VibeChart } from 'vibeui';
-
-export function Example() {
-  return (
-    <VibeChart
-      height={240}
-      config={{
-        type: 'line',
-        data: { labels: ['Q1', 'Q2', 'Q3'], datasets: [{ label: 'Growth', data: [12, 24, 48] }] },
-      }}
-    />
-  );
-}
-TSX,
-                ],
-                'sections' => [
-                    [
-                        'id' => 'variants',
-                        'titleKey' => 'components.chart.sections.variants.title',
-                        'descKey' => 'components.chart.sections.variants.desc',
-                        'previews' => [
-                            ['title' => 'type="bar"', 'demo' => 'chart-variant-bar', 'code' => '<VibeChart config={{ type: "bar", data }} />'],
-                            ['title' => 'type="line"', 'demo' => 'chart-variant-line', 'code' => '<VibeChart config={{ type: "line", data }} />'],
-                            ['title' => 'type="doughnut"', 'demo' => 'chart-variant-doughnut', 'code' => '<VibeChart config={{ type: "doughnut", data }} />'],
-                        ],
-                    ],
-                    [
-                        'id' => 'dataset-switching',
-                        'titleKey' => 'components.chart.sections.dataset.title',
-                        'descKey' => 'components.chart.sections.dataset.desc',
-                        'demo' => 'chart-dataset',
-                        'code' => <<<'TSX'
-import { useState } from 'react';
-import { Button, VibeChart } from 'vibeui';
-
-export function SwitchingChart() {
-  const [kind, setKind] = useState<'bar' | 'line'>('bar');
-  return (
-    <div className="space-y-4">
-      <Button size="xs" variant="secondary" onClick={() => setKind((k) => (k === 'bar' ? 'line' : 'bar'))}>
-        Switch Type ({kind})
-      </Button>
-      <VibeChart
-        height={240}
-        config={{
-          type: kind,
-          data: { labels: ['Q1', 'Q2', 'Q3', 'Q4'], datasets: [{ label: 'ARR', data: [42, 68, 91, 128] }] },
-        }}
-      />
-    </div>
-  );
-}
-TSX,
-                    ],
-                ],
-                'props' => [
-                    ['config', 'ChartConfiguration<TType>', 'required', 'components.chart.props.config'],
-                    ['height', 'number | string', '280', 'components.chart.props.height'],
-                    ['loading', 'boolean', 'false', 'components.chart.props.loading'],
-                    ['ariaLabel', 'string', "'Interactive chart'", 'components.chart.props.ariaLabel'],
-                    ['fallback', 'ReactNode', '—', 'components.chart.props.fallback'],
-                    ['className', 'string', '—', 'components.chart.props.className'],
-                ],
-                'propGroups' => [
-                    [
-                        'id' => 'chart-theme-helpers',
-                        'titleKey' => 'components.chart.propGroups.theme.title',
-                        'descKey' => 'components.chart.propGroups.theme.desc',
-                        'headersKey' => 'components.chart.propGroups.theme.headers',
-                        'items' => [
-                            ['applyVibeChartTheme', '(config, containerEl?) => ChartConfiguration', 'components.chart.propGroups.theme.items.applyVibeChartTheme'],
-                            ['getDefaultChartPalette', '(el?) => string[]', 'components.chart.propGroups.theme.items.getDefaultChartPalette'],
-                            ['resolveVibeColor', '(cssVar, fallback?, el?) => string', 'components.chart.propGroups.theme.items.resolveVibeColor'],
-                            ['isVibeDarkActive', '(el?) => boolean', 'components.chart.propGroups.theme.items.isVibeDarkActive'],
-                        ],
-                    ],
-                ],
-            ],
         ];
     }
 }

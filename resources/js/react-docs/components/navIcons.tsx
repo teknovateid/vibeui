@@ -244,6 +244,17 @@ const PATH_MAP: Record<string, React.ReactNode> = {
             <path d="M14 9.5h3v3" />
         </>
     ),
+    pagination: (
+        <>
+            <rect width="18" height="10" x="3" y="7" rx="3" />
+            <path d="M8 10.5 6.5 12 8 13.5M16 10.5 17.5 12 16 13.5M11.5 12h1" />
+        </>
+    ),
+    toc: (
+        <>
+            <path d="M20 7H4M14 12H4M16 17H4" />
+        </>
+    ),
     grid: (
         <>
             <rect x="3" y="3" width="7" height="7" rx="2" />

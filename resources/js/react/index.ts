@@ -93,7 +93,14 @@ export {
     type InputGenerateCharset,
     type InputGenerateAvailability,
 } from './components/InputGenerate';
-export { InputMultiple, InputTags, type InputMultipleProps, type InputTagsProps } from './components/InputMultiple';
+export {
+    InputMultiple,
+    InputTags,
+    type InputMultipleProps,
+    type InputTagsProps,
+    type InputMultipleBadgeVariant,
+    type InputMultiplePostFormat,
+} from './components/InputMultiple';
 export {
     InputFile,
     type InputFileProps,
@@ -118,6 +125,8 @@ export {
     type DynamicFormProps,
     type DynamicFormRowProps,
     type DynamicFormVariant,
+    type DynamicFormDragHandle,
+    type DynamicFormFieldType,
     type DynamicFormFieldSchema,
     type DynamicFormItem,
 } from './components/DynamicForm';
@@ -173,6 +182,7 @@ export {
     type ModalSize,
     type ModalPosition,
     type ModalVariant,
+    type ModalAnimation,
 } from './components/Modal';
 export {
     Sheet,
@@ -182,10 +192,15 @@ export {
     SheetContent,
     SheetFooter,
     SheetClose,
+    SheetResizeHandle,
     type SheetProps,
+    type SheetResizeHandleProps,
     type SheetPosition,
     type SheetSize,
     type SheetVariant,
+    type SheetLayout,
+    type SheetBehavior,
+    type SheetAnimation,
 } from './components/Sheet';
 export {
     AlertProvider,
@@ -244,11 +259,15 @@ export {
     VibeForm,
     FormSection,
     FormActions,
+    useVibeFormDraft,
     useFormErrors,
     useFormStatus,
     useFieldError,
     normalizeInertiaError,
     type VibeFormProps,
+    type FormConfirmConfig,
+    type FormStatusMode,
+    type UseVibeFormDraftOptions,
     type FormSectionProps,
     type InertiaErrorsMap,
 } from './components/Form';
@@ -306,7 +325,7 @@ export type {
     DataTableVariant,
     DataTableCollapseMode,
 } from './components/datatable/types';
-export { VibeChart, type VibeChartProps } from './components/Chart';
+export { VibeChart, type VibeChartProps, type VibeChartHandle } from './components/Chart';
 export {
     Clipboard,
     type ClipboardProps,
@@ -362,7 +381,17 @@ export {
     ContextMenuSubItems,
     ContextMenuLabel,
     ContextMenuSeparator,
+    openContextMenu,
+    closeContextMenu,
+    bindContextMenu,
+    useContextMenuData,
     type ContextMenuProps,
+    type ContextMenuTriggerProps,
+    type ContextMenuContentProps,
+    type ContextMenuItemProps,
+    type ContextMenuItemDeleteProps,
+    type ContextMenuWidth,
+    type OpenContextMenuDetail,
 } from './components/ContextMenu';
 export { Pagination, type PaginationProps, type PaginationMode } from './components/Pagination';
 export { Toc, type TocProps, type TocItem } from './components/Toc';
@@ -377,6 +406,7 @@ export {
     SliderFullscreen,
     useSlider,
     type SliderProps,
+    type SliderItemConfig,
     type SliderVariant,
     type SliderGap,
     type SliderEffect,
@@ -399,6 +429,8 @@ export {
     ImageGallery,
     ImageLightbox,
     type VibeImageProps,
+    type ImageGalleryProps,
+    type ImageLightboxProps,
 } from './components/Image';
 export { Skeleton, type SkeletonProps, type SkeletonVariant } from './components/Skeleton';
 export { Empty, type EmptyProps, type EmptyVariant, type EmptySize, type EmptyIconPreset } from './components/Empty';
@@ -433,7 +465,9 @@ export {
 } from './components/Nav';
 export {
     Breadcrumb,
+    BreadcrumbItem,
     type BreadcrumbProps,
+    type BreadcrumbItemProps,
     type BreadcrumbItemData,
     type BreadcrumbSeparatorType,
 } from './components/Breadcrumb';
@@ -521,6 +555,13 @@ export {
     ShowEach,
     ShowModal,
     ShowList,
+    ShowProvider,
+    useShowData,
+    type ShowProps,
+    type ShowEachProps,
+    type ShowProviderProps,
+    type ShowValueFormat,
+    type ShowListVariant,
     type ShowFieldItem,
     type ShowModalProps,
     type ShowListProps,

@@ -12,7 +12,6 @@ import {
     CardTitle,
     Checkbox,
     FormActions,
-    FormSection,
     Header,
     Input,
     Nav,
@@ -22,13 +21,10 @@ import {
     Select,
     Separator,
     ShortcutModal,
-    Textarea,
     VibeForm,
     formatShortcutKeys,
     isApplePlatform,
-    normalizeInertiaError,
     parseShortcutCombo,
-    useFieldError,
     useVibeShortcut,
     useVibeTheme,
     useVibeToast,
@@ -204,106 +200,6 @@ export function ShortcutDemo() {
     );
 }
 
-export function FormDemo() {
-    const toast = useVibeToast();
-    const [email, setEmail] = React.useState('team@teknovate.id');
-    const [role, setRole] = React.useState('maintainer');
-    const [notes, setNotes] = React.useState('');
-    const [agree, setAgree] = React.useState(true);
-    const [processing, setProcessing] = React.useState(false);
-    const [errors, setErrors] = React.useState<Record<string, string>>({});
-
-    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        const nextErrors: Record<string, string> = {};
-        if (!email.includes('@')) nextErrors.email = 'Please enter a valid work email address.';
-        if (notes.trim().length < 8) nextErrors.notes = 'Provide at least 8 characters describing your setup.';
-        if (!agree) nextErrors.agree = 'You must accept the workspace terms.';
-
-        if (Object.keys(nextErrors).length > 0) {
-            setErrors(nextErrors);
-            toast.error('Please fix the highlighted validation errors.');
-            return;
-        }
-
-        setErrors({});
-        setProcessing(true);
-        window.setTimeout(() => {
-            setProcessing(false);
-            toast.success('Profile synced with Inertia/Axum handler.');
-        }, 650);
-    };
-
-    return (
-        <VibeForm errors={errors} processing={processing} onSubmit={handleSubmit} className="w-full max-w-lg mx-auto">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Rust Backend Integration</CardTitle>
-                    <CardDescription>
-                        Works directly with Inertia v3 useForm() data, setData, processing, and server validation errors.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <Input
-                        name="email"
-                        type="email"
-                        label="Work Email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.currentTarget.value)}
-                        error={normalizeInertiaError(errors, 'email')}
-                    />
-                    <Select
-                        name="role"
-                        label="Member Role"
-                        value={role}
-                        onValueChange={(v) => setRole(String(v))}
-                        options={[
-                            { value: 'owner', label: 'Owner' },
-                            { value: 'maintainer', label: 'Maintainer' },
-                            { value: 'viewer', label: 'Viewer' },
-                        ]}
-                    />
-                    <Textarea
-                        name="notes"
-                        label="Notes"
-                        autoResize
-                        showCount
-                        maxLength={160}
-                        placeholder="Describe your Laravel Rust + Inertia v3 project..."
-                        value={notes}
-                        onChange={(e) => setNotes(e.currentTarget.value)}
-                        error={normalizeInertiaError(errors, 'notes')}
-                    />
-                    <Checkbox
-                        name="agree"
-                        label="Send weekly changelog digests"
-                        checked={agree}
-                        onCheckedChange={setAgree}
-                        error={normalizeInertiaError(errors, 'agree')}
-                    />
-                </CardContent>
-                <CardFooter>
-                    <FormActions className="w-full pt-0">
-                        <Button
-                            type="button"
-                            variant="secondary"
-                            onClick={() => {
-                                setErrors({ email: 'Email already taken on backend (simulated 422).' });
-                            }}
-                        >
-                            Simulate 422 Errors
-                        </Button>
-                        <Button type="submit" loading={processing ? 'Saving...' : false}>
-                            Save Settings
-                        </Button>
-                    </FormActions>
-                </CardFooter>
-            </Card>
-        </VibeForm>
-    );
-}
-
 export function InstallationQuickDemo() {
     const toast = useVibeToast();
     const [project, setProject] = React.useState('axum-billing');
@@ -437,7 +333,7 @@ export function DesignSystemAlphaDemo() {
             </div>
             <div className="rounded-xl border border-success/30 bg-success/10 p-4 space-y-1">
                 <p className="font-mono text-xs font-semibold text-success">bg-success/10</p>
-                <p className="text-xs text-muted-foreground">OKLCH transparency keeps lightness uniform in light and dark modes.</p>
+                <p className="text-xs text-muted-foreground">Tailwind slash opacity preserves crisp contrast across both light and dark modes.</p>
             </div>
             <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 space-y-1">
                 <p className="font-mono text-xs font-semibold text-destructive">bg-destructive/10</p>
@@ -622,61 +518,5 @@ export function ShortcutFormatDemo() {
                 </div>
             </div>
         </div>
-    );
-}
-
-function DeepCompanyInput() {
-    const [company, setCompany] = React.useState('Teknovate Labs');
-    const error = useFieldError('company');
-    return (
-        <Input
-            name="company"
-            label="Organization (via useFieldError)"
-            value={company}
-            onChange={(e) => setCompany(e.currentTarget.value)}
-            error={error}
-            description="Reads errors automatically from VibeForm context without passing error props down."
-        />
-    );
-}
-
-export function FormSectionsDemo() {
-    const [errors, setErrors] = React.useState<Record<string, string | string[]>>({});
-    const [digest, setDigest] = React.useState(true);
-
-    return (
-        <VibeForm
-            errors={errors}
-            onSubmit={(e) => {
-                e.preventDefault();
-                setErrors({ company: ['Organization domain is required for SSO.'] });
-            }}
-            className="w-full rounded-xl border border-border bg-card p-5"
-        >
-            <FormSection
-                title="Tenant Identity"
-                description="Rendered in a responsive two-column FormSection layout."
-            >
-                <DeepCompanyInput />
-            </FormSection>
-            <FormSection
-                title="Notifications"
-                description="Supports Laravel array errors (`string[]`) or Rust scalar error strings automatically."
-            >
-                <Checkbox
-                    label="Receive security advisories"
-                    checked={digest}
-                    onCheckedChange={setDigest}
-                />
-            </FormSection>
-            <FormActions>
-                <Button type="button" variant="secondary" onClick={() => setErrors({})}>
-                    Clear Errors
-                </Button>
-                <Button type="submit" variant="primary">
-                    Test Context Error
-                </Button>
-            </FormActions>
-        </VibeForm>
     );
 }

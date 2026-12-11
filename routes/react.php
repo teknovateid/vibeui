@@ -6,6 +6,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 $renderReactDocs = static function (Request $request) {
+    if (app()->bound('livewire')) {
+        app('livewire')->flushState();
+    }
+
     $payload = ReactDocsPayload::forCurrentRequest($request);
 
     if ($request->wantsJson() || $request->query('format') === 'json') {
@@ -90,7 +94,9 @@ Route::prefix('docs/react')->name('docs.react.')->group(function () use ($render
     Route::get('/toast', $renderReactDocs)->defaults('pageKey', 'toast')->name('toast.index');
     Route::get('/table', $renderReactDocs)->defaults('pageKey', 'table')->name('table.index');
     Route::get('/datatable', $renderReactDocs)->defaults('pageKey', 'datatable')->name('datatable.index');
+    Route::get('/pagination', $renderReactDocs)->defaults('pageKey', 'pagination')->name('pagination.index');
     Route::get('/stat', $renderReactDocs)->defaults('pageKey', 'stat')->name('stat.index');
+    Route::get('/toc', $renderReactDocs)->defaults('pageKey', 'toc')->name('toc.index');
     Route::get('/highlight', $renderReactDocs)->defaults('pageKey', 'highlight')->name('highlight.index');
     Route::get('/todo', $renderReactDocs)->defaults('pageKey', 'todo')->name('todo.index');
     Route::get('/display/qrcode', $renderReactDocs)->defaults('pageKey', 'qrcode')->name('display.qrcode');

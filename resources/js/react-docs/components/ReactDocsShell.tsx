@@ -3,7 +3,7 @@ import { Avatar } from '../../react/components/Avatar';
 import { Badge } from '../../react/components/Badge';
 import { Button, ButtonGroup } from '../../react/components/Button';
 import { Dropdown, DropdownItem, DropdownMenu, DropdownSeparator, DropdownTrigger } from '../../react/components/Dropdown';
-import { Nav, NavGroup, NavItem, NavLabel } from '../../react/components/Nav';
+import { Nav, NavGroup, NavItem, NavLabel, NavPinned, type PinnedNavEntry } from '../../react/components/Nav';
 import { Sheet } from '../../react/components/Sheet';
 import { useVibeTheme } from '../../react/hooks/useVibeTheme';
 import { SidebarLayout } from '../../react/layouts/SidebarLayout';
@@ -67,10 +67,27 @@ export function ReactDocsShell({
         }
     };
 
+    const navLeafByRoute = React.useMemo(() => {
+        const map = new Map<string, DocsNavLeafItem>();
+        for (const section of payload.navigation) {
+            for (const entry of section.items) {
+                if (entry.kind === 'group') {
+                    for (const child of entry.items) {
+                        map.set(child.route, child);
+                    }
+                } else {
+                    map.set(entry.route, entry);
+                }
+            }
+        }
+        return map;
+    }, [payload.navigation]);
+
     const renderLeaf = (item: DocsNavLeafItem, showIcon: boolean) => (
         <NavItem
             key={item.route}
             href={item.url}
+            pinId={item.route}
             active={item.active}
             icon={showIcon ? <NavIcon name={item.icon} className="size-5" /> : undefined}
             renderLink={({ href, className, children: linkChildren, 'aria-current': ariaCurrent }) => (
@@ -100,7 +117,39 @@ export function ReactDocsShell({
     );
 
     const sidebarContent = (
-        <Nav variant="sidebar" className="gap-2">
+        <Nav
+            variant="sidebar"
+            pinnable
+            maxPin={5}
+            storageKey="vibe-react-docs-pinned"
+            pinLabel={shellUi?.pin ?? 'Pin'}
+            unpinLabel={shellUi?.unpin ?? 'Unpin'}
+            className="gap-2"
+        >
+            <NavPinned
+                title={shellUi?.pinned ?? 'Pinned'}
+                resolveEntry={(entry: PinnedNavEntry) => {
+                    const matched = navLeafByRoute.get(entry.id);
+                    if (!matched) return entry;
+                    return {
+                        ...entry,
+                        label: matched.label,
+                        href: matched.url,
+                        active: matched.active,
+                        icon: <NavIcon name={matched.icon} className="size-5" />,
+                    };
+                }}
+                renderLink={({ href, className, children: linkChildren, 'aria-current': ariaCurrent }) => (
+                    <a
+                        href={href}
+                        aria-current={ariaCurrent}
+                        className={className}
+                        onClick={href ? handleSpaClick(href) : undefined}
+                    >
+                        {linkChildren}
+                    </a>
+                )}
+            />
             {payload.navigation.map((section) => (
                 <NavLabel key={section.key} collapsible defaultOpen title={section.title}>
                     {section.items.map((entry) =>

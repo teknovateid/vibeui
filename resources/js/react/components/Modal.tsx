@@ -20,6 +20,7 @@ export interface ModalProps extends Omit<React.DialogHTMLAttributes<HTMLDialogEl
     onOpenChange: (open: boolean) => void;
     dismissible?: boolean;
     showClose?: boolean;
+    persist?: boolean;
     size?: ModalSize;
     maxWidth?: ModalSize;
     position?: ModalPosition;
@@ -67,6 +68,7 @@ export function Modal({
     onOpenChange,
     dismissible = true,
     showClose = true,
+    persist = false,
     size,
     maxWidth = '2xl',
     position = 'center',
@@ -84,12 +86,46 @@ export function Modal({
     const titleId = `${modalId}-title`;
     const descId = `${modalId}-description`;
     const effectiveSize = size ?? maxWidth;
+    const persistStorageKey = persist && id ? `vibe-modal:${id}` : null;
+    const hydratedPersistRef = React.useRef(false);
+
+    React.useEffect(() => {
+        if (!persistStorageKey || typeof window === 'undefined') return;
+        if (!hydratedPersistRef.current) {
+            hydratedPersistRef.current = true;
+            try {
+                const raw = window.localStorage.getItem(persistStorageKey);
+                if (raw) {
+                    const parsed = JSON.parse(raw) as { open?: boolean };
+                    if (typeof parsed.open === 'boolean' && parsed.open !== open) {
+                        onOpenChange(parsed.open);
+                        return;
+                    }
+                }
+            } catch {
+                // ignore storage parse error
+            }
+        }
+        try {
+            window.localStorage.setItem(persistStorageKey, JSON.stringify({ open }));
+        } catch {
+            // ignore quota error
+        }
+    }, [onOpenChange, open, persistStorageKey]);
 
     const { dialogRef, shaking, requestClose, dialogEventProps } = useDialogController({
         open,
         onOpenChange,
         dismissible,
     });
+
+    React.useEffect(() => {
+        if (!open) return;
+        const autoTarget = dialogRef.current?.querySelector<HTMLElement>('[autofocus]');
+        if (autoTarget) {
+            autoTarget.focus();
+        }
+    }, [dialogRef, open]);
 
     const dialogAttrs: Record<string, unknown> = {
         closedby: dismissible ? 'any' : 'none',

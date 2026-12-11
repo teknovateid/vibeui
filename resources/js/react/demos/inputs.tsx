@@ -11,7 +11,6 @@ import {
     Checkbox,
     CheckboxGroup,
     CheckboxGroupAll,
-    DateTime,
     DynamicForm,
     FormActions,
     Input,
@@ -23,6 +22,7 @@ import {
     InputOtp,
     InputPhone,
     InputQuantity,
+    InputTags,
     Radio,
     RadioGroup,
     Range,
@@ -33,13 +33,11 @@ import {
     Switch,
     SwitchGroup,
     SwitchGroupAll,
-    Textarea,
     VibeForm,
     normalizeInertiaError,
     useVibeToast,
     type ControlSize,
     type ControlVariant,
-    type DateTimeMode,
     type DynamicFormFieldSchema,
     type DynamicFormItem,
     type DynamicFormVariant,
@@ -50,8 +48,8 @@ import {
     type VibeSelectOption,
 } from '../index';
 
-const INPUT_VARIANTS: InputVariant[] = ['default', 'primary', 'outline', 'filled', 'flush', 'ghost'];
-const INPUT_SIZES: InputSize[] = ['xs', 'sm', 'md', 'lg', 'xl'];
+export const INPUT_VARIANTS: InputVariant[] = ['default', 'primary', 'outline', 'filled', 'flush', 'ghost'];
+export const INPUT_SIZES: InputSize[] = ['xs', 'sm', 'md', 'lg', 'xl'];
 const CONTROL_VARIANTS: ControlVariant[] = ['primary', 'secondary', 'success', 'warning', 'danger', 'info'];
 const CONTROL_SIZES: ControlSize[] = ['xs', 'sm', 'md', 'lg', 'xl'];
 
@@ -440,50 +438,6 @@ export function InputFileSizesDemo() {
     );
 }
 
-export function TextareaOverviewDemo() {
-    const [bio, setBio] = React.useState('Building reactive Inertia v3 interfaces powered by Rust + Axum.');
-
-    return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
-            <Textarea
-                label="Release Notes (Auto-Resize)"
-                autoResize
-                showCount
-                maxLength={180}
-                value={bio}
-                onChange={(e) => setBio(e.currentTarget.value)}
-                description="Uses CSS field-sizing: content with live character counter."
-            />
-            <Textarea
-                label="Error Feedback"
-                rows={3}
-                defaultValue="Too short"
-                error="Summary must contain at least 20 characters."
-            />
-        </div>
-    );
-}
-
-export function TextareaVariantsDemo() {
-    return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 w-full max-w-3xl">
-            {INPUT_VARIANTS.map((v) => (
-                <Textarea key={v} variant={v} rows={2} label={`variant="${v}"`} placeholder={`${v} textarea...`} />
-            ))}
-        </div>
-    );
-}
-
-export function TextareaSizesDemo() {
-    return (
-        <div className="space-y-3 w-full max-w-md">
-            {INPUT_SIZES.map((sz) => (
-                <Textarea key={sz} size={sz} rows={2} label={`size="${sz}"`} placeholder={`Textarea size ${sz}`} />
-            ))}
-        </div>
-    );
-}
-
 const RUNTIME_OPTIONS: VibeSelectOption[] = [
     { value: 'rust-axum', label: 'Laravel Rust + Axum', description: 'Zero-GC backend with Tera shell' },
     { value: 'vite-plus', label: 'Vite Plus (vp dev)', description: 'Fast React 19 bundler & typechecker' },
@@ -755,73 +709,6 @@ export function RangeSizesDemo() {
     );
 }
 
-export function DateTimeOverviewDemo() {
-    const [val, setVal] = React.useState<string | string[]>('2026-12-09');
-
-    return (
-        <div className="w-full max-w-sm">
-            <DateTime
-                type="single"
-                label="Release Window"
-                presets
-                clearable
-                value={val}
-                onValueChange={setVal}
-                description="Works natively as controlled value/onValueChange or uncontrolled Inertia input."
-            />
-        </div>
-    );
-}
-
-const DATE_MODE_DEFAULTS: Record<DateTimeMode, { label: string; initial: string | string[]; presets?: boolean }> = {
-    single: { label: 'Single Date (type="single")', initial: '2026-12-09', presets: true },
-    datetime: { label: 'Date & Time (type="datetime")', initial: '2026-12-09 14:30' },
-    range: { label: 'Date Range (type="range")', initial: ['2026-12-09', '2026-12-16'], presets: true },
-    'datetime-range': { label: 'DateTime Range (type="datetime-range")', initial: ['2026-12-09 09:00', '2026-12-12 17:00'], presets: true },
-    multiple: { label: 'Multiple Dates (type="multiple")', initial: ['2026-12-09', '2026-12-12'] },
-    time: { label: 'Time Picker (type="time")', initial: '14:30' },
-    'time-range': { label: 'Time Range (type="time-range")', initial: ['09:00', '17:00'] },
-    month: { label: 'Month Picker (type="month")', initial: '2026-12' },
-};
-
-export function DateTimeModeDemo({ mode }: { mode: DateTimeMode }) {
-    const cfg = DATE_MODE_DEFAULTS[mode];
-    const [val, setVal] = React.useState<string | string[]>(cfg.initial);
-
-    return (
-        <div className="w-full max-w-sm">
-            <DateTime
-                type={mode}
-                label={cfg.label}
-                presets={cfg.presets}
-                clearable
-                value={val}
-                onValueChange={setVal}
-            />
-        </div>
-    );
-}
-
-export function DateTimeVariantsDemo() {
-    return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 w-full max-w-3xl">
-            {INPUT_VARIANTS.map((v) => (
-                <DateTime key={v} variant={v} label={`variant="${v}"`} defaultValue="2026-12-09" />
-            ))}
-        </div>
-    );
-}
-
-export function DateTimeSizesDemo() {
-    return (
-        <div className="space-y-3 w-full max-w-md">
-            {INPUT_SIZES.map((sz) => (
-                <DateTime key={sz} size={sz} label={`size="${sz}"`} defaultValue="2026-12-09" />
-            ))}
-        </div>
-    );
-}
-
 const DYNAMIC_SCHEMA: DynamicFormFieldSchema[] = [
     { name: 'key', label: 'Env Key', placeholder: 'RUST_LOG' },
     { name: 'value', label: 'Env Value', placeholder: 'info,axum=debug' },
@@ -1045,20 +932,29 @@ export function InputFormTestDemo() {
 }
 
 export function InputOtpModesDemo() {
+    const toast = useVibeToast();
     const [verified, setVerified] = React.useState<string>('Pending');
 
     return (
         <div className="space-y-4 w-full max-w-md">
-            <InputOtp
-                label="Alphanumeric License Token"
-                length={6}
-                alphanumeric
-                separator="-"
-                separatorAt={3}
-                defaultValue="VB92KX"
-                onComplete={(val) => setVerified(`Completed: ${val}`)}
-                description={verified}
-            />
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    toast.success('Auto-submitted completed OTP.');
+                }}
+            >
+                <InputOtp
+                    label="Alphanumeric License Token (autoSubmit)"
+                    length={6}
+                    alphanumeric
+                    autoSubmit
+                    separator="-"
+                    separatorAt={3}
+                    defaultValue="VB92KX"
+                    onComplete={(val) => setVerified(`Completed: ${val}`)}
+                    description={verified}
+                />
+            </form>
             <InputOtp label="Masked Security PIN" length={4} mask defaultValue="2026" />
         </div>
     );
@@ -1163,7 +1059,7 @@ export function InputNumberPrecisionDemo() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
             <InputNumber label="Decimal Rate" precision={2} decimalSeparator="." thousandSeparator="," step={0.25} suffix="%" defaultValue={12.5} stepper />
             <InputNumber label="Negative Offset" allowNegative min={-100} max={100} defaultValue={-15} stepper />
-            <InputNumber label="Package Weight" suffix="kg" precision={1} decimalSeparator="." defaultValue={24.5} />
+            <InputNumber label="Rounded Integer (integer + round)" integer round defaultValue={24.6} stepper />
             <InputNumber label="Invalid Count" error="Exceeds regional limit." defaultValue={999} />
         </div>
     );
@@ -1235,14 +1131,36 @@ export function InputPhoneCountriesDemo() {
 }
 
 export function InputPhoneCleanDemo() {
+    const [cleanMode, setCleanMode] = React.useState<boolean | 'local' | 'intl'>('intl');
+    const [cleanPrefix, setCleanPrefix] = React.useState(true);
     const [formatted, setFormatted] = React.useState('812-3456-7890');
-    const [digits, setDigits] = React.useState('81234567890');
+    const [digits, setDigits] = React.useState('6281234567890');
 
     return (
         <div className="w-full max-w-md space-y-3">
+            <div className="flex flex-wrap gap-1.5">
+                {(['intl', 'local', true] as const).map((mode) => (
+                    <Button
+                        key={String(mode)}
+                        size="xs"
+                        variant={cleanMode === mode ? 'primary' : 'secondary'}
+                        onClick={() => setCleanMode(mode)}
+                    >
+                        {mode === true ? 'clean={true}' : `clean="${mode}"`}
+                    </Button>
+                ))}
+                <Button
+                    size="xs"
+                    variant={cleanPrefix ? 'primary' : 'secondary'}
+                    onClick={() => setCleanPrefix((p) => !p)}
+                >
+                    {`cleanPrefix=${cleanPrefix ? 'true' : 'false'}`}
+                </Button>
+            </div>
             <InputPhone
                 label="Phone Output Inspection"
-                clean
+                clean={cleanMode}
+                cleanPrefix={cleanPrefix}
                 defaultValue="81234567890"
                 onValueChange={(fmt, raw) => {
                     setFormatted(fmt);
@@ -1290,8 +1208,8 @@ export function InputQuantityLayoutDemo({ layout }: { layout: InputQuantityLayou
 export function InputQuantityBoundsDemo() {
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-xl">
-            <InputQuantity label="Step by 5 (min 0, allowZero)" min={0} max={50} step={5} allowZero defaultValue={0} />
-            <InputQuantity label="Error State" error="Stock exhausted in warehouse." defaultValue={12} />
+            <InputQuantity label="Step by 5 (longPress hold)" min={0} max={50} step={5} allowZero longPress defaultValue={0} />
+            <InputQuantity label="Error State (no longPress)" longPress={false} placeholder="Qty" error="Stock exhausted in warehouse." defaultValue={12} />
         </div>
     );
 }
@@ -1334,7 +1252,13 @@ export function InputGenerateAffixesDemo() {
     return (
         <div className="w-full max-w-lg space-y-2">
             <InputGenerate
-                label="Secret Signing Key"
+                label="Secret Signing Key (autoGenerate)"
+                autoGenerate
+                leadingIcon={
+                    <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1 1 21.75 8.25Z" />
+                    </svg>
+                }
                 prefix="whsec_"
                 suffix=".live"
                 length={16}
@@ -1370,12 +1294,14 @@ export function InputGenerateFormTestDemo() {
 export function InputMultipleDelimitersDemo() {
     return (
         <div className="w-full max-w-lg space-y-3">
-            <InputMultiple
-                label="Custom Delimiters (Enter, comma, semicolon)"
+            <InputTags
+                label="Custom Delimiters & Clearable (<InputTags>)"
                 delimiters={['Enter', ',', ';']}
                 separator=";"
+                clearable
+                postFormat="json"
                 defaultValue={['alpha@vibe.test', 'beta@vibe.test']}
-                description="Paste comma-separated emails or type ';' to commit pills."
+                description="Supports <InputTags> alias, clearable reset button, and postFormat='json'."
             />
         </div>
     );
@@ -1384,7 +1310,15 @@ export function InputMultipleDelimitersDemo() {
 export function InputMultipleLimitsDemo() {
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
-            <InputMultiple label="Max 3 Tags (No Duplicates)" maxItems={3} allowDuplicates={false} defaultValue={['rust', 'react', 'vibeui']} />
+            <InputMultiple
+                label="Max 3 Tags (Uniform Badge)"
+                max={3}
+                allowDuplicates={false}
+                caseSensitive
+                colorCycle={false}
+                badgeVariant="info"
+                defaultValue={['Rust', 'React', 'vibeui']}
+            />
             <InputMultiple label="Invalid Domain Tags" error="Remove wildcard * origin before saving." defaultValue={['https://*', 'https://app.vibe.dev']} />
         </div>
     );
@@ -1426,6 +1360,8 @@ export function InputFileVariantDemo({ variant }: { variant: InputFileVariant })
 }
 
 export function InputFileMultiDemo() {
+    const toast = useVibeToast();
+
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
             <InputFile
@@ -1433,14 +1369,18 @@ export function InputFileMultiDemo() {
                 aspectRatio="video"
                 label="Cover Video Poster (16:9)"
                 existingUrl="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&q=80"
-                description="Pass existingUrl to pre-populate edit forms."
+                removeText="Remove asset"
+                onRemoveExisting={() => toast.info('Existing poster cleared.')}
+                description="Supports existingUrl removal callback and custom removeText."
             />
             <InputFile
                 variant="dropzone"
                 label="Multi-file Attachments (max 2MB)"
                 multiple
                 maxFiles={3}
-                maxSize={2}
+                maxSize="2MB"
+                animation="pop"
+                hint="PNG, JPG, SVG or PDF up to 2MB each."
                 error="One file exceeds maximum quota."
             />
         </div>
@@ -1470,38 +1410,6 @@ export function InputFileFormTestDemo() {
             }}
         >
             <InputFile name="assets" variant="dropzone" multiple onFilesChange={setFiles} label="Upload Files" />
-        </FormTestCard>
-    );
-}
-
-export function TextareaHelpersDemo() {
-    return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
-            <Textarea label="Required Summary" required info="Visible on public changelog" placeholder="Write summary..." />
-            <Textarea label="Validation Error" defaultValue="Too short" error="Minimum 20 characters required." />
-            <Textarea label="Read-only Policy" readOnly defaultValue="Read-only legal disclaimer text." />
-            <Textarea label="Disabled Textarea" disabled placeholder="Disabled state" />
-        </div>
-    );
-}
-
-export function TextareaFormTestDemo() {
-    const toast = useVibeToast();
-    const [notes, setNotes] = React.useState('Investigating latency spike on us-east edge worker.');
-    const [payload, setPayload] = React.useState<string | null>(null);
-
-    return (
-        <FormTestCard
-            title="Support Incident Report"
-            description="Auto-resize + live character count form."
-            submitLabel="Submit Incident"
-            payload={payload}
-            onSubmitPayload={() => {
-                setPayload(JSON.stringify({ notes, length: notes.length }, null, 2));
-                toast.success('Incident notes captured.');
-            }}
-        >
-            <Textarea name="notes" label="Incident Description" autoResize showCount maxLength={240} value={notes} onChange={(e) => setNotes(e.currentTarget.value)} />
         </FormTestCard>
     );
 }
@@ -2217,6 +2125,8 @@ export function RangeMarksAffixesDemo() {
                 max={100}
                 step={25}
                 valueSuffix="%"
+                minLabel="Idle"
+                maxLabel="Peak"
                 marks={['0%', '25%', '50%', '75%', '100%']}
                 strict
                 value={v1}
@@ -2240,6 +2150,7 @@ export function RangeStatesDemo() {
     return (
         <div className="space-y-4 w-full max-w-md">
             <Range label="Invalid Quota Range" defaultValue={95} error="Allocation cannot exceed 90% in shared tier." />
+            <Range label="Read-Only Baseline" defaultValue={70} readOnly valueSuffix="%" info="Locked to organization default." />
             <Range label="Locked Quota" defaultValue={50} disabled />
         </div>
     );
@@ -2262,50 +2173,6 @@ export function RangeFormTestDemo() {
             }}
         >
             <Range name="concurrency" label="Target Utilization" valueSuffix="%" value={windowRange} onValueChange={setWindowRange} />
-        </FormTestCard>
-    );
-}
-
-export function DateTimeFeaturesDemo() {
-    return (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full max-w-3xl">
-            <DateTime
-                label="Quick Presets & Bounds"
-                type="single"
-                presets
-                clearable
-                minDate="2026-01-01"
-                maxDate="2026-12-31"
-                defaultValue="2026-12-09"
-                description="Pick Today, Tomorrow, or clamp within 2026."
-            />
-            <DateTime
-                label="Inline Embedded Calendar"
-                type="single"
-                inline
-                defaultValue="2026-12-15"
-            />
-        </div>
-    );
-}
-
-export function DateTimeFormTestDemo() {
-    const toast = useVibeToast();
-    const [deployDate, setDeployDate] = React.useState<string | string[]>('2026-12-20 09:00');
-    const [payload, setPayload] = React.useState<string | null>(null);
-
-    return (
-        <FormTestCard
-            title="Schedule Maintenance Window"
-            description="Submits ISO date/datetime value cleanly."
-            submitLabel="Schedule Window"
-            payload={payload}
-            onSubmitPayload={() => {
-                setPayload(JSON.stringify({ deploy_at: deployDate }, null, 2));
-                toast.success('Scheduled deployment window.');
-            }}
-        >
-            <DateTime name="deploy_at" label="Target Release Time" type="datetime" time24 clearable value={deployDate} onValueChange={setDeployDate} />
         </FormTestCard>
     );
 }
@@ -2351,16 +2218,33 @@ export function DynamicFormControlsDemo() {
     return (
         <DynamicForm
             className="w-full max-w-xl"
-            label="Collapsible Contacts (min: 0, max: 3)"
+            label="Rich Schema & Controls (min: 0, max: 3)"
             min={0}
             max={3}
             collapsible
+            confirmDelete
+            confirmDeleteTitle="Remove escalation channel?"
+            dragHandle="visible"
             allowDuplicate
             allowReorder
-            addText="Add Emergency Contact"
-            emptyTitle="No Contacts Yet"
+            addText="Add Escalation Channel"
+            emptyTitle="No Channels Configured"
             emptyDescription="Remove rows to see the built-in Empty state card."
-            fields={[{ name: 'email', label: 'Notification Email', type: 'email', placeholder: 'oncall@vibe.dev' }]}
+            fields={[
+                { name: 'email', label: 'Notification Email', type: 'email', placeholder: 'oncall@vibe.dev', required: true },
+                {
+                    name: 'channel',
+                    label: 'Severity',
+                    type: 'select',
+                    defaultValue: 'critical',
+                    options: [
+                        { value: 'critical', label: 'Critical (P1)' },
+                        { value: 'high', label: 'High (P2)' },
+                    ],
+                },
+                { name: 'notes', label: 'Runbook Notes', type: 'textarea', rows: 2, colSpan: 2, placeholder: 'Escalation instructions...' },
+                { name: 'active', label: 'Enabled on holidays', type: 'checkbox', defaultValue: true },
+            ]}
             defaultItems={[]}
         />
     );

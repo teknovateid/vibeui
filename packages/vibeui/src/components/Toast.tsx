@@ -27,6 +27,7 @@ export interface ToastInput {
     progress?: number | null;
     progressLabel?: string;
     sound?: VibeSoundSetting;
+    animation?: boolean | 'fade-up' | 'pop' | 'bounce' | 'pulse' | 'shake' | 'wobble';
     icon?: React.ReactNode;
 }
 
@@ -40,6 +41,7 @@ interface ToastItem {
     startedAt: number;
     progress: number | null;
     progressLabel?: string;
+    animation?: boolean | 'fade-up' | 'pop' | 'bounce' | 'pulse' | 'shake' | 'wobble';
     icon?: React.ReactNode;
 }
 
@@ -151,7 +153,16 @@ export interface ToastProviderProps {
     dedupMs?: number;
     compact?: boolean;
     sound?: VibeSoundSetting;
+    animation?: boolean | 'fade-up' | 'pop' | 'bounce' | 'pulse' | 'shake' | 'wobble';
     children: React.ReactNode;
+}
+
+function resolveToastAnimClass(animation: ToastProviderProps['animation']): string {
+    if (animation === false) return '';
+    if (animation === undefined || animation === true || animation === 'fade-up') {
+        return 'animate-vibe-translate-fade-up';
+    }
+    return `animate-vibe-${animation}`;
 }
 
 export function ToastProvider({
@@ -161,6 +172,7 @@ export function ToastProvider({
     dedupMs = 1200,
     compact = true,
     sound = DEFAULT_TOAST_SOUNDS,
+    animation = true,
     children,
 }: ToastProviderProps) {
     const [toasts, setToasts] = React.useState<ToastItem[]>([]);
@@ -477,7 +489,8 @@ export function ToastProvider({
                         aria-atomic="true"
                         style={!paused && idx > 0 ? { transform: `scale(${Math.max(0.92, 1 - idx * 0.03)})` } : undefined}
                         className={cn(
-                            'vibe-toast w-full px-3.5 py-2.5 backdrop-blur-md shadow-lg pointer-events-auto flex gap-2.5 overflow-hidden transition-[transform,opacity] duration-200 animate-vibe-translate-fade-up',
+                            'vibe-toast w-full px-3.5 py-2.5 backdrop-blur-md shadow-lg pointer-events-auto flex gap-2.5 overflow-hidden transition-[transform,opacity] duration-200',
+                            resolveToastAnimClass(item.animation ?? animation),
                             TYPE_CLASSES[item.type],
                             item.title ? 'items-start' : 'items-center',
                         )}
