@@ -436,6 +436,11 @@ return [
         'sections' => [
             'types' => ['title' => 'Tipe & Penggunaan Dasar', 'desc' => 'Picu alert memakai `alert()` maupun pintasan (`info`, `success`, `warning`, `error`). Mendukung alias `danger`/`destructive` serta tipe `confirm`.'],
             'promise' => ['title' => 'Dialog Konfirmasi Interaktif', 'desc' => 'Gunakan `confirm()` untuk tindakan krusial yang mengembalikan Promise boolean secara bersih. Dialog konfirmasi tampil di tengah, tanpa batas waktu tutup otomatis, terkunci dari klik luar, serta mendukung `Enter` dan `Esc`.'],
+            'callbacks' => [
+                'title' => 'Callback Confirm / Cancel & Alur Berantai',
+                'desc' => 'Tangani percabangan saat disetujui maupun dibatalkan lewat `await confirm()` (`true`/`false`) atau `confirmButton.action` & `closeButton.action` (`primaryCallback` / `secondaryCallback`)—misalnya menampilkan Toast saat dikonfirmasi lalu membuka dialog konfirmasi baru saat dibatalkan, atau sebaliknya.',
+                'queue_note' => '**Mengapa hanya 1 Alert yang tampil sekaligus?** Berbeda dengan `<ToastProvider>` yang menumpuk banyak kartu notifikasi pasif sekaligus, `<AlertProvider>` memproses dialog `<dialog>` secara **1 per 1 dalam antrean FIFO** agar focus trap, blur backdrop, serta shortcut `Enter`/`Esc` tidak saling bertabrakan. Panggilan berturut-turut akan mengantre rapi secara berurutan; untuk notifikasi bertumpuk gunakan `useVibeToast()`.',
+            ],
             'blur' => [
                 'title' => 'Backdrop Blur, Tanpa Blur & Cahaya Ambient',
                 'desc' => 'Atur intensitas blur memakai `blur` (`true` -> `sm`, hingga `xs`..`3xl`) atau matikan via `blur={false}` (`"none"`). Alert di tengah memancarkan cahaya ambient berwarna, posisi sudut memakai aksen halus, dan `blocking={false}` menjaga tombol halaman tetap interaktif.',
@@ -502,6 +507,10 @@ return [
                     'option_cancel' => 'Teks kustom untuk tombol pembatalan sekunder.',
                     'option_confirm_btn' => 'Konfigurasi objek/string terstruktur `{ text, action, variant, className }`.',
                     'option_close_btn' => 'Konfigurasi tombol tutup `{ text, action, className }` (otomatis memunculkan tombol sekunder).',
+                    'option_primary_action' => 'Alias label selaras Blade untuk `confirmButton`.',
+                    'option_primary_callback' => 'Callback yang dijalankan saat tombol konfirmasi utama ditekan.',
+                    'option_secondary_action' => 'Alias label selaras Blade untuk `closeButton` (otomatis memunculkan tombol batal).',
+                    'option_secondary_callback' => 'Callback yang dijalankan saat tombol batal/tutup ditekan.',
                     'option_confirm_variant' => 'Varian tombol utama (`"primary"` atau `"destructive"`).',
                     'option_destructive' => 'Pintasan untuk menandai tombol konfirmasi sebagai aksi destruktif merah.',
                     'option_show_cancel' => 'Menampilkan tombol batal sekunder (aktif default untuk tipe `confirm`).',

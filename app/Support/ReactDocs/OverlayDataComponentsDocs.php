@@ -1892,6 +1892,71 @@ export function AsyncConfirmAction() {
 TSX,
                     ],
                     [
+                        'id' => 'confirm-cancel-callbacks',
+                        'titleKey' => 'components.alert.sections.callbacks.title',
+                        'descKey' => 'components.alert.sections.callbacks.desc',
+                        'demo' => 'alert-callbacks',
+                        'callout' => [
+                            'variant' => 'info',
+                            'bodyKey' => 'components.alert.sections.callbacks.queue_note',
+                        ],
+                        'code' => <<<'TSX'
+import { Button, useVibeAlert, useVibeToast } from 'vibeui';
+
+export function ChainedConfirmFlows() {
+  const { alert, confirm } = useVibeAlert();
+  const toast = useVibeToast();
+
+  // 1. On Confirm -> Toast, On Cancel -> New Confirmation Alert
+  async function handlePublishFlow() {
+    const published = await confirm({
+      title: 'Publish Release?',
+      message: 'Click Publish for a success Toast, or Cancel to verify discarding the draft.',
+      confirmText: 'Publish',
+      cancelText: 'Cancel',
+    });
+
+    if (published) {
+      toast.success('Release published cleanly!');
+      return;
+    }
+
+    const discard = await confirm({
+      title: 'Discard Draft Changes?',
+      message: 'You cancelled publishing. Discard unsaved draft?',
+      confirmText: 'Yes, Discard',
+      cancelText: 'Keep Editing',
+      destructive: true,
+    });
+    if (discard) toast.warning('Unsaved draft discarded.');
+  }
+
+  // 2. Reversed (via button action callbacks): On Confirm -> Follow-up Alert, On Cancel -> Toast
+  function handleStepWithCallbacks() {
+    void confirm({
+      title: 'Verify Step 1?',
+      message: 'Proceed to follow-up alert or cancel for a quiet Toast.',
+      confirmButton: {
+        text: 'Confirm Step',
+        action: () => void alert({ type: 'success', title: 'Step 1 Verified', message: 'Ready for next phase.' }),
+      },
+      closeButton: {
+        text: 'Cancel',
+        action: () => toast.info('Action cancelled. No changes were modified.'),
+      },
+    });
+  }
+
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Button variant="primary" onClick={handlePublishFlow}>Confirm -&gt; Toast | Cancel -&gt; Confirm</Button>
+      <Button variant="secondary" onClick={handleStepWithCallbacks}>Confirm -&gt; Alert | Cancel -&gt; Toast</Button>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'blur',
                         'titleKey' => 'components.alert.sections.blur.title',
                         'descKey' => 'components.alert.sections.blur.desc',
@@ -2211,6 +2276,10 @@ TSX,
                             ['cancelText', 'string', "'Cancel'", 'components.alert.propGroups.options.items.option_cancel'],
                             ['confirmButton', 'string | AlertActionConfig', '—', 'components.alert.propGroups.options.items.option_confirm_btn'],
                             ['closeButton', 'string | AlertActionConfig', '—', 'components.alert.propGroups.options.items.option_close_btn'],
+                            ['primaryAction', 'string', '—', 'components.alert.propGroups.options.items.option_primary_action'],
+                            ['primaryCallback', '() => void', '—', 'components.alert.propGroups.options.items.option_primary_callback'],
+                            ['secondaryAction', 'string', '—', 'components.alert.propGroups.options.items.option_secondary_action'],
+                            ['secondaryCallback', '() => void', '—', 'components.alert.propGroups.options.items.option_secondary_callback'],
                             ['confirmVariant', "'primary' | 'destructive'", "'primary'", 'components.alert.propGroups.options.items.option_confirm_variant'],
                             ['destructive', 'boolean', 'false', 'components.alert.propGroups.options.items.option_destructive'],
                             ['showCancel', 'boolean', "type === 'confirm'", 'components.alert.propGroups.options.items.option_show_cancel'],

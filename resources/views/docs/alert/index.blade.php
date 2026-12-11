@@ -342,6 +342,183 @@
                 </vibe:button>
             </div>
         </vibe:preview>
+
+        <vibe:card.alert variant="info" class="mt-4">
+            {!! \App\Support\DocsText::inline(__('docs/alert.confirm.queue_note')) !!}
+        </vibe:card.alert>
+    </x-docs.ui.section>
+
+    {{-- 2b. Confirm/Cancel Callbacks & Chained Flows --}}
+    <x-docs.ui.section
+        id="callback-konfirmasi-cancel"
+        :title="__('docs/alert.callbacks.title')"
+        :description="__('docs/alert.callbacks.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/alert.callbacks.preview_title')">
+            <vibe:preview.code>
+{{-- 1. On Confirm -> Toast, On Cancel -> New Confirmation Alert --}}
+vibeAlert({
+    type: 'confirm',
+    title: '{{ __('docs/alert.callbacks.cancel_confirm_title') }}',
+    message: '{{ __('docs/alert.callbacks.cancel_confirm_msg') }}',
+    confirmButton: {
+        text: '{{ __('docs/alert.callbacks.save_publish_btn') }}',
+        action: () => $vibe.toast.success('{{ __('docs/alert.callbacks.published_toast') }}')
+    },
+    closeButton: {
+        text: '{{ __('docs/alert.callbacks.cancel_btn') }}',
+        action: () => vibeAlert({
+            type: 'confirm',
+            title: '{{ __('docs/alert.callbacks.abort_title') }}',
+            message: '{{ __('docs/alert.callbacks.abort_msg') }}',
+            confirmButton: {
+                text: '{{ __('docs/alert.callbacks.abort_yes_btn') }}',
+                class: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+                action: () => $vibe.toast.warning('{{ __('docs/alert.callbacks.aborted_toast') }}')
+            },
+            closeButton: { text: '{{ __('docs/alert.callbacks.keep_editing_btn') }}' }
+        })
+    }
+});
+
+{{-- 2. Reversed: On Confirm -> Follow-up Alert, On Cancel -> Info Toast --}}
+vibeAlert({
+    type: 'confirm',
+    title: '{{ __('docs/alert.callbacks.confirm_alert_title') }}',
+    message: '{{ __('docs/alert.callbacks.confirm_alert_msg') }}',
+    confirmButton: {
+        text: '{{ __('docs/alert.callbacks.proceed_btn') }}',
+        action: () => vibeAlert({
+            type: 'success',
+            title: '{{ __('docs/alert.callbacks.step2_done_title') }}',
+            message: '{{ __('docs/alert.callbacks.step2_done_msg') }}'
+        })
+    },
+    closeButton: {
+        text: '{{ __('docs/alert.callbacks.cancel_btn') }}',
+        action: () => $vibe.toast.info('{{ __('docs/alert.callbacks.cancelled_toast') }}')
+    }
+});
+
+{{-- 3. FIFO Confirm Queue (2 confirmations triggered together run sequentially) --}}
+$vibe.alert.confirm({
+    title: '{{ __('docs/alert.callbacks.queue_step1_title') }}',
+    message: '{{ __('docs/alert.callbacks.queue_step1_msg') }}',
+    confirmButton: { text: '{{ __('docs/alert.callbacks.next_btn') }}', action: () => $vibe.toast.info('{{ __('docs/alert.callbacks.queue_step1_done') }}') }
+});
+$vibe.alert.confirm({
+    title: '{{ __('docs/alert.callbacks.queue_step2_title') }}',
+    message: '{{ __('docs/alert.callbacks.queue_step2_msg') }}',
+    confirmButton: { text: '{{ __('docs/alert.callbacks.finish_btn') }}', action: () => $vibe.toast.success('{{ __('docs/alert.callbacks.queue_step2_done') }}') }
+});
+            </vibe:preview.code>
+            @php
+                $callbacksConfig = [
+                    'cancelConfirmTitle' => __('docs/alert.callbacks.cancel_confirm_title'),
+                    'cancelConfirmMsg' => __('docs/alert.callbacks.cancel_confirm_msg'),
+                    'savePublishBtn' => __('docs/alert.callbacks.save_publish_btn'),
+                    'publishedToast' => __('docs/alert.callbacks.published_toast'),
+                    'cancelBtn' => __('docs/alert.callbacks.cancel_btn'),
+                    'abortTitle' => __('docs/alert.callbacks.abort_title'),
+                    'abortMsg' => __('docs/alert.callbacks.abort_msg'),
+                    'abortYesBtn' => __('docs/alert.callbacks.abort_yes_btn'),
+                    'abortedToast' => __('docs/alert.callbacks.aborted_toast'),
+                    'keepEditingBtn' => __('docs/alert.callbacks.keep_editing_btn'),
+                    'confirmAlertTitle' => __('docs/alert.callbacks.confirm_alert_title'),
+                    'confirmAlertMsg' => __('docs/alert.callbacks.confirm_alert_msg'),
+                    'proceedBtn' => __('docs/alert.callbacks.proceed_btn'),
+                    'step2DoneTitle' => __('docs/alert.callbacks.step2_done_title'),
+                    'step2DoneMsg' => __('docs/alert.callbacks.step2_done_msg'),
+                    'cancelledToast' => __('docs/alert.callbacks.cancelled_toast'),
+                    'queueStep1Title' => __('docs/alert.callbacks.queue_step1_title'),
+                    'queueStep1Msg' => __('docs/alert.callbacks.queue_step1_msg'),
+                    'nextBtn' => __('docs/alert.callbacks.next_btn'),
+                    'queueStep1Done' => __('docs/alert.callbacks.queue_step1_done'),
+                    'queueStep2Title' => __('docs/alert.callbacks.queue_step2_title'),
+                    'queueStep2Msg' => __('docs/alert.callbacks.queue_step2_msg'),
+                    'finishBtn' => __('docs/alert.callbacks.finish_btn'),
+                    'queueStep2Done' => __('docs/alert.callbacks.queue_step2_done'),
+                ];
+            @endphp
+            <div x-data="{
+                cbCfg: {{ \Illuminate\Support\Js::from($callbacksConfig) }},
+                confirmToToastCancelToConfirm() {
+                    vibeAlert({
+                        type: 'confirm',
+                        title: this.cbCfg.cancelConfirmTitle,
+                        message: this.cbCfg.cancelConfirmMsg,
+                        confirmButton: {
+                            text: this.cbCfg.savePublishBtn,
+                            action: () => $vibe.toast.success(this.cbCfg.publishedToast),
+                        },
+                        closeButton: {
+                            text: this.cbCfg.cancelBtn,
+                            action: () => vibeAlert({
+                                type: 'confirm',
+                                title: this.cbCfg.abortTitle,
+                                message: this.cbCfg.abortMsg,
+                                confirmButton: {
+                                    text: this.cbCfg.abortYesBtn,
+                                    class: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+                                    action: () => $vibe.toast.warning(this.cbCfg.abortedToast),
+                                },
+                                closeButton: { text: this.cbCfg.keepEditingBtn },
+                            }),
+                        },
+                    });
+                },
+                confirmToAlertCancelToToast() {
+                    vibeAlert({
+                        type: 'confirm',
+                        title: this.cbCfg.confirmAlertTitle,
+                        message: this.cbCfg.confirmAlertMsg,
+                        confirmButton: {
+                            text: this.cbCfg.proceedBtn,
+                            action: () => vibeAlert({
+                                type: 'success',
+                                title: this.cbCfg.step2DoneTitle,
+                                message: this.cbCfg.step2DoneMsg,
+                            }),
+                        },
+                        closeButton: {
+                            text: this.cbCfg.cancelBtn,
+                            action: () => $vibe.toast.info(this.cbCfg.cancelledToast),
+                        },
+                    });
+                },
+                triggerQueuedConfirms() {
+                    $vibe.alert.confirm({
+                        title: this.cbCfg.queueStep1Title,
+                        message: this.cbCfg.queueStep1Msg,
+                        confirmButton: {
+                            text: this.cbCfg.nextBtn,
+                            action: () => $vibe.toast.info(this.cbCfg.queueStep1Done),
+                        },
+                    });
+                    $vibe.alert.confirm({
+                        title: this.cbCfg.queueStep2Title,
+                        message: this.cbCfg.queueStep2Msg,
+                        confirmButton: {
+                            text: this.cbCfg.finishBtn,
+                            action: () => $vibe.toast.success(this.cbCfg.queueStep2Done),
+                        },
+                    });
+                },
+            }" class="flex flex-wrap items-center justify-center gap-3">
+                <vibe:button :x-data="false" variant="primary" @click="confirmToToastCancelToConfirm()">
+                    {{ __('docs/alert.callbacks.btn_cancel_confirm') }}
+                </vibe:button>
+
+                <vibe:button :x-data="false" variant="secondary" @click="confirmToAlertCancelToToast()">
+                    {{ __('docs/alert.callbacks.btn_cancel_toast') }}
+                </vibe:button>
+
+                <vibe:button :x-data="false" variant="secondary" @click="triggerQueuedConfirms()">
+                    {{ __('docs/alert.callbacks.btn_queue') }}
+                </vibe:button>
+            </div>
+        </vibe:preview>
     </x-docs.ui.section>
 
     @include('docs.alert.partials.appearance-and-audio')

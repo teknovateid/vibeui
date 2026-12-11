@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     AlertProvider,
@@ -302,6 +302,7 @@ describe('Phase 1 Core Parity & Bug Fixes', () => {
 
         const chartLink = screen.getByRole('link', { name: 'Chart' });
         expect(chartLink.querySelector('button')).toBeNull();
+        expect(chartLink.className).toContain('pr-11');
 
         // NavGroup suppresses automatic pin button
         expect(screen.queryByRole('button', { name: 'Pin Text Input' })).toBeNull();
@@ -314,5 +315,16 @@ describe('Phase 1 Core Parity & Bug Fixes', () => {
         expect(pinnedLinks).toHaveLength(2);
         fireEvent.click(pinnedLinks[0]);
         expect(onSpaSelect).toHaveBeenCalledWith('/docs/react/chart');
+
+        const pinnedContainer = screen.getByText('Pinned').closest('.vibe-nav-pinned-container') as HTMLElement;
+        expect(within(pinnedContainer).getByRole('link', { name: 'Chart' }).className).toContain('pr-11');
+        const pinnedUnpinBtn = within(pinnedContainer).getByRole('button', { name: 'Unpin Chart' });
+        expect(pinnedUnpinBtn.className).toContain('lg:opacity-0');
+        expect(pinnedUnpinBtn.className).toContain('lg:group-hover/nav-item:opacity-100');
+        expect(pinnedUnpinBtn.className).toContain('focus-visible:opacity-100');
+
+        fireEvent.click(pinnedUnpinBtn);
+        expect(screen.queryByText('Pinned')).toBeNull();
+        expect(screen.getByRole('button', { name: 'Pin Chart' })).toBeInTheDocument();
     });
 });

@@ -247,8 +247,16 @@ export function AlertProvider({
     children,
 }: AlertProviderProps) {
     const [queue, setQueue] = React.useState<QueuedAlertItem[]>([]);
+    const queueRef = React.useRef<QueuedAlertItem[]>([]);
     const current = queue[0] ?? null;
     const isOpen = current !== null;
+
+    const commitQueue = React.useCallback((updater: (prev: QueuedAlertItem[]) => QueuedAlertItem[]) => {
+        const next = updater(queueRef.current);
+        queueRef.current = next;
+        setQueue(next);
+        return next;
+    }, []);
 
     // Preserves outgoing alert type/title/icon/halo while CSS dialog exit fades out (0.38s),
     // preventing a transient flash back to default blue 'info' / 'Notice'.
@@ -296,14 +304,12 @@ export function AlertProvider({
                 window.clearTimeout(timerRef.current);
                 timerRef.current = null;
             }
-            setQueue((prev) => {
-                if (prev.length === 0) return prev;
-                const [head, ...rest] = prev;
-                settleItem(head, result);
-                return rest;
-            });
+            const head = queueRef.current[0] ?? null;
+            if (!head) return;
+            commitQueue((prev) => prev.slice(1));
+            settleItem(head, result);
         },
-        [settleItem],
+        [commitQueue, settleItem],
     );
 
     const closeById = React.useCallback(
@@ -313,24 +319,23 @@ export function AlertProvider({
                     window.clearTimeout(timerRef.current);
                     timerRef.current = null;
                 }
-                setQueue((prev) => {
-                    prev.forEach((item) => settleItem(item, false));
-                    return [];
-                });
+                const items = queueRef.current;
+                if (items.length === 0) return;
+                commitQueue(() => []);
+                items.forEach((item) => settleItem(item, false));
                 return;
             }
-            setQueue((prev) => {
-                const target = prev.find((item) => item.id === id || item.queueId === id);
-                if (!target) return prev;
-                if (prev[0] === target && timerRef.current !== null) {
-                    window.clearTimeout(timerRef.current);
-                    timerRef.current = null;
-                }
-                settleItem(target, false);
-                return prev.filter((item) => item !== target);
-            });
+            const prev = queueRef.current;
+            const target = prev.find((item) => item.id === id || item.queueId === id);
+            if (!target) return;
+            if (prev[0] === target && timerRef.current !== null) {
+                window.clearTimeout(timerRef.current);
+                timerRef.current = null;
+            }
+            commitQueue((list) => list.filter((item) => item !== target));
+            settleItem(target, false);
         },
-        [settleItem],
+        [commitQueue, settleItem],
     );
 
     const closeAll = React.useCallback(() => closeById('*'), [closeById]);
@@ -348,12 +353,12 @@ export function AlertProvider({
             const confirmLabel =
                 typeof normalized.confirmButton === 'string'
                     ? normalized.confirmButton
-                    : resolvedConfirm?.text ?? normalized.confirmText ?? (type === 'confirm' ? 'Confirm' : 'OK');
+                    : resolvedConfirm?.text ?? normalized.primaryAction ?? normalized.confirmText ?? (type === 'confirm' ? 'Confirm' : 'OK');
 
             const cancelLabel =
                 typeof normalized.closeButton === 'string'
                     ? normalized.closeButton
-                    : resolvedClose?.text ?? normalized.cancelText ?? 'Cancel';
+                    : resolvedClose?.text ?? normalized.secondaryAction ?? normalized.cancelText ?? 'Cancel';
 
             return {
                 ...normalized,
@@ -364,13 +369,18 @@ export function AlertProvider({
                 confirmVariant:
                     normalized.confirmVariant ??
                     (resolvedConfirm?.variant === 'destructive' ? 'destructive' : undefined),
-                showCancel: normalized.showCancel ?? (type === 'confirm' || normalized.closeButton !== undefined),
+                showCancel:
+                    normalized.showCancel ??
+                    (type === 'confirm' ||
+                        normalized.closeButton !== undefined ||
+                        normalized.secondaryAction !== undefined ||
+                        normalized.secondaryCallback !== undefined),
                 dismissible:
                     normalized.closeOnOutside ??
                     normalized.dismissible ??
                     (type === 'confirm' ? false : closeOnOutside ?? true),
-                onConfirmAction: resolvedConfirm?.action,
-                onCancelAction: resolvedClose?.action,
+                onConfirmAction: resolvedConfirm?.action ?? normalized.primaryCallback,
+                onCancelAction: resolvedClose?.action ?? normalized.secondaryCallback,
                 resolve,
             };
         },
@@ -388,10 +398,10 @@ export function AlertProvider({
                 if (item.persist) {
                     savePersistedAlert(item, 'open');
                 }
-                setQueue((prev) => [...prev, item]);
+                commitQueue((prev) => [...prev, item]);
             });
         },
-        [buildQueueItem, persist],
+        [buildQueueItem, commitQueue, persist],
     );
 
     const confirm = React.useCallback(
@@ -446,9 +456,9 @@ export function AlertProvider({
             }
         }
         if (hydrated.length > 0) {
-            setQueue((prev) => (prev.length === 0 ? hydrated : prev));
+            commitQueue((prev) => (prev.length === 0 ? hydrated : prev));
         }
-    }, [buildQueueItem]);
+    }, [buildQueueItem, commitQueue]);
 
     const activeQueueId = current?.queueId;
     const activeType = current?.type ?? 'info';
@@ -520,6 +530,16 @@ export function AlertProvider({
         dismissible,
         escapeDismissible,
     });
+
+    React.useEffect(() => {
+        if (!isModalOpen || !activeQueueId) return;
+        const dialog = dialogRef.current;
+        if (!dialog || !dialog.open) return;
+        const target =
+            dialog.querySelector<HTMLElement>('[autofocus]') ??
+            dialog.querySelector<HTMLElement>('.vibe-alert[tabindex="-1"]');
+        target?.focus({ preventScroll: true });
+    }, [activeQueueId, dialogRef, isModalOpen]);
 
     React.useEffect(() => {
         const el = nonBlockingRef.current as (HTMLDivElement & { showPopover?: () => void; hidePopover?: () => void }) | null;

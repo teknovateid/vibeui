@@ -55,6 +55,7 @@ export function useDialogController({
     const dialogRef = React.useRef<HTMLDialogElement | null>(null);
     const pointerDownOnBackdrop = React.useRef(false);
     const closeTimerRef = React.useRef<number | null>(null);
+    const pendingProgrammaticClosesRef = React.useRef(0);
     const [shaking, setShaking] = React.useState(false);
 
     const requestClose = React.useCallback(() => {
@@ -100,11 +101,17 @@ export function useDialogController({
                 closeTimerRef.current = window.setTimeout(() => {
                     closeTimerRef.current = null;
                     dialog.classList.remove('is-closing');
-                    if (dialog.open) dialog.close();
+                    if (dialog.open) {
+                        pendingProgrammaticClosesRef.current += 1;
+                        dialog.close();
+                    }
                 }, 380);
             } else {
                 dialog.classList.remove('is-closing');
-                dialog.close();
+                if (dialog.open) {
+                    pendingProgrammaticClosesRef.current += 1;
+                    dialog.close();
+                }
             }
         }
     }, [open]);
@@ -149,7 +156,12 @@ export function useDialogController({
     );
 
     const handleClose = React.useCallback(() => {
-        if (open) {
+        if (pendingProgrammaticClosesRef.current > 0) {
+            pendingProgrammaticClosesRef.current -= 1;
+            return;
+        }
+        const dialog = dialogRef.current;
+        if (open && (!dialog || !dialog.open)) {
             requestClose();
         }
     }, [open, requestClose]);

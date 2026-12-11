@@ -13,6 +13,7 @@
 
 <div x-data="{
     alerts: [],
+    queuedConfirmAlerts: [],
     globalPosition: @js($position),
     globalAlign: @js($align),
     globalSound: @js(\Teknovate\VibeUi\Vibe::resolveSound('alert', $sound)),
@@ -197,6 +198,10 @@
 
     add(alert) {
         if (alert.type === 'confirm' && this.alerts.some(a => a.type === 'confirm')) {
+            const alreadyQueued = alert.id && this.queuedConfirmAlerts.some(a => a.id === alert.id);
+            if (!alreadyQueued) {
+                this.queuedConfirmAlerts.push({ ...alert });
+            }
             return;
         }
 
@@ -272,7 +277,7 @@
     closeOutsideAlerts() {
         this.alerts.slice().forEach(a => {
             if (a.ready && this.canCloseOutside(a)) {
-                this.remove(a.id);
+                this.handleClose(a);
             } else if (a.ready && !this.canCloseOutside(a)) {
                 this.shakeAlert(a);
             }
@@ -418,23 +423,25 @@
             this.saveToStorage(item, 'closed');
         }
         this.alerts = this.alerts.filter(a => a.id !== id);
+        if (!this.alerts.some(a => a.type === 'confirm') && this.queuedConfirmAlerts.length > 0) {
+            const nextConfirm = this.queuedConfirmAlerts.shift();
+            if (nextConfirm) {
+                this.$nextTick(() => this.add(nextConfirm));
+            }
+        }
     },
     handleClose(alert) {
-        try {
-            if (alert.closeButton && alert.closeButton.action) {
-                this.executeCallback(alert.closeButton.action);
-            }
-        } finally {
-            this.remove(alert.id);
+        const action = alert?.closeButton?.action;
+        this.remove(alert.id);
+        if (action) {
+            this.executeCallback(action);
         }
     },
     handleConfirm(alert) {
-        try {
-            if (alert.confirmButton && alert.confirmButton.action) {
-                this.executeCallback(alert.confirmButton.action);
-            }
-        } finally {
-            this.remove(alert.id);
+        const action = alert?.confirmButton?.action;
+        this.remove(alert.id);
+        if (action) {
+            this.executeCallback(action);
         }
     },
     executeCallback(cb) {
@@ -482,7 +489,9 @@
         if (!t || t === '*') {
             alerts.forEach(item => { if (item.timer) clearTimeout(item.timer); });
             alerts = [];
+            queuedConfirmAlerts = [];
         } else {
+            queuedConfirmAlerts = queuedConfirmAlerts.filter(a => a.id !== t);
             remove(t);
         }
     " class="vibe-alert-root fixed inset-0 z-100 flex pointer-events-none" id="vibe-alert-container" :class="getPositionClasses()">
@@ -525,7 +534,7 @@
         <template x-for="alert in alerts" :key="alert.id">
             <div class="relative w-full isolate pointer-events-none" :class="['pos-' + (alert.position || globalPosition)]" x-transition:enter="transition-all ease-out duration-300" x-transition:enter-start="vibe-alert-start" x-transition:enter-end="opacity-100 transform-none" x-transition:leave="transition-all ease-in duration-200" x-transition:leave-start="opacity-100 transform-none" x-transition:leave-end="vibe-alert-start">
                 <div aria-hidden="true" x-show="isCenterAmbient(alert)" class="vibe-alert-ambient-halo pointer-events-none" :class="'vibe-alert-' + normalizeAlertType(alert)"></div>
-                <div :id="'vibe-alert-' + alert.id" role="alertdialog" aria-modal="true" tabindex="-1" :aria-labelledby="'vibe-alert-title-' + alert.id" :aria-describedby="'vibe-alert-desc-' + alert.id" x-init="$nextTick(() => { if (alert.type === 'confirm') $el.focus({ preventScroll: true }); })" :class="[getAnimationClass(alert), getAmbientClasses(alert), { 'shadow-2xl': !isBlurEnabled(alert) }]" @mouseenter="pauseTimer(alert)" @mouseleave="resumeTimer(alert)" @click.outside="if (alert.ready) { if (canCloseOutside(alert)) { remove(alert.id); } else { shakeAlert(alert); } }" class="vibe-alert relative w-full bg-card text-card-foreground select-none flex flex-col overflow-hidden border border-border pointer-events-auto focus:outline-none focus-visible:outline-none">
+                <div :id="'vibe-alert-' + alert.id" role="alertdialog" aria-modal="true" tabindex="-1" :aria-labelledby="'vibe-alert-title-' + alert.id" :aria-describedby="'vibe-alert-desc-' + alert.id" x-init="$nextTick(() => { if (alert.type === 'confirm') $el.focus({ preventScroll: true }); })" :class="[getAnimationClass(alert), getAmbientClasses(alert), { 'shadow-2xl': !isBlurEnabled(alert) }]" @mouseenter="pauseTimer(alert)" @mouseleave="resumeTimer(alert)" @click.outside="if (alert.ready) { if (canCloseOutside(alert)) { handleClose(alert); } else { shakeAlert(alert); } }" class="vibe-alert relative w-full bg-card text-card-foreground select-none flex flex-col overflow-hidden border border-border pointer-events-auto focus:outline-none focus-visible:outline-none">
                 <div class="p-5 sm:p-6 flex flex-col" :class="getAlignClasses(alert)">
                     <div class="inline-flex items-center justify-center mb-3.5 shrink-0 [&>svg]:size-9" :class="getIconTypeClass(alert)" x-html="alert.icon || getAlertIcon(alert)"></div>
                     <h3 :id="'vibe-alert-title-' + alert.id" class="text-lg font-bold text-foreground tracking-tight" x-text="alert.title || (alert.type === 'error' ? '{{ __('vibe/alert.error') }}' : (alert.type === 'success' ? '{{ __('vibe/alert.success') }}' : '{{ __('vibe/alert.notice') }}'))"></h3>

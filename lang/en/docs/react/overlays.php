@@ -436,6 +436,11 @@ return [
         'sections' => [
             'types' => ['title' => 'Types & Basic Usage', 'desc' => 'Trigger alerts with `alert()` or shorthands (`info`, `success`, `warning`, `error`). Accepts semantic types `info`, `success`, `warning`, `error` (`danger` and `destructive` aliases), and `confirm`.'],
             'promise' => ['title' => 'Interactive Confirmation Dialog', 'desc' => 'Use `confirm()` for critical actions resolving a boolean Promise cleanly. Confirm dialogs stay centered, disable auto-dismiss, lock outside clicks by default, and support `Enter` to confirm or `Esc` to cancel.'],
+            'callbacks' => [
+                'title' => 'Confirm / Cancel Callbacks & Chained Flows',
+                'desc' => 'Branch on both `await confirm()` (`true`/`false`) or `confirmButton.action` / `closeButton.action` (`primaryCallback` / `secondaryCallback`), e.g. showing a Toast when confirmed and opening a secondary confirmation Alert when cancelled—or vice versa.',
+                'queue_note' => '**Why 1 active Alert at a time?** Unlike `<ToastProvider>` which stacks multiple passive notification cards simultaneously, `<AlertProvider>` processes interactive `<dialog>` alerts strictly **1-at-a-time in a FIFO queue** so focus traps, backdrop blur, and `Enter`/`Esc` keyboard controls never conflict. Firing multiple confirmations queues them sequentially, while multiple non-blocking notices belong in `useVibeToast()`.',
+            ],
             'blur' => [
                 'title' => 'Backdrop Blur, No-Blur & Ambient Glow',
                 'desc' => 'Control backdrop blur using `blur` (`true` -> `sm`, plus `xs`..`3xl`) or turn it off with `blur={false}` (`"none"`). Centered blurred alerts emit a colored ambient halo, non-centered positions use minimal ambient glow, and `blocking={false}` keeps background page UI clickable.',
@@ -502,6 +507,10 @@ return [
                     'option_cancel' => 'Custom label on the secondary cancel button.',
                     'option_confirm_btn' => 'Structured object/string button config `{ text, action, variant, className }`.',
                     'option_close_btn' => 'Structured object/string cancel config `{ text, action, className }` (automatically reveals cancel button).',
+                    'option_primary_action' => 'Blade-compatible shorthand label alias for `confirmButton`.',
+                    'option_primary_callback' => 'Callback executed when primary confirm action triggers (`confirmButton.action`).',
+                    'option_secondary_action' => 'Blade-compatible shorthand label alias for `closeButton` (auto-shows cancel CTA).',
+                    'option_secondary_callback' => 'Callback executed when cancel / dismiss action triggers (`closeButton.action`).',
                     'option_confirm_variant' => 'Visual variant for primary CTA (`"primary"` or `"destructive"`).',
                     'option_destructive' => 'Shorthand styling primary button as `"destructive"` danger CTA.',
                     'option_show_cancel' => 'Displays secondary cancel CTA (defaults to `true` for `confirm`).',

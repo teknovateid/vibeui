@@ -1370,6 +1370,106 @@ export function AlertPromiseDemo() {
     );
 }
 
+export function AlertCallbacksDemo() {
+    const { alert, confirm } = useVibeAlert();
+    const toast = useVibeToast();
+    const [flowLog, setFlowLog] = React.useState('Ready');
+
+    return (
+        <div className="w-full max-w-2xl space-y-4">
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <Button
+                    variant="primary"
+                    onClick={async () => {
+                        const published = await confirm({
+                            title: 'Publish Release?',
+                            message: 'Click Publish for a success Toast, or Cancel to open a secondary abort confirmation Alert.',
+                            confirmText: 'Publish',
+                            cancelText: 'Cancel',
+                        });
+                        if (published) {
+                            toast.success('Release published cleanly!');
+                            setFlowLog('Confirm -> Toast');
+                            return;
+                        }
+                        const discard = await confirm({
+                            title: 'Discard Draft Changes?',
+                            message: 'You cancelled publishing. Do you want to discard your unsaved draft?',
+                            confirmText: 'Yes, Discard Draft',
+                            cancelText: 'Keep Editing',
+                            destructive: true,
+                        });
+                        if (discard) {
+                            toast.warning('Unsaved draft discarded.');
+                            setFlowLog('Cancel -> Second Confirm -> Discard Toast');
+                        } else {
+                            setFlowLog('Cancel -> Second Confirm -> Kept Editing');
+                        }
+                    }}
+                >
+                    Confirm -&gt; Toast | Cancel -&gt; New Confirm
+                </Button>
+
+                <Button
+                    variant="secondary"
+                    onClick={() =>
+                        void confirm({
+                            title: 'Verify Step 1?',
+                            message: 'Click Confirm to open a follow-up Alert dialog, or Cancel to show an info Toast instead.',
+                            confirmButton: {
+                                text: 'Confirm Step',
+                                action: () => {
+                                    setFlowLog('Confirm -> Follow-up Alert');
+                                    void alert({
+                                        type: 'success',
+                                        title: 'Step 1 Verified',
+                                        message: 'Follow-up alert opened cleanly right after the confirmation settled.',
+                                    });
+                                },
+                            },
+                            closeButton: {
+                                text: 'Cancel',
+                                action: () => {
+                                    setFlowLog('Cancel -> Toast');
+                                    toast.info('Action cancelled. No changes were modified.');
+                                },
+                            },
+                        })
+                    }
+                >
+                    Confirm -&gt; Alert | Cancel -&gt; Toast
+                </Button>
+
+                <Button
+                    variant="secondary"
+                    onClick={async () => {
+                        const p1 = confirm({
+                            title: 'Queue Step 1 of 2',
+                            message: 'Confirming or cancelling this dialog automatically opens Step 2 from the FIFO queue.',
+                            confirmText: 'Next Step',
+                        });
+                        const p2 = confirm({
+                            title: 'Queue Step 2 of 2',
+                            message: 'Second confirmation displayed cleanly in sequence.',
+                            confirmText: 'Finish',
+                        });
+                        const [r1, r2] = await Promise.all([p1, p2]);
+                        setFlowLog(`FIFO Queue settled: [${String(r1)}, ${String(r2)}]`);
+                        if (r1 && r2) {
+                            toast.success('All queued confirmations finished!');
+                        }
+                    }}
+                >
+                    Queue 2 Confirmations (FIFO)
+                </Button>
+            </div>
+            <div className="flex justify-center">
+                <Badge variant="outline" className="font-mono text-xs">{flowLog}</Badge>
+            </div>
+        </div>
+    );
+}
+
 export function TableStickyEmptyDemo() {
     const [selectedId, setSelectedId] = React.useState<number | null>(1);
     const rows = [

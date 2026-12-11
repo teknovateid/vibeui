@@ -347,6 +347,8 @@ export interface NavItemProps extends React.AnchorHTMLAttributes<HTMLAnchorEleme
     }) => React.ReactNode;
 }
 
+const NavPinnedSectionContext = React.createContext(false);
+
 export function NavItem({
     href,
     active = false,
@@ -364,6 +366,7 @@ export function NavItem({
     ...props
 }: NavItemProps) {
     const ctx = React.useContext(NavContext);
+    const inPinnedSection = React.useContext(NavPinnedSectionContext);
     const variant = propVariant ?? ctx.variant;
     const density = propDensity ?? ctx.density;
     const indicator = propIndicator ?? ctx.indicator;
@@ -400,8 +403,8 @@ export function NavItem({
         `vibe-nav-variant-${variant}`,
         `vibe-nav-density-${density}`,
         hasIndicator && 'vibe-nav-indicator',
-        showPin && resolvedPinId ? 'flex-1 pr-9' : '',
         pad,
+        showPin && resolvedPinId ? 'flex-1 min-w-0 pr-11' : '',
         active
             ? cn(
                   'vibe-nav-item-active font-semibold',
@@ -416,7 +419,7 @@ export function NavItem({
     const content = (
         <>
             {icon ? <span className="w-5 h-5 flex items-center justify-center shrink-0">{icon}</span> : null}
-            <span className="flex-1 truncate">{children}</span>
+            <span className="flex-1 min-w-0 truncate">{children}</span>
             {badge ? (
                 <span className="ml-auto flex items-center gap-2 shrink-0">
                     <span
@@ -466,22 +469,57 @@ export function NavItem({
                     aria-label={pinActionText}
                     title={isPinned ? unpinLabel : pinLabel}
                     className={cn(
-                        'vibe-nav-pin-btn absolute right-1.5 top-1/2 -translate-y-1/2 z-10 inline-flex size-6 items-center justify-center rounded-sm hover:bg-muted text-muted-foreground hover:text-foreground transition-all cursor-pointer',
-                        isPinned
+                        'vibe-nav-pin-btn group/pin absolute right-2 top-1/2 -translate-y-1/2 z-10 inline-flex size-6 items-center justify-center rounded-sm hover:bg-muted text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all cursor-pointer',
+                        isPinned && !inPinnedSection
                             ? 'is-pinned opacity-100 text-foreground'
                             : 'opacity-100 lg:opacity-0 lg:group-hover/nav-item:opacity-100 focus-visible:opacity-100',
                     )}
                 >
-                    <svg
-                        className="size-3"
-                        viewBox="0 0 24 24"
-                        fill={isPinned ? 'currentColor' : 'none'}
-                        stroke="currentColor"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                    >
-                        <path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
-                    </svg>
+                    {isPinned ? (
+                        <>
+                            {!inPinnedSection ? (
+                                <svg
+                                    className="size-3 pointer-events-none block group-hover/nav-item:hidden group-focus-visible/pin:hidden"
+                                    viewBox="0 0 24 24"
+                                    fill="currentColor"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M19.184 7.805l-2.965-2.967C14.192 2.809 13.18 1.795 12.09 2.035c-1.088.24-1.581 1.586-2.568 4.28L8.854 8.138c-.263.718-.395 1.077-.632 1.355a2.5 2.5 0 0 1-.36.331c-.296.213-.664.315-1.4.518-1.661.458-2.492.687-2.804 1.23-.136.235-.206.502-.204.773.004.627.613 1.236 1.83 2.455l1.415 1.416-4.476 4.48a.75.75 0 1 0 1.079 1.08l4.476-4.48 1.466 1.467c1.225 1.227 1.838 1.84 2.469 1.841.266 0 .527-.069.758-.201.548-.312.778-1.149 1.238-2.821.202-.735.304-1.103.516-1.399.093-.13.201-.248.322-.352.275-.239.632-.373 1.345-.641l1.844-.693c2.664-1.001 3.996-1.501 4.23-2.587.235-1.085-.77-2.092-2.783-4.106Z" />
+                                </svg>
+                            ) : null}
+                            <svg
+                                className={cn(
+                                    'size-3 pointer-events-none',
+                                    inPinnedSection
+                                        ? 'block'
+                                        : 'hidden group-hover/nav-item:block group-focus-visible/pin:block',
+                                )}
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth={1.5}
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M2 22l4.653-4.658M19.072 8.036L15.99 4.95C13.882 2.84 12.829 1.786 11.697 2.036c-1.131.25-1.644 1.65-2.67 4.45L8.332 8.382c-.273.746-.41 1.12-.656 1.408a2.5 2.5 0 0 1-.374.345c-.308.222-.69.327-1.457.538-1.726.476-2.589.714-2.914 1.279a1.5 1.5 0 0 0-.212.803c.004.652.637 1.286 1.903 2.553l4.117 4.12c1.274 1.276 1.911 1.914 2.567 1.915a1.5 1.5 0 0 0 .788-.208c.57-.325.809-1.195 1.288-2.934.21-.764.315-1.147.536-1.455.097-.134.209-.257.334-.366.286-.248.657-.387 1.399-.666l1.917-.72c2.77-1.04 4.154-1.56 4.398-2.69.244-1.128-.802-2.175-2.894-4.269Z" />
+                                <path d="M4 4l16 16" />
+                            </svg>
+                        </>
+                    ) : (
+                        <svg
+                            className="size-3 pointer-events-none"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={1.5}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M2 22l4.653-4.658M19.072 8.036L15.99 4.95C13.882 2.84 12.829 1.786 11.697 2.036c-1.131.25-1.644 1.65-2.67 4.45L8.332 8.382c-.273.746-.41 1.12-.656 1.408a2.5 2.5 0 0 1-.374.345c-.308.222-.69.327-1.457.538-1.726.476-2.589.714-2.914 1.279a1.5 1.5 0 0 0-.212.803c.004.652.637 1.286 1.903 2.553l4.117 4.12c1.274 1.276 1.911 1.914 2.567 1.915a1.5 1.5 0 0 0 .788-.208c.57-.325.809-1.195 1.288-2.934.21-.764.315-1.147.536-1.455.097-.134.209-.257.334-.366.286-.248.657-.387 1.399-.666l1.917-.72c2.77-1.04 4.154-1.56 4.398-2.69.244-1.128-.802-2.175-2.894-4.269Z" />
+                        </svg>
+                    )}
                 </button>
             </div>
         );
@@ -548,27 +586,30 @@ export function NavPinned({
                 ) : null}
             </button>
             {open && (
-                <div className="space-y-0.5">
-                    {children ??
-                        entries.map((entry) => (
-                            <NavItem
-                                key={entry.id}
-                                href={entry.href}
-                                active={entry.active}
-                                icon={entry.icon}
-                                pinnable={false}
-                                renderLink={renderLink}
-                                onClick={(e) => {
-                                    if (onItemSelect) {
-                                        e.preventDefault();
-                                        onItemSelect(entry);
-                                    }
-                                }}
-                            >
-                                {entry.label}
-                            </NavItem>
-                        ))}
-                </div>
+                <NavPinnedSectionContext.Provider value={true}>
+                    <div className="space-y-0.5">
+                        {children ??
+                            entries.map((entry) => (
+                                <NavItem
+                                    key={entry.id}
+                                    href={entry.href}
+                                    active={entry.active}
+                                    icon={entry.icon}
+                                    pinnable={ctx.pinnable}
+                                    pinId={entry.id}
+                                    renderLink={renderLink}
+                                    onClick={(e) => {
+                                        if (onItemSelect) {
+                                            e.preventDefault();
+                                            onItemSelect(entry);
+                                        }
+                                    }}
+                                >
+                                    {entry.label}
+                                </NavItem>
+                            ))}
+                    </div>
+                </NavPinnedSectionContext.Provider>
             )}
         </div>
     );

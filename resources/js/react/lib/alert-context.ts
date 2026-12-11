@@ -31,6 +31,10 @@ export interface AlertOptions {
     cancelText?: string;
     confirmButton?: string | AlertActionConfig;
     closeButton?: string | AlertActionConfig;
+    primaryAction?: string;
+    primaryCallback?: () => void;
+    secondaryAction?: string;
+    secondaryCallback?: () => void;
     confirmVariant?: 'primary' | 'destructive';
     destructive?: boolean;
     showCancel?: boolean;

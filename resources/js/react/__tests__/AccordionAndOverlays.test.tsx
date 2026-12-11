@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -434,6 +435,159 @@ describe('Accordion, Alert FIFO queue, Toast promise/loading & Modal parity', ()
             ctrl.reset();
         } finally {
             vi.unstubAllGlobals();
+        }
+    });
+
+    it('chains Confirm -> Toast and Cancel -> secondary Confirm cleanly in StrictMode without double callbacks', async () => {
+        let cancelCallbacksCalled = 0;
+
+        function ChainedHarness() {
+            const { confirm } = useVibeAlert();
+            const toast = useVibeToast();
+
+            return (
+                <div>
+                    <button
+                        type="button"
+                        onClick={() =>
+                            void confirm({
+                                title: 'Publish Release?',
+                                message: 'Publish now or cancel to confirm discarding.',
+                                confirmButton: {
+                                    text: 'Publish Now',
+                                    action: () => toast.success('Release published!'),
+                                },
+                                closeButton: {
+                                    text: 'Cancel Draft',
+                                    action: () => {
+                                        cancelCallbacksCalled += 1;
+                                        void confirm({
+                                            title: 'Discard Draft?',
+                                            message: 'Really discard?',
+                                            confirmText: 'Yes, Discard',
+                                            cancelText: 'Keep Draft',
+                                            destructive: true,
+                                        }).then((ok) => {
+                                            if (ok) toast.warning('Draft discarded.');
+                                        });
+                                    },
+                                },
+                            })
+                        }
+                    >
+                        Trigger Cancel Chain
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() =>
+                            void confirm({
+                                title: 'Step 1 Verify',
+                                message: 'Proceed or cancel?',
+                                primaryAction: 'Next Step',
+                                primaryCallback: () =>
+                                    void confirm({
+                                        title: 'Step 2 Final',
+                                        message: 'Final step check',
+                                        confirmText: 'Finish',
+                                    }),
+                                secondaryAction: 'Abort',
+                                secondaryCallback: () => toast.info('Step 1 cancelled quietly.'),
+                            })
+                        }
+                    >
+                        Trigger Confirm Chain
+                    </button>
+                </div>
+            );
+        }
+
+        render(
+            <StrictMode>
+                <ToastProvider>
+                    <AlertProvider sound={false}>
+                        <ChainedHarness />
+                    </AlertProvider>
+                </ToastProvider>
+            </StrictMode>,
+        );
+
+        // 1. Click Cancel -> should fire callback once and open secondary Confirm Alert
+        fireEvent.click(screen.getByRole('button', { name: 'Trigger Cancel Chain' }));
+        await waitFor(() => expect(screen.getByText('Publish Release?')).toBeInTheDocument());
+
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel Draft' }));
+        await waitFor(() => expect(screen.getByText('Discard Draft?')).toBeInTheDocument());
+        expect(cancelCallbacksCalled).toBe(1);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Yes, Discard' }));
+        await waitFor(() => expect(screen.getByText('Draft discarded.')).toBeInTheDocument());
+
+        // 2. Reversed: Confirm opens Step 2 alert, Cancel triggers Info Toast
+        fireEvent.click(screen.getByRole('button', { name: 'Trigger Confirm Chain' }));
+        await waitFor(() => expect(screen.getByText('Step 1 Verify')).toBeInTheDocument());
+        fireEvent.click(screen.getByRole('button', { name: 'Abort' }));
+        await waitFor(() => expect(screen.getByText('Step 1 cancelled quietly.')).toBeInTheDocument());
+    });
+
+    it('keeps a sequential await confirm() dialog open when native HTMLDialogElement.close dispatches close asynchronously', async () => {
+        const origClose = HTMLDialogElement.prototype.close;
+        HTMLDialogElement.prototype.close = function asyncClose(returnValue?: string) {
+            this.removeAttribute('open');
+            if (returnValue !== undefined) {
+                this.returnValue = returnValue;
+            }
+            window.setTimeout(() => {
+                this.dispatchEvent(new Event('close'));
+            }, 0);
+        };
+
+        try {
+            function AsyncSequentialConfirmHarness() {
+                const { confirm } = useVibeAlert();
+                return (
+                    <button
+                        type="button"
+                        onClick={async () => {
+                            const ok = await confirm({
+                                title: 'First Async Confirm',
+                                message: 'Press Cancel to open second confirm.',
+                                confirmText: 'Proceed',
+                                cancelText: 'Cancel',
+                            });
+                            if (!ok) {
+                                await confirm({
+                                    title: 'Second Async Confirm',
+                                    message: 'Must stay open after async close task!',
+                                    confirmText: 'Keep',
+                                    cancelText: 'Abort',
+                                });
+                            }
+                        }}
+                    >
+                        Start Async Sequence
+                    </button>
+                );
+            }
+
+            render(
+                <AlertProvider sound={false}>
+                    <AsyncSequentialConfirmHarness />
+                </AlertProvider>,
+            );
+
+            fireEvent.click(screen.getByRole('button', { name: 'Start Async Sequence' }));
+            await waitFor(() => expect(screen.getByText('First Async Confirm')).toBeInTheDocument());
+
+            fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+            await waitFor(() => expect(screen.getByText('Second Async Confirm')).toBeInTheDocument());
+
+            // Wait past the queued setTimeout(..., 0) native 'close' task from the first dialog
+            await new Promise((r) => window.setTimeout(r, 25));
+
+            expect(screen.getByText('Second Async Confirm')).toBeInTheDocument();
+            expect(document.querySelector('dialog[open]')).not.toBeNull();
+        } finally {
+            HTMLDialogElement.prototype.close = origClose;
         }
     });
 });

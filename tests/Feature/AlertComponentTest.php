@@ -38,6 +38,7 @@ test('alert docs page returns successful response, full en/id parity, and covers
 
         expect($content)
             ->toContain('id="usage"')
+            ->toContain('id="callback-konfirmasi-cancel"')
             ->toContain('id="background-blur"')
             ->toContain('id="audio-dan-durasi"')
             ->toContain('id="animasi-alert"')
@@ -123,6 +124,36 @@ test('confirm alert focuses container instead of cancel button so Enter confirms
         ->toContain("if (top.type === 'confirm' || canCloseOutside(top)) handleClose(top);")
         ->toContain('@keydown.enter.window=')
         ->toContain('handleConfirm(top)');
+});
+
+test('blade alert queues multiple confirm dialogs instead of dropping them and removes current alert before firing callbacks', function () {
+    $html = Blade::render('<vibe:alert />');
+
+    expect($html)
+        ->toContain('queuedConfirmAlerts: []')
+        ->toContain('this.queuedConfirmAlerts.push({ ...alert })');
+
+    $handleCloseStart = strpos($html, 'handleClose(alert)');
+    $handleConfirmStart = strpos($html, 'handleConfirm(alert)');
+    expect($handleCloseStart)->not->toBeFalse()
+        ->and($handleConfirmStart)->not->toBeFalse();
+
+    $handleCloseSlice = substr($html, (int) $handleCloseStart, 220);
+    $handleConfirmSlice = substr($html, (int) $handleConfirmStart, 220);
+
+    expect(strpos($handleCloseSlice, 'this.remove(alert.id)'))
+        ->toBeLessThan(strpos($handleCloseSlice, 'this.executeCallback(action)'));
+    expect(strpos($handleConfirmSlice, 'this.remove(alert.id)'))
+        ->toBeLessThan(strpos($handleConfirmSlice, 'this.executeCallback(action)'));
+});
+
+test('react alert docs include confirm-cancel callback chaining section across EN and ID', function () {
+    foreach (['en', 'id'] as $locale) {
+        $html = $this->withSession(['locale' => $locale])->get('/docs/react/alert')->assertOk()->getContent();
+        expect($html)
+            ->toContain('confirm-cancel-callbacks')
+            ->toContain('alert-callbacks');
+    }
 });
 
 
