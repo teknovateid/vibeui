@@ -82,6 +82,51 @@ function matchesAccept(file, acceptString) {
     });
 }
 
+function notifyToast(type, message, title) {
+    if (typeof window === 'undefined' || !message) return;
+    if (window.$vibe?.toast && typeof window.$vibe.toast[type] === 'function') {
+        title ? window.$vibe.toast[type](message, title) : window.$vibe.toast[type](message);
+        return;
+    }
+    if (window.vibeToast && typeof window.vibeToast[type] === 'function') {
+        title ? window.vibeToast[type](message, title) : window.vibeToast[type](message);
+    }
+}
+
+function hasDraggedFiles(event) {
+    const types = event?.dataTransfer?.types;
+    if (!types) return false;
+    return Array.from(types).includes('Files');
+}
+
+function extractDroppedFiles(dataTransfer) {
+    const files = [];
+    let hasUnsupportedEntry = false;
+    const rawItems = dataTransfer?.items ? Array.from(dataTransfer.items) : [];
+
+    if (rawItems.length > 0) {
+        for (const item of rawItems) {
+            if (item.kind !== 'file') {
+                hasUnsupportedEntry = true;
+                continue;
+            }
+            const entry = typeof item.webkitGetAsEntry === 'function' ? item.webkitGetAsEntry() : null;
+            if (entry && entry.isDirectory) {
+                hasUnsupportedEntry = true;
+                continue;
+            }
+            const file = item.getAsFile();
+            if (file) files.push(file);
+        }
+    }
+
+    if (files.length === 0 && !hasUnsupportedEntry && dataTransfer?.files?.length) {
+        return { files: Array.from(dataTransfer.files), hasUnsupportedEntry };
+    }
+
+    return { files, hasUnsupportedEntry };
+}
+
 function initToolbarFocusgroup(bar) {
     if (!bar || ('focusGroup' in HTMLElement.prototype)) return null;
 
@@ -143,6 +188,9 @@ export function vibePromptTextarea(config = {}) {
         files: [],
         isDragging: false,
         dragDepth: 0,
+        _windowDragDepth: 0,
+        _composerDragging: false,
+        _pageDragging: false,
         clientError: '',
         statusMessage: '',
         isDisabled: Boolean(config.disabled),
@@ -198,6 +246,70 @@ export function vibePromptTextarea(config = {}) {
             const cleanupToolbar = initToolbarFocusgroup(this.$refs.toolbar);
             if (cleanupToolbar) this._cleanupFns.push(cleanupToolbar);
 
+            if (typeof window !== 'undefined' && this.allowDrop) {
+                const isOverExternalDropzone = (target) => Boolean(target?.closest?.('.vibe-filepond'));
+
+                const onWindowDragEnter = (event) => {
+                    if (!this.allowDrop || this.isDisabled || this.isReadonly || !hasDraggedFiles(event)) return;
+                    if (isOverExternalDropzone(event.target)) return;
+                    this._windowDragDepth += 1;
+                    this._pageDragging = true;
+                    this.syncDragging();
+                };
+
+                const onWindowDragOver = (event) => {
+                    if (!this.allowDrop || this.isDisabled || this.isReadonly || !hasDraggedFiles(event)) return;
+                    if (isOverExternalDropzone(event.target)) {
+                        this._pageDragging = false;
+                        this.syncDragging();
+                        return;
+                    }
+                    this._pageDragging = true;
+                    this.syncDragging();
+                };
+
+                const onWindowDragLeave = (event) => {
+                    if (!this.allowDrop) return;
+                    this._windowDragDepth = Math.max(0, this._windowDragDepth - 1);
+                    const leftViewport =
+                        this._windowDragDepth <= 0 ||
+                        (!event.relatedTarget && (event.target === document.documentElement || event.target === document)) ||
+                        event.clientX <= 0 ||
+                        event.clientY <= 0 ||
+                        event.clientX >= window.innerWidth ||
+                        event.clientY >= window.innerHeight;
+                    if (leftViewport) {
+                        this._windowDragDepth = 0;
+                        this._pageDragging = false;
+                        this.syncDragging();
+                    }
+                };
+
+                const resetAllDragging = () => {
+                    this.dragDepth = 0;
+                    this._windowDragDepth = 0;
+                    this._composerDragging = false;
+                    this._pageDragging = false;
+                    this.syncDragging();
+                };
+
+                window.addEventListener('dragenter', onWindowDragEnter);
+                window.addEventListener('dragover', onWindowDragOver);
+                window.addEventListener('dragleave', onWindowDragLeave);
+                window.addEventListener('drop', resetAllDragging);
+                window.addEventListener('dragend', resetAllDragging);
+                window.addEventListener('blur', resetAllDragging);
+
+                this._cleanupFns.push(() => {
+                    window.removeEventListener('dragenter', onWindowDragEnter);
+                    window.removeEventListener('dragover', onWindowDragOver);
+                    window.removeEventListener('dragleave', onWindowDragLeave);
+                    window.removeEventListener('drop', resetAllDragging);
+                    window.removeEventListener('dragend', resetAllDragging);
+                    window.removeEventListener('blur', resetAllDragging);
+                });
+            }
+
             if (typeof this.$cleanup === 'function') {
                 this.$cleanup(() => this.destroy());
             }
@@ -238,31 +350,54 @@ export function vibePromptTextarea(config = {}) {
             this.addFiles(event.target.files);
         },
 
+        syncDragging() {
+            this.isDragging =
+                Boolean(this.allowDrop) &&
+                !this.isDisabled &&
+                !this.isReadonly &&
+                (this._composerDragging || this._pageDragging);
+        },
+
         handleDragEnter() {
             if (!this.allowDrop || this.isDisabled || this.isReadonly) return;
             this.dragDepth += 1;
-            this.isDragging = true;
+            this._composerDragging = true;
+            this.syncDragging();
         },
 
         handleDragOver() {
             if (!this.allowDrop || this.isDisabled || this.isReadonly) return;
-            this.isDragging = true;
+            this._composerDragging = true;
+            this.syncDragging();
         },
 
         handleDragLeave() {
             if (!this.allowDrop) return;
             this.dragDepth = Math.max(0, this.dragDepth - 1);
-            if (this.dragDepth === 0) this.isDragging = false;
+            if (this.dragDepth === 0) {
+                this._composerDragging = false;
+                this.syncDragging();
+            }
         },
 
         handleDrop(event) {
             if (!this.allowDrop || this.isDisabled || this.isReadonly) return;
             this.dragDepth = 0;
-            this.isDragging = false;
-            const dropped = event.dataTransfer?.files;
-            if (dropped && dropped.length > 0) {
-                this.addFiles(dropped);
+            this._windowDragDepth = 0;
+            this._composerDragging = false;
+            this._pageDragging = false;
+            this.syncDragging();
+
+            const { files, hasUnsupportedEntry } = extractDroppedFiles(event.dataTransfer);
+            if (files.length === 0) {
+                const msg = i18n.unsupported_drop_error || 'Only supported files can be dropped here.';
+                this.clientError = msg;
+                this.announce(msg);
+                notifyToast('error', msg, i18n.unsupported_file_title || 'Unsupported file');
+                return;
             }
+
+            this.addFiles(files, { fromDrop: true, hasUnsupportedEntry });
         },
 
         handlePaste(event) {
@@ -315,28 +450,45 @@ export function vibePromptTextarea(config = {}) {
             }
         },
 
-        addFiles(fileList) {
+        addFiles(fileList, meta = {}) {
             if (!fileList || fileList.length === 0) return;
             this.clientError = '';
             const incoming = Array.from(fileList);
+            const rejections = [];
+            if (meta.hasUnsupportedEntry) {
+                rejections.push(i18n.unsupported_drop_error || 'Only supported files can be dropped here.');
+            }
 
             if (!this.multiple) {
                 const candidate = incoming[0];
-                if (!this.validateFile(candidate)) return;
+                if (!this.validateFile(candidate)) {
+                    if (this.clientError) rejections.push(this.clientError);
+                    notifyToast('error', rejections[0], i18n.unsupported_file_title || 'Unsupported file');
+                    return;
+                }
                 this.revokeAllUrls();
                 this.files = [this.buildEntry(candidate)];
                 this.syncInput();
                 this.announceFiles(1);
+                if (rejections.length > 0) {
+                    this.clientError = rejections[0];
+                    notifyToast('error', rejections[0], i18n.unsupported_file_title || 'Unsupported file');
+                }
                 return;
             }
 
             let added = 0;
             for (const file of incoming) {
                 if (this.maxFiles && this.files.length >= this.maxFiles) {
-                    this.clientError = (i18n.file_max_files_error || 'Maximum :count files allowed.').replace(':count', this.maxFiles);
+                    const maxMsg = (i18n.file_max_files_error || 'Maximum :count files allowed.').replace(':count', this.maxFiles);
+                    this.clientError = maxMsg;
+                    rejections.push(maxMsg);
                     break;
                 }
-                if (!this.validateFile(file)) continue;
+                if (!this.validateFile(file)) {
+                    if (this.clientError) rejections.push(this.clientError);
+                    continue;
+                }
 
                 const isDuplicate = this.files.some((item) =>
                     item.file.name === file.name &&
@@ -352,6 +504,14 @@ export function vibePromptTextarea(config = {}) {
             if (added > 0) {
                 this.syncInput();
                 this.announceFiles(added);
+            }
+
+            if (rejections.length > 0) {
+                if (!this.clientError) this.clientError = rejections[0];
+                const toastMsg = rejections.length > 1
+                    ? `${rejections[0]} (+${rejections.length - 1})`
+                    : rejections[0];
+                notifyToast('error', toastMsg, i18n.unsupported_file_title || 'Unsupported file');
             }
         },
 

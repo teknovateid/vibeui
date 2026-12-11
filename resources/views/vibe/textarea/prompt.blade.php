@@ -272,7 +272,7 @@
             'opacity-50 pointer-events-none bg-muted/40 cursor-not-allowed' => $isDisabled,
             'bg-muted/20' => $isReadonly && !$isDisabled,
         ])
-        :class="isDragging ? 'border-primary bg-primary/5 ring-4 ring-primary/10' : ''"
+        :class="isDragging ? 'ring-4 ring-primary/10' : ''"
     >
         {{-- Optional Top Header Slot --}}
         @isset($header)
@@ -422,16 +422,12 @@
             x-show="isDragging"
             x-cloak
             aria-hidden="true"
-            class="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-primary/8 backdrop-blur-[1px] border-2 border-dashed border-primary {{ $shellRadius }}"
+            class="pointer-events-none absolute -inset-px z-30 flex flex-col items-center justify-center gap-1.5 rounded-[inherit] border-[1.5px] border-dashed border-primary/70 bg-background/85 dark:bg-card/85 backdrop-blur-xs text-primary px-4 text-center {{ $shellRadius }}"
         >
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-background/95 border border-primary/30 text-xs font-semibold text-primary shadow-sm">
-                <svg class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
-                    <polyline points="7 9 12 4 17 9"/>
-                    <line x1="12" y1="4" x2="12" y2="16"/>
-                </svg>
-                <span>{{ $tx('drop_overlay') }}</span>
-            </div>
+            <svg class="size-5 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+            </svg>
+            <span class="text-xs font-medium tracking-tight">{{ $tx('drop_overlay') }}</span>
         </div>
     </div>
 
