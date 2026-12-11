@@ -11,7 +11,7 @@
     'size' => null,
     'teleport' => true,
     'variant' => 'default',
-    'animation' => 'pop',
+    'animation' => 'fade-up',
     'containerClass' => null,
     'backdropClass' => null,
 ])
@@ -70,7 +70,7 @@
     animation: (() => {
         const a = @js($animation);
         if (!a || a === false || a === 'false' || a === 'none') return false;
-        if (a === true || a === 'auto') return 'pop';
+        if (a === true || a === 'auto') return 'fade-up';
         return a;
     })(),
     isShaking: false,
@@ -99,7 +99,7 @@
 
     startEntryAnimation() {
         clearTimeout(this._enterTimer);
-        if (this.animation === 'pop' || this.animation === 'bounce' || this.animation === 'wobble' || this.animation === 'shake') {
+        if (this.animation === 'fade-up' || this.animation === 'pop' || this.animation === 'bounce' || this.animation === 'wobble' || this.animation === 'shake') {
             this.isEntering = true;
             this._enterTimer = setTimeout(() => { this.isEntering = false; }, 550);
         } else {
@@ -208,7 +208,7 @@
         <template x-teleport="body">
     @endif
 
-    <dialog id="{{ $modalId }}" closedby="{{ $dismissible ? 'any' : 'none' }}" x-init="$nextTick(() => { const h = $el.querySelector('.vibe-modal-header'); if (h) { if (!h.id) h.id = '{{ $modalId }}-title'; $el.setAttribute('aria-labelledby', h.id); } })" @cancel.prevent="if (dismissible) { close(); } else { triggerShake(); }" @close="if (open) close()" @animationend="if ($event.target === $el && !($event.animationName === 'vibe-shake' && isShaking)) { clearTimeout(_enterTimer); isEntering = false; }" :class="{ 'animate-vibe-shake': isShaking || (isEntering && animation === 'shake'), 'animate-vibe-pop': isEntering && animation === 'pop', 'animate-vibe-bounce': isEntering && animation === 'bounce', 'animate-vibe-pulse': open && !isClosing && animation === 'pulse', 'animate-vibe-wobble': isEntering && animation === 'wobble' }" {{ $attributes->twMerge(['class' => $dialogClasses]) }}>
+    <dialog id="{{ $modalId }}" closedby="{{ $dismissible ? 'any' : 'none' }}" x-init="$nextTick(() => { const h = $el.querySelector('.vibe-modal-header'); if (h) { if (!h.id) h.id = '{{ $modalId }}-title'; $el.setAttribute('aria-labelledby', h.id); } })" @cancel.prevent="if (dismissible) { close(); } else { triggerShake(); }" @close="if (open) close()" @animationend="if ($event.target === $el && !($event.animationName === 'vibe-shake' && isShaking)) { clearTimeout(_enterTimer); isEntering = false; }" :class="{ 'animate-vibe-shake': isShaking || (isEntering && animation === 'shake'), 'animate-vibe-fade-up': isEntering && animation === 'fade-up', 'animate-vibe-pop': isEntering && animation === 'pop', 'animate-vibe-bounce': isEntering && animation === 'bounce', 'animate-vibe-pulse': open && !isClosing && animation === 'pulse', 'animate-vibe-wobble': isEntering && animation === 'wobble' }" {{ $attributes->twMerge(['class' => $dialogClasses]) }}>
         @if ($dismissibleButton)
             <div class="absolute top-4 right-4 z-10">
                 <vibe:modal.close />

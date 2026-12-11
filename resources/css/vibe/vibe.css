@@ -421,31 +421,10 @@ textarea:user-invalid {
    3. Component Base Styles (@layer components)
    -------------------------------------------------------------------------- */
 @layer components {
-    /* Alert Entry Positioning */
+    /* Alert Entry Positioning (Fade-Up) */
     .vibe-alert-start {
         opacity: 0;
-        transform: scale(0.95);
-    }
-    .vibe-alert-start.pos-top-left {
-        transform: translate(-1.5rem, -1.5rem) scale(0.95);
-    }
-    .vibe-alert-start.pos-top-center {
-        transform: translateY(-1.5rem) scale(0.95);
-    }
-    .vibe-alert-start.pos-top-right {
-        transform: translate(1.5rem, -1.5rem) scale(0.95);
-    }
-    .vibe-alert-start.pos-center {
-        transform: scale(0.92);
-    }
-    .vibe-alert-start.pos-bottom-left {
-        transform: translate(-1.5rem, 1.5rem) scale(0.95);
-    }
-    .vibe-alert-start.pos-bottom-center {
-        transform: translateY(1.5rem) scale(0.95);
-    }
-    .vibe-alert-start.pos-bottom-right {
-        transform: translate(1.5rem, 1.5rem) scale(0.95);
+        transform: translate3d(0, 8px, 0);
     }
 
     /* Avatar Group Sizing */
@@ -562,12 +541,12 @@ textarea:user-invalid {
         border: 1px solid transparent;
     }
 
-    :where(.vibe-button-group-segmented) > :is(.vibe-button, button, a):hover:not(:disabled, [aria-disabled="true"], .is-active, [aria-pressed="true"], [aria-current="page"], [aria-current="true"]) {
+    :where(.vibe-button-group-segmented) > :is(.vibe-button, button, a):hover:not(:disabled, [aria-disabled="true"], .is-active, [aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-current="true"]) {
         background-color: var(--muted);
         color: var(--card-foreground);
     }
 
-    :where(.vibe-button-group-segmented) > :is(.vibe-button, button, a):is(.is-active, [aria-pressed="true"], [aria-current="page"], [aria-current="true"]) {
+    :where(.vibe-button-group-segmented) > :is(.vibe-button, button, a):is(.is-active, [aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-current="true"]) {
         background-color: var(--muted);
         color: var(--card-foreground);
         border-color: color-mix(in oklab, var(--border) 60%, transparent);
@@ -791,15 +770,17 @@ textarea:user-invalid {
     }
 
     @media (prefers-reduced-motion: no-preference) {
-        dialog.vibe-modal {
-            transform: scale(0.95) translateY(8px);
+        dialog.vibe-modal,
+        [popover].vibe-toast-popover {
+            transform: translate3d(0, 8px, 0);
         }
 
-        dialog.vibe-modal[open]:where(:not(.is-closing)) {
-            transform: scale(1) translateY(0);
+        dialog.vibe-modal[open]:where(:not(.is-closing)),
+        [popover].vibe-toast-popover:is(:popover-open, .\:popover-open) {
+            transform: translate3d(0, 0, 0);
 
             @starting-style {
-                transform: scale(0.95) translateY(8px);
+                transform: translate3d(0, 8px, 0);
             }
         }
     }
@@ -1093,7 +1074,7 @@ textarea:user-invalid {
         border-radius: var(--vibe-group-inner-radius, var(--vibe-component-inner-radius, var(--radius-md, calc(var(--radius, 0.5rem) * 0.75))));
     }
 
-    :where(.vibe-button-group-segmented) > :is(.vibe-button, button, a):is(.is-active, [aria-pressed="true"], [aria-current="page"], [aria-current="true"]) {
+    :where(.vibe-button-group-segmented) > :is(.vibe-button, button, a):is(.is-active, [aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-current="true"]) {
         font-weight: 600;
     }
 

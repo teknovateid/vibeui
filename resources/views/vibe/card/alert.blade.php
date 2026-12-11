@@ -140,8 +140,8 @@
         x-data="{ show: true }"
         x-show="show"
         x-transition:leave="transition ease-in duration-200"
-        x-transition:leave-start="opacity-100 transform scale-100"
-        x-transition:leave-end="opacity-0 transform scale-95"
+        x-transition:leave-start="opacity-100 translate-y-0"
+        x-transition:leave-end="opacity-0 translate-y-2"
     @endif
     {{ $attributes->twMerge(['class' => trim("vibe-card-alert relative flex items-start w-full {$sizeClasses['card']} {$roundedClass} {$variantClasses} {$animationClass}")]) }}
     role="alert"

@@ -44,7 +44,7 @@ export function vibeSheet(config = {}) {
         get normalizedAnimation() {
             if (!this.animation || this.animation === false || this.animation === 'false' || this.animation === 'none') return null;
             if (this.animation === true || this.animation === 'auto' || this.animation === 'slide') return 'slide';
-            if (['pop', 'bounce', 'pulse', 'wobble', 'shake'].includes(this.animation)) return this.animation;
+            if (['fade-up', 'pop', 'bounce', 'pulse', 'wobble', 'shake'].includes(this.animation)) return this.animation;
             return null;
         },
 
@@ -68,6 +68,7 @@ export function vibeSheet(config = {}) {
             }
             if (this.isEntering) {
                 if (anim === 'slide' && (this.layout === 'fixed' || this.layout === 'absolute')) classes.push(`animate-vibe-slide-${this.position || 'right'}`);
+                else if (anim === 'fade-up') classes.push('animate-vibe-fade-up');
                 else if (anim === 'pop') classes.push('animate-vibe-pop');
                 else if (anim === 'bounce') classes.push('animate-vibe-bounce');
                 else if (anim === 'wobble') classes.push('animate-vibe-wobble');

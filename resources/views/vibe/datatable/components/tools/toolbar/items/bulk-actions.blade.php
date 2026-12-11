@@ -9,11 +9,11 @@
         x-cloak
         x-show="!currentlyReorderingStatus && ((selectedItems?.length ?? 0) > 0 || selectAllStatus || hideBulkActionsWhenEmpty == false)"
         x-transition:enter="transition ease-out duration-150"
-        x-transition:enter-start="opacity-0 translate-y-2 scale-[0.98]"
-        x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+        x-transition:enter-start="opacity-0 translate-y-2"
+        x-transition:enter-end="opacity-100 translate-y-0"
         x-transition:leave="transition ease-in duration-100"
-        x-transition:leave-start="opacity-100 translate-y-0 scale-100"
-        x-transition:leave-end="opacity-0 translate-y-2 scale-[0.98]"
+        x-transition:leave-start="opacity-100 translate-y-0"
+        x-transition:leave-end="opacity-0 translate-y-2"
         class="pointer-events-none sticky bottom-5 z-20 mt-4 flex justify-center px-3 w-full"
         wire:key="{{ $tableName }}-bulk-actions-toolbar-wrapper"
     >

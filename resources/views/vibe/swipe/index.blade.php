@@ -409,9 +409,9 @@
         {{-- Confirmed State Label (Revealed with scale & fade when swipe complete) --}}
         <div
             x-show="isConfirmed && !isLoading"
-            x-transition:enter="transition ease-out duration-300 transform"
-            x-transition:enter-start="opacity-0 scale-90 translate-y-1"
-            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0 translate-y-2"
+            x-transition:enter-end="opacity-100 translate-y-0"
             class="absolute inset-0 flex items-center justify-center text-center px-10 pointer-events-none font-semibold {{ $sizeConfig['text'] }}"
             style="display: none;"
         >
@@ -426,9 +426,9 @@
         {{-- Loading State Label (Revealed when async loading active) --}}
         <div
             x-show="isLoading"
-            x-transition:enter="transition ease-out duration-200 transform"
-            x-transition:enter-start="opacity-0 scale-95"
-            x-transition:enter-end="opacity-100 scale-100"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0 translate-y-2"
+            x-transition:enter-end="opacity-100 translate-y-0"
             class="absolute inset-0 flex items-center justify-center text-center px-10 pointer-events-none font-medium {{ $sizeConfig['text'] }}"
             style="display: none;"
         >

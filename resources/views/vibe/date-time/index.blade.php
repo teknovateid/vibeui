@@ -327,11 +327,11 @@
                 x-show="isOpen"
                 x-cloak
                 x-transition:enter="transition ease-out duration-150"
-                x-transition:enter-start="opacity-0 translate-y-1 scale-98"
-                x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                x-transition:enter-start="opacity-0 translate-y-2"
+                x-transition:enter-end="opacity-100 translate-y-0"
                 x-transition:leave="transition ease-in duration-100"
-                x-transition:leave-start="opacity-100 translate-y-0 scale-100"
-                x-transition:leave-end="opacity-0 translate-y-1 scale-98"
+                x-transition:leave-start="opacity-100 translate-y-0"
+                x-transition:leave-end="opacity-0 translate-y-2"
                 class="vibe-date-time-panel absolute left-0 z-50 w-max max-w-[calc(100vw-2rem)] border border-border bg-card text-card-foreground shadow-xl overflow-hidden focus:outline-none"
                 :class="openUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5'"
             >
