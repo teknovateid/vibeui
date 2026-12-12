@@ -643,6 +643,100 @@ export function bindDialogLightDismissFallback(dialogEl, onDismiss) {
     });
 }
 
+export function hasClippingAncestor(el) {
+    if (typeof window === 'undefined' || !el) return false;
+    let p = el.parentElement || null;
+    while (p && p !== document.body && p !== document.documentElement) {
+        const cs = window.getComputedStyle(p);
+        if (/(auto|scroll|hidden|clip)/.test(`${cs.overflow}${cs.overflowX}${cs.overflowY}`)) {
+            return true;
+        }
+        p = p.parentElement;
+    }
+    return false;
+}
+
+export function resetFloatingPopover(floatingEl) {
+    if (!floatingEl || !floatingEl._vibeFixed) return;
+    if (typeof floatingEl.matches === 'function') {
+        try {
+            if (floatingEl.matches(':popover-open') && typeof floatingEl.hidePopover === 'function') {
+                floatingEl.hidePopover();
+            }
+        } catch {}
+    }
+    floatingEl.removeAttribute('popover');
+    floatingEl.style.position = '';
+    floatingEl.style.inset = '';
+    floatingEl.style.margin = '';
+    floatingEl.style.top = '';
+    floatingEl.style.left = '';
+    floatingEl.style.width = '';
+    floatingEl.style.maxWidth = '';
+    floatingEl._vibeFixed = false;
+}
+
+export function positionFloatingPopover(anchorEl, floatingEl, options = {}) {
+    if (typeof window === 'undefined' || !anchorEl || !floatingEl) {
+        return { fixed: false, openUp: false };
+    }
+
+    const { align = 'start', placement = 'auto', gap = 6, matchAnchorWidth = false } = options;
+    if (!hasClippingAncestor(anchorEl)) {
+        resetFloatingPopover(floatingEl);
+        return { fixed: false, openUp: false };
+    }
+
+    const ar = anchorEl.getBoundingClientRect();
+    floatingEl.style.position = 'fixed';
+    floatingEl.style.inset = 'auto';
+    floatingEl.style.margin = '0';
+    floatingEl.style.maxWidth = 'calc(100vw - 16px)';
+    if (matchAnchorWidth && ar.width > 0) {
+        floatingEl.style.width = `${Math.round(ar.width)}px`;
+    } else {
+        floatingEl.style.width = '';
+    }
+
+    if (typeof HTMLElement !== 'undefined' && Object.hasOwn(HTMLElement.prototype, 'popover') && typeof floatingEl.showPopover === 'function') {
+        if (floatingEl.getAttribute('popover') !== 'manual') {
+            floatingEl.setAttribute('popover', 'manual');
+        }
+        try {
+            if (!floatingEl.matches(':popover-open')) {
+                floatingEl.showPopover();
+            }
+        } catch {}
+    }
+    floatingEl._vibeFixed = true;
+
+    const mr = floatingEl.getBoundingClientRect();
+    const vw = window.innerWidth || 1024;
+    const vh = window.innerHeight || 768;
+    const spaceBelow = vh - ar.bottom - 8;
+    const spaceAbove = ar.top - 8;
+    const openUp = placement === 'top'
+        ? (spaceAbove >= mr.height || spaceAbove > spaceBelow)
+        : placement === 'bottom'
+            ? false
+            : (spaceBelow < mr.height + gap && spaceAbove > spaceBelow);
+
+    const top = openUp
+        ? Math.max(8, ar.top - gap - mr.height)
+        : Math.min(Math.max(8, vh - mr.height - 8), ar.bottom + gap);
+
+    let left = align === 'end' ? (ar.right - mr.width) : ar.left;
+    if (align !== 'end' && left + mr.width > vw - 8) {
+        left = ar.right - mr.width;
+    }
+    left = Math.max(8, Math.min(left, Math.max(8, vw - mr.width - 8)));
+
+    floatingEl.style.top = `${Math.round(top)}px`;
+    floatingEl.style.left = `${Math.round(left)}px`;
+
+    return { fixed: true, openUp };
+}
+
 /**
  * Accessible form error synchronization matching :user-invalid with aria-invalid,
  * dynamic aria-describedby linking, and one polite page-level live region.
@@ -2501,6 +2595,9 @@ export const VibeCore = {
     initButtonAnimations,
     bindDialogLightDismissFallback,
     bindLightDismissFallback: bindDialogLightDismissFallback,
+    hasClippingAncestor,
+    positionFloatingPopover,
+    resetFloatingPopover,
     initFormA11y,
     initChoiceGroups,
     hasOpenBlockingOverlay,

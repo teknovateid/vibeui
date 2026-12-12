@@ -1,3 +1,5 @@
+import { positionFloatingPopover, resetFloatingPopover } from './core';
+
 /**
  * Vibe UI - Interactive Date & Time Picker Component for Alpine.js
  * Supports single date, datetime, date range, datetime range, time only, multiple dates,
@@ -190,12 +192,14 @@ export function vibeDateTime(config = {}) {
                     this.$nextTick(() => this.adjustPosition());
                 } else if (!val && !this.inline) {
                     this.restoreAncestors();
+                    resetFloatingPopover(this.$refs?.popover);
                 }
             });
         },
 
         destroy() {
             this.restoreAncestors();
+            resetFloatingPopover(this.$refs?.popover);
         },
 
         parseInitialValue(val) {
@@ -1489,9 +1493,19 @@ export function vibeDateTime(config = {}) {
         adjustPosition() {
             if (this.inline || !this.$refs.popover) return;
             const popover = this.$refs.popover;
+            const inputEl = this.$el ? (this.$el.querySelector('input:not([type="hidden"])') || this.$el) : this.$el;
+
+            const floatingRes = positionFloatingPopover(inputEl, popover, {
+                align: 'start',
+                placement: 'auto',
+                gap: 6,
+            });
+            if (floatingRes.fixed) {
+                this.openUp = floatingRes.openUp;
+                return;
+            }
 
             // Check vertical placement (open upwards if not enough room below)
-            const inputEl = this.$el ? (this.$el.querySelector('input') || this.$el) : this.$el;
             if (inputEl) {
                 const rect = inputEl.getBoundingClientRect();
                 const popoverHeight = popover.offsetHeight || 380;

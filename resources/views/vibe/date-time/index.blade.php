@@ -232,7 +232,7 @@
                 setYear() {}, setMonth() {}, toggleViewMode() {},
                 getMonthDays() { return []; },
                 selectDay() {}, onDayHover() {}, selectPreset() {},
-                updateTime() {}, setTimeNow() {}, stepTime() {}, onTimeInput() {}, onTimeBlur() {}, onTimeKeydown() {}, onTimeWheel() {}, onTimeFocus() {}, getTimeValue() {}, clear() {}, apply() {}, onManualInput() {},
+                updateTime() {}, setTimeNow() {}, stepTime() {}, onTimeInput() {}, onTimeBlur() {}, onTimeKeydown() {}, onTimeWheel() {}, onTimeFocus() {}, getTimeValue() {}, setValue() {}, clear() {}, apply() {}, onManualInput() {},
                 adjustPosition() {}
             };
         };
