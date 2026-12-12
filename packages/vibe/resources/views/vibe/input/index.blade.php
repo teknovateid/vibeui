@@ -24,7 +24,7 @@
 
 @php
     $name = $name ?? $attributes->whereStartsWith('wire:model')->first();
-    $id = $id ?? ($name ?? uniqid('input-'));
+    $id = $id ?? ($name ?? 'input-' . bin2hex(random_bytes(4)));
     $errorKey = $errorName ?? ($name ? str_replace(['[', ']'], ['.', ''], rtrim($name, ']')) : null);
 
     $hasError = !empty($error) || ($errorKey && $errors->has($errorKey));
@@ -37,15 +37,32 @@
     $hasLeading = isset($icon) || !empty($prefix);
     $hasTrailing = isset($trailingIcon) || !empty($suffix) || $isViewable;
 
+    // Split incoming class attribute into outer layout utilities vs inner control classes
+    $rawExtraClass = trim((string) $attributes->get('class', ''));
+    $wrapperTokens = [];
+    $controlTokens = [];
+    foreach (preg_split('/\s+/', $rawExtraClass, -1, PREG_SPLIT_NO_EMPTY) as $token) {
+        $baseToken = preg_replace('/^(?:[a-z0-9-]+:)+/i', '', $token);
+        if (preg_match('/^(?:w-|min-w-|max-w-|col-span-|col-start-|col-end-|row-span-|row-start-|row-end-|flex-|grow(?:$|\/|-)|shrink(?:$|\/|-)|basis-|order-|self-|justify-self-|place-self-|m-|mx-|my-|mt-|mr-|mb-|ml-|ms-|me-|-m)/', $baseToken)) {
+            $wrapperTokens[] = $token;
+        } else {
+            $controlTokens[] = $token;
+        }
+    }
+    $wrapperExtraClass = implode(' ', $wrapperTokens);
+    $controlExtraClass = implode(' ', $controlTokens);
+    $wrapperAttrBag = new \Illuminate\View\ComponentAttributeBag($wrapperExtraClass !== '' ? ['class' => $wrapperExtraClass] : []);
+    $controlAttrBag = new \Illuminate\View\ComponentAttributeBag($controlExtraClass !== '' ? ['class' => $controlExtraClass] : []);
+
     // Outer control box classes (holds border, background, focus ring, rounded, height)
     $baseControlClasses = 'vibe-input-control relative w-full flex items-center transition-colors duration-150 cursor-text overflow-hidden';
 
-    [$sizeHeightText, $sizeRadius, $leadingPadding, $trailingPadding, $plDefault, $prDefault, $addonIconClass, $affixTextClass, $inputFontSize] = match ($size) {
-        'xs' => ['h-7 text-xs', 'rounded-md', 'pl-2 pr-1', 'pr-2 pl-1', 'pl-2.5 ', 'pr-2.5', 'size-3.5 [&>svg]:size-3.5', 'text-xs', 'text-xs'],
-        'sm' => ['h-8 text-xs', 'rounded-md', 'pl-2.5 pr-1.5', 'pr-2.5 pl-1.5', 'pl-3 ', 'pr-3', 'size-3.5 [&>svg]:size-3.5', 'text-xs', 'text-xs'],
-        'lg' => ['h-10 text-sm', 'rounded-lg', 'pl-3.5 pr-2', 'pr-3.5 pl-2', 'pl-4 ', 'pr-4', 'size-4.5 [&>svg]:size-4.5', 'text-sm', 'text-sm'],
-        'xl' => ['h-11 text-base', 'rounded-xl', 'pl-4 pr-2.5', 'pr-4 pl-2.5', 'pl-5 ', 'pr-5', 'size-5 [&>svg]:size-5', 'text-sm', 'text-base'],
-        default => ['h-9 text-sm', 'rounded-lg', 'pl-3 pr-1.5', 'pr-3 pl-1.5', 'pl-3.5 ', 'pr-3.5', 'size-4 [&>svg]:size-4', 'text-xs', 'text-sm'],
+    [$sizeHeightText, $sizeRadius, $leadingPadding, $trailingPadding, $plDefault, $prDefault, $addonIconClass, $toggleIconSize, $affixTextClass, $inputFontSize] = match ($size) {
+        'xs' => ['h-7 text-xs', 'rounded-md', 'pl-2 pr-1', 'pr-2 pl-1', 'pl-2.5 ', 'pr-2.5', 'size-3.5 [&>svg]:size-3.5', 'size-3.5', 'text-xs', 'text-xs'],
+        'sm' => ['h-8 text-xs', 'rounded-md', 'pl-2.5 pr-1.5', 'pr-2.5 pl-1.5', 'pl-3 ', 'pr-3', 'size-3.5 [&>svg]:size-3.5', 'size-3.5', 'text-xs', 'text-xs'],
+        'lg' => ['h-10 text-sm', 'rounded-lg', 'pl-3.5 pr-2', 'pr-3.5 pl-2', 'pl-4 ', 'pr-4', 'size-4.5 [&>svg]:size-4.5', 'size-4.5', 'text-sm', 'text-sm'],
+        'xl' => ['h-11 text-base', 'rounded-xl', 'pl-4 pr-2.5', 'pr-4 pl-2.5', 'pl-5 ', 'pr-5', 'size-5 [&>svg]:size-5', 'size-5', 'text-sm', 'text-base'],
+        default => ['h-9 text-sm', 'rounded-lg', 'pl-3 pr-1.5', 'pr-3 pl-1.5', 'pl-3.5 ', 'pr-3.5', 'size-4 [&>svg]:size-4', 'size-4', 'text-xs', 'text-sm'],
     };
 
     $sizeControlClasses = $variant === 'flush'
@@ -95,7 +112,8 @@
     $describedBy = [];
     if ($hasError && $errorMessage) {
         $describedBy[] = "{$id}-error";
-    } elseif ($description) {
+    }
+    if ($description) {
         $describedBy[] = "{$id}-description";
     }
     if ($info && !$hasError) {
@@ -104,7 +122,7 @@
     $describedByString = !empty($describedBy) ? implode(' ', $describedBy) : null;
 @endphp
 
-<div {{ $attributes->only('class')->twMerge(['class' => trim("vibe-input w-full {$wrapperClass}")]) }}>
+<div {{ $wrapperAttrBag->twMerge(['class' => trim("vibe-input w-full {$wrapperClass}")]) }}>
     <vibe:partials.field-label
         :for="$id"
         :label="$label"
@@ -113,9 +131,9 @@
         :descriptionId="$id . '-description'"
     />
 
-    <div @if($isViewable) x-data="{ showPassword: false }" @endif {{ $attributes->only('class')->twMerge(['class' => $controlClasses]) }} onclick="if (!event.target.closest('button, a, input')) this.querySelector('input')?.focus()">
+    <div @if($isViewable) x-data="{ showPassword: false }" @endif {{ $controlAttrBag->twMerge(['class' => $controlClasses]) }} onclick="if (!event.target.closest('button, a, input')) this.querySelector('input')?.focus()">
         @if ($hasLeading)
-            <div class="flex items-center {{ $leadingPadding }} gap-1.5 shrink-0 text-muted-foreground select-none pointer-events-none [&>button]:pointer-events-auto [&>a]:pointer-events-auto">
+            <div class="flex items-center {{ $leadingPadding }} gap-1.5 shrink-0 text-muted-foreground select-none pointer-events-none [&_button]:pointer-events-auto [&_a]:pointer-events-auto">
                 @if (isset($icon))
                     <span class="{{ $addonIconClass }} flex items-center justify-center shrink-0">{{ $icon }}</span>
                 @endif
@@ -125,10 +143,10 @@
             </div>
         @endif
 
-        <input @if($isViewable) :type="showPassword ? 'text' : 'password'" @else type="{{ $type }}" @endif id="{{ $id }}" name="{{ $name }}" vibe:error="{{ $id }}-error" @if ($hasError) aria-invalid="true" @else aria-invalid="false" @endif @if ($describedByString) aria-describedby="{{ $describedByString }}" @endif @if ($isDisabled) disabled @endif @if ($isReadonly) readonly @endif {{ $attributes->except(['class', 'disabled', 'readonly'])->twMerge(['class' => $inputClasses]) }}>
+        <input @if($isViewable) :type="showPassword ? 'text' : 'password'" @else type="{{ $type }}" @endif id="{{ $id }}" @if ($name) name="{{ $name }}" @endif vibe:error="{{ $id }}-error" @if ($hasError) aria-invalid="true" @else aria-invalid="false" @endif @if ($describedByString) aria-describedby="{{ $describedByString }}" @endif @if ($isDisabled) disabled @endif @if ($isReadonly) readonly @endif {{ $attributes->except(['class', 'disabled', 'readonly'])->twMerge(['class' => $inputClasses]) }}>
 
         @if ($hasTrailing)
-            <div class="flex items-center {{ $trailingPadding }} gap-1.5 shrink-0 text-muted-foreground select-none pointer-events-none [&>button]:pointer-events-auto [&>a]:pointer-events-auto">
+            <div class="flex items-center {{ $trailingPadding }} gap-1.5 shrink-0 text-muted-foreground select-none pointer-events-none [&_button]:pointer-events-auto [&_a]:pointer-events-auto">
                 @if (!empty($suffix))
                     <span class="font-medium {{ $affixTextClass }} select-none">{{ $suffix }}</span>
                 @endif
@@ -139,15 +157,15 @@
                     <button 
                         type="button" 
                         @click.stop="showPassword = !showPassword" 
-                        class="text-muted-foreground hover:text-foreground p-0.5 rounded-md focus:outline-none focus:ring-1 focus:ring-ring transition-colors cursor-pointer"
+                        class="inline-flex items-center justify-center min-w-6 min-h-6 text-muted-foreground hover:text-foreground rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer"
                         aria-label="{{ __('vibe/input.toggle_password') }}"
                         :aria-pressed="showPassword"
                     >
-                        <svg x-show="!showPassword" class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <svg x-show="!showPassword" class="{{ $toggleIconSize }}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
                             <circle cx="12" cy="12" r="3" />
                         </svg>
-                        <svg x-show="showPassword" x-cloak class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <svg x-show="showPassword" x-cloak class="{{ $toggleIconSize }}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M2 2l20 20M9.88 9.88A3 3 0 1 0 14.12 14.12M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.53 13.53 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
                         </svg>
                     </button>

@@ -70,8 +70,10 @@ export {
 } from './components/Card';
 export {
     INPUT_SIZE_CONFIG,
+    getFieldAnimationClass,
     getInputVariantClasses,
     Input,
+    type InputAnimation,
     type InputProps,
     type InputSize,
     type InputVariant,

@@ -5,6 +5,26 @@ import { useFieldError } from './Form';
 
 export type InputSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type InputVariant = 'default' | 'primary' | 'outline' | 'filled' | 'flush' | 'ghost';
+export type InputAnimation = boolean | 'auto' | 'shake' | 'pop' | 'bounce' | 'pulse' | 'wobble';
+
+export function getFieldAnimationClass(animation?: InputAnimation, hasError?: boolean): string {
+    if (animation === true || animation === 'auto') {
+        return hasError ? 'animate-vibe-shake' : '';
+    }
+    switch (animation) {
+        case 'shake':
+            return 'animate-vibe-shake';
+        case 'pop':
+        case 'bounce':
+            return 'animate-vibe-pop';
+        case 'pulse':
+            return 'animate-vibe-pulse';
+        case 'wobble':
+            return 'animate-vibe-wobble';
+        default:
+            return '';
+    }
+}
 
 export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'prefix'> {
     label?: React.ReactNode;
@@ -14,11 +34,14 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
     errorName?: string;
     size?: InputSize;
     variant?: InputVariant;
+    animation?: InputAnimation;
+    icon?: React.ReactNode;
     leadingIcon?: React.ReactNode;
     trailingIcon?: React.ReactNode;
     prefix?: React.ReactNode;
     suffix?: React.ReactNode;
     viewable?: boolean;
+    togglePasswordLabel?: string;
     wrapperClassName?: string;
 }
 
@@ -134,11 +157,14 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
         errorName,
         size = 'md',
         variant = 'primary',
+        animation = false,
+        icon,
         leadingIcon,
         trailingIcon,
         prefix,
         suffix,
         viewable = false,
+        togglePasswordLabel = 'Show password',
         disabled = false,
         readOnly = false,
         wrapperClassName,
@@ -156,7 +182,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
     const hasError = Boolean(resolvedError);
     const isViewable = viewable && type === 'password';
     const resolvedType = isViewable ? (showPassword ? 'text' : 'password') : type;
-    const hasLeading = Boolean(leadingIcon || prefix);
+    const resolvedLeadingIcon = leadingIcon ?? icon;
+    const hasLeading = Boolean(resolvedLeadingIcon || prefix);
     const hasTrailing = Boolean(trailingIcon || suffix || isViewable);
     const sc = INPUT_SIZE_CONFIG[size] ?? INPUT_SIZE_CONFIG.md;
 
@@ -186,6 +213,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
                     getInputVariantClasses(variant, hasError),
                     disabled && 'opacity-50 pointer-events-none bg-muted/40 cursor-not-allowed',
                     !disabled && readOnly && 'bg-muted/20 cursor-default',
+                    getFieldAnimationClass(animation, hasError),
                     className,
                 )}
                 onClick={(event) => {
@@ -199,13 +227,13 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
                 {hasLeading ? (
                     <div
                         className={cn(
-                            'flex items-center gap-1.5 shrink-0 text-muted-foreground select-none pointer-events-none [&>button]:pointer-events-auto [&>a]:pointer-events-auto',
+                            'flex items-center gap-1.5 shrink-0 text-muted-foreground select-none pointer-events-none [&_button]:pointer-events-auto [&_a]:pointer-events-auto',
                             leadingPadding,
                         )}
                     >
-                        {leadingIcon ? (
+                        {resolvedLeadingIcon ? (
                             <span className={cn('flex items-center justify-center shrink-0', sc.iconSize)}>
-                                {leadingIcon}
+                                {resolvedLeadingIcon}
                             </span>
                         ) : null}
                         {prefix ? <span className={cn('font-medium', sc.affixText)}>{prefix}</span> : null}
@@ -234,7 +262,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
                 {hasTrailing ? (
                     <div
                         className={cn(
-                            'flex items-center gap-1.5 shrink-0 text-muted-foreground select-none pointer-events-none [&>button]:pointer-events-auto [&>a]:pointer-events-auto',
+                            'flex items-center gap-1.5 shrink-0 text-muted-foreground select-none pointer-events-none [&_button]:pointer-events-auto [&_a]:pointer-events-auto',
                             trailingPadding,
                         )}
                     >
@@ -247,10 +275,13 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
                         {isViewable ? (
                             <button
                                 type="button"
-                                onClick={() => setShowPassword((prev) => !prev)}
-                                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                onClick={(event) => {
+                                    event.stopPropagation();
+                                    setShowPassword((prev) => !prev);
+                                }}
+                                aria-label={togglePasswordLabel}
                                 aria-pressed={showPassword}
-                                className="inline-flex items-center justify-center rounded-md p-0.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                className="inline-flex items-center justify-center min-w-6 min-h-6 rounded-md text-muted-foreground hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 {showPassword ? (
                                     <svg

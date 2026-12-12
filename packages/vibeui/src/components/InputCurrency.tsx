@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { cn } from '../lib/cn';
 import { Input, type InputProps } from './Input';
 import { formatNumericDisplay, parseInitialNumeric, parseNumericString } from '../lib/number-format';
 
@@ -18,25 +19,31 @@ export interface InputCurrencyProps
     onValueChange?: (raw: string, numeric: number | null) => void;
 }
 
-export function InputCurrency({
-    name,
-    prefix = 'Rp',
-    suffix,
-    thousandSeparator = '.',
-    decimalSeparator = ',',
-    precision = 0,
-    allowNegative = false,
-    integer = false,
-    stripDecimals = false,
-    round = false,
-    raw = true,
-    keepFormat = false,
-    value,
-    defaultValue = '',
-    onValueChange,
-    placeholder = '0',
-    ...props
-}: InputCurrencyProps) {
+export const InputCurrency = React.forwardRef<HTMLInputElement, InputCurrencyProps>(function InputCurrency(
+    {
+        name,
+        prefix = 'Rp',
+        suffix,
+        thousandSeparator = '.',
+        decimalSeparator = ',',
+        precision = 0,
+        allowNegative = false,
+        integer = false,
+        stripDecimals = false,
+        round = false,
+        raw = true,
+        keepFormat = false,
+        value,
+        defaultValue = '',
+        onValueChange,
+        placeholder = '0',
+        wrapperClassName,
+        className,
+        onBlur: userOnBlur,
+        ...props
+    },
+    ref,
+) {
     const resolvedPrecision = integer || stripDecimals ? 0 : precision;
     const isRawSubmit = raw && !keepFormat;
 
@@ -90,6 +97,7 @@ export function InputCurrency({
             {name ? <input type="hidden" name={name} value={submittedValue} /> : null}
             <Input
                 {...props}
+                ref={ref}
                 errorName={props.errorName ?? name}
                 type="text"
                 inputMode={resolvedPrecision > 0 ? 'decimal' : 'numeric'}
@@ -97,6 +105,8 @@ export function InputCurrency({
                 suffix={suffix}
                 placeholder={placeholder}
                 value={displayValue}
+                wrapperClassName={cn('vibe-input-currency', wrapperClassName)}
+                className={cn('tabular-nums', className)}
                 onChange={(e) => {
                     const parsed = parseNumericString(e.currentTarget.value, formatOpts);
                     const formatted = formatNumericDisplay(parsed.raw, {
@@ -109,12 +119,13 @@ export function InputCurrency({
                     }
                     onValueChange?.(parsed.raw, parsed.numeric);
                 }}
-                onBlur={() => {
+                onBlur={(e) => {
                     if (resolvedPrecision > 0 && value === undefined && rawValue !== '') {
                         setUncontrolledDisplay(formatNumericDisplay(rawValue, { ...formatOpts, padDecimals: true }));
                     }
+                    userOnBlur?.(e);
                 }}
             />
         </>
     );
-}
+});

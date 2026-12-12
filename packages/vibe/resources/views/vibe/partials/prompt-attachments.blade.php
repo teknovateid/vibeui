@@ -55,8 +55,9 @@
                 {{-- Remove Attachment Button --}}
                 <button
                     type="button"
+                    x-show="!isDisabled && !isReadonly"
                     @click.stop="removeFile(idx)"
-                    class="absolute -top-1.5 -right-1.5 size-5 rounded-full bg-background border border-border shadow-xs flex items-center justify-center text-muted-foreground hover:text-destructive hover:border-destructive/50 transition-all cursor-pointer opacity-95 sm:opacity-0 sm:group-hover/att:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    class="absolute -top-1.5 -right-1.5 size-5 rounded-full bg-background border border-border shadow-xs flex items-center justify-center text-muted-foreground hover:text-destructive hover:border-destructive/50 transition-all cursor-pointer opacity-95 sm:opacity-0 sm:group-hover/att:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary before:content-[''] before:absolute before:-inset-1"
                     :aria-label="@js($removeAria).replace(':name', item.name)"
                     :title="@js($removeAria).replace(':name', item.name)"
                 >

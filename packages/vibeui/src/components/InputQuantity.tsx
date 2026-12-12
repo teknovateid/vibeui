@@ -2,9 +2,16 @@ import * as React from 'react';
 import { cn } from '../lib/cn';
 import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
 import { useFieldError } from './Form';
-import { INPUT_SIZE_CONFIG, getInputVariantClasses, type InputSize, type InputVariant } from './Input';
+import {
+    INPUT_SIZE_CONFIG,
+    getFieldAnimationClass,
+    getInputVariantClasses,
+    type InputAnimation,
+    type InputSize,
+    type InputVariant,
+} from './Input';
 
-export type InputQuantityLayout = 'split' | 'grouped' | 'stacked' | 'gap' | 'subtle';
+export type InputQuantityLayout = 'split' | 'grouped' | 'stacked' | 'gap' | 'separated' | 'subtle' | 'minimal';
 export type InputQuantityVariant = Extract<InputVariant, 'default' | 'primary' | 'outline' | 'filled' | 'ghost'>;
 
 export interface InputQuantityProps {
@@ -26,6 +33,7 @@ export interface InputQuantityProps {
     layout?: InputQuantityLayout;
     variant?: InputQuantityVariant;
     size?: InputSize;
+    animation?: InputAnimation;
     allowZero?: boolean;
     longPress?: boolean;
     required?: boolean;
@@ -35,33 +43,37 @@ export interface InputQuantityProps {
     className?: string;
 }
 
-export function InputQuantity({
-    id,
-    name,
-    label,
-    description,
-    info,
-    error,
-    errorName,
-    value,
-    defaultValue = 1,
-    onValueChange,
-    min = 0,
-    max,
-    step = 1,
-    unit,
-    placeholder,
-    layout = 'split',
-    variant = 'default',
-    size = 'md',
-    allowZero = true,
-    longPress = true,
-    required = false,
-    disabled = false,
-    readOnly = false,
-    wrapperClassName,
-    className,
-}: InputQuantityProps) {
+export const InputQuantity = React.forwardRef<HTMLInputElement, InputQuantityProps>(function InputQuantity(
+    {
+        id,
+        name,
+        label,
+        description,
+        info,
+        error,
+        errorName,
+        value,
+        defaultValue = 1,
+        onValueChange,
+        min = 0,
+        max,
+        step = 1,
+        unit,
+        placeholder,
+        layout = 'split',
+        variant = 'default',
+        size = 'md',
+        animation = false,
+        allowZero = true,
+        longPress = true,
+        required = false,
+        disabled = false,
+        readOnly = false,
+        wrapperClassName,
+        className,
+    },
+    ref,
+) {
     const reactId = React.useId();
     const inputId = id ?? name ?? `vibe-quantity-${reactId}`;
     const formError = useFieldError(errorName ?? name ?? '');
@@ -70,13 +82,20 @@ export function InputQuantity({
     const sc = INPUT_SIZE_CONFIG[size] ?? INPUT_SIZE_CONFIG.md;
     const describedBy = buildDescribedBy(inputId, { error: resolvedError, description, info });
     const resolvedMin = allowZero ? min : Math.max(1, min);
+    const resolvedLayout =
+        layout === 'separated' ? 'gap' : layout === 'minimal' ? 'subtle' : layout;
 
     const [uncontrolled, setUncontrolled] = React.useState(() =>
         Math.max(resolvedMin, max !== undefined ? Math.min(max, defaultValue) : defaultValue),
     );
     const current = value !== undefined ? value : uncontrolled;
+    const [draft, setDraft] = React.useState(() => String(current));
     const currentRef = React.useRef(current);
     currentRef.current = current;
+
+    React.useEffect(() => {
+        setDraft(String(current));
+    }, [current]);
 
     const holdTimeoutRef = React.useRef<number | null>(null);
     const holdIntervalRef = React.useRef<number | null>(null);
@@ -102,6 +121,7 @@ export function InputQuantity({
         (next: number) => {
             const clamped = clampValue(next);
             currentRef.current = clamped;
+            setDraft(String(clamped));
             if (value === undefined) setUncontrolled(clamped);
             onValueChange?.(clamped);
         },
@@ -170,18 +190,35 @@ export function InputQuantity({
                   ? 'w-11'
                   : 'w-9';
 
+    const focusBtnClass = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+
     const btnClass =
-        layout === 'subtle'
-            ? cn('inline-flex items-center justify-center h-full text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none select-none', btnWidthClass, isPill ? 'rounded-full' : 'rounded-md')
-            : layout === 'gap'
+        resolvedLayout === 'subtle'
+            ? cn(
+                  'inline-flex items-center justify-center h-full bg-background hover:bg-card text-foreground shadow-2xs transition-all duration-150 cursor-pointer disabled:opacity-30 disabled:pointer-events-none select-none',
+                  focusBtnClass,
+                  btnWidthClass,
+                  radiusClass,
+              )
+            : resolvedLayout === 'gap'
               ? cn(
-                    'inline-flex items-center justify-center h-full border border-input bg-card text-foreground hover:bg-muted transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none select-none',
+                    'inline-flex items-center justify-center h-full border bg-card text-foreground hover:bg-muted shadow-2xs transition-colors cursor-pointer disabled:opacity-30 disabled:pointer-events-none select-none',
+                    hasError ? 'border-destructive/70' : 'border-input',
+                    focusBtnClass,
                     btnWidthClass,
                     radiusClass,
                 )
-              : layout === 'split'
-                ? cn('inline-flex items-center justify-center h-full bg-muted/50 hover:bg-muted text-foreground transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none select-none', btnWidthClass)
-                : cn('inline-flex items-center justify-center h-full text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none select-none', btnWidthClass);
+              : resolvedLayout === 'split'
+                ? cn(
+                      'inline-flex items-center justify-center h-full bg-muted/50 hover:bg-muted text-foreground transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none select-none',
+                      focusBtnClass,
+                      btnWidthClass,
+                  )
+                : cn(
+                      'inline-flex items-center justify-center h-full text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer disabled:opacity-30 disabled:pointer-events-none select-none',
+                      focusBtnClass,
+                      btnWidthClass,
+                  );
 
     const MinusIcon = (
         <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -204,6 +241,8 @@ export function InputQuantity({
         </svg>
     );
 
+    const animClass = getFieldAnimationClass(animation, hasError);
+
     return (
         <div className={cn('vibe-input-quantity w-full', wrapperClassName)}>
             <FieldLabel
@@ -217,23 +256,35 @@ export function InputQuantity({
             <div
                 className={cn(
                     'vibe-input-control inline-flex items-center transition-colors duration-150',
-                    sc.heightText,
-                    layout === 'gap'
-                        ? 'gap-1.5 bg-transparent border-0 shadow-none'
-                        : layout === 'subtle'
-                          ? cn('overflow-hidden bg-muted/40 border border-transparent', radiusClass)
+                    resolvedLayout === 'subtle' ? 'p-1' : sc.heightText,
+                    resolvedLayout === 'gap'
+                        ? 'gap-2 bg-transparent border-0 shadow-none'
+                        : resolvedLayout === 'subtle'
+                          ? cn(
+                                'gap-2 bg-muted/50 border',
+                                isPill ? 'rounded-full' : 'rounded-xl',
+                                hasError ? 'border-destructive' : 'border-border/40',
+                            )
                           : cn('overflow-hidden', radiusClass, getInputVariantClasses(variant, hasError)),
-                    disabled && 'opacity-50 pointer-events-none',
+                    disabled && 'opacity-60 pointer-events-none bg-muted/40 cursor-not-allowed select-none',
+                    !disabled && readOnly && 'bg-muted/20 cursor-default',
+                    animClass,
                     className,
                 )}
             >
-                {layout === 'split' || layout === 'gap' || layout === 'subtle' ? (
+                {resolvedLayout === 'split' || resolvedLayout === 'gap' || resolvedLayout === 'subtle' || resolvedLayout === 'grouped' ? (
                     <button
                         type="button"
+                        tabIndex={-1}
                         aria-label="Decrease quantity"
                         disabled={disabled || readOnly || atMin}
                         {...stepHandlers(-step)}
-                        className={cn(btnClass, layout === 'split' && 'border-r border-border')}
+                        className={cn(
+                            btnClass,
+                            resolvedLayout === 'subtle' && sc.heightText,
+                            (resolvedLayout === 'split' || resolvedLayout === 'grouped') &&
+                                (hasError ? 'border-r border-destructive' : 'border-r border-border'),
+                        )}
                     >
                         {MinusIcon}
                     </button>
@@ -242,17 +293,18 @@ export function InputQuantity({
                 <div
                     className={cn(
                         'inline-flex items-center gap-1 px-3 h-full',
-                        layout === 'gap' && cn(radiusClass, getInputVariantClasses(variant, hasError)),
+                        resolvedLayout === 'gap' && cn(radiusClass, getInputVariantClasses(variant, hasError)),
+                        resolvedLayout === 'subtle' && sc.heightText,
                     )}
                 >
                     <input
+                        ref={ref}
                         id={inputId}
                         name={name}
-                        type="number"
-                        min={resolvedMin}
-                        max={max}
-                        step={step}
-                        value={current}
+                        type="text"
+                        inputMode={stepPrecision > 0 ? 'decimal' : 'numeric'}
+                        pattern={stepPrecision === 0 ? '[0-9]*' : undefined}
+                        value={draft}
                         placeholder={placeholder}
                         required={required}
                         disabled={disabled}
@@ -260,55 +312,73 @@ export function InputQuantity({
                         aria-invalid={hasError ? 'true' : 'false'}
                         aria-describedby={describedBy}
                         onChange={(e) => {
+                            const raw = e.currentTarget.value;
+                            setDraft(raw);
+                            if (raw === '' || raw === '-' || raw.endsWith('.')) return;
+                            const parsed = Number.parseFloat(raw);
+                            if (Number.isFinite(parsed)) {
+                                if (value === undefined) setUncontrolled(parsed);
+                                currentRef.current = parsed;
+                                onValueChange?.(parsed);
+                            }
+                        }}
+                        onBlur={(e) => {
                             const parsed = Number.parseFloat(e.currentTarget.value);
-                            if (Number.isFinite(parsed)) commit(parsed);
+                            if (!Number.isFinite(parsed) || e.currentTarget.value.trim() === '') {
+                                commit(resolvedMin);
+                            } else {
+                                commit(parsed);
+                            }
+                        }}
+                        onKeyDown={(e) => {
+                            if (disabled || readOnly) return;
+                            if (e.key === 'ArrowUp') {
+                                e.preventDefault();
+                                commit(currentRef.current + step);
+                            } else if (e.key === 'ArrowDown') {
+                                e.preventDefault();
+                                commit(currentRef.current - step);
+                            }
                         }}
                         className={cn(
-                            'w-12 bg-transparent border-0 text-center font-medium tabular-nums focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
+                            'w-12 bg-transparent border-0 text-center font-semibold tabular-nums focus:outline-none select-all disabled:cursor-not-allowed',
                             sc.inputFont,
                         )}
                     />
                     {unit ? <span className={cn('text-muted-foreground select-none', sc.affixText)}>{unit}</span> : null}
                 </div>
 
-                {layout === 'grouped' ? (
-                    <div className="inline-flex h-full border-l border-border/70">
+                {resolvedLayout === 'stacked' ? (
+                    <div
+                        className={cn(
+                            'flex flex-col h-full border-l w-7',
+                            hasError ? 'border-destructive divide-destructive' : 'border-border/70 divide-border/70',
+                            'divide-y',
+                        )}
+                    >
                         <button
                             type="button"
-                            aria-label="Decrease quantity"
-                            disabled={disabled || readOnly || atMin}
-                            {...stepHandlers(-step)}
-                            className={cn(btnClass, 'border-r border-border/70')}
-                        >
-                            {MinusIcon}
-                        </button>
-                        <button
-                            type="button"
+                            tabIndex={-1}
                             aria-label="Increase quantity"
                             disabled={disabled || readOnly || atMax}
                             {...stepHandlers(step)}
-                            className={btnClass}
-                        >
-                            {PlusIcon}
-                        </button>
-                    </div>
-                ) : layout === 'stacked' ? (
-                    <div className="flex flex-col h-full border-l border-border/70 w-7">
-                        <button
-                            type="button"
-                            aria-label="Increase quantity"
-                            disabled={disabled || readOnly || atMax}
-                            {...stepHandlers(step)}
-                            className="flex-1 flex items-center justify-center hover:bg-muted cursor-pointer disabled:opacity-40 disabled:pointer-events-none border-b border-border/70"
+                            className={cn(
+                                'flex-1 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer disabled:opacity-30 disabled:pointer-events-none',
+                                focusBtnClass,
+                            )}
                         >
                             {ChevronUpIcon}
                         </button>
                         <button
                             type="button"
+                            tabIndex={-1}
                             aria-label="Decrease quantity"
                             disabled={disabled || readOnly || atMin}
                             {...stepHandlers(-step)}
-                            className="flex-1 flex items-center justify-center hover:bg-muted cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
+                            className={cn(
+                                'flex-1 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer disabled:opacity-30 disabled:pointer-events-none',
+                                focusBtnClass,
+                            )}
                         >
                             {ChevronDownIcon}
                         </button>
@@ -316,10 +386,16 @@ export function InputQuantity({
                 ) : (
                     <button
                         type="button"
+                        tabIndex={-1}
                         aria-label="Increase quantity"
                         disabled={disabled || readOnly || atMax}
                         {...stepHandlers(step)}
-                        className={cn(btnClass, layout === 'split' && 'border-l border-border/70')}
+                        className={cn(
+                            btnClass,
+                            resolvedLayout === 'subtle' && sc.heightText,
+                            (resolvedLayout === 'split' || resolvedLayout === 'grouped') &&
+                                (hasError ? 'border-l border-destructive' : 'border-l border-border'),
+                        )}
                     >
                         {PlusIcon}
                     </button>
@@ -329,4 +405,4 @@ export function InputQuantity({
             <FieldMessage id={inputId} error={resolvedError} info={info} />
         </div>
     );
-}
+});

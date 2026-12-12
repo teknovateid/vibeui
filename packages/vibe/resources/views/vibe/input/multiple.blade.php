@@ -15,7 +15,7 @@
     'min' => null,
     'allowDuplicates' => false,
     'caseSensitive' => false,
-    'placeholder' => 'Tambah item...',
+    'placeholder' => null,
     'clearable' => true,
     'copyable' => false,
     'size' => 'md', // xs, sm, md, lg, xl
@@ -26,11 +26,13 @@
     'info' => null,
     'error' => null,
     'errorName' => null,
+    'wrapperClass' => null,
+    'animation' => false,
 ])
 
 @php
     $name = $name ?? $attributes->whereStartsWith('wire:model')->first();
-    $id = $id ?? ($name ?? uniqid('input-multiple-'));
+    $id = $id ?? ($name ?? 'input-multiple-' . bin2hex(random_bytes(4)));
     $errorKey = $errorName ?? ($name ? str_replace(['[', ']'], ['.', ''], rtrim($name, ']')) : null);
 
     $hasError = !empty($error) || ($errorKey && $errors->has($errorKey));
@@ -38,11 +40,30 @@
 
     $isDisabled = $disabled || ($attributes->has('disabled') && $attributes->get('disabled') !== false);
     $isReadonly = $readonly || ($attributes->has('readonly') && $attributes->get('readonly') !== false);
+    $isRequired = $attributes->has('required') && $attributes->get('required') !== false;
 
     $wireModel = $attributes->wire('model')->value();
+    $resolvedPlaceholder = $placeholder ?? __('vibe/input.multiple_placeholder');
+
+    $rawExtraClass = trim((string) $attributes->get('class', ''));
+    $wrapperTokens = [];
+    $controlTokens = [];
+    foreach (preg_split('/\s+/', $rawExtraClass, -1, PREG_SPLIT_NO_EMPTY) as $token) {
+        $baseToken = preg_replace('/^(?:[a-z0-9-]+:)+/i', '', $token);
+        if (preg_match('/^(?:w-|min-w-|max-w-|col-span-|col-start-|col-end-|row-span-|row-start-|row-end-|flex-|grow(?:$|\/|-)|shrink(?:$|\/|-)|basis-|order-|self-|justify-self-|place-self-|m-|mx-|my-|mt-|mr-|mb-|ml-|ms-|me-|-m)/', $baseToken)) {
+            $wrapperTokens[] = $token;
+        } else {
+            $controlTokens[] = $token;
+        }
+    }
+    $wrapperExtraClass = implode(' ', $wrapperTokens);
+    $controlExtraClass = implode(' ', $controlTokens);
+    $wrapperAttrBag = new \Illuminate\View\ComponentAttributeBag($wrapperExtraClass !== '' ? ['class' => $wrapperExtraClass] : []);
+    $controlAttrBag = new \Illuminate\View\ComponentAttributeBag($controlExtraClass !== '' ? ['class' => $controlExtraClass] : []);
 
     // Normalisasi nilai awal dari old(), $value, atau attribute
-    $initialRaw = old($name, $value ?? ($attributes->get('value') ?? []));
+    $defaultInitial = $value ?? ($attributes->get('value') ?? []);
+    $initialRaw = $name ? old($errorKey ?? $name, $defaultInitial) : $defaultInitial;
     $initialItems = [];
     if (is_array($initialRaw)) {
         $initialItems = array_values(array_filter(array_map('trim', $initialRaw)));
@@ -62,35 +83,86 @@
     }
 
     // Styling container & embedded badges
-    [$sizeClasses, $badgeSizeClass, $badgeRemoveSizeClass, $inputInlineTextClass] = match ($size) {
-        'xs' => ['min-h-7 text-xs rounded-md px-2.5 py-0.5 gap-1', 'h-5 px-1.5 text-[10px] gap-1 rounded-sm', 'size-2.5', 'text-xs'],
-        'sm' => ['min-h-8 text-xs rounded-md px-3 py-1 gap-1.5', 'h-5.5 px-2 text-[11px] gap-1 rounded-sm', 'size-2.5', 'text-xs'],
-        'lg' => ['min-h-10 text-sm rounded-lg px-4 py-1.5 gap-2', 'h-6.5 px-2.5 text-xs gap-1.5 rounded-md', 'size-3', 'text-sm'],
-        'xl' => ['min-h-11 text-base rounded-xl px-5 py-1.5 gap-2.5', 'h-7 px-3 text-sm gap-2 rounded-lg', 'size-3.5', 'text-base'],
-        default => ['min-h-9 text-sm rounded-lg px-3.5 py-1 gap-1.5', 'h-6 px-2 text-xs gap-1.5 rounded-md', 'size-3', 'text-sm'],
+    [$sizeBase, $sizeRadius, $sizeHorizontalPad, $badgeSizeClass, $badgeRemoveSizeClass, $inputInlineTextClass] = match ($size) {
+        'xs' => ['min-h-7 text-xs py-0.5 gap-1', 'rounded-md', 'px-2.5', 'h-5 px-1.5 text-[10px] gap-1 rounded-sm', 'size-2.5', 'text-xs'],
+        'sm' => ['min-h-8 text-xs py-1 gap-1.5', 'rounded-md', 'px-3', 'h-5.5 px-2 text-[11px] gap-1 rounded-sm', 'size-2.5', 'text-xs'],
+        'lg' => ['min-h-10 text-sm py-1.5 gap-2', 'rounded-lg', 'px-4', 'h-6.5 px-2.5 text-xs gap-1.5 rounded-md', 'size-3', 'text-sm'],
+        'xl' => ['min-h-11 text-base py-1.5 gap-2.5', 'rounded-xl', 'px-5', 'h-7 px-3 text-sm gap-2 rounded-lg', 'size-3.5', 'text-base'],
+        default => ['min-h-9 text-sm py-1 gap-1.5', 'rounded-lg', 'px-3.5', 'h-6 px-2 text-xs gap-1.5 rounded-md', 'size-3', 'text-sm'],
     };
+
+    $sizeClasses = $variant === 'flush'
+        ? "{$sizeBase} rounded-none px-0"
+        : "{$sizeBase} {$sizeRadius} {$sizeHorizontalPad}";
 
     $variantClasses = match ($variant) {
-        'outline' => 'bg-transparent border-input focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
-        'filled' => 'bg-muted/60 border-transparent focus-within:bg-background focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
-        'flush' => 'bg-transparent border-b border-border rounded-none px-0 focus-within:border-primary',
-        'ghost' => 'bg-transparent border-transparent hover:bg-muted/40 focus-within:bg-background focus-within:border-primary',
-        default => 'bg-background border-input focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+        'filled' => $hasError
+            ? 'bg-destructive/10 border border-destructive text-destructive focus-within:bg-background focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'bg-muted/60 border border-transparent hover:bg-muted/80 focus-within:bg-background focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+        'flush' => $hasError
+            ? 'border-b border-destructive text-destructive bg-transparent focus-within:border-destructive focus-within:ring-0'
+            : 'border-b border-input bg-transparent focus-within:border-primary focus-within:ring-0',
+        'ghost' => $hasError
+            ? 'border-transparent text-destructive bg-transparent focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'border-transparent bg-transparent hover:bg-muted/40 focus-within:bg-transparent focus-within:ring-2 focus-within:ring-primary/20',
+        'outline' => $hasError
+            ? 'border border-destructive bg-background text-destructive shadow-2xs focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'border border-input bg-background shadow-2xs focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20',
+        'primary' => $hasError
+            ? 'border border-destructive bg-background text-destructive shadow-2xs focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'border border-input bg-background shadow-2xs focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+        default => $hasError
+            ? 'border border-destructive bg-background text-destructive shadow-2xs focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'border border-input bg-background shadow-2xs focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
     };
 
-    $errorBorderClasses = $hasError ? 'border-destructive text-destructive focus-within:border-destructive focus-within:ring-destructive/20' : '';
+    $stateControlClasses = '';
+    if ($isDisabled) {
+        $stateControlClasses = 'opacity-50 pointer-events-none bg-muted/40 cursor-not-allowed';
+    } elseif ($isReadonly) {
+        $stateControlClasses = 'bg-muted/20 cursor-default';
+    }
+
+    $animationClass = match ($animation) {
+        true, 'auto' => ($hasError ? 'animate-vibe-shake' : ''),
+        'shake' => 'animate-vibe-shake',
+        'pop', 'bounce' => 'animate-vibe-pop',
+        'pulse' => 'animate-vibe-pulse',
+        'wobble' => 'animate-vibe-wobble',
+        default => '',
+    };
+
+    $controlClasses = trim("vibe-input-control relative flex flex-wrap items-center w-full transition-colors duration-150 cursor-text {$sizeClasses} {$variantClasses} {$stateControlClasses} {$animationClass}");
+
+    $describedBy = [];
+    if ($hasError && $errorMessage) {
+        $describedBy[] = "{$id}-error";
+    }
+    if ($description) {
+        $describedBy[] = "{$id}-description";
+    }
+    if ($info && !$hasError) {
+        $describedBy[] = "{$id}-info";
+    }
+    $describedByString = !empty($describedBy) ? implode(' ', $describedBy) : null;
+
+    $multiI18n = [
+        'tagAdded' => __('vibe/input.tag_added'),
+        'tagRemoved' => __('vibe/input.tag_removed'),
+        'tagsCleared' => __('vibe/input.tags_cleared'),
+        'copiedShort' => __('vibe/input.copied_short'),
+        'copyFailed' => __('vibe/input.copy_failed'),
+    ];
 @endphp
 
-<div class="vibe-input-multiple space-y-1.5 w-full" id="{{ $id }}-container">
-    @if ($label)
-        <label for="{{ $id }}-input" class="block text-xs font-semibold text-foreground select-none">
-            {{ $label }}
-        </label>
-    @endif
-
-    @if ($description)
-        <p class="text-xs text-muted-foreground select-none">{{ $description }}</p>
-    @endif
+<div {{ $wrapperAttrBag->twMerge(['class' => trim("vibe-input-multiple w-full {$wrapperClass}")]) }} id="{{ $id }}-container">
+    <vibe:partials.field-label
+        :for="$id . '-input'"
+        :label="$label"
+        :required="$isRequired"
+        :description="$description"
+        :descriptionId="$id . '-description'"
+    />
 
     <div
         x-data="{
@@ -109,6 +181,15 @@
             disabled: {{ $isDisabled ? 'true' : 'false' }},
             readonly: {{ $isReadonly ? 'true' : 'false' }},
             copied: false,
+            statusMessage: '',
+            i18n: @js($multiI18n),
+
+            announce(msg) {
+                this.statusMessage = '';
+                setTimeout(() => {
+                    this.statusMessage = msg;
+                }, 20);
+            },
 
             init() {
                 // Integrasi dengan event eksternal vibe:form restoreFromStorage()
@@ -165,6 +246,7 @@
 
                 this.items.push(clean);
                 this.syncHidden();
+                this.announce(this.i18n.tagAdded.replace(':tag', clean).replace(':count', this.items.length));
             },
 
             addFromInput() {
@@ -193,6 +275,11 @@
 
             handleKeydown(e) {
                 if (this.disabled || this.readonly) return;
+
+                if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229)) {
+                    e.preventDefault();
+                    return;
+                }
 
                 let isDelimiterKey = (e.key === 'Enter') || 
                     (e.key === this.separator) || 
@@ -229,8 +316,11 @@
             removeItem(index) {
                 if (this.disabled || this.readonly) return;
                 if (this.min !== null && this.items.length <= this.min) return;
-                this.items.splice(index, 1);
+                const removed = this.items.splice(index, 1)[0];
                 this.syncHidden();
+                if (removed !== undefined) {
+                    this.announce(this.i18n.tagRemoved.replace(':tag', removed).replace(':count', this.items.length));
+                }
                 this.$nextTick(() => {
                     this.$refs.textInput?.focus();
                 });
@@ -238,9 +328,11 @@
 
             clearAll() {
                 if (this.disabled || this.readonly) return;
-                this.items = [];
+                if (this.min !== null && this.items.length <= this.min) return;
+                this.items = (this.min !== null && this.min > 0) ? this.items.slice(0, this.min) : [];
                 this.inputValue = '';
                 this.syncHidden();
+                this.announce(this.i18n.tagsCleared);
                 this.$nextTick(() => {
                     this.$refs.textInput?.focus();
                 });
@@ -251,7 +343,10 @@
                 if (!navigator.clipboard) return;
                 navigator.clipboard.writeText(text).then(() => {
                     this.copied = true;
+                    this.announce(this.i18n.copiedShort);
                     setTimeout(() => { this.copied = false; }, 2000);
+                }).catch(() => {
+                    this.announce(this.i18n.copyFailed);
                 });
             },
 
@@ -289,7 +384,7 @@
             }
         }"
         @click="$refs.textInput?.focus()"
-        class="vibe-input-control relative flex flex-wrap items-center w-full border shadow-2xs transition-colors duration-150 cursor-text {{ $sizeClasses }} {{ $variantClasses }} {{ $errorBorderClasses }} @if($isDisabled) opacity-50 pointer-events-none @endif"
+        {{ $controlAttrBag->twMerge(['class' => $controlClasses]) }}
     >
         {{-- Badges / Chips Display --}}
         <template x-for="(item, index) in items" :key="index + '-' + item">
@@ -303,10 +398,10 @@
                     @click.stop="removeItem(index)"
                     :disabled="disabled || readonly || (min !== null && items.length <= min)"
                     :class="{ 'opacity-30 cursor-not-allowed': min !== null && items.length <= min }"
-                    class="hover:text-destructive hover:bg-destructive/10 rounded-xs p-0.5 transition-colors cursor-pointer shrink-0"
-                    aria-label="{{ __('vibe/input.remove_tag') }}"
+                    class="relative inline-flex items-center justify-center hover:text-destructive hover:bg-destructive/10 rounded-xs p-0.5 transition-colors cursor-pointer shrink-0 before:content-[''] before:absolute before:-inset-1.5 before:min-w-6 before:min-h-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    :aria-label="@js(__('vibe/input.remove_tag')) + ' ' + item"
                 >
-                    <svg class="{{ $badgeRemoveSizeClass }}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="{{ $badgeRemoveSizeClass }}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                         <path d="m16 8-8 8m0-8 8 8" />
                     </svg>
                 </button>
@@ -318,14 +413,18 @@
             type="text"
             id="{{ $id }}-input"
             x-ref="textInput"
+            vibe:error="{{ $id }}-error"
             x-model="inputValue"
             @input="handleInput($event)"
             @keydown="handleKeydown($event)"
             @paste="handlePaste($event)"
             @blur="addFromInput()"
-            :placeholder="items.length === 0 ? @js($placeholder) : ''"
-            :disabled="disabled || (max !== null && items.length >= max)"
-            @if($isReadonly) readonly @endif
+            :placeholder="items.length === 0 ? @js($resolvedPlaceholder) : ''"
+            :disabled="disabled"
+            @if ($isReadonly) readonly @endif
+            @if ($isRequired) :required="items.length === 0" @endif
+            aria-invalid="{{ $hasError ? 'true' : 'false' }}"
+            @if ($describedByString) aria-describedby="{{ $describedByString }}" @endif
             class="flex-1 min-w-25 bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none border-none p-0 {{ $inputInlineTextClass }} font-medium leading-none"
         />
 
@@ -335,17 +434,17 @@
                 <button
                     type="button"
                     @click="copyAll()"
-                    x-show="items.length > 0"
+                    x-show="items.length > 0 && !disabled"
                     x-cloak
                     :title="copied ? @js(__('vibe/input.copied_short')) : @js(__('vibe/input.copy_all'))"
                     aria-label="{{ __('vibe/input.copy_all') }}"
-                    class="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer flex items-center justify-center"
+                    class="min-w-6 min-h-6 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                    <svg x-show="!copied" class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg x-show="!copied" class="size-3.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
                         <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
                     </svg>
-                    <svg x-show="copied" x-cloak class="size-3.5 text-success" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg x-show="copied" x-cloak class="size-3.5 text-success" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="20 6 9 17 4 12" />
                     </svg>
                 </button>
@@ -355,12 +454,13 @@
                 <button
                     type="button"
                     @click="clearAll()"
-                    x-show="items.length > 0 && !disabled && !readonly"
+                    x-show="items.length > 0 && !disabled && !readonly && (min === null || items.length > min)"
                     x-cloak
                     title="{{ __('vibe/input.clear_all') }}"
-                    class="p-1 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                    aria-label="{{ __('vibe/input.clear_all') }}"
+                    class="min-w-6 min-h-6 p-1 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                    <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="size-3.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10" />
                         <path d="m14.5 9.5-5 5m0-5 5 5" />
                     </svg>
@@ -370,8 +470,8 @@
 
         {{-- Hidden Input(s) for Native Form POST & vibe:form --}}
         @if ($postFormat === 'array')
-            <template x-for="item in items" :key="'post-' + item">
-                <input type="hidden" name="{{ $name }}[]" :value="item" />
+            <template x-for="(item, index) in items" :key="'post-' + index + '-' + item">
+                <input type="hidden" @if ($name) name="{{ $name }}[]" @endif :value="item" />
             </template>
             <input 
                 type="hidden" 
@@ -379,7 +479,6 @@
                 x-ref="hiddenInput" 
                 :value="items.join(actualPostSeparator)" 
                 @if($wireModel) wire:model="{{ $wireModel }}" @endif 
-                @if($hasError) aria-invalid="true" @endif 
             />
         @elseif ($postFormat === 'json')
             <input 
@@ -389,7 +488,6 @@
                 x-ref="hiddenInput" 
                 :value="JSON.stringify(items)" 
                 @if($wireModel) wire:model="{{ $wireModel }}" @endif 
-                @if($hasError) aria-invalid="true" @endif 
             />
         @else
             {{-- Default: string terpisah post-separator (misal: laravel,nextjs,php) --}}
@@ -400,20 +498,11 @@
                 x-ref="hiddenInput" 
                 :value="items.join(actualPostSeparator)" 
                 @if($wireModel) wire:model="{{ $wireModel }}" @endif 
-                @if($hasError) aria-invalid="true" @endif 
             />
         @endif
     </div>
 
-    @if ($hasError && $errorMessage)
-        <p id="{{ $id }}-error" role="alert" class="mt-1.5 text-xs font-medium text-destructive flex items-center gap-1">
-            <svg class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M12 8v5M12 16h.01" />
-            </svg>
-            <span>{{ $errorMessage }}</span>
-        </p>
-    @elseif ($info)
-        <p id="{{ $id }}-info" class="mt-1.5 text-xs text-muted-foreground">{{ $info }}</p>
-    @endif
+    <p role="status" aria-live="polite" class="sr-only" x-text="statusMessage"></p>
+
+    <vibe:partials.field-message :id="$id" :hasError="$hasError" :errorMessage="$errorMessage" :info="$info" />
 </div>

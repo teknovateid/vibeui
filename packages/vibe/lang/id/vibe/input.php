@@ -48,6 +48,11 @@ return [
     'remove_tag' => 'Hapus tag',
     'copied_short' => 'Tersalin!',
     'copy_all' => 'Salin Semua',
+    'multiple_placeholder' => 'Tambah item...',
+    'tag_added' => 'Menambahkan :tag. :count item.',
+    'tag_removed' => 'Menghapus :tag. :count item.',
+    'tags_cleared' => 'Semua item dihapus.',
+    'copy_failed' => 'Gagal menyalin item.',
     'file_max_files_error' => 'Maksimal :count berkas diperbolehkan.',
     'file_max_size_error' => "Ukuran berkas ':name' melebihi batas :max.",
 ];

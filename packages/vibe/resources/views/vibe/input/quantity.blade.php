@@ -21,12 +21,14 @@
     'placeholder' => null,
     'allowZero' => true,
     'longPress' => true,
+    'wrapperClass' => null,
+    'animation' => false,
 ])
 
 @php
     $wireModel = $attributes->wire('model')->value();
     $name = $name ?? ($wireModel ?: null);
-    $id = $id ?? ($name ?? uniqid('qty-'));
+    $id = $id ?? ($name ?? 'qty-' . bin2hex(random_bytes(4)));
     $errorKey = $errorName ?? ($name ? str_replace(['[', ']'], ['.', ''], rtrim($name, ']')) : null);
 
     $hasError = !empty($error) || ($errorKey && $errors->has($errorKey));
@@ -34,6 +36,24 @@
 
     $isDisabled = $disabled || ($attributes->has('disabled') && $attributes->get('disabled') !== false);
     $isReadonly = $readonly || ($attributes->has('readonly') && $attributes->get('readonly') !== false);
+    $isRequired = $attributes->has('required') && $attributes->get('required') !== false;
+    $isDecimalStep = str_contains((string) $step, '.');
+
+    $rawExtraClass = trim((string) $attributes->get('class', ''));
+    $wrapperTokens = [];
+    $controlTokens = [];
+    foreach (preg_split('/\s+/', $rawExtraClass, -1, PREG_SPLIT_NO_EMPTY) as $token) {
+        $baseToken = preg_replace('/^(?:[a-z0-9-]+:)+/i', '', $token);
+        if (preg_match('/^(?:w-|min-w-|max-w-|col-span-|col-start-|col-end-|row-span-|row-start-|row-end-|flex-|grow(?:$|\/|-)|shrink(?:$|\/|-)|basis-|order-|self-|justify-self-|place-self-|m-|mx-|my-|mt-|mr-|mb-|ml-|ms-|me-|-m)/', $baseToken)) {
+            $wrapperTokens[] = $token;
+        } else {
+            $controlTokens[] = $token;
+        }
+    }
+    $wrapperExtraClass = implode(' ', $wrapperTokens);
+    $controlExtraClass = implode(' ', $controlTokens);
+    $wrapperAttrBag = new \Illuminate\View\ComponentAttributeBag($wrapperExtraClass !== '' ? ['class' => $wrapperExtraClass] : []);
+    $controlAttrBag = new \Illuminate\View\ComponentAttributeBag($controlExtraClass !== '' ? ['class' => $controlExtraClass] : []);
 
     // Initial value resolution
     $effectiveMin = $min !== null ? (float) $min : ($allowZero ? 0 : 1);
@@ -46,7 +66,7 @@
     $initialValue = $initialRaw !== null && is_numeric($initialRaw) ? (float) $initialRaw : $effectiveMin;
 
     // Sizing system (Harmonized with Vibe UI Density Scale)
-    $isPill = str_contains($attributes->get('class', ''), 'rounded-full');
+    $isPill = str_contains($rawExtraClass, 'rounded-full');
 
     [$heightClass, $btnWidthClass, $iconSizeClass, $sizeRadius] = match ($size) {
         'xs' => ['h-7 text-xs', 'w-7', 'size-3', 'rounded-md'],
@@ -66,6 +86,15 @@
         ? 'opacity-60 pointer-events-none bg-muted/40 cursor-not-allowed select-none'
         : ($isReadonly ? 'bg-muted/20 cursor-default' : '');
 
+    $animationClass = match ($animation) {
+        true, 'auto' => ($hasError ? 'animate-vibe-shake' : ''),
+        'shake' => 'animate-vibe-shake',
+        'pop', 'bounce' => 'animate-vibe-pop',
+        'pulse' => 'animate-vibe-pulse',
+        'wobble' => 'animate-vibe-wobble',
+        default => '',
+    };
+
     $btnSplitBg = $isDisabled
         ? 'bg-transparent'
         : ($isReadonly ? 'bg-muted/30' : 'bg-muted/50 hover:bg-muted');
@@ -78,10 +107,22 @@
             'ghost' => 'bg-transparent border-transparent',
             default => 'bg-background',
         };
+
+    $describedBy = [];
+    if ($hasError && $errorMessage) {
+        $describedBy[] = "{$id}-error";
+    }
+    if ($description) {
+        $describedBy[] = "{$id}-description";
+    }
+    if ($info && !$hasError) {
+        $describedBy[] = "{$id}-info";
+    }
+    $describedByString = !empty($describedBy) ? implode(' ', $describedBy) : null;
 @endphp
 
 <div
-    class="vibe-input-quantity w-full"
+    {{ $wrapperAttrBag->twMerge(['class' => trim("vibe-input-quantity w-full {$wrapperClass}")]) }}
     x-data="{
         value: {{ $initialValue }},
         min: {{ $min !== null ? (float) $min : 'null' }},
@@ -145,7 +186,9 @@
 
         onBlur(e) {
             let val = Number(e.target.value);
-            if (isNaN(val)) val = this.min !== null ? this.min : 1;
+            if (isNaN(val) || e.target.value.trim() === '') {
+                val = this.min !== null ? this.min : (this.allowZero ? 0 : 1);
+            }
             if (this.min !== null && val < this.min) val = this.min;
             if (!this.allowZero && val < 1) val = 1;
             if (this.max !== null && val > this.max) val = this.max;
@@ -199,39 +242,20 @@
     @touchend.window="clearHold()"
     @mouseleave.window="clearHold()"
 >
-    {{-- Label & Info Strip --}}
-    @if ($label || $info)
-        <div class="flex items-center justify-between mb-1.5">
-            @if ($label)
-                <label for="{{ $id }}" class="block text-xs font-semibold text-foreground select-none">
-                    {{ $label }}
-                    @if ($attributes->has('required') && $attributes->get('required') !== false)
-                        <span class="text-destructive font-bold ml-0.5" aria-hidden="true">*</span>
-                    @endif
-                </label>
-            @endif
-
-            @if ($info)
-                <div class="relative inline-flex items-center group/info cursor-help" tabindex="0" role="tooltip" aria-label="{{ $info }}">
-                    <svg class="size-3.5 text-muted-foreground hover:text-foreground transition-colors shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M12 16v-4" />
-                        <path d="M12 8h.01" />
-                    </svg>
-                    <div class="absolute bottom-full right-0 mb-1.5 hidden group-hover/info:block group-focus/info:block z-30 w-48 p-2 text-[11px] leading-tight text-popover-foreground bg-popover rounded-md shadow-md border border-border pointer-events-none transition-all">
-                        {{ $info }}
-                    </div>
-                </div>
-            @endif
-        </div>
-    @endif
+    <vibe:partials.field-label
+        :for="$id"
+        :label="$label"
+        :required="$isRequired"
+        :description="$description"
+        :descriptionId="$id . '-description'"
+    />
 
     {{-- Controls Wrapper --}}
-    <div {{ $attributes->except(['wire:model', 'class'])->twMerge(['class' => 'relative inline-flex items-center w-full ' . ($attributes->get('class', ''))]) }}>
+    <div {{ $attributes->except(['wire:model', 'class', 'required', 'disabled', 'readonly', 'placeholder'])->merge(['class' => $controlAttrBag->twMerge(['class' => 'relative inline-flex items-center w-full'])->get('class')]) }}>
 
         @if ($layout === 'split')
             {{-- 1. LAYOUT SPLIT: [-] [ 10 pcs ] [+] --}}
-            <div class="vibe-input-quantity-control inline-flex items-stretch w-full {{ $heightClass }} shadow-2xs {{ $radiusClass }} border divide-x overflow-hidden focus-within:ring-2 focus-within:ring-offset-0 {{ $errorClasses }} {{ $hasError ? 'divide-destructive' : 'divide-border' }} {{ $stateClasses }}">
+            <div class="vibe-input-quantity-control inline-flex items-stretch w-full {{ $heightClass }} shadow-2xs {{ $radiusClass }} border divide-x overflow-hidden focus-within:ring-2 focus-within:ring-offset-0 {{ $errorClasses }} {{ $hasError ? 'divide-destructive' : 'divide-border' }} {{ $stateClasses }} {{ $animationClass }}">
                 {{-- Decrement Button --}}
                 <button
                     type="button"
@@ -241,9 +265,9 @@
                     @touchstart.passive="startHold('decrement')"
                     @click.prevent
                     :disabled="!canDecrement()"
-                    class="inline-flex items-center justify-center {{ $btnWidthClass }} shrink-0 {{ $btnSplitBg }} text-foreground transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed select-none active:scale-[0.98]"
+                    class="inline-flex items-center justify-center {{ $btnWidthClass }} shrink-0 {{ $btnSplitBg }} text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 disabled:cursor-not-allowed select-none active:scale-[0.98]"
                 >
-                    <svg class="{{ $iconSizeClass }} shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="{{ $iconSizeClass }} shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
                 </button>
@@ -254,18 +278,22 @@
                         x-ref="input"
                         id="{{ $id }}"
                         @if ($name) name="{{ $name }}" @endif
+                        vibe:error="{{ $id }}-error"
                         type="text"
-                        inputmode="numeric"
-                        pattern="[0-9]*"
+                        inputmode="{{ $isDecimalStep ? 'decimal' : 'numeric' }}"
+                        @if (!$isDecimalStep) pattern="[0-9]*" @endif
                         :value="value"
                         @input="onInput($event)"
                         @blur="onBlur($event)"
                         @keydown.up.prevent="increment()"
                         @keydown.down.prevent="decrement()"
+                        aria-invalid="{{ $hasError ? 'true' : 'false' }}"
+                        @if ($describedByString) aria-describedby="{{ $describedByString }}" @endif
+                        @if ($isRequired) required @endif
                         @if ($isDisabled) disabled @endif
                         @if ($isReadonly) readonly @endif
                         @if ($placeholder) placeholder="{{ $placeholder }}" @endif
-                        class="w-full h-full text-center font-semibold text-foreground bg-transparent border-0 focus:outline-none focus:ring-0 p-0 select-all disabled:cursor-not-allowed"
+                        class="w-full h-full text-center font-semibold tabular-nums text-foreground bg-transparent border-0 focus:outline-none focus:ring-0 p-0 select-all disabled:cursor-not-allowed"
                     />
 
                     @if ($unit)
@@ -284,9 +312,9 @@
                     @touchstart.passive="startHold('increment')"
                     @click.prevent
                     :disabled="!canIncrement()"
-                    class="inline-flex items-center justify-center {{ $btnWidthClass }} shrink-0 {{ $btnSplitBg }} text-foreground transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed select-none active:scale-[0.98]"
+                    class="inline-flex items-center justify-center {{ $btnWidthClass }} shrink-0 {{ $btnSplitBg }} text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 disabled:cursor-not-allowed select-none active:scale-[0.98]"
                 >
-                    <svg class="{{ $iconSizeClass }} shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="{{ $iconSizeClass }} shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="12" y1="5" x2="12" y2="19" />
                         <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
@@ -295,7 +323,7 @@
 
         @elseif ($layout === 'grouped')
             {{-- 2. LAYOUT GROUPED: Pill Segmented Wrapper [-| 10 |+] --}}
-            <div class="vibe-input-quantity-control inline-flex items-stretch w-full {{ $heightClass }} shadow-2xs {{ $radiusClass }} border {{ $errorClasses }} divide-x {{ $hasError ? 'divide-destructive' : 'divide-border' }} overflow-hidden {{ $variantClasses }} focus-within:ring-2 focus-within:ring-offset-0 {{ $stateClasses }}">
+            <div class="vibe-input-quantity-control inline-flex items-stretch w-full {{ $heightClass }} shadow-2xs {{ $radiusClass }} border {{ $errorClasses }} divide-x {{ $hasError ? 'divide-destructive' : 'divide-border' }} overflow-hidden {{ $variantClasses }} focus-within:ring-2 focus-within:ring-offset-0 {{ $stateClasses }} {{ $animationClass }}">
                 {{-- Decrement Button --}}
                 <button
                     type="button"
@@ -305,9 +333,9 @@
                     @touchstart.passive="startHold('decrement')"
                     @click.prevent
                     :disabled="!canDecrement()"
-                    class="inline-flex items-center justify-center {{ $btnWidthClass }} shrink-0 text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.98]"
+                    class="inline-flex items-center justify-center {{ $btnWidthClass }} shrink-0 text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.98]"
                 >
-                    <svg class="{{ $iconSizeClass }} shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="{{ $iconSizeClass }} shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
                 </button>
@@ -318,18 +346,22 @@
                         x-ref="input"
                         id="{{ $id }}"
                         @if ($name) name="{{ $name }}" @endif
+                        vibe:error="{{ $id }}-error"
                         type="text"
-                        inputmode="numeric"
-                        pattern="[0-9]*"
+                        inputmode="{{ $isDecimalStep ? 'decimal' : 'numeric' }}"
+                        @if (!$isDecimalStep) pattern="[0-9]*" @endif
                         :value="value"
                         @input="onInput($event)"
                         @blur="onBlur($event)"
                         @keydown.up.prevent="increment()"
                         @keydown.down.prevent="decrement()"
+                        aria-invalid="{{ $hasError ? 'true' : 'false' }}"
+                        @if ($describedByString) aria-describedby="{{ $describedByString }}" @endif
+                        @if ($isRequired) required @endif
                         @if ($isDisabled) disabled @endif
                         @if ($isReadonly) readonly @endif
                         @if ($placeholder) placeholder="{{ $placeholder }}" @endif
-                        class="w-full h-full text-center font-semibold text-foreground bg-transparent border-0 focus:outline-none focus:ring-0 p-0 select-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="w-full h-full text-center font-semibold tabular-nums text-foreground bg-transparent border-0 focus:outline-none focus:ring-0 p-0 select-all disabled:opacity-50 disabled:cursor-not-allowed"
                     />
 
                     @if ($unit)
@@ -348,9 +380,9 @@
                     @touchstart.passive="startHold('increment')"
                     @click.prevent
                     :disabled="!canIncrement()"
-                    class="inline-flex items-center justify-center {{ $btnWidthClass }} shrink-0 text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.98]"
+                    class="inline-flex items-center justify-center {{ $btnWidthClass }} shrink-0 text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.98]"
                 >
-                    <svg class="{{ $iconSizeClass }} shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="{{ $iconSizeClass }} shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="12" y1="5" x2="12" y2="19" />
                         <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
@@ -359,25 +391,29 @@
 
         @elseif ($layout === 'stacked')
             {{-- 3. LAYOUT STACKED: Vertical Spinner Controls on the Right --}}
-            <div class="vibe-input-quantity-control inline-flex items-stretch w-full {{ $heightClass }} shadow-2xs {{ $radiusClass }} border {{ $errorClasses }} overflow-hidden {{ $variantClasses }} focus-within:ring-2 focus-within:ring-offset-0 {{ $stateClasses }}">
+            <div class="vibe-input-quantity-control inline-flex items-stretch w-full {{ $heightClass }} shadow-2xs {{ $radiusClass }} border {{ $errorClasses }} overflow-hidden {{ $variantClasses }} focus-within:ring-2 focus-within:ring-offset-0 {{ $stateClasses }} {{ $animationClass }}">
                 {{-- Input Display --}}
                 <div class="relative flex-1 min-w-0 flex items-center px-3">
                     <input
                         x-ref="input"
                         id="{{ $id }}"
                         @if ($name) name="{{ $name }}" @endif
+                        vibe:error="{{ $id }}-error"
                         type="text"
-                        inputmode="numeric"
-                        pattern="[0-9]*"
+                        inputmode="{{ $isDecimalStep ? 'decimal' : 'numeric' }}"
+                        @if (!$isDecimalStep) pattern="[0-9]*" @endif
                         :value="value"
                         @input="onInput($event)"
                         @blur="onBlur($event)"
                         @keydown.up.prevent="increment()"
                         @keydown.down.prevent="decrement()"
+                        aria-invalid="{{ $hasError ? 'true' : 'false' }}"
+                        @if ($describedByString) aria-describedby="{{ $describedByString }}" @endif
+                        @if ($isRequired) required @endif
                         @if ($isDisabled) disabled @endif
                         @if ($isReadonly) readonly @endif
                         @if ($placeholder) placeholder="{{ $placeholder }}" @endif
-                        class="w-full h-full text-left font-semibold text-foreground bg-transparent border-0 focus:outline-none focus:ring-0 p-0 select-all disabled:cursor-not-allowed"
+                        class="w-full h-full text-left font-semibold tabular-nums text-foreground bg-transparent border-0 focus:outline-none focus:ring-0 p-0 select-all disabled:cursor-not-allowed"
                     />
 
                     @if ($unit)
@@ -397,9 +433,9 @@
                         @touchstart.passive="startHold('increment')"
                         @click.prevent
                         :disabled="!canIncrement()"
-                        class="flex-1 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer select-none"
+                        class="flex-1 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer select-none"
                     >
-                        <svg class="size-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <svg class="size-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="m18 15-6-6-6 6" />
                         </svg>
                     </button>
@@ -411,9 +447,9 @@
                         @touchstart.passive="startHold('decrement')"
                         @click.prevent
                         :disabled="!canDecrement()"
-                        class="flex-1 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer select-none"
+                        class="flex-1 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer select-none"
                     >
-                        <svg class="size-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <svg class="size-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="m6 9 6 6 6-6" />
                         </svg>
                     </button>
@@ -421,7 +457,7 @@
             </div>
         @elseif ($layout === 'gap' || $layout === 'separated')
             {{-- 4. LAYOUT GAP: Detached Buttons with Gap [-] [ 10 ] [+] --}}
-            <div class="inline-flex items-center gap-2 w-full {{ $stateClasses }}">
+            <div class="inline-flex items-center gap-2 w-full {{ $stateClasses }} {{ $animationClass }}">
                 {{-- Decrement Button --}}
                 <button
                     type="button"
@@ -431,9 +467,9 @@
                     @touchstart.passive="startHold('decrement')"
                     @click.prevent
                     :disabled="!canDecrement()"
-                    class="vibe-input-quantity-control inline-flex items-center justify-center {{ $btnWidthClass }} {{ $heightClass }} shrink-0 border {{ $hasError ? 'border-destructive/70' : 'border-input' }} bg-card hover:bg-muted text-foreground transition-all duration-150 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.96] {{ $radiusClass }} shadow-2xs hover:border-border"
+                    class="vibe-input-quantity-control inline-flex items-center justify-center {{ $btnWidthClass }} {{ $heightClass }} shrink-0 border {{ $hasError ? 'border-destructive/70' : 'border-input' }} bg-card hover:bg-muted text-foreground transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.96] {{ $radiusClass }} shadow-2xs hover:border-border"
                 >
-                    <svg class="{{ $iconSizeClass }} shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="{{ $iconSizeClass }} shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
                 </button>
@@ -444,18 +480,22 @@
                         x-ref="input"
                         id="{{ $id }}"
                         @if ($name) name="{{ $name }}" @endif
+                        vibe:error="{{ $id }}-error"
                         type="text"
-                        inputmode="numeric"
-                        pattern="[0-9]*"
+                        inputmode="{{ $isDecimalStep ? 'decimal' : 'numeric' }}"
+                        @if (!$isDecimalStep) pattern="[0-9]*" @endif
                         :value="value"
                         @input="onInput($event)"
                         @blur="onBlur($event)"
                         @keydown.up.prevent="increment()"
                         @keydown.down.prevent="decrement()"
+                        aria-invalid="{{ $hasError ? 'true' : 'false' }}"
+                        @if ($describedByString) aria-describedby="{{ $describedByString }}" @endif
+                        @if ($isRequired) required @endif
                         @if ($isDisabled) disabled @endif
                         @if ($isReadonly) readonly @endif
                         @if ($placeholder) placeholder="{{ $placeholder }}" @endif
-                        class="w-full h-full text-center font-semibold text-foreground bg-transparent border-0 focus:outline-none focus:ring-0 px-2 py-0 select-all disabled:cursor-not-allowed"
+                        class="w-full h-full text-center font-semibold tabular-nums text-foreground bg-transparent border-0 focus:outline-none focus:ring-0 px-2 py-0 select-all disabled:cursor-not-allowed"
                     />
 
                     @if ($unit)
@@ -474,9 +514,9 @@
                     @touchstart.passive="startHold('increment')"
                     @click.prevent
                     :disabled="!canIncrement()"
-                    class="vibe-input-quantity-control inline-flex items-center justify-center {{ $btnWidthClass }} {{ $heightClass }} shrink-0 border {{ $hasError ? 'border-destructive/70' : 'border-input' }} bg-card hover:bg-muted text-foreground transition-all duration-150 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.96] {{ $radiusClass }} shadow-2xs hover:border-border"
+                    class="vibe-input-quantity-control inline-flex items-center justify-center {{ $btnWidthClass }} {{ $heightClass }} shrink-0 border {{ $hasError ? 'border-destructive/70' : 'border-input' }} bg-card hover:bg-muted text-foreground transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.96] {{ $radiusClass }} shadow-2xs hover:border-border"
                 >
-                    <svg class="{{ $iconSizeClass }} shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="{{ $iconSizeClass }} shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="12" y1="5" x2="12" y2="19" />
                         <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
@@ -485,7 +525,7 @@
 
         @elseif ($layout === 'subtle' || $layout === 'minimal')
             {{-- 5. LAYOUT SUBTLE / MINIMAL: Floating Pill Buttons with Soft Background --}}
-            <div class="vibe-input-quantity-control inline-flex items-center gap-2 w-full p-1 bg-muted/50 {{ $isPill ? 'rounded-full' : 'rounded-xl' }} border {{ $hasError ? 'border-destructive focus-within:ring-2 focus-within:ring-destructive/20' : 'border-border/40 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary' }} focus-within:ring-offset-0 {{ $stateClasses }}">
+            <div class="vibe-input-quantity-control inline-flex items-center gap-2 w-full p-1 bg-muted/50 {{ $isPill ? 'rounded-full' : 'rounded-xl' }} border {{ $hasError ? 'border-destructive focus-within:ring-2 focus-within:ring-destructive/20' : 'border-border/40 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary' }} focus-within:ring-offset-0 {{ $stateClasses }} {{ $animationClass }}">
                 {{-- Decrement Button --}}
                 <button
                     type="button"
@@ -495,9 +535,9 @@
                     @touchstart.passive="startHold('decrement')"
                     @click.prevent
                     :disabled="!canDecrement()"
-                    class="vibe-input-quantity-control inline-flex items-center justify-center {{ $btnWidthClass }} {{ $heightClass }} shrink-0 {{ $radiusClass }} bg-background hover:bg-card text-foreground shadow-2xs transition-all duration-150 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.96]"
+                    class="vibe-input-quantity-control inline-flex items-center justify-center {{ $btnWidthClass }} {{ $heightClass }} shrink-0 {{ $radiusClass }} bg-background hover:bg-card text-foreground shadow-2xs transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.96]"
                 >
-                    <svg class="{{ $iconSizeClass }} shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="{{ $iconSizeClass }} shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
                 </button>
@@ -508,18 +548,22 @@
                         x-ref="input"
                         id="{{ $id }}"
                         @if ($name) name="{{ $name }}" @endif
+                        vibe:error="{{ $id }}-error"
                         type="text"
-                        inputmode="numeric"
-                        pattern="[0-9]*"
+                        inputmode="{{ $isDecimalStep ? 'decimal' : 'numeric' }}"
+                        @if (!$isDecimalStep) pattern="[0-9]*" @endif
                         :value="value"
                         @input="onInput($event)"
                         @blur="onBlur($event)"
                         @keydown.up.prevent="increment()"
                         @keydown.down.prevent="decrement()"
+                        aria-invalid="{{ $hasError ? 'true' : 'false' }}"
+                        @if ($describedByString) aria-describedby="{{ $describedByString }}" @endif
+                        @if ($isRequired) required @endif
                         @if ($isDisabled) disabled @endif
                         @if ($isReadonly) readonly @endif
                         @if ($placeholder) placeholder="{{ $placeholder }}" @endif
-                        class="w-full h-full text-center font-semibold text-foreground bg-transparent border-0 focus:outline-none focus:ring-0 p-0 select-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="w-full h-full text-center font-semibold tabular-nums text-foreground bg-transparent border-0 focus:outline-none focus:ring-0 p-0 select-all disabled:opacity-50 disabled:cursor-not-allowed"
                     />
 
                     @if ($unit)
@@ -538,9 +582,9 @@
                     @touchstart.passive="startHold('increment')"
                     @click.prevent
                     :disabled="!canIncrement()"
-                    class="vibe-input-quantity-control inline-flex items-center justify-center {{ $btnWidthClass }} {{ $heightClass }} shrink-0 {{ $radiusClass }} bg-background hover:bg-card text-foreground shadow-2xs transition-all duration-150 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.96]"
+                    class="vibe-input-quantity-control inline-flex items-center justify-center {{ $btnWidthClass }} {{ $heightClass }} shrink-0 {{ $radiusClass }} bg-background hover:bg-card text-foreground shadow-2xs transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-30 disabled:cursor-not-allowed select-none active:scale-[0.96]"
                 >
-                    <svg class="{{ $iconSizeClass }} shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="{{ $iconSizeClass }} shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="12" y1="5" x2="12" y2="19" />
                         <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
@@ -550,6 +594,6 @@
 
     </div>
 
-    {{-- Error Message & Description --}}
-    <vibe:partials.field-message :id="$id" :hasError="$hasError" :errorMessage="$errorMessage" :info="$description" />
+    {{-- Error Message / Helper Info --}}
+    <vibe:partials.field-message :id="$id" :hasError="$hasError" :errorMessage="$errorMessage" :info="$info" />
 </div>

@@ -2,7 +2,7 @@ import * as React from 'react';
 import { cn } from '../lib/cn';
 import { FieldMessage, buildDescribedBy } from './Field';
 import { useFieldError } from './Form';
-import type { InputSize, InputVariant } from './Input';
+import { getFieldAnimationClass, type InputAnimation, type InputSize, type InputVariant } from './Input';
 
 export type TextareaSize = InputSize;
 export type TextareaVariant = InputVariant;
@@ -15,6 +15,7 @@ export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextArea
     errorName?: string;
     size?: TextareaSize;
     variant?: TextareaVariant;
+    animation?: InputAnimation;
     autoResize?: boolean;
     showCount?: boolean;
     wrapperClassName?: string;
@@ -68,6 +69,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
         errorName,
         size = 'md',
         variant = 'primary',
+        animation = false,
         autoResize = false,
         showCount = false,
         maxLength,
@@ -76,6 +78,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
         onChange,
         wrapperClassName,
         className,
+        style,
         rows = 3,
         ...props
     },
@@ -85,6 +88,18 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
     const textareaId = id ?? name ?? `vibe-textarea-${reactId}`;
     const innerRef = React.useRef<HTMLTextAreaElement | null>(null);
 
+    const setRefs = React.useCallback(
+        (node: HTMLTextAreaElement | null) => {
+            innerRef.current = node;
+            if (typeof ref === 'function') {
+                ref(node);
+            } else if (ref) {
+                ref.current = node;
+            }
+        },
+        [ref],
+    );
+
     const initialLength = typeof value === 'string'
         ? value.length
         : typeof defaultValue === 'string'
@@ -92,8 +107,6 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
             : 0;
     const [charCount, setCharCount] = React.useState(initialLength);
     const [supportsFieldSizing, setSupportsFieldSizing] = React.useState(false);
-
-    React.useImperativeHandle(ref, () => innerRef.current as HTMLTextAreaElement);
 
     React.useEffect(() => {
         if (typeof CSS !== 'undefined' && typeof CSS.supports === 'function') {
@@ -123,21 +136,19 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
 
     return (
         <div className={cn('vibe-textarea w-full', wrapperClassName)}>
-            {label || (showCount && maxLength) ? (
+            {label ? (
                 <div className="flex items-center justify-between mb-1.5 select-none">
-                    {label ? (
-                        <label htmlFor={textareaId} className="block text-xs font-semibold text-foreground">
-                            {label}
-                            {required ? (
-                                <span className="text-destructive font-bold ml-0.5" aria-hidden="true">
-                                    *
-                                </span>
-                            ) : null}
-                        </label>
-                    ) : <span />}
+                    <label htmlFor={textareaId} className="block text-xs font-semibold text-foreground">
+                        {label}
+                        {required ? (
+                            <span className="text-destructive font-bold ml-0.5" aria-hidden="true">
+                                *
+                            </span>
+                        ) : null}
+                    </label>
 
                     {showCount && maxLength ? (
-                        <span className="text-[11px] font-mono text-muted-foreground">
+                        <span id={`${textareaId}-counter`} className="text-[11px] font-mono tabular-nums text-muted-foreground ml-auto">
                             {charCount}/{maxLength}
                         </span>
                     ) : null}
@@ -152,7 +163,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
 
             <div className="relative">
                 <textarea
-                    ref={innerRef}
+                    ref={setRefs}
                     id={textareaId}
                     name={name}
                     rows={rows}
@@ -162,6 +173,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
                     defaultValue={defaultValue}
                     aria-invalid={hasError ? 'true' : 'false'}
                     aria-describedby={describedBy}
+                    style={autoResize ? ({ fieldSizing: 'content', ...style } as React.CSSProperties) : style}
                     onChange={(event) => {
                         setCharCount(event.currentTarget.value.length);
                         syncHeight(event.currentTarget);
@@ -169,22 +181,23 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
                     }}
                     className={cn(
                         'vibe-textarea-control block w-full transition-colors duration-150 placeholder:text-muted-foreground focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 disabled:bg-muted/40 read-only:bg-muted/20 read-only:cursor-default',
-                        autoResize && supportsFieldSizing && 'field-sizing-content',
+                        autoResize && 'resize-none',
                         sizeClasses,
                         getVariantClasses(variant, hasError),
+                        getFieldAnimationClass(animation, hasError),
                         className,
                     )}
                     {...props}
                 />
-            </div>
 
-            {showCount && maxLength && !label ? (
-                <div className="flex justify-end mt-1">
-                    <span className="text-[11px] font-mono text-muted-foreground">
-                        {charCount}/{maxLength}
-                    </span>
-                </div>
-            ) : null}
+                {showCount && maxLength && !label ? (
+                    <div className="flex justify-end mt-1">
+                        <span id={`${textareaId}-counter`} className="text-[11px] font-mono tabular-nums text-muted-foreground">
+                            {charCount}/{maxLength}
+                        </span>
+                    </div>
+                ) : null}
+            </div>
 
             <FieldMessage id={textareaId} error={resolvedError} info={info} marginClassName="mt-1" />
         </div>

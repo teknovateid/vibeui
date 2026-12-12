@@ -20,12 +20,15 @@
     'disabled' => false,
     'readonly' => false,
     'value' => '',
+    'useWebOtp' => true,
+    'wrapperClass' => null,
+    'animation' => false,
 ])
 
 @php
     $length = max(2, min(12, (int) $length));
     $name = $name ?? $attributes->whereStartsWith('wire:model')->first();
-    $id = $id ?? ($name ?? uniqid('otp-'));
+    $id = $id ?? ($name ?? 'otp-' . bin2hex(random_bytes(4)));
     $errorKey = $errorName ?? ($name ? str_replace(['[', ']'], ['.', ''], rtrim($name, ']')) : null);
 
     $hasError = !empty($error) || ($errorKey && $errors->has($errorKey));
@@ -33,8 +36,25 @@
 
     $isDisabled = $disabled || ($attributes->has('disabled') && $attributes->get('disabled') !== false);
     $isReadonly = $readonly || ($attributes->has('readonly') && $attributes->get('readonly') !== false);
+    $isRequired = $attributes->has('required') && $attributes->get('required') !== false;
     $isAlphanumeric = (bool) $alphanumeric;
     $hasAutofocus = (bool) $autofocus || ($attributes->has('autofocus') && $attributes->get('autofocus') !== false);
+
+    $rawExtraClass = trim((string) $attributes->get('class', ''));
+    $wrapperTokens = [];
+    $controlTokens = [];
+    foreach (preg_split('/\s+/', $rawExtraClass, -1, PREG_SPLIT_NO_EMPTY) as $token) {
+        $baseToken = preg_replace('/^(?:[a-z0-9-]+:)+/i', '', $token);
+        if (preg_match('/^(?:w-|min-w-|max-w-|col-span-|col-start-|col-end-|row-span-|row-start-|row-end-|flex-|grow(?:$|\/|-)|shrink(?:$|\/|-)|basis-|order-|self-|justify-self-|place-self-|m-|mx-|my-|mt-|mr-|mb-|ml-|ms-|me-|-m)/', $baseToken)) {
+            $wrapperTokens[] = $token;
+        } else {
+            $controlTokens[] = $token;
+        }
+    }
+    $wrapperExtraClass = implode(' ', $wrapperTokens);
+    $controlExtraClass = implode(' ', $controlTokens);
+    $wrapperAttrBag = new \Illuminate\View\ComponentAttributeBag($wrapperExtraClass !== '' ? ['class' => $wrapperExtraClass] : []);
+    $controlAttrBag = new \Illuminate\View\ComponentAttributeBag($controlExtraClass !== '' ? ['class' => $controlExtraClass] : []);
 
     $resolvedSeparator = is_string($separator) && $separator !== '' ? $separator : null;
     $resolvedSeparatorAt = $resolvedSeparator !== null
@@ -65,18 +85,38 @@
     };
 
     $errorBoxClasses = $hasError ? 'border-destructive text-destructive focus:border-destructive focus:ring-destructive/20' : '';
+
+    $animationClass = match ($animation) {
+        true, 'auto' => ($hasError ? 'animate-vibe-shake' : ''),
+        'shake' => 'animate-vibe-shake',
+        'pop', 'bounce' => 'animate-vibe-pop',
+        'pulse' => 'animate-vibe-pulse',
+        'wobble' => 'animate-vibe-wobble',
+        default => '',
+    };
+
+    $describedBy = [];
+    if ($hasError && $errorMessage) {
+        $describedBy[] = "{$id}-error";
+    }
+    if ($description) {
+        $describedBy[] = "{$id}-description";
+    }
+    if ($info && !$hasError) {
+        $describedBy[] = "{$id}-info";
+    }
+    $describedByString = !empty($describedBy) ? implode(' ', $describedBy) : null;
 @endphp
 
-<div class="vibe-input-otp space-y-1.5 w-fit max-w-full" id="{{ $id }}-container">
-    @if ($label)
-        <label for="{{ $id }}-0" class="block text-xs font-semibold text-foreground select-none">
-            {{ $label }}
-        </label>
-    @endif
-
-    @if ($description)
-        <p class="text-xs text-muted-foreground select-none">{{ $description }}</p>
-    @endif
+<div {{ $wrapperAttrBag->twMerge(['class' => trim("vibe-input-otp w-fit max-w-full {$wrapperClass}")]) }} id="{{ $id }}-container">
+    <vibe:partials.field-label
+        :labelId="$id . '-label'"
+        :for="$id . '-0'"
+        :label="$label"
+        :required="$isRequired"
+        :description="$description"
+        :descriptionId="$id . '-description'"
+    />
 
     <div
         x-data="{
@@ -84,10 +124,15 @@
             mask: {{ $mask ? 'true' : 'false' }},
             autoSubmit: {{ $autoSubmit ? 'true' : 'false' }},
             alphanumeric: {{ $isAlphanumeric ? 'true' : 'false' }},
+            isDisabled: {{ $isDisabled ? 'true' : 'false' }},
+            isReadonly: {{ $isReadonly ? 'true' : 'false' }},
+            useWebOtp: {{ $useWebOtp ? 'true' : 'false' }},
             digits: Array({{ $length }}).fill(''),
             idPrefix: '{{ $id }}-',
             _lastAutoSubmitted: null,
             _otpAbort: null,
+            _formRef: null,
+            _onFormSubmit: null,
             sanitize(val) {
                 const raw = String(val ?? '');
                 return this.alphanumeric
@@ -114,8 +159,14 @@
                 });
 
                 // Progressive enhancement: WebOTP auto-fill for numeric SMS codes
-                if (!this.alphanumeric && typeof window !== 'undefined' && 'OTPCredential' in window && typeof navigator?.credentials?.get === 'function') {
+                if (this.useWebOtp && !this.alphanumeric && !this.isDisabled && !this.isReadonly && typeof window !== 'undefined' && 'OTPCredential' in window && typeof navigator?.credentials?.get === 'function') {
                     this._otpAbort = new AbortController();
+                    const form = this.$el?.closest('form');
+                    if (form) {
+                        this._formRef = form;
+                        this._onFormSubmit = () => this._otpAbort?.abort();
+                        form.addEventListener('submit', this._onFormSubmit);
+                    }
                     navigator.credentials.get({
                         otp: { transport: ['sms'] },
                         signal: this._otpAbort.signal,
@@ -126,7 +177,12 @@
                         }
                     }).catch(() => {});
                     if (typeof this.$cleanup === 'function') {
-                        this.$cleanup(() => this._otpAbort?.abort());
+                        this.$cleanup(() => {
+                            this._otpAbort?.abort();
+                            if (this._formRef && this._onFormSubmit) {
+                                this._formRef.removeEventListener('submit', this._onFormSubmit);
+                            }
+                        });
                     }
                 }
             },
@@ -162,6 +218,7 @@
                     this._lastAutoSubmitted = null;
                 } else if (this.autoSubmit && this.digits.every((d) => d !== '') && full !== this._lastAutoSubmitted) {
                     this._lastAutoSubmitted = full;
+                    this._otpAbort?.abort();
                     this.$nextTick(() => {
                         let form = this.$el.closest('form');
                         if (form) {
@@ -171,6 +228,7 @@
                 }
             },
             handleInput(index, event) {
+                if (this.isDisabled || this.isReadonly) return;
                 let val = event.target.value;
                 if (!val) {
                     this.digits[index] = '';
@@ -192,6 +250,7 @@
                 }
             },
             handleKeyDown(index, event) {
+                if (this.isDisabled || this.isReadonly) return;
                 const keyPattern = this.alphanumeric ? /^[a-zA-Z0-9]$/ : /^[0-9]$/;
                 if (!event.ctrlKey && !event.metaKey && !event.altKey && keyPattern.test(event.key)) {
                     event.preventDefault();
@@ -240,8 +299,21 @@
                     this.focusBox(index + 1);
                     return;
                 }
+
+                if (event.key === 'Home') {
+                    event.preventDefault();
+                    this.focusBox(0);
+                    return;
+                }
+
+                if (event.key === 'End') {
+                    event.preventDefault();
+                    this.focusBox(this.length - 1);
+                    return;
+                }
             },
             handlePaste(event) {
+                if (this.isDisabled || this.isReadonly) return;
                 event.preventDefault();
                 let paste = (event.clipboardData || window.clipboardData)?.getData('text') || '';
                 let clean = this.sanitize(paste);
@@ -276,7 +348,10 @@
                 setTimeout(doFocus, 10);
             }
         }"
-        class="flex items-center justify-center {{ $gapClasses }}"
+        role="group"
+        @if($label) aria-labelledby="{{ $id }}-label" @endif
+        @if($describedByString) aria-describedby="{{ $describedByString }}" @endif
+        {{ $controlAttrBag->twMerge(['class' => trim("inline-flex flex-wrap items-center justify-center {$gapClasses} {$animationClass}")]) }}
         @paste="handlePaste($event)"
         @vibe-otp-reset.window="if (!$event.detail?.id || $event.detail.id === '{{ $id }}') { populateFromValue(''); updateValue(); focusBox(0); }"
     >
@@ -288,7 +363,6 @@
             @if($name) name="{{ $name }}" @endif
             @if($initialVal) value="{{ $initialVal }}" @endif
             @if($wireModel) wire:model="{{ $wireModel }}" @endif
-            @if($hasError) aria-invalid="true" @endif
         />
 
         {{-- Character / Digit Slot Boxes --}}
@@ -301,14 +375,17 @@
                 type="{{ $mask ? 'password' : 'text' }}"
                 inputmode="{{ $isAlphanumeric ? 'text' : 'numeric' }}"
                 pattern="{{ $isAlphanumeric ? '[A-Za-z0-9]*' : '[0-9]*' }}"
-                maxlength="2"
+                maxlength="{{ $length }}"
                 id="{{ $id }}-{{ $i }}"
+                @if($i === 0) vibe:error="{{ $id }}-error" @endif
                 vibe:otp:index="{{ $i }}"
                 x-model="digits[{{ $i }}]"
                 @input="handleInput({{ $i }}, $event)"
                 @keydown="handleKeyDown({{ $i }}, $event)"
                 @paste="handlePaste($event)"
                 @focus="$event.target.select()"
+                aria-invalid="{{ $hasError ? 'true' : 'false' }}"
+                @if($isRequired && $i === 0) required @endif
                 @if($isDisabled) disabled @endif
                 @if($isReadonly) readonly @endif
                 @if($hasAutofocus && $i === 0) autofocus @endif
@@ -317,9 +394,9 @@
                     autocapitalize="characters"
                     spellcheck="false"
                 @else
-                    autocomplete="one-time-code"
+                    autocomplete="{{ $i === 0 ? 'one-time-code' : 'off' }}"
                 @endif
-                class="text-center font-bold font-mono border shadow-2xs focus:ring-2 focus:outline-none transition-all duration-150 select-none {{ $isAlphanumeric ? 'uppercase ' : '' }}{{ $boxSizeClasses }} {{ $variantClasses }} {{ $errorBoxClasses }}"
+                class="text-center font-bold font-mono tabular-nums border shadow-2xs focus:ring-2 focus:outline-none transition-all duration-150 select-none disabled:opacity-50 disabled:cursor-not-allowed read-only:bg-muted/20 read-only:cursor-default {{ $isAlphanumeric ? 'uppercase ' : '' }}{{ $boxSizeClasses }} {{ $variantClasses }} {{ $errorBoxClasses }}"
                 aria-label="{{ $isAlphanumeric ? ('Character ' . ($i + 1) . ' of ' . $length) : (__('vibe/input.digit_label', ['digit' => $i + 1, 'total' => $length]) ?? 'Digit ' . ($i + 1)) }}"
             />
         @endfor

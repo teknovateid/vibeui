@@ -130,18 +130,20 @@ function extractDroppedFiles(dataTransfer) {
 function initToolbarFocusgroup(bar) {
     if (!bar || ('focusGroup' in HTMLElement.prototype)) return null;
 
-    const getItems = () => Array.from(bar.querySelectorAll('button, [role="button"], select'))
+    const getAllControls = () => Array.from(bar.querySelectorAll('button, [role="button"], select'));
+    const getItems = () => getAllControls()
         .filter((el) => !el.disabled && el.offsetParent !== null && !el.closest('[hidden], [role="menu"], [role="listbox"]'));
 
     const syncTabStops = (active) => {
+        const all = getAllControls();
         const items = getItems();
-        items.forEach((el) => {
-            el.tabIndex = el === active ? 0 : -1;
+        const resolvedActive = active && items.includes(active) ? active : items[0];
+        all.forEach((el) => {
+            el.tabIndex = el === resolvedActive ? 0 : -1;
         });
     };
 
-    const initial = getItems()[0];
-    if (initial) syncTabStops(initial);
+    syncTabStops(getItems()[0]);
 
     const onFocusIn = (e) => {
         const items = getItems();
@@ -217,7 +219,7 @@ export function vibePromptTextarea(config = {}) {
         },
 
         get canSubmit() {
-            return !this.isDisabled && !this.isLoading && this.hasContent;
+            return !this.isDisabled && !this.isReadonly && !this.isLoading && this.hasContent;
         },
 
         init() {
@@ -548,6 +550,7 @@ export function vibePromptTextarea(config = {}) {
         },
 
         removeFile(index) {
+            if (this.isDisabled || this.isReadonly) return;
             const removed = this.files.splice(index, 1)[0];
             if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
             this.clientError = '';
@@ -558,6 +561,7 @@ export function vibePromptTextarea(config = {}) {
         },
 
         clearFiles() {
+            if (this.isDisabled || this.isReadonly) return;
             this.revokeAllUrls();
             this.files = [];
             this.clientError = '';

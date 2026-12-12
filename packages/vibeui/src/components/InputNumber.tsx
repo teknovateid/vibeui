@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { cn } from '../lib/cn';
 import { Input, type InputProps } from './Input';
 import { formatNumericDisplay, parseInitialNumeric, parseNumericString } from '../lib/number-format';
 
@@ -24,33 +25,40 @@ export interface InputNumberProps
     onValueChange?: (value: number | null) => void;
 }
 
-export function InputNumber({
-    name,
-    thousandSeparator = '.',
-    decimalSeparator = ',',
-    precision = 0,
-    allowNegative = false,
-    integer = false,
-    stripDecimals = false,
-    round = false,
-    raw = true,
-    keepFormat = false,
-    min,
-    max,
-    step = 1,
-    clamp = false,
-    stepper = false,
-    keyboard = true,
-    value,
-    defaultValue = '',
-    onValueChange,
-    placeholder = '0',
-    prefix,
-    suffix,
-    disabled,
-    readOnly,
-    ...props
-}: InputNumberProps) {
+export const InputNumber = React.forwardRef<HTMLInputElement, InputNumberProps>(function InputNumber(
+    {
+        name,
+        thousandSeparator = '.',
+        decimalSeparator = ',',
+        precision = 0,
+        allowNegative = false,
+        integer = false,
+        stripDecimals = false,
+        round = false,
+        raw = true,
+        keepFormat = false,
+        min,
+        max,
+        step = 1,
+        clamp = false,
+        stepper = false,
+        keyboard = true,
+        value,
+        defaultValue = '',
+        onValueChange,
+        placeholder = '0',
+        prefix,
+        suffix,
+        disabled,
+        readOnly,
+        wrapperClassName,
+        className,
+        onKeyDown: userOnKeyDown,
+        onBlur: userOnBlur,
+        ...props
+    },
+    ref,
+) {
     const resolvedPrecision = integer || stripDecimals ? 0 : precision;
     const isRawSubmit = raw && !keepFormat;
 
@@ -125,8 +133,11 @@ export function InputNumber({
                 tabIndex={-1}
                 aria-label="Increase value"
                 disabled={disabled || readOnly || (max !== undefined && currentNumeric !== null && currentNumeric >= max)}
-                onClick={() => stepBy(step)}
-                className="p-0.5 leading-none text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
+                onClick={(e) => {
+                    e.stopPropagation();
+                    stepBy(step);
+                }}
+                className="px-1.5 leading-none text-muted-foreground hover:text-foreground hover:bg-muted/60 rounded-xs transition-colors flex items-center justify-center flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-30 disabled:pointer-events-none"
             >
                 <svg className="size-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="m18 15-6-6-6 6" />
@@ -137,8 +148,11 @@ export function InputNumber({
                 tabIndex={-1}
                 aria-label="Decrease value"
                 disabled={disabled || readOnly || (min !== undefined && currentNumeric !== null && currentNumeric <= min)}
-                onClick={() => stepBy(-step)}
-                className="p-0.5 leading-none text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
+                onClick={(e) => {
+                    e.stopPropagation();
+                    stepBy(-step);
+                }}
+                className="px-1.5 leading-none text-muted-foreground hover:text-foreground hover:bg-muted/60 rounded-xs transition-colors flex items-center justify-center flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-30 disabled:pointer-events-none"
             >
                 <svg className="size-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="m6 9 6 6 6-6" />
@@ -162,6 +176,7 @@ export function InputNumber({
             {name ? <input type="hidden" name={name} value={submittedValue} /> : null}
             <Input
                 {...props}
+                ref={ref}
                 errorName={props.errorName ?? name}
                 disabled={disabled}
                 readOnly={readOnly}
@@ -171,6 +186,8 @@ export function InputNumber({
                 prefix={prefix}
                 suffix={combinedSuffix}
                 value={displayValue}
+                wrapperClassName={cn('vibe-input-number', wrapperClassName)}
+                className={cn('tabular-nums', className)}
                 onChange={(e) => {
                     const parsed = parseNumericString(e.currentTarget.value, formatOpts);
                     const formatted = formatNumericDisplay(parsed.raw, {
@@ -184,7 +201,8 @@ export function InputNumber({
                     onValueChange?.(parsed.numeric);
                 }}
                 onKeyDown={(e) => {
-                    if (!keyboard) return;
+                    userOnKeyDown?.(e);
+                    if (e.defaultPrevented || !keyboard) return;
                     if (e.key === 'ArrowUp') {
                         e.preventDefault();
                         stepBy(step);
@@ -193,14 +211,15 @@ export function InputNumber({
                         stepBy(-step);
                     }
                 }}
-                onBlur={() => {
+                onBlur={(e) => {
                     if (clamp && currentNumeric !== null) {
                         applyNumeric(currentNumeric);
                     } else if (resolvedPrecision > 0 && value === undefined && currentNumeric !== null) {
                         setUncontrolledDisplay(formatNumericDisplay(currentNumeric, { ...formatOpts, padDecimals: true }));
                     }
+                    userOnBlur?.(e);
                 }}
             />
         </>
     );
-}
+});

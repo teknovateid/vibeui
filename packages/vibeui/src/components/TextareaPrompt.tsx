@@ -3,7 +3,7 @@ import { cn } from '../lib/cn';
 import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
 import { useFieldError } from './Form';
 import { ImageLightbox } from './Image';
-import type { InputSize, InputVariant } from './Input';
+import { getFieldAnimationClass, type InputAnimation, type InputSize, type InputVariant } from './Input';
 import { useOptionalVibeToast } from './Toast';
 
 export type TextareaPromptVariant = Extract<InputVariant, 'default' | 'primary' | 'outline' | 'filled'>;
@@ -17,6 +17,7 @@ export interface TextareaPromptProps
     errorName?: string;
     size?: Extract<InputSize, 'sm' | 'md' | 'lg'>;
     variant?: TextareaPromptVariant;
+    animation?: InputAnimation;
     maxHeight?: string;
     showCount?: boolean;
     accept?: string;
@@ -29,12 +30,14 @@ export interface TextareaPromptProps
     previewPosition?: 'top' | 'bottom';
     lightbox?: boolean;
     filesName?: string;
+    filesId?: string;
     showAttachButton?: boolean;
     attachLabel?: string;
     showPasteHint?: boolean;
     enterToSubmit?: boolean;
     showSubmitButton?: boolean;
     submitLabel?: string;
+    submitType?: 'submit' | 'button';
     stopLabel?: string;
     loading?: boolean;
     clearOnSubmit?: boolean;
@@ -105,10 +108,12 @@ function resolvePromptLocale(explicit?: string): 'en' | 'id' {
 
 function parseBytes(maxSize?: number | string): number | null {
     if (maxSize === undefined || maxSize === null || maxSize === '') return null;
-    if (typeof maxSize === 'number') return maxSize * 1024 * 1024;
+    if (typeof maxSize === 'number') {
+        return Number.isFinite(maxSize) && maxSize > 0 ? maxSize * 1024 * 1024 : null;
+    }
     const raw = String(maxSize).trim().toUpperCase();
     const num = Number.parseFloat(raw);
-    if (!Number.isFinite(num)) return null;
+    if (!Number.isFinite(num) || num <= 0) return null;
     if (raw.endsWith('GB')) return num * 1024 * 1024 * 1024;
     if (raw.endsWith('KB')) return num * 1024;
     if (raw.endsWith('B') && !raw.endsWith('MB')) return num;
@@ -191,95 +196,116 @@ function extractDroppedFiles(dataTransfer?: DataTransfer | null): { files: File[
     return { files, hasUnsupportedEntry };
 }
 
-export function TextareaPrompt({
-    id,
-    name,
-    label,
-    description,
-    info,
-    error,
-    errorName,
-    value,
-    defaultValue = '',
-    onChange,
-    onValueChange,
-    onSubmitPrompt,
-    onStop,
-    placeholder,
-    rows = 2,
-    maxHeight = '12rem',
-    size = 'md',
-    variant = 'primary',
-    showCount = false,
-    maxLength,
-    accept,
-    multiple = true,
-    maxFiles = 10,
-    maxSize = '10MB',
-    allowPaste = true,
-    allowDrop = true,
-    preview = true,
-    previewPosition = 'top',
-    lightbox = true,
-    filesName,
-    showAttachButton = true,
-    attachLabel,
-    showPasteHint = true,
-    enterToSubmit = true,
-    showSubmitButton = true,
-    submitLabel,
-    stopLabel,
-    loading = false,
-    clearOnSubmit = false,
-    files: filesProp,
-    onFilesChange,
-    onPaste: userOnPaste,
-    onKeyDown: userOnKeyDown,
-    disabled = false,
-    readOnly = false,
-    required = false,
-    header,
-    toolbarStart,
-    toolbarEnd,
-    submitButton,
-    dropLabel,
-    locale,
-    textareaClassName,
-    wrapperClassName,
-    className,
-    ...props
-}: TextareaPromptProps) {
-    const reactId = React.useId();
-    const promptId = id ?? name ?? `vibe-prompt-${reactId}`;
-    const formError = useFieldError(errorName ?? name ?? '');
-    const toast = useOptionalVibeToast();
-    const i18n = PROMPT_I18N[resolvePromptLocale(locale)];
+export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaPromptProps>(
+    function TextareaPrompt(
+        {
+            id,
+            name,
+            label,
+            description,
+            info,
+            error,
+            errorName,
+            value,
+            defaultValue = '',
+            onChange,
+            onValueChange,
+            onSubmitPrompt,
+            onStop,
+            placeholder,
+            rows = 2,
+            maxHeight = '12rem',
+            size = 'md',
+            variant = 'primary',
+            animation = false,
+            showCount = false,
+            maxLength,
+            accept,
+            multiple = true,
+            maxFiles = 10,
+            maxSize = '10MB',
+            allowPaste = true,
+            allowDrop = true,
+            preview = true,
+            previewPosition = 'top',
+            lightbox = true,
+            filesName,
+            filesId,
+            showAttachButton = true,
+            attachLabel,
+            showPasteHint = true,
+            enterToSubmit = true,
+            showSubmitButton = true,
+            submitLabel,
+            submitType = 'button',
+            stopLabel,
+            loading = false,
+            clearOnSubmit = false,
+            files: filesProp,
+            onFilesChange,
+            onPaste: userOnPaste,
+            onKeyDown: userOnKeyDown,
+            disabled = false,
+            readOnly = false,
+            required = false,
+            header,
+            toolbarStart,
+            toolbarEnd,
+            submitButton,
+            dropLabel,
+            locale,
+            textareaClassName,
+            wrapperClassName,
+            className,
+            ...props
+        },
+        ref,
+    ) {
+        const reactId = React.useId();
+        const promptId = id ?? name ?? `vibe-prompt-${reactId}`;
+        const resolvedFilesId = filesId ?? `${promptId}-files`;
+        const formError = useFieldError(errorName ?? name ?? '');
+        const toast = useOptionalVibeToast();
+        const i18n = PROMPT_I18N[resolvePromptLocale(locale)];
 
-    const textareaRef = React.useRef<HTMLTextAreaElement | null>(null);
-    const fileInputRef = React.useRef<HTMLInputElement | null>(null);
-    const pasteSeqRef = React.useRef(0);
-    const composerDragDepthRef = React.useRef(0);
-    const windowDragDepthRef = React.useRef(0);
+        const textareaRef = React.useRef<HTMLTextAreaElement | null>(null);
+        const setTextareaRef = React.useCallback(
+            (node: HTMLTextAreaElement | null) => {
+                textareaRef.current = node;
+                if (typeof ref === 'function') {
+                    ref(node);
+                } else if (ref) {
+                    ref.current = node;
+                }
+            },
+            [ref],
+        );
+        const toolbarRef = React.useRef<HTMLDivElement | null>(null);
+        const fileInputRef = React.useRef<HTMLInputElement | null>(null);
+        const pasteSeqRef = React.useRef(0);
+        const composerDragDepthRef = React.useRef(0);
+        const windowDragDepthRef = React.useRef(0);
 
-    const [uncontrolledText, setUncontrolledText] = React.useState(String(defaultValue ?? ''));
-    const [uncontrolledFiles, setUncontrolledFiles] = React.useState<File[]>([]);
-    const [previews, setPreviews] = React.useState<string[]>([]);
-    const [composerDragging, setComposerDragging] = React.useState(false);
-    const [pageDragging, setPageDragging] = React.useState(false);
-    const [clientError, setClientError] = React.useState<string | null>(null);
-    const [statusMessage, setStatusMessage] = React.useState('');
-    const [lightboxFile, setLightboxFile] = React.useState<{ src: string; alt: string } | null>(null);
+        const [uncontrolledText, setUncontrolledText] = React.useState(String(defaultValue ?? ''));
+        const [uncontrolledFiles, setUncontrolledFiles] = React.useState<File[]>([]);
+        const [previews, setPreviews] = React.useState<string[]>([]);
+        const [composerDragging, setComposerDragging] = React.useState(false);
+        const [pageDragging, setPageDragging] = React.useState(false);
+        const [clientError, setClientError] = React.useState<string | null>(null);
+        const [statusMessage, setStatusMessage] = React.useState('');
+        const [lightboxFile, setLightboxFile] = React.useState<{ src: string; alt: string; size: number } | null>(null);
 
-    const isControlledText = value !== undefined;
-    const currentText = isControlledText ? String(value) : uncontrolledText;
-    const isControlledFiles = filesProp !== undefined;
-    const currentFiles = isControlledFiles ? filesProp : uncontrolledFiles;
+        const isControlledText = value !== undefined;
+        const currentText = isControlledText ? String(value) : uncontrolledText;
+        const isControlledFiles = filesProp !== undefined;
+        const currentFiles = isControlledFiles ? filesProp : uncontrolledFiles;
 
-    const resolvedError = error !== undefined ? error : clientError ?? formError;
-    const hasError = Boolean(resolvedError);
-    const describedBy = buildDescribedBy(promptId, { error: resolvedError, description, info });
-    const maxBytes = parseBytes(maxSize);
-    const maxSizeLabel = typeof maxSize === 'number' ? `${maxSize}MB` : maxSize || '';
+        const resolvedError = error !== undefined ? error : clientError ?? formError;
+        const hasError = Boolean(resolvedError);
+        const describedBy = buildDescribedBy(promptId, { error: resolvedError, description, info });
+        const maxBytes = parseBytes(maxSize);
+        const maxSizeLabel =
+            maxBytes !== null ? (typeof maxSize === 'number' ? `${maxSize}MB` : String(maxSize || '')) : '';
     const supportsFieldSizing =
         typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('field-sizing', 'content');
 
@@ -327,6 +353,77 @@ export function TextareaPrompt({
             // jsdom or read-only file inputs ignore programmatic assignment
         }
     }, [currentFiles]);
+
+    React.useEffect(() => {
+        const bar = toolbarRef.current;
+        if (!bar || typeof HTMLElement === 'undefined' || 'focusGroup' in HTMLElement.prototype) return;
+
+        const getAllControls = () =>
+            Array.from(bar.querySelectorAll<HTMLElement>('button, [role="button"], select'));
+        const getItems = () =>
+            getAllControls().filter((el) => {
+                const disabledEl = el as HTMLButtonElement | HTMLSelectElement;
+                return !disabledEl.disabled && !el.closest('[hidden], [role="menu"], [role="listbox"]');
+            });
+
+        const syncTabStops = (active?: HTMLElement) => {
+            const items = getItems();
+            const resolvedActive = active && items.includes(active) ? active : items[0];
+            for (const el of getAllControls()) {
+                el.tabIndex = el === resolvedActive ? 0 : -1;
+            }
+        };
+
+        syncTabStops();
+
+        const onFocusIn = (event: FocusEvent) => {
+            const target = event.target as HTMLElement | null;
+            if (!target) return;
+            const items = getItems();
+            if (items.includes(target)) syncTabStops(target);
+        };
+
+        const onKeyDown = (event: KeyboardEvent) => {
+            const target = event.target as HTMLElement | null;
+            if (target?.closest('[role="menu"], [role="listbox"], input, textarea')) return;
+            const items = getItems();
+            const activeEl = document.activeElement as HTMLElement | null;
+            const idx = activeEl ? items.indexOf(activeEl) : -1;
+            if (idx === -1 || items.length < 2) return;
+
+            const rtl = getComputedStyle(bar).direction === 'rtl';
+            const step =
+                event.key === 'ArrowRight'
+                    ? rtl
+                        ? -1
+                        : 1
+                    : event.key === 'ArrowLeft'
+                      ? rtl
+                          ? 1
+                          : -1
+                      : event.key === 'Home'
+                        ? -idx
+                        : event.key === 'End'
+                          ? items.length - 1 - idx
+                          : 0;
+
+            if (!step && event.key !== 'Home' && event.key !== 'End') return;
+            event.preventDefault();
+            const next = items[(idx + step + items.length) % items.length];
+            if (next) {
+                syncTabStops(next);
+                next.focus();
+            }
+        };
+
+        bar.addEventListener('focusin', onFocusIn);
+        bar.addEventListener('keydown', onKeyDown);
+
+        return () => {
+            bar.removeEventListener('focusin', onFocusIn);
+            bar.removeEventListener('keydown', onKeyDown);
+        };
+    }, [currentFiles.length, disabled, readOnly, loading, showAttachButton, showSubmitButton]);
 
     React.useEffect(() => {
         if (typeof window === 'undefined' || !allowDrop || disabled || readOnly) {
@@ -616,7 +713,7 @@ export function TextareaPrompt({
                                     {lightbox ? (
                                         <button
                                             type="button"
-                                            onClick={() => setLightboxFile({ src: previewUrl, alt: file.name })}
+                                            onClick={() => setLightboxFile({ src: previewUrl, alt: file.name, size: file.size })}
                                             aria-label={previewAria}
                                             title={file.name}
                                             className="block size-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -676,7 +773,7 @@ export function TextareaPrompt({
                                     }}
                                     aria-label={removeAria}
                                     title={removeAria}
-                                    className="absolute -top-1.5 -right-1.5 size-5 rounded-full bg-background border border-border shadow-xs flex items-center justify-center text-muted-foreground hover:text-destructive hover:border-destructive/50 transition-all cursor-pointer opacity-95 sm:opacity-0 sm:group-hover/att:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                    className="absolute -top-1.5 -right-1.5 size-5 rounded-full bg-background border border-border shadow-xs flex items-center justify-center text-muted-foreground hover:text-destructive hover:border-destructive/50 transition-all cursor-pointer opacity-95 sm:opacity-0 sm:group-hover/att:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary before:content-[''] before:absolute before:-inset-1"
                                 >
                                     <svg
                                         className="size-3"
@@ -720,6 +817,7 @@ export function TextareaPrompt({
 
             <input
                 ref={fileInputRef}
+                id={resolvedFilesId}
                 type="file"
                 name={resolvedFilesName}
                 accept={accept}
@@ -775,6 +873,7 @@ export function TextareaPrompt({
                     'vibe-prompt-composer relative w-full transition-colors duration-150 overflow-visible focus-within:z-20',
                     size === 'sm' && 'vibe-prompt-sm',
                     variantClasses[variant],
+                    getFieldAnimationClass(animation, hasError),
                     isDragging && 'ring-4 ring-primary/10',
                     disabled && 'opacity-50 pointer-events-none bg-muted/40 cursor-not-allowed',
                     readOnly && !disabled && 'bg-muted/20',
@@ -790,7 +889,7 @@ export function TextareaPrompt({
                 {previewPosition !== 'bottom' && renderAttachments('px-3 pt-3 pb-1')}
 
                 <textarea
-                    ref={textareaRef}
+                    ref={setTextareaRef}
                     id={promptId}
                     name={name}
                     rows={rows}
@@ -864,7 +963,9 @@ export function TextareaPrompt({
                 {previewPosition === 'bottom' && renderAttachments('px-3 pb-2 pt-1')}
 
                 <div
+                    ref={toolbarRef}
                     role="toolbar"
+                    {...({ focusgroup: 'toolbar wrap' } as Record<string, unknown>)}
                     aria-label={i18n.toolbarLabel}
                     aria-controls={promptId}
                     className={cn('vibe-prompt-toolbar flex items-center justify-between gap-2', toolbarPad)}
@@ -919,7 +1020,7 @@ export function TextareaPrompt({
 
                     <div className="flex items-center gap-2 shrink-0 ml-auto">
                         {showCount && maxLength ? (
-                            <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
+                            <span id={`${promptId}-counter`} className="text-[11px] font-mono text-muted-foreground tabular-nums">
                                 {currentText.length}/{maxLength}
                             </span>
                         ) : null}
@@ -930,18 +1031,31 @@ export function TextareaPrompt({
                             submitButton
                         ) : showSubmitButton ? (
                             <button
-                                type="button"
+                                type={loading ? 'button' : submitType}
                                 disabled={disabled}
                                 aria-disabled={!canSubmit && !loading ? 'true' : 'false'}
                                 aria-label={loading ? resolvedStopAria : resolvedSubmitAria}
                                 title={loading ? resolvedStopAria : resolvedSubmitAria}
-                                onClick={() => {
-                                    if (disabled) return;
+                                onClick={(event) => {
+                                    if (disabled) {
+                                        event.preventDefault();
+                                        return;
+                                    }
                                     if (loading) {
+                                        event.preventDefault();
                                         onStop?.();
                                         return;
                                     }
-                                    if (!canSubmit) return;
+                                    if (!canSubmit) {
+                                        event.preventDefault();
+                                        return;
+                                    }
+                                    if (submitType === 'submit' && !onSubmitPrompt) {
+                                        return;
+                                    }
+                                    if (submitType === 'submit') {
+                                        event.preventDefault();
+                                    }
                                     void submit();
                                 }}
                                 className={cn(
@@ -1018,8 +1132,9 @@ export function TextareaPrompt({
                     }}
                     src={lightboxFile.src}
                     alt={lightboxFile.alt}
+                    caption={`${lightboxFile.alt} (${formatBytes(lightboxFile.size)})`}
                 />
             ) : null}
         </div>
     );
-}
+});

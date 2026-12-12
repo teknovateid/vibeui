@@ -59,7 +59,7 @@
 
     $wireModel = $attributes->wire('model')->value();
     $name = $name ?? ($wireModel ?: $attributes->whereStartsWith('wire:model')->first());
-    $id = $id ?? ($name ? preg_replace('/[^a-zA-Z0-9_-]/', '-', (string) $name) : uniqid('prompt-'));
+    $id = $id ?? ($name ? preg_replace('/[^a-zA-Z0-9_-]/', '-', (string) $name) : 'prompt-' . bin2hex(random_bytes(4)));
 
     $resolvedFilesBase = $filesName ?? ($filesWireModel ?: 'attachments');
     $cleanFilesBase = rtrim((string) $resolvedFilesBase, '[]');
@@ -143,7 +143,8 @@
     $describedBy = [];
     if ($hasError && $errorMessage) {
         $describedBy[] = "{$id}-error";
-    } elseif ($description) {
+    }
+    if ($description) {
         $describedBy[] = "{$id}-description";
     }
     if ($info && !$hasError) {
@@ -197,7 +198,7 @@
         isReadonly: {{ $isReadonly ? 'true' : 'false' }},
         isLoading: {{ $isLoading ? 'true' : 'false' }},
         get hasContent() { return (this.value || '').trim().length > 0 || this.files.length > 0; },
-        get canSubmit() { return !this.isDisabled && !this.isLoading && this.hasContent; },
+        get canSubmit() { return !this.isDisabled && !this.isReadonly && !this.isLoading && this.hasContent; },
         init() {
             var self = this;
             var bindPrompt = function () {
@@ -361,7 +362,7 @@
 
                 <button
                     type="button"
-                    x-show="files.length > 1"
+                    x-show="files.length > 1 && !isDisabled && !isReadonly"
                     x-cloak
                     @click="clearFiles()"
                     class="inline-flex items-center min-h-7 px-2 rounded-full text-[11px] font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -372,7 +373,7 @@
 
             <div class="flex items-center gap-2 shrink-0 ml-auto">
                 @if ($showCount && $maxlength)
-                    <span class="text-[11px] font-mono text-muted-foreground" id="{{ $id }}-counter">
+                    <span class="text-[11px] font-mono tabular-nums text-muted-foreground" id="{{ $id }}-counter">
                         <span x-text="count">0</span>/{{ $maxlength }}
                     </span>
                 @endif
