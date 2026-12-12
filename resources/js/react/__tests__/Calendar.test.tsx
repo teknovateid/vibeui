@@ -171,6 +171,7 @@ describe('Calendar component & plain-date engine', () => {
         expect(onEventClick).toHaveBeenCalledTimes(1);
         const dialog = container.querySelector('dialog.vibe-calendar-dialog') as HTMLDialogElement;
         expect(dialog).not.toBeNull();
+        expect(dialog.querySelectorAll('.vibe-modal-content')).toHaveLength(1);
         expect(screen.getByText('Open Link')).toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Close' }));
 
@@ -178,6 +179,12 @@ describe('Calendar component & plain-date engine', () => {
         fireEvent.change(screen.getByRole('searchbox', { name: 'Search events...' }), {
             target: { value: '' },
         });
+        // Clicking multi-day event formats clean range without duplicating startIso
+        fireEvent.click(screen.getAllByText('Sprint Kickoff')[0]);
+        expect(screen.getByText('2026-12-10 → 2026-12-12')).toBeInTheDocument();
+        expect(screen.queryByText('2026-12-10 · 2026-12-10 → 2026-12-12')).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
         const dec12Btn = screen.getByRole('button', { name: /^2026-12-12/ });
         dec12Btn.focus();
         fireEvent.keyDown(dec12Btn, { key: 'ArrowRight' });
@@ -230,9 +237,21 @@ describe('Calendar component & plain-date engine', () => {
 
         const menu = screen.getByRole('menu', { name: 'Calendar actions' });
         expect(menu).toBeInTheDocument();
-        fireEvent.click(screen.getByRole('menuitem', { name: 'Add Event' }));
+        const addItem = screen.getByRole('menuitem', { name: 'Add Event' });
+        expect(addItem.className).toContain('vibe-dropdown-item');
+        fireEvent.click(addItem);
 
-        const titleInput = screen.getByLabelText('Event Title');
+        const dialog = document.querySelector('dialog.vibe-calendar-dialog') as HTMLDialogElement;
+        expect(dialog.querySelectorAll('.vibe-modal-content')).toHaveLength(1);
+        expect(dialog.querySelector('form > .vibe-modal-header')).not.toBeNull();
+        expect(dialog.querySelector('form > .vibe-modal-footer')).not.toBeNull();
+        expect(dialog.querySelector('.vibe-input')).not.toBeNull();
+        expect(dialog.querySelector('.vibe-checkbox')).not.toBeNull();
+        expect(dialog.querySelector('.vibe-date-time')).not.toBeNull();
+        expect(dialog.querySelector('.vibe-select')).not.toBeNull();
+        expect(dialog.querySelector('.vibe-textarea')).not.toBeNull();
+
+        const titleInput = screen.getByLabelText(/^Event Title/);
         fireEvent.change(titleInput, { target: { value: 'Security Audit' } });
         fireEvent.click(screen.getByRole('button', { name: 'Create Event' }));
 
@@ -245,7 +264,7 @@ describe('Calendar component & plain-date engine', () => {
         fireEvent.contextMenu(createdChip, { clientX: 140, clientY: 180 });
         fireEvent.click(screen.getByRole('menuitem', { name: 'Edit Event' }));
 
-        const editTitleInput = screen.getByLabelText('Event Title');
+        const editTitleInput = screen.getByLabelText(/^Event Title/);
         fireEvent.change(editTitleInput, { target: { value: 'Security Audit v2' } });
         fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
 

@@ -121,6 +121,9 @@ export function useDialogController({
         if (!dialog || !open) return;
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape' && dialog.open) {
+                if (dialog.querySelector('[popover]:popover-open')) {
+                    return;
+                }
                 event.preventDefault();
                 event.stopPropagation();
                 if (canEscapeDismiss) {
@@ -144,6 +147,11 @@ export function useDialogController({
 
     const handleCancel = React.useCallback(
         (event: React.SyntheticEvent<HTMLDialogElement>) => {
+            const dialog = dialogRef.current;
+            if (dialog?.querySelector('[popover]:popover-open')) {
+                event.preventDefault();
+                return;
+            }
             event.preventDefault();
             event.stopPropagation();
             if (canEscapeDismiss) {

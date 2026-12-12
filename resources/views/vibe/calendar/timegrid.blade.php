@@ -34,7 +34,7 @@
                         <template x-for="ev in getDayAllDayEvents(day.iso)" :key="'allday-' + ev.id + '-' + day.iso">
                             <button
                                 type="button"
-                                class="w-full flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 text-left text-[11px] font-medium transition-colors cursor-pointer min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                class="w-full flex items-center gap-1.5 rounded-md border border-l-[3px] px-1.5 py-0.5 text-left text-[11px] font-medium transition-colors cursor-pointer min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 :class="ev.style.chip"
                                 :title="ev.title"
                                 @click.stop="handleEventClick(ev, day.iso)"

@@ -1,6 +1,5 @@
 import * as React from 'react';
 import {
-    Badge,
     Button,
     Calendar,
     type CalendarCategory,
@@ -158,15 +157,10 @@ export function CalendarWeekTimedDemo() {
 export function CalendarCallbacksDemo() {
     const { events, categories } = useSampleSchedule();
     const toast = useVibeToast();
-    const [lastAction, setLastAction] = React.useState('Click any event or time slot');
+    const [lastAction, setLastAction] = React.useState('Click any event or date cell');
 
     return (
         <div className="w-full space-y-3">
-            <div className="flex items-center justify-between gap-2">
-                <Badge variant="secondary" size="sm">
-                    {lastAction}
-                </Badge>
-            </div>
             <Calendar
                 events={events}
                 categories={categories}
@@ -189,7 +183,7 @@ export function CalendarCallbacksDemo() {
                         size="sm"
                         onClick={() => toast.info(lastAction)}
                     >
-                        Inspect Last Event
+                        Check Last Event
                     </Button>
                 }
             />

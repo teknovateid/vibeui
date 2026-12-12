@@ -147,10 +147,10 @@ BLADE;
         $vibe.toast.success(lastAction);
     "
 >
-    <vibe:calendar :events="$events" :categories="$categories" :detailModal="false">
+    <vibe:calendar :events="$events" :categories="$categories" defaultView="day" :detailModal="false">
         <x-slot:headerEnd>
             <vibe:button variant="secondary" size="sm" x-on:click="$vibe.toast.info(lastAction)">
-                Status
+                Check Last Event
             </vibe:button>
         </x-slot:headerEnd>
     </vibe:calendar>
@@ -170,6 +170,7 @@ BLADE;
     $minimalSnippet = <<<'BLADE'
 <vibe:calendar
     :events="$events"
+    :categories="$categories"
     variant="minimal"
     :showOutsideDays="false"
     :weekendTint="false"

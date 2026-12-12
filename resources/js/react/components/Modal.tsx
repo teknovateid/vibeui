@@ -62,6 +62,20 @@ const MODAL_VARIANTS: Record<ModalVariant, string> = {
     container: 'bg-container text-container-foreground border border-container-border shadow-xs',
 };
 
+function hasModalLayoutSlots(children: React.ReactNode, depth = 0): boolean {
+    if (depth > 2) return false;
+    return React.Children.toArray(children).some((child) => {
+        if (!React.isValidElement<{ children?: React.ReactNode }>(child)) return false;
+        if (child.type === ModalHeader || child.type === ModalContent || child.type === ModalFooter) {
+            return true;
+        }
+        if ((child.type === React.Fragment || child.type === 'form') && child.props?.children) {
+            return hasModalLayoutSlots(child.props.children, depth + 1);
+        }
+        return false;
+    });
+}
+
 export function Modal({
     id,
     open,
@@ -131,12 +145,7 @@ export function Modal({
         closedby: dismissible ? 'any' : 'none',
     };
 
-    const childArray = React.Children.toArray(children);
-    const hasCompoundSlots = childArray.some(
-        (child) =>
-            React.isValidElement(child) &&
-            (child.type === ModalHeader || child.type === ModalContent || child.type === ModalFooter),
-    );
+    const hasCompoundSlots = hasModalLayoutSlots(children);
 
     return (
         <ModalContext.Provider value={{ requestClose }}>
@@ -148,7 +157,7 @@ export function Modal({
                 {...dialogAttrs}
                 {...dialogEventProps}
                 className={cn(
-                    'vibe-modal vibe-modal-container relative overflow-hidden text-left shadow-2xl w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto text-card-foreground backdrop:bg-black/60 backdrop:backdrop-blur-xs',
+                    'vibe-modal vibe-modal-container relative p-0 overflow-hidden text-left shadow-2xl w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto text-card-foreground backdrop:bg-black/60 backdrop:backdrop-blur-xs',
                     MODAL_SIZES[effectiveSize] ?? MODAL_SIZES['2xl'],
                     MODAL_POSITIONS[position] ?? MODAL_POSITIONS.center,
                     MODAL_VARIANTS[variant] ?? MODAL_VARIANTS.default,

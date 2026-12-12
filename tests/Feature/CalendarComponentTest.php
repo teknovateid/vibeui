@@ -90,6 +90,18 @@ test('calendar supports variants, localized EN/ID strings, and clean Blade sourc
         ->toContain('border-l-[3px]')
         ->toContain('line-clamp-2');
 
+    expect($modalSource)
+        ->toContain('<vibe:input')
+        ->toContain('<vibe:checkbox')
+        ->toContain('<vibe:date-time')
+        ->toContain('<vibe:select')
+        ->toContain('<vibe:textarea')
+        ->toContain('<vibe:modal.content')
+        ->toContain('<vibe:modal.footer');
+
+    expect($contextMenuSource)
+        ->toContain('<vibe:context.item');
+
     expect($jsSource)
         ->toContain('parsePlainDateTime')
         ->toContain('addDays')

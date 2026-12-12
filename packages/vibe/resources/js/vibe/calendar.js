@@ -9,7 +9,7 @@ const COLOR_STYLE_MAP = {
         chip: 'bg-primary/8 text-foreground border-border/70 border-l-primary hover:bg-primary/14',
         block: 'bg-primary/15 border-l-2 border-primary text-foreground hover:bg-primary/22',
         dot: 'bg-primary',
-        badge: 'bg-primary/12 text-primary border border-primary/25',
+        badge: 'bg-muted/80 text-foreground border border-border/80',
     },
     info: {
         chip: 'bg-info/10 text-foreground border-border/70 border-l-info hover:bg-info/16',

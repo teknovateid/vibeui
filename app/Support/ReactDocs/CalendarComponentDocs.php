@@ -36,8 +36,8 @@ const events: CalendarEvent[] = [
   { id: '2', title: 'Launch Day', start: '2026-12-15', allDay: true, color: 'success' },
 ];
 
-export function Example() {
-  return <Calendar events={events} searchable />;
+export function Example({ events, categories }) {
+  return <Calendar events={events} categories={categories} defaultView="month" searchable />;
 }
 TSX,
             ],
@@ -128,7 +128,7 @@ export function InteractiveCalendar({ events, categories }) {
       onDateClick={({ date, time }) => {
         toast.success(`Selected ${date}${time ? ` ${time}` : ''}`);
       }}
-      headerEnd={<Button variant="secondary" size="sm">New Event</Button>}
+      headerEnd={<Button variant="secondary" size="sm">Check Last Event</Button>}
     />
   );
 }
@@ -150,7 +150,7 @@ TSX,
                             'title' => 'variant="minimal"',
                             'center' => false,
                             'demo' => 'calendar-minimal',
-                            'code' => '<Calendar events={events} variant="minimal" showOutsideDays={false} weekendTint={false} />',
+                            'code' => '<Calendar events={events} categories={categories} variant="minimal" showOutsideDays={false} weekendTint={false} />',
                         ],
                     ],
                 ],

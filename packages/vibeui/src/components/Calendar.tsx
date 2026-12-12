@@ -25,10 +25,16 @@ import {
     toIsoDate,
     todayIso,
 } from '../lib/calendar-engine';
+import { Badge } from './Badge';
 import { Button, ButtonGroup } from './Button';
+import { Checkbox } from './Checkbox';
+import { DateTime } from './DateTime';
+import { DropdownItem, DropdownSeparator } from './Dropdown';
 import { Empty } from './Empty';
 import { Input } from './Input';
 import { Modal, ModalContent, ModalFooter, ModalHeader, ModalTitle } from './Modal';
+import { Select } from './Select';
+import { Textarea } from './Textarea';
 
 export type {
     CalendarAgendaGroup,
@@ -177,7 +183,8 @@ export function Calendar({
 }: CalendarProps) {
     const reactId = React.useId();
     const calendarId = id ?? `vibe-calendar-${reactId}`;
-    const i18n = CALENDAR_I18N[resolveCalendarLocale(locale)];
+    const resolvedLocale = resolveCalendarLocale(locale);
+    const i18n = CALENDAR_I18N[resolvedLocale];
 
     const allowedViews = React.useMemo<CalendarView[]>(() => {
         const valid = views.filter((v): v is CalendarView => ['month', 'week', 'day', 'agenda'].includes(v));
@@ -564,7 +571,7 @@ export function Calendar({
         setEventForm({
             id: null,
             title: '',
-            allDay: !hasTime,
+            allDay: false,
             startDate: dateIso || currentDate,
             endDate: dateIso || currentDate,
             startTime,
@@ -724,6 +731,22 @@ export function Calendar({
               ? 'vibe-calendar-minimal bg-transparent border-0'
               : 'bg-card text-card-foreground border border-border shadow-2xs overflow-hidden';
 
+    const renderModalCloseButton = () => (
+        <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="text-muted-foreground hover:text-foreground rounded-lg shrink-0"
+            onClick={() => setModalOpen(false)}
+            aria-label="Close modal"
+        >
+            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+            </svg>
+        </Button>
+    );
+
     return (
         <div
             id={calendarId}
@@ -877,7 +900,7 @@ export function Calendar({
                 {/* Month View */}
                 {currentView === 'month' ? (
                     <div role="grid" aria-label={i18n.views.month} className="vibe-calendar-month w-full overflow-x-auto">
-                        <div className="min-w-168">
+                        <div className="min-w-2xl">
                             <div role="row" className="grid grid-cols-7 border-b border-border/80 bg-muted/30">
                                 {weekdayHeaders.map((day) => (
                                     <div
@@ -1258,7 +1281,7 @@ export function Calendar({
                                 />
                             )
                         ) : (
-                            <div className="space-y-4">
+                            <div className="space-y-3">
                                 {agendaGroups.map((group) => (
                                     <div key={`agenda-${group.iso}`} className="rounded-xl border border-border/80 bg-background/60 overflow-hidden">
                                         <div
@@ -1271,11 +1294,11 @@ export function Calendar({
                                                     : undefined
                                             }
                                             className={cn(
-                                                'flex items-center justify-between gap-2 px-3.5 py-2 border-b border-border/60',
-                                                group.isToday ? 'bg-primary/8' : 'bg-muted/35',
+                                                'flex items-center justify-between gap-2 px-4 py-2 border-b border-border/60',
+                                                group.isToday ? 'bg-primary/[0.06]' : 'bg-muted/35',
                                             )}
                                         >
-                                            <div className="flex items-center gap-2">
+                                            <div className="flex items-center gap-2.5">
                                                 <span
                                                     className={cn(
                                                         'inline-flex items-center justify-center size-7 rounded-full text-xs font-bold tabular-nums',
@@ -1284,15 +1307,15 @@ export function Calendar({
                                                 >
                                                     {group.dayNumber}
                                                 </span>
-                                                <div className="leading-tight">
+                                                <div className="flex items-baseline gap-1.5 leading-tight">
                                                     <span className="text-xs font-semibold text-foreground">{group.dayName}</span>
-                                                    <span className="text-xs text-muted-foreground ml-1">{group.monthShort}</span>
+                                                    <span className="text-xs text-muted-foreground">{group.monthShort}</span>
                                                 </div>
                                             </div>
                                             <button
                                                 type="button"
                                                 onClick={() => handleCellDateClick(group.iso, null)}
-                                                className="text-[11px] font-mono text-muted-foreground hover:text-foreground cursor-pointer rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                className="text-xs font-medium text-muted-foreground hover:text-foreground tabular-nums cursor-pointer rounded-md px-1.5 py-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             >
                                                 {group.iso}
                                             </button>
@@ -1317,25 +1340,27 @@ export function Calendar({
                                                               }
                                                             : undefined
                                                     }
-                                                    className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 text-left hover:bg-muted/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                                                    className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 px-4 py-2.5 text-left hover:bg-muted/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                                                 >
-                                                    <div className="flex items-start sm:items-center gap-2.5 min-w-0">
-                                                        <span className={cn('size-2.5 rounded-full shrink-0 mt-1 sm:mt-0', ev.style.dot)} aria-hidden="true" />
+                                                    <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                                                        <span className={cn('size-2 rounded-full shrink-0 mt-1.5 sm:mt-0', ev.style.dot)} aria-hidden="true" />
                                                         <div className="min-w-0 flex-1">
-                                                            <p className="text-sm font-medium text-foreground truncate">{ev.title}</p>
+                                                            <div className="flex items-center gap-2 flex-wrap min-w-0">
+                                                                <p className="text-sm font-medium text-foreground truncate">{ev.title}</p>
+                                                                {ev.categoryLabel ? (
+                                                                    <Badge variant="secondary" size="xs" className={cn('font-medium shrink-0', ev.style.badge)}>
+                                                                        {ev.categoryLabel}
+                                                                    </Badge>
+                                                                ) : null}
+                                                            </div>
                                                             {ev.location ? (
                                                                 <p className="text-xs text-muted-foreground truncate mt-0.5">{ev.location}</p>
                                                             ) : null}
                                                         </div>
                                                     </div>
 
-                                                    <div className="flex items-center gap-2 shrink-0 pl-5 sm:pl-0">
-                                                        {ev.categoryLabel ? (
-                                                            <span className={cn('inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium', ev.style.badge)}>
-                                                                {ev.categoryLabel}
-                                                            </span>
-                                                        ) : null}
-                                                        <span className="text-xs font-mono text-muted-foreground tabular-nums">{ev.timeLabel}</span>
+                                                    <div className="flex items-center shrink-0 pl-5 sm:pl-0 sm:justify-end">
+                                                        <span className="text-xs font-medium text-muted-foreground tabular-nums whitespace-nowrap">{ev.timeLabel}</span>
                                                     </div>
                                                 </button>
                                             ))}
@@ -1363,78 +1388,103 @@ export function Calendar({
                         }
                     }}
                     size="md"
-                    showClose
-                    className={detailModal ? 'vibe-calendar-dialog' : 'vibe-calendar-form-dialog'}
+                    showClose={false}
+                    className={cn(detailModal ? 'vibe-calendar-dialog' : 'vibe-calendar-form-dialog', 'overflow-hidden')}
                 >
                     {activeEvent ? (
                         <>
-                            <ModalHeader>
-                                <div className="flex items-center gap-2 flex-wrap mb-1 pr-6">
-                                    <span className={cn('size-2.5 rounded-full shrink-0', activeEvent.style.dot)} aria-hidden="true" />
+                            <ModalHeader className="flex-row items-start justify-between gap-3 px-5 py-4 space-y-0">
+                                <div className="min-w-0 flex-1 space-y-1.5">
                                     {activeEvent.categoryLabel ? (
-                                        <span className={cn('inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium', activeEvent.style.badge)}>
-                                            {activeEvent.categoryLabel}
-                                        </span>
+                                        <div>
+                                            <Badge variant="secondary" size="sm" className={cn('gap-1.5 font-medium', activeEvent.style.badge)}>
+                                                <span className={cn('size-1.5 rounded-full shrink-0', activeEvent.style.dot)} aria-hidden="true" />
+                                                <span>{activeEvent.categoryLabel}</span>
+                                            </Badge>
+                                        </div>
                                     ) : null}
+                                    <ModalTitle className="flex items-center gap-2 text-base font-semibold tracking-tight leading-snug wrap-break-word pr-0">
+                                        {!activeEvent.categoryLabel ? (
+                                            <span className={cn('size-2.5 rounded-full shrink-0', activeEvent.style.dot)} aria-hidden="true" />
+                                        ) : null}
+                                        <span>{activeEvent.title}</span>
+                                    </ModalTitle>
                                 </div>
-                                <ModalTitle>{activeEvent.title}</ModalTitle>
+                                {renderModalCloseButton()}
                             </ModalHeader>
 
-                            <ModalContent className="space-y-3 py-4">
-                                <div className="flex items-start gap-2.5">
-                                    <svg className="size-4 text-muted-foreground shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                        <circle cx="12" cy="12" r="10" />
-                                        <polyline points="12 6 12 12 16 14" />
-                                    </svg>
-                                    <div>
-                                        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{i18n.when}</p>
-                                        <p className="font-medium tabular-nums">
-                                            {activeEvent.startIso}
-                                            {activeEvent.timeLabel ? ` · ${activeEvent.timeLabel}` : ''}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                {activeEvent.location ? (
-                                    <div className="flex items-start gap-2.5">
-                                        <svg className="size-4 text-muted-foreground shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                                            <circle cx="12" cy="10" r="3" />
-                                        </svg>
-                                        <div>
-                                            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{i18n.location}</p>
-                                            <p className="font-medium wrap-break-word">{activeEvent.location}</p>
+                            <ModalContent className="px-5 py-4 space-y-4">
+                                <div className="rounded-xl border border-border/70 bg-muted/25 divide-y divide-border/60">
+                                    <div className="flex items-center gap-3 px-3.5 py-2.5">
+                                        <span className="size-8 rounded-lg bg-background border border-border/60 flex items-center justify-center shrink-0 text-muted-foreground">
+                                            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                <circle cx="12" cy="12" r="10" />
+                                                <polyline points="12 6 12 12 16 14" />
+                                            </svg>
+                                        </span>
+                                        <div className="min-w-0">
+                                            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{i18n.when}</p>
+                                            <p className="text-sm font-medium text-foreground tabular-nums mt-0.5">
+                                                {activeEvent.endIso && activeEvent.endIso > activeEvent.startIso
+                                                    ? activeEvent.timeLabel
+                                                    : `${activeEvent.startIso}${activeEvent.timeLabel ? ` · ${activeEvent.timeLabel}` : ''}`}
+                                            </p>
                                         </div>
                                     </div>
-                                ) : null}
+
+                                    {activeEvent.location ? (
+                                        <div className="flex items-center gap-3 px-3.5 py-2.5">
+                                            <span className="size-8 rounded-lg bg-background border border-border/60 flex items-center justify-center shrink-0 text-muted-foreground">
+                                                <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                                                    <circle cx="12" cy="10" r="3" />
+                                                </svg>
+                                            </span>
+                                            <div className="min-w-0">
+                                                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{i18n.location}</p>
+                                                <p className="text-sm font-medium text-foreground wrap-break-word mt-0.5">{activeEvent.location}</p>
+                                            </div>
+                                        </div>
+                                    ) : null}
+                                </div>
 
                                 {activeEvent.description ? (
-                                    <div className="pt-2 border-t border-border/60">
-                                        <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-1">{i18n.description}</p>
+                                    <div className="space-y-1.5 px-0.5">
+                                        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{i18n.description}</p>
                                         <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{activeEvent.description}</p>
                                     </div>
                                 ) : null}
                             </ModalContent>
 
-                            <ModalFooter className="justify-between">
-                                <div className="flex items-center gap-2">
+                            <ModalFooter className="justify-between gap-2 px-5 py-3.5 bg-muted/25">
+                                <div className="flex items-center gap-1.5">
                                     {contextMenu ? (
                                         <>
-                                            <Button
-                                                type="button"
-                                                variant="destructive"
-                                                size="sm"
-                                                onClick={() => handleDeleteCalendarEvent(activeEvent)}
-                                            >
-                                                {i18n.deleteLabel}
-                                            </Button>
                                             <Button
                                                 type="button"
                                                 variant="secondary"
                                                 size="sm"
                                                 onClick={() => openEditEventModal(activeEvent)}
                                             >
-                                                {i18n.editLabel}
+                                                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                    <path d="M12 20h9" />
+                                                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                                                </svg>
+                                                <span>{i18n.editLabel}</span>
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="sm"
+                                                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                                onClick={() => handleDeleteCalendarEvent(activeEvent)}
+                                            >
+                                                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                    <path d="M3 6h18" />
+                                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                                </svg>
+                                                <span>{i18n.deleteLabel}</span>
                                             </Button>
                                         </>
                                     ) : null}
@@ -1461,10 +1511,13 @@ export function Calendar({
                         </>
                     ) : overflowDay ? (
                         <>
-                            <ModalHeader>
-                                <ModalTitle>{i18n.eventsOnDay.replace(':date', overflowDay.iso)}</ModalTitle>
+                            <ModalHeader className="flex-row items-center justify-between gap-3 px-5 py-4 space-y-0">
+                                <ModalTitle className="text-base font-semibold tracking-tight leading-snug pr-0">
+                                    {i18n.eventsOnDay.replace(':date', overflowDay.iso)}
+                                </ModalTitle>
+                                {renderModalCloseButton()}
                             </ModalHeader>
-                            <ModalContent className="space-y-2 py-4 max-h-80">
+                            <ModalContent className="px-5 py-4 space-y-2 max-h-80 text-sm">
                                 {overflowDay.events.map((ev) => (
                                     <button
                                         key={`ov-${ev.id}`}
@@ -1492,11 +1545,11 @@ export function Calendar({
                                             <span className={cn('size-2 rounded-full shrink-0', ev.style.dot)} aria-hidden="true" />
                                             <span className="font-medium truncate">{ev.title}</span>
                                         </span>
-                                        <span className="font-mono text-[11px] opacity-80 shrink-0 tabular-nums">{ev.timeLabel}</span>
+                                        <span className="text-[11px] font-medium opacity-80 shrink-0 tabular-nums">{ev.timeLabel}</span>
                                     </button>
                                 ))}
                             </ModalContent>
-                            <ModalFooter className="justify-between">
+                            <ModalFooter className="justify-between gap-2 px-5 py-3.5 bg-muted/25">
                                 <div>
                                     {contextMenu ? (
                                         <Button
@@ -1515,123 +1568,116 @@ export function Calendar({
                             </ModalFooter>
                         </>
                     ) : formMode ? (
-                        <form onSubmit={handleSubmitEventForm}>
-                            <ModalHeader>
-                                <ModalTitle>{formMode === 'edit' ? i18n.editEvent : i18n.addEvent}</ModalTitle>
+                        <form key={`${formMode}-${eventForm.id ?? 'new'}`} onSubmit={handleSubmitEventForm} className="flex flex-col">
+                            <ModalHeader className="flex-row items-center justify-between gap-3 px-5 py-4 space-y-0">
+                                <ModalTitle className="text-base font-semibold tracking-tight leading-snug pr-0">
+                                    {formMode === 'edit' ? i18n.editEvent : i18n.addEvent}
+                                </ModalTitle>
+                                {renderModalCloseButton()}
                             </ModalHeader>
 
-                            <ModalContent className="space-y-3.5 py-4 text-sm">
-                                <div className="space-y-1.5">
-                                    <label htmlFor={`${calendarId}-evt-title`} className="block text-xs font-medium text-foreground">
-                                        {i18n.formTitle}
-                                    </label>
-                                    <input
-                                        id={`${calendarId}-evt-title`}
-                                        ref={titleInputRef}
-                                        type="text"
-                                        required
-                                        value={eventForm.title}
-                                        onChange={(e) => {
-                                            const val = e.target.value;
-                                            setEventForm((prev) => ({ ...prev, title: val }));
-                                            if (formError) setFormError('');
-                                        }}
-                                        placeholder={i18n.formTitlePlaceholder}
-                                        className="w-full h-9 rounded-lg border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                    />
-                                    {formError ? <p className="text-xs text-destructive">{formError}</p> : null}
-                                </div>
+                            <ModalContent className="px-5 py-4 space-y-3.5 text-sm">
+                                <Input
+                                    id={`${calendarId}-evt-title`}
+                                    ref={titleInputRef}
+                                    type="text"
+                                    label={i18n.formTitle}
+                                    required
+                                    value={eventForm.title}
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        setEventForm((prev) => ({ ...prev, title: val }));
+                                        if (formError) setFormError('');
+                                    }}
+                                    placeholder={i18n.formTitlePlaceholder}
+                                    error={formError || undefined}
+                                />
 
-                                <label className="inline-flex items-center gap-2 text-xs font-medium text-foreground cursor-pointer select-none">
-                                    <input
-                                        type="checkbox"
-                                        checked={eventForm.allDay}
-                                        onChange={(e) => setEventForm((prev) => ({ ...prev, allDay: e.target.checked }))}
-                                        className="size-4 rounded border border-input accent-primary cursor-pointer"
-                                    />
-                                    <span>{i18n.formAllDay}</span>
-                                </label>
+                                <Checkbox
+                                    id={`${calendarId}-evt-allday`}
+                                    label={i18n.formAllDay}
+                                    checked={eventForm.allDay}
+                                    onCheckedChange={(checked) => setEventForm((prev) => ({ ...prev, allDay: checked }))}
+                                />
 
                                 <div className="grid grid-cols-2 gap-3">
-                                    <div className="space-y-1">
-                                        <label htmlFor={`${calendarId}-evt-start-date`} className="block text-xs font-medium text-muted-foreground">
-                                            {i18n.formStartDate}
-                                        </label>
-                                        <input
-                                            id={`${calendarId}-evt-start-date`}
-                                            type="date"
-                                            value={eventForm.startDate}
-                                            onChange={(e) => setEventForm((prev) => ({ ...prev, startDate: e.target.value }))}
-                                            className="w-full h-9 rounded-lg border border-input bg-background px-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                        />
-                                    </div>
-                                    <div className="space-y-1">
-                                        <label htmlFor={`${calendarId}-evt-end-date`} className="block text-xs font-medium text-muted-foreground">
-                                            {i18n.formEndDate}
-                                        </label>
-                                        <input
-                                            id={`${calendarId}-evt-end-date`}
-                                            type="date"
-                                            value={eventForm.endDate}
-                                            onChange={(e) => setEventForm((prev) => ({ ...prev, endDate: e.target.value }))}
-                                            className="w-full h-9 rounded-lg border border-input bg-background px-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                        />
-                                    </div>
+                                    <DateTime
+                                        id={`${calendarId}-evt-start-date`}
+                                        type="single"
+                                        clearable={false}
+                                        locale={resolvedLocale}
+                                        firstDayOfWeek={normalizedFirstDow === 0 ? 0 : 1}
+                                        label={i18n.formStartDate}
+                                        value={eventForm.startDate}
+                                        onValueChange={(v) => {
+                                            const d = typeof v === 'string' ? v : (v[0] ?? '');
+                                            setEventForm((prev) => ({
+                                                ...prev,
+                                                startDate: d,
+                                                endDate: prev.endDate && prev.endDate < d ? d : prev.endDate,
+                                            }));
+                                        }}
+                                    />
+                                    <DateTime
+                                        id={`${calendarId}-evt-end-date`}
+                                        type="single"
+                                        clearable={false}
+                                        minDate={eventForm.startDate || undefined}
+                                        locale={resolvedLocale}
+                                        firstDayOfWeek={normalizedFirstDow === 0 ? 0 : 1}
+                                        label={i18n.formEndDate}
+                                        value={eventForm.endDate}
+                                        onValueChange={(v) => {
+                                            const d = typeof v === 'string' ? v : (v[0] ?? '');
+                                            setEventForm((prev) => ({ ...prev, endDate: d }));
+                                        }}
+                                    />
                                 </div>
 
                                 {!eventForm.allDay ? (
                                     <div className="grid grid-cols-2 gap-3">
-                                        <div className="space-y-1">
-                                            <label htmlFor={`${calendarId}-evt-start-time`} className="block text-xs font-medium text-muted-foreground">
-                                                {i18n.formStartTime}
-                                            </label>
-                                            <input
-                                                id={`${calendarId}-evt-start-time`}
-                                                type="time"
-                                                value={eventForm.startTime}
-                                                onChange={(e) => setEventForm((prev) => ({ ...prev, startTime: e.target.value }))}
-                                                className="w-full h-9 rounded-lg border border-input bg-background px-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                            />
-                                        </div>
-                                        <div className="space-y-1">
-                                            <label htmlFor={`${calendarId}-evt-end-time`} className="block text-xs font-medium text-muted-foreground">
-                                                {i18n.formEndTime}
-                                            </label>
-                                            <input
-                                                id={`${calendarId}-evt-end-time`}
-                                                type="time"
-                                                value={eventForm.endTime}
-                                                onChange={(e) => setEventForm((prev) => ({ ...prev, endTime: e.target.value }))}
-                                                className="w-full h-9 rounded-lg border border-input bg-background px-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                            />
-                                        </div>
+                                        <DateTime
+                                            id={`${calendarId}-evt-start-time`}
+                                            type="time"
+                                            clearable={false}
+                                            locale={resolvedLocale}
+                                            label={i18n.formStartTime}
+                                            value={eventForm.startTime}
+                                            onValueChange={(v) => {
+                                                const t = typeof v === 'string' ? v : (v[0] ?? '09:00');
+                                                setEventForm((prev) => ({ ...prev, startTime: t }));
+                                            }}
+                                        />
+                                        <DateTime
+                                            id={`${calendarId}-evt-end-time`}
+                                            type="time"
+                                            clearable={false}
+                                            locale={resolvedLocale}
+                                            label={i18n.formEndTime}
+                                            value={eventForm.endTime}
+                                            onValueChange={(v) => {
+                                                const t = typeof v === 'string' ? v : (v[0] ?? '10:00');
+                                                setEventForm((prev) => ({ ...prev, endTime: t }));
+                                            }}
+                                        />
                                     </div>
                                 ) : null}
 
                                 {categories.length > 0 ? (
-                                    <div className="space-y-1">
-                                        <label htmlFor={`${calendarId}-evt-cat`} className="block text-xs font-medium text-muted-foreground">
-                                            {i18n.formCategory}
-                                        </label>
-                                        <select
-                                            id={`${calendarId}-evt-cat`}
-                                            value={eventForm.category}
-                                            onChange={(e) => setEventForm((prev) => ({ ...prev, category: e.target.value }))}
-                                            className="w-full h-9 rounded-lg border border-input bg-background px-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                        >
-                                            <option value="">{i18n.formNoCategory}</option>
-                                            {categories.map((c) => (
-                                                <option key={c.key} value={c.key}>
-                                                    {c.label}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
+                                    <Select
+                                        id={`${calendarId}-evt-cat`}
+                                        label={i18n.formCategory}
+                                        clearable
+                                        placeholder={i18n.formNoCategory}
+                                        value={eventForm.category}
+                                        onValueChange={(v) => setEventForm((prev) => ({ ...prev, category: String(v ?? '') }))}
+                                        options={categories.map((c) => ({ value: c.key, label: c.label }))}
+                                    />
                                 ) : null}
 
                                 {!eventForm.category ? (
                                     <div className="space-y-1.5">
-                                        <span className="block text-xs font-medium text-muted-foreground">{i18n.formColor}</span>
+                                        <span className="block text-xs font-semibold text-foreground">{i18n.formColor}</span>
                                         <div className="flex flex-wrap items-center gap-2">
                                             {CALENDAR_FORM_COLORS.map((col) => (
                                                 <button
@@ -1653,45 +1699,47 @@ export function Calendar({
                                     </div>
                                 ) : null}
 
-                                <div className="space-y-1">
-                                    <label htmlFor={`${calendarId}-evt-loc`} className="block text-xs font-medium text-muted-foreground">
-                                        {i18n.formLocation}
-                                    </label>
-                                    <input
-                                        id={`${calendarId}-evt-loc`}
-                                        type="text"
-                                        value={eventForm.location}
-                                        onChange={(e) => setEventForm((prev) => ({ ...prev, location: e.target.value }))}
-                                        placeholder={i18n.formLocationPlaceholder}
-                                        className="w-full h-9 rounded-lg border border-input bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                    />
-                                </div>
+                                <Input
+                                    id={`${calendarId}-evt-loc`}
+                                    type="text"
+                                    label={i18n.formLocation}
+                                    value={eventForm.location}
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        setEventForm((prev) => ({ ...prev, location: val }));
+                                    }}
+                                    placeholder={i18n.formLocationPlaceholder}
+                                />
 
-                                <div className="space-y-1">
-                                    <label htmlFor={`${calendarId}-evt-desc`} className="block text-xs font-medium text-muted-foreground">
-                                        {i18n.formDescription}
-                                    </label>
-                                    <textarea
-                                        id={`${calendarId}-evt-desc`}
-                                        rows={2}
-                                        value={eventForm.description}
-                                        onChange={(e) => setEventForm((prev) => ({ ...prev, description: e.target.value }))}
-                                        placeholder={i18n.formDescriptionPlaceholder}
-                                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring resize-y"
-                                    />
-                                </div>
+                                <Textarea
+                                    id={`${calendarId}-evt-desc`}
+                                    label={i18n.formDescription}
+                                    rows={2}
+                                    value={eventForm.description}
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        setEventForm((prev) => ({ ...prev, description: val }));
+                                    }}
+                                    placeholder={i18n.formDescriptionPlaceholder}
+                                />
                             </ModalContent>
 
-                            <ModalFooter className="justify-between">
+                            <ModalFooter className="justify-between gap-2 px-5 py-3.5 bg-muted/25">
                                 <div>
                                     {formMode === 'edit' && eventForm.id !== null ? (
                                         <Button
                                             type="button"
-                                            variant="destructive"
+                                            variant="ghost"
                                             size="sm"
+                                            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                                             onClick={() => handleDeleteCalendarEvent({ id: eventForm.id as string | number })}
                                         >
-                                            {i18n.deleteLabel}
+                                            <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                <path d="M3 6h18" />
+                                                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                            </svg>
+                                            <span>{i18n.deleteLabel}</span>
                                         </Button>
                                     ) : null}
                                 </div>
@@ -1740,67 +1788,73 @@ export function Calendar({
 
                           {ctxMenu.targetEvent ? (
                               <div className="flex flex-col gap-0.5">
-                                  <button
-                                      type="button"
-                                      role="menuitem"
+                                  <DropdownItem
+                                      className="vibe-context-item h-8"
+                                      icon={
+                                          <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                              <path d="M12 20h9" />
+                                              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                                          </svg>
+                                      }
                                       onClick={() => openEditEventModal(ctxMenu.targetEvent!)}
-                                      className="vibe-context-item w-full flex items-center gap-2 px-2.5 py-1.5 text-sm rounded-md text-popover-foreground hover:bg-muted focus-visible:bg-muted focus-visible:outline-none transition-colors cursor-pointer text-left"
                                   >
-                                      <svg className="size-4 shrink-0 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                          <path d="M12 20h9" />
-                                          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
-                                      </svg>
-                                      <span>{i18n.editEvent}</span>
-                                  </button>
+                                      {i18n.editEvent}
+                                  </DropdownItem>
 
-                                  <button
-                                      type="button"
-                                      role="menuitem"
+                                  <DropdownItem
+                                      variant="destructive"
+                                      className="vibe-context-item h-8"
+                                      icon={
+                                          <svg className="size-4 text-destructive" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                              <path d="M3 6h18" />
+                                              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                          </svg>
+                                      }
                                       onClick={() => handleDeleteCalendarEvent(ctxMenu.targetEvent!)}
-                                      className="vibe-context-item w-full flex items-center gap-2 px-2.5 py-1.5 text-sm rounded-md text-destructive hover:bg-destructive/10 focus-visible:bg-destructive/10 focus-visible:outline-none transition-colors cursor-pointer text-left"
                                   >
-                                      <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                          <path d="M3 6h18" />
-                                          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                                          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                                      </svg>
-                                      <span>{i18n.deleteEvent}</span>
-                                  </button>
+                                      {i18n.deleteEvent}
+                                  </DropdownItem>
 
-                                  <hr aria-hidden="true" className="my-1 border-t border-border/60" />
+                                  <DropdownSeparator />
 
-                                  <button
-                                      type="button"
-                                      role="menuitem"
+                                  <DropdownItem
+                                      className="vibe-context-item h-8"
+                                      icon={
+                                          <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                              <path d="M5 12h14" />
+                                              <path d="M12 5v14" />
+                                          </svg>
+                                      }
                                       onClick={() => openCreateEventModal(ctxMenu.targetDate, ctxMenu.targetTime)}
-                                      className="vibe-context-item w-full flex items-center gap-2 px-2.5 py-1.5 text-sm rounded-md text-popover-foreground hover:bg-muted focus-visible:bg-muted focus-visible:outline-none transition-colors cursor-pointer text-left"
                                   >
-                                      <svg className="size-4 shrink-0 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                          <path d="M5 12h14" />
-                                          <path d="M12 5v14" />
-                                      </svg>
-                                      <span>{i18n.addEvent}</span>
-                                  </button>
+                                      {i18n.addEvent}
+                                  </DropdownItem>
                               </div>
                           ) : (
                               <div className="flex flex-col gap-0.5">
-                                  <button
-                                      type="button"
-                                      role="menuitem"
+                                  <DropdownItem
+                                      className="vibe-context-item h-8"
+                                      icon={
+                                          <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                              <path d="M5 12h14" />
+                                              <path d="M12 5v14" />
+                                          </svg>
+                                      }
                                       onClick={() => openCreateEventModal(ctxMenu.targetDate, ctxMenu.targetTime)}
-                                      className="vibe-context-item w-full flex items-center gap-2 px-2.5 py-1.5 text-sm rounded-md text-popover-foreground hover:bg-muted focus-visible:bg-muted focus-visible:outline-none transition-colors cursor-pointer text-left"
                                   >
-                                      <svg className="size-4 shrink-0 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                          <path d="M5 12h14" />
-                                          <path d="M12 5v14" />
-                                      </svg>
-                                      <span>{i18n.addEvent}</span>
-                                  </button>
+                                      {i18n.addEvent}
+                                  </DropdownItem>
 
                                   {ctxMenu.dayEvents.length > 0 ? (
-                                      <button
-                                          type="button"
-                                          role="menuitem"
+                                      <DropdownItem
+                                          className="vibe-context-item"
+                                          icon={
+                                              <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                  <rect width="18" height="18" x="3" y="4" rx="2" />
+                                                  <path d="M16 2v4M8 2v4M3 10h18" />
+                                              </svg>
+                                          }
                                           onClick={() => {
                                               const targetDate = ctxMenu.targetDate;
                                               const dayEvents = ctxMenu.dayEvents;
@@ -1810,14 +1864,9 @@ export function Calendar({
                                               setOverflowDay({ iso: targetDate, events: dayEvents });
                                               setModalOpen(true);
                                           }}
-                                          className="vibe-context-item w-full flex items-center gap-2 px-2.5 py-1.5 text-sm rounded-md text-popover-foreground hover:bg-muted focus-visible:bg-muted focus-visible:outline-none transition-colors cursor-pointer text-left"
                                       >
-                                          <svg className="size-4 shrink-0 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                              <rect width="18" height="18" x="3" y="4" rx="2" />
-                                              <path d="M16 2v4M8 2v4M3 10h18" />
-                                          </svg>
-                                          <span>{i18n.viewDayEvents.replace(':count', String(ctxMenu.dayEvents.length))}</span>
-                                      </button>
+                                          {i18n.viewDayEvents.replace(':count', String(ctxMenu.dayEvents.length))}
+                                      </DropdownItem>
                                   ) : null}
                               </div>
                           )}
