@@ -9,6 +9,7 @@
     'description' => null,
     'variant' => 'default', // default, outline, flat, elevated
     'href' => null,
+    'navigate' => null,
 ])
 
 @php
@@ -27,12 +28,40 @@
         default => 'bg-muted text-muted-foreground border-border/60',
     };
 
+    $target = $attributes->get('target');
+    $hasExternalTarget = ! empty($target) && $target !== '_self';
+    $isNavigateExplicitlyFalse = $navigate === false || $navigate === 'false' || $navigate === 0 || $navigate === '0';
+    $isNavigateExplicitlyTrue = $navigate === true || $navigate === 'true' || $navigate === 1 || $navigate === '1';
+
+    if ($isNavigateExplicitlyTrue) {
+        $shouldNavigate = true;
+    } elseif ($isNavigateExplicitlyFalse || $hasExternalTarget) {
+        $shouldNavigate = false;
+    } else {
+        $shouldNavigate = true;
+    }
+
+    if (! $shouldNavigate) {
+        $attributes = $attributes->except([
+            'wire:navigate',
+            'wire:navigate.hover',
+            'wire:navigate.preserve-scroll',
+            'wire:navigate.hover.preserve-scroll',
+            'wire:navigate.preserve-scroll.hover',
+        ]);
+    }
+
+    $hasCustomNavigateAttr = $attributes->has('wire:navigate')
+        || $attributes->has('wire:navigate.hover')
+        || $attributes->has('wire:navigate.preserve-scroll');
+
     $hasIcon = isset($icon) && $icon->isNotEmpty();
-    $baseClasses = trim("vibe-stat flex flex-col gap-3 rounded-xl p-4 sm:p-5 text-card-foreground transition-colors {$variantClasses}" . ($href ? ' hover:border-primary/40' : ''));
+    $linkInteractiveClasses = $href ? 'hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background' : '';
+    $baseClasses = trim("vibe-stat flex flex-col gap-3 rounded-xl p-4 sm:p-5 text-card-foreground transition-colors {$variantClasses} {$linkInteractiveClasses}");
 @endphp
 
 @if ($href)
-    <a href="{{ $href }}" wire:navigate {{ $attributes->twMerge(['class' => $baseClasses]) }}>
+    <a href="{{ $href }}" @if ($shouldNavigate && ! $hasCustomNavigateAttr) wire:navigate @endif {{ $attributes->twMerge(['class' => $baseClasses]) }}>
 @else
     <div {{ $attributes->twMerge(['class' => $baseClasses]) }}>
 @endif
@@ -52,7 +81,7 @@
             @endif
         </div>
 
-        @if ($change !== null || $description !== null)
+        @if ($change !== null || ($description !== null && $description !== ''))
             <div class="vibe-stat-meta flex flex-wrap items-center gap-2 text-xs">
                 @if ($change !== null)
                     <span class="vibe-stat-trend inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium tabular-nums {{ $trendClasses }}">
@@ -61,10 +90,10 @@
                         @elseif (in_array($trend, ['down', 'negative', 'destructive'], true))
                             <svg class="size-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10"/><path d="M17 7v10H7"/></svg>
                         @endif
-                        {{ $change }}
+                        <span>{{ $change }}</span>
                     </span>
                 @endif
-                @if ($description)
+                @if ($description !== null && $description !== '')
                     <span class="vibe-stat-description text-muted-foreground">{{ $description }}</span>
                 @endif
             </div>
