@@ -2,7 +2,14 @@ import * as React from 'react';
 import { cn } from '../lib/cn';
 import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
 import { useFieldError } from './Form';
-import { INPUT_SIZE_CONFIG, getInputVariantClasses, type InputSize, type InputVariant } from './Input';
+import {
+    INPUT_SIZE_CONFIG,
+    getFieldAnimationClass,
+    getInputVariantClasses,
+    type InputAnimation,
+    type InputSize,
+    type InputVariant,
+} from './Input';
 
 export interface PhoneCountryPreset {
     code: string;
@@ -37,6 +44,8 @@ export interface InputPhoneProps {
     onValueChange?: (formatted: string, rawDigits: string) => void;
     size?: InputSize;
     variant?: InputVariant;
+    animation?: InputAnimation;
+    placeholder?: string;
     clean?: boolean | 'local' | 'intl';
     cleanPrefix?: boolean;
     disabled?: boolean;
@@ -78,30 +87,35 @@ function applyMask(digits: string, mask: string): string {
     return result;
 }
 
-export function InputPhone({
-    id,
-    name,
-    label,
-    description,
-    info,
-    error,
-    errorName,
-    country = 'ID',
-    mask: maskProp,
-    onCountryChange,
-    value,
-    defaultValue = '',
-    onValueChange,
-    size = 'md',
-    variant = 'primary',
-    clean = false,
-    cleanPrefix = true,
-    disabled = false,
-    readOnly = false,
-    required = false,
-    wrapperClassName,
-    className,
-}: InputPhoneProps) {
+export const InputPhone = React.forwardRef<HTMLInputElement, InputPhoneProps>(function InputPhone(
+    {
+        id,
+        name,
+        label,
+        description,
+        info,
+        error,
+        errorName,
+        country = 'ID',
+        mask: maskProp,
+        onCountryChange,
+        value,
+        defaultValue = '',
+        onValueChange,
+        size = 'md',
+        variant = 'primary',
+        animation = false,
+        placeholder,
+        clean = false,
+        cleanPrefix = true,
+        disabled = false,
+        readOnly = false,
+        required = false,
+        wrapperClassName,
+        className,
+    },
+    ref,
+) {
     const reactId = React.useId();
     const inputId = id ?? name ?? `vibe-phone-${reactId}`;
     const formError = useFieldError(errorName ?? name ?? '');
@@ -173,7 +187,9 @@ export function InputPhone({
                     'vibe-input-control relative w-full flex items-center overflow-hidden transition-colors duration-150',
                     variant === 'flush' ? `${sc.heightText} rounded-none` : `${sc.heightText} ${sc.radius}`,
                     getInputVariantClasses(variant, hasError),
-                    disabled && 'opacity-50 pointer-events-none bg-muted/40',
+                    disabled && 'opacity-50 pointer-events-none bg-muted/40 cursor-not-allowed',
+                    !disabled && readOnly && 'bg-muted/20 cursor-default',
+                    getFieldAnimationClass(animation, hasError),
                     className,
                 )}
             >
@@ -192,7 +208,7 @@ export function InputPhone({
                                 onCountryChange?.(nextCode);
                             }}
                             className={cn(
-                                'h-full bg-transparent border-r border-border/70 px-2.5 text-muted-foreground font-medium focus:outline-none cursor-pointer',
+                                'h-full bg-transparent border-r border-border/70 px-2.5 text-muted-foreground font-medium focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset cursor-pointer',
                                 sc.affixText,
                             )}
                         >
@@ -206,6 +222,7 @@ export function InputPhone({
                 ) : null}
 
                 <input
+                    ref={ref}
                     id={inputId}
                     type="tel"
                     inputMode="tel"
@@ -213,7 +230,7 @@ export function InputPhone({
                     disabled={disabled}
                     readOnly={readOnly}
                     required={required}
-                    placeholder={inputPlaceholder}
+                    placeholder={placeholder ?? inputPlaceholder}
                     value={formattedLocal}
                     aria-invalid={hasError ? 'true' : 'false'}
                     aria-describedby={describedBy}
@@ -253,4 +270,4 @@ export function InputPhone({
             <FieldMessage id={inputId} error={resolvedError} info={info} />
         </div>
     );
-}
+});

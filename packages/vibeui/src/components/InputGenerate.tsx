@@ -2,7 +2,14 @@ import * as React from 'react';
 import { cn } from '../lib/cn';
 import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
 import { useFieldError } from './Form';
-import { INPUT_SIZE_CONFIG, getInputVariantClasses, type InputSize, type InputVariant } from './Input';
+import {
+    INPUT_SIZE_CONFIG,
+    getFieldAnimationClass,
+    getInputVariantClasses,
+    type InputAnimation,
+    type InputSize,
+    type InputVariant,
+} from './Input';
 
 export type InputGenerateMode = 'random' | 'uuid' | 'pattern' | 'slug' | 'none';
 export type InputGenerateCharset =
@@ -14,7 +21,7 @@ export type InputGenerateCharset =
     | 'hex'
     | string;
 
-export type InputGenerateAvailability = 'idle' | 'checking' | 'available' | 'taken';
+export type InputGenerateAvailability = 'idle' | 'checking' | 'available' | 'taken' | 'error';
 
 export interface InputGenerateProps
     extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'value' | 'defaultValue' | 'prefix'> {
@@ -53,6 +60,7 @@ export interface InputGenerateProps
     params?: Record<string, string>;
     size?: InputSize;
     variant?: InputVariant;
+    animation?: InputAnimation;
     wrapperClassName?: string;
 }
 
@@ -135,50 +143,57 @@ function buildGeneratedValue(opts: {
     return `${opts.prefix ?? ''}${core}${opts.suffix ?? ''}`;
 }
 
-export function InputGenerate({
-    id,
-    name,
-    label,
-    description,
-    info,
-    error,
-    errorName,
-    value,
-    defaultValue = '',
-    onValueChange,
-    onGenerate,
-    onAvailabilityChange,
-    generator = 'random',
-    length = 8,
-    charset = 'alphanumeric',
-    pattern,
-    prefix,
-    suffix,
-    separator,
-    chunk,
-    uppercase = true,
-    copyable = true,
-    autoGenerate = false,
-    leadingIcon,
-    icon,
-    url,
-    method = 'POST',
-    responseKey = 'code',
-    checkUrl,
-    checkMethod = 'GET',
-    checkDebounce = 400,
-    autoCheck = true,
-    headers,
-    checkHeaders,
-    params,
-    size = 'md',
-    variant = 'primary',
-    disabled = false,
-    readOnly = false,
-    wrapperClassName,
-    className,
-    ...props
-}: InputGenerateProps) {
+export const InputGenerate = React.forwardRef<HTMLInputElement, InputGenerateProps>(function InputGenerate(
+    {
+        id,
+        name,
+        label,
+        description,
+        info,
+        error,
+        errorName,
+        value,
+        defaultValue = '',
+        onValueChange,
+        onGenerate,
+        onAvailabilityChange,
+        generator = 'random',
+        length = 8,
+        charset = 'alphanumeric',
+        pattern,
+        prefix,
+        suffix,
+        separator,
+        chunk,
+        uppercase = true,
+        copyable = true,
+        autoGenerate = false,
+        leadingIcon,
+        icon,
+        url,
+        method = 'POST',
+        responseKey = 'code',
+        checkUrl,
+        checkMethod = 'GET',
+        checkDebounce = 400,
+        autoCheck = true,
+        headers,
+        checkHeaders,
+        params,
+        size = 'md',
+        variant = 'primary',
+        animation = false,
+        disabled = false,
+        readOnly = false,
+        wrapperClassName,
+        className,
+        autoComplete = 'off',
+        spellCheck = false,
+        onChange: userOnChange,
+        ...props
+    },
+    ref,
+) {
     const reactId = React.useId();
     const inputId = id ?? name ?? `vibe-generate-${reactId}`;
     const formError = useFieldError(errorName ?? name ?? '');
@@ -191,14 +206,34 @@ export function InputGenerate({
     const [copied, setCopied] = React.useState(false);
     const [generating, setGenerating] = React.useState(false);
     const [availability, setAvailability] = React.useState<InputGenerateAvailability>('idle');
+    const [availabilityMessage, setAvailabilityMessage] = React.useState('');
+    const [liveAnnouncement, setLiveAnnouncement] = React.useState('');
     const current = value !== undefined ? value : uncontrolled;
     const didAutoGenRef = React.useRef(false);
+    const inputRef = React.useRef<HTMLInputElement | null>(null);
+    const setRefs = React.useCallback(
+        (node: HTMLInputElement | null) => {
+            inputRef.current = node;
+            if (typeof ref === 'function') {
+                ref(node);
+            } else if (ref) {
+                ref.current = node;
+            }
+        },
+        [ref],
+    );
 
     const resolvedIcon = leadingIcon ?? icon;
 
+    const announce = React.useCallback((message: string) => {
+        setLiveAnnouncement('');
+        window.setTimeout(() => setLiveAnnouncement(message), 20);
+    }, []);
+
     const setStatus = React.useCallback(
-        (status: InputGenerateAvailability) => {
+        (status: InputGenerateAvailability, message = '') => {
             setAvailability(status);
+            setAvailabilityMessage(message);
             onAvailabilityChange?.(status);
         },
         [onAvailabilityChange],
@@ -206,12 +241,12 @@ export function InputGenerate({
 
     React.useEffect(() => {
         if (!checkUrl || !autoCheck || !current) {
-            setStatus('idle');
+            setStatus('idle', '');
             return;
         }
         const ac = new AbortController();
         const timer = window.setTimeout(async () => {
-            setStatus('checking');
+            setStatus('checking', '');
             try {
                 const targetUrl = new URL(checkUrl, window.location.origin);
                 if (params) {
@@ -228,17 +263,41 @@ export function InputGenerate({
                     signal: ac.signal,
                 };
                 if (checkMethod === 'GET') {
-                    targetUrl.searchParams.set('code', current);
+                    targetUrl.searchParams.set('code', current.trim());
                     fetchUrl = targetUrl.toString();
                 } else {
                     init.headers = { 'Content-Type': 'application/json', ...init.headers };
-                    init.body = JSON.stringify({ code: current, ...(params ?? {}) });
+                    init.body = JSON.stringify({ code: current.trim(), ...(params ?? {}) });
                 }
                 const res = await fetch(fetchUrl, init);
-                const data = (await res.json()) as { available?: boolean };
-                setStatus(data?.available === false ? 'taken' : 'available');
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+                const data = (await res.json()) as {
+                    available?: boolean;
+                    valid?: boolean;
+                    status?: string;
+                    is_unique?: boolean;
+                    message?: string;
+                };
+                const isAvailable =
+                    (data?.available === true ||
+                        data?.valid === true ||
+                        data?.status === 'available' ||
+                        data?.is_unique === true ||
+                        data?.available === undefined) &&
+                    data?.available !== false &&
+                    data?.valid !== false;
+
+                if (isAvailable) {
+                    setStatus('available', data?.message ?? 'Available');
+                } else {
+                    setStatus('taken', data?.message ?? 'Already taken or invalid');
+                }
             } catch {
-                if (!ac.signal.aborted) setStatus('idle');
+                if (!ac.signal.aborted) {
+                    setStatus('error', 'Failed to verify code availability');
+                }
             }
         }, checkDebounce);
 
@@ -267,8 +326,30 @@ export function InputGenerate({
                     },
                     body: method === 'POST' ? JSON.stringify(params ?? {}) : undefined,
                 });
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
                 const data = (await res.json()) as Record<string, unknown>;
-                generated = String(data[responseKey] ?? '');
+                let resolvedValue: unknown;
+                if (responseKey.includes('.')) {
+                    resolvedValue = responseKey.split('.').reduce<unknown>((acc, part) => {
+                        if (acc && typeof acc === 'object') {
+                            return (acc as Record<string, unknown>)[part];
+                        }
+                        return undefined;
+                    }, data);
+                } else {
+                    const nestedData = data.data as Record<string, unknown> | undefined;
+                    resolvedValue =
+                        data[responseKey] !== undefined
+                            ? data[responseKey]
+                            : nestedData?.[responseKey] !== undefined
+                              ? nestedData[responseKey]
+                              : (data.code ?? data.value);
+                }
+                generated = resolvedValue !== null && resolvedValue !== undefined ? String(resolvedValue) : '';
+            } catch {
+                setStatus('error', 'Failed to generate code from server');
             } finally {
                 setGenerating(false);
             }
@@ -290,7 +371,9 @@ export function InputGenerate({
         if (value === undefined) setUncontrolled(generated);
         onValueChange?.(generated);
         onGenerate?.(generated);
+        announce(generated);
     }, [
+        announce,
         charset,
         chunk,
         disabled,
@@ -307,6 +390,7 @@ export function InputGenerate({
         readOnly,
         responseKey,
         separator,
+        setStatus,
         suffix,
         uppercase,
         url,
@@ -321,15 +405,20 @@ export function InputGenerate({
     }, [autoGenerate, current, disabled, generator, readOnly, triggerGenerate]);
 
     const handleCopy = () => {
-        if (!current || typeof navigator === 'undefined' || !navigator.clipboard) return;
+        if (!current || disabled || typeof navigator === 'undefined' || !navigator.clipboard) return;
         navigator.clipboard
             .writeText(current)
             .then(() => {
                 setCopied(true);
+                announce('Copied to clipboard!');
                 window.setTimeout(() => setCopied(false), 1800);
             })
-            .catch(() => {});
+            .catch(() => {
+                announce('Copy failed');
+            });
     };
+
+    const shouldUppercase = uppercase && generator !== 'uuid' && generator !== 'slug';
 
     return (
         <div className={cn('vibe-input-generate w-full', wrapperClassName)}>
@@ -342,39 +431,53 @@ export function InputGenerate({
             />
 
             <div
+                onClick={(event) => {
+                    const target = event.target as HTMLElement;
+                    if (!target.closest('button, a, input')) {
+                        inputRef.current?.focus();
+                    }
+                }}
                 className={cn(
-                    'vibe-input-control relative w-full flex items-center overflow-hidden transition-colors duration-150',
-                    variant === 'flush' ? `${sc.heightText} rounded-none` : `${sc.heightText} ${sc.radius}`,
+                    'vibe-input-control relative w-full flex items-center cursor-text overflow-hidden transition-colors duration-150',
+                    variant === 'flush' ? `${sc.heightText} rounded-none px-0` : `${sc.heightText} ${sc.radius}`,
                     getInputVariantClasses(variant, hasError),
-                    disabled && 'opacity-50 pointer-events-none bg-muted/40',
+                    disabled && 'opacity-50 pointer-events-none bg-muted/40 cursor-not-allowed',
+                    !disabled && readOnly && 'bg-muted/20 cursor-default',
+                    getFieldAnimationClass(animation, hasError),
                     className,
                 )}
             >
                 {resolvedIcon ? (
-                    <div className={cn('flex items-center shrink-0 text-muted-foreground select-none pointer-events-none', sc.leadingPad)}>
+                    <div className={cn('flex items-center shrink-0 text-muted-foreground select-none pointer-events-none', sc.leadingPad)} aria-hidden="true">
                         <span className={cn('flex items-center justify-center', sc.iconSize)}>{resolvedIcon}</span>
                     </div>
                 ) : null}
 
                 <input
                     {...props}
+                    ref={setRefs}
                     id={inputId}
                     name={name}
                     type="text"
+                    autoComplete={autoComplete}
+                    spellCheck={spellCheck}
                     value={current}
                     disabled={disabled}
                     readOnly={readOnly}
                     aria-invalid={hasError ? 'true' : 'false'}
                     aria-describedby={describedBy}
                     onChange={(e) => {
-                        const next = e.currentTarget.value;
+                        const rawNext = e.currentTarget.value;
+                        const next = shouldUppercase ? rawNext.toUpperCase() : rawNext;
                         if (value === undefined) setUncontrolled(next);
                         onValueChange?.(next);
+                        userOnChange?.(e);
                     }}
                     className={cn(
-                        'w-full flex-1 min-w-0 h-full bg-transparent border-0 font-mono focus:outline-none focus:ring-0',
+                        'w-full flex-1 min-w-0 h-full bg-transparent border-0 font-mono tracking-wide focus:outline-none focus:ring-0 disabled:pointer-events-none read-only:cursor-default',
                         resolvedIcon ? 'pl-0' : sc.plDefault,
                         sc.inputFont,
+                        hasError ? 'text-destructive placeholder:text-destructive/50' : 'text-foreground placeholder:text-muted-foreground',
                     )}
                 />
 
@@ -385,9 +488,11 @@ export function InputGenerate({
                                 'inline-flex items-center justify-center mr-0.5',
                                 availability === 'available' && 'text-success',
                                 availability === 'taken' && 'text-destructive',
+                                availability === 'error' && 'text-warning',
                                 availability === 'checking' && 'text-primary',
                             )}
-                            title={availability}
+                            title={availabilityMessage || availability}
+                            aria-hidden="true"
                         >
                             {availability === 'checking' ? (
                                 <svg className={cn('animate-spin', sc.iconSize)} viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -398,6 +503,12 @@ export function InputGenerate({
                                 <svg className={sc.iconSize} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                                     <polyline points="22 4 12 14.01 9 11.01" />
+                                </svg>
+                            ) : availability === 'error' ? (
+                                <svg className={sc.iconSize} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                                    <line x1="12" y1="9" x2="12" y2="13" />
+                                    <line x1="12" y1="17" x2="12.01" y2="17" />
                                 </svg>
                             ) : (
                                 <svg className={sc.iconSize} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -412,11 +523,13 @@ export function InputGenerate({
                         <button
                             type="button"
                             onClick={handleCopy}
-                            aria-label={copied ? 'Copied' : 'Copy generated value'}
-                            className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                            disabled={!current || disabled}
+                            title={copied ? 'Copied to clipboard!' : 'Copy to clipboard'}
+                            aria-label="Copy code"
+                            className="inline-flex min-w-6 min-h-6 p-1 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
                         >
                             {copied ? (
-                                <svg className="size-3.5 text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                <svg className="size-3.5 text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                                     <path d="M5 13l4 4L19 7" />
                                 </svg>
                             ) : (
@@ -438,10 +551,10 @@ export function InputGenerate({
                             onClick={() => void triggerGenerate()}
                             disabled={disabled || readOnly || generating}
                             aria-label="Generate code"
-                            title="Generate"
-                            className="p-1 rounded-md text-primary hover:text-primary-foreground hover:bg-primary/90 cursor-pointer transition-colors disabled:opacity-40"
+                            title={generating ? 'Generating...' : 'Generate new code'}
+                            className="inline-flex min-w-6 min-h-6 p-1 items-center justify-center rounded-md text-primary hover:text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer transition-colors disabled:opacity-50 disabled:pointer-events-none"
                         >
-                            <svg className={cn('size-3.5', generating && 'animate-spin')} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                            <svg className={cn('size-3.5', generating && 'animate-spin')} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                                 <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                                 <path d="M3 3v5h5" />
                                 <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
@@ -452,7 +565,27 @@ export function InputGenerate({
                 </div>
             </div>
 
-            <FieldMessage id={inputId} error={resolvedError} info={info} />
+            <p role="status" aria-live="polite" className="sr-only">
+                {liveAnnouncement}
+            </p>
+
+            {checkUrl && availabilityMessage && !hasError ? (
+                <div
+                    role="status"
+                    aria-live="polite"
+                    className={cn(
+                        'mt-1.5 text-xs flex items-center gap-1.5 font-medium',
+                        availability === 'available' && 'text-success',
+                        availability === 'taken' && 'text-destructive',
+                        availability === 'error' && 'text-warning',
+                        availability === 'checking' && 'text-muted-foreground',
+                    )}
+                >
+                    <span>{availabilityMessage}</span>
+                </div>
+            ) : (
+                <FieldMessage id={inputId} error={resolvedError} info={info} />
+            )}
         </div>
     );
-}
+});

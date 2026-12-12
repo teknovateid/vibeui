@@ -45,7 +45,7 @@
 
 @php
     $name = $name ?? $attributes->whereStartsWith('wire:model')->first();
-    $id = $id ?? ($name ?? uniqid('input-generate-'));
+    $id = $id ?? ($name ?? 'input-generate-' . bin2hex(random_bytes(4)));
     $errorKey = $errorName ?? ($name ? str_replace(['[', ']'], ['.', ''], rtrim($name, ']')) : null);
 
     $hasError = !empty($error) || ($errorKey && $errors->has($errorKey));
@@ -53,6 +53,23 @@
 
     $isDisabled = $disabled || ($attributes->has('disabled') && $attributes->get('disabled') !== false);
     $isReadonly = $readonly || ($attributes->has('readonly') && $attributes->get('readonly') !== false);
+    $isRequired = $attributes->has('required') && $attributes->get('required') !== false;
+
+    $rawExtraClass = trim((string) $attributes->get('class', ''));
+    $wrapperTokens = [];
+    $controlTokens = [];
+    foreach (preg_split('/\s+/', $rawExtraClass, -1, PREG_SPLIT_NO_EMPTY) as $token) {
+        $baseToken = preg_replace('/^(?:[a-z0-9-]+:)+/i', '', $token);
+        if (preg_match('/^(?:w-|min-w-|max-w-|col-span-|col-start-|col-end-|row-span-|row-start-|row-end-|flex-|grow(?:$|\/|-)|shrink(?:$|\/|-)|basis-|order-|self-|justify-self-|place-self-|m-|mx-|my-|mt-|mr-|mb-|ml-|ms-|me-|-m)/', $baseToken)) {
+            $wrapperTokens[] = $token;
+        } else {
+            $controlTokens[] = $token;
+        }
+    }
+    $wrapperExtraClass = implode(' ', $wrapperTokens);
+    $controlExtraClass = implode(' ', $controlTokens);
+    $wrapperAttrBag = new \Illuminate\View\ComponentAttributeBag($wrapperExtraClass !== '' ? ['class' => $wrapperExtraClass] : []);
+    $controlAttrBag = new \Illuminate\View\ComponentAttributeBag($controlExtraClass !== '' ? ['class' => $controlExtraClass] : []);
 
     $initialVal = '';
     if (!empty($name) && !is_array(old($name))) {
@@ -88,7 +105,7 @@
     if ($isDisabled) {
         $stateControlClasses = 'opacity-50 pointer-events-none bg-muted/40 cursor-not-allowed';
     } elseif ($isReadonly) {
-        $stateControlClasses = 'bg-muted/20';
+        $stateControlClasses = 'bg-muted/20 cursor-default';
     }
 
     $animationClass = match ($animation) {
@@ -104,7 +121,19 @@
 
     $inputPadding = ($icon ? 'pl-0 ' : $plDefault) . 'pr-1';
     $inputTextColor = $hasError ? 'text-destructive placeholder:text-destructive/50' : 'text-foreground placeholder:text-muted-foreground';
-    $inputClasses = trim("w-full flex-1 min-w-0 h-full bg-transparent border-0 py-0 focus:outline-none focus:ring-0 {$inputFontSize} {$inputPadding} {$inputTextColor} disabled:pointer-events-none");
+    $inputClasses = trim("w-full flex-1 min-w-0 h-full bg-transparent border-0 py-0 focus:outline-none focus:ring-0 {$inputFontSize} {$inputPadding} {$inputTextColor} disabled:pointer-events-none read-only:cursor-default");
+
+    $describedBy = [];
+    if ($hasError && $errorMessage) {
+        $describedBy[] = "{$id}-error";
+    }
+    if ($description) {
+        $describedBy[] = "{$id}-description";
+    }
+    if ($info && !$hasError) {
+        $describedBy[] = "{$id}-info";
+    }
+    $describedByString = !empty($describedBy) ? implode(' ', $describedBy) : null;
 
     $normalizeMapProp = static fn ($val) => $val instanceof \Illuminate\Contracts\Support\Arrayable ? $val->toArray() : $val;
 
@@ -128,6 +157,8 @@
         'autoCheck' => (bool) $autoCheck,
         'autoGenerate' => (bool) $autoGenerate,
         'disabled' => (bool) $isDisabled,
+        'readonly' => (bool) $isReadonly,
+        'copiedText' => __('vibe/input.copied_clipboard'),
         'headers' => $normalizeMapProp($headers),
         'checkHeaders' => $normalizeMapProp($checkHeaders),
         'params' => $normalizeMapProp($params),
@@ -138,26 +169,21 @@
 @endphp
 
 <div 
-    {{ $attributes->only('class')->twMerge(['class' => trim("vibe-input-generate w-full {$wrapperClass}")]) }}
+    {{ $wrapperAttrBag->twMerge(['class' => trim("vibe-input-generate w-full {$wrapperClass}")]) }}
     x-data="vibeInputGenerate(@js($config))"
 >
-    @if ($label)
-        <label for="{{ $id }}" class="block text-xs font-semibold text-foreground mb-1.5 select-none">
-            {{ $label }}
-            @if ($attributes->has('required') && $attributes->get('required') !== false)
-                <span class="text-destructive font-bold ml-0.5" aria-hidden="true">*</span>
-            @endif
-        </label>
-    @endif
+    <vibe:partials.field-label
+        :for="$id"
+        :label="$label"
+        :required="$isRequired"
+        :description="$description"
+        :descriptionId="$id . '-description'"
+    />
 
-    @if ($description)
-        <p id="{{ $id }}-description" class="mb-1.5 text-xs text-muted-foreground">{{ $description }}</p>
-    @endif
-
-    <div class="{{ $controlClasses }}">
+    <div {{ $controlAttrBag->twMerge(['class' => $controlClasses]) }} onclick="if (!event.target.closest('button, a, input')) this.querySelector('input')?.focus()">
         {{-- Leading Icon --}}
         @if (isset($icon))
-            <div class="flex items-center {{ $leadingPadding }} gap-1.5 shrink-0 text-muted-foreground select-none pointer-events-none">
+            <div class="flex items-center {{ $leadingPadding }} gap-1.5 shrink-0 text-muted-foreground select-none pointer-events-none" aria-hidden="true">
                 <span class="{{ $iconSizeClass }} flex items-center justify-center shrink-0 [&>svg]:w-full [&>svg]:h-full">{{ $icon }}</span>
             </div>
         @endif
@@ -167,21 +193,26 @@
             x-ref="input"
             type="text" 
             id="{{ $id }}" 
-            name="{{ $name }}" 
+            @if ($name) name="{{ $name }}" @endif
+            vibe:error="{{ $id }}-error"
+            autocomplete="off"
+            spellcheck="false"
             :value="value"
             @input="handleInput($event)"
             @if ($placeholder) placeholder="{{ $placeholder }}" @endif
-            @if ($hasError) aria-invalid="true" @endif 
+            aria-invalid="{{ $hasError ? 'true' : 'false' }}"
+            @if ($describedByString) aria-describedby="{{ $describedByString }}" @endif
+            @if ($isRequired) required @endif
             @if ($isDisabled) disabled @endif 
             @if ($isReadonly) readonly @endif 
-            {{ $attributes->except(['class', 'disabled', 'readonly'])->twMerge(['class' => $inputClasses]) }}
+            {{ $attributes->except(['class', 'disabled', 'readonly', 'required'])->twMerge(['class' => $inputClasses]) }}
         />
 
         {{-- Trailing Actions Area --}}
         <div class="flex items-center {{ $trailingPadding }} gap-1 shrink-0 text-muted-foreground select-none">
             {{-- Status Indicator (When checkUrl is active) --}}
             @if ($checkUrl)
-                <div class="flex items-center justify-center shrink-0 mr-0.5" :title="statusMessage">
+                <div class="flex items-center justify-center shrink-0 mr-0.5" :title="statusMessage" aria-hidden="true">
                     {{-- Checking Spinner --}}
                     <svg x-show="isChecking" x-cloak class="{{ $iconSizeClass }} animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
@@ -220,63 +251,65 @@
             @if ($copyable)
                 <button 
                     type="button" 
-                    tabindex="-1"
                     @click.stop="copyToClipboard()" 
                     :disabled="!value || {{ $isDisabled ? 'true' : 'false' }}"
-                    class="{{ $actionBtnPadding }} rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 focus:outline-none focus:ring-1 focus:ring-ring transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
+                    class="inline-flex items-center justify-center min-w-6 min-h-6 {{ $actionBtnPadding }} rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
                     :title="copied ? @js(__('vibe/input.copied_clipboard')) : @js(__('vibe/input.copy_clipboard'))"
                     aria-label="{{ __('vibe/input.copy_code') }}"
                 >
                     {{-- Copy Icon --}}
-                    <svg x-show="!copied" class="{{ $iconSizeClass }}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <svg x-show="!copied" class="{{ $iconSizeClass }}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
                         <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
                     </svg>
 
                     {{-- Copied Feedback Icon --}}
-                    <svg x-show="copied" x-cloak class="{{ $iconSizeClass }} text-success" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg x-show="copied" x-cloak class="{{ $iconSizeClass }} text-success" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="20 6 9 17 4 12" />
                     </svg>
                 </button>
             @endif
 
             {{-- Divider between copy & generate if both present --}}
-            @if ($copyable)
-                <span class="h-3.5 w-px bg-border/80 self-center"></span>
+            @if ($copyable && $generator !== 'none')
+                <span class="h-3.5 w-px bg-border/80 self-center" aria-hidden="true"></span>
             @endif
 
             {{-- Generate Button --}}
-            <button 
-                type="button" 
-                tabindex="-1"
-                @click.stop="generate()" 
-                :disabled="isGenerating || {{ $isDisabled ? 'true' : 'false' }}"
-                class="{{ $actionBtnPadding }} rounded-md text-primary hover:text-primary-foreground hover:bg-primary/90 focus:outline-none focus:ring-1 focus:ring-ring transition-all cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
-                :title="isGenerating ? @js(__('vibe/input.generating_code')) : @js(__('vibe/input.generate_new_code'))"
-                aria-label="{{ __('vibe/input.generate_code_aria') }}"
-            >
-                {{-- Sparkles / Refresh Icon with spin on generating --}}
-                <svg :class="{ 'animate-spin': isGenerating }" class="{{ $iconSizeClass }}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                    <path d="M3 3v5h5" />
-                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-                    <path d="M16 21h5v-5" />
-                </svg>
-            </button>
+            @if ($generator !== 'none')
+                <button 
+                    type="button" 
+                    @click.stop="generate()" 
+                    :disabled="isGenerating || disabled || readonly"
+                    class="inline-flex items-center justify-center min-w-6 min-h-6 {{ $actionBtnPadding }} rounded-md text-primary hover:text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+                    :title="isGenerating ? @js(__('vibe/input.generating_code')) : @js(__('vibe/input.generate_new_code'))"
+                    aria-label="{{ __('vibe/input.generate_code_aria') }}"
+                >
+                    {{-- Refresh Icon with spin on generating --}}
+                    <svg :class="{ 'animate-spin': isGenerating }" class="{{ $iconSizeClass }}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                        <path d="M16 21h5v-5" />
+                    </svg>
+                </button>
+            @endif
         </div>
     </div>
+
+    <p role="status" aria-live="polite" class="sr-only" x-text="liveAnnouncement"></p>
 
     {{-- Feedback & Validation Messages --}}
     @if ($hasError && $errorMessage)
         <p id="{{ $id }}-error" role="alert" class="mt-1.5 text-xs font-medium text-destructive flex items-center gap-1">
-            <svg class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="size-3.5 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10" />
                 <path d="M12 8v5M12 16h.01" />
             </svg>
             <span>{{ $errorMessage }}</span>
         </p>
     @elseif ($checkUrl)
-        <div x-show="statusMessage" x-cloak class="mt-1.5 text-xs flex items-center gap-1.5 font-medium"
+        <div x-show="statusMessage" x-cloak role="status" aria-live="polite" class="mt-1.5 text-xs flex items-center gap-1.5 font-medium"
             :class="{
                 'text-success': status === 'available',
                 'text-destructive': status === 'taken',
@@ -314,6 +347,10 @@ if (typeof window.vibeInputGenerate === 'undefined') {
             checkDebounce: config.checkDebounce || 400,
             autoCheck: config.autoCheck !== false,
             autoGenerate: config.autoGenerate || false,
+            disabled: Boolean(config.disabled),
+            readonly: Boolean(config.readonly),
+            copiedText: config.copiedText || 'Copied!',
+            liveAnnouncement: '',
             headers: config.headers || {},
             checkHeaders: config.checkHeaders || {},
             params: config.params || {},
@@ -328,8 +365,15 @@ if (typeof window.vibeInputGenerate === 'undefined') {
             debounceTimer: null,
             copyTimer: null,
 
+            announce(msg) {
+                this.liveAnnouncement = '';
+                setTimeout(() => {
+                    this.liveAnnouncement = msg || '';
+                }, 20);
+            },
+
             init() {
-                if (this.autoGenerate && !this.value) {
+                if (this.autoGenerate && !this.value && !this.disabled && !this.readonly && this.generator !== 'none') {
                     this.$nextTick(() => this.generate());
                 } else if (this.value && this.checkUrl && this.autoCheck) {
                     this.$nextTick(() => this.checkAvailability(this.value));
@@ -371,6 +415,18 @@ if (typeof window.vibeInputGenerate === 'undefined') {
                             return v.toString(16);
                         });
                     }
+                } else if (this.generator === 'slug') {
+                    var slugPool = 'abcdefghijklmnopqrstuvwxyz0123456789';
+                    var left = '';
+                    for (var s1 = 0; s1 < 4; s1++) {
+                        left += slugPool[this.getRandomInt(slugPool.length)];
+                    }
+                    var rightLen = Math.max(4, this.length - 4);
+                    var right = '';
+                    for (var s2 = 0; s2 < rightLen; s2++) {
+                        right += slugPool[this.getRandomInt(slugPool.length)];
+                    }
+                    result = (this.prefix || '') + left + '-' + right + (this.suffix || '');
                 } else if (this.generator === 'pattern' && this.pattern) {
                     var digits = '0123456789';
                     var alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -403,7 +459,7 @@ if (typeof window.vibeInputGenerate === 'undefined') {
                     result = (this.prefix || '') + randomBody + (this.suffix || '');
                 }
 
-                if (this.uppercase && this.generator !== 'uuid') {
+                if (this.uppercase && this.generator !== 'uuid' && this.generator !== 'slug') {
                     result = result.toUpperCase();
                 }
 
@@ -457,7 +513,7 @@ if (typeof window.vibeInputGenerate === 'undefined') {
             },
 
             async generate() {
-                if (this.isGenerating) return;
+                if (this.isGenerating || this.disabled || this.readonly || this.generator === 'none') return;
 
                 this.status = 'idle';
                 this.statusMessage = '';
@@ -528,7 +584,7 @@ if (typeof window.vibeInputGenerate === 'undefined') {
 
             setValue(val) {
                 var formatted = val;
-                if (this.uppercase && this.generator !== 'uuid') {
+                if (this.uppercase && this.generator !== 'uuid' && this.generator !== 'slug') {
                     formatted = formatted.toUpperCase();
                 }
                 this.value = formatted;
@@ -541,11 +597,12 @@ if (typeof window.vibeInputGenerate === 'undefined') {
                 }
 
                 this.$dispatch('generated', { value: formatted });
+                this.announce(formatted);
             },
 
             handleInput(e) {
                 var val = e.target.value;
-                if (this.uppercase && this.generator !== 'uuid') {
+                if (this.uppercase && this.generator !== 'uuid' && this.generator !== 'slug') {
                     val = val.toUpperCase();
                     e.target.value = val;
                 }
@@ -622,6 +679,7 @@ if (typeof window.vibeInputGenerate === 'undefined') {
                     }
 
                     this.copied = true;
+                    this.announce(this.copiedText);
                     clearTimeout(this.copyTimer);
                     var self = this;
                     this.copyTimer = setTimeout(function() {
