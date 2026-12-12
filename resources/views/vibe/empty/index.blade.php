@@ -28,9 +28,17 @@
         default => 'size-12 rounded-xl [&>svg]:size-6',
     };
 
+    [$titleSizeClass, $descSizeClass] = match ($size) {
+        'sm' => ['text-sm', 'text-xs'],
+        'lg' => ['text-lg', 'text-sm'],
+        default => ['text-sm sm:text-base', 'text-xs sm:text-sm'],
+    };
+
+    $showIcon = $icon !== false && $icon !== 'false' && $icon !== 'none' && $icon !== null && $icon !== '';
     $hasCustomIcon = isset($iconSlot) && $iconSlot->isNotEmpty();
     $hasActions = isset($actions) && $actions->isNotEmpty();
-    $classes = trim("vibe-empty flex flex-col items-center justify-center text-center {$variantClasses} {$sizeClasses}");
+    $hasSlotContent = $slot->isNotEmpty() && trim((string) $slot) !== '';
+    $classes = trim("vibe-empty flex flex-col items-center justify-center text-center w-full {$variantClasses} {$sizeClasses}");
 @endphp
 
 <div {{ $attributes->twMerge(['class' => $classes]) }}>
@@ -38,38 +46,43 @@
         <div class="vibe-empty-icon inline-flex items-center justify-center bg-muted/70 text-muted-foreground border border-border/60 {{ $iconBoxClasses }}" aria-hidden="true">
             {{ $iconSlot }}
         </div>
-    @elseif ($icon)
+    @elseif ($showIcon)
         <div class="vibe-empty-icon inline-flex items-center justify-center bg-muted/70 text-muted-foreground border border-border/60 {{ $iconBoxClasses }}" aria-hidden="true">
             @switch($icon)
                 @case('search')
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                     @break
                 @case('folder')
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
                     @break
                 @case('users')
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     @break
                 @case('file')
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2Z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2Z"/><polyline points="14 2 14 8 20 8"/></svg>
                     @break
                 @default
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/></svg>
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/></svg>
             @endswitch
         </div>
     @endif
 
     @if ($title)
-        <h3 class="vibe-empty-title text-sm sm:text-base font-semibold text-foreground">{{ $title }}</h3>
+        <h3 class="vibe-empty-title {{ $titleSizeClass }} font-semibold text-foreground">{{ $title }}</h3>
     @endif
 
     @if ($description)
-        <p class="vibe-empty-description text-xs sm:text-sm text-muted-foreground max-w-sm leading-relaxed">{{ $description }}</p>
+        <p class="vibe-empty-description {{ $descSizeClass }} text-muted-foreground max-w-sm leading-relaxed">{{ $description }}</p>
     @endif
 
-    @if ($hasActions || $slot->isNotEmpty())
+    @if ($hasActions || $hasSlotContent)
         <div class="vibe-empty-actions mt-1 flex flex-wrap items-center justify-center gap-2">
-            {{ $hasActions ? $actions : $slot }}
+            @if ($hasActions)
+                {{ $actions }}
+            @endif
+            @if ($hasSlotContent)
+                {{ $slot }}
+            @endif
         </div>
     @endif
 </div>

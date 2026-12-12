@@ -374,7 +374,7 @@ export function ButtonGroup({
                 variantSurface,
                 cornerClasses,
                 pillClasses,
-                isAttached && '[&>*]:relative [&>*:hover]:z-10 [&>*:focus-visible]:z-20 [&>*:active]:z-20 [&>*[aria-current=page]]:z-10 [&>*.is-active]:z-10',
+                isAttached && '*:relative [&>*:hover]:z-10 [&>*:focus-visible]:z-20 [&>*:active]:z-20 [&>*[aria-current=page]]:z-10 [&>*.is-active]:z-10',
                 className,
             )}
             {...rest}

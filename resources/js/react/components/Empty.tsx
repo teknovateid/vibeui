@@ -13,6 +13,7 @@ export interface EmptyProps extends Omit<React.HTMLAttributes<HTMLDivElement>, '
     actions?: React.ReactNode;
     variant?: EmptyVariant;
     size?: EmptySize;
+    ref?: React.Ref<HTMLDivElement>;
 }
 
 const EMPTY_VARIANTS: Record<EmptyVariant, string> = {
@@ -70,13 +71,14 @@ function renderPresetIcon(preset: EmptyIconPreset) {
 }
 
 export function Empty({
-    title = 'No results found',
-    description = 'Try adjusting your filters or create a new entry.',
+    title,
+    description,
     icon = 'inbox',
     action,
     actions,
     variant = 'default',
     size = 'md',
+    ref,
     className,
     children,
     ...props
@@ -85,9 +87,11 @@ export function Empty({
     const resolvedActions = actions ?? action;
     const isPreset =
         typeof icon === 'string' && ['inbox', 'search', 'folder', 'users', 'file'].includes(icon);
+    const showIcon = icon !== false && icon !== null && icon !== undefined && icon !== '' && icon !== 'none';
 
     return (
         <div
+            ref={ref}
             className={cn(
                 'vibe-empty flex flex-col items-center justify-center text-center w-full',
                 sc.pad,
@@ -96,7 +100,7 @@ export function Empty({
             )}
             {...props}
         >
-            {icon !== false && (
+            {showIcon && (
                 <div
                     aria-hidden="true"
                     className={cn(

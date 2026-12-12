@@ -10,6 +10,8 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
     height?: string;
     rounded?: string;
     animated?: boolean;
+    label?: string;
+    ref?: React.Ref<HTMLDivElement>;
 }
 
 const DEFAULT_ROUNDED: Record<SkeletonVariant, string> = {
@@ -36,18 +38,30 @@ export function Skeleton({
     height,
     rounded,
     animated = true,
+    label,
+    ref,
     style,
     className,
+    'aria-label': ariaLabel,
     ...props
 }: SkeletonProps) {
+    const lineCount = Math.max(1, Math.floor(lines));
     const animClass = animated ? 'vibe-skeleton-animated' : '';
     const roundedClass = rounded ?? DEFAULT_ROUNDED[variant] ?? 'rounded-md';
+    const resolvedLabel = ariaLabel ?? label;
+    const mergedStyle: React.CSSProperties | undefined =
+        width !== undefined || height !== undefined || style !== undefined
+            ? { ...(width !== undefined ? { width } : {}), ...(height !== undefined ? { height } : {}), ...style }
+            : undefined;
 
     if (variant === 'card') {
         return (
             <div
+                ref={ref}
                 aria-busy="true"
-                aria-hidden="true"
+                role={resolvedLabel ? 'status' : undefined}
+                aria-label={resolvedLabel}
+                style={mergedStyle}
                 className={cn(
                     'vibe-skeleton vibe-skeleton-card bg-card border border-border rounded-xl p-4 space-y-3',
                     animClass,
@@ -55,14 +69,14 @@ export function Skeleton({
                 )}
                 {...props}
             >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3" aria-hidden="true">
                     <div className="vibe-skeleton-item size-10 rounded-full shrink-0" />
                     <div className="flex-1 space-y-2">
                         <div className="vibe-skeleton-item h-3.5 w-1/2 rounded-md" />
                         <div className="vibe-skeleton-item h-3 w-1/3 rounded-md" />
                     </div>
                 </div>
-                <div className="space-y-2 pt-1">
+                <div className="space-y-2 pt-1" aria-hidden="true">
                     <div className="vibe-skeleton-item h-3 w-full rounded-md" />
                     <div className="vibe-skeleton-item h-3 w-11/12 rounded-md" />
                     <div className="vibe-skeleton-item h-3 w-2/3 rounded-md" />
@@ -71,14 +85,23 @@ export function Skeleton({
         );
     }
 
-    if (variant === 'text' && lines > 1) {
+    if (variant === 'text' && lineCount > 1) {
         return (
-            <div className={cn('vibe-skeleton flex flex-col gap-2 w-full', animClass, className)} aria-busy="true" aria-hidden="true" {...props}>
-                {Array.from({ length: lines }, (_, idx) => {
-                    const lineWidth = idx === lines - 1 ? 'w-2/3' : idx % 2 === 1 ? 'w-11/12' : 'w-full';
+            <div
+                ref={ref}
+                aria-busy="true"
+                role={resolvedLabel ? 'status' : undefined}
+                aria-label={resolvedLabel}
+                style={mergedStyle}
+                className={cn('vibe-skeleton flex flex-col gap-2 w-full', animClass, className)}
+                {...props}
+            >
+                {Array.from({ length: lineCount }, (_, idx) => {
+                    const lineWidth = idx === lineCount - 1 ? 'w-2/3' : idx % 2 === 1 ? 'w-11/12' : 'w-full';
                     return (
                         <div
                             key={idx}
+                            aria-hidden="true"
                             className={cn('vibe-skeleton-item h-3.5', lineWidth, roundedClass)}
                         />
                     );
@@ -89,9 +112,11 @@ export function Skeleton({
 
     return (
         <div
-            aria-busy="true"
-            aria-hidden="true"
-            style={{ width, height, ...style }}
+            ref={ref}
+            {...(resolvedLabel
+                ? { role: 'status', 'aria-busy': true, 'aria-label': resolvedLabel }
+                : { 'aria-hidden': true })}
+            style={mergedStyle}
             className={cn(
                 'vibe-skeleton vibe-skeleton-item',
                 SHAPE_DEFAULTS[variant],

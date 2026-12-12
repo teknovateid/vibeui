@@ -4,11 +4,15 @@ import { cn } from '../lib/cn';
 export interface SeparatorProps extends React.HTMLAttributes<HTMLDivElement> {
     orientation?: 'horizontal' | 'vertical';
     text?: React.ReactNode;
+    decorative?: boolean;
+    ref?: React.Ref<HTMLDivElement>;
 }
 
 export function Separator({
     orientation = 'horizontal',
     text,
+    decorative = false,
+    ref,
     className,
     children,
     ...props
@@ -16,20 +20,24 @@ export function Separator({
     if (orientation === 'vertical') {
         return (
             <div
-                role="separator"
-                aria-orientation="vertical"
+                ref={ref}
+                role={decorative ? 'none' : 'separator'}
+                aria-orientation={decorative ? undefined : 'vertical'}
                 className={cn('vibe-separator vibe-separator-vertical inline-block self-stretch w-px bg-border my-1 shrink-0', className)}
                 {...props}
             />
         );
     }
 
-    const labelContent = text ?? children;
-    if (labelContent) {
+    const hasText = text !== undefined && text !== null && text !== '';
+    const hasChildren = children !== undefined && children !== null && children !== false && children !== '';
+    const labelContent = hasText ? text : children;
+
+    if (hasText || hasChildren) {
         return (
             <div
-                role="separator"
-                aria-orientation="horizontal"
+                ref={ref}
+                role={decorative ? 'none' : undefined}
                 className={cn('vibe-separator vibe-separator-horizontal relative flex items-center w-full my-4 text-xs select-none', className)}
                 {...props}
             >
@@ -44,8 +52,9 @@ export function Separator({
 
     return (
         <div
-            role="separator"
-            aria-orientation="horizontal"
+            ref={ref}
+            role={decorative ? 'none' : 'separator'}
+            aria-orientation={decorative ? undefined : 'horizontal'}
             className={cn('vibe-separator vibe-separator-horizontal w-full border-t border-border my-4 shrink-0', className)}
             {...props}
         />
