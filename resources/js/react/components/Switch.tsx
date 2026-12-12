@@ -5,7 +5,7 @@ import { useFieldError } from './Form';
 import { ChoiceGroupBase, useChoiceGroupContext, useChoiceGroupItem, type SharedChoiceGroupProps } from './ChoiceGroup';
 import type { ControlSize, ControlVariant } from './Checkbox';
 
-export interface SwitchProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'type'> {
+export interface SwitchProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'type' | 'children'> {
     label?: React.ReactNode;
     description?: React.ReactNode;
     error?: string | boolean | null;
@@ -29,7 +29,7 @@ const SWITCH_SIZES: Record<ControlSize, { track: string; thumb: string; label: s
 
 const TRACK_COLORS: Record<ControlVariant, string> = {
     primary: 'bg-input border-border/70 peer-checked:bg-primary peer-checked:border-primary hover:brightness-98 dark:hover:brightness-110',
-    secondary: 'bg-input border-border/70 peer-checked:bg-secondary-foreground/75 peer-checked:border-secondary-foreground/75 hover:brightness-98 dark:hover:brightness-110',
+    secondary: 'bg-input border-border/70 peer-checked:bg-secondary-foreground/75 peer-checked:border-secondary-foreground/75 dark:peer-checked:bg-zinc-600 dark:peer-checked:border-zinc-500 hover:brightness-98 dark:hover:brightness-110',
     success: 'bg-input border-border/70 peer-checked:bg-success peer-checked:border-success hover:brightness-98 dark:hover:brightness-110',
     warning: 'bg-input border-border/70 peer-checked:bg-warning peer-checked:border-warning hover:brightness-98 dark:hover:brightness-110',
     danger: 'bg-input border-border/70 peer-checked:bg-destructive peer-checked:border-destructive hover:brightness-98 dark:hover:brightness-110',
@@ -116,6 +116,7 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function S
                                 ? 'items-start gap-2.5'
                                 : 'items-center gap-2.5',
                     resolvedDisabled ? 'cursor-not-allowed opacity-60 pointer-events-none' : 'cursor-pointer',
+                    'has-disabled:cursor-not-allowed has-disabled:opacity-60 has-disabled:pointer-events-none',
                     className,
                 )}
             >
@@ -131,17 +132,20 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function S
                         aria-describedby={describedBy}
                         onChange={handleChange}
                         className="peer sr-only"
+                        {...({ switch: '' } as Record<string, string>)}
                         {...props}
                         {...(resolvedChecked !== undefined ? { checked: resolvedChecked } : {})}
                     />
                     <span
+                        aria-hidden="true"
                         className={cn(
                             sc.track,
                             trackColor,
-                            'border rounded-full transition-colors duration-200 ease-in-out peer-focus-visible:ring-2 peer-focus-visible:ring-ring/30 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background peer-disabled:opacity-50 peer-disabled:pointer-events-none shadow-2xs inline-block',
+                            'border rounded-full transition-colors duration-200 ease-in-out peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background peer-disabled:opacity-50 peer-disabled:pointer-events-none shadow-2xs inline-block',
                         )}
                     />
                     <span
+                        aria-hidden="true"
                         className={cn(
                             sc.thumb,
                             THUMB_COLORS[variant] ?? THUMB_COLORS.primary,
@@ -160,7 +164,7 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function S
                             </span>
                         ) : null}
                         {description ? (
-                            <span id={`${switchId}-description`} className={cn(sc.desc, 'text-muted-foreground mt-0.5 leading-snug')}>
+                            <span id={`${switchId}-description`} className={cn(sc.desc, 'text-muted-foreground mt-0.5 leading-normal')}>
                                 {description}
                             </span>
                         ) : null}
@@ -196,9 +200,13 @@ export const SwitchGroupAll = React.forwardRef<HTMLInputElement, SwitchGroupAllP
 
 export type SwitchGroupProps = SharedChoiceGroupProps;
 
-export function SwitchGroup(props: SwitchGroupProps) {
+export const SwitchGroup = React.forwardRef<HTMLFieldSetElement, SwitchGroupProps>(function SwitchGroup(
+    props,
+    ref,
+) {
     return (
         <ChoiceGroupBase
+            ref={ref}
             mode="switch"
             baseClassName="vibe-switch-group"
             renderAllControl={({ label, description, variant, size, labelPlacement, disabled }) => (
@@ -214,4 +222,4 @@ export function SwitchGroup(props: SwitchGroupProps) {
             {...props}
         />
     );
-}
+});

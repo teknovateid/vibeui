@@ -7,15 +7,19 @@
     'error' => null,
     'errorName' => null,
     'orientation' => 'vertical', // vertical, horizontal, grid
-    'columns' => 2, // 2, 3, 4
+    'columns' => 2, // 1, 2, 3, 4
     'required' => false,
+    'disabled' => false,
 ])
 
 @php
-    $hasError = !empty($error) || ($errorName && $errors->has($errorName));
-    $errorMessage = ($error && !is_bool($error)) ? $error : ($errorName ? $errors->first($errorName) : null);
+    $groupId = $attributes->get('id') ?? ('vibe-radio-group-' . bin2hex(random_bytes(4)));
+    $errorKey = $errorName ?? ($name ? str_replace(['[', ']'], ['.', ''], rtrim($name, ']')) : null);
+    $hasError = !empty($error) || ($errorKey && $errors->has($errorKey));
+    $errorMessage = ($error && !is_bool($error)) ? $error : ($errorKey ? $errors->first($errorKey) : null);
 
     $gridCols = match ((int) $columns) {
+        1 => 'grid-cols-1',
         3 => 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3',
         4 => 'grid-cols-1 sm:grid-cols-2 md:grid-cols-4',
         default => 'grid-cols-1 sm:grid-cols-2',
@@ -26,9 +30,23 @@
         'grid' => "grid {$gridCols} gap-3",
         default => 'flex flex-col gap-2.5',
     };
+
+    $describedBy = [];
+    if ($hasError && $errorMessage) {
+        $describedBy[] = "{$groupId}-error";
+    }
+    if ($description) {
+        $describedBy[] = "{$groupId}-description";
+    }
+    $describedByString = !empty($describedBy) ? implode(' ', $describedBy) : null;
 @endphp
 
-<fieldset {{ $attributes->twMerge(['class' => 'vibe-radio-group space-y-2']) }}>
+<fieldset
+    @if($disabled) disabled @endif
+    @if($hasError) aria-invalid="true" @endif
+    @if($describedByString) aria-describedby="{{ $describedByString }}" @endif
+    {{ $attributes->twMerge(['class' => 'vibe-radio-group space-y-2']) }}
+>
     @if ($label)
         <legend class="text-xs font-semibold text-foreground select-none">
             {{ $label }}
@@ -39,20 +57,12 @@
     @endif
 
     @if ($description)
-        <p class="text-xs text-muted-foreground">{{ $description }}</p>
+        <p id="{{ $groupId }}-description" class="text-xs text-muted-foreground">{{ $description }}</p>
     @endif
 
     <div class="{{ $layoutClasses }} pt-0.5">
         {{ $slot }}
     </div>
 
-    @if ($hasError && $errorMessage)
-        <p class="mt-1 text-xs text-destructive flex items-center gap-1">
-            <svg class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M12 8v5M12 16h.01" />
-            </svg>
-            {{ $errorMessage }}
-        </p>
-    @endif
+    <vibe:partials.field-message :id="$groupId" :hasError="$hasError" :errorMessage="$errorMessage" marginClass="mt-1" />
 </fieldset>

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
-import { FieldMessage } from './Field';
+import { FieldMessage, buildDescribedBy } from './Field';
+import { useFieldError } from './Form';
 import type { ControlSize, ControlVariant } from './Checkbox';
 
 export type ChoiceGroupMode = 'checkbox' | 'switch';
@@ -132,10 +133,12 @@ const GRID_COLS: Record<ChoiceGroupColumns, string> = {
 };
 
 export interface SharedChoiceGroupProps extends Omit<React.HTMLAttributes<HTMLFieldSetElement>, 'defaultValue' | 'value'> {
+    name?: string;
     label?: React.ReactNode;
     legend?: React.ReactNode;
     description?: React.ReactNode;
     error?: string | boolean | null;
+    errorName?: string;
     orientation?: ChoiceGroupOrientation;
     columns?: ChoiceGroupColumns;
     required?: boolean;
@@ -164,32 +167,42 @@ interface ChoiceGroupBaseProps extends SharedChoiceGroupProps {
     }) => React.ReactNode;
 }
 
-export function ChoiceGroupBase({
-    mode,
-    baseClassName,
-    renderAllControl,
-    label,
-    legend,
-    description,
-    error,
-    orientation = 'vertical',
-    columns = 2,
-    required = false,
-    disabled = false,
-    value,
-    defaultValue,
-    onValueChange,
-    checkAll = false,
-    checkAllLabel,
-    checkAllDescription,
-    variant = 'primary',
-    size = 'md',
-    labelPlacement = 'right',
-    className,
-    children,
-    ...props
-}: ChoiceGroupBaseProps) {
+export const ChoiceGroupBase = React.forwardRef<HTMLFieldSetElement, ChoiceGroupBaseProps>(function ChoiceGroupBase(
+    {
+        mode,
+        baseClassName,
+        renderAllControl,
+        name,
+        label,
+        legend,
+        description,
+        error,
+        errorName,
+        orientation = 'vertical',
+        columns = 2,
+        required = false,
+        disabled = false,
+        value,
+        defaultValue,
+        onValueChange,
+        checkAll = false,
+        checkAllLabel,
+        checkAllDescription,
+        variant = 'primary',
+        size = 'md',
+        labelPlacement = 'right',
+        className,
+        children,
+        ...props
+    },
+    ref,
+) {
     const groupId = React.useId();
+    const resolvedGroupId = props.id ?? `${baseClassName}-${groupId}`;
+    const formError = useFieldError(errorName ?? name ?? '');
+    const resolvedError = error !== undefined ? error : formError;
+    const hasError = Boolean(resolvedError);
+    const describedBy = buildDescribedBy(resolvedGroupId, { error: resolvedError, description });
     const hasValueControl = value !== undefined || defaultValue !== undefined;
     const [uncontrolledValues, setUncontrolledValues] = React.useState<string[]>(() => defaultValue ?? []);
     const currentValues = value !== undefined ? value : uncontrolledValues;
@@ -304,7 +317,8 @@ export function ChoiceGroupBase({
     const totalCount = enabledItems.length;
     const checkedCount = enabledItems.filter((item) => isItemChecked(item)).length;
     const allChecked = totalCount > 0 && checkedCount === totalCount;
-    const indeterminate = mode === 'checkbox' && totalCount > 0 && checkedCount > 0 && checkedCount < totalCount;
+    const isMixed = totalCount > 0 && checkedCount > 0 && checkedCount < totalCount;
+    const indeterminate = mode === 'checkbox' && isMixed;
 
     const contextValue = React.useMemo<ChoiceGroupContextValue>(
         () => ({
@@ -330,6 +344,8 @@ export function ChoiceGroupBase({
     const showCheckAll = Boolean(checkAll);
     const resolvedCheckAllLabel = checkAllLabel ?? (isCheckAllString ? checkAll : 'Select all');
 
+    const state = allChecked ? 'all' : (isMixed ? 'mixed' : 'none');
+
     const layoutClasses = orientation === 'horizontal'
         ? 'flex flex-wrap items-center gap-4 sm:gap-6'
         : orientation === 'grid'
@@ -338,7 +354,15 @@ export function ChoiceGroupBase({
 
     return (
         <ChoiceGroupContext.Provider value={contextValue}>
-            <fieldset disabled={disabled} className={cn(baseClassName, 'space-y-2', className)} {...props}>
+            <fieldset
+                ref={ref}
+                disabled={disabled}
+                aria-invalid={hasError ? 'true' : undefined}
+                aria-describedby={describedBy}
+                data-state={state}
+                className={cn(baseClassName, 'space-y-2', allChecked && 'is-all', isMixed && 'is-mixed', className)}
+                {...props}
+            >
                 {resolvedLegend ? (
                     <legend className="text-xs font-semibold text-foreground select-none">
                         {resolvedLegend}
@@ -346,7 +370,7 @@ export function ChoiceGroupBase({
                     </legend>
                 ) : null}
 
-                {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
+                {description ? <p id={`${resolvedGroupId}-description`} className="text-xs text-muted-foreground">{description}</p> : null}
 
                 {showCheckAll ? (
                     <div className="pb-2 border-b border-border/60">
@@ -365,8 +389,8 @@ export function ChoiceGroupBase({
                     {children}
                 </div>
 
-                <FieldMessage id={groupId} error={error} marginClassName="mt-1.5" />
+                <FieldMessage id={resolvedGroupId} error={resolvedError} marginClassName="mt-1" />
             </fieldset>
         </ChoiceGroupContext.Provider>
     );
-}
+});

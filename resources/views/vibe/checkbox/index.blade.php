@@ -15,6 +15,7 @@
     'variant' => 'primary', // primary/default, secondary, success, warning, danger/destructive, info, card
     'color' => null, // optional color override: primary, secondary, success, warning, danger/destructive, info
     'card' => false,
+    'disabled' => false,
     'wrapperClass' => null,
     'indicator' => true,
     'hideIndicator' => false,
@@ -22,7 +23,8 @@
 
 @php
     $name = $name ?? $attributes->whereStartsWith('wire:model')->first();
-    $id = $id ?? ($name ? ($name . '-' . uniqid()) : uniqid('checkbox-'));
+    $safeNamePrefix = $name ? trim((string) preg_replace('/[^a-zA-Z0-9_-]+/', '-', $name), '-') : '';
+    $id = $id ?? (($safeNamePrefix !== '' ? $safeNamePrefix : 'checkbox') . '-' . bin2hex(random_bytes(4)));
     $errorKey = $errorName ?? ($name ? str_replace(['[', ']'], ['.', ''], rtrim($name, ']')) : null);
 
     $hasError = !empty($error) || ($errorKey && $errors->has($errorKey));
@@ -82,7 +84,7 @@
     $hasText = !empty($label) || $hasDescription || ($slot->isNotEmpty() && trim($slot) !== '');
     $alignClass = $hasDescription ? 'items-start' : 'items-center';
     $boxMarginTop = $hasDescription ? 'mt-0.5' : '';
-    $isDisabled = $disabled ?? ($attributes->has('disabled') && $attributes->get('disabled') !== false);
+    $isDisabled = $disabled || ($attributes->has('disabled') && $attributes->get('disabled') !== false);
 
     $hasXShow = $attributes->has('x-show');
     $xShow = $attributes->get('x-show');
@@ -95,6 +97,9 @@
     if ($hasError && $errorMessage) {
         $describedBy[] = "{$id}-error";
     }
+    if ($hasDescription) {
+        $describedBy[] = "{$id}-description";
+    }
     if ($info && !$hasError) {
         $describedBy[] = "{$id}-info";
     }
@@ -102,14 +107,14 @@
 @endphp
 
 <div 
-    @if($wrapperClass) class="vibe-checkbox {{ $wrapperClass }}" @elseif(!$hasText) class="vibe-checkbox inline-flex items-center justify-center" @else class="vibe-checkbox w-fit" @endif
+    @if($wrapperClass) class="vibe-checkbox {{ $wrapperClass }}" @elseif($isCard) class="vibe-checkbox w-full" @elseif(!$hasText) class="vibe-checkbox inline-flex items-center justify-center" @else class="vibe-checkbox w-fit" @endif
     @if($hasWireKey) wire:key="{{ $wireKey }}" @endif
     @if($hasXShow) x-show="{{ $xShow }}" @endif
     @if($hasXCloak) x-cloak @endif
 >
     @if ($isCard)
         {{-- Card Variant --}}
-        <label for="{{ $id }}" class="vibe-checkbox-card relative flex items-start gap-3 p-3.5 border transition-all duration-150 cursor-pointer select-none {{ $hasError ? 'border-destructive/60 bg-destructive/5' : 'border-border bg-muted hover:bg-muted/80 hover:border-border/80' }} {{ $cardCheckedClasses }} has-focus-visible:ring-2 has-focus-visible:ring-ring/20 has-disabled:opacity-50 has-disabled:pointer-events-none shadow-2xs">
+        <label for="{{ $id }}" class="vibe-checkbox-card relative h-full flex items-start gap-3 p-3.5 border transition-all duration-150 cursor-pointer select-none {{ $hasError ? 'border-destructive/60 bg-destructive/5' : 'border-border bg-muted hover:bg-muted/80 hover:border-border/80' }} {{ $cardCheckedClasses }} has-focus-visible:ring-2 has-focus-visible:ring-ring has-disabled:opacity-50 has-disabled:pointer-events-none shadow-2xs">
             @if ($showIndicator)
                 <div class="relative flex items-center justify-center shrink-0 {{ $boxSizes }} mt-0.5">
                     <input
@@ -127,11 +132,11 @@
                     />
                     <div class="vibe-checkbox-box relative {{ $boxSizes }} {{ $boxColorClasses }} border transition-colors duration-150 flex items-center justify-center shadow-2xs peer-checked:[&_.check-icon]:opacity-100 peer-checked:[&_.check-icon]:scale-100 peer-indeterminate:[&_.check-icon]:opacity-0! peer-indeterminate:[&_.check-icon]:scale-75! peer-indeterminate:[&_.indeterminate-icon]:opacity-100 peer-indeterminate:[&_.indeterminate-icon]:scale-100">
                         {{-- Check Icon --}}
-                        <svg class="{{ $iconSizes }} stroke-2 pointer-events-none fill-none stroke-current shrink-0 absolute inset-0 m-auto opacity-0 scale-75 transition-all duration-100 ease-out check-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                        <svg aria-hidden="true" class="{{ $iconSizes }} stroke-2 pointer-events-none fill-none stroke-current shrink-0 absolute inset-0 m-auto opacity-0 scale-75 transition-all duration-100 ease-out check-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M4 12l5 5L20 7" />
                         </svg>
                         {{-- Indeterminate Minus Icon --}}
-                        <svg class="{{ $iconSizes }} stroke-2 pointer-events-none fill-none stroke-current shrink-0 absolute inset-0 m-auto opacity-0 scale-75 transition-all duration-100 ease-out indeterminate-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                        <svg aria-hidden="true" class="{{ $iconSizes }} stroke-2 pointer-events-none fill-none stroke-current shrink-0 absolute inset-0 m-auto opacity-0 scale-75 transition-all duration-100 ease-out indeterminate-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M6 12h12" />
                         </svg>
                     </div>
@@ -159,7 +164,7 @@
                     </div>
                 @endif
                 @if ($description)
-                    <p class="{{ $descSizes }} text-muted-foreground mt-0.5 leading-relaxed">{{ $description }}</p>
+                    <p id="{{ $id }}-description" class="{{ $descSizes }} text-muted-foreground mt-0.5 leading-relaxed">{{ $description }}</p>
                 @endif
                 @if ($slot->isNotEmpty())
                     <div class="{{ $label || $description ? 'mt-1.5' : ($labelSizes . ' font-medium text-foreground leading-snug') }}">
@@ -170,7 +175,7 @@
         </label>
     @else
         {{-- Standard / Inline Variant --}}
-        <label for="{{ $id }}" class="inline-flex {{ $alignClass }} gap-2.5 select-none cursor-pointer {{ $isDisabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : '' }}">
+        <label for="{{ $id }}" class="inline-flex {{ $alignClass }} gap-2.5 select-none cursor-pointer has-disabled:opacity-50 has-disabled:cursor-not-allowed has-disabled:pointer-events-none {{ $isDisabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : '' }}">
             @if ($showIndicator)
                 <div class="relative flex items-center justify-center shrink-0 {{ $boxSizes }} {{ $boxMarginTop }}">
                     <input
@@ -186,13 +191,13 @@
                         {{ $inputAttributes->merge(['class' => 'peer absolute inset-0 opacity-0 w-full h-full cursor-pointer z-10 m-0 appearance-none']) }}
                         @if($indeterminate) x-init="$el.indeterminate = true" @endif
                     />
-                    <div class="vibe-checkbox-box relative {{ $boxSizes }} {{ $boxColorClasses }} border transition-colors duration-150 flex items-center justify-center shadow-2xs peer-focus-visible:ring-2 peer-focus-visible:ring-ring/25 peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50 peer-disabled:pointer-events-none pointer-events-none peer-checked:[&_.check-icon]:opacity-100 peer-checked:[&_.check-icon]:scale-100 peer-indeterminate:[&_.check-icon]:opacity-0! peer-indeterminate:[&_.check-icon]:scale-75! peer-indeterminate:[&_.indeterminate-icon]:opacity-100 peer-indeterminate:[&_.indeterminate-icon]:scale-100">
+                    <div class="vibe-checkbox-box relative {{ $boxSizes }} {{ $boxColorClasses }} border transition-colors duration-150 flex items-center justify-center shadow-2xs peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50 peer-disabled:pointer-events-none pointer-events-none peer-checked:[&_.check-icon]:opacity-100 peer-checked:[&_.check-icon]:scale-100 peer-indeterminate:[&_.check-icon]:opacity-0! peer-indeterminate:[&_.check-icon]:scale-75! peer-indeterminate:[&_.indeterminate-icon]:opacity-100 peer-indeterminate:[&_.indeterminate-icon]:scale-100">
                         {{-- Check Icon --}}
-                        <svg class="{{ $iconSizes }} stroke-2 pointer-events-none fill-none stroke-current shrink-0 absolute inset-0 m-auto opacity-0 scale-75 transition-all duration-100 ease-out check-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                        <svg aria-hidden="true" class="{{ $iconSizes }} stroke-2 pointer-events-none fill-none stroke-current shrink-0 absolute inset-0 m-auto opacity-0 scale-75 transition-all duration-100 ease-out check-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M4 12l5 5L20 7" />
                         </svg>
                         {{-- Indeterminate Minus Icon --}}
-                        <svg class="{{ $iconSizes }} stroke-2 pointer-events-none fill-none stroke-current shrink-0 absolute inset-0 m-auto opacity-0 scale-75 transition-all duration-100 ease-out indeterminate-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                        <svg aria-hidden="true" class="{{ $iconSizes }} stroke-2 pointer-events-none fill-none stroke-current shrink-0 absolute inset-0 m-auto opacity-0 scale-75 transition-all duration-100 ease-out indeterminate-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M6 12h12" />
                         </svg>
                     </div>
@@ -215,11 +220,11 @@
 
             @if ($label || $description || $slot->isNotEmpty())
                 <div class="flex flex-col select-none">
-                    <span class="{{ $labelSizes }} font-medium text-foreground leading-normal peer-disabled:opacity-50">
+                    <span class="{{ $labelSizes }} font-medium leading-normal peer-disabled:opacity-50 {{ $hasError ? 'text-destructive' : 'text-foreground' }}">
                         {{ $label ?? $slot }}
                     </span>
                     @if ($description)
-                        <p class="{{ $descSizes }} text-muted-foreground mt-0.5 leading-normal">{{ $description }}</p>
+                        <p id="{{ $id }}-description" class="{{ $descSizes }} text-muted-foreground mt-0.5 leading-normal">{{ $description }}</p>
                     @endif
                 </div>
             @endif

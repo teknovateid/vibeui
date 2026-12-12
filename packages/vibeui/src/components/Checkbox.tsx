@@ -15,7 +15,9 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
     info?: React.ReactNode;
     size?: ControlSize;
     variant?: ControlVariant;
+    color?: ControlVariant;
     card?: boolean;
+    indicator?: boolean;
     hideIndicator?: boolean;
     indeterminate?: boolean;
     onCheckedChange?: (checked: boolean) => void;
@@ -61,7 +63,9 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
         info,
         size = 'md',
         variant = 'primary',
+        color,
         card = false,
+        indicator = true,
         hideIndicator = false,
         indeterminate = false,
         disabled = false,
@@ -107,11 +111,13 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
     const formError = useFieldError(errorName ?? name ?? '');
     const resolvedError = error !== undefined ? error : formError;
     const hasError = Boolean(resolvedError);
+    const resolvedVariant = color ?? variant;
+    const showIndicator = indicator && !hideIndicator;
     const sc = CHECKBOX_SIZES[size] ?? CHECKBOX_SIZES.md;
     const boxColor = hasError
         ? 'border-destructive bg-transparent text-destructive-foreground peer-checked:bg-destructive peer-checked:border-destructive peer-indeterminate:bg-destructive peer-indeterminate:border-destructive'
-        : (BOX_COLORS[variant] ?? BOX_COLORS.primary);
-    const describedBy = buildDescribedBy(checkboxId, { error, info });
+        : (BOX_COLORS[resolvedVariant] ?? BOX_COLORS.primary);
+    const describedBy = buildDescribedBy(checkboxId, { error: resolvedError, description, info });
     const hasText = Boolean(label || description || children);
 
     const inputElement = (
@@ -136,7 +142,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
                 'vibe-checkbox-box relative border transition-colors duration-150 flex items-center justify-center shadow-2xs pointer-events-none',
                 sc.box,
                 boxColor,
-                'peer-focus-visible:ring-2 peer-focus-visible:ring-ring/25 peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50 peer-disabled:pointer-events-none',
+                'peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50 peer-disabled:pointer-events-none',
                 'peer-checked:[&_.check-icon]:opacity-100 peer-checked:[&_.check-icon]:scale-100',
                 'peer-indeterminate:[&_.check-icon]:opacity-0! peer-indeterminate:[&_.check-icon]:scale-75!',
                 'peer-indeterminate:[&_.indeterminate-icon]:opacity-100 peer-indeterminate:[&_.indeterminate-icon]:scale-100',
@@ -164,18 +170,18 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
     );
 
     return (
-        <div className={cn('vibe-checkbox', !hasText && !card ? 'inline-flex items-center justify-center' : 'w-fit', wrapperClassName)}>
+        <div className={cn('vibe-checkbox', card ? 'w-full' : (!hasText ? 'inline-flex items-center justify-center' : 'w-fit'), wrapperClassName)}>
             {card ? (
                 <label
                     htmlFor={checkboxId}
                     className={cn(
-                        'vibe-checkbox-card relative flex items-start gap-3 p-3.5 border transition-all duration-150 cursor-pointer select-none shadow-2xs has-focus-visible:ring-2 has-focus-visible:ring-ring/20 has-disabled:opacity-50 has-disabled:pointer-events-none',
+                        'vibe-checkbox-card relative h-full flex items-start gap-3 p-3.5 border transition-all duration-150 cursor-pointer select-none shadow-2xs has-focus-visible:ring-2 has-focus-visible:ring-ring has-disabled:opacity-50 has-disabled:pointer-events-none',
                         hasError ? 'border-destructive/60 bg-destructive/5' : 'border-border bg-muted hover:bg-muted/80 hover:border-border/80',
-                        CARD_CHECKED_COLORS[variant] ?? CARD_CHECKED_COLORS.primary,
+                        CARD_CHECKED_COLORS[resolvedVariant] ?? CARD_CHECKED_COLORS.primary,
                         className,
                     )}
                 >
-                    {!hideIndicator ? (
+                    {showIndicator ? (
                         <div className={cn('relative flex items-center justify-center shrink-0 mt-0.5', sc.box)}>
                             {inputElement}
                             {indicatorElement}
@@ -185,7 +191,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
                     )}
                     <div className="flex-1 min-w-0">
                         {label ? <div className={cn(sc.label, 'font-medium text-foreground leading-snug')}>{label}</div> : null}
-                        {description ? <p className={cn(sc.desc, 'text-muted-foreground mt-0.5 leading-relaxed')}>{description}</p> : null}
+                        {description ? <p id={`${checkboxId}-description`} className={cn(sc.desc, 'text-muted-foreground mt-0.5 leading-relaxed')}>{description}</p> : null}
                         {children ? <div className={cn(label || description ? 'mt-1.5' : cn(sc.label, 'font-medium text-foreground leading-snug'))}>{children}</div> : null}
                     </div>
                 </label>
@@ -193,13 +199,13 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
                 <label
                     htmlFor={checkboxId}
                     className={cn(
-                        'inline-flex gap-2.5 select-none',
+                        'inline-flex gap-2.5 select-none has-disabled:opacity-50 has-disabled:cursor-not-allowed has-disabled:pointer-events-none',
                         description ? 'items-start' : 'items-center',
                         resolvedDisabled ? 'cursor-not-allowed opacity-50 pointer-events-none' : 'cursor-pointer',
                         className,
                     )}
                 >
-                    {!hideIndicator ? (
+                    {showIndicator ? (
                         <div className={cn('relative flex items-center justify-center shrink-0', sc.box, description && 'mt-0.5')}>
                             {inputElement}
                             {indicatorElement}
@@ -210,11 +216,11 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
                     {hasText ? (
                         <div className="flex flex-col">
                             {label || children ? (
-                                <span className={cn(sc.label, 'font-medium leading-tight', hasError ? 'text-destructive' : 'text-foreground')}>
+                                <span className={cn(sc.label, 'font-medium leading-normal', hasError ? 'text-destructive' : 'text-foreground')}>
                                     {label ?? children}
                                 </span>
                             ) : null}
-                            {description ? <span className={cn(sc.desc, 'text-muted-foreground mt-0.5')}>{description}</span> : null}
+                            {description ? <span id={`${checkboxId}-description`} className={cn(sc.desc, 'text-muted-foreground mt-0.5 leading-normal')}>{description}</span> : null}
                         </div>
                     ) : null}
                 </label>
@@ -247,9 +253,13 @@ export const CheckboxGroupAll = React.forwardRef<HTMLInputElement, CheckboxGroup
 
 export type CheckboxGroupProps = SharedChoiceGroupProps;
 
-export function CheckboxGroup(props: CheckboxGroupProps) {
+export const CheckboxGroup = React.forwardRef<HTMLFieldSetElement, CheckboxGroupProps>(function CheckboxGroup(
+    props,
+    ref,
+) {
     return (
         <ChoiceGroupBase
+            ref={ref}
             mode="checkbox"
             baseClassName="vibe-checkbox-group"
             renderAllControl={({ label, description, variant, size, disabled }) => (
@@ -264,4 +274,4 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
             {...props}
         />
     );
-}
+});

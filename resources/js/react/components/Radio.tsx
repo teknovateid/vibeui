@@ -32,37 +32,43 @@ export interface RadioGroupProps extends React.HTMLAttributes<HTMLFieldSetElemen
 }
 
 const GRID_COL_CLASSES: Record<ChoiceGroupColumns, string> = {
-    1: 'grid grid-cols-1 gap-2.5',
-    2: 'grid grid-cols-1 sm:grid-cols-2 gap-2.5',
-    3: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5',
-    4: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5',
+    1: 'grid grid-cols-1 gap-3',
+    2: 'grid grid-cols-1 sm:grid-cols-2 gap-3',
+    3: 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3',
+    4: 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3',
 };
 
-export function RadioGroup({
-    name,
-    value,
-    defaultValue,
-    onValueChange,
-    label,
-    legend,
-    description,
-    required = false,
-    error,
-    errorName,
-    disabled,
-    orientation = 'vertical',
-    columns = 2,
-    className,
-    children,
-    ...props
-}: RadioGroupProps) {
+export const RadioGroup = React.forwardRef<HTMLFieldSetElement, RadioGroupProps>(function RadioGroup(
+    {
+        name,
+        value,
+        defaultValue,
+        onValueChange,
+        label,
+        legend,
+        description,
+        required = false,
+        error,
+        errorName,
+        disabled,
+        orientation = 'vertical',
+        columns = 2,
+        className,
+        children,
+        ...props
+    },
+    ref,
+) {
     const generatedName = React.useId();
     const resolvedName = name ?? `vibe-radio-group-${generatedName}`;
+    const groupId = props.id ?? `vibe-radio-group-${generatedName}`;
     const formError = useFieldError(errorName ?? name ?? '');
     const resolvedError = error !== undefined ? error : formError;
+    const hasError = Boolean(resolvedError);
     const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
     const currentValue = value !== undefined ? value : uncontrolledValue;
     const resolvedLegend = legend ?? label;
+    const describedBy = buildDescribedBy(groupId, { error: resolvedError, description });
 
     const handleValueChange = React.useCallback(
         (nextVal: string) => {
@@ -78,29 +84,36 @@ export function RadioGroup({
         orientation === 'grid'
             ? (GRID_COL_CLASSES[columns] ?? GRID_COL_CLASSES[2])
             : orientation === 'horizontal'
-                ? 'flex flex-wrap gap-4'
+                ? 'flex flex-wrap items-center gap-4 sm:gap-6'
                 : 'flex flex-col gap-2.5';
 
     return (
         <RadioGroupContext.Provider
             value={{ name: resolvedName, value: currentValue, defaultValue, onValueChange: handleValueChange, disabled }}
         >
-            <fieldset className={cn('space-y-2', className)} {...props}>
+            <fieldset
+                ref={ref}
+                disabled={disabled}
+                aria-invalid={hasError ? 'true' : undefined}
+                aria-describedby={describedBy}
+                className={cn('vibe-radio-group space-y-2', className)}
+                {...props}
+            >
                 {resolvedLegend ? (
-                    <legend className="text-xs font-semibold text-foreground mb-1">
+                    <legend className="text-xs font-semibold text-foreground select-none">
                         {resolvedLegend}
                         {required ? <span className="text-destructive font-bold ml-0.5" aria-hidden="true">*</span> : null}
                     </legend>
                 ) : null}
-                {description ? <p className="text-xs text-muted-foreground mb-2">{description}</p> : null}
-                <div className={layoutClass}>
+                {description ? <p id={`${groupId}-description`} className="text-xs text-muted-foreground">{description}</p> : null}
+                <div className={cn(layoutClass, 'pt-0.5')}>
                     {children}
                 </div>
-                <FieldMessage id={resolvedName} error={resolvedError} marginClassName="mt-1.5" />
+                <FieldMessage id={groupId} error={resolvedError} marginClassName="mt-1" />
             </fieldset>
         </RadioGroupContext.Provider>
     );
-}
+});
 
 export interface RadioProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'type'> {
     label?: React.ReactNode;
@@ -110,7 +123,9 @@ export interface RadioProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
     info?: React.ReactNode;
     size?: ControlSize;
     variant?: ControlVariant;
+    color?: ControlVariant;
     card?: boolean;
+    indicator?: boolean;
     hideIndicator?: boolean;
     wrapperClassName?: string;
 }
@@ -124,13 +139,13 @@ const RADIO_SIZES: Record<ControlSize, { outer: string; dot: string; label: stri
 };
 
 const OUTER_COLORS: Record<ControlVariant, string> = {
-    primary: 'border-input bg-background peer-checked:border-primary text-primary peer-checked:bg-primary/5',
-    secondary: 'border-input bg-background peer-checked:border-secondary-foreground/80 text-secondary-foreground peer-checked:bg-secondary/40',
-    success: 'border-input bg-background peer-checked:border-success text-success peer-checked:bg-success/5',
-    warning: 'border-input bg-background peer-checked:border-warning text-warning peer-checked:bg-warning/5',
-    danger: 'border-input bg-background peer-checked:border-destructive text-destructive peer-checked:bg-destructive/5',
-    destructive: 'border-input bg-background peer-checked:border-destructive text-destructive peer-checked:bg-destructive/5',
-    info: 'border-input bg-background peer-checked:border-info text-info peer-checked:bg-info/5',
+    primary: 'border-input dark:border-foreground/30 hover:border-foreground/50 bg-background peer-checked:border-primary text-primary peer-checked:bg-primary/5',
+    secondary: 'border-input dark:border-foreground/30 hover:border-foreground/50 bg-background peer-checked:border-secondary-foreground/80 text-secondary-foreground peer-checked:bg-secondary/40',
+    success: 'border-input dark:border-foreground/30 hover:border-foreground/50 bg-background peer-checked:border-success text-success peer-checked:bg-success/5',
+    warning: 'border-input dark:border-foreground/30 hover:border-foreground/50 bg-background peer-checked:border-warning text-warning peer-checked:bg-warning/5',
+    danger: 'border-input dark:border-foreground/30 hover:border-foreground/50 bg-background peer-checked:border-destructive text-destructive peer-checked:bg-destructive/5',
+    destructive: 'border-input dark:border-foreground/30 hover:border-foreground/50 bg-background peer-checked:border-destructive text-destructive peer-checked:bg-destructive/5',
+    info: 'border-input dark:border-foreground/30 hover:border-foreground/50 bg-background peer-checked:border-info text-info peer-checked:bg-info/5',
 };
 
 const DOT_COLORS: Record<ControlVariant, string> = {
@@ -166,7 +181,9 @@ export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(function Rad
         info,
         size = 'md',
         variant = 'primary',
+        color,
         card = false,
+        indicator = true,
         hideIndicator = false,
         disabled = false,
         onChange,
@@ -191,12 +208,14 @@ export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(function Rad
     const formError = useFieldError(errorName ?? resolvedName ?? '');
     const resolvedError = error !== undefined ? error : formError;
     const hasError = Boolean(resolvedError);
+    const resolvedVariant = color ?? variant;
+    const showIndicator = indicator && !hideIndicator;
     const sc = RADIO_SIZES[size] ?? RADIO_SIZES.md;
     const outerColor = hasError
         ? 'border-destructive bg-background peer-checked:border-destructive text-destructive'
-        : (OUTER_COLORS[variant] ?? OUTER_COLORS.primary);
-    const dotColor = hasError ? 'bg-destructive' : (DOT_COLORS[variant] ?? DOT_COLORS.primary);
-    const describedBy = buildDescribedBy(radioId, { error: resolvedError, info });
+        : (OUTER_COLORS[resolvedVariant] ?? OUTER_COLORS.primary);
+    const dotColor = hasError ? 'bg-destructive' : (DOT_COLORS[resolvedVariant] ?? DOT_COLORS.primary);
+    const describedBy = buildDescribedBy(radioId, { error: resolvedError, description, info });
 
     const inputElement = (
         <input
@@ -225,7 +244,7 @@ export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(function Rad
             className={cn(
                 sc.outer,
                 outerColor,
-                'rounded-full border transition-all duration-150 flex items-center justify-center shadow-2xs peer-focus-visible:ring-2 peer-focus-visible:ring-ring/25 peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50 peer-disabled:pointer-events-none pointer-events-none peer-checked:[&_.radio-dot]:scale-100',
+                'rounded-full border transition-all duration-150 flex items-center justify-center shadow-2xs peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50 peer-disabled:pointer-events-none pointer-events-none peer-checked:[&_.radio-dot]:scale-100',
             )}
         >
             <span className={cn('radio-dot rounded-full scale-0 transition-transform duration-150', sc.dot, dotColor)} />
@@ -238,13 +257,13 @@ export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(function Rad
                 <label
                     htmlFor={radioId}
                     className={cn(
-                        'vibe-radio-card relative h-full flex items-start gap-3 p-3.5 border transition-all duration-150 cursor-pointer select-none shadow-2xs has-focus-visible:ring-2 has-focus-visible:ring-ring/20 has-disabled:opacity-50 has-disabled:pointer-events-none',
+                        'vibe-radio-card relative h-full flex items-start gap-3 p-3.5 border transition-all duration-150 cursor-pointer select-none shadow-2xs has-focus-visible:ring-2 has-focus-visible:ring-ring has-disabled:opacity-50 has-disabled:pointer-events-none',
                         hasError ? 'border-destructive/60 bg-destructive/5' : 'border-border bg-muted hover:bg-muted/80 hover:border-border/80',
-                        RADIO_CARD_COLORS[variant] ?? RADIO_CARD_COLORS.primary,
+                        RADIO_CARD_COLORS[resolvedVariant] ?? RADIO_CARD_COLORS.primary,
                         className,
                     )}
                 >
-                    {!hideIndicator ? (
+                    {showIndicator ? (
                         <div className={cn('relative flex items-center justify-center shrink-0 mt-0.5', sc.outer)}>
                             {inputElement}
                             {circleElement}
@@ -254,7 +273,7 @@ export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(function Rad
                     )}
                     <div className="flex-1 min-w-0">
                         {label ? <div className={cn(sc.label, 'font-medium text-foreground leading-snug')}>{label}</div> : null}
-                        {description ? <p className={cn(sc.desc, 'text-muted-foreground leading-snug mt-0.5')}>{description}</p> : null}
+                        {description ? <p id={`${radioId}-description`} className={cn(sc.desc, 'text-muted-foreground leading-relaxed mt-0.5')}>{description}</p> : null}
                         {children ? <div className={cn(label || description ? 'mt-1.5' : cn(sc.label, 'font-medium text-foreground leading-snug'))}>{children}</div> : null}
                     </div>
                 </label>
@@ -262,13 +281,13 @@ export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(function Rad
                 <label
                     htmlFor={radioId}
                     className={cn(
-                        'inline-flex gap-2.5 select-none',
+                        'inline-flex gap-2.5 select-none has-disabled:opacity-50 has-disabled:cursor-not-allowed has-disabled:pointer-events-none',
                         description ? 'items-start' : 'items-center',
                         isDisabled ? 'cursor-not-allowed opacity-50 pointer-events-none' : 'cursor-pointer',
                         className,
                     )}
                 >
-                    {!hideIndicator ? (
+                    {showIndicator ? (
                         <div className={cn('relative flex items-center justify-center shrink-0', sc.outer, description && 'mt-0.5')}>
                             {inputElement}
                             {circleElement}
@@ -283,7 +302,7 @@ export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(function Rad
                                     {label ?? children}
                                 </span>
                             ) : null}
-                            {description ? <span className={cn(sc.desc, 'text-muted-foreground mt-0.5')}>{description}</span> : null}
+                            {description ? <span id={`${radioId}-description`} className={cn(sc.desc, 'text-muted-foreground mt-0.5 leading-normal')}>{description}</span> : null}
                         </div>
                     ) : null}
                 </label>

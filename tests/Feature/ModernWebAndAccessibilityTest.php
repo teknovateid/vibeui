@@ -116,7 +116,7 @@ test('input components expose accessible error linking and remove password toggl
     expect($inputHtml)
         ->toContain('vibe:error="secret-error"')
         ->toContain('aria-invalid="true"')
-        ->toContain('aria-describedby="secret-error"')
+        ->toContain('aria-describedby="secret-error secret-description"')
         ->toContain('id="secret-error"')
         ->not->toContain('tabindex="-1"');
 
