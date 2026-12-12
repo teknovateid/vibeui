@@ -44,7 +44,7 @@ test('root url keeps serving 200 and legacy /docs routes redirect cleanly to /do
 test('all react catalog routes render 200 in en and id locales as pure React SPA payloads without translation leaks or Livewire bloat', function () {
     $catalog = DocsCatalog::react();
 
-    expect(count($catalog))->toBe(63);
+    expect(count($catalog))->toBe(65);
 
     foreach (['en', 'id'] as $locale) {
         foreach ($catalog as $entry) {
@@ -103,7 +103,7 @@ test('every react component page strictly follows the gold-standard docs structu
     $components = ReactDocsRegistry::allComponents();
     $demoIndex = file_get_contents(resource_path('js/react/demos/index.tsx'));
 
-    expect(count($components))->toBe(54);
+    expect(count($components))->toBe(56);
 
     foreach ($components as $key => $spec) {
         $heroPreview = $spec['heroPreview'] ?? null;
@@ -405,7 +405,7 @@ test('highlight decodes html newline entities in code attributes and renders cle
 });
 
 test('all react translation files maintain 100% EN/ID key parity and vibeui CLI registry resolves cleanly', function () {
-    foreach (['react.php', 'react/actions.php', 'react/forms.php', 'react/overlays.php', 'react/datatable.php', 'react/chart.php', 'react/date-time.php', 'react/form.php', 'react/pagination.php', 'react/slider.php', 'react/textarea.php', 'react/toc.php', 'react/todo.php'] as $rel) {
+    foreach (['react.php', 'react/actions.php', 'react/forms.php', 'react/overlays.php', 'react/datatable.php', 'react/chart.php', 'react/date-time.php', 'react/form.php', 'react/pagination.php', 'react/slider.php', 'react/textarea.php', 'react/toc.php', 'react/todo.php', 'react/calendar.php', 'react/chat.php'] as $rel) {
         $en = require base_path("lang/en/docs/{$rel}");
         $id = require base_path("lang/id/docs/{$rel}");
 
@@ -434,7 +434,7 @@ test('all react translation files maintain 100% EN/ID key parity and vibeui CLI 
 
     $cliPath = base_path('packages/vibeui/bin/cli.mjs');
     $cliContent = File::get($cliPath);
-    foreach (['pagination', 'toc', 'select-remote', 'textarea-prompt', 'choice-group', 'field', 'vibe-form', 'input-tags'] as $slug) {
+    foreach (['pagination', 'toc', 'select-remote', 'textarea-prompt', 'choice-group', 'field', 'vibe-form', 'input-tags', 'calendar', 'chat'] as $slug) {
         expect($cliContent)->toContain($slug);
     }
 
@@ -443,11 +443,13 @@ test('all react translation files maintain 100% EN/ID key parity and vibeui CLI 
     expect(File::exists(base_path('packages/vibeui/src/components/Pagination.tsx')))->toBeTrue()
         ->and(File::exists(base_path('packages/vibeui/src/components/Toc.tsx')))->toBeTrue()
         ->and(File::exists(base_path('packages/vibeui/src/components/TextareaPrompt.tsx')))->toBeTrue()
+        ->and(File::exists(base_path('packages/vibeui/src/components/Calendar.tsx')))->toBeTrue()
+        ->and(File::exists(base_path('packages/vibeui/src/components/Chat.tsx')))->toBeTrue()
         ->and(File::exists(base_path('packages/vibeui/src/components/SelectRemote.tsx')))->toBeTrue()
         ->and(File::exists(base_path('packages/vibeui/src/layouts/SidebarClassicLayout.tsx')))->toBeTrue();
 
     $bladeSlugs = collect(DocsCatalog::blade())->pluck('route')->all();
-    foreach (['docs.separator.index', 'docs.skeleton.index', 'docs.empty.index', 'docs.stat.index', 'docs.pagination.index', 'docs.toc.index'] as $bladeRoute) {
+    foreach (['docs.separator.index', 'docs.skeleton.index', 'docs.empty.index', 'docs.stat.index', 'docs.pagination.index', 'docs.toc.index', 'docs.calendar.index', 'docs.chat.index'] as $bladeRoute) {
         expect($bladeSlugs)->toContain($bladeRoute);
     }
 });

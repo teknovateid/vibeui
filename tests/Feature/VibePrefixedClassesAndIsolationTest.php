@@ -323,3 +323,20 @@ test('sidebar inset and floating shells float vibe-sheet overlays on all four ed
         ->not->toContain('.vibe-sheet-fixed:not(.vibe-sheet-sidebar)')
         ->not->toContain('inset-block: var(--vibe-layout-gap)');
 });
+
+test('calendar component uses vibe-calendar prefixed classes and radius token rules cleanly', function () {
+    $vibeCss = File::get(resource_path('css/vibe/vibe.css'));
+    expect($vibeCss)
+        ->toContain('.vibe-calendar:not(.vibe-calendar-minimal)')
+        ->toContain('.vibe-calendar-dialog');
+});
+
+test('chat component uses vibe-chat prefixed alignment and bubble tail classes cleanly', function () {
+    $vibeCss = File::get(resource_path('css/vibe/vibe.css'));
+    expect($vibeCss)
+        ->toContain('.vibe-chat-split .vibe-chat-row-start')
+        ->toContain('.vibe-chat-left .vibe-chat-row')
+        ->toContain('.vibe-chat-right .vibe-chat-row')
+        ->toContain('.vibe-chat-bubble-tail')
+        ->toContain('.vibe-chat-typing-dot');
+});

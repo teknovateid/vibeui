@@ -3,7 +3,9 @@
 namespace App\Support;
 
 use App\Support\ReactDocs\ActionSurfaceComponentsDocs;
+use App\Support\ReactDocs\CalendarComponentDocs;
 use App\Support\ReactDocs\ChartComponentDocs;
+use App\Support\ReactDocs\ChatComponentDocs;
 use App\Support\ReactDocs\DataTableComponentDocs;
 use App\Support\ReactDocs\DateTimeComponentDocs;
 use App\Support\ReactDocs\FormComponentDocs;
@@ -44,6 +46,8 @@ class ReactDocsRegistry
             OverlayDataComponentsDocs::all(),
             [
                 'chart' => ChartComponentDocs::spec(),
+                'calendar' => CalendarComponentDocs::spec(),
+                'chat' => ChatComponentDocs::spec(),
                 'datatable' => DataTableComponentDocs::spec(),
                 'date-time' => DateTimeComponentDocs::spec(),
                 'form' => FormComponentDocs::spec(),

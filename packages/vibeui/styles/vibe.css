@@ -500,6 +500,9 @@ textarea:user-invalid {
         .vibe-preview,
         .vibe-accordion:not(.vibe-accordion-flush, .vibe-accordion-separated, .vibe-accordion-card),
         .vibe-date-time-panel,
+        .vibe-calendar:not(.vibe-calendar-minimal),
+        .vibe-calendar-dialog,
+        .vibe-chat-surface,
         .vibe-qrcode,
         .vibe-todo-group,
         .vibe-todo-empty,
@@ -1052,6 +1055,81 @@ textarea:user-invalid {
         .vibe-copyable .vibe-clipboard-trigger {
             transition: opacity 100ms linear;
             transform: none !important;
+        }
+    }
+
+    /* Chat & Chat Bubble Alignment, Tail Corners & Typing Animation */
+    .vibe-chat-split .vibe-chat-row-start,
+    .vibe-chat-left .vibe-chat-row {
+        flex-direction: row;
+        justify-content: flex-start;
+    }
+
+    .vibe-chat-split .vibe-chat-row-start .vibe-chat-col,
+    .vibe-chat-left .vibe-chat-col {
+        align-items: flex-start;
+    }
+
+    .vibe-chat-split .vibe-chat-row-end,
+    .vibe-chat-right .vibe-chat-row {
+        flex-direction: row-reverse;
+        justify-content: flex-start;
+    }
+
+    .vibe-chat-split .vibe-chat-row-end .vibe-chat-col,
+    .vibe-chat-right .vibe-chat-col {
+        align-items: flex-end;
+    }
+
+    :where(.vibe-chat-bubble:not(.vibe-chat-bubble-minimal)) {
+        --vibe-chat-radius: var(--radius-2xl, calc(var(--radius, 0.5rem) * 1.5));
+        border-radius: var(--vibe-chat-radius);
+    }
+
+    .vibe-chat-split .vibe-chat-row-start .vibe-chat-bubble-tail,
+    .vibe-chat-left .vibe-chat-bubble-tail {
+        border-top-left-radius: var(--radius-xs, 0.25rem);
+        border-top-right-radius: var(--vibe-chat-radius, var(--radius-2xl, 0.75rem));
+    }
+
+    .vibe-chat-split .vibe-chat-row-end .vibe-chat-bubble-tail,
+    .vibe-chat-right .vibe-chat-bubble-tail {
+        border-top-right-radius: var(--radius-xs, 0.25rem);
+        border-top-left-radius: var(--vibe-chat-radius, var(--radius-2xl, 0.75rem));
+    }
+
+    .vibe-chat-text {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    @keyframes vibeChatTypingBounce {
+        0%, 60%, 100% {
+            transform: translate3d(0, 0, 0);
+            opacity: 0.4;
+        }
+        30% {
+            transform: translate3d(0, -3px, 0);
+            opacity: 1;
+        }
+    }
+
+    .vibe-chat-typing-dot {
+        animation: vibeChatTypingBounce 1.2s infinite ease-in-out;
+    }
+
+    .vibe-chat-typing-dot:nth-child(2) {
+        animation-delay: 0.16s;
+    }
+
+    .vibe-chat-typing-dot:nth-child(3) {
+        animation-delay: 0.32s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .vibe-chat-typing-dot {
+            animation: none;
+            opacity: 0.7;
         }
     }
 

@@ -1,0 +1,80 @@
+<?php
+
+return [
+    'calendar' => [
+        'title' => 'Kalender',
+        'description' => 'Komponen penjadwalan & agenda `<Calendar>` lengkap untuk React 19 + TypeScript dengan tampilan `month`, `week`, `day`, dan `agenda`, aritmetika tanggal murni bebas pergeseran zona waktu, lajur waktu tumpang-tindih otomatis, filter kategori, navigasi keyboard kisi, serta `<Modal>` detail di Top-Layer.',
+        'hero_preview_title' => 'Kalender Jadwal Interaktif (Bulan / Minggu / Hari / Agenda)',
+        'usage' => [
+            'desc' => 'Kirimkan daftar `events` (`id`, `title`, `start`, opsional `end`, `allDay`, `category`, `color`, `location`, `description`, `url`) serta `categories` ke `<Calendar>`. Secara bawaan dimulai pada `defaultView="month"`, hari Senin (`firstDayOfWeek={1}`), `variant="card"`, dan modal inspeksi acara aktif.',
+        ],
+        'sections' => [
+            'views' => [
+                'title' => 'Beragam Tampilan (Bulan, Minggu, Hari & Agenda)',
+                'desc' => 'Beralih mulus antara mode `month`, `week`, `day`, dan `agenda`, atau kendalikan langsung lewat `view` + `onViewChange` maupun `defaultView="agenda"`.',
+            ],
+            'filtering' => [
+                'title' => 'Kategori, Warna Semantik & Pencarian Langsung',
+                'desc' => 'Kelompokkan jadwal memakai kategori semantik (`primary`, `info`, `success`, `warning`, `destructive`, `secondary`, `violet`), aktifkan filter chip kategori, serta pencarian real-time melalui `searchable`.',
+                'preview_title' => 'Kalender dengan Pencarian & Filter Kategori',
+            ],
+            'timed' => [
+                'title' => 'Agenda Berjam, Lajur Tumpang-Tindih & Multi-Hari',
+                'desc' => 'Agenda berjam yang saling bertumpuk pada tampilan Minggu maupun Hari otomatis dibagi ke kolom berdampingan, sedangkan agenda seharian dan multi-hari tampil rapi di sel tanggal serta baris Seharian.',
+                'preview_title' => 'Pertemuan Bertumpuk pada Mode Minggu (`defaultView="week"`)',
+            ],
+            'callbacks' => [
+                'title' => 'Callback Interaktif, Slot Header & Kontrol Modal Detail',
+                'desc' => 'Tangani `onEventClick` (kembalikan `false` untuk mencegah modal bawaan terbuka), `onDateClick`, `onSlotClick`, dan `onNavigate`, sekaligus menyisipkan kontrol kustom ke slot `headerStart` / `headerEnd` / `renderEvent`.',
+                'preview_title' => 'Hook Callback, CTA Header & Modal Detail Opsional',
+            ],
+            'variants' => [
+                'title' => 'Varian & Preferensi Kisi',
+                'desc' => 'Pilih gaya `variant="card"`, `variant="bordered"`, atau `variant="minimal"`, serta sesuaikan `firstDayOfWeek={0}` (Minggu), `startHour`/`endHour`, `maxEventsPerDay`, `showOutsideDays`, dan `weekendTint`.',
+            ],
+        ],
+        'propGroups' => [
+            'calendar' => [
+                'title' => 'Props `<Calendar>`',
+                'desc' => 'Kontrak properti TypeScript lengkap untuk komponen `<Calendar>`.',
+                'items' => [
+                    'events' => 'Array objek `CalendarEvent` (`id`, `title`, `start`, `end`, `allDay`, `category`, `color`, `location`, `description`, `url`).',
+                    'categories' => 'Array konfigurasi `CalendarCategory` (`key`, `label`, opsional `color` semantik).',
+                    'view' => 'Mode tampilan aktif dalam mode terkontrol (`\'month\' | \'week\' | \'day\' | \'agenda\'`).',
+                    'defaultView' => 'Mode tampilan awal saat tidak terkontrol.',
+                    'views' => 'Daftar tab tampilan yang diaktifkan pada pemilih toolbar.',
+                    'date' => 'Tanggal patokan ISO (`YYYY-MM-DD`) dalam mode terkontrol.',
+                    'defaultDate' => 'Tanggal patokan awal saat tidak terkontrol (default hari ini).',
+                    'firstDayOfWeek' => 'Indeks kolom hari awal pekan (`0` Minggu .. `6` Sabtu).',
+                    'startHour' => 'Jam awal yang dirender pada kisi waktu Minggu/Hari (`0`–`22`).',
+                    'endHour' => 'Batas jam akhir pada kisi waktu Minggu/Hari (`1`–`24`).',
+                    'hourHeight' => 'Tinggi piksel setiap baris satu jam pada kisi waktu.',
+                    'maxEventsPerDay' => 'Batas jumlah chip agenda per sel tanggal sebelum diringkas menjadi `+N lainnya`.',
+                    'showTodayButton' => 'Menampilkan atau menyembunyikan tombol navigasi cepat `Hari Ini`.',
+                    'showViewSwitcher' => 'Menampilkan atau menyembunyikan tombol pemilih mode tampilan.',
+                    'showCategoryFilter' => 'Menampilkan tombol filter kategori interaktif bila `categories` tersedia.',
+                    'selectedCategories' => 'Daftar kunci kategori terpilih dalam mode terkontrol.',
+                    'onCategoriesChange' => 'Dipanggil ketika chip filter kategori ditekan.',
+                    'searchable' => 'Menampilkan kolom pencarian langsung untuk judul, lokasi, deskripsi, dan kategori.',
+                    'showOutsideDays' => 'Menampilkan atau meredupkan tanggal bulan luar di pinggir kisi Bulan.',
+                    'weekendTint' => 'Memberi latar lembut pada kolom hari Sabtu dan Minggu.',
+                    'detailModal' => 'Membuka `<Modal>` detail acara di Top-Layer otomatis saat diklik (`return false` pada `onEventClick` menonaktifkannya).',
+                    'locale' => 'Override bahasa antarmuka (`\'en\'` atau `\'id\'`).',
+                    'emptyTitle' => 'Judul keadaan kosong kustom pada mode Agenda.',
+                    'emptyDescription' => 'Deskripsi keadaan kosong kustom pada mode Agenda.',
+                    'emptyState' => 'Node React kustom pengganti komponen `<Empty>` bawaan di mode Agenda.',
+                    'variant' => 'Varian kontainer luar (`\'card\' | \'bordered\' | \'minimal\'`).',
+                    'headerStart' => 'Elemen React kustom tepat di sebelah judul periode pada header kiri.',
+                    'headerEnd' => 'Elemen React kustom di samping kolom cari dan pemilih tampilan.',
+                    'renderEvent' => 'Renderer kustom untuk chip acara mode Bulan maupun blok berjam Minggu/Hari.',
+                    'onEventClick' => 'Dipanggil saat mengklik acara (`return false` menahan modal detail bawaan).',
+                    'onDateClick' => 'Dipanggil saat mengklik tanggal, header hari, atau slot jam.',
+                    'onSlotClick' => 'Dipanggil khusus saat mengklik slot jam pada mode Minggu/Hari.',
+                    'onViewChange' => 'Dipanggil setelah berpindah antara mode `month`, `week`, `day`, dan `agenda`.',
+                    'onDateChange' => 'Dipanggil saat navigasi `Prev`, `Next`, `Today`, atau tombol panah keyboard memindahkan tanggal.',
+                    'onNavigate' => 'Callback praktis yang mengirimkan `{ date, view, start, end }` setiap navigasi.',
+                ],
+            ],
+        ],
+    ],
+];

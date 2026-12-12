@@ -682,6 +682,27 @@
             {{ __('docs/sidebar.nav.todo') }}
         </vibe:nav.item>
 
+        <!-- Calendar -->
+        <vibe:nav.item href="{{ route('docs.calendar.index') }}" :active="request()->routeIs('docs.calendar.*')">
+            <x-slot:icon>
+                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="4" rx="2" />
+                    <path d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
+            </x-slot:icon>
+            {{ __('docs/sidebar.nav.calendar') }}
+        </vibe:nav.item>
+
+        <!-- Chat Bubble -->
+        <vibe:nav.item href="{{ route('docs.chat.index') }}" :active="request()->routeIs('docs.chat.*')">
+            <x-slot:icon>
+                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+            </x-slot:icon>
+            {{ __('docs/sidebar.nav.chat') }}
+        </vibe:nav.item>
+
         <!-- Highlight -->
         <vibe:nav.item href="{{ route('docs.highlight.index') }}" :active="request()->routeIs('docs.highlight.*') || request()->routeIs('docs.highlightjs.*')">
             <x-slot:icon>

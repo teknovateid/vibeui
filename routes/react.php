@@ -99,6 +99,8 @@ Route::prefix('docs/react')->name('docs.react.')->group(function () use ($render
     Route::get('/toc', $renderReactDocs)->defaults('pageKey', 'toc')->name('toc.index');
     Route::get('/highlight', $renderReactDocs)->defaults('pageKey', 'highlight')->name('highlight.index');
     Route::get('/todo', $renderReactDocs)->defaults('pageKey', 'todo')->name('todo.index');
+    Route::get('/calendar', $renderReactDocs)->defaults('pageKey', 'calendar')->name('calendar.index');
+    Route::get('/chat', $renderReactDocs)->defaults('pageKey', 'chat')->name('chat.index');
     Route::get('/display/qrcode', $renderReactDocs)->defaults('pageKey', 'qrcode')->name('display.qrcode');
     Route::get('/show', $renderReactDocs)->defaults('pageKey', 'show')->name('show.index');
     Route::get('/chart', $renderReactDocs)->defaults('pageKey', 'chart')->name('chart.index');

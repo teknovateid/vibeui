@@ -570,6 +570,8 @@ final class ReactDocsPayload
             'docs.react.accordion.index' => 'accordion',
             'docs.react.stepper.index' => 'stepper',
             'docs.react.todo.index' => 'todo',
+            'docs.react.calendar.index' => 'calendar',
+            'docs.react.chat.index' => 'chat',
             'docs.react.highlight.index' => 'highlight',
             'docs.react.clipboard.index' => 'clipboard',
             'docs.react.chart.index' => 'chart',

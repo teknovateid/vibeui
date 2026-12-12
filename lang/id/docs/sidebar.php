@@ -78,6 +78,8 @@ return [
         'accordion' => 'Accordion',
         'stepper' => 'Stepper',
         'todo' => 'Todo',
+        'calendar' => 'Kalender',
+        'chat' => 'Chat Bubble',
         'alert' => 'Alert',
         'toast' => 'Toast',
         'highlight' => 'Highlight',

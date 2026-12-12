@@ -1,0 +1,80 @@
+<?php
+
+return [
+    'calendar' => [
+        'title' => 'Calendar',
+        'description' => 'Full-featured scheduling & agenda `<Calendar>` component for React 19 + TypeScript with `month`, `week`, `day`, and `agenda` views, plain-date arithmetic (zero timezone shifts), concurrent time-grid overlap columns, category filtering, roving keyboard navigation, and a Top-Layer `<Modal>` detail sheet.',
+        'hero_preview_title' => 'Interactive Schedule Calendar (Month / Week / Day / Agenda)',
+        'usage' => [
+            'desc' => 'Pass `events` (`id`, `title`, `start`, optional `end`, `allDay`, `category`, `color`, `location`, `description`, `url`) and `categories` to `<Calendar>`. Defaults cleanly to `defaultView="month"`, Monday start (`firstDayOfWeek={1}`), `variant="card"`, and built-in `<Modal>` event inspection.',
+        ],
+        'sections' => [
+            'views' => [
+                'title' => 'Multi-View Switching (Month, Week, Day & Agenda)',
+                'desc' => 'Toggle seamlessly across `month`, `week`, `day`, and `agenda` views, or configure controlled `view` + `onViewChange` / `defaultView="agenda"`.',
+            ],
+            'filtering' => [
+                'title' => 'Categories, Colors & Live Search Filtering',
+                'desc' => 'Color-code schedules with semantic categories (`primary`, `info`, `success`, `warning`, `destructive`, `secondary`, `violet`), toggle category filter pills, and enable instant search with `searchable`.',
+                'preview_title' => 'Searchable Calendar with Category Pills',
+            ],
+            'timed' => [
+                'title' => 'Timed Events, Overlap Lanes & Multi-Day Spans',
+                'desc' => 'Overlapping timed events inside Week and Day views automatically divide into side-by-side columns while multi-day and all-day events span Month cells and pin inside the All-Day strip.',
+                'preview_title' => 'Concurrent Meetings in Week View (`defaultView="week"`)',
+            ],
+            'callbacks' => [
+                'title' => 'Interactive Callbacks, Slots & Custom Detail Suppression',
+                'desc' => 'Handle `onEventClick` (return `false` to prevent opening the built-in modal), `onDateClick`, `onSlotClick`, and `onNavigate`, plus compose custom triggers in `headerStart` / `headerEnd` / `renderEvent`.',
+                'preview_title' => 'Callback Hooks, Header CTA & Opt-Out Detail Modal',
+            ],
+            'variants' => [
+                'title' => 'Variants & Preferences',
+                'desc' => 'Switch between `variant="card"`, `variant="bordered"`, and `variant="minimal"`, and tailor `firstDayOfWeek={0}` (Sunday), `startHour`/`endHour`, `maxEventsPerDay`, `showOutsideDays`, and `weekendTint`.',
+            ],
+        ],
+        'propGroups' => [
+            'calendar' => [
+                'title' => '`<Calendar>` Props',
+                'desc' => 'Complete TypeScript property reference for `<Calendar>`.',
+                'items' => [
+                    'events' => 'Array of `CalendarEvent` objects (`id`, `title`, `start`, `end`, `allDay`, `category`, `color`, `location`, `description`, `url`).',
+                    'categories' => 'Array of `CalendarCategory` objects (`key`, `label`, optional semantic `color`).',
+                    'view' => 'Controlled active view mode (`\'month\' | \'week\' | \'day\' | \'agenda\'`).',
+                    'defaultView' => 'Initial uncontrolled active view mode.',
+                    'views' => 'Enabled views shown inside the segmented toolbar switcher.',
+                    'date' => 'Controlled anchor ISO date (`YYYY-MM-DD`).',
+                    'defaultDate' => 'Initial uncontrolled anchor date (defaults to today).',
+                    'firstDayOfWeek' => 'Starting weekday column (`0` Sunday .. `6` Saturday).',
+                    'startHour' => 'Start hour on Week/Day time grids (`0`–`22`).',
+                    'endHour' => 'End boundary hour on Week/Day time grids (`1`–`24`).',
+                    'hourHeight' => 'Pixel height of each hour row on Week/Day time grids.',
+                    'maxEventsPerDay' => 'Max event chips rendered in Month grid cells before collapsing to `+N more`.',
+                    'showTodayButton' => 'Displays or hides the `Today` navigation trigger.',
+                    'showViewSwitcher' => 'Displays or hides the segmented view switcher toolbar.',
+                    'showCategoryFilter' => 'Displays interactive category filter pills when `categories` is non-empty.',
+                    'selectedCategories' => 'Controlled active category filter keys.',
+                    'onCategoriesChange' => 'Called when toggling category filter pills.',
+                    'searchable' => 'Displays live keyword search input across title, location, description, and category.',
+                    'showOutsideDays' => 'Keeps adjacent-month days visible at full opacity or dims them.',
+                    'weekendTint' => 'Applies subtle muted tint across Saturday and Sunday columns.',
+                    'detailModal' => 'Enables built-in Top-Layer `<Modal>` details on event click (`return false` in `onEventClick` also suppresses it).',
+                    'locale' => 'Explicit language override (`\'en\'` or `\'id\'`).',
+                    'emptyTitle' => 'Custom empty-state heading displayed in Agenda view.',
+                    'emptyDescription' => 'Custom empty-state description displayed in Agenda view.',
+                    'emptyState' => 'Custom React node replacing the built-in `<Empty>` state in Agenda view.',
+                    'variant' => 'Surface container appearance (`\'card\' | \'bordered\' | \'minimal\'`).',
+                    'headerStart' => 'Custom React node placed beside period title on the left header.',
+                    'headerEnd' => 'Custom React node placed beside the search box / view switcher on the right header.',
+                    'renderEvent' => 'Custom renderer for Month chips and Week/Day timed event blocks.',
+                    'onEventClick' => 'Called when clicking an event (`return false` suppresses opening the detail modal).',
+                    'onDateClick' => 'Called when clicking a day number, header date, or hourly time slot.',
+                    'onSlotClick' => 'Called specifically when clicking an hourly time slot in Week/Day view.',
+                    'onViewChange' => 'Called after switching between `month`, `week`, `day`, and `agenda` views.',
+                    'onDateChange' => 'Called when `Prev`, `Next`, `Today`, or keyboard arrow navigation moves the anchor date.',
+                    'onNavigate' => 'Convenience callback emitting `{ date, view, start, end }` on navigation.',
+                ],
+            ],
+        ],
+    ],
+];

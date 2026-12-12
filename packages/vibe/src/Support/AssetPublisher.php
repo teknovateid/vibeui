@@ -39,7 +39,9 @@ class AssetPublisher
      */
     public const COMPONENT_ASSET_MAP = [
         'button' => ['js' => ['show.js']],
+        'calendar' => ['js' => ['calendar.js']],
         'chart' => ['css' => ['chart.css'], 'js' => ['chart.js']],
+        'chat' => ['js' => ['chat.js', 'image-lightbox.js']],
         'datatable' => ['js' => ['datatable.js']],
         'date-time' => ['js' => ['date-time.js']],
         'display' => ['js' => ['qrcode.js']],

@@ -598,6 +598,26 @@
             'icon' => 'todo',
             'keywords' => 'todo task list tasklist drag drop reorder kanban livewire realtime anti-fouc tugas daftar centang',
         ],
+        [
+            'id' => 'menu-calendar',
+            'title' => __('docs/sidebar.nav.calendar') ?: __('docs/search.menu_items.calendar.title'),
+            'subtitle' => __('docs/search.menu_items.calendar.subtitle'),
+            'category' => $catMenu,
+            'section' => $navSections['data'],
+            'url' => route('docs.calendar.index'),
+            'icon' => 'calendar',
+            'keywords' => 'calendar schedule agenda month week day events timeline kalender jadwal acara agenda bulan minggu hari',
+        ],
+        [
+            'id' => 'menu-chat',
+            'title' => __('docs/sidebar.nav.chat') ?: __('docs/search.menu_items.chat.title'),
+            'subtitle' => __('docs/search.menu_items.chat.subtitle'),
+            'category' => $catMenu,
+            'section' => $navSections['data'],
+            'url' => route('docs.chat.index'),
+            'icon' => 'chat',
+            'keywords' => 'chat bubble message conversation thread reply reaction typing attachments textarea prompt percakapan pesan balasan lampiran',
+        ],
 
         // Components - Layout
         [
@@ -1533,6 +1553,10 @@
                         return `<svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v3a3 3 0 0 0 3 3h6"/></svg>`;
                     case 'todo':
                         return `<svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>`;
+                    case 'calendar':
+                        return `<svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`;
+                    case 'chat':
+                        return `<svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`;
                     case 'code':
                         return `<svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`;
                     case 'clipboard':

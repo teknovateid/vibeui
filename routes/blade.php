@@ -214,6 +214,8 @@ Route::prefix('docs/blade')->name('docs.')->group(function () {
     Route::redirect('/highlightjs', '/docs/blade/highlight')->name('highlightjs.index');
     Route::view('/clipboard', 'docs.clipboard.index')->name('clipboard.index');
     Route::view('/todo', 'docs.todo.index')->name('todo.index');
+    Route::view('/calendar', 'docs.calendar.index')->name('calendar.index');
+    Route::view('/chat', 'docs.chat.index')->name('chat.index');
 
     Route::prefix('todo-demo')->name('todo.demo.')->group(function () {
         Route::post('/reorder', function (Request $request) {

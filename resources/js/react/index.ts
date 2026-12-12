@@ -549,6 +549,42 @@ export {
     type TodoItemProps,
     type TodoSubitemProps,
 } from './components/Todo';
+export {
+    Calendar,
+    type CalendarProps,
+    type CalendarVariant,
+    type CalendarView,
+    type CalendarColor,
+    type CalendarEvent,
+    type CalendarCategory,
+    type CalendarMonthCell,
+    type CalendarDayInfo,
+    type CalendarAgendaGroup,
+    type CalendarSlotPayload,
+    type CalendarNavigationPayload,
+    type NormalizedCalendarEvent,
+} from './components/Calendar';
+export {
+    Chat,
+    ChatBubble,
+    ChatTyping,
+    ChatDate,
+    type ChatProps,
+    type ChatBubbleProps,
+    type ChatTypingProps,
+    type ChatDateProps,
+    type ChatAlign,
+    type ChatGap,
+    type ChatBubblePosition,
+    type ChatBubbleVariant,
+    type ChatBubbleSize,
+    type ChatBubbleStatus,
+    type ChatAvatarSize,
+    type ChatAvatarConfig,
+    type ChatReply,
+    type ChatAttachment,
+    type ChatReaction,
+} from './components/Chat';
 export { QrCode, type QrCodeProps } from './components/QrCode';
 export {
     Show,

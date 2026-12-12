@@ -283,6 +283,14 @@ return [
             'title' => 'Chart',
             'subtitle' => 'Interactive Chart.js bar, line, and donut graphs',
         ],
+        'calendar' => [
+            'title' => 'Calendar',
+            'subtitle' => 'Interactive event schedule calendar with Month, Week, Day, and Agenda views',
+        ],
+        'chat' => [
+            'title' => 'Chat Bubble',
+            'subtitle' => 'Split, left, and right chat threads with grouped bubbles, attachments, reactions, and composer demos',
+        ],
         'dashboard_products' => [
             'title' => 'Dashboard: All Products',
             'subtitle' => 'Sales, inventory, and products analytics summary',

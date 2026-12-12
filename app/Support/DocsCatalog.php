@@ -101,6 +101,8 @@ class DocsCatalog
             ['route' => 'docs.toast.index', 'label_key' => 'docs/sidebar.nav.toast', 'desc_key' => 'docs/search.menu_items.toast.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:toast>'],
             ['route' => 'docs.highlight.index', 'label_key' => 'docs/sidebar.nav.highlight', 'desc_key' => 'docs/search.menu_items.highlight.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:highlight>'],
             ['route' => 'docs.todo.index', 'label_key' => 'docs/sidebar.nav.todo', 'desc_key' => 'docs/search.menu_items.todo.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:todo>'],
+            ['route' => 'docs.calendar.index', 'label_key' => 'docs/sidebar.nav.calendar', 'desc_key' => 'docs/search.menu_items.calendar.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:calendar>'],
+            ['route' => 'docs.chat.index', 'label_key' => 'docs/sidebar.nav.chat', 'desc_key' => 'docs/search.menu_items.chat.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:chat>'],
             ['route' => 'docs.display.qrcode', 'label_key' => 'docs/sidebar.nav.display.qrcode', 'desc_key' => 'docs/search.menu_items.qrcode.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:display.qrcode>'],
             ['route' => 'docs.chart.index', 'label_key' => 'docs/sidebar.nav.chart', 'desc_key' => 'docs/search.menu_items.chart.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:chart>'],
         ];
@@ -178,6 +180,8 @@ class DocsCatalog
             ['route' => 'docs.react.accordion.index', 'label_key' => 'docs/react.nav.accordion', 'desc_key' => 'docs/react.search.accordion', 'group' => 'data_nav', 'tag' => '<Accordion>'],
             ['route' => 'docs.react.stepper.index', 'label_key' => 'docs/react.nav.stepper', 'desc_key' => 'docs/react.search.stepper', 'group' => 'data_nav', 'tag' => '<Stepper>'],
             ['route' => 'docs.react.todo.index', 'label_key' => 'docs/react.nav.todo', 'desc_key' => 'docs/react.search.todo', 'group' => 'data_nav', 'tag' => '<Todo>'],
+            ['route' => 'docs.react.calendar.index', 'label_key' => 'docs/react.nav.calendar', 'desc_key' => 'docs/react.search.calendar', 'group' => 'data_nav', 'tag' => '<Calendar>'],
+            ['route' => 'docs.react.chat.index', 'label_key' => 'docs/react.nav.chat', 'desc_key' => 'docs/react.search.chat', 'group' => 'data_nav', 'tag' => '<Chat>'],
             ['route' => 'docs.react.highlight.index', 'label_key' => 'docs/react.nav.highlight', 'desc_key' => 'docs/react.search.highlight', 'group' => 'data_nav', 'tag' => '<Highlight>'],
             ['route' => 'docs.react.clipboard.index', 'label_key' => 'docs/react.nav.clipboard', 'desc_key' => 'docs/react.search.clipboard', 'group' => 'actions', 'tag' => '<Clipboard>'],
             ['route' => 'docs.react.display.qrcode', 'label_key' => 'docs/react.nav.qrcode', 'desc_key' => 'docs/react.search.qrcode', 'group' => 'data_nav', 'tag' => '<QrCode>'],

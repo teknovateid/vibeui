@@ -1,0 +1,348 @@
+@blaze
+
+@props([
+    'id' => null,
+    'position' => 'start', // start | end | left | right | incoming | outgoing
+    'variant' => 'auto', // auto | default | primary | secondary | soft | bordered | minimal | info | success | warning | destructive
+    'size' => 'md', // sm | md | lg
+    'tail' => true,
+    'grouped' => false,
+    'avatar' => null, // string src or ['src' => ..., 'name' => ..., 'initials' => ..., 'indicator' => ..., 'color' => ...]
+    'avatarSize' => 'sm', // xs | sm | md
+    'showAvatar' => true,
+    'name' => null,
+    'role' => null,
+    'time' => null,
+    'edited' => false,
+    'status' => null, // sending | sent | delivered | read | error
+    'reply' => null, // ['author' => ..., 'text' => ...]
+    'attachments' => [], // [['name' => ..., 'type' => ..., 'url' => ..., 'src' => ..., 'size' => ...]]
+    'lightbox' => true,
+    'reactions' => [], // [['emoji' => ..., 'count' => ..., 'active' => bool]]
+    'maxWidth' => 'max-w-[85%] sm:max-w-[75%]',
+    'locale' => null,
+])
+
+@php
+    $resolvedLocale = $locale ?: app()->getLocale();
+    $rawI18n = trans('vibe/chat', [], $resolvedLocale);
+    if (!is_array($rawI18n)) {
+        $rawI18n = trans('vibe::vibe/chat', [], $resolvedLocale);
+    }
+    $i18n = is_array($rawI18n) ? $rawI18n : [];
+
+    $normalizedPosition = in_array($position, ['end', 'right', 'outgoing'], true) ? 'end' : 'start';
+    $rowPositionClass = $normalizedPosition === 'end' ? 'vibe-chat-row-end' : 'vibe-chat-row-start';
+
+    $resolvedVariant = $variant === 'auto'
+        ? ($normalizedPosition === 'end' ? 'primary' : 'secondary')
+        : $variant;
+
+    $variantClasses = match ($resolvedVariant) {
+        'primary' => 'bg-primary text-primary-foreground shadow-2xs',
+        'secondary' => 'bg-secondary text-secondary-foreground border border-border/50',
+        'soft' => 'bg-primary/10 text-foreground border border-primary/20',
+        'bordered' => 'bg-background text-foreground border border-border',
+        'minimal' => 'vibe-chat-bubble-minimal bg-transparent text-foreground border border-transparent px-0 py-0.5 shadow-none',
+        'info' => 'bg-info/15 text-foreground border border-info/25',
+        'success' => 'bg-success/15 text-foreground border border-success/25',
+        'warning' => 'bg-warning/15 text-foreground border border-warning/25',
+        'destructive', 'danger' => 'bg-destructive/15 text-destructive border border-destructive/25',
+        default => 'bg-card text-card-foreground border border-border shadow-2xs',
+    };
+
+    $sizeClasses = match ($size) {
+        'sm' => 'px-3 py-1.5 text-xs',
+        'lg' => 'px-4 py-3 text-sm sm:text-base',
+        default => 'px-3.5 py-2.5 text-sm',
+    };
+
+    $avatarSpacerSize = match ($avatarSize) {
+        'xs' => 'size-6',
+        'md' => 'size-10',
+        default => 'size-8',
+    };
+
+    $tailClass = $tail && $resolvedVariant !== 'minimal' ? 'vibe-chat-bubble-tail' : '';
+    $isPrimarySurface = $resolvedVariant === 'primary';
+
+    $hasCustomAvatar = isset($avatarSlot) && $avatarSlot->isNotEmpty();
+    $avatarCfg = is_array($avatar) ? $avatar : ($avatar ? ['src' => (string) $avatar] : []);
+    $avatarSrc = $avatarCfg['src'] ?? null;
+    $avatarName = $avatarCfg['name'] ?? $name;
+    $avatarInitials = $avatarCfg['initials'] ?? null;
+    $avatarIndicator = $avatarCfg['indicator'] ?? null;
+    $avatarColor = $avatarCfg['color'] ?? 'auto';
+    $shouldRenderAvatar = !$grouped && ($hasCustomAvatar || $showAvatar) && ($hasCustomAvatar || $avatarSrc || $avatarName || $avatarInitials);
+
+    $parsedAttachments = is_array($attachments) ? array_values($attachments) : [];
+    $imageLightboxItems = [];
+    $imageIndexMap = [];
+    foreach ($parsedAttachments as $idx => $att) {
+        $src = $att['src'] ?? $att['url'] ?? '';
+        $type = strtolower((string) ($att['type'] ?? $att['mime'] ?? ''));
+        $ext = strtolower(pathinfo((string) ($att['name'] ?? ''), PATHINFO_EXTENSION));
+        $isImg = $src !== '' && (str_starts_with($type, 'image/') || in_array($ext, ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'svg'], true));
+        if ($isImg) {
+            $imageIndexMap[$idx] = count($imageLightboxItems);
+            $imageLightboxItems[] = [
+                'src' => $src,
+                'alt' => (string) ($att['name'] ?? 'Image attachment'),
+                'caption' => !empty($att['size']) ? ($att['name'] ?? '') . ' (' . $att['size'] . ')' : ($att['name'] ?? ''),
+            ];
+        }
+    }
+
+    $hasHeaderSlot = isset($header) && $header->isNotEmpty();
+    $hasReplySlot = isset($replySlot) && $replySlot->isNotEmpty();
+    $hasAttachmentsSlot = isset($attachmentsSlot) && $attachmentsSlot->isNotEmpty();
+    $hasFooterSlot = isset($footer) && $footer->isNotEmpty();
+    $hasActionsSlot = isset($actions) && $actions->isNotEmpty();
+    $statusLabel = $status ? ($i18n['status'][$status] ?? ucfirst((string) $status)) : null;
+    $editedLabel = is_string($edited) && $edited !== '' ? $edited : ($i18n['edited'] ?? 'Edited');
+
+    $formatFileExt = static function (array $att): string {
+        $nameExt = strtoupper(pathinfo((string) ($att['name'] ?? ''), PATHINFO_EXTENSION));
+        if ($nameExt !== '') {
+            return substr($nameExt, 0, 4);
+        }
+        $mime = (string) ($att['type'] ?? $att['mime'] ?? '');
+        if (str_contains($mime, '/')) {
+            return strtoupper(substr(explode('/', $mime)[1] ?? 'FILE', 0, 4));
+        }
+        return 'FILE';
+    };
+@endphp
+
+@if ($lightbox && count($imageLightboxItems) > 0)
+    @pushOnce('head', 'vibe-image-lightbox-js')
+        @vite(['resources/js/vibe/image-lightbox.js'])
+    @endPushOnce
+    @pushOnce('body', 'vibe-image-lightbox')
+        <vibe:image.lightbox />
+    @endPushOnce
+@endif
+
+<div
+    @if ($id) id="{{ $id }}" @endif
+    {{ $attributes->twMerge(['class' => "vibe-chat-row {$rowPositionClass} group/chatrow flex items-start gap-2.5 w-full"]) }}
+>
+    @if ($shouldRenderAvatar)
+        <div class="vibe-chat-avatar shrink-0 mt-0.5">
+            @if ($hasCustomAvatar)
+                {{ $avatarSlot }}
+            @else
+                <vibe:avatar
+                    :src="$avatarSrc"
+                    :name="$avatarName"
+                    :initials="$avatarInitials"
+                    :size="$avatarSize"
+                    :indicator="$avatarIndicator"
+                    :color="$avatarColor"
+                />
+            @endif
+        </div>
+    @elseif ($grouped && $showAvatar)
+        <span class="vibe-chat-avatar-spacer {{ $avatarSpacerSize }} shrink-0" aria-hidden="true"></span>
+    @endif
+
+    <div class="vibe-chat-col flex flex-col gap-1 min-w-0 {{ $maxWidth }}">
+        @if (!$grouped && ($hasHeaderSlot || $name || $role || $time))
+            <div class="vibe-chat-meta flex items-center flex-wrap gap-1.5 px-1 text-xs">
+                @if ($hasHeaderSlot)
+                    {{ $header }}
+                @else
+                    @if ($name)
+                        <span class="font-semibold text-foreground">{{ $name }}</span>
+                    @endif
+                    @if ($role)
+                        <vibe:badge variant="secondary" size="xs">{{ $role }}</vibe:badge>
+                    @endif
+                    @if ($time)
+                        <span class="text-[11px] text-muted-foreground tabular-nums">{{ $time }}</span>
+                    @endif
+                @endif
+            </div>
+        @endif
+
+        <div class="flex items-start gap-1.5 max-w-full">
+            <div class="vibe-chat-bubble relative min-w-0 leading-relaxed transition-colors {{ $sizeClasses }} {{ $variantClasses }} {{ $tailClass }}">
+                {{-- Optional Reply Quote --}}
+                @if ($hasReplySlot)
+                    <div class="mb-2 rounded-lg px-2.5 py-1.5 text-xs {{ $isPrimarySurface ? 'bg-primary-foreground/12 border-l-2 border-primary-foreground/60 text-primary-foreground' : 'bg-background/60 border-l-2 border-primary text-foreground' }}">
+                        {{ $replySlot }}
+                    </div>
+                @elseif (is_array($reply) && !empty($reply))
+                    <div class="mb-2 rounded-lg px-2.5 py-1.5 text-xs {{ $isPrimarySurface ? 'bg-primary-foreground/12 border-l-2 border-primary-foreground/60 text-primary-foreground' : 'bg-background/60 border-l-2 border-primary text-foreground' }}">
+                        @if (!empty($reply['author']))
+                            <p class="font-semibold text-[11px] opacity-90 truncate">{{ $reply['author'] }}</p>
+                        @endif
+                        @if (!empty($reply['text']))
+                            <p class="opacity-80 line-clamp-2 wrap-break-word">{{ $reply['text'] }}</p>
+                        @endif
+                    </div>
+                @endif
+
+                {{-- Message Text / Custom Body --}}
+                @if ($slot->isNotEmpty())
+                    <div class="vibe-chat-text whitespace-pre-wrap">{{ $slot }}</div>
+                @endif
+
+                {{-- Attachments Strip (Uniform size-16 rounded-xl tiles + Lightbox zoom) --}}
+                @if ($hasAttachmentsSlot)
+                    <div class="vibe-chat-attachments mt-2 flex flex-wrap items-center gap-2">
+                        {{ $attachmentsSlot }}
+                    </div>
+                @elseif (count($parsedAttachments) > 0)
+                    <div class="vibe-chat-attachments mt-2 flex flex-wrap items-center gap-2">
+                        @foreach ($parsedAttachments as $attIdx => $att)
+                            @php
+                                $attName = (string) ($att['name'] ?? 'attachment');
+                                $attSize = (string) ($att['size'] ?? '');
+                                $imgIdx = $imageIndexMap[$attIdx] ?? null;
+                                $attSrc = (string) ($att['src'] ?? $att['url'] ?? '');
+                                $ext = $formatFileExt($att);
+                            @endphp
+                            @if ($imgIdx !== null && $attSrc !== '')
+                                <div class="size-16 rounded-xl border border-border bg-muted overflow-hidden shadow-2xs shrink-0">
+                                    @if ($lightbox)
+                                        <button
+                                            type="button"
+                                            x-data="{}"
+                                            @click.stop="
+                                                const store = window.Alpine?.store ? window.Alpine.store('vibeImageLightbox') : window.VibeImageLightbox;
+                                                const items = @js($imageLightboxItems);
+                                                if (store) {
+                                                    items.length <= 1 && typeof store.openStandalone === 'function'
+                                                        ? store.openStandalone(items[0])
+                                                        : store.openWithItems?.(items, {{ $imgIdx }});
+                                                }
+                                            "
+                                            aria-label="{{ str_replace(':name', $attName, $i18n['preview_image_aria'] ?? 'Preview attachment :name') }}"
+                                            title="{{ $attName }}"
+                                            class="block size-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        >
+                                            <img src="{{ $attSrc }}" alt="{{ $attName }}" class="size-full object-cover transition-transform duration-150 hover:scale-105" />
+                                        </button>
+                                    @else
+                                        <img src="{{ $attSrc }}" alt="{{ $attName }}" class="size-full object-cover" />
+                                    @endif
+                                </div>
+                            @else
+                                <div
+                                    class="size-16 rounded-xl border border-border bg-background/95 text-foreground overflow-hidden shadow-2xs p-1.5 flex flex-col justify-between text-left shrink-0 select-none"
+                                    title="{{ $attSize !== '' ? "{$attName} ({$attSize})" : $attName }}"
+                                >
+                                    <div class="flex items-center gap-1 min-w-0">
+                                        <div class="size-5 rounded-md bg-muted border border-border/80 flex items-center justify-center shrink-0 text-muted-foreground">
+                                            <svg class="size-3" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                                <polyline points="14 2 14 8 20 8" />
+                                            </svg>
+                                        </div>
+                                        <span class="text-[9px] font-bold leading-none tracking-tight uppercase text-muted-foreground truncate">{{ $ext }}</span>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-[10px] font-medium text-foreground leading-tight truncate">{{ $attName }}</p>
+                                        @if ($attSize !== '')
+                                            <p class="text-[9px] text-muted-foreground leading-tight truncate tabular-nums mt-0.5">{{ $attSize }}</p>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endif
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
+            @if ($hasActionsSlot)
+                <div class="vibe-chat-actions shrink-0 opacity-0 group-hover/chatrow:opacity-100 focus-within:opacity-100 transition-opacity pt-1">
+                    {{ $actions }}
+                </div>
+            @endif
+        </div>
+
+        {{-- Reactions Row --}}
+        @if (is_array($reactions) && count($reactions) > 0)
+            <div class="vibe-chat-reactions flex flex-wrap items-center gap-1 px-0.5">
+                @foreach ($reactions as $rx)
+                    @php
+                        $emoji = (string) ($rx['emoji'] ?? '');
+                        $count = (int) ($rx['count'] ?? 1);
+                        $isActive = (bool) ($rx['active'] ?? false);
+                        $rxLabel = str_replace([':emoji', ':count'], [$emoji, (string) $count], $i18n['react_aria'] ?? 'React with :emoji (:count)');
+                    @endphp
+                    <button
+                        type="button"
+                        x-data="{ active: @js($isActive), count: @js($count) }"
+                        :aria-pressed="active ? 'true' : 'false'"
+                        aria-label="{{ $rxLabel }}"
+                        @click="
+                            active = !active;
+                            count = Math.max(0, count + (active ? 1 : -1));
+                            $el.dispatchEvent(new CustomEvent('vibe:chat-reaction', { bubbles: true, detail: { emoji: @js($emoji), active, count } }));
+                        "
+                        class="inline-flex items-center gap-1 h-6 px-2 rounded-full border text-[11px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        :class="active
+                            ? 'bg-primary/12 border-primary/35 text-primary'
+                            : 'bg-card border-border text-muted-foreground hover:text-foreground hover:bg-muted/60'"
+                    >
+                        <span>{{ $emoji }}</span>
+                        <span class="tabular-nums text-[10px]" x-text="count">{{ $count }}</span>
+                    </button>
+                @endforeach
+            </div>
+        @endif
+
+        {{-- Footer / Delivery Status & Edited Flag --}}
+        @if ($hasFooterSlot || $status || $edited || ($grouped && $time))
+            <div class="vibe-chat-status flex items-center gap-1.5 px-1 text-[11px] text-muted-foreground">
+                @if ($hasFooterSlot)
+                    {{ $footer }}
+                @else
+                    @if ($grouped && $time)
+                        <span class="tabular-nums">{{ $time }}</span>
+                    @endif
+                    @if ($edited)
+                        <span>{{ $editedLabel }}</span>
+                    @endif
+                    @if ($status)
+                        <span class="inline-flex items-center gap-1 {{ $status === 'error' ? 'text-destructive font-medium' : ($status === 'read' ? 'text-info' : '') }}">
+                            @if ($status === 'sending')
+                                <svg class="size-3 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" />
+                                    <path d="M12 2a10 10 0 0 1 10 10" />
+                                </svg>
+                            @elseif ($status === 'sent')
+                                <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>
+                            @elseif ($status === 'delivered' || $status === 'read')
+                                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M18 6 7 17l-5-5" />
+                                    <path d="m22 10-7.5 7.5L13 16" />
+                                </svg>
+                            @elseif ($status === 'error')
+                                <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="M12 8v4M12 16h.01" />
+                                </svg>
+                            @endif
+                            <span>{{ $statusLabel }}</span>
+                            @if ($status === 'error')
+                                <button
+                                    type="button"
+                                    x-data="{}"
+                                    @click="$el.dispatchEvent(new CustomEvent('vibe:chat-retry', { bubbles: true, detail: { id: @js($id) } }))"
+                                    class="underline underline-offset-2 hover:text-destructive/80 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                                >
+                                    {{ $i18n['retry_send'] ?? 'Retry sending' }}
+                                </button>
+                            @endif
+                        </span>
+                    @endif
+                @endif
+            </div>
+        @endif
+    </div>
+</div>

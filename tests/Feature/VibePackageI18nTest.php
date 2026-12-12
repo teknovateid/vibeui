@@ -89,10 +89,23 @@ test('synced vibe components and auth layouts localize dynamically in id and en 
         $todoHtml = Blade::render('<vibe:todo><vibe:todo.empty /></vibe:todo>');
         expect($todoHtml)->toContain(__('vibe/todo.empty_title', [], $locale));
 
+        $calendarHtml = Blade::render('<vibe:calendar />');
+        expect($calendarHtml)
+            ->toContain(__('vibe/calendar.today', [], $locale))
+            ->toContain(__('vibe/calendar.views.month', [], $locale));
+
+        $chatHtml = Blade::render('<vibe:chat><vibe:chat.bubble status="read" :edited="true">Hi</vibe:chat.bubble><vibe:chat.typing /></vibe:chat>');
+        expect($chatHtml)
+            ->toContain(__('vibe/chat.status.read', [], $locale))
+            ->toContain(__('vibe/chat.edited', [], $locale))
+            ->toContain(__('vibe/chat.typing', [], $locale));
+
         $baseHtml = Blade::render('<x-docs.layouts.base>Body</x-docs.layouts.base>');
         expect($baseHtml)
             ->toContain('window.VibeCommonI18n')
             ->toContain('window.VibeTodoI18n')
+            ->toContain('window.VibeCalendarI18n')
+            ->toContain('window.VibeChatI18n')
             ->toContain('translate="no"');
 
         $splitHtml = view('auth.layouts.split', ['title' => 'Login', 'slot' => 'Form'])->render();

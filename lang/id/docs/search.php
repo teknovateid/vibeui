@@ -283,6 +283,14 @@ return [
             'title' => 'Chart',
             'subtitle' => 'Grafik batang, garis, donat, dan tren performa',
         ],
+        'calendar' => [
+            'title' => 'Kalender',
+            'subtitle' => 'Kalender jadwal acara interaktif dengan tampilan Bulan, Minggu, Hari, dan Agenda',
+        ],
+        'chat' => [
+            'title' => 'Chat Bubble',
+            'subtitle' => 'Utas obrolan dua sisi, kiri semua, atau kanan semua dengan lampiran, reaksi, dan komposer live',
+        ],
         'dashboard_products' => [
             'title' => 'Dashboard: Semua Produk',
             'subtitle' => 'Ringkasan analitik penjualan, inventori, dan produk',
