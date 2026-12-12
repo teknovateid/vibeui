@@ -48,6 +48,11 @@ return [
     'remove_tag' => 'Remove tag',
     'copied_short' => 'Copied!',
     'copy_all' => 'Copy All',
+    'multiple_placeholder' => 'Add item...',
+    'tag_added' => 'Added :tag. :count items.',
+    'tag_removed' => 'Removed :tag. :count items.',
+    'tags_cleared' => 'All items cleared.',
+    'copy_failed' => 'Failed to copy items.',
     'file_max_files_error' => 'Maximum :count files allowed.',
     'file_max_size_error' => "File ':name' exceeds the :max limit.",
 ];

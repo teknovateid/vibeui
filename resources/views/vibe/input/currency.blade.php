@@ -13,6 +13,8 @@
     'integer' => false,
     'stripDecimals' => false,
     'round' => false,
+    'raw' => true,
+    'keepFormat' => false,
     'description' => null,
     'size' => 'md',
     'variant' => 'primary',
@@ -23,6 +25,8 @@
     'readonly' => false,
     'placeholder' => '0',
     'value' => null,
+    'wrapperClass' => null,
+    'animation' => false,
 ])
 
 @php
@@ -31,7 +35,7 @@
     $xModel = $attributes->whereStartsWith('x-model')->first();
 
     $name = $name ?? ($bindName ? null : $attributes->whereStartsWith('wire:model')->first());
-    $id = $id ?? ($name ?? uniqid('currency-'));
+    $id = $id ?? ($name ?? 'currency-' . bin2hex(random_bytes(4)));
     $errorKey = $errorName ?? ($name ? str_replace(['[', ']'], ['.', ''], rtrim($name, ']')) : null);
 
     $hasError = !empty($error) || ($errorKey && $errors->has($errorKey));
@@ -42,6 +46,7 @@
     $isRequired = $attributes->has('required') && $attributes->get('required') !== false;
 
     $isInteger = $integer || $stripDecimals || ($attributes->has('integer') && $attributes->get('integer') !== false) || ($attributes->has('strip-decimals') && $attributes->get('strip-decimals') !== false) || (int) $precision === 0;
+    $isRaw = $raw && !$keepFormat && !$attributes->has('keep-format');
 
     $initialRaw = '';
     if (!empty($name) && !is_array(old($name))) {
@@ -70,37 +75,108 @@
 
     $wireModel = $attributes->wire('model')->value();
 
-    [$sizeClasses, $affixTextClass] = match ($size) {
-        'xs' => ['h-7 text-xs rounded-md px-2.5', 'text-xs'],
-        'sm' => ['h-8 text-xs rounded-md px-3', 'text-xs'],
-        'lg' => ['h-10 text-sm rounded-lg px-4', 'text-sm'],
-        'xl' => ['h-11 text-base rounded-xl px-5', 'text-sm'],
-        default => ['h-9 text-sm rounded-lg px-3.5', 'text-xs'],
+    $rawExtraClass = trim((string) $attributes->get('class', ''));
+    $wrapperTokens = [];
+    $controlTokens = [];
+    foreach (preg_split('/\s+/', $rawExtraClass, -1, PREG_SPLIT_NO_EMPTY) as $token) {
+        $baseToken = preg_replace('/^(?:[a-z0-9-]+:)+/i', '', $token);
+        if (preg_match('/^(?:w-|min-w-|max-w-|col-span-|col-start-|col-end-|row-span-|row-start-|row-end-|flex-|grow(?:$|\/|-)|shrink(?:$|\/|-)|basis-|order-|self-|justify-self-|place-self-|m-|mx-|my-|mt-|mr-|mb-|ml-|ms-|me-|-m)/', $baseToken)) {
+            $wrapperTokens[] = $token;
+        } else {
+            $controlTokens[] = $token;
+        }
+    }
+    $wrapperExtraClass = implode(' ', $wrapperTokens);
+    $controlExtraClass = implode(' ', $controlTokens);
+    $wrapperAttrBag = new \Illuminate\View\ComponentAttributeBag($wrapperExtraClass !== '' ? ['class' => $wrapperExtraClass] : []);
+    $controlAttrBag = new \Illuminate\View\ComponentAttributeBag($controlExtraClass !== '' ? ['class' => $controlExtraClass] : []);
+
+    [$sizeBase, $affixTextClass, $inputFontSize] = match ($size) {
+        'xs' => ['h-7 text-xs rounded-md px-2.5', 'text-xs', 'text-xs'],
+        'sm' => ['h-8 text-xs rounded-md px-3', 'text-xs', 'text-xs'],
+        'lg' => ['h-10 text-sm rounded-lg px-4', 'text-sm', 'text-sm'],
+        'xl' => ['h-11 text-base rounded-xl px-5', 'text-sm', 'text-base'],
+        default => ['h-9 text-sm rounded-lg px-3.5', 'text-xs', 'text-sm'],
     };
+
+    $sizeClasses = $variant === 'flush'
+        ? preg_replace('/rounded-\S+\s*px-\S+/', 'rounded-none px-0', $sizeBase)
+        : $sizeBase;
 
     $variantClasses = match ($variant) {
-        'outline' => 'bg-transparent border-input focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
-        'filled' => 'bg-muted/60 border-transparent focus-within:bg-background focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
-        'flush' => 'bg-transparent border-b border-border rounded-none px-0 focus-within:border-primary',
-        'ghost' => 'bg-transparent border-transparent hover:bg-muted/40 focus-within:bg-background focus-within:border-primary',
-        default => 'bg-background border-input focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+        'filled' => $hasError
+            ? 'bg-destructive/10 border border-destructive text-destructive focus-within:bg-background focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'bg-muted/60 border border-transparent hover:bg-muted/80 focus-within:bg-background focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+        'flush' => $hasError
+            ? 'border-b border-destructive text-destructive bg-transparent focus-within:border-destructive focus-within:ring-0'
+            : 'border-b border-input bg-transparent focus-within:border-primary focus-within:ring-0',
+        'ghost' => $hasError
+            ? 'border-transparent text-destructive bg-transparent focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'border-transparent bg-transparent hover:bg-muted/40 focus-within:bg-transparent focus-within:ring-2 focus-within:ring-primary/20',
+        'outline' => $hasError
+            ? 'border border-destructive bg-background text-destructive shadow-2xs focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'border border-input bg-background shadow-2xs focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20',
+        'primary' => $hasError
+            ? 'border border-destructive bg-background text-destructive shadow-2xs focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'border border-input bg-background shadow-2xs focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+        default => $hasError
+            ? 'border border-destructive bg-background text-destructive shadow-2xs focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'border border-input bg-background shadow-2xs focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
     };
 
-    $errorBorderClasses = $hasError ? 'border-destructive text-destructive focus-within:border-destructive focus-within:ring-destructive/20' : '';
+    $stateControlClasses = '';
+    if ($isDisabled) {
+        $stateControlClasses = 'opacity-50 pointer-events-none bg-muted/40 cursor-not-allowed';
+    } elseif ($isReadonly) {
+        $stateControlClasses = 'bg-muted/20 cursor-default';
+    }
+
+    $animationClass = match ($animation) {
+        true, 'auto' => ($hasError ? 'animate-vibe-shake' : ''),
+        'shake' => 'animate-vibe-shake',
+        'pop', 'bounce' => 'animate-vibe-pop',
+        'pulse' => 'animate-vibe-pulse',
+        'wobble' => 'animate-vibe-wobble',
+        default => '',
+    };
+
+    $controlClasses = trim("vibe-input-control relative flex items-center w-full transition-colors duration-150 cursor-text overflow-hidden {$sizeClasses} {$variantClasses} {$stateControlClasses} {$animationClass}");
+
+    $describedBy = [];
+    if ($hasError && $errorMessage) {
+        $describedBy[] = "{$id}-error";
+    }
+    if ($description) {
+        $describedBy[] = "{$id}-description";
+    }
+    if ($info && !$hasError) {
+        $describedBy[] = "{$id}-info";
+    }
+    $describedByString = !empty($describedBy) ? implode(' ', $describedBy) : null;
 @endphp
 
-<div class="vibe-input-currency {{ $label || $description ? 'space-y-1.5' : '' }} w-full" @if($bindId) :id="'container-' + ({{ $bindId }})" @elseif($bindName) :id="'container-' + ({{ $bindName }})" @else id="{{ $id }}-container" @endif>
-    @if ($label)
-        <label @if($bindId) :for="'display-' + ({{ $bindId }})" @elseif($bindName) :for="'display-' + ({{ $bindName }})" @else for="{{ $id }}-display" @endif class="block text-xs font-semibold text-foreground select-none">
-            {{ $label }}
-            @if ($isRequired)
-                <span class="text-destructive font-bold ml-0.5" aria-hidden="true">*</span>
-            @endif
-        </label>
-    @endif
+<div {{ $wrapperAttrBag->twMerge(['class' => trim("vibe-input-currency w-full {$wrapperClass}")]) }} @if($bindId) :id="'container-' + ({{ $bindId }})" @elseif($bindName) :id="'container-' + ({{ $bindName }})" @else id="{{ $id }}-container" @endif>
+    @if (!$bindId && !$bindName)
+        <vibe:partials.field-label
+            :for="$id . '-display'"
+            :label="$label"
+            :required="$isRequired"
+            :description="$description"
+            :descriptionId="$id . '-description'"
+        />
+    @else
+        @if ($label)
+            <label @if($bindId) :for="'display-' + ({{ $bindId }})" @else :for="'display-' + ({{ $bindName }})" @endif class="block text-xs font-semibold text-foreground mb-1.5 select-none">
+                {{ $label }}
+                @if ($isRequired)
+                    <span class="text-destructive font-bold ml-0.5" aria-hidden="true">*</span>
+                @endif
+            </label>
+        @endif
 
-    @if ($description)
-        <p class="text-xs text-muted-foreground select-none">{{ $description }}</p>
+        @if ($description)
+            <p @if($bindId) :id="'description-' + ({{ $bindId }})" @else :id="'description-' + ({{ $bindName }})" @endif class="mb-1.5 text-xs text-muted-foreground select-none">{{ $description }}</p>
+        @endif
     @endif
 
     <div 
@@ -113,6 +189,7 @@
             allowNegative: {{ $allowNegative ? 'true' : 'false' }},
             isInteger: {{ $isInteger ? 'true' : 'false' }},
             round: {{ $round ? 'true' : 'false' }},
+            isRaw: {{ $isRaw ? 'true' : 'false' }},
 
             init() {
                 @if ($xModel)
@@ -146,7 +223,7 @@
                             this.displayValue = this.formatNumber(this.rawValue);
                             let hidden = this.$refs.hiddenInput;
                             if (hidden) {
-                                hidden.value = this.rawValue;
+                                hidden.value = this.isRaw ? this.rawValue : this.displayValue;
                             }
                         }
                     });
@@ -176,8 +253,12 @@
                             this.syncModel();
                         @endif
                     }
-                    if (hidden.value !== this.rawValue) {
-                        hidden.value = this.rawValue;
+                    if (this.isRaw) {
+                        if (hidden.value !== this.rawValue) {
+                            hidden.value = this.rawValue;
+                        }
+                    } else if (hidden.value !== this.displayValue) {
+                        hidden.value = this.displayValue;
                     }
                 });
             },
@@ -291,7 +372,7 @@
 
                 let hidden = this.$refs.hiddenInput;
                 if (hidden) {
-                    hidden.value = this.rawValue;
+                    hidden.value = this.isRaw ? this.rawValue : this.displayValue;
                     hidden.dispatchEvent(new Event('input', { bubbles: true }));
                     hidden.dispatchEvent(new Event('change', { bubbles: true }));
                 }
@@ -305,7 +386,8 @@
             }
         }"
         {{ $attributes->whereStartsWith('@') }}
-        {{ $attributes->only('class')->twMerge(['class' => "vibe-input-control relative flex items-center w-full border shadow-2xs transition-colors duration-150 {$sizeClasses} {$variantClasses} {$errorBorderClasses}"]) }}
+        {{ $controlAttrBag->twMerge(['class' => $controlClasses]) }}
+        onclick="if (!event.target.closest('button, a, input')) this.querySelector('input:not([type=hidden])')?.focus()"
     >
         @if ($prefix)
             <span class="mr-2 text-muted-foreground font-semibold select-none {{ $affixTextClass }} pointer-events-none shrink-0">
@@ -323,13 +405,16 @@
             @else
                 id="{{ $id }}-display"
             @endif
+            vibe:error="{{ $id }}-error"
             x-model="displayValue"
             @input="handleInput($event)"
             placeholder="{{ $placeholder }}"
+            aria-invalid="{{ $hasError ? 'true' : 'false' }}"
+            @if (!$bindId && !$bindName && $describedByString) aria-describedby="{{ $describedByString }}" @endif
             @if($isDisabled) disabled @endif
             @if($isReadonly) readonly @endif
             @if($isRequired) required @endif
-            class="w-full bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none text-left font-medium min-w-0"
+            class="w-full bg-transparent {{ $inputFontSize }} {{ $hasError ? 'text-destructive placeholder:text-destructive/50' : 'text-foreground placeholder:text-muted-foreground' }} focus:outline-none text-left font-medium tabular-nums min-w-0 disabled:pointer-events-none read-only:cursor-default"
         />
 
         <input 
@@ -347,9 +432,8 @@
             @elseif($bindName)
                 :name="{{ $bindName }}"
             @endif
-            :value="rawValue"
+            :value="isRaw ? rawValue : displayValue"
             @if($wireModel) wire:model="{{ $wireModel }}" @endif
-            @if($hasError) aria-invalid="true" @endif
         />
 
         @if ($suffix)
