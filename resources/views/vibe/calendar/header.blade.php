@@ -1,10 +1,10 @@
 <div class="vibe-calendar-header flex flex-col gap-3 p-3.5 sm:p-4 border-b border-border/80">
     <div class="flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex flex-wrap items-center gap-2 min-w-0">
-            <div class="inline-flex items-center gap-1" role="group" aria-label="{{ $i18n['navigation_label'] ?? 'Calendar navigation' }}">
+        <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+            <vibe:button.group :attached="true" variant="attached" aria-label="{{ $i18n['navigation_label'] ?? 'Calendar navigation' }}">
                 <vibe:button
                     type="button"
-                    variant="secondary"
+                    variant="surface"
                     size="icon-sm"
                     :x-data="false"
                     @click="navigatePeriod(-1)"
@@ -19,7 +19,7 @@
                 @if ($showTodayButton)
                     <vibe:button
                         type="button"
-                        variant="secondary"
+                        variant="surface"
                         size="sm"
                         :x-data="false"
                         @click="goToday()"
@@ -30,7 +30,7 @@
 
                 <vibe:button
                     type="button"
-                    variant="secondary"
+                    variant="surface"
                     size="icon-sm"
                     :x-data="false"
                     @click="navigatePeriod(1)"
@@ -41,7 +41,7 @@
                         <path d="m9 18 6-6-6-6" />
                     </svg>
                 </vibe:button>
-            </div>
+            </vibe:button.group>
 
             <h2 class="text-sm sm:text-base font-semibold tracking-tight text-foreground truncate" x-text="periodTitle"></h2>
 
@@ -96,33 +96,31 @@
 
     @if ($showCategoryFilter && is_array($categories) && count($categories) > 0)
         <div
-            class="flex flex-wrap items-center gap-1.5"
+            class="vibe-calendar-filters items-center gap-1.5"
             role="group"
             aria-label="{{ $i18n['categories_label'] ?? 'Category filters' }}"
         >
-            <vibe:button
+            <button
                 type="button"
-                variant="secondary"
-                size="xs"
-                class="rounded-full"
-                :x-data="false"
+                class="inline-flex items-center justify-center h-7 px-2.5 rounded-full border text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring select-none"
                 @click="toggleCategory('__all__')"
-                ::aria-pressed="activeCategories.length === 0 ? 'true' : 'false'"
-                ::class="activeCategories.length === 0 ? 'ring-1 ring-primary/40 bg-primary/10 text-primary' : 'opacity-80'"
+                :aria-pressed="activeCategories.length === 0 ? 'true' : 'false'"
+                :class="activeCategories.length === 0
+                    ? 'bg-primary text-primary-foreground border-primary font-semibold shadow-2xs'
+                    : 'bg-transparent text-muted-foreground border-border/70 hover:bg-muted/50 hover:text-foreground'"
             >
                 {{ $i18n['all_categories'] ?? 'All' }}
-            </vibe:button>
+            </button>
 
             <template x-for="cat in categories" :key="cat.key">
-                <vibe:button
+                <button
                     type="button"
-                    variant="secondary"
-                    size="xs"
-                    class="rounded-full gap-1.5"
-                    :x-data="false"
+                    class="inline-flex items-center justify-center gap-1.5 h-7 px-2.5 rounded-full border text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring select-none"
                     @click="toggleCategory(cat.key)"
-                    ::aria-pressed="activeCategories.includes(cat.key) ? 'true' : 'false'"
-                    ::class="activeCategories.includes(cat.key) ? 'ring-1 ring-primary/40 bg-primary/10 text-foreground' : 'opacity-80'"
+                    :aria-pressed="activeCategories.includes(cat.key) ? 'true' : 'false'"
+                    :class="activeCategories.includes(cat.key)
+                        ? 'bg-secondary text-foreground border-foreground/25 font-medium shadow-2xs'
+                        : 'bg-transparent text-muted-foreground border-border/70 hover:bg-muted/50 hover:text-foreground opacity-80 hover:opacity-100'"
                 >
                     <span
                         class="size-2 rounded-full shrink-0"
@@ -135,9 +133,10 @@
                             'bg-muted-foreground': cat.color === 'secondary',
                             'bg-violet-500': cat.color === 'violet',
                         }"
+                        aria-hidden="true"
                     ></span>
                     <span x-text="cat.label"></span>
-                </vibe:button>
+                </button>
             </template>
         </div>
     @endif

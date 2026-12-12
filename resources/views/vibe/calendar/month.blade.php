@@ -18,15 +18,17 @@
         </div>
 
         {{-- 6-Week Date Grid --}}
-        <div class="grid grid-cols-7 divide-x divide-y divide-border/60 border-b border-border/60">
+        <div class="grid grid-cols-7">
             <template x-for="cell in monthCells" :key="cell.iso">
                 <div
                     role="gridcell"
-                    class="vibe-calendar-cell relative min-h-24 sm:min-h-28 p-1.5 transition-colors flex flex-col gap-1"
+                    @click="if ($event.target === $event.currentTarget) handleDateClick(cell.iso, null)"
+                    @contextmenu.prevent="openContextMenu($event, { date: cell.iso, dayEvents: cell.events })"
+                    class="vibe-calendar-cell relative min-h-24 sm:min-h-28 p-1.5 border-r border-b border-border/60 [&:nth-child(7n)]:border-r-0 [&:nth-last-child(-n+7)]:border-b-0 transition-colors flex flex-col gap-1.5"
                     :class="{
                         'bg-muted/20 text-muted-foreground': !cell.isCurrentMonth,
-                        'bg-muted/10': cell.isCurrentMonth && weekendTint && cell.isWeekend,
-                        'bg-primary/5': cell.isToday,
+                        'bg-primary/[0.04]': cell.isToday,
+                        'bg-muted/10': !cell.isToday && cell.isCurrentMonth && weekendTint && cell.isWeekend,
                         'opacity-30': !cell.visible,
                     }"
                 >
@@ -41,7 +43,14 @@
                                 ? 'bg-primary text-primary-foreground font-semibold'
                                 : (cell.isCurrentMonth ? 'text-foreground hover:bg-muted' : 'text-muted-foreground/70 hover:bg-muted/60')"
                             @click="handleDateClick(cell.iso, null)"
-                            @keydown="handleGridKeydown($event, cell.iso)"
+                            @keydown="
+                                if (($event.shiftKey && $event.key === 'F10') || $event.key === 'ContextMenu') {
+                                    $event.preventDefault();
+                                    openContextMenu($event, { date: cell.iso, dayEvents: cell.events });
+                                } else {
+                                    handleGridKeydown($event, cell.iso);
+                                }
+                            "
                             x-text="cell.day"
                         ></button>
                     </div>
@@ -50,26 +59,36 @@
                         <template x-for="ev in cell.visibleEvents" :key="ev.id + '-' + cell.iso">
                             <button
                                 type="button"
-                                class="vibe-calendar-event-chip w-full flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 text-left text-[11px] font-medium transition-colors cursor-pointer min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                class="vibe-calendar-event-chip w-full flex flex-col gap-0.5 rounded-md border border-l-[3px] px-2 py-1 text-left transition-colors cursor-pointer min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 :class="ev.style.chip"
                                 :title="ev.title + ' • ' + ev.timeLabel"
                                 :aria-label="ev.title + ', ' + ev.timeLabel"
                                 @click.stop="handleEventClick(ev, cell.iso)"
+                                @contextmenu.prevent.stop="openContextMenu($event, { date: cell.iso, event: ev, dayEvents: cell.events })"
                             >
-                                <span class="size-1.5 rounded-full shrink-0" :class="ev.style.dot" aria-hidden="true"></span>
+                                <template x-if="ev.startTimeText">
+                                    <span class="inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground tabular-nums leading-none">
+                                        <span class="size-1.5 rounded-full shrink-0" :class="ev.style.dot" aria-hidden="true"></span>
+                                        <span x-text="ev.startTimeText"></span>
+                                    </span>
+                                </template>
                                 <span
                                     x-show="ev.startTimeText"
-                                    class="shrink-0 font-mono text-[10px] opacity-80 tabular-nums"
-                                    x-text="ev.startTimeText"
+                                    class="text-[11px] font-medium text-foreground leading-snug line-clamp-2 break-words"
+                                    x-text="ev.title"
                                 ></span>
-                                <span class="min-w-0 flex-1 truncate" x-text="ev.title"></span>
+
+                                <span x-show="!ev.startTimeText" class="flex items-start gap-1.5 min-w-0">
+                                    <span class="size-1.5 rounded-full shrink-0 mt-1" :class="ev.style.dot" aria-hidden="true"></span>
+                                    <span class="text-[11px] font-medium text-foreground leading-snug line-clamp-2 break-words" x-text="ev.title"></span>
+                                </span>
                             </button>
                         </template>
 
                         <template x-if="cell.overflowCount > 0">
                             <button
                                 type="button"
-                                class="w-full text-left px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                class="w-full text-left px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 @click.stop="openOverflowDay(cell)"
                                 x-text="cell.moreLabel"
                             ></button>

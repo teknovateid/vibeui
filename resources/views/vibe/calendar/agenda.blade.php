@@ -18,6 +18,7 @@
         <template x-for="group in agendaGroups" :key="'agenda-' + group.iso">
             <div class="rounded-xl border border-border/80 bg-background/60 overflow-hidden">
                 <div
+                    @contextmenu.prevent="openContextMenu($event, { date: group.iso, dayEvents: group.events })"
                     class="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-border/60"
                     :class="group.isToday ? 'bg-primary/8' : 'bg-muted/35'"
                 >
@@ -46,6 +47,7 @@
                             type="button"
                             class="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 text-left hover:bg-muted/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                             @click="handleEventClick(ev, group.iso)"
+                            @contextmenu.prevent.stop="openContextMenu($event, { date: group.iso, event: ev, dayEvents: group.events })"
                         >
                             <div class="flex items-start sm:items-center gap-2.5 min-w-0">
                                 <span class="size-2.5 rounded-full shrink-0 mt-1 sm:mt-0" :class="ev.style.dot" aria-hidden="true"></span>

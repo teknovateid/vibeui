@@ -19,6 +19,7 @@
     'showOutsideDays' => true,
     'weekendTint' => true,
     'detailModal' => true,
+    'contextMenu' => true,
     'locale' => null,
     'emptyTitle' => null,
     'emptyDescription' => null,
@@ -67,6 +68,7 @@
         'showOutsideDays' => (bool) $showOutsideDays,
         'weekendTint' => (bool) $weekendTint,
         'detailModal' => (bool) $detailModal,
+        'contextMenu' => (bool) $contextMenu,
         'i18n' => $i18n,
     ];
 @endphp
@@ -92,12 +94,17 @@
         categories: @js(array_values(is_array($categories) ? $categories : [])),
         weekdayHeaders: [],
         monthCells: [],
+        monthWeeks: [],
         weekDays: [],
         activeTimeGridDays: [],
         hours: [],
         agendaGroups: [],
         activeEvent: null,
         overflowDay: null,
+        formMode: null,
+        formError: '',
+        eventForm: { id: '', title: '', allDay: false, startDate: '', startTime: '09:00', endDate: '', endTime: '10:00', category: '', color: 'primary', location: '', description: '' },
+        ctxMenu: { open: false, x: 0, y: 0, targetDate: '', targetTime: '', targetEvent: null, dayEvents: [] },
         isModalOpen: false,
         init() {
             var self = this;
@@ -129,6 +136,13 @@
         handleDateClick() {},
         handleEventClick() {},
         openOverflowDay() {},
+        openContextMenu() {},
+        closeContextMenu() {},
+        handleMenuKeydown() {},
+        openCreateEventModal() {},
+        openEditEventModal() {},
+        submitEventForm() {},
+        deleteCalendarEvent() {},
         closeDialog() {},
         onDialogClose() {},
         handleDialogPointerDown() {},
@@ -159,7 +173,11 @@
         ])
     </div>
 
-    @if ($detailModal)
+    @if ($detailModal || $contextMenu)
         @include('vibe.calendar.modal', ['i18n' => $i18n])
+    @endif
+
+    @if ($contextMenu)
+        @include('vibe.calendar.context-menu', ['i18n' => $i18n])
     @endif
 </div>
