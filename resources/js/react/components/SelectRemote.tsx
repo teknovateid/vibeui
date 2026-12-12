@@ -479,7 +479,7 @@ export function SelectRemote({
     return (
         <div
             ref={rootRef}
-            className={cn('vibe-select vibe-select-remote relative w-full', wrapperClassName)}
+            className={cn('vibe-select vibe-select-remote', multiple ? 'vibe-select-multiple' : 'vibe-select-single', 'relative w-full', wrapperClassName)}
             {...{ 'vibe:select': '', ...(multiple ? { 'vibe:select:multiple': '' } : {}) }}
             onKeyDown={handleKeyDown}
             onKeyUp={(event) => handleSelectKeyUp(event, suppressSpaceKeyUpRef, searchInputRef)}

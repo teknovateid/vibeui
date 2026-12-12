@@ -214,6 +214,7 @@ test('all vibe css files avoid data/vibe attribute selectors and keep per-layout
     foreach ($cssFiles as $file) {
         $content = File::get($file);
         $this->assertStringNotContainsString('[vibe:', $content, "Unexpected [vibe: selector in {$file}");
+        $this->assertStringNotContainsString('[vibe\\:', $content, "Unexpected escaped [vibe\\: selector in {$file}");
         $this->assertStringNotContainsString('[data-vibe', $content, "Unexpected [data-vibe selector in {$file}");
 
         if (basename($file) !== 'filepond.css') {

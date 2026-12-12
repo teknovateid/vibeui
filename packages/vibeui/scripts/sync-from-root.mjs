@@ -62,7 +62,6 @@ fs.writeFileSync(
     [
         '@source "../src/**/*.tsx";',
         '@import "./app.css";',
-        '@import "./dialog-top-layer.css";',
         '@import "./chart.css";',
         '@import "./slider.css";',
         '@import "./highlightjs.css";',

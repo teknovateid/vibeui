@@ -32,7 +32,9 @@
 
     $hoverClasses = $hoverable ? '[&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-table-row-hover' : '';
 
-    $tableCompiledClasses = trim("{$baseTableClasses} {$densityClasses} {$variantClasses} {$hoverClasses}");
+    $selectableClasses = $selectable ? 'vibe-table-selectable vibe-datatable-drag-select' : '';
+
+    $tableCompiledClasses = trim("{$baseTableClasses} {$densityClasses} {$variantClasses} {$hoverClasses} {$selectableClasses}");
 @endphp
 
 @pushOnce('head', 'vibe-table-js')

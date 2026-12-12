@@ -464,7 +464,9 @@ export function Editable({
                 ...(size !== 'md' ? { 'vibe:editable:size': size } : {}),
             }}
             className={cn(
-                'vibe-editable relative group/editable max-w-full',
+                'vibe-editable',
+                `vibe-editable-${size}`,
+                'relative group/editable max-w-full',
                 block ? 'flex flex-col w-full' : 'inline-flex flex-col align-middle',
                 editing && 'is-editing',
                 disabled && 'opacity-55 pointer-events-none',

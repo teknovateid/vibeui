@@ -895,7 +895,7 @@ export function initChoiceGroups() {
 
     const GROUP_ATTR = 'vibe:choice-group';
     const GROUP_SELECTOR = '[vibe\\:choice-group]';
-    const ALL_SELECTOR = '[data-vibe-group-all="true"]';
+    const ALL_SELECTOR = '[vibe\\:group\\:all="true"], [data-vibe-group-all="true"]';
     const syncingGroups = new WeakSet();
 
     const isInputDisabled = (el) => {
@@ -938,9 +938,12 @@ export function initChoiceGroups() {
         const allChecked = total > 0 && checkedCount === total;
         const isMixed = total > 0 && checkedCount > 0 && checkedCount < total;
 
-        groupEl.dataset.selectedCount = String(checkedCount);
-        groupEl.dataset.totalCount = String(total);
-        groupEl.dataset.state = allChecked ? 'all' : (isMixed ? 'mixed' : 'none');
+        const state = allChecked ? 'all' : (isMixed ? 'mixed' : 'none');
+        groupEl.setAttribute('vibe:choice-group:selected-count', String(checkedCount));
+        groupEl.setAttribute('vibe:choice-group:total-count', String(total));
+        groupEl.setAttribute('vibe:choice-group:state', state);
+        groupEl.classList.toggle('is-all', allChecked);
+        groupEl.classList.toggle('is-mixed', isMixed);
 
         masters.forEach((master) => {
             master.checked = allChecked;

@@ -725,6 +725,19 @@ textarea:user-invalid {
         to { translate: 100cqi; }
     }
 
+    dialog:modal {
+        overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+        overflow: hidden;
+        overscroll-behavior: contain;
+    }
+
+    dialog.vibe-modal:not([open]) {
+        display: none;
+    }
+
     dialog.vibe-modal:modal {
         overscroll-behavior: contain;
     }
@@ -803,6 +816,8 @@ textarea:user-invalid {
         dialog.vibe-modal,
         dialog.vibe-modal::backdrop,
         [popover].vibe-toast-popover,
+        .vibe-toast,
+        .vibe-alert,
         .vibe-sheet,
         .vibe-sheet-body > div,
         .vibe-sheet-backdrop {
@@ -1479,37 +1494,37 @@ textarea:user-invalid {
 }
 
 /* Match slotted Select and DateTime heights to idle Editable triggers for 0px row shift. */
-[vibe\:editable][vibe\:editable\:size="xs"] .vibe-editable-control-wrap :is(.vibe-select-trigger, .vibe-date-time input[type="text"]) {
+.vibe-editable.vibe-editable-xs .vibe-editable-control-wrap :is(.vibe-select-trigger, .vibe-date-time input[type="text"]) {
     height: 1.5rem;
     min-height: 1.5rem;
 }
 
-[vibe\:editable][vibe\:editable\:size="sm"] .vibe-editable-control-wrap :is(.vibe-select-trigger, .vibe-date-time input[type="text"]) {
+.vibe-editable.vibe-editable-sm .vibe-editable-control-wrap :is(.vibe-select-trigger, .vibe-date-time input[type="text"]) {
     height: 1.75rem;
     min-height: 1.75rem;
 }
 
-[vibe\:editable]:not([vibe\:editable\:size]) .vibe-editable-control-wrap :is(.vibe-select-trigger, .vibe-date-time input[type="text"]) {
+.vibe-editable:is(.vibe-editable-md, :not(.vibe-editable-xs, .vibe-editable-sm, .vibe-editable-lg, .vibe-editable-xl)) .vibe-editable-control-wrap :is(.vibe-select-trigger, .vibe-date-time input[type="text"]) {
     height: 2rem;
     min-height: 2rem;
 }
 
-[vibe\:editable][vibe\:editable\:size="lg"] .vibe-editable-control-wrap :is(.vibe-select-trigger, .vibe-date-time input[type="text"]) {
+.vibe-editable.vibe-editable-lg .vibe-editable-control-wrap :is(.vibe-select-trigger, .vibe-date-time input[type="text"]) {
     height: 2.25rem;
     min-height: 2.25rem;
 }
 
-[vibe\:editable][vibe\:editable\:size="xl"] .vibe-editable-control-wrap :is(.vibe-select-trigger, .vibe-date-time input[type="text"]) {
+.vibe-editable.vibe-editable-xl .vibe-editable-control-wrap :is(.vibe-select-trigger, .vibe-date-time input[type="text"]) {
     height: 2.5rem;
     min-height: 2.5rem;
 }
 
 /* Single indicator node per Select option controlled by parent mode and aria-selected state. */
-[vibe\:select\:multiple="false"] .vibe-select-indicator {
+.vibe-select-single .vibe-select-indicator {
     color: var(--primary);
 }
 
-[vibe\:select\:multiple="true"] .vibe-select-indicator {
+.vibe-select-multiple .vibe-select-indicator {
     width: 1rem;
     height: 1rem;
     border-radius: 0.25rem;
@@ -1519,13 +1534,13 @@ textarea:user-invalid {
     transition: background-color 150ms, border-color 150ms;
 }
 
-[vibe\:select\:multiple="true"] .vibe-select-indicator > svg {
+.vibe-select-multiple .vibe-select-indicator > svg {
     width: 0.75rem;
     height: 0.75rem;
     stroke-width: 2;
 }
 
-[vibe\:select\:multiple="true"] [aria-selected="true"] .vibe-select-indicator {
+.vibe-select-multiple [aria-selected="true"] .vibe-select-indicator {
     background-color: var(--primary);
     border-color: var(--primary);
 }
@@ -1553,8 +1568,6 @@ table tbody tr.vibe-row-drag-deselecting {
 }
 
 .vibe-table tbody tr.is-selected:not(.vibe-row-drag-deselecting),
-table[vibe\:datatable\:drag-select] tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting),
-table[vibe\:datatable\:drag-select]:not(:has(td.vibe-datatable-bulk-cell)) tbody tr:has(td input[type="checkbox"]:not([role="switch"]):checked):not(.vibe-row-drag-deselecting),
 table.vibe-datatable-drag-select tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting),
 table.vibe-datatable-drag-select:not(:has(td.vibe-datatable-bulk-cell)) tbody tr:has(td input[type="checkbox"]:not([role="switch"]):checked):not(.vibe-row-drag-deselecting),
 table.vibe-datatable-bulk-select tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting) {
@@ -1562,8 +1575,6 @@ table.vibe-datatable-bulk-select tbody tr:has(td.vibe-datatable-bulk-cell input[
 }
 
 .vibe-table tbody tr.is-selected:not(.vibe-row-drag-deselecting):hover,
-table[vibe\:datatable\:drag-select] tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting):hover,
-table[vibe\:datatable\:drag-select]:not(:has(td.vibe-datatable-bulk-cell)) tbody tr:has(td input[type="checkbox"]:not([role="switch"]):checked):not(.vibe-row-drag-deselecting):hover,
 table.vibe-datatable-drag-select tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting):hover,
 table.vibe-datatable-drag-select:not(:has(td.vibe-datatable-bulk-cell)) tbody tr:has(td input[type="checkbox"]:not([role="switch"]):checked):not(.vibe-row-drag-deselecting):hover,
 table.vibe-datatable-bulk-select tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting):hover {
@@ -1571,13 +1582,11 @@ table.vibe-datatable-bulk-select tbody tr:has(td.vibe-datatable-bulk-cell input[
 }
 
 .vibe-table tbody tr.vibe-row-drag-selecting,
-table[vibe\:datatable\:drag-select] tbody tr.vibe-row-drag-selecting,
 table.vibe-datatable-drag-select tbody tr.vibe-row-drag-selecting {
     background-color: color-mix(in oklab, var(--primary) 22%, transparent);
 }
 
 .vibe-table tbody tr.vibe-row-drag-selecting:hover,
-table[vibe\:datatable\:drag-select] tbody tr.vibe-row-drag-selecting:hover,
 table.vibe-datatable-drag-select tbody tr.vibe-row-drag-selecting:hover {
     background-color: color-mix(in oklab, var(--primary) 24%, transparent);
 }

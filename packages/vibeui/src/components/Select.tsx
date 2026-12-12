@@ -659,26 +659,29 @@ export function SelectOptionItem({
                     </span>
                 ) : null}
             </div>
-            <span className="vibe-select-indicator shrink-0 flex items-center justify-center" aria-hidden="true">
-                {multiple ? (
-                    <span
-                        className={cn(
-                            'size-4 rounded-sm border flex items-center justify-center transition-colors',
-                            isSelected ? 'bg-primary border-primary text-primary-foreground' : 'border-input bg-background',
-                        )}
-                    >
-                        {isSelected ? (
-                            <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M4 12.611 8.923 17.5 20 6.5" />
-                            </svg>
-                        ) : null}
-                    </span>
-                ) : isSelected ? (
-                    <svg className="size-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M4 12.611 8.923 17.5 20 6.5" />
-                    </svg>
-                ) : null}
-            </span>
+            {multiple ? (
+                <span
+                    className={cn(
+                        'vibe-select-indicator shrink-0 size-4 rounded-sm border flex items-center justify-center transition-colors',
+                        isSelected ? 'bg-primary border-primary text-primary-foreground' : 'border-input bg-background',
+                    )}
+                    aria-hidden="true"
+                >
+                    {isSelected ? (
+                        <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M4 12.611 8.923 17.5 20 6.5" />
+                        </svg>
+                    ) : null}
+                </span>
+            ) : (
+                <span className="vibe-select-indicator shrink-0 flex items-center justify-center text-primary" aria-hidden="true">
+                    {isSelected ? (
+                        <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M4 12.611 8.923 17.5 20 6.5" />
+                        </svg>
+                    ) : null}
+                </span>
+            )}
         </button>
     );
 }
@@ -1112,7 +1115,7 @@ export function Select({
     return (
         <div
             ref={rootRef}
-            className={cn('vibe-select relative w-full', wrapperClassName)}
+            className={cn('vibe-select', multiple ? 'vibe-select-multiple' : 'vibe-select-single', 'relative w-full', wrapperClassName)}
             {...{ 'vibe:select': '', ...(multiple ? { 'vibe:select:multiple': '' } : {}) }}
             onKeyDown={handleKeyDown}
             onKeyUp={(event) => handleSelectKeyUp(event, suppressSpaceKeyUpRef, searchInputRef)}

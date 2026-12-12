@@ -35,7 +35,9 @@
         @endif
         {{ $attributes->merge($customAttributes['table'])
             ->class([
-                'w-full text-left text-sm caption-bottom select-text border-collapse' => $customAttributes['table']['default'] ?? true
+                'w-full text-left text-sm caption-bottom select-text border-collapse' => $customAttributes['table']['default'] ?? true,
+                'vibe-datatable-bulk-select' => $hasBulkActionsSection,
+                'vibe-datatable-drag-select' => $enableDragSelect,
             ])
             ->except(['default','default-styling','default-colors']) }}
     >
