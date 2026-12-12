@@ -360,7 +360,7 @@ class ComponentRegistry
         return match ($group) {
             'form', 'input', 'textarea', 'select', 'checkbox', 'radio', 'switch', 'range', 'date-time', 'filepond', 'editor', 'dynamic-form', 'editable' => 'Forms & Inputs',
             'modal', 'sheet', 'dropdown', 'context', 'alert', 'toast', 'preview' => 'Actions, Overlays & Feedback',
-            'datatable', 'table', 'grid', 'grid-list', 'pagination', 'show', 'highlight', 'todo', 'stepper', 'swipe', 'slider', 'clipboard', 'chart', 'display' => 'Data, Lists & Display',
+            'datatable', 'table', 'grid', 'grid-list', 'pagination', 'show', 'highlight', 'todo', 'calendar', 'chat', 'stepper', 'swipe', 'slider', 'clipboard', 'chart', 'display' => 'Data, Lists & Display',
             'header', 'nav', 'breadcrumb', 'tabs', 'accordion', 'toc', 'seo' => 'Layout, Navigation & SEO',
             default => 'UI Primitives',
         };
@@ -393,6 +393,14 @@ class ComponentRegistry
 
         if (in_array($group, ['modal', 'sheet'], true)) {
             $rules[] = "Trigger programmatically via `\$vibe.{$group}('id').open()/.close()` or Alpine `\$dispatch('open-{$group}', 'id')`.";
+        }
+
+        if ($group === 'calendar') {
+            $rules[] = 'Pass structured `events` (`id`, `title`, `start`, optional `end`, `allDay`, `category`, `color`, `location`, `description`, `url`) and `categories` (`key`, `label`, `color`); listen to `vibe:calendar-event-click` (cancelable to suppress built-in `detailModal`), `vibe:calendar-date-click`, `vibe:calendar-view-change`, and `vibe:calendar-navigate`.';
+        }
+
+        if ($group === 'chat') {
+            $rules[] = 'Compose `<vibe:chat>` (`align`: `split`|`left`|`right`, `autoScroll`, `surface`) with `<vibe:chat.bubble>` (`position`, `variant`, `grouped`, `tail`, `avatar`, `name`, `role`, `time`, `edited`, `status`, `reply`, `attachments` rendered as `size-16` tiles with ImageLightbox, `reactions`), `<vibe:chat.typing>`, and `<vibe:chat.date>`; pair with `<vibe:textarea>` or `<vibe:textarea.prompt>` inside `x-slot:composer`.';
         }
 
         return $rules;

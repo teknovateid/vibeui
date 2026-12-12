@@ -100,6 +100,8 @@
         window.VibeCommonI18n = @js(__('vibe/common'));
         window.VibeTodoI18n = @js(__('vibe/todo'));
         window.VibeEditableI18n = @js(__('vibe/editable'));
+        window.VibeCalendarI18n = @js(__('vibe/calendar'));
+        window.VibeChatI18n = @js(__('vibe/chat'));
     </script>
     @livewireScripts
     @stack('body')
