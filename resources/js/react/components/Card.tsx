@@ -1,4 +1,4 @@
-import { useState, type HTMLAttributes, type ReactNode } from 'react';
+import { useState, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { cn } from '../lib/cn';
 
 export type CardVariant = 'default' | 'outline' | 'ghost' | 'flat' | 'muted' | 'elevated' | 'container';
@@ -24,51 +24,52 @@ const CARD_PADDING: Record<CardPadding, string> = {
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
     variant?: CardVariant;
     padding?: CardPadding;
+    ref?: Ref<HTMLDivElement>;
 }
 
-export function Card({ variant = 'default', padding = 'md', className, children, ...rest }: CardProps) {
+export function Card({ variant = 'default', padding = 'md', ref, className, children, ...rest }: CardProps) {
     return (
-        <div className={cn('vibe-card text-card-foreground', CARD_PADDING[padding] ?? CARD_PADDING.md, CARD_VARIANTS[variant], className)} {...rest}>
+        <div ref={ref} className={cn('vibe-card text-card-foreground', CARD_PADDING[padding] ?? CARD_PADDING.md, CARD_VARIANTS[variant], className)} {...rest}>
             {children}
         </div>
     );
 }
 
-export function CardHeader({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
+export function CardHeader({ ref, className, children, ...rest }: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> }) {
     return (
-        <div className={cn('vibe-card-header flex flex-col gap-1.5 pb-2 border-b border-border', className)} {...rest}>
+        <div ref={ref} className={cn('vibe-card-header flex flex-col gap-1.5 pb-2 border-b border-border', className)} {...rest}>
             {children}
         </div>
     );
 }
 
-export function CardTitle({ className, children, ...rest }: HTMLAttributes<HTMLHeadingElement>) {
+export function CardTitle({ ref, className, children, ...rest }: HTMLAttributes<HTMLHeadingElement> & { ref?: Ref<HTMLHeadingElement> }) {
     return (
-        <h3 className={cn('vibe-card-title font-semibold text-base sm:text-lg leading-none tracking-tight text-foreground', className)} {...rest}>
+        <h3 ref={ref} className={cn('vibe-card-title font-semibold text-base sm:text-lg leading-none tracking-tight text-foreground', className)} {...rest}>
             {children}
         </h3>
     );
 }
 
-export function CardDescription({ className, children, ...rest }: HTMLAttributes<HTMLParagraphElement>) {
+export function CardDescription({ ref, className, children, ...rest }: HTMLAttributes<HTMLParagraphElement> & { ref?: Ref<HTMLParagraphElement> }) {
     return (
-        <p className={cn('vibe-card-description text-sm text-muted-foreground leading-relaxed', className)} {...rest}>
+        <p ref={ref} className={cn('vibe-card-description text-sm text-muted-foreground leading-relaxed', className)} {...rest}>
             {children}
         </p>
     );
 }
 
-export function CardContent({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
+export function CardContent({ ref, className, children, ...rest }: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> }) {
     return (
-        <div className={cn('vibe-card-content text-sm text-card-foreground py-4', className)} {...rest}>
+        <div ref={ref} className={cn('vibe-card-content text-sm text-card-foreground py-4', className)} {...rest}>
             {children}
         </div>
     );
 }
 
-export function CardFooter({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
+export function CardFooter({ ref, className, children, ...rest }: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> }) {
     return (
-        <div className={cn('vibe-card-footer flex items-center justify-between gap-3 pt-4 border-t border-border', className)} {...rest}>
+        <div ref={ref} className={cn('vibe-card-footer flex items-center justify-between gap-3 pt-4 border-t border-border', className)} {...rest}>
             {children}
         </div>
     );
@@ -169,21 +170,21 @@ function CardAlertIcon({ variant }: { variant: string }) {
     );
 }
 
-export interface CardAlertProps {
+export interface CardAlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
     variant?: CardAlertVariant;
     appearance?: CardAlertAppearance;
     size?: CardAlertSize;
-    title?: string;
-    description?: string;
+    title?: ReactNode;
+    description?: ReactNode;
     icon?: ReactNode | boolean;
     actions?: ReactNode;
     rounded?: 'none' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
     animation?: boolean | 'auto' | 'shake' | 'pop' | 'bounce' | 'pulse' | 'wobble';
     sparkles?: boolean;
     dismissible?: boolean;
+    closeLabel?: string;
     onDismiss?: () => void;
-    children?: ReactNode;
-    className?: string;
+    ref?: Ref<HTMLDivElement>;
 }
 
 export function CardAlert({
@@ -198,9 +199,13 @@ export function CardAlert({
     animation = false,
     sparkles = false,
     dismissible = false,
+    closeLabel = 'Close',
     onDismiss,
+    ref,
     children,
     className,
+    role,
+    ...rest
 }: CardAlertProps) {
     const [visible, setVisible] = useState(true);
     if (!visible) return null;
@@ -211,6 +216,7 @@ export function CardAlert({
             : variant === 'neutral'
               ? 'default'
               : variant;
+    const resolvedRole = role ?? (normVariant === 'destructive' || normVariant === 'warning' ? 'alert' : 'status');
     const normAppearance =
         appearance === 'border-left'
             ? 'accent-left'
@@ -258,7 +264,8 @@ export function CardAlert({
 
     return (
         <div
-            role="alert"
+            ref={ref}
+            role={resolvedRole}
             className={cn(
                 'vibe-card-alert relative flex items-start w-full',
                 sparkles && 'overflow-hidden',
@@ -268,17 +275,18 @@ export function CardAlert({
                 animCls,
                 className,
             )}
+            {...rest}
         >
             {sparkles && (
                 <span aria-hidden="true" className="pointer-events-none absolute -right-4 -top-4 size-16 rounded-full bg-current opacity-10 blur-xl" />
             )}
             {icon !== false && (
-                <div className={cn('shrink-0 flex items-center justify-center', sc.icon)}>
+                <div aria-hidden="true" className={cn('shrink-0 flex items-center justify-center', sc.icon)}>
                     {icon === true || icon === null ? <CardAlertIcon variant={normVariant} /> : icon}
                 </div>
             )}
             <div className="flex-1 min-w-0 space-y-1">
-                {title ? <h5 className={sc.title}>{title}</h5> : null}
+                {title ? <div className={sc.title}>{title}</div> : null}
                 {description ? <div className={cn(sc.desc, descTone)}>{description}</div> : null}
                 {children ? <div className={cn(sc.desc, descTone)}>{children}</div> : null}
                 {actions ? <div className="pt-2 flex items-center flex-wrap gap-2">{actions}</div> : null}
@@ -290,9 +298,10 @@ export function CardAlert({
                         setVisible(false);
                         onDismiss?.();
                     }}
-                    aria-label="Close"
+                    title={closeLabel}
+                    aria-label={closeLabel}
                     className={cn(
-                        'vibe-card-alert-close shrink-0 inline-flex items-center justify-center rounded-lg transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        'vibe-card-alert-close min-w-6 min-h-6 -m-1 shrink-0 inline-flex items-center justify-center rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                         closeBtnTone,
                     )}
                 >

@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import { useState, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { cn } from '../lib/cn';
 
 export type BadgeVariant =
@@ -81,6 +81,7 @@ export interface BadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'prefi
     dotPulse?: boolean;
     pulse?: boolean;
     animation?: BadgeAnimation;
+    dismissible?: boolean;
     onDismiss?: () => void;
     dismissLabel?: string;
     icon?: ReactNode;
@@ -88,6 +89,10 @@ export interface BadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'prefi
     prefix?: ReactNode;
     suffix?: ReactNode;
     href?: string;
+    target?: string;
+    rel?: string;
+    download?: string | boolean;
+    ref?: Ref<HTMLSpanElement | HTMLAnchorElement>;
 }
 
 export function Badge({
@@ -97,6 +102,7 @@ export function Badge({
     dotPulse = false,
     pulse = false,
     animation = false,
+    dismissible = false,
     onDismiss,
     dismissLabel = 'Remove',
     icon,
@@ -104,10 +110,18 @@ export function Badge({
     prefix,
     suffix,
     href,
+    target,
+    rel,
+    download,
+    ref,
     className,
     children,
     ...rest
 }: BadgeProps) {
+    const [dismissed, setDismissed] = useState(false);
+    if (dismissed) return null;
+
+    const showDismiss = Boolean(dismissible || onDismiss);
     const sizeHook = size !== 'md' ? `vibe-badge-${size}` : '';
     const dotSize = size === 'lg' || size === 'xl' ? 'size-2' : 'size-1.5';
     const animClass = animation ? ANIMATION_CLASSES[animation] : pulse ? 'animate-vibe-pulse' : '';
@@ -117,12 +131,13 @@ export function Badge({
         sizeHook,
         SIZE_CLASSES[size],
         VARIANT_CLASSES[variant],
-        href && 'cursor-pointer hover:opacity-90 active:scale-[0.98]',
+        href && !showDismiss && 'cursor-pointer hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
+        href && showDismiss && 'hover:opacity-90',
         animClass,
         className,
     );
 
-    const content = (
+    const innerContent = (
         <>
             {dot && (
                 <span className={cn('relative flex shrink-0', dotSize)} aria-hidden="true">
@@ -137,35 +152,66 @@ export function Badge({
             {children && <span className="inline-flex items-center gap-1">{children}</span>}
             {suffix && <span className="font-medium opacity-80 select-none">{suffix}</span>}
             {trailingIcon && <span className={cn('flex items-center justify-center shrink-0 [&>svg]:shrink-0', ICON_SIZE_CLASSES[size])} aria-hidden="true">{trailingIcon}</span>}
-            {onDismiss && (
-                <button
-                    type="button"
-                    onClick={onDismiss}
-                    aria-label={dismissLabel}
-                    className={cn(
-                        'shrink-0 -mr-0.5 rounded-full inline-flex items-center justify-center opacity-70 hover:opacity-100 hover:bg-foreground/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-                        DISMISS_SIZE_CLASSES[size],
-                    )}
-                >
-                    <svg className="stroke-current" aria-hidden="true" viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M19 5L5 19M19 19L5 5" />
-                    </svg>
-                </button>
-            )}
         </>
     );
 
+    const dismissButton = showDismiss ? (
+        <button
+            type="button"
+            onClick={(e) => {
+                e.stopPropagation();
+                if (dismissible) setDismissed(true);
+                onDismiss?.();
+            }}
+            aria-label={dismissLabel}
+            className={cn(
+                "relative shrink-0 -mr-0.5 rounded-full inline-flex items-center justify-center opacity-70 hover:opacity-100 hover:bg-foreground/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:content-[''] before:absolute before:inset-1/2 before:-translate-1/2 before:size-6",
+                DISMISS_SIZE_CLASSES[size],
+            )}
+        >
+            <svg className="stroke-current" aria-hidden="true" viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19 5L5 19M19 19L5 5" />
+            </svg>
+        </button>
+    ) : null;
+
+    if (href && showDismiss) {
+        return (
+            <span ref={ref as Ref<HTMLSpanElement>} className={classes} {...rest}>
+                <a
+                    href={href}
+                    target={target}
+                    rel={rel}
+                    download={download}
+                    className="inline-flex items-center gap-[inherit] cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:underline"
+                >
+                    {innerContent}
+                </a>
+                {dismissButton}
+            </span>
+        );
+    }
+
     if (href) {
         return (
-            <a href={href} className={classes}>
-                {content}
+            <a
+                ref={ref as Ref<HTMLAnchorElement>}
+                href={href}
+                target={target}
+                rel={rel}
+                download={download}
+                className={classes}
+                {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}
+            >
+                {innerContent}
             </a>
         );
     }
 
     return (
-        <span className={classes} {...rest}>
-            {content}
+        <span ref={ref as Ref<HTMLSpanElement>} className={classes} {...rest}>
+            {innerContent}
+            {dismissButton}
         </span>
     );
 }

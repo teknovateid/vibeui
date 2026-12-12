@@ -1,4 +1,4 @@
-import { type AnchorHTMLAttributes, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type AnchorHTMLAttributes, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
 import { cn } from '../lib/cn';
 import { useOptionalVibeAlert } from '../lib/alert-context';
 
@@ -89,7 +89,7 @@ const FLEX_COL_SIZE_CLASSES: Partial<Record<ButtonSize, string>> = {
 };
 
 const BASE_CLASSES =
-    'vibe-button group/vbtn relative inline-flex items-center justify-center font-medium select-none whitespace-nowrap cursor-pointer transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&.is-loading]:pointer-events-none [&.is-loading]:opacity-70 [&_svg]:pointer-events-none [&_svg]:shrink-0';
+    'vibe-button group/vbtn relative inline-flex items-center justify-center font-medium select-none whitespace-nowrap cursor-pointer transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&.is-loading]:pointer-events-none [&.is-loading]:opacity-70 [&_svg]:pointer-events-none [&_svg]:shrink-0';
 
 const ANIMATION_CLASSES: Record<Exclude<ButtonAnimation, false>, string> = {
     pulse: 'animate-vibe-pulse',
@@ -106,7 +106,45 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     pulse?: boolean;
     animation?: ButtonAnimation;
     href?: string;
+    target?: string;
+    rel?: string;
+    download?: string | boolean;
+    ref?: Ref<HTMLButtonElement | HTMLAnchorElement>;
     renderAnchor?: (props: AnchorHTMLAttributes<HTMLAnchorElement> & { children: ReactNode }) => ReactNode;
+}
+
+const ANCHOR_SAFE_KEYS = new Set([
+    'id',
+    'title',
+    'style',
+    'tabIndex',
+    'role',
+    'onClick',
+    'onFocus',
+    'onBlur',
+    'onMouseEnter',
+    'onMouseLeave',
+    'onKeyDown',
+    'onKeyUp',
+    'onPointerDown',
+    'onPointerUp',
+]);
+
+function pickAnchorProps(
+    rest: Record<string, unknown>,
+    extra: { target?: string; rel?: string; download?: string | boolean },
+): AnchorHTMLAttributes<HTMLAnchorElement> {
+    const out: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(rest)) {
+        if (value === undefined) continue;
+        if (ANCHOR_SAFE_KEYS.has(key) || key.startsWith('aria-') || key.startsWith('data-') || key.startsWith('vibe:')) {
+            out[key] = value;
+        }
+    }
+    if (extra.target !== undefined) out.target = extra.target;
+    if (extra.rel !== undefined) out.rel = extra.rel;
+    if (extra.download !== undefined) out.download = extra.download;
+    return out as AnchorHTMLAttributes<HTMLAnchorElement>;
 }
 
 export function Button({
@@ -117,9 +155,13 @@ export function Button({
     animation = false,
     disabled,
     href,
+    target,
+    rel,
+    download,
     type = 'button',
     className,
     children,
+    ref,
     renderAnchor,
     ...rest
 }: ButtonProps) {
@@ -190,12 +232,33 @@ export function Button({
         </>
     );
 
-    if (href && !disabled && !isLoading) {
+    if (href) {
+        const isDisabledLink = Boolean(disabled || isLoading);
+        const anchorProps = pickAnchorProps(rest as Record<string, unknown>, { target, rel, download });
+        if (isDisabledLink) {
+            return (
+                <a
+                    ref={ref as Ref<HTMLAnchorElement>}
+                    {...anchorProps}
+                    href={undefined}
+                    role="link"
+                    aria-disabled="true"
+                    tabIndex={-1}
+                    aria-busy={isLoading || undefined}
+                    onClick={(e) => {
+                        e.preventDefault();
+                    }}
+                    className={classes}
+                >
+                    {content}
+                </a>
+            );
+        }
         if (renderAnchor) {
-            return <>{renderAnchor({ href, className: classes, children: content })}</>;
+            return <>{renderAnchor({ ...anchorProps, href, className: classes, children: content })}</>;
         }
         return (
-            <a href={href} className={classes}>
+            <a ref={ref as Ref<HTMLAnchorElement>} {...anchorProps} href={href} className={classes}>
                 {content}
             </a>
         );
@@ -203,6 +266,7 @@ export function Button({
 
     return (
         <button
+            ref={ref as Ref<HTMLButtonElement>}
             type={type}
             disabled={disabled || isLoading}
             aria-busy={isLoading || undefined}
@@ -224,6 +288,7 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
     segmented?: boolean;
     variant?: ButtonGroupVariant;
     size?: ButtonGroupSize;
+    ref?: Ref<HTMLDivElement>;
 }
 
 export function ButtonGroup({
@@ -234,6 +299,7 @@ export function ButtonGroup({
     size,
     className,
     children,
+    ref,
     ...rest
 }: ButtonGroupProps) {
     const isAttached = attached || variant === 'attached';
@@ -294,6 +360,7 @@ export function ButtonGroup({
 
     return (
         <div
+            ref={ref}
             role="group"
             className={cn(
                 'vibe-button-group inline-flex items-center select-none',
@@ -307,7 +374,7 @@ export function ButtonGroup({
                 variantSurface,
                 cornerClasses,
                 pillClasses,
-                isAttached && '[&>*]:relative [&>*:hover]:z-10 [&>*:focus-visible]:z-20 [&>*:active]:z-20 [&>*[aria-current=page]]:z-10 [&>*.is-active]:z-10',
+                isAttached && '*:relative [&>*:hover]:z-10 [&>*:focus-visible]:z-20 [&>*:active]:z-20 [&>*[aria-current=page]]:z-10 [&>*.is-active]:z-10',
                 className,
             )}
             {...rest}
@@ -323,6 +390,11 @@ export interface ButtonActionProps extends Omit<ButtonProps, 'children'> {
     url?: string;
     method?: string;
     headers?: HeadersInit;
+    params?: Record<string, string | number | boolean | null | undefined>;
+    body?: BodyInit | Record<string, unknown> | null;
+    credentials?: RequestCredentials;
+    beforeRequest?: (init: RequestInit, url: string) => RequestInit | void | Promise<RequestInit | void>;
+    stopPropagation?: boolean;
     onLoad?: () => void | Promise<void>;
     onSuccess?: (data: unknown, response: Response) => void;
     onError?: (error: unknown) => void;
@@ -338,15 +410,64 @@ function resolveActionRequestHeaders(headers?: HeadersInit): Headers {
     return merged;
 }
 
+function appendQueryParams(url: string, params?: ButtonActionProps['params']): string {
+    if (!params) return url;
+    const searchParams = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) {
+        if (v !== undefined && v !== null) {
+            searchParams.set(k, String(v));
+        }
+    }
+    const qs = searchParams.toString();
+    if (!qs) return url;
+    const hashIdx = url.indexOf('#');
+    const base = hashIdx === -1 ? url : url.slice(0, hashIdx);
+    const hash = hashIdx === -1 ? '' : url.slice(hashIdx);
+    return `${base}${base.includes('?') ? '&' : '?'}${qs}${hash}`;
+}
+
+function isPlainBodyObject(value: unknown): value is Record<string, unknown> {
+    if (!value || typeof value !== 'object') return false;
+    if (typeof FormData !== 'undefined' && value instanceof FormData) return false;
+    if (typeof URLSearchParams !== 'undefined' && value instanceof URLSearchParams) return false;
+    if (typeof Blob !== 'undefined' && value instanceof Blob) return false;
+    if (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) return false;
+    return true;
+}
+
 async function runActionFetch(
     url: string,
     method: string,
-    headers?: HeadersInit,
+    options: Pick<ButtonActionProps, 'headers' | 'params' | 'body' | 'credentials' | 'beforeRequest'> = {},
 ): Promise<{ response: Response; data: unknown }> {
-    const response = await fetch(url, {
+    const targetUrl = appendQueryParams(url, options.params);
+    const resolvedHeaders = resolveActionRequestHeaders(options.headers);
+    let requestBody: BodyInit | undefined;
+
+    if (options.body !== undefined && options.body !== null) {
+        if (isPlainBodyObject(options.body)) {
+            if (!resolvedHeaders.has('Content-Type')) {
+                resolvedHeaders.set('Content-Type', 'application/json');
+            }
+            requestBody = JSON.stringify(options.body);
+        } else {
+            requestBody = options.body;
+        }
+    }
+
+    let init: RequestInit = {
         method,
-        headers: resolveActionRequestHeaders(headers),
-    });
+        headers: resolvedHeaders,
+        ...(requestBody !== undefined ? { body: requestBody } : {}),
+        ...(options.credentials !== undefined ? { credentials: options.credentials } : {}),
+    };
+
+    if (options.beforeRequest) {
+        const nextInit = await options.beforeRequest(init, targetUrl);
+        if (nextInit) init = nextInit;
+    }
+
+    const response = await fetch(targetUrl, init);
     const contentType = response.headers?.get?.('content-type') ?? '';
     const data = contentType.includes('application/json')
         ? await response.json().catch(() => null)
@@ -361,6 +482,10 @@ function useAsyncActionButton(options: {
     url?: string;
     method: string;
     headers?: HeadersInit;
+    params?: ButtonActionProps['params'];
+    body?: ButtonActionProps['body'];
+    credentials?: RequestCredentials;
+    beforeRequest?: ButtonActionProps['beforeRequest'];
     onLoad?: () => void | Promise<void>;
     onSuccess?: (data: unknown, response: Response) => void;
     onError?: (error: unknown) => void;
@@ -382,7 +507,13 @@ function useAsyncActionButton(options: {
                 await options.onLoad();
             }
             if (options.url) {
-                const { response, data } = await runActionFetch(options.url, options.method, options.headers);
+                const { response, data } = await runActionFetch(options.url, options.method, {
+                    headers: options.headers,
+                    params: options.params,
+                    body: options.body,
+                    credentials: options.credentials,
+                    beforeRequest: options.beforeRequest,
+                });
                 options.onSuccess?.(data, response);
             }
         } catch (err) {
@@ -402,6 +533,11 @@ export function ButtonShow({
     url,
     method = 'GET',
     headers,
+    params,
+    body,
+    credentials,
+    beforeRequest,
+    stopPropagation = true,
     onLoad,
     onSuccess,
     onError,
@@ -429,7 +565,7 @@ export function ButtonShow({
                 resolvedSize === 'icon-12'
               ? 'size-5'
               : 'size-4';
-    const { pending, run } = useAsyncActionButton({ url, method, headers, onLoad, onSuccess, onError });
+    const { pending, run } = useAsyncActionButton({ url, method, headers, params, body, credentials, beforeRequest, onLoad, onSuccess, onError });
 
     return (
         <Button
@@ -440,6 +576,7 @@ export function ButtonShow({
             loading={loading || pending}
             disabled={disabled || pending}
             onClick={(e) => {
+                if (stopPropagation) e.stopPropagation();
                 onClick?.(e as never);
                 if (e.defaultPrevented) return;
                 if (url || onLoad) {
@@ -466,6 +603,11 @@ export function ButtonEdit({
     url,
     method = 'GET',
     headers,
+    params,
+    body,
+    credentials,
+    beforeRequest,
+    stopPropagation = true,
     onLoad,
     onSuccess,
     onError,
@@ -493,7 +635,7 @@ export function ButtonEdit({
                 resolvedSize === 'icon-12'
               ? 'size-5'
               : 'size-4';
-    const { pending, run } = useAsyncActionButton({ url, method, headers, onLoad, onSuccess, onError });
+    const { pending, run } = useAsyncActionButton({ url, method, headers, params, body, credentials, beforeRequest, onLoad, onSuccess, onError });
 
     return (
         <Button
@@ -504,6 +646,7 @@ export function ButtonEdit({
             loading={loading || pending}
             disabled={disabled || pending}
             onClick={(e) => {
+                if (stopPropagation) e.stopPropagation();
                 onClick?.(e as never);
                 if (e.defaultPrevented) return;
                 if (url || onLoad) {
@@ -527,6 +670,7 @@ export interface ButtonDeleteProps extends ButtonActionProps {
     confirm?: boolean;
     confirmTitle?: string;
     confirmMessage?: string;
+    message?: string;
     confirmText?: string;
     cancelText?: string;
     destructive?: boolean;
@@ -540,13 +684,19 @@ export function ButtonDelete({
     title = 'Delete',
     confirm = false,
     confirmTitle = 'Delete item?',
-    confirmMessage = 'This action cannot be undone.',
+    confirmMessage,
+    message,
     confirmText = 'Delete',
     cancelText = 'Cancel',
     destructive = true,
     url,
     method = 'DELETE',
     headers,
+    params,
+    body,
+    credentials,
+    beforeRequest,
+    stopPropagation = true,
     onConfirm,
     onSuccess,
     onError,
@@ -557,6 +707,7 @@ export function ButtonDelete({
     children,
     ...rest
 }: ButtonDeleteProps) {
+    const resolvedConfirmMessage = confirmMessage ?? message ?? 'This action cannot be undone.';
     const hasContent = Boolean(children);
     const resolvedSize: ButtonSize =
         !hasContent && (['xs', 'sm', 'md', 'lg', 'xl'] as ButtonSize[]).includes(size)
@@ -592,6 +743,7 @@ export function ButtonDelete({
               : '';
 
     const handleDeleteClick = async (e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => {
+        if (stopPropagation) e.stopPropagation();
         onClick?.(e as never);
         if (e.defaultPrevented || deleting) return;
         if (!onConfirm && !url) return;
@@ -601,13 +753,13 @@ export function ButtonDelete({
             if (vibeAlert) {
                 confirmed = await vibeAlert.confirm({
                     title: confirmTitle,
-                    message: confirmMessage,
+                    message: resolvedConfirmMessage,
                     confirmText,
                     cancelText,
                     destructive,
                 });
             } else if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
-                confirmed = window.confirm(`${confirmTitle}\n${confirmMessage || confirmText || cancelText}`);
+                confirmed = window.confirm(`${confirmTitle}\n${resolvedConfirmMessage || confirmText || cancelText}`);
             }
             if (!confirmed) return;
         }
@@ -618,7 +770,7 @@ export function ButtonDelete({
                 await onConfirm();
             }
             if (url) {
-                const { response, data } = await runActionFetch(url, method, headers);
+                const { response, data } = await runActionFetch(url, method, { headers, params, body, credentials, beforeRequest });
                 onSuccess?.(data, response);
             }
         } catch (err) {

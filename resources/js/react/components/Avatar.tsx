@@ -17,6 +17,7 @@ export type AvatarColor =
     | 'success'
     | 'warning'
     | 'danger'
+    | 'destructive'
     | 'info'
     | 'zinc';
 export type AvatarIndicator = 'online' | 'offline' | 'busy' | 'away' | boolean;
@@ -30,15 +31,16 @@ export interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
     shape?: AvatarShape;
     color?: AvatarColor;
     indicator?: AvatarIndicator;
+    ref?: React.Ref<HTMLDivElement>;
 }
 
-const AVATAR_SIZES: Record<AvatarSize, { box: string; groupBadge: string; dim: string; font: string; dot: string }> = {
-    xs: { box: 'size-6 text-xs', groupBadge: 'w-6 h-6 text-xs', dim: '1.5rem', font: '0.75rem', dot: 'size-1.5' },
-    sm: { box: 'size-8 text-sm', groupBadge: 'w-8 h-8 text-xs', dim: '2rem', font: '0.875rem', dot: 'size-2' },
-    md: { box: 'size-10 text-base', groupBadge: 'w-10 h-10 text-sm', dim: '2.5rem', font: '1rem', dot: 'size-2.5' },
-    lg: { box: 'size-12 text-lg', groupBadge: 'w-12 h-12 text-base', dim: '3rem', font: '1.125rem', dot: 'size-3' },
-    xl: { box: 'size-14 text-xl', groupBadge: 'w-14 h-14 text-lg', dim: '3.5rem', font: '1.25rem', dot: 'size-3.5' },
-    '2xl': { box: 'size-16 text-2xl', groupBadge: 'w-16 h-16 text-xl', dim: '4rem', font: '1.5rem', dot: 'size-4' },
+const AVATAR_SIZES: Record<AvatarSize, { box: string; groupBadge: string; dim: string; font: string; dot: string; px: number }> = {
+    xs: { box: 'size-6 text-xs', groupBadge: 'w-6 h-6 text-xs', dim: '1.5rem', font: '0.75rem', dot: 'size-1.5', px: 24 },
+    sm: { box: 'size-8 text-sm', groupBadge: 'w-8 h-8 text-xs', dim: '2rem', font: '0.875rem', dot: 'size-2', px: 32 },
+    md: { box: 'size-10 text-base', groupBadge: 'w-10 h-10 text-sm', dim: '2.5rem', font: '1rem', dot: 'size-2.5', px: 40 },
+    lg: { box: 'size-12 text-lg', groupBadge: 'w-12 h-12 text-base', dim: '3rem', font: '1.125rem', dot: 'size-3', px: 48 },
+    xl: { box: 'size-14 text-xl', groupBadge: 'w-14 h-14 text-lg', dim: '3.5rem', font: '1.25rem', dot: 'size-3.5', px: 56 },
+    '2xl': { box: 'size-16 text-2xl', groupBadge: 'w-16 h-16 text-xl', dim: '4rem', font: '1.5rem', dot: 'size-4', px: 64 },
 };
 
 const AVATAR_SHAPES: Record<AvatarShape, string> = {
@@ -60,6 +62,7 @@ const AVATAR_COLORS: Record<Exclude<AvatarColor, 'auto'>, string> = {
     success: 'bg-success/15 text-success',
     warning: 'bg-warning/15 text-warning',
     danger: 'bg-destructive/15 text-destructive',
+    destructive: 'bg-destructive/15 text-destructive',
     info: 'bg-info/15 text-info',
     zinc: 'bg-secondary text-secondary-foreground',
 };
@@ -108,6 +111,7 @@ export function Avatar({
     shape = 'circle',
     color,
     indicator,
+    ref,
     className,
     children,
     ...props
@@ -123,9 +127,11 @@ export function Avatar({
     const resolvedIndicator = indicator === true ? 'online' : indicator;
     const indicatorPosition = shape === 'square' || shape === 'rounded' ? '-top-0.5 -right-0.5' : 'bottom-0 right-0';
     const hasSrc = isUsableAvatarSrc(src) && !imgError;
+    const accessibleLabel = alt || name || undefined;
 
     return (
         <div
+            ref={ref}
             className={cn(
                 'vibe-avatar relative inline-flex items-center justify-center font-medium shrink-0',
                 sc.box,
@@ -134,18 +140,24 @@ export function Avatar({
             )}
             {...props}
         >
-            <div className={cn('w-full h-full flex items-center justify-center overflow-hidden relative', radiusClass, AVATAR_COLORS[resolvedColorKey])}>
+            <div
+                role={!hasSrc && accessibleLabel ? 'img' : undefined}
+                aria-label={!hasSrc && accessibleLabel ? accessibleLabel : undefined}
+                className={cn('w-full h-full flex items-center justify-center overflow-hidden relative', radiusClass, AVATAR_COLORS[resolvedColorKey])}
+            >
                 {hasSrc ? (
                     <img
                         src={src}
                         alt={alt ?? name ?? ''}
+                        width={sc.px}
+                        height={sc.px}
                         loading="lazy"
                         decoding="async"
                         onError={() => setImgError(true)}
                         className="absolute inset-0 w-full h-full object-cover"
                     />
                 ) : computedInitials ? (
-                    <span aria-hidden={Boolean(alt || name)} className="font-semibold leading-none select-none">
+                    <span aria-hidden={Boolean(accessibleLabel)} className="font-semibold leading-none select-none">
                         {computedInitials}
                     </span>
                 ) : children ? (
@@ -176,17 +188,24 @@ export function Avatar({
 export interface AvatarGroupProps extends React.HTMLAttributes<HTMLDivElement> {
     size?: AvatarSize;
     max?: number;
+    limit?: number;
+    total?: number;
     overlap?: boolean;
+    ref?: React.Ref<HTMLDivElement>;
 }
 
-export function AvatarGroup({ size = 'md', max, overlap = true, className, children, ...props }: AvatarGroupProps) {
+export function AvatarGroup({ size = 'md', max, limit, total, overlap = true, ref, className, children, ...props }: AvatarGroupProps) {
     const sc = AVATAR_SIZES[size] ?? AVATAR_SIZES.md;
     const items = React.Children.toArray(children);
-    const visible = max !== undefined && items.length > max ? items.slice(0, max) : items;
-    const remainder = max !== undefined && items.length > max ? items.length - max : 0;
+    const effectiveLimit = max ?? limit;
+    const totalCount = total ?? items.length;
+    const visible = effectiveLimit !== undefined && items.length > effectiveLimit ? items.slice(0, effectiveLimit) : items;
+    const remainder = effectiveLimit !== undefined && totalCount > effectiveLimit ? totalCount - effectiveLimit : 0;
 
     return (
         <div
+            ref={ref}
+            role="group"
             className={cn(
                 'vibe-avatar-group flex items-center [&>.vibe-avatar]:ring-2 [&>.vibe-avatar]:ring-background',
                 overlap ? '-space-x-3' : 'gap-2',
@@ -203,6 +222,7 @@ export function AvatarGroup({ size = 'md', max, overlap = true, className, child
             {visible}
             {remainder > 0 ? (
                 <div
+                    aria-label={`+${remainder} more`}
                     className={cn(
                         'relative inline-flex items-center justify-center font-medium shrink-0 rounded-full bg-muted text-muted-foreground ring-2 ring-background z-10 select-none',
                         sc.groupBadge,

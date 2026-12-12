@@ -10,6 +10,8 @@
     'dismissible' => false,       // tombol close interaktif (Alpine.js)
     'rounded' => null,            // none, sm, md, lg, xl, 2xl, full
     'animation' => false,         // false, auto/true, shake, pop, bounce, pulse, wobble
+    'sparkles' => false,          // decorative glow orb
+    'role' => null,               // role override (default: alert for destructive/warning, status otherwise)
 ])
 
 @php
@@ -133,6 +135,9 @@
         'wobble' => 'animate-vibe-wobble',
         default => '',
     };
+
+    $resolvedRole = $attributes->get('role') ?? $role ?? (in_array($normalizedVariant, ['destructive', 'warning'], true) ? 'alert' : 'status');
+    $sparklesClass = $sparkles ? 'overflow-hidden' : '';
 @endphp
 
 <div
@@ -143,12 +148,16 @@
         x-transition:leave-start="opacity-100 translate-y-0"
         x-transition:leave-end="opacity-0 translate-y-2"
     @endif
-    {{ $attributes->twMerge(['class' => trim("vibe-card-alert relative flex items-start w-full {$sizeClasses['card']} {$roundedClass} {$variantClasses} {$animationClass}")]) }}
-    role="alert"
+    {{ $attributes->except('role')->twMerge(['class' => trim("vibe-card-alert relative flex items-start w-full {$sparklesClass} {$sizeClasses['card']} {$roundedClass} {$variantClasses} {$animationClass}")]) }}
+    role="{{ $resolvedRole }}"
 >
+    @if ($sparkles)
+        <span aria-hidden="true" class="pointer-events-none absolute -right-4 -top-4 size-16 rounded-full bg-current opacity-10 blur-xl"></span>
+    @endif
+
     {{-- Leading Icon --}}
     @if ($showIcon)
-        <div class="shrink-0 flex items-center justify-center {{ $sizeClasses['icon'] }}">
+        <div aria-hidden="true" class="shrink-0 flex items-center justify-center {{ $sizeClasses['icon'] }}">
             @if (isset($iconSlot))
                 {{ $iconSlot }}
             @elseif (is_string($icon) && !empty($icon) && $icon !== 'true')
@@ -156,31 +165,31 @@
             @else
                 @switch($normalizedVariant)
                     @case('success')
-                        <svg class="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <svg class="size-full" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="10" />
                             <path d="m8.5 12.5 2 2 5-5" />
                         </svg>
                         @break
                     @case('warning')
-                        <svg class="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <svg class="size-full" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M5.312 10.762C8.23 5.587 9.69 3 12 3c2.31 0 3.77 2.587 6.688 7.762l.364.644c2.425 4.3 3.638 6.45 2.542 8.022C20.498 21 17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572-1.096-1.572.117-3.722 2.542-8.022l.364-.644Z" />
                             <path d="M12 8v5M12 16h.01" />
                         </svg>
                         @break
                     @case('destructive')
-                        <svg class="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <svg class="size-full" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="10" />
                             <path d="m14.5 9.5-5 5m0-5 5 5" />
                         </svg>
                         @break
                     @case('primary')
-                        <svg class="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <svg class="size-full" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M9.153 5.408C10.42 3.136 11.053 2 12 2c.947 0 1.58 3.136 2.847 5.408l.328.588c.36.646.54.969.82 1.182.282.213.631.292 1.33.45l.637.144c2.459.557 3.689.835 3.981 1.776.293.94-.545 1.921-2.222 3.882l-.434.507c-.476.557-.714.836-.821 1.18-.108.345-.072.717 0 1.46l.066.677c.253 2.617.38 3.925-.386 4.507-.766.581-1.918.051-4.22-1.009l-.596-.275C12.674 20.176 12.347 20.025 12 20.025s-.674.15-1.329.452l-.595.274c-2.303 1.06-3.455 1.59-4.221 1.01-.766-.582-.64-1.89-.386-4.508l.065-.677c.072-.743.036-1.115-.072-1.46-.107-.344-.345-.623-.82-1.18l-.435-.507C2.96 11.42 2.122 10.44 2.415 9.5c.292-.941 1.522-1.22 3.98-1.776l.637-.144c.7-.158 1.049-.237 1.33-.45.28-.213.46-.536.82-1.182l.328-.588Z" />
                         </svg>
                         @break
                     @default
                         {{-- Info & Default --}}
-                        <svg class="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <svg class="size-full" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="10" />
                             <path d="M12 7v6M12 16h.01" />
                         </svg>
@@ -197,9 +206,9 @@
                 {{ $titleSlot }}
             </div>
         @elseif ($title)
-            <h5 class="{{ $sizeClasses['title'] }}">
+            <div class="{{ $sizeClasses['title'] }}">
                 {{ $title }}
-            </h5>
+            </div>
         @endif
 
         {{-- Description / Slot --}}
@@ -228,11 +237,11 @@
         <button
             type="button"
             @click="show = false; $dispatch('dismiss')"
-            class="vibe-card-alert-close shrink-0 inline-flex items-center justify-center rounded-lg transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring {{ $closeButtonClass }}"
+            class="vibe-card-alert-close min-w-6 min-h-6 -m-1 shrink-0 inline-flex items-center justify-center rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {{ $closeButtonClass }}"
             title="{{ __('vibe/alert.close') }}"
             aria-label="{{ __('vibe/alert.close') }}"
         >
-            <svg class="{{ $sizeClasses['close'] }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="{{ $sizeClasses['close'] }}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M19 5L5 19M19 19L5 5" />
             </svg>
         </button>

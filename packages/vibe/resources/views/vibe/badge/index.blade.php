@@ -80,7 +80,9 @@
         default => 'size-3.5 [&>svg]:size-2.5',
     };
 
-    $interactiveClasses = $href ? 'cursor-pointer hover:opacity-90 active:scale-[0.98]' : '';
+    $interactiveClasses = $href && ! $dismissible
+        ? 'cursor-pointer hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1'
+        : ($href ? 'hover:opacity-90' : '');
 
     $animationClass = match ($animation) {
         'pulse' => 'animate-vibe-pulse',
@@ -120,89 +122,81 @@
     $compiledClasses = trim("{$baseClasses} {$sizeClasses} {$variantClasses} {$interactiveClasses} {$animationClass}");
 @endphp
 
-@if ($href)
+@php ob_start(); @endphp
+    @if ($dot)
+        <span class="relative flex {{ $dotSizeClass }} shrink-0" aria-hidden="true">
+            @if ($dotPulse)
+                <span class="absolute inline-flex h-full w-full animate-ping rounded-full {{ $dotColorClass }} opacity-75"></span>
+            @endif
+            <span class="relative inline-flex {{ $dotSizeClass }} rounded-full {{ $dotColorClass }}"></span>
+        </span>
+    @endif
+
+    @if ($hasLeading)
+        @if (isset($icon))
+            <span class="{{ $iconSizeClass }} flex items-center justify-center shrink-0 [&>svg]:shrink-0" aria-hidden="true">{{ $icon }}</span>
+        @elseif (!empty($prefix))
+            <span class="font-medium opacity-80 select-none">{{ $prefix }}</span>
+        @endif
+    @endif
+
+    @if ($hasSlotContent)
+        <span class="inline-flex items-center gap-1">{{ $slot }}</span>
+    @endif
+
+    @if ($hasTrailing)
+        @if (isset($trailingIcon))
+            <span class="{{ $iconSizeClass }} flex items-center justify-center shrink-0 [&>svg]:shrink-0" aria-hidden="true">{{ $trailingIcon }}</span>
+        @elseif (!empty($suffix))
+            <span class="font-medium opacity-80 select-none">{{ $suffix }}</span>
+        @endif
+    @endif
+@php
+    $badgeInnerHtml = ob_get_clean();
+    $linkOnlyAttrs = [
+        'target',
+        'rel',
+        'download',
+        'wire:navigate',
+        'wire:navigate.hover',
+        'wire:navigate.preserve-scroll',
+        'wire:navigate.hover.preserve-scroll',
+        'wire:navigate.preserve-scroll.hover',
+    ];
+    $dismissBtnClasses = "relative shrink-0 -mr-0.5 {$dismissSizeClass} rounded-full inline-flex items-center justify-center opacity-70 hover:opacity-100 hover:bg-foreground/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:content-[''] before:absolute before:inset-1/2 before:-translate-1/2 before:size-6";
+@endphp
+
+@if ($href && $dismissible)
+    <span {{ $attributes->except($linkOnlyAttrs)->twMerge(['class' => $compiledClasses]) }}>
+        <a @if($shouldNavigate && ! $hasCustomNavigateAttr) wire:navigate @endif href="{{ $href }}" {{ $attributes->only($linkOnlyAttrs) }} class="inline-flex items-center gap-[inherit] cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:underline">
+            {!! $badgeInnerHtml !!}
+        </a>
+        <button
+            type="button"
+            @click.stop="$el.closest('.vibe-badge')?.remove()"
+            class="{{ $dismissBtnClasses }}"
+            aria-label="{{ __('vibe/badge.dismiss') }}"
+        >
+            <svg class="stroke-current" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 5L5 19M19 19L5 5" />
+            </svg>
+        </button>
+    </span>
+@elseif ($href)
     <a @if($shouldNavigate && ! $hasCustomNavigateAttr) wire:navigate @endif href="{{ $href }}" {{ $attributes->twMerge(['class' => $compiledClasses]) }}>
-        @if ($dot)
-            <span class="relative flex {{ $dotSizeClass }} shrink-0">
-                @if ($dotPulse)
-                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full {{ $dotColorClass }} opacity-75"></span>
-                @endif
-                <span class="relative inline-flex {{ $dotSizeClass }} rounded-full {{ $dotColorClass }}"></span>
-            </span>
-        @endif
-
-        @if ($hasLeading)
-            @if (isset($icon))
-                <span class="{{ $iconSizeClass }} flex items-center justify-center shrink-0 [&>svg]:shrink-0">{{ $icon }}</span>
-            @elseif (!empty($prefix))
-                <span class="font-medium opacity-80 select-none">{{ $prefix }}</span>
-            @endif
-        @endif
-
-        @if ($hasSlotContent)
-            <span class="inline-flex items-center gap-1">{{ $slot }}</span>
-        @endif
-
-        @if ($hasTrailing)
-            @if (isset($trailingIcon))
-                <span class="{{ $iconSizeClass }} flex items-center justify-center shrink-0 [&>svg]:shrink-0">{{ $trailingIcon }}</span>
-            @elseif (!empty($suffix))
-                <span class="font-medium opacity-80 select-none">{{ $suffix }}</span>
-            @endif
-        @endif
-
-        @if ($dismissible)
-            <button 
-                type="button" 
-                @click.stop="$el.closest('a').remove()" 
-                class="shrink-0 -mr-0.5 {{ $dismissSizeClass }} rounded-full inline-flex items-center justify-center opacity-70 hover:opacity-100 hover:bg-foreground/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                aria-label="{{ __('vibe/badge.dismiss') }}"
-            >
-                <svg class="stroke-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M19 5L5 19M19 19L5 5" />
-                </svg>
-            </button>
-        @endif
+        {!! $badgeInnerHtml !!}
     </a>
 @else
     <span {{ $attributes->twMerge(['class' => $compiledClasses]) }}>
-        @if ($dot)
-            <span class="relative flex {{ $dotSizeClass }} shrink-0">
-                @if ($dotPulse)
-                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full {{ $dotColorClass }} opacity-75"></span>
-                @endif
-                <span class="relative inline-flex {{ $dotSizeClass }} rounded-full {{ $dotColorClass }}"></span>
-            </span>
-        @endif
-
-        @if ($hasLeading)
-            @if (isset($icon))
-                <span class="{{ $iconSizeClass }} flex items-center justify-center shrink-0 [&>svg]:shrink-0">{{ $icon }}</span>
-            @elseif (!empty($prefix))
-                <span class="font-medium opacity-80 select-none">{{ $prefix }}</span>
-            @endif
-        @endif
-
-        @if ($hasSlotContent)
-            <span class="inline-flex items-center gap-1">{{ $slot }}</span>
-        @endif
-
-        @if ($hasTrailing)
-            @if (isset($trailingIcon))
-                <span class="{{ $iconSizeClass }} flex items-center justify-center shrink-0 [&>svg]:shrink-0">{{ $trailingIcon }}</span>
-            @elseif (!empty($suffix))
-                <span class="font-medium opacity-80 select-none">{{ $suffix }}</span>
-            @endif
-        @endif
-
+        {!! $badgeInnerHtml !!}
         @if ($dismissible)
-            <button 
-                type="button" 
-                @click.stop="$el.closest('span').remove()" 
-                class="shrink-0 -mr-0.5 {{ $dismissSizeClass }} rounded-full inline-flex items-center justify-center opacity-70 hover:opacity-100 hover:bg-foreground/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            <button
+                type="button"
+                @click.stop="$el.closest('.vibe-badge')?.remove()"
+                class="{{ $dismissBtnClasses }}"
                 aria-label="{{ __('vibe/badge.dismiss') }}"
             >
-                <svg class="stroke-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="stroke-current" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M19 5L5 19M19 19L5 5" />
                 </svg>
             </button>

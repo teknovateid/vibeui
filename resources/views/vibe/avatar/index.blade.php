@@ -64,14 +64,21 @@
 
     // Color palette for initials-based avatars
     $colorClasses = match ($color) {
-        'blue'   => 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300',
-        'green'  => 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300',
-        'red'    => 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300',
-        'purple' => 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300',
-        'yellow' => 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300',
-        'pink'   => 'bg-pink-100 text-pink-700 dark:bg-pink-900 dark:text-pink-300',
-        'orange' => 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300',
-        'auto'   => (function () use ($initials, $alt) {
+        'blue'      => 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300',
+        'green'     => 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300',
+        'red'       => 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300',
+        'purple'    => 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300',
+        'yellow'    => 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300',
+        'pink'      => 'bg-pink-100 text-pink-700 dark:bg-pink-900 dark:text-pink-300',
+        'orange'    => 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300',
+        'primary'   => 'bg-primary text-primary-foreground',
+        'secondary' => 'bg-secondary text-secondary-foreground',
+        'success'   => 'bg-success/15 text-success',
+        'warning'   => 'bg-warning/15 text-warning',
+        'danger', 'destructive' => 'bg-destructive/15 text-destructive',
+        'info'      => 'bg-info/15 text-info',
+        'zinc'      => 'bg-secondary text-secondary-foreground',
+        'auto'      => (function () use ($initials, $alt, $name) {
             $palette = [
                 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300',
                 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300',
@@ -81,16 +88,24 @@
                 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300',
                 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300',
             ];
-            $hash = abs(crc32($initials ?: $alt ?: 'avatar'));
-            return $palette[$hash % count($palette)];
+            $seed = (string) ($initials ?: ($alt ?: ($name ?: 'avatar')));
+            $sum = 0;
+            $chars = preg_split('//u', $seed, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            foreach ($chars as $ch) {
+                $sum += mb_ord($ch, 'UTF-8');
+            }
+            return $palette[$sum % count($palette)];
         })(),
-        default  => 'bg-secondary text-secondary-foreground',
+        default     => 'bg-secondary text-secondary-foreground',
     };
+
+    $resolvedIndicator = $indicator === true ? 'online' : ($indicator ?: null);
+    $accessibleLabel = ! empty($alt) ? (string) $alt : (! empty($name) ? (string) $name : null);
 
     $baseClasses = "relative inline-flex items-center justify-center font-medium shrink-0 {$sizeClasses} {$shapeClasses}";
 
     // Indicator badge styles
-    if ($indicator) {
+    if ($resolvedIndicator) {
         $indicatorSizeClasses = match ($size) {
             'xs'    => 'size-1.5',
             'sm'    => 'size-2',
@@ -105,7 +120,7 @@
             default             => 'bottom-0 right-0',
         };
 
-        $indicatorColorClasses = match ($indicator) {
+        $indicatorColorClasses = match ($resolvedIndicator) {
             'online'  => 'bg-success',
             'offline' => 'bg-muted-foreground',
             'busy'    => 'bg-destructive',
@@ -128,14 +143,20 @@
 @endphp
 
 <div {{ $attributes->twMerge(['class' => trim("vibe-avatar {$baseClasses}")]) }}>
-    <div class="w-full h-full flex items-center justify-center overflow-hidden {{ $shapeClasses }} {{ $colorClasses }} relative">
+    <div
+        class="w-full h-full flex items-center justify-center overflow-hidden {{ $shapeClasses }} {{ $colorClasses }} relative"
+        @if (! $hasSrc && $accessibleLabel)
+            role="img"
+            aria-label="{{ $accessibleLabel }}"
+        @endif
+    >
         @if ($hasSrc)
             @if ($initials)
-                <span class="vibe-avatar-fallback font-semibold leading-none select-none">{{ $initials }}</span>
+                <span class="vibe-avatar-fallback font-semibold leading-none select-none" @if ($accessibleLabel) aria-hidden="true" @endif>{{ $initials }}</span>
             @elseif ($slot->isNotEmpty())
                 <div class="vibe-avatar-fallback w-full h-full flex items-center justify-center">{{ $slot }}</div>
             @else
-                <svg class="vibe-avatar-fallback w-[60%] h-[60%] opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="vibe-avatar-fallback w-[60%] h-[60%] opacity-60" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="6" r="4" />
                     <path d="M20 18c0-2.761-3.582-5-8-5s-8 2.239-8 5" />
                 </svg>
@@ -149,23 +170,23 @@
                 loading="lazy"
                 decoding="async"
                 class="absolute inset-0 w-full h-full object-cover"
-                onload="const fb=this.parentElement.querySelector('.vibe-avatar-fallback');if(fb)fb.style.display='none';"
-                onerror="this.style.display='none';const fb=this.parentElement.querySelector('.vibe-avatar-fallback');if(fb)fb.style.display='';"
+                onload="const fb=this.parentElement?.querySelector('.vibe-avatar-fallback');if(fb)fb.style.display='none';"
+                onerror="this.style.display='none';const fb=this.parentElement?.querySelector('.vibe-avatar-fallback');if(fb)fb.style.display='';"
             />
         @elseif ($initials)
-            <span class="font-semibold leading-none select-none">{{ $initials }}</span>
+            <span class="font-semibold leading-none select-none" @if ($accessibleLabel) aria-hidden="true" @endif>{{ $initials }}</span>
         @elseif ($slot->isNotEmpty())
             {{ $slot }}
         @else
             {{-- Default user silhouette --}}
-            <svg class="w-[60%] h-[60%] opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="w-[60%] h-[60%] opacity-60" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="6" r="4" />
                 <path d="M20 18c0-2.761-3.582-5-8-5s-8 2.239-8 5" />
             </svg>
         @endif
     </div>
 
-    @if ($indicator)
-        <span class="{{ $indicatorClasses }}"></span>
+    @if ($resolvedIndicator)
+        <span aria-label="Status: {{ $resolvedIndicator }}" class="{{ $indicatorClasses }}"></span>
     @endif
 </div>

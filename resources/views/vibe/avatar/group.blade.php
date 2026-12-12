@@ -2,16 +2,15 @@
 
 @props([
     'limit'   => null,
+    'max'     => null,
     'total'   => null,
     'size'    => 'md',
     'overlap' => true,
 ])
 
 @php
-    use Illuminate\Support\Str;
-
-    $groupId  = 'ag-' . Str::random(8);
-    $limitInt = $limit !== null ? (int) $limit : null;
+    $effectiveLimit = $limit ?? $max;
+    $limitInt = $effectiveLimit !== null ? (int) $effectiveLimit : null;
 
     $limitClass = $limitInt ? "[&>.vibe-avatar:nth-child(n+" . ($limitInt + 1) . ")]:hidden!" : "";
     $overlapClass = $overlap ? '-space-x-3' : 'gap-2';
@@ -40,7 +39,7 @@
 @endphp
 
 <div
-    id="{{ $groupId }}"
+    role="group"
     {{ $attributes->twMerge(['class' => $baseClasses]) }}
     style="--avatar-dim: {{ $avatarSize['dim'] }}; --avatar-font: {{ $avatarSize['font'] }};"
 >
@@ -62,6 +61,6 @@
     {!! $slotHtml !!}
 
     @if($limitInt && $overflow > 0)
-        <div class="{{ $badgeClasses }}">+{{ $overflow }}</div>
+        <div class="{{ $badgeClasses }}" aria-label="+{{ $overflow }} more">+{{ $overflow }}</div>
     @endif
 </div>
