@@ -1,4 +1,4 @@
-import { decodeHtml as coreDecodeHtml, isSafeUrl, sanitizeHtmlFragment, buildApiRequest, normalizeRequestMap } from './core';
+import { decodeHtml as coreDecodeHtml, isSafeUrl, sanitizeHtmlFragment, buildApiRequest, normalizeRequestMap, positionFloatingPopover, resetFloatingPopover } from './core';
 
 /**
  * Vibe UI - Select & Remote Select Components
@@ -80,6 +80,20 @@ const sharedSelectMethods = {
     },
 
     calculatePlacement() {
+        const trigger = this.$refs.triggerBtn || this.$el;
+        const dropdown = this.$el?.querySelector?.('.vibe-select-dropdown');
+        if (dropdown && typeof window !== 'undefined' && window.getComputedStyle(dropdown).display !== 'none') {
+            const res = positionFloatingPopover(trigger, dropdown, {
+                align: 'start',
+                placement: this.placement,
+                gap: 6,
+                matchAnchorWidth: true,
+            });
+            if (res.fixed) {
+                this.openUp = res.openUp;
+                return;
+            }
+        }
         if (this.placement === 'top') {
             this.openUp = true;
             return;
@@ -88,7 +102,6 @@ const sharedSelectMethods = {
             this.openUp = false;
             return;
         }
-        const trigger = this.$refs.triggerBtn || this.$el;
         const rect = trigger.getBoundingClientRect();
         const spaceBelow = window.innerHeight - rect.bottom;
         const spaceAbove = rect.top;
@@ -238,6 +251,11 @@ export function vibeSelect(config = {}) {
                     }
                 }
                 this.updateSelectionFromValue();
+            });
+            this.$watch('open', (val) => {
+                if (!val) {
+                    resetFloatingPopover(this.$el?.querySelector?.('.vibe-select-dropdown'));
+                }
             });
             this.$watch('value', () => {
                 this.updateSelectionFromValue();
@@ -568,6 +586,11 @@ export function vibeRemoteSelect(config = {}) {
 
             this.restoreFromFormStorage();
 
+            this.$watch('open', (val) => {
+                if (!val) {
+                    resetFloatingPopover(this.$el?.querySelector?.('.vibe-select-dropdown'));
+                }
+            });
             this.$watch('value', (val) => {
                 if (!this.multiple) {
                     if (!val || val === '') {
