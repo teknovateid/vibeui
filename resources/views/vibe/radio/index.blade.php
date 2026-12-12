@@ -13,6 +13,8 @@
     'card' => false,
     'error' => null,
     'errorName' => null,
+    'info' => null,
+    'disabled' => false,
     'wrapperClass' => null,
     'indicator' => true,
     'hideIndicator' => false,
@@ -20,7 +22,9 @@
 
 @php
     $name = $name ?? $attributes->whereStartsWith('wire:model')->first();
-    $id = $id ?? ($name ? ($name . '-' . ($value ?? uniqid())) : uniqid('radio-'));
+    $safeNamePrefix = $name ? trim((string) preg_replace('/[^a-zA-Z0-9_-]+/', '-', $name), '-') : '';
+    $safeValueSuffix = $value !== null ? trim((string) preg_replace('/[^a-zA-Z0-9_-]+/', '-', (string) $value), '-') : '';
+    $id = $id ?? (($safeNamePrefix !== '' ? $safeNamePrefix : 'radio') . '-' . ($safeValueSuffix !== '' ? $safeValueSuffix : bin2hex(random_bytes(4))));
     $errorKey = $errorName ?? ($name ? str_replace(['[', ']'], ['.', ''], rtrim($name, ']')) : null);
 
     $hasError = !empty($error) || ($errorKey && $errors->has($errorKey));
@@ -51,37 +55,41 @@
         default => ['size-4', 'size-2', 'text-sm', 'text-xs'],
     };
 
+    $uncheckedBase = 'border-input dark:border-foreground/30 hover:border-foreground/50 bg-background';
+
     // Outer circle variant colors
     $colorClasses = match ($resolvedVariant) {
         'secondary' => $hasError
             ? 'border-destructive bg-background peer-checked:border-destructive text-destructive'
-            : 'border-input bg-background peer-checked:border-secondary-foreground/80 text-secondary-foreground peer-checked:bg-secondary/40',
+            : "{$uncheckedBase} peer-checked:border-secondary-foreground/80 text-secondary-foreground peer-checked:bg-secondary/40",
         'success' => $hasError
             ? 'border-destructive bg-background peer-checked:border-destructive text-destructive'
-            : 'border-input bg-background peer-checked:border-success text-success peer-checked:bg-success/5',
+            : "{$uncheckedBase} peer-checked:border-success text-success peer-checked:bg-success/5",
         'warning' => $hasError
             ? 'border-destructive bg-background peer-checked:border-destructive text-destructive'
-            : 'border-input bg-background peer-checked:border-warning text-warning peer-checked:bg-warning/5',
+            : "{$uncheckedBase} peer-checked:border-warning text-warning peer-checked:bg-warning/5",
         'danger', 'destructive' => $hasError
             ? 'border-destructive bg-background peer-checked:border-destructive text-destructive'
-            : 'border-input bg-background peer-checked:border-destructive text-destructive peer-checked:bg-destructive/5',
+            : "{$uncheckedBase} peer-checked:border-destructive text-destructive peer-checked:bg-destructive/5",
         'info' => $hasError
             ? 'border-destructive bg-background peer-checked:border-destructive text-destructive'
-            : 'border-input bg-background peer-checked:border-info text-info peer-checked:bg-info/5',
+            : "{$uncheckedBase} peer-checked:border-info text-info peer-checked:bg-info/5",
         default => $hasError
             ? 'border-destructive bg-background peer-checked:border-destructive text-destructive'
-            : 'border-input bg-background peer-checked:border-primary text-primary peer-checked:bg-primary/5',
+            : "{$uncheckedBase} peer-checked:border-primary text-primary peer-checked:bg-primary/5",
     };
 
     // Inner dot colors
-    $dotColor = match ($resolvedVariant) {
-        'secondary' => 'bg-secondary-foreground',
-        'success' => 'bg-success',
-        'warning' => 'bg-warning',
-        'danger', 'destructive' => 'bg-destructive',
-        'info' => 'bg-info',
-        default => 'bg-primary',
-    };
+    $dotColor = $hasError
+        ? 'bg-destructive'
+        : match ($resolvedVariant) {
+            'secondary' => 'bg-secondary-foreground',
+            'success' => 'bg-success',
+            'warning' => 'bg-warning',
+            'danger', 'destructive' => 'bg-destructive',
+            'info' => 'bg-info',
+            default => 'bg-primary',
+        };
 
     // Card checked accent colors
     $cardCheckedClasses = match ($resolvedVariant) {
@@ -92,12 +100,37 @@
         'info' => 'has-checked:border-info has-checked:ring-1 has-checked:ring-info/20 has-checked:bg-info/5 has-checked:hover:border-info has-checked:hover:bg-info/10',
         default => 'has-checked:border-primary has-checked:ring-1 has-checked:ring-primary/20 has-checked:bg-primary/5 has-checked:hover:border-primary has-checked:hover:bg-primary/10',
     };
+    $isDisabled = $disabled || ($attributes->has('disabled') && $attributes->get('disabled') !== false);
+
+    $hasXShow = $attributes->has('x-show');
+    $xShow = $attributes->get('x-show');
+    $hasXCloak = $attributes->has('x-cloak');
+    $hasWireKey = $attributes->has('wire:key');
+    $wireKey = $attributes->get('wire:key');
+
+    $inputAttributes = $attributes->except(['x-show', 'x-cloak', 'wire:key', 'disabled']);
+    $describedBy = [];
+    if ($hasError && $errorMessage) {
+        $describedBy[] = "{$id}-error";
+    }
+    if (!empty($description)) {
+        $describedBy[] = "{$id}-description";
+    }
+    if ($info && !$hasError) {
+        $describedBy[] = "{$id}-info";
+    }
+    $describedByString = !empty($describedBy) ? implode(' ', $describedBy) : null;
 @endphp
 
-<div class="{{ trim('vibe-radio ' . ($wrapperClass ?? '')) }}">
+<div
+    class="{{ trim('vibe-radio ' . ($wrapperClass ?? '')) }}"
+    @if($hasWireKey) wire:key="{{ $wireKey }}" @endif
+    @if($hasXShow) x-show="{{ $xShow }}" @endif
+    @if($hasXCloak) x-cloak @endif
+>
     @if ($isCard)
         {{-- Card Variant --}}
-        <label for="{{ $id }}" class="vibe-radio-card relative h-full flex items-start gap-3 p-3.5 border transition-all duration-150 cursor-pointer select-none {{ $hasError ? 'border-destructive/60 bg-destructive/5' : 'border-border bg-muted hover:bg-muted/80 hover:border-border/80' }} {{ $cardCheckedClasses }} has-focus-visible:ring-2 has-focus-visible:ring-ring/20 has-disabled:opacity-50 has-disabled:pointer-events-none shadow-2xs">
+        <label for="{{ $id }}" class="vibe-radio-card relative h-full flex items-start gap-3 p-3.5 border transition-all duration-150 cursor-pointer select-none {{ $hasError ? 'border-destructive/60 bg-destructive/5' : 'border-border bg-muted hover:bg-muted/80 hover:border-border/80' }} {{ $cardCheckedClasses }} has-focus-visible:ring-2 has-focus-visible:ring-ring has-disabled:opacity-50 has-disabled:pointer-events-none shadow-2xs">
             @if ($showIndicator)
                 <div class="relative flex items-center justify-center shrink-0 mt-0.5">
                     <input
@@ -105,8 +138,12 @@
                         id="{{ $id }}"
                         @if($name) name="{{ $name }}" @endif
                         value="{{ $value }}"
+                        vibe:error="{{ $id }}-error"
+                        @if($hasError) aria-invalid="true" @else aria-invalid="false" @endif
+                        @if($describedByString) aria-describedby="{{ $describedByString }}" @endif
                         @checked($checked)
-                        {{ $attributes->merge(['class' => 'peer absolute inset-0 opacity-0 w-full h-full cursor-pointer z-10 m-0']) }}
+                        @disabled($isDisabled)
+                        {{ $inputAttributes->merge(['class' => 'peer absolute inset-0 opacity-0 w-full h-full cursor-pointer z-10 m-0']) }}
                     />
                     <div class="{{ $outerSizes }} {{ $colorClasses }} rounded-full border transition-all duration-150 flex items-center justify-center shadow-2xs peer-checked:[&_.radio-dot]:scale-100">
                         <span class="{{ $dotSizes }} {{ $dotColor }} rounded-full scale-0 radio-dot transition-transform duration-150"></span>
@@ -118,8 +155,12 @@
                     id="{{ $id }}"
                     @if($name) name="{{ $name }}" @endif
                     value="{{ $value }}"
+                    vibe:error="{{ $id }}-error"
+                    @if($hasError) aria-invalid="true" @else aria-invalid="false" @endif
+                    @if($describedByString) aria-describedby="{{ $describedByString }}" @endif
                     @checked($checked)
-                    {{ $attributes->merge(['class' => 'peer sr-only']) }}
+                    @disabled($isDisabled)
+                    {{ $inputAttributes->merge(['class' => 'peer sr-only']) }}
                 />
             @endif
 
@@ -130,7 +171,7 @@
                     </div>
                 @endif
                 @if ($description)
-                    <p class="{{ $descSizes }} text-muted-foreground mt-0.5 leading-relaxed">{{ $description }}</p>
+                    <p id="{{ $id }}-description" class="{{ $descSizes }} text-muted-foreground mt-0.5 leading-relaxed">{{ $description }}</p>
                 @endif
                 @if ($slot->isNotEmpty())
                     <div class="{{ $label || $description ? 'mt-1.5' : ($labelSizes . ' font-medium text-foreground leading-snug') }}">
@@ -146,7 +187,7 @@
             $inlineAlignClass = ($hasInlineText && $description) ? 'items-start' : 'items-center';
             $inlineIndicatorOffset = ($hasInlineText && $description) ? 'mt-0.5' : '';
         @endphp
-        <label for="{{ $id }}" class="inline-flex {{ $inlineAlignClass }} gap-2.5 select-none cursor-pointer has-disabled:opacity-50 has-disabled:pointer-events-none">
+        <label for="{{ $id }}" class="inline-flex {{ $inlineAlignClass }} gap-2.5 select-none cursor-pointer has-disabled:opacity-50 has-disabled:cursor-not-allowed has-disabled:pointer-events-none {{ $isDisabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : '' }}">
             @if ($showIndicator)
                 <div class="relative flex items-center justify-center shrink-0 {{ $outerSizes }} {{ $inlineIndicatorOffset }}">
                     <input
@@ -154,10 +195,14 @@
                         id="{{ $id }}"
                         @if($name) name="{{ $name }}" @endif
                         value="{{ $value }}"
+                        vibe:error="{{ $id }}-error"
+                        @if($hasError) aria-invalid="true" @else aria-invalid="false" @endif
+                        @if($describedByString) aria-describedby="{{ $describedByString }}" @endif
                         @checked($checked)
-                        {{ $attributes->merge(['class' => 'peer absolute inset-0 opacity-0 w-full h-full cursor-pointer z-10 m-0']) }}
+                        @disabled($isDisabled)
+                        {{ $inputAttributes->merge(['class' => 'peer absolute inset-0 opacity-0 w-full h-full cursor-pointer z-10 m-0']) }}
                     />
-                    <div class="{{ $outerSizes }} {{ $colorClasses }} rounded-full border transition-all duration-150 flex items-center justify-center shadow-2xs peer-focus-visible:ring-2 peer-focus-visible:ring-ring/25 peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50 peer-disabled:pointer-events-none pointer-events-none peer-checked:[&_.radio-dot]:scale-100">
+                    <div class="{{ $outerSizes }} {{ $colorClasses }} rounded-full border transition-all duration-150 flex items-center justify-center shadow-2xs peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50 peer-disabled:pointer-events-none pointer-events-none peer-checked:[&_.radio-dot]:scale-100">
                         <span class="{{ $dotSizes }} {{ $dotColor }} rounded-full scale-0 radio-dot transition-transform duration-150"></span>
                     </div>
                 </div>
@@ -167,24 +212,28 @@
                     id="{{ $id }}"
                     @if($name) name="{{ $name }}" @endif
                     value="{{ $value }}"
+                    vibe:error="{{ $id }}-error"
+                    @if($hasError) aria-invalid="true" @else aria-invalid="false" @endif
+                    @if($describedByString) aria-describedby="{{ $describedByString }}" @endif
                     @checked($checked)
-                    {{ $attributes->merge(['class' => 'peer sr-only']) }}
+                    @disabled($isDisabled)
+                    {{ $inputAttributes->merge(['class' => 'peer sr-only']) }}
                 />
             @endif
 
             @if ($hasInlineText)
                 <div class="flex flex-col">
-                    <span class="{{ $labelSizes }} font-medium text-foreground leading-tight peer-disabled:opacity-50">
+                    <span class="{{ $labelSizes }} font-medium leading-tight peer-disabled:opacity-50 {{ $hasError ? 'text-destructive' : 'text-foreground' }}">
                         {{ $label ?? $slot }}
                     </span>
                     @if ($description)
-                        <p class="{{ $descSizes }} text-muted-foreground mt-0.5 leading-normal">{{ $description }}</p>
+                        <p id="{{ $id }}-description" class="{{ $descSizes }} text-muted-foreground mt-0.5 leading-normal">{{ $description }}</p>
                     @endif
                 </div>
             @endif
         </label>
     @endif
 
-    {{-- Error Message --}}
-    <vibe:partials.field-message :id="$id" :hasError="$hasError" :errorMessage="$errorMessage" marginClass="mt-1" />
+    {{-- Error / Info Message --}}
+    <vibe:partials.field-message :id="$id" :hasError="$hasError" :errorMessage="$errorMessage" :info="$info" marginClass="mt-1" />
 </div>

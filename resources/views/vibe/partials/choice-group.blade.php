@@ -20,6 +20,7 @@
 ])
 
 @php
+    $groupId = $attributes->get('id') ?? ($baseClass . '-' . bin2hex(random_bytes(4)));
     $hasError = !empty($error) || ($errorName && $errors->has($errorName));
     $errorMessage = ($error && !is_bool($error)) ? $error : ($errorName ? $errors->first($errorName) : null);
 
@@ -43,11 +44,22 @@
     $showCheckAll = $isCheckAllString
         || filter_var($normalizedCheckAll, FILTER_VALIDATE_BOOLEAN);
     $resolvedCheckAllLabel = $checkAllLabel ?? ($isCheckAllString ? $normalizedCheckAll : __('vibe/common.select_all'));
+
+    $describedBy = [];
+    if ($hasError && $errorMessage) {
+        $describedBy[] = "{$groupId}-error";
+    }
+    if ($description) {
+        $describedBy[] = "{$groupId}-description";
+    }
+    $describedByString = !empty($describedBy) ? implode(' ', $describedBy) : null;
 @endphp
 
 <fieldset
     vibe:choice-group="{{ $mode }}"
     @if($disabled) disabled @endif
+    @if($hasError) aria-invalid="true" @endif
+    @if($describedByString) aria-describedby="{{ $describedByString }}" @endif
     {{ $attributes->twMerge(['class' => "{$baseClass} space-y-2"]) }}
 >
     @if ($label)
@@ -60,7 +72,7 @@
     @endif
 
     @if ($description)
-        <p class="text-xs text-muted-foreground">{{ $description }}</p>
+        <p id="{{ $groupId }}-description" class="text-xs text-muted-foreground">{{ $description }}</p>
     @endif
 
     @if ($showCheckAll)
@@ -90,13 +102,5 @@
         {{ $slot }}
     </div>
 
-    @if ($hasError && $errorMessage)
-        <p class="mt-1 text-xs text-destructive flex items-center gap-1" role="alert">
-            <svg class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M12 8v5M12 16h.01" />
-            </svg>
-            {{ $errorMessage }}
-        </p>
-    @endif
+    <vibe:partials.field-message :id="$groupId" :hasError="$hasError" :errorMessage="$errorMessage" marginClass="mt-1" />
 </fieldset>
