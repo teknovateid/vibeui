@@ -217,7 +217,7 @@
     ])->toHtml();
 @endphp
 
-<div vibe:select="{{ $name }}" vibe:select:multiple="{{ $multiple ? 'true' : 'false' }}" {{ $attributes->only('class')->twMerge(['class' => trim("vibe-select vibe-select-remote w-full {$wrapperClass}")]) }}
+<div vibe:select="{{ $name }}" vibe:select:multiple="{{ $multiple ? 'true' : 'false' }}" {{ $attributes->only('class')->twMerge(['class' => trim('vibe-select vibe-select-remote ' . ($multiple ? 'vibe-select-multiple' : 'vibe-select-single') . " w-full {$wrapperClass}")]) }}
     x-data="typeof window.vibeRemoteSelect === 'function' ? window.vibeRemoteSelect(Object.assign({!! $remoteSelectConfigJson !!}, {
         value: @if ($wireModelName) $wire.entangle('{{ $wireModelName }}'){{ $isWireLive ? '.live' : '' }} @else @js($remoteSelectInitialVal) @endif
     })) : Object.assign({!! $remoteSelectConfigJson !!}, {

@@ -171,7 +171,7 @@
     ])->toHtml();
 @endphp
 
-<div {{ $attributes->only('class')->twMerge(['class' => trim("vibe-select w-full {$wrapperClass}")]) }}
+<div {{ $attributes->only('class')->twMerge(['class' => trim('vibe-select ' . ($multiple ? 'vibe-select-multiple' : 'vibe-select-single') . " w-full {$wrapperClass}")]) }}
     vibe:select="{{ $name }}"
     vibe:select:multiple="{{ $multiple ? 'true' : 'false' }}"
     x-data="(function(cfg,val){return typeof window.vibeSelect==='function'?window.vibeSelect(Object.assign(cfg,{value:val})):(typeof window.__vibeSelectStub==='function'?window.__vibeSelectStub(cfg,val):Object.assign(cfg,{value:val,open:false,search:'',selectedLabel:'',selectedAvatar:'',selectedIcon:'',selectedDescription:'',selectedItems:[],hasVisibleOptions:true,getBadgeClasses:()=>'',isOptionVisible:()=>true,getOptionClasses:()=>({}),isSelected:()=>false,isOptionDisabled:()=>false,getVisibleItems:()=>[],toggle(){},close(){},clearAll(){},removeTag(){},selectOption(){},handleHiddenInput(){},calculatePlacement(){},focusNext(){},focusPrevious(){}}));})({!! $selectConfigJson !!}, @if ($wireModelName) $wire.entangle('{{ $wireModelName }}'){{ $isWireLive ? '.live' : '' }} @else @js($initialSelectVal) @endif)" @click.outside="close()" @keydown.escape.window="close()" @scroll.window.debounce.50ms="open ? calculatePlacement() : null" @resize.window.debounce.50ms="open ? calculatePlacement() : null" @if ($keyboard)
