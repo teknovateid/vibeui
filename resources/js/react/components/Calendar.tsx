@@ -1,8 +1,10 @@
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '../lib/cn';
 import {
     CALENDAR_I18N,
     type CalendarCategory,
+    type CalendarColor,
     type CalendarDayInfo,
     type CalendarEvent,
     type CalendarView,
@@ -15,6 +17,7 @@ import {
     computeDayTimedBlocks,
     daysInMonth,
     formatHourLabel,
+    formatMinutes,
     getDayOfWeek,
     getPeriodBounds,
     normalizeCalendarEvents,
@@ -34,6 +37,9 @@ export type {
     CalendarDayInfo,
     CalendarEvent,
     CalendarMonthCell,
+    CalendarMonthOverflow,
+    CalendarMonthSegment,
+    CalendarMonthWeek,
     CalendarView,
     NormalizedCalendarEvent,
 } from '../lib/calendar-engine';
@@ -54,7 +60,7 @@ export interface CalendarNavigationPayload {
     end: string;
 }
 
-export interface CalendarProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {
+export interface CalendarProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 'contextMenu'> {
     events?: CalendarEvent[];
     categories?: CalendarCategory[];
     view?: CalendarView;
@@ -76,6 +82,7 @@ export interface CalendarProps extends Omit<React.HTMLAttributes<HTMLDivElement>
     showOutsideDays?: boolean;
     weekendTint?: boolean;
     detailModal?: boolean;
+    contextMenu?: boolean;
     locale?: 'en' | 'id';
     emptyTitle?: React.ReactNode;
     emptyDescription?: React.ReactNode;
@@ -90,7 +97,25 @@ export interface CalendarProps extends Omit<React.HTMLAttributes<HTMLDivElement>
     onViewChange?: (view: CalendarView, payload: CalendarNavigationPayload) => void;
     onDateChange?: (date: string, payload: CalendarNavigationPayload) => void;
     onNavigate?: (payload: CalendarNavigationPayload) => void;
+    onEventsChange?: (events: CalendarEvent[]) => void;
+    onEventCreate?: (event: CalendarEvent) => void;
+    onEventUpdate?: (event: CalendarEvent) => void;
+    onEventDelete?: (event: CalendarEvent | NormalizedCalendarEvent) => void;
 }
+
+const DEFAULT_EVENTS: CalendarEvent[] = [];
+const DEFAULT_CATEGORIES: CalendarCategory[] = [];
+const DEFAULT_VIEWS: CalendarView[] = ['month', 'week', 'day', 'agenda'];
+
+const CALENDAR_FORM_COLORS: ReadonlyArray<{ key: CalendarColor; dot: string }> = [
+    { key: 'primary', dot: 'bg-primary' },
+    { key: 'info', dot: 'bg-info' },
+    { key: 'success', dot: 'bg-success' },
+    { key: 'warning', dot: 'bg-warning' },
+    { key: 'destructive', dot: 'bg-destructive' },
+    { key: 'violet', dot: 'bg-violet-500' },
+    { key: 'secondary', dot: 'bg-muted-foreground' },
+];
 
 function resolveCalendarLocale(explicit?: 'en' | 'id'): 'en' | 'id' {
     if (explicit === 'id' || explicit === 'en') return explicit;
@@ -107,11 +132,11 @@ function isSafeHref(url?: string): url is string {
 
 export function Calendar({
     id,
-    events = [],
-    categories = [],
+    events = DEFAULT_EVENTS,
+    categories = DEFAULT_CATEGORIES,
     view: controlledView,
     defaultView = 'month',
-    views = ['month', 'week', 'day', 'agenda'],
+    views = DEFAULT_VIEWS,
     date: controlledDate,
     defaultDate,
     firstDayOfWeek = 1,
@@ -128,6 +153,7 @@ export function Calendar({
     showOutsideDays = true,
     weekendTint = true,
     detailModal = true,
+    contextMenu = true,
     locale,
     emptyTitle,
     emptyDescription,
@@ -142,6 +168,10 @@ export function Calendar({
     onViewChange,
     onDateChange,
     onNavigate,
+    onEventsChange,
+    onEventCreate,
+    onEventUpdate,
+    onEventDelete,
     className,
     ...props
 }: CalendarProps) {
@@ -180,15 +210,68 @@ export function Calendar({
     const activeCategories = controlledCategories ?? uncontrolledCategories;
     const [searchQuery, setSearchQuery] = React.useState('');
 
+    const [localEvents, setLocalEvents] = React.useState<CalendarEvent[]>(events);
+    React.useEffect(() => {
+        setLocalEvents(events);
+    }, [events]);
+
     const [modalOpen, setModalOpen] = React.useState(false);
     const [activeEvent, setActiveEvent] = React.useState<NormalizedCalendarEvent | null>(null);
     const [overflowDay, setOverflowDay] = React.useState<{ iso: string; events: NormalizedCalendarEvent[] } | null>(null);
+    const [formMode, setFormMode] = React.useState<'create' | 'edit' | null>(null);
+    const [formError, setFormError] = React.useState('');
+    const [eventForm, setEventForm] = React.useState<{
+        id: string | number | null;
+        title: string;
+        allDay: boolean;
+        startDate: string;
+        endDate: string;
+        startTime: string;
+        endTime: string;
+        category: string;
+        color: CalendarColor;
+        location: string;
+        description: string;
+    }>({
+        id: null,
+        title: '',
+        allDay: true,
+        startDate: currentDate,
+        endDate: currentDate,
+        startTime: '09:00',
+        endTime: '10:00',
+        category: '',
+        color: 'primary',
+        location: '',
+        description: '',
+    });
+
+    const [ctxMenu, setCtxMenu] = React.useState<{
+        open: boolean;
+        x: number;
+        y: number;
+        targetDate: string;
+        targetTime: string | null;
+        targetEvent: NormalizedCalendarEvent | null;
+        dayEvents: NormalizedCalendarEvent[];
+    }>({
+        open: false,
+        x: 0,
+        y: 0,
+        targetDate: '',
+        targetTime: null,
+        targetEvent: null,
+        dayEvents: [],
+    });
 
     const dayButtonRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
+    const contextMenuRef = React.useRef<HTMLDivElement | null>(null);
+    const ctxLastOpenerRef = React.useRef<HTMLElement | null>(null);
+    const titleInputRef = React.useRef<HTMLInputElement | null>(null);
 
     const normalizedEvents = React.useMemo(
-        () => normalizeCalendarEvents(events, categories, i18n.allDay),
-        [events, categories, i18n.allDay],
+        () => normalizeCalendarEvents(localEvents, categories, i18n.allDay),
+        [localEvents, categories, i18n.allDay],
     );
 
     const filteredEvents = React.useMemo(() => {
@@ -219,8 +302,12 @@ export function Calendar({
                 today,
                 boundedMaxEvents,
                 showOutsideDays,
-            ),
-        [currentDate, normalizedFirstDow, filteredEvents, today, boundedMaxEvents, showOutsideDays],
+            ).map((cell) => ({
+                ...cell,
+                isFocused: cell.iso === focusedDate,
+                moreLabel: i18n.moreEvents.replace(':count', String(cell.overflowCount)),
+            })),
+        [currentDate, normalizedFirstDow, filteredEvents, today, boundedMaxEvents, showOutsideDays, focusedDate, i18n.moreEvents],
     );
 
     const agendaGroups = React.useMemo(
@@ -333,8 +420,274 @@ export function Calendar({
         const result = onEventClick?.(ev, { date: iso, view: currentView });
         if (result === false || !detailModal) return;
         setOverflowDay(null);
+        setFormMode(null);
+        setFormError('');
         setActiveEvent(ev);
         setModalOpen(true);
+    };
+
+    const closeContextMenu = React.useCallback((restoreFocus = false) => {
+        setCtxMenu((prev) => (prev.open ? { ...prev, open: false } : prev));
+        if (restoreFocus && ctxLastOpenerRef.current) {
+            ctxLastOpenerRef.current.focus();
+            ctxLastOpenerRef.current = null;
+        }
+    }, []);
+
+    const openContextMenu = React.useCallback(
+        (
+            e: React.MouseEvent | React.KeyboardEvent,
+            payload: {
+                date: string;
+                time?: string | null;
+                event?: NormalizedCalendarEvent | null;
+                dayEvents?: NormalizedCalendarEvent[];
+            },
+        ) => {
+            if (!contextMenu) return;
+
+            let x = 0;
+            let y = 0;
+            if ('clientX' in e && (e.clientX !== 0 || e.clientY !== 0)) {
+                x = e.clientX;
+                y = e.clientY;
+                ctxLastOpenerRef.current = null;
+            } else {
+                const targetEl = e.currentTarget as HTMLElement | null;
+                ctxLastOpenerRef.current = targetEl;
+                const rect = targetEl?.getBoundingClientRect();
+                x = rect ? rect.left + Math.min(rect.width, 24) : 16;
+                y = rect ? rect.bottom + 4 : 16;
+            }
+
+            setCtxMenu({
+                open: true,
+                x,
+                y,
+                targetDate: payload.date || currentDate,
+                targetTime: payload.time ?? null,
+                targetEvent: payload.event ?? null,
+                dayEvents: payload.dayEvents ?? [],
+            });
+        },
+        [contextMenu, currentDate],
+    );
+
+    React.useLayoutEffect(() => {
+        if (!ctxMenu.open || !contextMenuRef.current) return;
+        const menuEl = contextMenuRef.current;
+        const rect = menuEl.getBoundingClientRect();
+        const pad = 8;
+        let nextX = ctxMenu.x;
+        let nextY = ctxMenu.y;
+        if (nextX + rect.width > window.innerWidth - pad) {
+            nextX = Math.max(pad, window.innerWidth - rect.width - pad);
+        }
+        if (nextY + rect.height > window.innerHeight - pad) {
+            nextY = Math.max(pad, window.innerHeight - rect.height - pad);
+        }
+        nextX = Math.max(pad, nextX);
+        nextY = Math.max(pad, nextY);
+        if (nextX !== ctxMenu.x || nextY !== ctxMenu.y) {
+            setCtxMenu((prev) => ({ ...prev, x: nextX, y: nextY }));
+        }
+    }, [ctxMenu.open, ctxMenu.x, ctxMenu.y]);
+
+    React.useEffect(() => {
+        if (!ctxMenu.open) return;
+        const raf = requestAnimationFrame(() => {
+            const firstItem = contextMenuRef.current?.querySelector<HTMLElement>('[role="menuitem"]:not([disabled])');
+            firstItem?.focus();
+        });
+        const handlePointerDown = (ev: PointerEvent) => {
+            if (contextMenuRef.current && ev.target instanceof Node && contextMenuRef.current.contains(ev.target)) {
+                return;
+            }
+            closeContextMenu(false);
+        };
+        const handleEscape = (ev: KeyboardEvent) => {
+            if (ev.key === 'Escape') {
+                ev.preventDefault();
+                closeContextMenu(true);
+            }
+        };
+        const handleViewportChange = () => closeContextMenu(false);
+
+        document.addEventListener('pointerdown', handlePointerDown);
+        document.addEventListener('keydown', handleEscape);
+        window.addEventListener('resize', handleViewportChange);
+        window.addEventListener('scroll', handleViewportChange, true);
+        return () => {
+            cancelAnimationFrame(raf);
+            document.removeEventListener('pointerdown', handlePointerDown);
+            document.removeEventListener('keydown', handleEscape);
+            window.removeEventListener('resize', handleViewportChange);
+            window.removeEventListener('scroll', handleViewportChange, true);
+        };
+    }, [ctxMenu.open, closeContextMenu]);
+
+    const handleMenuKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            closeContextMenu(true);
+            return;
+        }
+        const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
+        if (!keys.includes(e.key)) return;
+        if (typeof HTMLElement !== 'undefined' && 'focusgroup' in HTMLElement.prototype) return;
+
+        const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]:not([disabled])'));
+        if (!items.length) return;
+        e.preventDefault();
+        const curIdx = items.indexOf(document.activeElement as HTMLElement);
+        let nextIdx = 0;
+        if (e.key === 'ArrowDown') nextIdx = curIdx >= 0 ? (curIdx + 1) % items.length : 0;
+        else if (e.key === 'ArrowUp') nextIdx = curIdx >= 0 ? (curIdx - 1 + items.length) % items.length : items.length - 1;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = items.length - 1;
+        items[nextIdx]?.focus();
+    };
+
+    const openCreateEventModal = (dateIso: string, time: string | null = null) => {
+        closeContextMenu(false);
+        const hasTime = Boolean(time && /^\d{2}:\d{2}/.test(time));
+        const startTime = hasTime ? (time as string).slice(0, 5) : '09:00';
+        const parts = startTime.split(':');
+        const endMinutes = Math.min(23 * 60 + 59, Number(parts[0] || 9) * 60 + Number(parts[1] || 0) + 60);
+        const endTime = formatMinutes(endMinutes);
+
+        setActiveEvent(null);
+        setOverflowDay(null);
+        setFormError('');
+        setFormMode('create');
+        setEventForm({
+            id: null,
+            title: '',
+            allDay: !hasTime,
+            startDate: dateIso || currentDate,
+            endDate: dateIso || currentDate,
+            startTime,
+            endTime,
+            category: categories[0]?.key ?? '',
+            color: categories[0]?.color ?? 'primary',
+            location: '',
+            description: '',
+        });
+        setModalOpen(true);
+    };
+
+    const openEditEventModal = (ev: NormalizedCalendarEvent) => {
+        closeContextMenu(false);
+        setActiveEvent(null);
+        setOverflowDay(null);
+        setFormError('');
+        setFormMode('edit');
+        setEventForm({
+            id: ev.id,
+            title: ev.title,
+            allDay: Boolean(ev.allDay),
+            startDate: ev.startIso || currentDate,
+            endDate: ev.endIso || ev.startIso || currentDate,
+            startTime: ev.allDay ? '09:00' : formatMinutes(ev.startMin),
+            endTime: ev.allDay ? '10:00' : formatMinutes(ev.endMin),
+            category: ev.category ?? '',
+            color: ev.resolvedColor ?? 'primary',
+            location: ev.location ?? '',
+            description: ev.description ?? '',
+        });
+        setModalOpen(true);
+    };
+
+    React.useEffect(() => {
+        if (!modalOpen || !formMode) return;
+        const timer = setTimeout(() => {
+            titleInputRef.current?.focus();
+        }, 20);
+        return () => clearTimeout(timer);
+    }, [modalOpen, formMode]);
+
+    const handleSubmitEventForm = (e: React.FormEvent) => {
+        e.preventDefault();
+        const title = eventForm.title.trim();
+        if (!title) {
+            setFormError(i18n.formTitleRequired);
+            titleInputRef.current?.focus();
+            return;
+        }
+
+        const startDate = eventForm.startDate || currentDate;
+        const endDate = eventForm.endDate && eventForm.endDate >= startDate ? eventForm.endDate : startDate;
+        const allDay = Boolean(eventForm.allDay);
+        const startStr = allDay ? startDate : `${startDate} ${eventForm.startTime || '09:00'}`;
+        const endStr = allDay ? (endDate > startDate ? endDate : '') : `${endDate} ${eventForm.endTime || '10:00'}`;
+        const catObj = eventForm.category ? categories.find((c) => c.key === eventForm.category) : undefined;
+        const resolvedColor: CalendarColor = catObj?.color ?? eventForm.color ?? 'primary';
+
+        if (formMode === 'edit' && eventForm.id !== null) {
+            let updatedEvent: CalendarEvent | null = null;
+            const nextEvents = localEvents.map((item) => {
+                if (String(item.id) !== String(eventForm.id)) return item;
+                updatedEvent = {
+                    ...item,
+                    id: item.id,
+                    title,
+                    start: startStr,
+                    end: endStr || undefined,
+                    allDay,
+                    category: eventForm.category || undefined,
+                    color: eventForm.category ? undefined : resolvedColor,
+                    location: eventForm.location.trim(),
+                    description: eventForm.description.trim(),
+                };
+                return updatedEvent;
+            });
+            setLocalEvents(nextEvents);
+            if (updatedEvent) {
+                onEventUpdate?.(updatedEvent);
+            }
+            onEventsChange?.(nextEvents);
+        } else {
+            const newId = `evt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+            const newEvent: CalendarEvent = {
+                id: newId,
+                title,
+                start: startStr,
+                end: endStr || undefined,
+                allDay,
+                category: eventForm.category || undefined,
+                color: eventForm.category ? undefined : resolvedColor,
+                location: eventForm.location.trim(),
+                description: eventForm.description.trim(),
+            };
+            const nextEvents = [...localEvents, newEvent];
+            setLocalEvents(nextEvents);
+            onEventCreate?.(newEvent);
+            onEventsChange?.(nextEvents);
+        }
+
+        setModalOpen(false);
+        setFormMode(null);
+        setFormError('');
+    };
+
+    const handleDeleteCalendarEvent = (ev: { id: string | number } | CalendarEvent | NormalizedCalendarEvent) => {
+        closeContextMenu(false);
+        const targetId = String(ev.id);
+        const existing =
+            localEvents.find((item) => String(item.id) === targetId) ??
+            normalizedEvents.find((item) => String(item.id) === targetId) ??
+            ('title' in ev ? ev : null);
+        const nextEvents = localEvents.filter((item) => String(item.id) !== targetId);
+        setLocalEvents(nextEvents);
+        if (existing) {
+            onEventDelete?.(existing);
+        }
+        onEventsChange?.(nextEvents);
+        setActiveEvent(null);
+        setOverflowDay(null);
+        setFormMode(null);
+        setModalOpen(false);
     };
 
     const handleGridKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, iso: string) => {
@@ -381,11 +734,11 @@ export function Calendar({
             {/* Header & Toolbar */}
             <div className="vibe-calendar-header flex flex-col gap-3 p-3.5 sm:p-4 border-b border-border/80">
                 <div className="flex flex-wrap items-center justify-between gap-2.5">
-                    <div className="flex flex-wrap items-center gap-2 min-w-0">
-                        <div className="inline-flex items-center gap-1" role="group" aria-label={i18n.navigationLabel}>
+                    <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                        <ButtonGroup attached variant="attached" aria-label={i18n.navigationLabel}>
                             <Button
                                 type="button"
-                                variant="secondary"
+                                variant="surface"
                                 size="icon-sm"
                                 onClick={() => handleNavigatePeriod(-1)}
                                 aria-label={i18n.previous}
@@ -397,14 +750,14 @@ export function Calendar({
                             </Button>
 
                             {showTodayButton ? (
-                                <Button type="button" variant="secondary" size="sm" onClick={handleGoToday}>
+                                <Button type="button" variant="surface" size="sm" onClick={handleGoToday}>
                                     {i18n.today}
                                 </Button>
                             ) : null}
 
                             <Button
                                 type="button"
-                                variant="secondary"
+                                variant="surface"
                                 size="icon-sm"
                                 onClick={() => handleNavigatePeriod(1)}
                                 aria-label={i18n.next}
@@ -414,7 +767,7 @@ export function Calendar({
                                     <path d="m9 18 6-6-6-6" />
                                 </svg>
                             </Button>
-                        </div>
+                        </ButtonGroup>
 
                         <h2 className="text-sm sm:text-base font-semibold tracking-tight text-foreground truncate">
                             {periodTitle}
@@ -462,20 +815,24 @@ export function Calendar({
                 </div>
 
                 {showCategoryFilter && categories.length > 0 ? (
-                    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={i18n.categoriesLabel}>
-                        <Button
+                    <div
+                        className="vibe-calendar-filters items-center gap-1.5"
+                        role="group"
+                        aria-label={i18n.categoriesLabel}
+                    >
+                        <button
                             type="button"
-                            variant="secondary"
-                            size="xs"
                             className={cn(
-                                'rounded-full',
-                                activeCategories.length === 0 ? 'ring-1 ring-primary/40 bg-primary/10 text-primary' : 'opacity-80',
+                                'inline-flex items-center justify-center h-7 px-2.5 rounded-full border text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring select-none',
+                                activeCategories.length === 0
+                                    ? 'bg-primary text-primary-foreground border-primary font-semibold shadow-2xs'
+                                    : 'bg-transparent text-muted-foreground border-border/70 hover:bg-muted/50 hover:text-foreground',
                             )}
                             aria-pressed={activeCategories.length === 0}
                             onClick={() => handleToggleCategory('__all__')}
                         >
                             {i18n.allCategories}
-                        </Button>
+                        </button>
 
                         {categories.map((cat) => {
                             const active = activeCategories.includes(cat.key);
@@ -494,21 +851,21 @@ export function Calendar({
                                               ? 'bg-violet-500'
                                               : 'bg-primary';
                             return (
-                                <Button
+                                <button
                                     key={cat.key}
                                     type="button"
-                                    variant="secondary"
-                                    size="xs"
                                     className={cn(
-                                        'rounded-full gap-1.5',
-                                        active ? 'ring-1 ring-primary/40 bg-primary/10 text-foreground' : 'opacity-80',
+                                        'inline-flex items-center justify-center gap-1.5 h-7 px-2.5 rounded-full border text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring select-none',
+                                        active
+                                            ? 'bg-secondary text-foreground border-foreground/25 font-medium shadow-2xs'
+                                            : 'bg-transparent text-muted-foreground border-border/70 hover:bg-muted/50 hover:text-foreground opacity-80 hover:opacity-100',
                                     )}
                                     aria-pressed={active}
                                     onClick={() => handleToggleCategory(cat.key)}
                                 >
                                     <span className={cn('size-2 rounded-full shrink-0', dotClass)} aria-hidden="true" />
                                     <span>{cat.label}</span>
-                                </Button>
+                                </button>
                             );
                         })}
                     </div>
@@ -536,16 +893,35 @@ export function Calendar({
                                 ))}
                             </div>
 
-                            <div className="grid grid-cols-7 divide-x divide-y divide-border/60 border-b border-border/60">
+                            <div className="grid grid-cols-7">
                                 {monthCells.map((cell) => (
                                     <div
                                         key={cell.iso}
                                         role="gridcell"
+                                        onClick={(e) => {
+                                            if (e.target === e.currentTarget) {
+                                                handleCellDateClick(cell.iso, null);
+                                            }
+                                        }}
+                                        onContextMenu={
+                                            contextMenu
+                                                ? (e) => {
+                                                      e.preventDefault();
+                                                      openContextMenu(e, {
+                                                          date: cell.iso,
+                                                          dayEvents: cell.events,
+                                                      });
+                                                  }
+                                                : undefined
+                                        }
                                         className={cn(
-                                            'vibe-calendar-cell relative min-h-24 sm:min-h-28 p-1.5 transition-colors flex flex-col gap-1',
+                                            'vibe-calendar-cell relative min-h-24 sm:min-h-28 p-1.5 border-r border-b border-border/60 [&:nth-child(7n)]:border-r-0 [&:nth-last-child(-n+7)]:border-b-0 transition-colors flex flex-col gap-1.5',
                                             !cell.isCurrentMonth && 'bg-muted/20 text-muted-foreground',
-                                            cell.isCurrentMonth && weekendTint && cell.isWeekend && 'bg-muted/10',
-                                            cell.isToday && 'bg-primary/5',
+                                            cell.isToday
+                                                ? 'bg-primary/[0.04]'
+                                                : cell.isCurrentMonth && weekendTint && cell.isWeekend
+                                                  ? 'bg-muted/10'
+                                                  : undefined,
                                             !cell.visible && 'opacity-30',
                                         )}
                                     >
@@ -555,11 +931,24 @@ export function Calendar({
                                                     dayButtonRefs.current[cell.iso] = el;
                                                 }}
                                                 type="button"
-                                                tabIndex={cell.iso === focusedDate ? 0 : -1}
+                                                tabIndex={cell.isFocused ? 0 : -1}
                                                 aria-current={cell.isToday ? 'date' : undefined}
                                                 aria-label={`${cell.iso}${cell.events.length ? ` (${cell.events.length})` : ''}`}
                                                 onClick={() => handleCellDateClick(cell.iso, null)}
-                                                onKeyDown={(e) => handleGridKeyDown(e, cell.iso)}
+                                                onKeyDown={(e) => {
+                                                    if (
+                                                        contextMenu &&
+                                                        ((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu')
+                                                    ) {
+                                                        e.preventDefault();
+                                                        openContextMenu(e, {
+                                                            date: cell.iso,
+                                                            dayEvents: cell.events,
+                                                        });
+                                                    } else {
+                                                        handleGridKeyDown(e, cell.iso);
+                                                    }
+                                                }}
                                                 className={cn(
                                                     'vibe-calendar-day-btn inline-flex items-center justify-center size-6 rounded-full text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                                     cell.isToday
@@ -584,23 +973,49 @@ export function Calendar({
                                                         e.stopPropagation();
                                                         handleEventTrigger(ev, cell.iso);
                                                     }}
+                                                    onContextMenu={
+                                                        contextMenu
+                                                            ? (e) => {
+                                                                  e.preventDefault();
+                                                                  e.stopPropagation();
+                                                                  openContextMenu(e, {
+                                                                      date: cell.iso,
+                                                                      event: ev,
+                                                                      dayEvents: cell.events,
+                                                                  });
+                                                              }
+                                                            : undefined
+                                                    }
                                                     className={cn(
-                                                        'vibe-calendar-event-chip w-full flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 text-left text-[11px] font-medium transition-colors cursor-pointer min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                                        'vibe-calendar-event-chip w-full flex flex-col gap-0.5 rounded-md border border-l-[3px] px-2 py-1 text-left transition-colors cursor-pointer min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                                         ev.style.chip,
                                                     )}
                                                 >
                                                     {renderEvent ? (
                                                         renderEvent(ev, { view: 'month', date: cell.iso })
-                                                    ) : (
+                                                    ) : ev.startTimeText ? (
                                                         <>
-                                                            <span className={cn('size-1.5 rounded-full shrink-0', ev.style.dot)} aria-hidden="true" />
-                                                            {ev.startTimeText ? (
-                                                                <span className="shrink-0 font-mono text-[10px] opacity-80 tabular-nums">
-                                                                    {ev.startTimeText}
-                                                                </span>
-                                                            ) : null}
-                                                            <span className="min-w-0 flex-1 truncate">{ev.title}</span>
+                                                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground tabular-nums leading-none">
+                                                                <span
+                                                                    className={cn('size-1.5 rounded-full shrink-0', ev.style.dot)}
+                                                                    aria-hidden="true"
+                                                                />
+                                                                <span>{ev.startTimeText}</span>
+                                                            </span>
+                                                            <span className="text-[11px] font-medium text-foreground leading-snug line-clamp-2 break-words">
+                                                                {ev.title}
+                                                            </span>
                                                         </>
+                                                    ) : (
+                                                        <span className="flex items-start gap-1.5 min-w-0">
+                                                            <span
+                                                                className={cn('size-1.5 rounded-full shrink-0 mt-1', ev.style.dot)}
+                                                                aria-hidden="true"
+                                                            />
+                                                            <span className="text-[11px] font-medium text-foreground leading-snug line-clamp-2 break-words">
+                                                                {ev.title}
+                                                            </span>
+                                                        </span>
                                                     )}
                                                 </button>
                                             ))}
@@ -611,12 +1026,13 @@ export function Calendar({
                                                     onClick={(e) => {
                                                         e.stopPropagation();
                                                         setActiveEvent(null);
+                                                        setFormMode(null);
                                                         setOverflowDay({ iso: cell.iso, events: cell.events });
                                                         setModalOpen(true);
                                                     }}
-                                                    className="w-full text-left px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                    className="w-full text-left px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                 >
-                                                    {i18n.moreEvents.replace(':count', String(cell.overflowCount))}
+                                                    {cell.moreLabel}
                                                 </button>
                                             ) : null}
                                         </div>
@@ -639,11 +1055,23 @@ export function Calendar({
                                     {i18n.allDay}
                                 </div>
                                 {timeGridDays.map((day) => {
-                                    const allDayEvents = filteredEvents.filter(
-                                        (ev) => day.iso >= ev.startIso && day.iso <= ev.endIso && ev.allDay,
+                                    const dayAllEvents = filteredEvents.filter(
+                                        (ev) => day.iso >= ev.startIso && day.iso <= ev.endIso,
                                     );
+                                    const allDayEvents = dayAllEvents.filter((ev) => ev.allDay);
                                     return (
-                                        <div key={`head-${day.iso}`} className="border-r last:border-r-0 border-border/60 px-2 py-2 flex flex-col gap-1.5">
+                                        <div
+                                            key={`head-${day.iso}`}
+                                            onContextMenu={
+                                                contextMenu
+                                                    ? (e) => {
+                                                          e.preventDefault();
+                                                          openContextMenu(e, { date: day.iso, dayEvents: dayAllEvents });
+                                                      }
+                                                    : undefined
+                                            }
+                                            className="border-r last:border-r-0 border-border/60 px-2 py-2 flex flex-col gap-1.5"
+                                        >
                                             <button
                                                 type="button"
                                                 onClick={() => handleCellDateClick(day.iso, null)}
@@ -670,8 +1098,21 @@ export function Calendar({
                                                             e.stopPropagation();
                                                             handleEventTrigger(ev, day.iso);
                                                         }}
+                                                        onContextMenu={
+                                                            contextMenu
+                                                                ? (e) => {
+                                                                      e.preventDefault();
+                                                                      e.stopPropagation();
+                                                                      openContextMenu(e, {
+                                                                          date: day.iso,
+                                                                          event: ev,
+                                                                          dayEvents: dayAllEvents,
+                                                                      });
+                                                                  }
+                                                                : undefined
+                                                        }
                                                         className={cn(
-                                                            'w-full flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 text-left text-[11px] font-medium transition-colors cursor-pointer min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                                            'w-full flex items-center gap-1.5 rounded-md border border-l-[3px] px-1.5 py-0.5 text-left text-[11px] font-medium transition-colors cursor-pointer min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                                             ev.style.chip,
                                                         )}
                                                     >
@@ -704,6 +1145,9 @@ export function Calendar({
                                 </div>
 
                                 {timeGridDays.map((day) => {
+                                    const dayAllEvents = filteredEvents.filter(
+                                        (ev) => day.iso >= ev.startIso && day.iso <= ev.endIso,
+                                    );
                                     const timedBlocks = computeDayTimedBlocks(
                                         day.iso,
                                         filteredEvents,
@@ -728,6 +1172,18 @@ export function Calendar({
                                                         type="button"
                                                         aria-label={`${day.iso} ${label}`}
                                                         onClick={() => handleCellDateClick(day.iso, label)}
+                                                        onContextMenu={
+                                                            contextMenu
+                                                                ? (e) => {
+                                                                      e.preventDefault();
+                                                                      openContextMenu(e, {
+                                                                          date: day.iso,
+                                                                          time: label,
+                                                                          dayEvents: dayAllEvents,
+                                                                      });
+                                                                  }
+                                                                : undefined
+                                                        }
                                                         className="block w-full border-b border-border/40 hover:bg-muted/35 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                                                         style={{ height: `${boundedHourHeight}px` }}
                                                     />
@@ -743,6 +1199,19 @@ export function Calendar({
                                                         e.stopPropagation();
                                                         handleEventTrigger(ev, day.iso);
                                                     }}
+                                                    onContextMenu={
+                                                        contextMenu
+                                                            ? (e) => {
+                                                                  e.preventDefault();
+                                                                  e.stopPropagation();
+                                                                  openContextMenu(e, {
+                                                                      date: day.iso,
+                                                                      event: ev,
+                                                                      dayEvents: dayAllEvents,
+                                                                  });
+                                                              }
+                                                            : undefined
+                                                    }
                                                     className={cn(
                                                         'vibe-calendar-timed-event absolute z-10 rounded-md px-2 py-1 text-left shadow-2xs transition-colors cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                                         ev.style.block,
@@ -793,6 +1262,14 @@ export function Calendar({
                                 {agendaGroups.map((group) => (
                                     <div key={`agenda-${group.iso}`} className="rounded-xl border border-border/80 bg-background/60 overflow-hidden">
                                         <div
+                                            onContextMenu={
+                                                contextMenu
+                                                    ? (e) => {
+                                                          e.preventDefault();
+                                                          openContextMenu(e, { date: group.iso, dayEvents: group.events });
+                                                      }
+                                                    : undefined
+                                            }
                                             className={cn(
                                                 'flex items-center justify-between gap-2 px-3.5 py-2 border-b border-border/60',
                                                 group.isToday ? 'bg-primary/8' : 'bg-muted/35',
@@ -827,6 +1304,19 @@ export function Calendar({
                                                     key={`ag-${ev.id}-${group.iso}`}
                                                     type="button"
                                                     onClick={() => handleEventTrigger(ev, group.iso)}
+                                                    onContextMenu={
+                                                        contextMenu
+                                                            ? (e) => {
+                                                                  e.preventDefault();
+                                                                  e.stopPropagation();
+                                                                  openContextMenu(e, {
+                                                                      date: group.iso,
+                                                                      event: ev,
+                                                                      dayEvents: group.events,
+                                                                  });
+                                                              }
+                                                            : undefined
+                                                    }
                                                     className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 text-left hover:bg-muted/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                                                 >
                                                     <div className="flex items-start sm:items-center gap-2.5 min-w-0">
@@ -858,8 +1348,8 @@ export function Calendar({
                 ) : null}
             </div>
 
-            {/* Built-in Event Detail / Day Overflow Modal */}
-            {detailModal ? (
+            {/* Built-in Event Detail / Day Overflow / Form Modal */}
+            {detailModal || (contextMenu && formMode !== null) || overflowDay !== null ? (
                 <Modal
                     id={`${calendarId}-modal`}
                     open={modalOpen}
@@ -868,11 +1358,13 @@ export function Calendar({
                         if (!open) {
                             setActiveEvent(null);
                             setOverflowDay(null);
+                            setFormMode(null);
+                            setFormError('');
                         }
                     }}
                     size="md"
                     showClose
-                    className="vibe-calendar-dialog"
+                    className={detailModal ? 'vibe-calendar-dialog' : 'vibe-calendar-form-dialog'}
                 >
                     {activeEvent ? (
                         <>
@@ -924,22 +1416,47 @@ export function Calendar({
                                 ) : null}
                             </ModalContent>
 
-                            <ModalFooter>
-                                {isSafeHref(activeEvent.url) ? (
-                                    <Button
-                                        href={activeEvent.url}
-                                        variant="primary"
-                                        size="sm"
-                                        renderAnchor={(anchorProps) => (
-                                            <a {...anchorProps} target="_blank" rel="noopener noreferrer" />
-                                        )}
-                                    >
-                                        {i18n.openLink}
+                            <ModalFooter className="justify-between">
+                                <div className="flex items-center gap-2">
+                                    {contextMenu ? (
+                                        <>
+                                            <Button
+                                                type="button"
+                                                variant="destructive"
+                                                size="sm"
+                                                onClick={() => handleDeleteCalendarEvent(activeEvent)}
+                                            >
+                                                {i18n.deleteLabel}
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                variant="secondary"
+                                                size="sm"
+                                                onClick={() => openEditEventModal(activeEvent)}
+                                            >
+                                                {i18n.editLabel}
+                                            </Button>
+                                        </>
+                                    ) : null}
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                    {isSafeHref(activeEvent.url) ? (
+                                        <Button
+                                            href={activeEvent.url}
+                                            variant="primary"
+                                            size="sm"
+                                            renderAnchor={(anchorProps) => (
+                                                <a {...anchorProps} target="_blank" rel="noopener noreferrer" />
+                                            )}
+                                        >
+                                            {i18n.openLink}
+                                        </Button>
+                                    ) : null}
+                                    <Button type="button" variant="secondary" size="sm" onClick={() => setModalOpen(false)}>
+                                        {i18n.close}
                                     </Button>
-                                ) : null}
-                                <Button type="button" variant="secondary" size="sm" onClick={() => setModalOpen(false)}>
-                                    {i18n.close}
-                                </Button>
+                                </div>
                             </ModalFooter>
                         </>
                     ) : overflowDay ? (
@@ -953,8 +1470,21 @@ export function Calendar({
                                         key={`ov-${ev.id}`}
                                         type="button"
                                         onClick={() => handleEventTrigger(ev, overflowDay.iso)}
+                                        onContextMenu={
+                                            contextMenu
+                                                ? (e) => {
+                                                      e.preventDefault();
+                                                      e.stopPropagation();
+                                                      openContextMenu(e, {
+                                                          date: overflowDay.iso,
+                                                          event: ev,
+                                                          dayEvents: overflowDay.events,
+                                                      });
+                                                  }
+                                                : undefined
+                                        }
                                         className={cn(
-                                            'w-full flex items-center justify-between gap-2.5 rounded-lg border px-3 py-2 text-left text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                            'w-full flex items-center justify-between gap-2.5 rounded-lg border border-l-[3px] px-3 py-2 text-left text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                             ev.style.chip,
                                         )}
                                     >
@@ -966,15 +1496,335 @@ export function Calendar({
                                     </button>
                                 ))}
                             </ModalContent>
-                            <ModalFooter>
+                            <ModalFooter className="justify-between">
+                                <div>
+                                    {contextMenu ? (
+                                        <Button
+                                            type="button"
+                                            variant="secondary"
+                                            size="sm"
+                                            onClick={() => openCreateEventModal(overflowDay.iso)}
+                                        >
+                                            {i18n.addEvent}
+                                        </Button>
+                                    ) : null}
+                                </div>
                                 <Button type="button" variant="secondary" size="sm" onClick={() => setModalOpen(false)}>
                                     {i18n.close}
                                 </Button>
                             </ModalFooter>
                         </>
+                    ) : formMode ? (
+                        <form onSubmit={handleSubmitEventForm}>
+                            <ModalHeader>
+                                <ModalTitle>{formMode === 'edit' ? i18n.editEvent : i18n.addEvent}</ModalTitle>
+                            </ModalHeader>
+
+                            <ModalContent className="space-y-3.5 py-4 text-sm">
+                                <div className="space-y-1.5">
+                                    <label htmlFor={`${calendarId}-evt-title`} className="block text-xs font-medium text-foreground">
+                                        {i18n.formTitle}
+                                    </label>
+                                    <input
+                                        id={`${calendarId}-evt-title`}
+                                        ref={titleInputRef}
+                                        type="text"
+                                        required
+                                        value={eventForm.title}
+                                        onChange={(e) => {
+                                            const val = e.target.value;
+                                            setEventForm((prev) => ({ ...prev, title: val }));
+                                            if (formError) setFormError('');
+                                        }}
+                                        placeholder={i18n.formTitlePlaceholder}
+                                        className="w-full h-9 rounded-lg border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    />
+                                    {formError ? <p className="text-xs text-destructive">{formError}</p> : null}
+                                </div>
+
+                                <label className="inline-flex items-center gap-2 text-xs font-medium text-foreground cursor-pointer select-none">
+                                    <input
+                                        type="checkbox"
+                                        checked={eventForm.allDay}
+                                        onChange={(e) => setEventForm((prev) => ({ ...prev, allDay: e.target.checked }))}
+                                        className="size-4 rounded border border-input accent-primary cursor-pointer"
+                                    />
+                                    <span>{i18n.formAllDay}</span>
+                                </label>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div className="space-y-1">
+                                        <label htmlFor={`${calendarId}-evt-start-date`} className="block text-xs font-medium text-muted-foreground">
+                                            {i18n.formStartDate}
+                                        </label>
+                                        <input
+                                            id={`${calendarId}-evt-start-date`}
+                                            type="date"
+                                            value={eventForm.startDate}
+                                            onChange={(e) => setEventForm((prev) => ({ ...prev, startDate: e.target.value }))}
+                                            className="w-full h-9 rounded-lg border border-input bg-background px-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label htmlFor={`${calendarId}-evt-end-date`} className="block text-xs font-medium text-muted-foreground">
+                                            {i18n.formEndDate}
+                                        </label>
+                                        <input
+                                            id={`${calendarId}-evt-end-date`}
+                                            type="date"
+                                            value={eventForm.endDate}
+                                            onChange={(e) => setEventForm((prev) => ({ ...prev, endDate: e.target.value }))}
+                                            className="w-full h-9 rounded-lg border border-input bg-background px-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        />
+                                    </div>
+                                </div>
+
+                                {!eventForm.allDay ? (
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <div className="space-y-1">
+                                            <label htmlFor={`${calendarId}-evt-start-time`} className="block text-xs font-medium text-muted-foreground">
+                                                {i18n.formStartTime}
+                                            </label>
+                                            <input
+                                                id={`${calendarId}-evt-start-time`}
+                                                type="time"
+                                                value={eventForm.startTime}
+                                                onChange={(e) => setEventForm((prev) => ({ ...prev, startTime: e.target.value }))}
+                                                className="w-full h-9 rounded-lg border border-input bg-background px-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                            />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label htmlFor={`${calendarId}-evt-end-time`} className="block text-xs font-medium text-muted-foreground">
+                                                {i18n.formEndTime}
+                                            </label>
+                                            <input
+                                                id={`${calendarId}-evt-end-time`}
+                                                type="time"
+                                                value={eventForm.endTime}
+                                                onChange={(e) => setEventForm((prev) => ({ ...prev, endTime: e.target.value }))}
+                                                className="w-full h-9 rounded-lg border border-input bg-background px-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                            />
+                                        </div>
+                                    </div>
+                                ) : null}
+
+                                {categories.length > 0 ? (
+                                    <div className="space-y-1">
+                                        <label htmlFor={`${calendarId}-evt-cat`} className="block text-xs font-medium text-muted-foreground">
+                                            {i18n.formCategory}
+                                        </label>
+                                        <select
+                                            id={`${calendarId}-evt-cat`}
+                                            value={eventForm.category}
+                                            onChange={(e) => setEventForm((prev) => ({ ...prev, category: e.target.value }))}
+                                            className="w-full h-9 rounded-lg border border-input bg-background px-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        >
+                                            <option value="">{i18n.formNoCategory}</option>
+                                            {categories.map((c) => (
+                                                <option key={c.key} value={c.key}>
+                                                    {c.label}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                ) : null}
+
+                                {!eventForm.category ? (
+                                    <div className="space-y-1.5">
+                                        <span className="block text-xs font-medium text-muted-foreground">{i18n.formColor}</span>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {CALENDAR_FORM_COLORS.map((col) => (
+                                                <button
+                                                    key={col.key}
+                                                    type="button"
+                                                    aria-label={col.key}
+                                                    onClick={() => setEventForm((prev) => ({ ...prev, color: col.key }))}
+                                                    className={cn(
+                                                        'inline-flex items-center justify-center size-6 rounded-full border transition-transform cursor-pointer',
+                                                        eventForm.color === col.key
+                                                            ? 'border-foreground scale-110 ring-2 ring-ring'
+                                                            : 'border-border/80 opacity-80 hover:opacity-100',
+                                                    )}
+                                                >
+                                                    <span className={cn('size-3.5 rounded-full', col.dot)} aria-hidden="true" />
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                ) : null}
+
+                                <div className="space-y-1">
+                                    <label htmlFor={`${calendarId}-evt-loc`} className="block text-xs font-medium text-muted-foreground">
+                                        {i18n.formLocation}
+                                    </label>
+                                    <input
+                                        id={`${calendarId}-evt-loc`}
+                                        type="text"
+                                        value={eventForm.location}
+                                        onChange={(e) => setEventForm((prev) => ({ ...prev, location: e.target.value }))}
+                                        placeholder={i18n.formLocationPlaceholder}
+                                        className="w-full h-9 rounded-lg border border-input bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    />
+                                </div>
+
+                                <div className="space-y-1">
+                                    <label htmlFor={`${calendarId}-evt-desc`} className="block text-xs font-medium text-muted-foreground">
+                                        {i18n.formDescription}
+                                    </label>
+                                    <textarea
+                                        id={`${calendarId}-evt-desc`}
+                                        rows={2}
+                                        value={eventForm.description}
+                                        onChange={(e) => setEventForm((prev) => ({ ...prev, description: e.target.value }))}
+                                        placeholder={i18n.formDescriptionPlaceholder}
+                                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring resize-y"
+                                    />
+                                </div>
+                            </ModalContent>
+
+                            <ModalFooter className="justify-between">
+                                <div>
+                                    {formMode === 'edit' && eventForm.id !== null ? (
+                                        <Button
+                                            type="button"
+                                            variant="destructive"
+                                            size="sm"
+                                            onClick={() => handleDeleteCalendarEvent({ id: eventForm.id as string | number })}
+                                        >
+                                            {i18n.deleteLabel}
+                                        </Button>
+                                    ) : null}
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Button type="button" variant="secondary" size="sm" onClick={() => setModalOpen(false)}>
+                                        {i18n.cancel}
+                                    </Button>
+                                    <Button type="submit" variant="primary" size="sm">
+                                        {formMode === 'edit' ? i18n.saveChanges : i18n.createEvent}
+                                    </Button>
+                                </div>
+                            </ModalFooter>
+                        </form>
                     ) : null}
                 </Modal>
             ) : null}
+
+            {/* Built-in Right-Click / Keyboard Context Menu */}
+            {contextMenu && ctxMenu.open && typeof document !== 'undefined'
+                ? createPortal(
+                      <div
+                          ref={contextMenuRef}
+                          role="menu"
+                          aria-label={i18n.contextMenuLabel}
+                          style={{ left: `${ctxMenu.x}px`, top: `${ctxMenu.y}px` }}
+                          onKeyDown={handleMenuKeyDown}
+                          onContextMenu={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                          }}
+                          {...({ focusgroup: 'menu nomemory' } as Record<string, string>)}
+                          className="vibe-context-menu vibe-calendar-context-menu fixed z-100 min-w-52 max-w-68 rounded-xl border border-border bg-popover text-popover-foreground p-1.5 shadow-xl"
+                      >
+                          <div className="px-2.5 py-1.5 mb-1 border-b border-border/60">
+                              {ctxMenu.targetEvent ? (
+                                  <div className="flex items-center gap-2 min-w-0">
+                                      <span className={cn('size-2 rounded-full shrink-0', ctxMenu.targetEvent.style.dot)} aria-hidden="true" />
+                                      <span className="text-xs font-semibold text-foreground truncate">{ctxMenu.targetEvent.title}</span>
+                                  </div>
+                              ) : (
+                                  <p className="text-xs font-semibold text-muted-foreground tabular-nums truncate">
+                                      {ctxMenu.targetTime ? `${ctxMenu.targetDate} · ${ctxMenu.targetTime}` : ctxMenu.targetDate}
+                                  </p>
+                              )}
+                          </div>
+
+                          {ctxMenu.targetEvent ? (
+                              <div className="flex flex-col gap-0.5">
+                                  <button
+                                      type="button"
+                                      role="menuitem"
+                                      onClick={() => openEditEventModal(ctxMenu.targetEvent!)}
+                                      className="vibe-context-item w-full flex items-center gap-2 px-2.5 py-1.5 text-sm rounded-md text-popover-foreground hover:bg-muted focus-visible:bg-muted focus-visible:outline-none transition-colors cursor-pointer text-left"
+                                  >
+                                      <svg className="size-4 shrink-0 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                          <path d="M12 20h9" />
+                                          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                                      </svg>
+                                      <span>{i18n.editEvent}</span>
+                                  </button>
+
+                                  <button
+                                      type="button"
+                                      role="menuitem"
+                                      onClick={() => handleDeleteCalendarEvent(ctxMenu.targetEvent!)}
+                                      className="vibe-context-item w-full flex items-center gap-2 px-2.5 py-1.5 text-sm rounded-md text-destructive hover:bg-destructive/10 focus-visible:bg-destructive/10 focus-visible:outline-none transition-colors cursor-pointer text-left"
+                                  >
+                                      <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                          <path d="M3 6h18" />
+                                          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                      </svg>
+                                      <span>{i18n.deleteEvent}</span>
+                                  </button>
+
+                                  <hr aria-hidden="true" className="my-1 border-t border-border/60" />
+
+                                  <button
+                                      type="button"
+                                      role="menuitem"
+                                      onClick={() => openCreateEventModal(ctxMenu.targetDate, ctxMenu.targetTime)}
+                                      className="vibe-context-item w-full flex items-center gap-2 px-2.5 py-1.5 text-sm rounded-md text-popover-foreground hover:bg-muted focus-visible:bg-muted focus-visible:outline-none transition-colors cursor-pointer text-left"
+                                  >
+                                      <svg className="size-4 shrink-0 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                          <path d="M5 12h14" />
+                                          <path d="M12 5v14" />
+                                      </svg>
+                                      <span>{i18n.addEvent}</span>
+                                  </button>
+                              </div>
+                          ) : (
+                              <div className="flex flex-col gap-0.5">
+                                  <button
+                                      type="button"
+                                      role="menuitem"
+                                      onClick={() => openCreateEventModal(ctxMenu.targetDate, ctxMenu.targetTime)}
+                                      className="vibe-context-item w-full flex items-center gap-2 px-2.5 py-1.5 text-sm rounded-md text-popover-foreground hover:bg-muted focus-visible:bg-muted focus-visible:outline-none transition-colors cursor-pointer text-left"
+                                  >
+                                      <svg className="size-4 shrink-0 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                          <path d="M5 12h14" />
+                                          <path d="M12 5v14" />
+                                      </svg>
+                                      <span>{i18n.addEvent}</span>
+                                  </button>
+
+                                  {ctxMenu.dayEvents.length > 0 ? (
+                                      <button
+                                          type="button"
+                                          role="menuitem"
+                                          onClick={() => {
+                                              const targetDate = ctxMenu.targetDate;
+                                              const dayEvents = ctxMenu.dayEvents;
+                                              closeContextMenu(false);
+                                              setActiveEvent(null);
+                                              setFormMode(null);
+                                              setOverflowDay({ iso: targetDate, events: dayEvents });
+                                              setModalOpen(true);
+                                          }}
+                                          className="vibe-context-item w-full flex items-center gap-2 px-2.5 py-1.5 text-sm rounded-md text-popover-foreground hover:bg-muted focus-visible:bg-muted focus-visible:outline-none transition-colors cursor-pointer text-left"
+                                      >
+                                          <svg className="size-4 shrink-0 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                              <rect width="18" height="18" x="3" y="4" rx="2" />
+                                              <path d="M16 2v4M8 2v4M3 10h18" />
+                                          </svg>
+                                          <span>{i18n.viewDayEvents.replace(':count', String(ctxMenu.dayEvents.length))}</span>
+                                      </button>
+                                  ) : null}
+                              </div>
+                          )}
+                      </div>,
+                      document.body,
+                  )
+                : null}
         </div>
     );
 }

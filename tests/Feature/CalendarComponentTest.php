@@ -46,6 +46,8 @@ BLADE, ['events' => $events, 'categories' => $categories]);
         ->toContain('Export')
         ->toContain('closedby="any"')
         ->toContain('vibe-calendar-dialog')
+        ->toContain('vibe-calendar-context-menu')
+        ->toContain('focusgroup="menu nomemory"')
         ->toContain('window.VibeCalendarI18n')
         ->not->toContain('pill');
 });
@@ -62,19 +64,31 @@ test('calendar supports variants, localized EN/ID strings, and clean Blade sourc
             ->not->toContain('vibe-calendar-dialog');
     }
 
-    $minimalHtml = Illuminate\Support\Facades\Blade::render('<vibe:calendar variant="minimal" />');
-    expect($minimalHtml)->toContain('vibe-calendar-minimal');
+    $noCtxHtml = Illuminate\Support\Facades\Blade::render('<vibe:calendar variant="minimal" :detailModal="false" :contextMenu="false" />');
+    expect($noCtxHtml)
+        ->toContain('vibe-calendar-minimal')
+        ->not->toContain('vibe-calendar-context-menu')
+        ->not->toContain('<dialog');
 
     $bladeSource = File::get(resource_path('views/vibe/calendar/index.blade.php'));
     $headerSource = File::get(resource_path('views/vibe/calendar/header.blade.php'));
+    $monthSource = File::get(resource_path('views/vibe/calendar/month.blade.php'));
+    $timegridSource = File::get(resource_path('views/vibe/calendar/timegrid.blade.php'));
+    $agendaSource = File::get(resource_path('views/vibe/calendar/agenda.blade.php'));
     $modalSource = File::get(resource_path('views/vibe/calendar/modal.blade.php'));
+    $contextMenuSource = File::get(resource_path('views/vibe/calendar/context-menu.blade.php'));
     $jsSource = File::get(resource_path('js/vibe/calendar.js'));
 
-    expect($bladeSource.$headerSource.$modalSource)
+    expect($bladeSource.$headerSource.$monthSource.$timegridSource.$agendaSource.$modalSource.$contextMenuSource)
         ->toContain('resources/js/vibe/calendar.js')
         ->not->toContain('data-')
         ->not->toContain('pill')
         ->not->toContain('variant="outline"');
+
+    expect($monthSource)
+        ->toContain('monthCells')
+        ->toContain('border-l-[3px]')
+        ->toContain('line-clamp-2');
 
     expect($jsSource)
         ->toContain('parsePlainDateTime')
@@ -82,10 +96,17 @@ test('calendar supports variants, localized EN/ID strings, and clean Blade sourc
         ->toContain('addMonths')
         ->toContain('getDayTimedBlocks')
         ->toContain('handleGridKeydown')
+        ->toContain('openContextMenu')
+        ->toContain('openCreateEventModal')
+        ->toContain('openEditEventModal')
+        ->toContain('deleteCalendarEvent')
         ->toContain('vibe:calendar-event-click')
         ->toContain('vibe:calendar-date-click')
         ->toContain('vibe:calendar-view-change')
-        ->toContain('vibe:calendar-navigate');
+        ->toContain('vibe:calendar-navigate')
+        ->toContain('vibe:calendar-event-create')
+        ->toContain('vibe:calendar-event-update')
+        ->toContain('vibe:calendar-event-delete');
 });
 
 test('AssetPublisher, InstallCommand, ComponentRegistry, and artisan publish support calendar', function () {

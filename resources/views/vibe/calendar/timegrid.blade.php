@@ -13,7 +13,10 @@
                 {{ $i18n['all_day'] ?? 'All day' }}
             </div>
             <template x-for="day in activeTimeGridDays" :key="'tg-head-' + day.iso">
-                <div class="border-r last:border-r-0 border-border/60 px-2 py-2 flex flex-col gap-1.5">
+                <div
+                    @contextmenu.prevent="openContextMenu($event, { date: day.iso })"
+                    class="border-r last:border-r-0 border-border/60 px-2 py-2 flex flex-col gap-1.5"
+                >
                     <button
                         type="button"
                         class="inline-flex items-center gap-1.5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md px-1 py-0.5 self-start hover:bg-muted/60"
@@ -35,6 +38,7 @@
                                 :class="ev.style.chip"
                                 :title="ev.title"
                                 @click.stop="handleEventClick(ev, day.iso)"
+                                @contextmenu.prevent.stop="openContextMenu($event, { date: day.iso, event: ev })"
                             >
                                 <span class="size-1.5 rounded-full shrink-0" :class="ev.style.dot" aria-hidden="true"></span>
                                 <span class="min-w-0 flex-1 truncate" x-text="ev.title"></span>
@@ -80,6 +84,7 @@
                             :style="'height: ' + hourHeight + 'px;'"
                             :aria-label="day.iso + ' ' + h.label"
                             @click="handleDateClick(day.iso, h.label)"
+                            @contextmenu.prevent.stop="openContextMenu($event, { date: day.iso, time: h.label })"
                         ></button>
                     </template>
 
@@ -92,6 +97,7 @@
                             :style="ev.styleAttr"
                             :title="ev.title + ' (' + ev.timeLabel + ')'"
                             @click.stop="handleEventClick(ev, day.iso)"
+                            @contextmenu.prevent.stop="openContextMenu($event, { date: day.iso, time: ev.startTimeText, event: ev })"
                         >
                             <p class="text-[11px] font-semibold leading-tight truncate" x-text="ev.title"></p>
                             <p

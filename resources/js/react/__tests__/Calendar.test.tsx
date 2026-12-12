@@ -78,6 +78,26 @@ describe('Calendar component & plain-date engine', () => {
         expect(overlapping[0].leftPct).not.toBe(overlapping[1].leftPct);
     });
 
+    it('renders clean per-cell left-accent date badges inside each day cell without cross-cell span overlays', () => {
+        render(
+            <Calendar
+                events={[
+                    { id: 'span-1', title: 'v1.8 Launch Window', start: '2026-12-14', end: '2026-12-16', allDay: true, color: 'success' },
+                ]}
+                defaultDate="2026-12-12"
+            />,
+        );
+
+        const badges = screen.getAllByText('v1.8 Launch Window');
+        expect(badges).toHaveLength(3);
+        badges.forEach((badge) => {
+            const btn = badge.closest('button') as HTMLButtonElement;
+            expect(btn.style.gridColumn).toBe('');
+            expect(btn.className).toContain('border-l-[3px]');
+            expect(badge.className).toContain('line-clamp-2');
+        });
+    });
+
     it('switches across Month, Week, Day, and Agenda views and navigates periods cleanly', () => {
         const onViewChange = vi.fn();
         const onNavigate = vi.fn();
@@ -183,5 +203,80 @@ describe('Calendar component & plain-date engine', () => {
         expect(screen.getByText('Desember 2026')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Hari Ini' })).toBeInTheDocument();
         expect(container.querySelector('dialog.vibe-calendar-dialog')).toBeNull();
+    });
+
+    it('opens context menu on right-click to add, edit, and delete events and invokes callbacks', async () => {
+        const onEventCreate = vi.fn();
+        const onEventUpdate = vi.fn();
+        const onEventDelete = vi.fn();
+        const onEventsChange = vi.fn();
+
+        render(
+            <Calendar
+                events={SAMPLE_EVENTS}
+                categories={SAMPLE_CATEGORIES}
+                defaultDate="2026-12-12"
+                onEventCreate={onEventCreate}
+                onEventUpdate={onEventUpdate}
+                onEventDelete={onEventDelete}
+                onEventsChange={onEventsChange}
+            />,
+        );
+
+        // Right-click day cell 2026-12-15 -> open context menu -> Add Event
+        const dec15Btn = screen.getByRole('button', { name: /^2026-12-15/ });
+        const dec15Cell = dec15Btn.closest('[role="gridcell"]') as HTMLElement;
+        fireEvent.contextMenu(dec15Cell, { clientX: 120, clientY: 160 });
+
+        const menu = screen.getByRole('menu', { name: 'Calendar actions' });
+        expect(menu).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Add Event' }));
+
+        const titleInput = screen.getByLabelText('Event Title');
+        fireEvent.change(titleInput, { target: { value: 'Security Audit' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Create Event' }));
+
+        expect(onEventCreate).toHaveBeenCalledTimes(1);
+        expect(onEventsChange).toHaveBeenCalledTimes(1);
+        expect(screen.getByText('Security Audit')).toBeInTheDocument();
+
+        // Right-click the created event badge -> Edit Event
+        const createdChip = screen.getByText('Security Audit').closest('button') as HTMLButtonElement;
+        fireEvent.contextMenu(createdChip, { clientX: 140, clientY: 180 });
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Edit Event' }));
+
+        const editTitleInput = screen.getByLabelText('Event Title');
+        fireEvent.change(editTitleInput, { target: { value: 'Security Audit v2' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+
+        expect(onEventUpdate).toHaveBeenCalledTimes(1);
+        expect(onEventsChange).toHaveBeenCalledTimes(2);
+        expect(screen.getByText('Security Audit v2')).toBeInTheDocument();
+
+        // Right-click updated event badge -> Delete Event
+        const updatedChip = screen.getByText('Security Audit v2').closest('button') as HTMLButtonElement;
+        fireEvent.contextMenu(updatedChip, { clientX: 140, clientY: 180 });
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Delete Event' }));
+
+        expect(onEventDelete).toHaveBeenCalledTimes(1);
+        expect(onEventsChange).toHaveBeenCalledTimes(3);
+        expect(screen.queryByText('Security Audit v2')).toBeNull();
+    });
+
+    it('suppresses right-click context menu when contextMenu={false}', () => {
+        render(
+            <Calendar
+                events={SAMPLE_EVENTS}
+                categories={SAMPLE_CATEGORIES}
+                defaultDate="2026-12-12"
+                contextMenu={false}
+            />,
+        );
+
+        const dec15Btn = screen.getByRole('button', { name: /^2026-12-15/ });
+        const dec15Cell = dec15Btn.closest('[role="gridcell"]') as HTMLElement;
+        fireEvent.contextMenu(dec15Cell, { clientX: 100, clientY: 120 });
+
+        expect(screen.queryByRole('menu')).toBeNull();
     });
 });

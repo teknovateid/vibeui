@@ -63,6 +63,34 @@ export interface CalendarMonthCell {
     overflowCount: number;
 }
 
+export interface CalendarMonthSegment {
+    key: string;
+    event: NormalizedCalendarEvent;
+    anchorIso: string;
+    startCol: number;
+    span: number;
+    slot: number;
+    continuesBefore: boolean;
+    continuesAfter: boolean;
+    isMultiDay: boolean;
+}
+
+export interface CalendarMonthOverflow {
+    iso: string;
+    cell: CalendarMonthCell;
+    col: number;
+    row: number;
+    count: number;
+    label: string;
+}
+
+export interface CalendarMonthWeek {
+    weekStartIso: string;
+    days: CalendarMonthCell[];
+    segments: CalendarMonthSegment[];
+    overflows: CalendarMonthOverflow[];
+}
+
 export interface CalendarDayInfo {
     iso: string;
     year: number;
@@ -107,6 +135,31 @@ export interface CalendarI18nDict {
     description: string;
     openLink: string;
     close: string;
+    addEvent: string;
+    editEvent: string;
+    deleteEvent: string;
+    viewDayEvents: string;
+    contextMenuLabel: string;
+    saveChanges: string;
+    createEvent: string;
+    cancel: string;
+    deleteLabel: string;
+    editLabel: string;
+    formTitle: string;
+    formTitlePlaceholder: string;
+    formAllDay: string;
+    formStartDate: string;
+    formEndDate: string;
+    formStartTime: string;
+    formEndTime: string;
+    formCategory: string;
+    formNoCategory: string;
+    formColor: string;
+    formLocation: string;
+    formLocationPlaceholder: string;
+    formDescription: string;
+    formDescriptionPlaceholder: string;
+    formTitleRequired: string;
     viewSwitcherLabel: string;
     navigationLabel: string;
     categoriesLabel: string;
@@ -135,6 +188,31 @@ export const CALENDAR_I18N: Record<'en' | 'id', CalendarI18nDict> = {
         description: 'Description',
         openLink: 'Open Link',
         close: 'Close',
+        addEvent: 'Add Event',
+        editEvent: 'Edit Event',
+        deleteEvent: 'Delete Event',
+        viewDayEvents: 'View Events (:count)',
+        contextMenuLabel: 'Calendar actions',
+        saveChanges: 'Save Changes',
+        createEvent: 'Create Event',
+        cancel: 'Cancel',
+        deleteLabel: 'Delete',
+        editLabel: 'Edit',
+        formTitle: 'Event Title',
+        formTitlePlaceholder: 'e.g. Design Review',
+        formAllDay: 'All-day event',
+        formStartDate: 'Start Date',
+        formEndDate: 'End Date',
+        formStartTime: 'Start Time',
+        formEndTime: 'End Time',
+        formCategory: 'Category',
+        formNoCategory: 'None',
+        formColor: 'Accent Color',
+        formLocation: 'Location',
+        formLocationPlaceholder: 'Optional room or link...',
+        formDescription: 'Description',
+        formDescriptionPlaceholder: 'Add optional notes...',
+        formTitleRequired: 'Please enter an event title.',
         viewSwitcherLabel: 'Calendar view',
         navigationLabel: 'Calendar navigation',
         categoriesLabel: 'Category filters',
@@ -164,6 +242,31 @@ export const CALENDAR_I18N: Record<'en' | 'id', CalendarI18nDict> = {
         description: 'Deskripsi',
         openLink: 'Buka Tautan',
         close: 'Tutup',
+        addEvent: 'Tambah Acara',
+        editEvent: 'Ubah Acara',
+        deleteEvent: 'Hapus Acara',
+        viewDayEvents: 'Lihat Agenda (:count)',
+        contextMenuLabel: 'Menu aksi kalender',
+        saveChanges: 'Simpan Perubahan',
+        createEvent: 'Buat Acara',
+        cancel: 'Batal',
+        deleteLabel: 'Hapus',
+        editLabel: 'Ubah',
+        formTitle: 'Judul Acara',
+        formTitlePlaceholder: 'mis. Tinjauan Desain',
+        formAllDay: 'Acara seharian',
+        formStartDate: 'Tanggal Mulai',
+        formEndDate: 'Tanggal Selesai',
+        formStartTime: 'Jam Mulai',
+        formEndTime: 'Jam Selesai',
+        formCategory: 'Kategori',
+        formNoCategory: 'Tanpa kategori',
+        formColor: 'Warna Aksen',
+        formLocation: 'Lokasi',
+        formLocationPlaceholder: 'Ruang atau tautan opsional...',
+        formDescription: 'Deskripsi',
+        formDescriptionPlaceholder: 'Tambahkan catatan opsional...',
+        formTitleRequired: 'Silakan isi judul acara.',
         viewSwitcherLabel: 'Tampilan kalender',
         navigationLabel: 'Navigasi kalender',
         categoriesLabel: 'Filter kategori',
@@ -181,43 +284,43 @@ export const CALENDAR_I18N: Record<'en' | 'id', CalendarI18nDict> = {
 
 export const CALENDAR_COLOR_STYLES: Record<CalendarColor, CalendarColorStyle> = {
     primary: {
-        chip: 'bg-primary/12 text-primary border-primary/25 hover:bg-primary/20',
+        chip: 'bg-primary/8 text-foreground border-border/70 border-l-primary hover:bg-primary/14',
         block: 'bg-primary/15 border-l-2 border-primary text-foreground hover:bg-primary/22',
         dot: 'bg-primary',
         badge: 'bg-primary/12 text-primary border border-primary/25',
     },
     info: {
-        chip: 'bg-info/15 text-info border-info/25 hover:bg-info/25',
+        chip: 'bg-info/10 text-foreground border-border/70 border-l-info hover:bg-info/16',
         block: 'bg-info/15 border-l-2 border-info text-foreground hover:bg-info/25',
         dot: 'bg-info',
         badge: 'bg-info/15 text-info border border-info/25',
     },
     success: {
-        chip: 'bg-success/15 text-success border-success/25 hover:bg-success/25',
+        chip: 'bg-success/10 text-foreground border-border/70 border-l-success hover:bg-success/16',
         block: 'bg-success/15 border-l-2 border-success text-foreground hover:bg-success/25',
         dot: 'bg-success',
         badge: 'bg-success/15 text-success border border-success/25',
     },
     warning: {
-        chip: 'bg-warning/15 text-warning border-warning/25 hover:bg-warning/25',
+        chip: 'bg-warning/10 text-foreground border-border/70 border-l-warning hover:bg-warning/16',
         block: 'bg-warning/15 border-l-2 border-warning text-foreground hover:bg-warning/25',
         dot: 'bg-warning',
         badge: 'bg-warning/15 text-warning border border-warning/25',
     },
     destructive: {
-        chip: 'bg-destructive/15 text-destructive border-destructive/25 hover:bg-destructive/25',
+        chip: 'bg-destructive/10 text-foreground border-border/70 border-l-destructive hover:bg-destructive/16',
         block: 'bg-destructive/15 border-l-2 border-destructive text-foreground hover:bg-destructive/25',
         dot: 'bg-destructive',
         badge: 'bg-destructive/15 text-destructive border border-destructive/25',
     },
     secondary: {
-        chip: 'bg-secondary text-secondary-foreground border-border hover:bg-secondary/80',
+        chip: 'bg-secondary/65 text-foreground border-border/70 border-l-muted-foreground hover:bg-secondary/90',
         block: 'bg-secondary border-l-2 border-muted-foreground text-secondary-foreground hover:bg-secondary/80',
         dot: 'bg-muted-foreground',
         badge: 'bg-secondary text-secondary-foreground border border-border',
     },
     violet: {
-        chip: 'bg-violet-500/15 text-violet-600 dark:text-violet-400 border-violet-500/25 hover:bg-violet-500/25',
+        chip: 'bg-violet-500/10 text-foreground border-border/70 border-l-violet-500 hover:bg-violet-500/18',
         block: 'bg-violet-500/15 border-l-2 border-violet-500 text-foreground hover:bg-violet-500/25',
         dot: 'bg-violet-500',
         badge: 'bg-violet-500/15 text-violet-600 dark:text-violet-400 border border-violet-500/25',
@@ -311,7 +414,7 @@ export function normalizeCalendarEvents(
     });
 
     const out: NormalizedCalendarEvent[] = [];
-    events.forEach((ev) => {
+    events.forEach((ev, index) => {
         const startParsed = parsePlainDateTime(ev.start);
         if (!startParsed) return;
         const endParsed = ev.end ? parsePlainDateTime(ev.end) : null;
@@ -344,6 +447,7 @@ export function normalizeCalendarEvents(
 
         out.push({
             ...ev,
+            id: ev.id ?? `evt-${index}`,
             startIso,
             endIso,
             allDay: isAllDay || isMultiDay,
@@ -431,6 +535,118 @@ export function buildMonthCells(
         });
     }
     return cells;
+}
+
+export function buildMonthWeeks(
+    currentDate: string,
+    firstDayOfWeek: number,
+    events: NormalizedCalendarEvent[],
+    today: string,
+    maxEventsPerDay: number,
+    showOutsideDays: boolean,
+    moreEventsTpl = '+:count more',
+): CalendarMonthWeek[] {
+    const cells = buildMonthCells(currentDate, firstDayOfWeek, events, today, maxEventsPerDay, showOutsideDays);
+    const boundedMax = Math.max(1, maxEventsPerDay);
+    const weeks: CalendarMonthWeek[] = [];
+
+    for (let w = 0; w < cells.length; w += 7) {
+        const days = cells.slice(w, w + 7);
+        if (days.length < 7) continue;
+
+        const weekStartIso = days[0].iso;
+        const weekEndIso = days[6].iso;
+
+        const rawWeekItems: Array<{
+            ev: NormalizedCalendarEvent;
+            startCol: number;
+            endCol: number;
+            span: number;
+        }> = [];
+
+        events.forEach((ev) => {
+            if (ev.endIso < weekStartIso || ev.startIso > weekEndIso) return;
+            let startCol = -1;
+            let endCol = -1;
+            for (let c = 0; c < 7; c += 1) {
+                if (days[c].iso >= ev.startIso && days[c].iso <= ev.endIso) {
+                    if (startCol === -1) startCol = c;
+                    endCol = c;
+                }
+            }
+            if (startCol !== -1 && endCol !== -1) {
+                rawWeekItems.push({ ev, startCol, endCol, span: endCol - startCol + 1 });
+            }
+        });
+
+        rawWeekItems.sort((a, b) => {
+            if (b.span !== a.span) return b.span - a.span;
+            if (b.ev.allDay !== a.ev.allDay) return b.ev.allDay ? 1 : -1;
+            if (a.ev.startMin !== b.ev.startMin) return a.ev.startMin - b.ev.startMin;
+            return a.ev.title.localeCompare(b.ev.title);
+        });
+
+        const occupied: boolean[][] = Array.from({ length: boundedMax }, () => Array(7).fill(false));
+        const placedPerCol = Array<number>(7).fill(0);
+        const maxSlotPerCol = Array<number>(7).fill(0);
+        const segments: CalendarMonthSegment[] = [];
+
+        rawWeekItems.forEach((item) => {
+            let chosenSlot = -1;
+            for (let slot = 0; slot < boundedMax; slot += 1) {
+                let fits = true;
+                for (let c = item.startCol; c <= item.endCol; c += 1) {
+                    if (occupied[slot][c]) {
+                        fits = false;
+                        break;
+                    }
+                }
+                if (fits) {
+                    chosenSlot = slot;
+                    break;
+                }
+            }
+
+            if (chosenSlot === -1) return;
+
+            for (let c = item.startCol; c <= item.endCol; c += 1) {
+                occupied[chosenSlot][c] = true;
+                placedPerCol[c] += 1;
+                maxSlotPerCol[c] = Math.max(maxSlotPerCol[c], chosenSlot + 1);
+            }
+
+            segments.push({
+                key: `${item.ev.id ?? item.ev.title}-${weekStartIso}-${item.startCol}`,
+                event: item.ev,
+                anchorIso: days[item.startCol].iso,
+                startCol: item.startCol,
+                span: item.span,
+                slot: chosenSlot,
+                continuesBefore: item.ev.startIso < weekStartIso,
+                continuesAfter: item.ev.endIso > weekEndIso,
+                isMultiDay: item.ev.endIso > item.ev.startIso,
+            });
+        });
+
+        const overflows: CalendarMonthOverflow[] = [];
+        for (let c = 0; c < 7; c += 1) {
+            const hiddenCount = Math.max(0, days[c].events.length - placedPerCol[c]);
+            if (hiddenCount > 0) {
+                overflows.push({
+                    iso: days[c].iso,
+                    cell: days[c],
+                    col: c,
+                    row: maxSlotPerCol[c] + 1,
+                    count: hiddenCount,
+                    label: moreEventsTpl.replace(':count', String(hiddenCount)),
+                });
+            }
+        }
+
+        weeks.push({ weekStartIso, days, segments, overflows });
+    }
+
+    return weeks;
 }
 
 export function computeDayTimedBlocks(

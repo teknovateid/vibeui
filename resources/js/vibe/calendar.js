@@ -6,43 +6,43 @@
 
 const COLOR_STYLE_MAP = {
     primary: {
-        chip: 'bg-primary/12 text-primary border-primary/25 hover:bg-primary/20',
+        chip: 'bg-primary/8 text-foreground border-border/70 border-l-primary hover:bg-primary/14',
         block: 'bg-primary/15 border-l-2 border-primary text-foreground hover:bg-primary/22',
         dot: 'bg-primary',
         badge: 'bg-primary/12 text-primary border border-primary/25',
     },
     info: {
-        chip: 'bg-info/15 text-info border-info/25 hover:bg-info/25',
+        chip: 'bg-info/10 text-foreground border-border/70 border-l-info hover:bg-info/16',
         block: 'bg-info/15 border-l-2 border-info text-foreground hover:bg-info/25',
         dot: 'bg-info',
         badge: 'bg-info/15 text-info border border-info/25',
     },
     success: {
-        chip: 'bg-success/15 text-success border-success/25 hover:bg-success/25',
+        chip: 'bg-success/10 text-foreground border-border/70 border-l-success hover:bg-success/16',
         block: 'bg-success/15 border-l-2 border-success text-foreground hover:bg-success/25',
         dot: 'bg-success',
         badge: 'bg-success/15 text-success border border-success/25',
     },
     warning: {
-        chip: 'bg-warning/15 text-warning border-warning/25 hover:bg-warning/25',
+        chip: 'bg-warning/10 text-foreground border-border/70 border-l-warning hover:bg-warning/16',
         block: 'bg-warning/15 border-l-2 border-warning text-foreground hover:bg-warning/25',
         dot: 'bg-warning',
         badge: 'bg-warning/15 text-warning border border-warning/25',
     },
     destructive: {
-        chip: 'bg-destructive/15 text-destructive border-destructive/25 hover:bg-destructive/25',
+        chip: 'bg-destructive/10 text-foreground border-border/70 border-l-destructive hover:bg-destructive/16',
         block: 'bg-destructive/15 border-l-2 border-destructive text-foreground hover:bg-destructive/25',
         dot: 'bg-destructive',
         badge: 'bg-destructive/15 text-destructive border border-destructive/25',
     },
     secondary: {
-        chip: 'bg-secondary text-secondary-foreground border-border hover:bg-secondary/80',
+        chip: 'bg-secondary/65 text-foreground border-border/70 border-l-muted-foreground hover:bg-secondary/90',
         block: 'bg-secondary border-l-2 border-muted-foreground text-secondary-foreground hover:bg-secondary/80',
         dot: 'bg-muted-foreground',
         badge: 'bg-secondary text-secondary-foreground border border-border',
     },
     violet: {
-        chip: 'bg-violet-500/15 text-violet-600 dark:text-violet-400 border-violet-500/25 hover:bg-violet-500/25',
+        chip: 'bg-violet-500/10 text-foreground border-border/70 border-l-violet-500 hover:bg-violet-500/18',
         block: 'bg-violet-500/15 border-l-2 border-violet-500 text-foreground hover:bg-violet-500/25',
         dot: 'bg-violet-500',
         badge: 'bg-violet-500/15 text-violet-600 dark:text-violet-400 border border-violet-500/25',
@@ -181,12 +181,38 @@ export function vibeCalendar(config = {}) {
         showOutsideDays: config.showOutsideDays !== false,
         weekendTint: config.weekendTint !== false,
         detailModalEnabled: config.detailModal !== false,
+        contextMenuEnabled: config.contextMenu !== false,
         categories: Array.isArray(config.categories) ? config.categories : [],
         activeCategories: [],
         searchQuery: '',
         rawEvents: Array.isArray(config.events) ? config.events : [],
         activeEvent: null,
         overflowDay: null,
+        formMode: null,
+        formError: '',
+        eventForm: {
+            id: '',
+            title: '',
+            allDay: false,
+            startDate: initialDate,
+            startTime: '09:00',
+            endDate: initialDate,
+            endTime: '10:00',
+            category: '',
+            color: 'primary',
+            location: '',
+            description: '',
+        },
+        ctxMenu: {
+            open: false,
+            x: 0,
+            y: 0,
+            targetDate: '',
+            targetTime: '',
+            targetEvent: null,
+            dayEvents: [],
+            openedAt: 0,
+        },
         isModalOpen: false,
         _pointerDownOutside: false,
 
@@ -195,6 +221,38 @@ export function vibeCalendar(config = {}) {
             this.$watch('currentDate', (val) => {
                 if (val) this.focusedDate = val;
             });
+            this._onGlobalEscape = (e) => {
+                if (e.key === 'Escape' && this.ctxMenu.open) {
+                    this.closeContextMenu();
+                }
+            };
+            this._onGlobalCloseMenu = (e) => {
+                if (!this.ctxMenu.open) return;
+                if (Date.now() - (this.ctxMenu.openedAt || 0) < 80) return;
+                const menuEl = this.$refs?.contextMenu;
+                if (menuEl && e?.target instanceof Node && menuEl.contains(e.target)) return;
+                this.closeContextMenu();
+            };
+            this._onGlobalScrollResize = () => {
+                if (!this.ctxMenu.open) return;
+                if (Date.now() - (this.ctxMenu.openedAt || 0) < 60) return;
+                this.closeContextMenu();
+            };
+            if (typeof window !== 'undefined') {
+                document.addEventListener('keydown', this._onGlobalEscape);
+                document.addEventListener('pointerdown', this._onGlobalCloseMenu, true);
+                window.addEventListener('scroll', this._onGlobalScrollResize, true);
+                window.addEventListener('resize', this._onGlobalScrollResize);
+            }
+        },
+
+        destroy() {
+            if (typeof window !== 'undefined') {
+                document.removeEventListener('keydown', this._onGlobalEscape);
+                document.removeEventListener('pointerdown', this._onGlobalCloseMenu, true);
+                window.removeEventListener('scroll', this._onGlobalScrollResize, true);
+                window.removeEventListener('resize', this._onGlobalScrollResize);
+            }
         },
 
         get categoryMap() {
@@ -371,6 +429,116 @@ export function vibeCalendar(config = {}) {
                 });
             }
             return cells;
+        },
+
+        get monthWeeks() {
+            const cells = this.monthCells;
+            const boundedMax = Math.max(1, this.maxEventsPerDay || 3);
+            const events = this.filteredEvents;
+            const weeks = [];
+
+            for (let w = 0; w < cells.length; w += 7) {
+                const days = cells.slice(w, w + 7);
+                if (days.length < 7) continue;
+
+                const weekStartIso = days[0].iso;
+                const weekEndIso = days[6].iso;
+                const rawWeekItems = [];
+
+                events.forEach((ev) => {
+                    if (ev.endIso < weekStartIso || ev.startIso > weekEndIso) return;
+                    let startCol = -1;
+                    let endCol = -1;
+                    for (let c = 0; c < 7; c += 1) {
+                        if (days[c].iso >= ev.startIso && days[c].iso <= ev.endIso) {
+                            if (startCol === -1) startCol = c;
+                            endCol = c;
+                        }
+                    }
+                    if (startCol !== -1 && endCol !== -1) {
+                        rawWeekItems.push({ ev, startCol, endCol, span: endCol - startCol + 1 });
+                    }
+                });
+
+                rawWeekItems.sort((a, b) => {
+                    if (b.span !== a.span) return b.span - a.span;
+                    if (b.ev.allDay !== a.ev.allDay) return b.ev.allDay ? 1 : -1;
+                    if (a.ev.startMin !== b.ev.startMin) return a.ev.startMin - b.ev.startMin;
+                    return a.ev.title.localeCompare(b.ev.title);
+                });
+
+                const occupied = Array.from({ length: boundedMax }, () => Array(7).fill(false));
+                const placedPerCol = Array(7).fill(0);
+                const maxSlotPerCol = Array(7).fill(0);
+                const segments = [];
+
+                rawWeekItems.forEach((item) => {
+                    let chosenSlot = -1;
+                    for (let slot = 0; slot < boundedMax; slot += 1) {
+                        let fits = true;
+                        for (let c = item.startCol; c <= item.endCol; c += 1) {
+                            if (occupied[slot][c]) {
+                                fits = false;
+                                break;
+                            }
+                        }
+                        if (fits) {
+                            chosenSlot = slot;
+                            break;
+                        }
+                    }
+
+                    if (chosenSlot === -1) return;
+
+                    for (let c = item.startCol; c <= item.endCol; c += 1) {
+                        occupied[chosenSlot][c] = true;
+                        placedPerCol[c] += 1;
+                        maxSlotPerCol[c] = Math.max(maxSlotPerCol[c], chosenSlot + 1);
+                    }
+
+                    const continuesBefore = item.ev.startIso < weekStartIso;
+                    const continuesAfter = item.ev.endIso > weekEndIso;
+                    let radiusClass = 'rounded-md';
+                    if (continuesBefore && continuesAfter) {
+                        radiusClass = 'rounded-none border-x-0 -mx-1 px-2.5';
+                    } else if (continuesBefore) {
+                        radiusClass = 'rounded-l-none rounded-r-md border-l-0 -ml-1 pl-2.5';
+                    } else if (continuesAfter) {
+                        radiusClass = 'rounded-l-md rounded-r-none border-r-0 -mr-1 pr-2.5';
+                    }
+
+                    segments.push({
+                        key: `${item.ev.id ?? item.ev.title}-${weekStartIso}-${item.startCol}`,
+                        event: item.ev,
+                        anchorIso: days[item.startCol].iso,
+                        startCol: item.startCol,
+                        span: item.span,
+                        slot: chosenSlot,
+                        continuesBefore,
+                        continuesAfter,
+                        radiusClass,
+                        gridStyle: `grid-column: ${item.startCol + 1} / span ${item.span}; grid-row: ${chosenSlot + 1};`,
+                    });
+                });
+
+                const overflows = [];
+                for (let c = 0; c < 7; c += 1) {
+                    const hiddenCount = Math.max(0, days[c].events.length - placedPerCol[c]);
+                    if (hiddenCount > 0) {
+                        overflows.push({
+                            iso: days[c].iso,
+                            cell: days[c],
+                            col: c,
+                            gridStyle: `grid-column: ${c + 1} / span 1; grid-row: ${maxSlotPerCol[c] + 1};`,
+                            label: (i18n.more_events || '+:count more').replace(':count', String(hiddenCount)),
+                        });
+                    }
+                }
+
+                weeks.push({ weekStartIso, days, segments, overflows });
+            }
+
+            return weeks;
         },
 
         get hours() {
@@ -606,12 +774,229 @@ export function vibeCalendar(config = {}) {
 
         openOverflowDay(cell) {
             this.activeEvent = null;
+            this.formMode = null;
             this.overflowDay = {
                 iso: cell.iso,
                 title: (i18n.events_on_day || 'Events on :date').replace(':date', cell.iso),
                 events: cell.events,
             };
             this.openDialog();
+        },
+
+        openContextMenu(e, payload = {}) {
+            if (!this.contextMenuEnabled) return;
+            const rect = e?.currentTarget?.getBoundingClientRect?.();
+            const rawX = typeof e?.clientX === 'number' && e.clientX > 0 ? e.clientX : rect ? rect.left + 12 : 24;
+            const rawY = typeof e?.clientY === 'number' && e.clientY > 0 ? e.clientY : rect ? rect.bottom + 4 : 24;
+            const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
+            const vh = typeof window !== 'undefined' ? window.innerHeight : 768;
+
+            this.ctxMenu = {
+                open: true,
+                x: Math.max(8, Math.min(rawX, vw - 224)),
+                y: Math.max(8, Math.min(rawY, vh - 210)),
+                targetDate: payload.date || payload.event?.startIso || this.currentDate,
+                targetTime: payload.time || '',
+                targetEvent: payload.event || null,
+                dayEvents: Array.isArray(payload.dayEvents) ? payload.dayEvents : [],
+                openedAt: Date.now(),
+            };
+
+            this.$nextTick(() => {
+                const menuEl = this.$refs?.contextMenu;
+                if (!menuEl || typeof menuEl.getBoundingClientRect !== 'function') return;
+                const box = menuEl.getBoundingClientRect();
+                let nextX = rawX;
+                let nextY = rawY;
+                if (nextX + box.width > vw - 8) nextX = Math.max(8, rawX - box.width);
+                if (nextY + box.height > vh - 8) nextY = Math.max(8, rawY - box.height);
+                this.ctxMenu.x = nextX;
+                this.ctxMenu.y = nextY;
+
+                const firstBtn = menuEl.querySelector('button:not([disabled])');
+                if (firstBtn && (!e || e.type === 'keydown')) {
+                    firstBtn.focus();
+                }
+            });
+        },
+
+        closeContextMenu() {
+            this.ctxMenu.open = false;
+        },
+
+        handleMenuKeydown(e) {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                this.closeContextMenu();
+                return;
+            }
+            if (typeof HTMLElement !== 'undefined' && 'focusGroup' in HTMLElement.prototype) return;
+            if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+            const container = this.$refs?.contextMenu;
+            if (!container) return;
+            const items = Array.from(container.querySelectorAll('button:not([disabled])'));
+            if (items.length === 0) return;
+            const idx = items.indexOf(document.activeElement);
+            let nextIdx = 0;
+            if (e.key === 'ArrowDown') nextIdx = idx >= 0 ? (idx + 1) % items.length : 0;
+            else if (e.key === 'ArrowUp') nextIdx = idx >= 0 ? (idx - 1 + items.length) % items.length : items.length - 1;
+            else if (e.key === 'Home') nextIdx = 0;
+            else if (e.key === 'End') nextIdx = items.length - 1;
+            e.preventDefault();
+            items[nextIdx]?.focus();
+        },
+
+        openCreateEventModal(date, time = '') {
+            this.closeContextMenu();
+            const targetIso = date || this.currentDate;
+            const startClock = time || '09:00';
+            const parsedClock = /^(\d{2}):(\d{2})$/.exec(startClock);
+            const endHour = parsedClock ? Math.min(23, Number(parsedClock[1]) + 1) : 10;
+            const endClock = `${pad2(endHour)}:${parsedClock ? parsedClock[2] : '00'}`;
+            const defaultCat = this.categories[0]?.key || '';
+
+            this.activeEvent = null;
+            this.overflowDay = null;
+            this.formMode = 'create';
+            this.formError = '';
+            this.eventForm = {
+                id: '',
+                title: '',
+                allDay: false,
+                startDate: targetIso,
+                startTime: startClock,
+                endDate: targetIso,
+                endTime: endClock,
+                category: defaultCat,
+                color: this.categories[0]?.color || 'primary',
+                location: '',
+                description: '',
+            };
+            this.openDialog();
+            this.$nextTick(() => {
+                this.$refs?.eventTitleInput?.focus?.();
+            });
+        },
+
+        openEditEventModal(event) {
+            if (!event) return;
+            this.closeContextMenu();
+            const isAllDay = Boolean(event.allDay) && !event.timedOnSingleDay;
+            const startClock = event.startTimeText || '09:00';
+            const endClock = event.timedOnSingleDay ? formatMinutes(event.endMin) : '10:00';
+
+            this.activeEvent = null;
+            this.overflowDay = null;
+            this.formMode = 'edit';
+            this.formError = '';
+            this.eventForm = {
+                id: String(event.id ?? ''),
+                title: String(event.title || ''),
+                allDay: isAllDay,
+                startDate: event.startIso || this.currentDate,
+                startTime: startClock,
+                endDate: event.endIso || event.startIso || this.currentDate,
+                endTime: endClock,
+                category: event.category || '',
+                color: event.color || 'primary',
+                location: event.location || '',
+                description: event.description || '',
+            };
+            this.openDialog();
+            this.$nextTick(() => {
+                this.$refs?.eventTitleInput?.focus?.();
+            });
+        },
+
+        submitEventForm() {
+            const title = String(this.eventForm.title || '').trim();
+            if (!title) {
+                this.formError = i18n.form?.title_required || 'Please enter an event title.';
+                this.$refs?.eventTitleInput?.focus?.();
+                return;
+            }
+            const startIso = this.eventForm.startDate || this.currentDate;
+            const endIsoRaw = this.eventForm.endDate || startIso;
+            const endIso = endIsoRaw >= startIso ? endIsoRaw : startIso;
+            const allDay = Boolean(this.eventForm.allDay);
+            const startStr = allDay ? startIso : `${startIso}T${this.eventForm.startTime || '09:00'}`;
+            const endStr = allDay ? endIso : `${endIso}T${this.eventForm.endTime || '10:00'}`;
+            const chosenCat = this.categoryMap[this.eventForm.category] || null;
+            const nextColor = chosenCat?.color || this.eventForm.color || 'primary';
+
+            if (this.formMode === 'edit' && this.eventForm.id !== '') {
+                const idx = this.rawEvents.findIndex((item, i) => String(item.id ?? `evt-${i}`) === String(this.eventForm.id));
+                const previous = idx >= 0 ? this.rawEvents[idx] : null;
+                const updated = {
+                    ...(previous || {}),
+                    id: previous?.id ?? this.eventForm.id,
+                    title,
+                    start: startStr,
+                    end: endStr,
+                    allDay,
+                    category: this.eventForm.category || undefined,
+                    color: chosenCat ? undefined : nextColor,
+                    location: String(this.eventForm.location || '').trim() || undefined,
+                    description: String(this.eventForm.description || '').trim() || undefined,
+                };
+
+                const nextList = [...this.rawEvents];
+                if (idx >= 0) nextList[idx] = updated;
+                else nextList.push(updated);
+
+                const evt = new CustomEvent('vibe:calendar-event-update', {
+                    bubbles: true,
+                    cancelable: true,
+                    detail: { event: updated, previousEvent: previous, events: nextList },
+                });
+                const proceed = this.$el ? this.$el.dispatchEvent(evt) : true;
+                if (proceed) {
+                    this.rawEvents = nextList;
+                    this.closeDialog();
+                }
+                return;
+            }
+
+            const newId = `evt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+            const created = {
+                id: newId,
+                title,
+                start: startStr,
+                end: endStr,
+                allDay,
+                category: this.eventForm.category || undefined,
+                color: chosenCat ? undefined : nextColor,
+                location: String(this.eventForm.location || '').trim() || undefined,
+                description: String(this.eventForm.description || '').trim() || undefined,
+            };
+            const nextList = [...this.rawEvents, created];
+            const evt = new CustomEvent('vibe:calendar-event-create', {
+                bubbles: true,
+                cancelable: true,
+                detail: { event: created, date: startIso, events: nextList },
+            });
+            const proceed = this.$el ? this.$el.dispatchEvent(evt) : true;
+            if (proceed) {
+                this.rawEvents = nextList;
+                this.closeDialog();
+            }
+        },
+
+        deleteCalendarEvent(event) {
+            if (!event) return;
+            this.closeContextMenu();
+            const targetId = String(event.id ?? '');
+            const nextList = this.rawEvents.filter((item, i) => String(item.id ?? `evt-${i}`) !== targetId);
+            const evt = new CustomEvent('vibe:calendar-event-delete', {
+                bubbles: true,
+                cancelable: true,
+                detail: { event, events: nextList },
+            });
+            const proceed = this.$el ? this.$el.dispatchEvent(evt) : true;
+            if (proceed) {
+                this.rawEvents = nextList;
+                this.closeDialog();
+            }
         },
 
         openDialog() {
@@ -636,6 +1021,8 @@ export function vibeCalendar(config = {}) {
             this.isModalOpen = false;
             this.activeEvent = null;
             this.overflowDay = null;
+            this.formMode = null;
+            this.formError = '';
         },
 
         handleDialogPointerDown(e) {

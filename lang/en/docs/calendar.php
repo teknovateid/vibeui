@@ -79,6 +79,7 @@ return [
             'showOutsideDays' => 'Keep adjacent-month days visible at the start/end of Month rows (`false` dims outside cells).',
             'weekendTint' => 'Apply subtle background shading to Saturday/Sunday columns.',
             'detailModal' => 'Automatically open the built-in Top-Layer event detail `<dialog>` on event clicks.',
+            'contextMenu' => 'Enable built-in right-click and keyboard (`Shift+F10` / `ContextMenu`) context menu to add, edit, or delete calendar events.',
             'locale' => 'Override translation dictionary locale (`\'en\'` or `\'id\'`). Defaults to `app()->getLocale()`.',
             'emptyTitle' => 'Custom empty-state heading shown in Agenda view when no events match.',
             'emptyDescription' => 'Custom empty-state helper description shown in Agenda view.',
@@ -94,6 +95,9 @@ return [
             'date_click' => 'Fired when clicking a Month day button, Week/Day header, or hourly time slot (`{ date, time, view, events }`).',
             'view_change' => 'Fired after switching active view (`{ view, currentDate, start, end }`).',
             'navigate' => 'Fired on `Prev`, `Next`, `Today`, or keyboard navigation across month boundaries (`{ currentDate, view, start, end }`).',
+            'event_create' => 'Fired when creating a new event via the context menu modal (`{ event, date, events }`). Call `$event.preventDefault()` to handle persistence externally.',
+            'event_update' => 'Fired when editing an event via the context menu or detail modal (`{ event, previousEvent, events }`). Call `$event.preventDefault()` to handle persistence externally.',
+            'event_delete' => 'Fired when deleting an event via the context menu or modal (`{ event, events }`). Call `$event.preventDefault()` to handle removal externally.',
         ],
     ],
 ];

@@ -3,5 +3,6 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
-@source '../js/react/**/*.tsx';
+@source '../js/react/**/*.{ts,tsx}';
+@source '../js/vibe/**/*.js';
 @source '../js/react-docs/**/*.tsx';

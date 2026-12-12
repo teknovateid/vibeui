@@ -26,6 +26,7 @@
                 ['showOutsideDays', 'bool', 'true', __('docs/calendar.props.items.showOutsideDays')],
                 ['weekendTint', 'bool', 'true', __('docs/calendar.props.items.weekendTint')],
                 ['detailModal', 'bool', 'true', __('docs/calendar.props.items.detailModal')],
+                ['contextMenu', 'bool', 'true', __('docs/calendar.props.items.contextMenu')],
                 ['locale', '\'en\' | \'id\' | null', 'null', __('docs/calendar.props.items.locale')],
                 ['emptyTitle', 'string | null', 'null', __('docs/calendar.props.items.emptyTitle')],
                 ['emptyDescription', 'string | null', 'null', __('docs/calendar.props.items.emptyDescription')],
@@ -49,6 +50,9 @@
                 ['vibe:calendar-date-click', '{ date, time, view, events }', __('docs/calendar.props.dom_events.date_click')],
                 ['vibe:calendar-view-change', '{ view, currentDate, start, end }', __('docs/calendar.props.dom_events.view_change')],
                 ['vibe:calendar-navigate', '{ currentDate, view, start, end }', __('docs/calendar.props.dom_events.navigate')],
+                ['vibe:calendar-event-create', '{ event, date, events }', __('docs/calendar.props.dom_events.event_create')],
+                ['vibe:calendar-event-update', '{ event, previousEvent, events }', __('docs/calendar.props.dom_events.event_update')],
+                ['vibe:calendar-event-delete', '{ event, events }', __('docs/calendar.props.dom_events.event_delete')],
             ]" />
         </div>
     </div>

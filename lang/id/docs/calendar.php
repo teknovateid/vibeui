@@ -79,6 +79,7 @@ return [
             'showOutsideDays' => 'Menjaga tanggal bulan sebelum/sesudahnya tetap terlihat jelas pada sel tepi mode Bulan.',
             'weekendTint' => 'Memberi arsiran latar lembut untuk kolom hari Sabtu dan Minggu.',
             'detailModal' => 'Membuka `<dialog>` Top-Layer detail acara otomatis saat chip/blok diklik.',
+            'contextMenu' => 'Mengaktifkan menu konteks klik kanan & keyboard (`Shift+F10` / `ContextMenu`) bawaan untuk menambah, mengubah, atau menghapus acara.',
             'locale' => 'Override bahasa terjemahan komponen (`\'en\'` atau `\'id\'`). Default mengikuti `app()->getLocale()`.',
             'emptyTitle' => 'Judul keadaan kosong khusus pada mode Agenda bila tidak ada acara cocok.',
             'emptyDescription' => 'Deskripsi keadaan kosong khusus pada mode Agenda.',
@@ -94,6 +95,9 @@ return [
             'date_click' => 'Dipancarkan saat mengklik tanggal mode Bulan, header hari, atau slot jam (`{ date, time, view, events }`).',
             'view_change' => 'Dipancarkan setelah berpindah mode tampilan (`{ view, currentDate, start, end }`).',
             'navigate' => 'Dipancarkan saat menekan `Sebelumnya`, `Berikutnya`, `Hari Ini`, atau navigasi keyboard lintas bulan (`{ currentDate, view, start, end }`).',
+            'event_create' => 'Dipancarkan saat membuat acara baru lewat modal menu konteks (`{ event, date, events }`). Panggil `$event.preventDefault()` bila ingin menangani penyimpanan secara kustom.',
+            'event_update' => 'Dipancarkan saat menyimpan perubahan acara (`{ event, previousEvent, events }`). Panggil `$event.preventDefault()` bila ingin menangani penyimpanan secara kustom.',
+            'event_delete' => 'Dipancarkan saat menghapus acara lewat menu konteks atau modal (`{ event, events }`). Panggil `$event.preventDefault()` untuk menahan penghapusan.',
         ],
     ],
 ];
