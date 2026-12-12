@@ -10,7 +10,7 @@
     'infoBindId' => null,
 ])
 
-@if ($hasError && $errorMessage)
+@if ($hasError && $errorMessage !== null && trim((string) $errorMessage) !== '')
     <p
         @if($errorBindId) :id="{{ $errorBindId }}" @elseif($id) id="{{ $id }}-error" @endif
         role="alert"
@@ -22,7 +22,7 @@
         </svg>
         <span>{{ $errorMessage }}</span>
     </p>
-@elseif ($info)
+@elseif ($info !== null && trim((string) $info) !== '')
     <p
         @if($infoBindId) :id="{{ $infoBindId }}" @elseif($id) id="{{ $id }}-info" @endif
         class="{{ $marginClass }} text-xs text-muted-foreground"

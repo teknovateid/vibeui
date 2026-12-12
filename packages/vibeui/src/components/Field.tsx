@@ -58,7 +58,7 @@ export function FieldLabel({
 }
 
 export interface FieldMessageProps {
-    id: string;
+    id?: string;
     error?: string | boolean | null;
     info?: React.ReactNode;
     marginClassName?: string;
@@ -77,7 +77,7 @@ export function FieldMessage({
     if (errorMessage) {
         return (
             <p
-                id={`${id}-error`}
+                id={id ? `${id}-error` : undefined}
                 role="alert"
                 className={cn(
                     marginClassName,
@@ -104,9 +104,9 @@ export function FieldMessage({
         );
     }
 
-    if (info) {
+    if (info !== undefined && info !== null && info !== '') {
         return (
-            <p id={`${id}-info`} className={cn(marginClassName, 'text-xs text-muted-foreground')}>
+            <p id={id ? `${id}-info` : undefined} className={cn(marginClassName, 'text-xs text-muted-foreground')}>
                 {info}
             </p>
         );
@@ -124,11 +124,13 @@ export function buildDescribedBy(
 
     if (hasErrorMessage) {
         ids.push(`${id}-error`);
-    } else if (options.description) {
+    }
+
+    if (options.description !== undefined && options.description !== null && options.description !== '') {
         ids.push(`${id}-description`);
     }
 
-    if (options.info && !hasErrorMessage) {
+    if (options.info !== undefined && options.info !== null && options.info !== '' && !hasErrorMessage) {
         ids.push(`${id}-info`);
     }
 

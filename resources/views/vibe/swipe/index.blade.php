@@ -378,6 +378,7 @@
              At maxX: fill = (trackWidth - handleWidth - offsetPx) + handleWidth + offsetPx = trackWidth = 100% --}}
         <div
             x-show="currentX > 0 || isConfirmed"
+            aria-hidden="true"
             class="vibe-swipe-fill absolute inset-y-0 left-0 pointer-events-none transition-all duration-75 {{ $sizeConfig['radius']['fill'] }} {{ $themeConfig['trackFill'] }}"
             :style="{
                 width: isConfirmed
@@ -395,11 +396,11 @@
         >
             <span class="inline-flex items-center gap-2 font-medium tracking-tight truncate {{ $themeConfig['textColor'] }}">
                 <span>{{ $slot->isNotEmpty() ? $slot : $label }}</span>
-                <span class="inline-flex items-center -space-x-1 opacity-40 shrink-0">
-                    <svg class="{{ $sizeConfig['hintIcon'] }} animate-pulse" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <span class="inline-flex items-center -space-x-1 opacity-40 shrink-0" aria-hidden="true">
+                    <svg aria-hidden="true" class="{{ $sizeConfig['hintIcon'] }} animate-pulse" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="9 18 15 12 9 6"></polyline>
                     </svg>
-                    <svg class="{{ $sizeConfig['hintIcon'] }} animate-pulse [animation-delay:200ms]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg aria-hidden="true" class="{{ $sizeConfig['hintIcon'] }} animate-pulse [animation-delay:200ms]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="9 18 15 12 9 6"></polyline>
                     </svg>
                 </span>
@@ -416,7 +417,7 @@
             style="display: none;"
         >
             <span class="inline-flex items-center gap-2 truncate">
-                <svg class="{{ $sizeConfig['icon'] }} shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <svg aria-hidden="true" class="{{ $sizeConfig['icon'] }} shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
                 <span>{{ $confirmedLabel }}</span>
@@ -433,7 +434,7 @@
             style="display: none;"
         >
             <span class="inline-flex items-center gap-2 truncate {{ $themeConfig['textColor'] }}">
-                <svg class="{{ $sizeConfig['icon'] }} animate-spin shrink-0 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <svg aria-hidden="true" class="{{ $sizeConfig['icon'] }} animate-spin shrink-0 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
@@ -455,15 +456,19 @@
             @pointerup.window="if (isDragging) onPointerUp($event)"
             @pointercancel.window="if (isDragging) onPointerUp($event)"
             role="slider"
+            aria-label="{{ $slot->isNotEmpty() ? trim(strip_tags((string) $slot)) : $label }}"
             :aria-valuenow="Math.round(progress * 100)"
             aria-valuemin="0"
             aria-valuemax="100"
-            :aria-disabled="disabled || readonly"
+            :aria-disabled="disabled ? 'true' : null"
+            :aria-readonly="readonly ? 'true' : null"
             :tabindex="disabled || readonly ? -1 : 0"
-            @keydown.arrow-right.prevent="if (!disabled && !readonly && !isConfirmed) { currentX = Math.min(maxX, currentX + 30); progress = maxX > 0 ? currentX / maxX : 0; if (progress >= threshold) confirm(); }"
-            @keydown.arrow-left.prevent="if (!disabled && !readonly && !isConfirmed) { currentX = Math.max(0, currentX - 30); progress = maxX > 0 ? currentX / maxX : 0; }"
-            @keydown.enter.prevent="if (!disabled && !readonly && !isConfirmed) confirm()"
-            @keydown.space.prevent="if (!disabled && !readonly && !isConfirmed) confirm()"
+            @keydown.arrow-right.prevent="if (!disabled && !readonly && !isLoading && !isConfirmed) { currentX = Math.min(maxX, currentX + Math.max(30, maxX * 0.15)); progress = maxX > 0 ? currentX / maxX : 0; if (progress >= threshold) confirm(); }"
+            @keydown.arrow-left.prevent="if (!disabled && !readonly && !isLoading) { if (isConfirmed) { reset(); } else { currentX = Math.max(0, currentX - Math.max(30, maxX * 0.15)); progress = maxX > 0 ? currentX / maxX : 0; } }"
+            @keydown.end.prevent="if (!disabled && !readonly && !isLoading && !isConfirmed) confirm()"
+            @keydown.home.prevent="if (!disabled && !readonly && !isLoading) reset()"
+            @keydown.enter.prevent="if (!disabled && !readonly && !isLoading && !isConfirmed) confirm()"
+            @keydown.space.prevent="if (!disabled && !readonly && !isLoading && !isConfirmed) confirm()"
             class="vibe-swipe-handle absolute top-1/2 {{ $sizeConfig['knobLeft'] }} {{ $sizeConfig['knobSize'] }} {{ $sizeConfig['radius']['handle'] }} flex items-center justify-center cursor-grab active:cursor-grabbing select-none z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 {{ $themeConfig['handle'] }}"
             :style="{
                 transform: `translate3d(${currentX}px, -50%, 0)`
@@ -487,7 +492,7 @@
                     {!! $icon !!}
                 @else
                     {{-- Double Chevron Right Icon --}}
-                    <svg class="{{ $sizeConfig['icon'] }} shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg aria-hidden="true" class="{{ $sizeConfig['icon'] }} shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="13 17 18 12 13 7"></polyline>
                         <polyline points="6 17 11 12 6 7"></polyline>
                     </svg>
@@ -509,7 +514,7 @@
                     {!! $confirmedIcon !!}
                 @else
                     {{-- Checkmark Icon --}}
-                    <svg class="{{ $sizeConfig['icon'] }} shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <svg aria-hidden="true" class="{{ $sizeConfig['icon'] }} shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
                 @endif
@@ -529,7 +534,7 @@
                 @elseif ($loadingIcon)
                     {!! $loadingIcon !!}
                 @else
-                    <svg class="{{ $sizeConfig['icon'] }} animate-spin shrink-0 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <svg aria-hidden="true" class="{{ $sizeConfig['icon'] }} animate-spin shrink-0 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
@@ -537,4 +542,5 @@
             </div>
         </div>
     </div>
+    <span class="sr-only" role="status" aria-live="polite" x-text="isLoading ? @js($loadingLabel) : (isConfirmed ? @js($confirmedLabel) : '')"></span>
 </div>

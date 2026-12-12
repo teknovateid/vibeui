@@ -26,6 +26,8 @@ export interface SwipeProps {
     wrapperClassName?: string;
     onConfirm?: () => void | Promise<void>;
     onReset?: () => void;
+    children?: React.ReactNode;
+    ref?: React.Ref<HTMLDivElement>;
     className?: string;
 }
 
@@ -188,10 +190,10 @@ export function Swipe({
     type = 'button',
     label = 'Slide to confirm',
     confirmedLabel = 'Confirmed',
-    loadingLabel = 'Processing...',
+    loadingLabel = 'Loading...',
     size = 'md',
     variant = 'primary',
-    threshold = 0.85,
+    threshold = 0.88,
     autoReset = false,
     loading = false,
     disabled = false,
@@ -203,10 +205,13 @@ export function Swipe({
     wrapperClassName,
     onConfirm,
     onReset,
+    children,
+    ref,
     className,
 }: SwipeProps) {
     const trackRef = React.useRef<HTMLDivElement | null>(null);
     const [progress, setProgress] = React.useState(0);
+    const latestProgressRef = React.useRef(0);
     const [confirmed, setConfirmed] = React.useState(false);
     const [internalLoading, setInternalLoading] = React.useState(false);
     const [dragging, setDragging] = React.useState(false);
@@ -221,9 +226,10 @@ export function Swipe({
 
     React.useEffect(() => {
         if (!confirmed || !autoReset || isBusy) return;
-        const delay = typeof autoReset === 'number' ? autoReset : 1800;
+        const delay = typeof autoReset === 'number' ? autoReset : 2000;
         const t = window.setTimeout(() => {
             setConfirmed(false);
+            latestProgressRef.current = 0;
             setProgress(0);
             onReset?.();
         }, delay);
@@ -234,11 +240,12 @@ export function Swipe({
         if (disabled || readOnly || isBusy || confirmed) return;
         if (haptic && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
             try {
-                navigator.vibrate(14);
+                navigator.vibrate([40, 60, 40]);
             } catch {
                 // ignore unsupported haptic errors
             }
         }
+        latestProgressRef.current = 1;
         setProgress(1);
         setInternalLoading(true);
         try {
@@ -249,11 +256,19 @@ export function Swipe({
             }
         } catch {
             setConfirmed(false);
+            latestProgressRef.current = 0;
             setProgress(0);
         } finally {
             setInternalLoading(false);
         }
     }, [confirmed, disabled, haptic, isBusy, onConfirm, readOnly, type]);
+
+    const handleReset = React.useCallback(() => {
+        setConfirmed(false);
+        latestProgressRef.current = 0;
+        setProgress(0);
+        onReset?.();
+    }, [onReset]);
 
     const maxOffset = () => {
         const track = trackRef.current;
@@ -270,6 +285,7 @@ export function Swipe({
 
     return (
         <div
+            ref={ref}
             id={id}
             style={{ touchAction: 'pan-y' }}
             className={cn(
@@ -314,7 +330,7 @@ export function Swipe({
                     style={{ opacity: confirmed || isBusy ? 0 : Math.max(0, 1 - progress * 1.8) }}
                 >
                     <span className={cn('inline-flex items-center gap-2 font-medium tracking-tight truncate', vc.textColor)}>
-                        <span>{label}</span>
+                        <span>{children ?? label}</span>
                         <span className="inline-flex items-center -space-x-1 opacity-40 shrink-0" aria-hidden="true">
                             <svg className={cn(sc.hintIcon, 'animate-pulse')} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                 <polyline points="9 18 15 12 9 6" />
@@ -358,6 +374,7 @@ export function Swipe({
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={Math.round(progress * 100)}
+                    aria-disabled={disabled || undefined}
                     aria-readonly={readOnly || undefined}
                     disabled={disabled || isBusy}
                     onPointerDown={(e) => {
@@ -371,32 +388,50 @@ export function Swipe({
                         const max = maxOffset();
                         const next = Math.max(0, Math.min(max, e.clientX - startXRef.current));
                         const ratio = next / max;
+                        latestProgressRef.current = ratio;
                         setProgress(ratio);
-                        if (ratio >= threshold) {
-                            setDragging(false);
-                            void complete();
-                        }
                     }}
                     onPointerUp={() => {
                         if (!dragging) return;
                         setDragging(false);
-                        if (progress < threshold) setProgress(0);
+                        if (latestProgressRef.current >= threshold) {
+                            void complete();
+                        } else {
+                            latestProgressRef.current = 0;
+                            setProgress(0);
+                        }
                     }}
                     onPointerCancel={() => {
                         if (!dragging) return;
                         setDragging(false);
+                        latestProgressRef.current = 0;
                         setProgress(0);
                     }}
                     onKeyDown={(e) => {
                         if (isLocked) return;
-                        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight' || e.key === 'End') {
+                        if (e.key === 'Enter' || e.key === ' ' || e.key === 'End') {
                             e.preventDefault();
                             void complete();
-                        } else if ((e.key === 'ArrowLeft' || e.key === 'Home') && confirmed && !isBusy) {
+                        } else if (e.key === 'ArrowRight' && !confirmed) {
                             e.preventDefault();
-                            setConfirmed(false);
-                            setProgress(0);
-                            onReset?.();
+                            const next = Math.min(1, latestProgressRef.current + 0.15);
+                            latestProgressRef.current = next;
+                            setProgress(next);
+                            if (next >= threshold) {
+                                void complete();
+                            }
+                        } else if (e.key === 'ArrowLeft') {
+                            e.preventDefault();
+                            if (confirmed && !isBusy) {
+                                handleReset();
+                            } else {
+                                const next = Math.max(0, latestProgressRef.current - 0.15);
+                                latestProgressRef.current = next;
+                                setProgress(next);
+                            }
+                        } else if (e.key === 'Home' && !isBusy) {
+                            e.preventDefault();
+                            handleReset();
                         }
                     }}
                     style={{ transform: `translate3d(${confirmed ? maxOffset() : offsetPx}px, -50%, 0)`, touchAction: 'pan-y' }}
@@ -425,14 +460,20 @@ export function Swipe({
                             </svg>
                         )
                     ) : (
-                        icon ?? (
-                            <svg className={sc.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <polyline points="9 18 15 12 9 6" />
-                            </svg>
-                        )
+                        <span className={cn('flex items-center justify-center pointer-events-none transition-transform duration-150', dragging && 'scale-110 translate-x-0.5')}>
+                            {icon ?? (
+                                <svg className={sc.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <polyline points="13 17 18 12 13 7" />
+                                    <polyline points="6 17 11 12 6 7" />
+                                </svg>
+                            )}
+                        </span>
                     )}
                 </button>
             </div>
+            <span className="sr-only" role="status" aria-live="polite">
+                {isBusy ? loadingLabel : confirmed ? confirmedLabel : ''}
+            </span>
         </div>
     );
 }

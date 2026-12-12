@@ -13,6 +13,7 @@ export interface HeaderProps extends React.HTMLAttributes<HTMLElement> {
     unscrolledClassName?: string;
     brand?: React.ReactNode;
     actions?: React.ReactNode;
+    ref?: React.Ref<HTMLElement>;
 }
 
 const HEADER_VARIANTS: Record<Exclude<HeaderVariant, 'sticky'>, string> = {
@@ -44,9 +45,16 @@ const HEADER_SIZES: Record<HeaderSize, string> = {
     lg: 'py-6 px-8',
 };
 
-export function HeaderHeading({ className, children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
+export interface HeaderHeadingProps extends React.HTMLAttributes<HTMLHeadingElement> {
+    as?: 'h1' | 'h2' | 'h3' | 'h4' | 'div';
+    ref?: React.Ref<HTMLElement>;
+}
+
+export function HeaderHeading({ as = 'h2', ref, className, children, ...props }: HeaderHeadingProps) {
+    const Tag = as;
     return (
-        <h2
+        <Tag
+            ref={ref as React.Ref<HTMLHeadingElement>}
             className={cn(
                 'vibe-header-heading text-lg font-semibold tracking-tight text-inherit group-[.vibe-header-variant-header]/header:text-header-foreground',
                 className,
@@ -54,13 +62,14 @@ export function HeaderHeading({ className, children, ...props }: React.HTMLAttri
             {...props}
         >
             {children}
-        </h2>
+        </Tag>
     );
 }
 
-export function HeaderSubheading({ className, children, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
+export function HeaderSubheading({ ref, className, children, ...props }: React.HTMLAttributes<HTMLParagraphElement> & { ref?: React.Ref<HTMLParagraphElement> }) {
     return (
         <p
+            ref={ref}
             className={cn(
                 'vibe-header-subheading text-sm text-muted-foreground group-[.vibe-header-variant-header]/header:text-header-foreground/70 mt-1',
                 className,
@@ -72,9 +81,9 @@ export function HeaderSubheading({ className, children, ...props }: React.HTMLAt
     );
 }
 
-export function HeaderActions({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+export function HeaderActions({ ref, className, children, ...props }: React.HTMLAttributes<HTMLDivElement> & { ref?: React.Ref<HTMLDivElement> }) {
     return (
-        <div className={cn('vibe-header-actions flex items-center gap-3 shrink-0', className)} {...props}>
+        <div ref={ref} className={cn('vibe-header-actions flex items-center gap-3 shrink-0', className)} {...props}>
             {children}
         </div>
     );
@@ -89,11 +98,23 @@ export function Header({
     unscrolledClassName,
     brand,
     actions,
+    ref,
     className,
     children,
     ...props
 }: HeaderProps) {
     const headerRef = React.useRef<HTMLElement | null>(null);
+    const setMergedRef = React.useCallback(
+        (node: HTMLElement | null) => {
+            headerRef.current = node;
+            if (typeof ref === 'function') {
+                ref(node);
+            } else if (ref && 'current' in ref) {
+                ref.current = node;
+            }
+        },
+        [ref],
+    );
     const isSticky = variant === 'sticky' || sticky;
     const toneKey: Exclude<HeaderVariant, 'sticky'> = variant === 'sticky' ? 'header' : variant;
     const [isScrolled, setIsScrolled] = React.useState(false);
@@ -131,11 +152,12 @@ export function Header({
 
     return (
         <header
-            ref={headerRef}
+            ref={setMergedRef}
             className={cn(
                 'vibe-header group/header flex w-full items-center justify-between gap-4 shrink-0 transition-[background-color,border-color,backdrop-filter,box-shadow] duration-200',
                 `vibe-header-variant-${toneKey}`,
                 isSticky && 'vibe-header-sticky vibe-header-variant-sticky sticky top-0 z-50',
+                isSticky && hasCustomScrollClasses && 'has-custom-scrolled',
                 isSticky && isScrolled && 'is-scrolled',
                 isSticky && !hasCustomScrollClasses
                     ? cn(

@@ -30,9 +30,15 @@ export interface ClipboardProps {
     bubble?: ClipboardBubblePosition;
     toast?: boolean | string;
     duration?: number;
+    ariaLabel?: string;
+    tooltip?: string;
+    showLabel?: string;
+    hideLabel?: string;
+    children?: React.ReactNode;
     className?: string;
     wrapperClassName?: string;
     onCopy?: (value: string) => void;
+    ref?: React.Ref<HTMLDivElement | HTMLSpanElement>;
 }
 
 const BOX_SIZES: Record<ClipboardBaseSize, { h: string; text: string; radius: string; pad: string; trigger: string; icon: string; affix: string }> = {
@@ -99,6 +105,12 @@ export function Clipboard({
     bubble = 'top',
     toast: toastProp = false,
     duration = 2000,
+    ariaLabel,
+    tooltip,
+    showLabel = 'Show value',
+    hideLabel = 'Hide value',
+    children,
+    ref,
     className,
     wrapperClassName,
     onCopy,
@@ -111,6 +123,7 @@ export function Clipboard({
     const timerRef = React.useRef<number | null>(null);
 
     const idleLabel = buttonText ?? copyLabel;
+    const hasButtonText = Boolean(idleLabel || children);
     const doneLabel = copiedText ?? copiedLabel ?? 'Copied!';
     const errLabel = failedText ?? failedLabel ?? 'Failed';
 
@@ -123,13 +136,25 @@ export function Clipboard({
     const normalizedVariant = variant === 'input' ? 'field' : variant === 'box' ? 'code' : variant;
     const baseSize = (size.startsWith('icon-') ? size.slice(5) : size) as ClipboardBaseSize;
     const isBoxMode = mode ? mode === 'box' : (normalizedVariant === 'field' || normalizedVariant === 'code');
+    const showButtonLabel = !isBoxMode && hasButtonText;
+    const resolvedAriaLabel =
+        ariaLabel ?? tooltip ?? (typeof label === 'string' && label.trim() !== '' ? `Copy ${label}` : 'Copy value');
     const bs = BOX_SIZES[baseSize] ?? BOX_SIZES.md;
 
     const resolveTargetText = (): string => {
         if (target && typeof document !== 'undefined') {
-            const el = document.querySelector(target) as HTMLInputElement | HTMLTextAreaElement | HTMLElement | null;
+            let el: Element | null = document.getElementById(target);
+            if (!el) {
+                try {
+                    el = document.querySelector(target);
+                } catch {
+                    el = null;
+                }
+            }
             if (el) {
-                if ('value' in el && typeof el.value === 'string') return el.value;
+                if ('value' in el && typeof (el as HTMLInputElement).value === 'string') {
+                    return (el as HTMLInputElement).value;
+                }
                 const text = el.textContent?.trim() ?? '';
                 if (text !== '') return text;
             }
@@ -180,33 +205,38 @@ export function Clipboard({
         <Button
             type="button"
             variant={buttonVariant}
-            size={isBoxMode ? 'icon-xs' : idleLabel ? baseSize : iconSizeMap[baseSize]}
+            size={isBoxMode ? 'icon-xs' : showButtonLabel ? baseSize : iconSizeMap[baseSize]}
             disabled={disabled}
             onClick={handleCopy}
-            aria-label={status === 'copied' ? doneLabel : `Copy ${label ?? 'value'}`}
+            aria-label={!showButtonLabel ? resolvedAriaLabel : undefined}
+            title={tooltip ?? (!showButtonLabel ? (copyLabel ?? resolvedAriaLabel) : undefined)}
             className={cn(
                 'vibe-clipboard-trigger',
                 status === 'copied' && 'is-copied',
                 status === 'failed' && 'is-failed',
-                isBoxMode && cn(bs.trigger, 'p-0 rounded-md text-muted-foreground hover:text-foreground'),
+                isBoxMode &&
+                    cn(
+                        bs.trigger,
+                        "relative p-0 rounded-md text-muted-foreground hover:text-foreground before:content-[''] before:absolute before:inset-1/2 before:-translate-1/2 before:size-6",
+                    ),
             )}
         >
             <span className="vibe-clipboard-state-idle inline-flex items-center gap-1.5">
                 {!isBoxMode && icon ? icon : defaultIdleIcon}
-                {idleLabel ? <span>{idleLabel}</span> : null}
+                {showButtonLabel ? <span>{idleLabel ?? children}</span> : null}
             </span>
             <span className="vibe-clipboard-state-copied items-center gap-1.5">
                 <svg className={bs.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M4 12l5 5L20 7" />
                 </svg>
-                {idleLabel ? <span>{doneLabel}</span> : null}
+                {showButtonLabel ? <span>{doneLabel}</span> : null}
             </span>
             <span className="vibe-clipboard-state-failed items-center gap-1.5">
                 <svg className={bs.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="10" />
                     <path d="M12 8v4m0 4h.01" />
                 </svg>
-                {idleLabel ? <span>{errLabel}</span> : null}
+                {showButtonLabel ? <span>{errLabel}</span> : null}
             </span>
         </Button>
     );
@@ -231,7 +261,7 @@ export function Clipboard({
 
     if (!isBoxMode) {
         return (
-            <span className={cn('vibe-clipboard relative inline-flex items-center', wrapperClassName, className)}>
+            <span ref={ref as React.Ref<HTMLSpanElement>} className={cn('vibe-clipboard relative inline-flex items-center', wrapperClassName, className)}>
                 {copyButton}
                 {statusRegion}
             </span>
@@ -246,7 +276,7 @@ export function Clipboard({
     const displayVal = value ?? '';
 
     return (
-        <div className={cn('vibe-clipboard-box w-full', wrapperClassName)}>
+        <div ref={ref as React.Ref<HTMLDivElement>} className={cn('vibe-clipboard-box w-full', wrapperClassName)}>
             <FieldLabel
                 htmlFor={sourceId}
                 label={label}
@@ -268,14 +298,14 @@ export function Clipboard({
             >
                 {(icon || prefix) ? (
                     <span className={cn('inline-flex items-center gap-1.5 shrink-0 text-muted-foreground select-none', bs.affix)}>
-                        {icon ? <span className={cn(bs.icon, 'flex items-center justify-center shrink-0 [&>svg]:size-full')}>{icon}</span> : null}
+                        {icon ? <span aria-hidden="true" className={cn(bs.icon, 'flex items-center justify-center shrink-0 [&>svg]:size-full')}>{icon}</span> : null}
                         {prefix ? <span className="font-semibold">{prefix}</span> : null}
                     </span>
                 ) : null}
 
                 {normalizedVariant === 'code' && !masked ? (
                     <code id={sourceId} className="flex-1 min-w-0 truncate text-foreground select-all cursor-text">
-                        {displayVal}
+                        {displayVal !== '' ? displayVal : children}
                     </code>
                 ) : (
                     <input
@@ -284,7 +314,7 @@ export function Clipboard({
                         readOnly
                         disabled={disabled}
                         value={displayVal}
-                        aria-label={typeof label === 'string' ? label : 'Copy value'}
+                        aria-label={!label ? (ariaLabel ?? tooltip ?? 'Copy value') : undefined}
                         aria-describedby={description ? `${sourceId}-description` : undefined}
                         className={cn(
                             'flex-1 min-w-0 h-full bg-transparent border-0 p-0 text-foreground focus:outline-none focus:ring-0 select-all cursor-text',
@@ -299,11 +329,12 @@ export function Clipboard({
                             type="button"
                             disabled={disabled}
                             onClick={() => setRevealed((prev) => !prev)}
-                            aria-label={revealed ? 'Hide value' : 'Show value'}
+                            aria-label={revealed ? hideLabel : showLabel}
+                            title={revealed ? hideLabel : showLabel}
                             aria-pressed={revealed}
                             className={cn(
                                 bs.trigger,
-                                'inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                "relative inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:content-[''] before:absolute before:inset-1/2 before:-translate-1/2 before:size-6",
                             )}
                         >
                             {revealed ? (

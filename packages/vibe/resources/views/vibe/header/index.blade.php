@@ -25,6 +25,26 @@
             'scrolled' => '[&.is-scrolled]:bg-muted/80 [&.is-scrolled]:border-border/80',
             'text' => 'text-muted-foreground',
         ],
+        'glass' => [
+            'normal' => 'bg-header/80 text-header-foreground backdrop-blur-md border-b border-header-border/70',
+            'scrolled' => '[&.is-scrolled]:bg-header/80 [&.is-scrolled]:border-header-border/80',
+            'text' => 'text-header-foreground',
+        ],
+        'bordered' => [
+            'normal' => 'bg-card text-card-foreground border border-border rounded-xl',
+            'scrolled' => '[&.is-scrolled]:bg-card/85 [&.is-scrolled]:border-border/80',
+            'text' => 'text-card-foreground',
+        ],
+        'transparent' => [
+            'normal' => 'bg-transparent text-foreground border-b border-transparent',
+            'scrolled' => '[&.is-scrolled]:bg-card/80 [&.is-scrolled]:border-border/80',
+            'text' => 'text-foreground',
+        ],
+        'primary' => [
+            'normal' => 'bg-primary text-primary-foreground border-b border-primary/80',
+            'scrolled' => '[&.is-scrolled]:bg-primary/90 [&.is-scrolled]:border-primary/80',
+            'text' => 'text-primary-foreground',
+        ],
         'card', 'default' => [
             'normal' => 'bg-card text-card-foreground border-b border-border',
             'scrolled' => '[&.is-scrolled]:bg-card/80 [&.is-scrolled]:border-border/80',
@@ -47,7 +67,7 @@
 
     $sizeClasses = match ($size) {
         'sm' => 'py-1.5 px-3 sm:py-2.5 sm:px-4',
-        'default' => 'py-4 px-6',
+        'md', 'default' => 'py-4 px-6',
         'lg' => 'py-6 px-8',
         default => 'py-4 px-6',
     };
