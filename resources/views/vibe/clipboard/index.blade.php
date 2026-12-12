@@ -76,6 +76,7 @@
     $buttonForwardedAttributes = $isBoxMode
         ? new \Illuminate\View\ComponentAttributeBag()
         : $attributes->except(['class', 'disabled', 'type', 'id']);
+    $triggerButtonClasses = trim('vibe-clipboard-trigger ' . ($isBoxMode ? "{$triggerBtnSize} relative p-0 rounded-md text-muted-foreground hover:text-foreground before:content-[''] before:absolute before:inset-1/2 before:-translate-1/2 before:size-6" : ''));
 @endphp
 
 @if ($isBoxMode)
@@ -98,7 +99,7 @@
             @if (isset($icon) || ! empty($prefix))
                 <span class="inline-flex items-center gap-1.5 shrink-0 text-muted-foreground select-none {{ $affixClass }}">
                     @if (isset($icon))
-                        <span class="{{ $iconDim }} flex items-center justify-center shrink-0 [&>svg]:size-full">{{ $icon }}</span>
+                        <span aria-hidden="true" class="{{ $iconDim }} flex items-center justify-center shrink-0 [&>svg]:size-full">{{ $icon }}</span>
                     @endif
                     @if (! empty($prefix))
                         <span class="font-semibold">{{ $prefix }}</span>
@@ -119,7 +120,7 @@
                     @if($rawValue !== '') value="{{ $rawValue }}" @endif
                     @if($isDisabled) disabled @endif
                     @if($description) aria-describedby="{{ $instanceId }}-description" @endif
-                    @if($label) aria-label="{{ $label }}" @elseif(!$ariaLabel) aria-label="{{ $resolvedAriaLabel }}" @endif
+                    @if(!$label) aria-label="{{ $resolvedAriaLabel }}" @endif
                     {{ $attributes->except(['class', 'disabled', 'readonly', 'type', 'id']) }}
                     class="flex-1 min-w-0 h-full bg-transparent border-0 p-0 text-foreground focus:outline-none focus:ring-0 select-all cursor-text {{ $normalizedVariant === 'code' ? 'font-mono' : '' }}"
                 />
@@ -134,7 +135,7 @@
                         :aria-label="revealed ? @js($hideLabel) : @js($showLabel)"
                         :title="revealed ? @js($hideLabel) : @js($showLabel)"
                         aria-label="{{ $showLabel }}"
-                        class="{{ $triggerBtnSize }} inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        class="relative {{ $triggerBtnSize }} inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:content-[''] before:absolute before:inset-1/2 before:-translate-1/2 before:size-6"
                     >
                         <svg x-show="!revealed" aria-hidden="true" class="{{ $iconDim }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
@@ -166,7 +167,7 @@
             :disabled="$isDisabled"
             :aria-label="!$hasButtonText ? $resolvedAriaLabel : null"
             :title="$tooltip ?? (!$hasButtonText ? ($copyLabel ?? $resolvedAriaLabel) : null)"
-            :class="trim('vibe-clipboard-trigger ' . ($isBoxMode ? ($triggerBtnSize . ' p-0 rounded-md text-muted-foreground hover:text-foreground') : ''))"
+            :class="$triggerButtonClasses"
             :attributes="$buttonForwardedAttributes->merge(array_filter([
                 'vibe:clipboard:value' => $rawValue !== '' ? $rawValue : null,
                 'vibe:clipboard:toast' => $toastValue,
