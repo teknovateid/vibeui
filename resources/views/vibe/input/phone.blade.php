@@ -18,12 +18,14 @@
     'value' => null,
     'clean' => false,       // Jika true: POST/Livewire menerima digits bersih (tanpa +, -, spasi). Nilai: true, false, 'local', 'prefix'
     'cleanPrefix' => true,  // Jika true (default): sertakan kode negara (misal 628xx). false = lokal saja (08xx)
+    'wrapperClass' => null,
+    'animation' => false,
 ])
 
 @php
     $wireModel = $attributes->wire('model')->value();
     $name = $name ?? ($wireModel ?: $attributes->whereStartsWith('wire:model')->first());
-    $id = $id ?? ($name ?? uniqid('phone-'));
+    $id = $id ?? ($name ?? 'phone-' . bin2hex(random_bytes(4)));
     $errorKey = $errorName ?? ($name ? str_replace(['[', ']'], ['.', ''], rtrim($name, ']')) : null);
 
     $hasError = !empty($error) || ($errorKey && $errors->has($errorKey));
@@ -31,6 +33,23 @@
 
     $isDisabled = $disabled || ($attributes->has('disabled') && $attributes->get('disabled') !== false);
     $isReadonly = $readonly || ($attributes->has('readonly') && $attributes->get('readonly') !== false);
+    $isRequired = $attributes->has('required') && $attributes->get('required') !== false;
+
+    $rawExtraClass = trim((string) $attributes->get('class', ''));
+    $wrapperTokens = [];
+    $controlTokens = [];
+    foreach (preg_split('/\s+/', $rawExtraClass, -1, PREG_SPLIT_NO_EMPTY) as $token) {
+        $baseToken = preg_replace('/^(?:[a-z0-9-]+:)+/i', '', $token);
+        if (preg_match('/^(?:w-|min-w-|max-w-|col-span-|col-start-|col-end-|row-span-|row-start-|row-end-|flex-|grow(?:$|\/|-)|shrink(?:$|\/|-)|basis-|order-|self-|justify-self-|place-self-|m-|mx-|my-|mt-|mr-|mb-|ml-|ms-|me-|-m)/', $baseToken)) {
+            $wrapperTokens[] = $token;
+        } else {
+            $controlTokens[] = $token;
+        }
+    }
+    $wrapperExtraClass = implode(' ', $wrapperTokens);
+    $controlExtraClass = implode(' ', $controlTokens);
+    $wrapperAttrBag = new \Illuminate\View\ComponentAttributeBag($wrapperExtraClass !== '' ? ['class' => $wrapperExtraClass] : []);
+    $controlAttrBag = new \Illuminate\View\ComponentAttributeBag($controlExtraClass !== '' ? ['class' => $controlExtraClass] : []);
 
     // Clean mode logic
     $isClean = false;
@@ -81,35 +100,78 @@
         }
     }
 
-    $sizeClasses = match ($size) {
-        'xs' => 'h-7 text-xs rounded-md px-2.5',
-        'sm' => 'h-8 text-xs rounded-md px-3',
-        'lg' => 'h-10 text-sm rounded-lg px-4',
-        'xl' => 'h-11 text-base rounded-xl px-5',
-        default => 'h-9 text-sm rounded-lg px-3.5',
+    [$sizeBase, $inputFontSize] = match ($size) {
+        'xs' => ['h-7 text-xs rounded-md px-2.5', 'text-xs'],
+        'sm' => ['h-8 text-xs rounded-md px-3', 'text-xs'],
+        'lg' => ['h-10 text-sm rounded-lg px-4', 'text-sm'],
+        'xl' => ['h-11 text-base rounded-xl px-5', 'text-base'],
+        default => ['h-9 text-sm rounded-lg px-3.5', 'text-sm'],
     };
+
+    $sizeClasses = $variant === 'flush'
+        ? preg_replace('/rounded-\S+\s*px-\S+/', 'rounded-none px-0', $sizeBase)
+        : $sizeBase;
 
     $variantClasses = match ($variant) {
-        'outline' => 'bg-transparent border-input focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
-        'filled' => 'bg-muted/60 border-transparent focus-within:bg-background focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
-        'flush' => 'bg-transparent border-b border-border rounded-none px-0 focus-within:border-primary',
-        'ghost' => 'bg-transparent border-transparent hover:bg-muted/40 focus-within:bg-background focus-within:border-primary',
-        default => 'bg-background border-input focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+        'filled' => $hasError
+            ? 'bg-destructive/10 border border-destructive text-destructive focus-within:bg-background focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'bg-muted/60 border border-transparent hover:bg-muted/80 focus-within:bg-background focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+        'flush' => $hasError
+            ? 'border-b border-destructive text-destructive bg-transparent focus-within:border-destructive focus-within:ring-0'
+            : 'border-b border-input bg-transparent focus-within:border-primary focus-within:ring-0',
+        'ghost' => $hasError
+            ? 'border-transparent text-destructive bg-transparent focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'border-transparent bg-transparent hover:bg-muted/40 focus-within:bg-transparent focus-within:ring-2 focus-within:ring-primary/20',
+        'outline' => $hasError
+            ? 'border border-destructive bg-background text-destructive shadow-2xs focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'border border-input bg-background shadow-2xs focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20',
+        'primary' => $hasError
+            ? 'border border-destructive bg-background text-destructive shadow-2xs focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'border border-input bg-background shadow-2xs focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+        default => $hasError
+            ? 'border border-destructive bg-background text-destructive shadow-2xs focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'border border-input bg-background shadow-2xs focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
     };
 
-    $errorBorderClasses = $hasError ? 'border-destructive text-destructive focus-within:border-destructive focus-within:ring-destructive/20' : '';
+    $stateControlClasses = '';
+    if ($isDisabled) {
+        $stateControlClasses = 'opacity-50 pointer-events-none bg-muted/40 cursor-not-allowed';
+    } elseif ($isReadonly) {
+        $stateControlClasses = 'bg-muted/20 cursor-default';
+    }
+
+    $animationClass = match ($animation) {
+        true, 'auto' => ($hasError ? 'animate-vibe-shake' : ''),
+        'shake' => 'animate-vibe-shake',
+        'pop', 'bounce' => 'animate-vibe-pop',
+        'pulse' => 'animate-vibe-pulse',
+        'wobble' => 'animate-vibe-wobble',
+        default => '',
+    };
+
+    $controlClasses = trim("vibe-input-control relative flex items-center w-full transition-colors duration-150 cursor-text overflow-hidden {$sizeClasses} {$variantClasses} {$stateControlClasses} {$animationClass}");
+
+    $describedBy = [];
+    if ($hasError && $errorMessage) {
+        $describedBy[] = "{$id}-error";
+    }
+    if ($description) {
+        $describedBy[] = "{$id}-description";
+    }
+    if ($info && !$hasError) {
+        $describedBy[] = "{$id}-info";
+    }
+    $describedByString = !empty($describedBy) ? implode(' ', $describedBy) : null;
 @endphp
 
-<div class="vibe-input-phone space-y-1.5 w-full" id="{{ $id }}-container">
-    @if ($label)
-        <label for="{{ $isClean ? $id . '-display' : $id }}" class="block text-xs font-semibold text-foreground select-none">
-            {{ $label }}
-        </label>
-    @endif
-
-    @if ($description)
-        <p class="text-xs text-muted-foreground select-none">{{ $description }}</p>
-    @endif
+<div {{ $wrapperAttrBag->twMerge(['class' => trim("vibe-input-phone w-full {$wrapperClass}")]) }} id="{{ $id }}-container">
+    <vibe:partials.field-label
+        :for="$isClean ? $id . '-display' : $id"
+        :label="$label"
+        :required="$isRequired"
+        :description="$description"
+        :descriptionId="$id . '-description'"
+    />
 
     <div 
         x-data="{
@@ -233,11 +295,11 @@
                 this.syncHidden();
             }
         }"
-        class="vibe-input-control relative flex items-center w-full border shadow-2xs transition-colors duration-150 {{ $sizeClasses }} {{ $variantClasses }} {{ $errorBorderClasses }}"
+        {{ $controlAttrBag->twMerge(['class' => $controlClasses]) }}
         onclick="if (!event.target.closest('button, a, input')) this.querySelector('input[type=tel]')?.focus()"
     >
         {{-- Country Icon/Prefix Indicator --}}
-        <div class="flex items-center gap-1.5 mr-2 shrink-0 select-none text-muted-foreground">
+        <div class="flex items-center gap-1.5 mr-2 shrink-0 select-none text-muted-foreground pointer-events-none" aria-hidden="true">
             @if(strtoupper($country) === 'ID')
                 {{-- Indonesian Flag SVG --}}
                 <span class="vibe-phone-flag inline-flex flex-col w-4 h-3 rounded-sm overflow-hidden border border-border/80 shadow-2xs">
@@ -253,18 +315,23 @@
         {{-- Visible Masked Input --}}
         <input 
             type="tel"
+            inputmode="tel"
+            autocomplete="tel"
             x-ref="phoneInput"
             id="{{ $isClean ? $id . '-display' : $id }}"
+            vibe:error="{{ $id }}-error"
             @if(!$isClean && $name) name="{{ $name }}" @endif
             x-model="phoneVal"
             @input="handleInput($event)"
             placeholder="{{ $placeholder }}"
             @if(!$isClean) {{ $attributes->whereStartsWith('wire:model') }} @endif
+            @if($isRequired) required @endif
             @if($isDisabled) disabled @endif
             @if($isReadonly) readonly @endif
-            @if($hasError) aria-invalid="true" @endif
-            {{ $attributes->whereDoesntStartWith(['wire:model'])->except(['class', 'disabled', 'readonly', 'id', 'name', 'value', 'type', 'placeholder']) }}
-            class="w-full bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none font-medium text-left"
+            aria-invalid="{{ $hasError ? 'true' : 'false' }}"
+            @if($describedByString) aria-describedby="{{ $describedByString }}" @endif
+            {{ $attributes->whereDoesntStartWith(['wire:model'])->except(['class', 'disabled', 'readonly', 'required', 'id', 'name', 'value', 'type', 'placeholder']) }}
+            class="w-full bg-transparent {{ $inputFontSize }} {{ $hasError ? 'text-destructive placeholder:text-destructive/50' : 'text-foreground placeholder:text-muted-foreground' }} focus:outline-none font-medium tabular-nums text-left disabled:pointer-events-none read-only:cursor-default"
         />
 
         @if($isClean)
@@ -277,7 +344,6 @@
                 value="{{ $initialCleanVal }}"
                 :value="cleanVal"
                 {{ $attributes->whereStartsWith('wire:model') }}
-                @if($hasError) aria-invalid="true" @endif
             />
         @endif
     </div>
