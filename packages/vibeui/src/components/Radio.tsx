@@ -289,7 +289,7 @@ export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(function Rad
                 </label>
             )}
 
-            <FieldMessage id={radioId} error={resolvedError} info={info} marginClassName="mt-1.5 ml-6" />
+            <FieldMessage id={radioId} error={resolvedError} info={info} marginClassName="mt-1" />
         </div>
     );
 });

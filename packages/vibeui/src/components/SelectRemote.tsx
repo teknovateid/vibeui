@@ -440,8 +440,8 @@ export function SelectRemote({
         multiple ? sc.multi : sc.single,
         sc.textClass,
         variant === 'flush'
-            ? cn('rounded-none pl-0 gap-2', hasRightClear ? sc.flushPrClear : sc.flushPr)
-            : cn(sc.radius, sc.pl, 'gap-2', hasRightClear ? sc.prClear : sc.pr),
+            ? cn('rounded-none pl-0', sc.gap, hasRightClear ? sc.flushPrClear : sc.flushPr)
+            : cn(sc.radius, sc.pl, sc.gap, hasRightClear ? sc.prClear : sc.pr),
         getSelectVariantClasses(variant, hasError),
         open && getSelectOpenClasses(variant, hasError),
         disabled && 'pointer-events-none opacity-50 bg-muted/40',
@@ -480,6 +480,7 @@ export function SelectRemote({
         <div
             ref={rootRef}
             className={cn('vibe-select vibe-select-remote relative w-full', wrapperClassName)}
+            {...{ 'vibe:select': '', ...(multiple ? { 'vibe:select:multiple': '' } : {}) }}
             onKeyDown={handleKeyDown}
             onKeyUp={(event) => handleSelectKeyUp(event, suppressSpaceKeyUpRef, searchInputRef)}
         >
@@ -564,7 +565,7 @@ export function SelectRemote({
                         role="listbox"
                         aria-multiselectable={multiple || undefined}
                         className={cn(
-                            'vibe-select-dropdown rounded-xl absolute left-0 right-0 z-50 w-full border border-border bg-popover text-popover-foreground shadow-xl overflow-hidden focus:outline-none animate-vibe-fade-up',
+                            'vibe-select-dropdown absolute left-0 right-0 z-50 w-full border border-border bg-popover text-popover-foreground shadow-xl overflow-hidden focus:outline-none animate-vibe-fade-up',
                             flippedUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
                         )}
                     >

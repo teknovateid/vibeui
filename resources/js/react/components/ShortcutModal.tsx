@@ -181,17 +181,17 @@ function ShortcutGroupList({
                                     {groupItems.length}
                                 </span>
                             </div>
-                            <div className="divide-y divide-border/70 border border-border rounded-xl overflow-hidden">
+                            <div className="vibe-shortcut-list divide-y divide-border/70 rounded-lg border border-border/80 bg-background/50 overflow-hidden">
                                 {groupItems.map((item) => {
                                     const isRecording = recordingId === item.id;
                                     const keys = formatShortcutKeys(item.combo);
                                     return (
                                         <div
                                             key={item.id}
-                                            className="flex items-center justify-between gap-4 px-3.5 py-2.5 bg-card/60 hover:bg-muted/40 transition-colors"
+                                            className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm hover:bg-muted/40 transition-colors"
                                         >
                                             <div className="min-w-0">
-                                                <div className="text-sm font-medium text-foreground">{item.label}</div>
+                                                <div className="font-medium text-foreground truncate">{item.label}</div>
                                             </div>
                                             <div className="flex items-center gap-2 shrink-0">
                                                 {canRecord ? (
@@ -204,19 +204,19 @@ function ShortcutGroupList({
                                                         {isRecording ? 'Press keys...' : 'Record'}
                                                     </Button>
                                                 ) : null}
-                                                <div className="flex items-center gap-1">
+                                                <span className="inline-flex items-center gap-1">
                                                     {keys.map((k, idx) => (
                                                         <kbd
                                                             key={`${item.id}-${idx}`}
                                                             className={cn(
-                                                                'vibe-kbd inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-md border border-border bg-muted text-[11px] font-mono font-semibold text-foreground shadow-2xs',
+                                                                'vibe-kbd',
                                                                 isRecording && 'border-primary text-primary',
                                                             )}
                                                         >
                                                             {k}
                                                         </kbd>
                                                     ))}
-                                                </div>
+                                                </span>
                                             </div>
                                         </div>
                                     );

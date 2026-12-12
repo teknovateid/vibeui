@@ -200,12 +200,12 @@ export function NavLabel({
     };
 
     return (
-        <div className={cn('pt-2 first:pt-0 space-y-1', className)} {...props}>
+        <div className={cn('vibe-nav-label w-full flex flex-col gap-1 pt-2 first:pt-0', className)} {...props}>
             <button
                 type="button"
                 aria-expanded={isOpen}
                 onClick={handleClick}
-                className="flex items-center gap-1.5 w-full px-1 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none"
+                className="flex items-center gap-2 w-full py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors group/nav-label cursor-pointer select-none"
             >
                 <svg
                     className={cn('size-3 shrink-0 transition-transform duration-200', !isOpen && '-rotate-90')}
@@ -221,7 +221,7 @@ export function NavLabel({
                 </svg>
                 <span className="truncate">{title ?? children}</span>
             </button>
-            {isOpen && title && children ? <div className="space-y-0.5">{children}</div> : null}
+            {isOpen && title && children ? <div className="flex flex-col gap-1 pb-1">{children}</div> : null}
         </div>
     );
 }
@@ -289,11 +289,11 @@ export function NavGroup({
                 )}
             >
                 <span className="flex items-center gap-3 min-w-0">
-                    {icon ? <span className="w-5 h-5 flex items-center justify-center shrink-0 text-muted-foreground">{icon}</span> : null}
+                    {icon ? <span className={cn('vibe-nav-pin-icon w-5 h-5 flex items-center justify-center shrink-0', active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground')}>{icon}</span> : null}
                     <span className="truncate">{title}</span>
                 </span>
                 <svg
-                    className={cn('size-3.5 shrink-0 text-muted-foreground transition-transform duration-300', !open && '-rotate-90')}
+                    className={cn('size-3.5 shrink-0 transition-transform duration-300', active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground', !open && '-rotate-90')}
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -307,7 +307,7 @@ export function NavGroup({
             </button>
             {open ? (
                 <NavContext.Provider value={{ ...parentCtx, variant, density, indicator, inGroup: true }}>
-                    <div className="vibe-nav-group-content flex flex-col gap-1 mt-1 pl-2">{children}</div>
+                    <div className="vibe-nav-group-content flex flex-col gap-1 mt-1">{children}</div>
                 </NavContext.Provider>
             ) : null}
         </div>
@@ -424,7 +424,7 @@ export function NavItem({
 
     const content = (
         <>
-            {icon ? <span className="w-5 h-5 flex items-center justify-center shrink-0">{icon}</span> : null}
+            {icon ? <span className={cn('vibe-nav-pin-icon shrink-0 flex items-center justify-center w-5 h-5', active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground')}>{icon}</span> : null}
             <span className="flex-1 min-w-0 truncate">{children}</span>
             {badge ? (
                 <span className="ml-auto flex items-center gap-2 shrink-0">
@@ -573,9 +573,9 @@ export function NavPinned({
                 type="button"
                 aria-expanded={open}
                 onClick={() => setOpen((o) => !o)}
-                className="flex items-center justify-between gap-2 w-full px-1 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none"
+                className="flex items-center justify-between gap-2 w-full py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors group/nav-label cursor-pointer select-none"
             >
-                <span className="flex items-center gap-1.5 min-w-0">
+                <span className="flex items-center gap-2 min-w-0">
                     <svg
                         className={cn('size-3 shrink-0 transition-transform duration-200', !open && '-rotate-90')}
                         viewBox="0 0 24 24"
@@ -589,14 +589,14 @@ export function NavPinned({
                     <span className="truncate">{title}</span>
                 </span>
                 {ctx.maxPin ? (
-                    <span className="font-normal normal-case tracking-normal text-muted-foreground mr-1 tabular-nums">
+                    <span className="font-normal normal-case tracking-normal text-muted-foreground mr-2 tabular-nums">
                         {entries.length} / {ctx.maxPin}
                     </span>
                 ) : null}
             </button>
             {open && (
                 <NavPinnedSectionContext.Provider value={true}>
-                    <div className="space-y-0.5">
+                    <div className="vibe-nav-pinned-items flex flex-col gap-1 pb-1">
                         {children ??
                             entries.map((entry) => (
                                 <NavItem
@@ -695,12 +695,12 @@ export function NavHistory({
 
     return (
         <div className={cn('vibe-nav-history vibe-nav-history-container w-full flex flex-col gap-1', className)} {...props}>
-            <div className="flex items-center justify-between gap-2 px-1 py-1">
+            <div className="flex items-center justify-between gap-2 py-1.5">
                 <button
                     type="button"
                     aria-expanded={open}
                     onClick={() => setOpen((o) => !o)}
-                    className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none min-w-0"
+                    className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none min-w-0"
                 >
                     <svg
                         className={cn('size-3 shrink-0 transition-transform duration-200', !open && '-rotate-90')}
@@ -743,7 +743,7 @@ export function NavHistory({
                 </div>
             </div>
             {open && (
-                <div className="space-y-0.5">
+                <div className="flex flex-col gap-1 pb-1">
                     {entries.slice(0, limit).map((item) => (
                         <NavItem
                             key={item.url}

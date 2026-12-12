@@ -251,14 +251,17 @@ export function ContextMenuContent({
             aria-orientation="vertical"
             onKeyDown={(e) => handleMenuKeyDown(e, () => ctx.setOpen(false))}
             style={{ left: ctx.x, top: ctx.y }}
-            className={cn(
-                'vibe-context-menu fixed z-[100] min-w-48 rounded-xl border border-border bg-popover text-popover-foreground p-1.5 shadow-xl animate-vibe-fade-up',
-                widthCls,
-                className,
-            )}
-            {...props}
+            className={cn('fixed z-40 shadow-lg', widthCls ?? 'w-48')}
         >
-            {children}
+            <div
+                className={cn(
+                    'vibe-context-menu w-full flex flex-col gap-0.5 shadow-sm p-1 bg-popover text-popover-foreground border border-border animate-vibe-fade-up',
+                    className,
+                )}
+                {...props}
+            >
+                {children}
+            </div>
         </div>
     );
 
@@ -272,12 +275,13 @@ export interface ContextMenuItemProps extends DropdownItemProps {
     closeOnClick?: boolean;
 }
 
-export function ContextMenuItem({ closeOnClick, onClick, ...props }: ContextMenuItemProps) {
+export function ContextMenuItem({ closeOnClick, className, onClick, ...props }: ContextMenuItemProps) {
     const ctx = React.useContext(ContextMenuContext);
     const shouldClose = closeOnClick ?? ctx?.closeOnClick ?? true;
 
     return (
         <DropdownItem
+            className={cn('vibe-context-item', className)}
             onClick={(e) => {
                 onClick?.(e);
                 if (shouldClose && !e.defaultPrevented) {
@@ -317,6 +321,8 @@ export function ContextMenuItemDelete({
     onConfirm,
     onSuccess,
     onError,
+    icon,
+    className,
     onClick,
     closeOnClick = true,
     children = 'Delete',
@@ -380,6 +386,26 @@ export function ContextMenuItemDelete({
     return (
         <DropdownItem
             destructive={destructive}
+            icon={
+                icon ?? (
+                    <svg
+                        className="size-4 shrink-0 text-destructive"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M9.17 4a3.001 3.001 0 0 1 5.66 0M20.5 6H3.5m15.333 2.5l-.46 6.899c-.177 2.655-.265 3.983-1.13 4.792C16.378 21 15.047 21 12.387 21h-.774c-2.66 0-3.991 0-4.856-.809-.865-.809-.953-2.137-1.13-4.792L5.167 8.5M9.5 11l.5 5m4.5-5l-.5 5" />
+                    </svg>
+                )
+            }
+            className={cn(
+                'vibe-context-item vibe-context-delete text-destructive hover:text-destructive hover:bg-destructive/15 dark:hover:bg-destructive/25 focus-visible:bg-destructive/15 focus-visible:text-destructive active:bg-destructive/25',
+                className,
+            )}
             onClick={(e) => {
                 void handleClick(e);
             }}
@@ -421,7 +447,7 @@ export function ContextMenuSub({
         <ContextMenuSubContext.Provider value={{ open, setOpen, flipLeft }}>
             <div
                 ref={ref}
-                className={cn('relative', className)}
+                className={cn('vibe-context-sub relative w-full', className)}
                 onMouseEnter={handleEnter}
                 onMouseLeave={() => setOpen(false)}
             >
@@ -445,14 +471,23 @@ export function ContextMenuSubTrigger({
             aria-expanded={sub?.open ?? false}
             onClick={() => sub?.setOpen(!sub.open)}
             className={cn(
-                'flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-popover-foreground hover:bg-muted/80 transition-colors cursor-pointer',
+                'vibe-context-sub-trigger w-full flex items-center justify-between gap-2 rounded-md px-3 py-1.5 min-h-9 text-left text-sm font-normal text-foreground hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground transition-colors cursor-pointer',
                 className,
             )}
             {...props}
         >
-            <span className="truncate">{children}</span>
-            <svg className="size-3.5 shrink-0 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                <path d="m9 18 6-6-6-6" />
+            <span className="flex items-center gap-2 min-w-0 truncate">{children}</span>
+            <svg
+                className={cn('size-4 shrink-0 text-muted-foreground transition-transform duration-200', sub?.open && 'rotate-90')}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+            >
+                <path d="M9 5l7 7-7 7" />
             </svg>
         </button>
     );
@@ -468,17 +503,32 @@ export function ContextMenuSubItems({
 
     return (
         <div
-            role="menu"
             className={cn(
-                'absolute top-0 z-20 min-w-44 rounded-xl border border-border bg-popover text-popover-foreground p-1.5 shadow-xl',
+                'vibe-context-sub-menu absolute top-0 z-50 w-48 rounded-md shadow-lg animate-vibe-fade-up',
                 sub.flipLeft ? 'right-full mr-1' : 'left-full ml-1',
                 className,
             )}
             {...props}
         >
-            {children}
+            <div className="flex flex-col gap-0.5 rounded-md shadow-sm p-1 bg-popover text-popover-foreground border border-border" role="menu">
+                {children}
+            </div>
         </div>
     );
 }
 
-export { DropdownLabel as ContextMenuLabel, DropdownSeparator as ContextMenuSeparator };
+export function ContextMenuLabel({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+    return (
+        <div
+            className={cn(
+                'vibe-context-static vibe-context-label px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider select-none',
+                className,
+            )}
+            {...props}
+        />
+    );
+}
+
+export function ContextMenuSeparator({ className }: { className?: string }) {
+    return <div role="separator" aria-hidden="true" className={cn('vibe-context-divider h-px my-1 bg-border', className)} />;
+}

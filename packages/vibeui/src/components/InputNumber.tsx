@@ -119,36 +119,37 @@ export function InputNumber({
     };
 
     const stepperButtons = stepper ? (
-        <span className="inline-flex items-center gap-0.5 ml-1">
+        <div className="flex flex-col border-l border-border/60 pl-1 ml-2 self-stretch justify-center my-0.5 shrink-0 select-none">
             <button
                 type="button"
-                aria-label="Decrease value"
-                disabled={disabled || readOnly || (min !== undefined && currentNumeric !== null && currentNumeric <= min)}
-                onClick={() => stepBy(-step)}
-                className="inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40 cursor-pointer"
-            >
-                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M5 12h14" />
-                </svg>
-            </button>
-            <button
-                type="button"
+                tabIndex={-1}
                 aria-label="Increase value"
                 disabled={disabled || readOnly || (max !== undefined && currentNumeric !== null && currentNumeric >= max)}
                 onClick={() => stepBy(step)}
-                className="inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40 cursor-pointer"
+                className="p-0.5 leading-none text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
             >
-                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M5 12h14" />
-                    <path d="M12 5v14" />
+                <svg className="size-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m18 15-6-6-6 6" />
                 </svg>
             </button>
-        </span>
+            <button
+                type="button"
+                tabIndex={-1}
+                aria-label="Decrease value"
+                disabled={disabled || readOnly || (min !== undefined && currentNumeric !== null && currentNumeric <= min)}
+                onClick={() => stepBy(-step)}
+                className="p-0.5 leading-none text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
+            >
+                <svg className="size-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                </svg>
+            </button>
+        </div>
     ) : null;
 
     const combinedSuffix =
         suffix && stepperButtons ? (
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex items-center">
                 <span>{suffix}</span>
                 {stepperButtons}
             </span>

@@ -178,7 +178,15 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
                 />
             </div>
 
-            <FieldMessage id={textareaId} error={resolvedError} info={info} />
+            {showCount && maxLength && !label ? (
+                <div className="flex justify-end mt-1">
+                    <span className="text-[11px] font-mono text-muted-foreground">
+                        {charCount}/{maxLength}
+                    </span>
+                </div>
+            ) : null}
+
+            <FieldMessage id={textareaId} error={resolvedError} info={info} marginClassName="mt-1" />
         </div>
     );
 });

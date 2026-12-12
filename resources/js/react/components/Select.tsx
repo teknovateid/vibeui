@@ -84,6 +84,7 @@ export interface SelectSizeTokens {
     multi: string;
     textClass: string;
     radius: string;
+    gap: string;
     pl: string;
     pr: string;
     prClear: string;
@@ -101,11 +102,12 @@ export const SELECT_TRIGGER_SIZES: Record<InputSize, SelectSizeTokens> = {
         multi: 'min-h-7 py-0.5',
         textClass: 'text-xs',
         radius: 'rounded-md',
+        gap: 'gap-1',
         pl: 'pl-2.5',
         pr: 'pr-7',
-        prClear: 'pr-12',
+        prClear: 'pr-11',
         flushPr: 'pr-5',
-        flushPrClear: 'pr-10',
+        flushPrClear: 'pr-9',
         chevron: 'size-3.5',
         chevronPos: 'right-2',
         badge: 'h-5 px-1.5 text-[10px] gap-1 rounded-sm',
@@ -116,11 +118,12 @@ export const SELECT_TRIGGER_SIZES: Record<InputSize, SelectSizeTokens> = {
         multi: 'min-h-8 py-1',
         textClass: 'text-xs',
         radius: 'rounded-md',
+        gap: 'gap-1.5',
         pl: 'pl-3',
         pr: 'pr-8',
-        prClear: 'pr-13',
+        prClear: 'pr-12',
         flushPr: 'pr-6',
-        flushPrClear: 'pr-11',
+        flushPrClear: 'pr-10',
         chevron: 'size-3.5',
         chevronPos: 'right-2.5',
         badge: 'h-5.5 px-2 text-[11px] gap-1 rounded-sm',
@@ -131,9 +134,10 @@ export const SELECT_TRIGGER_SIZES: Record<InputSize, SelectSizeTokens> = {
         multi: 'min-h-9 py-1',
         textClass: 'text-sm',
         radius: 'rounded-lg',
+        gap: 'gap-2',
         pl: 'pl-3.5',
         pr: 'pr-9',
-        prClear: 'pr-14',
+        prClear: 'pr-13',
         flushPr: 'pr-7',
         flushPrClear: 'pr-12',
         chevron: 'size-4',
@@ -146,9 +150,10 @@ export const SELECT_TRIGGER_SIZES: Record<InputSize, SelectSizeTokens> = {
         multi: 'min-h-10 py-1.5',
         textClass: 'text-sm',
         radius: 'rounded-lg',
+        gap: 'gap-2',
         pl: 'pl-4',
         pr: 'pr-10',
-        prClear: 'pr-15',
+        prClear: 'pr-14',
         flushPr: 'pr-8',
         flushPrClear: 'pr-13',
         chevron: 'size-4.5',
@@ -161,11 +166,12 @@ export const SELECT_TRIGGER_SIZES: Record<InputSize, SelectSizeTokens> = {
         multi: 'min-h-11 py-1.5',
         textClass: 'text-base',
         radius: 'rounded-xl',
+        gap: 'gap-2.5',
         pl: 'pl-5',
         pr: 'pr-11',
-        prClear: 'pr-17',
+        prClear: 'pr-16',
         flushPr: 'pr-9',
-        flushPrClear: 'pr-15',
+        flushPrClear: 'pr-14',
         chevron: 'size-5',
         chevronPos: 'right-3.5',
         badge: 'h-7 px-3 text-sm gap-2 rounded-lg',
@@ -173,7 +179,7 @@ export const SELECT_TRIGGER_SIZES: Record<InputSize, SelectSizeTokens> = {
     },
 };
 
-export const DEFAULT_COLOR_CYCLE = ['info', 'primary', 'success', 'warning', 'purple', 'pink', 'emerald', 'cyan'];
+export const DEFAULT_COLOR_CYCLE = ['info', 'primary', 'success', 'warning', 'secondary', 'purple'];
 
 const CYCLE_TONE_CLASSES: Record<string, string> = {
     info: 'bg-info/15 text-info border-info/30 hover:bg-info/20',
@@ -218,15 +224,15 @@ export function getSelectVariantClasses(variant: InputVariant, hasError: boolean
 
     switch (variant) {
         case 'filled':
-            return 'bg-muted/60 border border-transparent text-foreground hover:bg-muted/80 focus-visible:bg-background focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20';
+            return 'bg-muted/60 border border-transparent text-foreground hover:bg-muted/80 focus:bg-background focus:border-primary focus:ring-2 focus:ring-primary/20 focus-visible:bg-background focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20';
         case 'flush':
-            return 'border-b border-input text-foreground bg-transparent rounded-none focus-visible:border-primary';
+            return 'border-b border-input text-foreground bg-transparent rounded-none focus:border-primary focus-visible:border-primary';
         case 'ghost':
-            return 'border-transparent text-foreground bg-transparent hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-primary/20';
+            return 'border-transparent text-foreground bg-transparent hover:bg-muted/40 focus:ring-2 focus:ring-primary/20 focus-visible:ring-2 focus-visible:ring-primary/20';
         case 'outline':
-            return 'border border-input bg-background text-foreground shadow-2xs focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20';
+            return 'border border-input bg-background text-foreground shadow-2xs focus:border-ring focus:ring-2 focus:ring-ring/20 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20';
         default:
-            return 'border border-input bg-background text-foreground shadow-2xs focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20';
+            return 'border border-input bg-background text-foreground shadow-2xs focus:border-primary focus:ring-2 focus:ring-primary/20 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20';
     }
 }
 
@@ -621,7 +627,7 @@ export function SelectOptionItem({
             onMouseEnter={onHover}
             onClick={onSelect}
             className={cn(
-                'vibe-select-option group relative w-full flex items-center gap-2.5 px-3 sm:px-2.5 py-2 sm:py-1.5 text-sm sm:text-xs rounded-lg text-left select-none transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:ring-inset',
+                'vibe-select-option group relative w-full flex items-center gap-2.5 px-3 sm:px-2.5 py-2.5 sm:py-1.5 text-sm sm:text-xs rounded-lg text-left select-none transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:ring-inset',
                 isDisabledOption ? 'opacity-40 cursor-not-allowed pointer-events-none' : 'cursor-pointer',
                 isSelected
                     ? cn(
@@ -1067,8 +1073,8 @@ export function Select({
         multiple ? sc.multi : sc.single,
         sc.textClass,
         variant === 'flush'
-            ? cn('rounded-none pl-0 gap-2', hasRightClear ? sc.flushPrClear : sc.flushPr)
-            : cn(sc.radius, sc.pl, 'gap-2', hasRightClear ? sc.prClear : sc.pr),
+            ? cn('rounded-none pl-0', sc.gap, hasRightClear ? sc.flushPrClear : sc.flushPr)
+            : cn(sc.radius, sc.pl, sc.gap, hasRightClear ? sc.prClear : sc.pr),
         getSelectVariantClasses(variant, hasError),
         open && getSelectOpenClasses(variant, hasError),
         disabled && 'pointer-events-none opacity-50 bg-muted/40',
@@ -1107,6 +1113,7 @@ export function Select({
         <div
             ref={rootRef}
             className={cn('vibe-select relative w-full', wrapperClassName)}
+            {...{ 'vibe:select': '', ...(multiple ? { 'vibe:select:multiple': '' } : {}) }}
             onKeyDown={handleKeyDown}
             onKeyUp={(event) => handleSelectKeyUp(event, suppressSpaceKeyUpRef, searchInputRef)}
         >
@@ -1192,7 +1199,7 @@ export function Select({
                         role="listbox"
                         aria-multiselectable={multiple || undefined}
                         className={cn(
-                            'vibe-select-dropdown rounded-xl absolute left-0 right-0 z-50 w-full border border-border bg-popover text-popover-foreground shadow-xl overflow-hidden focus:outline-none animate-vibe-fade-up',
+                            'vibe-select-dropdown absolute left-0 right-0 z-50 w-full border border-border bg-popover text-popover-foreground shadow-xl overflow-hidden focus:outline-none animate-vibe-fade-up',
                             flippedUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
                         )}
                     >
@@ -1233,12 +1240,13 @@ export function Select({
                                 </div>
                             ) : (
                                 groupedSections.map((section, sectionIdx) => (
-                                    <div key={section.group ?? `ungrouped-${sectionIdx}`} role={section.group ? 'group' : undefined} aria-label={section.group ?? undefined} className={section.group ? 'pt-1.5 first:pt-0.5' : undefined}>
+                                    <div key={section.group ?? `ungrouped-${sectionIdx}`} role={section.group ? 'group' : undefined} aria-label={section.group ?? undefined} className={section.group ? 'vibe-select-group pt-1.5 first:pt-0.5' : undefined}>
                                         {section.group ? (
                                             <div className="px-2.5 pt-1.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/75 select-none">
                                                 {section.group}
                                             </div>
                                         ) : null}
+                                        <div className={section.group ? 'space-y-0.5' : undefined}>
                                         {section.items.map(({ option: opt, flatIdx }) => {
                                             const isSelected = selectedValues.includes(opt.value);
                                             const isMaxLocked = multiple && max !== undefined && !isSelected && selectedValues.length >= max;
@@ -1259,6 +1267,7 @@ export function Select({
                                                 />
                                             );
                                         })}
+                                        </div>
                                     </div>
                                 ))
                             )}

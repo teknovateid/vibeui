@@ -141,7 +141,7 @@ export function TodoHeader({
     const completed = items.filter((t) => t.completed).length;
 
     return (
-        <div className={cn('flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border/60', className)} {...props}>
+        <div className={cn('vibe-todo-header flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-border/40 w-full text-xs text-muted-foreground', className)} {...props}>
             <div className="flex items-center gap-2 min-w-0">
                 {title ? <span className="text-sm font-semibold text-foreground">{title}</span> : null}
                 {showProgress && items.length > 0 && (
@@ -229,9 +229,10 @@ export function TodoContent({ className, children, ...props }: React.HTMLAttribu
     return (
         <div
             className={cn(
+                'vibe-todo-content',
                 layout === 'board'
-                    ? 'flex flex-col md:flex-row items-stretch overflow-x-auto pb-1 gap-3 w-full min-h-0'
-                    : 'space-y-2',
+                    ? 'flex flex-col md:flex-row items-stretch overflow-x-auto pb-2 gap-4 w-full min-h-0'
+                    : 'flex flex-col w-full gap-3',
                 className,
             )}
             {...props}
@@ -239,15 +240,6 @@ export function TodoContent({ className, children, ...props }: React.HTMLAttribu
             {children}
         </div>
     );
-}
-
-export interface TodoGroupProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
-    name: string;
-    title?: React.ReactNode;
-    limit?: number;
-    collapsible?: boolean;
-    defaultCollapsed?: boolean;
-    children?: React.ReactNode;
 }
 
 export interface TodoGroupProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
@@ -332,8 +324,8 @@ export function TodoGroup({
                 setDraggedId(null);
             }}
             className={cn(
-                'vibe-todo-group flex flex-col flex-1 min-w-0 md:min-w-[240px] max-w-full gap-2 border border-border/60 bg-muted/30 dark:bg-muted/10 p-3 sm:p-3.5 transition-colors',
-                isDragOver && !atLimit && 'border-primary/60 bg-primary/5',
+                'vibe-todo-group flex flex-col flex-1 min-w-0 md:min-w-[280px] max-w-full gap-2 border border-border/60 bg-muted/30 dark:bg-muted/10 p-3 sm:p-4 transition-all duration-200 overflow-hidden',
+                isDragOver && !atLimit && 'ring-2 ring-primary/50 bg-primary/5 border-primary/40',
                 isDragOver && atLimit && 'border-destructive/60 bg-destructive/5',
                 className,
             )}
@@ -457,8 +449,8 @@ export function TodoSubitem({
     return (
         <li
             className={cn(
-                'flex items-center gap-2 text-xs text-foreground py-0.5',
-                completed && 'is-completed text-muted-foreground line-through',
+                'vibe-todo-subtask group/subtask flex items-center gap-2 py-1 px-1.5 rounded-lg hover:bg-muted/40 transition-colors text-xs text-foreground/90',
+                completed && 'is-completed text-muted-foreground/60 line-through',
                 className,
             )}
             {...props}
@@ -570,9 +562,9 @@ export function TodoItem({
                 setDraggedId(null);
             }}
             className={cn(
-                'vibe-todo-item group flex flex-col gap-2 border border-border/70 dark:border-border/50 bg-card px-3 py-2.5 text-sm shadow-2xs transition-all',
-                task.completed && 'opacity-75 bg-muted/30',
-                draggedId === task.id && 'opacity-40',
+                'vibe-todo-item group relative flex flex-col justify-center gap-2 p-3 sm:p-3.5 text-sm border border-border/70 dark:border-border/40 bg-card shadow-2xs hover:shadow-xs transition-all duration-150 select-none',
+                task.completed && 'is-completed opacity-75 bg-muted/30',
+                draggedId === task.id && 'opacity-40 scale-[0.99] ring-2 ring-primary/40',
                 isOver && 'border-primary ring-1 ring-primary/30',
                 canDrag && 'cursor-grab active:cursor-grabbing',
                 className,
@@ -867,7 +859,7 @@ export function TodoFooter({ className, children, ...props }: React.HTMLAttribut
     return (
         <div
             className={cn(
-                'flex items-center justify-between border-t border-border/60 pt-2.5 text-xs text-muted-foreground',
+                'vibe-todo-footer flex items-center justify-between gap-2 pt-2 border-t border-border/40 w-full text-xs text-muted-foreground',
                 className,
             )}
             {...props}
@@ -882,16 +874,42 @@ export function TodoFooter({ className, children, ...props }: React.HTMLAttribut
     );
 }
 
-export function TodoEmpty({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+export interface TodoEmptyProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
+    title?: React.ReactNode;
+    description?: React.ReactNode;
+    icon?: React.ReactNode;
+}
+
+export function TodoEmpty({
+    title = 'No tasks yet',
+    description = 'Add a task above to start organizing your list.',
+    icon,
+    className,
+    children,
+    ...props
+}: TodoEmptyProps) {
     return (
         <div
             className={cn(
-                'vibe-todo-empty border border-dashed border-border bg-muted/20 px-4 py-8 text-center text-xs text-muted-foreground',
+                'vibe-todo-empty flex flex-col items-center justify-center p-8 text-center border border-dashed border-border/80 bg-muted/20 text-xs text-muted-foreground',
                 className,
             )}
             {...props}
         >
-            {children ?? 'No tasks yet.'}
+            {children ?? (
+                <>
+                    <div className="size-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-3" aria-hidden="true">
+                        {icon ?? (
+                            <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
+                                <path d="m9 12 2 2 4-4" />
+                            </svg>
+                        )}
+                    </div>
+                    {title ? <h4 className="text-sm font-semibold text-foreground">{title}</h4> : null}
+                    {description ? <p className="text-xs text-muted-foreground mt-1 max-w-xs">{description}</p> : null}
+                </>
+            )}
         </div>
     );
 }
@@ -1231,7 +1249,7 @@ export function Todo({
 
     return (
         <TodoContext.Provider value={ctxValue}>
-            <div onKeyDown={handleRootKeyDown} className={cn('space-y-3', VARIANT_CLASSES[variant], className)} {...props}>
+            <div onKeyDown={handleRootKeyDown} className={cn('vibe-todo space-y-3', VARIANT_CLASSES[variant], className)} {...props}>
                 {children ? (
                     children
                 ) : (

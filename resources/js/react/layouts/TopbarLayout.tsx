@@ -106,9 +106,10 @@ export function TopbarLayout({
     );
 
     return (
-        <div className={cn('layout-topbar min-h-dvh flex flex-col bg-background text-foreground', className)}>
-            <header className="topbar-header is-wide sticky top-0 z-30 h-15 border-b border-border/80 bg-background/85 backdrop-blur-md">
-                <div className="max-w-[1600px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
+        <div className={cn('layout-root layout-topbar layout-group-panel shell-horizontal min-h-dvh w-full bg-background text-foreground', className)}>
+            <div className="shell-frame relative overflow-x-clip min-h-dvh flex flex-col">
+                <header className="topbar-header is-wide sticky-header sticky top-0 z-45 h-15 border-b border-border/80 bg-background/85 backdrop-blur-md">
+                    <div className="topbar-inner flex items-center justify-between gap-4 min-h-(--vibe-header-height,3.75rem) h-full max-w-[var(--vibe-layout-content-max-width,1600px)] mx-auto px-[clamp(1rem,2.5vw,1.5rem)]">
                     <div className="flex items-center gap-5 min-w-0">
                         <Button
                             variant="ghost"
@@ -241,11 +242,12 @@ export function TopbarLayout({
             <Sheet
                 open={mobileOpen}
                 onOpenChange={setMobileOpen}
+                variant="sidebar"
                 position="left"
-                size="sm"
+                size={300}
                 title={brandNode}
                 footer={sidebarFooter}
-                className="panel-sheet topbar-menu-sheet"
+                className="panel-sheet topbar-menu-sheet w-[290px] sm:w-[300px] shadow-2xl"
             >
                 <Nav variant="sidebar" className="gap-1.5">
                     {groups && groups.length > 0
@@ -356,7 +358,18 @@ export function TopbarLayout({
                 </Nav>
             </Sheet>
 
-            <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6">{children}</main>
+            <div
+                id="docs-main-scroll"
+                style={{ '--docs-toc-top': '5rem', '--docs-subtabs-top': 'var(--vibe-header-height, 3.75rem)' } as React.CSSProperties}
+                className="scroll-main vibe-scroll main-shell group/docs has-sticky-header flex-1 min-w-0 w-full scroll-pt-[calc(var(--vibe-header-height,3.75rem)+1rem)]"
+            >
+                <main className="main-content-wrap p-[clamp(1rem,2.5vw,var(--vibe-layout-content-padding,1.5rem))] w-full min-w-0 outline-none page-enter">
+                    <div className="main-container mx-auto w-full max-w-[var(--vibe-layout-content-max-width,1600px)] 2xl:max-w-[1800px]">
+                        {children}
+                    </div>
+                </main>
+            </div>
+            </div>
         </div>
     );
 }

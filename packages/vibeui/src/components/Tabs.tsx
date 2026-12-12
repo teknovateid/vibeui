@@ -148,7 +148,12 @@ export function Tabs({
                 className={cn(
                     'vibe-tabs',
                     `vibe-tabs-variant-${variant}`,
-                    resolvedLayout === 'cols' ? 'vibe-tabs-layout-cols flex flex-col md:flex-row gap-6' : 'vibe-tabs-layout-rows flex flex-col gap-4',
+                    `vibe-tabs-layout-${resolvedLayout}`,
+                    variant === 'sidebar'
+                        ? 'flex flex-col md:flex-row w-full items-stretch gap-0'
+                        : resolvedLayout === 'cols'
+                          ? 'flex flex-col md:flex-row gap-6 w-full items-start'
+                          : 'flex flex-col gap-4 w-full',
                     className,
                 )}
                 {...props}
@@ -162,38 +167,82 @@ export function Tabs({
 export interface TabsListProps extends React.HTMLAttributes<HTMLDivElement> {
     fitted?: boolean;
     grow?: boolean;
+    footer?: React.ReactNode;
     mobileTitle?: string;
 }
 
-export function TabsList({ fitted: listFitted, grow = false, mobileTitle = 'Select tab', className, children, ...props }: TabsListProps) {
+export function TabsList({
+    fitted: listFitted,
+    grow = false,
+    footer,
+    mobileTitle = 'Select tab',
+    className,
+    children,
+    ...props
+}: TabsListProps) {
     const { variant, layout, fitted, activeTab, mobileMode, mobileOpen, setMobileOpen } = useTabsContext();
     const listRef = React.useRef<HTMLDivElement | null>(null);
-    const isFitted = listFitted ?? grow ?? fitted;
+    const isFitted = listFitted || grow || fitted;
 
     const hasCustomRadius = typeof className === 'string' && /(?:^|\s)(?:[a-z0-9-]+:)*rounded(?:-[^\s]+)?(?=\s|$)/.test(className);
 
     const variantListClasses = (() => {
         if (variant === 'sidebar') {
-            return 'flex flex-col border-b md:border-b-0 md:border-r border-border w-full md:w-60 shrink-0 self-stretch p-2 md:p-3.5 gap-1.5 md:gap-1';
+            return mobileMode === 'scroll'
+                ? 'flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll border-b md:border-b-0 md:border-r border-border w-full md:w-60 shrink-0 self-stretch p-2 md:p-3.5 gap-1.5 md:gap-1'
+                : 'flex flex-col overflow-visible border-b md:border-b-0 md:border-r border-border w-full md:w-60 shrink-0 self-stretch p-2 md:p-3.5 gap-1.5 md:gap-1';
         }
         if (layout === 'cols') {
-            if (variant === 'underline') return 'flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll border-b md:border-b-0 md:border-r border-border w-full md:w-60 shrink-0';
-            if (variant === 'button') return 'flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll gap-2 w-full md:w-60 shrink-0';
-            return 'flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll gap-1 p-1.5 bg-muted rounded-xl border border-border/40 w-full md:w-60 shrink-0';
+            if (variant === 'underline') {
+                return mobileMode === 'scroll'
+                    ? 'flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll border-b md:border-b-0 md:border-r border-border w-full md:w-60 shrink-0'
+                    : 'flex flex-col overflow-visible border-b md:border-b-0 md:border-r border-border w-full md:w-60 shrink-0';
+            }
+            if (variant === 'button') {
+                return mobileMode === 'scroll'
+                    ? 'flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll gap-2 w-full md:w-60 shrink-0'
+                    : 'flex flex-col overflow-visible gap-2 w-full md:w-60 shrink-0';
+            }
+            return mobileMode === 'scroll'
+                ? 'flex flex-row md:flex-col overflow-x-auto md:overflow-visible hide-scroll gap-1 p-1.5 bg-muted rounded-xl border border-border/40 w-full md:w-60 shrink-0'
+                : 'flex flex-col overflow-visible gap-1 p-1.5 bg-muted rounded-xl border border-border/40 w-full md:w-60 shrink-0';
         }
-        if (variant === 'underline') return 'flex items-center gap-6 border-b border-border w-full overflow-x-auto hide-scroll snap-x';
-        if (variant === 'button') return 'flex flex-wrap items-center gap-2 w-full';
-        return 'inline-flex items-center gap-1 p-1 bg-muted rounded-xl border border-border/40 max-w-full overflow-x-auto hide-scroll snap-x';
+        if (variant === 'underline') {
+            return mobileMode === 'collapsible'
+                ? 'flex flex-col border-b border-border w-full p-1.5 overflow-visible'
+                : 'flex items-center gap-6 border-b border-border w-full overflow-x-auto hide-scroll snap-x';
+        }
+        if (variant === 'button') {
+            return mobileMode === 'collapsible'
+                ? 'flex flex-col gap-1.5 w-full overflow-visible'
+                : 'flex flex-wrap items-center gap-2 w-full';
+        }
+        return mobileMode === 'collapsible'
+            ? 'flex flex-col w-full gap-1 p-1.5 bg-muted rounded-xl border border-border/40 overflow-visible'
+            : 'inline-flex items-center gap-1 p-1 bg-muted rounded-xl border border-border/40 max-w-full overflow-x-auto hide-scroll snap-x';
     })();
 
-    const activeTriggerLabel = React.useMemo(() => {
+    const activeTriggerMeta = React.useMemo<{
+        label: React.ReactNode;
+        icon?: React.ReactNode;
+        badge?: string | number;
+        badgeVariant?: BadgeVariant;
+    }>(() => {
         const items = React.Children.toArray(children);
         for (const child of items) {
-            if (React.isValidElement<{ value?: string; children?: React.ReactNode }>(child) && child.props.value === activeTab) {
-                return child.props.children ?? activeTab;
+            if (
+                React.isValidElement<TabsTriggerProps>(child) &&
+                child.props.value === activeTab
+            ) {
+                return {
+                    label: child.props.children ?? activeTab,
+                    icon: child.props.icon,
+                    badge: child.props.badge,
+                    badgeVariant: child.props.badgeVariant,
+                };
             }
         }
-        return activeTab || mobileTitle;
+        return { label: activeTab || mobileTitle };
     }, [activeTab, children, mobileTitle]);
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -233,40 +282,82 @@ export function TabsList({ fitted: listFitted, grow = false, mobileTitle = 'Sele
                 'vibe-tabs-list select-none hide-scroll relative',
                 hasCustomRadius && 'vibe-rounded-custom',
                 variantListClasses,
+                (mobileMode === 'collapsible' || mobileMode === 'stack') && 'max-md:flex-col max-md:overflow-visible',
                 isFitted && '*:flex-1 w-full',
                 className,
             )}
             {...props}
         >
             {mobileMode === 'collapsible' ? (
-                <div className={cn('flex md:hidden items-center justify-between w-full', mobileOpen && 'pb-2 border-b border-border/50')}>
+                <div className={cn('flex md:hidden items-center justify-between w-full', mobileOpen && 'pb-2.5 border-b border-border/50')}>
                     <button
                         type="button"
                         aria-expanded={mobileOpen}
                         onClick={() => setMobileOpen((prev) => !prev)}
-                        className="vibe-tabs-mobile-toggle w-full flex items-center justify-between px-3.5 py-2.5 min-h-10 rounded-xl border border-border/80 bg-card hover:bg-muted/40 text-foreground shadow-2xs transition-colors cursor-pointer"
+                        className="vibe-tabs-mobile-toggle group w-full flex items-center justify-between px-3.5 py-2.5 min-h-10 rounded-xl border border-border/80 bg-card hover:bg-muted/40 text-foreground shadow-2xs hover:border-border transition-all duration-150 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                     >
-                        <span className="truncate font-semibold text-sm">{activeTriggerLabel}</span>
-                        <svg
-                            className={cn('size-4 text-muted-foreground transition-transform duration-200', mobileOpen && 'rotate-180')}
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            aria-hidden="true"
-                        >
-                            <path d="m6 9 6 6 6-6" />
-                        </svg>
+                        <div className="flex items-center gap-2.5 min-w-0">
+                            {activeTriggerMeta.icon ? (
+                                <span className="size-4 shrink-0 inline-flex items-center justify-center text-primary [&>svg]:size-4 [&>svg]:shrink-0">
+                                    {activeTriggerMeta.icon}
+                                </span>
+                            ) : (
+                                <span className="size-4 shrink-0 inline-flex items-center justify-center text-muted-foreground" aria-hidden="true">
+                                    <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <rect width="7" height="7" x="3" y="3" rx="1.5" />
+                                        <rect width="7" height="7" x="14" y="3" rx="1.5" />
+                                        <rect width="7" height="7" x="14" y="14" rx="1.5" />
+                                        <rect width="7" height="7" x="3" y="14" rx="1.5" />
+                                    </svg>
+                                </span>
+                            )}
+                            <span className="truncate font-semibold text-sm text-foreground">{activeTriggerMeta.label}</span>
+                            {activeTriggerMeta.badge !== undefined && activeTriggerMeta.badge !== '' ? (
+                                <span className="inline-flex shrink-0 [&_.vibe-badge]:h-4 [&_.vibe-badge]:px-1.5 [&_.vibe-badge]:text-[10px]">
+                                    <Badge variant={activeTriggerMeta.badgeVariant ?? 'secondary'} size="xs" className="rounded-full font-mono">
+                                        {activeTriggerMeta.badge}
+                                    </Badge>
+                                </span>
+                            ) : null}
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                            <span className="size-6 rounded-lg bg-muted/60 border border-border/50 flex items-center justify-center group-hover:bg-muted group-hover:border-border transition-all">
+                                <svg
+                                    className={cn(
+                                        'size-3.5 text-muted-foreground group-hover:text-foreground transition-transform duration-200',
+                                        mobileOpen && 'rotate-180',
+                                    )}
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="m6 9 6 6 6-6" />
+                                </svg>
+                            </span>
+                        </div>
                     </button>
                 </div>
             ) : null}
             <div
                 role="tablist"
                 aria-orientation={layout === 'cols' ? 'vertical' : 'horizontal'}
-                className={cn('contents', mobileMode === 'collapsible' && !mobileOpen && 'max-md:hidden')}
+                className={cn(
+                    'contents md:contents',
+                    mobileMode === 'collapsible' && !mobileOpen && 'max-md:hidden',
+                    mobileMode === 'collapsible' && mobileOpen && 'max-md:flex max-md:flex-col max-md:gap-0.5 max-md:w-full max-md:pt-1',
+                    mobileMode === 'stack' && 'max-md:flex max-md:flex-col max-md:gap-1 max-md:w-full',
+                )}
             >
                 {children}
+                {footer && mobileMode !== 'scroll' ? (
+                    <div className="mt-2 pt-2 border-t border-border/40 md:hidden">{footer}</div>
+                ) : null}
             </div>
+            {footer ? <div className="hidden md:block mt-auto p-3 border-t border-border/40">{footer}</div> : null}
         </div>
     );
 }
@@ -320,7 +411,7 @@ export function TabsTrigger({
     onClick,
     ...props
 }: TabsTriggerProps) {
-    const { baseId, activeTab, setActiveTab, variant, layout, size } = useTabsContext();
+    const { baseId, activeTab, setActiveTab, variant, layout, size, mobileMode } = useTabsContext();
     const isActive = activeTab === value;
     const tabId = `${baseId}-tab-${value}`;
     const panelId = `${baseId}-panel-${value}`;
@@ -370,6 +461,11 @@ export function TabsTrigger({
                 'vibe-tabs-tab relative inline-flex items-center select-none font-medium !transition-colors duration-150 gap-2 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
                 hasCustomRadius && 'vibe-rounded-custom',
                 layout === 'cols' || variant === 'sidebar' ? 'w-auto md:w-full justify-start text-left whitespace-nowrap' : 'justify-center',
+                mobileMode === 'scroll'
+                    ? 'shrink-0 snap-start whitespace-nowrap'
+                    : mobileMode === 'collapsible' || mobileMode === 'stack'
+                      ? 'max-md:w-full max-md:justify-start max-md:text-left'
+                      : '',
                 TAB_SIZES[variant][size],
                 isActive ? activeClasses : inactiveClasses,
                 className,
@@ -405,7 +501,7 @@ export interface TabsPanelProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export function TabsPanel({ value, lazy = false, className, children, ...props }: TabsPanelProps) {
-    const { baseId, activeTab, setActiveTab } = useTabsContext();
+    const { baseId, activeTab, setActiveTab, layout, variant } = useTabsContext();
     const isActive = activeTab === value;
     const tabId = `${baseId}-tab-${value}`;
     const panelId = `${baseId}-panel-${value}`;
@@ -432,7 +528,11 @@ export function TabsPanel({ value, lazy = false, className, children, ...props }
             aria-labelledby={tabId}
             tabIndex={0}
             hidden={!isActive}
-            className={cn('vibe-tabs-panel focus-visible:outline-none', className)}
+            className={cn(
+                'vibe-tabs-panel w-full focus-visible:outline-none',
+                (layout === 'cols' || variant === 'sidebar') && 'flex-1 min-w-0',
+                className,
+            )}
             {...props}
         >
             {!lazy || mountedOnce ? children : null}
@@ -440,6 +540,12 @@ export function TabsPanel({ value, lazy = false, className, children, ...props }
     );
 }
 
-export const TabsItem = TabsTrigger;
+export function TabsItem({ className, ...props }: TabsTriggerProps) {
+    return <TabsTrigger className={cn('vibe-tabs-item', className)} {...props} />;
+}
+
 export const Tab = TabsTrigger;
-export const TabsContent = TabsPanels;
+
+export function TabsContent({ className, ...props }: TabsPanelProps) {
+    return <TabsPanel className={cn('vibe-tabs-content', className)} {...props} />;
+}

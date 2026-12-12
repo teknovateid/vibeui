@@ -64,7 +64,7 @@ export function DocsInlineText({
         } else if (full.startsWith('<code')) {
             const inner = full.replace(/^<code\b[^>]*>/i, '').replace(/<\/code>$/i, '');
             parts.push(
-                <code key={key++} className="font-mono text-xs px-1 py-0.5 rounded bg-muted text-foreground">
+                <code key={key++} className="vibe-code-inline">
                     {decodeCommonEntities(inner)}
                 </code>,
             );
@@ -106,7 +106,7 @@ export function DocsInlineText({
                 parts.push(<em key={key++}>{inner}</em>);
             } else if (tag === 'kbd') {
                 parts.push(
-                    <kbd key={key++} className="px-1.5 py-0.5 rounded border border-border bg-muted font-mono text-[11px]">
+                    <kbd key={key++} className="vibe-kbd">
                         {inner}
                     </kbd>,
                 );

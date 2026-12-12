@@ -16,7 +16,7 @@ const DEFAULT_ROUNDED: Record<SkeletonVariant, string> = {
     text: 'rounded-md',
     circle: 'rounded-full',
     avatar: 'rounded-full',
-    rect: 'rounded-xl',
+    rect: 'rounded-md',
     card: 'rounded-xl',
     button: 'rounded-lg',
 };
@@ -56,16 +56,16 @@ export function Skeleton({
                 {...props}
             >
                 <div className="flex items-center gap-3">
-                    <div className="vibe-skeleton-item bg-muted size-10 rounded-full shrink-0" />
+                    <div className="vibe-skeleton-item size-10 rounded-full shrink-0" />
                     <div className="flex-1 space-y-2">
-                        <div className="vibe-skeleton-item bg-muted h-3.5 w-1/2 rounded-md" />
-                        <div className="vibe-skeleton-item bg-muted h-3 w-1/3 rounded-md" />
+                        <div className="vibe-skeleton-item h-3.5 w-1/2 rounded-md" />
+                        <div className="vibe-skeleton-item h-3 w-1/3 rounded-md" />
                     </div>
                 </div>
                 <div className="space-y-2 pt-1">
-                    <div className="vibe-skeleton-item bg-muted h-3 w-full rounded-md" />
-                    <div className="vibe-skeleton-item bg-muted h-3 w-11/12 rounded-md" />
-                    <div className="vibe-skeleton-item bg-muted h-3 w-2/3 rounded-md" />
+                    <div className="vibe-skeleton-item h-3 w-full rounded-md" />
+                    <div className="vibe-skeleton-item h-3 w-11/12 rounded-md" />
+                    <div className="vibe-skeleton-item h-3 w-2/3 rounded-md" />
                 </div>
             </div>
         );
@@ -79,7 +79,7 @@ export function Skeleton({
                     return (
                         <div
                             key={idx}
-                            className={cn('vibe-skeleton-item bg-muted h-3.5', lineWidth, roundedClass)}
+                            className={cn('vibe-skeleton-item h-3.5', lineWidth, roundedClass)}
                         />
                     );
                 })}
@@ -93,7 +93,7 @@ export function Skeleton({
             aria-hidden="true"
             style={{ width, height, ...style }}
             className={cn(
-                'vibe-skeleton vibe-skeleton-item bg-muted',
+                'vibe-skeleton vibe-skeleton-item',
                 SHAPE_DEFAULTS[variant],
                 roundedClass,
                 animClass,

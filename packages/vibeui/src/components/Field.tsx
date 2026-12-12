@@ -62,6 +62,7 @@ export interface FieldMessageProps {
     error?: string | boolean | null;
     info?: React.ReactNode;
     marginClassName?: string;
+    className?: string;
 }
 
 export function FieldMessage({
@@ -69,6 +70,7 @@ export function FieldMessage({
     error,
     info,
     marginClassName = 'mt-1.5',
+    className,
 }: FieldMessageProps) {
     const errorMessage = typeof error === 'string' && error.trim() !== '' ? error : null;
 
@@ -80,6 +82,7 @@ export function FieldMessage({
                 className={cn(
                     marginClassName,
                     'text-xs font-medium text-destructive flex items-center gap-1',
+                    className,
                 )}
             >
                 <svg

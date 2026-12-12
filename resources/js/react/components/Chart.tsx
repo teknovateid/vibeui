@@ -238,18 +238,21 @@ function VibeChartInner<TType extends ChartType = ChartType>(
                 id={id}
                 style={{ minHeight: styleHeight, height: styleHeight }}
                 className={cn(
-                    'vibe-chart vibe-chart-skeleton relative w-full overflow-hidden border border-border/60 bg-card/40 animate-pulse',
+                    'vibe-chart relative w-full overflow-hidden transition-all duration-200 select-none',
                     className,
                 )}
                 aria-busy="true"
                 aria-label="Loading chart"
             >
-                <div className="h-3/4 w-full flex items-end gap-2 px-4 pb-2">
-                    <div className="flex-1 h-1/3 rounded-t-md bg-muted" />
-                    <div className="flex-1 h-2/3 rounded-t-md bg-muted" />
-                    <div className="flex-1 h-1/2 rounded-t-md bg-muted" />
-                    <div className="flex-1 h-5/6 rounded-t-md bg-muted" />
-                    <div className="flex-1 h-2/5 rounded-t-md bg-muted" />
+                <div className="vibe-chart-skeleton absolute inset-0 z-10 flex flex-col justify-end gap-2 p-3 bg-card/40 backdrop-blur-[1px] pointer-events-none">
+                    <div className="w-full h-full flex items-end gap-2.5 pb-2 px-2">
+                        <div className="flex-1 bg-muted/40 rounded-t-md h-[40%] animate-pulse" />
+                        <div className="flex-1 bg-muted/50 rounded-t-md h-[70%] animate-pulse" />
+                        <div className="flex-1 bg-muted/30 rounded-t-md h-[55%] animate-pulse" />
+                        <div className="flex-1 bg-muted/60 rounded-t-md h-[85%] animate-pulse" />
+                        <div className="flex-1 bg-muted/40 rounded-t-md h-[60%] animate-pulse" />
+                        <div className="flex-1 bg-muted/50 rounded-t-md h-[95%] animate-pulse" />
+                    </div>
                 </div>
             </div>
         );

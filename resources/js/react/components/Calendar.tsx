@@ -1834,7 +1834,7 @@ export function Calendar({
                           ) : (
                               <div className="flex flex-col gap-0.5">
                                   <DropdownItem
-                                      className="vibe-context-item h-8"
+                                      className="vibe-context-item h-8 rounded-lg px-2.5 py-1.5"
                                       icon={
                                           <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                               <path d="M5 12h14" />
@@ -1848,7 +1848,7 @@ export function Calendar({
 
                                   {ctxMenu.dayEvents.length > 0 ? (
                                       <DropdownItem
-                                          className="vibe-context-item"
+                                          className="vibe-context-item h-8 rounded-lg px-2.5 py-1.5"
                                           icon={
                                               <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                                   <rect width="18" height="18" x="3" y="4" rx="2" />

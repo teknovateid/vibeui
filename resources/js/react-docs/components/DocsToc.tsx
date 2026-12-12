@@ -227,8 +227,38 @@ export function DocsToc({
         </svg>
     );
 
-    const listMarkup = (
-        <ul className="space-y-0.5 border-l border-border">
+    const desktopListMarkup = (
+        <div className="relative border-l border-border">
+            <ul className="vibe-toc-items space-y-0.5">
+                {headings.map((item) => {
+                    const isActive = activeId === item.id;
+                    return (
+                        <li key={item.id} className="relative">
+                            <a
+                                href={`#${item.id}`}
+                                onClick={handleJump(item.id)}
+                                style={{
+                                    paddingLeft: item.level === 3 ? '1.25rem' : '0.75rem',
+                                    fontSize: item.level === 3 ? '0.725rem' : undefined,
+                                }}
+                                className={cn(
+                                    'vibe-toc-link group flex items-center py-1 text-xs transition-all duration-150 border-s-2 -ms-px cursor-pointer select-none rounded-e-md',
+                                    isActive
+                                        ? 'text-card-foreground font-semibold border-primary bg-muted/60'
+                                        : 'text-muted-foreground hover:text-card-foreground hover:border-border border-transparent',
+                                )}
+                            >
+                                <span className="truncate leading-relaxed">{item.label}</span>
+                            </a>
+                        </li>
+                    );
+                })}
+            </ul>
+        </div>
+    );
+
+    const mobileListMarkup = (
+        <ul className="space-y-1">
             {headings.map((item) => {
                 const isActive = activeId === item.id;
                 return (
@@ -236,12 +266,12 @@ export function DocsToc({
                         <a
                             href={`#${item.id}`}
                             onClick={handleJump(item.id)}
+                            style={item.level === 3 ? { paddingInlineStart: '1.5rem' } : undefined}
                             className={cn(
-                                'block -ml-px border-l-2 py-1.5 pr-2.5 text-xs leading-snug transition-colors truncate rounded-r-md',
-                                item.level === 3 ? 'pl-5' : 'pl-3',
+                                'vibe-toc-link block py-1.5 px-2 rounded-md transition-colors text-xs cursor-pointer',
                                 isActive
-                                    ? 'border-primary bg-muted/60 text-card-foreground font-semibold'
-                                    : 'border-transparent text-muted-foreground hover:text-card-foreground hover:bg-muted/30',
+                                    ? 'bg-muted text-foreground font-semibold'
+                                    : 'text-muted-foreground hover:text-card-foreground hover:bg-muted/60',
                             )}
                         >
                             {item.label}
@@ -280,7 +310,9 @@ export function DocsToc({
                         <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 6-7-6" />
                     </svg>
                 </button>
-                {mobileOpen ? <div className="mt-3 pt-3 border-t border-border">{listMarkup}</div> : null}
+                {mobileOpen ? (
+                    <div className="vibe-toc-mobile-items mt-3 pt-3 border-t border-border space-y-1">{mobileListMarkup}</div>
+                ) : null}
             </div>
 
             {/* Desktop Sticky TOC Card */}
@@ -289,7 +321,7 @@ export function DocsToc({
                     {listIcon}
                     <span>{title}</span>
                 </div>
-                {listMarkup}
+                {desktopListMarkup}
             </nav>
         </div>
     );

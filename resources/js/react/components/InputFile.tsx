@@ -247,7 +247,7 @@ export function InputFile({
             {variant === 'default' ? (
                 <div
                     className={cn(
-                        'vibe-input-control flex items-center justify-between gap-2 border px-2 transition-colors',
+                        'vibe-input-control vibe-input-file-control flex items-center justify-between gap-2 border px-2 transition-colors',
                         sc.heightText,
                         sc.radius,
                         hasError ? 'border-destructive' : 'border-input bg-background',
@@ -300,10 +300,10 @@ export function InputFile({
                         className={cn(
                             'flex flex-col items-center justify-center gap-2 border-2 border-dashed text-center transition-all cursor-pointer bg-muted/20 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring overflow-hidden',
                             variant === 'avatar'
-                                ? 'size-24 sm:size-28 rounded-full p-2'
+                                ? 'vibe-input-file-avatar size-24 sm:size-28 rounded-full p-2'
                                 : variant === 'logo'
-                                    ? cn('rounded-xl p-2', logoClasses)
-                                    : cn('w-full rounded-xl', DROP_PADDING[size] ?? DROP_PADDING.md, ASPECT_CLASSES[aspectRatio]),
+                                    ? cn('vibe-input-file-cover rounded-xl p-2', logoClasses)
+                                    : cn('vibe-input-file-dropzone w-full rounded-xl', DROP_PADDING[size] ?? DROP_PADDING.md, ASPECT_CLASSES[aspectRatio]),
                             animClass,
                             dragging && 'border-primary bg-primary/5',
                             hasError ? 'border-destructive' : 'border-border',
@@ -324,6 +324,14 @@ export function InputFile({
                                             : 'max-h-56 rounded-lg object-contain',
                                 )}
                             />
+                        ) : variant === 'avatar' ? (
+                            icon ?? (
+                                <div className="size-full flex items-center justify-center bg-muted text-muted-foreground/50 rounded-full">
+                                    <svg className="size-2/5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5.33 0-8 2.67-8 4v1h16v-1c0-1.33-2.67-4-8-4Z" />
+                                    </svg>
+                                </div>
+                            )
                         ) : (
                             <>
                                 {icon ?? (
@@ -361,7 +369,7 @@ export function InputFile({
                     {files.map((file, idx) => (
                         <li
                             key={`${file.name}-${idx}`}
-                            className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-xs"
+                            className="vibe-input-file-card group/card flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2 text-xs shadow-2xs hover:shadow-sm transition-shadow duration-150"
                         >
                             <div className="flex items-center gap-2 min-w-0">
                                 {previews[idx] ? (

@@ -149,7 +149,7 @@ export function Highlight({
     return (
         <div
             className={cn(
-                'vibe-highlight relative isolate flex flex-col bg-card text-card-foreground border border-border overflow-hidden shadow-xs',
+                'vibe-highlight group/highlight relative isolate flex flex-col bg-card text-card-foreground border border-border overflow-hidden shadow-xs',
                 `highlight-theme-${theme}`,
                 className,
             )}
@@ -158,8 +158,12 @@ export function Highlight({
             {showHeader ? (
                 <div className="vibe-highlight-header highlight-header flex items-center justify-between px-4 py-2.5 bg-muted/60 border-b border-border text-xs text-muted-foreground">
                     <div className="flex items-center gap-2 min-w-0">
-                        <HighlightLangIcon language={resolvedLang} customIcon={icon} />
-                        {resolvedTitle ? <span className="vibe-highlight-title font-mono text-xs font-semibold truncate">{resolvedTitle}</span> : null}
+                        {resolvedTitle ? (
+                            <div className="vibe-highlight-title flex items-center gap-1.5 font-mono text-xs font-semibold truncate">
+                                <HighlightLangIcon language={resolvedLang} customIcon={icon} />
+                                <span className="truncate">{resolvedTitle}</span>
+                            </div>
+                        ) : null}
                         {badgeText ? (
                             <span className="vibe-highlight-badge highlight-badge inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold font-mono uppercase tracking-wider border border-border">
                                 {badgeText}
@@ -168,58 +172,58 @@ export function Highlight({
                     </div>
 
                     {copyable ? (
-                        <button
-                            type="button"
-                            onClick={handleCopy}
-                            aria-label={copied ? 'Copied!' : 'Copy code'}
-                            title={copied ? 'Copied!' : 'Copy code'}
-                            className={cn(
-                                'vibe-highlight-btn inline-flex items-center justify-center gap-1.5 rounded-md text-xs font-medium cursor-pointer transition-colors shrink-0',
-                                copyMode === 'icon' ? 'size-7 p-0' : 'px-2.5 py-1',
-                                copied && 'vibe-highlight-copied',
-                            )}
-                        >
-                            {copyMode === 'icon' ? (
-                                copied ? (
-                                    <svg className="size-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M20 6 9 17l-5-5" />
-                                    </svg>
+                        <div className="flex items-center gap-2 shrink-0 ml-2">
+                            <button
+                                type="button"
+                                onClick={handleCopy}
+                                aria-label={copied ? 'Copied!' : 'Copy code'}
+                                title={copied ? 'Copied!' : 'Copy code'}
+                                className={cn(
+                                    'vibe-button vibe-highlight-btn inline-flex items-center justify-center gap-1.5 rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/80 cursor-pointer transition-colors shrink-0 shadow-none',
+                                    copyMode === 'icon' ? 'size-6 p-0' : 'h-7 px-2.5 text-xs font-medium',
+                                )}
+                            >
+                                {copyMode === 'icon' ? (
+                                    copied ? (
+                                        <svg className="vibe-highlight-copied size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                            <path d="M4 12l5 5L20 7" />
+                                        </svg>
+                                    ) : (
+                                        <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                            <path d="M16 12.9V17.1C16 20.6 14.6 22 11.1 22H6.9C3.4 22 2 20.6 2 17.1V12.9C2 9.4 3.4 8 6.9 8H11.1C14.6 8 16 9.4 16 12.9Z" />
+                                            <path d="M22 6.9V11.1C22 14.6 20.6 16 17.1 16H16V12.9C16 9.4 14.6 8 11.1 8H8V6.9C8 3.4 9.4 2 12.9 2H17.1C20.6 2 22 3.4 22 6.9Z" />
+                                        </svg>
+                                    )
                                 ) : (
-                                    <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-                                        <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-                                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-                                    </svg>
-                                )
-                            ) : (
-                                <span className={cn(copied && 'font-semibold')}>
-                                    {copied ? 'Copied!' : 'Copy'}
-                                </span>
-                            )}
-                        </button>
+                                    <span className={cn(copied && 'font-semibold')}>
+                                        {copied ? 'Copied!' : 'Copy'}
+                                    </span>
+                                )}
+                            </button>
+                        </div>
                     ) : null}
                 </div>
             ) : copyable ? (
-                <button
-                    type="button"
-                    onClick={handleCopy}
-                    aria-label={copied ? 'Copied!' : 'Copy code'}
-                    title={copied ? 'Copied!' : 'Copy code'}
-                    className={cn(
-                        'vibe-highlight-btn absolute top-2.5 right-2.5 z-10 inline-flex items-center justify-center size-7 rounded-md text-xs font-medium cursor-pointer transition-colors',
-                        copied && 'vibe-highlight-copied',
-                    )}
-                >
-                    {copied ? (
-                        <svg className="size-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M20 6 9 17l-5-5" />
-                        </svg>
-                    ) : (
-                        <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-                        </svg>
-                    )}
-                </button>
+                <div className="absolute top-2.5 right-2.5 z-10">
+                    <button
+                        type="button"
+                        onClick={handleCopy}
+                        aria-label={copied ? 'Copied!' : 'Copy code'}
+                        title={copied ? 'Copied!' : 'Copy code'}
+                        className="vibe-button vibe-highlight-btn vibe-highlight-btn--floating inline-flex items-center justify-center size-8 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 backdrop-blur-xs border border-border shadow-xs cursor-pointer transition-colors"
+                    >
+                        {copied ? (
+                            <svg className="vibe-highlight-copied size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M4 12l5 5L20 7" />
+                            </svg>
+                        ) : (
+                            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M16 12.9V17.1C16 20.6 14.6 22 11.1 22H6.9C3.4 22 2 20.6 2 17.1V12.9C2 9.4 3.4 8 6.9 8H11.1C14.6 8 16 9.4 16 12.9Z" />
+                                <path d="M22 6.9V11.1C22 14.6 20.6 16 17.1 16H16V12.9C16 9.4 14.6 8 11.1 8H8V6.9C8 3.4 9.4 2 12.9 2H17.1C20.6 2 22 3.4 22 6.9Z" />
+                            </svg>
+                        )}
+                    </button>
+                </div>
             ) : null}
 
             <div

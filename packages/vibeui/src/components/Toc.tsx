@@ -223,9 +223,9 @@ export function Toc({
 
     if (!hasChildren && items.length === 0) return null;
 
-    const listBody = (
+    const desktopListBody = (
         <TocContext.Provider value={{ activeId, onSelect: scrollToHeading }}>
-            <ul className={cn('vibe-toc-items space-y-0.5', bordered && 'border-s border-border')}>
+            <ul className="vibe-toc-items space-y-0.5">
                 {hasChildren
                     ? children
                     : items.map((item) => (
@@ -237,6 +237,37 @@ export function Toc({
         </TocContext.Provider>
     );
 
+    const mobileListBody = (
+        <ul className="space-y-1">
+            {items.map((item) => {
+                const isActive = activeId === item.id;
+                return (
+                    <li key={item.id}>
+                        <a
+                            href={`#${item.id}`}
+                            onClick={(e) => scrollToHeading(item.id, e)}
+                            style={
+                                item.depth >= 3
+                                    ? { paddingInlineStart: '2.25rem' }
+                                    : item.depth === 2
+                                      ? { paddingInlineStart: '1.5rem' }
+                                      : undefined
+                            }
+                            className={cn(
+                                'vibe-toc-link block py-1.5 px-2 rounded-md transition-colors text-xs cursor-pointer',
+                                isActive
+                                    ? 'bg-muted text-foreground font-semibold'
+                                    : 'text-muted-foreground hover:text-card-foreground hover:bg-muted/60',
+                            )}
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                );
+            })}
+        </ul>
+    );
+
     const outlineIcon = (
         <svg className="size-3.5 text-muted-foreground shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M20 7H4M14 12H4M16 17H4" />
@@ -246,7 +277,7 @@ export function Toc({
     return (
         <aside
             ref={rootRef}
-            className={cn('vibe-toc w-full text-xs bg-card text-card-foreground border border-border rounded-xl p-4 shadow-2xs', className)}
+            className={cn('vibe-toc w-full text-xs bg-card text-card-foreground border border-border p-4 shadow-2xs', className)}
             {...props}
         >
             {collapsible ? (
@@ -266,8 +297,8 @@ export function Toc({
                         </svg>
                     </button>
                     {mobileOpen ? (
-                        <nav aria-label={title || 'Table of contents'} className="vibe-toc-mobile-items mt-3 pt-3 border-t border-border">
-                            {listBody}
+                        <nav aria-label={title || 'Table of contents'} className="vibe-toc-mobile-items mt-3 pt-3 border-t border-border space-y-1">
+                            {hasChildren ? desktopListBody : mobileListBody}
                         </nav>
                     ) : null}
                 </div>
@@ -280,7 +311,7 @@ export function Toc({
                         <span>{title}</span>
                     </div>
                 ) : null}
-                <div className="relative">{listBody}</div>
+                <div className={cn('relative', bordered && 'border-l border-border')}>{desktopListBody}</div>
             </nav>
         </aside>
     );

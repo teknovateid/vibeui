@@ -124,6 +124,7 @@ export function Button({
     ...rest
 }: ButtonProps) {
     const isUnstyled = variant === 'plain' || variant === 'unstyled' || variant === 'tab';
+    void isUnstyled;
     const isLoading = Boolean(loading);
     const loadingText = typeof loading === 'string' && loading.trim() !== '' ? loading : null;
     const hasCustomRadius = typeof className === 'string' && /(?:^|\s)(?:[a-z0-9-]+:)*rounded(?:-[^\s]+)?(?=\s|$)/.test(className);
@@ -138,30 +139,54 @@ export function Button({
               : SIZE_CLASSES[size];
 
     const classes = cn(
-        !isUnstyled && BASE_CLASSES,
-        !isUnstyled && hasCustomRadius && 'vibe-button-rounded-custom',
+        BASE_CLASSES,
+        hasCustomRadius && 'vibe-button-rounded-custom',
         VARIANT_CLASSES[variant],
-        !isUnstyled && resolvedSizeClass,
+        resolvedSizeClass,
         animationClass,
         isLoading && 'is-loading',
         className,
     );
 
-    const content = (
+    const isIcon = size.startsWith('icon-') || size === '10' || size === '12';
+    const hasSlotContent = Boolean(children);
+    const spinnerSize =
+        size === 'xs' || size === 'icon-xs' || size === 'sm' || size === 'icon-sm'
+            ? 'size-3.5'
+            : size === 'lg' || size === 'icon-lg'
+              ? 'size-4.5'
+              : size === 'xl' || size === 'icon-xl' || size === '10' || size === 'icon-10'
+                ? 'size-5'
+                : size === '12' || size === 'icon-12' || size === 'icon-2xl'
+                  ? 'size-6'
+                  : 'size-4';
+    const spinnerMargin = !isIcon && hasSlotContent && !loadingText ? '-ml-0.5 mr-1.5' : '';
+    const spinnerEl = (
+        <svg
+            className={cn('animate-spin shrink-0 text-current', spinnerSize, spinnerMargin)}
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+        >
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+            <path
+                className="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            />
+        </svg>
+    );
+
+    const content = isLoading && loadingText ? (
+        <span className="inline-flex items-center justify-center gap-1.5 leading-none">
+            {spinnerEl}
+            <span className="vibe-button-loading-text">{loadingText}</span>
+        </span>
+    ) : (
         <>
-            {isLoading && (
-                <svg
-                    className="size-4 animate-spin shrink-0"
-                    aria-hidden="true"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                >
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4z" />
-                </svg>
-            )}
-            {isLoading && loadingText ? <span>{loadingText}</span> : children}
+            {isLoading && spinnerEl}
+            {!(isLoading && isIcon) && children}
         </>
     );
 
@@ -392,7 +417,18 @@ export function ButtonShow({
         !hasContent && (['xs', 'sm', 'md', 'lg', 'xl'] as ButtonSize[]).includes(size)
             ? (`icon-${size}` as ButtonSize)
             : size;
-    const iconCls = resolvedSize === 'icon-xs' || resolvedSize === 'icon-sm' ? 'size-3.5' : 'size-4';
+    const iconCls =
+        resolvedSize === 'icon-xs' || resolvedSize === 'icon-sm'
+            ? 'size-3.5'
+            : resolvedSize === 'icon-lg' ||
+                resolvedSize === 'icon-xl' ||
+                resolvedSize === 'icon-2xl' ||
+                resolvedSize === '10' ||
+                resolvedSize === 'icon-10' ||
+                resolvedSize === '12' ||
+                resolvedSize === 'icon-12'
+              ? 'size-5'
+              : 'size-4';
     const { pending, run } = useAsyncActionButton({ url, method, headers, onLoad, onSuccess, onError });
 
     return (
@@ -445,7 +481,18 @@ export function ButtonEdit({
         !hasContent && (['xs', 'sm', 'md', 'lg', 'xl'] as ButtonSize[]).includes(size)
             ? (`icon-${size}` as ButtonSize)
             : size;
-    const iconCls = resolvedSize === 'icon-xs' || resolvedSize === 'icon-sm' ? 'size-3.5' : 'size-4';
+    const iconCls =
+        resolvedSize === 'icon-xs' || resolvedSize === 'icon-sm'
+            ? 'size-3.5'
+            : resolvedSize === 'icon-lg' ||
+                resolvedSize === 'icon-xl' ||
+                resolvedSize === 'icon-2xl' ||
+                resolvedSize === '10' ||
+                resolvedSize === 'icon-10' ||
+                resolvedSize === '12' ||
+                resolvedSize === 'icon-12'
+              ? 'size-5'
+              : 'size-4';
     const { pending, run } = useAsyncActionButton({ url, method, headers, onLoad, onSuccess, onError });
 
     return (
@@ -468,8 +515,8 @@ export function ButtonEdit({
         >
             {children ?? (
                 <svg className={iconCls} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 20h9" />
-                    <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z" />
+                    <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+                    <path d="m15 5 4 4" />
                 </svg>
             )}
         </Button>
@@ -515,7 +562,18 @@ export function ButtonDelete({
         !hasContent && (['xs', 'sm', 'md', 'lg', 'xl'] as ButtonSize[]).includes(size)
             ? (`icon-${size}` as ButtonSize)
             : size;
-    const iconCls = resolvedSize === 'icon-xs' || resolvedSize === 'icon-sm' ? 'size-3.5' : 'size-4';
+    const iconCls =
+        resolvedSize === 'icon-xs' || resolvedSize === 'icon-sm'
+            ? 'size-3.5'
+            : resolvedSize === 'icon-lg' ||
+                resolvedSize === 'icon-xl' ||
+                resolvedSize === 'icon-2xl' ||
+                resolvedSize === '10' ||
+                resolvedSize === 'icon-10' ||
+                resolvedSize === '12' ||
+                resolvedSize === 'icon-12'
+              ? 'size-5'
+              : 'size-4';
     const vibeAlert = useOptionalVibeAlert();
     const [deleting, setDeleting] = useState(false);
     const mountedRef = useRef(true);
@@ -527,8 +585,8 @@ export function ButtonDelete({
     }, []);
 
     const toneClass =
-        variant === 'ghost'
-            ? 'text-destructive/80 hover:text-destructive hover:bg-destructive/15'
+        variant === 'ghost' || variant === 'default'
+            ? 'text-destructive/80 hover:text-destructive hover:bg-destructive/30'
             : variant === 'outline'
               ? 'border-destructive/30 text-destructive hover:bg-destructive/10'
               : '';
@@ -586,9 +644,7 @@ export function ButtonDelete({
         >
             {children ?? (
                 <svg className={iconCls} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M3 6h18" />
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    <path d="M9.17 4a3.001 3.001 0 0 1 5.66 0M20.5 6H3.5m15.333 2.5l-.46 6.899c-.177 2.655-.265 3.983-1.13 4.792C16.378 21 15.047 21 12.387 21h-.774c-2.66 0-3.991 0-4.856-.809-.865-.809-.953-2.137-1.13-4.792L5.167 8.5M9.5 11l.5 5m4.5-5l-.5 5" />
                 </svg>
             )}
         </Button>

@@ -91,11 +91,11 @@ const GAP_VALUES: Record<SliderGap, string> = {
 };
 
 const VARIANT_CLASSES: Record<SliderVariant, string> = {
-    default: 'vibe-slider-surface bg-card border border-border rounded-xl p-4 shadow-xs',
-    card: 'vibe-slider-surface bg-card border border-border rounded-2xl p-5 shadow-sm',
-    flush: 'vibe-slider-flush bg-transparent p-0 border-0 rounded-none shadow-none',
-    elevated: 'vibe-slider-surface bg-card border border-border rounded-2xl p-5 shadow-md',
-    muted: 'vibe-slider-surface bg-muted/40 border border-border/70 rounded-xl p-4',
+    default: '',
+    card: 'vibe-slider-surface bg-card border border-border p-3 sm:p-4 shadow-2xs',
+    flush: 'vibe-slider-flush rounded-none',
+    elevated: 'vibe-slider-surface bg-card border border-border/80 p-3 sm:p-4 shadow-sm',
+    muted: 'vibe-slider-surface bg-muted/40 border border-border/60 p-3 sm:p-4',
 };
 
 const ASPECT_CLASSES: Record<string, string> = {
@@ -477,7 +477,7 @@ export function SliderItem({
             data-slide-index={index}
             aria-roledescription="slide"
             className={cn(
-                'vibe-slider-item group/slide relative rounded-xl overflow-hidden',
+                'vibe-slider-item group/slide relative overflow-hidden',
                 isStacked && index === activeIndex && 'is-active',
                 className,
             )}
@@ -553,7 +553,7 @@ function PrevButtonBase({ className, children, onClick, ...props }: SliderNavBut
             }}
             aria-label="Previous slide"
             className={cn(
-                'vibe-slider-control-btn inline-flex size-8 items-center justify-center rounded-full border border-border bg-background/90 text-foreground shadow-sm backdrop-blur-xs transition-all hover:bg-accent disabled:opacity-40 disabled:pointer-events-none cursor-pointer',
+                'vibe-slider-control-btn vibe-slider-prev inline-flex size-9 min-w-6 min-h-6 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-sm backdrop-blur-xs transition-all hover:bg-muted/80 disabled:opacity-40 disabled:pointer-events-none cursor-pointer',
                 className,
             )}
             {...props}
@@ -588,7 +588,7 @@ function NextButtonBase({ className, children, onClick, ...props }: SliderNavBut
             }}
             aria-label="Next slide"
             className={cn(
-                'vibe-slider-control-btn inline-flex size-8 items-center justify-center rounded-full border border-border bg-background/90 text-foreground shadow-sm backdrop-blur-xs transition-all hover:bg-accent disabled:opacity-40 disabled:pointer-events-none cursor-pointer',
+                'vibe-slider-control-btn vibe-slider-next inline-flex size-9 min-w-6 min-h-6 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-sm backdrop-blur-xs transition-all hover:bg-muted/80 disabled:opacity-40 disabled:pointer-events-none cursor-pointer',
                 className,
             )}
             {...props}
@@ -627,7 +627,7 @@ function FullscreenButtonBase({
             }}
             aria-label="View current slide fullscreen"
             className={cn(
-                'vibe-slider-media-fullscreen vibe-slider-media-fullscreen-explicit inline-flex size-8 items-center justify-center rounded-full border border-border bg-background/90 text-foreground shadow-sm backdrop-blur-xs hover:bg-accent cursor-pointer',
+                'vibe-slider-media-fullscreen vibe-slider-media-fullscreen-explicit inline-flex size-9 min-w-6 min-h-6 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-sm backdrop-blur-xs hover:bg-muted/80 cursor-pointer',
                 className,
             )}
             {...props}
@@ -655,24 +655,30 @@ function IndicatorsBase({ className, ...props }: React.HTMLAttributes<HTMLDivEle
 
     if (indicators === 'none' || totalSlides <= 1) return null;
 
-    const inactiveTone =
+    const inactiveBg =
         indicatorVariant === 'light'
-            ? 'bg-white/45 hover:bg-white/75 text-white'
+            ? 'bg-white/45 hover:bg-white/75'
             : indicatorVariant === 'dark'
-                ? 'bg-neutral-900/35 hover:bg-neutral-900/65 text-neutral-900'
-                : 'bg-muted-foreground/30 hover:bg-muted-foreground/55 text-muted-foreground';
-    const activeTone =
+                ? 'bg-neutral-900/35 hover:bg-neutral-900/60'
+                : 'bg-muted-foreground/30 hover:bg-muted-foreground/55';
+    const activeBg =
         indicatorVariant === 'light'
-            ? 'bg-white text-neutral-900'
+            ? 'bg-white ring-2 ring-white/50'
             : indicatorVariant === 'dark'
-                ? 'bg-neutral-900 text-white'
-                : 'bg-primary text-primary-foreground';
+                ? 'bg-neutral-900 ring-2 ring-neutral-900/30'
+                : 'bg-primary ring-2 ring-primary/30';
+    const activeTextTone =
+        indicatorVariant === 'light'
+            ? 'bg-white text-neutral-900 border-white'
+            : indicatorVariant === 'dark'
+                ? 'bg-neutral-900 text-white border-neutral-900'
+                : 'bg-primary text-primary-foreground border-primary';
 
     if (indicators === 'fraction') {
         return (
             <div
                 className={cn(
-                    'inline-flex items-center justify-center rounded-full bg-muted/80 px-2.5 py-1 text-xs font-mono font-medium text-foreground',
+                    'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-card/90 backdrop-blur-xs border border-border/80 text-xs font-mono font-medium text-foreground',
                     className,
                 )}
                 {...props}
@@ -686,7 +692,7 @@ function IndicatorsBase({ className, ...props }: React.HTMLAttributes<HTMLDivEle
         const pct = totalSlides > 1 ? ((activeIndex + 1) / totalSlides) * 100 : 100;
         return (
             <div
-                className={cn('w-full max-w-xs mx-auto h-1.5 rounded-full bg-muted overflow-hidden', className)}
+                className={cn('vibe-slider-progress-track relative w-full max-w-xs mx-auto h-1.5 rounded-full bg-muted overflow-hidden', className)}
                 role="progressbar"
                 aria-valuemin={1}
                 aria-valuemax={totalSlides}
@@ -694,7 +700,7 @@ function IndicatorsBase({ className, ...props }: React.HTMLAttributes<HTMLDivEle
                 {...props}
             >
                 <div
-                    className={cn('h-full rounded-full transition-all duration-300', indicatorVariant === 'light' ? 'bg-white' : 'bg-primary')}
+                    className={cn('vibe-slider-progress-fill h-full rounded-full transition-all duration-150 ease-out', indicatorVariant === 'light' ? 'bg-white' : indicatorVariant === 'dark' ? 'bg-neutral-900' : 'bg-primary')}
                     style={{ width: `${pct}%` }}
                 />
             </div>
@@ -703,7 +709,7 @@ function IndicatorsBase({ className, ...props }: React.HTMLAttributes<HTMLDivEle
 
     if (indicators === 'thumbnails' && thumbnails.length > 0) {
         return (
-            <div className={cn('flex items-center justify-center gap-2 flex-wrap', className)} {...props}>
+            <div className={cn('vibe-slider-indicators flex items-center justify-center gap-2 flex-wrap p-1', className)} {...props}>
                 {thumbnails.map((thumb, idx) => {
                     const isActive = idx === activeIndex;
                     return (
@@ -714,8 +720,8 @@ function IndicatorsBase({ className, ...props }: React.HTMLAttributes<HTMLDivEle
                             aria-label={`Go to slide ${idx + 1}`}
                             aria-current={isActive ? 'true' : undefined}
                             className={cn(
-                                'size-11 rounded-md overflow-hidden border-2 transition-all cursor-pointer',
-                                isActive ? 'border-primary ring-2 ring-primary/25 scale-105' : 'border-border opacity-70 hover:opacity-100',
+                                'vibe-slider-indicator-btn relative shrink-0 size-12 sm:size-14 rounded-lg overflow-hidden border-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                isActive ? 'border-primary ring-1 ring-primary/15 opacity-100' : 'border-border/70 opacity-65 hover:opacity-100',
                             )}
                         >
                             <img src={thumb.src} alt={thumb.alt ?? `Slide ${idx + 1}`} className="size-full object-cover" />
@@ -727,7 +733,7 @@ function IndicatorsBase({ className, ...props }: React.HTMLAttributes<HTMLDivEle
     }
 
     return (
-        <div className={cn('flex items-center justify-center gap-1.5', className)} {...props}>
+        <div className={cn('vibe-slider-indicators flex items-center justify-center gap-1.5', className)} {...props}>
             {navStops.map((stopIdx, idx) => {
                 const isActive = idx === activeStopIndex;
                 if (indicators === 'numbers') {
@@ -739,8 +745,8 @@ function IndicatorsBase({ className, ...props }: React.HTMLAttributes<HTMLDivEle
                             aria-label={`Go to slide ${stopIdx + 1}`}
                             aria-current={isActive ? 'true' : undefined}
                             className={cn(
-                                'vibe-slider-indicator-btn inline-flex items-center justify-center rounded-md px-2 text-xs font-mono font-medium transition-colors cursor-pointer',
-                                isActive ? activeTone : 'bg-muted/70 text-muted-foreground hover:bg-muted',
+                                'vibe-slider-indicator-btn size-7 rounded-full border text-xs font-mono font-semibold inline-flex items-center justify-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                isActive ? cn(activeTextTone, 'shadow-xs') : 'bg-card border-border text-muted-foreground hover:text-foreground hover:bg-muted',
                             )}
                         >
                             {stopIdx + 1}
@@ -756,12 +762,12 @@ function IndicatorsBase({ className, ...props }: React.HTMLAttributes<HTMLDivEle
                             onClick={() => goTo(stopIdx)}
                             aria-label={`Go to slide ${stopIdx + 1}`}
                             aria-current={isActive ? 'true' : undefined}
-                            className="vibe-slider-indicator-btn inline-flex items-center justify-center cursor-pointer px-0.5"
+                            className="vibe-slider-indicator-btn group inline-flex items-center justify-center p-1.5 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             <span
                                 className={cn(
-                                    'block h-1 w-6 rounded-full transition-colors',
-                                    isActive ? activeTone : inactiveTone,
+                                    'block h-1.5 rounded-full transition-all duration-200',
+                                    isActive ? cn('w-8', activeBg) : cn('w-4', inactiveBg),
                                 )}
                             />
                         </button>
@@ -776,12 +782,12 @@ function IndicatorsBase({ className, ...props }: React.HTMLAttributes<HTMLDivEle
                             onClick={() => goTo(stopIdx)}
                             aria-label={`Go to slide ${stopIdx + 1}`}
                             aria-current={isActive ? 'true' : undefined}
-                            className="vibe-slider-indicator-btn inline-flex items-center justify-center cursor-pointer"
+                            className="vibe-slider-indicator-btn group inline-flex items-center justify-center p-1.5 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             <span
                                 className={cn(
-                                    'block h-1.5 rounded-full transition-all',
-                                    isActive ? cn('w-6', activeTone) : cn('w-2', inactiveTone),
+                                    'block rounded-full transition-all duration-200',
+                                    isActive ? cn('h-2 w-6', activeBg) : cn('size-2', inactiveBg),
                                 )}
                             />
                         </button>
@@ -795,12 +801,12 @@ function IndicatorsBase({ className, ...props }: React.HTMLAttributes<HTMLDivEle
                         onClick={() => goTo(stopIdx)}
                         aria-label={`Go to slide ${stopIdx + 1}`}
                         aria-current={isActive ? 'true' : undefined}
-                        className="vibe-slider-indicator-btn inline-flex items-center justify-center cursor-pointer"
+                        className="vibe-slider-indicator-btn group inline-flex items-center justify-center p-1.5 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         <span
                             className={cn(
-                                'block h-2 rounded-full transition-all',
-                                isActive ? cn('w-5', activeTone) : cn('w-2', inactiveTone),
+                                'block rounded-full transition-all duration-200',
+                                isActive ? cn('size-2.5 scale-110', activeBg) : cn('size-2', inactiveBg),
                             )}
                         />
                     </button>

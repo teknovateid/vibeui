@@ -75,7 +75,7 @@ export function Dropdown({ open: controlledOpen, onOpenChange, children, classNa
 
     return (
         <DropdownContext.Provider value={{ open, setOpen, triggerId, menuId, popoverRef, triggerRef }}>
-            <div ref={rootRef} className={cn('vibe-dropdown relative inline-block', className)}>
+            <div ref={rootRef} className={cn('vibe-dropdown relative inline-block text-left', className)}>
                 {children}
             </div>
         </DropdownContext.Provider>
@@ -133,7 +133,7 @@ export function DropdownTrigger({
                     setOpen(true);
                 }
             },
-            className: cn('cursor-pointer', childProps.className as string | undefined, className),
+            className: cn('vibe-dropdown-trigger cursor-pointer', childProps.className as string | undefined, className),
         });
     }
 
@@ -149,7 +149,7 @@ export function DropdownTrigger({
             aria-controls={menuId}
             onClick={handleTriggerClick}
             onKeyDown={handleTriggerKeyDown}
-            className={cn('cursor-pointer', className)}
+            className={cn('vibe-dropdown-trigger cursor-pointer', className)}
             {...props}
         >
             {children}
@@ -268,33 +268,39 @@ export function DropdownMenu({
                 ? 'left-0 origin-bottom-left'
                 : 'left-0 origin-top-left';
 
-    const verticalPositionClasses = flippedUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5';
+    const verticalPositionClasses = flippedUp ? 'bottom-full mb-2' : 'top-full mt-2';
 
     return (
         <div
             ref={popoverRef}
-            id={menuId}
-            role="menu"
-            aria-orientation="vertical"
-            aria-labelledby={triggerId}
-            tabIndex={-1}
-            onKeyDown={(e) => {
-                onKeyDown?.(e);
-                if (!e.defaultPrevented) {
-                    handleMenuKeyDown(e, () => setOpen(false));
-                }
-            }}
             className={cn(
-                'vibe-dropdown-items vibe-dropdown-menu vibe-dropdown-menu-panel absolute z-50 min-w-48 border border-border bg-popover text-popover-foreground shadow-lg focus:outline-none animate-vibe-fade-up whitespace-normal normal-case tracking-normal font-normal text-left',
-                variant === 'compact' ? 'p-1' : 'p-1.5',
+                'vibe-dropdown-menu-panel absolute z-50 min-w-48 shadow-lg',
                 verticalPositionClasses,
                 alignPositionClasses,
                 resolveDropdownWidthClass(width),
-                className,
             )}
-            {...props}
         >
-            {children}
+            <div
+                id={menuId}
+                role="menu"
+                aria-orientation="vertical"
+                aria-labelledby={triggerId}
+                tabIndex={-1}
+                onKeyDown={(e) => {
+                    onKeyDown?.(e);
+                    if (!e.defaultPrevented) {
+                        handleMenuKeyDown(e, () => setOpen(false));
+                    }
+                }}
+                className={cn(
+                    'vibe-dropdown-items vibe-dropdown-menu flex flex-col gap-0.5 whitespace-normal normal-case tracking-normal font-normal text-left shadow-sm border border-border bg-popover text-popover-foreground focus:outline-none animate-vibe-fade-up',
+                    variant === 'compact' ? 'p-1' : 'p-1',
+                    className,
+                )}
+                {...props}
+            >
+                {children}
+            </div>
         </div>
     );
 }
@@ -329,17 +335,18 @@ export function DropdownItem({
         (typeof className === 'string' && (className.includes('text-destructive') || className.includes('destructive')));
 
     const itemClasses = cn(
-        'vibe-dropdown-item flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm font-normal transition-colors cursor-pointer focus:outline-none disabled:opacity-45 disabled:pointer-events-none',
+        'vibe-dropdown-item flex w-full items-center justify-start gap-2 rounded-md px-3 py-1.5 min-h-9 text-left text-sm font-normal transition-colors cursor-pointer focus:outline-none disabled:opacity-45 disabled:pointer-events-none',
         isDestructive
             ? 'text-destructive hover:bg-destructive/10 hover:text-destructive focus-visible:bg-destructive/10 focus-visible:text-destructive active:bg-destructive/20'
             : 'text-popover-foreground hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground',
         className,
     );
 
+    const wrapLabel = icon !== undefined || shortcut !== undefined || typeof children === 'string' || typeof children === 'number';
     const content = (
         <>
-            {icon ? <span className="size-4 shrink-0 text-muted-foreground flex items-center justify-center">{icon}</span> : null}
-            <span className="flex-1 truncate">{children}</span>
+            {icon ? <span className="size-4 shrink-0 text-current flex items-center justify-center">{icon}</span> : null}
+            {wrapLabel ? <span className="flex-1 truncate">{children}</span> : children}
             {shortcut ? (
                 <span aria-hidden="true" className="ml-auto font-mono text-[11px] text-muted-foreground">
                     {shortcut}
@@ -388,7 +395,7 @@ export function DropdownLabel({ className, ...props }: React.HTMLAttributes<HTML
     return (
         <div
             className={cn(
-                'vibe-dropdown-label px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground select-none',
+                'vibe-dropdown-label px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider select-none',
                 className,
             )}
             {...props}
@@ -512,7 +519,7 @@ export function DropdownSubTrigger({
                 }
             }}
             className={cn(
-                'vibe-dropdown-sub-trigger flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm font-normal text-foreground hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground cursor-pointer transition-colors',
+                'vibe-dropdown-sub-trigger w-full flex items-center justify-between gap-2 rounded-md px-3 py-1.5 min-h-9 text-left text-sm font-normal text-foreground hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground cursor-pointer transition-colors',
                 className,
             )}
             {...props}
@@ -591,14 +598,15 @@ export function DropdownSubItems({
             "[&>*:not(:last-child):after]:content-[''] [&>*:not(:last-child):after]:absolute [&>*:not(:last-child):after]:top-0 [&>*:not(:last-child):after]:-left-3 [&>*:not(:last-child):after]:w-px [&>*:not(:last-child):after]:h-[calc(100%+0.25rem)] [&>*:not(:last-child):after]:bg-border";
 
         return (
-            <div
-                ref={menuRef}
-                role="menu"
-                aria-orientation="vertical"
-                className={cn('vibe-dropdown-sub-items relative w-full mt-1 pl-3 ml-3 flex flex-col gap-1', treeStyles, className)}
-                {...props}
-            >
-                {children}
+            <div ref={menuRef} className={cn('vibe-dropdown-sub-items relative w-full mt-1', className)}>
+                <div
+                    role="menu"
+                    aria-orientation="vertical"
+                    className={cn('pl-3 ml-3 flex flex-col gap-1', treeStyles)}
+                    {...props}
+                >
+                    {children}
+                </div>
             </div>
         );
     }
@@ -621,16 +629,20 @@ export function DropdownSubItems({
                 });
             }}
             className={cn(
-                'vibe-dropdown-sub-items vibe-dropdown-sub-surface shadow-lg rounded-md border border-border bg-popover text-popover-foreground p-1 animate-vibe-fade-up',
+                'vibe-dropdown-sub-items vibe-dropdown-sub-menu shadow-lg animate-vibe-fade-up',
                 posClasses,
                 resolveDropdownWidthClass(resolvedWidth) ?? 'w-48',
                 className,
             )}
-            role="menu"
-            aria-orientation="vertical"
             {...props}
         >
-            {children}
+            <div
+                className="vibe-dropdown-sub-surface flex flex-col gap-0.5 shadow-sm p-1 bg-popover text-popover-foreground border border-border"
+                role="menu"
+                aria-orientation="vertical"
+            >
+                {children}
+            </div>
         </div>
     );
 }

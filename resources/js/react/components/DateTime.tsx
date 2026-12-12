@@ -94,6 +94,10 @@ const DATE_TIME_I18N = {
         time: 'Time',
         startTime: 'Start time',
         endTime: 'End time',
+        hours: 'Hours',
+        minutes: 'Minutes',
+        seconds: 'Seconds',
+        now: 'Now',
         clear: 'Clear',
         apply: 'Apply',
         daysUnit: 'days',
@@ -121,6 +125,10 @@ const DATE_TIME_I18N = {
         time: 'Waktu',
         startTime: 'Waktu Mulai',
         endTime: 'Waktu Selesai',
+        hours: 'Jam',
+        minutes: 'Menit',
+        seconds: 'Detik',
+        now: 'Sekarang',
         clear: 'Bersihkan',
         apply: 'Terapkan',
         daysUnit: 'hari',
@@ -188,6 +196,273 @@ function format12HourTime(hhmm: string): string {
     const suffix = h >= 12 ? 'PM' : 'AM';
     const hour12 = h % 12 === 0 ? 12 : h % 12;
     return `${String(hour12).padStart(2, '0')}:${mStr} ${suffix}`;
+}
+
+function parseTimeParts(raw: string): { hour24: number; minute: number; second: number } {
+    const [hStr = '09', mStr = '00', sStr = '00'] = (raw || '').split(':');
+    return {
+        hour24: Math.min(23, Math.max(0, Number.parseInt(hStr, 10) || 0)),
+        minute: Math.min(59, Math.max(0, Number.parseInt(mStr, 10) || 0)),
+        second: Math.min(59, Math.max(0, Number.parseInt(sStr, 10) || 0)),
+    };
+}
+
+function toTimeSeconds(raw: string): number | null {
+    const match = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec((raw || '').trim());
+    if (!match) return null;
+    const h = Number.parseInt(match[1], 10);
+    const m = Number.parseInt(match[2], 10);
+    const s = match[3] ? Number.parseInt(match[3], 10) : 0;
+    if (h < 0 || h > 23 || m < 0 || m > 59 || s < 0 || s > 59) return null;
+    return h * 3600 + m * 60 + s;
+}
+
+function buildClampedTime(
+    hour24: number,
+    minute: number,
+    second: number,
+    showSeconds: boolean,
+    minTime?: string,
+    maxTime?: string,
+): string {
+    let total =
+        Math.min(23, Math.max(0, hour24)) * 3600 +
+        Math.min(59, Math.max(0, minute)) * 60 +
+        Math.min(59, Math.max(0, second));
+    const minSec = minTime ? toTimeSeconds(minTime) : null;
+    const maxSec = maxTime ? toTimeSeconds(maxTime) : null;
+    if (minSec !== null && total < minSec) total = minSec;
+    if (maxSec !== null && total > maxSec) total = maxSec;
+    const h = String(Math.floor(total / 3600)).padStart(2, '0');
+    const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+    const s = String(total % 60).padStart(2, '0');
+    return showSeconds ? `${h}:${m}:${s}` : `${h}:${m}`;
+}
+
+interface DateTimeTimeBoxProps {
+    label: string;
+    value: string;
+    disabled: boolean;
+    compact: boolean;
+    time24: boolean;
+    showSeconds: boolean;
+    minuteStep: number;
+    secondStep: number;
+    minTime?: string;
+    maxTime?: string;
+    hoursLabel: string;
+    minutesLabel: string;
+    secondsLabel: string;
+    nowLabel: string;
+    onChange: (nextTime: string) => void;
+}
+
+function DateTimeTimeBox({
+    label,
+    value,
+    disabled,
+    compact,
+    time24,
+    showSeconds,
+    minuteStep,
+    secondStep,
+    minTime,
+    maxTime,
+    hoursLabel,
+    minutesLabel,
+    secondsLabel,
+    nowLabel,
+    onChange,
+}: DateTimeTimeBoxProps) {
+    const parts = parseTimeParts(value);
+    const period: 'AM' | 'PM' = parts.hour24 >= 12 ? 'PM' : 'AM';
+    const displayHour = time24 ? parts.hour24 : (parts.hour24 % 12 === 0 ? 12 : parts.hour24 % 12);
+
+    const [hourDraft, setHourDraft] = React.useState(String(displayHour).padStart(2, '0'));
+    const [minuteDraft, setMinuteDraft] = React.useState(String(parts.minute).padStart(2, '0'));
+    const [secondDraft, setSecondDraft] = React.useState(String(parts.second).padStart(2, '0'));
+
+    React.useEffect(() => {
+        setHourDraft(String(displayHour).padStart(2, '0'));
+        setMinuteDraft(String(parts.minute).padStart(2, '0'));
+        setSecondDraft(String(parts.second).padStart(2, '0'));
+    }, [displayHour, parts.minute, parts.second]);
+
+    const commitParts = (nextHour24: number, nextMinute: number, nextSecond: number) => {
+        if (disabled) return;
+        const formatted = buildClampedTime(nextHour24, nextMinute, nextSecond, showSeconds, minTime, maxTime);
+        onChange(formatted);
+    };
+
+    const toHour24 = (rawHour: number, targetPeriod: 'AM' | 'PM'): number => {
+        if (time24) return Math.min(23, Math.max(0, rawHour));
+        const clamped = Math.min(12, Math.max(1, rawHour));
+        if (targetPeriod === 'AM') return clamped === 12 ? 0 : clamped;
+        return clamped === 12 ? 12 : clamped + 12;
+    };
+
+    const boxSizeClass = compact ? 'w-9 h-7.5 text-xs' : 'w-10 h-8 text-sm';
+    const inputClassName = cn(
+        'text-center font-mono font-bold rounded-lg border border-input bg-background text-foreground tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-50',
+        boxSizeClass,
+    );
+
+    const handleStepKey = (
+        event: React.KeyboardEvent<HTMLInputElement>,
+        field: 'hour' | 'minute' | 'second',
+    ) => {
+        if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+        event.preventDefault();
+        const delta = event.key === 'ArrowUp' ? 1 : -1;
+        if (field === 'hour') {
+            commitParts((parts.hour24 + delta + 24) % 24, parts.minute, parts.second);
+        } else if (field === 'minute') {
+            const stepVal = Math.max(1, minuteStep);
+            commitParts(parts.hour24, (parts.minute + delta * stepVal + 60) % 60, parts.second);
+        } else {
+            const stepVal = Math.max(1, secondStep);
+            commitParts(parts.hour24, parts.minute, (parts.second + delta * stepVal + 60) % 60);
+        }
+    };
+
+    return (
+        <div
+            className={cn(
+                'rounded-xl bg-card border border-border/70 shadow-2xs',
+                compact ? 'p-2.5 space-y-2' : 'p-3 space-y-2.5',
+            )}
+        >
+            <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                    <svg className="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                    </svg>
+                    <span>{label}</span>
+                </div>
+                <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => {
+                        const now = new Date();
+                        commitParts(now.getHours(), now.getMinutes(), showSeconds ? now.getSeconds() : 0);
+                    }}
+                    className="text-[11px] font-medium text-primary hover:underline cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
+                >
+                    {nowLabel}
+                </button>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1">
+                    <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={2}
+                        disabled={disabled}
+                        aria-label={`${label} ${hoursLabel}`}
+                        value={hourDraft}
+                        onKeyDown={(e) => handleStepKey(e, 'hour')}
+                        onChange={(e) => {
+                            const digits = e.currentTarget.value.replace(/\D/g, '').slice(0, 2);
+                            setHourDraft(digits);
+                            if (digits.length === 2) {
+                                const parsed = Number.parseInt(digits, 10);
+                                commitParts(toHour24(parsed, period), parts.minute, parts.second);
+                            }
+                        }}
+                        onBlur={() => {
+                            const parsed = Number.parseInt(hourDraft || '0', 10);
+                            const nextH = toHour24(Number.isFinite(parsed) ? parsed : displayHour, period);
+                            commitParts(nextH, parts.minute, parts.second);
+                            setHourDraft(String(time24 ? nextH : (nextH % 12 === 0 ? 12 : nextH % 12)).padStart(2, '0'));
+                        }}
+                        className={inputClassName}
+                    />
+                    <span className="font-mono font-bold text-muted-foreground select-none">:</span>
+                    <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={2}
+                        disabled={disabled}
+                        aria-label={`${label} ${minutesLabel}`}
+                        value={minuteDraft}
+                        onKeyDown={(e) => handleStepKey(e, 'minute')}
+                        onChange={(e) => {
+                            const digits = e.currentTarget.value.replace(/\D/g, '').slice(0, 2);
+                            setMinuteDraft(digits);
+                            if (digits.length === 2) {
+                                const parsed = Math.min(59, Math.max(0, Number.parseInt(digits, 10)));
+                                commitParts(parts.hour24, parsed, parts.second);
+                            }
+                        }}
+                        onBlur={() => {
+                            const parsed = Number.parseInt(minuteDraft || '0', 10);
+                            const clamped = Math.min(59, Math.max(0, Number.isFinite(parsed) ? parsed : parts.minute));
+                            commitParts(parts.hour24, clamped, parts.second);
+                            setMinuteDraft(String(clamped).padStart(2, '0'));
+                        }}
+                        className={inputClassName}
+                    />
+                    {showSeconds ? (
+                        <>
+                            <span className="font-mono font-bold text-muted-foreground select-none">:</span>
+                            <input
+                                type="text"
+                                inputMode="numeric"
+                                maxLength={2}
+                                disabled={disabled}
+                                aria-label={`${label} ${secondsLabel}`}
+                                value={secondDraft}
+                                onKeyDown={(e) => handleStepKey(e, 'second')}
+                                onChange={(e) => {
+                                    const digits = e.currentTarget.value.replace(/\D/g, '').slice(0, 2);
+                                    setSecondDraft(digits);
+                                    if (digits.length === 2) {
+                                        const parsed = Math.min(59, Math.max(0, Number.parseInt(digits, 10)));
+                                        commitParts(parts.hour24, parts.minute, parsed);
+                                    }
+                                }}
+                                onBlur={() => {
+                                    const parsed = Number.parseInt(secondDraft || '0', 10);
+                                    const clamped = Math.min(59, Math.max(0, Number.isFinite(parsed) ? parsed : parts.second));
+                                    commitParts(parts.hour24, parts.minute, clamped);
+                                    setSecondDraft(String(clamped).padStart(2, '0'));
+                                }}
+                                className={inputClassName}
+                            />
+                        </>
+                    ) : null}
+                </div>
+
+                {!time24 ? (
+                    <div className="inline-flex items-center rounded-lg border border-border/80 bg-muted/40 p-0.5 shrink-0">
+                        {(['AM', 'PM'] as const).map((meridiem) => {
+                            const active = period === meridiem;
+                            return (
+                                <button
+                                    key={meridiem}
+                                    type="button"
+                                    disabled={disabled}
+                                    onClick={() => {
+                                        if (active) return;
+                                        const shifted = meridiem === 'AM' ? (parts.hour24 >= 12 ? parts.hour24 - 12 : parts.hour24) : (parts.hour24 < 12 ? parts.hour24 + 12 : parts.hour24);
+                                        commitParts(shifted, parts.minute, parts.second);
+                                    }}
+                                    className={cn(
+                                        'px-2 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer disabled:opacity-40',
+                                        active ? 'bg-primary text-primary-foreground shadow-2xs' : 'text-muted-foreground hover:text-foreground',
+                                    )}
+                                >
+                                    {meridiem}
+                                </button>
+                            );
+                        })}
+                    </div>
+                ) : null}
+            </div>
+        </div>
+    );
 }
 
 interface CalendarCell {
@@ -766,11 +1041,40 @@ export function DateTime({
             : current.map(formatSubmittedValue).join(',')
         : formatSubmittedValue(current);
 
+    const handleStartTimeChange = (nextTime: string) => {
+        if (disabled || readOnly) return;
+        setStartTime(nextTime);
+        if (type === 'time') {
+            commit(nextTime);
+        } else if (type === 'time-range') {
+            commit([nextTime, endTime]);
+        } else if (type === 'datetime-range' && Array.isArray(current) && current[0]) {
+            const d0 = current[0].slice(0, 10);
+            const updated = current.length === 2
+                ? [`${d0} ${nextTime}`, current[1]]
+                : [`${d0} ${nextTime}`];
+            commit(updated);
+        } else if (typeof current === 'string' && current) {
+            const datePart = current.split(' ')[0];
+            commit(`${datePart} ${nextTime}`);
+        }
+    };
+
+    const handleEndTimeChange = (nextTime: string) => {
+        if (disabled || readOnly) return;
+        setEndTime(nextTime);
+        if (type === 'time-range') {
+            commit([startTime, nextTime]);
+        } else if (type === 'datetime-range' && Array.isArray(current) && current.length === 2) {
+            commit([current[0], `${current[1].slice(0, 10)} ${nextTime}`]);
+        }
+    };
+
     const calendarPanel = (
         <div
             ref={!inline ? panelRef : undefined}
             className={cn(
-                'vibe-date-time-panel rounded-xl border border-border bg-card text-card-foreground shadow-xl overflow-hidden focus:outline-none w-max max-w-[calc(100vw-2rem)]',
+                'vibe-date-time-panel border border-border bg-card text-card-foreground shadow-xl overflow-hidden focus:outline-none w-max max-w-[calc(100vw-2rem)]',
                 inline ? 'shadow-2xs w-full sm:w-max' : cn('absolute left-0 z-50 animate-vibe-fade-up', flippedUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5'),
             )}
         >
@@ -804,7 +1108,7 @@ export function DateTime({
                                             if (!inline) setOpen(false);
                                         }}
                                         className={cn(
-                                            'flex items-center justify-between text-left whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs font-medium shrink-0 transition-colors cursor-pointer disabled:opacity-40',
+                                            'flex items-center justify-between text-left whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs font-medium shrink-0 transition-colors cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                             isActivePreset
                                                 ? 'bg-primary text-primary-foreground font-semibold shadow-2xs hover:bg-primary/90'
                                                 : 'text-muted-foreground hover:text-foreground hover:bg-muted',
@@ -972,67 +1276,46 @@ export function DateTime({
                     ) : null}
 
                     {hasTime ? (
-                        <div className={cn('vibe-date-time-time px-3.5 py-2.5 bg-muted/20 space-y-2', hasCalendar && 'border-t border-border/70')}>
-                            <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs text-muted-foreground font-medium">
-                                    {type === 'time-range' || type === 'datetime-range'
+                        <div className={cn('vibe-date-time-time px-3.5 py-3 bg-muted/20 space-y-3 min-w-64', hasCalendar && 'border-t border-border/70')}>
+                            <DateTimeTimeBox
+                                label={
+                                    type === 'time-range' || type === 'datetime-range'
                                         ? (startTimeLabel ?? startLabel ?? i18n.startTime)
-                                        : (timeLabel ?? i18n.time)}
-                                </span>
-                                <input
-                                    type="time"
-                                    min={minTime}
-                                    max={maxTime}
-                                    step={showSeconds ? Math.max(1, secondStep) : Math.max(1, minuteStep) * 60}
-                                    disabled={disabled || readOnly}
-                                    value={startTime}
-                                    onChange={(e) => {
-                                        if (disabled || readOnly) return;
-                                        const nextTime = e.currentTarget.value;
-                                        setStartTime(nextTime);
-                                        if (type === 'time') {
-                                            commit(nextTime);
-                                        } else if (type === 'time-range') {
-                                            commit([nextTime, endTime]);
-                                        } else if (type === 'datetime-range' && Array.isArray(current) && current[0]) {
-                                            const d0 = current[0].slice(0, 10);
-                                            const updated = current.length === 2
-                                                ? [`${d0} ${nextTime}`, current[1]]
-                                                : [`${d0} ${nextTime}`];
-                                            commit(updated);
-                                        } else if (typeof current === 'string' && current) {
-                                            const datePart = current.split(' ')[0];
-                                            commit(`${datePart} ${nextTime}`);
-                                        }
-                                    }}
-                                    className="rounded-md border border-input bg-background px-2 py-1 text-xs font-mono tabular-nums disabled:opacity-50"
-                                />
-                            </div>
+                                        : (timeLabel ?? i18n.time)
+                                }
+                                value={startTime}
+                                disabled={disabled || readOnly}
+                                compact={type === 'time-range' || type === 'datetime-range'}
+                                time24={time24}
+                                showSeconds={showSeconds}
+                                minuteStep={minuteStep}
+                                secondStep={secondStep}
+                                minTime={minTime}
+                                maxTime={maxTime}
+                                hoursLabel={i18n.hours}
+                                minutesLabel={i18n.minutes}
+                                secondsLabel={i18n.seconds}
+                                nowLabel={i18n.now}
+                                onChange={handleStartTimeChange}
+                            />
                             {(type === 'time-range' || type === 'datetime-range') && (
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="text-xs text-muted-foreground font-medium">
-                                        {endTimeLabel ?? endLabel ?? i18n.endTime}
-                                    </span>
-                                    <input
-                                        type="time"
-                                        min={minTime}
-                                        max={maxTime}
-                                        step={showSeconds ? Math.max(1, secondStep) : Math.max(1, minuteStep) * 60}
-                                        disabled={disabled || readOnly}
-                                        value={endTime}
-                                        onChange={(e) => {
-                                            if (disabled || readOnly) return;
-                                            const nextTime = e.currentTarget.value;
-                                            setEndTime(nextTime);
-                                            if (type === 'time-range') {
-                                                commit([startTime, nextTime]);
-                                            } else if (type === 'datetime-range' && Array.isArray(current) && current.length === 2) {
-                                                commit([current[0], `${current[1].slice(0, 10)} ${nextTime}`]);
-                                            }
-                                        }}
-                                        className="rounded-md border border-input bg-background px-2 py-1 text-xs font-mono tabular-nums disabled:opacity-50"
-                                    />
-                                </div>
+                                <DateTimeTimeBox
+                                    label={endTimeLabel ?? endLabel ?? i18n.endTime}
+                                    value={endTime}
+                                    disabled={disabled || readOnly}
+                                    compact
+                                    time24={time24}
+                                    showSeconds={showSeconds}
+                                    minuteStep={minuteStep}
+                                    secondStep={secondStep}
+                                    minTime={minTime}
+                                    maxTime={maxTime}
+                                    hoursLabel={i18n.hours}
+                                    minutesLabel={i18n.minutes}
+                                    secondsLabel={i18n.seconds}
+                                    nowLabel={i18n.now}
+                                    onChange={handleEndTimeChange}
+                                />
                             )}
                         </div>
                     ) : null}
@@ -1052,7 +1335,7 @@ export function DateTime({
                                     </button>
                                 ) : null}
                                 {rangeDaysCount > 0 ? (
-                                    <span className="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
+                                    <span className="vibe-badge vibe-badge-sm inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
                                         {rangeDaysCount} {i18n.daysUnit}
                                     </span>
                                 ) : null}

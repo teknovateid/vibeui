@@ -27,7 +27,7 @@
         'resources/js/react-docs.tsx',
     ])
 </head>
-<body class="font-normal font-sans antialiased bg-background text-foreground">
+<body class="font-normal font-sans antialiased bg-background text-foreground scrollbar layout-theme-sidebar layout-theme-group-panel">
     <div id="vibe-react-docs-root"></div>
     <script id="vibe-react-docs-payload" type="application/json">@json($payload)</script>
 </body>

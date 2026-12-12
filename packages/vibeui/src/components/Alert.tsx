@@ -605,15 +605,13 @@ export function AlertProvider({
               ? 'text-right items-end'
               : 'text-center items-center';
 
-    const footerLayoutClasses =
-        displayAlert?.buttonLayout === 'col'
-            ? 'flex-col-reverse gap-2.5'
-            : effectiveAlign === 'center' || displayAlert?.buttonLayout === 'row'
-              ? 'flex-row gap-2.5 sm:gap-3'
-              : 'justify-end gap-2.5 sm:gap-3';
-
     const resolvedConfirmBtn = typeof displayAlert?.confirmButton === 'object' ? displayAlert.confirmButton : undefined;
     const resolvedCloseBtn = typeof displayAlert?.closeButton === 'object' ? displayAlert.closeButton : undefined;
+
+    const isCol = displayAlert?.buttonLayout === 'col';
+    const isRow = displayAlert?.buttonLayout === 'row';
+    const isStretch = isCol || isRow || (!displayAlert?.buttonLayout && effectiveAlign === 'center');
+    const closeHasTransparent = Boolean(resolvedCloseBtn?.className?.includes('bg-transparent'));
 
     const alertCard = (
         <div className={cn('relative w-full isolate', animClass)}>
@@ -652,13 +650,32 @@ export function AlertProvider({
                     </p>
                 </div>
 
-                <div className={cn('px-5 pb-5 sm:px-6 sm:pb-6 flex w-full', footerLayoutClasses)}>
+                <div
+                    className={cn(
+                        'px-5 pb-5 sm:px-6 sm:pb-6 flex w-full',
+                        isCol
+                            ? 'flex-col-reverse gap-2.5'
+                            : isRow || (!displayAlert?.buttonLayout && effectiveAlign === 'center')
+                              ? 'flex-row gap-2.5 sm:gap-3'
+                              : 'justify-end gap-2.5 sm:gap-3',
+                    )}
+                >
                     {displayAlert?.showCancel ? (
                         <Button
                             variant="secondary"
                             size="md"
                             autoFocus={confirmIsDestructive}
-                            className={cn('vibe-alert-cancel flex-1', resolvedCloseBtn?.className)}
+                            className={cn(
+                                'vibe-alert-cancel',
+                                closeHasTransparent && 'bg-transparent! border-transparent! shadow-none!',
+                                isCol && closeHasTransparent
+                                    ? 'w-full h-10 text-sm font-medium text-muted-foreground'
+                                    : isCol
+                                      ? 'w-full h-12! text-sm sm:text-base font-semibold'
+                                      : 'h-9 px-4 text-sm font-medium',
+                                isStretch && 'flex-1',
+                                resolvedCloseBtn?.className,
+                            )}
                             onClick={() => settleCurrent(false)}
                         >
                             {displayAlert.cancelText ?? 'Cancel'}
@@ -667,7 +684,12 @@ export function AlertProvider({
                     <Button
                         variant={confirmIsDestructive ? 'destructive' : 'primary'}
                         size="md"
-                        className={cn('vibe-alert-confirm flex-1', resolvedConfirmBtn?.className)}
+                        className={cn(
+                            'vibe-alert-confirm',
+                            isCol ? 'w-full h-12! text-sm sm:text-base font-semibold' : 'h-9 px-4 text-sm font-medium',
+                            isStretch && 'flex-1',
+                            resolvedConfirmBtn?.className,
+                        )}
                         onClick={() => settleCurrent(true)}
                     >
                         {displayAlert?.confirmText ?? 'OK'}

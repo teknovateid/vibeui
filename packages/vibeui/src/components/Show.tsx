@@ -379,7 +379,11 @@ export function ShowEach<T>({
                 </tbody>
             );
         }
-        return <div className={cn('vibe-show-empty py-4 text-center text-xs text-muted-foreground', className)}>{empty}</div>;
+        return (
+            <Component className={cn('vibe-show-each', className)}>
+                <div className="vibe-show-empty py-4 text-center text-xs text-muted-foreground">{empty}</div>
+            </Component>
+        );
     }
 
     return <Component className={cn('vibe-show-each', className)}>{list.map((item, idx) => children(item, idx))}</Component>;

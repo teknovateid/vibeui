@@ -53,7 +53,7 @@ const MODAL_POSITIONS: Record<ModalPosition, string> = {
 };
 
 const MODAL_VARIANTS: Record<ModalVariant, string> = {
-    default: 'bg-card border border-border shadow-2xs',
+    default: 'bg-card border border-border',
     outline: 'bg-transparent border border-border shadow-none',
     ghost: 'bg-transparent border-transparent shadow-none',
     flat: 'bg-muted/50 border-transparent shadow-none',

@@ -456,28 +456,39 @@ export function VibeImage({
     };
 
     return (
-        <figure className={cn('space-y-1.5', wrapperClassName)}>
-            <div className={cn('vibe-image relative overflow-hidden bg-muted', ASPECT_MAP[aspectRatio])}>
+        <figure
+            className={cn(
+                'vibe-image relative inline-flex flex-col group/image',
+                !caption && 'bg-secondary text-secondary-foreground',
+                canZoom && 'vibe-image-zoom',
+                wrapperClassName,
+            )}
+        >
+            <div className={cn('relative w-full overflow-hidden rounded-[inherit]', ASPECT_MAP[aspectRatio])}>
                 {skeleton && !loaded && !useInitialsFallback && !usePlaceholderFallback ? (
-                    <div aria-hidden="true" className="vibe-image-skeleton absolute inset-0 animate-pulse bg-muted" />
+                    <div aria-hidden="true" className="vibe-image-skeleton absolute inset-0 animate-pulse bg-muted rounded-[inherit] z-10 pointer-events-none" />
                 ) : null}
 
                 {useInitialsFallback ? (
                     <div
                         className={cn(
-                            'w-full h-full min-h-24 flex items-center justify-center bg-muted text-muted-foreground font-semibold text-lg select-none',
+                            'vibe-image-fallback w-full h-full min-h-25 flex items-center justify-center bg-muted text-muted-foreground font-semibold text-lg select-none rounded-[inherit] transition-opacity duration-300',
                             initialsClassName,
                         )}
                     >
                         {derivedInitials || '?'}
                     </div>
                 ) : usePlaceholderFallback ? (
-                    <div className="w-full h-full min-h-24 flex items-center justify-center bg-muted text-muted-foreground/50">
-                        <svg className="size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                            <rect width="18" height="18" x="3" y="3" rx="2" />
+                    <div className="vibe-image-fallback w-full h-full min-h-25 flex flex-col items-center justify-center p-4 bg-muted/50 border border-dashed border-border text-muted-foreground rounded-[inherit] transition-opacity duration-300">
+                        <svg className="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <circle cx="8.5" cy="8.5" r="1.5" />
-                            <path d="m21 15-5-5L5 21" />
+                            <path d="M2.5 12c0-4.714 0-7.071 1.464-8.536C5.43 2 7.786 2 12.5 2c4.714 0 7.071 0 8.536 1.464C22.5 4.93 22.5 7.286 22.5 12c0 4.714 0 7.071-1.464 8.536C19.57 22 17.214 22 12.5 22c-4.714 0-7.071 0-8.536-1.464C2.5 19.07 2.5 16.714 2.5 12Z" />
+                            <path d="m2.5 16.5 5.5-5.5a2 2 0 0 1 2.8 0l7.2 7.2" />
+                            <path d="m15.5 15.5 1.8-1.8a2 2 0 0 1 2.8 0l2.4 2.3" />
                         </svg>
+                        <span className="text-xs mt-1 font-medium text-center line-clamp-1 max-w-full px-1">
+                            {resolvedAlt || 'Failed to load image'}
+                        </span>
                     </div>
                 ) : (
                     <img
@@ -507,17 +518,21 @@ export function VibeImage({
                         type="button"
                         aria-label={`Zoom image: ${resolvedAlt || 'preview'}`}
                         onClick={handleOpenZoom}
-                        className="absolute bottom-2.5 right-2.5 inline-flex size-7 items-center justify-center rounded-lg bg-background/85 text-foreground border border-border shadow-xs hover:bg-background cursor-pointer"
+                        className="absolute inset-0 bg-black/25 opacity-0 group-hover/image:opacity-100 focus-visible:opacity-100 transition-opacity duration-200 flex items-center justify-center rounded-[inherit] z-20 cursor-zoom-in focus-visible:outline-none"
                     >
-                        <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-                            <circle cx="11" cy="11" r="7" />
-                            <path d="m21 21-4.3-4.3M11 8v6M8 11h6" strokeLinecap="round" />
-                        </svg>
+                        <span className="size-10 rounded-full p-2 bg-black/40 backdrop-blur-md border border-white/20 text-white flex items-center justify-center shadow-lg transform scale-90 group-hover/image:scale-100 transition-transform duration-200">
+                            <svg className="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" x2="16.65" y1="21" y2="16.65" />
+                                <line x1="11" x2="11" y1="8" y2="14" />
+                                <line x1="8" x2="14" y1="11" y2="11" />
+                            </svg>
+                        </span>
                     </button>
                 ) : null}
             </div>
 
-            {caption ? <figcaption className="text-xs text-muted-foreground">{caption}</figcaption> : null}
+            {caption ? <figcaption className="shrink-0 text-xs text-muted-foreground mt-2 text-center w-full px-1">{caption}</figcaption> : null}
 
             {!galleryCtx && canZoom ? (
                 <ImageLightbox

@@ -220,7 +220,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
                 </label>
             )}
 
-            <FieldMessage id={checkboxId} error={resolvedError} info={info} marginClassName="mt-1.5 ml-6" />
+            <FieldMessage id={checkboxId} error={resolvedError} info={info} marginClassName="mt-1" />
         </div>
     );
 });

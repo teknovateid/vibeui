@@ -161,7 +161,7 @@ export function QrCode({
                                 onClick={handleDownloadPng}
                                 title="Download PNG"
                                 aria-label="Download PNG"
-                                className="h-7 px-2 text-[11px]"
+                                className="h-auto gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-transparent border-transparent shadow-none text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100"
                             >
                                 <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                     <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
@@ -175,7 +175,7 @@ export function QrCode({
                                 onClick={handleDownloadSvg}
                                 title="Download SVG"
                                 aria-label="Download SVG"
-                                className="h-7 px-2 text-[11px]"
+                                className="h-auto gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-transparent border-transparent shadow-none text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100"
                             >
                                 <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                     <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
@@ -191,7 +191,7 @@ export function QrCode({
                             variant="secondary"
                             onClick={handleCopy}
                             aria-label={copied ? 'Copied!' : 'Copy Value'}
-                            className="h-7 px-2 text-[11px]"
+                            className="h-auto gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-transparent border-transparent shadow-none text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100"
                         >
                             {copied ? (
                                 <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold">

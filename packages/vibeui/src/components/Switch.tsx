@@ -155,7 +155,7 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function S
                 {label || description ? (
                     <div className={cn('flex flex-col', isLeft ? 'text-right' : 'text-left', isJustify && 'flex-1 pr-4 min-w-0')}>
                         {label ? (
-                            <span className={cn(sc.label, 'font-medium leading-tight', hasError ? 'text-destructive' : 'text-foreground')}>
+                            <span className={cn(sc.label, 'font-medium group-hover/switch:text-foreground/90 transition-colors leading-tight', hasError ? 'text-destructive' : 'text-foreground')}>
                                 {label}
                             </span>
                         ) : null}
@@ -168,7 +168,7 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function S
                 ) : null}
             </label>
 
-            <FieldMessage id={switchId} error={resolvedError} info={info} />
+            <FieldMessage id={switchId} error={resolvedError} info={info} marginClassName="mt-1" />
         </div>
     );
 });

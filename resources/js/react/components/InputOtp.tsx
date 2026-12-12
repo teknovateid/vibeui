@@ -45,9 +45,10 @@ const OTP_SIZES: Record<InputSize, string> = {
 
 function getOtpSlotSizeClass(size: InputSize, length: number): string {
     if (length >= 7) {
-        if (size === 'md') return 'w-7 h-8 sm:w-9 sm:h-10 text-sm sm:text-base rounded-lg';
-        if (size === 'lg') return 'w-8 h-9 sm:w-11 sm:h-11 text-base sm:text-lg rounded-lg';
-        if (size === 'xl') return 'w-9 h-10 sm:w-12 sm:h-13 text-lg sm:text-xl rounded-xl';
+        if (size === 'sm') return 'w-7 h-8 sm:w-8 sm:h-8 text-xs rounded-md';
+        if (size === 'md') return 'w-7 h-9 sm:w-9 sm:h-10 text-sm sm:text-base rounded-lg';
+        if (size === 'lg') return 'w-8 h-10 sm:w-10 sm:h-11 text-base sm:text-lg rounded-lg';
+        if (size === 'xl') return 'w-10 h-11 sm:w-12 sm:h-13 text-lg sm:text-xl rounded-xl';
     }
     return OTP_SIZES[size] ?? OTP_SIZES.md;
 }
@@ -163,7 +164,7 @@ export function InputOtp({
             />
             {name ? <input type="hidden" name={name} value={current} /> : null}
 
-            <div className={cn('inline-flex flex-wrap items-center gap-2', className)} role="group" aria-describedby={describedBy}>
+            <div className={cn('inline-flex flex-wrap items-center', length >= 7 ? 'gap-1 sm:gap-1.5' : 'gap-2', className)} role="group" aria-describedby={describedBy}>
                 {chars.map((char, idx) => (
                     <React.Fragment key={idx}>
                         {separator && splitIndex > 0 && idx === splitIndex ? (

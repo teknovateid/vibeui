@@ -63,7 +63,7 @@ export function DocsHero({
                                     }}
                                     aria-current={active ? 'true' : undefined}
                                     className={cn(
-                                        'inline-flex items-center justify-center px-2.5 py-0.5 min-h-6 text-[11px] rounded-full transition-colors cursor-pointer',
+                                        'vibe-button inline-flex items-center justify-center px-2.5 py-0.5 min-h-6 text-[11px] rounded-full transition-colors cursor-pointer',
                                         active
                                             ? 'is-active bg-muted text-card-foreground shadow-2xs ring-1 ring-border/60 font-semibold'
                                             : 'text-muted-foreground hover:text-card-foreground hover:bg-muted/50',
@@ -88,7 +88,7 @@ export function DocsHero({
             ) : null}
 
             {hero.actions && hero.actions.length > 0 ? (
-                <div className="flex flex-wrap gap-2.5 pt-2">
+                <div className="flex flex-wrap gap-2.5 pt-1">
                     {hero.actions.map((action) => (
                         <Button
                             key={action.label}

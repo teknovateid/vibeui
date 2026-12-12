@@ -58,6 +58,14 @@ const ICON_SIZE_CLASSES: Record<BadgeSize, string> = {
     xl: 'size-4 [&>svg]:size-4',
 };
 
+const DISMISS_SIZE_CLASSES: Record<BadgeSize, string> = {
+    xs: 'size-2.5 [&>svg]:size-1.5',
+    sm: 'size-3 [&>svg]:size-2',
+    md: 'size-3.5 [&>svg]:size-2.5',
+    lg: 'size-4 [&>svg]:size-3',
+    xl: 'size-4.5 [&>svg]:size-3',
+};
+
 const ANIMATION_CLASSES: Record<Exclude<BadgeAnimation, false>, string> = {
     pulse: 'animate-vibe-pulse',
     pop: 'animate-vibe-pop',
@@ -124,20 +132,23 @@ export function Badge({
                     <span className={cn('relative inline-flex rounded-full', dotSize, DOT_COLOR_CLASSES[variant])} />
                 </span>
             )}
-            {icon && <span className={cn('inline-flex items-center justify-center shrink-0', ICON_SIZE_CLASSES[size])} aria-hidden="true">{icon}</span>}
-            {prefix && <span className="opacity-80">{prefix}</span>}
-            {children && <span>{children}</span>}
-            {suffix && <span className="opacity-80">{suffix}</span>}
-            {trailingIcon && <span className={cn('inline-flex items-center justify-center shrink-0', ICON_SIZE_CLASSES[size])} aria-hidden="true">{trailingIcon}</span>}
+            {icon && <span className={cn('flex items-center justify-center shrink-0 [&>svg]:shrink-0', ICON_SIZE_CLASSES[size])} aria-hidden="true">{icon}</span>}
+            {prefix && <span className="font-medium opacity-80 select-none">{prefix}</span>}
+            {children && <span className="inline-flex items-center gap-1">{children}</span>}
+            {suffix && <span className="font-medium opacity-80 select-none">{suffix}</span>}
+            {trailingIcon && <span className={cn('flex items-center justify-center shrink-0 [&>svg]:shrink-0', ICON_SIZE_CLASSES[size])} aria-hidden="true">{trailingIcon}</span>}
             {onDismiss && (
                 <button
                     type="button"
                     onClick={onDismiss}
                     aria-label={dismissLabel}
-                    className="-mr-0.5 inline-flex size-3.5 items-center justify-center rounded-full hover:bg-foreground/15 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring cursor-pointer"
+                    className={cn(
+                        'shrink-0 -mr-0.5 rounded-full inline-flex items-center justify-center opacity-70 hover:opacity-100 hover:bg-foreground/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                        DISMISS_SIZE_CLASSES[size],
+                    )}
                 >
-                    <svg className="size-2.5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <path d="M18 6 6 18M6 6l12 12" />
+                    <svg className="stroke-current" aria-hidden="true" viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M19 5L5 19M19 19L5 5" />
                     </svg>
                 </button>
             )}

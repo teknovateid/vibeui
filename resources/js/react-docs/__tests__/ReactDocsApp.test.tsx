@@ -541,7 +541,7 @@ describe('ReactDocsApp SPA navigation & interactive UI', () => {
         const overviewPayload = makeOverviewPayload();
         const { container } = render(<ReactDocsApp initialPayload={overviewPayload} />);
 
-        const desktopAside = container.querySelector('.layout-sidebar > aside') as HTMLElement;
+        const desktopAside = container.querySelector('.layout-sidebar .vibe-sheet-sidebar') as HTMLElement;
         expect(desktopAside).toHaveStyle({ width: '260px' });
         expect(desktopAside).toHaveClass('overflow-visible');
 

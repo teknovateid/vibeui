@@ -63,7 +63,7 @@ export function GridListOverviewDemo() {
 }
 
 const SAMPLE_SNIPPET = `import { useForm } from '@inertiajs/react';
-import { VibeForm, Input, Button } from 'vibeui';
+import { VibeForm, Input, Button } from '../index';
 
 export function ProfileSettings({ initialEmail }: { initialEmail: string }) {
   const { data, setData, post, processing, errors } = useForm({ email: initialEmail });

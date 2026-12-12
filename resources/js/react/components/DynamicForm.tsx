@@ -87,7 +87,7 @@ export interface DynamicFormProps {
 }
 
 const VARIANT_CLASSES: Record<DynamicFormVariant, string> = {
-    card: 'vibe-dynamic-form-card group/df-row rounded-xl border border-border bg-card shadow-xs p-4 space-y-3',
+    card: 'vibe-dynamic-form-card group/df-row rounded-xl border border-border bg-card shadow-2xs overflow-hidden',
     bordered: 'vibe-dynamic-form-card group/df-row rounded-xl border border-border/90 bg-background/60 p-3.5 space-y-3',
     table: 'group/df-row py-3 px-4 border-b border-border last:border-b-0 flex flex-col sm:flex-row sm:items-end gap-3',
     ghost: 'group/df-row bg-muted/30 rounded-xl p-3 space-y-2',
@@ -153,7 +153,7 @@ export function DynamicFormRow({
     const gripElement = showGrip ? (
         <span
             className={cn(
-                'text-muted-foreground/60 hover:text-muted-foreground cursor-grab active:cursor-grabbing select-none transition-opacity',
+                'vibe-drag-handle text-muted-foreground/60 hover:text-muted-foreground cursor-grab active:cursor-grabbing select-none transition-opacity',
                 dragHandle === 'hover' && 'opacity-0 group-hover/df-row:opacity-100',
             )}
             aria-hidden="true"
@@ -180,6 +180,7 @@ export function DynamicFormRow({
                         aria-label="Move row up"
                         disabled={index === 0}
                         onClick={onMoveUp}
+                        className="vibe-dynamic-form-move-up"
                     >
                         <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <path d="m18 15-6-6-6 6" />
@@ -192,6 +193,7 @@ export function DynamicFormRow({
                         aria-label="Move row down"
                         disabled={index === total - 1}
                         onClick={onMoveDown}
+                        className="vibe-dynamic-form-move-down"
                     >
                         <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <path d="m6 9 6 6 6-6" />
@@ -207,6 +209,7 @@ export function DynamicFormRow({
                     aria-label="Duplicate row"
                     disabled={!canAddMore}
                     onClick={onDuplicate}
+                    className="vibe-dynamic-form-duplicate"
                 >
                     <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <rect x="9" y="9" width="13" height="13" rx="2" />
@@ -221,10 +224,10 @@ export function DynamicFormRow({
                 aria-label="Remove row"
                 disabled={!canRemove}
                 onClick={onRemove}
-                className="text-destructive hover:text-destructive"
+                className="vibe-dynamic-form-delete text-destructive/80 hover:text-destructive hover:bg-destructive/10"
             >
-                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M18 6 6 18M6 6l12 12" />
+                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
                 </svg>
             </Button>
         </div>
@@ -268,6 +271,7 @@ export function DynamicFormRow({
         );
     }
 
+    const isCard = variant === 'card';
     return (
         <div
             draggable={draggable}
@@ -282,18 +286,25 @@ export function DynamicFormRow({
                 isDragOver && 'ring-2 ring-primary/40 border-primary',
             )}
         >
-            <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
+            <div
+                className={cn(
+                    'flex items-center justify-between gap-2 select-none group/header',
+                    isCard
+                        ? 'px-4 py-2.5 bg-muted/40 border-b border-border/60 rounded-t-[inherit]'
+                        : 'pb-2 mb-3 border-b border-border/50',
+                )}
+            >
+                <div className="flex items-center gap-2">
                     {gripElement}
                     {collapsible ? (
                         <button
                             type="button"
                             onClick={onToggleCollapse}
                             aria-expanded={!collapsed}
-                            className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
+                            className="inline-flex items-center gap-1.5 cursor-pointer"
                         >
                             <svg
-                                className={cn('size-3.5 transition-transform', collapsed && '-rotate-90')}
+                                className={cn('size-3.5 text-muted-foreground transition-transform', collapsed && '-rotate-90')}
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
@@ -302,10 +313,26 @@ export function DynamicFormRow({
                             >
                                 <path d="m6 9 6 6 6-6" />
                             </svg>
-                            <span>{title ?? `#${index + 1}`}</span>
+                            <span
+                                className={cn(
+                                    'vibe-dynamic-form-badge text-xs font-semibold font-mono',
+                                    isCard
+                                        ? 'inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary'
+                                        : 'text-primary',
+                                )}
+                            >
+                                {title ?? `#${index + 1}`}
+                            </span>
                         </button>
                     ) : (
-                        <span className="text-xs font-mono font-semibold text-muted-foreground">
+                        <span
+                            className={cn(
+                                'vibe-dynamic-form-badge text-xs font-semibold font-mono',
+                                isCard
+                                    ? 'inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary'
+                                    : 'text-primary',
+                            )}
+                        >
                             {title ?? `#${index + 1}`}
                         </span>
                     )}
@@ -314,7 +341,11 @@ export function DynamicFormRow({
                 {actionButtons}
             </div>
 
-            {!collapsed && children}
+            {!collapsed && (
+                <div className={cn('vibe-dynamic-form-body', isCard && 'p-4 rounded-b-[inherit]')}>
+                    {children}
+                </div>
+            )}
         </div>
     );
 }
@@ -597,7 +628,7 @@ export function DynamicForm({
                     />
                 </div>
             ) : (
-                <div className={cn(variant === 'table' ? 'rounded-xl border border-border bg-card overflow-hidden' : 'space-y-3')}>
+                <div className={cn(variant === 'table' ? 'vibe-dynamic-form-table rounded-xl border border-border bg-card overflow-hidden' : 'space-y-3')}>
                     {variant === 'table' && !renderItem ? (
                         <div className="hidden sm:flex items-center gap-3 px-4 py-2 bg-muted/40 border-b border-border text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                             <span className="w-12 shrink-0">#</span>

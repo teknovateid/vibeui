@@ -204,20 +204,70 @@ export function Grid({
     );
 }
 
-export interface GridItemProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface GridItemProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
     colSpan?: 1 | 2 | 3 | 4 | 6 | 8 | 12;
+    rowSpan?: number;
+    title?: React.ReactNode;
+    description?: React.ReactNode;
+    variant?: 'default' | 'outline' | 'flat' | 'muted' | 'elevated';
+    padding?: 'none' | 'sm' | 'default' | 'lg';
 }
 
-export function GridItem({ colSpan, className, children, ...props }: GridItemProps) {
+export function GridItem({
+    colSpan,
+    rowSpan = 1,
+    title,
+    description,
+    variant = 'default',
+    padding = 'default',
+    className,
+    style,
+    children,
+    ...props
+}: GridItemProps) {
+    const variantCls =
+        variant === 'outline'
+            ? 'bg-transparent border border-border shadow-none'
+            : variant === 'flat' || variant === 'muted'
+              ? 'bg-muted/50 border-transparent shadow-none'
+              : variant === 'elevated'
+                ? 'bg-card border border-border/80 shadow-md'
+                : 'bg-card border border-border shadow-2xs';
+
+    const padCls =
+        padding === 'none'
+            ? 'p-0'
+            : padding === 'sm'
+              ? 'p-3 sm:p-4'
+              : padding === 'lg'
+                ? 'p-6 sm:p-8'
+                : 'p-4 sm:p-5';
+
     return (
         <div
+            style={
+                {
+                    ...(colSpan !== undefined ? { '--vibe-col-span': colSpan } : {}),
+                    ...(rowSpan !== 1 ? { '--vibe-row-span': rowSpan, gridRow: `span ${rowSpan}` } : {}),
+                    ...style,
+                } as React.CSSProperties
+            }
             className={cn(
-                'vibe-grid-card rounded-xl border border-border bg-card p-4 text-card-foreground shadow-xs',
-                colSpan && COL_SPANS[colSpan],
+                'vibe-grid-card vibe-grid-item group relative flex flex-col min-w-0 text-card-foreground overflow-hidden select-text',
+                colSpan !== undefined && `vibe-grid-col-span-${colSpan}`,
+                colSpan !== undefined && COL_SPANS[colSpan],
+                variantCls,
+                padCls,
                 className,
             )}
             {...props}
         >
+            {(title || description) ? (
+                <div className="mb-2 min-w-0">
+                    {title ? <h3 className="text-sm font-semibold text-foreground tracking-tight truncate">{title}</h3> : null}
+                    {description ? <p className="text-xs text-muted-foreground truncate">{description}</p> : null}
+                </div>
+            ) : null}
             {children}
         </div>
     );
@@ -227,7 +277,11 @@ export interface GridCardProps extends Omit<React.HTMLAttributes<HTMLDivElement>
     id?: string;
     title?: React.ReactNode;
     description?: React.ReactNode;
+    header?: React.ReactNode;
+    actions?: React.ReactNode;
+    footer?: React.ReactNode;
     colSpan?: number;
+    rowSpan?: number;
     minColSpan?: number;
     maxColSpan?: number;
     resizable?: boolean;
@@ -240,7 +294,11 @@ export function GridCard({
     id,
     title,
     description,
+    header,
+    actions,
+    footer,
     colSpan = 4,
+    rowSpan = 1,
     minColSpan = 2,
     maxColSpan = 12,
     resizable: cardResizable = true,
@@ -276,7 +334,7 @@ export function GridCard({
                 ? 'bg-card border border-border/80 shadow-md'
                 : 'bg-card border border-border shadow-2xs';
 
-    const padCls =
+    const bodyPadding =
         padding === 'none'
             ? 'p-0'
             : padding === 'sm'
@@ -284,6 +342,26 @@ export function GridCard({
               : padding === 'lg'
                 ? 'p-6 sm:p-8'
                 : 'p-4 sm:p-5';
+
+    const headerPadding =
+        padding === 'none'
+            ? 'px-0 pt-0 pb-2'
+            : padding === 'sm'
+              ? 'px-3 sm:px-4 pt-3 sm:pt-4 pb-2'
+              : padding === 'lg'
+                ? 'px-6 sm:px-8 pt-6 sm:pt-8 pb-3'
+                : 'px-4 sm:px-5 pt-4 sm:pt-5 pb-2.5';
+
+    const footerPadding =
+        padding === 'none'
+            ? 'px-0 pb-0 pt-2'
+            : padding === 'sm'
+              ? 'px-3 sm:px-4 pb-3 sm:pb-4 pt-2'
+              : padding === 'lg'
+                ? 'px-6 sm:px-8 pb-6 sm:pb-8 pt-3'
+                : 'px-4 sm:px-5 pb-4 sm:pb-5 pt-2.5';
+
+    const maxCols = Math.min(maxColSpan, grid?.cols ?? 12);
 
     return (
         <div
@@ -304,78 +382,116 @@ export function GridCard({
                 grid?.dropOn(cardId);
             }}
             onDragEnd={() => grid?.endDrag()}
-            style={{ order: orderIdx !== -1 ? orderIdx + 1 : 1, ...style }}
+            style={
+                {
+                    '--vibe-col-span': currentSpan,
+                    '--vibe-row-span': rowSpan,
+                    order: orderIdx !== -1 ? orderIdx + 1 : 1,
+                    ...(rowSpan !== 1 ? { gridRow: `span ${rowSpan}` } : {}),
+                    ...style,
+                } as React.CSSProperties
+            }
             className={cn(
-                'vibe-grid-card group/gridcard relative rounded-xl text-card-foreground transition-all duration-150',
+                'vibe-grid-card vibe-grid-item group group/gridcard relative flex flex-col min-w-0 text-card-foreground overflow-hidden min-h-[120px] select-text transition-all duration-200 ease-out',
+                `vibe-grid-col-span-${currentSpan}`,
                 COL_SPANS[currentSpan] ?? 'md:col-span-4',
                 variantCls,
-                padCls,
-                isDragged && 'opacity-30 scale-[0.98]',
-                isDragOver && 'ring-2 ring-primary/50 border-primary',
+                isDragged && 'opacity-25 scale-[0.97] saturate-0',
+                isDragOver && 'scale-[1.015] shadow-lg ring-1 ring-primary/50 border-primary/30',
                 className,
             )}
             {...props}
         >
-            {(title || description || canReorder || canResize) && (
-                <div className="flex items-start justify-between gap-2 pb-2.5">
-                    <div className="flex items-start gap-2 min-w-0">
+            {header ? (
+                <div
+                    className={cn(
+                        'group/header flex items-center justify-between border-b border-border/60',
+                        headerPadding,
+                        canReorder && 'cursor-grab active:cursor-grabbing select-none hover:bg-muted/30 transition-colors touch-none',
+                    )}
+                >
+                    {header}
+                </div>
+            ) : (title || description || actions || canReorder || canResize) ? (
+                <div
+                    className={cn(
+                        'group/header flex items-center justify-between gap-2 border-b border-border/50',
+                        headerPadding,
+                        canReorder && 'cursor-grab active:cursor-grabbing select-none hover:bg-muted/30 transition-colors touch-none',
+                    )}
+                >
+                    <div className="min-w-0 flex-1">
+                        {title ? <h3 className="text-sm font-semibold text-foreground tracking-tight truncate">{title}</h3> : null}
+                        {description ? <p className="text-xs text-muted-foreground truncate">{description}</p> : null}
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                        {actions ? <div className="flex items-center gap-1 shrink-0">{actions}</div> : null}
+
+                        {canResize && (
+                            <div className="flex items-center gap-1 opacity-0 group-hover/gridcard:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-xs"
+                                    aria-label="Decrease card width"
+                                    disabled={currentSpan <= minColSpan}
+                                    onClick={() => grid?.resizeSpan(cardId, Math.max(minColSpan, currentSpan - 1))}
+                                >
+                                    −
+                                </Button>
+                                <span className="text-[10px] font-mono text-muted-foreground">{currentSpan}</span>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-xs"
+                                    aria-label="Increase card width"
+                                    disabled={currentSpan >= maxCols}
+                                    onClick={() => grid?.resizeSpan(cardId, Math.min(maxCols, currentSpan + 1))}
+                                >
+                                    +
+                                </Button>
+                            </div>
+                        )}
+
                         {canReorder && grid?.dragHandle !== 'hidden' && (
-                            <span
+                            <div
                                 aria-hidden="true"
                                 className={cn(
-                                    'mt-0.5 text-muted-foreground cursor-grab active:cursor-grabbing transition-opacity',
-                                    grid?.dragHandle === 'visible' ? 'opacity-100' : 'opacity-40 group-hover/gridcard:opacity-100',
+                                    'vibe-drag-handle size-7 rounded-md text-muted-foreground/60 hover:text-foreground hover:bg-muted/50 items-center justify-center shrink-0 transition-all duration-150',
+                                    grid?.dragHandle === 'visible' ? 'flex' : 'flex md:hidden md:group-hover/header:flex',
                                 )}
                             >
-                                <svg className="size-4" viewBox="0 0 24 24" fill="currentColor">
-                                    <circle cx="9" cy="6" r="1.5" />
-                                    <circle cx="15" cy="6" r="1.5" />
-                                    <circle cx="9" cy="12" r="1.5" />
-                                    <circle cx="15" cy="12" r="1.5" />
-                                    <circle cx="9" cy="18" r="1.5" />
-                                    <circle cx="15" cy="18" r="1.5" />
+                                <svg className="size-4 pointer-events-none" viewBox="0 0 24 24">
+                                    <circle cx="9" cy="6" r="1.2" fill="currentColor" />
+                                    <circle cx="9" cy="12" r="1.2" fill="currentColor" />
+                                    <circle cx="9" cy="18" r="1.2" fill="currentColor" />
+                                    <circle cx="15" cy="6" r="1.2" fill="currentColor" />
+                                    <circle cx="15" cy="12" r="1.2" fill="currentColor" />
+                                    <circle cx="15" cy="18" r="1.2" fill="currentColor" />
                                 </svg>
-                            </span>
-                        )}
-                        {(title || description) && (
-                            <div className="min-w-0">
-                                {title ? <h3 className="text-sm font-semibold text-foreground">{title}</h3> : null}
-                                {description ? <p className="text-xs text-muted-foreground mt-0.5">{description}</p> : null}
                             </div>
                         )}
                     </div>
+                </div>
+            ) : null}
 
-                    {canResize && (
-                        <div className="flex items-center gap-1 opacity-0 group-hover/gridcard:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon-xs"
-                                aria-label="Decrease card width"
-                                disabled={currentSpan <= minColSpan}
-                                onClick={() => grid?.resizeSpan(cardId, Math.max(minColSpan, currentSpan - 1))}
-                            >
-                                −
-                            </Button>
-                            <span className="text-[10px] font-mono text-muted-foreground">{currentSpan}</span>
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon-xs"
-                                aria-label="Increase card width"
-                                disabled={currentSpan >= Math.min(maxColSpan, grid?.cols ?? 12)}
-                                onClick={() =>
-                                    grid?.resizeSpan(cardId, Math.min(Math.min(maxColSpan, grid?.cols ?? 12), currentSpan + 1))
-                                }
-                            >
-                                +
-                            </Button>
-                        </div>
-                    )}
+            <div className={cn('flex-1', bodyPadding)}>{children}</div>
+
+            {footer ? (
+                <div className={cn('border-t border-border/50 bg-muted/20', footerPadding)}>{footer}</div>
+            ) : null}
+
+            {canResize && (
+                <div
+                    aria-hidden="true"
+                    className="vibe-grid-resize-handle hidden lg:flex absolute bottom-0 right-0 size-10 pointer-events-none items-end justify-end p-2.5 text-muted-foreground/0 group-hover/gridcard:text-muted-foreground/35 rounded-tl-xl transition-all select-none z-20"
+                >
+                    <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M21 15l-6 6M21 9l-12 12" />
+                    </svg>
                 </div>
             )}
-
-            {children}
         </div>
     );
 }

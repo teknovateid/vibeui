@@ -202,6 +202,7 @@ export function applyVibeChartTheme<T extends ChartType>(
     const config = cloneChartConfig(userConfig);
     const isDark = isVibeDarkActive(target);
     const palette = getDefaultChartPalette(isDark, target);
+    const fontFamily = getCssVar('--font-sans', target) || "'Figtree', ui-sans-serif, system-ui, sans-serif";
     const textMuted = resolveVibeColor('muted-foreground', isDark, undefined, target);
     const textForeground = resolveVibeColor('foreground', isDark, undefined, target);
     const borderColor = resolveVibeColor('border', isDark, undefined, target);
@@ -252,6 +253,42 @@ export function applyVibeChartTheme<T extends ChartType>(
     const userSubtitle = (userPlugins.subtitle ?? {}) as Record<string, unknown>;
     const userScales = (userOptions.scales ?? {}) as Record<string, Record<string, unknown>>;
 
+    const buildCartesianScale = (cur: Record<string, unknown> = {}, tickPadding = 6) => {
+        const curGrid = (cur.grid as Record<string, unknown>) ?? {};
+        const curTicks = (cur.ticks as Record<string, unknown>) ?? {};
+        const curBorder = (cur.border as Record<string, unknown>) ?? {};
+        const curTitle = cur.title as Record<string, unknown> | undefined;
+        return {
+            ...cur,
+            grid: {
+                color: borderColor,
+                tickColor: 'transparent',
+                drawBorder: false,
+                lineWidth: 1,
+                ...curGrid,
+            },
+            ticks: {
+                color: textMuted,
+                font: { family: fontFamily, size: 11 },
+                padding: tickPadding,
+                ...curTicks,
+            },
+            border: {
+                display: false,
+                ...curBorder,
+            },
+            ...(curTitle
+                ? {
+                      title: {
+                          color: textMuted,
+                          font: { family: fontFamily, size: 11, weight: '500' },
+                          ...curTitle,
+                      },
+                  }
+                : {}),
+        };
+    };
+
     const themedScales: Record<string, unknown> = { ...userScales };
     if (config.type === 'radar' || config.type === 'polarArea') {
         const rScale = (themedScales.r ?? {}) as Record<string, unknown>;
@@ -259,19 +296,40 @@ export function applyVibeChartTheme<T extends ChartType>(
             ...rScale,
             grid: { color: borderColor, ...((rScale.grid as Record<string, unknown>) ?? {}) },
             angleLines: { color: borderColor, ...((rScale.angleLines as Record<string, unknown>) ?? {}) },
-            pointLabels: { color: textMuted, ...((rScale.pointLabels as Record<string, unknown>) ?? {}) },
-            ticks: { color: textMuted, backdropColor: 'transparent', ...((rScale.ticks as Record<string, unknown>) ?? {}) },
+            pointLabels: {
+                color: textMuted,
+                font: { family: fontFamily, size: 11 },
+                ...((rScale.pointLabels as Record<string, unknown>) ?? {}),
+            },
+            ticks: {
+                color: textMuted,
+                backdropColor: 'transparent',
+                font: { family: fontFamily, size: 10 },
+                ...((rScale.ticks as Record<string, unknown>) ?? {}),
+            },
         };
     } else if (config.type !== 'doughnut' && config.type !== 'pie') {
-        for (const axis of ['x', 'y']) {
-            const cur = (themedScales[axis] ?? {}) as Record<string, unknown>;
-            themedScales[axis] = {
-                ...cur,
-                grid: { color: borderColor, ...((cur.grid as Record<string, unknown>) ?? {}) },
-                ticks: { color: textMuted, ...((cur.ticks as Record<string, unknown>) ?? {}) },
-            };
+        themedScales.x = buildCartesianScale(themedScales.x as Record<string, unknown> | undefined, 6);
+        themedScales.y = buildCartesianScale(themedScales.y as Record<string, unknown> | undefined, 8);
+        for (const [axisId, axisCfg] of Object.entries(userScales)) {
+            if (axisId !== 'x' && axisId !== 'y' && axisCfg && typeof axisCfg === 'object') {
+                themedScales[axisId] = buildCartesianScale(axisCfg, 8);
+            }
         }
     }
+
+    const tooltipBg = typeof userTooltip.backgroundColor === 'string'
+        ? resolveVibeColor(userTooltip.backgroundColor, isDark, undefined, target)
+        : cardBg;
+    const tooltipBorder = typeof userTooltip.borderColor === 'string'
+        ? resolveVibeColor(userTooltip.borderColor, isDark, undefined, target)
+        : borderColor;
+    const tooltipTitle = typeof userTooltip.titleColor === 'string'
+        ? resolveVibeColor(userTooltip.titleColor, isDark, undefined, target)
+        : textForeground;
+    const tooltipBody = typeof userTooltip.bodyColor === 'string'
+        ? resolveVibeColor(userTooltip.bodyColor, isDark, undefined, target)
+        : textMuted;
 
     return {
         ...config,
@@ -286,20 +344,52 @@ export function applyVibeChartTheme<T extends ChartType>(
             plugins: {
                 ...userPlugins,
                 legend: {
-                    labels: { color: textMuted },
+                    display: userLegend.display !== false,
+                    position: userLegend.position ?? 'top',
+                    align: userLegend.align ?? 'end',
                     ...userLegend,
+                    labels: {
+                        color: textMuted,
+                        font: { family: fontFamily, size: 11, weight: '500' },
+                        boxWidth: 10,
+                        boxHeight: 10,
+                        usePointStyle: true,
+                        pointStyle: 'circle',
+                        padding: 16,
+                        ...((userLegend.labels as Record<string, unknown>) ?? {}),
+                    },
                 },
                 tooltip: {
-                    backgroundColor: cardBg,
-                    titleColor: textForeground,
-                    bodyColor: textMuted,
-                    borderColor,
+                    enabled: true,
+                    backgroundColor: tooltipBg,
+                    titleColor: tooltipTitle,
+                    bodyColor: tooltipBody,
+                    borderColor: tooltipBorder,
                     borderWidth: 1,
+                    padding: { top: 8, bottom: 8, left: 12, right: 12 },
                     cornerRadius: 8,
+                    displayColors: true,
+                    boxWidth: 8,
+                    boxHeight: 8,
+                    usePointStyle: true,
+                    titleFont: { family: fontFamily, size: 12, weight: '600' },
+                    bodyFont: { family: fontFamily, size: 12, weight: '400' },
                     ...userTooltip,
                 },
-                title: userTitle.display ? { color: textForeground, ...userTitle } : userTitle,
-                subtitle: userSubtitle.display ? { color: textMuted, ...userSubtitle } : userSubtitle,
+                title: userTitle.display
+                    ? {
+                          color: textForeground,
+                          font: { family: fontFamily, size: 14, weight: '600', ...((userTitle.font as Record<string, unknown>) ?? {}) },
+                          ...userTitle,
+                      }
+                    : userTitle,
+                subtitle: userSubtitle.display
+                    ? {
+                          color: textMuted,
+                          font: { family: fontFamily, size: 12, weight: '400', ...((userSubtitle.font as Record<string, unknown>) ?? {}) },
+                          ...userSubtitle,
+                      }
+                    : userSubtitle,
             },
             scales: themedScales as ChartConfiguration<T>['options'] extends { scales?: infer S } ? S : never,
         } as unknown as ChartConfiguration<T>['options'],

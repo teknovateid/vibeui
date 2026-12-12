@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Badge } from '../../react/components/Badge';
+import { Badge, type BadgeVariant } from '../../react/components/Badge';
 import { cn } from '../../react/lib/cn';
 import { DocsInlineText } from './DocsInlineText';
 
@@ -9,6 +9,7 @@ export function DocsSection({
     description,
     divider = false,
     badge,
+    badgeVariant = 'outline',
     copyLinkLabel = 'Copy section link',
     onNavigate,
     children,
@@ -19,6 +20,7 @@ export function DocsSection({
     description?: string | null;
     divider?: boolean;
     badge?: string | null;
+    badgeVariant?: BadgeVariant;
     copyLinkLabel?: string;
     onNavigate?: (url: string) => void;
     children: React.ReactNode;
@@ -35,7 +37,7 @@ export function DocsSection({
                         {title}
                     </h2>
                     {badge ? (
-                        <Badge variant="outline" size="xs" className="rounded-full">
+                        <Badge variant={badgeVariant} size="xs" className="rounded-full">
                             {badge}
                         </Badge>
                     ) : null}

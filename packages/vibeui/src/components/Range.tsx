@@ -267,6 +267,9 @@ export function Range({
                         '--range-track-height': sc.track,
                         '--range-thumb-size': sc.thumb,
                         '--range-active-color': colorToken,
+                        '--range-track-color': hasError
+                            ? 'color-mix(in srgb, var(--destructive) 20%, transparent)'
+                            : 'var(--input)',
                     } as React.CSSProperties
                 }
             >
@@ -399,7 +402,7 @@ export function Range({
                                     }}
                                     style={posStyle}
                                     className={cn(
-                                        'absolute top-0 hover:text-foreground transition-colors cursor-pointer disabled:pointer-events-none whitespace-nowrap focus:outline-none focus-visible:text-primary',
+                                        'absolute top-0 hover:text-foreground transition-colors cursor-pointer disabled:pointer-events-none disabled:opacity-40 whitespace-nowrap focus:outline-none focus-visible:text-primary focus-visible:font-semibold',
                                         m.percent > 0 && m.percent < 100 && '-translate-x-1/2',
                                         isSelected && 'text-foreground font-semibold',
                                     )}

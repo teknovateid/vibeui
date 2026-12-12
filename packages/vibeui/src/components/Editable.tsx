@@ -459,6 +459,10 @@ export function Editable({
     return (
         <div
             ref={hostRef}
+            {...{
+                'vibe:editable': '',
+                ...(size !== 'md' ? { 'vibe:editable:size': size } : {}),
+            }}
             className={cn(
                 'vibe-editable relative group/editable max-w-full',
                 block ? 'flex flex-col w-full' : 'inline-flex flex-col align-middle',
@@ -577,7 +581,7 @@ export function Editable({
                         resolvedActionLayout === 'below' ? 'flex-col items-stretch gap-1.5' : 'items-center gap-1',
                     )}
                 >
-                    <div className={cn('vibe-editable-control-wrap flex-1', controlMinWidthClass)}>
+                    <div className={cn('vibe-editable-control-wrap flex-1 min-w-0', controlMinWidthClass)}>
                         {renderEditor ? (
                             renderEditor({
                                 id: fieldId,
@@ -794,7 +798,7 @@ export function Editable({
                 </div>
             )}
 
-            <FieldMessage id={fieldId} error={resolvedError} />
+            <FieldMessage id={fieldId} error={resolvedError} marginClassName="mt-1" className="vibe-editable-error" />
         </div>
     );
 }

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Badge } from '../../react/components/Badge';
 import { Input } from '../../react/components/Input';
-import { Modal } from '../../react/components/Modal';
+import { Modal, ModalContent, ModalFooter, ModalHeader } from '../../react/components/Modal';
 import { useVibeShortcut } from '../../react/hooks/useVibeShortcut';
 import { cn } from '../../react/lib/cn';
 import type { DocsLocaleOption, DocsSearchEntry, DocsUiStrings, LocaleCode } from '../types';
@@ -303,6 +303,7 @@ export function DocsSearchModal({
 
     return (
         <Modal
+            id="global-search-modal"
             open={open}
             onOpenChange={(next) => {
                 onOpenChange(next);
@@ -311,174 +312,252 @@ export function DocsSearchModal({
                     setNotice(null);
                 }
             }}
-            size="lg"
-            title={modalStrings?.title ?? 'Quick Search'}
+            position="top"
+            size="2xl"
+            showClose={false}
+            aria-label={modalStrings?.title ?? 'Search documentation'}
         >
-            <div className="space-y-3" onKeyDown={handleKeyDown}>
-                <div className="relative">
-                    <Input
-                        type="search"
-                        value={query}
-                        onChange={(e) => {
-                            setNotice(null);
-                            setQuery(e.currentTarget.value);
-                        }}
-                        placeholder={strings.searchPlaceholder}
-                        autoFocus
-                        className={query ? 'pr-9' : undefined}
-                    />
-                    {query ? (
-                        <button
-                            type="button"
-                            onClick={() => setQuery('')}
-                            aria-label={modalStrings?.clear ?? 'Clear search'}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 size-6 rounded-md inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
-                        >
-                            <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                                <path d="M18 6 6 18M6 6l12 12" />
-                            </svg>
-                        </button>
-                    ) : null}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Search category filters">
-                    {FILTER_ORDER.map((mode) => {
-                        const active = filter === mode;
-                        return (
-                            <button
-                                key={mode}
-                                type="button"
-                                role="tab"
-                                aria-selected={active}
-                                onClick={() => setFilter(mode)}
-                                className={cn(
-                                    'px-2.5 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer border',
-                                    active
-                                        ? 'bg-primary text-primary-foreground border-primary'
-                                        : 'bg-muted/50 text-muted-foreground border-border/60 hover:text-foreground hover:bg-muted',
-                                )}
-                            >
-                                {filterLabels[mode]}
-                            </button>
-                        );
-                    })}
-                </div>
-
-                {notice ? (
-                    <div className="rounded-lg bg-primary/10 border border-primary/20 px-3 py-2 text-xs text-primary font-medium">
-                        {notice}
-                    </div>
-                ) : null}
-
-                {filtered.length === 0 ? (
-                    <div className="py-10 text-center space-y-1.5">
-                        <p className="text-sm font-semibold text-foreground">{strings.searchEmptyTitle}</p>
-                        <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                            {query && modalStrings?.emptyDesc
-                                ? modalStrings.emptyDesc.replace(':query', query)
-                                : (modalStrings?.emptyHint ?? '')}
-                        </p>
-                    </div>
-                ) : (
-                    <ul className="max-h-80 overflow-y-auto space-y-1 pr-1 scrollbar" role="listbox">
-                        {filtered.map((item, idx) => {
-                            const isPinned = item.url ? pinnedUrls.includes(item.url) : false;
-
-                            return (
-                                <li key={item.id} role="option" aria-selected={idx === selectedIdx} className="group flex items-center gap-1">
-                                    <button
-                                        type="button"
-                                        onClick={item.onSelect}
-                                        onMouseEnter={() => setSelectedIdx(idx)}
-                                        className={cn(
-                                            'flex-1 min-w-0 flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition-colors cursor-pointer',
-                                            idx === selectedIdx ? 'bg-muted text-foreground' : 'hover:bg-muted/60',
-                                        )}
-                                    >
-                                        <div className="min-w-0">
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-sm font-medium text-foreground truncate">
-                                                    {item.label}
-                                                </span>
-                                                {item.groupLabel ? (
-                                                    <span className="text-[11px] text-muted-foreground truncate">
-                                                        {item.groupLabel}
-                                                    </span>
-                                                ) : null}
-                                            </div>
-                                            {item.description ? (
-                                                <p className="text-xs text-muted-foreground truncate mt-0.5">
-                                                    {item.description}
-                                                </p>
-                                            ) : null}
-                                        </div>
-                                        <div className="flex items-center gap-1.5 shrink-0">
-                                            {item.category !== 'menu' ? (
-                                                <Badge variant="primary" size="xs" className="rounded-full">
-                                                    {categoryBadgeLabel(item.category)}
-                                                </Badge>
-                                            ) : null}
-                                            {item.tag ? (
-                                                <Badge variant="secondary" size="xs" className="rounded-full font-mono">
-                                                    {item.tag}
-                                                </Badge>
-                                            ) : null}
-                                        </div>
-                                    </button>
-                                    {item.url ? (
+            <div className="flex flex-col" onKeyDown={handleKeyDown}>
+                <ModalHeader className="p-0 gap-0 border-b border-border font-normal">
+                    <div className="relative px-4 sm:px-5 py-3 sm:py-3.5 bg-card">
+                        <div className="rounded-xl bg-muted/70 border border-border/70 focus-within:bg-muted focus-within:border-primary/40 transition-colors">
+                            <Input
+                                type="search"
+                                variant="ghost"
+                                size="lg"
+                                value={query}
+                                onChange={(e) => {
+                                    setNotice(null);
+                                    setQuery(e.currentTarget.value);
+                                }}
+                                placeholder={strings.searchPlaceholder}
+                                autoFocus
+                                className="hover:bg-transparent focus-within:ring-0"
+                                leadingIcon={
+                                    <svg className="size-5 text-muted-foreground/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <circle cx="11.5" cy="11.5" r="9.5" />
+                                        <path d="M18.5 18.5L22 22" />
+                                    </svg>
+                                }
+                                trailingIcon={
+                                    query ? (
                                         <button
                                             type="button"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                togglePin(item.url!);
-                                            }}
-                                            aria-label={isPinned ? `Unpin ${item.label}` : `Pin ${item.label}`}
-                                            title={isPinned ? 'Unpin' : 'Pin'}
-                                            className={cn(
-                                                'size-7 shrink-0 rounded-lg inline-flex items-center justify-center transition-colors cursor-pointer',
-                                                isPinned
-                                                    ? 'text-primary bg-primary/10 hover:bg-primary/20'
-                                                    : 'text-muted-foreground/50 opacity-0 group-hover:opacity-100 hover:text-foreground hover:bg-muted',
-                                            )}
+                                            onClick={() => setQuery('')}
+                                            aria-label={modalStrings?.clear ?? 'Clear search'}
+                                            className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
                                         >
-                                            <svg className="size-3.5" viewBox="0 0 24 24" fill={isPinned ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-                                                <path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+                                            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                <path d="M19 5L5 19M19 19L5 5" />
                                             </svg>
                                         </button>
-                                    ) : null}
-                                </li>
+                                    ) : undefined
+                                }
+                            />
+                        </div>
+                    </div>
+
+                    <div
+                        className="flex items-center gap-1.5 px-4 sm:px-5 py-2 border-t border-border/60 overflow-x-auto scrollbar bg-muted/40 text-xs select-none"
+                        role="tablist"
+                        aria-label="Search category filters"
+                    >
+                        {FILTER_ORDER.map((mode) => {
+                            const active = filter === mode;
+                            return (
+                                <button
+                                    key={mode}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={active}
+                                    onClick={() => setFilter(mode)}
+                                    className={cn(
+                                        'px-2.5 py-1 rounded-full text-xs font-medium transition-all duration-150 shrink-0 cursor-pointer flex items-center gap-1.5',
+                                        active
+                                            ? 'bg-primary text-primary-foreground shadow-2xs font-semibold'
+                                            : 'bg-secondary text-secondary-foreground hover:bg-primary/10 hover:text-foreground border border-border/40',
+                                    )}
+                                >
+                                    <span>{filterLabels[mode]}</span>
+                                </button>
                             );
                         })}
-                    </ul>
-                )}
+                    </div>
+                </ModalHeader>
 
-                <div className="pt-2 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
-                    <div className="flex flex-wrap items-center gap-3">
-                        <span className="inline-flex items-center gap-1">
-                            <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border/70 font-mono text-[10px]">↑↓</kbd>
+                <ModalContent className="p-2 sm:p-2.5 max-h-96 sm:max-h-104 space-y-1 scrollbar">
+                    {notice ? (
+                        <div className="rounded-lg bg-primary/10 border border-primary/20 px-3 py-2 text-xs text-primary font-medium">
+                            {notice}
+                        </div>
+                    ) : null}
+
+                    {filtered.length === 0 ? (
+                        <div className="py-12 px-4 text-center flex flex-col items-center justify-center">
+                            <div className="size-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground mb-3 shadow-inner border border-border/60">
+                                <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <circle cx="11.5" cy="11.5" r="9.5" />
+                                    <path d="M18.5 18.5L22 22" />
+                                    <path d="M9 11.5h5" />
+                                </svg>
+                            </div>
+                            <h3 className="text-sm font-semibold text-foreground">{strings.searchEmptyTitle}</h3>
+                            <p className="text-xs text-muted-foreground max-w-xs mt-1">
+                                {query && modalStrings?.emptyDesc
+                                    ? modalStrings.emptyDesc.replace(':query', query)
+                                    : (modalStrings?.emptyHint ?? '')}
+                            </p>
+                        </div>
+                    ) : (
+                        <ul className="flex flex-col gap-1" role="listbox">
+                            {filtered.map((item, idx) => {
+                                const isPinned = item.url ? pinnedUrls.includes(item.url) : false;
+                                const activeRow = idx === selectedIdx;
+
+                                return (
+                                    <li key={item.id} role="option" aria-selected={activeRow} className="group/search-row flex items-center gap-1">
+                                        <button
+                                            type="button"
+                                            onClick={item.onSelect}
+                                            onMouseEnter={() => setSelectedIdx(idx)}
+                                            className={cn(
+                                                'relative overflow-hidden flex-1 min-w-0 flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-150 text-left group/search-item',
+                                                activeRow
+                                                    ? 'bg-secondary text-foreground shadow-2xs ring-1 ring-border'
+                                                    : 'text-foreground/85 hover:bg-muted/70 hover:text-foreground',
+                                            )}
+                                        >
+                                            <div
+                                                className={cn(
+                                                    'shrink-0 size-9 rounded-lg flex items-center justify-center transition-colors border',
+                                                    activeRow
+                                                        ? 'bg-primary text-primary-foreground border-primary shadow-2xs'
+                                                        : 'bg-muted text-muted-foreground border-border/60 group-hover/search-item:text-foreground',
+                                                )}
+                                            >
+                                                <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                    <circle cx="11.5" cy="11.5" r="9.5" />
+                                                    <path d="M18.5 18.5L22 22" />
+                                                </svg>
+                                            </div>
+
+                                            <div className="flex-1 min-w-0">
+                                                <div className="flex items-center gap-2">
+                                                    <span className={cn('text-xs sm:text-sm font-semibold truncate tracking-tight text-foreground', activeRow && 'font-bold')}>
+                                                        {item.label}
+                                                    </span>
+                                                    {item.groupLabel ? (
+                                                        <span
+                                                            className={cn(
+                                                                'text-[10px] px-1.5 py-0.2 rounded-md font-medium shrink-0 border',
+                                                                activeRow
+                                                                    ? 'bg-background/80 text-foreground border-border/80'
+                                                                    : 'bg-muted text-muted-foreground border-border/60',
+                                                            )}
+                                                        >
+                                                            {item.groupLabel}
+                                                        </span>
+                                                    ) : null}
+                                                </div>
+                                                {item.description ? (
+                                                    <p className="text-[11px] sm:text-xs text-muted-foreground truncate mt-0.5">
+                                                        {item.description}
+                                                    </p>
+                                                ) : null}
+                                            </div>
+
+                                            <div className="shrink-0 flex items-center gap-1.5">
+                                                {item.tag ? (
+                                                    <kbd
+                                                        className={cn(
+                                                            'hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground border rounded shadow-2xs',
+                                                            activeRow ? 'bg-background/80 text-foreground border-border/80' : 'bg-muted border-border/80',
+                                                        )}
+                                                    >
+                                                        {item.tag}
+                                                    </kbd>
+                                                ) : null}
+
+                                                {item.category !== 'menu' ? (
+                                                    <Badge variant="primary" size="xs" className="rounded-full uppercase tracking-wider text-[10px]">
+                                                        {categoryBadgeLabel(item.category)}
+                                                    </Badge>
+                                                ) : null}
+
+                                                <svg
+                                                    className={cn(
+                                                        'size-4 transition-transform text-primary shrink-0 opacity-0 group-hover/search-item:opacity-100',
+                                                        activeRow && 'opacity-100 translate-x-0.5',
+                                                    )}
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="1.5"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    aria-hidden="true"
+                                                >
+                                                    <path d="M9 5l7 7-7 7" />
+                                                </svg>
+                                            </div>
+                                        </button>
+
+                                        {item.url ? (
+                                            <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    togglePin(item.url!);
+                                                }}
+                                                aria-label={isPinned ? `Unpin ${item.label}` : `Pin ${item.label}`}
+                                                title={isPinned ? 'Unpin' : 'Pin'}
+                                                className={cn(
+                                                    'size-7 shrink-0 rounded-lg inline-flex items-center justify-center transition-colors cursor-pointer',
+                                                    isPinned
+                                                        ? 'text-primary bg-primary/10 hover:bg-primary/20'
+                                                        : 'text-muted-foreground/50 opacity-0 group-hover/search-row:opacity-100 hover:text-foreground hover:bg-muted',
+                                                )}
+                                            >
+                                                <svg className="size-3.5" viewBox="0 0 24 24" fill={isPinned ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                                                    <path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+                                                </svg>
+                                            </button>
+                                        ) : null}
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    )}
+                </ModalContent>
+
+                <ModalFooter className="justify-between px-4 sm:px-5 py-2.5 text-[11px] select-none border-t border-border bg-card">
+                    <div className="flex items-center gap-3 text-muted-foreground">
+                        <span className="flex items-center gap-1">
+                            <kbd className="font-mono bg-muted text-muted-foreground border border-border/70 rounded px-1.5 py-0.5 text-[10px]">↑↓</kbd>
                             <span>{footerStrings?.navigation ?? 'Navigate'}</span>
                         </span>
-                        <span className="inline-flex items-center gap-1">
-                            <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border/70 font-mono text-[10px]">↵</kbd>
+                        <span className="flex items-center gap-1">
+                            <kbd className="font-mono bg-muted text-muted-foreground border border-border/70 rounded px-1.5 py-0.5 text-[10px]">↵</kbd>
                             <span>{footerStrings?.select ?? 'Select'}</span>
                         </span>
-                        <span className="inline-flex items-center gap-1">
-                            <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border/70 font-mono text-[10px]">Tab</kbd>
+                        <span className="hidden sm:flex items-center gap-1">
+                            <kbd className="font-mono bg-muted text-muted-foreground border border-border/70 rounded px-1.5 py-0.5 text-[10px]">Tab</kbd>
                             <span>{footerStrings?.category ?? 'Category'}</span>
                         </span>
-                        <span className="inline-flex items-center gap-1">
-                            <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border/70 font-mono text-[10px]">Esc</kbd>
+                        <span className="hidden sm:flex items-center gap-1">
+                            <kbd className="font-mono bg-muted text-muted-foreground border border-border/70 rounded px-1.5 py-0.5 text-[10px]">ESC</kbd>
                             <span>{footerStrings?.close ?? 'Close'}</span>
                         </span>
                     </div>
-                    <div className="flex items-center gap-2 font-medium">
+
+                    <div className="flex items-center gap-2">
                         <span>
                             {filtered.length} {footerStrings?.results ?? 'results'}
                         </span>
-                        <span className="text-border">·</span>
-                        <span className="text-foreground/80">{footerStrings?.branding ?? 'Vibe Search'}</span>
+                        <span className="text-border">•</span>
+                        <span className="font-medium text-foreground/80">{footerStrings?.branding ?? 'Vibe Search'}</span>
                     </div>
-                </div>
+                </ModalFooter>
             </div>
         </Modal>
     );

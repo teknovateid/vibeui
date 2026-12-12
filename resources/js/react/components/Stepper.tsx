@@ -266,18 +266,32 @@ export function StepperHeader({
     children,
     ...props
 }: React.HTMLAttributes<HTMLElement>) {
-    const { orientation, variant } = useStepperContext();
+    const { orientation, variant, steps } = useStepperContext();
+    const total = steps.length;
+    const listClasses =
+        orientation === 'vertical'
+            ? 'flex flex-col items-stretch w-full'
+            : variant === 'cards'
+              ? total === 2
+                  ? 'grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full'
+                  : total >= 4
+                    ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 w-full'
+                    : 'grid grid-cols-1 sm:grid-cols-3 gap-3.5 w-full'
+              : variant === 'progress'
+                ? total === 2
+                    ? 'grid grid-cols-1 sm:grid-cols-2 gap-3 w-full'
+                    : total >= 4
+                      ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 w-full'
+                      : 'grid grid-cols-1 sm:grid-cols-3 gap-3 w-full'
+                : 'flex flex-row items-center justify-between gap-2 sm:gap-3 overflow-x-auto hide-scroll py-1 w-full';
+
     return (
         <nav aria-label="Progress" className={cn('vibe-stepper-header w-full', className)} {...props}>
             <ol
                 role="tablist"
                 className={cn(
-                    'vibe-stepper-list flex list-none p-0 m-0 transition-all duration-200',
-                    orientation === 'vertical'
-                        ? 'flex-col gap-4'
-                        : variant === 'cards'
-                          ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3'
-                          : 'flex-wrap items-center gap-3',
+                    'vibe-stepper-list transition-all duration-200 list-none p-0 m-0',
+                    listClasses,
                 )}
             >
                 {children}
@@ -330,19 +344,35 @@ export function StepperStep({
     const isCompleted = !error && idx !== -1 && idx < activeIndex;
     const isLast = idx === steps.length - 1;
     const canInteract = !disabled && (stepClickable ?? clickable) && !(linear && idx > activeIndex + 1);
+    const verticalRailCls =
+        size === 'sm' ? 'left-3.5 top-7 bottom-0' : size === 'lg' ? 'left-5.5 top-11 bottom-0' : 'left-4.5 top-9 bottom-0';
+
+    const dotIndicatorCls = error
+        ? 'size-3.5 bg-destructive ring-4 ring-destructive/20'
+        : isCurrent
+          ? 'size-3.5 bg-primary ring-4 ring-primary/20 shadow-xs'
+          : isCompleted
+            ? 'size-3 bg-primary'
+            : 'size-2.5 bg-muted-foreground/40 group-hover/step:bg-muted-foreground/60';
 
     return (
         <li
             role="none"
             className={cn(
-                'vibe-stepper-item relative group flex items-center gap-2.5',
-                orientation === 'horizontal' && variant !== 'cards' && !isLast && 'flex-1 min-w-32',
+                'vibe-stepper-item relative group',
+                orientation === 'vertical'
+                    ? 'w-full flex items-start gap-4 pb-8 last:pb-0'
+                    : variant === 'cards' || variant === 'progress'
+                      ? 'w-full flex items-stretch'
+                      : isLast
+                        ? 'flex-none flex items-center'
+                        : 'flex-1 flex items-center min-w-fit',
                 className,
             )}
         >
             {orientation === 'vertical' && !isLast ? (
                 <div
-                    className="absolute left-4.5 top-10 bottom-0 -mb-4 w-0.5 bg-border overflow-hidden pointer-events-none"
+                    className={cn('absolute w-0.5 bg-border -translate-x-1/2 overflow-hidden pointer-events-none', verticalRailCls)}
                     aria-hidden="true"
                 >
                     <div className={cn('w-full bg-primary transition-all duration-300', isCompleted ? 'h-full' : 'h-0')} />
@@ -358,26 +388,35 @@ export function StepperStep({
                 disabled={!canInteract}
                 onClick={() => goTo(stepVal)}
                 className={cn(
-                    'vibe-stepper-step group/step relative flex items-center gap-2.5 text-left transition-all duration-200 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed',
-                    variant === 'cards' && 'vibe-stepper-card w-full border p-3.5 rounded-xl',
+                    'vibe-stepper-step group/step relative text-left transition-all duration-200 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed',
+                    canInteract ? 'cursor-pointer' : 'cursor-default',
                     variant === 'cards' &&
-                        (error
-                            ? 'border-destructive/60 bg-destructive/5'
-                            : isCurrent
-                              ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
-                              : isCompleted
-                                ? 'border-primary/40 bg-card'
-                                : 'border-border bg-card'),
-                    variant === 'pill' && 'rounded-full border px-3 py-1.5',
+                        cn(
+                            'vibe-stepper-card w-full p-4 border flex flex-row items-start gap-3.5 h-full',
+                            error
+                                ? 'border-destructive bg-destructive/5 ring-2 ring-destructive/20'
+                                : isCurrent
+                                  ? 'border-primary bg-primary/5 ring-2 ring-primary/20 shadow-xs'
+                                  : isCompleted
+                                    ? 'border-border bg-card hover:bg-muted/40 hover:border-primary/40 shadow-2xs'
+                                    : 'border-border/60 bg-muted/15 opacity-80 hover:opacity-100 hover:border-border',
+                        ),
                     variant === 'pill' &&
-                        (error
-                            ? 'border-destructive bg-destructive text-destructive-foreground'
-                            : isCurrent
-                              ? 'border-primary bg-primary text-primary-foreground'
-                              : isCompleted
-                                ? 'border-primary/40 bg-primary/10 text-primary'
-                                : 'border-border bg-card text-foreground'),
-                    variant === 'progress' && 'w-full',
+                        cn(
+                            'px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full border text-xs sm:text-sm font-medium gap-2 inline-flex flex-row items-center justify-center shrink-0',
+                            error
+                                ? 'border-destructive bg-destructive text-destructive-foreground ring-2 ring-destructive/20'
+                                : isCurrent
+                                  ? 'border-primary bg-primary text-primary-foreground shadow-xs ring-2 ring-primary/20'
+                                  : isCompleted
+                                    ? 'border-primary/40 bg-primary/10 text-primary hover:bg-primary/15'
+                                    : 'border-border bg-muted/40 text-muted-foreground hover:bg-muted/70 hover:text-foreground',
+                        ),
+                    variant === 'progress' && 'flex flex-col items-start gap-2.5 w-full py-1',
+                    (variant === 'default' || variant === 'dots') &&
+                        (orientation === 'vertical'
+                            ? 'inline-flex flex-row items-start gap-3.5'
+                            : 'inline-flex flex-row items-center gap-3 shrink-0'),
                     disabled && 'opacity-50',
                 )}
             >
@@ -387,7 +426,7 @@ export function StepperStep({
                             <div
                                 className={cn(
                                     'h-full rounded-full transition-all duration-300',
-                                    error ? 'bg-destructive' : isCompleted || isCurrent ? 'bg-primary' : 'bg-transparent',
+                                    error ? 'bg-destructive w-full' : isCompleted || isCurrent ? 'bg-primary w-full' : 'w-0 bg-primary',
                                 )}
                             />
                         </div>
@@ -395,42 +434,79 @@ export function StepperStep({
                     </div>
                 ) : (
                     <>
-                        {variant === 'dots' ? (
-                            <span
-                                className={cn(
-                                    'size-3 rounded-full shrink-0 transition-all',
-                                    error
-                                        ? 'bg-destructive ring-4 ring-destructive/20'
-                                        : isCompleted || isCurrent
-                                          ? 'bg-primary ring-4 ring-primary/20'
-                                          : 'bg-muted-foreground/30',
+                        {variant === 'pill' && (isCompleted || error) ? (
+                            <span className="inline-flex items-center justify-center shrink-0 -ml-0.5">
+                                {error ? (
+                                    <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <line x1="12" y1="8" x2="12" y2="12" />
+                                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                                    </svg>
+                                ) : (
+                                    <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M20 6 9 17l-5-5" />
+                                    </svg>
                                 )}
-                            />
-                        ) : (
+                            </span>
+                        ) : null}
+
+                        {variant === 'dots' ? (
+                            <span className="size-5 flex items-center justify-center shrink-0">
+                                <span className={cn('rounded-full transition-all duration-200', dotIndicatorCls)} />
+                            </span>
+                        ) : variant !== 'pill' ? (
                             <span
                                 className={cn(
-                                    'inline-flex shrink-0 items-center justify-center rounded-full border font-semibold tabular-nums transition-colors',
+                                    'inline-flex shrink-0 items-center justify-center rounded-full border font-semibold tabular-nums transition-all duration-200',
                                     sc.circle,
                                     error
-                                        ? 'bg-destructive text-destructive-foreground border-destructive'
-                                        : variant === 'pill' && isCurrent
-                                          ? 'bg-primary-foreground text-primary border-transparent'
-                                          : isCompleted || isCurrent
-                                            ? 'bg-primary text-primary-foreground border-primary'
-                                            : 'bg-muted text-muted-foreground border-border',
+                                        ? 'bg-destructive text-destructive-foreground border-destructive ring-4 ring-destructive/20 shadow-xs'
+                                        : isCurrent
+                                          ? 'bg-primary text-primary-foreground border-primary ring-4 ring-primary/20 shadow-xs'
+                                          : isCompleted
+                                            ? 'bg-primary text-primary-foreground border-primary shadow-2xs'
+                                            : 'bg-muted/50 text-muted-foreground border-border group-hover/step:border-muted-foreground/40 group-hover/step:bg-muted',
                                 )}
                             >
-                                {isCompleted ? (completedIcon ?? '✓') : (icon ?? (idx >= 0 ? idx + 1 : '•'))}
+                                {error ? (
+                                    <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <line x1="12" y1="8" x2="12" y2="12" />
+                                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                                    </svg>
+                                ) : isCompleted && !isCurrent ? (
+                                    completedIcon ?? (
+                                        <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                            <path d="M20 6 9 17l-5-5" />
+                                        </svg>
+                                    )
+                                ) : (
+                                    icon ?? (idx >= 0 ? idx + 1 : '•')
+                                )}
                             </span>
-                        )}
+                        ) : null}
+
                         {title || description ? (
-                            <span className="min-w-0">
+                            <span className="flex flex-col min-w-0 flex-1 text-left">
                                 {title ? (
                                     <span
                                         className={cn(
-                                            'block font-semibold truncate',
+                                            'transition-colors leading-snug text-left',
                                             sc.title,
-                                            variant === 'pill' && isCurrent ? 'text-primary-foreground' : 'text-foreground',
+                                            variant !== 'cards' && orientation !== 'vertical' && 'truncate',
+                                            variant === 'pill'
+                                                ? error
+                                                    ? 'text-destructive-foreground font-semibold'
+                                                    : isCurrent
+                                                      ? 'text-primary-foreground font-semibold'
+                                                      : isCompleted
+                                                        ? 'text-primary font-medium'
+                                                        : 'text-muted-foreground font-medium'
+                                                : error
+                                                  ? 'text-destructive font-semibold'
+                                                  : isCurrent
+                                                    ? 'text-foreground font-semibold'
+                                                    : isCompleted
+                                                      ? 'text-foreground font-medium'
+                                                      : 'text-muted-foreground font-medium',
                                         )}
                                     >
                                         {title}
@@ -439,9 +515,20 @@ export function StepperStep({
                                 {description ? (
                                     <span
                                         className={cn(
-                                            'block truncate',
+                                            'transition-colors leading-relaxed mt-0.5 text-left',
                                             sc.desc,
-                                            variant === 'pill' && isCurrent ? 'text-primary-foreground/80' : 'text-muted-foreground',
+                                            variant !== 'cards' && orientation !== 'vertical' && 'truncate',
+                                            variant === 'pill'
+                                                ? error
+                                                    ? 'text-destructive-foreground/85'
+                                                    : isCurrent
+                                                      ? 'text-primary-foreground/80'
+                                                      : isCompleted
+                                                        ? 'text-primary/80'
+                                                        : 'text-muted-foreground'
+                                                : error
+                                                  ? 'text-destructive/80'
+                                                  : 'text-muted-foreground',
                                         )}
                                     >
                                         {description}
@@ -453,9 +540,9 @@ export function StepperStep({
                 )}
             </button>
 
-            {orientation === 'horizontal' && !isLast && (variant === 'default' || variant === 'dots') ? (
-                <div className="hidden sm:block h-0.5 flex-1 bg-border min-w-4 overflow-hidden" aria-hidden="true">
-                    <div className={cn('h-full bg-primary transition-all duration-300', isCompleted ? 'w-full' : 'w-0')} />
+            {orientation === 'horizontal' && variant !== 'cards' && variant !== 'progress' && !isLast ? (
+                <div className="hidden sm:block flex-1 mx-3 h-0.5 bg-border relative overflow-hidden rounded-full min-w-6" aria-hidden="true">
+                    <div className={cn('absolute inset-y-0 left-0 bg-primary transition-all duration-300 rounded-full', isCompleted ? 'w-full' : 'w-0')} />
                 </div>
             ) : null}
         </li>
@@ -463,7 +550,7 @@ export function StepperStep({
 }
 
 export function StepperPanels({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return <div className={cn('vibe-stepper-panels w-full', className)} {...props} />;
+    return <div className={cn('vibe-stepper-panels w-full mt-6 transition-all duration-200', className)} {...props} />;
 }
 
 export interface StepperPanelProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -480,7 +567,7 @@ export function StepperPanel({ step, value, className, children, ...props }: Ste
             role="tabpanel"
             aria-labelledby={`${stepperId}-step-${val}`}
             hidden={!isActive}
-            className={cn('vibe-stepper-panel rounded-xl border border-border bg-card p-4 text-sm text-card-foreground', className)}
+            className={cn('vibe-stepper-panel rounded-[var(--vibe-component-radius,var(--radius-lg))] border border-border bg-card p-4 text-sm text-card-foreground', className)}
             {...props}
         >
             {children}
@@ -489,12 +576,13 @@ export function StepperPanel({ step, value, className, children, ...props }: Ste
 }
 
 export function StepperActions({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return <div className={cn('vibe-stepper-actions flex items-center justify-between gap-2 pt-2', className)} {...props} />;
+    return <div className={cn('vibe-stepper-actions flex items-center justify-between gap-3 mt-8 pt-4 border-t border-border/60 w-full', className)} {...props} />;
 }
 
 export function StepperPrevious({
     children,
     onClick,
+    className,
     ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
     const { isFirst, prev } = useStepperContext();
@@ -507,9 +595,13 @@ export function StepperPrevious({
                 onClick?.(e);
                 if (!e.defaultPrevented) prev();
             }}
+            className={cn('vibe-stepper-previous inline-flex items-center gap-1.5', className)}
             {...props}
         >
-            {children ?? 'Previous'}
+            <svg className="size-4 shrink-0 -ml-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+            </svg>
+            <span>{children ?? 'Previous'}</span>
         </Button>
     );
 }
@@ -517,6 +609,7 @@ export function StepperPrevious({
 export function StepperNext({
     children,
     onClick,
+    className,
     ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
     const { isLast, next } = useStepperContext();
@@ -529,9 +622,13 @@ export function StepperNext({
                 onClick?.(e);
                 if (!e.defaultPrevented) next();
             }}
+            className={cn('vibe-stepper-next inline-flex items-center gap-1.5', className)}
             {...props}
         >
-            {children ?? 'Next'}
+            <span>{children ?? 'Next'}</span>
+            <svg className="size-4 shrink-0 -mr-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+            </svg>
         </Button>
     );
 }
@@ -539,6 +636,7 @@ export function StepperNext({
 export function StepperFinish({
     children,
     onClick,
+    className,
     ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
     const { isLast, finish } = useStepperContext();
@@ -551,9 +649,13 @@ export function StepperFinish({
                 onClick?.(e);
                 if (!e.defaultPrevented) finish();
             }}
+            className={cn('vibe-stepper-finish inline-flex items-center gap-1.5', className)}
             {...props}
         >
-            {children ?? 'Finish'}
+            <svg className="size-4 shrink-0 -ml-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5" />
+            </svg>
+            <span>{children ?? 'Finish'}</span>
         </Button>
     );
 }

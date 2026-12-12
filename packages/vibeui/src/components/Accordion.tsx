@@ -63,7 +63,7 @@ export interface AccordionProps extends React.HTMLAttributes<HTMLDivElement> {
 const ACCORDION_CONTAINER: Record<AccordionVariant, string> = {
     default: 'border border-border bg-card shadow-2xs divide-y divide-border overflow-hidden',
     separated: 'vibe-accordion-separated space-y-3',
-    card: 'vibe-accordion-separated vibe-accordion-card space-y-3',
+    card: 'vibe-accordion-separated space-y-3',
     flush: 'vibe-accordion-flush divide-y divide-border border-b border-border',
     filled: 'vibe-accordion-filled divide-y divide-border/60 bg-muted/35 border border-border/70 overflow-hidden',
     muted: 'vibe-accordion-muted divide-y divide-border/60 bg-muted/35 border border-border/70 overflow-hidden',
@@ -225,7 +225,7 @@ export function AccordionHeading({
             aria-hidden="true"
         >
             <svg className="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m6 9 6 6 6-6" />
+                <path d="M19 9l-7 6-7-6" />
             </svg>
         </span>
     ) : null;
@@ -245,16 +245,16 @@ export function AccordionHeading({
                     }
                 }}
                 className={cn(
-                    'vibe-accordion-heading w-full flex items-center justify-between text-left font-medium transition-all duration-200 select-none cursor-pointer hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-1',
+                    'vibe-accordion-heading w-full flex items-center justify-between text-left font-medium transition-all duration-200 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-1',
                     sc.trigger,
+                    resolvedChevronPos === 'left' && 'flex-row-reverse',
                     isSeparated && (itemCtx.isOpen ? 'rounded-t-[inherit]' : 'rounded-[inherit]'),
-                    itemCtx.disabled && 'cursor-not-allowed',
+                    itemCtx.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-muted/40 text-foreground',
                     className,
                 )}
                 {...props}
             >
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    {resolvedChevronPos === 'left' ? chevronSvg : null}
                     {icon ? (
                         <div className="shrink-0 text-muted-foreground group-hover/item:text-foreground transition-colors flex items-center justify-center">
                             {icon}
@@ -278,7 +278,7 @@ export function AccordionHeading({
                         ) : null}
                     </div>
                 </div>
-                {resolvedChevronPos === 'right' ? chevronSvg : null}
+                {chevronSvg}
             </button>
         </HeadingTag>
     );
@@ -325,19 +325,12 @@ export function AccordionContent({
             role="region"
             aria-labelledby={itemCtx.headingId}
             className={cn(
-                'grid transition-[grid-template-rows,opacity] duration-200 ease-out',
+                'vibe-accordion-content grid transition-[grid-template-rows,opacity] duration-200 ease-out overflow-hidden',
                 itemCtx.isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
             )}
         >
             <div className="overflow-hidden">
-                <div
-                    className={cn(
-                        'vibe-accordion-content text-muted-foreground leading-relaxed',
-                        sc.content,
-                        className,
-                    )}
-                    {...props}
-                >
+                <div className={cn('text-muted-foreground leading-relaxed', sc.content, className)} {...props}>
                     {children}
                 </div>
             </div>
@@ -407,7 +400,7 @@ export function AccordionItem({
                     'vibe-accordion-item group/item w-full relative transition-colors',
                     isSeparated && 'vibe-accordion-card border border-border bg-card shadow-2xs transition-all duration-200 overflow-hidden',
                     isSeparated && isOpen && 'border-primary/40 ring-1 ring-primary/20 shadow-xs',
-                    disabled && 'opacity-50 pointer-events-none',
+                    disabled && 'opacity-60 pointer-events-none select-none',
                     className,
                 )}
             >

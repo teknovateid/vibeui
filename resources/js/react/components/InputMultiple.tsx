@@ -51,10 +51,12 @@ export interface InputMultipleProps {
 }
 
 const CHIP_COLORS = [
-    'bg-primary/10 text-primary border-primary/20',
     'bg-info/10 text-info border-info/20',
+    'bg-primary/10 text-primary border-primary/20',
     'bg-success/10 text-success border-success/20',
+    'bg-warning/15 text-warning-foreground border-warning/25',
     'bg-secondary text-secondary-foreground border-border',
+    'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
 ];
 
 const STATIC_CHIP_VARIANTS: Record<Exclude<InputMultipleBadgeVariant, 'auto' | 'cycle'>, string> = {
@@ -65,6 +67,14 @@ const STATIC_CHIP_VARIANTS: Record<Exclude<InputMultipleBadgeVariant, 'auto' | '
     success: 'bg-success/10 text-success border-success/20',
     warning: 'bg-warning/15 text-warning-foreground border-warning/25',
     destructive: 'bg-destructive/10 text-destructive border-destructive/20',
+};
+
+const TAG_BADGE_SIZES: Record<InputSize, string> = {
+    xs: 'px-1.5 py-0 text-[11px] rounded',
+    sm: 'px-2 py-0.5 text-xs rounded-md',
+    md: 'px-2 py-0.5 text-xs rounded-md',
+    lg: 'px-2.5 py-0.5 text-sm rounded-md',
+    xl: 'px-3 py-1 text-sm rounded-lg',
 };
 
 const TAG_MIN_HEIGHTS: Record<InputSize, string> = {
@@ -196,7 +206,8 @@ export function InputMultiple({
                         <span
                             key={`${tag}-${idx}`}
                             className={cn(
-                                'vibe-badge inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium',
+                                'vibe-badge inline-flex items-center gap-1 border font-medium',
+                                TAG_BADGE_SIZES[size] ?? TAG_BADGE_SIZES.md,
                                 chipTone,
                             )}
                         >

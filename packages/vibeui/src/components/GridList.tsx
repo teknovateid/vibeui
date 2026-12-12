@@ -29,7 +29,7 @@ export function GridList({
     persist = false,
     showSwitcher = true,
     gridClassName = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4',
-    listClassName = 'flex flex-col gap-3',
+    listClassName = 'flex flex-col gap-4',
     className,
     children,
     ...props
@@ -59,48 +59,62 @@ export function GridList({
         }
     };
 
+    const activeBtnCls = 'bg-muted text-card-foreground shadow-2xs font-semibold ring-1 ring-border/60';
+    const inactiveBtnCls = 'text-muted-foreground hover:text-card-foreground hover:bg-muted/50 font-medium';
+    const baseBtnCls = 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs transition-all duration-200 rounded-md';
+
     return (
-        <div className={cn('vibe-grid-list w-full space-y-4', className)} {...props}>
-            {title || description || actions || showSwitcher ? (
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="space-y-0.5">
-                        {title ? (
-                            <div className="flex items-center gap-2">
-                                <h3 className="text-base sm:text-lg font-semibold text-foreground tracking-tight">{title}</h3>
-                                {badge ? <Badge variant={badgeVariant} size="sm" className="rounded-full">{badge}</Badge> : null}
+        <div className={cn('vibe-grid-list w-full mx-auto', className)} {...props}>
+            {title || description || badge || actions || showSwitcher ? (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-3">
+                    <div className="w-full min-w-0">
+                        {title || description || badge ? (
+                            <div className="space-y-1 min-w-0">
+                                {(title || badge) ? (
+                                    <div className="flex items-center gap-2">
+                                        {title ? <h3 className="text-base sm:text-lg font-semibold text-foreground tracking-tight">{title}</h3> : null}
+                                        {badge ? <Badge variant={badgeVariant} size="sm" className="rounded-full">{badge}</Badge> : null}
+                                    </div>
+                                ) : null}
+                                {description ? <p className="text-xs sm:text-sm text-muted-foreground">{description}</p> : null}
                             </div>
                         ) : null}
-                        {description ? <p className="text-xs sm:text-sm text-muted-foreground">{description}</p> : null}
                     </div>
 
-                    <div className="flex items-center gap-2">
-                        {actions}
+                    <div className="flex items-center gap-2 shrink-0 sm:ml-auto">
+                        {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
                         {showSwitcher ? (
-                            <ButtonGroup variant="surface" aria-label="Grid or List view">
+                            <ButtonGroup variant="surface" size="md" className="rounded-lg shrink-0" aria-label="Grid / List">
                                 <Button
-                                    size="icon-sm"
-                                    variant={layout === 'grid' ? 'primary' : 'ghost'}
+                                    type="button"
+                                    size="sm"
+                                    variant="plain"
                                     aria-label="Grid layout"
                                     aria-pressed={layout === 'grid'}
                                     onClick={() => changeLayout('grid')}
+                                    className={cn(baseBtnCls, layout === 'grid' ? activeBtnCls : inactiveBtnCls)}
                                 >
-                                    <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                        <rect width="7" height="7" x="3" y="3" rx="1" />
-                                        <rect width="7" height="7" x="14" y="3" rx="1" />
-                                        <rect width="7" height="7" x="14" y="14" rx="1" />
-                                        <rect width="7" height="7" x="3" y="14" rx="1" />
+                                    <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <rect width="7" height="7" x="3" y="3" rx="2" />
+                                        <rect width="7" height="7" x="14" y="3" rx="2" />
+                                        <rect width="7" height="7" x="3" y="14" rx="2" />
+                                        <rect width="7" height="7" x="14" y="14" rx="2" />
                                     </svg>
+                                    <span>Grid</span>
                                 </Button>
                                 <Button
-                                    size="icon-sm"
-                                    variant={layout === 'list' ? 'primary' : 'ghost'}
+                                    type="button"
+                                    size="sm"
+                                    variant="plain"
                                     aria-label="List layout"
                                     aria-pressed={layout === 'list'}
                                     onClick={() => changeLayout('list')}
+                                    className={cn(baseBtnCls, layout === 'list' ? activeBtnCls : inactiveBtnCls)}
                                 >
-                                    <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                        <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                                    <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />
                                     </svg>
+                                    <span>List</span>
                                 </Button>
                             </ButtonGroup>
                         ) : null}

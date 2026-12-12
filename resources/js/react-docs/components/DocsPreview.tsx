@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Button, ButtonGroup } from '../../react/components/Button';
 import { Highlight } from '../../react/components/Highlight';
+import { Tabs, TabsList, TabsTrigger } from '../../react/components/Tabs';
 import { cn } from '../../react/lib/cn';
 import { REACT_DEMO_REGISTRY } from '../../react/demos';
 import type { DocsPreviewSpec, DocsUiStrings } from '../types';
@@ -64,7 +65,7 @@ function slugifyId(input: string): string {
 }
 
 const PLAIN_SEGMENT_CLS =
-    'inline-flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+    'vibe-button inline-flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 export function DocsPreview({
     spec,
@@ -440,37 +441,32 @@ export function DocsPreview({
                 {tab === 'code' ? (
                     <div className="flex flex-col">
                         {codeTabs.length > 1 ? (
-                            <div className="flex items-center gap-1 px-4 border-b border-border bg-muted/20 overflow-x-auto">
-                                {codeTabs.map((ct, idx) => {
-                                    const active = activeCodeTab === idx;
-                                    return (
-                                        <button
-                                            key={ct.label}
-                                            type="button"
-                                            onClick={() => setActiveCodeTab(idx)}
-                                            aria-pressed={active}
-                                            className={cn(
-                                                'px-3 py-2 text-xs font-medium border-b-2 transition-colors cursor-pointer whitespace-nowrap',
-                                                active
-                                                    ? 'border-primary text-foreground font-semibold'
-                                                    : 'border-transparent text-muted-foreground hover:text-foreground',
-                                            )}
-                                        >
+                            <Tabs
+                                value={String(Math.min(activeCodeTab, codeTabs.length - 1))}
+                                onValueChange={(next) => setActiveCodeTab(Number(next))}
+                                variant="underline"
+                                className="gap-0"
+                            >
+                                <TabsList className="px-4 bg-muted/20 border-b border-border">
+                                    {codeTabs.map((ct, idx) => (
+                                        <TabsTrigger key={ct.label} value={String(idx)}>
                                             {ct.label}
-                                        </button>
-                                    );
-                                })}
-                            </div>
+                                        </TabsTrigger>
+                                    ))}
+                                </TabsList>
+                            </Tabs>
                         ) : null}
-                        <Highlight
-                            code={currentCode.code}
-                            language={currentCode.language}
-                            title={currentCode.filename ?? undefined}
-                            lineNumbers
-                            copyMode="icon"
-                            maxHeight={codeTabs.length > 1 || spec.iframeUrl ? '560px' : undefined}
-                            className="border-0 rounded-none shadow-none"
-                        />
+                        <div className="vibe-preview-code relative w-full border-t border-border">
+                            <Highlight
+                                code={currentCode.code}
+                                language={currentCode.language}
+                                title={currentCode.filename ?? undefined}
+                                lineNumbers
+                                copyMode="icon"
+                                maxHeight={codeTabs.length > 1 || spec.iframeUrl ? '560px' : undefined}
+                                className="rounded-none! border-none! shadow-none!"
+                            />
+                        </div>
                     </div>
                 ) : null}
             </div>

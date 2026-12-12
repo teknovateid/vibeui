@@ -28,6 +28,7 @@ export interface SheetProps extends Omit<React.DialogHTMLAttributes<HTMLDialogEl
     behavior?: SheetBehavior;
     animation?: SheetAnimation;
     resizable?: boolean;
+    showToggle?: boolean;
     persist?: boolean;
     backdrop?: boolean;
     minSize?: number;
@@ -156,6 +157,7 @@ export function Sheet({
     behavior = 'collapsible',
     animation = 'slide',
     resizable = false,
+    showToggle = false,
     minSize = 180,
     maxSize = 640,
     minifiedSize = 80,
@@ -179,10 +181,18 @@ export function Sheet({
     const titleId = `${sheetId}-title`;
     const descId = `${sheetId}-description`;
     const isHorizontal = position === 'left' || position === 'right';
-    const isOverlay = layout === 'fixed' || layout === 'absolute';
+    const isFixed = layout === 'fixed';
+    const isAbsolute = layout === 'absolute';
+    const isOverlay = isFixed || isAbsolute;
     const resolvedDismissible = closeOnOutsideClick ?? dismissible ?? isOverlay;
     const effectiveOpen = behavior === 'static' ? true : open;
     const persistStorageKey = persist && id ? `vibe-sheet:${id}` : null;
+    const dimensionLimitClasses =
+        variant === 'sidebar'
+            ? isHorizontal
+                ? 'max-w-[calc(100vw-3rem)] md:max-w-full max-h-full'
+                : 'max-h-[calc(100dvh-3rem)] md:max-h-full max-w-full'
+            : 'max-w-full max-h-full';
 
     const initialNumericPx =
         typeof size === 'number'
@@ -235,10 +245,33 @@ export function Sheet({
     }, [customSizePx, effectiveOpen, isMinified, persistStorageKey]);
 
     const { dialogRef, shaking, requestClose, dialogEventProps } = useDialogController({
-        open: isOverlay ? effectiveOpen : false,
+        open: isFixed ? effectiveOpen : false,
         onOpenChange,
         dismissible: resolvedDismissible,
     });
+    const absRef = React.useRef<HTMLDivElement | null>(null);
+
+    React.useEffect(() => {
+        if (!isAbsolute || !effectiveOpen) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape' && resolvedDismissible) {
+                e.preventDefault();
+                onOpenChange?.(false);
+            }
+        };
+        const onPointerDown = (e: MouseEvent) => {
+            if (!resolvedDismissible || !absRef.current) return;
+            if (!absRef.current.contains(e.target as Node)) {
+                onOpenChange?.(false);
+            }
+        };
+        document.addEventListener('keydown', onKeyDown);
+        document.addEventListener('mousedown', onPointerDown);
+        return () => {
+            document.removeEventListener('keydown', onKeyDown);
+            document.removeEventListener('mousedown', onPointerDown);
+        };
+    }, [effectiveOpen, isAbsolute, onOpenChange, resolvedDismissible]);
 
     const bottomSwipeStartY = React.useRef<number | null>(null);
     const [bottomDragOffset, setBottomDragOffset] = React.useState(0);
@@ -315,6 +348,14 @@ export function Sheet({
               ? `animate-vibe-${animation}`
               : '';
 
+    const closeOverlay = React.useCallback(() => {
+        if (isAbsolute) {
+            onOpenChange?.(false);
+            return;
+        }
+        requestClose();
+    }, [isAbsolute, onOpenChange, requestClose]);
+
     const bodyTree = (
         <>
             {isOverlay && position === 'bottom' && resolvedDismissible ? (
@@ -333,7 +374,7 @@ export function Sheet({
                         if (bottomDragOffset >= 72) {
                             setBottomDragOffset(0);
                             bottomSwipeStartY.current = null;
-                            requestClose();
+                            closeOverlay();
                             return;
                         }
                         setBottomDragOffset(0);
@@ -349,40 +390,104 @@ export function Sheet({
                 </div>
             ) : null}
 
-            {title || description || showClose ? (
-                <div className="vibe-sheet-header flex items-center justify-between gap-4 px-4 py-3 border-b border-border group-[.vibe-sheet-variant-sidebar]/sheet:border-sidebar-border shrink-0">
-                    <div className="space-y-0.5 min-w-0">
-                        {title ? (
-                            <h3 id={titleId} className="text-base font-semibold text-foreground truncate">
-                                {title}
-                            </h3>
-                        ) : null}
-                        {description ? (
-                            <p id={descId} className="text-xs text-muted-foreground">
-                                {description}
-                            </p>
-                        ) : null}
-                    </div>
-                    {showClose ? (
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-sm"
-                            onClick={requestClose}
-                            aria-label="Close panel"
-                            className="vibe-sheet-close text-muted-foreground hover:text-foreground cursor-pointer rounded-lg shrink-0"
-                        >
-                            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <path d="M19 5L5 19M19 19L5 5" />
-                            </svg>
-                        </Button>
-                    ) : null}
-                </div>
+            <div className="vibe-sheet-body flex-1 flex flex-col w-full h-full min-w-0 max-h-full min-h-0 overflow-visible group-[.is-collapsed]/sheet:overflow-hidden">
+                {title || description || showClose ? (
+                    title || description ? (
+                        <div className="vibe-sheet-header flex items-center justify-between gap-4 px-4 py-3 border-b border-border group-[.vibe-sheet-variant-sidebar]/sheet:border-sidebar-border shrink-0">
+                            <div className="space-y-0.5 min-w-0">
+                                {title ? (
+                                    <h3 id={titleId} className="text-base font-semibold text-foreground truncate">
+                                        {title}
+                                    </h3>
+                                ) : null}
+                                {description ? (
+                                    <p id={descId} className="text-xs text-muted-foreground">
+                                        {description}
+                                    </p>
+                                ) : null}
+                            </div>
+                            {showClose ? (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    onClick={closeOverlay}
+                                    aria-label="Close panel"
+                                    className="vibe-sheet-close text-muted-foreground hover:text-foreground cursor-pointer rounded-lg shrink-0"
+                                >
+                                    <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M19 5L5 19M19 19L5 5" />
+                                    </svg>
+                                </Button>
+                            ) : null}
+                        </div>
+                    ) : (
+                        <div className="absolute top-3 inset-e-3 z-30 pointer-events-auto transition-opacity duration-200 group-[.is-collapsed]/sheet:hidden group-[.is-collapsed]/sheet:opacity-0 group-[.is-minified]/sheet:hidden">
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-sm"
+                                onClick={closeOverlay}
+                                aria-label="Close panel"
+                                className="vibe-sheet-close text-muted-foreground hover:text-foreground cursor-pointer rounded-lg shrink-0"
+                            >
+                                <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="M19 5L5 19M19 19L5 5" />
+                                </svg>
+                            </Button>
+                        </div>
+                    )
+                ) : null}
+
+                {children ? (hasCompoundSlots ? children : <SheetContent>{children}</SheetContent>) : null}
+
+                {footer ? <SheetFooter>{footer}</SheetFooter> : null}
+            </div>
+
+            {showToggle && behavior !== 'static' ? (
+                <Button
+                    type="button"
+                    variant="secondary"
+                    size="icon-sm"
+                    onClick={() => {
+                        if (behavior === 'minify') {
+                            handleMinifiedChange(!isMinified);
+                        } else {
+                            onOpenChange?.(!effectiveOpen);
+                        }
+                    }}
+                    aria-label="Toggle panel"
+                    className={cn(
+                        'vibe-sheet-toggle absolute rounded-full w-6 h-6 flex items-center justify-center text-muted-foreground hover:text-foreground shadow-sm z-30 transition-colors p-0',
+                        position === 'left'
+                            ? '-right-3 top-4'
+                            : position === 'right'
+                              ? '-left-3 top-4'
+                              : position === 'top'
+                                ? '-bottom-3 left-1/2 -translate-x-1/2'
+                                : '-top-3 left-1/2 -translate-x-1/2',
+                    )}
+                >
+                    <svg
+                        className={cn(
+                            'size-4 transition-transform duration-300',
+                            position === 'left' && !effectiveOpen && 'rotate-180',
+                            position === 'right' && effectiveOpen && 'rotate-180',
+                            position === 'top' && effectiveOpen && 'rotate-90',
+                            position === 'bottom' && !effectiveOpen && 'rotate-90',
+                        )}
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M15 19l-7-7 7-7" />
+                    </svg>
+                </Button>
             ) : null}
-
-            {children ? (hasCompoundSlots ? children : <SheetContent>{children}</SheetContent>) : null}
-
-            {footer ? <SheetFooter>{footer}</SheetFooter> : null}
 
             {resizable ? (
                 <SheetResizeHandle
@@ -401,7 +506,7 @@ export function Sheet({
     if (!isOverlay) {
         if (!effectiveOpen) return null;
         return (
-            <SheetContext.Provider value={{ requestClose, minified: isMinified }}>
+            <SheetContext.Provider value={{ requestClose: closeOverlay, minified: isMinified }}>
                 <aside
                     id={sheetId}
                     aria-labelledby={title ? titleId : undefined}
@@ -414,6 +519,7 @@ export function Sheet({
                         `vibe-sheet-${position}`,
                         `vibe-sheet-variant-${variant}`,
                         variant === 'sidebar' && 'vibe-sheet-sidebar',
+                        dimensionLimitClasses,
                         isMinified ? 'is-minified' : 'is-expanded',
                         SHEET_VARIANT_CLASSES[variant],
                         layout === 'sticky' && (isHorizontal ? 'sticky top-0 h-dvh' : 'sticky left-0 w-full'),
@@ -438,45 +544,92 @@ export function Sheet({
         );
     }
 
+    if (isAbsolute) {
+        if (!effectiveOpen) return null;
+        const absPositionClasses =
+            position === 'left'
+                ? 'left-0 top-0 bottom-0 h-full border-r'
+                : position === 'top'
+                  ? 'top-0 left-0 right-0 w-full border-b'
+                  : position === 'bottom'
+                    ? 'bottom-0 left-0 right-0 w-full border-t'
+                    : 'right-0 top-0 bottom-0 h-full border-l';
+
+        return (
+            <SheetContext.Provider value={{ requestClose: closeOverlay, minified: isMinified }}>
+                <div
+                    ref={absRef}
+                    id={sheetId}
+                    role="dialog"
+                    aria-modal="false"
+                    aria-labelledby={title ? titleId : undefined}
+                    aria-describedby={description ? descId : undefined}
+                    style={resolvedSizeStyle}
+                    className={cn(
+                        'vibe-sheet vibe-sheet-absolute group/sheet absolute z-60 flex flex-col shrink-0 shadow-2xl',
+                        resizable ? 'overflow-visible' : 'overflow-hidden',
+                        `vibe-sheet-${position}`,
+                        `vibe-sheet-variant-${variant}`,
+                        variant === 'sidebar' && 'vibe-sheet-sidebar',
+                        dimensionLimitClasses,
+                        'is-expanded',
+                        SHEET_VARIANT_CLASSES[variant],
+                        absPositionClasses,
+                        !resizable &&
+                            typeof size !== 'number' &&
+                            (isHorizontal ? (HORIZONTAL_SIZES[size] ?? HORIZONTAL_SIZES.md) : (VERTICAL_SIZES[size] ?? VERTICAL_SIZES.md)),
+                        slideAnimClass,
+                        className,
+                    )}
+                >
+                    {bodyTree}
+                </div>
+            </SheetContext.Provider>
+        );
+    }
+
     const dialogAttrs: Record<string, unknown> = {
         closedby: resolvedDismissible ? 'any' : 'none',
     };
 
     return (
-        <SheetContext.Provider value={{ requestClose, minified: isMinified }}>
-            <dialog
-                ref={dialogRef}
-                id={sheetId}
-                aria-labelledby={title ? titleId : undefined}
-                aria-describedby={description ? descId : undefined}
-                style={
-                    bottomDragOffset > 0
-                        ? { ...resolvedSizeStyle, transform: `translateY(${bottomDragOffset}px)` }
-                        : resolvedSizeStyle
-                }
-                {...dialogAttrs}
-                {...dialogEventProps}
-                className={cn(
-                    'vibe-sheet vibe-sheet-fixed group/sheet m-0 fixed open:flex flex-col shadow-2xl',
-                    backdrop ? 'backdrop:bg-black/50 backdrop:backdrop-blur-xs' : 'backdrop:bg-transparent backdrop:backdrop-blur-none',
-                    resizable ? 'overflow-visible' : 'overflow-hidden',
-                    `vibe-sheet-${position}`,
-                    `vibe-sheet-variant-${variant}`,
-                    variant === 'sidebar' && 'vibe-sheet-sidebar',
-                    effectiveOpen ? 'is-expanded' : 'is-collapsed',
-                    SHEET_VARIANT_CLASSES[variant],
-                    SHEET_POSITION_CLASSES[position],
-                    !resizable &&
-                        typeof size !== 'number' &&
-                        (isHorizontal ? (HORIZONTAL_SIZES[size] ?? HORIZONTAL_SIZES.md) : (VERTICAL_SIZES[size] ?? VERTICAL_SIZES.md)),
-                    effectiveOpen && slideAnimClass,
-                    shaking && 'animate-vibe-shake',
-                    className,
-                )}
-                {...props}
-            >
-                {bodyTree}
-            </dialog>
+        <SheetContext.Provider value={{ requestClose: closeOverlay, minified: isMinified }}>
+            <div className="vibe-sheet-root contents">
+                <dialog
+                    ref={dialogRef}
+                    id={sheetId}
+                    aria-labelledby={title ? titleId : undefined}
+                    aria-describedby={description ? descId : undefined}
+                    style={
+                        bottomDragOffset > 0
+                            ? { ...resolvedSizeStyle, transform: `translateY(${bottomDragOffset}px)` }
+                            : resolvedSizeStyle
+                    }
+                    {...dialogAttrs}
+                    {...dialogEventProps}
+                    className={cn(
+                        'vibe-sheet vibe-sheet-fixed group/sheet m-0 fixed open:flex flex-col shadow-2xl',
+                        backdrop ? 'backdrop:bg-black/50 backdrop:backdrop-blur-xs' : 'backdrop:bg-transparent backdrop:backdrop-blur-none',
+                        resizable ? 'overflow-visible' : 'overflow-hidden',
+                        `vibe-sheet-${position}`,
+                        `vibe-sheet-variant-${variant}`,
+                        variant === 'sidebar' && 'vibe-sheet-sidebar',
+                        dimensionLimitClasses,
+                        effectiveOpen ? 'is-expanded' : 'is-collapsed',
+                        SHEET_VARIANT_CLASSES[variant],
+                        SHEET_POSITION_CLASSES[position],
+                        !resizable &&
+                            typeof size !== 'number' &&
+                            (isHorizontal ? (HORIZONTAL_SIZES[size] ?? HORIZONTAL_SIZES.md) : (VERTICAL_SIZES[size] ?? VERTICAL_SIZES.md)),
+                        effectiveOpen && slideAnimClass,
+                        shaking && 'animate-vibe-shake',
+                        className,
+                    )}
+                    {...props}
+                >
+                    {bodyTree}
+                </dialog>
+            </div>
         </SheetContext.Provider>
     );
 }
@@ -504,7 +657,7 @@ export function SheetDescription({ className, ...props }: React.HTMLAttributes<H
 export function SheetContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
     return (
         <div
-            className={cn('vibe-sheet-content vibe-sheet-body flex-1 overflow-y-auto min-h-0 p-4 text-sm scrollbar', className)}
+            className={cn('vibe-sheet-content flex-1 overflow-y-auto min-h-0 p-4 text-sm scrollbar', className)}
             {...props}
         />
     );

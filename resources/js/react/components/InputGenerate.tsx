@@ -428,13 +428,18 @@ export function InputGenerate({
                         </button>
                     ) : null}
 
+                    {copyable && generator !== 'none' ? (
+                        <span className="h-3.5 w-px bg-border/80 self-center" aria-hidden="true" />
+                    ) : null}
+
                     {generator !== 'none' ? (
                         <button
                             type="button"
                             onClick={() => void triggerGenerate()}
                             disabled={disabled || readOnly || generating}
                             aria-label="Generate code"
-                            className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs font-medium text-foreground hover:bg-muted/80 cursor-pointer"
+                            title="Generate"
+                            className="p-1 rounded-md text-primary hover:text-primary-foreground hover:bg-primary/90 cursor-pointer transition-colors disabled:opacity-40"
                         >
                             <svg className={cn('size-3.5', generating && 'animate-spin')} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
                                 <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
@@ -442,7 +447,6 @@ export function InputGenerate({
                                 <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
                                 <path d="M16 16h5v5" />
                             </svg>
-                            <span className="hidden sm:inline">Generate</span>
                         </button>
                     ) : null}
                 </div>

@@ -66,12 +66,21 @@ interface ToastContextValue {
 const ToastContext = React.createContext<ToastContextValue | null>(null);
 
 const POSITION_CLASSES: Record<ToastPosition, string> = {
-    'top-right': 'top-4 right-4 left-auto bottom-auto items-end',
-    'top-left': 'top-4 left-4 right-auto bottom-auto items-start',
-    'bottom-right': 'bottom-4 right-4 left-auto top-auto items-end',
-    'bottom-left': 'bottom-4 left-4 right-auto top-auto items-start',
-    'top-center': 'top-4 left-1/2 -translate-x-1/2 bottom-auto items-center',
-    'bottom-center': 'bottom-4 left-1/2 -translate-x-1/2 top-auto items-center',
+    'top-right': 'top-0 left-0 right-0 bottom-auto sm:left-auto sm:right-0',
+    'top-left': 'top-0 left-0 right-0 bottom-auto sm:right-auto sm:left-0',
+    'bottom-right': 'bottom-0 left-0 right-0 top-auto sm:left-auto sm:right-0',
+    'bottom-left': 'bottom-0 left-0 right-0 top-auto sm:right-auto sm:left-0',
+    'top-center': 'top-0 left-0 right-0 bottom-auto sm:left-1/2 sm:right-auto sm:-translate-x-1/2',
+    'bottom-center': 'bottom-0 left-0 right-0 top-auto sm:left-1/2 sm:right-auto sm:-translate-x-1/2',
+};
+
+const MARGIN_CLASSES: Record<ToastPosition, string> = {
+    'top-right': 'mt-3.5 sm:mt-5 sm:mr-5',
+    'top-left': 'mt-3.5 sm:mt-5 sm:ml-5',
+    'bottom-right': 'mb-3.5 sm:mb-5 sm:mr-5',
+    'bottom-left': 'mb-3.5 sm:mb-5 sm:ml-5',
+    'top-center': 'mt-3.5 sm:mt-5',
+    'bottom-center': 'mb-3.5 sm:mb-5',
 };
 
 const TYPE_CLASSES: Record<ToastType, string> = {
@@ -178,9 +187,11 @@ export function ToastProvider({
     const [toasts, setToasts] = React.useState<ToastItem[]>([]);
     const [activePosition, setActivePosition] = React.useState<ToastPosition>(position);
     const [paused, setPaused] = React.useState(false);
+    const [heights, setHeights] = React.useState<Record<string, number>>({});
 
     const popoverRef = React.useRef<HTMLDivElement | null>(null);
     const timersRef = React.useRef<Map<string, number>>(new Map());
+    const hoverTimeoutRef = React.useRef<number | null>(null);
     const recentRef = React.useRef<Map<string, number>>(new Map());
     const toastsRef = React.useRef<ToastItem[]>([]);
     toastsRef.current = toasts;
@@ -198,6 +209,12 @@ export function ToastProvider({
             timersRef.current.delete(id);
         }
         setToasts((prev) => prev.filter((t) => t.id !== id));
+        setHeights((prev) => {
+            if (!(id in prev)) return prev;
+            const next = { ...prev };
+            delete next[id];
+            return next;
+        });
     }, []);
 
     const dismiss = React.useCallback(
@@ -287,6 +304,7 @@ export function ToastProvider({
                                   ? null
                                   : current.progress,
                         progressLabel: patch.progressLabel !== undefined ? patch.progressLabel : current.progressLabel,
+                        animation: patch.animation !== undefined ? patch.animation : current.animation,
                         icon: patch.icon !== undefined ? patch.icon : current.icon,
                     };
                     if (!paused) {
@@ -343,6 +361,7 @@ export function ToastProvider({
                 startedAt: now,
                 progress: normalizeProgress(payload.progress),
                 progressLabel: payload.progressLabel,
+                animation: payload.animation,
                 icon: payload.icon,
             };
 
@@ -405,6 +424,10 @@ export function ToastProvider({
     }, [toasts.length]);
 
     const handlePause = React.useCallback(() => {
+        if (hoverTimeoutRef.current !== null) {
+            window.clearTimeout(hoverTimeoutRef.current);
+            hoverTimeoutRef.current = null;
+        }
         setPaused(true);
         const now = Date.now();
         setToasts((prev) =>
@@ -421,19 +444,28 @@ export function ToastProvider({
     }, []);
 
     const handleResume = React.useCallback(() => {
-        setPaused(false);
-        const now = Date.now();
-        setToasts((prev) =>
-            prev.map((item) => {
-                const updated = { ...item, startedAt: now };
-                scheduleTimer(updated);
-                return updated;
-            }),
-        );
+        if (hoverTimeoutRef.current !== null) {
+            window.clearTimeout(hoverTimeoutRef.current);
+        }
+        hoverTimeoutRef.current = window.setTimeout(() => {
+            hoverTimeoutRef.current = null;
+            setPaused(false);
+            const now = Date.now();
+            setToasts((prev) =>
+                prev.map((item) => {
+                    const updated = { ...item, startedAt: now };
+                    scheduleTimer(updated);
+                    return updated;
+                }),
+            );
+        }, 300);
     }, [scheduleTimer]);
 
     React.useEffect(() => {
         return () => {
+            if (hoverTimeoutRef.current !== null) {
+                window.clearTimeout(hoverTimeoutRef.current);
+            }
             timersRef.current.forEach((timer) => window.clearTimeout(timer));
             timersRef.current.clear();
         };
@@ -457,6 +489,29 @@ export function ToastProvider({
     const popoverAttrs: Record<string, unknown> = { popover: 'manual' };
     const isTopStack = activePosition.includes('top');
 
+    const getToastTransform = (index: number): string => {
+        if (paused) {
+            let offset = 0;
+            for (let i = 0; i < index; i++) {
+                const t = toasts[i];
+                const h = (t && heights[t.id]) ? heights[t.id] : t?.title ? 66 : 46;
+                offset += h + 8;
+            }
+            return `translateY(${isTopStack ? offset : -offset}px) scale(1)`;
+        }
+        const scale = 1 - index * 0.04;
+        const y = index * 9;
+        return `translateY(${isTopStack ? y : -y}px) scale(${scale})`;
+    };
+
+    const measureToastHeight = (id: string, el: HTMLDivElement | null) => {
+        if (!el) return;
+        const nextH = el.offsetHeight;
+        if (nextH > 0 && heights[id] !== nextH) {
+            setHeights((prev) => (prev[id] === nextH ? prev : { ...prev, [id]: nextH }));
+        }
+    };
+
     return (
         <ToastContext.Provider value={ctxValue}>
             {children}
@@ -466,95 +521,107 @@ export function ToastProvider({
                 role="region"
                 aria-label="Notifications"
                 {...popoverAttrs}
-                onMouseEnter={handlePause}
-                onMouseLeave={handleResume}
-                onFocus={handlePause}
-                onBlur={(event) => {
-                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                        handleResume();
-                    }
-                }}
                 className={cn(
-                    'vibe-toast-popover fixed z-100 gap-2 w-[min(21.25rem,calc(100vw-2rem))] border-0 bg-transparent p-0 m-0 overflow-visible pointer-events-none',
-                    toasts.length === 0 ? 'hidden' : 'flex flex-col',
-                    isTopStack ? 'flex-col' : 'flex-col-reverse',
+                    'vibe-toast-popover fixed inset-auto z-100 flex-col pointer-events-none m-0 border-0 bg-transparent py-0 px-3.5 sm:px-0 w-full sm:w-fit overflow-visible',
+                    toasts.length === 0 ? 'hidden' : 'flex',
                     POSITION_CLASSES[activePosition],
+                    MARGIN_CLASSES[activePosition],
                 )}
             >
-                {toasts.map((item, idx) => (
-                    <div
-                        key={item.id}
-                        role="status"
-                        aria-live="polite"
-                        aria-atomic="true"
-                        style={!paused && idx > 0 ? { transform: `scale(${Math.max(0.92, 1 - idx * 0.03)})` } : undefined}
-                        className={cn(
-                            'vibe-toast w-full px-3.5 py-2.5 backdrop-blur-md shadow-lg pointer-events-auto flex gap-2.5 overflow-hidden transition-[transform,opacity] duration-200',
-                            resolveToastAnimClass(item.animation ?? animation),
-                            TYPE_CLASSES[item.type],
-                            item.title ? 'items-start' : 'items-center',
-                        )}
-                    >
+                <div
+                    className="relative w-full sm:w-85 flex flex-col items-center pointer-events-none"
+                    onMouseEnter={handlePause}
+                    onMouseLeave={handleResume}
+                    onFocus={handlePause}
+                    onBlur={(event) => {
+                        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                            handleResume();
+                        }
+                    }}
+                >
+                    {toasts.map((item, idx) => (
                         <div
+                            key={item.id}
+                            ref={(el) => measureToastHeight(item.id, el)}
+                            role="status"
+                            aria-live="polite"
+                            aria-atomic="true"
+                            style={{
+                                transform: getToastTransform(idx),
+                                zIndex: 50 - idx,
+                                opacity: idx > 2 && !paused ? 0 : 1,
+                                transitionProperty: 'transform, opacity',
+                                transitionDuration: '250ms',
+                            }}
                             className={cn(
-                                'vibe-toast-icon shrink-0 size-7 rounded-lg flex items-center justify-center',
-                                ICON_CLASSES[item.type],
-                                item.title && 'mt-0.5',
+                                'vibe-toast absolute left-0 right-0 px-3.5 py-2.5 backdrop-blur-md shadow-lg pointer-events-auto flex gap-2.5 overflow-hidden',
+                                resolveToastAnimClass(item.animation ?? animation),
+                                TYPE_CLASSES[item.type],
+                                item.title ? 'items-start' : 'items-center',
+                                isTopStack ? 'top-0 origin-top' : 'bottom-0 origin-bottom',
                             )}
                         >
-                            {item.icon ?? <ToastGlyph type={item.type} />}
-                        </div>
+                            <div
+                                className={cn(
+                                    'vibe-toast-icon shrink-0 size-7 rounded-lg flex items-center justify-center',
+                                    ICON_CLASSES[item.type],
+                                    item.title && 'mt-0.5',
+                                )}
+                            >
+                                {item.icon ?? <ToastGlyph type={item.type} />}
+                            </div>
 
-                        <div className="flex-1 flex flex-col min-w-0">
-                            {item.title ? (
-                                <div className="flex items-center justify-between gap-2 min-w-0">
-                                    <h4 className="text-[13px] font-semibold leading-snug text-foreground truncate">
-                                        {item.title}
-                                    </h4>
-                                    {item.progress !== null ? (
-                                        <span className="text-[11px] font-medium tabular-nums text-muted-foreground shrink-0">
+                            <div className="flex-1 flex flex-col min-w-0">
+                                {item.title ? (
+                                    <div className="flex items-center justify-between gap-2 min-w-0">
+                                        <h4 className="text-[13px] font-semibold leading-snug text-foreground truncate">
+                                            {item.title}
+                                        </h4>
+                                        {item.progress !== null ? (
+                                            <span className="text-[11px] font-medium tabular-nums text-muted-foreground shrink-0">
+                                                {item.progress}%
+                                            </span>
+                                        ) : null}
+                                    </div>
+                                ) : null}
+                                <div className={cn('flex items-start justify-between gap-2 min-w-0', item.title && 'mt-0.5')}>
+                                    <p
+                                        className={cn(
+                                            'leading-snug line-clamp-2 min-w-0 flex-1',
+                                            item.title ? 'text-xs text-muted-foreground' : 'text-[13px] font-medium text-foreground',
+                                        )}
+                                    >
+                                        {item.message}
+                                    </p>
+                                    {!item.title && item.progress !== null ? (
+                                        <span className="text-[11px] font-medium tabular-nums text-muted-foreground shrink-0 mt-0.5">
                                             {item.progress}%
                                         </span>
                                     ) : null}
                                 </div>
-                            ) : null}
-                            <div className={cn('flex items-start justify-between gap-2 min-w-0', item.title && 'mt-0.5')}>
-                                <p
-                                    className={cn(
-                                        'leading-snug line-clamp-2 min-w-0 flex-1',
-                                        item.title ? 'text-xs text-muted-foreground' : 'text-[13px] font-medium text-foreground',
-                                    )}
-                                >
-                                    {item.message}
-                                </p>
-                                {!item.title && item.progress !== null ? (
-                                    <span className="text-[11px] font-medium tabular-nums text-muted-foreground shrink-0 mt-0.5">
-                                        {item.progress}%
-                                    </span>
+                                {item.progress !== null ? (
+                                    <progress
+                                        className={cn('vibe-toast-progress', PROGRESS_CLASSES[item.type])}
+                                        max={100}
+                                        value={item.progress}
+                                        aria-label={item.progressLabel ?? item.title ?? item.message ?? 'Loading'}
+                                    />
                                 ) : null}
                             </div>
-                            {item.progress !== null ? (
-                                <progress
-                                    className={cn('vibe-toast-progress', PROGRESS_CLASSES[item.type])}
-                                    max={100}
-                                    value={item.progress}
-                                    aria-label={item.progressLabel ?? item.title ?? item.message ?? 'Loading'}
-                                />
-                            ) : null}
-                        </div>
 
-                        <button
-                            type="button"
-                            onClick={() => removeToast(item.id)}
-                            aria-label="Dismiss notification"
-                            className="vibe-toast-close shrink-0 size-6 inline-flex items-center justify-center rounded-md text-muted-foreground/70 hover:text-foreground hover:bg-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                            <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                                <path d="M18 6 6 18M6 6l12 12" />
-                            </svg>
-                        </button>
-                    </div>
-                ))}
+                            <button
+                                type="button"
+                                onClick={() => removeToast(item.id)}
+                                aria-label="Dismiss notification"
+                                className="vibe-toast-close shrink-0 text-muted-foreground/60 hover:text-foreground p-1 -mr-1 rounded-lg hover:bg-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                                <svg className="size-3.5" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 5L5 19M19 19L5 5" />
+                                </svg>
+                            </button>
+                        </div>
+                    ))}
+                </div>
             </div>
         </ToastContext.Provider>
     );
