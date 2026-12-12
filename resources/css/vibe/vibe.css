@@ -502,6 +502,7 @@ textarea:user-invalid {
         .vibe-date-time-panel,
         .vibe-calendar:not(.vibe-calendar-minimal),
         .vibe-calendar-dialog,
+        .vibe-calendar-form-dialog,
         .vibe-chat-surface,
         .vibe-qrcode,
         .vibe-todo-group,
@@ -724,9 +725,15 @@ textarea:user-invalid {
         to { translate: 100cqi; }
     }
 
+    dialog.vibe-modal:modal {
+        overscroll-behavior: contain;
+    }
+
     dialog.vibe-modal::backdrop {
         background-color: rgba(0, 0, 0, 0.5);
         backdrop-filter: blur(4px);
+        overflow: hidden;
+        overscroll-behavior: contain;
         opacity: 0;
         transition-property: opacity, display, overlay;
         transition-duration: 0.28s;

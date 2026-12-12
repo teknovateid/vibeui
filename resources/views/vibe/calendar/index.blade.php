@@ -174,7 +174,12 @@
     </div>
 
     @if ($detailModal || $contextMenu)
-        @include('vibe.calendar.modal', ['i18n' => $i18n])
+        @include('vibe.calendar.modal', [
+            'i18n' => $i18n,
+            'categories' => $categories,
+            'resolvedLocale' => $resolvedLocale,
+            'firstDayOfWeek' => $firstDayOfWeek,
+        ])
     @endif
 
     @if ($contextMenu)

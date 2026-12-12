@@ -4,7 +4,7 @@
     aria-label="{{ $i18n['views']['month'] ?? 'Month' }}"
     class="vibe-calendar-month w-full overflow-x-auto"
 >
-    <div class="min-w-168">
+    <div class="min-w-2xl">
         {{-- Weekday Column Headers --}}
         <div role="row" class="grid grid-cols-7 border-b border-border/80 bg-muted/30">
             <template x-for="day in weekdayHeaders" :key="day.dow">
@@ -24,10 +24,10 @@
                     role="gridcell"
                     @click="if ($event.target === $event.currentTarget) handleDateClick(cell.iso, null)"
                     @contextmenu.prevent="openContextMenu($event, { date: cell.iso, dayEvents: cell.events })"
-                    class="vibe-calendar-cell relative min-h-24 sm:min-h-28 p-1.5 border-r border-b border-border/60 [&:nth-child(7n)]:border-r-0 [&:nth-last-child(-n+7)]:border-b-0 transition-colors flex flex-col gap-1.5"
+                    class="vibe-calendar-cell relative min-h-24 sm:min-h-28 p-1.5 border-r border-b border-border/60 nth-[7n]:border-r-0 nth-last-[-n+7]:border-b-0 transition-colors flex flex-col gap-1.5"
                     :class="{
                         'bg-muted/20 text-muted-foreground': !cell.isCurrentMonth,
-                        'bg-primary/[0.04]': cell.isToday,
+                        'bg-primary/4': cell.isToday,
                         'bg-muted/10': !cell.isToday && cell.isCurrentMonth && weekendTint && cell.isWeekend,
                         'opacity-30': !cell.visible,
                     }"
@@ -74,13 +74,13 @@
                                 </template>
                                 <span
                                     x-show="ev.startTimeText"
-                                    class="text-[11px] font-medium text-foreground leading-snug line-clamp-2 break-words"
+                                    class="text-[11px] font-medium text-foreground leading-snug line-clamp-2 wrap-break-word"
                                     x-text="ev.title"
                                 ></span>
 
                                 <span x-show="!ev.startTimeText" class="flex items-start gap-1.5 min-w-0">
                                     <span class="size-1.5 rounded-full shrink-0 mt-1" :class="ev.style.dot" aria-hidden="true"></span>
-                                    <span class="text-[11px] font-medium text-foreground leading-snug line-clamp-2 break-words" x-text="ev.title"></span>
+                                    <span class="text-[11px] font-medium text-foreground leading-snug line-clamp-2 wrap-break-word" x-text="ev.title"></span>
                                 </span>
                             </button>
                         </template>
