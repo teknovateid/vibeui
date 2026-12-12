@@ -2,6 +2,7 @@
 
 @props([
     'variant' => 'default',
+    'padding' => 'md',
 ])
 
 @php
@@ -14,7 +15,14 @@
         default => 'bg-card border border-border shadow-2xs',
     };
 
-    $classes = "vibe-card text-card-foreground p-4 {$variantClasses}";
+    $paddingClasses = match ($padding) {
+        'none' => 'p-0',
+        'sm' => 'p-3',
+        'lg' => 'p-6',
+        default => 'p-4',
+    };
+
+    $classes = "vibe-card text-card-foreground {$paddingClasses} {$variantClasses}";
 @endphp
 
 <div {{ $attributes->twMerge(['class' => $classes]) }}>
