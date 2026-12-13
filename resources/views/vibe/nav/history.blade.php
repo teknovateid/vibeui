@@ -122,8 +122,8 @@
 })()">
     {{-- Label / Toggle Header --}}
     <div class="minified:hidden! flex items-center justify-between w-full py-1 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider group/nav-label select-none">
-        <button type="button" @click="open = !open" class="flex items-center gap-2 hover:text-foreground cursor-pointer flex-1 min-w-0">
-            <svg id="{{ $chevronId }}" class="size-3 shrink-0" :class="ready ? 'transition-transform duration-300' : ''" style="transform: {{ $open ? 'none' : 'rotate(-90deg)' }};" x-bind:style="`transform: ${open ? 'none' : 'rotate(-90deg)'}`" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" @click="open = !open" :aria-expanded="open ? 'true' : 'false'" aria-controls="{{ $gridId }}" class="flex items-center gap-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm cursor-pointer flex-1 min-w-0">
+            <svg id="{{ $chevronId }}" aria-hidden="true" class="size-3 shrink-0" :class="ready ? 'transition-transform duration-300' : ''" style="transform: {{ $open ? 'none' : 'rotate(-90deg)' }};" x-bind:style="`transform: ${open ? 'none' : 'rotate(-90deg)'}`" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M19 9l-7 6-7-6" />
             </svg>
             <span class="whitespace-nowrap truncate">{{ $title }}</span>
@@ -157,6 +157,7 @@
                 var ns = 'http://www.w3.org/2000/svg';
                 var svg = document.createElementNS(ns, 'svg');
                 svg.setAttribute('class', cls);
+                svg.setAttribute('aria-hidden', 'true');
                 svg.setAttribute('viewBox', '0 0 24 24');
                 svg.setAttribute('fill', 'none');
                 svg.setAttribute('stroke', 'currentColor');
@@ -179,9 +180,10 @@
                     var isActive = currentUrl === item.url;
                     var a = document.createElement('a');
                     a.href = safeHref;
+                    if (isActive) a.setAttribute('aria-current', 'page');
                     a.setAttribute('vibe:nav:pin-title', item.title || item.url);
                     a.setAttribute('vibe:nav:tooltip', item.title || item.url);
-                    a.className = 'flex items-center px-2.5 py-1.5 rounded-md text-xs font-medium w-full relative group/nav-item cursor-pointer ' + minCls + ' ' +
+                    a.className = 'flex items-center px-2.5 py-1.5 rounded-md text-xs font-medium w-full relative group/nav-item focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer ' + minCls + ' ' +
                         (isActive ? 'bg-muted text-foreground font-semibold'
                                   : 'text-muted-foreground hover:bg-muted hover:text-foreground');
 

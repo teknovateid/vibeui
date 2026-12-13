@@ -63,6 +63,7 @@
     <div {{ $attributes->twMerge(['class' => 'vibe-breadcrumb flex flex-wrap gap-4 items-center justify-between w-full']) }}>
         <nav aria-label="{{ __('vibe/breadcrumb.breadcrumb') }}" class="flex flex-col gap-1.5 text-sm font-medium text-muted-foreground min-w-0">
             @php
+                $resolvedHeadingTag = preg_replace('/[^a-zA-Z0-9]/', '', (string) ($titleTag ?? 'h2')) ?: 'h2';
                 $titleUserClasses = trim($titleClass ?? '');
                 $hasTitleCustomFontSize = (bool) preg_match('/(?:^|\s)(?:[a-z0-9-]+:)*text-(xs|sm|base|lg|[0-9]+xl|\[[^\]]+\])(?:\s|$)/', $titleUserClasses);
                 $headingDefaultSize = $hasTitleCustomFontSize ? '' : 'text-xl md:text-2xl ';
@@ -71,10 +72,10 @@
                     $headingClasses = twMerge($headingClasses, $titleClass);
                 }
             @endphp
-            <{{ $titleTag ?? 'h2' }} class="{{ $headingClasses }}">
+            <{{ $resolvedHeadingTag }} class="{{ $headingClasses }}">
                 {{ $title === true ? config('app.name') : $title }}
-            </{{ $titleTag ?? 'h2' }}>
-            <ol class="vibe-breadcrumb-list flex items-center {{ $wrap ? 'flex-wrap' : 'flex-nowrap overflow-x-auto hide-scroll' }} gap-2 sm:gap-2.5 min-w-0">
+            </{{ $resolvedHeadingTag }}>
+            <ol class="vibe-breadcrumb-list flex items-center {{ $wrap ? 'flex-wrap' : 'flex-nowrap overflow-x-auto hide-scroll' }} gap-2 sm:gap-2.5 min-w-0 list-none p-0 m-0">
                 @if ($slot->isNotEmpty())
                     {{ $slot }}
                 @else
@@ -96,7 +97,7 @@
     </div>
 @elseif ($title && !$hasItems)
     @php
-        $tag = $titleTag ?? 'span';
+        $tag = preg_replace('/[^a-zA-Z0-9]/', '', (string) ($titleTag ?? 'span')) ?: 'span';
         $userClasses = trim(($attributes->get('class') ?? '') . ' ' . ($titleClass ?? ''));
         $hasCustomFontSize = (bool) preg_match('/(?:^|\s)(?:[a-z0-9-]+:)*text-(xs|sm|base|lg|[0-9]+xl|\[[^\]]+\])(?:\s|$)/', $userClasses);
         $defaultSize = $hasCustomFontSize ? '' : 'text-xl md:text-2xl ';
@@ -121,7 +122,7 @@
     @endif
 @elseif (!$title && $hasItems)
     <nav aria-label="{{ __('vibe/breadcrumb.breadcrumb') }}" {{ $attributes->twMerge(['class' => 'vibe-breadcrumb inline-flex items-center text-sm font-medium text-muted-foreground min-w-0']) }}>
-        <ol class="vibe-breadcrumb-list flex items-center {{ $wrap ? 'flex-wrap' : 'flex-nowrap overflow-x-auto hide-scroll' }} gap-2 sm:gap-2.5 min-w-0">
+        <ol class="vibe-breadcrumb-list flex items-center {{ $wrap ? 'flex-wrap' : 'flex-nowrap overflow-x-auto hide-scroll' }} gap-2 sm:gap-2.5 min-w-0 list-none p-0 m-0">
             @if ($slot->isNotEmpty())
                 {{ $slot }}
             @else

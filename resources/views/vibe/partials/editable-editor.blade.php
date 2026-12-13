@@ -13,6 +13,7 @@
     'clearable' => false,
     'rows' => 3,
     'autoResize' => true,
+    'required' => false,
 ])
 
 @if ($type === 'select')
@@ -25,6 +26,7 @@
         :size="$size"
         :searchable="$searchable"
         :clearable="$clearable"
+        :required="$required"
         :keyboard="true"
     />
 @elseif (in_array($type, ['date', 'datetime', 'time'], true))
@@ -36,6 +38,7 @@
         :placeholder="$placeholder"
         :size="$size"
         :clearable="$clearable"
+        :required="$required"
     />
 @elseif ($type === 'textarea')
     <vibe:textarea
@@ -45,5 +48,6 @@
         :autoResize="$autoResize"
         :placeholder="$placeholder"
         :size="$size"
+        :required="$required"
     >{{ $rawValue }}</vibe:textarea>
 @endif

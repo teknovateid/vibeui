@@ -194,6 +194,7 @@ function readConfig(host) {
         mode,
         type,
         name: host.getAttribute('vibe:editable:name') || 'value',
+        label: host.getAttribute('vibe:editable:label') || '',
         options: readHostOptions(host),
         placeholder: host.getAttribute('vibe:editable:placeholder') || '',
         emptyText: host.getAttribute('vibe:editable:empty-text') || t('empty', 'Click to edit'),
@@ -508,13 +509,46 @@ function hasOpenChildPopup(container) {
     return false;
 }
 
+function linkControlError(host, control, shown) {
+    if (!host || !control) return;
+    const errorId = host.id ? `${host.id}-error` : null;
+    const descId = host.id ? `${host.id}-description` : null;
+    const hasDesc = Boolean(descId && typeof document !== 'undefined' && document.getElementById(descId));
+    const currentIds = (control.getAttribute('aria-describedby') || '')
+        .split(/\s+/)
+        .filter((id) => id && id !== errorId);
+    if (hasDesc && !currentIds.includes(descId)) {
+        currentIds.unshift(descId);
+    }
+    if (shown && errorId) {
+        currentIds.push(errorId);
+    }
+    if (currentIds.length > 0) {
+        control.setAttribute('aria-describedby', currentIds.join(' '));
+    } else {
+        control.removeAttribute('aria-describedby');
+    }
+
+    control.setAttribute('aria-invalid', shown ? 'true' : 'false');
+    if (shown) {
+        control.classList.remove('border-input', 'focus:border-primary', 'focus:ring-primary/20', 'focus-visible:border-primary', 'focus-visible:ring-primary/20');
+        control.classList.add('border-destructive', 'focus:border-destructive', 'focus:ring-destructive/20', 'focus-visible:border-destructive', 'focus-visible:ring-destructive/20');
+    } else {
+        control.classList.remove('border-destructive', 'focus:border-destructive', 'focus:ring-destructive/20', 'focus-visible:border-destructive', 'focus-visible:ring-destructive/20');
+        control.classList.add('border-input', 'focus:border-primary', 'focus:ring-primary/20', 'focus-visible:border-primary', 'focus-visible:ring-primary/20');
+    }
+}
+
 function renderHostError(host, message, control = null) {
     if (!host || !message) return;
     if (control) {
-        control.setAttribute('aria-invalid', 'true');
-        control.setAttribute('aria-describedby', `${host.id}-error`);
-        control.classList.remove('border-input', 'focus:border-primary', 'focus:ring-primary/20', 'focus-visible:border-primary', 'focus-visible:ring-primary/20');
-        control.classList.add('border-destructive', 'focus:border-destructive', 'focus:ring-destructive/20', 'focus-visible:border-destructive', 'focus-visible:ring-destructive/20');
+        linkControlError(host, control, true);
+    } else {
+        const trigger = host.querySelector(':scope > .vibe-editable-trigger, :scope > .vibe-editable-display-wrap .vibe-editable-trigger');
+        if (trigger) {
+            trigger.setAttribute('aria-invalid', 'true');
+            trigger.classList.add('border-destructive');
+        }
     }
 
     let errEl = host.querySelector(':scope > .vibe-editable-error');
@@ -542,11 +576,13 @@ function clearHostError(host, control = null) {
     if (!host) return;
     const errEl = host.querySelector(':scope > .vibe-editable-error');
     if (errEl) errEl.remove();
+    const trigger = host.querySelector(':scope > .vibe-editable-trigger, :scope > .vibe-editable-display-wrap .vibe-editable-trigger');
+    if (trigger) {
+        trigger.removeAttribute('aria-invalid');
+        trigger.classList.remove('border-destructive');
+    }
     if (control) {
-        control.removeAttribute('aria-invalid');
-        control.removeAttribute('aria-describedby');
-        control.classList.remove('border-destructive', 'focus:border-destructive', 'focus:ring-destructive/20', 'focus-visible:border-destructive', 'focus-visible:ring-destructive/20');
-        control.classList.add('border-input', 'focus:border-primary', 'focus:ring-primary/20', 'focus-visible:border-primary', 'focus-visible:ring-primary/20');
+        linkControlError(host, control, false);
     }
 }
 
@@ -587,6 +623,30 @@ function setLoadingState(session, loading) {
         session.saveBtn.disabled = loading;
         session.saveBtn.setAttribute('aria-busy', loading ? 'true' : 'false');
         session.saveBtn.classList.toggle('opacity-70', loading);
+        const iconClass = SIZE_CLASSES[session.config?.size]?.icon || 'size-3.5';
+        if (loading) {
+            const spinner = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            spinner.setAttribute('viewBox', '0 0 24 24');
+            spinner.setAttribute('fill', 'none');
+            spinner.setAttribute('aria-hidden', 'true');
+            spinner.setAttribute('class', `animate-spin ${iconClass}`);
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('cx', '12');
+            circle.setAttribute('cy', '12');
+            circle.setAttribute('r', '9');
+            circle.setAttribute('stroke', 'currentColor');
+            circle.setAttribute('stroke-width', '2.5');
+            circle.setAttribute('class', 'opacity-25');
+            const arc = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            arc.setAttribute('d', 'M12 3a9 9 0 0 1 9 9');
+            arc.setAttribute('stroke', 'currentColor');
+            arc.setAttribute('stroke-width', '2.5');
+            arc.setAttribute('stroke-linecap', 'round');
+            spinner.append(circle, arc);
+            session.saveBtn.replaceChildren(spinner);
+        } else {
+            session.saveBtn.replaceChildren(createSvgIcon('M20 6 9 17l-5-5', iconClass));
+        }
     }
     if (session.cancelBtn) {
         session.cancelBtn.disabled = loading;
@@ -995,6 +1055,19 @@ async function saveSession(session = activeSession, { fromBlur = false } = {}) {
     commitSuccess(session, nextValue, displayText);
 }
 
+function applyControlAccessibility(control, config) {
+    if (!control) return;
+    control.setAttribute('aria-invalid', 'false');
+    const accessibleName = config.label || config.placeholder || config.name;
+    if (accessibleName) {
+        control.setAttribute('aria-label', accessibleName);
+    }
+    const descId = config.id ? `${config.id}-description` : null;
+    if (descId && typeof document !== 'undefined' && document.getElementById(descId)) {
+        control.setAttribute('aria-describedby', descId);
+    }
+}
+
 function buildBuiltinControl(config, initialValue, sizePreset) {
     if (config.type === 'textarea') {
         const ta = document.createElement('textarea');
@@ -1003,6 +1076,7 @@ function buildBuiltinControl(config, initialValue, sizePreset) {
         ta.placeholder = config.placeholder || '';
         ta.required = config.required;
         ta.className = `${CONTROL_BASE_CLASSES} ${sizePreset.textarea} resize-y min-h-[2.5rem]`;
+        applyControlAccessibility(ta, config);
         if (config.autoResize) {
             requestAnimationFrame(() => resizeTextarea(ta));
             ta.addEventListener('input', () => resizeTextarea(ta));
@@ -1014,6 +1088,7 @@ function buildBuiltinControl(config, initialValue, sizePreset) {
         const sel = document.createElement('select');
         sel.required = config.required;
         sel.className = `${CONTROL_BASE_CLASSES} ${sizePreset.select} cursor-pointer`;
+        applyControlAccessibility(sel, config);
         config.options.forEach((opt) => {
             const optionEl = document.createElement('option');
             optionEl.value = String(opt.value);
@@ -1027,11 +1102,14 @@ function buildBuiltinControl(config, initialValue, sizePreset) {
     }
 
     const input = document.createElement('input');
-    input.type = ['email', 'url', 'tel', 'number', 'date', 'time', 'password'].includes(config.type) ? config.type : 'text';
+    input.type = config.type === 'datetime'
+        ? 'datetime-local'
+        : (['email', 'url', 'tel', 'number', 'date', 'time', 'password'].includes(config.type) ? config.type : 'text');
     input.value = String(initialValue ?? '');
     input.placeholder = config.placeholder || '';
     input.required = config.required;
     input.className = `${CONTROL_BASE_CLASSES} ${sizePreset.control}`;
+    applyControlAccessibility(input, config);
     return input;
 }
 
@@ -1120,6 +1198,10 @@ export function openSession(host) {
 
     if (existingServerError) {
         host.insertBefore(groupEl, existingServerError);
+        const primaryCtrl = groupEl.querySelector('input:not([type="hidden"]), textarea, select');
+        if (primaryCtrl) {
+            linkControlError(host, primaryCtrl, true);
+        }
     } else {
         host.appendChild(groupEl);
     }
@@ -1256,6 +1338,7 @@ export function openSession(host) {
                 || e.target.tagName === 'SELECT'
                 || e.target.closest?.('[role="combobox"]')
             ) {
+                if (!config.submitOnEnter) return;
                 e.preventDefault();
                 e.stopPropagation();
                 saveSession(session);
