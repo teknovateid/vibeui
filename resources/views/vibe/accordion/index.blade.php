@@ -61,6 +61,7 @@
                 }
                 const idx = this.selected.indexOf(val);
                 if (idx > -1) {
+                    if (!this.collapsible && this.selected.length <= 1) return;
                     this.selected.splice(idx, 1);
                 } else {
                     this.selected.push(val);

@@ -25,6 +25,7 @@
 >
     {{-- Vertical Connector Line (Rail) --}}
     <div
+        aria-hidden="true"
         x-show="orientation === 'vertical' && !isLastStep(@js($stepVal))"
         x-cloak
         class="absolute w-0.5 bg-border -translate-x-1/2 overflow-hidden pointer-events-none"
@@ -40,7 +41,10 @@
     <button
         type="button"
         role="tab"
+        data-step-value="{{ $stepVal }}"
         x-bind:id="stepperId + '-step-' + @js($stepVal)"
+        x-bind:aria-controls="stepperId + '-panel-' + @js($stepVal)"
+        x-bind:tabindex="isStepActive(@js($stepVal)) ? '0' : '-1'"
         x-bind:aria-selected="isStepActive(@js($stepVal)) ? 'true' : 'false'"
         x-bind:aria-current="isStepActive(@js($stepVal)) ? 'step' : null"
         x-bind:disabled="!isStepAccessible(@js($stepVal))"
@@ -69,12 +73,12 @@
                 class="inline-flex items-center justify-center shrink-0 -ml-0.5"
             >
                 <span x-show="isStepCompleted(@js($stepVal)) && !isStepError(@js($stepVal))">
-                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg aria-hidden="true" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M20 6 9 17l-5-5"/>
                     </svg>
                 </span>
                 <span x-show="isStepError(@js($stepVal))">
-                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg aria-hidden="true" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
                     </svg>
                 </span>
@@ -103,7 +107,7 @@
                     @if ($completedIcon)
                         {!! $completedIcon !!}
                     @else
-                        <svg class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <svg aria-hidden="true" class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M20 6 9 17l-5-5"/>
                         </svg>
                     @endif
@@ -111,7 +115,7 @@
 
                 {{-- Error Icon when error --}}
                 <span x-show="isStepError(@js($stepVal))" x-cloak>
-                    <svg class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg aria-hidden="true" class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="12" y1="8" x2="12" y2="12"/>
                         <line x1="12" y1="16" x2="12.01" y2="16"/>
                     </svg>
@@ -156,6 +160,7 @@
 
     {{-- Horizontal Connector Line (Excluded for 'cards' and 'progress') --}}
     <div
+        aria-hidden="true"
         x-show="orientation === 'horizontal' && variant !== 'cards' && variant !== 'progress' && !isLastStep(@js($stepVal))"
         x-cloak
         class="hidden sm:block flex-1 mx-3 h-0.5 bg-border relative overflow-hidden rounded-full min-w-6"

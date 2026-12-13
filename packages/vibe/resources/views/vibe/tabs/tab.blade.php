@@ -136,7 +136,7 @@
         ]"
     >
         @if (isset($icon))
-            <span class="vibe-tabs-icon inline-flex shrink-0 items-center justify-center [&>svg]:size-4 text-current">
+            <span class="vibe-tabs-icon inline-flex shrink-0 items-center justify-center [&>svg]:size-4 text-current" aria-hidden="true">
                 {{ $icon }}
             </span>
         @endif
@@ -179,7 +179,7 @@
         ]"
     >
         @if (isset($icon))
-            <span class="vibe-tabs-icon inline-flex shrink-0 items-center justify-center [&>svg]:size-4 text-current">
+            <span class="vibe-tabs-icon inline-flex shrink-0 items-center justify-center [&>svg]:size-4 text-current" aria-hidden="true">
                 {{ $icon }}
             </span>
         @endif

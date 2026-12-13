@@ -3,17 +3,53 @@ import { cn } from '../lib/cn';
 import { Badge, type BadgeVariant } from './Badge';
 
 export type TabsVariant = 'pill' | 'underline' | 'button' | 'sidebar';
-export type TabsLayout = 'rows' | 'cols';
+export type TabsLayout = 'rows' | 'cols' | 'columns' | '2-cols' | 'vertical';
 export type TabsOrientation = 'horizontal' | 'vertical';
 export type TabsMobileMode = 'auto' | 'collapsible' | 'scroll' | 'stack';
 export type TabsSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+export type TabsButtonVariant =
+    | 'primary'
+    | 'secondary'
+    | 'outline'
+    | 'ghost'
+    | 'surface'
+    | 'destructive'
+    | 'danger'
+    | 'success'
+    | 'warning'
+    | 'info'
+    | 'default';
+
+const TAB_BUTTON_VARIANT_MAP: Record<TabsButtonVariant, string> = {
+    primary: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90',
+    secondary: 'bg-secondary text-secondary-foreground shadow-2xs hover:bg-secondary/80',
+    outline: 'border border-input bg-background text-foreground shadow-2xs hover:bg-muted hover:text-foreground',
+    ghost: 'text-foreground hover:bg-muted hover:text-foreground active:bg-muted/80',
+    surface: 'bg-card border border-border/80 text-card-foreground shadow-2xs hover:bg-muted/60',
+    destructive: 'bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive',
+    danger: 'bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive',
+    success: 'bg-success text-success-foreground shadow-xs hover:bg-success/90 focus-visible:ring-success',
+    warning: 'bg-warning text-warning-foreground shadow-xs hover:bg-warning/90 focus-visible:ring-warning',
+    info: 'bg-info text-info-foreground shadow-xs hover:bg-info/90 focus-visible:ring-info',
+    default: 'border border-border bg-card text-card-foreground shadow-2xs hover:bg-muted hover:text-foreground',
+};
+
+function mergeRefs<T>(...refs: Array<React.Ref<T> | undefined>): React.RefCallback<T> {
+    return (node) => {
+        for (const ref of refs) {
+            if (typeof ref === 'function') ref(node);
+            else if (ref && typeof ref === 'object') (ref as React.MutableRefObject<T | null>).current = node;
+        }
+    };
+}
 
 interface TabsContextValue {
     baseId: string;
     activeTab: string;
     setActiveTab: (value: string) => void;
+    registerTab: (value: string, disabled?: boolean) => void;
     variant: TabsVariant;
-    layout: TabsLayout;
+    layout: 'rows' | 'cols';
     size: TabsSize;
     fitted: boolean;
     mobileMode: Exclude<TabsMobileMode, 'auto'>;
@@ -48,25 +84,28 @@ export interface TabsProps extends React.HTMLAttributes<HTMLDivElement> {
     fitted?: boolean;
 }
 
-export function Tabs({
-    id,
-    value,
-    selected,
-    defaultValue,
-    default: defaultAlias,
-    onValueChange,
-    variant = 'pill',
-    layout = 'rows',
-    orientation,
-    mobileMode = 'auto',
-    persist = false,
-    syncUrl = false,
-    size = 'md',
-    fitted = false,
-    className,
-    children,
-    ...props
-}: TabsProps) {
+export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs(
+    {
+        id,
+        value,
+        selected,
+        defaultValue,
+        default: defaultAlias,
+        onValueChange,
+        variant = 'pill',
+        layout = 'rows',
+        orientation,
+        mobileMode = 'auto',
+        persist = false,
+        syncUrl = false,
+        size = 'md',
+        fitted = false,
+        className,
+        children,
+        ...props
+    },
+    ref,
+) {
     const reactId = React.useId();
     const baseId = id ?? `vibe-tabs-${reactId.replace(/:/g, '')}`;
     const controlledValue = value ?? selected;
@@ -93,6 +132,20 @@ export function Tabs({
     });
     const [mobileOpen, setMobileOpen] = React.useState(false);
     const activeTab = controlledValue !== undefined ? controlledValue : uncontrolled;
+    const enabledTabsRef = React.useRef<string[]>([]);
+
+    const registerTab = React.useCallback(
+        (tabValue: string, isDisabled = false) => {
+            if (isDisabled) return;
+            if (!enabledTabsRef.current.includes(tabValue)) {
+                enabledTabsRef.current.push(tabValue);
+            }
+            if (controlledValue === undefined && !uncontrolled) {
+                setUncontrolled((prev) => prev || enabledTabsRef.current[0] || tabValue);
+            }
+        },
+        [controlledValue, uncontrolled],
+    );
 
     const setActiveTab = React.useCallback(
         (next: string) => {
@@ -123,8 +176,14 @@ export function Tabs({
         [controlledValue, onValueChange, persist, storageKey, syncParam],
     );
 
-    const resolvedLayout: TabsLayout =
-        variant === 'sidebar' || orientation === 'vertical' ? 'cols' : layout;
+    const isCols =
+        variant === 'sidebar' ||
+        orientation === 'vertical' ||
+        layout === 'cols' ||
+        layout === 'columns' ||
+        layout === '2-cols' ||
+        layout === 'vertical';
+    const resolvedLayout: 'rows' | 'cols' = isCols ? 'cols' : 'rows';
     const resolvedMobileMode: Exclude<TabsMobileMode, 'auto'> =
         mobileMode === 'auto' ? (resolvedLayout === 'cols' ? 'collapsible' : 'scroll') : mobileMode;
 
@@ -134,6 +193,7 @@ export function Tabs({
                 baseId,
                 activeTab,
                 setActiveTab,
+                registerTab,
                 variant,
                 layout: resolvedLayout,
                 size,
@@ -144,6 +204,7 @@ export function Tabs({
             }}
         >
             <div
+                ref={ref}
                 id={baseId}
                 className={cn(
                     'vibe-tabs',
@@ -162,24 +223,34 @@ export function Tabs({
             </div>
         </TabsContext.Provider>
     );
-}
+});
+
+Tabs.displayName = 'Tabs';
 
 export interface TabsListProps extends React.HTMLAttributes<HTMLDivElement> {
     fitted?: boolean;
     grow?: boolean;
     footer?: React.ReactNode;
     mobileTitle?: string;
+    label?: string;
 }
 
-export function TabsList({
-    fitted: listFitted,
-    grow = false,
-    footer,
-    mobileTitle = 'Select tab',
-    className,
-    children,
-    ...props
-}: TabsListProps) {
+export const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(function TabsList(
+    {
+        fitted: listFitted,
+        grow = false,
+        footer,
+        mobileTitle = 'Select tab',
+        label,
+        'aria-label': ariaLabel,
+        'aria-labelledby': ariaLabelledBy,
+        className,
+        children,
+        onKeyDown,
+        ...props
+    },
+    ref,
+) {
     const { variant, layout, fitted, activeTab, mobileMode, mobileOpen, setMobileOpen } = useTabsContext();
     const listRef = React.useRef<HTMLDivElement | null>(null);
     const isFitted = listFitted || grow || fitted;
@@ -246,21 +317,26 @@ export function TabsList({
     }, [activeTab, children, mobileTitle]);
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+        onKeyDown?.(event);
+        if (event.defaultPrevented) return;
         const container = listRef.current;
         if (!container) return;
 
-        const tabs = Array.from(container.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([disabled])'));
+        const tabs = Array.from(container.querySelectorAll<HTMLElement>('[role="tab"]:not([disabled]):not([aria-disabled="true"])'));
         const currentIdx = tabs.findIndex((t) => t === document.activeElement);
         if (currentIdx === -1 || tabs.length === 0) return;
 
+        const isRtl = layout === 'rows' && typeof getComputedStyle === 'function' && getComputedStyle(container).direction === 'rtl';
         const nextKeys = layout === 'cols' ? ['ArrowDown'] : ['ArrowRight'];
         const prevKeys = layout === 'cols' ? ['ArrowUp'] : ['ArrowLeft'];
 
         let nextIdx: number | null = null;
         if (nextKeys.includes(event.key)) {
-            nextIdx = (currentIdx + 1) % tabs.length;
+            const delta = isRtl ? -1 : 1;
+            nextIdx = (currentIdx + delta + tabs.length) % tabs.length;
         } else if (prevKeys.includes(event.key)) {
-            nextIdx = (currentIdx - 1 + tabs.length) % tabs.length;
+            const delta = isRtl ? 1 : -1;
+            nextIdx = (currentIdx + delta + tabs.length) % tabs.length;
         } else if (event.key === 'Home') {
             nextIdx = 0;
         } else if (event.key === 'End') {
@@ -269,14 +345,20 @@ export function TabsList({
 
         if (nextIdx !== null) {
             event.preventDefault();
-            tabs[nextIdx].focus();
-            tabs[nextIdx].click();
+            const targetTab = tabs[nextIdx];
+            targetTab.focus();
+            targetTab.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+            if (!targetTab.hasAttribute('href')) {
+                targetTab.click();
+            }
         }
     };
 
+    const resolvedTablistLabel = ariaLabel ?? label ?? (ariaLabelledBy ? undefined : mobileTitle);
+
     return (
         <div
-            ref={listRef}
+            ref={mergeRefs(listRef, ref)}
             onKeyDown={handleKeyDown}
             className={cn(
                 'vibe-tabs-list select-none hide-scroll relative',
@@ -298,12 +380,12 @@ export function TabsList({
                     >
                         <div className="flex items-center gap-2.5 min-w-0">
                             {activeTriggerMeta.icon ? (
-                                <span className="size-4 shrink-0 inline-flex items-center justify-center text-primary [&>svg]:size-4 [&>svg]:shrink-0">
+                                <span className="size-4 shrink-0 inline-flex items-center justify-center text-primary [&>svg]:size-4 [&>svg]:shrink-0" aria-hidden="true">
                                     {activeTriggerMeta.icon}
                                 </span>
                             ) : (
                                 <span className="size-4 shrink-0 inline-flex items-center justify-center text-muted-foreground" aria-hidden="true">
-                                    <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                         <rect width="7" height="7" x="3" y="3" rx="1.5" />
                                         <rect width="7" height="7" x="14" y="3" rx="1.5" />
                                         <rect width="7" height="7" x="14" y="14" rx="1.5" />
@@ -344,6 +426,8 @@ export function TabsList({
             ) : null}
             <div
                 role="tablist"
+                aria-label={resolvedTablistLabel}
+                aria-labelledby={ariaLabelledBy}
                 aria-orientation={layout === 'cols' ? 'vertical' : 'horizontal'}
                 className={cn(
                     'contents md:contents',
@@ -360,7 +444,9 @@ export function TabsList({
             {footer ? <div className="hidden md:block mt-auto p-3 border-t border-border/40">{footer}</div> : null}
         </div>
     );
-}
+});
+
+TabsList.displayName = 'TabsList';
 
 const TAB_SIZES: Record<TabsVariant, Record<TabsSize, string>> = {
     pill: {
@@ -396,26 +482,48 @@ const TAB_SIZES: Record<TabsVariant, Record<TabsSize, string>> = {
 export interface TabsTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     value: string;
     icon?: React.ReactNode;
+    right?: React.ReactNode;
     badge?: string | number;
     badgeVariant?: BadgeVariant;
+    href?: string;
+    target?: string;
+    rel?: string;
+    activeVariant?: TabsButtonVariant;
+    inactiveVariant?: TabsButtonVariant;
+    size?: TabsSize;
 }
 
-export function TabsTrigger({
-    value,
-    icon,
-    badge,
-    badgeVariant = 'secondary',
-    disabled,
-    className,
-    children,
-    onClick,
-    ...props
-}: TabsTriggerProps) {
-    const { baseId, activeTab, setActiveTab, variant, layout, size, mobileMode } = useTabsContext();
+export const TabsTrigger = React.forwardRef<HTMLElement, TabsTriggerProps>(function TabsTrigger(
+    {
+        value,
+        icon,
+        right,
+        badge,
+        badgeVariant = 'secondary',
+        href,
+        target,
+        rel,
+        activeVariant,
+        inactiveVariant,
+        size: sizeOverride,
+        disabled,
+        className,
+        children,
+        onClick,
+        ...props
+    },
+    ref,
+) {
+    const { baseId, activeTab, setActiveTab, registerTab, variant, layout, size: ctxSize, mobileMode } = useTabsContext();
+    const resolvedSize = sizeOverride ?? ctxSize;
     const isActive = activeTab === value;
     const tabId = `${baseId}-tab-${value}`;
     const panelId = `${baseId}-panel-${value}`;
     const hasCustomRadius = typeof className === 'string' && /(?:^|\s)(?:[a-z0-9-]+:)*rounded(?:-[^\s]+)?(?=\s|$)/.test(className);
+
+    React.useLayoutEffect(() => {
+        registerTab(value, Boolean(disabled));
+    }, [disabled, registerTab, value]);
 
     const activeClasses = (() => {
         if (variant === 'sidebar') {
@@ -427,7 +535,8 @@ export function TabsTrigger({
                 : 'border-b-2 border-primary text-foreground font-semibold -mb-px rounded-none bg-transparent hover:bg-transparent shadow-none forced-colors:border-current';
         }
         if (variant === 'button') {
-            return 'bg-primary text-primary-foreground shadow-xs font-medium forced-colors:outline-2 forced-colors:outline-solid';
+            const btnCls = activeVariant ? TAB_BUTTON_VARIANT_MAP[activeVariant] : TAB_BUTTON_VARIANT_MAP.primary;
+            return `${btnCls} font-medium shadow-xs forced-colors:outline-2 forced-colors:outline-solid`;
         }
         return 'bg-card text-foreground shadow-xs font-semibold ring-1 ring-border/50 forced-colors:outline-2 forced-colors:outline-solid';
     })();
@@ -439,13 +548,81 @@ export function TabsTrigger({
                 : 'border-b-2 border-transparent text-muted-foreground hover:text-foreground hover:border-muted-foreground/40 rounded-none bg-transparent font-medium hover:bg-transparent shadow-none';
         }
         if (variant === 'button') {
-            return 'border border-border bg-card text-card-foreground shadow-2xs hover:bg-muted hover:text-foreground font-medium';
+            const btnCls = inactiveVariant ? TAB_BUTTON_VARIANT_MAP[inactiveVariant] : TAB_BUTTON_VARIANT_MAP.default;
+            return `${btnCls} font-medium shadow-2xs`;
         }
         return 'text-muted-foreground hover:text-foreground hover:bg-muted/60 font-medium';
     })();
 
+    const sharedClassName = cn(
+        'vibe-tabs-tab relative inline-flex items-center select-none font-medium !transition-colors duration-150 gap-2 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+        disabled && href && 'pointer-events-none opacity-50',
+        hasCustomRadius && 'vibe-rounded-custom',
+        layout === 'cols' || variant === 'sidebar' ? 'w-auto md:w-full justify-start text-left whitespace-nowrap' : 'justify-center',
+        mobileMode === 'scroll'
+            ? 'shrink-0 snap-start whitespace-nowrap'
+            : mobileMode === 'collapsible' || mobileMode === 'stack'
+              ? 'max-md:w-full max-md:justify-start max-md:text-left'
+              : '',
+        TAB_SIZES[variant][resolvedSize],
+        isActive ? activeClasses : inactiveClasses,
+        className,
+    );
+
+    const innerContent = (
+        <>
+            {icon ? (
+                <span className="vibe-tabs-icon inline-flex shrink-0 items-center justify-center [&>svg]:size-4 text-current" aria-hidden="true">
+                    {icon}
+                </span>
+            ) : null}
+            <span className="vibe-tabs-label truncate">{children}</span>
+            {right ? (
+                <span className="vibe-tabs-right ms-auto inline-flex items-center shrink-0">{right}</span>
+            ) : badge !== undefined && badge !== '' ? (
+                <span className="vibe-tabs-badge ms-auto inline-flex items-center shrink-0">
+                    <Badge variant={badgeVariant} size="xs" className="rounded-full px-1.5 py-0 text-[10px] font-mono leading-tight">
+                        {badge}
+                    </Badge>
+                </span>
+            ) : null}
+        </>
+    );
+
+    if (href) {
+        return (
+            <a
+                ref={ref as React.Ref<HTMLAnchorElement>}
+                id={tabId}
+                href={href}
+                target={target}
+                rel={rel}
+                role="tab"
+                aria-selected={isActive}
+                aria-controls={panelId}
+                aria-disabled={disabled ? 'true' : undefined}
+                tabIndex={isActive ? 0 : -1}
+                onClick={(event) => {
+                    if (disabled) {
+                        event.preventDefault();
+                        return;
+                    }
+                    onClick?.(event as unknown as React.MouseEvent<HTMLButtonElement>);
+                    if (!event.defaultPrevented) {
+                        setActiveTab(value);
+                    }
+                }}
+                className={sharedClassName}
+                {...(props as React.AnchorHTMLAttributes<HTMLAnchorElement>)}
+            >
+                {innerContent}
+            </a>
+        );
+    }
+
     return (
         <button
+            ref={ref as React.Ref<HTMLButtonElement>}
             id={tabId}
             type="button"
             role="tab"
@@ -455,52 +632,45 @@ export function TabsTrigger({
             disabled={disabled}
             onClick={(event) => {
                 onClick?.(event);
-                if (!disabled) setActiveTab(value);
+                if (!disabled) {
+                    setActiveTab(value);
+                    if (mobileMode === 'scroll') {
+                        const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+                        event.currentTarget.scrollIntoView?.({
+                            behavior: reduced ? 'auto' : 'smooth',
+                            block: 'nearest',
+                            inline: 'nearest',
+                        });
+                    }
+                }
             }}
-            className={cn(
-                'vibe-tabs-tab relative inline-flex items-center select-none font-medium !transition-colors duration-150 gap-2 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
-                hasCustomRadius && 'vibe-rounded-custom',
-                layout === 'cols' || variant === 'sidebar' ? 'w-auto md:w-full justify-start text-left whitespace-nowrap' : 'justify-center',
-                mobileMode === 'scroll'
-                    ? 'shrink-0 snap-start whitespace-nowrap'
-                    : mobileMode === 'collapsible' || mobileMode === 'stack'
-                      ? 'max-md:w-full max-md:justify-start max-md:text-left'
-                      : '',
-                TAB_SIZES[variant][size],
-                isActive ? activeClasses : inactiveClasses,
-                className,
-            )}
+            className={sharedClassName}
             {...props}
         >
-            {icon ? (
-                <span className="vibe-tabs-icon inline-flex shrink-0 items-center justify-center [&>svg]:size-4 text-current">
-                    {icon}
-                </span>
-            ) : null}
-            <span className="vibe-tabs-label truncate">{children}</span>
-            {badge !== undefined && badge !== '' ? (
-                <span className="vibe-tabs-badge ms-auto inline-flex items-center shrink-0">
-                    <Badge variant={badgeVariant} size="xs" className="rounded-full px-1.5 py-0 text-[10px] font-mono leading-tight">
-                        {badge}
-                    </Badge>
-                </span>
-            ) : null}
+            {innerContent}
         </button>
     );
-}
+});
+
+TabsTrigger.displayName = 'TabsTrigger';
 
 export interface TabsPanelsProps extends React.HTMLAttributes<HTMLDivElement> {}
 
-export function TabsPanels({ className, ...props }: TabsPanelsProps) {
-    return <div className={cn('vibe-tabs-panels flex-1 min-w-0', className)} {...props} />;
-}
+export const TabsPanels = React.forwardRef<HTMLDivElement, TabsPanelsProps>(function TabsPanels({ className, ...props }, ref) {
+    return <div ref={ref} className={cn('vibe-tabs-panels flex-1 min-w-0', className)} {...props} />;
+});
+
+TabsPanels.displayName = 'TabsPanels';
 
 export interface TabsPanelProps extends React.HTMLAttributes<HTMLDivElement> {
     value: string;
     lazy?: boolean;
 }
 
-export function TabsPanel({ value, lazy = false, className, children, ...props }: TabsPanelProps) {
+export const TabsPanel = React.forwardRef<HTMLDivElement, TabsPanelProps>(function TabsPanel(
+    { value, lazy = false, className, children, ...props },
+    ref,
+) {
     const { baseId, activeTab, setActiveTab, layout, variant } = useTabsContext();
     const isActive = activeTab === value;
     const tabId = `${baseId}-tab-${value}`;
@@ -512,24 +682,30 @@ export function TabsPanel({ value, lazy = false, className, children, ...props }
         if (isActive) setMountedOnce(true);
     }, [isActive]);
 
-    React.useEffect(() => {
+    React.useLayoutEffect(() => {
         const el = panelRef.current;
         if (!el) return;
+        if (isActive) {
+            el.removeAttribute('hidden');
+        } else if (lazy && !mountedOnce) {
+            el.setAttribute('hidden', '');
+        } else {
+            el.setAttribute('hidden', 'until-found');
+        }
         const onBeforeMatch = () => setActiveTab(value);
         el.addEventListener('beforematch', onBeforeMatch);
         return () => el.removeEventListener('beforematch', onBeforeMatch);
-    }, [setActiveTab, value]);
+    }, [isActive, lazy, mountedOnce, setActiveTab, value]);
 
     return (
         <div
-            ref={panelRef}
+            ref={mergeRefs(panelRef, ref)}
             id={panelId}
             role="tabpanel"
             aria-labelledby={tabId}
-            tabIndex={0}
-            hidden={!isActive}
+            tabIndex={isActive ? 0 : undefined}
             className={cn(
-                'vibe-tabs-panel w-full focus-visible:outline-none',
+                'vibe-tabs-panel w-full focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 rounded-md',
                 (layout === 'cols' || variant === 'sidebar') && 'flex-1 min-w-0',
                 className,
             )}
@@ -538,14 +714,20 @@ export function TabsPanel({ value, lazy = false, className, children, ...props }
             {!lazy || mountedOnce ? children : null}
         </div>
     );
-}
+});
 
-export function TabsItem({ className, ...props }: TabsTriggerProps) {
-    return <TabsTrigger className={cn('vibe-tabs-item', className)} {...props} />;
-}
+TabsPanel.displayName = 'TabsPanel';
+
+export const TabsItem = React.forwardRef<HTMLElement, TabsTriggerProps>(function TabsItem({ className, ...props }, ref) {
+    return <TabsTrigger ref={ref} className={cn('vibe-tabs-item', className)} {...props} />;
+});
+
+TabsItem.displayName = 'TabsItem';
 
 export const Tab = TabsTrigger;
 
-export function TabsContent({ className, ...props }: TabsPanelProps) {
-    return <TabsPanel className={cn('vibe-tabs-content', className)} {...props} />;
-}
+export const TabsContent = React.forwardRef<HTMLDivElement, TabsPanelProps>(function TabsContent({ className, ...props }, ref) {
+    return <TabsPanel ref={ref} className={cn('vibe-tabs-content', className)} {...props} />;
+});
+
+TabsContent.displayName = 'TabsContent';

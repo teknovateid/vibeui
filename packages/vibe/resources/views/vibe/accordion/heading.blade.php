@@ -13,7 +13,8 @@
         type="button"
         @click="toggle(itemValue, itemDisabled)"
         :disabled="accordionDisabled || itemDisabled"
-        :aria-expanded="isOpen(itemValue)"
+        :aria-disabled="(!collapsible && isOpen(itemValue) && (type === 'single' || (Array.isArray(selected) && selected.length <= 1))) ? 'true' : null"
+        :aria-expanded="isOpen(itemValue) ? 'true' : 'false'"
         :aria-controls="'accordion-content-' + itemValue"
         :id="'accordion-trigger-' + itemValue"
         :class="{
@@ -24,7 +25,8 @@
             'py-3.5 px-4 text-sm gap-3': size !== 'xs' && size !== 'sm' && size !== 'lg' && size !== 'xl',
             'flex-row-reverse': chevronPosition === 'left',
             'cursor-not-allowed opacity-50': accordionDisabled || itemDisabled,
-            'cursor-pointer hover:bg-muted/40 text-foreground': !accordionDisabled && !itemDisabled,
+            'cursor-default text-foreground': !accordionDisabled && !itemDisabled && !collapsible && isOpen(itemValue) && (type === 'single' || (Array.isArray(selected) && selected.length <= 1)),
+            'cursor-pointer hover:bg-muted/40 text-foreground': !accordionDisabled && !itemDisabled && (collapsible || !isOpen(itemValue) || (type === 'multiple' && Array.isArray(selected) && selected.length > 1)),
             'rounded-t-[inherit]': (variant === 'separated' || variant === 'card') && isOpen(itemValue),
             'rounded-[inherit]': (variant === 'separated' || variant === 'card') && !isOpen(itemValue)
         }"
@@ -73,6 +75,7 @@
         {{-- Right/Left: Animated Rotating Chevron Icon --}}
         <template x-if="chevron">
             <span
+                aria-hidden="true"
                 class="shrink-0 text-muted-foreground transition-transform duration-200 ease-out"
                 :class="{
                     'rotate-180 text-foreground': isOpen(itemValue),
@@ -83,7 +86,7 @@
                     'size-4': size !== 'xs' && size !== 'sm' && size !== 'lg' && size !== 'xl'
                 }"
             >
-                <svg class="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M19 9l-7 6-7-6" />
                 </svg>
             </span>

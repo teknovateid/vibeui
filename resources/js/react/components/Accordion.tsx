@@ -12,6 +12,7 @@ interface AccordionContextValue {
     chevronPosition: 'left' | 'right';
     type: 'single' | 'multiple';
     collapsible: boolean;
+    disabled: boolean;
     openValues: string[];
     toggleValue: (value: string, itemDisabled?: boolean) => void;
     registerDefaultOpen: (value: string) => void;
@@ -24,6 +25,7 @@ const AccordionContext = React.createContext<AccordionContextValue>({
     chevronPosition: 'right',
     type: 'single',
     collapsible: true,
+    disabled: false,
     openValues: [],
     toggleValue: () => {},
     registerDefaultOpen: () => {},
@@ -51,11 +53,13 @@ function useAccordionItemContext(): AccordionItemContextValue {
 export interface AccordionProps extends React.HTMLAttributes<HTMLDivElement> {
     type?: 'single' | 'multiple';
     collapsible?: boolean;
+    disabled?: boolean;
     variant?: AccordionVariant;
     size?: AccordionSize;
     chevron?: boolean;
     chevronPosition?: 'left' | 'right';
     value?: string | string[];
+    selected?: string | string[];
     defaultValue?: string | string[];
     onValueChange?: (value: string | string[]) => void;
 }
@@ -82,28 +86,43 @@ function normalizeValueList(val: string | string[] | undefined): string[] {
     return Array.isArray(val) ? val : val !== '' ? [val] : [];
 }
 
-export function Accordion({
-    type = 'single',
-    collapsible = true,
-    variant = 'default',
-    size = 'md',
-    chevron = true,
-    chevronPosition = 'right',
-    value,
-    defaultValue,
-    onValueChange,
-    className,
-    children,
-    ...props
-}: AccordionProps) {
-    const isControlled = value !== undefined;
+function mergeRefs<T>(...refs: Array<React.Ref<T> | undefined>): React.RefCallback<T> {
+    return (node) => {
+        for (const ref of refs) {
+            if (typeof ref === 'function') ref(node);
+            else if (ref && typeof ref === 'object') (ref as React.MutableRefObject<T | null>).current = node;
+        }
+    };
+}
+
+export const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(function Accordion(
+    {
+        type = 'single',
+        collapsible = true,
+        disabled = false,
+        variant = 'default',
+        size = 'md',
+        chevron = true,
+        chevronPosition = 'right',
+        value,
+        selected,
+        defaultValue,
+        onValueChange,
+        className,
+        children,
+        ...props
+    },
+    ref,
+) {
+    const controlledInput = value ?? selected;
+    const isControlled = controlledInput !== undefined;
     const hasExplicitDefault = defaultValue !== undefined;
     const [uncontrolledValues, setUncontrolledValues] = React.useState<string[]>(() =>
         normalizeValueList(defaultValue),
     );
     const seededDefaultsRef = React.useRef<Set<string>>(new Set());
 
-    const openValues = isControlled ? normalizeValueList(value) : uncontrolledValues;
+    const openValues = isControlled ? normalizeValueList(controlledInput) : uncontrolledValues;
 
     const commitValues = React.useCallback(
         (nextList: string[]) => {
@@ -119,7 +138,7 @@ export function Accordion({
 
     const toggleValue = React.useCallback(
         (itemValue: string, itemDisabled = false) => {
-            if (itemDisabled) return;
+            if (disabled || itemDisabled) return;
             const currentlyOpen = openValues.includes(itemValue);
 
             if (type === 'multiple') {
@@ -139,7 +158,7 @@ export function Accordion({
                 commitValues([itemValue]);
             }
         },
-        [collapsible, commitValues, openValues, type],
+        [collapsible, commitValues, disabled, openValues, type],
     );
 
     const registerDefaultOpen = React.useCallback(
@@ -165,12 +184,14 @@ export function Accordion({
                 chevronPosition,
                 type,
                 collapsible,
+                disabled,
                 openValues,
                 toggleValue,
                 registerDefaultOpen,
             }}
         >
             <div
+                ref={ref}
                 className={cn(
                     'vibe-accordion w-full',
                     ACCORDION_CONTAINER[variant] ?? ACCORDION_CONTAINER.default,
@@ -182,7 +203,9 @@ export function Accordion({
             </div>
         </AccordionContext.Provider>
     );
-}
+});
+
+Accordion.displayName = 'Accordion';
 
 export interface AccordionHeadingProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     headingLevel?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'div';
@@ -194,25 +217,32 @@ export interface AccordionHeadingProps extends React.ButtonHTMLAttributes<HTMLBu
     chevronPosition?: 'left' | 'right';
 }
 
-export function AccordionHeading({
-    headingLevel = 'h3',
-    subtitle,
-    icon,
-    badge,
-    badgeVariant = 'secondary',
-    chevron: chevronOverride,
-    chevronPosition: chevronPosOverride,
-    className,
-    children,
-    onClick,
-    ...props
-}: AccordionHeadingProps) {
+export const AccordionHeading = React.forwardRef<HTMLButtonElement, AccordionHeadingProps>(function AccordionHeading(
+    {
+        headingLevel = 'h3',
+        subtitle,
+        icon,
+        badge,
+        badgeVariant = 'secondary',
+        chevron: chevronOverride,
+        chevronPosition: chevronPosOverride,
+        className,
+        children,
+        onClick,
+        ...props
+    },
+    ref,
+) {
     const accCtx = React.useContext(AccordionContext);
     const itemCtx = useAccordionItemContext();
     const sc = ACCORDION_SIZES[accCtx.size] ?? ACCORDION_SIZES.md;
     const showChevron = chevronOverride ?? accCtx.chevron;
     const resolvedChevronPos = chevronPosOverride ?? accCtx.chevronPosition;
     const isSeparated = accCtx.variant === 'separated' || accCtx.variant === 'card';
+    const isNonCollapsibleOpen =
+        !accCtx.collapsible &&
+        itemCtx.isOpen &&
+        (accCtx.type === 'single' || accCtx.openValues.length <= 1);
     const HeadingTag = headingLevel;
 
     const chevronSvg = showChevron ? (
@@ -220,11 +250,11 @@ export function AccordionHeading({
             className={cn(
                 'shrink-0 text-muted-foreground transition-transform duration-200 ease-out inline-flex items-center justify-center',
                 sc.chevron,
-                itemCtx.isOpen && 'rotate-180',
+                itemCtx.isOpen && 'rotate-180 text-foreground',
             )}
             aria-hidden="true"
         >
-            <svg className="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M19 9l-7 6-7-6" />
             </svg>
         </span>
@@ -233,9 +263,11 @@ export function AccordionHeading({
     return (
         <HeadingTag className="m-0 p-0 font-normal">
             <button
+                ref={ref}
                 id={itemCtx.headingId}
                 type="button"
                 aria-expanded={itemCtx.isOpen}
+                aria-disabled={isNonCollapsibleOpen ? 'true' : undefined}
                 aria-controls={itemCtx.panelId}
                 disabled={itemCtx.disabled}
                 onClick={(e) => {
@@ -249,14 +281,18 @@ export function AccordionHeading({
                     sc.trigger,
                     resolvedChevronPos === 'left' && 'flex-row-reverse',
                     isSeparated && (itemCtx.isOpen ? 'rounded-t-[inherit]' : 'rounded-[inherit]'),
-                    itemCtx.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-muted/40 text-foreground',
+                    itemCtx.disabled
+                        ? 'cursor-not-allowed opacity-50'
+                        : isNonCollapsibleOpen
+                          ? 'cursor-default text-foreground'
+                          : 'cursor-pointer hover:bg-muted/40 text-foreground',
                     className,
                 )}
                 {...props}
             >
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     {icon ? (
-                        <div className="shrink-0 text-muted-foreground group-hover/item:text-foreground transition-colors flex items-center justify-center">
+                        <div className="shrink-0 text-muted-foreground group-hover/item:text-foreground transition-colors flex items-center justify-center" aria-hidden="true">
                             {icon}
                         </div>
                     ) : null}
@@ -282,7 +318,9 @@ export function AccordionHeading({
             </button>
         </HeadingTag>
     );
-}
+});
+
+AccordionHeading.displayName = 'AccordionHeading';
 
 export const AccordionTrigger = AccordionHeading;
 
@@ -290,18 +328,21 @@ export interface AccordionContentProps extends React.HTMLAttributes<HTMLDivEleme
     forceMount?: boolean;
 }
 
-export function AccordionContent({
-    forceMount = false,
-    className,
-    children,
-    ...props
-}: AccordionContentProps) {
+export const AccordionContent = React.forwardRef<HTMLDivElement, AccordionContentProps>(function AccordionContent(
+    {
+        forceMount = false,
+        className,
+        children,
+        ...props
+    },
+    ref,
+) {
     const accCtx = React.useContext(AccordionContext);
     const itemCtx = useAccordionItemContext();
     const sc = ACCORDION_SIZES[accCtx.size] ?? ACCORDION_SIZES.md;
     const regionRef = React.useRef<HTMLDivElement | null>(null);
 
-    React.useEffect(() => {
+    React.useLayoutEffect(() => {
         const el = regionRef.current;
         if (!el) return;
         if (!itemCtx.isOpen && !forceMount) {
@@ -310,7 +351,7 @@ export function AccordionContent({
             el.removeAttribute('hidden');
         }
         const onBeforeMatch = () => {
-            if (!itemCtx.isOpen) {
+            if (!itemCtx.isOpen && !itemCtx.disabled) {
                 itemCtx.toggle();
             }
         };
@@ -320,7 +361,7 @@ export function AccordionContent({
 
     return (
         <div
-            ref={regionRef}
+            ref={mergeRefs(regionRef, ref)}
             id={itemCtx.panelId}
             role="region"
             aria-labelledby={itemCtx.headingId}
@@ -336,11 +377,13 @@ export function AccordionContent({
             </div>
         </div>
     );
-}
+});
+
+AccordionContent.displayName = 'AccordionContent';
 
 export const AccordionPanel = AccordionContent;
 
-export interface AccordionItemProps {
+export interface AccordionItemProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
     value?: string;
     title?: React.ReactNode;
     subtitle?: React.ReactNode;
@@ -348,25 +391,30 @@ export interface AccordionItemProps {
     badge?: React.ReactNode;
     badgeVariant?: BadgeVariant;
     defaultOpen?: boolean;
+    open?: boolean;
     disabled?: boolean;
     headingLevel?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'div';
     children: React.ReactNode;
-    className?: string;
 }
 
-export function AccordionItem({
-    value: providedValue,
-    title,
-    subtitle,
-    icon,
-    badge,
-    badgeVariant = 'secondary',
-    defaultOpen = false,
-    disabled = false,
-    headingLevel = 'h3',
-    children,
-    className,
-}: AccordionItemProps) {
+export const AccordionItem = React.forwardRef<HTMLDivElement, AccordionItemProps>(function AccordionItem(
+    {
+        value: providedValue,
+        title,
+        subtitle,
+        icon,
+        badge,
+        badgeVariant = 'secondary',
+        defaultOpen = false,
+        open = false,
+        disabled = false,
+        headingLevel = 'h3',
+        children,
+        className,
+        ...props
+    },
+    ref,
+) {
     const reactId = React.useId();
     const itemValue = providedValue ?? `item-${reactId}`;
     const headingId = `vibe-acc-head-${reactId.replace(/:/g, '')}`;
@@ -375,9 +423,10 @@ export function AccordionItem({
     const accCtx = React.useContext(AccordionContext);
     const isSeparated = accCtx.variant === 'separated' || accCtx.variant === 'card';
     const isOpen = accCtx.openValues.includes(itemValue);
+    const effectiveDisabled = accCtx.disabled || disabled;
 
     React.useLayoutEffect(() => {
-        if (defaultOpen) {
+        if (defaultOpen || open) {
             accCtx.registerDefaultOpen(itemValue);
         }
         // Only register initial defaultOpen once per value
@@ -385,24 +434,27 @@ export function AccordionItem({
     }, []);
 
     const toggle = React.useCallback(() => {
-        accCtx.toggleValue(itemValue, disabled);
-    }, [accCtx, disabled, itemValue]);
+        accCtx.toggleValue(itemValue, effectiveDisabled);
+    }, [accCtx, effectiveDisabled, itemValue]);
 
     const hasTitleShorthand = title !== undefined && title !== null;
 
     return (
         <AccordionItemContext.Provider
-            value={{ value: itemValue, isOpen, disabled, headingId, panelId, toggle }}
+            value={{ value: itemValue, isOpen, disabled: effectiveDisabled, headingId, panelId, toggle }}
         >
             <div
+                ref={ref}
+                data-accordion-item=""
                 data-state={isOpen ? 'open' : 'closed'}
                 className={cn(
                     'vibe-accordion-item group/item w-full relative transition-colors',
                     isSeparated && 'vibe-accordion-card border border-border bg-card shadow-2xs transition-all duration-200 overflow-hidden',
                     isSeparated && isOpen && 'border-primary/40 ring-1 ring-primary/20 shadow-xs',
-                    disabled && 'opacity-60 pointer-events-none select-none',
+                    effectiveDisabled && 'opacity-60 pointer-events-none select-none',
                     className,
                 )}
+                {...props}
             >
                 {hasTitleShorthand ? (
                     <>
@@ -423,4 +475,6 @@ export function AccordionItem({
             </div>
         </AccordionItemContext.Provider>
     );
-}
+});
+
+AccordionItem.displayName = 'AccordionItem';

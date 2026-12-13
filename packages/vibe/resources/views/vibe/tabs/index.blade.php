@@ -112,8 +112,9 @@ $layoutClasses = match(true) {
                 if (badge) this.activeBadgeHtml = badge.innerHTML;
             }
             this.mobileOpen = false;
-            if (el && window.innerWidth < 768 && this.mobileMode === 'scroll') {
-                el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+            if (el && typeof el.scrollIntoView === 'function' && this.mobileMode === 'scroll') {
+                const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+                el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest', inline: 'nearest' });
             }
         },
 

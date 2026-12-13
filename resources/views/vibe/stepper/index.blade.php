@@ -118,6 +118,7 @@
 
             for (let i = 0; i < targetIdx; i++) {
                 const prevStep = this.steps[i];
+                if (prevStep.disabled) continue;
                 if (prevStep.error || !this.isStepCompleted(prevStep.value)) {
                     return false;
                 }
@@ -295,18 +296,49 @@
                 this.completedSteps.push(curVal);
             }
 
-            const nextIdx = this.currentIndex + 1;
-            if (nextIdx < this.steps.length && !this.steps[nextIdx].disabled) {
-                this.currentStep = this.steps[nextIdx].value;
+            for (let i = this.currentIndex + 1; i < this.steps.length; i++) {
+                if (!this.steps[i].disabled) {
+                    this.currentStep = this.steps[i].value;
+                    break;
+                }
             }
         },
 
         prev() {
             if (this.isFirst()) return;
-            const prevIdx = this.currentIndex - 1;
-            if (prevIdx >= 0 && !this.steps[prevIdx].disabled) {
-                this.currentStep = this.steps[prevIdx].value;
+            for (let i = this.currentIndex - 1; i >= 0; i--) {
+                if (!this.steps[i].disabled) {
+                    this.currentStep = this.steps[i].value;
+                    break;
+                }
             }
+        },
+
+        getAccessibleStepButtons() {
+            return Array.from(this.$el.querySelectorAll('.vibe-stepper-header [role="tab"]:not([disabled])'));
+        },
+
+        focusStepByOffset(event, offset) {
+            const buttons = this.getAccessibleStepButtons();
+            if (!buttons.length) return;
+            const currentIdx = buttons.indexOf(document.activeElement);
+            if (currentIdx === -1) return;
+            const dirOffset = (this.orientation === 'horizontal' && getComputedStyle(this.$el).direction === 'rtl') ? -offset : offset;
+            const targetBtn = buttons[(currentIdx + dirOffset + buttons.length) % buttons.length];
+            if (!targetBtn) return;
+            targetBtn.focus();
+            const val = targetBtn.getAttribute('data-step-value') || targetBtn.getAttribute('vibe:stepper:step');
+            if (val !== null) this.goTo(val);
+        },
+
+        focusEdgeStep(edge) {
+            const buttons = this.getAccessibleStepButtons();
+            if (!buttons.length) return;
+            const targetBtn = edge === 'last' ? buttons[buttons.length - 1] : buttons[0];
+            if (!targetBtn) return;
+            targetBtn.focus();
+            const val = targetBtn.getAttribute('data-step-value') || targetBtn.getAttribute('vibe:stepper:step');
+            if (val !== null) this.goTo(val);
         },
 
         reset() {
