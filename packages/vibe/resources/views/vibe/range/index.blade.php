@@ -29,7 +29,8 @@
 
 @php
     $name = $name ?? $attributes->whereStartsWith('wire:model')->first();
-    $id = $id ?? ($name ?? uniqid('range-'));
+    $safeNamePrefix = $name ? trim((string) preg_replace('/[^a-zA-Z0-9_-]+/', '-', $name), '-') : '';
+    $id = $id ?? ($safeNamePrefix !== '' ? $safeNamePrefix : ('range-' . bin2hex(random_bytes(4))));
     $errorKey = $errorName ?? ($name ? str_replace(['[', ']'], ['.', ''], rtrim($name, ']')) : null);
 
     $hasError = !empty($error) || ($errorKey && $errors->has($errorKey));
@@ -58,7 +59,7 @@
 
     // Semantic color variant
     $activeColor = match ($variant) {
-        'secondary' => 'var(--secondary)',
+        'secondary' => 'var(--secondary-foreground)',
         'success' => 'var(--success, #10b981)',
         'warning' => 'var(--warning, #f59e0b)',
         'danger', 'destructive' => 'var(--destructive)',
@@ -76,7 +77,8 @@
     $describedBy = [];
     if ($hasError && $errorMessage) {
         $describedBy[] = "{$id}-error";
-    } elseif ($description) {
+    }
+    if ($description) {
         $describedBy[] = "{$id}-description";
     }
     if ($info && !$hasError) {
@@ -277,6 +279,7 @@
         el.style.setProperty('--progress', safeP + '%');
     },
     jumpTo(target) {
+        if ({{ $isDisabled || $isReadonly ? 'true' : 'false' }}) return;
         if (this.$refs.range) {
             this.$refs.range.value = target;
             this.updateProgress(this.$refs.range);
@@ -300,6 +303,7 @@
         return '-translate-x-1/2';
     },
     handleWheel(e) {
+        if ({{ $isDisabled || $isReadonly ? 'true' : 'false' }}) return;
         e.preventDefault();
         const step = {{ $computedStep }};
         const delta = e.deltaY < 0 ? step : -step;
@@ -359,7 +363,7 @@
 
         {{-- Visual Checkpoint Dots on the Track --}}
         @if (!empty($parsedMarks))
-            <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 pointer-events-none z-0 px-[calc({{ $thumbSize }}/2)]">
+            <div aria-hidden="true" class="absolute inset-x-0 top-1/2 -translate-y-1/2 pointer-events-none z-0 px-[calc({{ $thumbSize }}/2)]">
                 <div class="relative w-full h-0">
                     <template x-for="(mark, idx) in marks" :key="idx">
                         {{-- Hide dots at 0% and 100% (track endpoints are visually clear without them) --}}
@@ -370,7 +374,7 @@
         @endif
 
         {{-- Native Range Input --}}
-        <input type="range" x-ref="range" id="{{ $id }}" @if (!$isStrict && $name) name="{{ $name }}" @endif min="{{ $computedMin }}" max="{{ $computedMax }}" step="{{ $computedStep }}" value="{{ $initialSliderVal }}" @input="updateProgress($el)" @change="updateProgress($el)" @wheel.prevent="handleWheel($event)" @if ($isDisabled) disabled @endif @if ($isReadonly) readonly @mousedown.prevent @keydown.prevent @endif @if ($hasError) aria-invalid="true" @endif @if ($describedByString) aria-describedby="{{ $describedByString }}" @endif :aria-valuetext="isStrict ? (marks[sliderVal] ? marks[sliderVal].label : String(sliderVal)) : String(currentVal)" style="--range-track-height: {{ $trackHeight }}; --range-thumb-size: {{ $thumbSize }}; --range-active-color: {{ $activeColor }}; --range-track-color: {{ $trackColor }}; --progress: {{ $initialProgress }}%;" {{ ($isStrict ? $attributes->whereDoesntStartWith('wire:model') : $attributes)->except(['class', 'disabled', 'readonly'])->twMerge(['class' => $sliderClasses]) }} />
+        <input type="range" x-ref="range" id="{{ $id }}" vibe:error="{{ $id }}-error" @if (!$isStrict && $name) name="{{ $name }}" @endif min="{{ $computedMin }}" max="{{ $computedMax }}" step="{{ $computedStep }}" value="{{ $initialSliderVal }}" @input="updateProgress($el)" @change="updateProgress($el)" @wheel.prevent="handleWheel($event)" @if ($isDisabled) disabled @endif @if ($isReadonly) readonly @mousedown.prevent @keydown.prevent @endif aria-invalid="{{ $hasError ? 'true' : 'false' }}" @if ($describedByString) aria-describedby="{{ $describedByString }}" @endif :aria-valuetext="isStrict ? (marks[sliderVal] ? marks[sliderVal].label : String(sliderVal)) : ({{ \Illuminate\Support\Js::from($valuePrefix) }} + String(currentVal) + {{ \Illuminate\Support\Js::from($valueSuffix) }})" style="--range-track-height: {{ $trackHeight }}; --range-thumb-size: {{ $thumbSize }}; --range-active-color: {{ $activeColor }}; --range-track-color: {{ $trackColor }}; --progress: {{ $initialProgress }}%;" {{ ($isStrict ? $attributes->whereDoesntStartWith('wire:model') : $attributes)->except(['class', 'disabled', 'readonly'])->twMerge(['class' => $sliderClasses]) }} />
     </div>
 
     {{-- Bottom Marks / Labels --}}
@@ -379,7 +383,7 @@
         <div class="relative w-full h-5 select-none mt-1 px-[calc({{ $thumbSize }}/2)]">
             <div class="relative w-full h-full text-[11px] font-medium text-muted-foreground">
                 <template x-for="(mark, idx) in marks" :key="idx">
-                    <button type="button" @click="jumpTo(isStrict ? mark.index : mark.val)" :disabled="{{ $isDisabled || $isReadonly ? 'true' : 'false' }}" class="absolute top-0 transition-colors hover:text-foreground cursor-pointer focus:outline-none focus-visible:text-primary focus-visible:font-semibold disabled:pointer-events-none disabled:opacity-40" :class="[getLabelClass(mark), { 'text-foreground font-semibold': isMarkSelected(mark) }]" :style="getLabelStyle(mark)" x-text="mark.label"></button>
+                    <button type="button" @click="jumpTo(isStrict ? mark.index : mark.val)" :disabled="{{ $isDisabled || $isReadonly ? 'true' : 'false' }}" class="absolute top-0 rounded-xs transition-colors hover:text-foreground cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:text-primary focus-visible:font-semibold disabled:pointer-events-none disabled:opacity-40" :class="[getLabelClass(mark), { 'text-foreground font-semibold': isMarkSelected(mark) }]" :style="getLabelStyle(mark)" x-text="mark.label"></button>
                 </template>
             </div>
         </div>

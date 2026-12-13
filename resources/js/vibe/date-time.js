@@ -25,6 +25,8 @@ export function vibeDateTime(config = {}) {
         markers: typeof config.markers === 'object' && config.markers !== null ? config.markers : {},
         inline: Boolean(config.inline),
         clearable: config.clearable !== undefined ? Boolean(config.clearable) : true,
+        disabled: Boolean(config.disabled),
+        readonly: Boolean(config.readonly),
         dualMonth: Boolean(config.dualMonth),
         startName: config.startName || null,
         endName: config.endName || null,
@@ -40,7 +42,7 @@ export function vibeDateTime(config = {}) {
         isOpen: false,
         openUp: false,
         elevatedAncestors: [],
-        viewMode: 'days', // 'days', 'months', 'years'
+        viewMode: config.mode === 'month' ? 'months' : (config.mode === 'year' ? 'years' : 'days'), // 'days', 'months', 'years'
         currentMonth: new Date().getMonth(),
         currentYear: new Date().getFullYear(),
         yearsStart: Math.floor(new Date().getFullYear() / 12) * 12,
@@ -233,6 +235,25 @@ export function vibeDateTime(config = {}) {
                             this.rangeEnd = single;
                         }
                     }
+                    if (this.mode === 'datetime-range') {
+                        if (this.rangeStart) {
+                            this.time.hours = this.time24 ? this.rangeStart.getHours() : ((this.rangeStart.getHours() % 12) || 12);
+                            this.time.minutes = this.rangeStart.getMinutes();
+                            this.time.seconds = this.rangeStart.getSeconds();
+                            this.time.period = this.rangeStart.getHours() >= 12 ? 'PM' : 'AM';
+                        }
+                        if (this.rangeEnd) {
+                            this.endTime.hours = this.time24 ? this.rangeEnd.getHours() : ((this.rangeEnd.getHours() % 12) || 12);
+                            this.endTime.minutes = this.rangeEnd.getMinutes();
+                            this.endTime.seconds = this.rangeEnd.getSeconds();
+                            this.endTime.period = this.rangeEnd.getHours() >= 12 ? 'PM' : 'AM';
+                        }
+                    }
+                } else if (this.mode === 'month') {
+                    const parsed = this.parseDateString(val);
+                    if (parsed) {
+                        this.selectedDate = new Date(parsed.getFullYear(), parsed.getMonth(), 1);
+                    }
                 } else if (this.mode === 'multiple' && Array.isArray(val)) {
                     this.multipleDates = val.map(d => this.parseDateString(d)).filter(Boolean);
                 } else if (this.mode === 'time') {
@@ -258,6 +279,10 @@ export function vibeDateTime(config = {}) {
             if (str instanceof Date) return isNaN(str.getTime()) ? null : str;
             if (typeof str === 'string') {
                 const s = str.trim();
+                const ymMatch = s.match(/^(\d{4})-(\d{1,2})$/);
+                if (ymMatch) {
+                    return new Date(parseInt(ymMatch[1], 10), parseInt(ymMatch[2], 10) - 1, 1);
+                }
                 const ymdMatch = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
                 if (ymdMatch) {
                     const year = parseInt(ymdMatch[1], 10);
@@ -345,15 +370,82 @@ export function vibeDateTime(config = {}) {
         },
 
         setYear(year) {
-            if (this.isYearDisabled(year)) return;
+            if (this.disabled || this.readonly || this.isYearDisabled(year)) return;
             this.currentYear = year;
             this.viewMode = 'months';
         },
 
         setMonth(monthIndex) {
-            if (this.isMonthDisabled(monthIndex)) return;
+            if (this.disabled || this.readonly || this.isMonthDisabled(monthIndex)) return;
             this.currentMonth = monthIndex;
+            if (this.mode === 'month') {
+                this.selectedDate = new Date(this.currentYear, monthIndex, 1);
+                this.updateInputDisplay();
+                this.dispatchChange();
+                if (!this.inline) {
+                    this.close(true);
+                }
+                return;
+            }
             this.viewMode = 'days';
+        },
+
+        toggle() {
+            if (this.disabled || this.readonly) return;
+            this.isOpen = !this.isOpen;
+        },
+
+        close(restoreFocus = false) {
+            if (this.inline) return;
+            this.isOpen = false;
+            if (restoreFocus) {
+                this.$nextTick(() => {
+                    this.$refs?.triggerInput?.focus();
+                });
+            }
+        },
+
+        onCalendarKeydown(e, date) {
+            if (this.disabled || this.readonly || !date) return;
+            const key = e.key;
+            let deltaDays = 0;
+            if (key === 'ArrowLeft') deltaDays = -1;
+            else if (key === 'ArrowRight') deltaDays = 1;
+            else if (key === 'ArrowUp') deltaDays = -7;
+            else if (key === 'ArrowDown') deltaDays = 7;
+            else if (key === 'Home') deltaDays = -(date.getDate() - 1);
+            else if (key === 'End') {
+                const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+                deltaDays = lastDay - date.getDate();
+            } else if (key === 'PageUp') {
+                const target = new Date(date.getFullYear(), date.getMonth() - (e.shiftKey ? 12 : 1), date.getDate());
+                this.focusCalendarDate(target);
+                e.preventDefault();
+                return;
+            } else if (key === 'PageDown') {
+                const target = new Date(date.getFullYear(), date.getMonth() + (e.shiftKey ? 12 : 1), date.getDate());
+                this.focusCalendarDate(target);
+                e.preventDefault();
+                return;
+            } else {
+                return;
+            }
+            e.preventDefault();
+            const target = new Date(date.getFullYear(), date.getMonth(), date.getDate() + deltaDays);
+            this.focusCalendarDate(target);
+        },
+
+        focusCalendarDate(target) {
+            this.currentMonth = target.getMonth();
+            this.currentYear = target.getFullYear();
+            this.yearsStart = Math.floor(this.currentYear / 12) * 12;
+            const iso = this.formatDateISO(target);
+            this.$nextTick(() => {
+                const btn = this.$refs?.popover?.querySelector?.(`button[data-vibe-date="${iso}"]`);
+                if (btn && !btn.disabled) {
+                    btn.focus();
+                }
+            });
         },
 
         toggleViewMode(mode) {
@@ -507,7 +599,7 @@ export function vibeDateTime(config = {}) {
 
         // --- Date Selection Handlers ---
         selectDay(dayObj) {
-            if (dayObj.isDisabled) return;
+            if (this.disabled || this.readonly || dayObj.isDisabled) return;
             this.activePreset = null;
             const date = dayObj.date;
 
@@ -748,6 +840,7 @@ export function vibeDateTime(config = {}) {
 
         // --- Presets ---
         selectPreset(presetKey) {
+            if (this.disabled || this.readonly) return;
             const today = new Date();
             const now = new Date(today.getFullYear(), today.getMonth(), today.getDate());
             let start = null;
@@ -916,6 +1009,7 @@ export function vibeDateTime(config = {}) {
         },
 
         updateTime(type, field, val) {
+            if (this.disabled || this.readonly) return;
             const target = type === 'end' ? this.endTime : this.time;
             let num = parseInt(val, 10);
             if (isNaN(num)) num = 0;
@@ -1320,6 +1414,7 @@ export function vibeDateTime(config = {}) {
 
         // --- Clear & Reset ---
         clear(silent = false) {
+            if (!silent && (this.disabled || this.readonly)) return;
             this.selectedDate = null;
             this.rangeStart = null;
             this.rangeEnd = null;
@@ -1394,9 +1489,10 @@ export function vibeDateTime(config = {}) {
         },
 
         apply() {
+            if (this.disabled || this.readonly) return;
             this.updateInputDisplay();
             this.dispatchChange();
-            this.isOpen = false;
+            this.close(true);
         },
 
         dispatchChange() {

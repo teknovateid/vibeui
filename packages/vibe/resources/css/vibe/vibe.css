@@ -341,7 +341,7 @@ html.theme-switching *::after {
     }
 
     .vibe-range-slider:focus-visible::-webkit-slider-thumb {
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 35%, transparent);
+        box-shadow: 0 0 0 3px var(--ring);
     }
 
     .vibe-range-slider::-moz-range-track {
@@ -378,7 +378,7 @@ html.theme-switching *::after {
     }
 
     .vibe-range-slider:focus-visible::-moz-range-thumb {
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 35%, transparent);
+        box-shadow: 0 0 0 3px var(--ring);
     }
 
     .vibe-range-slider:disabled {

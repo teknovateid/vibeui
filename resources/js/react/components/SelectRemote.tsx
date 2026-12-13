@@ -25,8 +25,8 @@ import {
 export interface SelectRemoteBeforeRequestContext {
     url: string;
     method: string;
-    headers: Record<string, string>;
-    params: Record<string, string>;
+    headers: Record<string, string | null>;
+    params: Record<string, string | number | boolean | null | undefined>;
     query: string;
     searchParam: string;
 }
@@ -38,8 +38,8 @@ export interface SelectRemoteProps
     searchParam?: string;
     minChars?: number;
     debounce?: number;
-    headers?: Record<string, string>;
-    params?: Record<string, string>;
+    headers?: Record<string, string | null>;
+    params?: Record<string, string | number | boolean | null | undefined>;
     credentials?: RequestCredentials;
     beforeRequest?: (
         ctx: SelectRemoteBeforeRequestContext,
@@ -94,60 +94,65 @@ function buildSeedOptionMap(
     return map;
 }
 
-export function SelectRemote({
-    id,
-    name,
-    label,
-    required = false,
-    description,
-    info,
-    error,
-    errorName,
-    api,
-    method = 'GET',
-    searchParam = 'q',
-    minChars = 0,
-    debounce = 300,
-    headers,
-    params,
-    credentials,
-    beforeRequest,
-    request,
-    initialLabel,
-    initialAvatar,
-    initialIcon,
-    initialOptions,
-    selectedLabel,
-    selectedAvatar,
-    selectedIcon,
-    avatar,
-    icon,
-    dataKey = 'data',
-    valueKey = 'value',
-    labelKey = 'label',
-    mapOption,
-    value,
-    defaultValue,
-    onValueChange,
-    placeholder = 'Select an option...',
-    searchPlaceholder = 'Type to search...',
-    emptyText = 'No matching options found.',
-    multiple = false,
-    clearable = false,
-    placement = 'auto',
-    keyboard = true,
-    separator,
-    badgeVariant = 'secondary',
-    colorCycle,
-    min,
-    max,
-    defaultOpen = false,
-    disabled = false,
-    size = 'md',
-    variant = 'primary',
-    wrapperClassName,
-    className,
-}: SelectRemoteProps) {
+export const SelectRemote = React.forwardRef<HTMLElement, SelectRemoteProps>(function SelectRemote(
+    {
+        id,
+        name,
+        label,
+        required = false,
+        description,
+        info,
+        error,
+        errorName,
+        api,
+        method = 'GET',
+        searchParam = 'q',
+        minChars = 0,
+        debounce = 300,
+        headers,
+        params,
+        credentials,
+        beforeRequest,
+        request,
+        initialLabel,
+        initialAvatar,
+        initialIcon,
+        initialOptions,
+        selectedLabel,
+        selectedAvatar,
+        selectedIcon,
+        avatar,
+        icon,
+        dataKey = 'data',
+        valueKey = 'value',
+        labelKey = 'label',
+        mapOption,
+        value,
+        defaultValue,
+        onValueChange,
+        placeholder = 'Select an option...',
+        searchPlaceholder = 'Type to search...',
+        emptyText = 'No matching options found.',
+        multiple = false,
+        clearable = false,
+        placement = 'auto',
+        keyboard = true,
+        separator,
+        badgeVariant = 'secondary',
+        colorCycle,
+        min,
+        max,
+        defaultOpen = false,
+        disabled = false,
+        readOnly = false,
+        size = 'md',
+        variant = 'primary',
+        wrapperClassName,
+        className,
+        'aria-label': ariaLabel,
+    },
+    ref,
+) {
     const reactId = React.useId();
     const selectId = id ?? name ?? `vibe-select-remote-${reactId}`;
     const labelId = `${selectId}-label`;
@@ -199,14 +204,43 @@ export function SelectRemote({
 
     const rootRef = React.useRef<HTMLDivElement>(null);
     const triggerRef = React.useRef<HTMLElement | null>(null);
+    const setTriggerRefs = React.useCallback(
+        (node: HTMLElement | null) => {
+            triggerRef.current = node;
+            if (typeof ref === 'function') ref(node);
+            else if (ref) ref.current = node;
+        },
+        [ref],
+    );
     const floatingRef = React.useRef<HTMLDivElement>(null);
     const searchInputRef = React.useRef<HTMLInputElement>(null);
     const optionRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
     const suppressSpaceKeyUpRef = React.useRef(false);
+    const hasLoadedOnceRef = React.useRef(false);
+    const headersRef = React.useRef(headers);
+    const paramsRef = React.useRef(params);
+    const requestRef = React.useRef(request);
     const beforeRequestRef = React.useRef(beforeRequest);
     const mapOptionRef = React.useRef(mapOption);
+    headersRef.current = headers;
+    paramsRef.current = params;
+    requestRef.current = request;
     beforeRequestRef.current = beforeRequest;
     mapOptionRef.current = mapOption;
+
+    const paramsKey = React.useMemo(() => JSON.stringify(params ?? {}), [params]);
+    const headersKey = React.useMemo(() => JSON.stringify(headers ?? {}), [headers]);
+
+    React.useEffect(() => {
+        const nextSeed = buildSeedOptionMap(selectedValues, {
+            initialOptions,
+            lbls: initialLabel ?? selectedLabel,
+            avatars: initialAvatar ?? avatar ?? selectedAvatar,
+            icons: initialIcon ?? icon ?? selectedIcon,
+        });
+        if (Object.keys(nextSeed).length === 0) return;
+        setKnownOptions((prev) => ({ ...nextSeed, ...prev }));
+    }, [avatar, icon, initialAvatar, initialIcon, initialLabel, initialOptions, selectedAvatar, selectedIcon, selectedLabel, selectedValues]);
 
     const { flippedUp } = useFloatingPosition({
         open,
@@ -242,17 +276,21 @@ export function SelectRemote({
         }
 
         const ac = new AbortController();
-        const delayMs = !hasLoadedOnce && trimmed === '' ? 0 : debounce;
+        const delayMs = !hasLoadedOnceRef.current && trimmed === '' ? 0 : debounce;
         const timer = window.setTimeout(async () => {
             setLoading(true);
             setHasNetworkError(false);
             try {
                 const upperMethod = method.toUpperCase();
-                const mergedHeaders: Record<string, string> = {
+                const reqOpts = requestRef.current;
+                const mergedHeaders: Record<string, string | null> = {
                     Accept: 'application/json',
-                    ...(headers ?? {}),
+                    ...(headersRef.current ?? {}),
                 };
-                const mergedParams: Record<string, string> = { ...(params ?? {}) };
+                if (reqOpts?.headers && !(reqOpts.headers instanceof Headers) && !Array.isArray(reqOpts.headers)) {
+                    Object.assign(mergedHeaders, reqOpts.headers);
+                }
+                const mergedParams: Record<string, string | number | boolean | null | undefined> = { ...(paramsRef.current ?? {}) };
                 let targetUrl = api;
                 let customBody: unknown;
 
@@ -273,13 +311,20 @@ export function SelectRemote({
 
                 const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost';
                 const url = new URL(targetUrl, origin);
-                Object.entries(mergedParams).forEach(([k, v]) => url.searchParams.set(k, v));
+                Object.entries(mergedParams).forEach(([k, v]) => {
+                    if (v !== null && v !== undefined) url.searchParams.set(k, String(v));
+                });
+
+                const finalHeaders: Record<string, string> = {};
+                Object.entries(mergedHeaders).forEach(([k, v]) => {
+                    if (v !== null && v !== undefined) finalHeaders[k] = String(v);
+                });
 
                 const isBodyMethod = upperMethod !== 'GET' && upperMethod !== 'HEAD';
                 const init: RequestInit = {
-                    ...(request ?? {}),
+                    ...(reqOpts ?? {}),
                     method: upperMethod,
-                    headers: mergedHeaders,
+                    headers: finalHeaders,
                     signal: ac.signal,
                 };
                 if (credentials) init.credentials = credentials;
@@ -287,8 +332,16 @@ export function SelectRemote({
                 if (!isBodyMethod) {
                     url.searchParams.set(searchParam, trimmed);
                 } else {
-                    init.headers = { 'Content-Type': 'application/json', ...mergedHeaders };
-                    init.body = JSON.stringify(customBody ?? { [searchParam]: trimmed, ...mergedParams });
+                    const reqBodyObj =
+                        reqOpts?.body &&
+                        typeof reqOpts.body === 'object' &&
+                        !(reqOpts.body instanceof FormData) &&
+                        !(reqOpts.body instanceof URLSearchParams) &&
+                        !(reqOpts.body instanceof Blob)
+                            ? (reqOpts.body as unknown as Record<string, unknown>)
+                            : {};
+                    init.headers = { 'Content-Type': 'application/json', ...finalHeaders };
+                    init.body = JSON.stringify(customBody ?? { ...reqBodyObj, [searchParam]: trimmed });
                 }
 
                 const res = await fetch(url.toString(), init);
@@ -323,6 +376,7 @@ export function SelectRemote({
                     };
                 });
 
+                hasLoadedOnceRef.current = true;
                 setRemoteOptions(normalized);
                 setHasLoadedOnce(true);
                 setActiveIndex(0);
@@ -347,7 +401,7 @@ export function SelectRemote({
             window.clearTimeout(timer);
             ac.abort();
         };
-    }, [api, credentials, dataKey, debounce, fetchNonce, hasLoadedOnce, headers, labelKey, method, minChars, open, params, request, search, searchParam, valueKey]);
+    }, [api, credentials, dataKey, debounce, fetchNonce, headersKey, labelKey, method, minChars, open, paramsKey, search, searchParam, valueKey]);
 
     const updateValue = React.useCallback(
         (next: string | string[]) => {
@@ -359,7 +413,7 @@ export function SelectRemote({
 
     const toggleOption = React.useCallback(
         (opt: VibeSelectOption) => {
-            if (disabled || opt.disabled) return;
+            if (disabled || readOnly || opt.disabled) return;
             setKnownOptions((prev) => ({ ...prev, [opt.value]: opt }));
             if (multiple) {
                 const exists = selectedValues.includes(opt.value);
@@ -377,11 +431,11 @@ export function SelectRemote({
                 requestAnimationFrame(() => triggerRef.current?.focus());
             }
         },
-        [disabled, max, min, multiple, selectedValues, updateValue],
+        [disabled, readOnly, max, min, multiple, selectedValues, updateValue],
     );
 
     const handleClear = React.useCallback(() => {
-        if (disabled) return;
+        if (disabled || readOnly) return;
         if (multiple) {
             if (min !== undefined && min > 0) {
                 if (selectedValues.length > min) {
@@ -393,10 +447,10 @@ export function SelectRemote({
             return;
         }
         updateValue('');
-    }, [disabled, min, multiple, selectedValues, updateValue]);
+    }, [disabled, readOnly, min, multiple, selectedValues, updateValue]);
 
     const toggleOpen = () => {
-        if (disabled) return;
+        if (disabled || readOnly) return;
         if (open) {
             setOpen(false);
             setSearch('');
@@ -408,7 +462,7 @@ export function SelectRemote({
 
     const handleKeyDown = (event: React.KeyboardEvent) =>
         handleSelectKeyDown(event, {
-            disabled,
+            disabled: disabled || readOnly,
             keyboard,
             open,
             searchable: true,
@@ -427,12 +481,13 @@ export function SelectRemote({
             suppressSpaceKeyUpRef,
         });
 
+    optionRefs.current.length = remoteOptions.length;
     const sc = SELECT_TRIGGER_SIZES[size] ?? SELECT_TRIGGER_SIZES.md;
     const selectedItems = React.useMemo(
         () => selectedValues.map((v) => knownOptions[v] ?? { value: v, label: v }),
         [selectedValues, knownOptions],
     );
-    const hasRightClear = clearable && selectedValues.length > 0 && !disabled;
+    const hasRightClear = clearable && selectedValues.length > 0 && !disabled && !readOnly;
     const activeOptionId = open && remoteOptions[activeIndex] ? `${selectId}-opt-${activeIndex}` : undefined;
 
     const triggerClasses = cn(
@@ -445,6 +500,7 @@ export function SelectRemote({
         getSelectVariantClasses(variant, hasError),
         open && getSelectOpenClasses(variant, hasError),
         disabled && 'pointer-events-none opacity-50 bg-muted/40',
+        !disabled && readOnly && 'bg-muted/20 cursor-default',
         className,
     );
 
@@ -458,7 +514,7 @@ export function SelectRemote({
                     sc={sc}
                     badgeVariant={badgeVariant}
                     colorCycle={colorCycle}
-                    disabled={disabled}
+                    disabled={disabled || readOnly}
                     min={min}
                     onRemove={(val) => updateValue(selectedValues.filter((v) => v !== val))}
                 />
@@ -468,13 +524,15 @@ export function SelectRemote({
                         avatar={selectedItems[0]?.avatar}
                         icon={selectedItems[0]?.icon}
                         alt=""
-                        compact={false}
+                        mediaSize="trigger"
                     />
                     <span className="truncate text-foreground font-medium">{selectedItems[0]?.label}</span>
                 </>
             )}
         </div>
     );
+
+    const multiInputName = name ? (name.endsWith('[]') ? name : `${name}[]`) : undefined;
 
     return (
         <div
@@ -497,7 +555,7 @@ export function SelectRemote({
                     separator ? (
                         <input type="hidden" name={name} value={selectedValues.join(separator)} />
                     ) : (
-                        selectedValues.map((v) => <input key={v} type="hidden" name={`${name}[]`} value={v} />)
+                        selectedValues.map((v) => <input key={v} type="hidden" name={multiInputName} value={v} />)
                     )
                 ) : (
                     <input type="hidden" name={name} value={selectedValues[0] ?? ''} />
@@ -507,18 +565,19 @@ export function SelectRemote({
             <div className="relative">
                 {multiple ? (
                     <div
-                        ref={(el) => {
-                            triggerRef.current = el;
-                        }}
+                        ref={setTriggerRefs}
                         id={`${selectId}-trigger`}
                         role="combobox"
                         tabIndex={disabled ? -1 : 0}
+                        aria-label={!label ? ariaLabel : undefined}
                         aria-labelledby={label ? labelId : undefined}
                         aria-expanded={open}
-                        aria-controls={listboxId}
+                        aria-controls={open ? listboxId : undefined}
                         aria-haspopup="listbox"
                         aria-activedescendant={activeOptionId}
                         aria-disabled={disabled || undefined}
+                        aria-readonly={readOnly || undefined}
+                        aria-required={required || undefined}
                         aria-invalid={hasError ? 'true' : 'false'}
                         aria-describedby={describedBy}
                         onClick={toggleOpen}
@@ -528,16 +587,17 @@ export function SelectRemote({
                     </div>
                 ) : (
                     <button
-                        ref={(el) => {
-                            triggerRef.current = el;
-                        }}
+                        ref={setTriggerRefs}
                         id={`${selectId}-trigger`}
                         type="button"
                         role="combobox"
+                        aria-label={!label ? ariaLabel : undefined}
                         aria-expanded={open}
-                        aria-controls={listboxId}
+                        aria-controls={open ? listboxId : undefined}
                         aria-haspopup="listbox"
                         aria-activedescendant={activeOptionId}
+                        aria-readonly={readOnly || undefined}
+                        aria-required={required || undefined}
                         aria-invalid={hasError ? 'true' : 'false'}
                         aria-describedby={describedBy}
                         disabled={disabled}
@@ -552,7 +612,7 @@ export function SelectRemote({
                     sc={sc}
                     clearable={clearable}
                     hasValue={selectedValues.length > 0}
-                    disabled={disabled}
+                    disabled={disabled || readOnly}
                     open={open}
                     hasError={hasError}
                     onClear={handleClear}
@@ -561,9 +621,6 @@ export function SelectRemote({
                 {open ? (
                     <div
                         ref={floatingRef}
-                        id={listboxId}
-                        role="listbox"
-                        aria-multiselectable={multiple || undefined}
                         className={cn(
                             'vibe-select-dropdown absolute left-0 right-0 z-50 w-full border border-border bg-popover text-popover-foreground shadow-xl overflow-hidden focus:outline-none animate-vibe-fade-up',
                             flippedUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
@@ -593,16 +650,21 @@ export function SelectRemote({
                             />
                         ) : null}
 
-                        <div className="max-h-52 overflow-y-auto p-1 space-y-0.5 scrollbar focus:outline-none">
+                        <div
+                            id={listboxId}
+                            role="listbox"
+                            aria-multiselectable={multiple || undefined}
+                            className="max-h-52 overflow-y-auto p-1 space-y-0.5 scrollbar focus:outline-none"
+                        >
                             {loading && remoteOptions.length === 0 ? (
-                                <div className="py-8 px-4 text-center text-xs text-muted-foreground flex flex-col items-center justify-center gap-2">
+                                <div role="status" aria-live="polite" className="py-8 px-4 text-center text-xs text-muted-foreground flex flex-col items-center justify-center gap-2">
                                     <svg className="size-5 animate-spin text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                                         <path d="M21 12a9 9 0 1 1-6.219-8.56" />
                                     </svg>
                                     <span>Loading options...</span>
                                 </div>
                             ) : hasNetworkError ? (
-                                <div className="py-6 px-3 text-center text-xs text-destructive flex flex-col items-center gap-1.5">
+                                <div role="alert" className="py-6 px-3 text-center text-xs text-destructive flex flex-col items-center gap-1.5">
                                     <svg className="size-5 text-destructive/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                         <circle cx="12" cy="12" r="10" />
                                         <path d="M12 8v5M12 16h.01" />
@@ -611,17 +673,17 @@ export function SelectRemote({
                                     <button
                                         type="button"
                                         onClick={() => setFetchNonce((n) => n + 1)}
-                                        className="mt-1 text-[11px] underline text-foreground hover:text-primary cursor-pointer"
+                                        className="mt-1 px-2 py-1 rounded-xs text-[11px] underline text-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                                     >
                                         Retry
                                     </button>
                                 </div>
                             ) : search.trim().length < minChars && remoteOptions.length === 0 ? (
-                                <div className="py-6 px-3 text-center text-xs text-muted-foreground">
+                                <div role="status" aria-live="polite" className="py-6 px-3 text-center text-xs text-muted-foreground">
                                     Type at least {minChars} {minChars === 1 ? 'character' : 'characters'}...
                                 </div>
                             ) : remoteOptions.length === 0 && hasLoadedOnce ? (
-                                <div className="py-6 px-3 text-center text-xs text-muted-foreground">
+                                <div role="status" aria-live="polite" className="py-6 px-3 text-center text-xs text-muted-foreground">
                                     <svg className="size-6 mx-auto mb-1.5 text-muted-foreground/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                         <circle cx="11.5" cy="11.5" r="9.5" />
                                         <path d="m20 20-2-2" />
@@ -659,4 +721,4 @@ export function SelectRemote({
             <FieldMessage id={selectId} error={resolvedError} info={info} />
         </div>
     );
-}
+});

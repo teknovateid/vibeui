@@ -142,7 +142,7 @@ export interface VibeFormProps extends Omit<React.FormHTMLAttributes<HTMLFormEle
     processing?: boolean;
     isDirty?: boolean;
     preventUnsaved?: boolean;
-    autoSubmit?: boolean;
+    autoSubmit?: boolean | 'auto';
     saveToStorage?: boolean;
     storageType?: 'session' | 'local';
     expireHours?: number;
@@ -167,38 +167,49 @@ export interface VibeFormProps extends Omit<React.FormHTMLAttributes<HTMLFormEle
     onSubmit?: (event: React.FormEvent<HTMLFormElement>) => void;
 }
 
-export function VibeForm({
-    id,
-    errors = {},
-    processing = false,
-    isDirty = false,
-    preventUnsaved = false,
-    autoSubmit = true,
-    saveToStorage = false,
-    storageType = 'session',
-    expireHours = 24,
-    ajax = false,
-    headers,
-    params,
-    credentials,
-    beforeRequest,
-    requestInit,
-    status = false,
-    statusMessages,
-    confirmSubmit = false,
-    delay,
-    redirectTo,
-    clearErrors,
-    onSuccess,
-    onError,
-    onSubmit,
-    action,
-    method = 'POST',
-    className,
-    children,
-    ...props
-}: VibeFormProps) {
+export const VibeForm = React.forwardRef<HTMLFormElement, VibeFormProps>(function VibeForm(
+    {
+        id,
+        errors = {},
+        processing = false,
+        isDirty = false,
+        preventUnsaved = false,
+        autoSubmit = 'auto',
+        saveToStorage = false,
+        storageType = 'session',
+        expireHours = 24,
+        ajax = false,
+        headers,
+        params,
+        credentials,
+        beforeRequest,
+        requestInit,
+        status = false,
+        statusMessages,
+        confirmSubmit = false,
+        delay,
+        redirectTo,
+        clearErrors,
+        onSuccess,
+        onError,
+        onSubmit,
+        action,
+        method = 'POST',
+        className,
+        children,
+        ...props
+    },
+    ref,
+) {
     const formRef = React.useRef<HTMLFormElement | null>(null);
+    const setFormRefs = React.useCallback(
+        (node: HTMLFormElement | null) => {
+            formRef.current = node;
+            if (typeof ref === 'function') ref(node);
+            else if (ref) ref.current = node;
+        },
+        [ref],
+    );
     const submittingRef = React.useRef(false);
     const [ajaxProcessing, setAjaxProcessing] = React.useState(false);
     const [serverErrors, setServerErrors] = React.useState<InertiaErrorsMap>({});
@@ -466,6 +477,11 @@ export function VibeForm({
                 const jsonPayload = payload as { errors?: InertiaErrorsMap; message?: string } | null;
                 if (response.status === 422 && jsonPayload?.errors) {
                     setServerErrors(jsonPayload.errors);
+                    if (typeof window !== 'undefined') {
+                        window.requestAnimationFrame(() => {
+                            formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+                        });
+                    }
                 }
                 const errMessage =
                     jsonPayload?.message ??
@@ -511,7 +527,7 @@ export function VibeForm({
     return (
         <FormErrorsContext.Provider value={ctxValue}>
             <form
-                ref={formRef}
+                ref={setFormRefs}
                 id={id}
                 action={action}
                 method={method}
@@ -529,10 +545,11 @@ export function VibeForm({
                 onKeyDown={(event) => {
                     props.onKeyDown?.(event);
                     if (
-                        !autoSubmit &&
+                        autoSubmit === false &&
                         event.key === 'Enter' &&
                         !event.nativeEvent.isComposing &&
-                        (event.target as HTMLElement)?.tagName === 'INPUT'
+                        event.target instanceof HTMLInputElement &&
+                        !['submit', 'button', 'reset', 'checkbox', 'radio'].includes(event.target.type.toLowerCase())
                     ) {
                         event.preventDefault();
                     }
@@ -545,16 +562,19 @@ export function VibeForm({
             </form>
         </FormErrorsContext.Provider>
     );
-}
+});
 
 export interface FormSectionProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
     title?: React.ReactNode;
     description?: React.ReactNode;
 }
 
-export function FormSection({ title, description, className, children, ...props }: FormSectionProps) {
+export const FormSection = React.forwardRef<HTMLDivElement, FormSectionProps>(function FormSection(
+    { title, description, className, children, ...props },
+    ref,
+) {
     return (
-        <div className={cn('grid grid-cols-1 md:grid-cols-3 gap-5 py-5 border-b border-border/70 last:border-b-0', className)} {...props}>
+        <div ref={ref} className={cn('grid grid-cols-1 md:grid-cols-3 gap-5 py-5 border-b border-border/70 last:border-b-0', className)} {...props}>
             {(title || description) ? (
                 <div className="space-y-1">
                     {title ? <h3 className="text-sm font-semibold text-foreground">{title}</h3> : null}
@@ -564,10 +584,13 @@ export function FormSection({ title, description, className, children, ...props 
             <div className="md:col-span-2 space-y-4">{children}</div>
         </div>
     );
-}
+});
 
-export function FormActions({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+export const FormActions = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(function FormActions(
+    { className, ...props },
+    ref,
+) {
     return (
-        <div className={cn('flex flex-wrap items-center justify-end gap-2.5 pt-2', className)} {...props} />
+        <div ref={ref} className={cn('flex flex-wrap items-center justify-end gap-2.5 pt-2', className)} {...props} />
     );
-}
+});

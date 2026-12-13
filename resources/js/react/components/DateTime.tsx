@@ -3,7 +3,14 @@ import { cn } from '../lib/cn';
 import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
 import { useFieldError } from './Form';
 import { useFloatingPosition } from '../hooks/useFloatingPosition';
-import { INPUT_SIZE_CONFIG, getInputVariantClasses, type InputSize, type InputVariant } from './Input';
+import {
+    INPUT_SIZE_CONFIG,
+    getFieldAnimationClass,
+    getInputVariantClasses,
+    type InputAnimation,
+    type InputSize,
+    type InputVariant,
+} from './Input';
 
 export type DateTimeMode =
     | 'single'
@@ -66,6 +73,7 @@ export interface DateTimeProps {
     placement?: 'auto' | 'bottom' | 'top';
     size?: InputSize;
     variant?: InputVariant;
+    animation?: InputAnimation;
     disabled?: boolean;
     readOnly?: boolean;
     required?: boolean;
@@ -99,8 +107,16 @@ const DATE_TIME_I18N = {
         seconds: 'Seconds',
         now: 'Now',
         clear: 'Clear',
+        clearDate: 'Clear date',
         apply: 'Apply',
         daysUnit: 'days',
+        selectDate: 'Select date',
+        selectTime: 'Select time',
+        toggleCalendar: 'Toggle calendar',
+        selectMonth: 'Select month',
+        selectYear: 'Select year',
+        previous: 'Previous',
+        next: 'Next',
         selectMonthHint: '(Select Month)',
         selectYearHint: '(Select Year)',
         datesSelected: (n: number) => `${n} dates selected`,
@@ -130,8 +146,16 @@ const DATE_TIME_I18N = {
         seconds: 'Detik',
         now: 'Sekarang',
         clear: 'Bersihkan',
+        clearDate: 'Bersihkan tanggal',
         apply: 'Terapkan',
         daysUnit: 'hari',
+        selectDate: 'Pilih Tanggal',
+        selectTime: 'Pilih Jam',
+        toggleCalendar: 'Buka tutup kalender',
+        selectMonth: 'Pilih Bulan',
+        selectYear: 'Pilih Tahun',
+        previous: 'Sebelumnya',
+        next: 'Berikutnya',
         selectMonthHint: '(Pilih Bulan)',
         selectYearHint: '(Pilih Tahun)',
         datesSelected: (n: number) => `${n} tanggal dipilih`,
@@ -179,9 +203,27 @@ function toIsoDate(d: Date): string {
 
 function parseIsoDate(iso?: string): Date | null {
     if (!iso) return null;
-    const match = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(iso.trim());
+    const trimmed = iso.trim();
+    if (trimmed === 'today' || trimmed === 'now') {
+        const n = new Date();
+        return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    }
+    const ymMatch = /^(\d{4})-(\d{1,2})$/.exec(trimmed);
+    if (ymMatch) {
+        return new Date(Number(ymMatch[1]), Number(ymMatch[2]) - 1, 1);
+    }
+    const match = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(trimmed);
     if (!match) return null;
     return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+}
+
+function resolveDateBoundIso(bound?: string): string | undefined {
+    if (!bound) return undefined;
+    const trimmed = bound.trim();
+    if (trimmed === 'today' || trimmed === 'now') {
+        return toIsoDate(new Date());
+    }
+    return trimmed.slice(0, 10);
 }
 
 function formatReadableDate(iso: string): string {
@@ -191,11 +233,12 @@ function formatReadableDate(iso: string): string {
 }
 
 function format12HourTime(hhmm: string): string {
-    const [hStr = '09', mStr = '00'] = hhmm.split(':');
+    const [hStr = '09', mStr = '00', sStr] = hhmm.split(':');
     const h = Number.parseInt(hStr, 10) || 0;
     const suffix = h >= 12 ? 'PM' : 'AM';
     const hour12 = h % 12 === 0 ? 12 : h % 12;
-    return `${String(hour12).padStart(2, '0')}:${mStr} ${suffix}`;
+    const secPart = sStr !== undefined ? `:${sStr}` : '';
+    return `${String(hour12).padStart(2, '0')}:${mStr}${secPart} ${suffix}`;
 }
 
 function parseTimeParts(raw: string): { hour24: number; minute: number; second: number } {
@@ -281,6 +324,9 @@ function DateTimeTimeBox({
     const [hourDraft, setHourDraft] = React.useState(String(displayHour).padStart(2, '0'));
     const [minuteDraft, setMinuteDraft] = React.useState(String(parts.minute).padStart(2, '0'));
     const [secondDraft, setSecondDraft] = React.useState(String(parts.second).padStart(2, '0'));
+    const hourRef = React.useRef<HTMLInputElement | null>(null);
+    const minuteRef = React.useRef<HTMLInputElement | null>(null);
+    const secondRef = React.useRef<HTMLInputElement | null>(null);
 
     React.useEffect(() => {
         setHourDraft(String(displayHour).padStart(2, '0'));
@@ -307,13 +353,8 @@ function DateTimeTimeBox({
         boxSizeClass,
     );
 
-    const handleStepKey = (
-        event: React.KeyboardEvent<HTMLInputElement>,
-        field: 'hour' | 'minute' | 'second',
-    ) => {
-        if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-        event.preventDefault();
-        const delta = event.key === 'ArrowUp' ? 1 : -1;
+    const stepField = (field: 'hour' | 'minute' | 'second', delta: 1 | -1) => {
+        if (disabled) return;
         if (field === 'hour') {
             commitParts((parts.hour24 + delta + 24) % 24, parts.minute, parts.second);
         } else if (field === 'minute') {
@@ -323,6 +364,35 @@ function DateTimeTimeBox({
             const stepVal = Math.max(1, secondStep);
             commitParts(parts.hour24, parts.minute, (parts.second + delta * stepVal + 60) % 60);
         }
+    };
+
+    const handleStepKey = (
+        event: React.KeyboardEvent<HTMLInputElement>,
+        field: 'hour' | 'minute' | 'second',
+    ) => {
+        if (event.key === 'ArrowRight') {
+            if (field === 'hour') {
+                event.preventDefault();
+                minuteRef.current?.focus();
+            } else if (field === 'minute' && showSeconds) {
+                event.preventDefault();
+                secondRef.current?.focus();
+            }
+            return;
+        }
+        if (event.key === 'ArrowLeft') {
+            if (field === 'minute') {
+                event.preventDefault();
+                hourRef.current?.focus();
+            } else if (field === 'second') {
+                event.preventDefault();
+                minuteRef.current?.focus();
+            }
+            return;
+        }
+        if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+        event.preventDefault();
+        stepField(field, event.key === 'ArrowUp' ? 1 : -1);
     };
 
     return (
@@ -356,19 +426,29 @@ function DateTimeTimeBox({
             <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1">
                     <input
+                        ref={hourRef}
                         type="text"
+                        role="spinbutton"
+                        aria-valuenow={displayHour}
+                        aria-valuemin={time24 ? 0 : 1}
+                        aria-valuemax={time24 ? 23 : 12}
                         inputMode="numeric"
                         maxLength={2}
                         disabled={disabled}
                         aria-label={`${label} ${hoursLabel}`}
                         value={hourDraft}
                         onKeyDown={(e) => handleStepKey(e, 'hour')}
+                        onWheel={(e) => {
+                            e.preventDefault();
+                            stepField('hour', e.deltaY < 0 ? 1 : -1);
+                        }}
                         onChange={(e) => {
                             const digits = e.currentTarget.value.replace(/\D/g, '').slice(0, 2);
                             setHourDraft(digits);
                             if (digits.length === 2) {
                                 const parsed = Number.parseInt(digits, 10);
                                 commitParts(toHour24(parsed, period), parts.minute, parts.second);
+                                minuteRef.current?.focus();
                             }
                         }}
                         onBlur={() => {
@@ -381,19 +461,29 @@ function DateTimeTimeBox({
                     />
                     <span className="font-mono font-bold text-muted-foreground select-none">:</span>
                     <input
+                        ref={minuteRef}
                         type="text"
+                        role="spinbutton"
+                        aria-valuenow={parts.minute}
+                        aria-valuemin={0}
+                        aria-valuemax={59}
                         inputMode="numeric"
                         maxLength={2}
                         disabled={disabled}
                         aria-label={`${label} ${minutesLabel}`}
                         value={minuteDraft}
                         onKeyDown={(e) => handleStepKey(e, 'minute')}
+                        onWheel={(e) => {
+                            e.preventDefault();
+                            stepField('minute', e.deltaY < 0 ? 1 : -1);
+                        }}
                         onChange={(e) => {
                             const digits = e.currentTarget.value.replace(/\D/g, '').slice(0, 2);
                             setMinuteDraft(digits);
                             if (digits.length === 2) {
                                 const parsed = Math.min(59, Math.max(0, Number.parseInt(digits, 10)));
                                 commitParts(parts.hour24, parsed, parts.second);
+                                if (showSeconds) secondRef.current?.focus();
                             }
                         }}
                         onBlur={() => {
@@ -408,13 +498,22 @@ function DateTimeTimeBox({
                         <>
                             <span className="font-mono font-bold text-muted-foreground select-none">:</span>
                             <input
+                                ref={secondRef}
                                 type="text"
+                                role="spinbutton"
+                                aria-valuenow={parts.second}
+                                aria-valuemin={0}
+                                aria-valuemax={59}
                                 inputMode="numeric"
                                 maxLength={2}
                                 disabled={disabled}
                                 aria-label={`${label} ${secondsLabel}`}
                                 value={secondDraft}
                                 onKeyDown={(e) => handleStepKey(e, 'second')}
+                                onWheel={(e) => {
+                                    e.preventDefault();
+                                    stepField('second', e.deltaY < 0 ? 1 : -1);
+                                }}
                                 onChange={(e) => {
                                     const digits = e.currentTarget.value.replace(/\D/g, '').slice(0, 2);
                                     setSecondDraft(digits);
@@ -443,6 +542,7 @@ function DateTimeTimeBox({
                                 <button
                                     key={meridiem}
                                     type="button"
+                                    aria-pressed={active}
                                     disabled={disabled}
                                     onClick={() => {
                                         if (active) return;
@@ -450,7 +550,7 @@ function DateTimeTimeBox({
                                         commitParts(shifted, parts.minute, parts.second);
                                     }}
                                     className={cn(
-                                        'px-2 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer disabled:opacity-40',
+                                        'px-2 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                         active ? 'bg-primary text-primary-foreground shadow-2xs' : 'text-muted-foreground hover:text-foreground',
                                     )}
                                 >
@@ -521,66 +621,71 @@ function buildMonthCells(year: number, month: number, firstDayOfWeek: 0 | 1): Ca
     return cells;
 }
 
-export function DateTime({
-    id,
-    name,
-    startName,
-    endName,
-    label,
-    description,
-    info,
-    error,
-    errorName,
-    type: rawType = 'single',
-    mode,
-    value,
-    defaultValue = '',
-    onValueChange,
-    placeholder,
-    startPlaceholder,
-    endPlaceholder,
-    startLabel,
-    endLabel,
-    startTimeLabel,
-    endTimeLabel,
-    timeLabel,
-    format,
-    displayFormat,
-    locale = 'en',
-    min,
-    max,
-    minDate,
-    maxDate,
-    minRange,
-    maxRange,
-    minTime,
-    maxTime,
-    minuteStep = 1,
-    secondStep = 1,
-    showSeconds = false,
-    time24 = true,
-    clearable = true,
-    allowClear,
-    defaultOpen = false,
-    presets = false,
-    dualMonth = false,
-    firstDayOfWeek = 1,
-    disabledDates = [],
-    disabledDaysOfWeek = [],
-    markers = {},
-    inline = false,
-    placement = 'auto',
-    size = 'md',
-    variant = 'primary',
-    disabled = false,
-    readOnly = false,
-    required = false,
-    wrapperClassName,
-    className,
-}: DateTimeProps) {
+export const DateTime = React.forwardRef<HTMLButtonElement, DateTimeProps>(function DateTime(
+    {
+        id,
+        name,
+        startName,
+        endName,
+        label,
+        description,
+        info,
+        error,
+        errorName,
+        type: rawType = 'single',
+        mode,
+        value,
+        defaultValue = '',
+        onValueChange,
+        placeholder,
+        startPlaceholder,
+        endPlaceholder,
+        startLabel,
+        endLabel,
+        startTimeLabel,
+        endTimeLabel,
+        timeLabel,
+        format,
+        displayFormat,
+        locale = 'en',
+        min,
+        max,
+        minDate,
+        maxDate,
+        minRange,
+        maxRange,
+        minTime,
+        maxTime,
+        minuteStep = 1,
+        secondStep = 1,
+        showSeconds = false,
+        time24 = true,
+        clearable = true,
+        allowClear,
+        defaultOpen = false,
+        presets = false,
+        dualMonth = false,
+        firstDayOfWeek = 1,
+        disabledDates = [],
+        disabledDaysOfWeek = [],
+        markers = {},
+        inline = false,
+        placement = 'auto',
+        size = 'md',
+        variant = 'primary',
+        animation,
+        disabled = false,
+        readOnly = false,
+        required = false,
+        wrapperClassName,
+        className,
+    },
+    ref,
+) {
     const type = mode ?? rawType;
-    const effectiveMinDate = minDate ?? min;
-    const effectiveMaxDate = maxDate ?? max;
+    const isRangeMode = type === 'range' || type === 'datetime-range';
+    const effectiveMinIso = resolveDateBoundIso(minDate ?? min);
+    const effectiveMaxIso = resolveDateBoundIso(maxDate ?? max);
     const i18n = locale.toLowerCase().startsWith('id') ? DATE_TIME_I18N.id : DATE_TIME_I18N.en;
     const reactId = React.useId();
     const inputId = id ?? name ?? `vibe-datetime-${reactId}`;
@@ -589,16 +694,42 @@ export function DateTime({
     const hasError = Boolean(resolvedError);
     const sc = INPUT_SIZE_CONFIG[size] ?? INPUT_SIZE_CONFIG.md;
     const tsc = TRIGGER_SIZE_CLASSES[size] ?? TRIGGER_SIZE_CLASSES.md;
+    const animClass = getFieldAnimationClass(animation, hasError);
     const describedBy = buildDescribedBy(inputId, { error: resolvedError, description, info });
     const canClear = allowClear ?? clearable;
 
     const rootRef = React.useRef<HTMLDivElement | null>(null);
     const triggerRef = React.useRef<HTMLButtonElement | null>(null);
+    const setTriggerRefs = React.useCallback(
+        (node: HTMLButtonElement | null) => {
+            triggerRef.current = node;
+            if (typeof ref === 'function') ref(node);
+            else if (ref) ref.current = node;
+        },
+        [ref],
+    );
     const panelRef = React.useRef<HTMLDivElement | null>(null);
+    const wasOpenRef = React.useRef(false);
+
+    const normalizeValue = React.useCallback(
+        (rawVal: string | string[]): string | string[] => {
+            if (Array.isArray(rawVal)) return rawVal;
+            if ((isRangeMode || type === 'time-range') && typeof rawVal === 'string') {
+                if (rawVal.includes(' to ')) {
+                    return rawVal.split(' to ').map((s) => s.trim());
+                }
+                if (rawVal.includes(' — ')) {
+                    return rawVal.split(' — ').map((s) => s.trim());
+                }
+            }
+            return rawVal;
+        },
+        [isRangeMode, type],
+    );
 
     const [open, setOpen] = React.useState(inline || defaultOpen);
-    const [uncontrolled, setUncontrolled] = React.useState<string | string[]>(defaultValue);
-    const current = value !== undefined ? value : uncontrolled;
+    const [uncontrolled, setUncontrolled] = React.useState<string | string[]>(() => normalizeValue(defaultValue));
+    const current = normalizeValue(value !== undefined ? value : uncontrolled);
 
     const { flippedUp } = useFloatingPosition({
         open: !inline && open,
@@ -635,7 +766,25 @@ export function DateTime({
     });
 
     React.useEffect(() => {
-        if (!open) return;
+        if (!Array.isArray(current)) {
+            const m = /(\d{2}:\d{2}(?::\d{2})?)/.exec(current || '');
+            if (m) setStartTime(m[1]);
+            return;
+        }
+        if (current[0]) {
+            const m0 = /(\d{2}:\d{2}(?::\d{2})?)/.exec(current[0]);
+            if (m0) setStartTime(m0[1]);
+        }
+        if (current[1]) {
+            const m1 = /(\d{2}:\d{2}(?::\d{2})?)/.exec(current[1]);
+            if (m1) setEndTime(m1[1]);
+        }
+    }, [current]);
+
+    React.useEffect(() => {
+        const wasOpen = wasOpenRef.current;
+        wasOpenRef.current = open;
+        if (!open || wasOpen) return;
         setViewMode(type === 'month' ? 'months' : 'days');
         const anchorDate = firstDate;
         setViewYear(anchorDate.getFullYear());
@@ -654,7 +803,11 @@ export function DateTime({
             setOpen(false);
         };
         const handleEscape = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') setOpen(false);
+            if (event.key === 'Escape') {
+                event.stopPropagation();
+                setOpen(false);
+                requestAnimationFrame(() => triggerRef.current?.focus());
+            }
         };
         document.addEventListener('mousedown', handleOutside);
         document.addEventListener('keydown', handleEscape);
@@ -670,7 +823,6 @@ export function DateTime({
         onValueChange?.(next);
     };
 
-    const isRangeMode = type === 'range' || type === 'datetime-range';
     const hasCalendar = type !== 'time' && type !== 'time-range';
     const hasTime = type === 'time' || type === 'time-range' || type === 'datetime' || type === 'datetime-range';
 
@@ -700,36 +852,66 @@ export function DateTime({
         [yearsStart],
     );
 
+    const selectedStartIso = isRangeMode && Array.isArray(current) && current[0] ? current[0].slice(0, 10) : null;
+    const selectedEndIso = isRangeMode && Array.isArray(current) && current[1] ? current[1].slice(0, 10) : null;
+
     const isDayDisabled = (iso: string): boolean => {
         if (disabled || readOnly) return true;
-        if (effectiveMinDate && iso < effectiveMinDate.slice(0, 10)) return true;
-        if (effectiveMaxDate && iso > effectiveMaxDate.slice(0, 10)) return true;
+        if (effectiveMinIso && iso < effectiveMinIso) return true;
+        if (effectiveMaxIso && iso > effectiveMaxIso) return true;
         if (disabledDates.includes(iso)) return true;
         if (disabledDaysOfWeek.length > 0) {
             const parsed = parseIsoDate(iso);
             if (parsed && disabledDaysOfWeek.includes(parsed.getDay())) return true;
         }
+        if (isRangeMode && selectedStartIso && !selectedEndIso && (minRange || maxRange)) {
+            const sObj = parseIsoDate(selectedStartIso);
+            const cObj = parseIsoDate(iso);
+            if (sObj && cObj) {
+                const spanDays =
+                    Math.round(
+                        Math.abs(
+                            Date.UTC(cObj.getFullYear(), cObj.getMonth(), cObj.getDate()) -
+                                Date.UTC(sObj.getFullYear(), sObj.getMonth(), sObj.getDate()),
+                        ) / 86400_000,
+                    ) + 1;
+                if (minRange && spanDays < minRange && iso !== selectedStartIso) return true;
+                if (maxRange && spanDays > maxRange) return true;
+            }
+        }
         return false;
     };
 
     const isMonthDisabled = (mIdx: number): boolean => {
-        const minY = effectiveMinDate ? Number(effectiveMinDate.slice(0, 4)) : null;
-        const minM = effectiveMinDate ? Number(effectiveMinDate.slice(5, 7)) - 1 : null;
-        const maxY = effectiveMaxDate ? Number(effectiveMaxDate.slice(0, 4)) : null;
-        const maxM = effectiveMaxDate ? Number(effectiveMaxDate.slice(5, 7)) - 1 : null;
+        const minY = effectiveMinIso ? Number(effectiveMinIso.slice(0, 4)) : null;
+        const minM = effectiveMinIso ? Number(effectiveMinIso.slice(5, 7)) - 1 : null;
+        const maxY = effectiveMaxIso ? Number(effectiveMaxIso.slice(0, 4)) : null;
+        const maxM = effectiveMaxIso ? Number(effectiveMaxIso.slice(5, 7)) - 1 : null;
         if (minY !== null && minM !== null && (viewYear < minY || (viewYear === minY && mIdx < minM))) return true;
         if (maxY !== null && maxM !== null && (viewYear > maxY || (viewYear === maxY && mIdx > maxM))) return true;
         return false;
     };
 
     const isYearDisabled = (yr: number): boolean => {
-        if (effectiveMinDate && yr < Number(effectiveMinDate.slice(0, 4))) return true;
-        if (effectiveMaxDate && yr > Number(effectiveMaxDate.slice(0, 4))) return true;
+        if (effectiveMinIso && yr < Number(effectiveMinIso.slice(0, 4))) return true;
+        if (effectiveMaxIso && yr > Number(effectiveMaxIso.slice(0, 4))) return true;
         return false;
     };
 
-    const selectedStartIso = isRangeMode && Array.isArray(current) && current[0] ? current[0].slice(0, 10) : null;
-    const selectedEndIso = isRangeMode && Array.isArray(current) && current[1] ? current[1].slice(0, 10) : null;
+    const canPrevMonth = React.useMemo(() => {
+        if (!effectiveMinIso) return true;
+        const minY = Number(effectiveMinIso.slice(0, 4));
+        const minM = Number(effectiveMinIso.slice(5, 7)) - 1;
+        return viewYear > minY || (viewYear === minY && viewMonth > minM);
+    }, [effectiveMinIso, viewMonth, viewYear]);
+
+    const canNextMonth = React.useMemo(() => {
+        if (!effectiveMaxIso) return true;
+        const maxY = Number(effectiveMaxIso.slice(0, 4));
+        const maxM = Number(effectiveMaxIso.slice(5, 7)) - 1;
+        return viewYear < maxY || (viewYear === maxY && viewMonth < maxM);
+    }, [effectiveMaxIso, viewMonth, viewYear]);
+
     const effectiveEndIso = selectedEndIso ?? hoverIso;
 
     const rangeMinIso = selectedStartIso && effectiveEndIso
@@ -932,12 +1114,51 @@ export function DateTime({
         }
     };
 
+    const focusCalendarDate = (target: Date) => {
+        setViewYear(target.getFullYear());
+        setViewMonth(target.getMonth());
+        setYearsStart(Math.floor(target.getFullYear() / 12) * 12);
+        const iso = toIsoDate(target);
+        requestAnimationFrame(() => {
+            const targetBtn = panelRef.current?.querySelector<HTMLButtonElement>(`button[data-vibe-date="${iso}"]:not(:disabled)`);
+            targetBtn?.focus();
+        });
+    };
+
+    const handleCalendarKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, cell: CalendarCell) => {
+        let target: Date | null = null;
+        if (event.key === 'ArrowLeft') {
+            target = new Date(cell.year, cell.month, cell.dayNumber - 1);
+        } else if (event.key === 'ArrowRight') {
+            target = new Date(cell.year, cell.month, cell.dayNumber + 1);
+        } else if (event.key === 'ArrowUp') {
+            target = new Date(cell.year, cell.month, cell.dayNumber - 7);
+        } else if (event.key === 'ArrowDown') {
+            target = new Date(cell.year, cell.month, cell.dayNumber + 7);
+        } else if (event.key === 'Home') {
+            target = new Date(cell.year, cell.month, 1);
+        } else if (event.key === 'End') {
+            target = new Date(cell.year, cell.month + 1, 0);
+        } else if (event.key === 'PageUp') {
+            target = new Date(cell.year, cell.month - (event.shiftKey ? 12 : 1), cell.dayNumber);
+        } else if (event.key === 'PageDown') {
+            target = new Date(cell.year, cell.month + (event.shiftKey ? 12 : 1), cell.dayNumber);
+        }
+        if (!target) return;
+        event.preventDefault();
+        focusCalendarDate(target);
+    };
+
     const renderMonthGrid = (gridCells: CalendarCell[], title?: string) => (
-        <div className={cn('w-65', dualMonth && 'shrink-0')}>
+        <div
+            role="grid"
+            aria-label={title ?? `${i18n.monthsFull[viewMonth]} ${viewYear}`}
+            className={cn('w-65', dualMonth && 'shrink-0')}
+        >
             {title ? <div className="text-xs font-semibold text-center pb-2 text-foreground/80">{title}</div> : null}
-            <div className="grid grid-cols-7 text-center gap-1 mb-1">
+            <div role="row" className="grid grid-cols-7 text-center gap-1 mb-1">
                 {weekDayNames.map((w) => (
-                    <div key={w} className="text-[11px] font-semibold text-muted-foreground py-1 select-none">
+                    <div key={w} role="columnheader" className="text-[11px] font-semibold text-muted-foreground py-1 select-none">
                         {w}
                     </div>
                 ))}
@@ -955,6 +1176,8 @@ export function DateTime({
                     return (
                         <div
                             key={cell.iso}
+                            role="gridcell"
+                            aria-selected={isSelected || isStart || isEnd}
                             className={cn(
                                 'relative p-0.5',
                                 midRange && 'bg-primary/15',
@@ -964,11 +1187,15 @@ export function DateTime({
                         >
                             <button
                                 type="button"
+                                data-vibe-date={cell.iso}
                                 disabled={disabledDay}
+                                aria-label={`${cell.dayNumber} ${i18n.monthsFull[cell.month]} ${cell.year}`}
+                                aria-current={isToday ? 'date' : undefined}
+                                onKeyDown={(e) => handleCalendarKeyDown(e, cell)}
                                 onMouseEnter={() => isRangeMode && selectedStartIso && !selectedEndIso && setHoverIso(cell.iso)}
                                 onClick={() => handleDayClick(cell)}
                                 className={cn(
-                                    'relative size-8 mx-auto flex flex-col items-center justify-center text-xs rounded-lg transition-colors select-none font-medium tabular-nums cursor-pointer',
+                                    'relative size-8 mx-auto flex flex-col items-center justify-center text-xs rounded-lg transition-colors select-none font-medium tabular-nums cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                     isSelected || isStart || isEnd
                                         ? 'bg-primary text-primary-foreground font-bold shadow-xs hover:bg-primary/90'
                                         : midRange
@@ -983,6 +1210,7 @@ export function DateTime({
                                 <span>{cell.dayNumber}</span>
                                 {marker ? (
                                     <span
+                                        aria-hidden="true"
                                         className={cn(
                                             'size-1 rounded-full absolute bottom-1',
                                             isSelected || isStart || isEnd
@@ -1073,6 +1301,10 @@ export function DateTime({
     const calendarPanel = (
         <div
             ref={!inline ? panelRef : undefined}
+            id={`${inputId}-panel`}
+            role={inline ? 'group' : 'dialog'}
+            aria-modal={inline ? undefined : 'false'}
+            aria-label={typeof label === 'string' ? label : (type === 'time' || type === 'time-range' ? i18n.selectTime : i18n.selectDate)}
             className={cn(
                 'vibe-date-time-panel border border-border bg-card text-card-foreground shadow-xl overflow-hidden focus:outline-none w-max max-w-[calc(100vw-2rem)]',
                 inline ? 'shadow-2xs w-full sm:w-max' : cn('absolute left-0 z-50 animate-vibe-fade-up', flippedUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5'),
@@ -1088,6 +1320,7 @@ export function DateTime({
                                     <button
                                         key={preset.key}
                                         type="button"
+                                        aria-pressed={isActivePreset}
                                         disabled={disabled || readOnly}
                                         onClick={() => {
                                             if (disabled || readOnly) return;
@@ -1127,14 +1360,15 @@ export function DateTime({
                         <>
                             {/* Blade-exact Header with Interactive Month/Year Fast-Jump */}
                             <div className="vibe-date-time-header flex items-center justify-between px-3.5 py-2.5 border-b border-border/70 select-none">
-                                <div className="flex items-center gap-1.5 font-semibold text-sm">
+                                <div aria-live="polite" className="flex items-center gap-1.5 font-semibold text-sm">
                                     {viewMode === 'days' ? (
                                         <div className="flex items-center gap-1">
                                             <button
                                                 type="button"
-                                                aria-label="Select month"
+                                                aria-label={`${i18n.selectMonth}: ${i18n.monthsFull[viewMonth]}`}
+                                                aria-expanded={false}
                                                 onClick={() => setViewMode('months')}
-                                                className="inline-flex items-center gap-1 h-7 px-2 py-1 rounded-md text-xs font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
+                                                className="inline-flex items-center gap-1 h-7 px-2 py-1 rounded-md text-xs font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer"
                                             >
                                                 <span>{i18n.monthsFull[viewMonth]}</span>
                                                 <svg className="size-3 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1143,9 +1377,10 @@ export function DateTime({
                                             </button>
                                             <button
                                                 type="button"
-                                                aria-label="Select year"
+                                                aria-label={`${i18n.selectYear}: ${viewYear}`}
+                                                aria-expanded={false}
                                                 onClick={() => setViewMode('years')}
-                                                className="inline-flex items-center gap-1 h-7 px-2 py-1 rounded-md text-xs font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
+                                                className="inline-flex items-center gap-1 h-7 px-2 py-1 rounded-md text-xs font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer"
                                             >
                                                 <span>{viewYear}</span>
                                                 <svg className="size-3 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1156,8 +1391,9 @@ export function DateTime({
                                     ) : viewMode === 'months' ? (
                                         <button
                                             type="button"
+                                            aria-label={`${i18n.selectYear}: ${viewYear}`}
                                             onClick={() => setViewMode('years')}
-                                            className="inline-flex items-center gap-1.5 h-7 px-2 py-1 rounded-md text-xs font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
+                                            className="inline-flex items-center gap-1.5 h-7 px-2 py-1 rounded-md text-xs font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer"
                                         >
                                             <span>{viewYear}</span>
                                             <span className="text-xs font-normal text-muted-foreground">{i18n.selectMonthHint}</span>
@@ -1176,10 +1412,10 @@ export function DateTime({
                                 <div className="flex items-center gap-1">
                                     <button
                                         type="button"
-                                        disabled={disabled || readOnly}
-                                        aria-label="Previous"
+                                        disabled={disabled || readOnly || (viewMode === 'days' && !canPrevMonth)}
+                                        aria-label={i18n.previous}
                                         onClick={stepPrev}
-                                        className="inline-flex items-center justify-center size-7 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer disabled:opacity-40"
+                                        className="inline-flex items-center justify-center size-7 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer disabled:opacity-25 disabled:pointer-events-none"
                                     >
                                         <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                             <path d="M15 19l-7-7 7-7" />
@@ -1187,10 +1423,10 @@ export function DateTime({
                                     </button>
                                     <button
                                         type="button"
-                                        disabled={disabled || readOnly}
-                                        aria-label="Next"
+                                        disabled={disabled || readOnly || (viewMode === 'days' && !canNextMonth)}
+                                        aria-label={i18n.next}
                                         onClick={stepNext}
-                                        className="inline-flex items-center justify-center size-7 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer disabled:opacity-40"
+                                        className="inline-flex items-center justify-center size-7 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer disabled:opacity-25 disabled:pointer-events-none"
                                     >
                                         <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                             <path d="M9 5l7 7-7 7" />
@@ -1220,6 +1456,7 @@ export function DateTime({
                                                 <button
                                                     key={mName}
                                                     type="button"
+                                                    aria-pressed={isCurrentM}
                                                     disabled={disabled || readOnly || mDisabled}
                                                     onClick={() => {
                                                         if (type === 'month') {
@@ -1231,7 +1468,7 @@ export function DateTime({
                                                         }
                                                     }}
                                                     className={cn(
-                                                        'py-2.5 px-2 text-xs rounded-lg font-medium transition-colors text-center cursor-pointer',
+                                                        'py-2.5 px-2 text-xs rounded-lg font-medium transition-colors text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                                         isCurrentM
                                                             ? 'bg-primary text-primary-foreground font-bold shadow-xs'
                                                             : 'hover:bg-muted text-foreground',
@@ -1252,13 +1489,14 @@ export function DateTime({
                                                 <button
                                                     key={yNum}
                                                     type="button"
+                                                    aria-pressed={isCurrentY}
                                                     disabled={disabled || readOnly || yDisabled}
                                                     onClick={() => {
                                                         setViewYear(yNum);
                                                         setViewMode(type === 'month' ? 'months' : 'days');
                                                     }}
                                                     className={cn(
-                                                        'py-2.5 px-2 text-xs rounded-lg font-medium font-mono transition-colors text-center cursor-pointer',
+                                                        'py-2.5 px-2 text-xs rounded-lg font-medium font-mono transition-colors text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                                         isCurrentY
                                                             ? 'bg-primary text-primary-foreground font-bold shadow-xs'
                                                             : 'hover:bg-muted text-foreground',
@@ -1324,12 +1562,11 @@ export function DateTime({
                     {canClear || rangeDaysCount > 0 || !inline ? (
                         <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-t border-border/70 bg-muted/20 text-xs">
                             <div className="flex items-center gap-2">
-                                {canClear ? (
+                                {canClear && !disabled && !readOnly ? (
                                     <button
                                         type="button"
-                                        disabled={disabled || readOnly}
                                         onClick={handleClear}
-                                        className="inline-flex items-center justify-center rounded-md hover:bg-muted text-xs font-medium text-muted-foreground hover:text-foreground px-2 h-7 transition-colors cursor-pointer disabled:opacity-40"
+                                        className="inline-flex items-center justify-center rounded-md hover:bg-muted text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring px-2 h-7 transition-colors cursor-pointer"
                                     >
                                         {i18n.clear}
                                     </button>
@@ -1345,7 +1582,7 @@ export function DateTime({
                                     type="button"
                                     disabled={disabled || readOnly}
                                     onClick={() => setOpen(false)}
-                                    className="inline-flex items-center justify-center font-medium h-8 rounded-md bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 px-3 text-xs transition-colors cursor-pointer disabled:opacity-40"
+                                    className="inline-flex items-center justify-center font-medium h-8 rounded-md bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring px-3 text-xs transition-colors cursor-pointer disabled:opacity-40"
                                 >
                                     {i18n.apply}
                                 </button>
@@ -1375,7 +1612,7 @@ export function DateTime({
     return (
         <div ref={rootRef} className={cn('vibe-date-time relative w-full', wrapperClassName)}>
             <FieldLabel
-                htmlFor={inputId}
+                htmlFor={inline ? undefined : inputId}
                 label={label}
                 required={required}
                 description={description}
@@ -1402,22 +1639,33 @@ export function DateTime({
                     </span>
 
                     <button
-                        ref={triggerRef}
+                        ref={setTriggerRefs}
                         id={inputId}
                         type="button"
                         disabled={disabled}
                         aria-haspopup="dialog"
                         aria-expanded={open}
+                        aria-controls={open ? `${inputId}-panel` : undefined}
+                        aria-readonly={readOnly || undefined}
+                        aria-required={required || undefined}
                         aria-invalid={hasError ? 'true' : 'false'}
                         aria-describedby={describedBy}
+                        onKeyDown={(e) => {
+                            if (e.key === 'ArrowDown' && !disabled && !readOnly && !open) {
+                                e.preventDefault();
+                                setOpen(true);
+                            }
+                        }}
                         onClick={() => !readOnly && setOpen((prev) => !prev)}
                         className={cn(
-                            'vibe-date-time-trigger vibe-input-control w-full flex items-center text-left transition-colors duration-150 cursor-pointer focus-visible:outline-none',
+                            'vibe-date-time-trigger vibe-input-control w-full flex items-center text-left transition-colors duration-150 focus-visible:outline-none',
                             variant === 'flush'
                                 ? `${sc.heightText} rounded-none pl-7 ${canClear ? 'pr-12' : 'pr-7'}`
                                 : `${tsc.base} ${canClear ? tsc.padClear : tsc.padPlain}`,
                             getInputVariantClasses(variant, hasError),
-                            disabled && 'opacity-50 pointer-events-none bg-muted/40',
+                            disabled && 'opacity-50 pointer-events-none bg-muted/40 cursor-not-allowed',
+                            !disabled && (readOnly ? 'bg-muted/20 cursor-default' : 'cursor-pointer'),
+                            animClass,
                             className,
                         )}
                     >
@@ -1431,13 +1679,13 @@ export function DateTime({
                         {canClear && displayLabel && !disabled && !readOnly ? (
                             <button
                                 type="button"
-                                aria-label="Clear date"
-                                title="Clear"
+                                aria-label={i18n.clearDate}
+                                title={i18n.clear}
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     handleClear();
                                 }}
-                                className="inline-flex items-center justify-center size-5 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+                                className="inline-flex items-center justify-center size-6 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer"
                             >
                                 <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                     <path d="M18 6L6 18M6 6l12 12" />
@@ -1447,11 +1695,11 @@ export function DateTime({
                         <button
                             type="button"
                             tabIndex={-1}
-                            disabled={disabled}
-                            aria-label="Toggle calendar"
+                            disabled={disabled || readOnly}
+                            aria-label={i18n.toggleCalendar}
                             onClick={() => !disabled && !readOnly && setOpen((prev) => !prev)}
                             className={cn(
-                                'inline-flex items-center justify-center size-5 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-transform duration-200 cursor-pointer',
+                                'inline-flex items-center justify-center size-6 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:pointer-events-none transition-transform duration-200 cursor-pointer',
                                 open && 'rotate-180 text-foreground',
                             )}
                         >
@@ -1470,4 +1718,4 @@ export function DateTime({
             <FieldMessage id={inputId} error={resolvedError} info={info} />
         </div>
     );
-}
+});

@@ -7,6 +7,7 @@
     'endName' => null,
     'label' => null,
     'description' => null,
+    'info' => null,
     'placeholder' => null,
     'startPlaceholder' => null,
     'endPlaceholder' => null,
@@ -40,12 +41,14 @@
     'presets' => false,
     'dualMonth' => false,
     'size' => 'md', // xs, sm, md, lg, xl
-    'variant' => 'primary', // primary, outline
+    'variant' => 'primary', // primary, outline, filled, flush, ghost
     'error' => null,
     'errorName' => null,
     'required' => false,
     'disabled' => false,
     'readonly' => false,
+    'wrapperClass' => null,
+    'animation' => null,
 ])
 
 @php
@@ -70,11 +73,27 @@
     $wireModelName = $wireModel ? ($wireModel->value() ?: null) : null;
     $isWireLive = $wireModel ? $wireModel->hasModifier('live') : false;
     $name = $name ?? ($wireModelName ?: $attributes->whereStartsWith('wire:model')->first());
-    $dtId = $id ?? ($name ? 'dt-' . str_replace(['[', ']', '.'], ['-', '', '-'], $name) : 'vibe-dt-' . Str::random(8));
+    $safeNamePrefix = $name ? trim((string) preg_replace('/[^a-zA-Z0-9_-]+/', '-', $name), '-') : '';
+    $dtId = $id ?? ($safeNamePrefix !== '' ? 'dt-' . $safeNamePrefix : 'vibe-dt-' . bin2hex(random_bytes(4)));
+
+    $isDisabled = $disabled || ($attributes->has('disabled') && $attributes->get('disabled') !== false);
+    $isReadonly = $readonly || ($attributes->has('readonly') && $attributes->get('readonly') !== false);
 
     $errorKey = $errorName ?? ($name ? str_replace(['[', ']'], ['.', ''], rtrim($name, ']')) : null);
     $hasError = !empty($error) || ($errorKey && $errors->has($errorKey));
     $errorMessage = ($error && !is_bool($error)) ? $error : ($errorKey ? $errors->first($errorKey) : null);
+
+    $describedBy = [];
+    if ($hasError && $errorMessage) {
+        $describedBy[] = "{$dtId}-error";
+    }
+    if ($description) {
+        $describedBy[] = "{$dtId}-description";
+    }
+    if ($info && !$hasError) {
+        $describedBy[] = "{$dtId}-info";
+    }
+    $describedByString = !empty($describedBy) ? implode(' ', $describedBy) : null;
 
     $rawTranslations = trans('vibe/date-time', [], $resolvedLocale);
     if (!is_array($rawTranslations)) {
@@ -122,6 +141,15 @@
     };
 
     $variantClasses = match ($variant) {
+        'filled' => $hasError
+            ? 'bg-destructive/10 border border-destructive text-destructive focus-visible:bg-background focus-visible:border-destructive focus-visible:ring-2 focus-visible:ring-destructive/20'
+            : 'bg-muted/60 border border-transparent text-foreground hover:bg-muted/80 focus-visible:bg-background focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20',
+        'flush' => $hasError
+            ? 'border-b border-destructive rounded-none px-0 text-destructive bg-transparent focus-visible:border-destructive focus-visible:ring-0'
+            : 'border-b border-input rounded-none px-0 text-foreground bg-transparent focus-visible:border-primary focus-visible:ring-0',
+        'ghost' => $hasError
+            ? 'border-transparent text-destructive bg-transparent focus-visible:ring-2 focus-visible:ring-destructive/20'
+            : 'border-transparent text-foreground bg-transparent hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-primary/20',
         'outline' => $hasError 
             ? 'border border-destructive text-destructive focus-visible:border-destructive focus-visible:ring-2 focus-visible:ring-destructive/20' 
             : 'border border-input bg-background text-foreground shadow-2xs hover:border-ring/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20',
@@ -132,6 +160,18 @@
             ? 'border border-destructive text-destructive focus-visible:border-destructive focus-visible:ring-2 focus-visible:ring-destructive/20' 
             : 'border border-input bg-background text-foreground shadow-2xs hover:border-primary/50 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20',
     };
+
+    $animClass = '';
+    if ($hasError && $animation === null) {
+        $animation = 'shake';
+    }
+    if ($animation && $animation !== 'none') {
+        $animClass = match ($animation) {
+            'shake' => 'animate-vibe-shake',
+            'pulse' => 'animate-vibe-pulse',
+            default => '',
+        };
+    }
 
     $configJson = json_encode([
         'id' => $dtId,
@@ -151,6 +191,8 @@
         'markers' => (object) $markers,
         'inline' => (bool) $inline,
         'clearable' => (bool) $clearable,
+        'disabled' => (bool) $isDisabled,
+        'readonly' => (bool) $isReadonly,
         'presets' => $presets,
         'dualMonth' => (bool) $dualMonth,
         'startName' => $startName,
@@ -232,7 +274,7 @@
                 setYear() {}, setMonth() {}, toggleViewMode() {},
                 getMonthDays() { return []; },
                 selectDay() {}, onDayHover() {}, selectPreset() {},
-                updateTime() {}, setTimeNow() {}, stepTime() {}, onTimeInput() {}, onTimeBlur() {}, onTimeKeydown() {}, onTimeWheel() {}, onTimeFocus() {}, getTimeValue() {}, setValue() {}, clear() {}, apply() {}, onManualInput() {},
+                updateTime() {}, setTimeNow() {}, stepTime() {}, onTimeInput() {}, onTimeBlur() {}, onTimeKeydown() {}, onTimeWheel() {}, onTimeFocus() {}, getTimeValue() {}, setValue() {}, clear() {}, apply() {}, toggle() {}, close() {}, onCalendarKeydown() {}, focusCalendarDate() {}, onManualInput() {},
                 adjustPosition() {}
             };
         };
@@ -248,23 +290,23 @@
 
 <div
     vibe:date-time
-    class="vibe-date-time w-full space-y-1.5 text-left {{ $attributes->get('class') }}"
+    class="{{ trim('vibe-date-time w-full space-y-1.5 text-left ' . ($wrapperClass ?? '') . ' ' . ($attributes->get('class') ?? '')) }}"
     :class="{ 'relative z-50': isOpen }"
-    x-data="(function(cfg,val){return typeof window.vibeDateTime==='function'?window.vibeDateTime(Object.assign(cfg,{value:val})):(typeof window.__vibeDateTimeStub==='function'?window.__vibeDateTimeStub(cfg,val):{id:cfg.id,mode:cfg.mode,locale:cfg.locale,wireModelName:cfg.wireModelName,isWireLive:!!cfg.isWireLive,value:val,isOpen:!!cfg.inline,openUp:false,viewMode:'days',currentMonth:0,currentYear:2026,yearsStart:2020,selectedDate:null,rangeStart:null,rangeEnd:null,hoverDate:null,multipleDates:[],presets:cfg.presets||[],activePreset:null,rangeDaysCount:0,availablePresets:[],time:{hours:12,minutes:0,seconds:0,period:'AM'},endTime:{hours:12,minutes:0,seconds:0,period:'PM'},inputText:'',inputStartText:'',inputEndText:'',formValue:'',weekDayNames:[],dict:{},prevMonth(){},nextMonth(){},prevDecade(){},nextDecade(){},setYear(){},setMonth(){},toggleViewMode(){},getMonthDays(){return[]},selectDay(){},onDayHover(){},selectPreset(){},updateTime(){},setTimeNow(){},stepTime(){},onTimeInput(){},onTimeBlur(){},onTimeKeydown(){},onTimeWheel(){},onTimeFocus(){},getTimeValue(){},clear(){},apply(){},onManualInput(){},adjustPosition(){}});})({{ $configJson }}, @if ($wireModelName) (typeof $wire !== 'undefined' ? $wire.entangle('{{ $wireModelName }}'){{ $isWireLive ? '.live' : '' }} : @js($resolvedValue)) @else @js($resolvedValue) @endif)"
+    x-data="(function(cfg,val){return typeof window.vibeDateTime==='function'?window.vibeDateTime(Object.assign(cfg,{value:val})):(typeof window.__vibeDateTimeStub==='function'?window.__vibeDateTimeStub(cfg,val):{id:cfg.id,mode:cfg.mode,locale:cfg.locale,wireModelName:cfg.wireModelName,isWireLive:!!cfg.isWireLive,value:val,isOpen:!!cfg.inline,openUp:false,viewMode:'days',currentMonth:0,currentYear:2026,yearsStart:2020,selectedDate:null,rangeStart:null,rangeEnd:null,hoverDate:null,multipleDates:[],presets:cfg.presets||[],activePreset:null,rangeDaysCount:0,availablePresets:[],time:{hours:12,minutes:0,seconds:0,period:'AM'},endTime:{hours:12,minutes:0,seconds:0,period:'PM'},inputText:'',inputStartText:'',inputEndText:'',formValue:'',weekDayNames:[],dict:{},prevMonth(){},nextMonth(){},prevDecade(){},nextDecade(){},setYear(){},setMonth(){},toggleViewMode(){},getMonthDays(){return[]},selectDay(){},onDayHover(){},selectPreset(){},updateTime(){},setTimeNow(){},stepTime(){},onTimeInput(){},onTimeBlur(){},onTimeKeydown(){},onTimeWheel(){},onTimeFocus(){},getTimeValue(){},clear(){},apply(){},toggle(){},close(){},onCalendarKeydown(){},focusCalendarDate(){},onManualInput(){},adjustPosition(){}});})({{ $configJson }}, @if ($wireModelName) (typeof $wire !== 'undefined' ? $wire.entangle('{{ $wireModelName }}'){{ $isWireLive ? '.live' : '' }} : @js($resolvedValue)) @else @js($resolvedValue) @endif)"
     @if (!$inline)
-        @click.outside="isOpen = false"
-        @keydown.escape.window="isOpen = false"
+        @click.outside="close()"
+        @keydown.escape.window="if (isOpen) { $event.stopPropagation(); close(true); }"
     @endif
 >
-    {{-- Label --}}
-    @if ($label)
-        <label for="{{ $dtId }}" class="block text-xs font-semibold text-foreground select-none">
-            {{ $label }}
-            @if ($required)
-                <span class="text-destructive font-bold ml-0.5">*</span>
-            @endif
-        </label>
-    @endif
+    {{-- Label & Description --}}
+    <vibe:partials.field-label
+        :labelId="$dtId . '-label'"
+        :for="$inline ? null : $dtId"
+        :label="$label"
+        :required="$required"
+        :description="$description"
+        :descriptionId="$dtId . '-description'"
+    />
 
     {{-- Hidden Form Input(s) for Backend Submission & Form Listeners --}}
     @if ($name)
@@ -287,14 +329,14 @@
     @if (!$inline)
         <div class="relative w-full" :class="{ 'z-50': isOpen }">
             {{-- Leading Icon (Calendar or Clock) --}}
-            <span class="absolute top-1/2 -translate-y-1/2 {{ $iconSize }} flex items-center justify-center text-muted-foreground pointer-events-none z-10">
+            <span aria-hidden="true" class="absolute top-1/2 -translate-y-1/2 {{ $iconSize }} flex items-center justify-center text-muted-foreground pointer-events-none z-10">
                 @if (in_array($resolvedMode, ['time', 'time-range']))
-                    <svg class="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg aria-hidden="true" class="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"/>
                         <path d="M12 6v6l4 2"/>
                     </svg>
                 @else
-                    <svg class="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg aria-hidden="true" class="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M8 2v3M16 2v3M3.5 9.09h17M21 8.5V17c0 3-1.5 5-5 5H8c-3.5 0-5-2-5-5V8.5c0-3 1.5-5 5-5h8c3.5 0 5 2 5 5Z" />
                     </svg>
                 @endif
@@ -302,27 +344,40 @@
 
             {{-- Text Input --}}
             <input
+                x-ref="triggerInput"
                 id="{{ $dtId }}"
                 type="text"
+                vibe:error="{{ $dtId }}-error"
+                aria-haspopup="dialog"
+                :aria-expanded="isOpen ? 'true' : 'false'"
+                :aria-controls="isOpen ? '{{ $dtId }}-panel' : null"
+                aria-invalid="{{ $hasError ? 'true' : 'false' }}"
+                @if ($describedByString) aria-describedby="{{ $describedByString }}" @endif
+                @if ($required) aria-required="true" required @endif
                 :value="inputText"
-                @click="isOpen = !isOpen"
+                @click="toggle()"
+                @keydown.arrow-down.prevent="if (!disabled && !readonly && !isOpen) isOpen = true"
                 @input="onManualInput($event)"
                 placeholder="{{ $inputPlaceholder }}"
-                @if ($disabled) disabled @endif
-                @if ($readonly) readonly @endif
-                {{ $attributes->whereDoesntStartWith(['wire:model'])->except(['class', 'disabled', 'readonly'])->merge([
+                @if ($isDisabled) disabled @endif
+                @if ($isReadonly) readonly @endif
+                {{ $attributes->whereDoesntStartWith(['wire:model'])->except(['class', 'disabled', 'readonly', 'required'])->merge([
                     'autocomplete' => 'off',
                     'autocorrect' => 'off',
                     'autocapitalize' => 'off',
                     'spellcheck' => 'false',
                 ]) }}
-                class="vibe-date-time-trigger block w-full transition-colors duration-150 placeholder:text-muted-foreground focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 disabled:bg-muted/40 cursor-pointer {{ $sizeClasses }} {{ $variantClasses }}"
+                class="vibe-date-time-trigger block w-full transition-colors duration-150 placeholder:text-muted-foreground focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 disabled:bg-muted/40 {{ $isReadonly ? 'bg-muted/20 cursor-default' : 'cursor-pointer' }} {{ $sizeClasses }} {{ $variantClasses }} {{ $animClass }}"
             />
 
-            <div class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">@if ($clearable)<button type="button" x-show="formValue" x-cloak @click.stop="clear()" class="inline-flex items-center justify-center size-5 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer" x-bind:title="dict.clear" x-bind:aria-label="dict.clear"><svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12" /></svg></button>@endif<button type="button" @click="isOpen = !isOpen" class="inline-flex items-center justify-center size-5 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-transform duration-200 cursor-pointer" x-bind:class="{ 'rotate-180 text-foreground': isOpen }" x-bind:aria-expanded="isOpen ? 'true' : 'false'" x-bind:aria-label="dict.selectDate"><svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9l-7 6-7-6"/></svg></button></div>
+            <div class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">@if ($clearable)<button type="button" x-show="formValue && !disabled && !readonly" x-cloak @click.stop="clear()" class="inline-flex items-center justify-center size-6 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer" x-bind:title="dict.clear" x-bind:aria-label="dict.clear"><svg aria-hidden="true" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12" /></svg></button>@endif<button type="button" tabindex="-1" @click="toggle()" @if ($isDisabled || $isReadonly) disabled @endif class="inline-flex items-center justify-center size-6 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:pointer-events-none transition-transform duration-200 cursor-pointer" x-bind:class="{ 'rotate-180 text-foreground': isOpen }" x-bind:aria-expanded="isOpen ? 'true' : 'false'" aria-controls="{{ $dtId }}-panel" x-bind:aria-label="(mode === 'time' || mode === 'time-range') ? (dict.selectTime || 'Select time') : (dict.selectDate || 'Select date')"><svg aria-hidden="true" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9l-7 6-7-6"/></svg></button></div>
 
             {{-- Popover Panel Container --}}
             <div
+                id="{{ $dtId }}-panel"
+                role="dialog"
+                aria-modal="false"
+                x-bind:aria-label="(mode === 'time' || mode === 'time-range') ? (dict.selectTime || 'Select time') : (dict.selectDate || 'Select date')"
                 x-ref="popover"
                 x-show="isOpen"
                 x-cloak
@@ -358,7 +413,7 @@
                             @include('vibe.date-time.time')
                         @endif
 
-                        <div class="flex items-center justify-between px-3.5 py-2 border-t border-border/70 bg-muted/20 text-xs"><div class="flex items-center gap-2">@if ($clearable)<button type="button" @click="clear()" class="inline-flex items-center justify-center rounded-md hover:bg-muted text-xs font-medium text-muted-foreground hover:text-foreground px-2 h-7 transition-colors cursor-pointer"><span x-text="dict.clear"></span></button>@endif @if (in_array($resolvedMode, ['range', 'datetime-range'], true))<template x-if="rangeDaysCount > 0"><vibe:badge variant="secondary" size="sm" class="bg-primary/10 text-primary border border-primary/20 font-semibold"><span x-text="rangeDaysCount + ' ' + (dict.daysCountLabel || '{{ __('vibe/date-time.daysCountLabel', [], $resolvedLocale) }}')"></span></vibe:badge></template>@endif</div><button type="button" @click="apply()" class="inline-flex items-center justify-center font-medium h-8 rounded-md bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 px-3 text-xs transition-colors cursor-pointer"><span x-text="dict.apply"></span></button></div>
+                        <div class="flex items-center justify-between px-3.5 py-2 border-t border-border/70 bg-muted/20 text-xs"><div class="flex items-center gap-2">@if ($clearable)<button type="button" x-show="!disabled && !readonly" @click="clear()" class="inline-flex items-center justify-center rounded-md hover:bg-muted text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring px-2 h-7 transition-colors cursor-pointer"><span x-text="dict.clear"></span></button>@endif @if (in_array($resolvedMode, ['range', 'datetime-range'], true))<template x-if="rangeDaysCount > 0"><vibe:badge variant="secondary" size="sm" class="bg-primary/10 text-primary border border-primary/20 font-semibold"><span x-text="rangeDaysCount + ' ' + (dict.daysCountLabel || '{{ __('vibe/date-time.daysCountLabel', [], $resolvedLocale) }}')"></span></vibe:badge></template>@endif</div><button type="button" @if ($isDisabled || $isReadonly) disabled @endif @click="apply()" class="inline-flex items-center justify-center font-medium h-8 rounded-md bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:pointer-events-none px-3 text-xs transition-colors cursor-pointer"><span x-text="dict.apply"></span></button></div>
                     </div>
                 </div>
             </div>
@@ -366,8 +421,11 @@
     @else
         {{-- Inline Calendar Panel Container --}}
         <div
+            id="{{ $dtId }}-panel"
+            role="group"
+            @if ($label) aria-labelledby="{{ $dtId }}-label" @endif
             x-ref="popover"
-            class="vibe-date-time-panel w-full sm:w-max border border-border bg-card text-card-foreground shadow-2xs overflow-hidden"
+            class="vibe-date-time-panel w-full sm:w-max border border-border bg-card text-card-foreground shadow-2xs overflow-hidden {{ $isDisabled ? 'opacity-50 pointer-events-none' : '' }}"
         >
             <div class="flex flex-col sm:flex-row w-full sm:items-stretch">
                 {{-- Presets Sidebar (if enabled) --}}
@@ -392,25 +450,12 @@
                         @include('vibe.date-time.time')
                     @endif
 
-                    <div class="flex items-center justify-between px-3.5 py-2 border-t border-border/70 bg-muted/20 text-xs"><div class="flex items-center gap-2">@if ($clearable)<button type="button" @click="clear()" class="inline-flex items-center justify-center rounded-md hover:bg-muted text-xs font-medium text-muted-foreground hover:text-foreground px-2 h-7 transition-colors cursor-pointer"><span x-text="dict.clear"></span></button>@endif @if (in_array($resolvedMode, ['range', 'datetime-range'], true))<template x-if="rangeDaysCount > 0"><vibe:badge variant="secondary" size="sm" class="bg-primary/10 text-primary border border-primary/20 font-semibold"><span x-text="rangeDaysCount + ' ' + (dict.daysCountLabel || '{{ __('vibe/date-time.daysCountLabel', [], $resolvedLocale) }}')"></span></vibe:badge></template>@endif</div></div>
+                    <div class="flex items-center justify-between px-3.5 py-2 border-t border-border/70 bg-muted/20 text-xs"><div class="flex items-center gap-2">@if ($clearable)<button type="button" x-show="!disabled && !readonly" @click="clear()" class="inline-flex items-center justify-center rounded-md hover:bg-muted text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring px-2 h-7 transition-colors cursor-pointer"><span x-text="dict.clear"></span></button>@endif @if (in_array($resolvedMode, ['range', 'datetime-range'], true))<template x-if="rangeDaysCount > 0"><vibe:badge variant="secondary" size="sm" class="bg-primary/10 text-primary border border-primary/20 font-semibold"><span x-text="rangeDaysCount + ' ' + (dict.daysCountLabel || '{{ __('vibe/date-time.daysCountLabel', [], $resolvedLocale) }}')"></span></vibe:badge></template>@endif</div></div>
                 </div>
             </div>
         </div>
     @endif
 
-    {{-- Description --}}
-    @if ($description && !$hasError)
-        <p class="text-xs text-muted-foreground">{{ $description }}</p>
-    @endif
-
-    {{-- Error Message --}}
-    @if ($hasError && $errorMessage)
-        <p class="text-xs font-medium text-destructive flex items-center gap-1.5 animate-in fade-in duration-150">
-            <svg class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/>
-                <path d="M12 8v5M12 16h.01"/>
-            </svg>
-            <span>{{ $errorMessage }}</span>
-        </p>
-    @endif
+    {{-- Error & Info Message --}}
+    <vibe:partials.field-message :id="$dtId" :hasError="$hasError" :errorMessage="$errorMessage" :info="$info" />
 </div>

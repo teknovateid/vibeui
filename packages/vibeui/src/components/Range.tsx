@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
-import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
+import { FieldMessage, buildDescribedBy } from './Field';
 import { useFieldError } from './Form';
 import type { ControlSize, ControlVariant } from './Checkbox';
 
@@ -33,6 +33,7 @@ export interface RangeProps {
     marks?: boolean | Array<string | number | RangeMark> | Record<string | number, string>;
     checkpoints?: Array<number | RangeMark>;
     strict?: boolean;
+    required?: boolean;
     disabled?: boolean;
     readOnly?: boolean;
     wrapperClassName?: string;
@@ -40,11 +41,11 @@ export interface RangeProps {
 }
 
 const RANGE_SIZES: Record<ControlSize, { track: string; thumb: string; text: string }> = {
-    xs: { track: '4px', thumb: '12px', text: 'text-xs' },
-    sm: { track: '5px', thumb: '14px', text: 'text-xs' },
+    xs: { track: '3px', thumb: '12px', text: 'text-xs' },
+    sm: { track: '4px', thumb: '14px', text: 'text-xs' },
     md: { track: '6px', thumb: '16px', text: 'text-sm' },
-    lg: { track: '8px', thumb: '18px', text: 'text-sm' },
-    xl: { track: '10px', thumb: '22px', text: 'text-base' },
+    lg: { track: '8px', thumb: '20px', text: 'text-sm' },
+    xl: { track: '10px', thumb: '24px', text: 'text-base' },
 };
 
 const RANGE_COLORS: Record<ControlVariant, string> = {
@@ -70,35 +71,39 @@ function snapToNearest(val: number, points: number[]): number {
     return best;
 }
 
-export function Range({
-    id,
-    name,
-    label,
-    description,
-    info,
-    error,
-    errorName,
-    min = 0,
-    max = 100,
-    step = 1,
-    value,
-    defaultValue = 50,
-    onValueChange,
-    size = 'md',
-    variant = 'primary',
-    showValue = true,
-    valuePrefix = '',
-    valueSuffix = '',
-    minLabel,
-    maxLabel,
-    marks = false,
-    checkpoints,
-    strict,
-    disabled = false,
-    readOnly = false,
-    wrapperClassName,
-    className,
-}: RangeProps) {
+export const Range = React.forwardRef<HTMLInputElement, RangeProps>(function Range(
+    {
+        id,
+        name,
+        label,
+        description,
+        info,
+        error,
+        errorName,
+        min = 0,
+        max = 100,
+        step = 1,
+        value,
+        defaultValue = 50,
+        onValueChange,
+        size = 'md',
+        variant = 'primary',
+        showValue = true,
+        valuePrefix = '',
+        valueSuffix = '',
+        minLabel,
+        maxLabel,
+        marks = false,
+        checkpoints,
+        strict,
+        required = false,
+        disabled = false,
+        readOnly = false,
+        wrapperClassName,
+        className,
+    },
+    ref,
+) {
     const reactId = React.useId();
     const inputId = id ?? name ?? `vibe-range-${reactId}`;
     const formError = useFieldError(errorName ?? name ?? '');
@@ -218,35 +223,50 @@ export function Range({
         return found ? found.label : null;
     }, [high, isDual, isStrict, resolvedMarks]);
 
+    const trackColor = hasError ? 'color-mix(in srgb, var(--destructive) 20%, transparent)' : 'var(--input)';
     const trackBackground = isDual
-        ? `linear-gradient(to right, var(--muted) ${pctLow}%, ${colorToken} ${pctLow}%, ${colorToken} ${pctHigh}%, var(--muted) ${pctHigh}%)`
-        : `linear-gradient(to right, ${colorToken} ${pctHigh}%, var(--muted) ${pctHigh}%)`;
+        ? `linear-gradient(to right, ${trackColor} ${pctLow}%, ${colorToken} ${pctLow}%, ${colorToken} ${pctHigh}%, ${trackColor} ${pctHigh}%)`
+        : `linear-gradient(to right, ${colorToken} ${pctHigh}%, ${trackColor} ${pctHigh}%)`;
+
+    const handleReadOnlyKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (!readOnly) return;
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) {
+            e.preventDefault();
+        }
+    };
 
     return (
         <div className={cn('vibe-range w-full space-y-1.5', wrapperClassName)}>
-            <div className="flex items-center justify-between gap-2">
-                <FieldLabel
-                    htmlFor={inputId}
-                    label={label}
-                    description={description}
-                    descriptionId={description ? `${inputId}-description` : undefined}
-                />
-                {showValue ? (
-                    <span
-                        className={cn(
-                            'vibe-range-value rounded-md border px-2 py-0.5 font-mono font-medium tabular-nums shadow-2xs shrink-0',
-                            hasError
-                                ? 'bg-destructive/10 text-destructive border-destructive/30'
-                                : 'bg-muted text-foreground border-border',
-                            sc.text,
-                        )}
-                    >
-                        {isDual
-                            ? `${formatBadge(low)} – ${formatBadge(high)}`
-                            : (matchedStrictLabel ?? formatBadge(high))}
-                    </span>
-                ) : null}
-            </div>
+            {(label || showValue) ? (
+                <div className={cn('flex items-center select-none gap-2', label ? 'justify-between' : 'justify-end')}>
+                    {label ? (
+                        <label htmlFor={inputId} className="block text-xs font-semibold text-foreground">
+                            {label}
+                            {required ? <span className="text-destructive font-bold ml-0.5" aria-hidden="true">*</span> : null}
+                        </label>
+                    ) : null}
+                    {showValue ? (
+                        <span
+                            className={cn(
+                                'vibe-range-value rounded-md border px-2 py-0.5 text-xs font-mono font-medium tabular-nums shadow-2xs shrink-0',
+                                hasError
+                                    ? 'bg-destructive/10 text-destructive border-destructive/30'
+                                    : 'bg-muted text-foreground border-border',
+                            )}
+                        >
+                            {isDual
+                                ? `${formatBadge(low)} – ${formatBadge(high)}`
+                                : (matchedStrictLabel ?? formatBadge(high))}
+                        </span>
+                    ) : null}
+                </div>
+            ) : null}
+
+            {description ? (
+                <p id={`${inputId}-description`} className="text-xs text-muted-foreground">
+                    {description}
+                </p>
+            ) : null}
 
             {isDual && name ? (
                 <>
@@ -309,6 +329,7 @@ export function Range({
                 {isDual ? (
                     <>
                         <input
+                            ref={ref}
                             id={inputId}
                             type="range"
                             min={min}
@@ -316,9 +337,12 @@ export function Range({
                             step={isStrict && numericCheckpoints ? 'any' : step}
                             value={low}
                             disabled={disabled}
+                            required={required}
                             aria-label={typeof label === 'string' ? `${label} minimum` : 'Minimum value'}
                             aria-valuetext={formatBadge(low)}
+                            aria-invalid={hasError ? 'true' : 'false'}
                             aria-describedby={describedBy}
+                            onKeyDown={handleReadOnlyKeyDown}
                             onChange={(e) => {
                                 if (readOnly) return;
                                 const snapped = applyStrict(Number(e.currentTarget.value));
@@ -336,6 +360,9 @@ export function Range({
                             disabled={disabled}
                             aria-label={typeof label === 'string' ? `${label} maximum` : 'Maximum value'}
                             aria-valuetext={formatBadge(high)}
+                            aria-invalid={hasError ? 'true' : 'false'}
+                            aria-describedby={describedBy}
+                            onKeyDown={handleReadOnlyKeyDown}
                             onChange={(e) => {
                                 if (readOnly) return;
                                 const snapped = applyStrict(Number(e.currentTarget.value));
@@ -347,6 +374,7 @@ export function Range({
                     </>
                 ) : (
                     <input
+                        ref={ref}
                         id={inputId}
                         name={name}
                         type="range"
@@ -355,9 +383,11 @@ export function Range({
                         step={isStrict && numericCheckpoints ? 'any' : step}
                         value={high}
                         disabled={disabled}
+                        required={required}
                         aria-valuetext={matchedStrictLabel ?? formatBadge(high)}
                         aria-invalid={hasError ? 'true' : 'false'}
                         aria-describedby={describedBy}
+                        onKeyDown={handleReadOnlyKeyDown}
                         onChange={(e) => {
                             if (!readOnly) commit(applyStrict(Number(e.currentTarget.value)));
                         }}
@@ -402,7 +432,7 @@ export function Range({
                                     }}
                                     style={posStyle}
                                     className={cn(
-                                        'absolute top-0 hover:text-foreground transition-colors cursor-pointer disabled:pointer-events-none disabled:opacity-40 whitespace-nowrap focus:outline-none focus-visible:text-primary focus-visible:font-semibold',
+                                        'absolute top-0 rounded-xs hover:text-foreground transition-colors cursor-pointer disabled:pointer-events-none disabled:opacity-40 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:text-primary focus-visible:font-semibold',
                                         m.percent > 0 && m.percent < 100 && '-translate-x-1/2',
                                         isSelected && 'text-foreground font-semibold',
                                     )}
@@ -423,4 +453,4 @@ export function Range({
             <FieldMessage id={inputId} error={resolvedError} info={info} />
         </div>
     );
-}
+});

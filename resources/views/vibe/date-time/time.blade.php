@@ -9,7 +9,7 @@
             {{-- Start Time Card --}}
             <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-card border border-border/70 shadow-2xs">
                 <div class="flex items-center gap-1.5 min-w-0">
-                    <svg class="size-3.5 text-muted-foreground shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg aria-hidden="true" class="size-3.5 text-muted-foreground shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"/>
                         <path d="M12 6v6l4 2"/>
                     </svg>
@@ -20,9 +20,13 @@
                     {{-- Hours --}}
                     <input
                         type="text"
+                        role="spinbutton"
+                        :aria-valuenow="time.hours"
+                        :aria-valuemin="time24 ? 0 : 1"
+                        :aria-valuemax="time24 ? 23 : 12"
                         inputmode="numeric"
                         x-ref="startHours"
-                        :aria-label="dict.timeLabels.hours"
+                        :aria-label="(dict.timeLabels.startTime || 'Start') + ' ' + dict.timeLabels.hours"
                         :value="String(time.hours).padStart(2, '0')"
                         @focus="onTimeFocus('start', 'hours', $event)"
                         @input="onTimeInput('start', 'hours', $event, $refs.startMinutes)"
@@ -35,9 +39,13 @@
                     {{-- Minutes --}}
                     <input
                         type="text"
+                        role="spinbutton"
+                        :aria-valuenow="time.minutes"
+                        aria-valuemin="0"
+                        aria-valuemax="59"
                         inputmode="numeric"
                         x-ref="startMinutes"
-                        :aria-label="dict.timeLabels.minutes"
+                        :aria-label="(dict.timeLabels.startTime || 'Start') + ' ' + dict.timeLabels.minutes"
                         :value="String(time.minutes).padStart(2, '0')"
                         @focus="onTimeFocus('start', 'minutes', $event)"
                         @input="onTimeInput('start', 'minutes', $event, showSeconds ? $refs.startSeconds : null)"
@@ -52,9 +60,13 @@
                             <span class="font-bold text-muted-foreground text-xs select-none">:</span>
                             <input
                                 type="text"
+                                role="spinbutton"
+                                :aria-valuenow="time.seconds"
+                                aria-valuemin="0"
+                                aria-valuemax="59"
                                 inputmode="numeric"
                                 x-ref="startSeconds"
-                                :aria-label="dict.timeLabels.seconds"
+                                :aria-label="(dict.timeLabels.startTime || 'Start') + ' ' + dict.timeLabels.seconds"
                                 :value="String(time.seconds).padStart(2, '0')"
                                 @focus="onTimeFocus('start', 'seconds', $event)"
                                 @input="onTimeInput('start', 'seconds', $event, null)"
@@ -86,7 +98,7 @@
                         x-bind:aria-label="dict.timeLabels.now"
                         class="size-7.5 rounded-lg text-muted-foreground hover:text-foreground"
                     >
-                        <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <svg aria-hidden="true" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="10"/>
                             <path d="M12 6v6l4 2"/>
                         </svg>
@@ -97,7 +109,7 @@
             {{-- End Time Card --}}
             <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-card border border-border/70 shadow-2xs">
                 <div class="flex items-center gap-1.5 min-w-0">
-                    <svg class="size-3.5 text-muted-foreground shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg aria-hidden="true" class="size-3.5 text-muted-foreground shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"/>
                         <path d="M12 6v6l4 2"/>
                     </svg>
@@ -108,9 +120,13 @@
                     {{-- Hours --}}
                     <input
                         type="text"
+                        role="spinbutton"
+                        :aria-valuenow="endTime.hours"
+                        :aria-valuemin="time24 ? 0 : 1"
+                        :aria-valuemax="time24 ? 23 : 12"
                         inputmode="numeric"
                         x-ref="endHours"
-                        :aria-label="dict.timeLabels.hours"
+                        :aria-label="(dict.timeLabels.endTime || 'End') + ' ' + dict.timeLabels.hours"
                         :value="String(endTime.hours).padStart(2, '0')"
                         @focus="onTimeFocus('end', 'hours', $event)"
                         @input="onTimeInput('end', 'hours', $event, $refs.endMinutes)"
@@ -123,9 +139,13 @@
                     {{-- Minutes --}}
                     <input
                         type="text"
+                        role="spinbutton"
+                        :aria-valuenow="endTime.minutes"
+                        aria-valuemin="0"
+                        aria-valuemax="59"
                         inputmode="numeric"
                         x-ref="endMinutes"
-                        :aria-label="dict.timeLabels.minutes"
+                        :aria-label="(dict.timeLabels.endTime || 'End') + ' ' + dict.timeLabels.minutes"
                         :value="String(endTime.minutes).padStart(2, '0')"
                         @focus="onTimeFocus('end', 'minutes', $event)"
                         @input="onTimeInput('end', 'minutes', $event, showSeconds ? $refs.endSeconds : null)"
@@ -140,9 +160,13 @@
                             <span class="font-bold text-muted-foreground text-xs select-none">:</span>
                             <input
                                 type="text"
+                                role="spinbutton"
+                                :aria-valuenow="endTime.seconds"
+                                aria-valuemin="0"
+                                aria-valuemax="59"
                                 inputmode="numeric"
                                 x-ref="endSeconds"
-                                :aria-label="dict.timeLabels.seconds"
+                                :aria-label="(dict.timeLabels.endTime || 'End') + ' ' + dict.timeLabels.seconds"
                                 :value="String(endTime.seconds).padStart(2, '0')"
                                 @focus="onTimeFocus('end', 'seconds', $event)"
                                 @input="onTimeInput('end', 'seconds', $event, null)"
@@ -174,7 +198,7 @@
                         x-bind:aria-label="dict.timeLabels.now"
                         class="size-7.5 rounded-lg text-muted-foreground hover:text-foreground"
                     >
-                        <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <svg aria-hidden="true" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="10"/>
                             <path d="M12 6v6l4 2"/>
                         </svg>
@@ -199,6 +223,10 @@
                 {{-- Hours Input --}}
                 <input
                     type="text"
+                    role="spinbutton"
+                    :aria-valuenow="time.hours"
+                    :aria-valuemin="time24 ? 0 : 1"
+                    :aria-valuemax="time24 ? 23 : 12"
                     inputmode="numeric"
                     x-ref="singleHours"
                     :aria-label="dict.timeLabels.hours"
@@ -216,6 +244,10 @@
                 {{-- Minutes Input --}}
                 <input
                     type="text"
+                    role="spinbutton"
+                    :aria-valuenow="time.minutes"
+                    aria-valuemin="0"
+                    aria-valuemax="59"
                     inputmode="numeric"
                     x-ref="singleMinutes"
                     :aria-label="dict.timeLabels.minutes"
@@ -234,6 +266,10 @@
                         <span class="font-bold text-muted-foreground text-xs select-none">:</span>
                         <input
                             type="text"
+                            role="spinbutton"
+                            :aria-valuenow="time.seconds"
+                            aria-valuemin="0"
+                            aria-valuemax="59"
                             inputmode="numeric"
                             x-ref="singleSeconds"
                             :aria-label="dict.timeLabels.seconds"

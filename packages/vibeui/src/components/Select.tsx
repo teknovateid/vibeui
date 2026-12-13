@@ -61,10 +61,12 @@ export interface SelectProps {
     max?: number;
     defaultOpen?: boolean;
     disabled?: boolean;
+    readOnly?: boolean;
     size?: InputSize;
     variant?: InputVariant;
     wrapperClassName?: string;
     className?: string;
+    'aria-label'?: string;
 }
 
 /** Declarative option marker for JSX composition inside `<Select>` and `<SelectGroup>`. */
@@ -212,13 +214,13 @@ export function getSelectVariantClasses(variant: InputVariant, hasError: boolean
     if (hasError) {
         switch (variant) {
             case 'filled':
-                return 'bg-destructive/10 border border-destructive text-destructive focus:bg-background focus-visible:bg-background';
+                return 'bg-destructive/10 border border-destructive text-destructive focus:bg-background focus:border-destructive focus:ring-2 focus:ring-destructive/20 focus-visible:bg-background focus-visible:border-destructive focus-visible:ring-2 focus-visible:ring-destructive/20';
             case 'flush':
-                return 'border-b border-destructive text-destructive bg-transparent rounded-none';
+                return 'border-b border-destructive text-destructive bg-transparent rounded-none focus:border-destructive focus:ring-0 focus-visible:border-destructive focus-visible:ring-0';
             case 'ghost':
-                return 'border-transparent text-destructive bg-transparent';
+                return 'border-transparent text-destructive bg-transparent focus:ring-2 focus:ring-destructive/20 focus-visible:ring-2 focus-visible:ring-destructive/20';
             default:
-                return 'border border-destructive bg-background text-destructive shadow-2xs';
+                return 'border border-destructive bg-background text-destructive shadow-2xs focus:border-destructive focus:ring-2 focus:ring-destructive/20 focus-visible:border-destructive focus-visible:ring-2 focus-visible:ring-destructive/20';
         }
     }
 
@@ -326,12 +328,17 @@ export function SelectAvatarOrIcon({
     icon,
     alt,
     compact = false,
+    mediaSize,
 }: {
     avatar?: string;
     icon?: React.ReactNode;
     alt: string;
     compact?: boolean;
+    mediaSize?: 'compact' | 'trigger' | 'option';
 }) {
+    const resolvedSize = mediaSize ?? (compact ? 'compact' : 'option');
+    const imgSizeClass = resolvedSize === 'compact' ? 'size-3.5' : resolvedSize === 'trigger' ? 'size-5' : 'size-6';
+
     if (avatar && isSafeSelectUrl(avatar)) {
         return (
             <img
@@ -339,7 +346,7 @@ export function SelectAvatarOrIcon({
                 alt={alt}
                 className={cn(
                     'rounded-full object-cover shrink-0 border border-border/60',
-                    compact ? 'size-3.5' : 'size-6',
+                    imgSizeClass,
                 )}
             />
         );
@@ -354,7 +361,7 @@ export function SelectAvatarOrIcon({
                     alt={alt}
                     className={cn(
                         'rounded-full object-cover shrink-0 border border-border/60',
-                        compact ? 'size-3.5' : 'size-6',
+                        imgSizeClass,
                     )}
                 />
             );
@@ -363,7 +370,7 @@ export function SelectAvatarOrIcon({
             <span
                 className={cn(
                     'rounded-full bg-muted border border-border/60 flex items-center justify-center font-bold text-muted-foreground shrink-0',
-                    compact ? 'size-3.5 text-[8px]' : 'size-6 text-[10px]',
+                    resolvedSize === 'compact' ? 'size-3.5 text-[8px]' : resolvedSize === 'trigger' ? 'size-5 text-[10px]' : 'size-6 text-[10px]',
                 )}
             >
                 {trimmed.slice(0, 2).toUpperCase()}
@@ -423,7 +430,7 @@ export function SelectSelectedBadges({
                             if (!disabled && !lockedAtMin) onRemove(opt.value);
                         }}
                         className={cn(
-                            'hover:text-destructive hover:bg-destructive/10 rounded-xs p-0.5 transition-colors cursor-pointer shrink-0',
+                            'hover:text-destructive hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs p-0.5 transition-colors cursor-pointer shrink-0',
                             (disabled || lockedAtMin) && 'opacity-30 cursor-not-allowed',
                         )}
                     >
@@ -464,7 +471,7 @@ export function SelectTrailingControls({
                         event.stopPropagation();
                         onClear();
                     }}
-                    className="pointer-events-auto size-5 rounded-md hover:bg-muted hover:text-foreground inline-flex items-center justify-center transition-colors cursor-pointer"
+                    className="pointer-events-auto min-w-6 min-h-6 rounded-md hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring inline-flex items-center justify-center transition-colors cursor-pointer"
                 >
                     <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="10" />
@@ -525,6 +532,7 @@ export function SelectSearchInput({
                 <input
                     ref={inputRef}
                     type="text"
+                    aria-label={placeholder}
                     value={value}
                     onChange={(event) => onChange(event.currentTarget.value)}
                     placeholder={placeholder}
@@ -538,7 +546,7 @@ export function SelectSearchInput({
                             onClear();
                             inputRef.current?.focus();
                         }}
-                        className="absolute right-2 text-muted-foreground hover:text-foreground size-4 flex items-center justify-center cursor-pointer"
+                        className="absolute right-1.5 rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring min-w-6 min-h-6 flex items-center justify-center cursor-pointer"
                     >
                         <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <circle cx="12" cy="12" r="10" />
@@ -583,7 +591,7 @@ export function SelectMultiCounter({
                             event.stopPropagation();
                             onReset();
                         }}
-                        className="text-[11px] text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
+                        className="text-[11px] px-1.5 py-0.5 rounded-xs text-muted-foreground hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer"
                     >
                         Reset
                     </button>
@@ -804,10 +812,12 @@ export function handleSelectKeyDown(
         );
         if (prev >= 0) focusOption(prev);
     } else if (event.key === 'Home') {
+        if (isTypingInSearch) return;
         event.preventDefault();
         const first = findNextEnabledSelectIndex(ctx.options, ctx.selectedValues, ctx.multiple, ctx.max, 0, 1);
         if (first >= 0) focusOption(first);
     } else if (event.key === 'End') {
+        if (isTypingInSearch) return;
         event.preventDefault();
         const last = findNextEnabledSelectIndex(
             ctx.options,
@@ -843,40 +853,45 @@ export function handleSelectKeyUp(
     }
 }
 
-export function Select({
-    id,
-    name,
-    label,
-    required = false,
-    description,
-    info,
-    error,
-    errorName,
-    options,
-    children,
-    value,
-    defaultValue,
-    onValueChange,
-    placeholder = 'Select an option...',
-    searchPlaceholder = 'Search...',
-    emptyText = 'No matching options found.',
-    multiple = false,
-    searchable = false,
-    clearable = false,
-    placement = 'auto',
-    keyboard = true,
-    separator,
-    badgeVariant = 'secondary',
-    colorCycle,
-    min,
-    max,
-    defaultOpen = false,
-    disabled = false,
-    size = 'md',
-    variant = 'primary',
-    wrapperClassName,
-    className,
-}: SelectProps) {
+export const Select = React.forwardRef<HTMLElement, SelectProps>(function Select(
+    {
+        id,
+        name,
+        label,
+        required = false,
+        description,
+        info,
+        error,
+        errorName,
+        options,
+        children,
+        value,
+        defaultValue,
+        onValueChange,
+        placeholder = 'Select an option...',
+        searchPlaceholder = 'Search...',
+        emptyText = 'No matching options found.',
+        multiple = false,
+        searchable = false,
+        clearable = false,
+        placement = 'auto',
+        keyboard = true,
+        separator,
+        badgeVariant = 'secondary',
+        colorCycle,
+        min,
+        max,
+        defaultOpen = false,
+        disabled = false,
+        readOnly = false,
+        size = 'md',
+        variant = 'primary',
+        wrapperClassName,
+        className,
+        'aria-label': ariaLabel,
+    },
+    ref,
+) {
     const reactId = React.useId();
     const selectId = id ?? name ?? `vibe-select-${reactId}`;
     const labelId = `${selectId}-label`;
@@ -914,6 +929,14 @@ export function Select({
     const [activeIndex, setActiveIndex] = React.useState(0);
     const rootRef = React.useRef<HTMLDivElement | null>(null);
     const triggerRef = React.useRef<HTMLElement | null>(null);
+    const setTriggerRefs = React.useCallback(
+        (node: HTMLElement | null) => {
+            triggerRef.current = node;
+            if (typeof ref === 'function') ref(node);
+            else if (ref) ref.current = node;
+        },
+        [ref],
+    );
     const floatingRef = React.useRef<HTMLDivElement | null>(null);
     const searchInputRef = React.useRef<HTMLInputElement | null>(null);
     const optionRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
@@ -969,7 +992,7 @@ export function Select({
 
     const selectOption = React.useCallback(
         (option: VibeSelectOption) => {
-            if (disabled || option.disabled) return;
+            if (disabled || readOnly || option.disabled) return;
             if (multiple) {
                 const exists = selectedValues.includes(option.value);
                 if (exists) {
@@ -986,11 +1009,11 @@ export function Select({
                 requestAnimationFrame(() => triggerRef.current?.focus());
             }
         },
-        [disabled, multiple, selectedValues, min, max, updateValue],
+        [disabled, readOnly, multiple, selectedValues, min, max, updateValue],
     );
 
     const handleClear = React.useCallback(() => {
-        if (disabled) return;
+        if (disabled || readOnly) return;
         if (multiple) {
             if (min !== undefined && min > 0) {
                 if (selectedValues.length > min) {
@@ -1023,7 +1046,7 @@ export function Select({
     }, [open, searchable]);
 
     const toggleOpen = () => {
-        if (disabled) return;
+        if (disabled || readOnly) return;
         if (open) {
             setOpen(false);
             setSearch('');
@@ -1035,7 +1058,7 @@ export function Select({
 
     const handleKeyDown = (event: React.KeyboardEvent) =>
         handleSelectKeyDown(event, {
-            disabled,
+            disabled: disabled || readOnly,
             keyboard,
             open,
             searchable,
@@ -1068,8 +1091,9 @@ export function Select({
         [selectedValues, optionMap],
     );
 
+    optionRefs.current.length = filteredOptions.length;
     const activeOptionId = open && filteredOptions[activeIndex] ? `${selectId}-opt-${activeIndex}` : undefined;
-    const hasRightClear = clearable && selectedValues.length > 0 && !disabled;
+    const hasRightClear = clearable && selectedValues.length > 0 && !disabled && !readOnly;
 
     const triggerClasses = cn(
         'vibe-select-trigger relative w-full flex items-center justify-between text-left transition-colors duration-150 focus:outline-none focus-visible:outline-none select-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 disabled:bg-muted/40 disabled:cursor-not-allowed',
@@ -1081,6 +1105,7 @@ export function Select({
         getSelectVariantClasses(variant, hasError),
         open && getSelectOpenClasses(variant, hasError),
         disabled && 'pointer-events-none opacity-50 bg-muted/40',
+        !disabled && readOnly && 'bg-muted/20 cursor-default',
         className,
     );
 
@@ -1094,7 +1119,7 @@ export function Select({
                     sc={sc}
                     badgeVariant={badgeVariant}
                     colorCycle={colorCycle}
-                    disabled={disabled}
+                    disabled={disabled || readOnly}
                     min={min}
                     onRemove={(val) => updateValue(selectedValues.filter((v) => v !== val))}
                 />
@@ -1104,13 +1129,15 @@ export function Select({
                         avatar={selectedOptionObjects[0]?.avatar}
                         icon={selectedOptionObjects[0]?.icon}
                         alt=""
-                        compact={false}
+                        mediaSize="trigger"
                     />
                     <span className="truncate text-foreground font-medium">{selectedOptionObjects[0]?.label}</span>
                 </>
             )}
         </div>
     );
+
+    const multiInputName = name ? (name.endsWith('[]') ? name : `${name}[]`) : undefined;
 
     return (
         <div
@@ -1134,7 +1161,7 @@ export function Select({
                     separator ? (
                         <input type="hidden" name={name} value={selectedValues.join(separator)} />
                     ) : (
-                        selectedValues.map((val) => <input key={val} type="hidden" name={`${name}[]`} value={val} />)
+                        selectedValues.map((val) => <input key={val} type="hidden" name={multiInputName} value={val} />)
                     )
                 ) : (
                     <input type="hidden" name={name} value={selectedValues[0] ?? ''} />
@@ -1144,18 +1171,19 @@ export function Select({
             <div className="relative">
                 {multiple ? (
                     <div
-                        ref={(el) => {
-                            triggerRef.current = el;
-                        }}
+                        ref={setTriggerRefs}
                         id={`${selectId}-trigger`}
                         role="combobox"
                         tabIndex={disabled ? -1 : 0}
+                        aria-label={!label ? ariaLabel : undefined}
                         aria-labelledby={label ? labelId : undefined}
                         aria-expanded={open}
-                        aria-controls={listboxId}
+                        aria-controls={open ? listboxId : undefined}
                         aria-haspopup="listbox"
                         aria-activedescendant={activeOptionId}
                         aria-disabled={disabled || undefined}
+                        aria-readonly={readOnly || undefined}
+                        aria-required={required || undefined}
                         aria-invalid={hasError ? 'true' : 'false'}
                         aria-describedby={describedBy}
                         onClick={toggleOpen}
@@ -1165,16 +1193,17 @@ export function Select({
                     </div>
                 ) : (
                     <button
-                        ref={(el) => {
-                            triggerRef.current = el;
-                        }}
+                        ref={setTriggerRefs}
                         id={`${selectId}-trigger`}
                         type="button"
                         role="combobox"
+                        aria-label={!label ? ariaLabel : undefined}
                         aria-expanded={open}
-                        aria-controls={listboxId}
+                        aria-controls={open ? listboxId : undefined}
                         aria-haspopup="listbox"
                         aria-activedescendant={activeOptionId}
+                        aria-readonly={readOnly || undefined}
+                        aria-required={required || undefined}
                         aria-invalid={hasError ? 'true' : 'false'}
                         aria-describedby={describedBy}
                         disabled={disabled}
@@ -1189,7 +1218,7 @@ export function Select({
                     sc={sc}
                     clearable={clearable}
                     hasValue={selectedValues.length > 0}
-                    disabled={disabled}
+                    disabled={disabled || readOnly}
                     open={open}
                     hasError={hasError}
                     onClear={handleClear}
@@ -1198,9 +1227,6 @@ export function Select({
                 {open ? (
                     <div
                         ref={floatingRef}
-                        id={listboxId}
-                        role="listbox"
-                        aria-multiselectable={multiple || undefined}
                         className={cn(
                             'vibe-select-dropdown absolute left-0 right-0 z-50 w-full border border-border bg-popover text-popover-foreground shadow-xl overflow-hidden focus:outline-none animate-vibe-fade-up',
                             flippedUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
@@ -1231,9 +1257,14 @@ export function Select({
                             />
                         ) : null}
 
-                        <div className="max-h-52 overflow-y-auto p-1 space-y-0.5 scrollbar focus:outline-none">
+                        <div
+                            id={listboxId}
+                            role="listbox"
+                            aria-multiselectable={multiple || undefined}
+                            className="max-h-52 overflow-y-auto p-1 space-y-0.5 scrollbar focus:outline-none"
+                        >
                             {filteredOptions.length === 0 ? (
-                                <div className="py-6 px-3 text-center text-xs text-muted-foreground">
+                                <div role="status" aria-live="polite" className="py-6 px-3 text-center text-xs text-muted-foreground">
                                     <svg className="size-6 mx-auto mb-1.5 text-muted-foreground/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                         <circle cx="11.5" cy="11.5" r="9.5" />
                                         <path d="m20 20-2-2" />
@@ -1282,4 +1313,4 @@ export function Select({
             <FieldMessage id={selectId} error={resolvedError} info={info} />
         </div>
     );
-}
+});

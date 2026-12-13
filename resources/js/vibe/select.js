@@ -5,20 +5,38 @@ import { decodeHtml as coreDecodeHtml, isSafeUrl, sanitizeHtmlFragment, buildApi
  * Externalized Alpine.js state machines for <vibe:select> and <vibe:select.remote>.
  */
 
+const BADGE_CYCLE_MAP = {
+    info: 'bg-info/15 text-info border-info/30 hover:bg-info/20',
+    primary: 'bg-primary/15 text-primary border-primary/30 hover:bg-primary/20',
+    success: 'bg-success/15 text-success border-success/30 hover:bg-success/20',
+    warning: 'bg-warning/15 text-warning border-warning/30 hover:bg-warning/20',
+    secondary: 'bg-secondary text-secondary-foreground border-border/70 hover:bg-secondary/80',
+    danger: 'bg-destructive/15 text-destructive border-destructive/30 hover:bg-destructive/20',
+    destructive: 'bg-destructive/15 text-destructive border-destructive/30 hover:bg-destructive/20',
+    purple: 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30 hover:bg-purple-500/20',
+    pink: 'bg-pink-500/15 text-pink-600 dark:text-pink-400 border-pink-500/30 hover:bg-pink-500/20',
+    emerald: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20',
+    cyan: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border-cyan-500/30 hover:bg-cyan-500/20',
+};
+
+const DEFAULT_BADGE_CYCLE = [
+    BADGE_CYCLE_MAP.info,
+    BADGE_CYCLE_MAP.primary,
+    BADGE_CYCLE_MAP.success,
+    BADGE_CYCLE_MAP.warning,
+    BADGE_CYCLE_MAP.purple,
+    BADGE_CYCLE_MAP.pink,
+    BADGE_CYCLE_MAP.emerald,
+    BADGE_CYCLE_MAP.cyan,
+];
+
 const sharedSelectMethods = {
     getBadgeClasses(index) {
         if (this.badgeVariant === 'cycle') {
-            const cycle = [
-                'bg-info/15 text-info border-info/30 hover:bg-info/20',
-                'bg-primary/15 text-primary border-primary/30 hover:bg-primary/20',
-                'bg-success/15 text-success border-success/30 hover:bg-success/20',
-                'bg-warning/15 text-warning border-warning/30 hover:bg-warning/20',
-                'bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30 hover:bg-purple-500/20',
-                'bg-pink-500/15 text-pink-600 dark:text-pink-400 border-pink-500/30 hover:bg-pink-500/20',
-                'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20',
-                'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border-cyan-500/30 hover:bg-cyan-500/20',
-            ];
-            return cycle[index % cycle.length];
+            const customCycle = Array.isArray(this.colorCycle) && this.colorCycle.length > 0
+                ? this.colorCycle.map(c => BADGE_CYCLE_MAP[c] || BADGE_CYCLE_MAP.primary)
+                : DEFAULT_BADGE_CYCLE;
+            return customCycle[index % customCycle.length];
         }
         if (this.badgeVariant === 'primary') {
             return 'bg-primary text-primary-foreground border-transparent shadow-2xs';
@@ -146,6 +164,27 @@ const sharedSelectMethods = {
             items[nextIndex].focus();
             items[nextIndex].scrollIntoView({ block: 'nearest' });
         }
+    },
+
+    focusFirst(e) {
+        if (!this.open) return;
+        e?.preventDefault();
+        const items = this.getVisibleItems();
+        if (items[0]) {
+            items[0].focus();
+            items[0].scrollIntoView({ block: 'nearest' });
+        }
+    },
+
+    focusLast(e) {
+        if (!this.open) return;
+        e?.preventDefault();
+        const items = this.getVisibleItems();
+        if (items.length > 0) {
+            const last = items[items.length - 1];
+            last.focus();
+            last.scrollIntoView({ block: 'nearest' });
+        }
     }
 };
 
@@ -165,7 +204,8 @@ export function vibeSelect(config = {}) {
         selectedItems: [],
         hasVisibleOptions: true,
         disabled: false,
-        keyboard: false,
+        readonly: false,
+        keyboard: true,
         multiple: false,
         min: null,
         max: null,
@@ -186,7 +226,7 @@ export function vibeSelect(config = {}) {
             const sel = this.isSelected(val);
             const dis = this.isOptionDisabled(val, isDisabled);
             return {
-                'bg-muted text-foreground font-medium': !this.multiple && sel,
+                'bg-primary/15 text-foreground font-medium': !this.multiple && sel,
                 'font-medium text-foreground': this.multiple && sel,
                 'text-popover-foreground hover:bg-muted/60': !sel && !dis,
                 'hover:bg-muted/60': this.multiple && sel && !dis,
@@ -296,7 +336,7 @@ export function vibeSelect(config = {}) {
         },
 
         removeTag(val) {
-            if (this.disabled) return;
+            if (this.disabled || this.readonly) return;
             if (this.min !== null && Array.isArray(this.value) && this.value.length <= this.min) {
                 return;
             }
@@ -309,7 +349,7 @@ export function vibeSelect(config = {}) {
         },
 
         clearAll() {
-            if (this.disabled) return;
+            if (this.disabled || this.readonly) return;
             if (this.multiple) {
                 if (this.min !== null && this.min > 0) {
                     if (Array.isArray(this.value) && this.value.length > this.min) {
@@ -427,7 +467,7 @@ export function vibeSelect(config = {}) {
         },
 
         select(val, lbl, av, ic, desc) {
-            if (this.disabled) return;
+            if (this.disabled || this.readonly) return;
             if (this.isOptionDisabled(val, false)) return;
 
             if (this.multiple) {
@@ -460,8 +500,7 @@ export function vibeSelect(config = {}) {
             this.selectedAvatar = av || '';
             this.selectedIcon = ic || '';
             this.selectedDescription = desc || '';
-            this.open = false;
-            this.search = '';
+            this.close(true);
 
             this.$nextTick(() => {
                 this.dispatchChangeEvent();
@@ -490,7 +529,7 @@ export function vibeSelect(config = {}) {
         },
 
         toggle() {
-            if (this.disabled) return;
+            if (this.disabled || this.readonly) return;
             this.open = !this.open;
             if (this.open) {
                 this.search = '';
@@ -508,9 +547,14 @@ export function vibeSelect(config = {}) {
             }
         },
 
-        close() {
+        close(restoreFocus = false) {
             this.open = false;
             this.search = '';
+            if (restoreFocus) {
+                this.$nextTick(() => {
+                    this.$refs.triggerBtn?.focus();
+                });
+            }
         }
     };
 }
@@ -530,7 +574,8 @@ export function vibeRemoteSelect(config = {}) {
         hasLoadedOnce: false,
         hasNetworkError: false,
         disabled: false,
-        keyboard: false,
+        readonly: false,
+        keyboard: true,
         multiple: false,
         badgeVariant: 'secondary',
         colorCycle: ['info', 'primary', 'success', 'warning', 'secondary', 'purple'],
@@ -625,7 +670,7 @@ export function vibeRemoteSelect(config = {}) {
         },
 
         toggle() {
-            if (this.disabled) return;
+            if (this.disabled || this.readonly) return;
             this.open = !this.open;
             if (this.open) {
                 this.calculatePlacement();
@@ -645,9 +690,14 @@ export function vibeRemoteSelect(config = {}) {
             }
         },
 
-        close() {
+        close(restoreFocus = false) {
             this.open = false;
             this.search = '';
+            if (restoreFocus) {
+                this.$nextTick(() => {
+                    this.$refs.triggerBtn?.focus();
+                });
+            }
         },
 
         async fetchData(q = null) {
@@ -716,7 +766,8 @@ export function vibeRemoteSelect(config = {}) {
                         tmp.appendChild(sanitizeHtmlFragment(rawIcon));
                         safeIcon = tmp.innerHTML || null;
                     } else if (rawIcon) {
-                        safeIcon = isSafeUrl(rawIcon, true, false) ? rawIcon : null;
+                        const looksLikeUri = /^(https?:\/\/|\/|data:|javascript:|vbscript:)/i.test(rawIcon.trim()) || rawIcon.includes(':');
+                        safeIcon = looksLikeUri ? (isSafeUrl(rawIcon, true, false) ? rawIcon : null) : rawIcon;
                     }
                     const rawAvatar = item.avatar !== null && item.avatar !== undefined ? String(item.avatar) : '';
                     const safeAvatar = rawAvatar
@@ -774,7 +825,7 @@ export function vibeRemoteSelect(config = {}) {
         },
 
         selectItem(item) {
-            if (!item || item.disabled) return;
+            if (this.disabled || this.readonly || !item || item.disabled) return;
             if (this.isOptionDisabled(item.value, false)) return;
 
             if (this.multiple) {
@@ -802,12 +853,12 @@ export function vibeRemoteSelect(config = {}) {
             this.selectedLabel = this.decodeHtml(item.label);
             this.selectedAvatar = item.avatar || '';
             this.selectedIcon = !item.avatar && item.icon ? item.icon : '';
-            this.close();
+            this.close(true);
             this.dispatchChangeEvent();
         },
 
         removeTag(val) {
-            if (this.disabled) return;
+            if (this.disabled || this.readonly) return;
             const strVal = String(val);
             if (this.min !== null && this.value.length <= this.min) return;
             this.value = this.value.filter(v => v !== strVal);
@@ -816,7 +867,7 @@ export function vibeRemoteSelect(config = {}) {
         },
 
         clearAll() {
-            if (this.disabled) return;
+            if (this.disabled || this.readonly) return;
             if (this.multiple) {
                 if (this.min !== null && this.min > 0) {
                     if (Array.isArray(this.value) && this.value.length > this.min) {
