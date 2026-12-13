@@ -78,6 +78,7 @@ export interface EditableProps {
     readOnly?: boolean;
     wrapperClassName?: string;
     className?: string;
+    'aria-label'?: string;
 }
 
 const SIZE_PRESETS: Record<
@@ -161,63 +162,70 @@ const EDITABLE_VARIANTS: Record<EditableVariant, string> = {
 const CONTROL_BASE_CLASSES =
     'w-full min-w-0 border border-input bg-background text-foreground placeholder:text-muted-foreground shadow-2xs transition-colors focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20';
 
+const ERROR_CONTROL_CLASSES =
+    'border-destructive focus:border-destructive focus:ring-destructive/20 focus-visible:border-destructive focus-visible:ring-destructive/20';
+
 function syncTextareaHeight(el: HTMLTextAreaElement | null, enabled: boolean, supportsFieldSizing: boolean) {
     if (!el || !enabled || supportsFieldSizing) return;
     el.style.height = 'auto';
     el.style.height = `${Math.max(el.scrollHeight, 36)}px`;
 }
 
-export function Editable({
-    id,
-    name,
-    label,
-    description,
-    error,
-    errorName,
-    value,
-    defaultValue = '',
-    displayValue,
-    display,
-    prefix,
-    suffix,
-    onValueChange,
-    onSave,
-    onEditStart,
-    onSaved,
-    onCancel,
-    onError,
-    type = 'text',
-    options = [],
-    native = false,
-    searchable = false,
-    clearable = false,
-    block = false,
-    formatDisplay,
-    renderEditor,
-    placeholder = 'Enter value...',
-    emptyText = 'Click to edit',
-    variant = 'ghost',
-    size = 'md',
-    trigger = 'click',
-    icon,
-    showEditIcon = true,
-    editLabel = 'Edit',
-    actions = false,
-    actionLayout = 'auto',
-    saveLabel = 'Save',
-    cancelLabel = 'Cancel',
-    saveOnBlur = 'auto',
-    saveOnChange = 'auto',
-    submitOnEnter = true,
-    autoResize = true,
-    rows = 3,
-    savedToast = false,
-    required = false,
-    disabled = false,
-    readOnly = false,
-    wrapperClassName,
-    className,
-}: EditableProps) {
+export const Editable = React.forwardRef<HTMLDivElement, EditableProps>(function Editable(
+    {
+        id,
+        name,
+        label,
+        description,
+        error,
+        errorName,
+        value,
+        defaultValue = '',
+        displayValue,
+        display,
+        prefix,
+        suffix,
+        onValueChange,
+        onSave,
+        onEditStart,
+        onSaved,
+        onCancel,
+        onError,
+        type = 'text',
+        options = [],
+        native = false,
+        searchable = false,
+        clearable = false,
+        block = false,
+        formatDisplay,
+        renderEditor,
+        placeholder = 'Enter value...',
+        emptyText = 'Click to edit',
+        variant = 'ghost',
+        size = 'md',
+        trigger = 'click',
+        icon,
+        showEditIcon = true,
+        editLabel = 'Edit',
+        actions = false,
+        actionLayout = 'auto',
+        saveLabel = 'Save',
+        cancelLabel = 'Cancel',
+        saveOnBlur = 'auto',
+        saveOnChange = 'auto',
+        submitOnEnter = true,
+        autoResize = true,
+        rows = 3,
+        savedToast = false,
+        required = false,
+        disabled = false,
+        readOnly = false,
+        wrapperClassName,
+        className,
+        'aria-label': ariaLabelProp,
+    },
+    forwardedRef,
+) {
     const reactId = React.useId();
     const fieldId = id ?? name ?? `vibe-editable-${reactId}`;
     const toast = useOptionalVibeToast();
@@ -232,8 +240,20 @@ export function Editable({
     const [editing, setEditing] = React.useState(false);
     const [draft, setDraft] = React.useState(current);
     const [saving, setSaving] = React.useState(false);
+    const [statusMessage, setStatusMessage] = React.useState('');
 
     const hostRef = React.useRef<HTMLDivElement | null>(null);
+    const setHostRef = React.useCallback(
+        (node: HTMLDivElement | null) => {
+            hostRef.current = node;
+            if (typeof forwardedRef === 'function') {
+                forwardedRef(node);
+            } else if (forwardedRef) {
+                forwardedRef.current = node;
+            }
+        },
+        [forwardedRef],
+    );
     const triggerRef = React.useRef<HTMLButtonElement | null>(null);
     const editorContainerRef = React.useRef<HTMLDivElement | null>(null);
     const textInputRef = React.useRef<HTMLInputElement | null>(null);
@@ -298,15 +318,13 @@ export function Editable({
             return;
         }
 
-        if (!fromBlur) {
-            const activeCtrl = textInputRef.current ?? textareaRef.current;
-            if (activeCtrl && typeof activeCtrl.checkValidity === 'function' && !activeCtrl.checkValidity()) {
-                const msg = activeCtrl.validationMessage || 'Invalid value.';
-                setInternalError(msg);
-                onError?.(msg, null);
-                activeCtrl.focus();
-                return;
-            }
+        const activeCtrl = textInputRef.current ?? textareaRef.current;
+        if (activeCtrl && typeof activeCtrl.checkValidity === 'function' && !activeCtrl.checkValidity()) {
+            const msg = activeCtrl.validationMessage || 'Invalid value.';
+            setInternalError(msg);
+            onError?.(msg, null);
+            activeCtrl.focus();
+            return;
         }
 
         if (targetValue === current && !internalError) {
@@ -316,11 +334,13 @@ export function Editable({
 
         setInternalError(null);
         setSaving(true);
+        setStatusMessage('Saving...');
         try {
             await onSave?.(targetValue);
             if (value === undefined) setUncontrolled(targetValue);
             onValueChange?.(targetValue);
             setEditing(false);
+            setStatusMessage('Saved');
             if (!fromBlur) {
                 restoreTriggerFocus();
             }
@@ -334,6 +354,7 @@ export function Editable({
         } catch (err) {
             const message = err instanceof Error ? err.message : String(err || 'Validation failed.');
             setInternalError(message);
+            setStatusMessage('');
             onError?.(message, err);
             if (savedToast && toast) {
                 toast.error(message);
@@ -392,6 +413,10 @@ export function Editable({
         const onEscape = (event: KeyboardEvent) => {
             if (event.isComposing || event.keyCode === 229 || composingRef.current) return;
             if (event.key === 'Escape') {
+                if (event.defaultPrevented) return;
+                if (editorContainerRef.current?.querySelector('.vibe-select-dropdown, .vibe-date-time-panel')) {
+                    return;
+                }
                 event.preventDefault();
                 cancel(true);
             }
@@ -454,11 +479,11 @@ export function Editable({
 
     const labelText = typeof label === 'string' && label ? `${label}: ` : '';
     const previewText = typeof renderedIdle === 'string' ? renderedIdle : String(selectLabel || emptyText);
-    const resolvedAriaLabel = `${editLabel} ${labelText}${previewText}`.trim();
+    const resolvedAriaLabel = ariaLabelProp ?? `${editLabel} ${labelText}${previewText}`.trim();
 
     return (
         <div
-            ref={hostRef}
+            ref={setHostRef}
             {...{
                 'vibe:editable': '',
                 ...(size !== 'md' ? { 'vibe:editable:size': size } : {}),
@@ -469,10 +494,14 @@ export function Editable({
                 'relative group/editable max-w-full',
                 block ? 'flex flex-col w-full' : 'inline-flex flex-col align-middle',
                 editing && 'is-editing',
+                saving && 'is-loading',
                 disabled && 'opacity-55 pointer-events-none',
                 wrapperClassName,
             )}
         >
+            <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+                {statusMessage}
+            </span>
             <FieldLabel
                 htmlFor={fieldId}
                 label={label}
@@ -512,6 +541,7 @@ export function Editable({
                             onClick={beginEdit}
                             aria-label={resolvedAriaLabel}
                             aria-expanded={false}
+                            aria-invalid={hasError ? 'true' : undefined}
                             aria-describedby={describedBy}
                             className={cn(
                                 'vibe-editable-trigger inline-flex items-center justify-center gap-1 shrink-0 border text-muted-foreground hover:text-foreground hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer',
@@ -539,6 +569,7 @@ export function Editable({
                         onDoubleClick={() => trigger === 'dblclick' && beginEdit()}
                         aria-label={resolvedAriaLabel}
                         aria-expanded={false}
+                        aria-invalid={hasError ? 'true' : undefined}
                         aria-describedby={describedBy}
                         className={cn(
                             'vibe-editable-trigger inline-flex items-center max-w-full text-left text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -634,6 +665,7 @@ export function Editable({
                                     CONTROL_BASE_CLASSES,
                                     sizePreset.textarea,
                                     autoResize && supportsFieldSizing && 'field-sizing-content',
+                                    hasError && ERROR_CONTROL_CLASSES,
                                     'resize-y min-h-[2.5rem]',
                                 )}
                             />
@@ -647,7 +679,7 @@ export function Editable({
                                 defaultOpen
                                 size={size}
                                 disabled={saving}
-                                error={resolvedError}
+                                error={hasError ? true : undefined}
                                 placeholder={placeholder}
                                 onValueChange={(next) => {
                                     const nextStr = typeof next === 'string' ? next : (next[0] ?? '');
@@ -682,13 +714,13 @@ export function Editable({
                                         e.preventDefault();
                                         e.stopPropagation();
                                         cancel(true);
-                                    } else if (e.key === 'Enter') {
+                                    } else if (e.key === 'Enter' && submitOnEnter) {
                                         e.preventDefault();
                                         e.stopPropagation();
                                         void commit();
                                     }
                                 }}
-                                className={cn(CONTROL_BASE_CLASSES, sizePreset.select, 'cursor-pointer')}
+                                className={cn(CONTROL_BASE_CLASSES, sizePreset.select, hasError && ERROR_CONTROL_CLASSES, 'cursor-pointer')}
                             >
                                 {options.map((opt) => (
                                     <option key={opt.value} value={opt.value}>
@@ -705,13 +737,13 @@ export function Editable({
                                 clearable={clearable}
                                 defaultOpen
                                 disabled={saving}
-                                error={resolvedError}
+                                error={hasError ? true : undefined}
                                 placeholder={placeholder}
                                 onValueChange={(next) => {
                                     const nextStr = typeof next === 'string' ? next : (next[0] ?? '');
                                     setDraft(nextStr);
                                     setInternalError(null);
-                                    if (resolvedSaveOnChange && type === 'date') {
+                                    if (resolvedSaveOnChange && (type === 'date' || saveOnChange === true)) {
                                         void commit(nextStr);
                                     }
                                 }}
@@ -744,7 +776,7 @@ export function Editable({
                                         void commit();
                                     }
                                 }}
-                                className={cn(CONTROL_BASE_CLASSES, sizePreset.control)}
+                                className={cn(CONTROL_BASE_CLASSES, sizePreset.control, hasError && ERROR_CONTROL_CLASSES)}
                             />
                         )}
                     </div>
@@ -760,6 +792,7 @@ export function Editable({
                                 type="button"
                                 aria-label={saveLabel}
                                 title={saveLabel}
+                                aria-busy={saving}
                                 disabled={saving}
                                 onMouseDown={(e) => e.preventDefault()}
                                 onClick={() => void commit()}
@@ -803,4 +836,6 @@ export function Editable({
             <FieldMessage id={fieldId} error={resolvedError} marginClassName="mt-1" className="vibe-editable-error" />
         </div>
     );
-}
+});
+
+Editable.displayName = 'Editable';

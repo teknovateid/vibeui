@@ -13,8 +13,8 @@
 ])
 
 @php
-    $linkClasses = 'vibe-breadcrumb-link inline-flex items-center gap-1.5 transition-colors hover:text-foreground focus:outline-none focus:underline ' . ($active ? 'text-foreground font-semibold is-active' : '');
-    $spanClasses = 'vibe-breadcrumb-link inline-flex items-center gap-1.5 ' . ($active ? 'text-foreground font-semibold is-active' : 'text-muted-foreground');
+    $linkClasses = 'vibe-breadcrumb-link relative inline-flex items-center gap-1.5 transition-colors hover:text-foreground hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:z-1 rounded ' . ($active ? 'text-foreground font-semibold is-active forced-colors:underline' : '');
+    $spanClasses = 'vibe-breadcrumb-link inline-flex items-center gap-1.5 ' . ($active ? 'text-foreground font-semibold is-active forced-colors:underline' : 'text-muted-foreground');
 
     $isSeparatorSlot = isset($separator) && $separator instanceof \Illuminate\View\ComponentSlot && $separator->isNotEmpty();
     $separatorType = is_string($separator) ? trim($separator) : 'chevron';
@@ -52,15 +52,15 @@
         @if ($isSeparatorSlot)
             {{ $separator }}
         @elseif ($separatorType === 'slash' || $separatorType === '/')
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 rtl:-scale-x-100"><path d="M16 4L8 20"/></svg>
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 rtl:-scale-x-100"><path d="M16 4L8 20"/></svg>
         @elseif ($separatorType === 'arrow' || $separatorType === '->' || $separatorType === '-->')
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 rtl:rotate-180"><path d="M4 12h16m0 0l-6-6m6 6l-6 6"/></svg>
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 rtl:rotate-180"><path d="M4 12h16m0 0l-6-6m6 6l-6 6"/></svg>
         @elseif ($separatorType === 'dot' || $separatorType === 'bullet' || $separatorType === '•')
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-1.5 h-1.5"><circle cx="12" cy="12" r="4"/></svg>
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-1.5 h-1.5"><circle cx="12" cy="12" r="4"/></svg>
         @elseif (str_starts_with($separatorType, '<'))
             {!! $separator !!}
         @elseif ($separatorType === 'chevron' || $separatorType === '>')
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 rtl:rotate-180"><path d="M9 5l7 7-7 7"/></svg>
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 rtl:rotate-180"><path d="M9 5l7 7-7 7"/></svg>
         @else
             <span class="text-xs select-none leading-none">{{ $separator }}</span>
         @endif

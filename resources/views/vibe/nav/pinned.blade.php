@@ -80,12 +80,15 @@
     <button
         type="button"
         @click="open = !open"
-        class="minified:hidden! flex items-center gap-2 w-full py-1.5 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider hover:text-foreground transition-colors group/nav-label cursor-pointer select-none"
+        :aria-expanded="open ? 'true' : 'false'"
+        aria-controls="{{ $gridId }}"
+        class="minified:hidden! flex items-center gap-2 w-full py-1.5 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm transition-colors group/nav-label cursor-pointer select-none"
     >
         
         {{-- Chevron --}}
         <svg
             id="{{ $chevronId }}"
+            aria-hidden="true"
             class="size-3 shrink-0"
             :class="ready ? 'transition-transform duration-300' : ''"
             style="transform: {{ $open ? 'none' : 'rotate(-90deg)' }};"

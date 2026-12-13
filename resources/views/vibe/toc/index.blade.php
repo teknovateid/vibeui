@@ -11,7 +11,7 @@
 ])
 
 @php
-    $tocId = $id ?? 'vibe-toc-' . Str::random(6);
+    $tocId = $id ?? 'vibe-toc-' . bin2hex(random_bytes(4));
     $hasSlot = $slot->isNotEmpty();
 @endphp
 
@@ -186,9 +186,11 @@
                     if (isCurrent) {
                         link.classList.add('text-card-foreground', 'font-semibold', 'border-primary', 'bg-muted/60');
                         link.classList.remove('text-muted-foreground', 'border-transparent');
+                        link.setAttribute('aria-current', 'location');
                     } else {
                         link.classList.remove('text-card-foreground', 'font-semibold', 'border-primary', 'bg-muted/60');
                         link.classList.add('text-muted-foreground', 'border-transparent');
+                        link.removeAttribute('aria-current');
                     }
                 });
             },
@@ -199,12 +201,21 @@
                 let el = document.getElementById(id);
                 if (!el) return;
 
+                // Ensure section heading can receive focus after anchor navigation
+                if (!el.hasAttribute('tabindex')) {
+                    el.setAttribute('tabindex', '-1');
+                }
+                try { el.focus({ preventScroll: true }); } catch {}
+
                 // Immediately lock active state to target id
                 this.setActive(id);
                 this.isOpenMobile = false;
 
+                const prefersReduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const scrollBehavior = prefersReduced ? 'auto' : 'smooth';
+
                 // Lock scrollspy for 800ms during smooth scroll animation
-                this.isClickScrolling = true;
+                this.isClickScrolling = !prefersReduced;
                 if (this.clickScrollTimeout) {
                     clearTimeout(this.clickScrollTimeout);
                 }
@@ -214,7 +225,7 @@
 
                 if (scrollContainer === window || scrollContainer === document.documentElement || scrollContainer === document.body) {
                     let top = el.getBoundingClientRect().top + window.scrollY - effectiveOffset;
-                    window.scrollTo({ top: top, behavior: 'smooth' });
+                    window.scrollTo({ top: top, behavior: scrollBehavior });
                 } else {
                     let containerRect = scrollContainer.getBoundingClientRect();
                     let elRect = el.getBoundingClientRect();
@@ -223,14 +234,16 @@
 
                     scrollContainer.scrollTo({
                         top: targetScrollTop,
-                        behavior: 'smooth'
+                        behavior: scrollBehavior
                     });
                 }
 
                 // Release lock after smooth scroll animation settles
-                this.clickScrollTimeout = setTimeout(() => {
-                    this.isClickScrolling = false;
-                }, 800);
+                if (!prefersReduced) {
+                    this.clickScrollTimeout = setTimeout(() => {
+                        this.isClickScrolling = false;
+                    }, 800);
+                }
             }
         };
     })()"
@@ -241,10 +254,12 @@
         <button 
             type="button" 
             @click="isOpenMobile = !isOpenMobile"
-            class="flex w-full items-center justify-between font-medium text-card-foreground text-xs select-none"
+            :aria-expanded="isOpenMobile ? 'true' : 'false'"
+            aria-controls="{{ $tocId }}-mobile-list"
+            class="flex w-full items-center justify-between font-medium text-card-foreground text-xs select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md cursor-pointer"
         >
             <div class="flex items-center gap-2">
-                <svg class="size-4 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="size-4 text-muted-foreground" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M20 7H4M14 12H4M16 17H4" />
                 </svg>
                 <span>{{ $title }}</span>
@@ -252,6 +267,7 @@
             <svg 
                 class="size-4 text-muted-foreground transition-transform duration-200"
                 :class="isOpenMobile ? 'rotate-180' : ''"
+                aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg" 
                 viewBox="0 0 24 24" 
                 fill="none" 
@@ -265,6 +281,9 @@
         </button>
 
         <div 
+            id="{{ $tocId }}-mobile-list"
+            role="navigation"
+            aria-label="{{ $title ?: __('vibe/toc.title') }}"
             x-show="isOpenMobile" 
             x-collapse 
             style="display: none;" 
@@ -280,10 +299,10 @@
     </div>
 
     {{-- ─── Desktop Sticky TOC ─── --}}
-    <nav class="hidden md:flex flex-col gap-3">
+    <nav aria-label="{{ $title ?: __('vibe/toc.title') }}" class="hidden md:flex flex-col gap-3">
         @if ($title)
             <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-card-foreground">
-                <svg class="size-3.5 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="size-3.5 text-muted-foreground" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M20 7H4M14 12H4M16 17H4" />
                 </svg>
                 <span>{{ $title }}</span>
@@ -432,7 +451,8 @@
                                 let a = document.createElement('a');
                                 a.href = '#' + targetId;
                                 a.setAttribute('vibe:toc:href', targetId);
-                                a.className = 'vibe-toc-link group flex items-center py-1 text-xs transition-all duration-150 border-s-2 -ms-px cursor-pointer select-none rounded-e-md ' + (isCurrent ? activeClasses : inactiveClasses);
+                                if (isCurrent) a.setAttribute('aria-current', 'location');
+                                a.className = 'vibe-toc-link group flex items-center py-1 text-xs transition-all duration-150 border-s-2 -ms-px cursor-pointer select-none rounded-e-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ' + (isCurrent ? activeClasses : inactiveClasses);
                                 a.style.cssText = depthPadding;
                                 
                                 let span = document.createElement('span');
@@ -447,15 +467,18 @@
                                     } else {
                                         let target = document.getElementById(targetId);
                                         if (target) {
+                                            if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+                                            try { target.focus({ preventScroll: true }); } catch {}
+                                            let behavior = (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth';
                                             let scrollEl = scrollContainer;
                                             let effOffset = getScriptOffset(scrollEl);
                                             if (scrollEl === window) {
                                                 let top = target.getBoundingClientRect().top + window.scrollY - effOffset;
-                                                window.scrollTo({ top: top, behavior: 'smooth' });
+                                                window.scrollTo({ top: top, behavior: behavior });
                                             } else {
                                                 let cRect = scrollEl.getBoundingClientRect();
                                                 let tRect = target.getBoundingClientRect();
-                                                scrollEl.scrollTo({ top: scrollEl.scrollTop + (tRect.top - cRect.top) - effOffset, behavior: 'smooth' });
+                                                scrollEl.scrollTo({ top: scrollEl.scrollTop + (tRect.top - cRect.top) - effOffset, behavior: behavior });
                                             }
                                         }
                                     }
@@ -471,7 +494,8 @@
                                 let mA = document.createElement('a');
                                 mA.href = '#' + targetId;
                                 mA.setAttribute('vibe:toc:href', targetId);
-                                mA.className = 'vibe-toc-link block py-1.5 px-2 rounded-md transition-colors text-xs cursor-pointer ' + (isCurrent ? 'bg-muted text-foreground font-semibold' : 'text-muted-foreground hover:text-card-foreground hover:bg-muted/60');
+                                if (isCurrent) mA.setAttribute('aria-current', 'location');
+                                mA.className = 'vibe-toc-link block py-1.5 px-2 rounded-md transition-colors text-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ' + (isCurrent ? 'bg-muted text-foreground font-semibold' : 'text-muted-foreground hover:text-card-foreground hover:bg-muted/60');
                                 if (isH3) mA.style.paddingInlineStart = '1.5rem';
                                 if (isH4) mA.style.paddingInlineStart = '2.25rem';
                                 mA.textContent = text;

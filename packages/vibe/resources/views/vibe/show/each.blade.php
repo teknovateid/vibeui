@@ -8,9 +8,11 @@
 ])
 
 @php
-    $tag = $as ?: 'div';
+    $tag = preg_replace('/[^a-zA-Z0-9-]/', '', (string) ($as ?: 'div')) ?: 'div';
     $eachKey = $key ?? $attributes->get('vibe:show:each');
-    $isTbody = strtolower($tag) === 'tbody';
+    $lowerTag = strtolower($tag);
+    $isTbody = $lowerTag === 'tbody';
+    $isList = in_array($lowerTag, ['ul', 'ol'], true);
 @endphp
 
 @pushOnce('body', 'vibe-show')
@@ -32,6 +34,10 @@
                     {{ $empty }}
                 </td>
             </tr>
+        @elseif ($isList)
+            <li vibe:show:empty class="vibe-show-empty hidden py-4 text-center text-xs text-muted-foreground list-none">
+                {{ $empty }}
+            </li>
         @else
             <div vibe:show:empty class="vibe-show-empty hidden py-4 text-center text-xs text-muted-foreground">
                 {{ $empty }}

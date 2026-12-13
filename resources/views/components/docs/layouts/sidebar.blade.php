@@ -100,7 +100,7 @@
                         </div>
                     @endisset
 
-                    <vibe:button variant="ghost" class="md:hidden p-1.5 size-8 transition-colors block minified:hidden" @click="$dispatch('toggle-sheet', '{{ $sidebarId }}')" aria-label="Toggle sidebar menu">
+                    <vibe:button variant="ghost" class="md:hidden p-1.5 size-8 transition-colors block minified:hidden" @click="$dispatch('toggle-sheet', '{{ $sidebarId }}')" aria-controls="{{ $sidebarId }}" aria-label="Toggle sidebar menu">
                         <div class="flex items-center justify-center">
                             <svg class="size-full" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
                                 <path d="M0 0h24v24H0z" fill="none" />
@@ -260,7 +260,7 @@
                         :size="$headerSize"
                     >
                     <vibe:header.heading class="gap-2 flex items-center min-w-0">
-                        <vibe:button variant="ghost" size="icon-md" class="text-muted-foreground hover:text-foreground transition-colors shrink-0" @click.stop="$dispatch('toggle-sheet', '{{ $sidebarId }}')" aria-label="Toggle sidebar menu">
+                        <vibe:button variant="ghost" size="icon-md" class="text-muted-foreground hover:text-foreground transition-colors shrink-0" @click.stop="$dispatch('toggle-sheet', '{{ $sidebarId }}')" aria-controls="{{ $sidebarId }}" aria-label="Toggle sidebar menu">
                             <div class="flex items-center justify-center">
                                 <svg class="size-5 sidebar-collapsed:hidden sidebar-minified:hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
                                     <path d="M0 0h24v24H0z" fill="none" />

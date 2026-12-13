@@ -1675,3 +1675,14 @@ tbody tr.vibe-row-drag-deselecting {
         forced-color-adjust: none;
     }
 }
+
+.vibe-drag-handle {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+@supports (scroll-target-group: auto) {
+    .vibe-toc-items {
+        scroll-target-group: auto;
+    }
+}

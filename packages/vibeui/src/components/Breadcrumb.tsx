@@ -93,36 +93,40 @@ export interface BreadcrumbItemProps extends React.LiHTMLAttributes<HTMLLIElemen
     renderLink?: BreadcrumbProps['renderLink'];
 }
 
-export function BreadcrumbItem({
-    href,
-    active = false,
-    current,
-    separator,
-    wrapperClassName,
-    renderLink,
-    className,
-    children,
-    ...props
-}: BreadcrumbItemProps) {
+export const BreadcrumbItem = React.forwardRef<HTMLLIElement, BreadcrumbItemProps>(function BreadcrumbItem(
+    {
+        href,
+        active = false,
+        current,
+        separator,
+        wrapperClassName,
+        renderLink,
+        className,
+        children,
+        ...props
+    },
+    ref,
+) {
     const ctx = React.useContext(BreadcrumbContext);
     const resolvedSeparator = separator ?? ctx.separator;
     const isCurrent = Boolean(current ?? active);
     const linkRenderer = renderLink ?? ctx.renderLink;
 
     const linkClasses = cn(
-        'vibe-breadcrumb-link inline-flex items-center gap-1.5 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded',
-        isCurrent ? 'text-foreground font-semibold is-active' : 'text-muted-foreground hover:underline underline-offset-4',
+        'vibe-breadcrumb-link relative inline-flex items-center gap-1.5 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:z-1 rounded',
+        isCurrent ? 'text-foreground font-semibold is-active forced-colors:underline' : 'text-muted-foreground hover:underline underline-offset-4',
         className,
     );
 
     const spanClasses = cn(
         'vibe-breadcrumb-link inline-flex items-center gap-1.5',
-        isCurrent ? 'text-foreground font-semibold is-active' : 'text-muted-foreground',
+        isCurrent ? 'text-foreground font-semibold is-active forced-colors:underline' : 'text-muted-foreground',
         className,
     );
 
     return (
         <li
+            ref={ref}
             className={cn(
                 'vibe-breadcrumb-item inline-flex items-center gap-2 sm:gap-2.5 group shrink-0 whitespace-nowrap',
                 wrapperClassName,
@@ -151,30 +155,34 @@ export function BreadcrumbItem({
             )}
         </li>
     );
-}
+});
 
-export function Breadcrumb({
-    items = [],
-    separator = 'chevron',
-    maxItems,
-    homeHref = '/',
-    homeLabel = 'Home',
-    showHome,
-    title,
-    titleTag,
-    titleClassName,
-    appName = 'App',
-    actions,
-    wrap = false,
-    auto = false,
-    pathname,
-    routeLabels = {},
-    hideNumericIds = false,
-    renderLink,
-    className,
-    children,
-    ...props
-}: BreadcrumbProps) {
+export const Breadcrumb = React.forwardRef<HTMLElement, BreadcrumbProps>(function Breadcrumb(
+    {
+        items = [],
+        separator = 'chevron',
+        maxItems,
+        homeHref = '/',
+        homeLabel = 'Home',
+        showHome,
+        title,
+        titleTag,
+        titleClassName,
+        appName = 'App',
+        actions,
+        wrap = false,
+        auto = false,
+        pathname,
+        routeLabels = {},
+        hideNumericIds = false,
+        renderLink,
+        className,
+        children,
+        'aria-label': ariaLabel,
+        ...props
+    },
+    ref,
+) {
     const autoItems = React.useMemo<BreadcrumbItemData[]>(() => {
         if (!auto || React.Children.count(children) > 0 || items.length > 0) return items;
         const resolvedPath =
@@ -228,7 +236,8 @@ export function Breadcrumb({
 
     const navElement = hasItems ? (
         <nav
-            aria-label="Breadcrumb"
+            ref={!resolvedTitle ? ref : undefined}
+            aria-label={ariaLabel ?? 'Breadcrumb'}
             className={cn(
                 'flex flex-col gap-1.5 text-sm font-medium text-muted-foreground min-w-0',
                 !resolvedTitle && cn('vibe-breadcrumb inline-flex', className),
@@ -255,13 +264,13 @@ export function Breadcrumb({
                         {renderLink ? (
                             renderLink(
                                 { label: homeLabel, href: homeHref },
-                                'inline-flex items-center text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded',
+                                'relative inline-flex items-center text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:z-1 rounded',
                             )
                         ) : (
                             <a
                                 href={homeHref}
                                 aria-label={typeof homeLabel === 'string' ? homeLabel : 'Home'}
-                                className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                                className="relative inline-flex items-center text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:z-1 rounded"
                             >
                                 <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
                                     <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
@@ -294,14 +303,17 @@ export function Breadcrumb({
 
     if (resolvedTitle && !hasItems) {
         const Tag = titleTag ?? 'span';
-        const titleNode = (
-            <Tag className={cn('vibe-breadcrumb text-xl md:text-2xl font-bold text-foreground leading-none inline-flex items-center min-w-0', titleClassName, !actions && className)}>
-                {resolvedTitle}
-            </Tag>
+        const titleNode = React.createElement(
+            Tag,
+            {
+                ...(!actions ? { ref, ...props } : undefined),
+                className: cn('vibe-breadcrumb text-xl md:text-2xl font-bold text-foreground leading-none inline-flex items-center min-w-0', titleClassName, !actions && className),
+            },
+            resolvedTitle,
         );
         if (actions) {
             return (
-                <div className={cn('vibe-breadcrumb flex items-center justify-between w-full gap-4', className)} {...props}>
+                <div ref={ref as React.Ref<HTMLDivElement>} className={cn('vibe-breadcrumb flex items-center justify-between w-full gap-4', className)} {...props}>
                     {titleNode}
                     <div className="shrink-0">{actions}</div>
                 </div>
@@ -315,7 +327,7 @@ export function Breadcrumb({
     if (resolvedTitle) {
         return (
             <BreadcrumbContext.Provider value={{ separator, renderLink }}>
-                <div className={cn('vibe-breadcrumb flex flex-wrap gap-4 items-center justify-between w-full', className)} {...props}>
+                <div ref={ref as React.Ref<HTMLDivElement>} className={cn('vibe-breadcrumb flex flex-wrap gap-4 items-center justify-between w-full', className)} {...props}>
                     {navElement}
                     {actions ? <div className="shrink-0">{actions}</div> : null}
                 </div>
@@ -324,4 +336,7 @@ export function Breadcrumb({
     }
 
     return <BreadcrumbContext.Provider value={{ separator, renderLink }}>{navElement}</BreadcrumbContext.Provider>;
-}
+});
+
+BreadcrumbItem.displayName = 'BreadcrumbItem';
+Breadcrumb.displayName = 'Breadcrumb';

@@ -35,10 +35,14 @@ export interface SidebarLayoutProps {
     sidebarHeaderExtra?: React.ReactNode;
     sidebarContent?: React.ReactNode;
     headerStart?: React.ReactNode;
+    headerCenter?: React.ReactNode;
     headerContent?: React.ReactNode;
     headerActions?: React.ReactNode;
     sidebarFooter?: React.ReactNode;
     frameOverlays?: React.ReactNode;
+    skipToContent?: boolean;
+    mainContentId?: string;
+    skipToContentLabel?: string;
     collapsible?: boolean;
     behavior?: SidebarBehavior;
     resizable?: boolean;
@@ -73,38 +77,45 @@ function DefaultNavLink(item: VibeNavItem, className: string) {
     );
 }
 
-export function SidebarLayout({
-    brand,
-    brandMini,
-    groups = [],
-    shell = 'inset',
-    sidebarPosition = 'left',
-    sidebarHeaderExtra,
-    sidebarContent,
-    headerStart,
-    headerContent,
-    headerActions,
-    sidebarFooter,
-    frameOverlays,
-    collapsible = false,
-    behavior = 'collapsible',
-    resizable = true,
-    persist = false,
-    sidebarId,
-    defaultSize = 260,
-    minSize = 150,
-    maxSize = 420,
-    minifiedSize = 76,
-    collapsed: controlledCollapsed,
-    defaultCollapsed = false,
-    onCollapsedChange,
-    containerMaxWidth = '1600px',
-    showThemeToggle = true,
-    renderLink = DefaultNavLink,
-    className,
-    mainClassName,
-    children,
-}: SidebarLayoutProps) {
+export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps>(function SidebarLayout(
+    {
+        brand,
+        brandMini,
+        groups = [],
+        shell = 'inset',
+        sidebarPosition = 'left',
+        sidebarHeaderExtra,
+        sidebarContent,
+        headerStart,
+        headerCenter,
+        headerContent,
+        headerActions,
+        sidebarFooter,
+        frameOverlays,
+        skipToContent = true,
+        mainContentId = 'vibe-main-content',
+        skipToContentLabel = 'Skip to content',
+        collapsible = false,
+        behavior = 'collapsible',
+        resizable = true,
+        persist = false,
+        sidebarId,
+        defaultSize = 260,
+        minSize = 150,
+        maxSize = 420,
+        minifiedSize = 76,
+        collapsed: controlledCollapsed,
+        defaultCollapsed = false,
+        onCollapsedChange,
+        containerMaxWidth = '1600px',
+        showThemeToggle = true,
+        renderLink = DefaultNavLink,
+        className,
+        mainClassName,
+        children,
+    },
+    ref,
+) {
     const reactId = React.useId();
     const drawerId = sidebarId ?? `vibe-sidebar-${reactId}`;
     const storageKey = persist ? `vibe-layout:${drawerId}` : null;
@@ -223,7 +234,7 @@ export function SidebarLayout({
                                 <div className="space-y-0.5">
                                     {group.items.map((item) => {
                                         const linkClass = cn(
-                                            'flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm transition-colors',
+                                            'flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                             minified && 'justify-center px-0 w-11 h-11 mx-auto',
                                             item.active
                                                 ? 'bg-nav-active-bg text-nav-active-fg font-semibold'
@@ -267,6 +278,7 @@ export function SidebarLayout({
 
     return (
         <div
+            ref={ref}
             style={
                 containerMaxWidth
                     ? ({ '--vibe-layout-content-max-width': containerMaxWidth } as React.CSSProperties)
@@ -283,9 +295,18 @@ export function SidebarLayout({
                 className,
             )}
         >
+            {skipToContent ? (
+                <a
+                    href={`#${mainContentId}`}
+                    className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:px-3.5 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-primary-foreground focus:text-xs focus:font-semibold focus:shadow-lg"
+                >
+                    {skipToContentLabel}
+                </a>
+            ) : null}
             <div className={shellFrameClasses}>
                 <aside
                     id={drawerId}
+                    aria-label="Sidebar navigation"
                     style={{ width: desktopWidth }}
                     className={cn(
                         'vibe-sheet vibe-sheet-variant-sidebar vibe-sheet-sidebar vibe-sheet-relative group/sheet sidebar relative hidden md:flex md:shrink-0 md:flex-col z-30',
@@ -407,6 +428,7 @@ export function SidebarLayout({
                                             onClick={toggleCollapsed}
                                             aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
                                             aria-expanded={!isCollapsed}
+                                            aria-controls={drawerId}
                                         >
                                             {isCollapsed ? (
                                                 <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -423,6 +445,12 @@ export function SidebarLayout({
                                     ) : null}
                                     {headerStart ?? headerContent}
                                 </div>
+
+                                {headerCenter ? (
+                                    <div className="hidden lg:flex items-center justify-center min-w-0">
+                                        {headerCenter}
+                                    </div>
+                                ) : null}
 
                                 <div className="vibe-header-actions flex items-center h-full relative gap-1.5 shrink-0">
                                     {headerActions}
@@ -451,6 +479,8 @@ export function SidebarLayout({
                         </div>
 
                         <main
+                            id={mainContentId}
+                            tabIndex={-1}
                             className={cn(
                                 'main-content-wrap p-[clamp(1rem,2vw,var(--vibe-layout-content-padding,1.5rem))] bg-background flex-1 min-w-0 w-full outline-none page-enter',
                                 isFramed &&
@@ -477,4 +507,6 @@ export function SidebarLayout({
             </div>
         </div>
     );
-}
+});
+
+SidebarLayout.displayName = 'SidebarLayout';

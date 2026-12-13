@@ -17,6 +17,8 @@ import { isSafeUrl, setSafeHtml, buildApiRequest, normalizeRequestMap } from './
  */
 
 (function () {
+    const targetReqSeq = new WeakMap();
+
     /**
      * Safely resolve nested object path with dot & bracket notation.
      * e.g. 'user.profile.name', 'products[0].title', '.'
@@ -31,13 +33,49 @@ import { isSafeUrl, setSafeHtml, buildApiRequest, normalizeRequestMap } from './
 
         let current = obj;
         for (const key of keys) {
+            if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+                return defaultValue;
+            }
             if (current === null || current === undefined || typeof current !== 'object') {
+                return defaultValue;
+            }
+            if (!Object.prototype.hasOwnProperty.call(current, key)) {
                 return defaultValue;
             }
             current = current[key];
         }
 
         return current !== undefined && current !== null ? current : defaultValue;
+    }
+
+    function formatDisplayValue(el, val) {
+        if (val === null || val === undefined || val === '') {
+            return el.getAttribute('vibe:show:empty') ?? '';
+        }
+        const format = el.getAttribute('vibe:show:format');
+        if (!format || format === 'text') {
+            return typeof val === 'object' ? JSON.stringify(val) : String(val);
+        }
+        const locale = el.getAttribute('vibe:show:locale') || document.documentElement?.lang || 'en-US';
+        const currency = el.getAttribute('vibe:show:currency') || 'USD';
+        if (format === 'boolean') {
+            return Boolean(val) && val !== '0' && val !== 'false' ? 'Yes' : 'No';
+        }
+        if (format === 'number' && !Number.isNaN(Number(val))) {
+            return new Intl.NumberFormat(locale).format(Number(val));
+        }
+        if (format === 'currency' && !Number.isNaN(Number(val))) {
+            return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(Number(val));
+        }
+        if ((format === 'date' || format === 'datetime') && (typeof val === 'string' || typeof val === 'number' || val instanceof Date)) {
+            const dt = val instanceof Date ? val : new Date(val);
+            if (!Number.isNaN(dt.getTime())) {
+                return format === 'datetime'
+                    ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(dt)
+                    : new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(dt);
+            }
+        }
+        return typeof val === 'object' ? JSON.stringify(val) : String(val);
     }
 
     /**
@@ -133,7 +171,7 @@ import { isSafeUrl, setSafeHtml, buildApiRequest, normalizeRequestMap } from './
             return;
         }
 
-        // 6. Custom Vibe Select (<vibe:select>)
+        // 6. Custom Vibe Select (<vibe:select>) & DateTime (<vibe:date-time>)
         // Can be trigger or wrapper with Alpine store/instance
         const alpineComponent = el._x_dataStack?.[0] || el.closest('[x-data]')?._x_dataStack?.[0];
         if (alpineComponent && 'selectedLabel' in alpineComponent && 'updateSelectionFromValue' in alpineComponent) {
@@ -147,6 +185,11 @@ import { isSafeUrl, setSafeHtml, buildApiRequest, normalizeRequestMap } from './
                 hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
                 hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
             }
+            el.dispatchEvent(new CustomEvent('vibe:show:updated', { detail: { value: val }, bubbles: true }));
+            return;
+        }
+        if (alpineComponent && 'formValue' in alpineComponent && typeof alpineComponent.setValue === 'function') {
+            alpineComponent.setValue(val);
             el.dispatchEvent(new CustomEvent('vibe:show:updated', { detail: { value: val }, bubbles: true }));
             return;
         }
@@ -207,7 +250,7 @@ import { isSafeUrl, setSafeHtml, buildApiRequest, normalizeRequestMap } from './
         }
 
         // 10. Default / Text elements (span, div, p, td, badge, etc.)
-        el.textContent = val !== null && val !== undefined ? String(val) : '';
+        el.textContent = formatDisplayValue(el, val);
         el.dispatchEvent(new CustomEvent('vibe:show:updated', { detail: { value: val }, bubbles: true }));
     }
 
@@ -427,10 +470,17 @@ import { isSafeUrl, setSafeHtml, buildApiRequest, normalizeRequestMap } from './
             console.warn('[VibeShow] Target element not found:', target);
         }
 
-        // Set Loading state on trigger button
+        // Set Loading state on trigger button & target container
+        let reqSeq = 0;
+        if (targetEl) {
+            reqSeq = (targetReqSeq.get(targetEl) || 0) + 1;
+            targetReqSeq.set(targetEl, reqSeq);
+            targetEl.setAttribute('aria-busy', 'true');
+        }
         if (triggerEl instanceof Element) {
             triggerEl.disabled = true;
             triggerEl.setAttribute('vibe:loading', 'true');
+            triggerEl.setAttribute('aria-busy', 'true');
             triggerEl.classList.add('is-loading');
         }
 
@@ -469,6 +519,9 @@ import { isSafeUrl, setSafeHtml, buildApiRequest, normalizeRequestMap } from './
             }
 
             const json = await response.json();
+            if (targetEl && targetReqSeq.get(targetEl) !== reqSeq) {
+                return null;
+            }
 
             // Unwrap Laravel resource wrapper { data: { ... } } if present
             let payload = json;
@@ -503,9 +556,13 @@ import { isSafeUrl, setSafeHtml, buildApiRequest, normalizeRequestMap } from './
             }
             throw err;
         } finally {
+            if (targetEl && targetReqSeq.get(targetEl) === reqSeq) {
+                targetEl.removeAttribute('aria-busy');
+            }
             if (triggerEl instanceof Element) {
                 triggerEl.disabled = false;
                 triggerEl.removeAttribute('vibe:loading');
+                triggerEl.removeAttribute('aria-busy');
                 triggerEl.classList.remove('is-loading');
             }
         }

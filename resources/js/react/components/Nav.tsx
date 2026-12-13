@@ -73,19 +73,22 @@ export interface NavProps extends React.HTMLAttributes<HTMLElement> {
     unpinLabel?: string;
 }
 
-export function Nav({
-    variant = 'sidebar',
-    density = 'default',
-    indicator = false,
-    pinnable = false,
-    maxPin,
-    storageKey = 'vibe-nav-pinned',
-    pinLabel = 'Pin',
-    unpinLabel = 'Unpin',
-    className,
-    children,
-    ...props
-}: NavProps) {
+export const Nav = React.forwardRef<HTMLElement, NavProps>(function Nav(
+    {
+        variant = 'sidebar',
+        density = 'default',
+        indicator = false,
+        pinnable = false,
+        maxPin,
+        storageKey = 'vibe-nav-pinned',
+        pinLabel = 'Pin',
+        unpinLabel = 'Unpin',
+        className,
+        children,
+        ...props
+    },
+    ref,
+) {
     const [pinnedEntries, setPinnedEntries] = React.useState<PinnedNavEntry[]>(() => {
         if (!pinnable || typeof window === 'undefined') return [];
         try {
@@ -140,6 +143,8 @@ export function Nav({
             }}
         >
             <nav
+                ref={ref}
+                aria-label={props['aria-label'] ?? (props['aria-labelledby'] ? undefined : 'Navigation')}
                 className={cn(
                     'vibe-nav flex flex-col gap-1 w-full',
                     variant && `vibe-nav-variant-${variant}`,
@@ -153,7 +158,9 @@ export function Nav({
             </nav>
         </NavContext.Provider>
     );
-}
+});
+
+Nav.displayName = 'Nav';
 
 export interface NavLabelProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title' | 'onToggle'> {
     collapsible?: boolean;
@@ -164,22 +171,27 @@ export interface NavLabelProps extends Omit<React.HTMLAttributes<HTMLDivElement>
     title?: string;
 }
 
-export function NavLabel({
-    collapsible = false,
-    defaultOpen = true,
-    open: controlledOpen,
-    onToggle,
-    className,
-    children,
-    title,
-    ...props
-}: NavLabelProps) {
+export const NavLabel = React.forwardRef<HTMLDivElement, NavLabelProps>(function NavLabel(
+    {
+        collapsible = false,
+        defaultOpen = true,
+        open: controlledOpen,
+        onToggle,
+        className,
+        children,
+        title,
+        ...props
+    },
+    ref,
+) {
+    const contentId = React.useId();
     const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
     const isOpen = controlledOpen !== undefined ? controlledOpen : uncontrolledOpen;
 
     if (!collapsible) {
         return (
             <div
+                ref={ref}
                 className={cn(
                     'px-2.5 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground first:pt-1',
                     className,
@@ -200,12 +212,13 @@ export function NavLabel({
     };
 
     return (
-        <div className={cn('vibe-nav-label w-full flex flex-col gap-1 pt-2 first:pt-0', className)} {...props}>
+        <div ref={ref} className={cn('vibe-nav-label w-full flex flex-col gap-1 pt-2 first:pt-0', className)} {...props}>
             <button
                 type="button"
                 aria-expanded={isOpen}
+                aria-controls={title && children ? contentId : undefined}
                 onClick={handleClick}
-                className="flex items-center gap-2 w-full py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors group/nav-label cursor-pointer select-none"
+                className="flex items-center gap-2 w-full py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm transition-colors group/nav-label cursor-pointer select-none"
             >
                 <svg
                     className={cn('size-3 shrink-0 transition-transform duration-200', !isOpen && '-rotate-90')}
@@ -221,35 +234,53 @@ export function NavLabel({
                 </svg>
                 <span className="truncate">{title ?? children}</span>
             </button>
-            {isOpen && title && children ? <div className="flex flex-col gap-1 pb-1">{children}</div> : null}
+            {isOpen && title && children ? <div id={contentId} className="flex flex-col gap-1 pb-1">{children}</div> : null}
         </div>
     );
-}
+});
 
-export interface NavGroupProps {
+NavLabel.displayName = 'NavLabel';
+
+export interface NavGroupProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
     title: React.ReactNode;
     icon?: React.ReactNode;
     active?: boolean;
     defaultOpen?: boolean;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
     variant?: NavVariant;
     density?: NavDensity;
     indicator?: boolean;
     children: React.ReactNode;
-    className?: string;
 }
 
-export function NavGroup({
-    title,
-    icon,
-    active = false,
-    defaultOpen = false,
-    variant: propVariant,
-    density: propDensity,
-    indicator: propIndicator,
-    children,
-    className,
-}: NavGroupProps) {
-    const [open, setOpen] = React.useState(defaultOpen || active);
+export const NavGroup = React.forwardRef<HTMLDivElement, NavGroupProps>(function NavGroup(
+    {
+        title,
+        icon,
+        active = false,
+        defaultOpen = false,
+        open: controlledOpen,
+        onOpenChange,
+        variant: propVariant,
+        density: propDensity,
+        indicator: propIndicator,
+        children,
+        className,
+        ...props
+    },
+    ref,
+) {
+    const contentId = React.useId();
+    const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen || active);
+    const open = controlledOpen !== undefined ? controlledOpen : uncontrolledOpen;
+    const toggleOpen = () => {
+        const next = !open;
+        if (controlledOpen === undefined) {
+            setUncontrolledOpen(next);
+        }
+        onOpenChange?.(next);
+    };
     const parentCtx = React.useContext(NavContext);
     const variant = propVariant ?? parentCtx.variant;
     const density = propDensity ?? parentCtx.density;
@@ -269,14 +300,26 @@ export function NavGroup({
         line: 'bg-transparent text-foreground font-semibold',
     };
 
+    const inactiveGroupCls: Record<NavVariant, string> = {
+        sidebar: 'text-muted-foreground hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-fg)]',
+        primary: 'text-muted-foreground hover:bg-primary/10 hover:text-primary',
+        subtle: 'text-muted-foreground hover:bg-muted/80 hover:text-foreground',
+        line: 'text-muted-foreground hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-fg)]',
+    };
+
     return (
-        <div className={cn('vibe-nav-group vibe-nav-type-group w-full flex flex-col gap-1', active && 'vibe-nav-group-active', className)}>
+        <div
+            ref={ref}
+            className={cn('vibe-nav-group vibe-nav-type-group w-full flex flex-col gap-1', active && 'vibe-nav-group-active', className)}
+            {...props}
+        >
             <button
                 type="button"
                 aria-expanded={open}
-                onClick={() => setOpen((p) => !p)}
+                aria-controls={contentId}
+                onClick={toggleOpen}
                 className={cn(
-                    'vibe-nav-group-trigger flex w-full items-center justify-between gap-2 rounded-lg font-medium relative overflow-hidden cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors',
+                    'vibe-nav-group-trigger group/nav-item flex w-full items-center justify-between gap-2 rounded-lg font-medium relative overflow-hidden cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors',
                     pad,
                     active
                         ? cn(
@@ -285,11 +328,11 @@ export function NavGroup({
                               hasIndicator &&
                                   'before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-r-sm before:bg-[var(--nav-indicator)]',
                           )
-                        : 'text-muted-foreground hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-fg)]',
+                        : inactiveGroupCls[variant],
                 )}
             >
                 <span className="flex items-center gap-3 min-w-0">
-                    {icon ? <span className={cn('vibe-nav-pin-icon w-5 h-5 flex items-center justify-center shrink-0', active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground')}>{icon}</span> : null}
+                    {icon ? <span aria-hidden="true" className={cn('vibe-nav-pin-icon w-5 h-5 flex items-center justify-center shrink-0', active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground')}>{icon}</span> : null}
                     <span className="truncate">{title}</span>
                 </span>
                 <svg
@@ -307,12 +350,14 @@ export function NavGroup({
             </button>
             {open ? (
                 <NavContext.Provider value={{ ...parentCtx, variant, density, indicator, inGroup: true }}>
-                    <div className="vibe-nav-group-content flex flex-col gap-1 mt-1">{children}</div>
+                    <div id={contentId} className="vibe-nav-group-content flex flex-col gap-1 mt-1">{children}</div>
                 </NavContext.Provider>
             ) : null}
         </div>
     );
-}
+});
+
+NavGroup.displayName = 'NavGroup';
 
 const NAV_BADGE_COLORS: Record<NavBadgeColor, string> = {
     vibe: 'bg-secondary text-secondary-foreground',
@@ -349,22 +394,25 @@ export interface NavItemProps extends React.AnchorHTMLAttributes<HTMLAnchorEleme
 
 const NavPinnedSectionContext = React.createContext(false);
 
-export function NavItem({
-    href,
-    active = false,
-    icon,
-    badge,
-    badgeColor = 'vibe',
-    variant: propVariant,
-    density: propDensity,
-    indicator: propIndicator,
-    pinnable: itemPinnable,
-    pinId,
-    renderLink,
-    className,
-    children,
-    ...props
-}: NavItemProps) {
+export const NavItem = React.forwardRef<HTMLAnchorElement, NavItemProps>(function NavItem(
+    {
+        href,
+        active = false,
+        icon,
+        badge,
+        badgeColor = 'vibe',
+        variant: propVariant,
+        density: propDensity,
+        indicator: propIndicator,
+        pinnable: itemPinnable,
+        pinId,
+        renderLink,
+        className,
+        children,
+        ...props
+    },
+    ref,
+) {
     const ctx = React.useContext(NavContext);
     const inPinnedSection = React.useContext(NavPinnedSectionContext);
     const variant = propVariant ?? ctx.variant;
@@ -398,6 +446,13 @@ export function NavItem({
         line: 'bg-transparent text-foreground font-semibold',
     };
 
+    const inactiveClasses: Record<NavVariant, string> = {
+        sidebar: 'text-muted-foreground hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-fg)]',
+        primary: 'text-muted-foreground hover:bg-primary/10 hover:text-primary',
+        subtle: 'text-muted-foreground hover:bg-muted/80 hover:text-foreground',
+        line: 'text-muted-foreground hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-fg)]',
+    };
+
     const isPinnableRow = Boolean(showPin && resolvedPinId);
     const pillClass = cn(
         'vibe-nav-item vibe-nav-type-item group/nav-item relative flex items-center rounded-lg transition-colors font-medium w-full',
@@ -415,7 +470,7 @@ export function NavItem({
                   hasIndicator &&
                       'before:content-[""] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-r-sm before:bg-[var(--nav-indicator)]',
               )
-            : 'text-muted-foreground hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-fg)]',
+            : inactiveClasses[variant],
         className,
     );
     const linkClass = isPinnableRow
@@ -424,7 +479,7 @@ export function NavItem({
 
     const content = (
         <>
-            {icon ? <span className={cn('vibe-nav-pin-icon shrink-0 flex items-center justify-center w-5 h-5', active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground')}>{icon}</span> : null}
+            {icon ? <span aria-hidden="true" className={cn('vibe-nav-pin-icon shrink-0 flex items-center justify-center w-5 h-5', active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground')}>{icon}</span> : null}
             <span className="flex-1 min-w-0 truncate">{children}</span>
             {badge ? (
                 <span className="ml-auto flex items-center gap-2 shrink-0">
@@ -451,7 +506,7 @@ export function NavItem({
             })}
         </>
     ) : (
-        <a href={href ?? '#'} aria-current={active ? 'page' : undefined} className={linkClass} {...props}>
+        <a ref={ref} href={href ?? '#'} aria-current={active ? 'page' : undefined} className={linkClass} {...props}>
             {content}
         </a>
     );
@@ -535,7 +590,9 @@ export function NavItem({
     }
 
     return linkElement;
-}
+});
+
+NavItem.displayName = 'NavItem';
 
 export interface NavPinnedProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
     title?: React.ReactNode;
@@ -546,17 +603,21 @@ export interface NavPinnedProps extends Omit<React.HTMLAttributes<HTMLDivElement
     renderLink?: NavItemProps['renderLink'];
 }
 
-export function NavPinned({
-    title = 'Pinned',
-    defaultOpen = true,
-    items,
-    onItemSelect,
-    resolveEntry,
-    renderLink,
-    className,
-    children,
-    ...props
-}: NavPinnedProps) {
+export const NavPinned = React.forwardRef<HTMLDivElement, NavPinnedProps>(function NavPinned(
+    {
+        title = 'Pinned',
+        defaultOpen = true,
+        items,
+        onItemSelect,
+        resolveEntry,
+        renderLink,
+        className,
+        children,
+        ...props
+    },
+    ref,
+) {
+    const contentId = React.useId();
     const ctx = React.useContext(NavContext);
     const [open, setOpen] = React.useState(defaultOpen);
     const rawEntries = items ?? ctx.pinnedEntries;
@@ -568,12 +629,13 @@ export function NavPinned({
     if (entries.length === 0 && !children) return null;
 
     return (
-        <div className={cn('vibe-nav-pinned vibe-nav-pinned-container w-full flex flex-col gap-1', className)} {...props}>
+        <div ref={ref} className={cn('vibe-nav-pinned vibe-nav-pinned-container w-full flex flex-col gap-1', className)} {...props}>
             <button
                 type="button"
                 aria-expanded={open}
+                aria-controls={contentId}
                 onClick={() => setOpen((o) => !o)}
-                className="flex items-center justify-between gap-2 w-full py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors group/nav-label cursor-pointer select-none"
+                className="flex items-center justify-between gap-2 w-full py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm transition-colors group/nav-label cursor-pointer select-none"
             >
                 <span className="flex items-center gap-2 min-w-0">
                     <svg
@@ -596,7 +658,7 @@ export function NavPinned({
             </button>
             {open && (
                 <NavPinnedSectionContext.Provider value={true}>
-                    <div className="vibe-nav-pinned-items flex flex-col gap-1 pb-1">
+                    <div id={contentId} className="vibe-nav-pinned-items flex flex-col gap-1 pb-1">
                         {children ??
                             entries.map((entry) => (
                                 <NavItem
@@ -622,7 +684,9 @@ export function NavPinned({
             )}
         </div>
     );
-}
+});
+
+NavPinned.displayName = 'NavPinned';
 
 export interface NavHistoryEntry {
     url: string;
@@ -635,21 +699,29 @@ export interface NavHistoryProps extends Omit<React.HTMLAttributes<HTMLDivElemen
     limit?: number;
     storageKey?: string;
     items?: NavHistoryEntry[];
+    currentUrl?: string;
     onClear?: () => void;
+    onRemoveItem?: (entry: NavHistoryEntry) => void;
     onSelect?: (entry: NavHistoryEntry) => void;
 }
 
-export function NavHistory({
-    title = 'Recent',
-    defaultOpen = true,
-    limit = 10,
-    storageKey = 'vibe-page-history',
-    items: itemsProp,
-    onClear,
-    onSelect,
-    className,
-    ...props
-}: NavHistoryProps) {
+export const NavHistory = React.forwardRef<HTMLDivElement, NavHistoryProps>(function NavHistory(
+    {
+        title = 'Recent',
+        defaultOpen = true,
+        limit = 10,
+        storageKey = 'vibe-page-history',
+        items: itemsProp,
+        currentUrl,
+        onClear,
+        onRemoveItem,
+        onSelect,
+        className,
+        ...props
+    },
+    ref,
+) {
+    const contentId = React.useId();
     const [open, setOpen] = React.useState(defaultOpen);
     const [stored, setStored] = React.useState<NavHistoryEntry[]>(() => {
         if (itemsProp) return itemsProp;
@@ -681,6 +753,9 @@ export function NavHistory({
     const entries = itemsProp ?? stored;
     if (entries.length === 0) return null;
 
+    const resolvedCurrentUrl =
+        currentUrl ?? (typeof window !== 'undefined' ? window.location.pathname + window.location.search : '');
+
     const handleClear = () => {
         if (typeof window !== 'undefined') {
             try {
@@ -693,14 +768,30 @@ export function NavHistory({
         onClear?.();
     };
 
+    const handleRemoveItem = (entry: NavHistoryEntry) => {
+        const next = entries.filter((item) => item.url !== entry.url);
+        if (typeof window !== 'undefined') {
+            try {
+                window.localStorage.setItem(storageKey, JSON.stringify(next));
+            } catch {
+                // ignore
+            }
+        }
+        if (itemsProp === undefined) {
+            setStored(next);
+        }
+        onRemoveItem?.(entry);
+    };
+
     return (
-        <div className={cn('vibe-nav-history vibe-nav-history-container w-full flex flex-col gap-1', className)} {...props}>
+        <div ref={ref} className={cn('vibe-nav-history vibe-nav-history-container w-full flex flex-col gap-1', className)} {...props}>
             <div className="flex items-center justify-between gap-2 py-1.5">
                 <button
                     type="button"
                     aria-expanded={open}
+                    aria-controls={contentId}
                     onClick={() => setOpen((o) => !o)}
-                    className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none min-w-0"
+                    className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm transition-colors cursor-pointer select-none min-w-0"
                 >
                     <svg
                         className={cn('size-3 shrink-0 transition-transform duration-200', !open && '-rotate-90')}
@@ -727,14 +818,14 @@ export function NavHistory({
                 </button>
                 <div className="flex items-center gap-1.5 shrink-0">
                     <span className="text-[11px] font-normal tabular-nums text-muted-foreground">
-                        {entries.length}
+                        {entries.length} / {limit}
                     </span>
                     <button
                         type="button"
                         onClick={handleClear}
                         aria-label="Clear history"
                         title="Clear history"
-                        className="inline-flex size-5 items-center justify-center rounded-sm text-muted-foreground hover:text-destructive hover:bg-muted transition-colors cursor-pointer"
+                        className="inline-flex size-5 items-center justify-center rounded-sm text-muted-foreground hover:text-destructive hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer"
                     >
                         <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
                             <path d="M3 6h18M8 6V4h8v2M6 6v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6" />
@@ -743,23 +834,43 @@ export function NavHistory({
                 </div>
             </div>
             {open && (
-                <div className="flex flex-col gap-1 pb-1">
-                    {entries.slice(0, limit).map((item) => (
-                        <NavItem
-                            key={item.url}
-                            href={item.url}
-                            onClick={(e) => {
-                                if (onSelect) {
-                                    e.preventDefault();
-                                    onSelect(item);
-                                }
-                            }}
-                        >
-                            {item.title}
-                        </NavItem>
-                    ))}
+                <div id={contentId} className="flex flex-col gap-0.5 pb-1">
+                    {entries.slice(0, limit).map((item) => {
+                        const isActive = resolvedCurrentUrl === item.url;
+                        return (
+                            <div key={item.url} className="group/hist relative flex items-center gap-1 rounded-md">
+                                <NavItem
+                                    href={item.url}
+                                    active={isActive}
+                                    density="compact"
+                                    className="pe-7"
+                                    onClick={(e) => {
+                                        if (onSelect) {
+                                            e.preventDefault();
+                                            onSelect(item);
+                                        }
+                                    }}
+                                >
+                                    {item.title}
+                                </NavItem>
+                                <button
+                                    type="button"
+                                    onClick={() => handleRemoveItem(item)}
+                                    aria-label={`Remove ${item.title} from history`}
+                                    title="Remove from history"
+                                    className="vibe-nav-history-delete absolute right-1 inline-flex size-5 items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring opacity-0 pointer-events-none group-hover/hist:opacity-100 group-hover/hist:pointer-events-auto group-focus-within/hist:opacity-100 group-focus-within/hist:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto transition-opacity cursor-pointer"
+                                >
+                                    <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                                        <path d="M18 6 6 18M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                        );
+                    })}
                 </div>
             )}
         </div>
     );
-}
+});
+
+NavHistory.displayName = 'NavHistory';

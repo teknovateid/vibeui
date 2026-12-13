@@ -15,41 +15,49 @@ export interface SidebarClassicLayoutProps extends SidebarLayoutProps {
     hideBrandTitle?: boolean;
 }
 
-export function SidebarClassicLayout({
-    shell = 'flush',
-    brand,
-    brandHref = '/',
-    sidebarHeaderExtra,
-    groups = [],
-    sidebarContent,
-    sidebarFooter,
-    sidebarPosition = 'left',
-    headerStart,
-    headerContent,
-    headerActions,
-    collapsible = true,
-    collapsed: controlledCollapsed,
-    defaultCollapsed = false,
-    onCollapsedChange,
-    behavior = 'minify',
-    resizable = true,
-    persist = true,
-    defaultSize = 260,
-    minSize = 200,
-    maxSize = 420,
-    minifiedSize = 72,
-    sidebarId = 'vibe-sidebar-classic',
-    mainClassName,
-    containerMaxWidth = '1600px',
-    showThemeToggle = true,
-    renderLink,
-    navVariant = 'line',
-    navDensity = 'compact',
-    navIndicator = true,
-    navPinnable = false,
-    className,
-    children,
-}: SidebarClassicLayoutProps) {
+export const SidebarClassicLayout = React.forwardRef<HTMLDivElement, SidebarClassicLayoutProps>(function SidebarClassicLayout(
+    {
+        shell = 'flush',
+        brand,
+        brandMini,
+        brandHref = '/',
+        sidebarHeaderExtra,
+        groups = [],
+        sidebarContent,
+        sidebarFooter,
+        sidebarPosition = 'left',
+        headerStart,
+        headerCenter,
+        headerContent,
+        headerActions,
+        skipToContent = true,
+        mainContentId = 'vibe-main-content',
+        skipToContentLabel = 'Skip to content',
+        collapsible = true,
+        collapsed: controlledCollapsed,
+        defaultCollapsed = false,
+        onCollapsedChange,
+        behavior = 'minify',
+        resizable = true,
+        persist = true,
+        defaultSize = 260,
+        minSize = 200,
+        maxSize = 420,
+        minifiedSize = 72,
+        sidebarId = 'vibe-sidebar-classic',
+        mainClassName,
+        containerMaxWidth = '1600px',
+        showThemeToggle = true,
+        renderLink,
+        navVariant = 'line',
+        navDensity = 'compact',
+        navIndicator = true,
+        navPinnable = false,
+        className,
+        children,
+    },
+    ref,
+) {
     const { isDark, toggle } = useVibeTheme();
     const storageKey = persist ? `vibe-layout:${sidebarId}` : null;
 
@@ -185,17 +193,27 @@ export function SidebarClassicLayout({
 
     return (
         <div
+            ref={ref}
             style={
                 containerMaxWidth
                     ? ({ '--vibe-layout-content-max-width': containerMaxWidth } as React.CSSProperties)
                     : undefined
             }
             className={cn(
-                'layout-root layout-sidebar-classic vibe-layout-sidebar-classic layout-group-panel shell-flush min-h-dvh w-full bg-background text-foreground',
+                'layout-root layout-sidebar-classic vibe-layout-sidebar-classic layout-group-panel min-h-dvh w-full bg-background text-foreground',
+                `shell-${shell}`,
                 sidebarStateClass,
                 className,
             )}
         >
+            {skipToContent ? (
+                <a
+                    href={`#${mainContentId}`}
+                    className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:px-3.5 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-primary-foreground focus:text-xs focus:font-semibold focus:shadow-lg"
+                >
+                    {skipToContentLabel}
+                </a>
+            ) : null}
             <div className="shell-frame flex h-dvh overflow-hidden relative">
                 <aside
                     id={sidebarId}
@@ -217,9 +235,13 @@ export function SidebarClassicLayout({
                         )}
                     >
                         {effectiveMinified ? (
-                            <div className="hidden minified:flex items-center justify-center size-9 rounded-md bg-muted text-foreground font-bold text-xl shrink-0">
-                                <img src="/vibe/logo/logo.svg" className="aspect-square size-[60%]" alt="VibeUI Logo" />
-                            </div>
+                            brandMini ? (
+                                <div className="hidden minified:flex items-center justify-center shrink-0">{brandMini}</div>
+                            ) : (
+                                <div className="hidden minified:flex items-center justify-center size-9 rounded-md bg-muted text-foreground font-bold text-xl shrink-0">
+                                    <img src="/vibe/logo/logo.svg" className="aspect-square size-[60%]" alt="VibeUI Logo" />
+                                </div>
+                            )
                         ) : (
                             brand ?? (
                                 <a href={brandHref} className="font-bold text-base tracking-tight text-foreground truncate">
@@ -234,6 +256,8 @@ export function SidebarClassicLayout({
                                 variant="ghost"
                                 size="icon-sm"
                                 aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                                aria-expanded={!collapsed}
+                                aria-controls={sidebarId}
                                 onClick={() => setCollapsed(!collapsed)}
                                 className="text-muted-foreground hover:text-foreground shrink-0"
                             >
@@ -272,6 +296,7 @@ export function SidebarClassicLayout({
                 </aside>
 
                 <Sheet
+                    id={`${sidebarId}-mobile`}
                     open={mobileOpen}
                     onOpenChange={setMobileOpen}
                     position={sidebarPosition === 'right' ? 'right' : 'left'}
@@ -306,6 +331,8 @@ export function SidebarClassicLayout({
                                 variant="ghost"
                                 size="icon-sm"
                                 aria-label="Open navigation menu"
+                                aria-expanded={mobileOpen}
+                                aria-controls={`${sidebarId}-mobile`}
                                 onClick={() => setMobileOpen(true)}
                                 className="md:hidden"
                             >
@@ -319,6 +346,8 @@ export function SidebarClassicLayout({
                                     variant="ghost"
                                     size="icon-md"
                                     aria-label="Expand sidebar"
+                                    aria-expanded={false}
+                                    aria-controls={sidebarId}
                                     onClick={() => setCollapsed(false)}
                                     className="hidden md:inline-flex text-muted-foreground hover:text-foreground transition-colors shrink-0"
                                 >
@@ -330,6 +359,11 @@ export function SidebarClassicLayout({
                             ) : null}
                             {headerStart ?? headerContent}
                         </div>
+                        {headerCenter ? (
+                            <div className="hidden lg:flex items-center justify-center min-w-0">
+                                {headerCenter}
+                            </div>
+                        ) : null}
                         <div className="vibe-header-actions flex items-center gap-1.5 shrink-0">
                             {headerActions}
                             {showThemeToggle ? (
@@ -355,7 +389,7 @@ export function SidebarClassicLayout({
                         </div>
                     </header>
 
-                    <main className={cn('main-content-wrap p-(--vibe-layout-content-padding,1.5rem) flex-1 min-w-0 w-full outline-none page-enter', mainClassName)}>
+                    <main id={mainContentId} tabIndex={-1} className={cn('main-content-wrap p-(--vibe-layout-content-padding,1.5rem) flex-1 min-w-0 w-full outline-none page-enter', mainClassName)}>
                         <div className="main-container mx-auto w-full max-w-[var(--vibe-layout-content-max-width,1600px)] 2xl:max-w-[1800px]">
                             {children}
                         </div>
@@ -364,4 +398,6 @@ export function SidebarClassicLayout({
             </div>
         </div>
     );
-}
+});
+
+SidebarClassicLayout.displayName = 'SidebarClassicLayout';

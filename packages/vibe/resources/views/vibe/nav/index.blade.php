@@ -162,7 +162,7 @@
             container.style.display = actualCount > 0 ? '' : 'none';
         }
     };
-})()" {{ $attributes->twMerge(['class' => $navBaseClasses]) }}>
+})()" @if(!$attributes->has('aria-label') && !$attributes->has('aria-labelledby')) aria-label="Navigation" @endif {{ $attributes->twMerge(['class' => $navBaseClasses]) }}>
 
     {{ $slot }}
 

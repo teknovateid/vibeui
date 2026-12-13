@@ -44,7 +44,10 @@ function getScrollContainer(el: HTMLElement | null): HTMLElement | Window {
     return window;
 }
 
-export function TocLink({ href, depth = 1, active = false, onSelectTarget, className, children, onClick, ...props }: TocLinkProps) {
+export const TocLink = React.forwardRef<HTMLAnchorElement, TocLinkProps>(function TocLink(
+    { href, depth = 1, active = false, onSelectTarget, className, children, onClick, ...props },
+    ref,
+) {
     const ctx = React.useContext(TocContext);
     const targetId = href.replace(/^#/, '');
     const isActive = ctx ? (ctx.activeId ? ctx.activeId === targetId : active) : active;
@@ -53,6 +56,7 @@ export function TocLink({ href, depth = 1, active = false, onSelectTarget, class
     return (
         <li className="relative">
             <a
+                ref={ref}
                 href={href}
                 aria-current={isActive ? 'location' : undefined}
                 onClick={(e) => {
@@ -63,7 +67,7 @@ export function TocLink({ href, depth = 1, active = false, onSelectTarget, class
                     onSelectTarget?.(targetId);
                 }}
                 className={cn(
-                    'vibe-toc-link group flex items-center py-1 pe-2 transition-all duration-150 border-s-2 -ms-px rounded-e-md',
+                    'vibe-toc-link group flex items-center py-1 pe-2 transition-all duration-150 border-s-2 -ms-px rounded-e-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     TOC_DEPTH_CLASSES[clampedDepth],
                     isActive
                         ? 'text-card-foreground font-semibold border-primary bg-muted/60'
@@ -76,7 +80,9 @@ export function TocLink({ href, depth = 1, active = false, onSelectTarget, class
             </a>
         </li>
     );
-}
+});
+
+TocLink.displayName = 'TocLink';
 
 export interface TocProps extends React.HTMLAttributes<HTMLElement> {
     title?: string;
@@ -89,19 +95,34 @@ export interface TocProps extends React.HTMLAttributes<HTMLElement> {
     children?: React.ReactNode;
 }
 
-export function Toc({
-    title = 'On this page',
-    selector = 'main',
-    levels = 'h2, h3',
-    offset = 72,
-    collapsible = false,
-    bordered = true,
-    items: itemsProp,
-    children,
-    className,
-    ...props
-}: TocProps) {
+export const Toc = React.forwardRef<HTMLElement, TocProps>(function Toc(
+    {
+        title = 'On this page',
+        selector = 'main',
+        levels = 'h2, h3',
+        offset = 72,
+        collapsible = false,
+        bordered = true,
+        items: itemsProp,
+        children,
+        className,
+        ...props
+    },
+    forwardedRef,
+) {
+    const mobileListId = React.useId();
     const rootRef = React.useRef<HTMLElement | null>(null);
+    const setRootRef = React.useCallback(
+        (node: HTMLElement | null) => {
+            rootRef.current = node;
+            if (typeof forwardedRef === 'function') {
+                forwardedRef(node);
+            } else if (forwardedRef) {
+                forwardedRef.current = node;
+            }
+        },
+        [forwardedRef],
+    );
     const [scannedItems, setScannedItems] = React.useState<TocItem[]>([]);
     const [activeId, setActiveId] = React.useState('');
     const [mobileOpen, setMobileOpen] = React.useState(false);
@@ -149,21 +170,26 @@ export function Toc({
         }
     }, [hasChildren, itemsProp, levels, selector]);
 
-    const trackedIds = React.useMemo(() => {
-        if (items.length > 0) return items.map((i) => i.id);
-        if (!hasChildren) return [];
+    const { trackedIds, explicitActiveId } = React.useMemo(() => {
+        if (items.length > 0) {
+            return { trackedIds: items.map((i) => i.id), explicitActiveId: '' };
+        }
+        if (!hasChildren) return { trackedIds: [] as string[], explicitActiveId: '' };
         const ids: string[] = [];
+        let foundActive = '';
         React.Children.forEach(children, (child) => {
             if (React.isValidElement<{ href?: string; active?: boolean }>(child) && typeof child.props.href === 'string') {
                 const tid = child.props.href.replace(/^#/, '');
                 ids.push(tid);
-                if (child.props.active && !activeId) {
-                    setActiveId(tid);
+                if (child.props.active && !foundActive) {
+                    foundActive = tid;
                 }
             }
         });
-        return ids;
-    }, [activeId, children, hasChildren, items]);
+        return { trackedIds: ids, explicitActiveId: foundActive };
+    }, [children, hasChildren, items]);
+
+    const resolvedActiveId = activeId || explicitActiveId || items[0]?.id || '';
 
     React.useEffect(() => {
         if (trackedIds.length === 0 || typeof window === 'undefined') return;
@@ -172,7 +198,21 @@ export function Toc({
 
         const onScroll = () => {
             if (clickLockRef.current !== null) return;
-            const containerTop = scrollTarget instanceof HTMLElement ? scrollTarget.getBoundingClientRect().top : 0;
+            const isWin = !(scrollTarget instanceof HTMLElement);
+            const scrollTop = isWin ? window.scrollY : scrollTarget.scrollTop;
+            const scrollHeight = isWin ? document.documentElement.scrollHeight : scrollTarget.scrollHeight;
+            const clientHeight = isWin ? window.innerHeight : scrollTarget.clientHeight;
+
+            if (scrollTop < 50) {
+                setActiveId(trackedIds[0]);
+                return;
+            }
+            if (scrollHeight > 0 && clientHeight > 0 && scrollTop + clientHeight >= scrollHeight - 30) {
+                setActiveId(trackedIds[trackedIds.length - 1]);
+                return;
+            }
+
+            const containerTop = isWin ? 0 : scrollTarget.getBoundingClientRect().top;
             let current = trackedIds[0];
             for (const tid of trackedIds) {
                 const el = document.getElementById(tid);
@@ -187,9 +227,11 @@ export function Toc({
         onScroll();
         scrollTarget.addEventListener('scroll', onScroll, { passive: true });
         if (scrollTarget !== window) window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
         return () => {
             scrollTarget.removeEventListener('scroll', onScroll);
             if (scrollTarget !== window) window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', onScroll);
         };
     }, [offset, trackedIds]);
 
@@ -200,10 +242,29 @@ export function Toc({
             setActiveId(id);
             setMobileOpen(false);
             if (!target) return;
+            if (!target.hasAttribute('tabindex')) {
+                target.setAttribute('tabindex', '-1');
+            }
+            try {
+                target.focus({ preventScroll: true });
+            } catch {
+                // ignore focus failure in restricted containers
+            }
+
+            const prefersReduced =
+                typeof window !== 'undefined' &&
+                typeof window.matchMedia === 'function' &&
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const behavior = prefersReduced ? 'auto' : 'smooth';
+
             if (clickLockRef.current !== null) window.clearTimeout(clickLockRef.current);
-            clickLockRef.current = window.setTimeout(() => {
+            if (!prefersReduced) {
+                clickLockRef.current = window.setTimeout(() => {
+                    clickLockRef.current = null;
+                }, 800);
+            } else {
                 clickLockRef.current = null;
-            }, 800);
+            }
 
             const scrollContainer = getScrollContainer(target);
             if (scrollContainer instanceof HTMLElement) {
@@ -211,11 +272,11 @@ export function Toc({
                 const elRect = target.getBoundingClientRect();
                 scrollContainer.scrollTo({
                     top: scrollContainer.scrollTop + (elRect.top - containerRect.top) - offset,
-                    behavior: 'smooth',
+                    behavior,
                 });
             } else {
                 const top = target.getBoundingClientRect().top + window.scrollY - offset;
-                window.scrollTo({ top, behavior: 'smooth' });
+                window.scrollTo({ top, behavior });
             }
         },
         [offset],
@@ -224,7 +285,7 @@ export function Toc({
     if (!hasChildren && items.length === 0) return null;
 
     const desktopListBody = (
-        <TocContext.Provider value={{ activeId, onSelect: scrollToHeading }}>
+        <TocContext.Provider value={{ activeId: resolvedActiveId, onSelect: scrollToHeading }}>
             <ul className="vibe-toc-items space-y-0.5">
                 {hasChildren
                     ? children
@@ -240,11 +301,12 @@ export function Toc({
     const mobileListBody = (
         <ul className="space-y-1">
             {items.map((item) => {
-                const isActive = activeId === item.id;
+                const isActive = resolvedActiveId === item.id;
                 return (
                     <li key={item.id}>
                         <a
                             href={`#${item.id}`}
+                            aria-current={isActive ? 'location' : undefined}
                             onClick={(e) => scrollToHeading(item.id, e)}
                             style={
                                 item.depth >= 3
@@ -254,7 +316,7 @@ export function Toc({
                                       : undefined
                             }
                             className={cn(
-                                'vibe-toc-link block py-1.5 px-2 rounded-md transition-colors text-xs cursor-pointer',
+                                'vibe-toc-link block py-1.5 px-2 rounded-md transition-colors text-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                 isActive
                                     ? 'bg-muted text-foreground font-semibold'
                                     : 'text-muted-foreground hover:text-card-foreground hover:bg-muted/60',
@@ -276,7 +338,7 @@ export function Toc({
 
     return (
         <aside
-            ref={rootRef}
+            ref={setRootRef}
             className={cn('vibe-toc w-full text-xs bg-card text-card-foreground border border-border p-4 shadow-2xs', className)}
             {...props}
         >
@@ -285,8 +347,9 @@ export function Toc({
                     <button
                         type="button"
                         aria-expanded={mobileOpen}
+                        aria-controls={mobileListId}
                         onClick={() => setMobileOpen((o) => !o)}
-                        className="flex w-full items-center justify-between font-medium text-card-foreground text-xs select-none cursor-pointer"
+                        className="flex w-full items-center justify-between font-medium text-card-foreground text-xs select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
                     >
                         <span className="flex items-center gap-2">
                             {outlineIcon}
@@ -297,7 +360,7 @@ export function Toc({
                         </svg>
                     </button>
                     {mobileOpen ? (
-                        <nav aria-label={title || 'Table of contents'} className="vibe-toc-mobile-items mt-3 pt-3 border-t border-border space-y-1">
+                        <nav id={mobileListId} aria-label={title || 'Table of contents'} className="vibe-toc-mobile-items mt-3 pt-3 border-t border-border space-y-1">
                             {hasChildren ? desktopListBody : mobileListBody}
                         </nav>
                     ) : null}
@@ -315,4 +378,6 @@ export function Toc({
             </nav>
         </aside>
     );
-}
+});
+
+Toc.displayName = 'Toc';

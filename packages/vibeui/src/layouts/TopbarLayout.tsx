@@ -14,9 +14,15 @@ export interface TopbarLayoutProps {
     actions?: React.ReactNode;
     headerStart?: React.ReactNode;
     headerContent?: React.ReactNode;
+    subHeader?: React.ReactNode;
+    footer?: React.ReactNode;
     navContent?: React.ReactNode;
     sidebarFooter?: React.ReactNode;
+    hoverPreview?: boolean;
     hideThemeToggle?: boolean;
+    skipToContent?: boolean;
+    mainContentId?: string;
+    skipToContentLabel?: string;
     renderLink?: (item: VibeNavItem, className: string) => React.ReactNode;
     className?: string;
     children: React.ReactNode;
@@ -27,24 +33,36 @@ function hasActiveBranch(item: VibeNavItem): boolean {
     return Boolean(item.children?.some(hasActiveBranch));
 }
 
-export function TopbarLayout({
-    brand,
-    brandHref,
-    items = [],
-    groups,
-    actions,
-    headerStart,
-    headerContent,
-    navContent,
-    sidebarFooter,
-    hideThemeToggle = false,
-    renderLink,
-    className,
-    children,
-}: TopbarLayoutProps) {
+export const TopbarLayout = React.forwardRef<HTMLDivElement, TopbarLayoutProps>(function TopbarLayout(
+    {
+        brand,
+        brandHref,
+        items = [],
+        groups,
+        actions,
+        headerStart,
+        headerContent,
+        subHeader,
+        footer,
+        navContent,
+        sidebarFooter,
+        hoverPreview = true,
+        hideThemeToggle = false,
+        skipToContent = true,
+        mainContentId = 'vibe-main-content',
+        skipToContentLabel = 'Skip to content',
+        renderLink,
+        className,
+        children,
+    },
+    ref,
+) {
+    const baseId = React.useId();
     const [mobileOpen, setMobileOpen] = React.useState(false);
     const [openDropdownKey, setOpenDropdownKey] = React.useState<string | null>(null);
+    const [isHoverPreview, setIsHoverPreview] = React.useState(false);
     const navBarRef = React.useRef<HTMLElement | null>(null);
+    const triggerRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
     const { isDark, toggle } = useVibeTheme();
 
     const flattenedItems = React.useMemo<VibeNavItem[]>(() => {
@@ -72,10 +90,18 @@ export function TopbarLayout({
         const onDocMouseDown = (e: MouseEvent) => {
             if (navBarRef.current && !navBarRef.current.contains(e.target as Node)) {
                 setOpenDropdownKey(null);
+                setIsHoverPreview(false);
             }
         };
         const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') setOpenDropdownKey(null);
+            if (e.key === 'Escape') {
+                const closingKey = openDropdownKey;
+                setOpenDropdownKey(null);
+                setIsHoverPreview(false);
+                if (closingKey && triggerRefs.current[closingKey]) {
+                    requestAnimationFrame(() => triggerRefs.current[closingKey]?.focus());
+                }
+            }
         };
         document.addEventListener('mousedown', onDocMouseDown);
         document.addEventListener('keydown', onKeyDown);
@@ -106,10 +132,18 @@ export function TopbarLayout({
     );
 
     return (
-        <div className={cn('layout-root layout-topbar layout-group-panel shell-horizontal min-h-dvh w-full bg-background text-foreground', className)}>
+        <div ref={ref} className={cn('layout-root layout-topbar layout-group-panel shell-horizontal min-h-dvh w-full bg-background text-foreground', className)}>
+            {skipToContent ? (
+                <a
+                    href={`#${mainContentId}`}
+                    className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:px-3.5 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-primary-foreground focus:text-xs focus:font-semibold focus:shadow-lg"
+                >
+                    {skipToContentLabel}
+                </a>
+            ) : null}
             <div className="shell-frame relative overflow-x-clip min-h-dvh flex flex-col">
-                <header className="topbar-header is-wide sticky-header sticky top-0 z-45 h-15 border-b border-border/80 bg-background/85 backdrop-blur-md">
-                    <div className="topbar-inner flex items-center justify-between gap-4 min-h-(--vibe-header-height,3.75rem) h-full max-w-[var(--vibe-layout-content-max-width,1600px)] mx-auto px-[clamp(1rem,2.5vw,1.5rem)]">
+                <header className="topbar-header is-wide sticky-header sticky top-0 z-45 border-b border-border/80 bg-background/85 backdrop-blur-md">
+                    <div className="topbar-inner flex items-center justify-between gap-4 min-h-(--vibe-header-height,3.75rem) h-15 max-w-[var(--vibe-layout-content-max-width,1600px)] mx-auto px-[clamp(1rem,2.5vw,1.5rem)]">
                     <div className="flex items-center gap-5 min-w-0">
                         <Button
                             variant="ghost"
@@ -117,6 +151,8 @@ export function TopbarLayout({
                             className="topbar-sheet-trigger md:hidden shrink-0"
                             onClick={() => setMobileOpen(true)}
                             aria-label="Open menu"
+                            aria-expanded={mobileOpen}
+                            aria-controls="topbar-menu-sheet"
                         >
                             <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
                                 <line x1="4" x2="20" y1="6" y2="6" />
@@ -130,8 +166,9 @@ export function TopbarLayout({
                         <nav ref={navBarRef} aria-label="Primary navigation" className="topbar-nav hidden md:flex items-center gap-1">
                             {navContent ?? (
                                 <ul className="topbar-menu flex items-center gap-1 list-none m-0 p-0">
-                                    {flattenedItems.map((item) => {
+                                    {flattenedItems.map((item, idx) => {
                                         const key = item.id ?? `${item.label}-${item.href}`;
+                                        const submenuId = `${baseId}-submenu-${idx}`;
                                         const hasChildren = Boolean(item.children && item.children.length > 0);
                                         const isBranchActive = hasActiveBranch(item);
                                         const isOpen = openDropdownKey === key;
@@ -142,7 +179,7 @@ export function TopbarLayout({
                                                     {drawLink(
                                                         item,
                                                         cn(
-                                                            'topbar-link inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap',
+                                                            'topbar-link inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                                             item.active
                                                                 ? 'bg-muted text-foreground font-semibold'
                                                                 : 'text-muted-foreground hover:text-foreground hover:bg-muted/60',
@@ -156,20 +193,51 @@ export function TopbarLayout({
                                             <li
                                                 key={key}
                                                 className={cn('topbar-dropdown relative', isBranchActive && 'is-active')}
+                                                onPointerEnter={(e) => {
+                                                    if (!hoverPreview || e.pointerType === 'touch') return;
+                                                    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+                                                    if (!window.matchMedia('(hover: hover)').matches) return;
+                                                    setIsHoverPreview(true);
+                                                    setOpenDropdownKey(key);
+                                                }}
+                                                onPointerLeave={() => {
+                                                    if (hoverPreview && isHoverPreview && openDropdownKey === key) {
+                                                        setOpenDropdownKey(null);
+                                                        setIsHoverPreview(false);
+                                                    }
+                                                }}
+                                                onBlur={(e) => {
+                                                    const nextTarget = e.relatedTarget as Node | null;
+                                                    if (nextTarget && !e.currentTarget.contains(nextTarget) && openDropdownKey === key) {
+                                                        setOpenDropdownKey(null);
+                                                        setIsHoverPreview(false);
+                                                    }
+                                                }}
                                             >
                                                 <button
+                                                    ref={(el) => {
+                                                        triggerRefs.current[key] = el;
+                                                    }}
                                                     type="button"
                                                     aria-expanded={isOpen}
+                                                    aria-controls={submenuId}
                                                     aria-haspopup="menu"
-                                                    onClick={() => setOpenDropdownKey((prev) => (prev === key ? null : key))}
+                                                    onClick={() => {
+                                                        if (isOpen && isHoverPreview) {
+                                                            setIsHoverPreview(false);
+                                                            return;
+                                                        }
+                                                        setIsHoverPreview(false);
+                                                        setOpenDropdownKey((prev) => (prev === key ? null : key));
+                                                    }}
                                                     className={cn(
-                                                        'topbar-subtrigger inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer',
+                                                        'topbar-subtrigger inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                                         isBranchActive
                                                             ? 'bg-muted text-foreground font-semibold'
                                                             : 'text-muted-foreground hover:text-foreground hover:bg-muted/60',
                                                     )}
                                                 >
-                                                    {item.icon ? <span className="size-4 shrink-0 inline-flex items-center">{item.icon}</span> : null}
+                                                    {item.icon ? <span className="size-4 shrink-0 inline-flex items-center" aria-hidden="true">{item.icon}</span> : null}
                                                     <span>{item.label}</span>
                                                     <svg
                                                         className={cn('size-3.5 transition-transform duration-150', isOpen && 'rotate-180')}
@@ -184,6 +252,7 @@ export function TopbarLayout({
                                                 </button>
                                                 {isOpen ? (
                                                     <div
+                                                        id={submenuId}
                                                         role="menu"
                                                         className="topbar-submenu absolute left-0 top-full mt-1.5 z-40 min-w-52 rounded-xl border border-border bg-popover text-popover-foreground p-1.5 shadow-xl animate-vibe-fade-up"
                                                     >
@@ -193,7 +262,7 @@ export function TopbarLayout({
                                                                     {drawLink(
                                                                         child,
                                                                         cn(
-                                                                            'topbar-link flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm transition-colors',
+                                                                            'topbar-link flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                                                             child.active
                                                                                 ? 'bg-nav-active-bg text-nav-active-fg font-semibold'
                                                                                 : 'text-muted-foreground hover:text-foreground hover:bg-muted/70',
@@ -237,9 +306,17 @@ export function TopbarLayout({
                         ) : null}
                     </div>
                 </div>
+                {subHeader ? (
+                    <div className="border-t border-border/60 bg-background/80">
+                        <div className="main-container mx-auto w-full max-w-[var(--vibe-layout-content-max-width,1600px)] px-4 sm:px-6 py-2">
+                            {subHeader}
+                        </div>
+                    </div>
+                ) : null}
             </header>
 
             <Sheet
+                id="topbar-menu-sheet"
                 open={mobileOpen}
                 onOpenChange={setMobileOpen}
                 variant="sidebar"
@@ -249,6 +326,14 @@ export function TopbarLayout({
                 footer={sidebarFooter}
                 className="panel-sheet topbar-menu-sheet w-[290px] sm:w-[300px] shadow-2xl"
             >
+                <div
+                    onClick={(event) => {
+                        const target = event.target as HTMLElement | null;
+                        if (target?.closest('a[href]')) {
+                            setMobileOpen(false);
+                        }
+                    }}
+                >
                 <Nav variant="sidebar" className="gap-1.5">
                     {groups && groups.length > 0
                         ? groups.map((group, gi) => (
@@ -356,6 +441,7 @@ export function TopbarLayout({
                               ),
                           )}
                 </Nav>
+                </div>
             </Sheet>
 
             <div
@@ -363,13 +449,23 @@ export function TopbarLayout({
                 style={{ '--docs-toc-top': '5rem', '--docs-subtabs-top': 'var(--vibe-header-height, 3.75rem)' } as React.CSSProperties}
                 className="scroll-main vibe-scroll main-shell group/docs has-sticky-header flex-1 min-w-0 w-full scroll-pt-[calc(var(--vibe-header-height,3.75rem)+1rem)]"
             >
-                <main className="main-content-wrap p-[clamp(1rem,2.5vw,var(--vibe-layout-content-padding,1.5rem))] w-full min-w-0 outline-none page-enter">
+                <main id={mainContentId} tabIndex={-1} className="main-content-wrap p-[clamp(1rem,2.5vw,var(--vibe-layout-content-padding,1.5rem))] w-full min-w-0 outline-none page-enter">
                     <div className="main-container mx-auto w-full max-w-[var(--vibe-layout-content-max-width,1600px)] 2xl:max-w-[1800px]">
                         {children}
                     </div>
                 </main>
             </div>
+
+            {footer ? (
+                <footer className="border-t border-border bg-card/40 mt-auto">
+                    <div className="main-container mx-auto w-full max-w-[var(--vibe-layout-content-max-width,1600px)] px-4 sm:px-6 py-4 text-xs text-muted-foreground">
+                        {footer}
+                    </div>
+                </footer>
+            ) : null}
             </div>
         </div>
     );
-}
+});
+
+TopbarLayout.displayName = 'TopbarLayout';

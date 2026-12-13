@@ -47,25 +47,28 @@ function buildPageWindow(current: number, last: number, maxVisible = 7): Array<n
     return items;
 }
 
-export function Pagination({
-    currentPage,
-    lastPage = 1,
-    total,
-    perPage = 15,
-    from: fromProp,
-    to: toProp,
-    mode = 'standard',
-    hasMorePages,
-    hasPrevPage,
-    maxVisible = 7,
-    scrollTo = false,
-    labels,
-    onPageChange,
-    onPrevious,
-    onNext,
-    className,
-    ...props
-}: PaginationProps) {
+export const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(function Pagination(
+    {
+        currentPage,
+        lastPage = 1,
+        total,
+        perPage = 15,
+        from: fromProp,
+        to: toProp,
+        mode = 'standard',
+        hasMorePages,
+        hasPrevPage,
+        maxVisible = 7,
+        scrollTo = false,
+        labels,
+        onPageChange,
+        onPrevious,
+        onNext,
+        className,
+        ...props
+    },
+    ref,
+) {
     const resolvedHasMore = hasMorePages ?? currentPage < lastPage;
     const resolvedHasPrev = hasPrevPage ?? currentPage > 1;
     const isSimpleOrCursor = mode === 'simple' || mode === 'cursor';
@@ -80,7 +83,11 @@ export function Pagination({
     const scrollIfNeeded = (el: HTMLElement) => {
         if (!scrollTo || typeof document === 'undefined') return;
         const target = el.closest(scrollTo) || document.querySelector(scrollTo);
-        target?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+        const prefersReduced =
+            typeof window !== 'undefined' &&
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target?.scrollIntoView?.({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
     };
 
     const goPage = (page: number, el: HTMLElement) => {
@@ -93,7 +100,7 @@ export function Pagination({
     const elements = isSimpleOrCursor ? [] : buildPageWindow(currentPage, Math.max(1, lastPage), maxVisible);
 
     return (
-        <div className={cn('vibe-pagination w-full', className)} {...props}>
+        <div ref={ref} className={cn('vibe-pagination w-full', className)} {...props}>
             <nav role="navigation" aria-label={labels?.navigation ?? 'Pagination Navigation'} className="flex items-center justify-between gap-4">
                 <div className="flex justify-between flex-1 sm:hidden gap-2">
                     <Button
@@ -166,7 +173,7 @@ export function Pagination({
 
                         {elements.map((item, idx) =>
                             item === '...' ? (
-                                <Button key={`ellipsis-${idx}`} size="sm" variant="secondary" className="min-w-8" disabled>
+                                <Button key={`ellipsis-${idx}`} size="sm" variant="secondary" className="min-w-8" disabled aria-hidden="true" tabIndex={-1}>
                                     ...
                                 </Button>
                             ) : (
@@ -203,4 +210,6 @@ export function Pagination({
             </nav>
         </div>
     );
-}
+});
+
+Pagination.displayName = 'Pagination';

@@ -26,6 +26,9 @@
     'dragHandle' => null, // 'visible', 'hover', 'hidden'
     'dragIndicator' => null,
     'handle' => null,
+    'error' => null,
+    'errorName' => null,
+    'required' => false,
 ])
 
 @php
@@ -36,7 +39,15 @@
     }
     $i18n = is_array($rawTranslations) ? $rawTranslations : [];
 
-    $dfId = $id ?? 'vibe-df-' . uniqid();
+    $dfId = $id ?? 'vibe-df-' . bin2hex(random_bytes(4));
+    $isRequired = $required || ($attributes->has('required') && $attributes->get('required') !== false);
+    $resolvedErrorKey = $errorName ?? $name;
+    $resolvedError = ($error && !is_bool($error))
+        ? (string) $error
+        : ($error === true
+            ? ''
+            : ($resolvedErrorKey && isset($errors) && $errors->has($resolvedErrorKey) ? $errors->first($resolvedErrorKey) : null));
+    $hasError = !empty($error) || ($resolvedErrorKey && isset($errors) && $errors->has($resolvedErrorKey));
     $addText = $addText ?? ($i18n['add_row'] ?? __('vibe/dynamic-form.add_row', [], $resolvedLocale));
     $confirmDeleteMessage = $confirmDeleteMessage ?? ($i18n['delete_confirm'] ?? ($i18n['delete_row'] ?? __('vibe/dynamic-form.delete_row', [], $resolvedLocale)) . '?');
 
@@ -95,6 +106,9 @@
     onDrop() {},
     endDrag() {}
 }">
+    {{-- Screen-reader polite announcer for row additions, deletions, and reorders --}}
+    <p x-ref="announcer" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></p>
+
     {{-- Header Section (Label, Description, Count Badge) --}}
     @if ($label || $description)
         <div class="flex items-start justify-between gap-4 pb-1">
@@ -103,7 +117,7 @@
                     <div class="flex items-center gap-2">
                         <label class="block text-xs font-semibold text-foreground select-none">
                             {{ $label }}
-                            @if ($attributes->has('required') && $attributes->get('required') !== false)
+                            @if ($isRequired)
                                 <span class="text-destructive font-bold ml-0.5" aria-hidden="true">*</span>
                             @endif
                         </label>
@@ -176,6 +190,16 @@
                                     '['.$i.
                                     ']['.$fName.
                                     ']'" :label="$fLabel" :required="$fReq" :rows="$field['rows'] ?? 3" :placeholder="$field['placeholder'] ?? null">{{ $fVal }}</vibe:textarea>
+                                @elseif ($fType === 'checkbox')
+                                    <vibe:checkbox :name="$name.
+                                    '['.$i.
+                                    ']['.$fName.
+                                    ']'" :label="$fLabel" :checked="(bool) $fVal" :required="$fReq" />
+                                @elseif ($fType === 'switch')
+                                    <vibe:switch :name="$name.
+                                    '['.$i.
+                                    ']['.$fName.
+                                    ']'" :label="$fLabel" :checked="(bool) $fVal" :required="$fReq" />
                                 @else
                                     <vibe:input :type="$field['inputType'] ?? 'text'" :name="$name.
                                     '['.$i.
@@ -251,6 +275,14 @@
                                 <vibe:textarea :name="$name.
                                 '[__INDEX__]['.$fName.
                                 ']'" :label="$fLabel" :required="$fReq" :rows="$field['rows'] ?? 3" :placeholder="$field['placeholder'] ?? null" />
+                            @elseif ($fType === 'checkbox')
+                                <vibe:checkbox :name="$name.
+                                '[__INDEX__]['.$fName.
+                                ']'" :label="$fLabel" :required="$fReq" />
+                            @elseif ($fType === 'switch')
+                                <vibe:switch :name="$name.
+                                '[__INDEX__]['.$fName.
+                                ']'" :label="$fLabel" :required="$fReq" />
                             @else
                                 <vibe:input :type="$field['inputType'] ?? 'text'" :name="$name.
                                 '[__INDEX__]['.$fName.
@@ -274,7 +306,7 @@
     {{-- Bottom Action Toolbar --}}
     <div class="pt-1 flex items-center justify-between gap-3">
         <vibe:button type="button" :variant="$addButtonVariant" :size="$addButtonSize" @click="addItem()" x-bind:disabled="!canAdd" x-bind:class="{ 'opacity-50 pointer-events-none': !canAdd }">
-            <svg class="size-3.5 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="size-3.5 mr-1.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 5v14M5 12h14" />
             </svg>
             <span>{{ $addText }}</span>
@@ -286,4 +318,8 @@
             </p>
         @endif
     </div>
+
+    @if ($hasError && $resolvedError !== null && $resolvedError !== '')
+        <vibe:partials.field-message :id="$dfId" :hasError="$hasError" :errorMessage="$resolvedError" />
+    @endif
 </div>

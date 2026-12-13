@@ -26,6 +26,36 @@ export function vibeDynamicForm(config = {}) {
         draggingEl: null,
         draggingIndex: null,
         dragOverIndex: null,
+        _announceTimer: null,
+
+        prefersReducedMotion() {
+            return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        },
+
+        announce(message, delayMs = 20) {
+            if (!message) return;
+            const announcer = this.$refs?.announcer || this.getRoot()?.querySelector('[role="status"]');
+            if (!announcer) return;
+            if (this._announceTimer) {
+                clearTimeout(this._announceTimer);
+            }
+            announcer.textContent = '';
+            this._announceTimer = setTimeout(() => {
+                announcer.textContent = String(message);
+                this._announceTimer = null;
+            }, delayMs);
+        },
+
+        moveNodeBefore(container, node, refNode) {
+            if (!container || !node) return false;
+            const supportsMoveBefore = typeof Element !== 'undefined' && Object.hasOwn(Element.prototype, 'moveBefore');
+            if (supportsMoveBefore && typeof container.moveBefore === 'function') {
+                container.moveBefore(node, refNode ?? null);
+                return true;
+            }
+            container.insertBefore(node, refNode ?? null);
+            return false;
+        },
 
         get canAdd() {
             return this.max === null || this.itemCount < this.max;
@@ -61,7 +91,7 @@ export function vibeDynamicForm(config = {}) {
                 const defaultCount = config.default !== undefined ? parseInt(config.default, 10) : 0;
                 if (rows.length === 0 && defaultCount > 0) {
                     for (let i = 0; i < defaultCount; i++) {
-                        this.addItem();
+                        this.addItem(null, { silent: true });
                     }
                 }
 
@@ -118,7 +148,7 @@ export function vibeDynamicForm(config = {}) {
             return 'vibe-df-' + Math.random().toString(36).substring(2, 9);
         },
 
-        addItem(values = null) {
+        addItem(values = null, opts = {}) {
             if (!this.canAdd) {
                 return;
             }
@@ -230,9 +260,16 @@ export function vibeDynamicForm(config = {}) {
                 }
             });
 
-            // Smooth scroll into view if added
+            // Smooth scroll into view if added (respecting reduced motion)
             if (newRow.scrollIntoView && newIndex > 0) {
-                newRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                newRow.scrollIntoView({
+                    behavior: this.prefersReducedMotion() ? 'auto' : 'smooth',
+                    block: 'nearest',
+                });
+            }
+
+            if (!opts?.silent) {
+                this.announce(this.i18n?.item_added || `Added item ${newIndex + 1} of ${newIndex + 1}.`);
             }
 
             // Dispatch event
@@ -255,13 +292,27 @@ export function vibeDynamicForm(config = {}) {
 
             const index = parseInt(row.getAttribute('vibe:dynamic-form:index') || '-1', 10);
 
-            // Animate removal
+            // Animate removal (respecting reduced motion)
             const root = this.getRoot();
-            row.classList.add('opacity-0', 'scale-95', 'transition-all', 'duration-150');
-            setTimeout(() => {
+            const finishRemove = () => {
                 if (row.parentNode) {
                     row.remove();
                     this.reindex();
+
+                    const remainingRows = this.getRows();
+                    if (remainingRows.length > 0) {
+                        const targetRow = remainingRows[Math.min(index, remainingRows.length - 1)];
+                        const fallbackBtn = targetRow?.querySelector('.vibe-dynamic-form-delete, .vibe-dynamic-form-move-up, .vibe-dynamic-form-move-down, button');
+                        if (fallbackBtn && typeof fallbackBtn.focus === 'function') {
+                            try { fallbackBtn.focus({ preventScroll: true }); } catch { fallbackBtn.focus(); }
+                        }
+                    } else {
+                        const emptyAddBtn = root?.querySelector('.vibe-dynamic-form-empty button, button');
+                        if (emptyAddBtn && typeof emptyAddBtn.focus === 'function') {
+                            try { emptyAddBtn.focus({ preventScroll: true }); } catch { emptyAddBtn.focus(); }
+                        }
+                    }
+                    this.announce(this.i18n?.item_removed || `Removed item ${index + 1}. ${remainingRows.length} items remaining.`, 50);
 
                     const eventDetail = { formId: this.id, index };
                     if (root) {
@@ -271,7 +322,14 @@ export function vibeDynamicForm(config = {}) {
                     }
                     window.dispatchEvent(new CustomEvent('vibe-dynamic-form-remove', { detail: eventDetail }));
                 }
-            }, 150);
+            };
+
+            if (this.prefersReducedMotion()) {
+                finishRemove();
+            } else {
+                row.classList.add('opacity-0', 'scale-95', 'transition-all', 'duration-150');
+                setTimeout(finishRemove, 150);
+            }
         },
 
         duplicateItem(target) {
@@ -296,8 +354,20 @@ export function vibeDynamicForm(config = {}) {
             const prevRow = row.previousElementSibling;
             if (prevRow && (prevRow.classList.contains('vibe-dynamic-form-item') || prevRow.hasAttribute('vibe:dynamic-form:item'))) {
                 const container = this.getContainer();
-                container.insertBefore(row, prevRow);
+                const usedNativeMove = this.moveNodeBefore(container, row, prevRow);
                 this.reindex();
+                if (typeof row.scrollIntoView === 'function') {
+                    row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                }
+                const btnUp = row.querySelector('.vibe-dynamic-form-move-up, [vibe\\:dynamic-form\\:move-up]');
+                const btnDown = row.querySelector('.vibe-dynamic-form-move-down, [vibe\\:dynamic-form\\:move-down]');
+                const focusTarget = (btnUp && !btnUp.disabled) ? btnUp : btnDown;
+                if (focusTarget && typeof focusTarget.focus === 'function') {
+                    try { focusTarget.focus({ preventScroll: true }); } catch { focusTarget.focus(); }
+                }
+                const newPos = this.getRows().indexOf(row) + 1;
+                const total = this.getRows().length;
+                this.announce(`Moved item to position ${newPos} of ${total}.`, usedNativeMove ? 20 : 500);
                 this.highlightRow(row);
                 this.$dispatch('vibe-dynamic-form:reorder', { formId: this.id });
             }
@@ -310,8 +380,20 @@ export function vibeDynamicForm(config = {}) {
             const nextRow = row.nextElementSibling;
             if (nextRow && (nextRow.classList.contains('vibe-dynamic-form-item') || nextRow.hasAttribute('vibe:dynamic-form:item'))) {
                 const container = this.getContainer();
-                container.insertBefore(nextRow, row);
+                const usedNativeMove = this.moveNodeBefore(container, row, nextRow.nextSibling);
                 this.reindex();
+                if (typeof row.scrollIntoView === 'function') {
+                    row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                }
+                const btnUp = row.querySelector('.vibe-dynamic-form-move-up, [vibe\\:dynamic-form\\:move-up]');
+                const btnDown = row.querySelector('.vibe-dynamic-form-move-down, [vibe\\:dynamic-form\\:move-down]');
+                const focusTarget = (btnDown && !btnDown.disabled) ? btnDown : btnUp;
+                if (focusTarget && typeof focusTarget.focus === 'function') {
+                    try { focusTarget.focus({ preventScroll: true }); } catch { focusTarget.focus(); }
+                }
+                const newPos = this.getRows().indexOf(row) + 1;
+                const total = this.getRows().length;
+                this.announce(`Moved item to position ${newPos} of ${total}.`, usedNativeMove ? 20 : 500);
                 this.highlightRow(row);
                 this.$dispatch('vibe-dynamic-form:reorder', { formId: this.id });
             }
@@ -410,13 +492,14 @@ export function vibeDynamicForm(config = {}) {
 
                 if (fromIndex < toIndex) {
                     // Dragging DOWNWARDS: insert sourceRow AFTER targetRow
-                    container.insertBefore(sourceRow, targetRow.nextSibling);
+                    this.moveNodeBefore(container, sourceRow, targetRow.nextSibling);
                 } else {
                     // Dragging UPWARDS: insert sourceRow BEFORE targetRow
-                    container.insertBefore(sourceRow, targetRow);
+                    this.moveNodeBefore(container, sourceRow, targetRow);
                 }
 
                 this.reindex();
+                this.announce(`Moved item to position ${toIndex + 1} of ${rows.length}.`, 20);
                 this.highlightRow(sourceRow);
 
                 const eventDetail = { formId: this.id, fromIndex, toIndex };
@@ -627,11 +710,12 @@ export function vibeDynamicForm(config = {}) {
                     if (fromIndex !== -1 && toIndex !== -1 && fromIndex !== toIndex) {
                         const container = this.getContainer();
                         if (fromIndex < toIndex) {
-                            container.insertBefore(activeRow, currentTargetRow.nextSibling);
+                            this.moveNodeBefore(container, activeRow, currentTargetRow.nextSibling);
                         } else {
-                            container.insertBefore(activeRow, currentTargetRow);
+                            this.moveNodeBefore(container, activeRow, currentTargetRow);
                         }
                         this.reindex();
+                        this.announce(`Moved item to position ${toIndex + 1} of ${this.getRows().length}.`, 20);
                         this.highlightRow(activeRow);
 
                         const eventDetail = { formId: this.id, fromIndex, toIndex };
@@ -662,11 +746,21 @@ export function vibeDynamicForm(config = {}) {
             if (isCollapsed) {
                 body.classList.remove('hidden');
                 if (chevron) chevron.classList.remove('-rotate-90');
-                if (btn) btn.setAttribute('title', this.i18n?.collapse || 'Tutup');
+                if (btn) {
+                    const label = this.i18n?.collapse || 'Tutup';
+                    btn.setAttribute('aria-expanded', 'true');
+                    btn.setAttribute('title', label);
+                    btn.setAttribute('aria-label', label);
+                }
             } else {
                 body.classList.add('hidden');
                 if (chevron) chevron.classList.add('-rotate-90');
-                if (btn) btn.setAttribute('title', this.i18n?.expand || 'Buka');
+                if (btn) {
+                    const label = this.i18n?.expand || 'Buka';
+                    btn.setAttribute('aria-expanded', 'false');
+                    btn.setAttribute('title', label);
+                    btn.setAttribute('aria-label', label);
+                }
             }
         },
 

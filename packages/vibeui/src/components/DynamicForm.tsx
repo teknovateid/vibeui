@@ -40,6 +40,8 @@ export interface DynamicFormFieldSchema {
     rows?: number;
     defaultValue?: string | number | boolean;
     colSpan?: 1 | 2;
+    mode?: 'single' | 'range' | 'datetime' | 'time';
+    clearable?: boolean;
 }
 
 export interface DynamicFormItem {
@@ -54,6 +56,7 @@ export interface DynamicFormProps {
     description?: React.ReactNode;
     error?: string | boolean | null;
     errorName?: string;
+    required?: boolean;
     items?: DynamicFormItem[];
     defaultItems?: DynamicFormItem[];
     defaultCount?: number;
@@ -83,19 +86,25 @@ export interface DynamicFormProps {
     addButtonSize?: ButtonSize;
     emptyTitle?: string;
     emptyDescription?: string;
+    itemsLabel?: string;
+    maxReachedText?: string;
+    itemTitlePrefix?: string;
+    getItemTitle?: (item: DynamicFormItem, index: number) => React.ReactNode;
+    wrapperClassName?: string;
     className?: string;
 }
 
 const VARIANT_CLASSES: Record<DynamicFormVariant, string> = {
-    card: 'vibe-dynamic-form-card group/df-row rounded-xl border border-border bg-card shadow-2xs overflow-hidden',
-    bordered: 'vibe-dynamic-form-card group/df-row rounded-xl border border-border/90 bg-background/60 p-3.5 space-y-3',
-    table: 'group/df-row py-3 px-4 border-b border-border last:border-b-0 flex flex-col sm:flex-row sm:items-end gap-3',
-    ghost: 'group/df-row bg-muted/30 rounded-xl p-3 space-y-2',
+    card: 'vibe-dynamic-form-card group/df-row w-full border border-border bg-card text-card-foreground shadow-2xs relative transition-all duration-150 focus-within:z-30',
+    bordered: 'vibe-dynamic-form-card group/df-row w-full border border-border bg-background p-4 relative transition-all duration-150 focus-within:z-30',
+    table: 'group/df-row py-3 px-4 border-b border-border last:border-b-0 flex flex-col sm:flex-row sm:items-end gap-3 relative transition-all duration-150 focus-within:z-30',
+    ghost: 'group/df-row w-full border-b border-border/60 pb-4 pt-2 relative transition-all duration-150 focus-within:z-30',
 };
 
 export interface DynamicFormRowProps {
     index: number;
     total: number;
+    rowId?: string;
     title?: React.ReactNode;
     variant?: DynamicFormVariant;
     dragHandle?: DynamicFormDragHandle;
@@ -121,44 +130,48 @@ export interface DynamicFormRowProps {
     children?: React.ReactNode;
 }
 
-export function DynamicFormRow({
-    index,
-    total,
-    title,
-    variant = 'card',
-    dragHandle = 'visible',
-    collapsible = false,
-    collapsed = false,
-    onToggleCollapse,
-    allowReorder = true,
-    allowDuplicate = true,
-    canRemove = true,
-    canAddMore = true,
-    draggable = false,
-    isDragged = false,
-    isDragOver = false,
-    onDragStart,
-    onDragEnd,
-    onDragOver,
-    onDragLeave,
-    onDrop,
-    onMoveUp,
-    onMoveDown,
-    onDuplicate,
-    onRemove,
-    children,
-}: DynamicFormRowProps) {
+export const DynamicFormRow = React.forwardRef<HTMLDivElement, DynamicFormRowProps>(function DynamicFormRow(
+    {
+        index,
+        total,
+        rowId,
+        title,
+        variant = 'card',
+        dragHandle = 'visible',
+        collapsible = false,
+        collapsed = false,
+        onToggleCollapse,
+        allowReorder = true,
+        allowDuplicate = true,
+        canRemove = true,
+        canAddMore = true,
+        draggable = false,
+        isDragged = false,
+        isDragOver = false,
+        onDragStart,
+        onDragEnd,
+        onDragOver,
+        onDragLeave,
+        onDrop,
+        onMoveUp,
+        onMoveDown,
+        onDuplicate,
+        onRemove,
+        children,
+    },
+    ref,
+) {
     const showGrip = allowReorder && dragHandle !== 'hidden';
 
     const gripElement = showGrip ? (
         <span
             className={cn(
-                'vibe-drag-handle text-muted-foreground/60 hover:text-muted-foreground cursor-grab active:cursor-grabbing select-none transition-opacity',
-                dragHandle === 'hover' && 'opacity-0 group-hover/df-row:opacity-100',
+                'vibe-drag-handle text-muted-foreground/60 hover:text-foreground cursor-grab active:cursor-grabbing select-none touch-none transition-opacity p-0.5 rounded',
+                dragHandle === 'hover' && 'opacity-100 md:opacity-0 md:group-hover/df-row:opacity-100 md:group-focus-within/df-row:opacity-100',
             )}
             aria-hidden="true"
         >
-            <svg className="size-3.5" viewBox="0 0 24 24" fill="currentColor">
+            <svg className="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <circle cx="9" cy="6" r="1.5" />
                 <circle cx="15" cy="6" r="1.5" />
                 <circle cx="9" cy="12" r="1.5" />
@@ -199,6 +212,7 @@ export function DynamicFormRow({
                             <path d="m6 9 6 6 6-6" />
                         </svg>
                     </Button>
+                    <span className="w-px h-3.5 bg-border mx-0.5" aria-hidden="true" />
                 </>
             ) : null}
             {allowDuplicate ? (
@@ -214,6 +228,30 @@ export function DynamicFormRow({
                     <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <rect x="9" y="9" width="13" height="13" rx="2" />
                         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                </Button>
+            ) : null}
+            {collapsible ? (
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={collapsed ? 'Expand row' : 'Collapse row'}
+                    aria-expanded={!collapsed}
+                    onClick={onToggleCollapse}
+                    className="vibe-dynamic-form-collapse"
+                >
+                    <svg
+                        className={cn('vibe-dynamic-form-chevron size-3.5 transition-transform duration-200', collapsed && '-rotate-90')}
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.75}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="m6 9 6 6 6-6" />
                     </svg>
                 </Button>
             ) : null}
@@ -236,6 +274,8 @@ export function DynamicFormRow({
     if (variant === 'table') {
         return (
             <div
+                ref={ref}
+                data-df-row-id={rowId}
                 draggable={draggable}
                 onDragStart={onDragStart}
                 onDragEnd={onDragEnd}
@@ -250,20 +290,9 @@ export function DynamicFormRow({
             >
                 <div className="flex items-center gap-2 shrink-0 sm:self-center">
                     {gripElement}
-                    {collapsible ? (
-                        <button
-                            type="button"
-                            onClick={onToggleCollapse}
-                            aria-expanded={!collapsed}
-                            className="inline-flex items-center gap-1 text-xs font-mono font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
-                        >
-                            <span>{title ?? `#${index + 1}`}</span>
-                        </button>
-                    ) : (
-                        <span className="text-xs font-mono font-semibold text-muted-foreground w-6">
-                            {title ?? `#${index + 1}`}
-                        </span>
-                    )}
+                    <span className="vibe-dynamic-form-badge inline-flex items-center justify-center text-xs font-mono font-bold px-2 py-1 rounded bg-muted text-muted-foreground shrink-0">
+                        #{index + 1}
+                    </span>
                 </div>
                 {!collapsed ? <div className="flex-1 min-w-0">{children}</div> : <div className="flex-1 text-xs text-muted-foreground italic">Collapsed</div>}
                 {actionButtons}
@@ -274,6 +303,8 @@ export function DynamicFormRow({
     const isCard = variant === 'card';
     return (
         <div
+            ref={ref}
+            data-df-row-id={rowId}
             draggable={draggable}
             onDragStart={onDragStart}
             onDragEnd={onDragEnd}
@@ -290,52 +321,27 @@ export function DynamicFormRow({
                 className={cn(
                     'flex items-center justify-between gap-2 select-none group/header',
                     isCard
-                        ? 'px-4 py-2.5 bg-muted/40 border-b border-border/60 rounded-t-[inherit]'
+                        ? cn('px-4 py-2.5 bg-muted/40 border-b border-border/60 rounded-t-[inherit]', collapsed && 'rounded-[inherit] border-b-0')
                         : 'pb-2 mb-3 border-b border-border/50',
                 )}
             >
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0">
                     {gripElement}
-                    {collapsible ? (
-                        <button
-                            type="button"
-                            onClick={onToggleCollapse}
-                            aria-expanded={!collapsed}
-                            className="inline-flex items-center gap-1.5 cursor-pointer"
-                        >
-                            <svg
-                                className={cn('size-3.5 text-muted-foreground transition-transform', collapsed && '-rotate-90')}
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth={2}
-                                aria-hidden="true"
-                            >
-                                <path d="m6 9 6 6 6-6" />
-                            </svg>
-                            <span
-                                className={cn(
-                                    'vibe-dynamic-form-badge text-xs font-semibold font-mono',
-                                    isCard
-                                        ? 'inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary'
-                                        : 'text-primary',
-                                )}
-                            >
-                                {title ?? `#${index + 1}`}
-                            </span>
-                        </button>
-                    ) : (
-                        <span
-                            className={cn(
-                                'vibe-dynamic-form-badge text-xs font-semibold font-mono',
-                                isCard
-                                    ? 'inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary'
-                                    : 'text-primary',
-                            )}
-                        >
-                            {title ?? `#${index + 1}`}
+                    <span
+                        className={cn(
+                            'vibe-dynamic-form-badge text-xs font-semibold font-mono shrink-0',
+                            isCard
+                                ? 'inline-flex items-center justify-center text-[11px] font-bold px-2 py-0.5 rounded-md bg-primary/10 text-primary'
+                                : 'text-primary',
+                        )}
+                    >
+                        #{index + 1}
+                    </span>
+                    {title ? (
+                        <span className="vibe-dynamic-form-title text-xs font-semibold text-foreground truncate">
+                            {title}
                         </span>
-                    )}
+                    ) : null}
                 </div>
 
                 {actionButtons}
@@ -348,7 +354,9 @@ export function DynamicFormRow({
             )}
         </div>
     );
-}
+});
+
+DynamicFormRow.displayName = 'DynamicFormRow';
 
 interface AddRowButtonProps {
     variant: ButtonVariant;
@@ -359,62 +367,79 @@ interface AddRowButtonProps {
 }
 
 function AddRowButton({ variant, size, disabled, label, onClick }: AddRowButtonProps) {
-    if (variant === 'secondary') {
-        return (
-            <Button type="button" variant="secondary" size={size} disabled={disabled} onClick={onClick}>
-                + {label}
-            </Button>
-        );
-    }
     return (
-        <Button type="button" variant={variant} size={size} disabled={disabled} onClick={onClick}>
-            + {label}
+        <Button type="button" variant={variant === 'secondary' ? 'secondary' : variant} size={size} disabled={disabled} onClick={onClick}>
+            <svg className="size-3.5 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>{label}</span>
         </Button>
     );
 }
 
-export function DynamicForm({
-    id,
-    name,
-    label,
-    description,
-    error,
-    errorName,
-    items,
-    defaultItems,
-    defaultCount = 1,
-    onItemsChange,
-    fields = [
-        { name: 'key', label: 'Key', placeholder: 'APP_ENV' },
-        { name: 'value', label: 'Value', placeholder: 'production' },
-    ],
-    schema,
-    createItem,
-    renderItem,
-    min = 0,
-    max,
-    allowReorder = true,
-    allowDuplicate = true,
-    collapsible = false,
-    confirmDelete = false,
-    confirmDeleteTitle = 'Delete row?',
-    confirmDeleteMessage = 'Are you sure you want to remove this row?',
-    confirmDeleteText = 'Delete',
-    confirmCancelText = 'Cancel',
-    dragHandle = 'visible',
-    variant = 'card',
-    addText = 'Add row',
-    addButtonVariant = 'secondary',
-    addButtonSize = 'sm',
-    emptyTitle = 'No entries yet',
-    emptyDescription = 'Add a new item to start building this collection.',
-    className,
-}: DynamicFormProps) {
+export const DynamicForm = React.forwardRef<HTMLDivElement, DynamicFormProps>(function DynamicForm(
+    {
+        id,
+        name,
+        label,
+        description,
+        error,
+        errorName,
+        required = false,
+        items,
+        defaultItems,
+        defaultCount = 1,
+        onItemsChange,
+        fields = [
+            { name: 'key', label: 'Key', placeholder: 'APP_ENV' },
+            { name: 'value', label: 'Value', placeholder: 'production' },
+        ],
+        schema,
+        createItem,
+        renderItem,
+        min = 0,
+        max,
+        allowReorder = true,
+        allowDuplicate = true,
+        collapsible = true,
+        confirmDelete = false,
+        confirmDeleteTitle = 'Delete row?',
+        confirmDeleteMessage = 'Are you sure you want to remove this row?',
+        confirmDeleteText = 'Delete',
+        confirmCancelText = 'Cancel',
+        dragHandle = 'visible',
+        variant = 'card',
+        addText = 'Add row',
+        addButtonVariant = 'secondary',
+        addButtonSize = 'sm',
+        emptyTitle = 'No entries yet',
+        emptyDescription = 'Add a new item to start building this collection.',
+        itemsLabel = 'items',
+        maxReachedText,
+        itemTitlePrefix = 'Item #:index',
+        getItemTitle,
+        wrapperClassName,
+        className,
+    },
+    forwardedRef,
+) {
     const reactId = React.useId();
     const formError = useFieldError(errorName ?? name ?? '');
     const resolvedError = error !== undefined ? error : formError;
     const vibeAlert = useOptionalVibeAlert();
     const activeFields = schema ?? fields;
+    const rootRef = React.useRef<HTMLDivElement | null>(null);
+    const setRootRef = React.useCallback(
+        (node: HTMLDivElement | null) => {
+            rootRef.current = node;
+            if (typeof forwardedRef === 'function') {
+                forwardedRef(node);
+            } else if (forwardedRef) {
+                forwardedRef.current = node;
+            }
+        },
+        [forwardedRef],
+    );
 
     const buildBlankItem = React.useCallback(
         (idStr: string): DynamicFormItem => {
@@ -441,8 +466,33 @@ export function DynamicForm({
     const [collapsedIds, setCollapsedIds] = React.useState<Record<string, boolean>>({});
     const [dragIdx, setDragIdx] = React.useState<number | null>(null);
     const [overIdx, setOverIdx] = React.useState<number | null>(null);
+    const [statusMessage, setStatusMessage] = React.useState('');
+    const pendingFocusRef = React.useRef<{ itemId: string; direction: -1 | 1 } | null>(null);
 
     const current = items !== undefined ? items : uncontrolled;
+
+    React.useLayoutEffect(() => {
+        const pending = pendingFocusRef.current;
+        if (!pending || !rootRef.current) return;
+        pendingFocusRef.current = null;
+        const rowEl = rootRef.current.querySelector<HTMLElement>(`[data-df-row-id="${CSS.escape ? CSS.escape(pending.itemId) : pending.itemId}"]`);
+        if (!rowEl) return;
+        if (typeof rowEl.scrollIntoView === 'function') {
+            rowEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+        const preferredSelector = pending.direction === -1 ? '.vibe-dynamic-form-move-up' : '.vibe-dynamic-form-move-down';
+        const fallbackSelector = pending.direction === -1 ? '.vibe-dynamic-form-move-down' : '.vibe-dynamic-form-move-up';
+        const preferred = rowEl.querySelector<HTMLButtonElement>(preferredSelector);
+        const fallback = rowEl.querySelector<HTMLButtonElement>(fallbackSelector);
+        const targetBtn = preferred && !preferred.disabled ? preferred : fallback;
+        if (targetBtn) {
+            try {
+                targetBtn.focus({ preventScroll: true });
+            } catch {
+                targetBtn.focus();
+            }
+        }
+    }, [current]);
 
     const commit = (next: DynamicFormItem[]) => {
         if (items === undefined) setUncontrolled(next);
@@ -454,7 +504,9 @@ export function DynamicForm({
     const handleAdd = () => {
         if (max !== undefined && current.length >= max) return;
         const fresh = buildBlankItem(nextId());
-        commit([...current, fresh]);
+        const next = [...current, fresh];
+        commit(next);
+        setStatusMessage(`Added item ${next.length} of ${next.length}.`);
     };
 
     const handleDuplicate = (idx: number) => {
@@ -462,6 +514,7 @@ export function DynamicForm({
         const clone = { ...current[idx], id: nextId() };
         const next = [...current.slice(0, idx + 1), clone, ...current.slice(idx + 1)];
         commit(next);
+        setStatusMessage(`Duplicated item ${idx + 1}.`);
     };
 
     const handleMove = (idx: number, dir: -1 | 1) => {
@@ -470,7 +523,9 @@ export function DynamicForm({
         const copy = current.slice();
         const [moved] = copy.splice(idx, 1);
         copy.splice(target, 0, moved);
+        pendingFocusRef.current = { itemId: moved.id, direction: dir };
         commit(copy);
+        setStatusMessage(`Moved row to position ${target + 1} of ${copy.length}.`);
     };
 
     const handleDropRow = (fromIdx: number, toIdx: number) => {
@@ -479,6 +534,7 @@ export function DynamicForm({
         const [moved] = copy.splice(fromIdx, 1);
         copy.splice(toIdx, 0, moved);
         commit(copy);
+        setStatusMessage(`Moved row to position ${toIdx + 1} of ${copy.length}.`);
     };
 
     const handleRemove = async (idx: number) => {
@@ -498,7 +554,9 @@ export function DynamicForm({
             }
             if (!confirmed) return;
         }
-        commit(current.filter((_, i) => i !== idx));
+        const next = current.filter((_, i) => i !== idx);
+        commit(next);
+        setStatusMessage(`Removed row ${idx + 1}. ${next.length} ${itemsLabel} remaining.`);
     };
 
     const renderFieldControl = (item: DynamicFormItem, idx: number, field: DynamicFormFieldSchema) => {
@@ -569,15 +627,17 @@ export function DynamicForm({
             );
         }
 
-        if (field.type === 'date-time' || field.type === 'datetime') {
+        if (field.type === 'date-time' || field.type === 'datetime' || field.type === 'time') {
             return (
                 <DateTime
                     key={field.name}
                     name={fieldName}
                     size="sm"
-                    type={field.type === 'datetime' ? 'datetime' : 'single'}
+                    type={field.mode ?? (field.type === 'datetime' ? 'datetime' : field.type === 'time' ? 'time' : 'single')}
                     label={variant === 'table' ? undefined : field.label}
                     placeholder={field.placeholder ?? field.label}
+                    clearable={field.clearable}
+                    required={field.required}
                     value={String(val ?? '')}
                     onValueChange={(nextVal) => updateVal(Array.isArray(nextVal) ? nextVal[0] ?? '' : nextVal)}
                 />
@@ -600,25 +660,51 @@ export function DynamicForm({
         );
     };
 
+    const canAddMore = max === undefined || current.length < max;
+
     return (
-        <div id={id} className={cn('vibe-dynamic-form w-full space-y-3', className)}>
+        <div ref={setRootRef} id={id} className={cn('vibe-dynamic-form w-full space-y-3.5', wrapperClassName, className)}>
+            <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+                {statusMessage}
+            </p>
+
             {label || description ? (
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <FieldLabel label={label} description={description} />
-                    <AddRowButton
-                        variant={addButtonVariant}
-                        size={addButtonSize}
-                        disabled={max !== undefined && current.length >= max}
-                        label={addText}
-                        onClick={handleAdd}
-                    />
+                <div className="flex items-start justify-between gap-4 pb-1">
+                    <div className="space-y-0.5">
+                        {label ? (
+                            <div className="flex items-center gap-2">
+                                <FieldLabel label={label} required={required} />
+                                {max !== undefined ? (
+                                    <span className="text-[10px] font-mono text-muted-foreground px-1.5 py-0.5 rounded bg-muted">
+                                        max: {max}
+                                    </span>
+                                ) : null}
+                            </div>
+                        ) : null}
+                        {description ? (
+                            <p className="text-xs text-muted-foreground">{description}</p>
+                        ) : null}
+                    </div>
+
+                    {current.length > 0 ? (
+                        <span className="text-[11px] font-mono font-medium text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full shrink-0 select-none">
+                            {current.length}
+                            {max !== undefined ? <span className="text-muted-foreground/60">/{max}</span> : null} {itemsLabel}
+                        </span>
+                    ) : null}
                 </div>
             ) : null}
 
             {current.length === 0 ? (
-                <div className="vibe-dynamic-form-empty border border-dashed border-border rounded-xl p-6 text-center space-y-2">
-                    <p className="text-sm font-semibold text-foreground">{emptyTitle}</p>
-                    <p className="text-xs text-muted-foreground">{emptyDescription}</p>
+                <div className="vibe-dynamic-form-empty w-full flex flex-col items-center justify-center p-8 text-center border border-dashed border-border/80 bg-muted/20">
+                    <div className="size-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground mb-3 shadow-2xs">
+                        <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <rect width="18" height="18" x="3" y="3" rx="3" />
+                            <path d="M7 8h10M7 12h10M7 16h6" />
+                        </svg>
+                    </div>
+                    <h4 className="text-sm font-semibold text-foreground mb-1">{emptyTitle}</h4>
+                    <p className="text-xs text-muted-foreground max-w-sm mb-4">{emptyDescription}</p>
                     <AddRowButton
                         variant={addButtonVariant}
                         size={addButtonSize}
@@ -628,7 +714,7 @@ export function DynamicForm({
                     />
                 </div>
             ) : (
-                <div className={cn(variant === 'table' ? 'vibe-dynamic-form-table rounded-xl border border-border bg-card overflow-hidden' : 'space-y-3')}>
+                <div className={cn('vibe-dynamic-form-container w-full', variant === 'table' ? 'vibe-dynamic-form-table rounded-xl border border-border bg-card' : 'space-y-3')}>
                     {variant === 'table' && !renderItem ? (
                         <div className="hidden sm:flex items-center gap-3 px-4 py-2 bg-muted/40 border-b border-border text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                             <span className="w-12 shrink-0">#</span>
@@ -644,8 +730,10 @@ export function DynamicForm({
                     {current.map((item, idx) => (
                         <DynamicFormRow
                             key={item.id}
+                            rowId={item.id}
                             index={idx}
                             total={current.length}
+                            title={getItemTitle ? getItemTitle(item, idx) : itemTitlePrefix.replace(':index', String(idx + 1))}
                             variant={variant}
                             dragHandle={dragHandle}
                             collapsible={collapsible}
@@ -656,7 +744,7 @@ export function DynamicForm({
                             allowReorder={allowReorder}
                             allowDuplicate={allowDuplicate}
                             canRemove={current.length > min}
-                            canAddMore={max === undefined || current.length < max}
+                            canAddMore={canAddMore}
                             draggable={allowReorder}
                             isDragged={dragIdx === idx}
                             isDragOver={overIdx === idx}
@@ -697,10 +785,10 @@ export function DynamicForm({
                             ) : (
                                 <div
                                     className={cn(
-                                        'grid gap-3',
+                                        'grid gap-4',
                                         variant === 'table'
                                             ? 'grid-cols-1 items-center'
-                                            : 'grid-cols-1 sm:grid-cols-2',
+                                            : 'grid-cols-1 md:grid-cols-2',
                                     )}
                                     style={
                                         variant === 'table'
@@ -709,7 +797,7 @@ export function DynamicForm({
                                     }
                                 >
                                     {activeFields.map((field) => (
-                                        <div key={field.name} className={cn(field.colSpan === 2 && 'sm:col-span-2')}>
+                                        <div key={field.name} className={cn(field.colSpan === 2 && 'md:col-span-2')}>
                                             {renderFieldControl(item, idx, field)}
                                         </div>
                                     ))}
@@ -720,17 +808,26 @@ export function DynamicForm({
                 </div>
             )}
 
-            {!label && !description && current.length > 0 ? (
-                <AddRowButton
-                    variant={addButtonVariant}
-                    size={addButtonSize}
-                    disabled={max !== undefined && current.length >= max}
-                    label={addText}
-                    onClick={handleAdd}
-                />
+            {current.length > 0 ? (
+                <div className="pt-1 flex items-center justify-between gap-3">
+                    <AddRowButton
+                        variant={addButtonVariant}
+                        size={addButtonSize}
+                        disabled={!canAddMore}
+                        label={addText}
+                        onClick={handleAdd}
+                    />
+                    {max !== undefined && !canAddMore ? (
+                        <p className="text-xs text-muted-foreground">
+                            {maxReachedText ?? `Maximum of ${max} items reached.`}
+                        </p>
+                    ) : null}
+                </div>
             ) : null}
 
             <FieldMessage id={reactId} error={resolvedError} />
         </div>
     );
-}
+});
+
+DynamicForm.displayName = 'DynamicForm';

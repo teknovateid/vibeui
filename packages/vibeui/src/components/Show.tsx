@@ -36,13 +36,28 @@ export function ShowProvider({ data = null, children }: ShowProviderProps) {
     return <ShowDataContext.Provider value={{ data }}>{children}</ShowDataContext.Provider>;
 }
 
+function isSafeUrl(url: string, allowDataImage = false): boolean {
+    const trimmed = url.trim();
+    if (!trimmed) return false;
+    if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('./') || trimmed.startsWith('../')) {
+        return !trimmed.startsWith('//');
+    }
+    const lower = trimmed.toLowerCase();
+    if (allowDataImage && lower.startsWith('data:image/')) {
+        return true;
+    }
+    return lower.startsWith('http://') || lower.startsWith('https://') || lower.startsWith('mailto:') || lower.startsWith('tel:');
+}
+
 function getByPath(source: unknown, path?: string): unknown {
     if (source === null || source === undefined) return undefined;
     if (!path || path === '.') return source;
     const normalized = path.replace(/\[(\w+)\]/g, '.$1').replace(/^\./, '');
     let current: unknown = source;
     for (const part of normalized.split('.')) {
+        if (part === '__proto__' || part === 'constructor' || part === 'prototype') return undefined;
         if (current === null || current === undefined || typeof current !== 'object') return undefined;
+        if (!Object.prototype.hasOwnProperty.call(current, part)) return undefined;
         current = (current as Record<string, unknown>)[part];
     }
     return current;
@@ -135,34 +150,60 @@ export function ShowModal({
     const [fetchError, setFetchError] = React.useState<string | null>(null);
     const [fetching, setFetching] = React.useState(false);
 
+    const asyncDataRef = React.useRef(asyncData);
+    asyncDataRef.current = asyncData;
+    const mapDataToFieldsRef = React.useRef(mapDataToFields);
+    mapDataToFieldsRef.current = mapDataToFields;
+    const headersRef = React.useRef(headers);
+    headersRef.current = headers;
+    const hasRemoteSource = Boolean(asyncData || url);
+
     React.useEffect(() => {
-        if (!open || (!asyncData && !url)) return;
+        if (!open) {
+            setRemoteFields(null);
+            setRemoteRecord(null);
+            setFetchError(null);
+            setFetching(false);
+            return;
+        }
+        if (!hasRemoteSource) return;
+
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
         let cancelled = false;
         setFetching(true);
         setFetchError(null);
+        setRemoteFields(null);
+        setRemoteRecord(null);
 
-        const task = asyncData
-            ? asyncData().then((result) => {
-                  if (!cancelled) setRemoteFields(result);
-              })
-            : fetch(url!, {
-                  method,
-                  headers: { Accept: 'application/json', ...(headers as Record<string, string>) },
-              })
-                  .then(async (response) => {
-                      if (!response.ok) throw new Error(`Failed to load record (${response.status})`);
-                      const json = (await response.json()) as Record<string, unknown>;
-                      if (cancelled) return;
-                      const unwrapped =
-                          json.data && typeof json.data === 'object' && !Array.isArray(json.data)
-                              ? (json.data as Record<string, unknown>)
-                              : json;
-                      setRemoteRecord(unwrapped);
-                      setRemoteFields(mapDataToFields ? mapDataToFields(unwrapped) : recordToShowFields(unwrapped));
-                  });
+        const runAsync = async () => {
+            if (asyncDataRef.current) {
+                const result = await asyncDataRef.current();
+                if (!cancelled) setRemoteFields(result);
+                return;
+            }
+            if (!url) return;
+            if (!isSafeUrl(url)) {
+                throw new Error('Blocked unsafe API endpoint URL.');
+            }
+            const response = await fetch(url, {
+                method,
+                headers: { Accept: 'application/json', ...(headersRef.current as Record<string, string>) },
+                ...(controller ? { signal: controller.signal } : {}),
+            });
+            if (!response.ok) throw new Error(`Failed to load record (${response.status})`);
+            const json = (await response.json()) as Record<string, unknown>;
+            if (cancelled) return;
+            const unwrapped =
+                json.data && typeof json.data === 'object' && !Array.isArray(json.data)
+                    ? (json.data as Record<string, unknown>)
+                    : json;
+            setRemoteRecord(unwrapped);
+            setRemoteFields(mapDataToFieldsRef.current ? mapDataToFieldsRef.current(unwrapped) : recordToShowFields(unwrapped));
+        };
 
-        void task
+        void runAsync()
             .catch((err) => {
+                if (err instanceof Error && err.name === 'AbortError') return;
                 if (!cancelled) {
                     setFetchError(err instanceof Error ? err.message : 'Unable to load record.');
                 }
@@ -173,8 +214,9 @@ export function ShowModal({
 
         return () => {
             cancelled = true;
+            controller?.abort();
         };
-    }, [asyncData, headers, mapDataToFields, method, open, url]);
+    }, [hasRemoteSource, method, open, url]);
 
     const resolvedFields = remoteFields ?? fields;
     const isBusy = loading || fetching;
@@ -185,7 +227,8 @@ export function ShowModal({
     );
 
     const body = isBusy ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5" aria-busy="true">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5" role="status" aria-busy="true">
+            <span className="sr-only">Loading details...</span>
             {Array.from({ length: 4 }, (_, i) => (
                 <div key={i} className="rounded-xl border border-border/70 p-3 space-y-2">
                     <Skeleton className="h-3 w-20" />
@@ -253,13 +296,10 @@ export interface ShowListProps extends React.HTMLAttributes<HTMLDListElement> {
     variant?: ShowListVariant;
 }
 
-export function ShowList({
-    fields,
-    columns = 2,
-    variant = 'cards',
-    className,
-    ...props
-}: ShowListProps) {
+export const ShowList = React.forwardRef<HTMLDListElement, ShowListProps>(function ShowList(
+    { fields, columns = 2, variant = 'cards', className, ...props },
+    ref,
+) {
     const itemVariantClass =
         variant === 'bordered'
             ? 'py-2.5 border-b border-border/70 space-y-1'
@@ -270,54 +310,67 @@ export function ShowList({
                 : 'rounded-xl border border-border/70 bg-muted/20 p-3 space-y-1';
 
     return (
-        <dl className={cn('vibe-show-list grid gap-3.5', COLUMN_CLASSES[columns], className)} {...props}>
-            {fields.map((field, idx) => (
-                <div
-                    key={`${field.label}-${idx}`}
-                    className={cn(itemVariantClass, field.fullWidth && FULL_WIDTH_SPAN[columns])}
-                >
-                    <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        {field.label}
-                    </dt>
-                    <dd className={cn('text-sm text-foreground', field.mono && 'font-mono text-xs')}>
-                        {field.badge ? (
-                            <Badge variant="secondary" size="sm">
-                                {field.value}
-                            </Badge>
-                        ) : (
-                            field.value
-                        )}
-                    </dd>
-                </div>
-            ))}
+        <dl ref={ref} className={cn('vibe-show-list grid gap-3.5', COLUMN_CLASSES[columns], className)} {...props}>
+            {fields.map((field, idx) => {
+                const isEmptyVal = field.value === null || field.value === undefined || field.value === '';
+                const renderedVal = isEmptyVal ? '—' : field.value;
+                return (
+                    <div
+                        key={`${field.label}-${idx}`}
+                        className={cn(itemVariantClass, field.fullWidth && FULL_WIDTH_SPAN[columns])}
+                    >
+                        <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                            {field.label}
+                        </dt>
+                        <dd className={cn('text-sm text-foreground break-words', field.mono && 'font-mono text-xs')}>
+                            {field.badge && !isEmptyVal ? (
+                                <Badge variant="secondary" size="sm">
+                                    {renderedVal}
+                                </Badge>
+                            ) : (
+                                renderedVal
+                            )}
+                        </dd>
+                    </div>
+                );
+            })}
         </dl>
     );
-}
+});
+
+ShowList.displayName = 'ShowList';
 
 export interface ShowProps extends React.HTMLAttributes<HTMLElement> {
     as?: React.ElementType;
     field?: string;
     record?: Record<string, unknown> | null;
     value?: React.ReactNode;
+    attr?: string;
     empty?: React.ReactNode;
     format?: ShowValueFormat;
     locale?: string;
     currency?: string;
 }
 
-export function Show({
-    as: Component = 'span',
-    field,
-    record,
-    value,
-    empty = '—',
-    format = 'text',
-    locale = 'en-US',
-    currency = 'USD',
-    className,
-    children,
-    ...props
-}: ShowProps) {
+const URL_ATTRS = new Set(['href', 'src', 'action', 'formaction', 'poster']);
+
+export const Show = React.forwardRef<HTMLElement, ShowProps>(function Show(
+    {
+        as: Component = 'span',
+        field,
+        record,
+        value,
+        attr,
+        empty = '—',
+        format = 'text',
+        locale = 'en-US',
+        currency = 'USD',
+        className,
+        children,
+        ...props
+    },
+    ref,
+) {
     const ctxData = useShowData();
     const resolvedSource = record ?? ctxData;
     const rawValue =
@@ -327,6 +380,29 @@ export function Show({
               ? getByPath(resolvedSource, field)
               : undefined;
 
+    if (attr) {
+        const attrLower = attr.toLowerCase();
+        const attrString = rawValue !== undefined && rawValue !== null ? String(rawValue) : '';
+        const safeAttrValue = URL_ATTRS.has(attrLower)
+            ? isSafeUrl(attrString, attrLower === 'src')
+                ? attrString
+                : undefined
+            : rawValue !== undefined && rawValue !== null
+              ? attrString
+              : undefined;
+
+        const boundProps: Record<string, unknown> = {
+            ...props,
+            ...(safeAttrValue !== undefined ? { [attr]: safeAttrValue } : {}),
+        };
+
+        return (
+            <Component ref={ref} className={cn('vibe-show', className)} {...boundProps}>
+                {children}
+            </Component>
+        );
+    }
+
     const formatted =
         rawValue !== undefined && rawValue !== null && rawValue !== ''
             ? formatShowValue(rawValue, format, locale, currency)
@@ -335,13 +411,15 @@ export function Show({
     const content = children ?? (formatted !== undefined ? formatted : empty);
 
     return (
-        <Component className={cn('vibe-show', className)} {...props}>
+        <Component ref={ref} className={cn('vibe-show', className)} {...props}>
             {content}
         </Component>
     );
-}
+});
 
-export interface ShowEachProps<T> {
+Show.displayName = 'Show';
+
+export interface ShowEachProps<T> extends Omit<React.HTMLAttributes<HTMLElement>, 'children'> {
     items?: T[] | null;
     path?: string;
     record?: Record<string, unknown> | null;
@@ -352,16 +430,20 @@ export interface ShowEachProps<T> {
     children: (item: T, index: number) => React.ReactNode;
 }
 
-export function ShowEach<T>({
-    items,
-    path,
-    record,
-    as: Component = 'div',
-    empty = 'No items available.',
-    emptyColSpan,
-    className,
-    children,
-}: ShowEachProps<T>) {
+function ShowEachInner<T>(
+    {
+        items,
+        path,
+        record,
+        as: Component = 'div',
+        empty = 'No items available.',
+        emptyColSpan,
+        className,
+        children,
+        ...props
+    }: ShowEachProps<T>,
+    ref: React.ForwardedRef<HTMLElement>,
+) {
     const ctxData = useShowData();
     const resolvedFromPath =
         items === undefined && path ? getByPath(record ?? ctxData, path) : items;
@@ -370,7 +452,7 @@ export function ShowEach<T>({
     if (list.length === 0) {
         if (Component === 'tbody') {
             return (
-                <tbody className={cn('vibe-show-each', className)}>
+                <tbody ref={ref as React.ForwardedRef<HTMLTableSectionElement>} className={cn('vibe-show-each', className)} {...(props as React.HTMLAttributes<HTMLTableSectionElement>)}>
                     <tr className="vibe-show-empty">
                         <td colSpan={emptyColSpan} className="py-4 text-center text-xs text-muted-foreground">
                             {empty}
@@ -379,12 +461,29 @@ export function ShowEach<T>({
                 </tbody>
             );
         }
+        if (Component === 'ul' || Component === 'ol') {
+            return React.createElement(
+                Component,
+                { ref, className: cn('vibe-show-each', className), ...props },
+                <li className="vibe-show-empty py-4 text-center text-xs text-muted-foreground list-none">{empty}</li>,
+            );
+        }
         return (
-            <Component className={cn('vibe-show-each', className)}>
+            <Component ref={ref} className={cn('vibe-show-each', className)} {...props}>
                 <div className="vibe-show-empty py-4 text-center text-xs text-muted-foreground">{empty}</div>
             </Component>
         );
     }
 
-    return <Component className={cn('vibe-show-each', className)}>{list.map((item, idx) => children(item, idx))}</Component>;
+    return (
+        <Component ref={ref} className={cn('vibe-show-each', className)} {...props}>
+            {list.map((item, idx) => children(item, idx))}
+        </Component>
+    );
 }
+
+export const ShowEach = React.forwardRef(ShowEachInner) as (<T>(
+    props: ShowEachProps<T> & { ref?: React.ForwardedRef<HTMLElement> },
+) => React.ReactElement | null) & { displayName?: string };
+
+ShowEach.displayName = 'ShowEach';
