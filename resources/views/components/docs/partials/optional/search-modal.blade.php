@@ -962,13 +962,13 @@
             </div>
 
             {{-- Filter Category Pills --}}
-            <div class="flex items-center gap-1.5 px-4 sm:px-5 py-2 border-t border-border/60 overflow-x-auto scrollbar bg-muted/40 text-xs select-none">
+            <div class="flex items-center gap-1 px-4 sm:px-5 py-2 border-t border-border/60 overflow-x-auto scrollbar bg-card text-xs select-none">
                 <template x-for="filter in filterOptions" :key="filter.id">
-                    <button type="button" @click="setFilter(filter.id)" class="px-2.5 py-1 rounded-full text-xs font-medium transition-all duration-150 shrink-0 cursor-pointer flex items-center gap-1.5" :class="activeFilter === filter.id ?
-                        'bg-primary text-primary-foreground shadow-2xs font-semibold' :
-                        'bg-secondary text-secondary-foreground hover:bg-primary/10 hover:text-foreground border border-border/40'">
-                        <span x-text="filter.label"></span>
-                        <span x-show="filter.count !== null" x-text="filter.count" class="text-[10px] px-1.5 py-0.2 rounded-full font-mono" :class="activeFilter === filter.id ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-background/80 text-muted-foreground'"></span>
+                    <button type="button" @click="setFilter(filter.id)" class="inline-flex items-center justify-center gap-1.5 h-7 px-3 rounded-full text-xs transition-colors duration-150 shrink-0 cursor-pointer" :class="activeFilter === filter.id ?
+                        'bg-primary text-primary-foreground shadow-xs font-semibold' :
+                        'text-muted-foreground hover:text-foreground hover:bg-muted/70 font-medium'">
+                        <span class="leading-none" x-text="filter.label"></span>
+                        <span x-show="filter.count !== null && filter.count > 0" x-text="filter.count" class="text-[11px] font-medium tabular-nums leading-none" :class="activeFilter === filter.id ? 'text-primary-foreground/75' : 'text-muted-foreground/65'"></span>
                     </button>
                 </template>
             </div>
@@ -982,38 +982,34 @@
                     <template x-for="(item, index) in filteredItems" :key="item.id || index">
                         <div :vibe:search:index="index" @click="selectItem(item)" @mouseenter="selectedIndex = index" class="relative overflow-hidden flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-150 group/search-item" :class="selectedIndex === index ?
                             'bg-secondary text-foreground shadow-2xs ring-1 ring-border' :
-                            'text-foreground/85 hover:bg-muted/70 hover:text-foreground'">
+                            'text-foreground/85 hover:bg-muted/50 hover:text-foreground'">
                             {{-- Icon container --}}
                             <div class="shrink-0 size-9 rounded-lg flex items-center justify-center transition-colors border" :class="selectedIndex === index ?
-                                'bg-primary text-primary-foreground border-primary shadow-2xs' :
-                                'bg-muted text-muted-foreground border-border/60 group-hover/search-item:text-foreground'">
+                                'bg-background text-foreground border-border shadow-2xs' :
+                                'bg-muted/60 text-muted-foreground border-border/50 group-hover/search-item:text-foreground'">
                                 <span x-html="renderIcon(item.icon, item.category)"></span>
                             </div>
 
                             {{-- Text Info --}}
                             <div class="flex-1 min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs sm:text-sm font-semibold truncate tracking-tight text-foreground" :class="selectedIndex === index ? 'font-bold' : ''" x-text="item.title"></span>
-
-                                    {{-- Sub category or section tag --}}
-                                    <template x-if="item.subCategory || item.section">
-                                        <span class="text-[10px] px-1.5 py-0.2 rounded-md font-medium shrink-0 border" :class="selectedIndex === index ? 'bg-background/80 text-foreground border-border/80' : 'bg-muted text-muted-foreground border-border/60'" x-text="item.subCategory || item.section"></span>
-                                    </template>
-                                </div>
-
+                                <p class="text-xs sm:text-sm font-medium truncate tracking-tight text-foreground" :class="selectedIndex === index ? 'font-semibold' : ''" x-text="item.title"></p>
                                 <p x-show="item.subtitle" class="text-[11px] sm:text-xs text-muted-foreground truncate mt-0.5" x-text="item.subtitle"></p>
                             </div>
 
                             {{-- Category Badge / Shortcut Badge --}}
                             <div class="shrink-0 flex items-center gap-1.5">
-                                <template x-if="item.shortcut">
-                                    <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground border rounded shadow-2xs" :class="selectedIndex === index ? 'bg-background/80 text-foreground border-border/80' : 'bg-muted border-border/80'" x-text="item.shortcut"></kbd>
+                                <template x-if="item.subCategory || item.section">
+                                    <span class="hidden sm:inline-flex items-center h-5 px-2.5 rounded-full text-[10px] font-medium shrink-0 border transition-colors" :class="selectedIndex === index ? 'bg-background/80 text-secondary-foreground border-border/80' : 'bg-secondary text-secondary-foreground border-border/60'" x-text="item.subCategory || item.section"></span>
                                 </template>
 
-                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider" :class="getCategoryBadgeClass(item.category)" x-text="item.category"></span>
+                                <template x-if="item.shortcut">
+                                    <kbd class="hidden sm:inline-flex items-center h-5 px-2 text-[10px] font-mono rounded-full shrink-0 border transition-colors" :class="selectedIndex === index ? 'bg-background/80 text-secondary-foreground border-border/80' : 'bg-secondary text-secondary-foreground border-border/60'" x-text="item.shortcut"></kbd>
+                                </template>
+
+                                <span class="inline-flex items-center h-5 px-2.5 rounded-full text-[10px] font-semibold shrink-0 transition-colors" :class="getCategoryBadgeClass(item.category, selectedIndex === index)" x-text="item.category"></span>
 
                                 {{-- Active Arrow Indicator --}}
-                                <svg class="size-4 transition-transform text-primary shrink-0 opacity-0 group-hover/search-item:opacity-100" :class="selectedIndex === index ? 'opacity-100 translate-x-0.5' : ''" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <svg class="size-4 transition-transform shrink-0 opacity-0 group-hover/search-item:opacity-100" :class="selectedIndex === index ? 'opacity-100 translate-x-0.5 text-foreground' : 'text-muted-foreground'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M9 5l7 7-7 7" />
                                 </svg>
                             </div>
@@ -1452,25 +1448,8 @@
                 }
             },
 
-            getCategoryBadgeClass(category) {
-                switch (category) {
-                    case 'Menu':
-                        return 'bg-secondary text-secondary-foreground border border-border/60';
-                    case 'Database':
-                        return 'bg-success/15 text-success border border-success/25';
-                    case 'Riwayat':
-                    case 'History':
-                        return 'bg-warning/15 text-warning border border-warning/25';
-                    case 'Disematkan':
-                    case 'Pinned':
-                        return 'bg-info/15 text-info border border-info/25';
-                    case 'Aksi':
-                    case 'Action':
-                    case 'Actions':
-                        return 'bg-primary/10 text-primary border border-primary/20';
-                    default:
-                        return 'bg-muted text-muted-foreground border border-border/60';
-                }
+            getCategoryBadgeClass(category, isActive = false) {
+                return 'bg-primary text-primary-foreground shadow-2xs';
             },
 
             renderIcon(iconName, category) {

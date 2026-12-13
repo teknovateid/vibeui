@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { Badge } from '../../react/components/Badge';
 import { Input } from '../../react/components/Input';
 import { Modal, ModalContent, ModalFooter, ModalHeader } from '../../react/components/Modal';
 import { useVibeShortcut } from '../../react/hooks/useVibeShortcut';
@@ -262,7 +261,7 @@ export function DocsSearchModal({
         setSelectedIdx(0);
     }, [query, filter, open]);
 
-    const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLDialogElement>) => {
         if (event.key === 'Tab') {
             event.preventDefault();
             const currentPos = FILTER_ORDER.indexOf(filter);
@@ -316,8 +315,8 @@ export function DocsSearchModal({
             size="2xl"
             showClose={false}
             aria-label={modalStrings?.title ?? 'Search documentation'}
+            onKeyDown={handleKeyDown}
         >
-            <div className="flex flex-col" onKeyDown={handleKeyDown}>
                 <ModalHeader className="p-0 gap-0 border-b border-border font-normal">
                     <div className="relative px-4 sm:px-5 py-3 sm:py-3.5 bg-card">
                         <div className="rounded-xl bg-muted/70 border border-border/70 focus-within:bg-muted focus-within:border-primary/40 transition-colors">
@@ -358,7 +357,7 @@ export function DocsSearchModal({
                     </div>
 
                     <div
-                        className="flex items-center gap-1.5 px-4 sm:px-5 py-2 border-t border-border/60 overflow-x-auto scrollbar bg-muted/40 text-xs select-none"
+                        className="flex items-center gap-1 px-4 sm:px-5 py-2 border-t border-border/60 overflow-x-auto scrollbar bg-card text-xs select-none"
                         role="tablist"
                         aria-label="Search category filters"
                     >
@@ -372,13 +371,13 @@ export function DocsSearchModal({
                                     aria-selected={active}
                                     onClick={() => setFilter(mode)}
                                     className={cn(
-                                        'px-2.5 py-1 rounded-full text-xs font-medium transition-all duration-150 shrink-0 cursor-pointer flex items-center gap-1.5',
+                                        'inline-flex items-center justify-center gap-1.5 h-7 px-3 rounded-full text-xs transition-colors duration-150 shrink-0 cursor-pointer',
                                         active
-                                            ? 'bg-primary text-primary-foreground shadow-2xs font-semibold'
-                                            : 'bg-secondary text-secondary-foreground hover:bg-primary/10 hover:text-foreground border border-border/40',
+                                            ? 'bg-primary text-primary-foreground shadow-xs font-semibold'
+                                            : 'text-muted-foreground hover:text-foreground hover:bg-muted/70 font-medium',
                                     )}
                                 >
-                                    <span>{filterLabels[mode]}</span>
+                                    <span className="leading-none">{filterLabels[mode]}</span>
                                 </button>
                             );
                         })}
@@ -424,15 +423,15 @@ export function DocsSearchModal({
                                                 'relative overflow-hidden flex-1 min-w-0 flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-150 text-left group/search-item',
                                                 activeRow
                                                     ? 'bg-secondary text-foreground shadow-2xs ring-1 ring-border'
-                                                    : 'text-foreground/85 hover:bg-muted/70 hover:text-foreground',
+                                                    : 'text-foreground/85 hover:bg-muted/50 hover:text-foreground',
                                             )}
                                         >
                                             <div
                                                 className={cn(
                                                     'shrink-0 size-9 rounded-lg flex items-center justify-center transition-colors border',
                                                     activeRow
-                                                        ? 'bg-primary text-primary-foreground border-primary shadow-2xs'
-                                                        : 'bg-muted text-muted-foreground border-border/60 group-hover/search-item:text-foreground',
+                                                        ? 'bg-background text-foreground border-border shadow-2xs'
+                                                        : 'bg-muted/60 text-muted-foreground border-border/50 group-hover/search-item:text-foreground',
                                                 )}
                                             >
                                                 <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -442,23 +441,9 @@ export function DocsSearchModal({
                                             </div>
 
                                             <div className="flex-1 min-w-0">
-                                                <div className="flex items-center gap-2">
-                                                    <span className={cn('text-xs sm:text-sm font-semibold truncate tracking-tight text-foreground', activeRow && 'font-bold')}>
-                                                        {item.label}
-                                                    </span>
-                                                    {item.groupLabel ? (
-                                                        <span
-                                                            className={cn(
-                                                                'text-[10px] px-1.5 py-0.2 rounded-md font-medium shrink-0 border',
-                                                                activeRow
-                                                                    ? 'bg-background/80 text-foreground border-border/80'
-                                                                    : 'bg-muted text-muted-foreground border-border/60',
-                                                            )}
-                                                        >
-                                                            {item.groupLabel}
-                                                        </span>
-                                                    ) : null}
-                                                </div>
+                                                <p className={cn('text-xs sm:text-sm font-medium truncate tracking-tight text-foreground', activeRow && 'font-semibold')}>
+                                                    {item.label}
+                                                </p>
                                                 {item.description ? (
                                                     <p className="text-[11px] sm:text-xs text-muted-foreground truncate mt-0.5">
                                                         {item.description}
@@ -467,11 +452,26 @@ export function DocsSearchModal({
                                             </div>
 
                                             <div className="shrink-0 flex items-center gap-1.5">
+                                                {item.groupLabel ? (
+                                                    <span
+                                                        className={cn(
+                                                            'hidden sm:inline-flex items-center h-5 px-2.5 rounded-full text-[10px] font-medium shrink-0 border transition-colors',
+                                                            activeRow
+                                                                ? 'bg-background/80 text-secondary-foreground border-border/80'
+                                                                : 'bg-secondary text-secondary-foreground border-border/60',
+                                                        )}
+                                                    >
+                                                        {item.groupLabel}
+                                                    </span>
+                                                ) : null}
+
                                                 {item.tag ? (
                                                     <kbd
                                                         className={cn(
-                                                            'hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground border rounded shadow-2xs',
-                                                            activeRow ? 'bg-background/80 text-foreground border-border/80' : 'bg-muted border-border/80',
+                                                            'hidden sm:inline-flex items-center h-5 px-2 text-[10px] font-mono rounded-full shrink-0 border transition-colors',
+                                                            activeRow
+                                                                ? 'bg-background/80 text-secondary-foreground border-border/80'
+                                                                : 'bg-secondary text-secondary-foreground border-border/60',
                                                         )}
                                                     >
                                                         {item.tag}
@@ -479,15 +479,15 @@ export function DocsSearchModal({
                                                 ) : null}
 
                                                 {item.category !== 'menu' ? (
-                                                    <Badge variant="primary" size="xs" className="rounded-full uppercase tracking-wider text-[10px]">
+                                                    <span className="inline-flex items-center h-5 px-2.5 rounded-full text-[10px] font-semibold shrink-0 bg-primary text-primary-foreground shadow-2xs transition-colors">
                                                         {categoryBadgeLabel(item.category)}
-                                                    </Badge>
+                                                    </span>
                                                 ) : null}
 
                                                 <svg
                                                     className={cn(
-                                                        'size-4 transition-transform text-primary shrink-0 opacity-0 group-hover/search-item:opacity-100',
-                                                        activeRow && 'opacity-100 translate-x-0.5',
+                                                        'size-4 transition-transform shrink-0 opacity-0 group-hover/search-item:opacity-100',
+                                                        activeRow ? 'opacity-100 translate-x-0.5 text-foreground' : 'text-muted-foreground',
                                                     )}
                                                     viewBox="0 0 24 24"
                                                     fill="none"
@@ -512,10 +512,10 @@ export function DocsSearchModal({
                                                 aria-label={isPinned ? `Unpin ${item.label}` : `Pin ${item.label}`}
                                                 title={isPinned ? 'Unpin' : 'Pin'}
                                                 className={cn(
-                                                    'size-7 shrink-0 rounded-lg inline-flex items-center justify-center transition-colors cursor-pointer',
+                                                    'size-7 shrink-0 rounded-lg items-center justify-center transition-colors cursor-pointer',
                                                     isPinned
-                                                        ? 'text-primary bg-primary/10 hover:bg-primary/20'
-                                                        : 'text-muted-foreground/50 opacity-0 group-hover/search-row:opacity-100 hover:text-foreground hover:bg-muted',
+                                                        ? 'inline-flex text-primary bg-primary/10 hover:bg-primary/20'
+                                                        : 'hidden group-hover/search-row:inline-flex group-focus-within/search-row:inline-flex text-muted-foreground hover:text-foreground hover:bg-muted',
                                                 )}
                                             >
                                                 <svg className="size-3.5" viewBox="0 0 24 24" fill={isPinned ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
@@ -558,7 +558,6 @@ export function DocsSearchModal({
                         <span className="font-medium text-foreground/80">{footerStrings?.branding ?? 'Vibe Search'}</span>
                     </div>
                 </ModalFooter>
-            </div>
         </Modal>
     );
 }
