@@ -7,12 +7,13 @@
 
 @php
     $alignmentClasses = match ($align) {
-        'top', 'top-left' => 'bottom-full mb-2 left-0 origin-bottom-left',
-        'top-right' => 'bottom-full mb-2 right-0 origin-bottom-right',
+        'top', 'top-left', 'top-start' => 'bottom-full mb-2 left-0 origin-bottom-left',
+        'top-right', 'top-end' => 'bottom-full mb-2 right-0 origin-bottom-right',
         'top-center' => 'bottom-full mb-2 left-1/2 -translate-x-1/2 origin-bottom',
-        'left', 'bottom-left' => 'top-full mt-2 left-0 origin-top-left',
-        'bottom-center' => 'top-full mt-2 left-1/2 -translate-x-1/2 origin-top',
-        'bottom', 'bottom-right', 'right', 'default' => 'top-full mt-2 right-0 origin-top-right',
+        'left', 'start', 'bottom-left' => 'top-full mt-2 left-0 origin-top-left',
+        'center', 'bottom-center' => 'top-full mt-2 left-1/2 -translate-x-1/2 origin-top',
+        'bottom', 'bottom-right', 'right', 'end', 'default' => 'top-full mt-2 right-0 origin-top-right',
+        default => 'top-full mt-2 right-0 origin-top-right',
     };
 
     $widthClasses = match ((string) $width) {

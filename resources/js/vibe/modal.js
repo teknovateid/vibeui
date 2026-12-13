@@ -93,6 +93,15 @@ function findModalRoot(dialog, component = null, modalId = null) {
     return null;
 }
 
+function hasOpenAutoPopover() {
+    if (typeof document === 'undefined') return false;
+    try {
+        return Boolean(document.querySelector('[popover]:not([popover="manual"]):popover-open'));
+    } catch {
+        return false;
+    }
+}
+
 function getTopmostOpenModalDialog() {
     const dialogs = Array.from(document.querySelectorAll('dialog.vibe-modal[open]'));
     for (let i = dialogs.length - 1; i >= 0; i--) {
@@ -222,6 +231,9 @@ export function openDialog(dialog, options = {}) {
         }
 
         try {
+            if ('returnValue' in dialog) {
+                dialog.returnValue = '';
+            }
             if (typeof dialog.showModal === 'function') {
                 dialog.showModal();
             } else {
@@ -239,6 +251,11 @@ export function openDialog(dialog, options = {}) {
             if (!dialog.open || !dialog.isConnected) return;
             const active = document.activeElement;
             if (active && active !== dialog && active !== document.body && dialog.contains(active)) return;
+            const autoTarget = dialog.querySelector('[autofocus]');
+            if (autoTarget && typeof autoTarget.focus === 'function') {
+                autoTarget.focus();
+                return;
+            }
             const input = dialog.querySelector('input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled])');
             if (input && typeof input.focus === 'function') input.focus();
         }, 60);
@@ -451,7 +468,7 @@ function initModalRuntime() {
     // Trigger shake on Escape when a non-dismissible dialog uses closedby="none" (which suppresses cancel)
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape' || e.defaultPrevented) return;
-        if (document.querySelector('[popover]:not([popover="manual"]):popover-open')) return;
+        if (hasOpenAutoPopover()) return;
 
         const topDialog = getTopmostOpenModalDialog();
         if (!topDialog || topDialog.getAttribute('closedby') !== 'none') return;
