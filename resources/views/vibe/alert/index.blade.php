@@ -14,6 +14,7 @@
 <div x-data="{
     alerts: [],
     queuedConfirmAlerts: [],
+    _previousFocus: null,
     globalPosition: @js($position),
     globalAlign: @js($align),
     globalSound: @js(\Teknovate\VibeUi\Vibe::resolveSound('alert', $sound)),
@@ -64,11 +65,11 @@
     },
 
     icons: {
-        success: `<svg class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' stroke-linejoin='round' d='M8.5 12.5L10.5 14.5L15.5 9.5' /></g></svg>`,
-        error: `<svg class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' d='M14.5 9.50002L9.5 14.5M9.49998 9.5L14.5 14.5' /></g></svg>`,
-        confirm: `<svg class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' d='M12 7V13' /><path stroke-linecap='round' stroke-linejoin='round' d='M12 16H12.0001' /></g></svg>`,
-        warning: `<svg class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><path d='M5.31171 10.7615C8.23007 5.58716 9.68925 3 12 3C14.3107 3 15.7699 5.58716 18.6883 10.7615L19.0519 11.4063C21.4771 15.7061 22.6897 17.856 21.5937 19.428C20.4978 21 17.7864 21 12.3637 21H11.6363C6.21356 21 3.50217 21 2.40626 19.428C1.31034 17.856 2.52291 15.7061 4.94805 11.4063L5.31171 10.7615Z' /><path stroke-linecap='round' d='M12 8V13' /><path stroke-linecap='round' stroke-linejoin='round' d='M12 16H12.0001' /></g></svg>`,
-        info: `<svg class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' d='M12 7V13' /><path stroke-linecap='round' stroke-linejoin='round' d='M12 16H12.0001' /></g></svg>`
+        success: `<svg aria-hidden='true' class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' stroke-linejoin='round' d='M8.5 12.5L10.5 14.5L15.5 9.5' /></g></svg>`,
+        error: `<svg aria-hidden='true' class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' d='M14.5 9.50002L9.5 14.5M9.49998 9.5L14.5 14.5' /></g></svg>`,
+        confirm: `<svg aria-hidden='true' class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' d='M12 7V13' /><path stroke-linecap='round' stroke-linejoin='round' d='M12 16H12.0001' /></g></svg>`,
+        warning: `<svg aria-hidden='true' class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><path d='M5.31171 10.7615C8.23007 5.58716 9.68925 3 12 3C14.3107 3 15.7699 5.58716 18.6883 10.7615L19.0519 11.4063C21.4771 15.7061 22.6897 17.856 21.5937 19.428C20.4978 21 17.7864 21 12.3637 21H11.6363C6.21356 21 3.50217 21 2.40626 19.428C1.31034 17.856 2.52291 15.7061 4.94805 11.4063L5.31171 10.7615Z' /><path stroke-linecap='round' d='M12 8V13' /><path stroke-linecap='round' stroke-linejoin='round' d='M12 16H12.0001' /></g></svg>`,
+        info: `<svg aria-hidden='true' class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' d='M12 7V13' /><path stroke-linecap='round' stroke-linejoin='round' d='M12 16H12.0001' /></g></svg>`
     },
 
     getPositionClasses() {
@@ -173,6 +174,16 @@
         return this.icons[alert?.type] || this.icons[this.normalizeAlertType(alert)] || this.icons.info;
     },
 
+    getDefaultTitle(alert) {
+        const type = alert?.type || 'info';
+        if (type === 'error' || type === 'danger' || type === 'destructive') return '{{ __('vibe/alert.error') }}';
+        if (type === 'success') return '{{ __('vibe/alert.success') }}';
+        if (type === 'warning') return '{{ __('vibe/alert.warning') }}';
+        if (type === 'info') return '{{ __('vibe/alert.info') }}';
+        if (type === 'confirm') return '{{ __('vibe/alert.confirm') }}';
+        return '{{ __('vibe/alert.notice') }}';
+    },
+
     getAnimationClass(alert) {
         let anim = alert.animation !== undefined ? alert.animation : this.globalAnimation;
         if (!anim || anim === 'none' || anim === 'false') return '';
@@ -252,6 +263,10 @@
         let s = this.resolveSound(alert.sound, alert.type || 'info');
 
         let item = { ...alert, id, timer: null, hover: false, sound: s, ready: false };
+
+        if (this.alerts.length === 0 && typeof document !== 'undefined') {
+            this._previousFocus = document.activeElement;
+        }
 
         this.alerts.push(item);
         this.startTimer(item);
@@ -416,6 +431,16 @@
         storage.setItem(key, JSON.stringify(data));
     },
 
+    restorePreviousFocus() {
+        const prev = this._previousFocus;
+        this._previousFocus = null;
+        if (prev && typeof prev.focus === 'function' && prev.isConnected) {
+            this.$nextTick(() => {
+                if (prev.isConnected) prev.focus({ preventScroll: true });
+            });
+        }
+    },
+
     remove(id) {
         let item = this.alerts.find(a => a.id === id);
         if (item) {
@@ -427,7 +452,11 @@
             const nextConfirm = this.queuedConfirmAlerts.shift();
             if (nextConfirm) {
                 this.$nextTick(() => this.add(nextConfirm));
+                return;
             }
+        }
+        if (this.alerts.length === 0 && this.queuedConfirmAlerts.length === 0) {
+            this.restorePreviousFocus();
         }
     },
     handleClose(alert) {
@@ -487,9 +516,13 @@
         let d = $event.detail;
         let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d);
         if (!t || t === '*') {
-            alerts.forEach(item => { if (item.timer) clearTimeout(item.timer); });
+            alerts.forEach(item => {
+                if (item.timer) clearTimeout(item.timer);
+                saveToStorage(item, 'closed');
+            });
             alerts = [];
             queuedConfirmAlerts = [];
+            restorePreviousFocus();
         } else {
             queuedConfirmAlerts = queuedConfirmAlerts.filter(a => a.id !== t);
             remove(t);
@@ -534,10 +567,10 @@
         <template x-for="alert in alerts" :key="alert.id">
             <div class="relative w-full isolate pointer-events-none" :class="['pos-' + (alert.position || globalPosition)]" x-transition:enter="transition-all ease-out duration-300" x-transition:enter-start="vibe-alert-start" x-transition:enter-end="opacity-100 transform-none" x-transition:leave="transition-all ease-in duration-200" x-transition:leave-start="opacity-100 transform-none" x-transition:leave-end="vibe-alert-start">
                 <div aria-hidden="true" x-show="isCenterAmbient(alert)" class="vibe-alert-ambient-halo pointer-events-none" :class="'vibe-alert-' + normalizeAlertType(alert)"></div>
-                <div :id="'vibe-alert-' + alert.id" role="alertdialog" aria-modal="true" tabindex="-1" :aria-labelledby="'vibe-alert-title-' + alert.id" :aria-describedby="'vibe-alert-desc-' + alert.id" x-init="$nextTick(() => { if (alert.type === 'confirm') $el.focus({ preventScroll: true }); })" :class="[getAnimationClass(alert), getAmbientClasses(alert), { 'shadow-2xl': !isBlurEnabled(alert) }]" @mouseenter="pauseTimer(alert)" @mouseleave="resumeTimer(alert)" @click.outside="if (alert.ready) { if (canCloseOutside(alert)) { handleClose(alert); } else { shakeAlert(alert); } }" class="vibe-alert relative w-full bg-card text-card-foreground select-none flex flex-col overflow-hidden border border-border pointer-events-auto focus:outline-none focus-visible:outline-none">
+                <div :id="'vibe-alert-' + alert.id" role="alertdialog" aria-modal="true" x-bind:aria-modal="alert.blocking === false ? 'false' : 'true'" tabindex="-1" :aria-labelledby="'vibe-alert-title-' + alert.id" :aria-describedby="'vibe-alert-desc-' + alert.id" x-init="$nextTick(() => { if (alert.type === 'confirm') $el.focus({ preventScroll: true }); })" :class="[getAnimationClass(alert), getAmbientClasses(alert), { 'shadow-2xl': !isBlurEnabled(alert) }]" @mouseenter="pauseTimer(alert)" @mouseleave="resumeTimer(alert)" @focusin="pauseTimer(alert)" @focusout="if (!$el.contains($event.relatedTarget)) resumeTimer(alert)" @click.outside="if (alert.ready) { if (canCloseOutside(alert)) { handleClose(alert); } else { shakeAlert(alert); } }" class="vibe-alert relative w-full bg-card text-card-foreground select-none flex flex-col overflow-hidden border border-border pointer-events-auto focus:outline-none focus-visible:outline-none">
                 <div class="p-5 sm:p-6 flex flex-col" :class="getAlignClasses(alert)">
                     <div class="inline-flex items-center justify-center mb-3.5 shrink-0 [&>svg]:size-9" :class="getIconTypeClass(alert)" x-html="alert.icon || getAlertIcon(alert)"></div>
-                    <h3 :id="'vibe-alert-title-' + alert.id" class="text-lg font-bold text-foreground tracking-tight" x-text="alert.title || (alert.type === 'error' ? '{{ __('vibe/alert.error') }}' : (alert.type === 'success' ? '{{ __('vibe/alert.success') }}' : '{{ __('vibe/alert.notice') }}'))"></h3>
+                    <h3 :id="'vibe-alert-title-' + alert.id" class="text-lg font-bold text-foreground tracking-tight" x-text="alert.title || getDefaultTitle(alert)"></h3>
                     <p :id="'vibe-alert-desc-' + alert.id" class="mt-1.5 text-sm text-muted-foreground leading-relaxed" x-text="alert.message"></p>
                 </div>
 
@@ -560,6 +593,7 @@
                     </vibe:button>
 
                     <vibe:button variant="primary" size="md" vibe:alert:confirm="true" class="vibe-alert-confirm" x-show="alert.confirmButton" @click="handleConfirm(alert)" x-bind:class="[
+                        (alert.destructive === true || (alert.confirmButton && alert.confirmButton.variant === 'destructive')) ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90' : '',
                         (alert.confirmButton && alert.confirmButton.class) ? alert.confirmButton.class : '',
                         alert.buttonLayout === 'col' ? 'w-full h-12! text-sm sm:text-base font-semibold' : 'h-9 px-4 text-sm font-medium',
                         (alert.buttonLayout === 'col' || alert.buttonLayout === 'row' || (!alert.buttonLayout && (alert.align || globalAlign) === 'center')) ? 'flex-1' : ''

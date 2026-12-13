@@ -340,13 +340,31 @@
 
     const buildKbdGroup = (tokens) => el('span', 'inline-flex items-center gap-1', null, tokens.map((tk) => el('kbd', 'vibe-kbd', tk)));
 
-    function renderShortcutListModalContent(dialog) {
+    function renderShortcutListModalContent(dialog, queryText) {
         const body = dialog.querySelector('[vibe\\:shortcut\\:modal-body]');
         if (!body || !window.VibeShortcut) return;
 
+        const searchInput = dialog.querySelector('[vibe\\:shortcut\\:search-input]');
+        const q = (queryText !== undefined ? String(queryText) : (searchInput ? searchInput.value : '')).trim().toLowerCase();
+
         const shortcuts = window.VibeShortcut.getShortcuts();
         const sections = window.VibeShortcut.getCategories().map((cat) => {
-            const items = shortcuts.filter((s) => s.category === cat.id);
+            const catItems = shortcuts.filter((s) => s.category === cat.id);
+            const items = q
+                ? catItems.filter((item) => {
+                      const hay = [
+                          item.title,
+                          item.description,
+                          item.categoryLabel,
+                          ...(item.keys || []),
+                          ...((item.altKeys || []).flat()),
+                      ]
+                          .filter(Boolean)
+                          .join(' ')
+                          .toLowerCase();
+                      return hay.includes(q);
+                  })
+                : catItems;
             if (!items.length) return null;
 
             const rows = items.map((item) => {
@@ -361,7 +379,7 @@
                     rightChildren.push(el('span', 'text-xs text-muted-foreground', '/'), buildKbdGroup(item.altKeys[0]));
                 }
                 if (item.canRun) {
-                    const runBtn = el('button', 'vibe-shortcut-run ml-1 px-2 py-1 text-xs font-medium rounded-md border border-border bg-card hover:bg-muted text-foreground cursor-pointer transition-colors', t('labels.run', 'Run'));
+                    const runBtn = el('button', 'vibe-shortcut-run ml-1 px-2 py-1 text-xs font-medium rounded-md border border-border bg-card hover:bg-muted text-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', t('labels.run', 'Run'));
                     runBtn.type = 'button';
                     runBtn.addEventListener('click', () => window.VibeShortcut.run(item.id));
                     rightChildren.push(runBtn);
@@ -373,12 +391,22 @@
             });
 
             return el('section', 'space-y-2', null, [
-                el('h3', 'text-xs font-semibold uppercase tracking-wider text-muted-foreground', cat.label),
+                el('div', 'flex items-center justify-between gap-2 px-1', null, [
+                    el('h3', 'text-xs font-semibold uppercase tracking-wider text-muted-foreground', cat.label),
+                    el('span', 'inline-flex items-center rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-mono text-muted-foreground', String(items.length)),
+                ]),
                 el('div', 'vibe-shortcut-list divide-y divide-border/70 rounded-lg border border-border/80 bg-background/50 overflow-hidden', null, rows),
             ]);
-        });
+        }).filter(Boolean);
 
-        body.replaceChildren(...sections.filter(Boolean));
+        if (!sections.length) {
+            body.replaceChildren(
+                el('div', 'rounded-xl border border-dashed border-border py-8 text-center text-xs text-muted-foreground', t('modal.empty', 'No shortcuts match your filter.')),
+            );
+            return;
+        }
+
+        body.replaceChildren(...sections);
     }
 
     function ensureBuiltInShortcutModal() {
@@ -388,39 +416,75 @@
         const title = el('h2', 'text-base font-semibold text-foreground', t('modal.title', 'Keyboard Shortcuts'));
         title.id = 'vibe-shortcut-modal-title';
 
-        const closeBtn = el('button', 'vibe-shortcut-close inline-flex items-center justify-center size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer', '✕');
+        const subtitle = el('p', 'text-xs text-muted-foreground mt-0.5', t('modal.subtitle', 'Quick keyboard navigation & action commands'));
+        subtitle.id = 'vibe-shortcut-modal-description';
+
+        const closeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        closeIcon.setAttribute('class', 'size-4');
+        closeIcon.setAttribute('viewBox', '0 0 24 24');
+        closeIcon.setAttribute('fill', 'none');
+        closeIcon.setAttribute('stroke', 'currentColor');
+        closeIcon.setAttribute('stroke-width', '2');
+        closeIcon.setAttribute('aria-hidden', 'true');
+        const closePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        closePath.setAttribute('stroke-linecap', 'round');
+        closePath.setAttribute('stroke-linejoin', 'round');
+        closePath.setAttribute('d', 'M6 18L18 6M6 6l12 12');
+        closeIcon.appendChild(closePath);
+
+        const closeBtn = el('button', 'vibe-shortcut-close inline-flex items-center justify-center size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', null, [closeIcon]);
         closeBtn.type = 'button';
         closeBtn.setAttribute('aria-label', t('modal.close', 'Close shortcuts modal'));
         closeBtn.addEventListener('click', closeShortcutModal);
 
-        const body = el('div', 'p-5 space-y-5 overflow-y-auto max-h-[calc(85dvh-5rem)] scrollbar');
+        const searchInput = el('input', 'h-9 w-full rounded-lg border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-primary');
+        searchInput.type = 'search';
+        searchInput.placeholder = t('modal.search_placeholder', 'Filter shortcuts...');
+        searchInput.setAttribute('aria-label', t('modal.search_label', 'Filter shortcuts'));
+        searchInput.setAttribute('vibe:shortcut:search-input', 'true');
+        searchInput.setAttribute('autofocus', 'autofocus');
+
+        const body = el('div', 'space-y-4');
         body.setAttribute('vibe:shortcut:modal-body', 'true');
+
+        const contentWrap = el('div', 'p-5 space-y-4 overflow-y-auto max-h-[calc(85dvh-5rem)] scrollbar', null, [
+            el('div', 'relative', null, [searchInput]),
+            body,
+        ]);
 
         dialog = el('dialog', null, null, [
             el('div', 'flex items-center justify-between gap-3 px-5 py-4 border-b border-border bg-card', null, [
-                el('div', null, null, [title, el('p', 'text-xs text-muted-foreground mt-0.5', t('modal.subtitle', 'Quick keyboard navigation & action commands'))]),
+                el('div', null, null, [title, subtitle]),
                 closeBtn,
             ]),
-            body,
+            contentWrap,
         ]);
         dialog.id = 'shortcut-list-modal';
         dialog.className = 'vibe-modal vibe-modal-container vibe-modal-dismissible bg-card text-card-foreground border border-border shadow-2xl w-[calc(100%-2rem)] sm:max-w-2xl max-h-[85dvh] overflow-hidden m-auto p-0 backdrop:bg-black/60 backdrop:backdrop-blur-xs';
         dialog.setAttribute('vibe:shortcut:builtin', 'true');
         dialog.setAttribute('closedby', 'any');
         dialog.setAttribute('aria-labelledby', 'vibe-shortcut-modal-title');
+        dialog.setAttribute('aria-describedby', 'vibe-shortcut-modal-description');
         document.body.appendChild(dialog);
 
+        searchInput.addEventListener('input', () => renderShortcutListModalContent(dialog, searchInput.value));
         window.VibeCore?.bindDialogLightDismissFallback?.(dialog, closeShortcutModal);
         dialog.addEventListener('cancel', (e) => { e.preventDefault(); closeShortcutModal(); });
-        renderShortcutListModalContent(dialog);
+        renderShortcutListModalContent(dialog, '');
         return { dialog, isCustom: false };
     }
 
     function openShortcutModal() {
         const { dialog, isCustom } = ensureBuiltInShortcutModal();
         if (isCustom) return void window.dispatchEvent(new CustomEvent('open-modal', { detail: 'shortcut-list-modal' }));
-        renderShortcutListModalContent(dialog);
-        if (!dialog.open) dialog.showModal ? dialog.showModal() : dialog.setAttribute('open', '');
+        const searchInput = dialog.querySelector('[vibe\\:shortcut\\:search-input]');
+        if (searchInput) searchInput.value = '';
+        renderShortcutListModalContent(dialog, '');
+        if (!dialog.open) {
+            dialog.returnValue = '';
+            dialog.showModal ? dialog.showModal() : dialog.setAttribute('open', '');
+        }
+        searchInput?.focus?.({ preventScroll: true });
     }
 
     function closeShortcutModal() {
