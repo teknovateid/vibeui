@@ -310,28 +310,32 @@
     @if ($searchable)
         <div class="vibe-todo-search relative w-full mb-3">
             <div class="relative flex items-center">
-                <svg class="size-4 absolute left-3.5 text-muted-foreground/70 pointer-events-none select-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg aria-hidden="true" class="size-4 absolute left-3.5 text-muted-foreground/70 pointer-events-none select-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="11" cy="11" r="8"/>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"/>
                 </svg>
                 <input
-                    type="text"
+                    type="search"
                     x-model="searchQuery"
                     @input="typeof filterItems === 'function' ? filterItems(searchQuery) : null"
                     placeholder="{{ $searchPlaceholder ?? __('vibe/todo.search_placeholder') }}"
+                    aria-label="{{ $searchPlaceholder ?? __('vibe/todo.search_placeholder') }}"
                     class="w-full pl-10 pr-9 py-2 text-xs rounded-xl border border-input bg-background/80 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all placeholder:text-muted-foreground/60 shadow-2xs"
                 />
                 <button
                     type="button"
                     x-show="searchQuery"
+                    aria-label="Clear search"
                     @click="searchQuery = ''; if (typeof filterItems === 'function') filterItems('');"
-                    class="absolute right-2.5 p-1 rounded-md text-muted-foreground hover:text-foreground cursor-pointer text-xs"
+                    class="absolute right-2.5 p-1 rounded-md text-muted-foreground hover:text-foreground cursor-pointer text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     ✕
                 </button>
             </div>
         </div>
     @endif
+
+    <div vibe:todo:live-region role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
 
     {{ $slot }}
 </div>

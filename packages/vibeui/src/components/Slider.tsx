@@ -11,15 +11,15 @@ import React, {
 import { cn } from '../lib/cn';
 
 export type SliderVariant = 'default' | 'card' | 'flush' | 'elevated' | 'muted';
-export type SliderGap = 'none' | 'sm' | 'md' | 'lg';
+export type SliderGap = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type SliderEffect = 'slide' | 'fade' | 'zoom-fade' | 'slide-up' | 'ken-burns' | 'scale' | 'coverflow' | 'lift';
 export type SliderOrientation = 'horizontal' | 'vertical';
 export type SliderAlign = 'start' | 'center' | 'end';
 export type SliderSnap = 'mandatory' | 'proximity' | 'none';
 export type SliderIndicatorMode = 'dots' | 'pills' | 'bars' | 'numbers' | 'fraction' | 'progress' | 'thumbnails' | 'none';
-export type SliderIndicatorPosition = 'bottom' | 'inside' | 'top';
-export type SliderIndicatorVariant = 'default' | 'primary' | 'light' | 'dark';
-export type SliderControlsPosition = 'sides' | 'top-right' | 'bottom-right' | 'bottom-left' | 'bottom';
+export type SliderIndicatorPosition = 'bottom' | 'bottom-inside' | 'inside' | 'top' | 'top-inside';
+export type SliderIndicatorVariant = 'default' | 'primary' | 'light' | 'dark' | 'muted';
+export type SliderControlsPosition = 'sides' | 'inside' | 'outside' | 'top-right' | 'bottom-right' | 'bottom-left' | 'bottom' | 'bottom-between';
 
 export interface SliderResponsiveCols {
     base?: number;
@@ -56,12 +56,13 @@ interface SliderContextValue {
     navStops: number[];
     activeStopIndex: number;
     fullscreen: boolean;
+    aspect?: string;
     controlsPosition: SliderControlsPosition;
     indicators: SliderIndicatorMode;
     indicatorsPosition: SliderIndicatorPosition;
     indicatorVariant: SliderIndicatorVariant;
     thumbnails: SliderThumbnailItem[];
-    goTo: (index: number, options?: { instant?: boolean }) => void;
+    goTo: (index: number, options?: { instant?: boolean; announce?: boolean }) => void;
     prev: () => void;
     next: () => void;
     toggleAutoplay: () => void;
@@ -85,9 +86,11 @@ const SCROLL_EFFECTS = new Set<SliderEffect>(['scale', 'coverflow', 'lift']);
 
 const GAP_VALUES: Record<SliderGap, string> = {
     none: '0px',
-    sm: '0.5rem',
+    xs: '0.5rem',
+    sm: '0.75rem',
     md: '1rem',
     lg: '1.5rem',
+    xl: '2rem',
 };
 
 const VARIANT_CLASSES: Record<SliderVariant, string> = {
@@ -175,6 +178,8 @@ export interface SliderProps extends Omit<React.HTMLAttributes<HTMLElement>, 'on
     snap?: SliderSnap;
     /** Horizontal peek padding CSS value (e.g. `'2rem'`) */
     peek?: string;
+    /** Default aspect ratio propagated to SliderItem children */
+    aspect?: string;
     /** Effect duration in ms */
     duration?: number;
     /** Slides per navigation step */
@@ -285,116 +290,138 @@ const SLIDE_BADGE_CLASSES: Record<NonNullable<SliderItemProps['badgeVariant']>, 
     destructive: 'bg-destructive text-destructive-foreground',
 };
 
-export function SliderItem({
-    src,
-    previewSrc,
-    alt = '',
-    imgClassName,
-    video,
-    poster,
-    videoType,
-    muted = true,
-    loopVideo = true,
-    videoControls = false,
-    autoplayVideo = true,
-    playsinline = true,
-    videoWidth = 1280,
-    videoHeight = 720,
-    trackSrc,
-    trackLabel = 'Captions',
-    trackSrclang = 'en',
-    videoClassName,
-    lazy = true,
-    priority = false,
-    title,
-    subtitle,
-    description,
-    badge,
-    badgeVariant = 'primary',
-    textPosition = 'overlay-bottom',
-    textAlign = 'left',
-    scrim = false,
-    href,
-    contentClassName,
-    overlayClassName,
-    titleClassName,
-    descriptionClassName,
-    caption,
-    thumbnail,
-    fullscreenSrc,
-    aspectRatio,
-    className,
-    children,
-    ...props
-}: SliderItemProps) {
-    const {
-        activeIndex,
-        isStacked,
-        fullscreen,
-        openFullscreen,
-        registerSlideMedia,
-    } = useSlider();
-    const index = useContext(SlideIndexContext);
-    const itemRef = useRef<HTMLDivElement>(null);
+export const SliderItem = React.forwardRef<HTMLDivElement, SliderItemProps>(
+    (
+        {
+            src,
+            previewSrc,
+            alt = '',
+            imgClassName,
+            video,
+            poster,
+            videoType,
+            muted = true,
+            loopVideo = true,
+            videoControls = false,
+            autoplayVideo = true,
+            playsinline = true,
+            videoWidth = 1280,
+            videoHeight = 720,
+            trackSrc,
+            trackLabel = 'Captions',
+            trackSrclang = 'en',
+            videoClassName,
+            lazy = true,
+            priority = false,
+            title,
+            subtitle,
+            description,
+            badge,
+            badgeVariant = 'primary',
+            textPosition = 'overlay-bottom',
+            textAlign = 'left',
+            scrim = false,
+            href,
+            contentClassName,
+            overlayClassName,
+            titleClassName,
+            descriptionClassName,
+            caption,
+            thumbnail,
+            fullscreenSrc,
+            aspectRatio,
+            className,
+            children,
+            ...props
+        },
+        forwardedRef,
+    ) => {
+        const {
+            activeIndex,
+            totalSlides,
+            visibleCols,
+            isStacked,
+            fullscreen,
+            aspect: contextAspect,
+            openFullscreen,
+            registerSlideMedia,
+        } = useSlider();
+        const index = useContext(SlideIndexContext);
+        const itemRef = useRef<HTMLDivElement>(null);
 
-    const resolvedThumb = thumbnail ?? poster ?? previewSrc ?? src;
-    const resolvedFullscreen = fullscreenSrc ?? previewSrc ?? src ?? thumbnail;
-    const hasFullscreenSource = Boolean(resolvedFullscreen);
-    const hasStructuredText = Boolean(title || subtitle || description || badge);
+        const setItemRef = useCallback(
+            (node: HTMLDivElement | null) => {
+                (itemRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
+                if (typeof forwardedRef === 'function') {
+                    forwardedRef(node);
+                } else if (forwardedRef && typeof forwardedRef === 'object') {
+                    (forwardedRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
+                }
+            },
+            [forwardedRef],
+        );
 
-    useEffect(() => {
-        if (resolvedFullscreen || resolvedThumb) {
-            registerSlideMedia(index, {
-                src: resolvedFullscreen ?? resolvedThumb ?? '',
-                alt: alt || (typeof caption === 'string' ? caption : typeof title === 'string' ? title : undefined),
-                caption: caption ?? title,
-            });
-            return () => registerSlideMedia(index, null);
-        }
+        const resolvedThumb = thumbnail ?? poster ?? previewSrc ?? src;
+        const resolvedFullscreen = fullscreenSrc ?? previewSrc ?? src ?? thumbnail;
+        const hasFullscreenSource = Boolean(resolvedFullscreen);
+        const hasStructuredText = Boolean(title || subtitle || description || badge);
 
-        const el = itemRef.current;
-        if (!el) return;
-        const img = el.querySelector('img');
-        if (img?.src) {
-            registerSlideMedia(index, {
-                src: img.currentSrc || img.src,
-                alt: img.alt || undefined,
-                caption,
-            });
-            return () => registerSlideMedia(index, null);
-        }
-        return undefined;
-    }, [alt, caption, index, registerSlideMedia, resolvedFullscreen, resolvedThumb, title]);
+        useEffect(() => {
+            if (resolvedFullscreen || resolvedThumb) {
+                registerSlideMedia(index, {
+                    src: resolvedFullscreen ?? resolvedThumb ?? '',
+                    alt: alt || (typeof caption === 'string' ? caption : typeof title === 'string' ? title : undefined),
+                    caption: caption ?? title,
+                });
+                return () => registerSlideMedia(index, null);
+            }
 
-    const aspectClass = aspectRatio ? (ASPECT_CLASSES[aspectRatio] ?? '') : '';
+            const el = itemRef.current;
+            if (!el) return;
+            const img = el.querySelector('img');
+            if (img?.src) {
+                registerSlideMedia(index, {
+                    src: img.currentSrc || img.src,
+                    alt: img.alt || undefined,
+                    caption,
+                });
+                return () => registerSlideMedia(index, null);
+            }
+            return undefined;
+        }, [alt, caption, index, registerSlideMedia, resolvedFullscreen, resolvedThumb, title]);
 
-    const mediaNode = children ?? (
-        video ? (
-            <video
-                poster={poster}
-                muted={muted}
-                loop={loopVideo}
-                controls={videoControls}
-                autoPlay={autoplayVideo}
-                playsInline={playsinline}
-                width={videoWidth}
-                height={videoHeight}
-                preload={priority ? 'auto' : lazy ? 'metadata' : 'auto'}
-                className={cn('w-full h-full object-cover block', videoClassName)}
-            >
-                <source src={video} type={videoType} />
-                {trackSrc ? <track kind="captions" src={trackSrc} label={trackLabel} srcLang={trackSrclang} /> : null}
-            </video>
-        ) : src ? (
-            <img
-                src={src}
-                alt={alt}
-                loading={priority ? 'eager' : lazy ? 'lazy' : undefined}
-                fetchPriority={priority ? 'high' : undefined}
-                className={cn('w-full h-full object-cover block', imgClassName)}
-            />
-        ) : null
-    );
+        const effectiveAspect = aspectRatio ?? contextAspect;
+        const aspectClass = effectiveAspect ? (ASPECT_CLASSES[effectiveAspect] ?? '') : '';
+        const slideFetchPriority = priority ? 'high' : index >= visibleCols ? 'low' : undefined;
+
+        const mediaNode = children ?? (
+            video ? (
+                <video
+                    poster={poster}
+                    muted={muted}
+                    loop={loopVideo}
+                    controls={videoControls}
+                    autoPlay={autoplayVideo}
+                    playsInline={playsinline}
+                    width={videoWidth}
+                    height={videoHeight}
+                    preload={priority ? 'auto' : lazy ? 'metadata' : 'auto'}
+                    className={cn('w-full h-full object-cover block', videoClassName)}
+                >
+                    <source src={video} type={videoType} />
+                    {trackSrc ? <track kind="captions" src={trackSrc} label={trackLabel} srcLang={trackSrclang} /> : null}
+                </video>
+            ) : src ? (
+                <img
+                    src={src}
+                    alt={alt}
+                    loading={priority ? 'eager' : lazy ? 'lazy' : undefined}
+                    decoding="async"
+                    fetchPriority={slideFetchPriority}
+                    className={cn('w-full h-full object-cover block', imgClassName)}
+                />
+            ) : null
+        );
 
     const alignCls =
         textAlign === 'center' ? 'text-center items-center' : textAlign === 'right' ? 'text-right items-end' : 'text-left items-start';
@@ -471,310 +498,357 @@ export function SliderItem({
             </div>
         ) : null;
 
-    return (
-        <div
-            ref={itemRef}
-            data-slide-index={index}
-            aria-roledescription="slide"
-            className={cn(
-                'vibe-slider-item group/slide relative overflow-hidden',
-                isStacked && index === activeIndex && 'is-active',
-                className,
-            )}
-            {...props}
-        >
+        return (
             <div
+                ref={setItemRef}
+                role="group"
+                data-slide-index={index}
+                aria-roledescription="slide"
+                aria-label={props['aria-label'] ?? `Slide ${index + 1} of ${totalSlides}`}
                 className={cn(
-                    'vibe-slider-media relative w-full',
-                    aspectClass && 'vibe-slider-media-aspect overflow-hidden',
-                    aspectClass,
+                    'vibe-slider-item group/slide relative overflow-hidden',
+                    isStacked && index === activeIndex && 'is-active',
+                    className,
                 )}
-                style={
-                    aspectRatio && !ASPECT_CLASSES[aspectRatio]
-                        ? ({ '--vibe-slider-aspect': aspectRatio } as React.CSSProperties)
-                        : undefined
-                }
+                {...props}
             >
-                {mediaNode}
-                {textPosition !== 'card' ? structuredTextBlock : null}
-                {fullscreen && hasFullscreenSource && (
-                    <button
-                        type="button"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            openFullscreen(index);
-                        }}
-                        aria-label={`Inspect slide ${index + 1} fullscreen`}
-                        className="vibe-slider-media-fullscreen absolute top-2.5 right-2.5 z-10 inline-flex size-8 items-center justify-center rounded-full bg-background/85 text-foreground shadow-sm border border-border backdrop-blur-xs hover:bg-background cursor-pointer"
-                    >
-                        <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-                        </svg>
-                    </button>
-                )}
+                <div
+                    className={cn(
+                        'vibe-slider-media relative w-full',
+                        aspectClass && 'vibe-slider-media-aspect overflow-hidden',
+                        aspectClass,
+                    )}
+                    style={
+                        effectiveAspect && !ASPECT_CLASSES[effectiveAspect]
+                            ? ({ '--vibe-slider-aspect': effectiveAspect } as React.CSSProperties)
+                            : undefined
+                    }
+                >
+                    {mediaNode}
+                    {textPosition !== 'card' ? structuredTextBlock : null}
+                    {fullscreen && hasFullscreenSource && (
+                        <button
+                            type="button"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                openFullscreen(index);
+                            }}
+                            aria-label={`Inspect slide ${index + 1} fullscreen`}
+                            className="vibe-slider-media-fullscreen absolute top-2.5 right-2.5 z-10 inline-flex size-8 items-center justify-center rounded-full bg-background/85 text-foreground shadow-sm border border-border backdrop-blur-xs hover:bg-background cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                            </svg>
+                        </button>
+                    )}
+                </div>
+                {textPosition === 'card' ? structuredTextBlock : null}
+                {caption ? <SliderCaption>{caption}</SliderCaption> : null}
             </div>
-            {textPosition === 'card' ? structuredTextBlock : null}
-            {caption ? <SliderCaption>{caption}</SliderCaption> : null}
-        </div>
-    );
-}
+        );
+    },
+);
+SliderItem.displayName = 'SliderItem';
 
 export interface SliderCaptionProps extends React.HTMLAttributes<HTMLDivElement> {
     children?: React.ReactNode;
 }
 
-export function SliderCaption({ className, children, ...props }: SliderCaptionProps) {
-    return (
-        <div
-            className={cn(
-                'px-3 py-2 text-xs text-muted-foreground bg-card/80 border-t border-border/60',
-                className,
-            )}
-            {...props}
-        >
-            {children}
-        </div>
-    );
-}
+export const SliderCaption = React.forwardRef<HTMLDivElement, SliderCaptionProps>(
+    ({ className, children, ...props }, ref) => {
+        return (
+            <div
+                ref={ref}
+                className={cn(
+                    'px-3 py-2 text-xs text-muted-foreground bg-card/80 border-t border-border/60',
+                    className,
+                )}
+                {...props}
+            >
+                {children}
+            </div>
+        );
+    },
+);
+SliderCaption.displayName = 'SliderCaption';
 
 export interface SliderNavButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     children?: React.ReactNode;
 }
 
-function PrevButtonBase({ className, children, onClick, ...props }: SliderNavButtonProps) {
-    const { prev, canPrev, isVertical } = useSlider();
-    return (
-        <button
-            type="button"
-            disabled={!canPrev}
-            onClick={(e) => {
-                onClick?.(e);
-                if (!e.defaultPrevented) prev();
-            }}
-            aria-label="Previous slide"
-            className={cn(
-                'vibe-slider-control-btn vibe-slider-prev inline-flex size-9 min-w-6 min-h-6 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-sm backdrop-blur-xs transition-all hover:bg-muted/80 disabled:opacity-40 disabled:pointer-events-none cursor-pointer',
-                className,
-            )}
-            {...props}
-        >
-            {children ?? (
-                <svg
-                    className={cn('size-4', isVertical && 'rotate-90')}
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                >
-                    <path d="m15 18-6-6 6-6" />
-                </svg>
-            )}
-        </button>
-    );
-}
-
-function NextButtonBase({ className, children, onClick, ...props }: SliderNavButtonProps) {
-    const { next, canNext, isVertical } = useSlider();
-    return (
-        <button
-            type="button"
-            disabled={!canNext}
-            onClick={(e) => {
-                onClick?.(e);
-                if (!e.defaultPrevented) next();
-            }}
-            aria-label="Next slide"
-            className={cn(
-                'vibe-slider-control-btn vibe-slider-next inline-flex size-9 min-w-6 min-h-6 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-sm backdrop-blur-xs transition-all hover:bg-muted/80 disabled:opacity-40 disabled:pointer-events-none cursor-pointer',
-                className,
-            )}
-            {...props}
-        >
-            {children ?? (
-                <svg
-                    className={cn('size-4', isVertical && 'rotate-90')}
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                >
-                    <path d="m9 18 6-6-6-6" />
-                </svg>
-            )}
-        </button>
-    );
-}
-
-function FullscreenButtonBase({
-    className,
-    children,
-    onClick,
-    ...props
-}: SliderNavButtonProps) {
-    const { activeIndex, openFullscreen } = useSlider();
-    return (
-        <button
-            type="button"
-            onClick={(e) => {
-                onClick?.(e);
-                if (!e.defaultPrevented) openFullscreen(activeIndex);
-            }}
-            aria-label="View current slide fullscreen"
-            className={cn(
-                'vibe-slider-media-fullscreen vibe-slider-media-fullscreen-explicit inline-flex size-9 min-w-6 min-h-6 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-sm backdrop-blur-xs hover:bg-muted/80 cursor-pointer',
-                className,
-            )}
-            {...props}
-        >
-            {children ?? (
-                <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-                </svg>
-            )}
-        </button>
-    );
-}
-
-function IndicatorsBase({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    const {
-        indicators,
-        indicatorVariant,
-        totalSlides,
-        navStops,
-        activeStopIndex,
-        activeIndex,
-        thumbnails,
-        goTo,
-    } = useSlider();
-
-    if (indicators === 'none' || totalSlides <= 1) return null;
-
-    const inactiveBg =
-        indicatorVariant === 'light'
-            ? 'bg-white/45 hover:bg-white/75'
-            : indicatorVariant === 'dark'
-                ? 'bg-neutral-900/35 hover:bg-neutral-900/60'
-                : 'bg-muted-foreground/30 hover:bg-muted-foreground/55';
-    const activeBg =
-        indicatorVariant === 'light'
-            ? 'bg-white ring-2 ring-white/50'
-            : indicatorVariant === 'dark'
-                ? 'bg-neutral-900 ring-2 ring-neutral-900/30'
-                : 'bg-primary ring-2 ring-primary/30';
-    const activeTextTone =
-        indicatorVariant === 'light'
-            ? 'bg-white text-neutral-900 border-white'
-            : indicatorVariant === 'dark'
-                ? 'bg-neutral-900 text-white border-neutral-900'
-                : 'bg-primary text-primary-foreground border-primary';
-
-    if (indicators === 'fraction') {
+const PrevButtonBase = React.forwardRef<HTMLButtonElement, SliderNavButtonProps>(
+    ({ className, children, onClick, ...props }, ref) => {
+        const { prev, canPrev, isVertical } = useSlider();
         return (
-            <div
+            <button
+                ref={ref}
+                type="button"
+                data-vibe-slider-control="prev"
+                disabled={!canPrev}
+                onClick={(e) => {
+                    onClick?.(e);
+                    if (!e.defaultPrevented) prev();
+                }}
+                aria-label="Previous slide"
                 className={cn(
-                    'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-card/90 backdrop-blur-xs border border-border/80 text-xs font-mono font-medium text-foreground',
+                    'vibe-slider-control-btn vibe-slider-prev inline-flex size-9 min-w-6 min-h-6 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-sm backdrop-blur-xs transition-all hover:bg-muted/80 disabled:opacity-40 disabled:pointer-events-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     className,
                 )}
                 {...props}
             >
-                {activeIndex + 1} / {totalSlides}
-            </div>
+                {children ?? (
+                    <svg
+                        className={cn('size-4', isVertical && 'rotate-90')}
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="m15 18-6-6 6-6" />
+                    </svg>
+                )}
+            </button>
         );
-    }
+    },
+);
+PrevButtonBase.displayName = 'SliderPrev';
 
-    if (indicators === 'progress') {
-        const pct = totalSlides > 1 ? ((activeIndex + 1) / totalSlides) * 100 : 100;
+const NextButtonBase = React.forwardRef<HTMLButtonElement, SliderNavButtonProps>(
+    ({ className, children, onClick, ...props }, ref) => {
+        const { next, canNext, isVertical } = useSlider();
         return (
-            <div
-                className={cn('vibe-slider-progress-track relative w-full max-w-xs mx-auto h-1.5 rounded-full bg-muted overflow-hidden', className)}
-                role="progressbar"
-                aria-valuemin={1}
-                aria-valuemax={totalSlides}
-                aria-valuenow={activeIndex + 1}
+            <button
+                ref={ref}
+                type="button"
+                data-vibe-slider-control="next"
+                disabled={!canNext}
+                onClick={(e) => {
+                    onClick?.(e);
+                    if (!e.defaultPrevented) next();
+                }}
+                aria-label="Next slide"
+                className={cn(
+                    'vibe-slider-control-btn vibe-slider-next inline-flex size-9 min-w-6 min-h-6 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-sm backdrop-blur-xs transition-all hover:bg-muted/80 disabled:opacity-40 disabled:pointer-events-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    className,
+                )}
                 {...props}
             >
-                <div
-                    className={cn('vibe-slider-progress-fill h-full rounded-full transition-all duration-150 ease-out', indicatorVariant === 'light' ? 'bg-white' : indicatorVariant === 'dark' ? 'bg-neutral-900' : 'bg-primary')}
-                    style={{ width: `${pct}%` }}
-                />
-            </div>
+                {children ?? (
+                    <svg
+                        className={cn('size-4', isVertical && 'rotate-90')}
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="m9 18 6-6-6-6" />
+                    </svg>
+                )}
+            </button>
         );
-    }
+    },
+);
+NextButtonBase.displayName = 'SliderNext';
 
-    if (indicators === 'thumbnails' && thumbnails.length > 0) {
+const FullscreenButtonBase = React.forwardRef<HTMLButtonElement, SliderNavButtonProps>(
+    ({ className, children, onClick, ...props }, ref) => {
+        const { activeIndex, openFullscreen } = useSlider();
         return (
-            <div className={cn('vibe-slider-indicators flex items-center justify-center gap-2 flex-wrap p-1', className)} {...props}>
-                {thumbnails.map((thumb, idx) => {
-                    const isActive = idx === activeIndex;
-                    return (
-                        <button
-                            key={idx}
-                            type="button"
-                            onClick={() => goTo(idx)}
-                            aria-label={`Go to slide ${idx + 1}`}
-                            aria-current={isActive ? 'true' : undefined}
-                            className={cn(
-                                'vibe-slider-indicator-btn relative shrink-0 size-12 sm:size-14 rounded-lg overflow-hidden border-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                                isActive ? 'border-primary ring-1 ring-primary/15 opacity-100' : 'border-border/70 opacity-65 hover:opacity-100',
-                            )}
-                        >
-                            <img src={thumb.src} alt={thumb.alt ?? `Slide ${idx + 1}`} className="size-full object-cover" />
-                        </button>
-                    );
-                })}
-            </div>
+            <button
+                ref={ref}
+                type="button"
+                onClick={(e) => {
+                    onClick?.(e);
+                    if (!e.defaultPrevented) openFullscreen(activeIndex);
+                }}
+                aria-label="View current slide fullscreen"
+                className={cn(
+                    'vibe-slider-media-fullscreen vibe-slider-media-fullscreen-explicit inline-flex size-9 min-w-6 min-h-6 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-sm backdrop-blur-xs hover:bg-muted/80 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    className,
+                )}
+                {...props}
+            >
+                {children ?? (
+                    <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                    </svg>
+                )}
+            </button>
         );
-    }
+    },
+);
+FullscreenButtonBase.displayName = 'SliderFullscreen';
 
-    return (
-        <div className={cn('vibe-slider-indicators flex items-center justify-center gap-1.5', className)} {...props}>
-            {navStops.map((stopIdx, idx) => {
-                const isActive = idx === activeStopIndex;
-                if (indicators === 'numbers') {
-                    return (
-                        <button
-                            key={stopIdx}
-                            type="button"
-                            onClick={() => goTo(stopIdx)}
-                            aria-label={`Go to slide ${stopIdx + 1}`}
-                            aria-current={isActive ? 'true' : undefined}
-                            className={cn(
-                                'vibe-slider-indicator-btn size-7 rounded-full border text-xs font-mono font-semibold inline-flex items-center justify-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                                isActive ? cn(activeTextTone, 'shadow-xs') : 'bg-card border-border text-muted-foreground hover:text-foreground hover:bg-muted',
-                            )}
-                        >
-                            {stopIdx + 1}
-                        </button>
-                    );
-                }
+const IndicatorsBase = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
+    ({ className, ...props }, ref) => {
+        const {
+            indicators,
+            indicatorVariant,
+            totalSlides,
+            navStops,
+            activeStopIndex,
+            activeIndex,
+            thumbnails,
+            goTo,
+        } = useSlider();
 
-                if (indicators === 'bars') {
-                    return (
-                        <button
-                            key={stopIdx}
-                            type="button"
-                            onClick={() => goTo(stopIdx)}
-                            aria-label={`Go to slide ${stopIdx + 1}`}
-                            aria-current={isActive ? 'true' : undefined}
-                            className="vibe-slider-indicator-btn group inline-flex items-center justify-center p-1.5 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                            <span
+        if (indicators === 'none' || totalSlides <= 1) return null;
+
+        const inactiveBg =
+            indicatorVariant === 'light'
+                ? 'bg-white/45 hover:bg-white/75'
+                : indicatorVariant === 'dark'
+                    ? 'bg-neutral-900/35 hover:bg-neutral-900/60'
+                    : indicatorVariant === 'muted'
+                        ? 'bg-muted-foreground/35 hover:bg-muted-foreground/60'
+                        : 'bg-muted-foreground/30 hover:bg-muted-foreground/55';
+        const activeBg =
+            indicatorVariant === 'light'
+                ? 'bg-white ring-2 ring-white/50'
+                : indicatorVariant === 'dark'
+                    ? 'bg-neutral-900 ring-2 ring-neutral-900/30'
+                    : indicatorVariant === 'muted'
+                        ? 'bg-foreground ring-2 ring-foreground/25'
+                        : 'bg-primary ring-2 ring-primary/30';
+        const activeTextTone =
+            indicatorVariant === 'light'
+                ? 'bg-white text-neutral-900 border-white'
+                : indicatorVariant === 'dark'
+                    ? 'bg-neutral-900 text-white border-neutral-900'
+                    : indicatorVariant === 'muted'
+                        ? 'bg-foreground text-background border-foreground'
+                        : 'bg-primary text-primary-foreground border-primary';
+
+        if (indicators === 'fraction') {
+            return (
+                <nav
+                    ref={ref}
+                    aria-label="Choose a slide"
+                    className={cn(
+                        'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-card/90 backdrop-blur-xs border border-border/80 text-xs font-mono font-medium text-foreground',
+                        className,
+                    )}
+                    {...props}
+                >
+                    {activeIndex + 1} / {totalSlides}
+                </nav>
+            );
+        }
+
+        if (indicators === 'progress') {
+            const pct = totalSlides > 1 ? ((activeIndex + 1) / totalSlides) * 100 : 100;
+            return (
+                <nav
+                    ref={ref}
+                    aria-label="Choose a slide"
+                    className={cn('vibe-slider-progress-track relative w-full max-w-xs mx-auto h-1.5 rounded-full bg-muted overflow-hidden', className)}
+                    role="progressbar"
+                    aria-valuemin={1}
+                    aria-valuemax={totalSlides}
+                    aria-valuenow={activeIndex + 1}
+                    {...props}
+                >
+                    <div
+                        className={cn('vibe-slider-progress-fill h-full rounded-full transition-all duration-150 ease-out', indicatorVariant === 'light' ? 'bg-white' : indicatorVariant === 'dark' ? 'bg-neutral-900' : indicatorVariant === 'muted' ? 'bg-foreground' : 'bg-primary')}
+                        style={{ width: `${pct}%` }}
+                    />
+                </nav>
+            );
+        }
+
+        if (indicators === 'thumbnails' && thumbnails.length > 0) {
+            return (
+                <nav ref={ref} aria-label="Choose a slide" className={cn('vibe-slider-indicators flex items-center justify-center gap-2 flex-wrap p-1', className)} {...props}>
+                    {thumbnails.map((thumb, idx) => {
+                        const isActive = idx === activeIndex;
+                        return (
+                            <button
+                                key={idx}
+                                type="button"
+                                onClick={() => goTo(idx)}
+                                aria-label={`Go to slide ${idx + 1}`}
+                                aria-current={isActive ? 'true' : undefined}
                                 className={cn(
-                                    'block h-1.5 rounded-full transition-all duration-200',
-                                    isActive ? cn('w-8', activeBg) : cn('w-4', inactiveBg),
+                                    'vibe-slider-indicator-btn relative shrink-0 size-12 sm:size-14 rounded-lg overflow-hidden border-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                    isActive ? 'border-primary ring-1 ring-primary/15 opacity-100' : 'border-border/70 opacity-65 hover:opacity-100',
                                 )}
-                            />
-                        </button>
-                    );
-                }
+                            >
+                                <img src={thumb.src} alt={thumb.alt ?? `Slide ${idx + 1}`} className="size-full object-cover" />
+                            </button>
+                        );
+                    })}
+                </nav>
+            );
+        }
 
-                if (indicators === 'pills') {
+        return (
+            <nav ref={ref} aria-label="Choose a slide" className={cn('vibe-slider-indicators flex items-center justify-center gap-1.5', className)} {...props}>
+                {navStops.map((stopIdx, idx) => {
+                    const isActive = idx === activeStopIndex;
+                    if (indicators === 'numbers') {
+                        return (
+                            <button
+                                key={stopIdx}
+                                type="button"
+                                onClick={() => goTo(stopIdx)}
+                                aria-label={`Go to slide ${stopIdx + 1}`}
+                                aria-current={isActive ? 'true' : undefined}
+                                className={cn(
+                                    'vibe-slider-indicator-btn size-7 rounded-full border text-xs font-mono font-semibold inline-flex items-center justify-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                    isActive ? cn(activeTextTone, 'shadow-xs') : 'bg-card border-border text-muted-foreground hover:text-foreground hover:bg-muted',
+                                )}
+                            >
+                                {stopIdx + 1}
+                            </button>
+                        );
+                    }
+
+                    if (indicators === 'bars') {
+                        return (
+                            <button
+                                key={stopIdx}
+                                type="button"
+                                onClick={() => goTo(stopIdx)}
+                                aria-label={`Go to slide ${stopIdx + 1}`}
+                                aria-current={isActive ? 'true' : undefined}
+                                className="vibe-slider-indicator-btn group inline-flex items-center justify-center min-w-6 min-h-6 p-1.5 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                                <span
+                                    className={cn(
+                                        'block h-1.5 rounded-full transition-all duration-200',
+                                        isActive ? cn('w-8', activeBg) : cn('w-4', inactiveBg),
+                                    )}
+                                />
+                            </button>
+                        );
+                    }
+
+                    if (indicators === 'pills') {
+                        return (
+                            <button
+                                key={stopIdx}
+                                type="button"
+                                onClick={() => goTo(stopIdx)}
+                                aria-label={`Go to slide ${stopIdx + 1}`}
+                                aria-current={isActive ? 'true' : undefined}
+                                className="vibe-slider-indicator-btn group inline-flex items-center justify-center min-w-6 min-h-6 p-1.5 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                                <span
+                                    className={cn(
+                                        'block rounded-full transition-all duration-200',
+                                        isActive ? cn('h-2 w-6', activeBg) : cn('size-2', inactiveBg),
+                                    )}
+                                />
+                            </button>
+                        );
+                    }
+
                     return (
                         <button
                             key={stopIdx}
@@ -782,87 +856,89 @@ function IndicatorsBase({ className, ...props }: React.HTMLAttributes<HTMLDivEle
                             onClick={() => goTo(stopIdx)}
                             aria-label={`Go to slide ${stopIdx + 1}`}
                             aria-current={isActive ? 'true' : undefined}
-                            className="vibe-slider-indicator-btn group inline-flex items-center justify-center p-1.5 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="vibe-slider-indicator-btn group inline-flex items-center justify-center min-w-6 min-h-6 p-1.5 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             <span
                                 className={cn(
                                     'block rounded-full transition-all duration-200',
-                                    isActive ? cn('h-2 w-6', activeBg) : cn('size-2', inactiveBg),
+                                    isActive ? cn('size-2.5 scale-110', activeBg) : cn('size-2', inactiveBg),
                                 )}
                             />
                         </button>
                     );
-                }
-
-                return (
-                    <button
-                        key={stopIdx}
-                        type="button"
-                        onClick={() => goTo(stopIdx)}
-                        aria-label={`Go to slide ${stopIdx + 1}`}
-                        aria-current={isActive ? 'true' : undefined}
-                        className="vibe-slider-indicator-btn group inline-flex items-center justify-center p-1.5 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                        <span
-                            className={cn(
-                                'block rounded-full transition-all duration-200',
-                                isActive ? cn('size-2.5 scale-110', activeBg) : cn('size-2', inactiveBg),
-                            )}
-                        />
-                    </button>
-                );
-            })}
-        </div>
-    );
-}
+                })}
+            </nav>
+        );
+    },
+);
+IndicatorsBase.displayName = 'SliderIndicators';
 
 export const SliderPrev = markControlSlot(PrevButtonBase, 'prev');
 export const SliderNext = markControlSlot(NextButtonBase, 'next');
 export const SliderFullscreen = markControlSlot(FullscreenButtonBase, 'fullscreen');
 export const SliderIndicators = markControlSlot(IndicatorsBase, 'indicators');
 
-export function Slider({
-    label,
-    items,
-    playButton = 'auto',
-    cols = 1,
-    gap = 'md',
-    variant = 'default',
-    effect = 'slide',
-    orientation = 'horizontal',
-    align = 'start',
-    snap = 'mandatory',
-    peek,
-    duration,
-    step = 1,
-    value,
-    defaultValue,
-    initial,
-    loop = true,
-    autoplay = false,
-    pauseOnHover = true,
-    pauseOnFocus = true,
-    controls = true,
-    controlsPosition = 'sides',
-    indicators: indicatorsProp,
-    markers = true,
-    indicatorsPosition = 'bottom',
-    indicatorVariant = 'default',
-    thumbnails: thumbnailsProp,
-    draggable = true,
-    keyboard = false,
-    counter = false,
-    fullscreen = false,
-    onSlideChange,
-    className,
-    style,
-    children,
-    ...props
-}: SliderProps) {
-    const id = useId();
-    const rootRef = useRef<HTMLElement>(null);
-    const trackRef = useRef<HTMLDivElement>(null);
-    const lightboxRef = useRef<HTMLDialogElement>(null);
+export const Slider = React.forwardRef<HTMLElement, SliderProps>(
+    (
+        {
+            label,
+            items,
+            playButton = 'auto',
+            cols = 1,
+            gap = 'md',
+            variant = 'default',
+            effect = 'slide',
+            orientation = 'horizontal',
+            align = 'start',
+            snap = 'mandatory',
+            peek,
+            aspect,
+            duration,
+            step = 1,
+            value,
+            defaultValue,
+            initial,
+            loop = true,
+            autoplay = false,
+            pauseOnHover = true,
+            pauseOnFocus = true,
+            controls = true,
+            controlsPosition = 'sides',
+            indicators: indicatorsProp,
+            markers = true,
+            indicatorsPosition = 'bottom',
+            indicatorVariant = 'default',
+            thumbnails: thumbnailsProp,
+            draggable = true,
+            keyboard = false,
+            counter = false,
+            fullscreen = false,
+            onSlideChange,
+            className,
+            style,
+            children,
+            ...props
+        },
+        forwardedRef,
+    ) => {
+        const id = useId();
+        const rootRef = useRef<HTMLElement>(null);
+        const trackRef = useRef<HTMLDivElement>(null);
+        const lightboxRef = useRef<HTMLDialogElement>(null);
+        const lastNavRef = useRef<'prev' | 'next' | null>(null);
+        const [statusMessage, setStatusMessage] = useState('');
+
+        const setRootRef = useCallback(
+            (node: HTMLElement | null) => {
+                (rootRef as React.MutableRefObject<HTMLElement | null>).current = node;
+                if (typeof forwardedRef === 'function') {
+                    forwardedRef(node);
+                } else if (forwardedRef && typeof forwardedRef === 'object') {
+                    (forwardedRef as React.MutableRefObject<HTMLElement | null>).current = node;
+                }
+            },
+            [forwardedRef],
+        );
 
     const { slideNodes, customSlots } = useMemo(() => {
         const slides: React.ReactNode[] = [];
@@ -981,11 +1057,14 @@ export function Slider({
     }, [cols]);
 
     const commitIndex = useCallback(
-        (rawIdx: number, options?: { instant?: boolean }) => {
+        (rawIdx: number, options?: { instant?: boolean; announce?: boolean }) => {
             if (totalSlides === 0) return;
             const nextIdx = Math.max(0, Math.min(rawIdx, maxIndex));
             if (!isControlled) setUncontrolledIndex(nextIdx);
             onSlideChange?.(nextIdx);
+            if (options?.announce !== false) {
+                setStatusMessage(`Slide ${nextIdx + 1} of ${totalSlides}`);
+            }
 
             const track = trackRef.current;
             if (!track || isStacked) return;
@@ -1024,14 +1103,37 @@ export function Slider({
     const canPrev = totalSlides > 1 && (loop || activeIndex > 0);
     const canNext = totalSlides > 1 && (loop || activeIndex < maxIndex);
 
+    useEffect(() => {
+        const root = rootRef.current;
+        const pendingNav = lastNavRef.current;
+        lastNavRef.current = null;
+        if (!root || typeof document === 'undefined') return;
+        const active = document.activeElement;
+        const prevBtn = root.querySelector<HTMLButtonElement>('[data-vibe-slider-control="prev"]');
+        const nextBtn = root.querySelector<HTMLButtonElement>('[data-vibe-slider-control="next"]');
+        const prevWasFocused = Boolean(
+            prevBtn && (active === prevBtn || (pendingNav === 'prev' && (!active || active === document.body))),
+        );
+        const nextWasFocused = Boolean(
+            nextBtn && (active === nextBtn || (pendingNav === 'next' && (!active || active === document.body))),
+        );
+        if (!canPrev && prevWasFocused && canNext && nextBtn) {
+            nextBtn.focus();
+        } else if (!canNext && nextWasFocused && canPrev && prevBtn) {
+            prevBtn.focus();
+        }
+    }, [canNext, canPrev]);
+
     const prev = useCallback(() => {
         if (!canPrev) return;
+        lastNavRef.current = 'prev';
         const nextIdx = activeIndex <= 0 ? (loop ? maxIndex : 0) : Math.max(0, activeIndex - pageSize);
         commitIndex(nextIdx);
     }, [activeIndex, canPrev, commitIndex, loop, maxIndex, pageSize]);
 
     const next = useCallback(() => {
         if (!canNext) return;
+        lastNavRef.current = 'next';
         const nextIdx = activeIndex >= maxIndex ? (loop ? 0 : maxIndex) : Math.min(maxIndex, activeIndex + pageSize);
         commitIndex(nextIdx);
     }, [activeIndex, canNext, commitIndex, loop, maxIndex, pageSize]);
@@ -1099,6 +1201,30 @@ export function Slider({
         }
     }, [lightboxOpen]);
 
+    useEffect(() => {
+        if (!lightboxOpen || typeof window === 'undefined') return;
+        const onLightboxKey = (e: KeyboardEvent) => {
+            if (e.metaKey || e.ctrlKey || e.altKey || totalSlides <= 1) return;
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                setLightboxIndex((curr) => {
+                    const nextIdx = (curr - 1 + totalSlides) % totalSlides;
+                    commitIndex(nextIdx, { instant: true });
+                    return nextIdx;
+                });
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                setLightboxIndex((curr) => {
+                    const nextIdx = (curr + 1) % totalSlides;
+                    commitIndex(nextIdx, { instant: true });
+                    return nextIdx;
+                });
+            }
+        };
+        window.addEventListener('keydown', onLightboxKey);
+        return () => window.removeEventListener('keydown', onLightboxKey);
+    }, [commitIndex, lightboxOpen, totalSlides]);
+
     const resolvedThumbnails = useMemo<SliderThumbnailItem[]>(() => {
         if (thumbnailsProp && thumbnailsProp.length > 0) {
             return thumbnailsProp.map((item, idx) =>
@@ -1124,8 +1250,11 @@ export function Slider({
         ...(duration ? { '--vibe-slider-duration': `${duration}ms` } : {}),
     } as React.CSSProperties;
 
-    const showSideControls = controls && controlsPosition === 'sides' && totalSlides > 1;
-    const showGroupedControls = controls && controlsPosition !== 'sides' && totalSlides > 1;
+    const isSidePosition = controlsPosition === 'sides' || controlsPosition === 'inside';
+    const isOutsidePosition = controlsPosition === 'outside';
+    const showSideControls = Boolean(controls && isSidePosition && totalSlides > 1);
+    const showOutsideControls = Boolean(controls && isOutsidePosition && totalSlides > 1);
+    const showGroupedControls = Boolean(controls && !isSidePosition && !isOutsidePosition && totalSlides > 1);
     const showPlayButton = playButton === true || (playButton === 'auto' && autoplayMs > 0) || React.isValidElement(playButton);
     const hoverRevealClass = controls === 'hover' ? 'vibe-slider-controls-hover' : '';
 
@@ -1195,6 +1324,7 @@ export function Slider({
             navStops,
             activeStopIndex,
             fullscreen,
+            aspect,
             controlsPosition,
             indicators: resolvedIndicators,
             indicatorsPosition,
@@ -1210,6 +1340,7 @@ export function Slider({
         [
             activeIndex,
             activeStopIndex,
+            aspect,
             canNext,
             canPrev,
             commitIndex,
@@ -1268,7 +1399,7 @@ export function Slider({
     return (
         <SliderContext.Provider value={ctxValue}>
             <section
-                ref={rootRef}
+                ref={setRootRef}
                 role="region"
                 aria-roledescription="carousel"
                 aria-label={label ?? 'Image slider'}
@@ -1297,42 +1428,8 @@ export function Slider({
             >
                 {topControlsHeader}
 
-                <div className="vibe-slider-viewport relative">
-                    <div
-                        ref={trackRef}
-                        onPointerDown={handlePointerDown}
-                        onPointerMove={handlePointerMove}
-                        onPointerUp={endDrag}
-                        onPointerCancel={endDrag}
-                        className={cn(
-                            'vibe-slider-track',
-                            isDragging && 'is-dragging cursor-grabbing',
-                            peek && 'px-(--vibe-slider-peek)',
-                        )}
-                    >
-                        {slideNodes.map((slide, idx) => {
-                            const isSliderItemElement =
-                                React.isValidElement(slide) && slide.type === SliderItem;
-                            return (
-                                <SlideIndexContext.Provider key={(React.isValidElement(slide) && slide.key) || idx} value={idx}>
-                                    {isSliderItemElement ? (
-                                        slide
-                                    ) : (
-                                        <div
-                                            data-slide-index={idx}
-                                            aria-roledescription="slide"
-                                            className={cn(
-                                                'vibe-slider-item',
-                                                isStacked && idx === activeIndex && 'is-active',
-                                            )}
-                                        >
-                                            {slide}
-                                        </div>
-                                    )}
-                                </SlideIndexContext.Provider>
-                            );
-                        })}
-                    </div>
+                <div className={cn('vibe-slider-viewport relative', showOutsideControls && 'flex items-center gap-2 sm:gap-3')}>
+                    {showOutsideControls && <div className="shrink-0 z-20">{renderedPrev}</div>}
 
                     {showSideControls && (
                         <>
@@ -1355,11 +1452,61 @@ export function Slider({
                         </>
                     )}
 
+                    {indicatorsPosition === 'top-inside' && renderedIndicators && (
+                        <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex justify-center px-3">
+                            <div className="pointer-events-auto">{renderedIndicators}</div>
+                        </div>
+                    )}
+
+                    <div
+                        ref={trackRef}
+                        role="group"
+                        tabIndex={0}
+                        aria-label="Slides"
+                        onPointerDown={handlePointerDown}
+                        onPointerMove={handlePointerMove}
+                        onPointerUp={endDrag}
+                        onPointerCancel={endDrag}
+                        className={cn(
+                            'vibe-slider-track focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2',
+                            showOutsideControls && 'flex-1 min-w-0',
+                            isDragging && 'is-dragging cursor-grabbing',
+                            peek && 'px-(--vibe-slider-peek)',
+                        )}
+                    >
+                        {slideNodes.map((slide, idx) => {
+                            const isSliderItemElement =
+                                React.isValidElement(slide) && slide.type === SliderItem;
+                            return (
+                                <SlideIndexContext.Provider key={(React.isValidElement(slide) && slide.key) || idx} value={idx}>
+                                    {isSliderItemElement ? (
+                                        slide
+                                    ) : (
+                                        <div
+                                            role="group"
+                                            data-slide-index={idx}
+                                            aria-roledescription="slide"
+                                            aria-label={`Slide ${idx + 1} of ${totalSlides}`}
+                                            className={cn(
+                                                'vibe-slider-item',
+                                                isStacked && idx === activeIndex && 'is-active',
+                                            )}
+                                        >
+                                            {slide}
+                                        </div>
+                                    )}
+                                </SlideIndexContext.Provider>
+                            );
+                        })}
+                    </div>
+
+                    {showOutsideControls && <div className="shrink-0 z-20">{renderedNext}</div>}
+
                     {customSlots.fullscreen && (
                         <div className="absolute top-2.5 right-2.5 z-10">{customSlots.fullscreen}</div>
                     )}
 
-                    {indicatorsPosition === 'inside' && renderedIndicators && (
+                    {(indicatorsPosition === 'inside' || indicatorsPosition === 'bottom-inside') && renderedIndicators && (
                         <div className="absolute inset-x-0 bottom-3 z-10 flex justify-center px-3">
                             {renderedIndicators}
                         </div>
@@ -1370,7 +1517,7 @@ export function Slider({
                     <div
                         className={cn(
                             'mt-3 flex flex-wrap items-center gap-3',
-                            controlsPosition === 'bottom-right'
+                            controlsPosition === 'bottom-right' || controlsPosition === 'bottom-between'
                                 ? 'justify-between'
                                 : controlsPosition === 'bottom-left'
                                     ? 'justify-between flex-row-reverse'
@@ -1385,7 +1532,7 @@ export function Slider({
                                     type="button"
                                     onClick={toggleAutoplay}
                                     aria-label={isPlaying ? 'Pause autoplay' : 'Play autoplay'}
-                                    className="inline-flex size-7 items-center justify-center rounded-md border border-border bg-background text-xs text-muted-foreground hover:bg-muted cursor-pointer"
+                                    className="inline-flex size-7 min-w-6 min-h-6 items-center justify-center rounded-md border border-border bg-background text-xs text-muted-foreground hover:bg-muted cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     {isPlaying ? (
                                         <svg className="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1411,9 +1558,15 @@ export function Slider({
                     </div>
                 )}
 
+                <p className="sr-only" role="status" aria-live="polite">
+                    {statusMessage}
+                </p>
+
                 {fullscreen && (
                     <dialog
                         ref={lightboxRef}
+                        aria-label="Fullscreen slide preview"
+                        {...({ closedby: 'any' } as Record<string, unknown>)}
                         onClose={() => setLightboxOpen(false)}
                         onClick={(e) => {
                             if (e.target === lightboxRef.current) setLightboxOpen(false);
@@ -1433,7 +1586,7 @@ export function Slider({
                                         commitIndex(nextIdx, { instant: true });
                                     }}
                                     aria-label="Previous fullscreen slide"
-                                    className="inline-flex size-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                                    className="inline-flex size-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                                 >
                                     <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                         <path d="m15 18-6-6 6-6" />
@@ -1447,7 +1600,7 @@ export function Slider({
                                         commitIndex(nextIdx, { instant: true });
                                     }}
                                     aria-label="Next fullscreen slide"
-                                    className="inline-flex size-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                                    className="inline-flex size-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                                 >
                                     <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                         <path d="m9 18 6-6-6-6" />
@@ -1457,7 +1610,7 @@ export function Slider({
                                     type="button"
                                     onClick={() => setLightboxOpen(false)}
                                     aria-label="Close fullscreen"
-                                    className="inline-flex size-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                                    className="inline-flex size-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                                 >
                                     <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                         <path d="M18 6 6 18M6 6l12 12" />
@@ -1484,4 +1637,6 @@ export function Slider({
             </section>
         </SliderContext.Provider>
     );
-}
+},
+);
+Slider.displayName = 'Slider';

@@ -338,11 +338,6 @@ export function applyVibeTheme(userConfig, isDark = isDarkMode(), ctx = null) {
 
     config.options.plugins.tooltip = {
         enabled: true,
-        backgroundColor: tooltipBg,
-        titleColor: tooltipTitle,
-        bodyColor: tooltipBody,
-        borderColor: tooltipBorder,
-        borderWidth: 1,
         padding: {
             top: 8,
             bottom: 8,
@@ -364,7 +359,12 @@ export function applyVibeTheme(userConfig, isDark = isDarkMode(), ctx = null) {
             size: 12,
             weight: '400'
         },
-        ...userTooltip
+        ...userTooltip,
+        backgroundColor: tooltipBg,
+        titleColor: tooltipTitle,
+        bodyColor: tooltipBody,
+        borderColor: tooltipBorder,
+        borderWidth: userTooltip.borderWidth ?? 1,
     };
 
     // Parse callback functions if serialized as string in config.options.plugins.tooltip.callbacks

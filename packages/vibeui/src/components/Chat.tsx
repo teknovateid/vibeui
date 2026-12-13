@@ -244,28 +244,31 @@ export interface ChatProps extends React.HTMLAttributes<HTMLDivElement> {
 /**
  * Conversation container orchestrating thread alignment, auto-scroll, optional card framing, and empty state.
  */
-export function Chat({
-    align = 'split',
-    gap = 'md',
-    autoScroll = false,
-    variant,
-    size,
-    tail,
-    surface = false,
-    locale,
-    label,
-    emptyTitle,
-    emptyDescription,
-    emptyState,
-    header,
-    composer,
-    footer,
-    className,
-    logClassName,
-    children,
-    id,
-    ...props
-}: ChatProps) {
+export const Chat = React.forwardRef<HTMLDivElement, ChatProps>(function Chat(
+    {
+        align = 'split',
+        gap = 'md',
+        autoScroll = false,
+        variant,
+        size,
+        tail,
+        surface = false,
+        locale,
+        label,
+        emptyTitle,
+        emptyDescription,
+        emptyState,
+        header,
+        composer,
+        footer,
+        className,
+        logClassName,
+        children,
+        id,
+        ...props
+    },
+    ref,
+) {
     const generatedId = React.useId().replace(/:/g, '');
     const chatId = id ?? `vibe-chat-${generatedId}`;
     const resolvedLocale = useResolvedLocale(locale);
@@ -314,12 +317,27 @@ export function Chat({
         return () => el.removeEventListener('scroll', onScroll);
     }, [autoScroll]);
 
+    const prevLastElRef = React.useRef<Element | null>(null);
     React.useEffect(() => {
-        if (!autoScroll || !hasChildren) return;
-        if (isNearBottomRef.current) {
+        const el = logRef.current;
+        const lastEl = el?.lastElementChild ?? null;
+        if (!autoScroll || !hasChildren) {
+            prevLastElRef.current = lastEl;
+            return;
+        }
+        const isInitialOrNewLast = lastEl !== prevLastElRef.current;
+        prevLastElRef.current = lastEl;
+        if (!isInitialOrNewLast) return;
+
+        const hasOutgoingAddition = Boolean(
+            lastEl &&
+                (lastEl.classList.contains('vibe-chat-row-end') ||
+                    lastEl.querySelector?.('.vibe-chat-row-end')),
+        );
+        if (isNearBottomRef.current || hasOutgoingAddition) {
             scrollLogToBottom(true);
         }
-    }, [autoScroll, childArray.length, hasChildren, scrollLogToBottom]);
+    }, [autoScroll, children, hasChildren, scrollLogToBottom]);
 
     const ctxValue = React.useMemo<ChatContextValue>(
         () => ({ align, variant, size, tail, locale: resolvedLocale }),
@@ -329,6 +347,7 @@ export function Chat({
     return (
         <ChatContext.Provider value={ctxValue}>
             <div
+                ref={ref}
                 id={chatId}
                 className={cn(
                     'vibe-chat w-full',
@@ -386,7 +405,8 @@ export function Chat({
             </div>
         </ChatContext.Provider>
     );
-}
+});
+Chat.displayName = 'Chat';
 
 export interface ChatBubbleProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
     /** Message direction side relative to the current user. */
@@ -450,39 +470,42 @@ export interface ChatBubbleProps extends Omit<React.HTMLAttributes<HTMLDivElemen
 /**
  * Individual message bubble supporting avatars, grouped stacks, replies, size-16 attachments, Lightbox zoom, reactions, and status.
  */
-export function ChatBubble({
-    position = 'start',
-    variant,
-    size,
-    tail,
-    grouped = false,
-    avatar,
-    avatarSize = 'sm',
-    showAvatar = true,
-    avatarSlot,
-    name,
-    role,
-    time,
-    edited = false,
-    status = null,
-    reply = null,
-    replySlot,
-    attachments = EMPTY_ATTACHMENTS,
-    lightbox = true,
-    attachmentsSlot,
-    reactions = EMPTY_REACTIONS,
-    onReactionClick,
-    onRetry,
-    header,
-    footer,
-    actions,
-    maxWidth = 'max-w-[85%] sm:max-w-[75%]',
-    locale,
-    className,
-    bubbleClassName,
-    children,
-    ...props
-}: ChatBubbleProps) {
+export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(function ChatBubble(
+    {
+        position = 'start',
+        variant,
+        size,
+        tail,
+        grouped = false,
+        avatar,
+        avatarSize = 'sm',
+        showAvatar = true,
+        avatarSlot,
+        name,
+        role,
+        time,
+        edited = false,
+        status = null,
+        reply = null,
+        replySlot,
+        attachments = EMPTY_ATTACHMENTS,
+        lightbox = true,
+        attachmentsSlot,
+        reactions = EMPTY_REACTIONS,
+        onReactionClick,
+        onRetry,
+        header,
+        footer,
+        actions,
+        maxWidth = 'max-w-[85%] sm:max-w-[75%]',
+        locale,
+        className,
+        bubbleClassName,
+        children,
+        ...props
+    },
+    ref,
+) {
     const chatCtx = React.useContext(ChatContext);
     const resolvedLocale = useResolvedLocale(locale, chatCtx?.locale);
     const i18n = resolveChatI18n(resolvedLocale);
@@ -558,6 +581,7 @@ export function ChatBubble({
 
     return (
         <div
+            ref={ref}
             className={cn(
                 'vibe-chat-row group/chatrow flex items-start gap-2.5 w-full',
                 rowPositionClass,
@@ -681,6 +705,8 @@ export function ChatBubble({
                                                         <img
                                                             src={attSrc}
                                                             alt={attName}
+                                                            loading="lazy"
+                                                            decoding="async"
                                                             className="size-full object-cover transition-transform duration-150 hover:scale-105"
                                                         />
                                                     </button>
@@ -688,6 +714,8 @@ export function ChatBubble({
                                                     <img
                                                         src={attSrc}
                                                         alt={attName}
+                                                        loading="lazy"
+                                                        decoding="async"
                                                         className="size-full object-cover"
                                                     />
                                                 )}
@@ -761,13 +789,13 @@ export function ChatBubble({
                                         .replace(':count', String(count))}
                                     onClick={() => handleReactionToggle(idx)}
                                     className={cn(
-                                        'inline-flex items-center gap-1 h-6 px-2 rounded-full border text-[11px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                        'inline-flex items-center justify-center gap-1 h-6 min-w-6 px-2 rounded-full border text-[11px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                         isActive
                                             ? 'bg-primary/12 border-primary/35 text-primary'
                                             : 'bg-card border-border text-muted-foreground hover:text-foreground hover:bg-muted/60',
                                     )}
                                 >
-                                    <span>{rx.emoji}</span>
+                                    <span aria-hidden="true">{rx.emoji}</span>
                                     <span className="tabular-nums text-[10px]">{count}</span>
                                 </button>
                             );
@@ -884,7 +912,8 @@ export function ChatBubble({
             ) : null}
         </div>
     );
-}
+});
+ChatBubble.displayName = 'ChatBubble';
 
 export interface ChatTypingProps extends React.HTMLAttributes<HTMLDivElement> {
     /** Message direction side. */
@@ -910,19 +939,22 @@ export interface ChatTypingProps extends React.HTMLAttributes<HTMLDivElement> {
 /**
  * Animated three-dot typing indicator bubble supporting reduced motion.
  */
-export function ChatTyping({
-    position = 'start',
-    variant = 'secondary',
-    avatar,
-    avatarSize = 'sm',
-    showAvatar = true,
-    name,
-    label,
-    tail,
-    locale,
-    className,
-    ...props
-}: ChatTypingProps) {
+export const ChatTyping = React.forwardRef<HTMLDivElement, ChatTypingProps>(function ChatTyping(
+    {
+        position = 'start',
+        variant = 'secondary',
+        avatar,
+        avatarSize = 'sm',
+        showAvatar = true,
+        name,
+        label,
+        tail,
+        locale,
+        className,
+        ...props
+    },
+    ref,
+) {
     const chatCtx = React.useContext(ChatContext);
     const resolvedLocale = useResolvedLocale(locale, chatCtx?.locale);
     const i18n = resolveChatI18n(resolvedLocale);
@@ -940,6 +972,7 @@ export function ChatTyping({
 
     return (
         <div
+            ref={ref}
             role="status"
             aria-label={resolvedAria}
             className={cn(
@@ -990,7 +1023,8 @@ export function ChatTyping({
             </div>
         </div>
     );
-}
+});
+ChatTyping.displayName = 'ChatTyping';
 
 export interface ChatDateProps extends React.HTMLAttributes<HTMLDivElement> {
     /** Centered pill text (e.g. 'Today', 'Yesterday', 'March 18'). */
@@ -1000,9 +1034,12 @@ export interface ChatDateProps extends React.HTMLAttributes<HTMLDivElement> {
 /**
  * Centered date divider pill separating chronological message groups.
  */
-export function ChatDate({ label, children, className, ...props }: ChatDateProps) {
+export const ChatDate = React.forwardRef<HTMLDivElement, ChatDateProps>(function ChatDate(
+    { label, children, className, ...props },
+    ref,
+) {
     return (
-        <div className={cn('vibe-chat-date flex items-center gap-3 my-1 w-full', className)} {...props}>
+        <div ref={ref} className={cn('vibe-chat-date flex items-center gap-3 my-1 w-full', className)} {...props}>
             <span className="flex-1 h-px bg-border/70" aria-hidden="true" />
             <span className="inline-flex items-center rounded-full border border-border/80 bg-muted/60 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground select-none">
                 {label ?? children}
@@ -1010,4 +1047,5 @@ export function ChatDate({ label, children, className, ...props }: ChatDateProps
             <span className="flex-1 h-px bg-border/70" aria-hidden="true" />
         </div>
     );
-}
+});
+ChatDate.displayName = 'ChatDate';

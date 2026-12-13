@@ -201,7 +201,7 @@
         }
     }"
     @vibe:todo-subtask-toggle.stop="updateSubtasks(); $dispatch('vibe:todo-subtask-changed', { itemId: '{{ $itemId }}', subtaskId: $event.detail.subtaskId, completed: $event.detail.completed, total: subtasksCount, completedCount: completedSubtasksCount })"
-    {{ $attributes->twMerge(['class' => "vibe-todo-item " . ($isCompleted ? 'is-completed ' : '') . ($isLocked ? 'is-locked ' : '') . "group relative flex flex-col justify-center gap-0 p-3 sm:p-3.5 transition-all duration-150 select-none {$cardStyles} {$cursorClass}"]) }}
+    {{ $attributes->twMerge(['class' => "vibe-todo-item " . ($isCompleted ? 'is-completed ' : '') . ($isLocked ? 'is-locked ' : '') . "group relative flex flex-col justify-center gap-0 p-3 sm:p-3.5 transition-all duration-150 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {$cardStyles} {$cursorClass}"]) }}
     :class="{
         'opacity-40 scale-[0.99] ring-2 ring-primary/40': (typeof draggingId !== 'undefined' && draggingId === '{{ $itemId }}'),
         'border-t-2 border-t-primary': (typeof dragOverId !== 'undefined' && dragOverId === '{{ $itemId }}' && typeof dragOverPosition !== 'undefined' && dragOverPosition === 'before'),
@@ -223,12 +223,14 @@
                 draggable="false"
                 role="checkbox"
                 aria-checked="{{ $isCompleted ? 'true' : 'false' }}"
+                aria-label="{{ $title ?: 'Toggle task' }}"
                 @click.stop="typeof toggle === 'function' ? toggle('{{ $itemId }}') : null"
                 class="vibe-todo-checkbox-box shrink-0 mt-0.5 flex items-center justify-center size-5 rounded-md border transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 cursor-pointer"
                 vibe:todo:checkbox-box
                 :class="{{ $isCompleted ? 'true' : 'false' }} ? 'bg-primary border-primary text-primary-foreground' : 'bg-background border-input hover:border-primary/60'"
             >
                 <svg 
+                    aria-hidden="true"
                     vibe:todo:check-icon
                     class="vibe-todo-check-icon size-3.5 stroke-[2.5] transition-all duration-150 {{ $isCompleted ? 'opacity-100 scale-100' : 'opacity-0 scale-50' }}" 
                     viewBox="0 0 24 24" 
@@ -270,20 +272,20 @@
                                 aria-label="{{ $isLocked ? __('vibe/todo.unlock_card') : __('vibe/todo.lock_card') }}"
                                 title="{{ $isLocked ? __('vibe/todo.unlock_card') : __('vibe/todo.lock_card') }}"
                                 @click.stop="typeof toggleLock === 'function' ? toggleLock('{{ $itemId }}') : null"
-                                class="vibe-todo-lock-btn p-1 rounded-md transition-all cursor-pointer flex items-center justify-center {{ $isLocked ? 'text-amber-500 dark:text-amber-400' : 'text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-foreground hover:bg-muted' }}"
+                                class="vibe-todo-lock-btn p-1 rounded-md transition-all cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {{ $isLocked ? 'text-amber-500 dark:text-amber-400' : 'text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-foreground hover:bg-muted' }}"
                             >
-                                <svg vibe:todo:lock-icon="locked" class="size-3.5 {{ $isLocked ? '' : 'hidden' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg aria-hidden="true" vibe:todo:lock-icon="locked" class="size-3.5 {{ $isLocked ? '' : 'hidden' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
                                     <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                                 </svg>
-                                <svg vibe:todo:lock-icon="unlocked" class="size-3.5 {{ $isLocked ? 'hidden' : '' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg aria-hidden="true" vibe:todo:lock-icon="unlocked" class="size-3.5 {{ $isLocked ? 'hidden' : '' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
                                     <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
                                 </svg>
                             </button>
                         @elseif ($isLocked)
                             <div vibe:todo:lock-indicator class="vibe-todo-lock-indicator inline-flex items-center text-muted-foreground/60 p-1" aria-label="{{ __('vibe/todo.locked') }}" title="{{ __('vibe/todo.locked_no_move') }}">
-                                <svg class="size-3.5 select-none pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg aria-hidden="true" class="size-3.5 select-none pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
                                     <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                                 </svg>
@@ -297,9 +299,9 @@
                                 aria-label="{{ __('vibe/todo.delete_task') }}"
                                 title="{{ __('vibe/todo.delete_task') }}"
                                 @click.stop="typeof remove === 'function' ? remove('{{ $itemId }}') : null"
-                                class="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-opacity cursor-pointer flex items-center justify-center"
+                                class="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-opacity cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
-                                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg aria-hidden="true" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M3 6h18"/>
                                     <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
                                     <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
@@ -320,20 +322,20 @@
                             aria-label="{{ $isLocked ? __('vibe/todo.unlock_card') : __('vibe/todo.lock_card') }}"
                             title="{{ $isLocked ? __('vibe/todo.unlock_card') : __('vibe/todo.lock_card') }}"
                             @click.stop="typeof toggleLock === 'function' ? toggleLock('{{ $itemId }}') : null"
-                            class="vibe-todo-lock-btn p-1 rounded-md transition-all cursor-pointer flex items-center justify-center {{ $isLocked ? 'text-amber-500 dark:text-amber-400' : 'text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-foreground hover:bg-muted' }}"
+                            class="vibe-todo-lock-btn p-1 rounded-md transition-all cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {{ $isLocked ? 'text-amber-500 dark:text-amber-400' : 'text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-foreground hover:bg-muted' }}"
                         >
-                            <svg vibe:todo:lock-icon="locked" class="size-3.5 {{ $isLocked ? '' : 'hidden' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg aria-hidden="true" vibe:todo:lock-icon="locked" class="size-3.5 {{ $isLocked ? '' : 'hidden' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                 <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
                                 <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                             </svg>
-                            <svg vibe:todo:lock-icon="unlocked" class="size-3.5 {{ $isLocked ? 'hidden' : '' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg aria-hidden="true" vibe:todo:lock-icon="unlocked" class="size-3.5 {{ $isLocked ? 'hidden' : '' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                 <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
                                 <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
                             </svg>
                         </button>
                     @elseif ($isLocked)
                         <div vibe:todo:lock-indicator class="vibe-todo-lock-indicator inline-flex items-center text-muted-foreground/60 p-1" aria-label="{{ __('vibe/todo.locked') }}" title="{{ __('vibe/todo.locked_no_move') }}">
-                            <svg class="size-3.5 select-none pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg aria-hidden="true" class="size-3.5 select-none pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                 <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
                                 <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                             </svg>
@@ -347,9 +349,9 @@
                                 aria-label="{{ __('vibe/todo.delete_task') }}"
                                 title="{{ __('vibe/todo.delete_task') }}"
                                 @click.stop="typeof remove === 'function' ? remove('{{ $itemId }}') : null"
-                                class="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-opacity cursor-pointer flex items-center justify-center"
+                                class="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-opacity cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
-                                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg aria-hidden="true" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M3 6h18"/>
                                     <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
                                     <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
@@ -374,7 +376,7 @@
                         @if (!empty($dueDate))
                             <vibe:badge variant="outline" size="sm" class="{{ $dueDateClasses }}" title="{{ $dueDateTooltip }}">
                                 <x-slot:icon>
-                                    <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                    <svg aria-hidden="true" class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                                 </x-slot:icon>
                                 {{ $dueDate }}
                             </vibe:badge>
@@ -410,9 +412,9 @@
                                 title="{{ __('vibe/todo.move_prev_col') }}"
                                 x-show="typeof canMovePrev === 'function' && canMovePrev('{{ $itemId }}')"
                                 @click.stop="typeof moveToPrevGroup === 'function' ? moveToPrevGroup('{{ $itemId }}') : null"
-                                class="p-1 rounded-md text-muted-foreground/70 hover:text-foreground hover:bg-muted active:scale-95 transition-all cursor-pointer"
+                                class="p-1 rounded-md text-muted-foreground/70 hover:text-foreground hover:bg-muted active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
-                                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg aria-hidden="true" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="m15 18-6-6 6-6"/>
                                 </svg>
                             </button>
@@ -423,9 +425,9 @@
                                 title="{{ __('vibe/todo.move_next_col') }}"
                                 x-show="typeof canMoveNext === 'function' && canMoveNext('{{ $itemId }}')"
                                 @click.stop="typeof moveToNextGroup === 'function' ? moveToNextGroup('{{ $itemId }}') : null"
-                                class="p-1 rounded-md text-muted-foreground/70 hover:text-foreground hover:bg-muted active:scale-95 transition-all cursor-pointer"
+                                class="p-1 rounded-md text-muted-foreground/70 hover:text-foreground hover:bg-muted active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
-                                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg aria-hidden="true" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="m9 18 6-6-6-6"/>
                                 </svg>
                             </button>

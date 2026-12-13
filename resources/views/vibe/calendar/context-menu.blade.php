@@ -2,6 +2,7 @@
     x-ref="contextMenu"
     x-show="contextMenuEnabled && ctxMenu.open"
     x-cloak
+    role="menu"
     focusgroup="menu nomemory"
     aria-label="{{ $i18n['context_menu_label'] ?? 'Calendar actions' }}"
     :style="'left: ' + ctxMenu.x + 'px; top: ' + ctxMenu.y + 'px;'"

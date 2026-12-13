@@ -700,6 +700,19 @@ export function vibeSlider(config = {}) {
             }
         },
 
+        redirectDisabledControlFocus() {
+            if (typeof document === 'undefined' || !this.$el) return;
+            const active = document.activeElement;
+            if (!active) return;
+            const prevBtn = this.$refs?.prevBtn || this.$el.querySelector('[vibe\\:slider\\:control="prev"]');
+            const nextBtn = this.$refs?.nextBtn || this.$el.querySelector('[vibe\\:slider\\:control="next"]');
+            if (!this.canPrev && prevBtn && active === prevBtn && this.canNext && nextBtn) {
+                nextBtn.focus();
+            } else if (!this.canNext && nextBtn && active === nextBtn && this.canPrev && prevBtn) {
+                prevBtn.focus();
+            }
+        },
+
         finalizeSettledSlide(index, { announce = true } = {}) {
             this.pendingTarget = null;
             this._scriptedDeadline = 0;
@@ -711,6 +724,7 @@ export function vibeSlider(config = {}) {
                 this.updateParkState(index, { instant: true });
             }
             this.updateProgress();
+            this.redirectDisabledControlFocus();
             if (announce) {
                 this.announceSlide(index);
                 this.$dispatch('slider-change', { id: this.id, index, total: this.totalSlides });
@@ -765,6 +779,7 @@ export function vibeSlider(config = {}) {
                 this.updateActiveClasses(clamped);
                 this.pauseInactiveMedia(clamped);
                 this.updateProgress();
+                this.redirectDisabledControlFocus();
                 if (announce && prevIndex !== clamped) {
                     this.announceSlide(clamped);
                     this.$dispatch('slider-change', { id: this.id, index: clamped, total: this.totalSlides });

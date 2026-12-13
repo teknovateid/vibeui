@@ -19,7 +19,7 @@
         <div class="flex items-center gap-2">
             <template x-if="store && !store.isStandalone && store.total > 0">
                 <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-medium text-neutral-200 shadow-sm tracking-wide">
-                    <svg class="size-3.5 opacity-70" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg aria-hidden="true" class="size-3.5 opacity-70" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="18" height="18" x="3" y="3" rx="2"/>
                         <path d="m3 9 18 0"/>
                     </svg>
@@ -37,11 +37,11 @@
                         type="button"
                         @click="store && store.zoomOut()"
                         :disabled="!store || store.zoom <= 1"
-                        class="size-8 sm:size-9 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:pointer-events-none text-neutral-200 hover:text-white transition-all flex items-center justify-center cursor-pointer focus:outline-none"
+                        class="size-8 sm:size-9 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:pointer-events-none text-neutral-200 hover:text-white transition-all flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                         title="{{ __('vibe/image.zoom_out') }}"
                         aria-label="{{ __('vibe/image.zoom_out_aria') }}"
                     >
-                        <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg aria-hidden="true" class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="11" cy="11" r="8"/>
                             <line x1="21" x2="16.65" y1="21" y2="16.65"/>
                             <line x1="8" x2="14" y1="11" y2="11"/>
@@ -52,7 +52,7 @@
                     <button
                         type="button"
                         @click="store && store.resetZoom()"
-                        class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] sm:text-xs font-mono font-medium text-neutral-200 hover:text-white transition-all cursor-pointer focus:outline-none min-w-12 text-center"
+                        class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] sm:text-xs font-mono font-medium text-neutral-200 hover:text-white transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 min-w-12 text-center"
                         title="{{ __('vibe/image.reset_zoom') }}"
                         aria-label="{{ __('vibe/image.reset_zoom_aria') }}"
                     >
@@ -64,11 +64,11 @@
                         type="button"
                         @click="store && store.zoomIn()"
                         :disabled="!store || store.zoom >= 3"
-                        class="size-8 sm:size-9 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:pointer-events-none text-neutral-200 hover:text-white transition-all flex items-center justify-center cursor-pointer focus:outline-none"
+                        class="size-8 sm:size-9 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:pointer-events-none text-neutral-200 hover:text-white transition-all flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                         title="{{ __('vibe/image.zoom_in') }}"
                         aria-label="{{ __('vibe/image.zoom_in_aria') }}"
                     >
-                        <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg aria-hidden="true" class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="11" cy="11" r="8"/>
                             <line x1="21" x2="16.65" y1="21" y2="16.65"/>
                             <line x1="11" x2="11" y1="8" y2="14"/>
@@ -83,18 +83,18 @@
                         type="button"
                         @click="store && store.download()"
                         :disabled="!store || store.isDownloading"
-                        class="size-8 sm:size-9 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-50 disabled:pointer-events-none text-neutral-200 hover:text-white transition-all flex items-center justify-center cursor-pointer focus:outline-none"
+                        class="size-8 sm:size-9 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-50 disabled:pointer-events-none text-neutral-200 hover:text-white transition-all flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                         title="{{ __('vibe/image.download') }}"
                         aria-label="{{ __('vibe/image.download_aria') }}"
                     >
                         <template x-if="store && store.isDownloading">
-                            <svg class="size-4 animate-spin text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <svg aria-hidden="true" class="size-4 animate-spin text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                             </svg>
                         </template>
                         <template x-if="!store || !store.isDownloading">
-                            <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg aria-hidden="true" class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                                 <polyline points="7 10 12 15 17 10"/>
                                 <line x1="12" x2="12" y1="15" y2="3"/>
@@ -108,11 +108,11 @@
             <button
                 type="button"
                 @click="store && store.close()"
-                class="size-8 sm:size-9 rounded-full bg-white/10 hover:bg-white/25 text-neutral-200 hover:text-white transition-all flex items-center justify-center cursor-pointer focus:outline-none ml-1 group"
+                class="size-8 sm:size-9 rounded-full bg-white/10 hover:bg-white/25 text-neutral-200 hover:text-white transition-all flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ml-1 group"
                 title="{{ __('vibe/image.close') }}"
                 aria-label="{{ __('vibe/image.close_aria') }}"
             >
-                <svg class="size-4 group-hover:rotate-90 transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg aria-hidden="true" class="size-4 group-hover:rotate-90 transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M18 6 6 18M6 6l12 12"/>
                 </svg>
             </button>
@@ -131,11 +131,11 @@
             <button
                 type="button"
                 @click.stop="store.prev()"
-                class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 size-11 sm:size-12 rounded-full bg-black/40 hover:bg-black/70 active:scale-95 text-white/80 hover:text-white backdrop-blur-md border border-white/15 flex items-center justify-center transition-all cursor-pointer shadow-lg focus:outline-none"
+                class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 size-11 sm:size-12 rounded-full bg-black/40 hover:bg-black/70 active:scale-95 text-white/80 hover:text-white backdrop-blur-md border border-white/15 flex items-center justify-center transition-all cursor-pointer shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                 title="{{ __('vibe/image.prev') }}"
                 aria-label="{{ __('vibe/image.prev_aria') }}"
             >
-                <svg class="size-6 -ml-0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg aria-hidden="true" class="size-6 -ml-0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="15 18 9 12 15 6"/>
                 </svg>
             </button>
@@ -170,11 +170,11 @@
             <button
                 type="button"
                 @click.stop="store.next()"
-                class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 size-11 sm:size-12 rounded-full bg-black/40 hover:bg-black/70 active:scale-95 text-white/80 hover:text-white backdrop-blur-md border border-white/15 flex items-center justify-center transition-all cursor-pointer shadow-lg focus:outline-none"
+                class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 size-11 sm:size-12 rounded-full bg-black/40 hover:bg-black/70 active:scale-95 text-white/80 hover:text-white backdrop-blur-md border border-white/15 flex items-center justify-center transition-all cursor-pointer shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                 title="{{ __('vibe/image.next') }}"
                 aria-label="{{ __('vibe/image.next_aria') }}"
             >
-                <svg class="size-6 -mr-0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg aria-hidden="true" class="size-6 -mr-0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="9 18 15 12 9 6"/>
                 </svg>
             </button>

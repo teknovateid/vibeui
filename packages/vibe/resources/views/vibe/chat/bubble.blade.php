@@ -222,10 +222,10 @@
                                             title="{{ $attName }}"
                                             class="block size-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         >
-                                            <img src="{{ $attSrc }}" alt="{{ $attName }}" class="size-full object-cover transition-transform duration-150 hover:scale-105" />
+                                            <img src="{{ $attSrc }}" alt="{{ $attName }}" loading="lazy" decoding="async" class="size-full object-cover transition-transform duration-150 hover:scale-105" />
                                         </button>
                                     @else
-                                        <img src="{{ $attSrc }}" alt="{{ $attName }}" class="size-full object-cover" />
+                                        <img src="{{ $attSrc }}" alt="{{ $attName }}" loading="lazy" decoding="async" class="size-full object-cover" />
                                     @endif
                                 </div>
                             @else
@@ -277,17 +277,18 @@
                         x-data="{ active: @js($isActive), count: @js($count) }"
                         :aria-pressed="active ? 'true' : 'false'"
                         aria-label="{{ $rxLabel }}"
+                        :aria-label="(@js($i18n['react_aria'] ?? 'React with :emoji (:count)')).replace(':emoji', @js($emoji)).replace(':count', String(count))"
                         @click="
                             active = !active;
                             count = Math.max(0, count + (active ? 1 : -1));
                             $el.dispatchEvent(new CustomEvent('vibe:chat-reaction', { bubbles: true, detail: { emoji: @js($emoji), active, count } }));
                         "
-                        class="inline-flex items-center gap-1 h-6 px-2 rounded-full border text-[11px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        class="inline-flex items-center justify-center gap-1 h-6 min-w-6 px-2 rounded-full border text-[11px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         :class="active
                             ? 'bg-primary/12 border-primary/35 text-primary'
                             : 'bg-card border-border text-muted-foreground hover:text-foreground hover:bg-muted/60'"
                     >
-                        <span>{{ $emoji }}</span>
+                        <span aria-hidden="true">{{ $emoji }}</span>
                         <span class="tabular-nums text-[10px]" x-text="count">{{ $count }}</span>
                     </button>
                 @endforeach

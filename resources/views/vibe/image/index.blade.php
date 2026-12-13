@@ -7,6 +7,7 @@
     'initials' => null,
     'lazy' => true,
     'priority' => false,
+    'fetchpriority' => null,
     'fallback' => asset('vibe/images/not-found.png'),
     'skeleton' => true,
     'caption' => null,
@@ -108,7 +109,10 @@
 
     $isLazy = $priority ? false : (bool) $lazy;
     $loadingMode = $isLazy ? 'lazy' : 'eager';
-    $fetchPriority = $priority ? 'high' : ($isLazy ? 'low' : 'auto');
+    $explicitFetchPriority = is_string($fetchpriority) ? strtolower(trim($fetchpriority)) : null;
+    $fetchPriority = $priority
+        ? 'high'
+        : (in_array($explicitFetchPriority, ['high', 'low'], true) ? $explicitFetchPriority : null);
     $decoding = 'async';
 
     // Resolve Aspect Ratio: extract any aspect-* classes from class attribute (supports standard, arbitrary like aspect-[4/3], and responsive variants like sm:aspect-video)
@@ -166,7 +170,7 @@
         $zoomAttributes['tabindex'] = '0';
         $zoomAttributes['role'] = 'button';
         $zoomAttributes['aria-label'] = $alt ?: __('vibe/image.zoom_image');
-        $figureBaseClasses .= ' vibe-image-zoom cursor-zoom-in';
+        $figureBaseClasses .= ' vibe-image-zoom cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
     }
 
     $figureAttributes = $attributes->except(['class', 'aspect'])->merge($zoomAttributes)->merge(['class' => $cleanFigureClass]);
@@ -206,14 +210,14 @@
     <div class="@container relative w-full {{ $hasAspect ? $aspectClasses : 'flex-1 min-h-0' }} overflow-hidden rounded-[inherit]{{ ($hasCaption && $fallbackType === 'initials' && !$hasBgClass) ? ' bg-secondary text-secondary-foreground' : '' }}">
         {{-- Shimmer Skeleton Loading State (Prevents CLS) --}}
         @if ($skeleton && $hasSrc)
-            <div x-show="!loaded && !error" class="vibe-image-skeleton absolute inset-0 bg-muted animate-pulse rounded-[inherit] z-10 pointer-events-none"></div>
+            <div x-show="!loaded && !error" aria-hidden="true" class="vibe-image-skeleton absolute inset-0 bg-muted animate-pulse rounded-[inherit] z-10 pointer-events-none"></div>
         @endif
 
         {{-- Subtle Glassmorphism Zoom Indicator Overlay --}}
         @if ($isZoomable && $zoomIcon)
-            <div class="absolute inset-0 bg-black/25 opacity-0 group-hover/image:opacity-100 group-focus-visible/image:opacity-100 transition-opacity duration-200 flex items-center justify-center pointer-events-none rounded-[inherit] z-20" x-show="!error">
+            <div aria-hidden="true" class="absolute inset-0 bg-black/25 opacity-0 group-hover/image:opacity-100 group-focus-visible/image:opacity-100 transition-opacity duration-200 flex items-center justify-center pointer-events-none rounded-[inherit] z-20" x-show="!error">
                 <div class="size-10 rounded-full p-2 bg-black/40 backdrop-blur-md border border-white/20 text-white flex items-center justify-center shadow-lg transform scale-90 group-hover/image:scale-100 transition-transform duration-200">
-                    <svg class="size-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg aria-hidden="true" class="size-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11" cy="11" r="8"/>
                         <line x1="21" x2="16.65" y1="21" y2="16.65"/>
                         <line x1="11" x2="11" y1="8" y2="14"/>
@@ -238,7 +242,7 @@
                 style="display: none;"
                 class="vibe-image-placeholder {{ $hasAspect ? 'absolute inset-0' : ($hasCustomHeight ? 'w-full h-full' : 'w-full h-full min-h-25') }} flex flex-col items-center justify-center p-4 bg-muted/50 border border-dashed border-border text-muted-foreground rounded-[inherit] transition-opacity duration-300"
             >
-                <svg class="size-7" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg aria-hidden="true" class="size-7" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="8.5" cy="8.5" r="1.5" />
                     <path d="M2.5 12c0-4.714 0-7.071 1.464-8.536C5.43 2 7.786 2 12.5 2c4.714 0 7.071 0 8.536 1.464C22.5 4.93 22.5 7.286 22.5 12c0 4.714 0 7.071-1.464 8.536C19.57 22 17.214 22 12.5 22c-4.714 0-7.071 0-8.536-1.464C2.5 19.07 2.5 16.714 2.5 12Z" />
                     <path d="m2.5 16.5 5.5-5.5a2 2 0 0 1 2.8 0l7.2 7.2" />
@@ -263,7 +267,7 @@
                 @if ($hasSrc) style="display: none;" @endif
                 class="vibe-image-fallback {{ $hasAspect ? 'absolute inset-0' : ($hasCustomHeight ? 'w-full h-full' : 'w-full h-full min-h-25') }} flex flex-col items-center justify-center p-4 bg-muted/50 border border-dashed border-border text-muted-foreground rounded-[inherit] transition-opacity duration-300"
             >
-                <svg class="size-7" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg aria-hidden="true" class="size-7" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="8.5" cy="8.5" r="1.5" />
                     <path d="M2.5 12c0-4.714 0-7.071 1.464-8.536C5.43 2 7.786 2 12.5 2c4.714 0 7.071 0 8.536 1.464C22.5 4.93 22.5 7.286 22.5 12c0 4.714 0 7.071-1.464 8.536C19.57 22 17.214 22 12.5 22c-4.714 0-7.071 0-8.536-1.464C2.5 19.07 2.5 16.714 2.5 12Z" />
                     <path d="m2.5 16.5 5.5-5.5a2 2 0 0 1 2.8 0l7.2 7.2" />
@@ -282,7 +286,7 @@
                 alt="{{ $alt }}"
                 loading="{{ $loadingMode }}"
                 decoding="{{ $decoding }}"
-                fetchpriority="{{ $fetchPriority }}"
+                @if ($fetchPriority) fetchpriority="{{ $fetchPriority }}" @endif
                 x-on:load="loaded = true"
                 x-on:error="error = true"
                 onload="const sk=this.parentElement.querySelector('.vibe-image-skeleton');if(sk)sk.style.display='none';"

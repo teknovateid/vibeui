@@ -215,6 +215,7 @@ export function applyVibeChartTheme<T extends ChartType>(
 
     const datasets = (config.data?.datasets ?? []).map((ds, index) => {
         const next = { ...ds } as Record<string, unknown>;
+        const dsType = typeof next.type === 'string' ? next.type : config.type;
         const fallback = palette[index % palette.length];
 
         if (typeof next.borderColor === 'string') {
@@ -224,9 +225,17 @@ export function applyVibeChartTheme<T extends ChartType>(
                 typeof c === 'string' ? resolveVibeColor(c, isDark, undefined, target) : c,
             );
         } else if (next.borderColor === undefined) {
-            next.borderColor = isRadial && (config.type === 'doughnut' || config.type === 'pie') ? cardBg : fallback;
+            if (['pie', 'doughnut', 'polarArea'].includes(dsType)) {
+                next.borderColor = cardBg;
+                if (next.borderWidth === undefined) {
+                    next.borderWidth = 2;
+                }
+            } else if (['line', 'bar', 'radar', 'scatter', 'bubble'].includes(dsType)) {
+                next.borderColor = fallback;
+            }
         }
 
+        const baseColorForBg = typeof next.borderColor === 'string' ? next.borderColor : fallback;
         if (typeof next.backgroundColor === 'string') {
             next.backgroundColor = resolveVibeColor(next.backgroundColor, isDark, undefined, target);
         } else if (Array.isArray(next.backgroundColor)) {
@@ -234,12 +243,64 @@ export function applyVibeChartTheme<T extends ChartType>(
                 typeof entry === 'string' ? resolveVibeColor(entry, isDark, undefined, target) : entry,
             );
         } else if (next.backgroundColor === undefined) {
-            next.backgroundColor =
-                config.type === 'doughnut' || config.type === 'pie'
-                    ? palette
-                    : config.type === 'polarArea'
-                      ? palette.map((c) => applyAlphaToCssColor(c, 0.72))
-                      : fallback;
+            if (dsType === 'bar') {
+                next.backgroundColor = applyAlphaToCssColor(baseColorForBg, 0.85);
+            } else if (dsType === 'line' && Boolean(next.fill)) {
+                next.backgroundColor = applyAlphaToCssColor(baseColorForBg, 0.15);
+            } else if (dsType === 'radar') {
+                next.backgroundColor = applyAlphaToCssColor(baseColorForBg, 0.2);
+            } else if (dsType === 'scatter' || dsType === 'bubble') {
+                next.backgroundColor = applyAlphaToCssColor(baseColorForBg, 0.55);
+            } else if (dsType === 'polarArea') {
+                next.backgroundColor = palette.map((c) => applyAlphaToCssColor(c, 0.72));
+                if (next.borderColor === undefined) next.borderColor = cardBg;
+                if (next.borderWidth === undefined) next.borderWidth = 2;
+            } else if (dsType === 'doughnut' || dsType === 'pie') {
+                next.backgroundColor = palette;
+                if (next.borderColor === undefined) next.borderColor = cardBg;
+                if (next.borderWidth === undefined) next.borderWidth = 2;
+            } else {
+                next.backgroundColor = fallback;
+            }
+        }
+
+        if (dsType === 'line' || dsType === 'radar') {
+            if (next.tension === undefined) {
+                next.tension = dsType === 'line' ? 0.35 : 0;
+            }
+            if (next.borderWidth === undefined) {
+                next.borderWidth = 2.5;
+            }
+            if (next.pointRadius === undefined) {
+                next.pointRadius = 3;
+            }
+            if (next.pointHoverRadius === undefined) {
+                next.pointHoverRadius = 5;
+            }
+            if (typeof next.pointBackgroundColor === 'string') {
+                next.pointBackgroundColor = resolveVibeColor(next.pointBackgroundColor, isDark, undefined, target);
+            } else if (Array.isArray(next.pointBackgroundColor)) {
+                next.pointBackgroundColor = next.pointBackgroundColor.map((c) =>
+                    typeof c === 'string' ? resolveVibeColor(c, isDark, undefined, target) : c,
+                );
+            } else if (next.pointBackgroundColor === undefined) {
+                next.pointBackgroundColor = next.borderColor;
+            }
+        }
+
+        if (next.fill && typeof next.fill === 'object') {
+            const fillObj = { ...(next.fill as Record<string, unknown>) };
+            if (typeof fillObj.above === 'string') {
+                fillObj.above = resolveVibeColor(fillObj.above, isDark, undefined, target);
+            }
+            if (typeof fillObj.below === 'string') {
+                fillObj.below = resolveVibeColor(fillObj.below, isDark, undefined, target);
+            }
+            next.fill = fillObj;
+        }
+
+        if (dsType === 'bar' && next.borderRadius === undefined) {
+            next.borderRadius = 6;
         }
 
         return next;
@@ -331,6 +392,93 @@ export function applyVibeChartTheme<T extends ChartType>(
         ? resolveVibeColor(userTooltip.bodyColor, isDark, undefined, target)
         : textMuted;
 
+    const mergedTooltip: Record<string, unknown> = {
+        enabled: true,
+        padding: { top: 8, bottom: 8, left: 12, right: 12 },
+        cornerRadius: 8,
+        displayColors: true,
+        boxWidth: 8,
+        boxHeight: 8,
+        usePointStyle: true,
+        titleFont: { family: fontFamily, size: 12, weight: '600' },
+        bodyFont: { family: fontFamily, size: 12, weight: '400' },
+        ...userTooltip,
+        backgroundColor: tooltipBg,
+        titleColor: tooltipTitle,
+        bodyColor: tooltipBody,
+        borderColor: tooltipBorder,
+        borderWidth: userTooltip.borderWidth ?? 1,
+    };
+
+    const tooltipPrefix = (userTooltip.prefix ?? userTooltip.valuePrefix) as string | undefined;
+    const tooltipSuffix = (userTooltip.suffix ?? userTooltip.valueSuffix) as string | undefined;
+    const existingTooltipCallbacks = (mergedTooltip.callbacks as Record<string, unknown> | undefined) ?? {};
+    if ((tooltipPrefix || tooltipSuffix) && !existingTooltipCallbacks.label) {
+        const prefix = tooltipPrefix ?? '';
+        const suffix = tooltipSuffix ?? '';
+        const isHorizontal = userOptions.indexAxis === 'y';
+        mergedTooltip.callbacks = {
+            ...existingTooltipCallbacks,
+            label(context: {
+                dataset?: { label?: string };
+                parsed?: number | { x?: number; y?: number; r?: number } | null;
+                raw?: unknown;
+            }) {
+                let label = context.dataset?.label || '';
+                if (label) label += ': ';
+                let val: unknown;
+                if (context.parsed !== null && typeof context.parsed === 'object') {
+                    val =
+                        context.parsed.r !== undefined
+                            ? context.parsed.r
+                            : isHorizontal
+                              ? (context.parsed.x ?? context.parsed.y)
+                              : (context.parsed.y ?? context.parsed.x);
+                } else {
+                    val = context.parsed ?? context.raw;
+                }
+                if (typeof val === 'number') {
+                    val = val.toLocaleString('id-ID');
+                }
+                return `${label}${prefix}${val ?? ''}${suffix}`;
+            },
+        };
+    }
+
+    const userZoomPlugin = userPlugins.zoom as Record<string, unknown> | undefined;
+    let resolvedZoomPlugin = userZoomPlugin;
+    if (userZoomPlugin) {
+        const zoomSub = userZoomPlugin.zoom as Record<string, unknown> | undefined;
+        if (zoomSub?.drag) {
+            const isDragObj = typeof zoomSub.drag === 'object';
+            const dragObj = isDragObj ? (zoomSub.drag as Record<string, unknown>) : {};
+            const dragBorder =
+                typeof dragObj.borderColor === 'string'
+                    ? resolveVibeColor(dragObj.borderColor, isDark, undefined, target)
+                    : resolveVibeColor('primary', isDark, undefined, target);
+            const dragBg =
+                typeof dragObj.backgroundColor === 'string'
+                    ? resolveVibeColor(dragObj.backgroundColor, isDark, undefined, target)
+                    : resolveVibeColor('primary/20', isDark, undefined, target);
+            resolvedZoomPlugin = {
+                ...userZoomPlugin,
+                zoom: {
+                    ...zoomSub,
+                    drag: {
+                        enabled: true,
+                        borderWidth: 1,
+                        ...dragObj,
+                        borderColor: dragBorder,
+                        backgroundColor: dragBg,
+                    },
+                },
+            };
+        }
+    }
+
+    const hasTitle = Boolean(userTitle && (userTitle.display !== undefined ? userTitle.display : userTitle.text));
+    const hasSubtitle = Boolean(userSubtitle && (userSubtitle.display !== undefined ? userSubtitle.display : userSubtitle.text));
+
     return {
         ...config,
         data: {
@@ -343,6 +491,7 @@ export function applyVibeChartTheme<T extends ChartType>(
             ...userOptions,
             plugins: {
                 ...userPlugins,
+                ...(resolvedZoomPlugin ? { zoom: resolvedZoomPlugin } : {}),
                 legend: {
                     display: userLegend.display !== false,
                     position: userLegend.position ?? 'top',
@@ -359,35 +508,25 @@ export function applyVibeChartTheme<T extends ChartType>(
                         ...((userLegend.labels as Record<string, unknown>) ?? {}),
                     },
                 },
-                tooltip: {
-                    enabled: true,
-                    backgroundColor: tooltipBg,
-                    titleColor: tooltipTitle,
-                    bodyColor: tooltipBody,
-                    borderColor: tooltipBorder,
-                    borderWidth: 1,
-                    padding: { top: 8, bottom: 8, left: 12, right: 12 },
-                    cornerRadius: 8,
-                    displayColors: true,
-                    boxWidth: 8,
-                    boxHeight: 8,
-                    usePointStyle: true,
-                    titleFont: { family: fontFamily, size: 12, weight: '600' },
-                    bodyFont: { family: fontFamily, size: 12, weight: '400' },
-                    ...userTooltip,
-                },
-                title: userTitle.display
+                tooltip: mergedTooltip,
+                title: hasTitle
                     ? {
-                          color: textForeground,
-                          font: { family: fontFamily, size: 14, weight: '600', ...((userTitle.font as Record<string, unknown>) ?? {}) },
                           ...userTitle,
+                          color:
+                              typeof userTitle.color === 'string'
+                                  ? resolveVibeColor(userTitle.color, isDark, undefined, target)
+                                  : textForeground,
+                          font: { family: fontFamily, size: 14, weight: '600', ...((userTitle.font as Record<string, unknown>) ?? {}) },
                       }
                     : userTitle,
-                subtitle: userSubtitle.display
+                subtitle: hasSubtitle
                     ? {
-                          color: textMuted,
-                          font: { family: fontFamily, size: 12, weight: '400', ...((userSubtitle.font as Record<string, unknown>) ?? {}) },
                           ...userSubtitle,
+                          color:
+                              typeof userSubtitle.color === 'string'
+                                  ? resolveVibeColor(userSubtitle.color, isDark, undefined, target)
+                                  : textMuted,
+                          font: { family: fontFamily, size: 12, weight: '400', ...((userSubtitle.font as Record<string, unknown>) ?? {}) },
                       }
                     : userSubtitle,
             },

@@ -39,11 +39,12 @@
             @keydown.enter.prevent="if ($event.isComposing || $event.keyCode === 229) return; submitAdd()"
             @keydown.escape="newTitle = ''"
             placeholder="{{ $resolvedPlaceholder }}"
+            aria-label="{{ $resolvedPlaceholder }}"
             class="w-full h-10 px-3.5 pr-10 text-sm rounded-xl border border-input bg-background text-foreground placeholder:text-muted-foreground transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
         />
 
         {{-- Enter Icon Indicator --}}
-        <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground/50">
+        <div aria-hidden="true" class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground/50">
             <kbd class="hidden sm:inline-flex items-center gap-0.5 text-[10px] font-mono bg-muted px-1.5 py-0.5 rounded border border-border">↵</kbd>
         </div>
     </div>
@@ -55,7 +56,7 @@
         class="shrink-0 rounded-xl"
         ::disabled="!newTitle || !newTitle.trim()"
     >
-        <svg class="size-4 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg aria-hidden="true" class="size-4 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
         </svg>

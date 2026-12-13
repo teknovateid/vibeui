@@ -136,51 +136,54 @@ function isSafeHref(url?: string): url is string {
     return Boolean(url && /^(https?:\/\/|\/)/i.test(url));
 }
 
-export function Calendar({
-    id,
-    events = DEFAULT_EVENTS,
-    categories = DEFAULT_CATEGORIES,
-    view: controlledView,
-    defaultView = 'month',
-    views = DEFAULT_VIEWS,
-    date: controlledDate,
-    defaultDate,
-    firstDayOfWeek = 1,
-    startHour = 7,
-    endHour = 21,
-    hourHeight = 56,
-    maxEventsPerDay = 3,
-    showTodayButton = true,
-    showViewSwitcher = true,
-    showCategoryFilter = true,
-    selectedCategories: controlledCategories,
-    onCategoriesChange,
-    searchable = false,
-    showOutsideDays = true,
-    weekendTint = true,
-    detailModal = true,
-    contextMenu = true,
-    locale,
-    emptyTitle,
-    emptyDescription,
-    emptyState,
-    variant = 'card',
-    headerStart,
-    headerEnd,
-    renderEvent,
-    onEventClick,
-    onDateClick,
-    onSlotClick,
-    onViewChange,
-    onDateChange,
-    onNavigate,
-    onEventsChange,
-    onEventCreate,
-    onEventUpdate,
-    onEventDelete,
-    className,
-    ...props
-}: CalendarProps) {
+export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function Calendar(
+    {
+        id,
+        events = DEFAULT_EVENTS,
+        categories = DEFAULT_CATEGORIES,
+        view: controlledView,
+        defaultView = 'month',
+        views = DEFAULT_VIEWS,
+        date: controlledDate,
+        defaultDate,
+        firstDayOfWeek = 1,
+        startHour = 7,
+        endHour = 21,
+        hourHeight = 56,
+        maxEventsPerDay = 3,
+        showTodayButton = true,
+        showViewSwitcher = true,
+        showCategoryFilter = true,
+        selectedCategories: controlledCategories,
+        onCategoriesChange,
+        searchable = false,
+        showOutsideDays = true,
+        weekendTint = true,
+        detailModal = true,
+        contextMenu = true,
+        locale,
+        emptyTitle,
+        emptyDescription,
+        emptyState,
+        variant = 'card',
+        headerStart,
+        headerEnd,
+        renderEvent,
+        onEventClick,
+        onDateClick,
+        onSlotClick,
+        onViewChange,
+        onDateChange,
+        onNavigate,
+        onEventsChange,
+        onEventCreate,
+        onEventUpdate,
+        onEventDelete,
+        className,
+        ...props
+    },
+    ref,
+) {
     const reactId = React.useId();
     const calendarId = id ?? `vibe-calendar-${reactId}`;
     const resolvedLocale = resolveCalendarLocale(locale);
@@ -724,6 +727,22 @@ export function Calendar({
         }, 0);
     };
 
+    const handleViewToolbarKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        if (typeof HTMLElement !== 'undefined' && 'focusGroup' in HTMLElement.prototype) return;
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+        const buttons = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not([disabled])'));
+        if (buttons.length === 0) return;
+        const idx = buttons.indexOf(document.activeElement as HTMLButtonElement);
+        if (idx === -1) return;
+        let nextIdx = idx;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % buttons.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + buttons.length) % buttons.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = buttons.length - 1;
+        e.preventDefault();
+        buttons[nextIdx]?.focus();
+    };
+
     const variantClasses =
         variant === 'bordered'
             ? 'bg-background border border-border overflow-hidden'
@@ -738,7 +757,7 @@ export function Calendar({
             size="icon-sm"
             className="text-muted-foreground hover:text-foreground rounded-lg shrink-0"
             onClick={() => setModalOpen(false)}
-            aria-label="Close modal"
+            aria-label={resolvedLocale === 'id' ? 'Tutup modal' : 'Close modal'}
         >
             <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M18 6 6 18" />
@@ -749,6 +768,7 @@ export function Calendar({
 
     return (
         <div
+            ref={ref}
             id={calendarId}
             aria-label={i18n.label}
             className={cn('vibe-calendar w-full', variantClasses, className)}
@@ -792,7 +812,11 @@ export function Calendar({
                             </Button>
                         </ButtonGroup>
 
-                        <h2 className="text-sm sm:text-base font-semibold tracking-tight text-foreground truncate">
+                        <h2
+                            aria-live="polite"
+                            aria-atomic="true"
+                            className="text-sm sm:text-base font-semibold tracking-tight text-foreground truncate"
+                        >
                             {periodTitle}
                         </h2>
 
@@ -814,7 +838,13 @@ export function Calendar({
                         ) : null}
 
                         {showViewSwitcher && allowedViews.length > 1 ? (
-                            <div role="toolbar" aria-label={i18n.viewSwitcherLabel} aria-controls={calendarId}>
+                            <div
+                                role="toolbar"
+                                aria-label={i18n.viewSwitcherLabel}
+                                aria-controls={calendarId}
+                                onKeyDown={handleViewToolbarKeyDown}
+                                {...({ focusgroup: 'toolbar wrap' } as Record<string, string>)}
+                            >
                                 <ButtonGroup segmented size="sm" variant="surface">
                                     {allowedViews.map((vKey) => (
                                         <Button
@@ -916,149 +946,168 @@ export function Calendar({
                                 ))}
                             </div>
 
-                            <div className="grid grid-cols-7">
-                                {monthCells.map((cell) => (
-                                    <div
-                                        key={cell.iso}
-                                        role="gridcell"
-                                        onClick={(e) => {
-                                            if (e.target === e.currentTarget) {
-                                                handleCellDateClick(cell.iso, null);
-                                            }
-                                        }}
-                                        onContextMenu={
-                                            contextMenu
-                                                ? (e) => {
-                                                      e.preventDefault();
-                                                      openContextMenu(e, {
-                                                          date: cell.iso,
-                                                          dayEvents: cell.events,
-                                                      });
-                                                  }
-                                                : undefined
-                                        }
-                                        className={cn(
-                                            'vibe-calendar-cell relative min-h-24 sm:min-h-28 p-1.5 border-r border-b border-border/60 [&:nth-child(7n)]:border-r-0 [&:nth-last-child(-n+7)]:border-b-0 transition-colors flex flex-col gap-1.5',
-                                            !cell.isCurrentMonth && 'bg-muted/20 text-muted-foreground',
-                                            cell.isToday
-                                                ? 'bg-primary/[0.04]'
-                                                : cell.isCurrentMonth && weekendTint && cell.isWeekend
-                                                  ? 'bg-muted/10'
-                                                  : undefined,
-                                            !cell.visible && 'opacity-30',
-                                        )}
-                                    >
-                                        <div className="flex items-center justify-between gap-1">
-                                            <button
-                                                ref={(el) => {
-                                                    dayButtonRefs.current[cell.iso] = el;
-                                                }}
-                                                type="button"
-                                                tabIndex={cell.isFocused ? 0 : -1}
-                                                aria-current={cell.isToday ? 'date' : undefined}
-                                                aria-label={`${cell.iso}${cell.events.length ? ` (${cell.events.length})` : ''}`}
-                                                onClick={() => handleCellDateClick(cell.iso, null)}
-                                                onKeyDown={(e) => {
-                                                    if (
-                                                        contextMenu &&
-                                                        ((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu')
-                                                    ) {
-                                                        e.preventDefault();
-                                                        openContextMenu(e, {
-                                                            date: cell.iso,
-                                                            dayEvents: cell.events,
-                                                        });
-                                                    } else {
-                                                        handleGridKeyDown(e, cell.iso);
+                            <div>
+                                {[0, 7, 14, 21, 28, 35].map((weekOffset) => (
+                                    <div key={`week-${weekOffset}`} role="row" className="grid grid-cols-7 border-b border-border/60 last:border-b-0">
+                                        {monthCells.slice(weekOffset, weekOffset + 7).map((cell) => (
+                                            <div
+                                                key={cell.iso}
+                                                role="gridcell"
+                                                onClick={(e) => {
+                                                    if (e.target === e.currentTarget) {
+                                                        handleCellDateClick(cell.iso, null);
                                                     }
                                                 }}
+                                                onContextMenu={
+                                                    contextMenu
+                                                        ? (e) => {
+                                                              e.preventDefault();
+                                                              openContextMenu(e, {
+                                                                  date: cell.iso,
+                                                                  dayEvents: cell.events,
+                                                              });
+                                                          }
+                                                        : undefined
+                                                }
                                                 className={cn(
-                                                    'vibe-calendar-day-btn inline-flex items-center justify-center size-6 rounded-full text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                                    'vibe-calendar-cell relative min-h-24 sm:min-h-28 p-1.5 border-r border-border/60 last:border-r-0 transition-colors flex flex-col gap-1.5',
+                                                    !cell.isCurrentMonth && 'bg-muted/20 text-muted-foreground',
                                                     cell.isToday
-                                                        ? 'bg-primary text-primary-foreground font-semibold'
-                                                        : cell.isCurrentMonth
-                                                          ? 'text-foreground hover:bg-muted'
-                                                          : 'text-muted-foreground/70 hover:bg-muted/60',
+                                                        ? 'bg-primary/[0.04]'
+                                                        : cell.isCurrentMonth && weekendTint && cell.isWeekend
+                                                          ? 'bg-muted/10'
+                                                          : undefined,
+                                                    !cell.visible && 'opacity-30',
                                                 )}
                                             >
-                                                {cell.day}
-                                            </button>
-                                        </div>
+                                                <div className="flex items-center justify-between gap-1">
+                                                    <button
+                                                        ref={(el) => {
+                                                            dayButtonRefs.current[cell.iso] = el;
+                                                        }}
+                                                        type="button"
+                                                        tabIndex={cell.isFocused ? 0 : -1}
+                                                        aria-current={cell.isToday ? 'date' : undefined}
+                                                        aria-label={`${cell.iso}${cell.events.length ? ` (${cell.events.length})` : ''}`}
+                                                        onClick={() => handleCellDateClick(cell.iso, null)}
+                                                        onKeyDown={(e) => {
+                                                            if (
+                                                                contextMenu &&
+                                                                ((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu')
+                                                            ) {
+                                                                e.preventDefault();
+                                                                openContextMenu(e, {
+                                                                    date: cell.iso,
+                                                                    dayEvents: cell.events,
+                                                                });
+                                                            } else {
+                                                                handleGridKeyDown(e, cell.iso);
+                                                            }
+                                                        }}
+                                                        className={cn(
+                                                            'vibe-calendar-day-btn inline-flex items-center justify-center size-6 rounded-full text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                                            cell.isToday
+                                                                ? 'bg-primary text-primary-foreground font-semibold'
+                                                                : cell.isCurrentMonth
+                                                                  ? 'text-foreground hover:bg-muted'
+                                                                  : 'text-muted-foreground/70 hover:bg-muted/60',
+                                                        )}
+                                                    >
+                                                        {cell.day}
+                                                    </button>
+                                                </div>
 
-                                        <div className="flex flex-col gap-1 min-w-0">
-                                            {cell.visibleEvents.map((ev) => (
-                                                <button
-                                                    key={`${ev.id}-${cell.iso}`}
-                                                    type="button"
-                                                    title={`${ev.title} • ${ev.timeLabel}`}
-                                                    aria-label={`${ev.title}, ${ev.timeLabel}`}
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        handleEventTrigger(ev, cell.iso);
-                                                    }}
-                                                    onContextMenu={
-                                                        contextMenu
-                                                            ? (e) => {
-                                                                  e.preventDefault();
-                                                                  e.stopPropagation();
-                                                                  openContextMenu(e, {
-                                                                      date: cell.iso,
-                                                                      event: ev,
-                                                                      dayEvents: cell.events,
-                                                                  });
-                                                              }
-                                                            : undefined
-                                                    }
-                                                    className={cn(
-                                                        'vibe-calendar-event-chip w-full flex flex-col gap-0.5 rounded-md border border-l-[3px] px-2 py-1 text-left transition-colors cursor-pointer min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                                                        ev.style.chip,
-                                                    )}
-                                                >
-                                                    {renderEvent ? (
-                                                        renderEvent(ev, { view: 'month', date: cell.iso })
-                                                    ) : ev.startTimeText ? (
-                                                        <>
-                                                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground tabular-nums leading-none">
-                                                                <span
-                                                                    className={cn('size-1.5 rounded-full shrink-0', ev.style.dot)}
-                                                                    aria-hidden="true"
-                                                                />
-                                                                <span>{ev.startTimeText}</span>
-                                                            </span>
-                                                            <span className="text-[11px] font-medium text-foreground leading-snug line-clamp-2 break-words">
-                                                                {ev.title}
-                                                            </span>
-                                                        </>
-                                                    ) : (
-                                                        <span className="flex items-start gap-1.5 min-w-0">
-                                                            <span
-                                                                className={cn('size-1.5 rounded-full shrink-0 mt-1', ev.style.dot)}
-                                                                aria-hidden="true"
-                                                            />
-                                                            <span className="text-[11px] font-medium text-foreground leading-snug line-clamp-2 break-words">
-                                                                {ev.title}
-                                                            </span>
-                                                        </span>
-                                                    )}
-                                                </button>
-                                            ))}
+                                                <div className="flex flex-col gap-1 min-w-0">
+                                                    {cell.visibleEvents.map((ev) => (
+                                                        <button
+                                                            key={`${ev.id}-${cell.iso}`}
+                                                            type="button"
+                                                            title={`${ev.title} • ${ev.timeLabel}`}
+                                                            aria-label={`${ev.title}, ${ev.timeLabel}`}
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleEventTrigger(ev, cell.iso);
+                                                            }}
+                                                            onContextMenu={
+                                                                contextMenu
+                                                                    ? (e) => {
+                                                                          e.preventDefault();
+                                                                          e.stopPropagation();
+                                                                          openContextMenu(e, {
+                                                                              date: cell.iso,
+                                                                              event: ev,
+                                                                              dayEvents: cell.events,
+                                                                          });
+                                                                      }
+                                                                    : undefined
+                                                            }
+                                                            onKeyDown={
+                                                                contextMenu
+                                                                    ? (e) => {
+                                                                          if ((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu') {
+                                                                              e.preventDefault();
+                                                                              e.stopPropagation();
+                                                                              openContextMenu(e, {
+                                                                                  date: cell.iso,
+                                                                                  event: ev,
+                                                                                  dayEvents: cell.events,
+                                                                              });
+                                                                          }
+                                                                      }
+                                                                    : undefined
+                                                            }
+                                                            className={cn(
+                                                                'vibe-calendar-event-chip w-full flex flex-col gap-0.5 rounded-md border border-l-[3px] px-2 py-1 text-left transition-colors cursor-pointer min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                                                ev.style.chip,
+                                                            )}
+                                                        >
+                                                            {renderEvent ? (
+                                                                renderEvent(ev, { view: 'month', date: cell.iso })
+                                                            ) : ev.startTimeText ? (
+                                                                <>
+                                                                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground tabular-nums leading-none">
+                                                                        <span
+                                                                            className={cn('size-1.5 rounded-full shrink-0', ev.style.dot)}
+                                                                            aria-hidden="true"
+                                                                        />
+                                                                        <span>{ev.startTimeText}</span>
+                                                                    </span>
+                                                                    <span className="text-[11px] font-medium text-foreground leading-snug line-clamp-2 break-words">
+                                                                        {ev.title}
+                                                                    </span>
+                                                                </>
+                                                            ) : (
+                                                                <span className="flex items-start gap-1.5 min-w-0">
+                                                                    <span
+                                                                        className={cn('size-1.5 rounded-full shrink-0 mt-1', ev.style.dot)}
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                    <span className="text-[11px] font-medium text-foreground leading-snug line-clamp-2 break-words">
+                                                                        {ev.title}
+                                                                    </span>
+                                                                </span>
+                                                            )}
+                                                        </button>
+                                                    ))}
 
-                                            {cell.overflowCount > 0 ? (
-                                                <button
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        setActiveEvent(null);
-                                                        setFormMode(null);
-                                                        setOverflowDay({ iso: cell.iso, events: cell.events });
-                                                        setModalOpen(true);
-                                                    }}
-                                                    className="w-full text-left px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                                >
-                                                    {cell.moreLabel}
-                                                </button>
-                                            ) : null}
-                                        </div>
+                                                    {cell.overflowCount > 0 ? (
+                                                        <button
+                                                            type="button"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setActiveEvent(null);
+                                                                setFormMode(null);
+                                                                setOverflowDay({ iso: cell.iso, events: cell.events });
+                                                                setModalOpen(true);
+                                                            }}
+                                                            className="w-full text-left px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                        >
+                                                            {cell.moreLabel}
+                                                        </button>
+                                                    ) : null}
+                                                </div>
+                                            </div>
+                                        ))}
                                     </div>
                                 ))}
                             </div>
@@ -1097,6 +1146,7 @@ export function Calendar({
                                         >
                                             <button
                                                 type="button"
+                                                aria-current={day.isToday ? 'date' : undefined}
                                                 onClick={() => handleCellDateClick(day.iso, null)}
                                                 className="inline-flex items-center gap-1.5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md px-1 py-0.5 self-start hover:bg-muted/60"
                                             >
@@ -1683,10 +1733,11 @@ export function Calendar({
                                                 <button
                                                     key={col.key}
                                                     type="button"
+                                                    aria-pressed={eventForm.color === col.key}
                                                     aria-label={col.key}
                                                     onClick={() => setEventForm((prev) => ({ ...prev, color: col.key }))}
                                                     className={cn(
-                                                        'inline-flex items-center justify-center size-6 rounded-full border transition-transform cursor-pointer',
+                                                        'inline-flex items-center justify-center size-6 rounded-full border transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                                         eventForm.color === col.key
                                                             ? 'border-foreground scale-110 ring-2 ring-ring'
                                                             : 'border-border/80 opacity-80 hover:opacity-100',
@@ -1876,4 +1927,5 @@ export function Calendar({
                 : null}
         </div>
     );
-}
+});
+Calendar.displayName = 'Calendar';

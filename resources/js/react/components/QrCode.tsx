@@ -3,7 +3,7 @@ import { cn } from '../lib/cn';
 import { generateQrMatrix, type QrErrorLevel } from '../lib/qrcode-engine';
 import { Button } from './Button';
 
-export interface QrCodeProps {
+export interface QrCodeProps extends React.HTMLAttributes<HTMLDivElement> {
     value: string;
     size?: number;
     level?: QrErrorLevel;
@@ -13,24 +13,38 @@ export interface QrCodeProps {
     label?: React.ReactNode;
     downloadable?: boolean;
     copyable?: boolean;
-    className?: string;
 }
 
-export function QrCode({
-    value,
-    size = 180,
-    level = 'M',
-    color = '#000000',
-    background = '#ffffff',
-    margin = 2,
-    label,
-    downloadable = false,
-    copyable = false,
-    className,
-}: QrCodeProps) {
-    const svgRef = React.useRef<SVGSVGElement | null>(null);
-    const [copied, setCopied] = React.useState(false);
-    const hasValue = Boolean(value && value.trim() !== '');
+export const QrCode = React.forwardRef<HTMLDivElement, QrCodeProps>(
+    (
+        {
+            value,
+            size = 180,
+            level = 'M',
+            color = '#000000',
+            background = '#ffffff',
+            margin = 2,
+            label,
+            downloadable = false,
+            copyable = false,
+            className,
+            ...props
+        },
+        ref,
+    ) => {
+        const svgRef = React.useRef<SVGSVGElement | null>(null);
+        const [copied, setCopied] = React.useState(false);
+        const [copyStatus, setCopyStatus] = React.useState('');
+        const copyTimerRef = React.useRef<number | null>(null);
+        const hasValue = Boolean(value && value.trim() !== '');
+
+        React.useEffect(() => {
+            return () => {
+                if (copyTimerRef.current !== null && typeof window !== 'undefined') {
+                    window.clearTimeout(copyTimerRef.current);
+                }
+            };
+        }, []);
 
     const matrix = React.useMemo(() => (hasValue ? generateQrMatrix(value, level) : []), [hasValue, level, value]);
     const count = matrix.length;
@@ -92,24 +106,33 @@ export function QrCode({
         img.src = url;
     };
 
-    const handleCopy = () => {
-        if (!value || typeof navigator === 'undefined' || !navigator.clipboard) return;
-        navigator.clipboard
-            .writeText(value)
-            .then(() => {
-                setCopied(true);
-                window.setTimeout(() => setCopied(false), 2000);
-            })
-            .catch(() => {});
-    };
+        const handleCopy = () => {
+            if (!value || typeof navigator === 'undefined' || !navigator.clipboard) return;
+            navigator.clipboard
+                .writeText(value)
+                .then(() => {
+                    setCopied(true);
+                    setCopyStatus('Copied!');
+                    if (copyTimerRef.current !== null) {
+                        window.clearTimeout(copyTimerRef.current);
+                    }
+                    copyTimerRef.current = window.setTimeout(() => {
+                        setCopied(false);
+                        setCopyStatus('');
+                    }, 2000);
+                })
+                .catch(() => {});
+        };
 
-    return (
-        <div
-            className={cn(
-                'vibe-qrcode inline-flex flex-col items-center justify-center p-3 bg-white text-neutral-900 border border-neutral-200/80 shadow-xs transition-all select-none',
-                className,
-            )}
-        >
+        return (
+            <div
+                ref={ref}
+                className={cn(
+                    'vibe-qrcode inline-flex flex-col items-center justify-center p-3 bg-white text-neutral-900 border border-neutral-200/80 shadow-xs transition-all select-none',
+                    className,
+                )}
+                {...props}
+            >
             <div
                 className="flex items-center justify-center overflow-hidden rounded-xl bg-white"
                 style={{ width: `${size}px`, height: `${size}px` }}
@@ -185,35 +208,43 @@ export function QrCode({
                         </>
                     ) : null}
                     {copyable ? (
-                        <Button
-                            type="button"
-                            size="xs"
-                            variant="secondary"
-                            onClick={handleCopy}
-                            aria-label={copied ? 'Copied!' : 'Copy Value'}
-                            className="h-auto gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-transparent border-transparent shadow-none text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100"
-                        >
-                            {copied ? (
-                                <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold">
-                                    <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                        <path d="M4 12l5 5L20 7" />
-                                    </svg>
-                                    <span>Copied!</span>
-                                </span>
-                            ) : (
-                                <span className="inline-flex items-center gap-1">
-                                    <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                        <path d="M16 12.9V17.1C16 20.6 14.6 22 11.1 22H6.9C3.4 22 2 20.6 2 17.1V12.9C2 9.4 3.4 8 6.9 8H11.1C14.6 8 16 9.4 16 12.9Z" />
-                                        <path d="M22 6.9V11.1C22 14.6 20.6 16 17.1 16H16V12.9C16 9.4 14.6 8 11.1 8H8V6.9C8 3.4 9.4 2 12.9 2H17.1C20.6 2 22 3.4 22 6.9Z" />
-                                    </svg>
-                                    <span>Copy Value</span>
-                                </span>
-                            )}
-                        </Button>
+                        <>
+                            <span role="status" aria-live="polite" className="sr-only">
+                                {copyStatus}
+                            </span>
+                            <Button
+                                type="button"
+                                size="xs"
+                                variant="secondary"
+                                onClick={handleCopy}
+                                aria-label="Copy Value"
+                                title={copied ? 'Copied!' : 'Copy Value'}
+                                className="h-auto gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-transparent border-transparent shadow-none text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100"
+                            >
+                                {copied ? (
+                                    <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold">
+                                        <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                            <path d="M4 12l5 5L20 7" />
+                                        </svg>
+                                        <span>Copied!</span>
+                                    </span>
+                                ) : (
+                                    <span className="inline-flex items-center gap-1">
+                                        <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                            <path d="M16 12.9V17.1C16 20.6 14.6 22 11.1 22H6.9C3.4 22 2 20.6 2 17.1V12.9C2 9.4 3.4 8 6.9 8H11.1C14.6 8 16 9.4 16 12.9Z" />
+                                            <path d="M22 6.9V11.1C22 14.6 20.6 16 17.1 16H16V12.9C16 9.4 14.6 8 11.1 8H8V6.9C8 3.4 9.4 2 12.9 2H17.1C20.6 2 22 3.4 22 6.9Z" />
+                                        </svg>
+                                        <span>Copy Value</span>
+                                    </span>
+                                )}
+                            </Button>
+                        </>
                     ) : null}
                 </div>
             ) : null}
         </div>
     );
-}
+},
+);
+QrCode.displayName = 'QrCode';
 

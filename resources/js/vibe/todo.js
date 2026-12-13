@@ -473,8 +473,38 @@ export function vibeTodo(config = {}) {
                 const cardEl = activeEl.closest('[vibe\\:todo\\:item]');
                 if (!cardEl) return;
 
+                const isInnerButton = activeEl !== cardEl && activeEl.tagName === 'BUTTON';
                 const itemId = cardEl.getAttribute('vibe:todo:item');
                 if (!itemId) return;
+
+                if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+                    if (!this.reorderable || this.isItemLocked(itemId)) return;
+                    e.preventDefault();
+                    const container = cardEl.parentElement;
+                    if (!container) return;
+                    const siblingCards = Array.from(container.children).filter(
+                        el => el.hasAttribute && el.hasAttribute('vibe:todo:item') && el.style.display !== 'none'
+                    );
+                    const curIdx = siblingCards.indexOf(cardEl);
+                    const nextIdx = e.key === 'ArrowUp' ? curIdx - 1 : curIdx + 1;
+                    if (curIdx === -1 || nextIdx < 0 || nextIdx >= siblingCards.length) return;
+                    const targetCard = siblingCards[nextIdx];
+                    const targetId = targetCard.getAttribute('vibe:todo:item');
+                    if (!targetId) return;
+                    this.reorderItem(itemId, targetId, e.key === 'ArrowUp' ? 'before' : 'after');
+                    const itemObj = this.items.find(i => i.id === String(itemId));
+                    const title = itemObj?.title || itemId;
+                    this.announce(`${title} moved to position ${nextIdx + 1} of ${siblingCards.length}`);
+                    requestAnimationFrame(() => {
+                        const movedEl = this.getItemEl(itemId);
+                        movedEl?.focus?.();
+                    });
+                    return;
+                }
+
+                if (isInnerButton) {
+                    return;
+                }
 
                 if (e.code === 'Space') {
                     e.preventDefault();
@@ -486,6 +516,8 @@ export function vibeTodo(config = {}) {
                     if (this.canMovePrev(itemId)) {
                         e.preventDefault();
                         this.moveToPrevGroup(itemId);
+                        const movedItem = this.items.find(i => i.id === String(itemId));
+                        this.announce(`${movedItem?.title || itemId} moved to ${movedItem?.group || 'previous column'}`);
                         setTimeout(() => {
                             const newEl = this.getItemEl(itemId);
                             if (newEl) newEl.focus();
@@ -495,6 +527,8 @@ export function vibeTodo(config = {}) {
                     if (this.canMoveNext(itemId)) {
                         e.preventDefault();
                         this.moveToNextGroup(itemId);
+                        const movedItem = this.items.find(i => i.id === String(itemId));
+                        this.announce(`${movedItem?.title || itemId} moved to ${movedItem?.group || 'next column'}`);
                         setTimeout(() => {
                             const newEl = this.getItemEl(itemId);
                             if (newEl) newEl.focus();
@@ -502,6 +536,18 @@ export function vibeTodo(config = {}) {
                     }
                 }
             });
+        },
+
+        announce(message) {
+            if (!message) return;
+            const root = this.getRootEl();
+            const liveEl = root ? root.querySelector('[vibe\\:todo\\:live-region]') : null;
+            if (!liveEl) return;
+            liveEl.textContent = '';
+            clearTimeout(this._announceTimer);
+            this._announceTimer = setTimeout(() => {
+                liveEl.textContent = String(message);
+            }, 30);
         },
 
         saveStoredState() {
@@ -1028,11 +1074,12 @@ export function vibeTodo(config = {}) {
             const fromEl = this.getItemEl(sFromId);
             const toEl = this.getItemEl(sToId);
 
-            if (fromEl && toEl) {
-                if (position === 'before') {
-                    toEl.parentNode.insertBefore(fromEl, toEl);
+            if (fromEl && toEl && toEl.parentNode) {
+                const refNode = position === 'before' ? toEl : toEl.nextSibling;
+                if (typeof toEl.parentNode.moveBefore === 'function') {
+                    toEl.parentNode.moveBefore(fromEl, refNode);
                 } else {
-                    toEl.parentNode.insertBefore(fromEl, toEl.nextSibling);
+                    toEl.parentNode.insertBefore(fromEl, refNode);
                 }
 
                 if (newGroup !== null && newGroup !== undefined) {

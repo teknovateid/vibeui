@@ -523,6 +523,14 @@
             var background = options.background || '#ffffff';
             var margin = options.margin !== undefined ? options.margin : 2;
             var level = options.level || 'M';
+            var escapeAttr = function(s) {
+                return String(s)
+                    .replace(/&/g, '&amp;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;');
+            };
+            var ariaLabel = options.ariaLabel || ('QR code for ' + text);
 
             var qr = this.generateMatrix(text, level);
             var count = qr.getModuleCount();
@@ -543,7 +551,7 @@
                 ? '<rect width="' + totalSize + '" height="' + totalSize + '" fill="' + background + '"/>'
                 : '';
 
-            var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + totalSize + ' ' + totalSize + '" width="' + size + '" height="' + size + '" shape-rendering="crispEdges" style="display: block; max-width: 100%; height: auto;">'
+            var svg = '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + escapeAttr(ariaLabel) + '" viewBox="0 0 ' + totalSize + ' ' + totalSize + '" width="' + size + '" height="' + size + '" shape-rendering="crispEdges" style="display: block; max-width: 100%; height: auto;">'
                 + bgRect
                 + '<path d="' + path + '" fill="' + color + '"/>'
                 + '</svg>';

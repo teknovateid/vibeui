@@ -43,7 +43,7 @@
                 </vibe:button>
             </vibe:button.group>
 
-            <h2 class="text-sm sm:text-base font-semibold tracking-tight text-foreground truncate" x-text="periodTitle"></h2>
+            <h2 aria-live="polite" aria-atomic="true" class="text-sm sm:text-base font-semibold tracking-tight text-foreground truncate" x-text="periodTitle"></h2>
 
             @if (isset($headerStart) && $headerStart->isNotEmpty())
                 <div class="flex items-center gap-1.5">{{ $headerStart }}</div>
@@ -69,6 +69,7 @@
                     focusgroup="toolbar wrap"
                     aria-label="{{ $i18n['view_switcher_label'] ?? 'Calendar view' }}"
                     aria-controls="{{ $calendarId }}"
+                    @keydown="handleViewToolbarKeydown($event)"
                 >
                     <vibe:button.group :segmented="true" size="sm" variant="surface">
                         @foreach ($allowedViews as $viewKey)

@@ -36,6 +36,7 @@
     $avatarName = $avatarCfg['name'] ?? $name;
     $avatarInitials = $avatarCfg['initials'] ?? null;
     $avatarIndicator = $avatarCfg['indicator'] ?? null;
+    $avatarColor = $avatarCfg['color'] ?? 'auto';
     $shouldRenderAvatar = $showAvatar && ($avatarSrc || $avatarName || $avatarInitials);
 
     $resolvedAria = $label
@@ -57,6 +58,7 @@
                 :initials="$avatarInitials"
                 :size="$avatarSize"
                 :indicator="$avatarIndicator"
+                :color="$avatarColor"
             />
         </div>
     @endif

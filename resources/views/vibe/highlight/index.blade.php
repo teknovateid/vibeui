@@ -241,15 +241,15 @@
                         @elseif (str_starts_with(trim($resolvedIcon), '<svg'))
                             {!! $resolvedIcon !!}
                         @elseif ($resolvedIcon === 'terminal' || $resolvedIcon === 'bash')
-                            <svg class="size-3.5 opacity-75 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <svg aria-hidden="true" class="size-3.5 opacity-75 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M4 17l6-6-6-6M12 19h8"/>
                             </svg>
                         @elseif ($resolvedIcon === 'code')
-                            <svg class="size-3.5 opacity-75 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <svg aria-hidden="true" class="size-3.5 opacity-75 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M17 17l5-5-5-5M7 7l-5 5 5 5"/>
                             </svg>
                         @else
-                            <svg class="size-3.5 opacity-75 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <svg aria-hidden="true" class="size-3.5 opacity-75 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M4 4a2 2 0 0 1 2-2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/>
                                 <path d="M14 2v6h6"/>
                             </svg>
@@ -319,13 +319,13 @@
 
     <div class="relative flex min-w-0 overflow-x-auto scrollbar @if($maxHeight) overflow-y-auto @endif" @if($maxHeightStyle) style="{{ $maxHeightStyle }}" @endif>
         @if ($showLines)
-            <div class="vibe-highlight-gutter highlight-gutter select-none text-right py-4 pr-3 pl-3.5 font-mono text-xs sm:text-sm text-muted-foreground/70 border-r border-border shrink-0 leading-relaxed">
+            <div aria-hidden="true" class="vibe-highlight-gutter highlight-gutter select-none text-right py-4 pr-3 pl-3.5 font-mono text-xs sm:text-sm text-muted-foreground/70 border-r border-border shrink-0 leading-relaxed tabular-nums">
                 @for ($i = 1; $i <= $lineCount; $i++)
                     <div>{{ $i }}</div>
                 @endfor
             </div>
         @endif
 
-        <pre class="flex-1 py-4 pl-4 {{ (! $showHeader && $copyable) ? 'pr-12' : 'pr-4' }} font-mono text-xs sm:text-sm leading-relaxed {{ $wrapClass }} focus:outline-none"><code x-ref="codeBlock" vibe:highlight vibe:highlight:raw-code-base64="{{ base64_encode($rawCode) }}" class="vibe-highlight-code hljs @if($resolvedLang) language-{{ $resolvedLang }} @endif">{!! htmlspecialchars($rawCode, ENT_QUOTES, 'UTF-8') !!}</code></pre>
+        <pre class="flex-1 py-4 pl-4 {{ (! $showHeader && $copyable) ? 'pr-12' : 'pr-4' }} font-mono text-xs sm:text-sm leading-relaxed {{ $wrapClass }} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"><code x-ref="codeBlock" vibe:highlight vibe:highlight:raw-code-base64="{{ base64_encode($rawCode) }}" class="vibe-highlight-code hljs @if($resolvedLang) language-{{ $resolvedLang }} @endif">{!! htmlspecialchars($rawCode, ENT_QUOTES, 'UTF-8') !!}</code></pre>
     </div>
 </div>

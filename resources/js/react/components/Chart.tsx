@@ -34,6 +34,8 @@ export interface VibeChartHandle {
     getChart: () => Chart | null;
     getCanvas: () => HTMLCanvasElement | null;
     zoom: (factor?: number) => void;
+    zoomIn: (factor?: number) => void;
+    zoomOut: (factor?: number) => void;
     resetZoom: () => void;
     pan: (amount: number | { x?: number; y?: number }) => void;
     download: (filename?: string) => boolean;
@@ -52,8 +54,12 @@ export interface VibeChartProps<TType extends ChartType = ChartType> {
     loading?: boolean;
     label?: string;
     ariaLabel?: string;
+    'aria-label'?: string;
+    'aria-describedby'?: string;
     className?: string;
+    style?: React.CSSProperties;
     fallback?: React.ReactNode;
+    children?: React.ReactNode;
 }
 
 function VibeChartInner<TType extends ChartType = ChartType>(
@@ -69,8 +75,12 @@ function VibeChartInner<TType extends ChartType = ChartType>(
         loading = false,
         label,
         ariaLabel = 'Interactive chart',
+        'aria-label': ariaLabelProp,
+        'aria-describedby': ariaDescribedBy,
         className,
+        style,
         fallback,
+        children,
     }: VibeChartProps<TType>,
     ref: React.ForwardedRef<VibeChartHandle>,
 ) {
@@ -78,7 +88,8 @@ function VibeChartInner<TType extends ChartType = ChartType>(
     const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
     const chartRef = React.useRef<Chart | null>(null);
     const mountedTypeRef = React.useRef<ChartType | null>(null);
-    const effectiveAriaLabel = label ?? ariaLabel;
+    const mountedAxisRef = React.useRef<string>('x');
+    const effectiveAriaLabel = label ?? ariaLabelProp ?? ariaLabel;
 
     React.useImperativeHandle(
         ref,
@@ -86,6 +97,14 @@ function VibeChartInner<TType extends ChartType = ChartType>(
             getChart: () => chartRef.current,
             getCanvas: () => canvasRef.current,
             zoom: (factor = 1.2) => {
+                const instance = chartRef.current as (Chart & { zoom?: (amount: number) => void }) | null;
+                instance?.zoom?.(factor);
+            },
+            zoomIn: (factor = 1.2) => {
+                const instance = chartRef.current as (Chart & { zoom?: (amount: number) => void }) | null;
+                instance?.zoom?.(factor);
+            },
+            zoomOut: (factor = 0.8) => {
                 const instance = chartRef.current as (Chart & { zoom?: (amount: number) => void }) | null;
                 instance?.zoom?.(factor);
             },
@@ -142,7 +161,23 @@ function VibeChartInner<TType extends ChartType = ChartType>(
                 pan: { enabled: true, mode: 'x' },
                 zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'x' },
             };
-            plugins.zoom = typeof zoom === 'object' ? { ...defaultZoomConfig, ...zoom } : (plugins.zoom ?? defaultZoomConfig);
+            if (typeof zoom === 'object') {
+                const zoomObj = zoom as Record<string, unknown>;
+                plugins.zoom = {
+                    ...defaultZoomConfig,
+                    ...zoomObj,
+                    pan: {
+                        ...defaultZoomConfig.pan,
+                        ...((zoomObj.pan as Record<string, unknown> | undefined) ?? {}),
+                    },
+                    zoom: {
+                        ...defaultZoomConfig.zoom,
+                        ...((zoomObj.zoom as Record<string, unknown> | undefined) ?? {}),
+                    },
+                };
+            } else {
+                plugins.zoom = plugins.zoom ?? defaultZoomConfig;
+            }
         }
 
         opts.plugins = plugins;
@@ -167,7 +202,13 @@ function VibeChartInner<TType extends ChartType = ChartType>(
         const syncChartTheme = (inPlaceOnly: boolean) => {
             if (cancelled) return;
             const themed = applyVibeChartTheme(resolvedConfig, containerRef.current ?? undefined);
-            if (inPlaceOnly && chartRef.current && mountedTypeRef.current === themed.type) {
+            const nextAxis = ((themed.options as Record<string, unknown> | undefined)?.indexAxis as string | undefined) ?? 'x';
+            if (
+                inPlaceOnly &&
+                chartRef.current &&
+                mountedTypeRef.current === themed.type &&
+                mountedAxisRef.current === nextAxis
+            ) {
                 chartRef.current.data = themed.data as ChartData;
                 chartRef.current.options = (themed.options ?? {}) as ChartOptions;
                 chartRef.current.update('none');
@@ -178,6 +219,7 @@ function VibeChartInner<TType extends ChartType = ChartType>(
                 chartRef.current = null;
             }
             mountedTypeRef.current = themed.type;
+            mountedAxisRef.current = nextAxis;
             chartRef.current = new Chart(canvas, themed as unknown as ChartConfiguration);
         };
 
@@ -186,7 +228,16 @@ function VibeChartInner<TType extends ChartType = ChartType>(
                 await ensureZoomPlugin();
             }
             if (!cancelled) {
-                syncChartTheme(Boolean(chartRef.current && mountedTypeRef.current === resolvedConfig.type));
+                const nextAxis =
+                    ((resolvedConfig.options as Record<string, unknown> | undefined)?.indexAxis as string | undefined) ??
+                    'x';
+                syncChartTheme(
+                    Boolean(
+                        chartRef.current &&
+                            mountedTypeRef.current === resolvedConfig.type &&
+                            mountedAxisRef.current === nextAxis,
+                    ),
+                );
             }
         };
 
@@ -211,11 +262,16 @@ function VibeChartInner<TType extends ChartType = ChartType>(
         const mediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
         const onMediaChange = () => syncChartTheme(true);
         mediaQuery?.addEventListener?.('change', onMediaChange);
+        const onVibeThemeChange = () => syncChartTheme(true);
+        window.addEventListener('vibe:theme-change', onVibeThemeChange);
+        window.addEventListener('theme-changed', onVibeThemeChange);
 
         return () => {
             cancelled = true;
             observer.disconnect();
             mediaQuery?.removeEventListener?.('change', onMediaChange);
+            window.removeEventListener('vibe:theme-change', onVibeThemeChange);
+            window.removeEventListener('theme-changed', onVibeThemeChange);
         };
     }, [hasZoomPlugin, loading, resolvedConfig]);
 
@@ -225,18 +281,24 @@ function VibeChartInner<TType extends ChartType = ChartType>(
                 chartRef.current.destroy();
                 chartRef.current = null;
                 mountedTypeRef.current = null;
+                mountedAxisRef.current = 'x';
             }
         };
     }, []);
 
     const styleHeight = typeof height === 'number' ? `${height}px` : height;
+    const mergedStyle: React.CSSProperties = {
+        minHeight: styleHeight,
+        height: styleHeight,
+        ...style,
+    };
 
     if (loading) {
         return (
             <div
                 ref={containerRef}
                 id={id}
-                style={{ minHeight: styleHeight, height: styleHeight }}
+                style={mergedStyle}
                 className={cn(
                     'vibe-chart relative w-full overflow-hidden transition-all duration-200 select-none',
                     className,
@@ -244,7 +306,10 @@ function VibeChartInner<TType extends ChartType = ChartType>(
                 aria-busy="true"
                 aria-label="Loading chart"
             >
-                <div className="vibe-chart-skeleton absolute inset-0 z-10 flex flex-col justify-end gap-2 p-3 bg-card/40 backdrop-blur-[1px] pointer-events-none">
+                <div
+                    aria-hidden="true"
+                    className="vibe-chart-skeleton absolute inset-0 z-10 flex flex-col justify-end gap-2 p-3 bg-card/40 backdrop-blur-[1px] pointer-events-none"
+                >
                     <div className="w-full h-full flex items-end gap-2.5 pb-2 px-2">
                         <div className="flex-1 bg-muted/40 rounded-t-md h-[40%] animate-pulse" />
                         <div className="flex-1 bg-muted/50 rounded-t-md h-[70%] animate-pulse" />
@@ -262,17 +327,25 @@ function VibeChartInner<TType extends ChartType = ChartType>(
         <div
             ref={containerRef}
             id={id}
-            style={{ minHeight: styleHeight, height: styleHeight }}
+            style={mergedStyle}
+            aria-busy="false"
             className={cn('vibe-chart relative w-full overflow-hidden transition-all duration-200 select-none', className)}
         >
-            <canvas ref={canvasRef} role="img" aria-label={effectiveAriaLabel}>
-                {fallback ?? <p>{effectiveAriaLabel}</p>}
+            <canvas
+                ref={canvasRef}
+                role="img"
+                aria-label={effectiveAriaLabel}
+                aria-describedby={ariaDescribedBy}
+                className="w-full h-full relative z-0"
+            >
+                {children ?? fallback ?? <p>{effectiveAriaLabel}</p>}
             </canvas>
         </div>
     );
 }
 
-export const VibeChart = React.forwardRef(VibeChartInner) as <TType extends ChartType = ChartType>(
+export const VibeChart = React.forwardRef(VibeChartInner) as (<TType extends ChartType = ChartType>(
     props: VibeChartProps<TType> & { ref?: React.ForwardedRef<VibeChartHandle> },
-) => React.ReactElement | null;
+) => React.ReactElement | null) & { displayName?: string };
+VibeChart.displayName = 'VibeChart';
 
