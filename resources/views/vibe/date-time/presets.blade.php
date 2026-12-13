@@ -7,7 +7,8 @@
                 variant="ghost"
                 size="xs"
                 @click="selectPreset(preset.key)"
-                class="justify-between text-left whitespace-nowrap px-2.5 py-1.5 h-auto rounded-lg text-xs font-medium shrink-0 transition-colors"
+                x-bind:aria-pressed="activePreset === preset.key ? 'true' : 'false'"
+                class="justify-between text-left whitespace-nowrap px-2.5 py-1.5 h-auto rounded-lg text-xs font-medium shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 x-bind:class="{
                     'bg-primary text-primary-foreground font-semibold shadow-2xs hover:bg-primary/90': activePreset === preset.key,
                     'text-muted-foreground hover:text-foreground hover:bg-muted': activePreset !== preset.key

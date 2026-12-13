@@ -49,6 +49,7 @@
     @if($id) id="{{ $id }}" @endif
     @if(! filter_var($ajax, FILTER_VALIDATE_BOOLEAN)) vibe:form:ajax="false" @endif
     @if($autoSubmit !== 'auto' && $autoSubmit !== null) vibe:form:auto-submit="{{ filter_var($autoSubmit, FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false' }}" @endif
+    :aria-busy="loading ? 'true' : null"
     {{ $attributes->twMerge(['class' => 'vibe-form']) }}
     x-data="typeof window.vibeForm === 'function' ? window.vibeForm({
         id: '{{ $id }}',
@@ -130,6 +131,8 @@
             <dialog x-ref="confirmPasswordDialog"
                     closedby="any"
                     vibe:sheet:ignore="true"
+                    aria-labelledby="vibe-confirm-pwd-title-{{ $formUid }}"
+                    aria-describedby="vibe-confirm-pwd-desc-{{ $formUid }}"
                     x-init="window.VibeCore?.bindDialogLightDismissFallback($el, () => closeConfirmPasswordModal())"
                     x-effect="if (showConfirmPasswordModal) { if (!$el.open) { if (typeof $el.showModal === 'function') $el.showModal(); else $el.setAttribute('open', ''); } $nextTick(() => $refs.confirmPasswordInputRef?.focus()); } else if ($el.open || $el.hasAttribute('open')) { if (typeof $el.close === 'function') $el.close(); else $el.removeAttribute('open'); }"
                     @close="if (showConfirmPasswordModal) closeConfirmPasswordModal()"
@@ -138,21 +141,21 @@
                         {{-- Header with Icon --}}
                         <div class="flex items-start gap-3.5">
                             <div class="vibe-form-confirm-icon size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
-                                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                     <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
                                     <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                                 </svg>
                             </div>
                             <div class="flex-1 min-w-0">
-                                <h3 class="text-base font-semibold text-foreground tracking-tight">{{ $i18n['confirm_password'] ?? __('auth/titles.confirm_password') }}</h3>
-                                <p class="text-xs text-muted-foreground mt-0.5 leading-relaxed">{{ $i18n['confirm_password_description'] ?? __('auth/titles.confirm_password_description') }}</p>
+                                <h3 id="vibe-confirm-pwd-title-{{ $formUid }}" class="text-base font-semibold text-foreground tracking-tight">{{ $i18n['confirm_password'] ?? __('auth/titles.confirm_password') }}</h3>
+                                <p id="vibe-confirm-pwd-desc-{{ $formUid }}" class="text-xs text-muted-foreground mt-0.5 leading-relaxed">{{ $i18n['confirm_password_description'] ?? __('auth/titles.confirm_password_description') }}</p>
                             </div>
                         </div>
 
                         {{-- Error Alert --}}
                         <template x-if="confirmPasswordError">
-                            <div class="vibe-form-confirm-error p-3 rounded-xl bg-destructive/10 text-destructive text-xs border border-destructive/20 font-medium flex items-start gap-2.5 animate-vibe-shake">
-                                <svg class="size-4 shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <div role="alert" class="vibe-form-confirm-error p-3 rounded-xl bg-destructive/10 text-destructive text-xs border border-destructive/20 font-medium flex items-start gap-2.5 animate-vibe-shake">
+                                <svg aria-hidden="true" class="size-4 shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="12" cy="12" r="10"/>
                                     <line x1="12" y1="8" x2="12" y2="12"/>
                                     <line x1="12" y1="16" x2="12.01" y2="16"/>
@@ -173,7 +176,7 @@
                                     ::disabled="confirmPasskeyLoading"
                                 >
                                     <span x-show="!confirmPasskeyLoading" class="inline-flex items-center gap-2">
-                                        <svg class="size-4 text-primary shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <svg aria-hidden="true" class="size-4 text-primary shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
                                             <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
                                             <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
@@ -187,7 +190,7 @@
                                         <span>{{ __('auth/passkey.confirm_button') }}</span>
                                     </span>
                                     <span x-show="confirmPasskeyLoading" x-cloak class="inline-flex items-center justify-center gap-2">
-                                        <svg class="animate-spin size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <svg aria-hidden="true" class="animate-spin size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                         </svg>
@@ -234,7 +237,7 @@
                                     ::disabled="confirmPasswordLoading"
                                     class="shadow-xs"
                                 >
-                                    <svg x-show="confirmPasswordLoading" x-cloak class="size-4 animate-spin shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <svg x-show="confirmPasswordLoading" x-cloak aria-hidden="true" class="size-4 animate-spin shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                     </svg>

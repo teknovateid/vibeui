@@ -10,14 +10,16 @@
     'placeholder' => null,
     'searchPlaceholder' => null,
     'disabled' => false,
+    'readonly' => false,
     'error' => null,
     'errorName' => null,
     'info' => null,
     'wrapperClass' => null,
     'value' => null,
     'placement' => 'auto', // auto, bottom, top
-    'keyboard' => false,
+    'keyboard' => true,
     'multiple' => false,
+    'separator' => null,
     'badgeVariant' => 'secondary', // secondary, primary, outline, cycle
     'colorCycle' => ['info', 'primary', 'success', 'warning', 'secondary', 'purple'],
     'min' => null,
@@ -48,7 +50,11 @@
     $placeholder = $placeholder ?? __('vibe/select.placeholder');
     $searchPlaceholder = $searchPlaceholder ?? __('vibe/select.search_placeholder');
     $name = $name ?? $attributes->whereStartsWith('wire:model')->first();
-    $id = $id ?? ($name ?? uniqid('select-remote-'));
+    $safeNamePrefix = $name ? trim((string) preg_replace('/[^a-zA-Z0-9_-]+/', '-', $name), '-') : '';
+    $id = $id ?? ($safeNamePrefix !== '' ? $safeNamePrefix : ('select-remote-' . bin2hex(random_bytes(4))));
+    $isDisabled = $disabled || ($attributes->has('disabled') && $attributes->get('disabled') !== false);
+    $isReadonly = $readonly || ($attributes->has('readonly') && $attributes->get('readonly') !== false);
+    $isRequired = $attributes->has('required') && $attributes->get('required') !== false;
     $initialLabel = $initialLabel ?? $selectedLabel ?? null;
     $initialAvatar = $initialAvatar ?? $avatar ?? $selectedAvatar ?? null;
     $initialIcon = $initialIcon ?? $icon ?? $selectedIcon ?? null;
@@ -94,7 +100,8 @@
     $describedBy = [];
     if ($hasError && $errorMessage) {
         $describedBy[] = "{$id}-error";
-    } elseif ($description) {
+    }
+    if ($description) {
         $describedBy[] = "{$id}-description";
     }
     if ($info && !$hasError) {
@@ -195,9 +202,11 @@
         'selectedAvatar' => $initialAvatar ?? '',
         'selectedIcon' => $initialIcon ?? '',
         'selectedItems' => $initialItemsData,
-        'disabled' => (bool) $disabled,
+        'disabled' => (bool) $isDisabled,
+        'readonly' => (bool) $isReadonly,
         'keyboard' => (bool) $keyboard,
         'multiple' => (bool) $multiple,
+        'separator' => $separator,
         'badgeVariant' => $badgeVariant,
         'colorCycle' => $colorCycle,
         'min' => $min !== null ? (int) $min : null,
@@ -242,6 +251,8 @@
         calculatePlacement() {},
         focusNext() {},
         focusPrevious() {},
+        focusFirst() {},
+        focusLast() {},
         init() {
             var self = this;
             var attach = function() {
@@ -263,20 +274,23 @@
         }
     })"
     @click.outside="close()"
-    @keydown.escape.window="close()"
+    @keydown.escape.window="if (open) { $event.stopPropagation(); close(true); }"
     @scroll.window.debounce.50ms="open ? calculatePlacement() : null"
     @resize.window.debounce.50ms="open ? calculatePlacement() : null"
     @if ($keyboard)
         @keydown.up.window="focusPrevious($event)"
         @keydown.down.window="focusNext($event)"
+        @keydown.home.window="focusFirst($event)"
+        @keydown.end.window="focusLast($event)"
     @endif
 >
 
     {{-- Label & Description --}}
     <vibe:partials.field-label
+        :labelId="$id . '-label'"
         :for="$id . '-trigger'"
         :label="$label"
-        :required="$attributes->has('required') && $attributes->get('required') !== false"
+        :required="$isRequired"
         :description="$description"
         :descriptionId="$id . '-description'"
     />
@@ -284,10 +298,14 @@
     {{-- Hidden Form Input for standard form submission --}}
     @if ($name)
         @if ($multiple)
-            <template x-for="val in (Array.isArray(value) ? value : [])" :key="val">
-                <input type="hidden" name="{{ Str::endsWith($name, '[]') ? $name : $name . '[]' }}" vibe:select:input="{{ $name }}" :value="val" />
-            </template>
-            <input type="hidden" id="{{ $id }}" vibe:select:input="{{ $name }}" x-ref="hiddenInput" :value="JSON.stringify(value)" />
+            @if ($separator)
+                <input type="hidden" id="{{ $id }}" name="{{ $name }}" vibe:select:input="{{ $name }}" :value="Array.isArray(value) ? value.join('{{ $separator }}') : (value || '')" x-ref="hiddenInput" />
+            @else
+                <template x-for="val in (Array.isArray(value) ? value : [])" :key="val">
+                    <input type="hidden" name="{{ \Illuminate\Support\Str::endsWith((string) $name, '[]') ? $name : $name . '[]' }}" vibe:select:input="{{ $name }}" :value="val" />
+                </template>
+                <input type="hidden" id="{{ $id }}" vibe:select:input="{{ $name }}" x-ref="hiddenInput" :value="JSON.stringify(value)" />
+            @endif
         @else
             <input type="hidden" id="{{ $id }}" vibe:select:input="{{ $name }}" x-ref="hiddenInput" name="{{ $name }}" :value="value" />
         @endif
@@ -298,21 +316,27 @@
         {{-- Trigger Element (Visual Parity with vibe:select & vibe:input) --}}
         <div
             role="combobox"
-            tabindex="0"
+            :tabindex="disabled ? -1 : 0"
             x-ref="triggerBtn"
             id="{{ $id }}-trigger"
             @click="toggle()"
+            @if ($label) aria-labelledby="{{ $id }}-label" @endif
+            :aria-controls="open ? '{{ $id }}-listbox' : null"
             :aria-disabled="disabled"
-            :class="{ 'pointer-events-none opacity-50': disabled, '{{ $activeOpenClasses }}': open }"
+            :aria-readonly="readonly ? 'true' : null"
+            :class="{ 'pointer-events-none opacity-50 bg-muted/40 cursor-not-allowed': disabled, 'bg-muted/20 cursor-default': !disabled && readonly, '{{ $activeOpenClasses }}': open }"
             @if ($hasError) aria-invalid="true" @endif
             @if ($describedByString) aria-describedby="{{ $describedByString }}" @endif
+            @if ($isRequired) aria-required="true" @endif
             aria-haspopup="listbox"
             :aria-expanded="open"
             @if ($keyboard)
-                @keydown.down.stop.prevent="if (!open) { toggle(); } else { focusNext($event); }"
-                @keydown.up.stop.prevent="if (!open) { toggle(); } else { focusPrevious($event); }"
+                @keydown.enter.stop.prevent="if (!disabled && !readonly) toggle()"
+                @keydown.space.stop.prevent="if (!disabled && !readonly) toggle()"
+                @keydown.down.stop.prevent="if (!disabled && !readonly) { if (!open) { toggle(); } else { focusNext($event); } }"
+                @keydown.up.stop.prevent="if (!disabled && !readonly) { if (!open) { toggle(); } else { focusPrevious($event); } }"
             @endif
-            {{ $attributes->twMerge(['class' => $compiledClasses]) }}
+            {{ $attributes->except(['class', 'disabled', 'readonly', 'required'])->merge(['class' => $compiledClasses]) }}
         >
             {{-- Content Display --}}
             @if ($multiple)
@@ -335,6 +359,7 @@
                             />
                             <span
                                 x-show="!item.avatar && Boolean(item.icon)"
+                                aria-hidden="true"
                                 class="size-3 shrink-0 flex items-center justify-center [&>svg]:size-3 text-[10px] font-bold text-muted-foreground"
                                 x-html="item.icon || ''"
                                 style="display: none;"
@@ -343,12 +368,12 @@
                             <button 
                                 type="button" 
                                 @click.stop="removeTag(item.value)" 
-                                :disabled="disabled || (min !== null && value.length <= min)" 
+                                :disabled="disabled || readonly || (min !== null && value.length <= min)" 
                                 :class="{ 'opacity-30 cursor-not-allowed': min !== null && value.length <= min }" 
-                                class="hover:text-destructive hover:bg-destructive/10 rounded-xs p-0.5 transition-colors cursor-pointer shrink-0" 
-                                aria-label="{{ __('vibe/select.remove_tag') }}"
+                                class="hover:text-destructive hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs p-0.5 transition-colors cursor-pointer shrink-0" 
+                                :aria-label="@js(__('vibe/select.remove_tag')) + ': ' + item.label"
                             >
-                                <svg class="{{ $badgeRemoveSizeClass }}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                <svg aria-hidden="true" class="{{ $badgeRemoveSizeClass }}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="m16 8-8 8m0-8 8 8" />
                                 </svg>
                             </button>
@@ -369,6 +394,7 @@
                     {{-- Dynamic Icon when an option is selected and no avatar --}}
                     <span
                         x-show="!selectedAvatar && Boolean(selectedIcon)"
+                        aria-hidden="true"
                         class="size-4 shrink-0 flex items-center justify-center [&>svg]:size-4 text-xs font-bold text-muted-foreground"
                         x-html="selectedIcon || ''"
                         style="display: none;"
@@ -384,18 +410,18 @@
                 @if ($clearable)
                     <button
                         x-cloak
-                        x-show="(multiple ? (value && value.length > 0) : (value !== '' && value !== null && value !== undefined)) && !disabled"
+                        x-show="(multiple ? (value && value.length > 0) : (value !== '' && value !== null && value !== undefined)) && !disabled && !readonly"
                         type="button"
                         @click.stop="clearAll()"
-                        class="size-4 hover:text-foreground inline-flex items-center justify-center transition-colors cursor-pointer mr-0.5"
+                        class="min-w-6 min-h-6 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring inline-flex items-center justify-center transition-colors cursor-pointer mr-0.5"
                         aria-label="{{ __('vibe/select.clear') }}">
-                        <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <svg aria-hidden="true" class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="10" />
                             <path d="m14.5 9.5-5 5m0-5 5 5" />
                         </svg>
                     </button>
                 @endif
-                <svg class="{{ $chevronSize }} shrink-0 transition-transform duration-200 pointer-events-none" :class="{ 'rotate-180 {{ $hasError ? 'text-destructive' : 'text-primary' }}': open }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg aria-hidden="true" class="{{ $chevronSize }} shrink-0 transition-transform duration-200 pointer-events-none" :class="{ 'rotate-180 {{ $hasError ? 'text-destructive' : 'text-primary' }}': open }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="m19 9-7 6-7-6" />
                 </svg>
             </div>
@@ -419,7 +445,7 @@
             <div class="p-2 border-b border-border bg-muted/20">
                 <div class="relative flex items-center">
                     {{-- Search Icon or Loading Spinner --}}
-                    <div class="size-3.5 absolute left-2.5 text-muted-foreground pointer-events-none flex items-center justify-center">
+                    <div aria-hidden="true" class="size-3.5 absolute left-2.5 text-muted-foreground pointer-events-none flex items-center justify-center">
                         <svg x-show="!loading" class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="11.5" cy="11.5" r="9.5" />
                             <path d="m20 20-2-2" />
@@ -434,13 +460,16 @@
                         x-model="search"
                         @input.debounce.{{ $debounce }}ms="fetchData()"
                         type="text"
+                        aria-label="{{ $searchPlaceholder }}"
                         placeholder="{{ $searchPlaceholder }}"
                         class="w-full h-8 pl-8 pr-7 text-xs rounded-md border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-colors"
-                        @keydown.escape.stop="close()"
+                        @keydown.escape.stop="close(true)"
+                        @keydown.home.stop
+                        @keydown.end.stop
                         @if ($keyboard)
                             @keydown.down.stop.prevent="focusNext($event)"
                             @keydown.up.stop.prevent=""
-                            @keydown.enter.stop.prevent="let items = getVisibleItems(); if (items[0]) { selectItem(items[0]); }"
+                            @keydown.enter.stop.prevent="let items = getVisibleItems(); if (items[0]) { items[0].click(); }"
                         @endif
                     />
 
@@ -449,8 +478,9 @@
                         x-show="search.length > 0"
                         @click="search = ''; fetchData(''); $refs.searchInput.focus()"
                         type="button"
-                        class="absolute right-2 text-muted-foreground hover:text-foreground size-4 flex items-center justify-center cursor-pointer">
-                        <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        aria-label="{{ __('vibe/select.clear') }}"
+                        class="absolute right-1.5 rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring min-w-6 min-h-6 flex items-center justify-center cursor-pointer">
+                        <svg aria-hidden="true" class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="10" />
                             <path d="m14.5 9.5-5 5m0-5 5 5" />
                         </svg>
@@ -480,7 +510,7 @@
                                 {{ __('vibe/select.max_reached') }}
                             </span>
                         @endif
-                        <button x-show="value.length > 0 && (!min || value.length > min)" type="button" @click.stop="clearAll()" class="text-[11px] text-muted-foreground hover:text-destructive transition-colors cursor-pointer">
+                        <button x-show="value.length > 0 && (!min || value.length > min)" type="button" @click.stop="clearAll()" class="text-[11px] px-1.5 py-0.5 rounded-xs text-muted-foreground hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer">
                             {{ __('vibe/select.reset') }}
                         </button>
                     </div>
@@ -488,33 +518,33 @@
             @endif
 
             {{-- Dynamic Options List --}}
-            <div x-ref="optionsContainer" role="listbox" class="max-h-52 overflow-y-auto p-1 space-y-0.5 scrollbar focus:outline-none">
+            <div x-ref="optionsContainer" id="{{ $id }}-listbox" role="listbox" @if ($multiple) aria-multiselectable="true" @endif class="max-h-52 overflow-y-auto p-1 space-y-0.5 scrollbar focus:outline-none">
                 {{-- Loading Skeleton State --}}
-                <div x-cloak x-show="loading && items.length === 0" class="py-8 px-4 text-center text-xs text-muted-foreground flex flex-col items-center justify-center gap-2">
-                    <svg class="size-5 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <div x-cloak x-show="loading && items.length === 0" role="status" aria-live="polite" class="py-8 px-4 text-center text-xs text-muted-foreground flex flex-col items-center justify-center gap-2">
+                    <svg aria-hidden="true" class="size-5 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                         <path d="M21 12a9 9 0 1 1-6.219-8.56" />
                     </svg>
                     <span>{{ __('vibe/select.loading') }}</span>
                 </div>
 
                 {{-- Min Characters Prompt --}}
-                <div x-cloak x-show="!loading && search.length < minChars && items.length === 0" class="py-6 px-3 text-center text-xs text-muted-foreground">
+                <div x-cloak x-show="!loading && search.length < minChars && items.length === 0" role="status" aria-live="polite" class="py-6 px-3 text-center text-xs text-muted-foreground">
                     <span>{{ __('vibe/select.min_chars', ['min' => $minChars]) }}</span>
                 </div>
 
                 {{-- Network Error State --}}
-                <div x-cloak x-show="hasNetworkError" class="py-6 px-3 text-center text-xs text-destructive flex flex-col items-center gap-1.5">
-                    <svg class="size-5 text-destructive/80" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <div x-cloak x-show="hasNetworkError" role="alert" class="py-6 px-3 text-center text-xs text-destructive flex flex-col items-center gap-1.5">
+                    <svg aria-hidden="true" class="size-5 text-destructive/80" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10" />
                         <path d="M12 8v5M12 16h.01" />
                     </svg>
                     <span>{{ __('vibe/select.network_error') }}</span>
-                    <button type="button" @click="fetchData()" class="mt-1 text-[11px] underline text-foreground hover:text-primary cursor-pointer">{{ __('vibe/select.retry') }}</button>
+                    <button type="button" @click="fetchData()" class="mt-1 px-2 py-1 rounded-xs text-[11px] underline text-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer">{{ __('vibe/select.retry') }}</button>
                 </div>
 
                 {{-- Empty Search Results Message --}}
-                <div x-cloak x-show="!loading && !hasNetworkError && items.length === 0 && search.length >= minChars && hasLoadedOnce" class="py-6 px-3 text-center text-xs text-muted-foreground">
-                    <svg class="size-6 mx-auto mb-1.5 text-muted-foreground/50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <div x-cloak x-show="!loading && !hasNetworkError && items.length === 0 && search.length >= minChars && hasLoadedOnce" role="status" aria-live="polite" class="py-6 px-3 text-center text-xs text-muted-foreground">
+                    <svg aria-hidden="true" class="size-6 mx-auto mb-1.5 text-muted-foreground/50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11.5" cy="11.5" r="9.5" />
                         <path d="m20 20-2-2" />
                         <path d="M9 11.5h5" />
@@ -535,9 +565,10 @@
                             @keydown.space.prevent="selectItem(item)"
                         @endif
                         :aria-selected="isSelected(item.value)"
-                        class="relative flex items-center gap-2.5 w-full px-2.5 py-1.5 text-xs rounded-lg select-none transition-colors group focus:outline-none cursor-pointer focus:bg-muted focus:text-foreground focus:ring-1 focus:ring-foreground/15 focus:ring-inset"
+                        :aria-disabled="isOptionDisabled(item.value, item.disabled) ? 'true' : null"
+                        class="vibe-select-option relative flex items-center gap-2.5 w-full px-3 sm:px-2.5 py-2.5 sm:py-1.5 text-sm sm:text-xs rounded-lg select-none transition-colors group focus:outline-none cursor-pointer focus:bg-muted focus:text-foreground focus:ring-1 focus:ring-foreground/15 focus:ring-inset"
                         :class="{
-                            'bg-muted text-foreground font-medium': !multiple && isSelected(item.value),
+                            'bg-primary/15 text-foreground font-medium': !multiple && isSelected(item.value),
                             'font-medium text-foreground': multiple && isSelected(item.value),
                             'text-popover-foreground hover:bg-muted/60': !isSelected(item.value) && !isOptionDisabled(item.value, item.disabled),
                             'hover:bg-muted/60': multiple && isSelected(item.value) && !isOptionDisabled(item.value, item.disabled),
@@ -555,10 +586,10 @@
                                         <img :src="item.icon" class="size-6 rounded-full object-cover shrink-0 border border-border/60" :alt="item.label" />
                                     </template>
                                     <template x-if="!item.icon.startsWith('http') && !item.icon.startsWith('/') && !item.icon.startsWith('data:') && item.icon.includes('<svg')">
-                                        <span class="size-4 shrink-0 flex items-center justify-center [&>svg]:size-4 text-muted-foreground group-hover:text-foreground transition-colors" x-html="item.icon"></span>
+                                        <span aria-hidden="true" class="size-4 shrink-0 flex items-center justify-center [&>svg]:size-4 text-muted-foreground group-hover:text-foreground transition-colors" x-html="item.icon"></span>
                                     </template>
                                     <template x-if="!item.icon.startsWith('http') && !item.icon.startsWith('/') && !item.icon.startsWith('data:') && !item.icon.includes('<svg')">
-                                        <div class="size-6 rounded-full bg-muted border border-border/60 flex items-center justify-center text-[10px] font-bold text-muted-foreground" x-text="item.icon"></div>
+                                        <div aria-hidden="true" class="size-6 rounded-full bg-muted border border-border/60 flex items-center justify-center text-[10px] font-bold text-muted-foreground" x-text="item.icon"></div>
                                     </template>
                                 </template>
                             </div>
@@ -573,7 +604,7 @@
                         </div>
 
                         {{-- Right Indicator: Checkbox for Multiple, Checkmark for Single --}}
-                        <div class="shrink-0 flex items-center">
+                        <div aria-hidden="true" class="shrink-0 flex items-center">
                             {{-- Multi-Select Checkbox Box --}}
                             <template x-if="multiple">
                                 <div
