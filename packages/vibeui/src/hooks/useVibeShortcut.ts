@@ -43,7 +43,8 @@ export function isApplePlatform(): boolean {
         return false;
     }
 
-    return /mac|iphone|ipad|ipod/i.test(navigator.platform || '');
+    const uaData = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData;
+    return /mac|iphone|ipad|ipod/i.test(uaData?.platform || navigator.platform || '');
 }
 
 export function parseShortcutCombo(combo: string | string[]): string[] {
@@ -163,21 +164,18 @@ export function useVibeShortcut(bindings: VibeShortcutBinding[], enabled = true)
         }
 
         const handleKeydown = (event: KeyboardEvent) => {
-            if (event.isComposing || event.keyCode === 229) {
+            if (event.isComposing || event.keyCode === 229 || event.defaultPrevented) {
                 return;
             }
 
             const inInput = isEditableElement(document.activeElement);
             const hasBlockingModal = Boolean(
                 document.querySelector(
-                    'dialog[open], [role="alertdialog"], .vibe-sheet.is-expanded.vibe-sheet-fixed, .vibe-sheet.is-expanded.vibe-sheet-absolute',
+                    'dialog[open], [role="alertdialog"], .vibe-sheet.is-expanded.vibe-sheet-fixed, .vibe-sheet.is-expanded.vibe-sheet-absolute, [role="menu"], [role="listbox"], [role="combobox"][aria-expanded="true"]',
                 ),
             );
 
             for (const binding of latestBindings.current) {
-                if (!binding.allowInModal && hasBlockingModal && !binding.triggerInInputs) {
-                    continue;
-                }
                 const combos = [parseShortcutCombo(binding.keys), ...(binding.altKeys ?? []).map(parseShortcutCombo)];
                 const matchIndex = combos.findIndex((combo) => matchesShortcutCombo(event, combo));
                 if (matchIndex === -1) {
@@ -189,7 +187,7 @@ export function useVibeShortcut(bindings: VibeShortcutBinding[], enabled = true)
                         ? binding.triggerInInputs(event, matchIndex)
                         : Boolean(binding.triggerInInputs);
 
-                if ((inInput && !allowInput) || (event.repeat && !binding.allowRepeat)) {
+                if ((hasBlockingModal && !binding.allowInModal && !allowInput) || (inInput && !allowInput) || (event.repeat && !binding.allowRepeat)) {
                     continue;
                 }
                 if (binding.available && !binding.available()) {

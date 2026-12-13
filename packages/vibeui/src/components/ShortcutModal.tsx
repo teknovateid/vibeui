@@ -7,33 +7,47 @@ import { cn } from '../lib/cn';
 export interface ShortcutItem {
     id: string;
     label: string;
+    description?: string;
     combo: string;
+    altCombo?: string | string[];
     group?: string;
+    available?: boolean;
+    onRun?: () => void;
 }
 
 export interface ShortcutModalProps {
+    id?: string;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
     shortcuts: ShortcutItem[];
     toggleCombo?: string;
+    altToggleCombo?: string | string[] | false;
     title?: string;
     description?: string;
+    className?: string;
     onChangeCombo?: (id: string, nextCombo: string) => void;
     onResetDefaults?: () => void;
 }
 
-export function ShortcutModal({
-    open: controlledOpen,
-    onOpenChange,
-    shortcuts,
-    toggleCombo = 'F1',
-    title = 'Keyboard Shortcuts',
-    description = 'Speed up your workflow using keyboard shortcuts. Click Record to customize any binding.',
-    onChangeCombo,
-    onResetDefaults,
-}: ShortcutModalProps) {
+export const ShortcutModal = React.forwardRef<HTMLDialogElement, ShortcutModalProps>(function ShortcutModal(
+    {
+        id = 'shortcut-list-modal',
+        open: controlledOpen,
+        onOpenChange,
+        shortcuts,
+        toggleCombo = 'F1',
+        altToggleCombo = '?',
+        title = 'Keyboard Shortcuts',
+        description = 'Speed up your workflow using keyboard shortcuts. Click Record to customize any binding.',
+        className,
+        onChangeCombo,
+        onResetDefaults,
+    },
+    ref,
+) {
     const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
     const [recordingId, setRecordingId] = React.useState<string | null>(null);
+    const [recordingStatus, setRecordingStatus] = React.useState('');
     const isControlled = controlledOpen !== undefined;
     const isOpen = isControlled ? controlledOpen : uncontrolledOpen;
 
@@ -41,21 +55,31 @@ export function ShortcutModal({
         (next: boolean) => {
             if (!isControlled) setUncontrolledOpen(next);
             onOpenChange?.(next);
-            if (!next) setRecordingId(null);
+            if (!next) {
+                setRecordingId(null);
+                setRecordingStatus('');
+            }
         },
         [isControlled, onOpenChange],
     );
+
+    const toggleAltKeys = React.useMemo(() => {
+        if (altToggleCombo === false) return [];
+        return Array.isArray(altToggleCombo) ? altToggleCombo : [altToggleCombo];
+    }, [altToggleCombo]);
 
     useVibeShortcut(
         [
             {
                 id: 'vibe-shortcut-modal-toggle',
                 keys: toggleCombo,
-                triggerInInputs: true,
+                altKeys: toggleAltKeys,
+                triggerInInputs: (_, idx) => idx === 0,
+                allowInModal: true,
                 action: () => setOpen(!isOpen),
             },
         ],
-        true,
+        !recordingId,
     );
 
     React.useEffect(() => {
@@ -67,6 +91,7 @@ export function ShortcutModal({
 
             if (event.key === 'Escape') {
                 setRecordingId(null);
+                setRecordingStatus('Shortcut recording cancelled.');
                 return;
             }
 
@@ -81,21 +106,39 @@ export function ShortcutModal({
             const normalizedKey = event.key === ' ' ? 'Space' : event.key.length === 1 ? event.key.toUpperCase() : event.key;
             parts.push(normalizedKey);
 
-            onChangeCombo?.(recordingId, parts.join('+'));
+            const nextCombo = parts.join('+');
+            onChangeCombo?.(recordingId, nextCombo);
             setRecordingId(null);
+            setRecordingStatus(`Shortcut updated to ${nextCombo}.`);
         };
 
         window.addEventListener('keydown', handleCapture, { capture: true });
         return () => window.removeEventListener('keydown', handleCapture, { capture: true });
     }, [recordingId, onChangeCombo]);
 
+    const handleToggleRecord = React.useCallback(
+        (itemId: string) => {
+            if (recordingId === itemId) {
+                setRecordingId(null);
+                setRecordingStatus('Shortcut recording cancelled.');
+            } else {
+                setRecordingId(itemId);
+                setRecordingStatus('Press any key combination to assign shortcut, or Escape to cancel.');
+            }
+        },
+        [recordingId],
+    );
+
     return (
         <Modal
+            ref={ref}
+            id={id}
             open={isOpen}
             onOpenChange={setOpen}
             size="2xl"
             title={title}
             description={description}
+            className={className}
             footer={
                 <div className="flex w-full items-center justify-between gap-2">
                     <div>
@@ -111,35 +154,53 @@ export function ShortcutModal({
                 </div>
             }
         >
+            <div role="status" aria-live="polite" className="sr-only">
+                {recordingStatus}
+            </div>
             <ShortcutGroupList
+                open={isOpen}
                 shortcuts={shortcuts}
                 recordingId={recordingId}
-                onToggleRecord={(id) => setRecordingId(recordingId === id ? null : id)}
+                onToggleRecord={handleToggleRecord}
+                onRequestClose={() => setOpen(false)}
                 canRecord={Boolean(onChangeCombo)}
             />
         </Modal>
     );
-}
+});
+
+ShortcutModal.displayName = 'ShortcutModal';
 
 function ShortcutGroupList({
+    open,
     shortcuts,
     recordingId,
     onToggleRecord,
+    onRequestClose,
     canRecord,
 }: {
+    open: boolean;
     shortcuts: ShortcutItem[];
     recordingId: string | null;
     onToggleRecord: (id: string) => void;
+    onRequestClose: () => void;
     canRecord: boolean;
 }) {
     const [search, setSearch] = React.useState('');
 
+    React.useEffect(() => {
+        if (!open) setSearch('');
+    }, [open]);
+
     const filtered = shortcuts.filter((item) => {
         const q = search.trim().toLowerCase();
         if (!q) return true;
+        const altStr = Array.isArray(item.altCombo) ? item.altCombo.join('+') : (item.altCombo ?? '');
         return (
             item.label.toLowerCase().includes(q) ||
+            (item.description ?? '').toLowerCase().includes(q) ||
             item.combo.toLowerCase().includes(q) ||
+            altStr.toLowerCase().includes(q) ||
             (item.group ?? 'General').toLowerCase().includes(q)
         );
     });
@@ -157,6 +218,7 @@ function ShortcutGroupList({
             <div className="relative">
                 <input
                     type="search"
+                    autoFocus
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Filter shortcuts..."
@@ -185,13 +247,27 @@ function ShortcutGroupList({
                                 {groupItems.map((item) => {
                                     const isRecording = recordingId === item.id;
                                     const keys = formatShortcutKeys(item.combo);
+                                    const altKeys = item.altCombo ? formatShortcutKeys(item.altCombo) : [];
+                                    const isUnavailable = item.available === false;
                                     return (
                                         <div
                                             key={item.id}
                                             className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm hover:bg-muted/40 transition-colors"
                                         >
-                                            <div className="min-w-0">
-                                                <div className="font-medium text-foreground truncate">{item.label}</div>
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="font-medium text-foreground truncate">{item.label}</span>
+                                                    {isUnavailable ? (
+                                                        <span className="vibe-shortcut-badge text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                                                            Unavailable
+                                                        </span>
+                                                    ) : null}
+                                                </div>
+                                                {item.description ? (
+                                                    <p className="text-xs text-muted-foreground truncate mt-0.5">
+                                                        {item.description}
+                                                    </p>
+                                                ) : null}
                                             </div>
                                             <div className="flex items-center gap-2 shrink-0">
                                                 {canRecord ? (
@@ -217,6 +293,32 @@ function ShortcutGroupList({
                                                         </kbd>
                                                     ))}
                                                 </span>
+                                                {altKeys.length > 0 ? (
+                                                    <>
+                                                        <span className="text-xs text-muted-foreground">/</span>
+                                                        <span className="inline-flex items-center gap-1">
+                                                            {altKeys.map((k, idx) => (
+                                                                <kbd key={`${item.id}-alt-${idx}`} className="vibe-kbd">
+                                                                    {k}
+                                                                </kbd>
+                                                            ))}
+                                                        </span>
+                                                    </>
+                                                ) : null}
+                                                {item.onRun && !isUnavailable ? (
+                                                    <Button
+                                                        type="button"
+                                                        variant="secondary"
+                                                        size="xs"
+                                                        className="vibe-shortcut-run ml-1"
+                                                        onClick={() => {
+                                                            onRequestClose();
+                                                            item.onRun?.();
+                                                        }}
+                                                    >
+                                                        Run
+                                                    </Button>
+                                                ) : null}
                                             </div>
                                         </div>
                                     );

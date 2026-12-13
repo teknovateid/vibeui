@@ -30,6 +30,7 @@
         dedupMs: {{ $dedupWindow }},
         expanded: false,
         hoverTimeout: null,
+        previousFocus: null,
 
         redundantTitles: new Set([
             'berhasil',
@@ -80,12 +81,12 @@
         },
 
         icons: {
-            success: `<svg class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m8.5 12.5 2 2 5-5' /></svg>`,
-            error: `<svg class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m14.5 9.5-5 5m0-5 5 5' /></svg>`,
-            danger: `<svg class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m14.5 9.5-5 5m0-5 5 5' /></svg>`,
-            destructive: `<svg class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m14.5 9.5-5 5m0-5 5 5' /></svg>`,
-            warning: `<svg class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><path d='M5.312 10.762C8.23 5.587 9.69 3 12 3c2.31 0 3.77 2.587 6.688 7.762l.364.644c2.425 4.3 3.638 6.45 2.542 8.022C20.498 21 17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572-1.096-1.572.117-3.722 2.542-8.022l.364-.644Z' /><path d='M12 8v5M12 16h.01' /></svg>`,
-            info: `<svg class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='M12 7v6M12 16h.01' /></svg>`,
+            success: `<svg aria-hidden='true' class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m8.5 12.5 2 2 5-5' /></svg>`,
+            error: `<svg aria-hidden='true' class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m14.5 9.5-5 5m0-5 5 5' /></svg>`,
+            danger: `<svg aria-hidden='true' class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m14.5 9.5-5 5m0-5 5 5' /></svg>`,
+            destructive: `<svg aria-hidden='true' class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m14.5 9.5-5 5m0-5 5 5' /></svg>`,
+            warning: `<svg aria-hidden='true' class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><path d='M5.312 10.762C8.23 5.587 9.69 3 12 3c2.31 0 3.77 2.587 6.688 7.762l.364.644c2.425 4.3 3.638 6.45 2.542 8.022C20.498 21 17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572-1.096-1.572.117-3.722 2.542-8.022l.364-.644Z' /><path d='M12 8v5M12 16h.01' /></svg>`,
+            info: `<svg aria-hidden='true' class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='M12 7v6M12 16h.01' /></svg>`,
             loading: `<svg class='size-4 animate-spin' fill='none' viewBox='0 0 24 24' aria-hidden='true'><circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='3'></circle><path class='opacity-75' fill='currentColor' d='M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 0 1 4 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z'></path></svg>`
         },
 
@@ -229,6 +230,16 @@
             return '';
         },
 
+        announceToast(item) {
+            if (!item || item.type === 'loading') return;
+            const text = [item.title, item.message].filter(Boolean).join('. ');
+            if (!text || typeof document === 'undefined' || typeof document.ariaNotify !== 'function') return;
+            try {
+                const priority = (item.type === 'error' || item.type === 'danger' || item.type === 'destructive') ? 'high' : 'normal';
+                document.ariaNotify(text, { priority });
+            } catch {}
+        },
+
         add(toast) {
             if (toast && typeof toast === 'object' && toast.id && this.toasts.some(t => t.id === toast.id)) {
                 this.update(toast.id, toast);
@@ -254,6 +265,7 @@
             this.toasts.unshift(item);
             this.startTimer(item);
             this.playSound(item);
+            this.announceToast(item);
 
             while (this.toasts.length > this.maxToasts) {
                 let oldest = this.toasts[this.toasts.length - 1];
@@ -327,6 +339,9 @@
             }
             if (shouldPlaySound) {
                 this.playSound(updated);
+            }
+            if (nextType !== 'loading' && (typeChanged || nextTitle !== current.title || nextMessage !== current.message)) {
+                this.announceToast(updated);
             }
         },
 
@@ -416,6 +431,31 @@
             delete this.heights[id];
         },
 
+        dismissByUser(id) {
+            const idx = this.toasts.findIndex(t => t.id === id);
+            const hadFocus = Boolean(typeof document !== 'undefined' && this.$el?.contains(document.activeElement));
+            this.remove(id);
+            if (!hadFocus) return;
+            const restore = () => {
+                const buttons = this.$el ? Array.from(this.$el.querySelectorAll('.vibe-toast-close')) : [];
+                if (buttons.length > 0) {
+                    const targetBtn = buttons[Math.min(Math.max(0, idx), buttons.length - 1)];
+                    targetBtn?.focus?.({ preventScroll: true });
+                    return;
+                }
+                const prev = this.previousFocus;
+                this.previousFocus = null;
+                if (prev && typeof prev.focus === 'function' && prev.isConnected) {
+                    prev.focus({ preventScroll: true });
+                }
+            };
+            if (typeof this.$nextTick === 'function') {
+                this.$nextTick(restore);
+            } else {
+                restore();
+            }
+        },
+
         startTimer(toast) {
             if (toast.timeout !== false && (toast.timeout || {{ $timeoutMs }})) {
                 let duration = toast.timeout || {{ $timeoutMs }};
@@ -483,7 +523,12 @@
             return `translateY(${isTop ? y : -y}px) scale(${scale})`;
         }
     }"
-    x-init="window.VibeCore?.preloadAudio?.(globalSound); $watch('toasts.length', () => syncPopover()); syncPopover();"
+    x-init="
+        window.VibeCore?.preloadAudio?.(globalSound);
+        $el.addEventListener('focusin', (e) => { if (e.relatedTarget && !$el.contains(e.relatedTarget)) previousFocus = e.relatedTarget; });
+        $watch('toasts.length', () => syncPopover());
+        syncPopover();
+    "
     popover="manual"
     role="region"
     aria-label="Notifications"
@@ -562,6 +607,7 @@
                 role="status"
                 aria-live="polite"
                 aria-atomic="true"
+                @keydown.escape.stop="dismissByUser(toast.id)"
                 x-transition:enter="transition-all ease-out duration-200"
                 x-transition:enter-start="opacity-0 translate-y-2"
                 x-transition:enter-end="opacity-100 translate-y-0"
@@ -618,11 +664,11 @@
                 <!-- Tombol Close -->
                 <button
                     type="button"
-                    @click="remove(toast.id)"
+                    @click="dismissByUser(toast.id)"
                     aria-label="{{ __('vibe/toast.close') }}"
-                    class="vibe-toast-close shrink-0 text-muted-foreground/60 hover:text-foreground p-1 -mr-1 rounded-lg hover:bg-muted transition-colors cursor-pointer"
+                    class="vibe-toast-close shrink-0 min-w-6 min-h-6 inline-flex items-center justify-center text-muted-foreground/60 hover:text-foreground p-1 -mr-1 rounded-lg hover:bg-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                    <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 5L5 19M19 19L5 5" />
                     </svg>
                 </button>

@@ -49,7 +49,7 @@ export interface AlertOptions {
     timeout?: number | false;
     sound?: VibeSoundSetting;
     ambient?: boolean;
-    persist?: boolean | 'session' | string;
+    persist?: boolean | 'local' | 'session' | string;
 }
 
 export interface AlertContextValue {

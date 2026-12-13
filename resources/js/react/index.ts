@@ -231,10 +231,12 @@ export {
     useVibeToast,
     useOptionalVibeToast,
     useInertiaFlashToast,
+    type ToastAnimation,
     type ToastInput,
     type ToastPosition,
     type ToastProviderProps,
     type ToastType,
+    type ToastPromiseHandle,
     type ToastPromiseMessages,
     type InertiaFlashPayload,
 } from './components/Toast';

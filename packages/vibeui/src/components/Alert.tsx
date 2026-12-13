@@ -121,7 +121,10 @@ function getAlertStorage(persist: AlertOptions['persist']): Storage | null {
 
 function savePersistedAlert(item: AlertOptions, status: 'open' | 'closed'): void {
     const storage = getAlertStorage(item.persist);
-    const persistId = typeof item.persist === 'string' && item.persist !== 'session' ? item.persist : item.id;
+    const persistId =
+        typeof item.persist === 'string' && item.persist !== 'local' && item.persist !== 'session'
+            ? item.persist
+            : item.id;
     if (!storage || !persistId) return;
     try {
         const raw = storage.getItem(PERSIST_STORAGE_KEY);
@@ -591,6 +594,8 @@ export function AlertProvider({
     const effectiveAmbient = (displayAlert?.ambient ?? ambient) && displayBlurActive;
     const ambientTone = normalizeAlertTone(displayType);
     const animClass = resolveAnimationClass(displayAlert?.animation ?? animation, displayType);
+    const nonBlockingAnimClass =
+        animClass || (displayAlert?.animation === false || animation === false ? '' : 'animate-vibe-fade-up');
     const confirmIsDestructive =
         displayAlert?.destructive === true ||
         displayAlert?.confirmVariant === 'destructive' ||
@@ -612,9 +617,11 @@ export function AlertProvider({
     const isRow = displayAlert?.buttonLayout === 'row';
     const isStretch = isCol || isRow || (!displayAlert?.buttonLayout && effectiveAlign === 'center');
     const closeHasTransparent = Boolean(resolvedCloseBtn?.className?.includes('bg-transparent'));
+    const resolvedConfirmVariant =
+        resolvedConfirmBtn?.variant ?? (confirmIsDestructive ? 'destructive' : 'primary');
 
     const alertCard = (
-        <div className={cn('relative w-full isolate', animClass)}>
+        <div className={cn('relative w-full isolate', !isNonBlockingOpen && animClass)}>
             {effectiveAmbient && displayAlert ? (
                 <div
                     aria-hidden="true"
@@ -641,9 +648,11 @@ export function AlertProvider({
                                 ? 'Error'
                                 : displayType === 'success'
                                   ? 'Success'
-                                  : displayType === 'confirm'
-                                    ? 'Are you sure?'
-                                    : 'Notice')}
+                                  : displayType === 'warning'
+                                    ? 'Warning'
+                                    : displayType === 'confirm'
+                                      ? 'Are you sure?'
+                                      : 'Notice')}
                     </h3>
                     <p id={descId} className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
                         {displayAlert?.message ?? ''}
@@ -682,7 +691,7 @@ export function AlertProvider({
                         </Button>
                     ) : null}
                     <Button
-                        variant={confirmIsDestructive ? 'destructive' : 'primary'}
+                        variant={resolvedConfirmVariant}
                         size="md"
                         className={cn(
                             'vibe-alert-confirm',
@@ -770,12 +779,18 @@ export function AlertProvider({
                     aria-describedby={descId}
                     onMouseEnter={pauseAutoTimer}
                     onMouseLeave={resumeAutoTimer}
+                    onFocus={pauseAutoTimer}
+                    onBlur={(event) => {
+                        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                            resumeAutoTimer();
+                        }
+                    }}
                     className={cn(
                         'fixed inset-0 z-100 m-0 w-auto h-auto max-w-none max-h-none bg-transparent border-0 p-0 flex pointer-events-none',
                         NON_BLOCKING_POSITIONS[effectivePosition] ?? NON_BLOCKING_POSITIONS['top-right'],
                     )}
                 >
-                    <div className="w-[calc(100%-2rem)] max-w-88 sm:max-w-md pointer-events-auto animate-vibe-fade-up">
+                    <div className={cn('w-[calc(100%-2rem)] max-w-88 sm:max-w-md pointer-events-auto', nonBlockingAnimClass)}>
                         {alertCard}
                     </div>
                 </div>
@@ -791,25 +806,33 @@ export interface AlertBannerProps extends Omit<React.HTMLAttributes<HTMLDivEleme
     title?: string;
 }
 
-export function AlertBanner({
-    variant = 'info',
-    appearance = 'accent-left',
-    size = 'md',
-    title,
-    className,
-    children,
-}: AlertBannerProps) {
+export const AlertBanner = React.forwardRef<HTMLDivElement, AlertBannerProps>(function AlertBanner(
+    {
+        variant = 'info',
+        appearance = 'accent-left',
+        size = 'md',
+        title,
+        className,
+        children,
+        ...rest
+    },
+    ref,
+) {
     const mappedVariant =
         variant === 'error' || variant === 'danger' || variant === 'destructive' ? 'destructive' : variant;
     return (
         <CardAlert
+            ref={ref}
             variant={mappedVariant}
             appearance={appearance}
             size={size}
             title={title}
             className={className}
+            {...rest}
         >
             {children}
         </CardAlert>
     );
-}
+});
+
+AlertBanner.displayName = 'AlertBanner';
