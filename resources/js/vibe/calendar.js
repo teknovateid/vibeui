@@ -215,6 +215,7 @@ export function vibeCalendar(config = {}) {
         },
         isModalOpen: false,
         _pointerDownOutside: false,
+        _ctxOpener: null,
 
         init() {
             this.focusedDate = this.currentDate;
@@ -223,7 +224,7 @@ export function vibeCalendar(config = {}) {
             });
             this._onGlobalEscape = (e) => {
                 if (e.key === 'Escape' && this.ctxMenu.open) {
-                    this.closeContextMenu();
+                    this.closeContextMenu(true);
                 }
             };
             this._onGlobalCloseMenu = (e) => {
@@ -791,6 +792,9 @@ export function vibeCalendar(config = {}) {
             const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
             const vh = typeof window !== 'undefined' ? window.innerHeight : 768;
 
+            const isKeyboardOpen = Boolean(e && e.type === 'keydown');
+            this._ctxOpener = isKeyboardOpen ? (e.currentTarget || null) : null;
+
             this.ctxMenu = {
                 open: true,
                 x: Math.max(8, Math.min(rawX, vw - 224)),
@@ -820,14 +824,18 @@ export function vibeCalendar(config = {}) {
             });
         },
 
-        closeContextMenu() {
+        closeContextMenu(restoreFocus = false) {
             this.ctxMenu.open = false;
+            if (restoreFocus && this._ctxOpener && typeof this._ctxOpener.focus === 'function') {
+                this._ctxOpener.focus();
+            }
+            this._ctxOpener = null;
         },
 
         handleMenuKeydown(e) {
             if (e.key === 'Escape') {
                 e.preventDefault();
-                this.closeContextMenu();
+                this.closeContextMenu(true);
                 return;
             }
             if (typeof HTMLElement !== 'undefined' && 'focusGroup' in HTMLElement.prototype) return;
@@ -844,6 +852,24 @@ export function vibeCalendar(config = {}) {
             else if (e.key === 'End') nextIdx = items.length - 1;
             e.preventDefault();
             items[nextIdx]?.focus();
+        },
+
+        handleViewToolbarKeydown(e) {
+            if (typeof HTMLElement !== 'undefined' && 'focusGroup' in HTMLElement.prototype) return;
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+            const container = e.currentTarget;
+            if (!container) return;
+            const buttons = Array.from(container.querySelectorAll('button:not([disabled])'));
+            if (buttons.length === 0) return;
+            const idx = buttons.indexOf(document.activeElement);
+            if (idx === -1) return;
+            let nextIdx = idx;
+            if (e.key === 'ArrowRight') nextIdx = (idx + 1) % buttons.length;
+            else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + buttons.length) % buttons.length;
+            else if (e.key === 'Home') nextIdx = 0;
+            else if (e.key === 'End') nextIdx = buttons.length - 1;
+            e.preventDefault();
+            buttons[nextIdx]?.focus();
         },
 
         openCreateEventModal(date, time = '') {

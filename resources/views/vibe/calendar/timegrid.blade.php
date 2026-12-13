@@ -19,6 +19,7 @@
                 >
                     <button
                         type="button"
+                        :aria-current="day.isToday ? 'date' : null"
                         class="inline-flex items-center gap-1.5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md px-1 py-0.5 self-start hover:bg-muted/60"
                         @click="handleDateClick(day.iso, null)"
                     >

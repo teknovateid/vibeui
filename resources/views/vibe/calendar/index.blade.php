@@ -139,6 +139,7 @@
         openContextMenu() {},
         closeContextMenu() {},
         handleMenuKeydown() {},
+        handleViewToolbarKeydown() {},
         openCreateEventModal() {},
         openEditEventModal() {},
         submitEventForm() {},

@@ -93,7 +93,7 @@
                     @click="goTo(stopIdx, { fromMarker: true })"
                     :aria-current="activeStopIndex === idx ? 'true' : 'false'"
                     :aria-label="@js($goLabelTemplate).replace(':number', idx + 1)"
-                    class="vibe-slider-indicator-btn group inline-flex items-center justify-center p-1.5 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    class="vibe-slider-indicator-btn group inline-flex items-center justify-center min-w-6 min-h-6 p-1.5 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     @if ($resolvedType === 'bars')
                         <span

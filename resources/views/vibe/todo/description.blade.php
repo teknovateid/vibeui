@@ -81,9 +81,9 @@
                 @click.stop="startEdit()" 
                 title="{{ __('vibe/todo.edit_description') }}"
                 aria-label="{{ __('vibe/todo.edit_description') }}"
-                class="hidden group-hover:inline-flex group-hover/desc:inline-flex p-0.5 rounded text-muted-foreground/50 hover:text-foreground transition-all shrink-0 cursor-pointer"
+                class="hidden group-hover:inline-flex group-hover/desc:inline-flex p-0.5 rounded text-muted-foreground/50 hover:text-foreground transition-all shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-                <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg aria-hidden="true" class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 20h9"/>
                     <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
                 </svg>
@@ -108,18 +108,19 @@
                 @keydown.escape.prevent="cancelEdit()" 
                 class="text-xs bg-background border border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-md px-2 py-0.5 w-full outline-none shadow-xs text-foreground transition-all"
                 placeholder="{{ __('vibe/todo.description_placeholder') }}"
+                aria-label="{{ __('vibe/todo.description_placeholder') }}"
             />
             <button 
                 type="button" 
                 @click.stop="saveEdit()" 
-                class="px-2 py-0.5 text-xs font-semibold rounded bg-primary text-primary-foreground hover:bg-primary/90 transition-all cursor-pointer shadow-xs shrink-0"
+                class="px-2 py-0.5 text-xs font-semibold rounded bg-primary text-primary-foreground hover:bg-primary/90 transition-all cursor-pointer shadow-xs shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
                 {{ __('vibe/todo.save') }}
             </button>
             <button 
                 type="button" 
                 @click.stop="cancelEdit()" 
-                class="px-2 py-0.5 text-xs font-medium rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-all cursor-pointer shrink-0"
+                class="px-2 py-0.5 text-xs font-medium rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
                 {{ __('vibe/todo.cancel') }}
             </button>

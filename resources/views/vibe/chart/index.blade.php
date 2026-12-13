@@ -58,7 +58,9 @@
     }
 
     $heightStyle = is_numeric($height) ? "min-height: {$height}px; height: {$height}px;" : "min-height: {$height}; height: {$height};";
+    $mergedStyle = trim($heightStyle . ' ' . (string) $attributes->get('style', ''));
     $canvasAriaLabel = $label ?? $attributes->get('aria-label');
+    $canvasAriaDescribedBy = $attributes->get('aria-describedby');
 
     $configJson = !empty($finalConfig) ? json_encode($finalConfig, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) : '{}';
 @endphp
@@ -67,7 +69,7 @@
     @vite(['resources/css/vibe/chart.css', 'resources/js/vibe/chart.js'])
 @endPushOnce
 
-<div id="{{ $chartId }}" vibe:chart {{ $attributes->except('aria-label')->twMerge(['class' => 'vibe-chart relative w-full overflow-hidden transition-all duration-200 select-none']) }} style="{{ $heightStyle }}" x-data="typeof vibeChart !== 'undefined' ? vibeChart({{ $configJson }}) : {
+<div id="{{ $chartId }}" vibe:chart {{ $attributes->except(['aria-label', 'aria-describedby', 'style'])->twMerge(['class' => 'vibe-chart relative w-full overflow-hidden transition-all duration-200 select-none']) }} style="{{ $mergedStyle }}" :aria-busy="loading ? 'true' : 'false'" x-data="typeof vibeChart !== 'undefined' ? vibeChart({{ $configJson }}) : {
     chart: null,
     loading: true,
     destroy() {
@@ -97,7 +99,7 @@
     }
 }">
     {{-- Shimmer Skeleton Placeholder while loading --}}
-    <div x-show="loading" x-cloak class="vibe-chart-skeleton absolute inset-0 z-10 flex flex-col justify-end gap-2 p-3 bg-card/40 backdrop-blur-[1px] pointer-events-none">
+    <div x-show="loading" x-cloak aria-hidden="true" class="vibe-chart-skeleton absolute inset-0 z-10 flex flex-col justify-end gap-2 p-3 bg-card/40 backdrop-blur-[1px] pointer-events-none">
         <div class="w-full h-full flex items-end gap-2.5 pb-2 px-2">
             <div class="flex-1 bg-muted/40 rounded-t-md h-[40%] animate-pulse"></div>
             <div class="flex-1 bg-muted/50 rounded-t-md h-[70%] animate-pulse"></div>
@@ -109,5 +111,5 @@
     </div>
 
     {{-- HTML5 Canvas Render Target --}}
-    <canvas x-ref="canvas" @if($canvasAriaLabel) role="img" aria-label="{{ $canvasAriaLabel }}" @endif class="w-full h-full relative z-0">{{ $slot }}</canvas>
+    <canvas x-ref="canvas" @if($canvasAriaLabel) role="img" aria-label="{{ $canvasAriaLabel }}" @endif @if($canvasAriaDescribedBy) aria-describedby="{{ $canvasAriaDescribedBy }}" @endif class="w-full h-full relative z-0">{{ $slot }}</canvas>
 </div>

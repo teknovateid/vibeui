@@ -390,8 +390,9 @@
                             <button
                                 type="button"
                                 @click="eventForm.color = @js($cKey)"
-                                class="inline-flex items-center justify-center size-6 rounded-full border transition-transform cursor-pointer"
+                                class="inline-flex items-center justify-center size-6 rounded-full border transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 :class="eventForm.color === @js($cKey) ? 'border-foreground scale-110 ring-2 ring-ring' : 'border-border/80 opacity-80 hover:opacity-100'"
+                                :aria-pressed="eventForm.color === @js($cKey) ? 'true' : 'false'"
                                 aria-label="{{ $cKey }}"
                             >
                                 <span class="size-3.5 rounded-full {{ $cDot }}" aria-hidden="true"></span>

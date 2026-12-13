@@ -18,20 +18,22 @@
         </div>
 
         {{-- 6-Week Date Grid --}}
-        <div class="grid grid-cols-7">
-            <template x-for="cell in monthCells" :key="cell.iso">
-                <div
-                    role="gridcell"
-                    @click="if ($event.target === $event.currentTarget) handleDateClick(cell.iso, null)"
-                    @contextmenu.prevent="openContextMenu($event, { date: cell.iso, dayEvents: cell.events })"
-                    class="vibe-calendar-cell relative min-h-24 sm:min-h-28 p-1.5 border-r border-b border-border/60 nth-[7n]:border-r-0 nth-last-[-n+7]:border-b-0 transition-colors flex flex-col gap-1.5"
-                    :class="{
-                        'bg-muted/20 text-muted-foreground': !cell.isCurrentMonth,
-                        'bg-primary/4': cell.isToday,
-                        'bg-muted/10': !cell.isToday && cell.isCurrentMonth && weekendTint && cell.isWeekend,
-                        'opacity-30': !cell.visible,
-                    }"
-                >
+        <div>
+            <template x-for="weekOffset in [0, 7, 14, 21, 28, 35]" :key="'week-' + weekOffset">
+                <div role="row" class="grid grid-cols-7 border-b border-border/60 last:border-b-0">
+                    <template x-for="cell in monthCells.slice(weekOffset, weekOffset + 7)" :key="cell.iso">
+                        <div
+                            role="gridcell"
+                            @click="if ($event.target === $event.currentTarget) handleDateClick(cell.iso, null)"
+                            @contextmenu.prevent="openContextMenu($event, { date: cell.iso, dayEvents: cell.events })"
+                            class="vibe-calendar-cell relative min-h-24 sm:min-h-28 p-1.5 border-r border-border/60 last:border-r-0 transition-colors flex flex-col gap-1.5"
+                            :class="{
+                                'bg-muted/20 text-muted-foreground': !cell.isCurrentMonth,
+                                'bg-primary/4': cell.isToday,
+                                'bg-muted/10': !cell.isToday && cell.isCurrentMonth && weekendTint && cell.isWeekend,
+                                'opacity-30': !cell.visible,
+                            }"
+                        >
                     <div class="flex items-center justify-between gap-1">
                         <button
                             type="button"
@@ -65,6 +67,7 @@
                                 :aria-label="ev.title + ', ' + ev.timeLabel"
                                 @click.stop="handleEventClick(ev, cell.iso)"
                                 @contextmenu.prevent.stop="openContextMenu($event, { date: cell.iso, event: ev, dayEvents: cell.events })"
+                                @keydown="if (($event.shiftKey && $event.key === 'F10') || $event.key === 'ContextMenu') { $event.preventDefault(); $event.stopPropagation(); openContextMenu($event, { date: cell.iso, event: ev, dayEvents: cell.events }); }"
                             >
                                 <template x-if="ev.startTimeText">
                                     <span class="inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground tabular-nums leading-none">
@@ -94,6 +97,8 @@
                             ></button>
                         </template>
                     </div>
+                        </div>
+                    </template>
                 </div>
             </template>
         </div>

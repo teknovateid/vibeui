@@ -81,10 +81,12 @@
         <button
             type="button"
             @click.stop="isCollapsed = false"
-            class="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+            class="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label="{{ __('vibe/todo.expand_column', ['title' => $title]) }}"
+            aria-expanded="false"
             title="{{ __('vibe/todo.expand_column', ['title' => $title]) }}"
         >
-            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="9 18 15 12 9 6"/>
             </svg>
         </button>
@@ -133,10 +135,12 @@
                         <button
                             type="button"
                             @click.stop="isCollapsed = true"
-                            class="p-1 rounded-md text-muted-foreground/60 hover:text-foreground hover:bg-muted/50 transition-colors cursor-pointer"
+                            class="p-1 rounded-md text-muted-foreground/60 hover:text-foreground hover:bg-muted/50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            aria-label="{{ __('vibe/todo.collapse_column') }}"
+                            aria-expanded="true"
                             title="{{ __('vibe/todo.collapse_column') }}"
                         >
-                            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <svg aria-hidden="true" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <polyline points="15 18 9 12 15 6"/>
                             </svg>
                         </button>
@@ -173,9 +177,9 @@
                     x-show="!addingTask"
                     type="button"
                     @click.stop="addingTask = true; $nextTick(() => { const el = $refs.quickAddInput; if (el) el.focus(); })"
-                    class="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl border border-dashed border-border/80 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 hover:border-border transition-all cursor-pointer"
+                    class="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl border border-dashed border-border/80 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 hover:border-border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg aria-hidden="true" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="12" y1="5" x2="12" y2="19"/>
                         <line x1="5" y1="12" x2="19" y2="12"/>
                     </svg>
@@ -193,7 +197,8 @@
                         x-model="newTaskTitle"
                         type="text"
                         placeholder="{{ __('vibe/todo.new_task_placeholder') }}"
-                        @keydown.enter.prevent="if (newTaskTitle.trim()) { if (typeof add === 'function') { add(newTaskTitle.trim(), '{{ $name }}'); } else { $dispatch('vibe:todo-add', { title: newTaskTitle.trim(), group: '{{ $name }}' }); } newTaskTitle = ''; addingTask = false; }"
+                        aria-label="{{ __('vibe/todo.new_task_placeholder') }}"
+                        @keydown.enter.prevent="if ($event.isComposing || $event.keyCode === 229) return; if (newTaskTitle.trim()) { if (typeof add === 'function') { add(newTaskTitle.trim(), '{{ $name }}'); } else { $dispatch('vibe:todo-add', { title: newTaskTitle.trim(), group: '{{ $name }}' }); } newTaskTitle = ''; addingTask = false; }"
                         @keydown.escape.prevent="addingTask = false; newTaskTitle = '';"
                         class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                     />
@@ -201,14 +206,14 @@
                         <button
                             type="button"
                             @click.stop="if (newTaskTitle.trim()) { if (typeof add === 'function') { add(newTaskTitle.trim(), '{{ $name }}'); } else { $dispatch('vibe:todo-add', { title: newTaskTitle.trim(), group: '{{ $name }}' }); } newTaskTitle = ''; addingTask = false; }"
-                            class="px-2.5 py-1 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-all cursor-pointer"
+                            class="px-2.5 py-1 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {{ __('vibe/todo.add_button') }}
                         </button>
                         <button
                             type="button"
                             @click.stop="addingTask = false; newTaskTitle = '';"
-                            class="px-2.5 py-1 text-xs font-medium rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-all cursor-pointer"
+                            class="px-2.5 py-1 text-xs font-medium rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {{ __('vibe/todo.cancel') }}
                         </button>
